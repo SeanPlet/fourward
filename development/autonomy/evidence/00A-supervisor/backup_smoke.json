@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "at": "2026-12-18T12:17:42Z",
+  "seconds": 28,
+  "checks": [
+    {
+      "check": "remote_url_approved",
+      "ok": true,
+      "detail": "https://github.com/SeanPlet/fourward.git"
+    },
+    {
+      "check": "pre_push_guard_installed",
+      "ok": true,
+      "detail": ".git\\hooks\\pre-push"
+    },
+    {
+      "check": "push_green_verified",
+      "ok": true,
+      "detail": "2d47242c2d2beba4d5e2a6f843b7bdb7fbafd4f8"
+    },
+    {
+      "check": "push_wip_verified",
+      "ok": true,
+      "detail": "4153b609179696bfb4200679502d5218ba3ac8a9"
+    },
+    {
+      "check": "main_unchanged",
+      "ok": true,
+      "detail": "main d8ccdcfaa6"
+    },
+    {
+      "check": "push_to_main_refused",
+      "ok": true,
+      "detail": "branch main is not an approved backup ref"
+    },
+    {
+      "check": "restore_green_identical",
+      "ok": true,
+      "detail": "clone HEAD 2d47242c2d == pushed 2d47242c2d"
+    },
+    {
+      "check": "restore_wip_identical",
+      "ok": true,
+      "detail": "4153b60917"
+    },
+    {
+      "check": "restore_fsck",
+      "ok": true,
+      "detail": "git fsck ok"
+    },
+    {
+      "check": "restore_godot_import",
+      "ok": true,
+      "detail": "exit 0 in 4.0s"
+    }
+  ],
+  "green_sha": "2d47242c2d2beba4d5e2a6f843b7bdb7fbafd4f8",
+  "wip_sha": "4153b609179696bfb4200679502d5218ba3ac8a9",
+  "remote": "https://github.com/SeanPlet/fourward.git"
+}

@@ -6,7 +6,7 @@ _Last updated: 2026-12-18 (Phase 00-A, written by the setup session)._
 
 | Area | Status |
 |---|---|
-| Phase 00-A: autonomy supervisor and backup | Built. The mock suite, real smoke and real backup/restore results are in `development/autonomy/evidence/00A-supervisor/`. **Not armed.** Waiting for the owner's preflight and approval. |
+| Phase 00-A: autonomy supervisor and backup | Built and tested:<br>- mock suite 81/81;<br>- real F/O/S/H smoke COMPLETE;<br>- real GitHub push and restore PASS.<br>Evidence: `development/autonomy/evidence/00A-supervisor/`. **Not armed.** Waiting for the owner's preflight and approval. |
 | Phases 00–10 (game) | Not started. |
 | Game content in the repository | The original Godot 4.8 project only: `project.godot` (Forward+, Jolt Physics, D3D12), `icon.svg`, `new_script.gd`. No gameplay yet. |
 

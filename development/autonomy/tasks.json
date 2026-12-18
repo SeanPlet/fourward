@@ -1558,10 +1558,12 @@
       "review_of": null,
       "root": "00-visual-reference-map",
       "issues": [],
-      "status": "RUNNING",
+      "status": "READY",
       "sessions": 2,
-      "failures": 0,
-      "fingerprints": {},
+      "failures": 1,
+      "fingerprints": {
+        "protected-path-modified": 1
+      },
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
@@ -1587,14 +1589,28 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T20:26:55Z",
+          "from": "RUNNING",
+          "to": "READY",
+          "note": "retry after failure protected-path-modified"
         }
       ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
-      "last_failure": null,
+      "last_failure": {
+        "fingerprint": "protected-path-modified",
+        "detail": "protected files were modified and restored: ['development/autonomy/config.json', 'tools/dev/README.md', 'tools/dev/export', 'tools/dev/run_build', 'tools/fourward_autonomy/fwa/cli.py', 'tools/fourward_autonomy/fwa/prompts.py', 'tools/fourward_autonomy/fwa/supervisor.py', 'tools/fourward_autonomy/tests/test_supervisor.py', 'tools/fourward_autonomy/tests/test_units.py']",
+        "at": "2026-12-18T20:26:55Z"
+      },
       "changed_files": [
+        "development/autonomy/evidence/00-visual-reference-map/blender_probe.json",
+        "development/autonomy/evidence/00-visual-reference-map/blender_probe.py",
+        "development/autonomy/evidence/00-visual-reference-map/glb_probe.gd",
+        "development/autonomy/evidence/00-visual-reference-map/glb_probe.json",
         "development/autonomy/evidence/00-visual-reference-map/images_inspected.md",
         "development/autonomy/evidence/00-visual-reference-map/reference_probe.gd",
         "development/autonomy/evidence/00-visual-reference-map/reference_probe.json",

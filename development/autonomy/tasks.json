@@ -41,7 +41,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "324716bb2ca6ed1ff8e81e2d3da701077bce6a1a",
       "snapshot": null,
       "verdicts": [],
       "history": [
@@ -1312,26 +1312,206 @@
       "review_of": null,
       "root": "00-repo-audit",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-18T19:35:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-18T14:57:13Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T15:15:29Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/00-repo-audit.md, then (1) write docs/ASSET_LICENSES.md from engine_audit.json 'licenses' and the facts in the handover; (2) write docs/KNOWN_ISSUES."
+        },
+        {
+          "at": "2026-12-18T15:15:30Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T15:30:11Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-18T19:35:00Z"
+        },
+        {
+          "at": "2026-12-18T19:35:01Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T19:48:21Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/.gdignore",
+        "development/autonomy/evidence/00-repo-audit/COMMANDS.md",
+        "development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+        "development/autonomy/evidence/00-repo-audit/engine_audit.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json",
+        "development/autonomy/handovers/00-repo-audit.md",
+        "docs/.gdignore",
+        "docs/ASSET_LICENSES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/REPOSITORY_AUDIT.md"
+      ],
       "id": "00-repo-audit",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-18T14:57:13Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Session 3 finished the audit. On disk the task was further along than the session-2 handover said (session 2 was cut off by a usage limit after writing docs/KNOWN_ISSUES.md and rewriting docs/DEVELOPMENT_STATUS.md, before logging anything), so this session verified those files instead of rewriting them.\n\nDone in session 3:\n- Ran every session-2 command again and logged the real outputs in COMMANDS.md section 7 (7.1 to 7.5), plus machine-made file counts (128 tracked files = 12 + 44 pack + 37 tools + 35 development).\n- Compared the documents with engine_audit.json first-hand: version 4.8-stable (build label steam), editor/debug build, single precision; Jolt built in and active; the eleven required classes (CSharpScript, Steam and SteamMultiplayerPeer absent, the rest present); no Steam singleton; 94 built-in ui_* actions and no project action; the ten project settings; no main scene; no autoloads; all 104 licence entries of docs/ASSET_LICENSES.md match in name, licence and order.\n- Checked every cited passage of the pack, the plan, DECISIONS.md, PREFLIGHT.md, config.json and the task ledger.\n- Corrections: docs/DEVELOPMENT_STATUS.md no longer quotes the stale statements literally and no longer cites a fixed mission line of the supervisor's HANDOVER.md (that file is rewritten by the supervisor and read WAITING_USAGE in this session); it now cites RUN_LOG.jsonl, tasks.json and D-019. docs/REPOSITORY_AUDIT.md gained the KI ids in its risk list, exact citations for the setup text and fuller gate wording for phases 04, 06, 08 and 09. docs/ASSET_LICENSES.md: pitch pages 1 and 2 now carry the shared role text of REFERENCES.md.\n- Final checks all exit 0: import clean, run_tests prints 'tests/run_all.gd not present', the diff of the six original files against d8ccdcf is empty, git status shows only this task's paths plus the supervisor's three ledger files, and a privacy search of the twelve written files found no personal data.\n\nPoints a reviewer should know: the inventory has twelve tracked files outside the pack, tools/ and development/, not the eleven the task text expected, because docs/plans/PHASE_00.md was committed afterwards in 324716b. The engine audit script was not run again after session 1; the stored JSON was written four seconds after the last change of the script (file times logged in section 7.1). Export templates were not probed, and Git, Git LFS, Python and Claude Code versions and all remote facts are marked as inherited from Phase 00-A, not re-verified.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Run in session 3 after the last document edit: exit 0, both steps '[ DONE ]', no 'Parse Error:' or 'SCRIPT ERROR:' text. Output in COMMANDS.md section 7.5 (first run of session 1 in section 1)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Run in session 3: printed 'tests/run_all.gd not present', exit 0 (no test entry point exists yet). COMMANDS.md section 7.5."
+          },
+          {
+            "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+            "result": "pass",
+            "evidence": "Run in session 3: no output, exit 0. COMMANDS.md sections 5 and 7.5."
+          },
+          {
+            "command": "git status --short --untracked-files=all",
+            "result": "pass",
+            "evidence": "Run in session 3 after the import: only this task's paths plus the supervisor's ledger files (HANDOVER.md, RUN_LOG.jsonl, tasks.json); no *.import or *.uid path. COMMANDS.md section 7.5."
+          },
+          {
+            "command": "git status --short",
+            "result": "pass",
+            "evidence": "Run in session 3 (twice, the second time after the last file write): ' M' for the three supervisor ledger files and docs/DEVELOPMENT_STATUS.md; untracked: both .gdignore files, the evidence folder, the handover and the three new documents. COMMANDS.md section 7.5."
+          },
+          {
+            "command": "git status --short -- Fourward_Development_Pack_V5_3 tools project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig .gitignore .gitattributes CLAUDE.md README.md docs/plans",
+            "result": "pass",
+            "evidence": "Run in session 3: no output, exit 0. Protected and original paths are unmodified. COMMANDS.md section 7.5."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+            "result": "pass",
+            "evidence": "Run in session 1 of this task (exit 0, 'ENGINE_AUDIT_OK ...', COMMANDS.md section 3). NOT re-run in session 3. Session 3 confirmed with 'ls -g -o --time-style=full-iso' that the stored JSON (17:05:58 +02:00, generated_utc 15:05:58) was written 4 s after the last change of the script (17:05:54), and read the JSON."
+          },
+          {
+            "command": "tools/dev/capture res://development/autonomy/evidence/00-repo-audit/engine_audit.gd -- --render-probe=d3d12_forward_plus (and the mobile, vulkan and opengl3 variants)",
+            "result": "pass",
+            "evidence": "Run in session 1 (four RENDER_PROBE_OK lines, COMMANDS.md section 3). Not re-run in session 3; session 3 read render_probe_d3d12_forward_plus.json (window_can_draw true, driver 32.0.16.2147)."
+          },
+          {
+            "command": "git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD (and the same for tools, development, the pack, and everything else)",
+            "result": "pass",
+            "evidence": "Run in session 3: 128, 37, 35, 44 and 12 files. COMMANDS.md section 7.2."
+          },
+          {
+            "command": "Privacy search (Grep tool) over the twelve files written by the task",
+            "result": "pass",
+            "evidence": "Run in session 3 and repeated after the last write: no account name, e-mail address, profile or drive path, environment variable, run id or remote address. Two false positives: the Git format placeholders '%H%' and '%s%' in the logged 'git show --format' command. COMMANDS.md section 7.5."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "AC1: development/.gdignore and docs/.gdignore exist and are empty; import exit 0 without 'Parse Error:' or 'SCRIPT ERROR:'; git status shows no *.import or *.uid under development/ or docs/; both outputs logged in COMMANDS.md",
+            "status": "pass",
+            "evidence": "'ls -s' prints 0 for both files (COMMANDS.md 7.1). Import and status outputs are in sections 1 (session 1) and 7.5 (session 3)."
+          },
+          {
+            "criterion": "AC2: engine_audit.json produced by engine_audit.gd on the pinned binary with the logged command; every engine fact in the documents matches it",
+            "status": "pass",
+            "evidence": "Run logged in COMMANDS.md section 3; file times in 7.1 show the JSON is the output of the stored script. Session 3 read the JSON (all objects except the per-action event lists) and compared version, build type, classes, physics, scripting, Steam, input actions, the ten settings and all 104 licence entries with the documents: all match (COMMANDS.md 7.4)."
+          },
+          {
+            "criterion": "AC3: docs/REPOSITORY_AUDIT.md contains toolchain versions, engine capabilities, the inventory with purpose and blob id, the settings table, the input map status, the version-control review with owner-only recommendations, and a risk list, each with evidence",
+            "status": "pass",
+            "evidence": "Sections 2, 3, 4, 5, 6, 7.1 to 7.7 (O-1 to O-12) and 10 (A-1 to A-16). Inherited facts are marked 'inherited from Phase 00-A, not re-verified'."
+          },
+          {
+            "criterion": "AC4: the audit names commit d8ccdcf as the preservation baseline and logs an empty diff of the six original files",
+            "status": "pass",
+            "evidence": "docs/REPOSITORY_AUDIT.md section 1; COMMANDS.md sections 5 and 7.5 (no output, exit 0)."
+          },
+          {
+            "criterion": "AC5: the audit maps the current state to each phase gate 00 to 10 of 05 with what exists and what the existing project constrains",
+            "status": "pass",
+            "evidence": "docs/REPOSITORY_AUDIT.md section 8, eleven rows; gate wording re-checked against 05_IMPLEMENTATION_PHASES.md lines 7 to 17 in session 3."
+          },
+          {
+            "criterion": "AC6: docs/ASSET_LICENSES.md lists every asset and third-party component with origin, licence, ships or not and verification status; unverifiable items marked unverified; rule for future assets stated",
+            "status": "pass",
+            "evidence": "Sections 2.1 (icon.svg), 2.2 (24 PNG and the PDF), 2.3, 2.4, 3 (engine and 104 entries from the engine's own data), 4 (Blender, ffmpeg and other tools), 5 (rule). The 32 tracked asset-type files are listed by command in COMMANDS.md 7.2."
+          },
+          {
+            "criterion": "AC7: docs/KNOWN_ISSUES.md lists the external, blocked and unverified items with impact, status, what unblocks it and the owning phase",
+            "status": "pass",
+            "evidence": "KI-001 to KI-025; the seven required items are KI-001 to KI-007. Citations checked in session 3 (COMMANDS.md 7.4)."
+          },
+          {
+            "criterion": "AC8: docs/DEVELOPMENT_STATUS.md has no stale statements, cites the evidence for each correction and contains the 'Phase 00 task log' table with this task's row",
+            "status": "pass",
+            "evidence": "Corrections table with evidence per row; task log row present. A Grep for the earlier wording finds nothing; 'not started' appears only in statements that are true (COMMANDS.md 7.5)."
+          },
+          {
+            "criterion": "AC9: no file outside the task's scope and evidence folder is modified (git status --short logged); no personal data in any file written by the task",
+            "status": "pass",
+            "evidence": "COMMANDS.md 7.5: both status listings, the empty status of the protected and original paths, and the privacy search. The three modified ledger files are written by the supervisor, not by this task."
+          },
+          {
+            "criterion": "Items the task could not verify (by design)",
+            "status": "unverified",
+            "evidence": "Export templates (not probed; forbidden), running an exported build, lower-spec and midrange hardware, Steam binding and real Steam tests, platform profilers, human playtests, and the Git, Git LFS, Python and Claude Code versions and remote facts inherited from Phase 00-A. All are listed in docs/KNOWN_ISSUES.md (KI-001 to KI-014)."
+          }
+        ],
+        "next_action": "None for this task. The supervisor can run its checks (godot_import, godot_tests) and continue with 00-visual-reference-map. If a check or review reports a problem, start from development/autonomy/handovers/00-repo-audit.md and COMMANDS.md section 7.5.",
+        "commit_message": "docs(audit): add repository audit, licence register and known issues",
+        "evidence": [
+          "development/autonomy/evidence/00-repo-audit/COMMANDS.md",
+          "development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+          "development/autonomy/evidence/00-repo-audit/engine_audit.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json",
+          "development/autonomy/handovers/00-repo-audit.md",
+          "docs/REPOSITORY_AUDIT.md",
+          "docs/ASSET_LICENSES.md",
+          "docs/KNOWN_ISSUES.md",
+          "docs/DEVELOPMENT_STATUS.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

@@ -1,0 +1,2268 @@
+{
+  "audit": {
+    "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+    "generated_utc": "2026-12-18T15:05:58",
+    "script": "res://development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+    "task": "00-repo-audit",
+    "user_args": []
+  },
+  "autoloads": {
+    "count": 0,
+    "entries": [],
+    "project_file_has_autoload_section": false
+  },
+  "class_count": 1086,
+  "class_details": {
+    "CSharpScript": {
+      "exists": false
+    },
+    "CharacterBody3D": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PhysicsBody3D"
+    },
+    "ENetConnection": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "RefCounted"
+    },
+    "ENetMultiplayerPeer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerPeer"
+    },
+    "ENetPacketPeer": {
+      "can_instantiate": false,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PacketPeer"
+    },
+    "GDExtension": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "Resource"
+    },
+    "GDScript": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "Script"
+    },
+    "MultiMeshInstance3D": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "GeometryInstance3D"
+    },
+    "MultiplayerAPI": {
+      "can_instantiate": false,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "RefCounted"
+    },
+    "MultiplayerPeer": {
+      "can_instantiate": false,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PacketPeer"
+    },
+    "MultiplayerPeerExtension": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerPeer"
+    },
+    "MultiplayerSpawner": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "Node"
+    },
+    "MultiplayerSynchronizer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "Node"
+    },
+    "OfflineMultiplayerPeer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerPeer"
+    },
+    "PacketPeerUDP": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PacketPeer"
+    },
+    "PhysicsServer3D": {
+      "can_instantiate": false,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "Object"
+    },
+    "PhysicsServer3DExtension": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PhysicsServer3D"
+    },
+    "SceneMultiplayer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerAPI"
+    },
+    "Steam": {
+      "exists": false
+    },
+    "SteamMultiplayerPeer": {
+      "exists": false
+    },
+    "UPNP": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "RefCounted"
+    },
+    "WebRTCMultiplayerPeer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerPeer"
+    },
+    "WebSocketMultiplayerPeer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "MultiplayerPeer"
+    },
+    "WebSocketPeer": {
+      "can_instantiate": true,
+      "exists": true,
+      "is_class_enabled": true,
+      "parent": "PacketPeer"
+    }
+  },
+  "classes": {
+    "CSharpScript": false,
+    "ENetConnection": true,
+    "ENetMultiplayerPeer": true,
+    "GDExtension": true,
+    "MultiplayerSpawner": true,
+    "MultiplayerSynchronizer": true,
+    "SceneMultiplayer": true,
+    "Steam": false,
+    "SteamMultiplayerPeer": false,
+    "WebRTCMultiplayerPeer": true,
+    "WebSocketMultiplayerPeer": true
+  },
+  "display_and_rendering": {
+    "current_rendering_driver": "d3d12",
+    "current_rendering_method": "forward_plus",
+    "display_server": "headless",
+    "note": "A headless run has no adapter; rendered runs are recorded in render_probe_<label>.json.",
+    "setting_hints": {
+      "physics/2d/physics_engine": {
+        "hint": 2,
+        "hint_string": "DEFAULT,GodotPhysics2D,Dummy",
+        "options": [
+          "DEFAULT",
+          "GodotPhysics2D",
+          "Dummy"
+        ],
+        "registered": true,
+        "value": "DEFAULT"
+      },
+      "physics/3d/physics_engine": {
+        "hint": 2,
+        "hint_string": "DEFAULT,Jolt Physics,GodotPhysics3D,Dummy",
+        "options": [
+          "DEFAULT",
+          "Jolt Physics",
+          "GodotPhysics3D",
+          "Dummy"
+        ],
+        "registered": true,
+        "value": "Jolt Physics"
+      },
+      "rendering/gl_compatibility/driver": {
+        "hint": 0,
+        "hint_string": "",
+        "options": [],
+        "registered": true,
+        "value": "opengl3"
+      },
+      "rendering/gl_compatibility/driver.windows": {
+        "hint": 2,
+        "hint_string": "opengl3,opengl3_angle",
+        "options": [
+          "opengl3",
+          "opengl3_angle"
+        ],
+        "registered": true,
+        "value": "opengl3"
+      },
+      "rendering/renderer/rendering_method": {
+        "hint": 2,
+        "hint_string": "forward_plus,mobile,gl_compatibility",
+        "options": [
+          "forward_plus",
+          "mobile",
+          "gl_compatibility"
+        ],
+        "registered": true,
+        "value": "forward_plus"
+      },
+      "rendering/rendering_device/driver": {
+        "hint": 0,
+        "hint_string": "",
+        "options": [],
+        "registered": true,
+        "value": "vulkan"
+      },
+      "rendering/rendering_device/driver.windows": {
+        "hint": 2,
+        "hint_string": "vulkan,d3d12",
+        "options": [
+          "vulkan",
+          "d3d12"
+        ],
+        "registered": true,
+        "value": "d3d12"
+      }
+    }
+  },
+  "engine": {
+    "architecture": "x86_64",
+    "features": {
+      "64": true,
+      "debug": true,
+      "double": false,
+      "editor": true,
+      "nothreads": false,
+      "pc": true,
+      "release": false,
+      "single": true,
+      "template": false,
+      "template_debug": false,
+      "template_release": false,
+      "threads": true,
+      "windows": true,
+      "x86_64": true
+    },
+    "is_debug_build": true,
+    "is_editor_hint": false,
+    "version_info": {
+      "build": "steam",
+      "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+      "hex": 264192,
+      "major": 4,
+      "minor": 8,
+      "patch": 0,
+      "status": "stable",
+      "string": "4.8-stable (steam)",
+      "timestamp": 0
+    }
+  },
+  "input_map": {
+    "action_count": 94,
+    "action_names": [
+      "ui_accept",
+      "ui_accessibility_drag_and_drop",
+      "ui_cancel",
+      "ui_close_dialog",
+      "ui_close_dialog.macos",
+      "ui_colorpicker_delete_preset",
+      "ui_copy",
+      "ui_cut",
+      "ui_down",
+      "ui_end",
+      "ui_filedialog_delete",
+      "ui_filedialog_find",
+      "ui_filedialog_focus_path",
+      "ui_filedialog_focus_path.macos",
+      "ui_filedialog_refresh",
+      "ui_filedialog_show_hidden",
+      "ui_filedialog_up_one_level",
+      "ui_focus_mode",
+      "ui_focus_next",
+      "ui_focus_prev",
+      "ui_graph_delete",
+      "ui_graph_delete.macos",
+      "ui_graph_duplicate",
+      "ui_graph_follow_left",
+      "ui_graph_follow_left.macos",
+      "ui_graph_follow_right",
+      "ui_graph_follow_right.macos",
+      "ui_home",
+      "ui_left",
+      "ui_menu",
+      "ui_page_down",
+      "ui_page_up",
+      "ui_paste",
+      "ui_redo",
+      "ui_right",
+      "ui_select",
+      "ui_swap_input_direction",
+      "ui_text_add_selection_for_next_occurrence",
+      "ui_text_backspace",
+      "ui_text_backspace_all_to_left",
+      "ui_text_backspace_all_to_left.macos",
+      "ui_text_backspace_word",
+      "ui_text_backspace_word.macos",
+      "ui_text_caret_add_above",
+      "ui_text_caret_add_above.macos",
+      "ui_text_caret_add_below",
+      "ui_text_caret_add_below.macos",
+      "ui_text_caret_document_end",
+      "ui_text_caret_document_end.macos",
+      "ui_text_caret_document_start",
+      "ui_text_caret_document_start.macos",
+      "ui_text_caret_down",
+      "ui_text_caret_left",
+      "ui_text_caret_line_end",
+      "ui_text_caret_line_end.macos",
+      "ui_text_caret_line_start",
+      "ui_text_caret_line_start.macos",
+      "ui_text_caret_page_down",
+      "ui_text_caret_page_up",
+      "ui_text_caret_right",
+      "ui_text_caret_up",
+      "ui_text_caret_word_left",
+      "ui_text_caret_word_left.macos",
+      "ui_text_caret_word_right",
+      "ui_text_caret_word_right.macos",
+      "ui_text_clear_carets_and_selection",
+      "ui_text_completion_accept",
+      "ui_text_completion_query",
+      "ui_text_completion_replace",
+      "ui_text_dedent",
+      "ui_text_delete",
+      "ui_text_delete_all_to_right",
+      "ui_text_delete_all_to_right.macos",
+      "ui_text_delete_word",
+      "ui_text_delete_word.macos",
+      "ui_text_indent",
+      "ui_text_newline",
+      "ui_text_newline_above",
+      "ui_text_newline_blank",
+      "ui_text_scroll_down",
+      "ui_text_scroll_down.macos",
+      "ui_text_scroll_up",
+      "ui_text_scroll_up.macos",
+      "ui_text_select_all",
+      "ui_text_select_word_under_caret",
+      "ui_text_select_word_under_caret.macos",
+      "ui_text_skip_selection_for_next_occurrence",
+      "ui_text_submit",
+      "ui_text_toggle_insert_mode",
+      "ui_toggle_fullscreen",
+      "ui_toggle_fullscreen.macos",
+      "ui_undo",
+      "ui_unicode_start",
+      "ui_up"
+    ],
+    "actions": [
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Enter",
+          "Kp Enter",
+          "Space"
+        ],
+        "name": "ui_accept"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [],
+        "name": "ui_accessibility_drag_and_drop"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Escape"
+        ],
+        "name": "ui_cancel"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Escape"
+        ],
+        "name": "ui_close_dialog"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Windows+W",
+          "Escape"
+        ],
+        "name": "ui_close_dialog.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Joypad Button 2 (Left Action, Sony Square, Xbox X, Nintendo Y)",
+          "Delete"
+        ],
+        "name": "ui_colorpicker_delete_preset"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+C",
+          "Ctrl+Insert"
+        ],
+        "name": "ui_copy"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+X",
+          "Shift+Delete"
+        ],
+        "name": "ui_cut"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Down",
+          "Joypad Button 12 (D-pad Down)",
+          "Joypad Motion on Axis 1 (Left Stick Y-Axis, Joystick 0 Y-Axis) with Value 1.00"
+        ],
+        "name": "ui_down"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "End"
+        ],
+        "name": "ui_end"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Delete"
+        ],
+        "name": "ui_filedialog_delete"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+F"
+        ],
+        "name": "ui_filedialog_find"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+L"
+        ],
+        "name": "ui_filedialog_focus_path"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+G",
+          "Ctrl+L"
+        ],
+        "name": "ui_filedialog_focus_path.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "F5"
+        ],
+        "name": "ui_filedialog_refresh"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "H"
+        ],
+        "name": "ui_filedialog_show_hidden"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Backspace"
+        ],
+        "name": "ui_filedialog_up_one_level"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+M"
+        ],
+        "name": "ui_focus_mode"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Tab"
+        ],
+        "name": "ui_focus_next"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Shift+Tab"
+        ],
+        "name": "ui_focus_prev"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Delete"
+        ],
+        "name": "ui_graph_delete"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Backspace",
+          "Delete"
+        ],
+        "name": "ui_graph_delete.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+D"
+        ],
+        "name": "ui_graph_duplicate"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Left"
+        ],
+        "name": "ui_graph_follow_left"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Left"
+        ],
+        "name": "ui_graph_follow_left.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Right"
+        ],
+        "name": "ui_graph_follow_right"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Right"
+        ],
+        "name": "ui_graph_follow_right.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Home"
+        ],
+        "name": "ui_home"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Left",
+          "Joypad Button 13 (D-pad Left)",
+          "Joypad Motion on Axis 0 (Left Stick X-Axis, Joystick 0 X-Axis) with Value -1.00"
+        ],
+        "name": "ui_left"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Menu"
+        ],
+        "name": "ui_menu"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "PageDown"
+        ],
+        "name": "ui_page_down"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "PageUp"
+        ],
+        "name": "ui_page_up"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+V",
+          "Shift+Insert"
+        ],
+        "name": "ui_paste"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+Z",
+          "Ctrl+Y"
+        ],
+        "name": "ui_redo"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Right",
+          "Joypad Button 14 (D-pad Right)",
+          "Joypad Motion on Axis 0 (Left Stick X-Axis, Joystick 0 X-Axis) with Value 1.00"
+        ],
+        "name": "ui_right"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Joypad Button 3 (Top Action, Sony Triangle, Xbox Y, Nintendo X)",
+          "Space"
+        ],
+        "name": "ui_select"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+QuoteLeft"
+        ],
+        "name": "ui_swap_input_direction"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+D"
+        ],
+        "name": "ui_text_add_selection_for_next_occurrence"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Backspace",
+          "Shift+Backspace"
+        ],
+        "name": "ui_text_backspace"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [],
+        "name": "ui_text_backspace_all_to_left"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Backspace"
+        ],
+        "name": "ui_text_backspace_all_to_left.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Backspace"
+        ],
+        "name": "ui_text_backspace_word"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Backspace"
+        ],
+        "name": "ui_text_backspace_word.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+Up"
+        ],
+        "name": "ui_text_caret_add_above"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+O"
+        ],
+        "name": "ui_text_caret_add_above.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+Down"
+        ],
+        "name": "ui_text_caret_add_below"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+L"
+        ],
+        "name": "ui_text_caret_add_below.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+End"
+        ],
+        "name": "ui_text_caret_document_end"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Down",
+          "Ctrl+End"
+        ],
+        "name": "ui_text_caret_document_end.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Home"
+        ],
+        "name": "ui_text_caret_document_start"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Up",
+          "Ctrl+Home"
+        ],
+        "name": "ui_text_caret_document_start.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Down"
+        ],
+        "name": "ui_text_caret_down"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Left"
+        ],
+        "name": "ui_text_caret_left"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "End"
+        ],
+        "name": "ui_text_caret_line_end"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+E",
+          "Ctrl+Right",
+          "End"
+        ],
+        "name": "ui_text_caret_line_end.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Home"
+        ],
+        "name": "ui_text_caret_line_start"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+A",
+          "Ctrl+Left",
+          "Home"
+        ],
+        "name": "ui_text_caret_line_start.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "PageDown"
+        ],
+        "name": "ui_text_caret_page_down"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "PageUp"
+        ],
+        "name": "ui_text_caret_page_up"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Right"
+        ],
+        "name": "ui_text_caret_right"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Up"
+        ],
+        "name": "ui_text_caret_up"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Left"
+        ],
+        "name": "ui_text_caret_word_left"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Left"
+        ],
+        "name": "ui_text_caret_word_left.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Right"
+        ],
+        "name": "ui_text_caret_word_right"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Right"
+        ],
+        "name": "ui_text_caret_word_right.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Escape"
+        ],
+        "name": "ui_text_clear_carets_and_selection"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Tab",
+          "Enter",
+          "Kp Enter"
+        ],
+        "name": "ui_text_completion_accept"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Space"
+        ],
+        "name": "ui_text_completion_query"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Shift+Tab",
+          "Shift+Enter",
+          "Shift+Kp Enter"
+        ],
+        "name": "ui_text_completion_replace"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Shift+Tab"
+        ],
+        "name": "ui_text_dedent"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Delete"
+        ],
+        "name": "ui_text_delete"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [],
+        "name": "ui_text_delete_all_to_right"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Delete"
+        ],
+        "name": "ui_text_delete_all_to_right.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Delete"
+        ],
+        "name": "ui_text_delete_word"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Delete"
+        ],
+        "name": "ui_text_delete_word.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Tab"
+        ],
+        "name": "ui_text_indent"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Enter",
+          "Kp Enter",
+          "Shift+Enter",
+          "Shift+Kp Enter"
+        ],
+        "name": "ui_text_newline"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+Enter",
+          "Ctrl+Shift+Kp Enter"
+        ],
+        "name": "ui_text_newline_above"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Enter",
+          "Ctrl+Kp Enter"
+        ],
+        "name": "ui_text_newline_blank"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Down"
+        ],
+        "name": "ui_text_scroll_down"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Alt+Down"
+        ],
+        "name": "ui_text_scroll_down.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Up"
+        ],
+        "name": "ui_text_scroll_up"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Alt+Up"
+        ],
+        "name": "ui_text_scroll_up.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+A"
+        ],
+        "name": "ui_text_select_all"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+G"
+        ],
+        "name": "ui_text_select_word_under_caret"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Windows+G"
+        ],
+        "name": "ui_text_select_word_under_caret.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Alt+D"
+        ],
+        "name": "ui_text_skip_selection_for_next_occurrence"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Enter",
+          "Kp Enter"
+        ],
+        "name": "ui_text_submit"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Insert"
+        ],
+        "name": "ui_text_toggle_insert_mode"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Alt+Enter"
+        ],
+        "name": "ui_toggle_fullscreen"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Windows+F",
+          "Alt+Enter"
+        ],
+        "name": "ui_toggle_fullscreen.macos"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Z"
+        ],
+        "name": "ui_undo"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Ctrl+Shift+U"
+        ],
+        "name": "ui_unicode_start"
+      },
+      {
+        "deadzone": 0.5,
+        "events": [
+          "Up",
+          "Joypad Button 11 (D-pad Up)",
+          "Joypad Motion on Axis 1 (Left Stick Y-Axis, Joystick 0 Y-Axis) with Value -1.00"
+        ],
+        "name": "ui_up"
+      }
+    ],
+    "actions_without_ui_prefix": [],
+    "project_defined_action_count": 0,
+    "project_defined_actions": [],
+    "project_file_has_input_section": false
+  },
+  "licenses": {
+    "component_count": 104,
+    "copyright_components": [
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Godot Engine",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat and Zlib"
+        ],
+        "name": "Bullet Continuous Collision Detection and Physics Library",
+        "part_count": 3
+      },
+      {
+        "licenses": [
+          "CC0-1.0"
+        ],
+        "name": "Linux AppStream Metadata File",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "CC-BY-4.0"
+        ],
+        "name": "Godot Engine logo",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Betsy",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Chipmunk2D Joint Constraints",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "Open Dynamics Engine",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Jolt Physics",
+        "part_count": 2
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Joint Non-Local Means (JNLM) denoiser",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "The Android Open Source Project",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "ProcessPhoenix",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Robert Penner's Easing Functions",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "CozyCubeGames' trail and lines plugin",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause and Expat"
+        ],
+        "name": "NVidia's FXAA 3.11, simplified by Simon Rodriguez",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Intel ASSAO and related files",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Temporal Anti-Aliasing resolve implementation",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Subpixel Morphological Antialiasing",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "AccessKit",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "AMD FidelityFX Super Resolution",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "AMD FidelityFX Super Resolution 2",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "ANGLE",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Arm ASTC Encoder",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Basis Universal",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Brotli",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "MPL-2.0"
+        ],
+        "name": "CA certificates",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSL-1.0"
+        ],
+        "name": "Clipper2",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Convection Texture Tools Stand-Alone Kernels",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "D3D12 Memory Allocator",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "DirectX Headers",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "doctest",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unlicense or MIT-0"
+        ],
+        "name": "dr_libs",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Embree",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "ENet",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "etcpak",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "DroidSans font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "name": "Inter font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "name": "JetBrains Mono font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "name": "Noto Sans font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "name": "Open Sans font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "name": "Vazirmatn font",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "FTL"
+        ],
+        "name": "The FreeType Project",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "GamepadMotionHelpers",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "CC0-1.0 and Apache-2.0"
+        ],
+        "name": "glad",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "glslang"
+        ],
+        "name": "glslang",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Graphite engine",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat and Apache-2.0"
+        ],
+        "name": "Grisu2 float serialization algorithm",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "HarfBuzz"
+        ],
+        "name": "HarfBuzz text shaping library",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unicode"
+        ],
+        "name": "International Components for Unicode",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "libbacktrace",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause and IJG"
+        ],
+        "name": "libjpeg-turbo",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "KTX",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "OggVorbis",
+        "part_count": 2
+      },
+      {
+        "licenses": [
+          "Zlib"
+        ],
+        "name": "libpng",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "OggTheora",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "WebP codec",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Manifold",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Mbed TLS",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "meshoptimizer",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "metal-cpp",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-2-clause"
+        ],
+        "name": "mingw-std-threads",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "MiniUPnP Project",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Zlib"
+        ],
+        "name": "MiniZip",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unlicense or Expat"
+        ],
+        "name": "bcdec",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Fast Filtering of Reflection Probes",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "FastLZ",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "FastNoise Lite",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "libjingle",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "NVIDIA NVAPI (minimal excerpt)",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "OK Lab color space",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Minimal PCG32 implementation",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "PolyPartition / Triangulator",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Quite OK Audio Format",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unlicense"
+        ],
+        "name": "r128 library",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "SMAZ",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unlicense or Expat"
+        ],
+        "name": "SMOL-V",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Unlicense or Expat"
+        ],
+        "name": "stb libraries",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-2-clause"
+        ],
+        "name": "YUV2RGB",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Multi-channel signed distance field generator",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "OffsetAllocator",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "OpenXR Loader",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "PCRE2",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "re-spirv",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Zlib"
+        ],
+        "name": "Recast",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "RVO2",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Zlib"
+        ],
+        "name": "SDL",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "hidapi",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0 or Expat"
+        ],
+        "name": "SPIRV-Cross",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "SPIRV-Headers",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "SPIRV-Reflect",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Swappy",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "ThorVG",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "TinyEXR",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "ufbx",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "V-HACD",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "volk",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "name": "Vulkan Headers",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Vulkan Memory Allocator",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Wayland core protocol",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Wayland protocols",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "X11"
+        ],
+        "name": "Mesa Wayland protocols",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "Wslay",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Expat"
+        ],
+        "name": "xatlas",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "Zlib"
+        ],
+        "name": "zlib",
+        "part_count": 1
+      },
+      {
+        "licenses": [
+          "BSD-3-clause"
+        ],
+        "name": "Zstandard",
+        "part_count": 1
+      }
+    ],
+    "engine_license_text_has_mit_grant": true,
+    "engine_license_text_length": 1149,
+    "engine_license_text_sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "license_expression_part_counts": {
+      "Apache-2.0": 16,
+      "Apache-2.0 or Expat": 1,
+      "BSD-2-clause": 2,
+      "BSD-3-clause": 16,
+      "BSD-3-clause and Expat": 1,
+      "BSD-3-clause and IJG": 1,
+      "BSL-1.0": 1,
+      "CC-BY-4.0": 1,
+      "CC0-1.0": 1,
+      "CC0-1.0 and Apache-2.0": 1,
+      "Expat": 42,
+      "Expat and Apache-2.0": 1,
+      "Expat and Zlib": 3,
+      "FTL": 1,
+      "HarfBuzz": 1,
+      "MPL-2.0": 1,
+      "OFL-1.1": 5,
+      "Unicode": 1,
+      "Unlicense": 1,
+      "Unlicense or Expat": 3,
+      "Unlicense or MIT-0": 1,
+      "X11": 1,
+      "Zlib": 5,
+      "glslang": 1
+    },
+    "license_info_count": 19,
+    "license_info_keys": [
+      "Apache-2.0",
+      "BSD-2-clause",
+      "BSD-3-clause",
+      "BSL-1.0",
+      "CC-BY-4.0",
+      "CC0-1.0",
+      "Expat",
+      "FTL",
+      "HarfBuzz",
+      "IJG",
+      "MIT-0",
+      "MPL-2.0",
+      "OFL-1.1",
+      "Unicode",
+      "Unlicense",
+      "WOL",
+      "X11",
+      "Zlib",
+      "glslang"
+    ],
+    "note": "Component names and licence expressions only. Copyright statements and licence texts are available at run time from Engine.get_copyright_info() and Engine.get_license_info()."
+  },
+  "multiplayer": {
+    "default_multiplayer_interface": "SceneMultiplayer",
+    "multiplayer_api_classes": [
+      "MultiplayerAPIExtension",
+      "SceneMultiplayer"
+    ],
+    "multiplayer_peer_classes": [
+      "ENetMultiplayerPeer",
+      "MultiplayerPeerExtension",
+      "OfflineMultiplayerPeer",
+      "WebRTCMultiplayerPeer",
+      "WebSocketMultiplayerPeer"
+    ],
+    "packet_peer_classes": [
+      "ENetMultiplayerPeer",
+      "ENetPacketPeer",
+      "MultiplayerPeer",
+      "MultiplayerPeerExtension",
+      "OfflineMultiplayerPeer",
+      "PacketPeerDTLS",
+      "PacketPeerExtension",
+      "PacketPeerStream",
+      "PacketPeerUDP",
+      "WebRTCDataChannel",
+      "WebRTCDataChannelExtension",
+      "WebRTCMultiplayerPeer",
+      "WebSocketMultiplayerPeer",
+      "WebSocketPeer"
+    ],
+    "scene_tree_multiplayer_api_class": "SceneMultiplayer"
+  },
+  "os": {
+    "distribution_name": "Windows",
+    "name": "Windows",
+    "version": "10.0.19045",
+    "version_alias": "10 (build 19045)"
+  },
+  "physics": {
+    "check_explained": "jolt_built_in is true when the editor hint of physics/3d/physics_engine lists 'Jolt Physics' (the engines registered in this binary) and settings under physics/jolt_physics_3d/ are registered. jolt_active_at_runtime is true when the direct space state object of the root viewport's 3D world reports a class name starting with 'Jolt', which shows the server actually created for this run. physics_server_3d_singleton_class is informational.",
+    "classes_containing_jolt": [
+      "JoltPhysicsServer3D"
+    ],
+    "jolt_active_at_runtime": true,
+    "jolt_built_in": true,
+    "jolt_project_setting_count": 32,
+    "jolt_project_settings": [
+      "physics/jolt_physics_3d/collisions/active_edge_threshold",
+      "physics/jolt_physics_3d/collisions/collision_margin_fraction",
+      "physics/jolt_physics_3d/joints/world_node",
+      "physics/jolt_physics_3d/limits/max_angular_velocity",
+      "physics/jolt_physics_3d/limits/max_bodies",
+      "physics/jolt_physics_3d/limits/max_body_pairs",
+      "physics/jolt_physics_3d/limits/max_contact_constraints",
+      "physics/jolt_physics_3d/limits/max_linear_velocity",
+      "physics/jolt_physics_3d/limits/temporary_memory_buffer_size",
+      "physics/jolt_physics_3d/limits/world_boundary_shape_size",
+      "physics/jolt_physics_3d/motion_queries/recovery_amount",
+      "physics/jolt_physics_3d/motion_queries/recovery_iterations",
+      "physics/jolt_physics_3d/motion_queries/use_enhanced_internal_edge_removal",
+      "physics/jolt_physics_3d/queries/enable_ray_cast_face_index",
+      "physics/jolt_physics_3d/queries/use_enhanced_internal_edge_removal",
+      "physics/jolt_physics_3d/simulation/allow_sleep",
+      "physics/jolt_physics_3d/simulation/baumgarte_stabilization_factor",
+      "physics/jolt_physics_3d/simulation/body_pair_contact_cache_angle_threshold",
+      "physics/jolt_physics_3d/simulation/body_pair_contact_cache_distance_threshold",
+      "physics/jolt_physics_3d/simulation/body_pair_contact_cache_enabled",
+      "physics/jolt_physics_3d/simulation/bounce_velocity_threshold",
+      "physics/jolt_physics_3d/simulation/continuous_cd_max_penetration",
+      "physics/jolt_physics_3d/simulation/continuous_cd_movement_threshold",
+      "physics/jolt_physics_3d/simulation/generate_all_kinematic_contacts",
+      "physics/jolt_physics_3d/simulation/penetration_slop",
+      "physics/jolt_physics_3d/simulation/position_steps",
+      "physics/jolt_physics_3d/simulation/sleep_time_threshold",
+      "physics/jolt_physics_3d/simulation/sleep_velocity_threshold",
+      "physics/jolt_physics_3d/simulation/soft_body_point_radius",
+      "physics/jolt_physics_3d/simulation/speculative_contact_distance",
+      "physics/jolt_physics_3d/simulation/use_enhanced_internal_edge_removal",
+      "physics/jolt_physics_3d/simulation/velocity_steps"
+    ],
+    "jolt_registered_as_3d_engine": true,
+    "jolt_selected_by_project": true,
+    "physics_3d_engine_hint_string": "DEFAULT,Jolt Physics,GodotPhysics3D,Dummy",
+    "physics_3d_engine_options": [
+      "DEFAULT",
+      "Jolt Physics",
+      "GodotPhysics3D",
+      "Dummy"
+    ],
+    "physics_server_3d_singleton_class": "PhysicsServer3D",
+    "physics_ticks_per_second": 60,
+    "root_world_direct_space_state_class": "JoltPhysicsDirectSpaceState3D",
+    "setting_physics_3d_engine": "Jolt Physics"
+  },
+  "project_file": {
+    "explicit_setting_count": 10,
+    "load_error": 0,
+    "path": "res://project.godot",
+    "sections": [
+      "application",
+      "display",
+      "gui",
+      "input_devices",
+      "physics",
+      "rendering"
+    ],
+    "settings": {
+      "application/config/features": "PackedStringArray(\"4.8\", \"Forward Plus\")",
+      "application/config/icon": "\"res://icon.svg\"",
+      "application/config/name": "\"Fourward\"",
+      "display/window/stretch/aspect": "\"expand\"",
+      "display/window/stretch/mode": "\"canvas_items\"",
+      "gui/common/auto_focus_strategy": "1",
+      "input_devices/joypads/ignore_joypad_on_unfocused_application": "true",
+      "physics/3d/physics_engine": "\"Jolt Physics\"",
+      "rendering/lights_and_shadows/multi_bounce_occlusion/enabled": "true",
+      "rendering/rendering_device/driver.windows": "\"d3d12\""
+    },
+    "sha256": "6876d6afe4b871ab2465237715e667c80d7003e981baca864eace9e4f85ea9b7",
+    "top_level_keys": {
+      "config_version": "5"
+    }
+  },
+  "project_settings": {
+    "context_settings": {
+      "application/config/version": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"\"",
+        "type": "String",
+        "value": ""
+      },
+      "application/run/max_fps": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "0",
+        "type": "int",
+        "value": 0
+      },
+      "display/window/size/mode": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "0",
+        "type": "int",
+        "value": 0
+      },
+      "display/window/size/viewport_height": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "648",
+        "type": "int",
+        "value": 648
+      },
+      "display/window/size/viewport_width": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "1152",
+        "type": "int",
+        "value": 1152
+      },
+      "display/window/vsync/vsync_mode": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "1",
+        "type": "int",
+        "value": 1
+      },
+      "physics/2d/physics_engine": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"DEFAULT\"",
+        "type": "String",
+        "value": "DEFAULT"
+      },
+      "physics/common/physics_ticks_per_second": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "60",
+        "type": "int",
+        "value": 60
+      },
+      "rendering/anti_aliasing/quality/msaa_3d": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "0",
+        "type": "int",
+        "value": 0
+      },
+      "rendering/gl_compatibility/driver": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"opengl3\"",
+        "type": "String",
+        "value": "opengl3"
+      },
+      "rendering/gl_compatibility/driver.windows": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"opengl3\"",
+        "type": "String",
+        "value": "opengl3"
+      },
+      "rendering/renderer/rendering_method": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"forward_plus\"",
+        "type": "String",
+        "value": "forward_plus"
+      },
+      "rendering/rendering_device/driver": {
+        "explicit_in_project_file": false,
+        "has_setting": true,
+        "text": "\"vulkan\"",
+        "type": "String",
+        "value": "vulkan"
+      }
+    },
+    "main_scene": {
+      "explicit_in_project_file": false,
+      "has_setting": true,
+      "text": "\"\"",
+      "type": "String",
+      "value": ""
+    },
+    "ten_original_settings": {
+      "application/config/features": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "PackedStringArray(\"4.8\", \"Forward Plus\")",
+        "type": "PackedStringArray",
+        "value": [
+          "4.8",
+          "Forward Plus"
+        ]
+      },
+      "application/config/icon": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"res://icon.svg\"",
+        "type": "String",
+        "value": "res://icon.svg"
+      },
+      "application/config/name": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"Fourward\"",
+        "type": "String",
+        "value": "Fourward"
+      },
+      "display/window/stretch/aspect": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"expand\"",
+        "type": "String",
+        "value": "expand"
+      },
+      "display/window/stretch/mode": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"canvas_items\"",
+        "type": "String",
+        "value": "canvas_items"
+      },
+      "gui/common/auto_focus_strategy": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "1",
+        "type": "int",
+        "value": 1
+      },
+      "input_devices/joypads/ignore_joypad_on_unfocused_application": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "true",
+        "type": "bool",
+        "value": true
+      },
+      "physics/3d/physics_engine": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"Jolt Physics\"",
+        "type": "String",
+        "value": "Jolt Physics"
+      },
+      "rendering/lights_and_shadows/multi_bounce_occlusion/enabled": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "true",
+        "type": "bool",
+        "value": true
+      },
+      "rendering/rendering_device/driver.windows": {
+        "explicit_in_project_file": true,
+        "has_setting": true,
+        "text": "\"d3d12\"",
+        "type": "String",
+        "value": "d3d12"
+      }
+    }
+  },
+  "repository": {
+    "note": "sha256 values are content hashes of working-tree files inside the repository.",
+    "original_files": {
+      ".editorconfig": {
+        "exists": true,
+        "sha256": "3b2c749c8a940905a08f727d8be9017c9568a12421c0aee7e37e9543b3751b1b",
+        "size_bytes": 33
+      },
+      "icon.svg": {
+        "exists": true,
+        "sha256": "6c80384360a5b269d1054bfb27241258154e2cc8167c522016fdc1820e84e0f8",
+        "size_bytes": 995
+      },
+      "icon.svg.import": {
+        "exists": true,
+        "sha256": "1e3a0fe17aca4674a45b853cca30ce3afc527846a60593a990984ea42c1754da",
+        "size_bytes": 1117
+      },
+      "new_script.gd": {
+        "exists": true,
+        "sha256": "63cbf485c8ff1d37fe1b2437b6de65b418314a6b7254c8145bfe34dd7b0c7359",
+        "size_bytes": 260
+      },
+      "new_script.gd.uid": {
+        "exists": true,
+        "sha256": "3eeeec56293f892f1f27c18618dde15de11d2bb48a46b378afa3315a4cd7d150",
+        "size_bytes": 20
+      },
+      "project.godot": {
+        "exists": true,
+        "sha256": "6876d6afe4b871ab2465237715e667c80d7003e981baca864eace9e4f85ea9b7",
+        "size_bytes": 723
+      }
+    },
+    "project_dirs_exist": {
+      "addons": false,
+      "assets": false,
+      "resources": false,
+      "scenes": false,
+      "scripts": false,
+      "tests": false
+    }
+  },
+  "scripting": {
+    "csharp_class_exists": false,
+    "gdextension_class_exists": true,
+    "gdscript_class_exists": true,
+    "loaded_gdextensions": [],
+    "recognized_script_extensions": [
+      "gd",
+      "gdc",
+      "res",
+      "tres"
+    ],
+    "script_classes": [
+      "GDScript",
+      "ScriptExtension"
+    ],
+    "script_language_count": 1,
+    "script_language_object_classes": [
+      "ScriptLanguage"
+    ]
+  },
+  "singletons": [
+    "AccessibilityServer",
+    "AudioServer",
+    "CameraServer",
+    "ClassDB",
+    "DisplayServer",
+    "Engine",
+    "EngineDebugger",
+    "GDExtensionManager",
+    "Geometry2D",
+    "Geometry3D",
+    "IP",
+    "Input",
+    "InputMap",
+    "JavaClassWrapper",
+    "JavaScriptBridge",
+    "Marshalls",
+    "NativeMenu",
+    "NavigationMeshGenerator",
+    "NavigationServer2D",
+    "NavigationServer2DManager",
+    "NavigationServer3D",
+    "NavigationServer3DManager",
+    "OS",
+    "Performance",
+    "PhysicsServer2D",
+    "PhysicsServer2DManager",
+    "PhysicsServer3D",
+    "PhysicsServer3DManager",
+    "ProjectSettings",
+    "RenderingServer",
+    "ResourceLoader",
+    "ResourceSaver",
+    "ResourceUID",
+    "TextServerManager",
+    "TextureStreaming",
+    "ThemeDB",
+    "Time",
+    "TranslationServer",
+    "WorkerThreadPool",
+    "XRServer"
+  ],
+  "steam": {
+    "addons_dir_exists": false,
+    "binding_present": false,
+    "class_exists_Steam": false,
+    "class_exists_SteamMultiplayerPeer": false,
+    "classes_containing_steam": [],
+    "engine_build_label": "steam",
+    "has_singleton_Steam": false,
+    "loaded_gdextension_count": 0,
+    "note": "engine_build_label is the build name inside the engine version string. It is not a Steam API.",
+    "singletons_containing_steam": []
+  }
+}

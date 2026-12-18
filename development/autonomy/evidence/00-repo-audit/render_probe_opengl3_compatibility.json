@@ -1,0 +1,36 @@
+{
+  "adapter_api_version": "3.3.0 NVIDIA 621.47",
+  "adapter_driver_info": [
+    "NVIDIA",
+    "32.0.16.2147"
+  ],
+  "adapter_name": "NVIDIA GeForce RTX 3080 Ti",
+  "adapter_type": 0,
+  "adapter_vendor": "NVIDIA",
+  "audit": {
+    "generated_utc": "2026-12-18T15:06:15",
+    "label": "opengl3_compatibility",
+    "mode": "render_probe",
+    "script": "res://development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+    "task": "00-repo-audit",
+    "user_args": [
+      "--render-probe=opengl3_compatibility"
+    ]
+  },
+  "current_rendering_driver": "opengl3",
+  "current_rendering_method": "gl_compatibility",
+  "display_server": "Windows",
+  "engine_version": "4.8-stable (steam)",
+  "frames_before_probe": 3,
+  "headless": false,
+  "is_debug_build": true,
+  "root_size": [
+    1152,
+    648
+  ],
+  "window_can_draw": true,
+  "window_size": [
+    1152,
+    648
+  ]
+}

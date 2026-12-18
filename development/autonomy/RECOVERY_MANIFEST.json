@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "written_at": "2026-12-18T14:57:09Z",
+  "mission_status": "RUNNING",
+  "expiry": "2027-01-03T21:59:00Z",
+  "current_task": null,
+  "pending": [
+    {
+      "id": "GATE-00",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-01",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-01",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-02",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-02",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-03",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-03",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-04",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-04",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-05",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-05",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-06",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-06",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-07",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-07",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-08",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-08",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-09",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-09",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "PLAN-10",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "GATE-10",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-repo-audit",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-visual-reference-map",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-technical-plan",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-executable-baseline",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-benchmark-harness",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-renderer-selection",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-performance-baseline",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "00-status-docs",
+      "status": "PENDING",
+      "wait_until": null
+    }
+  ],
+  "next_eligible": [
+    "00-repo-audit"
+  ],
+  "usage_exhausted": {},
+  "previous_green_commit": null,
+  "remote_verified": {
+    "green": "6d8731e0f7e4b85aa9ce2c2bcc816de29d06909f",
+    "wip": "ef0f34f1cb184c0b67528cdedb9f3e83bf9db8ca"
+  },
+  "config_ref": "development/autonomy/config.json",
+  "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."
+}

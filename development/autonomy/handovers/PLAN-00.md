@@ -3,11 +3,20 @@
 ## Goal
 Write `docs/plans/PHASE_00.md` and return `proposed_tasks` (3–12) that together satisfy GATE-00.
 
-## State (session 3, 2026-12-18) — IN PROGRESS: writing final task definitions, then checks and structured output
-- `docs/plans/PHASE_00.md` already contains the session 2 refinements (sections 4 and 7: harness interface with
-  `--quality/--render-scale/--run-kind`, renderer protocol 7.5, budget derivation 7.6, privacy rule).
-- `evidence/PLAN-00/TASK_DEFINITIONS.md` is being rewritten in session 3 as the exact final fields. If its first
-  line says `FINAL (session 3)`, it is complete: copy it verbatim into `proposed_tasks`.
+## State (session 3, 2026-12-18, supervisor checkpoint) — plan and task definitions DONE; checks and output remain
+- DONE: `docs/plans/PHASE_00.md` is final (session 2 refinements plus the session 3 edits: header, 4.5
+  `--gpu-profile`, 4.8 and the G5 row and R16 naming `PLAN-00`, 7.2 consequences, 7.4 cold-run rule, 7.7 evidence rules).
+- DONE: `evidence/PLAN-00/TASK_DEFINITIONS.md` is final (first line `FINAL (session 3)`): the exact fields of the
+  8 tasks. Copy it verbatim into `proposed_tasks`, expanding `P/` to `Fourward_Development_Pack_V5_3/`, `EV/` to
+  `development/autonomy/evidence/00-<id_suffix>/`, and **[RULES]** to the quoted paragraph at the top of that file
+  with the task id filled in.
+- DONE: `evidence/PLAN-00/COMMANDS.md` (sessions 1–3; session 3 outputs verbatim).
+- DONE (session 3 checks): `tools/dev/import` exit 0, no `Parse Error:`/`SCRIPT ERROR:`; `tools/dev/run_tests`
+  printed `tests/run_all.gd not present`, exit 0; `git status --short --untracked-files=all` shows only
+  `docs/plans/PHASE_00.md`, this handover and `evidence/PLAN-00/**` from this task (plus the supervisor's own ledger
+  files); privacy grep of the plan, handover and evidence folder: no matches.
+- LAST STEP: the structured output (status complete, 8 `proposed_tasks`). If a later session finds this task still
+  open, nothing needs to be redone: return the structured output from `TASK_DEFINITIONS.md`.
 
 Final order (linear prereq chain): repo-audit -> visual-reference-map -> technical-plan ->
 executable-baseline -> benchmark-harness -> renderer-selection -> performance-baseline -> status-docs.
@@ -34,12 +43,9 @@ renderer-selection, performance-baseline. Non-major: repo-audit, visual-referenc
    protected paths; `project.godot` scope needs F class; spec_refs may not contain `10_FUTURE_BACKLOG`;
    every new task gets check `godot_tests`; first task's prereq defaults to `PLAN-00`.
 
-## Remaining steps (exact)
-1. Small edits to `docs/plans/PHASE_00.md` (header, 4.5, 4.8, 6 G5 row, 7.4 cold-run rule, R16).
-2. Write `evidence/PLAN-00/TASK_DEFINITIONS.md` (final) and `evidence/PLAN-00/COMMANDS.md`.
-3. Run `tools/dev/import`, then `tools/dev/run_tests`, then `git status --short --untracked-files=all`
-   (expected new files only under docs/plans/, development/autonomy/handovers/, development/autonomy/evidence/PLAN-00/).
-4. Return the structured output (task_id `PLAN-00`, status complete) with the 8 `proposed_tasks`.
+## Remaining steps (exact next action first)
+1. NEXT (only step left): return the structured output (task_id `PLAN-00`, status complete) with the 8
+   `proposed_tasks` from `TASK_DEFINITIONS.md`. Commit header: `docs(plan): plan phase 00 repository audit`.
 
 ## Verified facts (sessions 1–3; exact commands, real outcomes)
 | Command / file | Outcome |

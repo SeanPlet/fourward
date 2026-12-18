@@ -1,7 +1,14 @@
 # Handover: 00-visual-reference-map
 
-_Session 1, 2026-12-18. Repository HEAD `6aa656f` on `dev/fourward-autonomy`. State: **partial**. Session 1 stopped
-at the supervisor's wrap-up message (context 82 %). No tool call was denied._
+_Session 2, 2026-12-18. Repository HEAD `6aa656f` on `dev/fourward-autonomy`. State: **partial**. Session 2 stopped
+at the supervisor's stop message (owner-requested stop) before `docs/ART_ASSET_PLAN.md` was written. No tool call
+was denied in either session._
+
+_After the stop, two supervisor checkpoint messages arrived (context at 70 % of the working window; periodic
+checkpoint). This handover was confirmed against the files on disk and no further work was started: the owner's
+stop had not been lifted, and the remaining work (about three documents) is too large for the context that is
+left. It needs a fresh session, which can start directly at "Exact next action" without re-reading the design
+pack in full: the outline, the facts and the checked API names are all below._
 
 ## Goal
 
@@ -13,100 +20,165 @@ Documents only: `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md`, one ro
 
 | File | State |
 |---|---|
-| `evidence/00-visual-reference-map/images_inspected.md` | **DONE.** 24 PNGs with size and observations, the PDF check, measured facts, limits |
-| `evidence/00-visual-reference-map/reference_probe.gd` | **DONE and run** (exit 0). Typed GDScript, evidence only, reads only `res://` files, writes no image. Every engine API was checked in `.godot/engine_docs/doc/classes/` (FileAccess, Image, PackedByteArray, PackedInt32Array, Color, JSON, SceneTree, MainLoop, ThemeDB, Font, @GlobalScope) |
-| `evidence/00-visual-reference-map/reference_probe.json` | **DONE** (output of the script; a repeated run writes the same file) |
-| `docs/VISUAL_REFERENCE_MAP.md` | **DONE, not yet re-read.** Sections: 1 facts and phase ownership; 2 the 24 entries; 3.1 the 13 screens; 3.2 the 5 matrix areas; 3.3 capture catalogue (C01 to C19, A01 to A06, E01 to E05, V01, V02) with the three minimum lists quoted; 3.4 state variants; 4 capture conventions; 5 illustrative elements (21 rows); 6 measured data; 7 points for later plans. It cites "`docs/ART_ASSET_PLAN.md` section 8" for the font plan |
-| `docs/ART_ASSET_PLAN.md` | **NOT WRITTEN. Next file to write** |
+| `evidence/00-visual-reference-map/images_inspected.md` | **DONE** (session 1). Still to add: a short session-2 section naming the six images re-opened in session 2 (item 5 below) |
+| `evidence/.../reference_probe.gd`, `reference_probe.json` | **DONE** (session 1). Not re-run in session 2; re-run once for `COMMANDS.md` |
+| `evidence/.../blender_probe.py`, `blender_probe.json` | **DONE and run in session 2** (exit 0, `BLENDER_PROBE_OK essential=True realtime_render=True`) |
+| `evidence/.../glb_probe.gd`, `glb_probe.json` | **DONE and run in session 2** (exit 0, `GLB_PROBE_OK`); it deleted the temporary `blender_probe_mesh.glb` (`temporary_glb_removed=true`). Running it again needs a fresh run of `blender_probe.py` first |
+| `docs/VISUAL_REFERENCE_MAP.md` | **DONE** (session 1), re-read in session 2 against the pack: complete for acceptance criteria 1 to 4. Four small corrections are still to make (list below) |
+| `docs/ART_ASSET_PLAN.md` | **NOT WRITTEN. Next file to write.** The outline and all facts for it are below |
 | `docs/DEVELOPMENT_STATUS.md` | **Unchanged.** Needs one row in "Phase 00 task log" and the "Last updated" line |
 | `evidence/00-visual-reference-map/COMMANDS.md` | **NOT WRITTEN** (required evidence path) |
 
-Last checks of session 1 (both exit 0):
+Not run in session 2: `tools/dev/import`, `tools/dev/run_tests`, `git status --short -- Fourward_Development_Pack_V5_3`.
+`git status --short` at the start of session 2 showed only the three supervisor ledger files as modified and this
+task's untracked files; nothing in the design pack.
 
-- `git status --short --untracked-files=all`: the three supervisor ledger files as modified (`HANDOVER.md`,
-  `RUN_LOG.jsonl`, `tasks.json`, already modified at session start) and five untracked files, all in scope:
-  the three evidence files above, this handover and `docs/VISUAL_REFERENCE_MAP.md`. No `*.import` or `*.uid`.
-- `git status --short -- Fourward_Development_Pack_V5_3`: no output (pack unmodified).
-- `tools/dev/import` and `tools/dev/run_tests` were **not run** in session 1.
+## Small corrections still to make in `docs/VISUAL_REFERENCE_MAP.md`
 
-## Commands and tool calls of session 1 (for `COMMANDS.md`; re-run the short ones to quote real output)
+1. Entry `page-07.png`: add the sub-line "Good players avoid hazards. Great players turn those hazards into speed."
+2. Entry `page-06.png`: add the label "LIVE GAMEPLAY" and the text "Switch lanes, jump, slide and boost through a
+   vibrant circuit with moving trains and ramps."
+3. Entry `page-05.png`: add the label "METRO MADNESS" above the text at the right.
+4. Entry `03_daylight_railway.png`, field "Owning phase": it says "Market District dressing". `REFERENCES.md`
+   limits this image to lighting, so remove that phrase (the shop awnings and stalls stay in "Shows" only).
 
-1. `ls -la` of the pack, the two reference folders, `docs`, `docs/plans` and the autonomy folders: run twice for
-   orientation. **Do not copy that output** (owner column shows the account name). Re-run as plain `ls`.
-2. `ls development/autonomy/evidence/00-repo-audit development/autonomy/evidence/PLAN-00` (plain listing).
-3. Read tool on each of the 24 PNGs in nine calls (order in `images_inspected.md` section 1).
-4. Read tool on the PDF with `pages: "1-4"`: error `pdftoppm is not installed ...` (full text in
-   `images_inspected.md` section 4).
-5. Read tool on the PDF without `pages`: file read (7.7 MB), 12 pages with text and page images. The tool prints
-   the absolute path: replace the prefix before the repository folder when quoting.
-6. Grep tool on the PDF, pattern `/(BaseFont|FontName)\s*/[A-Za-z0-9+_-]+`, only-matching: 9 lines
-   (`/BaseFont /Helvetica`; `/FontName` and `/BaseFont` for `AAAAAA+Lato-HeavyItalic`, `AAAAAA+Lato-Heavy`,
-   `AAAAAA+Lato-Bold`, `AAAAAA+Lato-Regular`).
-7. Grep tool on the PDF, pattern
-   `/Type\s*/Page\b|/Count\s+\d+|/MediaBox\s*\[[^\]]*\]|^%PDF-\d\.\d|/Producer\s*\([^)]*\)|/Creator\s*\([^)]*\)`,
-   only-matching: `%PDF-1.4`; 12 lines `/MediaBox [ 0 0 960 540 ]`; 12 lines `/Type /Page`; `/Creator (anonymous)`;
-   `/Producer (ReportLab PDF Library - \(opensource\)`; `/Count 12`.
-8. Grep tool on the engine API reference for each API of the script (item list in the table above), and for
-   `FontVariation` (`base_font`, `variation_embolden`, `variation_transform`, `variation_opentype`), `SystemFont`
-   (`font_names`, `font_italic`, `font_weight`, `allow_system_fallback`) and `ThemeDB.fallback_font`: all exist.
-9. `tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd`:
-   exit 0; 24 lines `PNG ...`, 4 lines `CROP ... identical=true`, 27 lines `SAMPLE ...`, one line
-   `FONT {"available":true,"class":"FontFile","font_name":"Open Sans SemiBold","font_style_name":"SemiBold"}` and
-   `REFERENCE_PROBE_OK file=... pngs_loaded=24/24 crops_identical=4/4 samples=27`. No `ERROR` or `WARNING` line.
-10. The two `git status` commands above.
+## Facts established in session 2 (real command output; quote from here in `COMMANDS.md`)
 
-## Facts for `docs/ART_ASSET_PLAN.md` (already established; no image needs to be re-opened)
+1. `tools/dev/ffmpeg -h filter=flite`: prints `Filter flite` / `Synthesize voice from text using libflite.` and
+   `Exiting with exit code 0`. `tools/dev/ffmpeg -f lavfi -i flite=list_voices=true -f null -` lists five voices,
+   `awb`, `kal`, `kal16`, `rms`, `slt`, then `Error processing filtergraph: Immediate exit requested` and
+   `Error opening input file flite=list_voices=true.` (the tool showed no non-zero exit status).
+2. `tools/dev/ffmpeg -h encoder=libvorbis`: `Encoder libvorbis [libvorbis]:`, `Exiting with exit code 0`.
+   `tools/dev/ffmpeg -h filter=aevalsrc`: `Generate an audio signal generated by an expression.`, exit code 0.
+3. `tools/dev/blender --python development/autonomy/evidence/00-visual-reference-map/blender_probe.py`, exit 0:
+   Blender 5.3.0, Python 3.13.13, numpy 2.3.4, `wave` present; `export_scene` operators `fbx`, `gltf`;
+   `import_scene` `fbx`, `gltf`; `wm` operators `alembic_export`, `alembic_import`, `fbx_import`, `obj_export`,
+   `obj_import`, `otio_export`, `otio_import`, `ply_export`, `ply_import`, `spz_import`, `stl_export`,
+   `stl_import`, `usd_export`, `usd_import`; selectable engines `CYCLES`, `BLENDER_EEVEE`, `BLENDER_WORKBENCH`
+   (default `BLENDER_EEVEE`); a skinned, animated mesh (12 vertices, 10 quads, 2 bones) exported to a 4,916-byte
+   `.glb` (1 mesh, 1 skin, 2 joints, 4 nodes, animation `probe_bend`, generator
+   `Khronos glTF Blender I/O v5.3.43`); Cycles ambient-occlusion bake in background mode (red channel 0 before;
+   mean 0.9027, min 0.6941, max 1.0 after); 64x64 still renders with Cycles (6,072 bytes) and with EEVEE
+   (4,075 bytes) in background mode, temporary PNG removed.
+   The **first run exited 1**: the bake step failed with
+   `AttributeError: 'NoneType' object has no attribute 'select_set'` (a script error: iterating the view layer
+   after removing objects); the script was corrected and the second run passed. Record both runs.
+   **The console output contains absolute paths (tool install folder, repository folder): quote only the
+   `BLENDER_PROBE` lines and the line `Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)`, and say that
+   the other lines were left out for that reason.**
+4. `tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/glb_probe.gd`,
+   exit 0: counts `{"animations":1,"materials":0,"meshes":1,"nodes":4,"skeletons":1,"skins":1}`; the engine built
+   `Skeleton3D` (bones `lower`, `upper`), `MeshInstance3D` `ProbeBody` (skin, 1 surface, 20 triangles) and
+   `AnimationPlayer` (`probe_bend`, 0.542 s, 1 track) with `GLTFDocument` at run time. The editor import path
+   (import settings, LOD generation, materials) stays unexercised (`docs/KNOWN_ISSUES.md` KI-014).
+5. Images re-opened in session 2 with the Read tool: `17_live_race.png`, `16_start_grid.png`, `page-07.png`,
+   `page-08.png`, `page-06.png`, `page-05.png`. The pictures on pages 5 and 6 show the whole scene of `16` and
+   `17` (not cropped).
+6. Engine API names checked in session 2 in `.godot/engine_docs` (module classes are under
+   `.godot/engine_docs/modules/<module>/doc_classes/`, the others under `doc/classes/`): `StyleBoxFlat.skew`;
+   `GeometryInstance3D.visibility_range_begin`, `_end`, `_fade_mode`, `lod_bias`; `MultiMesh.use_colors`,
+   `use_custom_data`, `visible_instance_count`, `custom_aabb`; `GPUParticles3D.amount_ratio`, `trail_enabled`;
+   `RibbonTrailMesh`, `TubeTrailMesh`, `CPUParticles3D`, `ParticleProcessMaterial`; `FontVariation.base_font`,
+   `variation_embolden`, `variation_transform`; `ThemeDB.fallback_font`; `FontFile.set_glyph_uv_rect`,
+   `set_texture_image`, `set_glyph_advance`; `ResourceImporterImageFont` (`character_ranges`, `columns`, `rows`);
+   `ResourceImporterScene` (`meshes/generate_lods`, `meshes/create_shadow_meshes`, `meshes/light_baking`,
+   `animation/import`); `ResourceImporterTexture` `svg/scale`; `Environment.fog_enabled`, `glow_enabled`;
+   `Sky.sky_material`, `PanoramaSkyMaterial`, `ShaderMaterial`; `LightmapGI`, `OccluderInstance3D`;
+   `SubViewport.render_target_update_mode`, `Viewport.get_texture`, `Image.save_png`;
+   `CanvasItem.draw_colored_polygon`, `draw_polygon`, `draw_polyline`; `AnimationTree`, `AnimationLibrary`,
+   `Skeleton3D`, `BoneAttachment3D`; `AudioStreamWAV.save_to_wav`, `AudioStreamOggVorbis`,
+   `AudioStreamRandomizer` (`random_pitch`, `random_volume_offset_db`), `AudioStreamInteractive`,
+   `AudioStreamPlayer.max_polyphony`, `AudioBusLayout`, `AudioServer.add_bus`, `set_bus_volume_db`,
+   `set_bus_mute`; `ResourceImporterWAV`, `ResourceImporterOggVorbis`; `GLTFDocument.append_from_buffer`,
+   `generate_scene`; `DirAccess.remove_absolute`; `FileAccess.get_file_as_bytes`.
+7. The pack names no studio: "Studio splash" appears once (MASTER section 4) with no name or mark.
 
-- Fonts: the pitch pages are set in Lato (four weights, subset in the PDF). Lato cannot be downloaded
-  (`docs/KNOWN_ISSUES.md` KI-008) and must not be taken out of the PDF (`docs/ASSET_LICENSES.md` section 5,
-  rule 5). The engine's built-in fallback font is Open Sans SemiBold; the engine's licence data lists "Open Sans
-  font" under OFL-1.1 (`docs/ASSET_LICENSES.md` section 3.2, entry 39). A slanted, emboldened variant can be made
-  with `FontVariation`; an engine font used in the shipped UI needs a row in the licence register (section 3.4
-  there). The wordmark, numerals and icons can be original vector work.
-- Stress-scene reads, each an **estimate from concept art, not a measurement**:
-  - Live race, rear camera (pages 2 and 6, `17_live_race.png`): 4 racers; 1 train of about 3 visible cars; 1
-    overhead bridge with a banner and a second panel, plus 1 smaller banner farther on; 1 flag; 1 ramp; 1 barrier;
-    1 token; about 15 to 25 spectators (right side); about 6 to 10 building fronts per side; about 10 to 12
-    skyline towers in 2 depth layers; 4 boot trails, ground speed streaks.
-  - Start grid (page 5, `16_start_grid.png`): 4 racers; 2 gantries (one distant); 5 start lamps; 2 floodlight
-    towers; 1 train of 2 visible cars; about 45 to 70 spectators in 3 groups (left terrace, left raised platform,
-    right terrace); about 6 to 8 banners and boards; 4 ground glow strips; skyline of about 10 to 14 towers in 2
-    layers; about 4 or 5 blossom trees.
-  - Page 7, PERFECT DODGE panel: 2 trains at once, one on each side. Page 7, POWERSTEP panel: sparks and streaks
-    from one boot.
-  - Page 8 is an elevated view, not the rear camera: 3 trains, about 80 to 120 spectators on balconies; use it
-    only as the upper context for a heavy crowd vista.
-  - Conversion help for the harness: 09 gives a visual residency of roughly 4 to 6 seconds ahead at the speed cap,
-    which is 72 to 108 m at 18 m/s (01).
-- The consumer is task `00-benchmark-harness`: its `representative` preset takes densities from this estimate and
-  `heavy` is twice the scenery density; layers `track, facades, crowd, skyline, train, racers, fx`.
-- Blocked or external items to mark: licensed fonts, licensed music, recorded voices (KI-008); the Blender to
-  Godot pipeline is unproven (KI-014); large-file limits (KI-020). Fallbacks the specification allows: captions
-  and "local placeholder clips" or subtitle-only commentary (07), "playable placeholders" reported separately and
-  gates not labelled passed (08 §7), original audio made with the installed tools.
+## Outline decided for `docs/ART_ASSET_PLAN.md` (section 8 must stay the font section: the map cites it)
+
+1. Rules for every asset: provenance (`docs/ASSET_LICENSES.md` section 5; row before use, template in its
+   section 6); installed tools and what was checked (items 1 to 4 above, with what stays unverified: editor
+   import path KI-014, export templates KI-001); production paths (model: Blender Python script to `.glb` to
+   Godot import; texture: Cycles bake or script; 2D vector: `StyleBoxFlat`, `_draw`, SVG; illustration: render of
+   original 3D scenes in engine or Blender; audio: synthesis by script to WAV, ffmpeg to Ogg Vorbis; effects:
+   engine only); repository limits (25 MB cap KI-020; binary rules exist for `glb`, `blend`, `png`, `wav`, `ogg`;
+   scopes cannot start with `tools/`, so the technical plan must say where generator scripts live); budget
+   classes (09 tiers A/B/C; 09 lists racers in tier A; capped effects; UI; audio). **No triangle, draw-call or
+   memory numbers: 09 requires them to be measured.**
+2. The four athletes and their power boots: tier A (racers), phase 07; MASTER section 5 table; one boot platform
+   with four colourways (07); portraits rendered from the models; captures A01 to A06; quality risk with the
+   fallback of 08 section 7 (placeholders kept, gate not labelled passed).
+3. Rig and animation set: shared rig; list of MASTER section 5 (idle, run, sprint, lane changes, jump, falling,
+   landing, slide, Powerstep lean/skid, trick, grind, stumble, crash/recover, selection, victory, defeat) plus
+   unique idles, gestures, victory poses, boot-service idles (07), start crouch (page 5); phase 07; temporary rig
+   in 01 and 02.
+4. Environment tiers A/B/C for each of the seven districts (segments of 03: S01 to S04, U01 to U06, M01 to M04,
+   R01 to R04, I01 to I05, N01 to N03, F01 and F02), one shared kit, plus the presentation sets (paddock garage,
+   pit area, podium); techniques of 09 with the engine classes of item 6; phase 08 (greybox in 01, 03, 04).
+   No picture shows the Market District (MASTER section 8 text and 03 only).
+5. Hazards and trains: tier A; hazard trains are authoritative, decorative trains are tier B or C (03, 09);
+   tokens and pickups; greybox 01, 03, 04; final art 08.
+6. Props, crowd and sponsor assets: tier B and C; crowd as chunked `MultiMesh` figures and cards (09), no AI;
+   original league mark and fictional sponsors (07; map section 5 row 18); phase 08 (paddock props, trophy: 09).
+   Clearance of invented names against real trademarks cannot be checked offline: unverified, owner check.
+7. VFX: capped effects class; list from MASTER sections 10 and 13, 01 (blue, purple, gold spark tiers), 07, 08
+   section 6; module effects only as readable ability cues, no module meshes on the boots (09 foundation-first;
+   backlog); phases 02 (first feedback), 07 (animation), 09 (final), 10; captures V01, V02.
+8. UI theme, fonts and icons: `Theme` and custom `Control` components; palette of 08 section 3; fonts: the pitch
+   uses Lato (blocked: KI-008; never taken from the PDF); available: the engine fallback font Open Sans SemiBold
+   (OFL-1.1 in the engine's licence data; needs a licence-register row; export-template content unverified,
+   KI-001); display type through `FontVariation` and original numerals or wordmark as vector work; 08 section 1
+   calls font choices working defaults and 13 section 1 delegates typography within the style; icons, emblems,
+   wordmark, commentator portraits, application icon (KI-018); phases 01 and 02 (skeleton), 09 (final), 10.
+9. Module card art: at least 25 cards (first pool 12 to 15), art only for implemented cards; rendered from
+   original 3D scenes with the game's own shading; no baked text; placeholders in 06, final in 09; captures C09
+   to C11.
+10. Audio, music and commentary voices: SFX list of MASTER section 13 by script synthesis; music original by
+    script or blocked if licensed (KI-008); commentary: recorded voices blocked/external, fallback captions and
+    "local placeholder clips" (07); the ffmpeg build has the offline `flite` filter with five voices, usable for
+    labelled placeholder clips only, and only after its licence is recorded (unverified offline; whether it is an
+    "approved licensed tool" for a final library is the owner's decision); character reactions "where available"
+    (MASTER section 13); bus layout; SFX first cues 02, commentary system 09, audio and music 10.
+11. Blocked or external items with the permitted fallback (licensed fonts, licensed music, recorded voices,
+    third-party packs and generation services, studio identity for the studio splash, trademark clearance,
+    export-template content, editor import path, large files, unlocked desktop).
+12. Assets by phase (summary table).
+13. **Last section: "Stress-scene composition estimate"**, labelled as an estimate from concept art, not a
+    measurement; one number or range per row with its page; a mapping to the harness layers
+    `track, facades, crowd, skyline, train, racers, fx`; suggested `representative` values are the upper end of
+    each page 6 range; crowd multipliers: about 3 reaches the start grid of page 5, about 5 the balconies of
+    page 8. Keep numbers from the specifications (18 m/s, 4 to 6 seconds) out of this section or cite them
+    elsewhere, so that every number in it cites a page.
+
+## Stress-scene reads (estimates from concept art, read in both sessions)
+
+- Live race (pages 2 and 6; `17_live_race.png`): 4 racers; 1 train, 2 to 3 cars; 1 overhead bridge with a banner
+  and a second panel, 1 smaller banner farther on; about 4 to 6 banner or flag surfaces in all; 1 flag; 1 ramp;
+  1 barrier; 1 token; 4 to 5 lanes can be told apart; about 15 to 25 spectators in 2 groups (ground level at the
+  right, overhead walkway); about 6 to 10 building fronts per side; about 10 to 12 skyline towers in 2 layers;
+  about 8 to 10 tree crowns; 4 boot trails and ground streaks; 4 HUD panel groups.
+- Start grid (page 5; `16_start_grid.png`): 4 racers; 2 gantries (one distant); 5 lamps; 2 floodlight towers;
+  1 train, 2 to 3 cars; about 40 to 70 spectators in 3 groups; about 6 to 8 banners and boards; 4 glow strips;
+  4 lanes drawn; about 10 to 14 skyline towers in 2 layers; about 4 to 6 blossom trees.
+- Page 7: 2 trains at once (PERFECT DODGE panel); sparks and streaks from one boot (POWERSTEP panel).
+- Page 8 (elevated view, not the rear camera): 3 trains; about 80 to 120 spectators on balconies.
 
 ## Privacy rules
 
 - `ls -la` prints the account name in the owner column: never copy that output. Use plain `ls`.
-- The Read tool prints the absolute path of the PDF: replace the prefix before the repository folder when quoting.
+- Tool output with absolute paths (Read tool on the PDF, Blender console) is quoted without those lines or with
+  the prefix before the repository folder replaced.
 - No remote address, install path, profile path, e-mail address, run id or environment variable in any file.
 
 ## Exact next action
 
-1. Write `docs/ART_ASSET_PLAN.md`: one section per asset category (1 rules and scope; 2 athletes and power boots;
-   3 rig and animation set; 4 environment tiers A/B/C for each of the seven districts; 5 hazards and trains;
-   6 props, crowd and sponsor assets; 7 VFX; **8 UI theme, fonts and icons**; 9 module card art; 10 audio, music
-   and commentary voices; 11 blocked or external items with the permitted fallback), each with 09 tier or budget
-   class, production approach with Godot 4.8, Blender through `tools/dev/blender` and ffmpeg only, owning phase,
-   and the provenance rule (original or licensed only; row in `docs/ASSET_LICENSES.md` before use). The **last
-   section** is "Stress-scene composition estimate": a table in which every number names its page, labelled as an
-   estimate from concept art. Propose no change of art direction, scope or criteria; plan nothing from
-   `10_FUTURE_BACKLOG.md`. If the font section gets another number, correct the two citations of "section 8" in
-   `docs/VISUAL_REFERENCE_MAP.md` (sections 6.1 and 7).
-2. Re-read `docs/VISUAL_REFERENCE_MAP.md` once against the acceptance criteria.
+1. Write `docs/ART_ASSET_PLAN.md` from the outline above (the last section is the stress-scene estimate).
+2. Make the four small corrections to `docs/VISUAL_REFERENCE_MAP.md`.
 3. Add the row to the "Phase 00 task log" of `docs/DEVELOPMENT_STATUS.md` and update its "Last updated" line.
-4. Write `evidence/00-visual-reference-map/COMMANDS.md` from real outputs: re-run plain `ls` of
-   `Fourward_Development_Pack_V5_3/references` and `.../references/approved_pitch`, the probe (item 9), and then
-   `tools/dev/import`, `tools/dev/run_tests`, `git status --short -- Fourward_Development_Pack_V5_3` and
-   `git status --short --untracked-files=all`. Describe the Read and Grep tool calls (items 3 to 8).
-5. Run a privacy search over the files this task wrote, update this handover, return the structured result.
+4. Write `evidence/00-visual-reference-map/COMMANDS.md` from real outputs: plain `ls` of
+   `Fourward_Development_Pack_V5_3/references` and `.../references/approved_pitch`, the reference probe, the
+   session-2 facts above, `tools/dev/import`, `tools/dev/run_tests`,
+   `git status --short -- Fourward_Development_Pack_V5_3`, `git status --short --untracked-files=all`; describe
+   the Read and Grep tool calls of session 1 (its handover list is in `images_inspected.md` sections 1 and 4).
+   Add the session-2 section to `images_inspected.md`.
+5. Privacy search over every file this task wrote (including `blender_probe.json` and `glb_probe.json`), final
+   handover, structured result.

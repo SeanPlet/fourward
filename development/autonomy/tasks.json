@@ -1559,7 +1559,7 @@
       "root": "00-visual-reference-map",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -1575,6 +1575,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T20:10:19Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/00-visual-reference-map.md, then (1) write docs/ART_ASSET_PLAN.md with the font plan in section 8 and the final section 'Stress-scene composition est"
+        },
+        {
+          "at": "2026-12-18T20:10:20Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -1582,10 +1594,107 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/00-visual-reference-map/images_inspected.md",
+        "development/autonomy/evidence/00-visual-reference-map/reference_probe.gd",
+        "development/autonomy/evidence/00-visual-reference-map/reference_probe.json",
+        "development/autonomy/handovers/00-visual-reference-map.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
       "id": "00-visual-reference-map",
       "phase": "00",
-      "lineage_started_at": "2026-12-18T19:48:28Z"
+      "lineage_started_at": "2026-12-18T19:48:28Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped at the supervisor's wrap-up message (context 82 %). Done: all 24 reference PNGs were opened with the Read tool and recorded in images_inspected.md; the PDF check is complete (the Read tool failed with a page range because pdftoppm is not installed, but opened the whole PDF without a page range: 12 pages, each matching its page PNG; a text search found exactly 12 page objects, /Count 12, 960x540 pt pages and the Lato font family); a small evidence script measured the references (pages 1200x675; scene images 14 to 17 are pixel-identical regions of sheet 13; the four accent colours of the pages equal the 08 section 3 values exactly; engine fallback font is Open Sans SemiBold); docs/VISUAL_REFERENCE_MAP.md is written in full (24 entries, the 13-screen table, the 5-area matrix, the capture catalogue with the minimum lists of 08 section 7 and 13 section 3 quoted, capture conventions, 21 illustrative elements with their overriding clauses, measured data). NOT done: docs/ART_ASSET_PLAN.md (including the 'Stress-scene composition estimate'), the row in docs/DEVELOPMENT_STATUS.md, and the required evidence file COMMANDS.md. tools/dev/import and tools/dev/run_tests were not run in this session. The handover lists every finding the remaining documents need, so no image has to be re-opened.",
+        "tests": [
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd",
+            "result": "pass",
+            "evidence": "Exit 0. Last line: REFERENCE_PROBE_OK file=res://development/autonomy/evidence/00-visual-reference-map/reference_probe.json pngs_loaded=24/24 crops_identical=4/4 samples=27. No ERROR or WARNING line. Output not yet copied into COMMANDS.md (file not written)."
+          },
+          {
+            "command": "git status --short -- Fourward_Development_Pack_V5_3",
+            "result": "pass",
+            "evidence": "No output, exit 0: the design pack is unmodified."
+          },
+          {
+            "command": "git status --short --untracked-files=all",
+            "result": "pass",
+            "evidence": "Modified: development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json (supervisor ledger files, already modified at session start). Untracked: the three evidence files, the task handover and docs/VISUAL_REFERENCE_MAP.md. No *.import or *.uid file."
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1 (stopped at the wrap-up message). The files written are under docs/ and development/, which both contain .gdignore."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "docs/VISUAL_REFERENCE_MAP.md has one entry for each of the 24 reference PNGs with status, description, 08 section 4 screens, owning phase and required captures",
+            "status": "pass",
+            "evidence": "Section 2 has 24 entries (12 pages, 5 scene images, 7 historical images), each with the five fields. Written in this session; not yet re-read."
+          },
+          {
+            "criterion": "Each of the 13 screen rows and each of the 5 matrix areas is mapped to references and captures; the minimum screenshot lists of 08 section 7 and 13 section 3 are reproduced without omission",
+            "status": "pass",
+            "evidence": "Sections 3.1 (13 rows), 3.2 (5 areas) and 3.3 (both lists quoted verbatim and mapped to C01 to C15). Not yet re-read."
+          },
+          {
+            "criterion": "Capture-setup conventions are defined (1920x1080, 1280x720, ultrawide check; fixed camera, FOV, seed, game state; naming; storage; side-by-side at matched aspect ratio; record of scene, commit, seed, settings, command)",
+            "status": "pass",
+            "evidence": "Section 4.1 to 4.7. The ultrawide window size is marked unverified on the reference display."
+          },
+          {
+            "criterion": "Illustrative elements are listed, each with the overriding specification clause (at least LAP labels, example numbers and standings, implied fixed race count, illustrative glow and speed)",
+            "status": "pass",
+            "evidence": "Section 5, 21 rows; rows 1, 2, 4, 5 and 6 cover the four required items."
+          },
+          {
+            "criterion": "docs/ART_ASSET_PLAN.md covers every asset category with 09 tier, production approach, owning phase and provenance rule; blocked or external assets are marked with the permitted fallback",
+            "status": "fail",
+            "evidence": "File not written yet."
+          },
+          {
+            "criterion": "docs/ART_ASSET_PLAN.md ends with a 'Stress-scene composition estimate' in which every number cites its pitch page and which is labelled as an estimate from concept art",
+            "status": "fail",
+            "evidence": "File not written yet. The page-cited numbers are recorded in the handover."
+          },
+          {
+            "criterion": "images_inspected.md lists all 24 PNGs as opened, each with at least one factual observation, and records the result of the PDF check",
+            "status": "pass",
+            "evidence": "development/autonomy/evidence/00-visual-reference-map/images_inspected.md sections 2 to 4."
+          },
+          {
+            "criterion": "The design pack is unmodified (logged); no change of art direction, scope or criteria; no future-backlog item planned; docs/DEVELOPMENT_STATUS.md has this task's row",
+            "status": "fail",
+            "evidence": "git status --short -- Fourward_Development_Pack_V5_3 printed nothing, but it is not yet logged in COMMANDS.md, and the status row has not been added."
+          },
+          {
+            "criterion": "Every evidence path listed for the task exists",
+            "status": "fail",
+            "evidence": "images_inspected.md exists; COMMANDS.md does not exist yet."
+          }
+        ],
+        "next_action": "Fresh session: read development/autonomy/handovers/00-visual-reference-map.md, then (1) write docs/ART_ASSET_PLAN.md with the font plan in section 8 and the final section 'Stress-scene composition estimate' from the numbers in the handover; (2) re-read docs/VISUAL_REFERENCE_MAP.md once against the acceptance criteria; (3) add the task row to the 'Phase 00 task log' of docs/DEVELOPMENT_STATUS.md; (4) write evidence/00-visual-reference-map/COMMANDS.md from re-run commands (plain ls of the reference folders, the probe, tools/dev/import, tools/dev/run_tests, both git status forms) and a description of the Read and Grep tool calls; (5) privacy search, handover update, structured result.",
+        "commit_message": "docs(visual): add visual reference map and reference inspection evidence",
+        "evidence": [
+          "development/autonomy/evidence/00-visual-reference-map/images_inspected.md (exists: 24 PNGs with observations, PDF check, measured facts)",
+          "development/autonomy/evidence/00-visual-reference-map/reference_probe.gd and reference_probe.json (exist: measurement script and its output)",
+          "development/autonomy/evidence/00-visual-reference-map/COMMANDS.md (MISSING: required evidence path, to be written by the next session)",
+          "docs/VISUAL_REFERENCE_MAP.md (exists, complete draft, not yet re-read)",
+          "docs/ART_ASSET_PLAN.md (MISSING)",
+          "development/autonomy/handovers/00-visual-reference-map.md (state, findings, command list and exact next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

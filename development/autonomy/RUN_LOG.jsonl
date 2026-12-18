@@ -13,3 +13,6 @@
 {"at": "2026-12-18T13:33:32Z", "event": "usage_wait", "task": "PLAN-00", "until": "2026-12-18T14:35:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-18T13:33:33Z", "event": "wip_commit", "sha": "93d698faa0120911316ebb4c8f8902b2ccf5ed3a", "reason": "usage wait during PLAN-00", "files": 22}
 {"at": "2026-12-18T13:33:36Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "93d698faa0120911316ebb4c8f8902b2ccf5ed3a"}
+{"at": "2026-12-18T13:33:37Z", "event": "wip_commit", "sha": "c7cdbe156d6c414cf3b3ad4fdabe3279b27535a1", "reason": "before waiting", "files": 22}
+{"at": "2026-12-18T13:33:40Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "c7cdbe156d6c414cf3b3ad4fdabe3279b27535a1"}
+{"at": "2026-12-18T13:33:40Z", "event": "wait", "until": "2026-12-18T14:35:00Z", "reason": "usage reset"}

@@ -74,8 +74,8 @@ Paths in the table are relative to `Fourward_Development_Pack_V5_3/references/`.
 | File | Bytes | Blob id (first 12) | Role | Origin | Licence | Ships | Status |
 |---|---:|---|---|---|---|---|---|
 | `approved_pitch/Fourward_Visual_Sales_Pitch.pdf` | 8,070,139 | `b3c06cc57063` | Approved primary reference, 12 pages | Owner, design pack | Not documented | No | unverified |
-| `approved_pitch/page-01.png` | 968,697 | `bdf94e9d654a` | Pitch page 1: logo, athlete silhouettes, premise | Owner, design pack | Not documented | No | unverified |
-| `approved_pitch/page-02.png` | 625,087 | `fe01ed0d1f05` | Pitch page 2: gameplay composition | Owner, design pack | Not documented | No | unverified |
+| `approved_pitch/page-01.png` | 968,697 | `bdf94e9d654a` | Pitch pages 1 and 2 (one entry in `REFERENCES.md`): logo, athlete silhouettes, sporting premise, gameplay composition | Owner, design pack | Not documented | No | unverified |
+| `approved_pitch/page-02.png` | 625,087 | `fe01ed0d1f05` | Pitch pages 1 and 2 (same entry) | Owner, design pack | Not documented | No | unverified |
 | `approved_pitch/page-03.png` | 676,006 | `1109c2c159fe` | Pitch page 3: paddock menu | Owner, design pack | Not documented | No | unverified |
 | `approved_pitch/page-04.png` | 567,820 | `8428b0ca353a` | Pitch page 4: athlete selection | Owner, design pack | Not documented | No | unverified |
 | `approved_pitch/page-05.png` | 730,841 | `acd10ca797fc` | Pitch page 5: start grid | Owner, design pack | Not documented | No | unverified |

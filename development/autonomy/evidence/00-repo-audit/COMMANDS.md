@@ -1,8 +1,10 @@
 # 00-repo-audit: commands and outcomes
 
-Task `00-repo-audit`, session 1, 2026-12-18. Repository HEAD `324716bb2ca6ed1ff8e81e2d3da701077bce6a1a` on
-`dev/fourward-autonomy`. Every command was run from the repository root, one per Bash call. The Bash tool reports a
-non-zero exit status when there is one; it reported none in this session, so **every command below exited 0**.
+Task `00-repo-audit`, sessions 1 to 3, 2026-12-18. Repository HEAD `324716bb2ca6ed1ff8e81e2d3da701077bce6a1a` on
+`dev/fourward-autonomy` in all three sessions. Every command was run from the repository root, one per Bash call.
+Sections 1 to 6 and 8 were written by session 1. Section 7 was written by session 3 from commands that session 3
+ran itself. The Bash tool reports a non-zero exit status when there is one. Session 1 recorded that it reported
+none, and it reported none in session 3, so **every command below exited 0**.
 
 How to read this file:
 
@@ -516,9 +518,490 @@ Read tool: `.gitignore`, `.gitattributes`, `.editorconfig`, `project.godot`, `ic
 `12` and `REFERENCES.md`. `ls -la` of the repository root was also run for orientation (output not reproduced, see
 the top of this file); it showed the same top-level entries as the listings above plus `.git` and `.godot`.
 
-## 7. Final checks
+## 7. Sessions 2 and 3: licence inventory, cross-checks and final checks
 
-See the end of this file (appended after the documents were written).
+Session 2 wrote `docs/ASSET_LICENSES.md` and `docs/KNOWN_ISSUES.md` and updated `docs/DEVELOPMENT_STATUS.md`. It
+was stopped by a usage limit before it could log its commands; its handover lists them without their outputs.
+Session 3 ran each of those commands again. **Every output in this section is a session-3 output.**
+
+### 7.1 State at the start of session 3
+
+`git status --short --untracked-files=all`
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/.gdignore
+?? development/autonomy/evidence/00-repo-audit/COMMANDS.md
+?? development/autonomy/evidence/00-repo-audit/engine_audit.gd
+?? development/autonomy/evidence/00-repo-audit/engine_audit.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json
+?? development/autonomy/handovers/00-repo-audit.md
+?? docs/.gdignore
+?? docs/ASSET_LICENSES.md
+?? docs/KNOWN_ISSUES.md
+?? docs/REPOSITORY_AUDIT.md
+```
+
+No `*.import` or `*.uid` path. The first three modified files are the supervisor's own ledger files.
+
+`ls -g -o --time-style=full-iso development/autonomy/evidence/00-repo-audit/engine_audit.gd development/autonomy/evidence/00-repo-audit/engine_audit.json`
+(`-g -o` leave out the owner and group columns)
+
+```
+-rw-r--r-- 1 24824 2026-12-18 17:05:54.790748500 +0200 development/autonomy/evidence/00-repo-audit/engine_audit.gd
+-rw-r--r-- 1 52443 2026-12-18 17:05:58.753283000 +0200 development/autonomy/evidence/00-repo-audit/engine_audit.json
+```
+
+The stored result was written four seconds after the last change of the script, and its time is the
+`audit.generated_utc` value `2026-12-18T15:05:58` (UTC). The stored `engine_audit.json` is therefore the output of
+the stored `engine_audit.gd`. Neither file was changed in session 2 or 3, and the script was not run again.
+
+`ls -s development/.gdignore docs/.gdignore Fourward_Development_Pack_V5_3/.gdignore`
+
+```
+0 Fourward_Development_Pack_V5_3/.gdignore
+0 development/.gdignore
+0 docs/.gdignore
+```
+
+All three marker files are empty.
+
+### 7.2 Asset and licence inventory
+
+`git ls-files -- "*.png" "*.jpg" "*.jpeg" "*.webp" "*.svg" "*.pdf" "*.ttf" "*.otf" "*.woff" "*.woff2" "*.wav" "*.ogg" "*.mp3" "*.flac" "*.glb" "*.gltf" "*.bin" "*.fbx" "*.blend" "*.tscn" "*.scn" "*.tres" "*.res" "*.gdshader" "*.mp4" "*.ogv" "*.zip" "*.exe" "*.dll" "*.pck" "*.ico" "*.exr" "*.hdr"`
+(33 file-name patterns)
+
+```
+Fourward_Development_Pack_V5_3/references/01_player_perspective.png
+Fourward_Development_Pack_V5_3/references/02_approved_visual_style_legacy.png
+Fourward_Development_Pack_V5_3/references/03_daylight_railway.png
+Fourward_Development_Pack_V5_3/references/04_neon_environment_legacy.png
+Fourward_Development_Pack_V5_3/references/05_athlete_style_comparison.png
+Fourward_Development_Pack_V5_3/references/06_athlete_style_comparison_alt.png
+Fourward_Development_Pack_V5_3/references/07_athlete_style_comparison_alt.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/13_streetwear_game_flow.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/14_paddock.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/15_athlete_selection.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/16_start_grid.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/Fourward_Visual_Sales_Pitch.pdf
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-01.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-03.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-04.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-05.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-07.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-08.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-09.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-10.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-11.png
+Fourward_Development_Pack_V5_3/references/approved_pitch/page-12.png
+development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.png
+development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_mobile_windowed.png
+development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.png
+development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.png
+development/autonomy/evidence/PLAN-00/probe_scene.tscn
+development/autonomy/evidence/PLAN-00/probe_scene_1080p.png
+icon.svg
+```
+
+32 files: 24 PNG and the PDF in the design pack, five PNG and one scene of the planning task, and `icon.svg`.
+There is no font, audio file, model, shader, archive or executable.
+
+`git ls-files -- "*LICENSE*" "*LICENCE*" "*COPYING*" "*NOTICE*" "*COPYRIGHT*" "*license*" "*licence*" "*copying*" "*notice*" "*copyright*"`
+
+```
+```
+
+**No output** (the tool reported "completed with no output"), exit 0: no licence or notice file is tracked.
+
+File counts. `4b825dc642cb6eb9a060e54bf8d69288fbee4904` is Git's empty tree, so each command counts the files
+tracked at HEAD under the given path.
+
+`git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD`
+
+```
+ 128 files changed, 14026 insertions(+)
+```
+
+`git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD -- tools`
+
+```
+ 37 files changed, 6730 insertions(+)
+```
+
+`git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD -- development`
+
+```
+ 35 files changed, 5512 insertions(+)
+```
+
+`git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD -- Fourward_Development_Pack_V5_3`
+
+```
+ 44 files changed, 1060 insertions(+)
+```
+
+`git diff --shortstat 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD -- . ":(exclude)Fourward_Development_Pack_V5_3" ":(exclude)tools" ":(exclude)development"`
+
+```
+ 12 files changed, 724 insertions(+)
+```
+
+128 = 37 + 35 + 44 + 12. This confirms the counts that section 5 made by hand.
+
+`ls Fourward_Development_Pack_V5_3`
+
+```
+01_FLOW_AND_MOVEMENT.md
+02_UPGRADE_CATALOG.md
+03_METRO_MADNESS.md
+04_MULTIPLAYER_AND_MATCH_FLOW.md
+05_IMPLEMENTATION_PHASES.md
+06_BALANCE_AND_PLAYTEST.md
+07_SPORTS_WORLD_AND_BROADCAST.md
+08_APPROVED_ART_AND_UI.md
+09_PERFORMANCE_AND_ENVIRONMENT.md
+10_FUTURE_BACKLOG.md
+11_AUTONOMOUS_DEVELOPMENT.md
+12_GIT_BACKUP_AND_COMMITS.md
+13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md
+CHANGELOG.md
+CLAUDE_KICKOFF.md
+MASTER_PROMPT.md
+README.md
+REFERENCES.md
+references
+```
+
+18 documents; with the `.gdignore` marker, the 24 PNG and the PDF that makes the 44 tracked files of the pack.
+
+`git ls-tree -r -l HEAD -- development/autonomy/evidence/PLAN-00 icon.svg`
+
+```
+100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391       0	development/autonomy/evidence/PLAN-00/.gdignore
+100644 blob 18a015e3a793f9d21c50436c6982cc09c295c025   10058	development/autonomy/evidence/PLAN-00/COMMANDS.md
+100644 blob 96c54c6b733f39baea387053889e567bcf4e2f0d   73935	development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md
+100644 blob 99fdd11d2e320c6116f70a8a2d8b9344fa38e87a   10101	development/autonomy/evidence/PLAN-00/probe_engine.gd
+100644 blob 0b9b86286b176c4d6e910a2f02ce9bc9489dbd3b    2629	development/autonomy/evidence/PLAN-00/probe_headless.json
+100644 blob 1cd3926fc73ccfa60974b92dcba42d81099c5334    2648	development/autonomy/evidence/PLAN-00/probe_headless_gdignored.json
+100644 blob e9fcf6db3df82eabf8a304c577d4064e28efb51f    3485	development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.json
+100644 blob ad41aa409550d9ce9c97b76639419229d7670e57   43209	development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.png
+100644 blob 19438ac0c6bf2ba9da9bf917c266ee22bfbc6820    3457	development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_mobile_windowed.json
+100644 blob e47f6acfc07e80d54e118fccd2c34e76900a92f6   67032	development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_mobile_windowed.png
+100644 blob 46cb9354ddb875a3366c9ad3f328966495a216e4    3506	development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.json
+100644 blob fbc8645f0c484dbcc62263b4bef7d00c519a74df   23316	development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.png
+100644 blob dc782b0b2ab9105ab214121bc8cddfb5cc634a02    3479	development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.json
+100644 blob d23c7dbca953f5ad468b8d4171cddc1dea9fb267   43201	development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.png
+100644 blob 7a3228782cde21f7b88e8accaf06c778adfe32d8    2174	development/autonomy/evidence/PLAN-00/probe_scene.gd
+100644 blob 26868ec4b5ac51df82ca647958251ba20dcd5274     941	development/autonomy/evidence/PLAN-00/probe_scene.tscn
+100644 blob 5f9618828db0f7d0b2c352e96ee335295ab956c2   41385	development/autonomy/evidence/PLAN-00/probe_scene_1080p.png
+100644 blob c6bbb7d820dd72528b71ac28bab9f45ec7613e6d     995	icon.svg
+```
+
+`git log --oneline --diff-filter=A -- Fourward_Development_Pack_V5_3/references`
+
+```
+4cb7009 chore(autonomy): add supervisor, task ledger and design pack
+```
+
+`git log --oneline --diff-filter=A -- icon.svg development/autonomy/evidence/PLAN-00`
+
+```
+324716b docs(plan): plan phase 00 repository audit
+d8ccdcf first commit
+```
+
+Grep tool: file `.gitattributes`, pattern `lfs`, case-insensitive.
+
+```
+No matches found
+```
+
+No path is routed through Git LFS.
+
+Read tool: the five PNG files of `development/autonomy/evidence/PLAN-00/` were opened in session 3 (session 2 had
+opened them too). The four `probe_rendered_*_windowed.png` files show the same scene: a red box on a pale plane
+under a flat blue sky. `probe_scene_1080p.png` shows one line of white text on a dark background,
+"PLAN-00 PROBE SCENE (evidence only)". None shows third-party artwork, a desktop or any personal data.
+
+### 7.3 The earlier status text and the mission state
+
+`git show HEAD:docs/DEVELOPMENT_STATUS.md` (the file as the setup session committed it, blob `a37563b4`; this is
+the text that `docs/DEVELOPMENT_STATUS.md` now corrects)
+
+```
+# Fourward development status
+
+_Last updated: 2026-12-18 (Phase 00-A, written by the setup session)._
+
+## Summary
+
+| Area | Status |
+|---|---|
+| Phase 00-A: autonomy supervisor and backup | Built and tested:<br>- mock suite 81/81;<br>- real F/O/S/H smoke COMPLETE;<br>- real GitHub push and restore PASS.<br>Evidence: `development/autonomy/evidence/00A-supervisor/`. **Not armed.** Waiting for the owner's preflight and approval. |
+| Phases 00–10 (game) | Not started. |
+| Game content in the repository | The original Godot 4.8 project only: `project.godot` (Forward+, Jolt Physics, D3D12), `icon.svg`, `new_script.gd`. No gameplay yet. |
+
+## Verified environment (2026-12-18)
+
+- **Engine:** Godot `4.8.stable.steam.6b1d9928d` (Steam).
+  - Export templates are **not installed**.
+  - Steam auto-update is **on**; the owner preflight changes this.
+- **Tools:**
+  - Blender 5.3
+  - ffmpeg 9.0
+  - Git 2.49 with LFS
+  - Python 3.11 (uv)
+  - Claude Code 2.1.352
+- **Reference PC:** Windows 10 Home 19045, i7-8700K, RTX 3080 Ti.
+- **Not available here:** lower-spec hardware, Steam multiplayer with real accounts, human playtesters. These are
+  external criteria. They are reported as unverified and never claimed as done.
+
+## Known risks
+
+- **Subscription usage limits** set the pace of development. The mission ends at **2027-01-03 23:59 SAST**
+  whether or not all phases are done.
+- **Visual capture** needs an unlocked desktop session.
+
+See `development/autonomy/DECISIONS.md` and `development/autonomy/PREFLIGHT.md`.
+```
+
+`git log -6 --format="%h %cI %s"`
+
+```
+324716b 2026-12-18T16:57:09+02:00 docs(plan): plan phase 00 repository audit
+6d8731e 2026-12-18T14:49:15+02:00 docs(autonomy): record owner approval of scope, billing and end date
+d064221 2026-12-18T14:18:35+02:00 docs(autonomy): record phase 00-A supervisor and backup evidence
+2d47242 2026-12-18T14:17:05+02:00 fix(autonomy): harden worker prompts and editor check after real smoke
+4cb7009 2026-12-18T13:46:29+02:00 chore(autonomy): add supervisor, task ledger and design pack
+d8ccdcf 2026-12-18T11:44:08+02:00 first commit
+```
+
+Mission state, read from the supervisor's files (read-only for workers) with the Grep and Read tools:
+
+- `development/autonomy/RUN_LOG.jsonl`, line 1: `"at": "2026-12-18T12:56:19Z", "event": "supervisor_start"` with
+  `"expiry": "2027-01-03T21:59:00Z"`. The line also holds a run identifier, which is not reproduced here. 12:56 UTC
+  is 14:56 SAST, seven minutes after commit `6d8731e` recorded the owner's approval.
+- The same file, lines 25 and 26:
+
+```
+{"at": "2026-12-18T14:57:09Z", "event": "plan_applied", "plan": "PLAN-00", "tasks": ["00-repo-audit", "00-visual-reference-map", "00-technical-plan", "00-executable-baseline", "00-benchmark-harness", "00-renderer-selection", "00-performance-baseline", "00-status-docs"]}
+{"at": "2026-12-18T14:57:09Z", "event": "green_commit", "task": "PLAN-00", "sha": "324716bb2ca6ed1ff8e81e2d3da701077bce6a1a", "files": 24, "message": "docs(plan): plan phase 00 repository audit"}
+```
+
+- The same file has two `usage_wait` events (13:33:32Z for `PLAN-00`, 15:30:11Z for this task), each followed by a
+  `wait` event with the reason "usage reset".
+- `development/autonomy/tasks.json`, pattern `^      "status": "[A-Z_]+"`: 31 matching lines. Line 36 is `PASSED`
+  (`PLAN-00`, with `"commit": "324716bb2ca6ed1ff8e81e2d3da701077bce6a1a"`), line 1315 is `RUNNING` (`00-repo-audit`,
+  `"sessions": 3`), 28 lines are `PENDING` (the other seven Phase 00 tasks and the plan and gate tasks of the
+  phases), and line 1997 is `OPEN` (the entry of phase `00`, `"started_at": "2026-12-18T12:56:21Z"`).
+- `development/autonomy/tasks.json`, pattern `"external_criteria": \[$`: five tasks list external criteria. Lines
+  182, 297 and 1015: lower-spec reference hardware. Line 702: real Steam accounts. Line 1228: Steam status, human
+  playtest and lower-spec hardware.
+- `development/autonomy/HANDOVER.md`, line 3, as it read in session 3 (the supervisor rewrites this file):
+
+```
+Updated: 2026-12-18 17:30:14 SAST  |  mission: WAITING_USAGE  (usage limit; 00-repo-audit resumes 2026-12-18 21:35:00 SAST)
+```
+
+### 7.4 Reference and specification checks
+
+Grep tool: file `.godot/engine_docs/doc/classes/ProjectSettings.xml`, one pattern with the 19 setting names used in
+`docs/REPOSITORY_AUDIT.md` section 5. 18 names matched; `application/config/features` is not in the reference. In
+every case the next line is `</member>`: the reference has no description text. The matching lines, with their line
+numbers:
+
+```
+179:		<member name="application/config/icon" type="String" setter="" getter="" default="&quot;&quot;">
+183:		<member name="application/config/name" type="String" setter="" getter="" default="&quot;&quot;">
+195:		<member name="application/config/version" type="String" setter="" getter="" default="&quot;&quot;">
+221:		<member name="application/run/main_scene" type="String" setter="" getter="" default="&quot;&quot;">
+223:		<member name="application/run/max_fps" type="int" setter="" getter="" default="0">
+615:		<member name="display/window/size/viewport_height" type="int" setter="" getter="" default="648">
+617:		<member name="display/window/size/viewport_width" type="int" setter="" getter="" default="1152">
+623:		<member name="display/window/stretch/aspect" type="String" setter="" getter="" default="&quot;keep&quot;">
+625:		<member name="display/window/stretch/mode" type="String" setter="" getter="" default="&quot;disabled&quot;">
+633:		<member name="display/window/vsync/vsync_mode" type="int" setter="" getter="" default="1">
+701:		<member name="gui/common/auto_focus_strategy" type="int" setter="" getter="" default="0">
+941:		<member name="input_devices/joypads/ignore_joypad_on_unfocused_application" type="bool" setter="" getter="" default="false">
+1517:		<member name="physics/3d/physics_engine" type="String" setter="" getter="" default="&quot;DEFAULT&quot;">
+1547:		<member name="physics/common/physics_ticks_per_second" type="int" setter="" getter="" default="60">
+1629:		<member name="rendering/anti_aliasing/quality/msaa_3d" type="int" setter="" getter="" default="0">
+1789:		<member name="rendering/lights_and_shadows/multi_bounce_occlusion/enabled" type="bool" setter="" getter="" default="false">
+1861:		<member name="rendering/renderer/rendering_method" type="String" setter="" getter="" default="&quot;forward_plus&quot;">
+1885:		<member name="rendering/rendering_device/driver.windows" type="String" setter="" getter="" default="&quot;vulkan&quot;">
+```
+
+Grep tool on `engine_audit.json` (session 3 spot checks; session 2 had compared every engine fact of the documents
+with the file): `generated_utc` `2026-12-18T15:05:58`; `is_debug_build` true; version `4.8-stable (steam)`, hash
+`6b1d9928daae3867beddb1110a99468b4b09cf34`; `os.version` `10.0.19045`; `action_count` 94,
+`project_defined_action_count` 0, `project_file_has_input_section` false; `jolt_built_in` true,
+`jolt_active_at_runtime` true, 32 Jolt settings; `default_multiplayer_interface` `SceneMultiplayer`;
+`csharp_class_exists` false, `loaded_gdextensions` empty; `steam.binding_present` false, `class_exists_Steam`
+false, `class_exists_SteamMultiplayerPeer` false, `has_singleton_Steam` false; the first entries of
+`licenses.copyright_components` are `Godot Engine`, `Bullet Continuous Collision Detection and Physics Library`,
+`Linux AppStream Metadata File`, `Godot Engine logo`.
+
+Read tool: lines 1067 to 1851 of `engine_audit.json` (the whole `licenses` object) were read in session 3 and
+compared row by row with `docs/ASSET_LICENSES.md` section 3.2. All 104 entry names and licence expressions match,
+in the same order. `component_count` is 104; the entries with `part_count` above 1 are 2 (3 parts), 8 (2 parts) and
+52 (2 parts); `license_expression_part_counts` has 24 keys; `license_info_keys` has the 19 keys listed in section
+3.3; `engine_license_text_length` is 1149 and `engine_license_text_has_mit_grant` is true. The sizes of the 25
+reference files in section 2.2 were added up again: 37,680,071 bytes.
+
+Grep tool: `development/autonomy/evidence/PLAN-00/probe_headless.json` has `"cpu_logical_cores": 12`, a `cpu_name`
+that names an Intel Core i7-8700K, and `"physical": 34289475584` (bytes of memory).
+
+Specification and ledger passages cited by the documents, each read in session 3 (Read or Grep tool):
+
+| Cited as | Where | Passage confirmed |
+|---|---|---|
+| MASTER section 1A | `MASTER_PROMPT.md` line 25 | "No live external voice generation." |
+| MASTER section 1B | line 31 | "The concept art is a visual target, not a texture to paste over gameplay." |
+| MASTER section 2 | line 43 | "If a project already exists, map its current state to the phased gates before changing it." |
+| MASTER section 3 | line 73 | "development local networking independent of Steam" |
+| MASTER section 16 | line 184 | "If Steam testing remains blocked, label the slice local-playtest-ready, not Steam-verified." |
+| 05, phases 00 to 10 | `05_IMPLEMENTATION_PHASES.md` lines 7 to 17 | The eleven deliverables and gates that `docs/REPOSITORY_AUDIT.md` section 8 abbreviates |
+| 06 | `06_BALANCE_AND_PLAYTEST.md` line 20 | "Test with beginners, experienced players and groups of friends." |
+| 08 section 3 | `08_APPROVED_ART_AND_UI.md` line 17 | "Implement base 1920×1080 layout with Godot anchors/containers", with tests at 1280×720, 1920×1080 and ultrawide |
+| 09, frame-time goals | `09_PERFORMANCE_AND_ENVIRONMENT.md` line 30 | "agree a representative midrange PC and a lower-spec target with the user when available" |
+| 09, gate process steps 1 and 2 | lines 33 and 34 | "Benchmark actual exported builds, not solely the editor."; "Use actual Godot profiler and platform GPU/CPU tools where available" |
+| 12 | `12_GIT_BACKUP_AND_COMMITS.md` lines 8 and 9 | The private remote, the two suggested refs, "import metadata", and "Store large indispensable assets using the approved existing strategy" |
+| `REFERENCES.md` | lines 3 to 21 (read completely) | "Concepts are not in-engine screenshots."; the page table (pages 1 and 2 share one entry); "Crops preserve the original generated scene pixels, not new designs."; the historical references with their limits |
+| D-003, D-013, D-017, D-018, D-019 | `development/autonomy/DECISIONS.md` | Public remote by owner decision; pinned engine with automatic update on at kickoff; attribute rules and the PDF that Git took for text; the `.gdignore` of the pack; the owner's approval of 2026-12-18 |
+| `PREFLIGHT.md` steps 3, 4 and 6 | `development/autonomy/PREFLIGHT.md` lines 29, 33 and 39 | "Godot pin", "Export templates", "Power and session" |
+| Plan risk R9; plan sections 7.2 and 9 | `docs/plans/PHASE_00.md` lines 459, 334 and 469 | The API reference rule; "Preservation baseline"; "External, blocked and unverified items" |
+| `config.json` keys | `development/autonomy/config.json` | `remote_url`, `forbidden`, `max_file_mb`, `min_version` (`2.1.348`) and the two checks `godot_import` and `godot_tests`; `godot_tests` has `"required_if_exists": "tests/run_all.gd"` |
+| 00-A evidence, section 3 | `development/autonomy/evidence/00A-supervisor/README.md` line 55 | "Real backup and restore" |
+
+### 7.5 Final checks
+
+Run by session 3 after the last edit of the four documents, in this order.
+
+`tools/dev/import`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit 0. No `Parse Error:` and no `SCRIPT ERROR:` text. (Terminal colour codes removed, as in section 1.)
+
+`tools/dev/run_tests`
+
+```
+tests/run_all.gd not present
+```
+
+Exit 0. There is no test entry point yet; task `00-executable-baseline` adds it.
+
+`git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
+
+```
+```
+
+**No output** (the tool reported "completed with no output"), exit 0: the six original files are still identical
+to the preservation baseline `d8ccdcf`.
+
+`git status --short --untracked-files=all` (after the import)
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/.gdignore
+?? development/autonomy/evidence/00-repo-audit/COMMANDS.md
+?? development/autonomy/evidence/00-repo-audit/engine_audit.gd
+?? development/autonomy/evidence/00-repo-audit/engine_audit.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json
+?? development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json
+?? development/autonomy/handovers/00-repo-audit.md
+?? docs/.gdignore
+?? docs/ASSET_LICENSES.md
+?? docs/KNOWN_ISSUES.md
+?? docs/REPOSITORY_AUDIT.md
+```
+
+No `*.import` and no `*.uid` path anywhere, so none under `development/` or `docs/`.
+
+`git status --short`
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/.gdignore
+?? development/autonomy/evidence/00-repo-audit/
+?? development/autonomy/handovers/00-repo-audit.md
+?? docs/.gdignore
+?? docs/ASSET_LICENSES.md
+?? docs/KNOWN_ISSUES.md
+?? docs/REPOSITORY_AUDIT.md
+```
+
+Every path written by this task is inside its permitted scope: the four documents, the two `.gdignore` files, the
+handover and the evidence folder. The first three modified files are the supervisor's ledger files. The supervisor
+writes them while it runs; they are protected, and this task did not write them (they were already listed as
+modified in the first status listing of section 1).
+
+`git status --short -- Fourward_Development_Pack_V5_3 tools project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig .gitignore .gitattributes CLAUDE.md README.md docs/plans`
+
+```
+```
+
+**No output**, exit 0: the design pack, `tools/`, the original project files, the ignore and attribute files,
+`CLAUDE.md`, `README.md` and the plan are unmodified.
+
+`git rev-parse HEAD`
+
+```
+324716bb2ca6ed1ff8e81e2d3da701077bce6a1a
+```
+
+**Privacy search** (Grep tool) over the twelve files this task wrote: the four documents under `docs/`, the
+handover, and the seven files of this evidence folder. A line count with the same file selection confirmed that all
+twelve files were searched.
+
+| Searched for | Result |
+|---|---|
+| The local account name, the owner's family name and the Git user name (case-insensitive; the literals are not written here), the run identifier of the supervisor's log, the host name of the remote, and the usual prefixes of generated machine names | No matches found |
+| E-mail addresses (text, an at sign, a domain) | No matches found |
+| Drive paths, user-profile folders, application-data and program folders, home-directory paths and `user:` engine paths | No matches found |
+| Environment variables: the percent-sign and dollar-sign forms, the names of the common profile and machine variables, and the engine calls that read the environment, a unique id, the executable path, a data, cache, configuration or system folder, or the full command line | Two lines matched, both false positives: the `git show --stat --format=...` command (line 341 of this file and the task-log row of `docs/DEVELOPMENT_STATUS.md`), whose Git placeholders have percent signs on both sides. No environment variable, and none of those engine calls in `engine_audit.gd` |
+| Web addresses | Three, all part of real tool output: the engine's site in its start-up banner, the build name in the ffmpeg version string, and the licence address printed by `tools/dev/ffmpeg -L`. The address of the remote repository does not appear |
+
+Stale-statement check (Grep tool, `docs/DEVELOPMENT_STATUS.md`): the earlier wording about the arming state and
+the single status for phases 00 to 10 no longer appears. The words "not started" appear three times, each in a
+statement that is true at audit time (tasks 2 to 8 and the gate review; phases 01 to 10, twice).
 
 ## 8. Not run, not verified
 

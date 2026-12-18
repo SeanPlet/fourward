@@ -37,14 +37,14 @@ Rule for all later tasks (`docs/plans/PHASE_00.md` section 7.2): the five non-se
 |---|---|---|---|
 | Godot | `4.8.stable.steam.6b1d9928d`; version info 4.8.0 `stable`, build label `steam`, source hash `6b1d9928daae3867beddb1110a99468b4b09cf34`, `x86_64` | verified | CMD `tools/dev/godot --version`; EA [`engine.version_info`] |
 | Godot build type | Editor build: `OS.is_debug_build()` true; features `editor` and `debug` true, `template` and `release` false; single-precision (`single` true, `double` false); threads enabled | verified | EA [`engine`]; CMD `--help` ("this build = editor") |
-| Export templates | Reported not installed by the setup session, not re-verified; the real export command is run by task `00-performance-baseline` | inherited | `docs/DEVELOPMENT_STATUS.md` (setup text), `PREFLIGHT.md` step 4 |
+| Export templates | Reported not installed by the setup session, not re-verified; the real export command is run by task `00-performance-baseline` | inherited | `docs/DEVELOPMENT_STATUS.md` as committed in `324716b` (the setup session's text, blob `a37563b4`; CMD section 7.3); `PREFLIGHT.md` step 4; `docs/KNOWN_ISSUES.md` KI-001 |
 | Blender | `5.3.0` (hash `02f0899d78e3`, built 2026-11-10, branch `blender-v5.3-release`); the wrapper runs it with `--background --factory-startup` | verified | CMD `tools/dev/blender --version` |
 | ffmpeg, ffprobe | `9.0-full_build-www.gyan.dev` (GPL build, see `docs/ASSET_LICENSES.md`) | verified | CMD `tools/dev/ffmpeg -version`, `-L`, `tools/dev/ffprobe -version` |
 | Engine API reference | Present under `.godot/engine_docs/` (git-ignored). Signatures only; descriptions are empty | verified (reused) | CMD section 2 |
 | Operating system | Windows, version `10.0.19045` ("10 (build 19045)") | verified | EA [`os`] |
 | GPU and driver | NVIDIA GeForce RTX 3080 Ti, driver `32.0.16.2147` | verified | `render_probe_*.json` |
 | CPU and RAM | Intel i7-8700K, 12 logical cores, 34,289,475,584 bytes | not re-verified here | `development/autonomy/evidence/PLAN-00/probe_headless.json` |
-| Git | 2.49 with Git LFS installed | inherited from Phase 00-A, not re-verified | `docs/DEVELOPMENT_STATUS.md` (setup text) |
+| Git | 2.49 with Git LFS installed | inherited from Phase 00-A, not re-verified | The same committed text (CMD section 7.3); KI-011 |
 | Python | 3.11 (used by the supervisor only, never by the game) | inherited from Phase 00-A, not re-verified | `DECISIONS.md` D-001 |
 | Claude Code | 2.1.352 (minimum 2.1.348 in `config.json`) | inherited from Phase 00-A, not re-verified | `DECISIONS.md` D-009, `config.json` |
 
@@ -134,7 +134,7 @@ There are **twelve**: the eleven named in the plan and the plan document itself,
 | File | Blob id | Origin | Purpose |
 |---|---|---|---|
 | `project.godot` | `e0ce20684c8b4aa30f7c1f015b502bf752079396` | `d8ccdcf`, unchanged | Project configuration: ten settings (section 5) |
-| `icon.svg` | `c6bbb7d820dd72528b71ac28bab9f45ec7613e6d` | `d8ccdcf`, unchanged | Project icon (`application/config/icon`). It is the editor's default icon; see `docs/ASSET_LICENSES.md` |
+| `icon.svg` | `c6bbb7d820dd72528b71ac28bab9f45ec7613e6d` | `d8ccdcf`, unchanged | Project icon (`application/config/icon`). It appears to be the editor's default icon (not verified against the engine's template); see `docs/ASSET_LICENSES.md` section 2.1 |
 | `icon.svg.import` | `fea0d53ee200877cd865d1e6346f9e21bd924be0` | `d8ccdcf`, unchanged | Import metadata of the icon (texture importer) |
 | `new_script.gd` | `fae2c760346b296c01abea02515f40fa0bcb4b82` | `d8ccdcf`, unchanged | Editor template stub (`extends Node`, empty `_ready` and `_process`). Nothing references it: there is no scene, no autoload and no main scene |
 | `new_script.gd.uid` | `bfc59b5237a7efe5657b70ad253001e0895d9a30` | `d8ccdcf`, unchanged | Resource id file of the stub |
@@ -146,7 +146,8 @@ There are **twelve**: the eleven named in the plan and the plan document itself,
 | `docs/DEVELOPMENT_STATUS.md` | `a37563b4cb9390d3305e89502793e4303e5aaee0` (at HEAD, before this task's update) | Phase 00-A | Status for humans |
 | `docs/plans/PHASE_00.md` | `fb4d1175481f8181eec244dda2a13c6d3f5581d6` | `PLAN-00` (`324716b`) | Phase 00 plan |
 
-Other tracked areas (CMD: `git ls-tree -r -l HEAD`, 128 entries counted by hand): the design pack (44 files: 18
+Other tracked areas (CMD: `git ls-tree -r -l HEAD`; the counts 128 = 12 + 44 + 37 + 35 are confirmed by
+`git diff --shortstat` against the empty tree in CMD section 7.2): the design pack (44 files: 18
 documents, an empty `.gdignore`, 24 PNG references and the pitch PDF; immutable), `tools/` (37 files: the wrappers
 and the supervisor with its tests; protected) and `development/autonomy/` (35 files: ledgers, decisions and
 evidence).
@@ -300,12 +301,12 @@ in this audit. Nothing listed as missing is claimed as started.
 | 01 Runner fundamentals | 10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report | Nothing: no scene, script, input action or HUD. The engine provides `CharacterBody3D` and Jolt | Empty input map (section 6); Jolt as 3D physics at 60 ticks by default; stretch settings 4 and 5 and the 1152x648 base size for the HUD shell; GDScript only |
 | 02 Skill and FLOW | Empty weaving and spam award zero; skilled run beats safe run; collision recovery works | Nothing | Same input map; tick-based deterministic interfaces (`CLAUDE.md`) on a single-precision build |
 | 03 Advanced traversal | Safe baseline and technical route finish; no checkpoint skip or impossible input | Nothing | Collision for rails and transfers runs on Jolt; its behaviour for these cases is untested |
-| 04 Procedural circuit | Identical layouts reproduced; many seeds verified at base and maximum speed | Nothing; no segment, no generator | All randomness must be seeded; there is no existing content to migrate |
+| 04 Procedural circuit | Identical layouts reproduced; many seeds verified at base and maximum speed; failing seeds tracked | Nothing; no segment, no generator | All randomness must be seeded; there is no existing content to migrate |
 | 05 Multiplayer racing | 2 to 4 local instances finish the same race consistently; network tests; Steam verification separate | Nothing implemented. ENet, scene multiplayer, spawner and synchroniser classes exist (section 3.3) | No Steam binding: the Steam adapter is an external prerequisite; setting 7 limits controller input in multi-instance tests; how workers start several instances within the wrapper rules is still to be planned |
-| 06 Grand Rush and modules | Whole first-to-10 championship; deterministic scoring and offers; rematch reset | Nothing; no `resources/` | None beyond the data-driven rule (tunables as Resources) |
+| 06 Grand Rush and modules | Whole first-to-10 championship; deterministic scoring and offers; no winner upgrade; no final draft; rematch reset | Nothing; no `resources/` | None beyond the data-driven rule (tunables as Resources) |
 | 07 Athletes and AI | Solo and 1 to 4 human combinations finish championships fairly; views compared to pitch pages 1 and 4 | Nothing; no model, rig or animation. Blender 5.3.0 answers through its wrapper; the engine has glTF and FBX import modules (CMD section 2) | No downloads: every asset is made with the installed tools; no import from Blender has been exercised yet; binary rules exist for `glb` and `blend` only (O-1) |
-| 08 Metro Madness production | Cohesive circuit faithful to pitch pages 5 to 8; validated layouts; visual and performance gates pass or blockers reported | Nothing built. The approved references are in the pack (read-only, excluded from import) | Budgets from Phase 00 come first; setting 10 is on by default; captures use D3D12; the 25 MB cap and missing LFS limit asset sizes |
-| 09 Broadcast presentation | Whole launch-to-rematch flow; screenshot comparison with pitch pages 3 to 12; commentary correct | Nothing; no theme, font, menu or audio | Settings 4, 5 and 6; the base UI size; fonts, music and voices must be original or licensed and redistributable in a public repository |
+| 08 Metro Madness production | Original cohesive circuit faithful to pitch pages 5 to 8; readable hazards; validated layouts; captured in-engine race; visual and performance gates pass or blockers reported | Nothing built. The approved references are in the pack (read-only, excluded from import) | Budgets from Phase 00 come first; setting 10 is on by default; captures use D3D12; the 25 MB cap and missing LFS limit asset sizes |
+| 09 Broadcast presentation | Whole launch-to-rematch flow; screenshot comparison with pitch pages 3 to 12 and data-bound UI; commentary reacts correctly without repeats, false calls or audio masking; mute works | Nothing; no theme, font, menu or audio | Settings 4, 5 and 6; the base UI size; fonts, music and voices must be original or licensed and redistributable in a public repository |
 | 10 Polish and delivery | Full regression; playable packaged local build; Steam status stated accurately; reports delivered | `docs/ASSET_LICENSES.md` and `docs/KNOWN_ISSUES.md` started by this task | Export templates unverified; workers cannot start an exported build; the default icon must be replaced or attributed; the engine's third-party notices must ship with the build |
 
 ## 9. Import hygiene added by this task
@@ -325,18 +326,18 @@ Consequence to remember: nothing under `docs/` or `development/` can be used as 
 | A-1 | Only an editor build is installed; export templates are unverified and workers cannot start an exported build | Exported-build benchmarks (09) and the packaged build (Phase 10) cannot be evidenced | KI-001, KI-002; O-4, O-5 |
 | A-2 | No Steam binding; none can be downloaded | The Steam adapter and real Steam tests are blocked; local ENet play is unaffected | KI-005; O-8 |
 | A-3 | The only machine has a GPU far above midrange | Meeting 120 FPS here says little about typical hardware | KI-003, KI-004; O-10 |
-| A-4 | The remote is public | A leak of personal data or a non-redistributable asset would be published | Section 7.6; rule in `docs/ASSET_LICENSES.md`; O-9 |
-| A-5 | The engine is distributed through a store client that can update it | A version change blocks the mission (D-013) | O-6 |
-| A-6 | Two non-default settings (6 and 10) have no description in the offline reference | Unknown UI focus behaviour and unknown rendering cost | Tested in Phase 09; measured in tasks `00-renderer-selection` and `00-performance-baseline` |
-| A-7 | Controllers are ignored by unfocused windows (setting 7) | Multi-instance controller tests need another input path | Phase 05 planning |
-| A-8 | The UI base size is 1152x648, the art contract asks for a 1920x1080 base layout | HUD proportions would be designed against the wrong base | Decision in task `00-technical-plan`, applied additively by `00-executable-baseline` |
-| A-9 | Jolt's determinism and the effect of single precision are unverified | The tick-based simulation design cannot assume physics determinism | Decision in task `00-technical-plan`; tests from Phase 01 |
-| A-10 | No Git LFS and a 25 MB cap | Large assets cannot be committed; history grows with every binary revision | O-3 |
-| A-11 | `icon.svg` is the editor's default icon (the engine logo) | It must not ship as the game's identity without a decision and attribution | `docs/ASSET_LICENSES.md`; Phase 09 or 10 by recorded decision |
-| A-12 | The offline API reference has signatures but no descriptions | Semantics of an API must be confirmed by experiment, not from memory | Each task logs its API checks (plan R9) |
-| A-13 | Network classes were checked by presence only | Local networking is unproven until a real connection test | Phase 05 |
-| A-14 | Space is bound to built-in UI actions and is the planned jump key | Menu input could react to gameplay keys | Phase 01 input contexts, Phase 09 menus |
-| A-15 | The installed ffmpeg is a GPL build | It must stay a development tool and never be bundled with the game | `docs/ASSET_LICENSES.md` |
+| A-4 | The remote is public | A leak of personal data or a non-redistributable asset would be published | Section 7.6; rule in `docs/ASSET_LICENSES.md` section 5; KI-009, KI-021; O-9, O-11, O-12 |
+| A-5 | The engine is distributed through a store client that can update it | A version change blocks the mission (D-013) | KI-010; O-6 |
+| A-6 | Two non-default settings (6 and 10) have no description in the offline reference | Unknown UI focus behaviour and unknown rendering cost | KI-019; tested in Phase 09; measured in tasks `00-renderer-selection` and `00-performance-baseline` |
+| A-7 | Controllers are ignored by unfocused windows (setting 7) | Multi-instance controller tests need another input path | KI-017; Phase 05 planning |
+| A-8 | The UI base size is 1152x648, the art contract asks for a 1920x1080 base layout | HUD proportions would be designed against the wrong base | KI-015; decision in task `00-technical-plan`, applied additively by `00-executable-baseline` |
+| A-9 | Jolt's determinism and the effect of single precision are unverified | The tick-based simulation design cannot assume physics determinism | KI-013; decision in task `00-technical-plan`; tests from Phase 01 |
+| A-10 | No Git LFS and a 25 MB cap | Large assets cannot be committed; history grows with every binary revision | KI-020; O-1, O-2, O-3 |
+| A-11 | `icon.svg` appears to be the editor's default icon (the engine logo) | It must not ship as the game's identity without a decision and attribution | KI-018; `docs/ASSET_LICENSES.md` section 2.1; Phase 09 or 10 by recorded decision |
+| A-12 | The offline API reference has signatures but no descriptions | Semantics of an API must be confirmed by experiment, not from memory | KI-025; each task logs its API checks (plan R9) |
+| A-13 | Network classes were checked by presence only | Local networking is unproven until a real connection test | KI-012; Phase 05 |
+| A-14 | Space is bound to built-in UI actions and is the planned jump key | Menu input could react to gameplay keys | KI-017; Phase 01 input contexts, Phase 09 menus |
+| A-15 | The installed ffmpeg is a GPL build | It must stay a development tool and never be bundled with the game | `docs/ASSET_LICENSES.md` section 4 |
 | A-16 | `.editorconfig` sets only the character set | Indentation and line length are not enforced by tooling | Convention to be stated in the technical plan |
 
 ## 11. Not verified by this audit

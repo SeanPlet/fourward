@@ -7,7 +7,7 @@ setup session recorded and that has not been checked since._
 
 | Area | Status | Evidence |
 |---|---|---|
-| Phase 00-A: autonomy supervisor and backup | Built and tested (inherited):<br>- mock suite 81/81;<br>- real F/O/S/H smoke COMPLETE;<br>- real GitHub push and restore PASS.<br>**Armed and running** since 2026-12-18. | `development/autonomy/evidence/00A-supervisor/`; decision D-019 in `development/autonomy/DECISIONS.md`; `development/autonomy/HANDOVER.md` ("mission: RUNNING") |
+| Phase 00-A: autonomy supervisor and backup | Built and tested (inherited):<br>- mock suite 81/81;<br>- real F/O/S/H smoke COMPLETE;<br>- real GitHub push and restore PASS.<br>**Armed on 2026-12-18.** The supervisor has worked through the task queue since then. It pauses while a subscription usage limit resets and then resumes by itself. | `development/autonomy/evidence/00A-supervisor/`; decision D-019 in `development/autonomy/DECISIONS.md`; the supervisor's `development/autonomy/RUN_LOG.jsonl`, `tasks.json` and `HANDOVER.md` (see "Corrections" below) |
 | Phase 00: repository audit | **In progress.** The plan is done (`PLAN-00`, commit `324716b`). Task 1 of 8, `00-repo-audit`, has written its documents and evidence (task log below). Tasks 2 to 8 and the gate review have not started. | `docs/plans/PHASE_00.md`; `development/autonomy/tasks.json` |
 | Phases 01 to 10 (game) | Not started. | `development/autonomy/tasks.json` (their plan tasks are pending) |
 | Game content in the repository | The original Godot 4.8 project only, unchanged since commit `d8ccdcf`: `project.godot` (Forward+, Jolt Physics, D3D12), `icon.svg`, `new_script.gd`. No main scene, no input action, no test and no gameplay yet. | `docs/REPOSITORY_AUDIT.md` sections 1 and 4 to 6 |
@@ -33,17 +33,20 @@ in `docs/KNOWN_ISSUES.md` (KI-003 to KI-007), reported as unverified and never c
 
 ## Corrections made by `00-repo-audit`
 
-The setup session wrote this file before the mission was armed. These statements were stale at audit time:
+The setup session wrote this file before the mission was armed. The statements below were stale or unsupported
+at audit time. The first column describes the earlier text; its exact wording is the committed version of this
+file at `324716b` (blob `a37563b4`), which is reproduced in `COMMANDS.md` section 7.3. "`COMMANDS.md`" in this
+table is `development/autonomy/evidence/00-repo-audit/COMMANDS.md`.
 
-| Earlier statement | Statement now | Evidence |
+| What the earlier text said | Statement now | Evidence |
 |---|---|---|
-| "Not armed. Waiting for the owner's preflight and approval." | Armed and running | The owner's approval is decision D-019 (commit `6d8731e`). The supervisor's `development/autonomy/HANDOVER.md` reports "mission: RUNNING". The supervisor has finished `PLAN-00` (commit `324716b`) and started this task. The arm record itself is in the supervisor's runtime folder, which workers cannot read |
-| "Phases 00–10 (game): Not started." | Phase 00 is in progress; phases 01 to 10 are not started | `development/autonomy/tasks.json`: `PLAN-00` is PASSED with commit `324716b`, `00-repo-audit` is running, every other task is pending. `git log --oneline` in `development/autonomy/evidence/00-repo-audit/COMMANDS.md` section 5 |
-| "Export templates are not installed." (under "Verified environment") | Reported not installed by the setup session, not re-verified | A worker may not list the engine's data folder, which is outside the repository. KI-001 |
-| "Steam auto-update is on; the owner preflight changes this." | On at kickoff; present setting unknown | Decision D-013; `development/autonomy/PREFLIGHT.md` step 3; KI-010 |
-| Tools listed together as verified | Godot, Blender and ffmpeg verified again; Git, Python and Claude Code inherited | `COMMANDS.md` section 4; workers cannot run the other version commands |
-| "Reference PC: Windows 10 Home 19045, i7-8700K, RTX 3080 Ti." | Split by source: operating-system version and graphics adapter verified, processor and memory from the planning probe, edition inherited | `engine_audit.json` [`os`]; `render_probe_*.json`; `evidence/PLAN-00/probe_headless.json` |
-| "Game content ... No gameplay yet." | Still true; now with evidence, and with the missing main scene, input actions and tests named | `docs/REPOSITORY_AUDIT.md` sections 4 to 6 |
+| The supervisor was built and tested but had not been armed yet: it was waiting for the owner's preflight and approval | Armed on 2026-12-18; the task queue is being worked through, with pauses while a usage limit resets | The owner's approval is decision D-019 (commit `6d8731e`). `RUN_LOG.jsonl` starts with `supervisor_start` at 2026-12-18T12:56:19Z and records `plan_applied` and `green_commit` for `PLAN-00` (commit `324716b`) at 14:57:09Z. `tasks.json` lists this task as `RUNNING` in its third session. The supervisor's `HANDOVER.md` states the mission state at the moment it was written (`WAITING_USAGE` with a resume time when this task read it). `COMMANDS.md` section 7.3. The arm record itself is in the supervisor's runtime folder, which workers cannot read |
+| One status for all game phases together, 00 to 10: none had started | Phase 00 is in progress; phases 01 to 10 are not started | `tasks.json`: `PLAN-00` is `PASSED` with commit `324716b`, `00-repo-audit` is `RUNNING`, every other task is `PENDING`, and phase `00` is `OPEN` (started 2026-12-18T12:56:21Z). `git log --oneline` in `COMMANDS.md` section 5 |
+| Export templates were listed as missing under the heading "Verified environment" | Reported not installed by the setup session, not re-verified | A worker may not list the engine's data folder, which is outside the repository. KI-001 |
+| The engine's automatic update through its store client was on, to be changed by the owner's preflight | On at kickoff; present setting unknown | Decision D-013; `development/autonomy/PREFLIGHT.md` step 3; KI-010 |
+| All tools were listed together as verified | Godot, Blender and ffmpeg verified again; Git, Python and Claude Code inherited | `COMMANDS.md` section 4; workers cannot run the other version commands (KI-011) |
+| The reference PC was given in one line (operating system with edition, processor, graphics card) | Split by source: operating-system version and graphics adapter verified, processor and memory from the planning probe, edition inherited | `engine_audit.json` [`os`]; `render_probe_*.json`; `evidence/PLAN-00/probe_headless.json` |
+| The game content was described as the original project with no gameplay | Still true; now with evidence, and with the missing main scene, input actions and tests named | `docs/REPOSITORY_AUDIT.md` sections 4 to 6 |
 
 ## Known risks
 

@@ -1,0 +1,3 @@
+{"at": "2026-12-18T12:56:19Z", "event": "supervisor_start", "run_id": "c1185374aa01", "expiry": "2027-01-03T21:59:00Z"}
+{"at": "2026-12-18T12:56:21Z", "event": "launch", "task": "PLAN-00", "run": "20261218T125621Z-PLAN-00-s1", "model": "claude-fable-5-2", "effort": "max", "session_id": "9f66e815-5108-40c0-ade7-d8d21cd535d7", "kind": "plan", "cls": "F0", "claude_version": "2.1.352"}
+{"at": "2026-12-18T13:06:39Z", "event": "context_signal", "task": "PLAN-00", "level": "handover", "pct": 65.3}

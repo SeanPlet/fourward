@@ -1,0 +1,131 @@
+{
+  "adapter_api_version": "1.4.357",
+  "adapter_name": "NVIDIA GeForce RTX 3080 Ti",
+  "adapter_type": 2,
+  "adapter_vendor": "NVIDIA",
+  "capture_pixel_bottom_centre": "ffe4ae",
+  "capture_pixel_center": "db4348",
+  "capture_pixel_top_left": "337fe5",
+  "capture_saved": true,
+  "capture_size": [
+    1920,
+    1080
+  ],
+  "cmdline_user_args": [
+    "--label=rendered_vulkan_forward_plus_windowed"
+  ],
+  "cpu_logical_cores": 12,
+  "cpu_name": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "display_server": "Windows",
+  "driver_info": [
+    "NVIDIA",
+    "32.0.16.2147"
+  ],
+  "engine": "4.8-stable (steam)",
+  "features": {
+    "debug": true,
+    "editor": true,
+    "release": false,
+    "template": false
+  },
+  "frame_time": {
+    "count": 300,
+    "hitches_over_33ms": 0,
+    "hitches_over_50ms": 0,
+    "max_ms": 1.405,
+    "mean_fps": 2003.04462783431,
+    "mean_ms": 0.49924,
+    "median_ms": 0.43,
+    "min_ms": 0.323,
+    "one_percent_low_fps": 768.639508070715,
+    "p95_ms": 0.909,
+    "p99_ms": 1.249
+  },
+  "is_debug_build": true,
+  "label": "rendered_vulkan_forward_plus_windowed",
+  "max_fps": 0,
+  "memory_info": {
+    "available": 46100635648,
+    "free": 14296289280,
+    "physical": 34289475584,
+    "stack": 8388608
+  },
+  "monitors": {
+    "memory_static_bytes": 106550113.0,
+    "memory_static_max_bytes": 113200321.0,
+    "object_count": 1541.0,
+    "object_node_count": 7.0,
+    "object_orphan_node_count": 0.0,
+    "physics_3d_active_objects": 0.0,
+    "physics_3d_collision_pairs": 0.0,
+    "physics_3d_island_count": 0.0,
+    "pipeline_compilations_canvas": 0.0,
+    "pipeline_compilations_draw": 0.0,
+    "pipeline_compilations_mesh": 0.0,
+    "pipeline_compilations_specialization": 3.0,
+    "pipeline_compilations_surface": 3.0,
+    "render_buffer_mem_bytes": 27846240.0,
+    "render_draw_calls_in_frame": 10.0,
+    "render_objects_in_frame": 10.0,
+    "render_primitives_in_frame": 70.0,
+    "render_texture_mem_bytes": 79396352.0,
+    "render_video_mem_bytes": 112555952.0,
+    "time_fps": 1.0,
+    "time_physics_process_s": 0.000013,
+    "time_process_s": 0.005512
+  },
+  "os_distribution": "Windows",
+  "os_name": "Windows",
+  "os_version": "10.0.19045",
+  "os_version_alias": "10 (build 19045)",
+  "physics_engine_setting": "Jolt Physics",
+  "physics_ticks_per_second": 60,
+  "render_cpu_time": {
+    "count": 300,
+    "hitches_over_33ms": 0,
+    "hitches_over_50ms": 0,
+    "max_ms": 0.30299999165535,
+    "mean_fps": 8054.12369154379,
+    "mean_ms": 0.124160000305176,
+    "median_ms": 0.104999996781349,
+    "min_ms": 0.0890000008940697,
+    "one_percent_low_fps": 3452.24400877237,
+    "p95_ms": 0.206000003695488,
+    "p99_ms": 0.27800000667572
+  },
+  "render_gpu_time": {
+    "count": 300,
+    "hitches_over_33ms": 0,
+    "hitches_over_50ms": 0,
+    "max_ms": 0.208000004291534,
+    "mean_fps": 4922.63264890505,
+    "mean_ms": 0.20314333230257,
+    "median_ms": 0.202999994158745,
+    "min_ms": 0.200000002980232,
+    "one_percent_low_fps": 4823.1510569978,
+    "p95_ms": 0.204999998211861,
+    "p99_ms": 0.207000002264977
+  },
+  "rendering_driver": "vulkan",
+  "rendering_method": "forward_plus",
+  "root_size": [
+    1920,
+    1080
+  ],
+  "screen_count": 2,
+  "screen_dpi": 96,
+  "screen_refresh_rate": 165.080001831055,
+  "screen_scale": 1.0,
+  "screen_size": [
+    2560,
+    1440
+  ],
+  "window_can_draw": true,
+  "window_focused": false,
+  "window_mode": 0,
+  "window_size": [
+    1920,
+    1080
+  ],
+  "window_vsync_mode": 0
+}

@@ -1313,7 +1313,7 @@
       "root": "00-repo-audit",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -1329,6 +1329,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T15:15:29Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/00-repo-audit.md, then (1) write docs/ASSET_LICENSES.md from engine_audit.json 'licenses' and the facts in the handover; (2) write docs/KNOWN_ISSUES."
+        },
+        {
+          "at": "2026-12-18T15:15:30Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -1336,10 +1348,120 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/.gdignore",
+        "development/autonomy/evidence/00-repo-audit/COMMANDS.md",
+        "development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+        "development/autonomy/evidence/00-repo-audit/engine_audit.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json",
+        "development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json",
+        "development/autonomy/handovers/00-repo-audit.md",
+        "docs/.gdignore",
+        "docs/REPOSITORY_AUDIT.md"
+      ],
       "id": "00-repo-audit",
       "phase": "00",
-      "lineage_started_at": "2026-12-18T14:57:13Z"
+      "lineage_started_at": "2026-12-18T14:57:13Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped at the supervisor's 80 % context wrap-up. Done: empty development/.gdignore and docs/.gdignore (first action); tools/dev/import exit 0 with no error text and git status showing no *.import or *.uid path; engine_audit.gd written and run headless on the pinned binary, producing engine_audit.json (Godot 4.8-stable, build label steam, editor/debug build; Jolt built in and active at run time; ENet, SceneMultiplayer, spawner, synchroniser, WebSocket and WebRTC classes present; CSharpScript, Steam and SteamMultiplayerPeer absent, no Steam singleton; 94 built-in ui_* input actions and zero project actions; ten explicit settings, no main scene, no autoloads; 104 licence components); four rendered start-up probes (D3D12 Forward+, D3D12 Mobile, Vulkan Forward+, OpenGL3 Compatibility) all started; tool versions re-verified (Godot, Blender 5.3.0, ffmpeg/ffprobe 9.0, ffmpeg licence); read-only git inventory (twelve tracked files outside pack/tools/development, not eleven, because docs/plans/PHASE_00.md was committed in 324716b; empty diff of the six original files against d8ccdcf; additions-only diff of .gitignore/.gitattributes; no LFS configuration). Written: COMMANDS.md (final-checks section still to be appended) and the complete docs/REPOSITORY_AUDIT.md. NOT done: docs/ASSET_LICENSES.md, docs/KNOWN_ISSUES.md, the update of docs/DEVELOPMENT_STATUS.md, and the final checks (run_tests, final import, final git status, privacy Grep, the Grep of .gitattributes for 'lfs' that the audit already cites). The handover holds every gathered fact and the exact next steps. No tool call was denied; no file outside scope was written.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Run once at the start of the session, after the two .gdignore files were written and before any document or evidence script existed: exit 0, both steps [ DONE ], no 'Parse Error:' or 'SCRIPT ERROR:' text. Not re-run after the documents were written."
+          },
+          {
+            "command": "git status --short --untracked-files=all",
+            "result": "pass",
+            "evidence": "Directly after the import: three supervisor ledger files modified, '?? development/.gdignore', '?? docs/.gdignore'; no *.import or *.uid path. The final status listing was not taken."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+            "result": "pass",
+            "evidence": "Exit 0, printed 'ENGINE_AUDIT_OK ... version=4.8-stable (steam) debug_build=true jolt_built_in=true jolt_active=true steam_binding_present=false input_actions=94 project_input_actions=0 explicit_settings=10 license_components=104'; no error lines. Run twice (first script version, then the final one); the stored JSON is from the final run."
+          },
+          {
+            "command": "tools/dev/capture res://development/autonomy/evidence/00-repo-audit/engine_audit.gd -- --render-probe=d3d12_forward_plus (and the mobile, vulkan and opengl3 variants logged in COMMANDS.md)",
+            "result": "pass",
+            "evidence": "All four exited 0 and printed RENDER_PROBE_OK with banners 'D3D12 12_0 - Forward+', 'D3D12 12_0 - Forward Mobile', 'Vulkan 1.4.357 - Forward+', 'OpenGL API 3.3.0 NVIDIA 621.47 - Compatibility'."
+          },
+          {
+            "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+            "result": "pass",
+            "evidence": "No output, exit 0."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1 (stopped by the context wrap-up before the final checks)."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "AC1: development/.gdignore and docs/.gdignore exist and are empty; import exit 0 without error text; git status shows no *.import or *.uid under development/ or docs/; both outputs logged in COMMANDS.md",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 1 holds both real outputs."
+          },
+          {
+            "criterion": "AC2: engine_audit.json produced by engine_audit.gd on the pinned binary with the logged command; every engine fact in the documents matches it",
+            "status": "unverified",
+            "evidence": "The JSON exists and docs/REPOSITORY_AUDIT.md was written from it, but ASSET_LICENSES.md and the status update do not exist yet, so the cross-check of all documents is incomplete."
+          },
+          {
+            "criterion": "AC3: docs/REPOSITORY_AUDIT.md contains toolchain, engine capabilities, inventory with blob ids, settings table, input map status, version-control review with owner-only recommendations and a risk list, each with evidence",
+            "status": "unverified",
+            "evidence": "The document is written with all sections, but it cites a Grep of .gitattributes for 'lfs' that has not been run yet (the file was read in full and contains no such line) and known-issue ids of a file that does not exist yet."
+          },
+          {
+            "criterion": "AC4: the audit names d8ccdcf as preservation baseline and logs an empty diff of the six original files",
+            "status": "pass",
+            "evidence": "docs/REPOSITORY_AUDIT.md section 1; COMMANDS.md section 5 (no output, exit 0)."
+          },
+          {
+            "criterion": "AC5: the audit maps the current state to each phase gate 00 to 10 of 05 with what exists and what the existing project constrains",
+            "status": "pass",
+            "evidence": "docs/REPOSITORY_AUDIT.md section 8 (eleven rows)."
+          },
+          {
+            "criterion": "AC6: docs/ASSET_LICENSES.md lists every asset and third-party component with origin, licence, ships or not, verification status, and the rule for future assets",
+            "status": "fail",
+            "evidence": "Not written in session 1."
+          },
+          {
+            "criterion": "AC7: docs/KNOWN_ISSUES.md lists the external, blocked and unverified items with impact, status, what unblocks it and owning phase",
+            "status": "fail",
+            "evidence": "Not written in session 1."
+          },
+          {
+            "criterion": "AC8: docs/DEVELOPMENT_STATUS.md has no stale statements, cites evidence for each correction and contains the Phase 00 task log with this task's row",
+            "status": "fail",
+            "evidence": "Not updated in session 1; it still holds the setup-session text."
+          },
+          {
+            "criterion": "AC9: no file outside scope and evidence folder modified (git status --short logged); no personal data in written files",
+            "status": "unverified",
+            "evidence": "Only in-scope paths were written and the files were composed to avoid names, profile paths, the remote URL, install paths and e-mail addresses, but the final git status and the privacy Grep were not run or logged."
+          }
+        ],
+        "next_action": "Fresh session: read development/autonomy/handovers/00-repo-audit.md, then (1) write docs/ASSET_LICENSES.md from engine_audit.json 'licenses' and the facts in the handover; (2) write docs/KNOWN_ISSUES.md with KI-001..KI-005 exactly as already cited by docs/REPOSITORY_AUDIT.md (export templates, running an exported build, lower-spec hardware, midrange PC agreement, Steam binding and real Steam tests) plus platform profilers, human playtests and the further items listed in the handover; (3) update docs/DEVELOPMENT_STATUS.md (remove 'Not armed' and 'Phases 00-10: Not started', cite evidence, add the 'Phase 00 task log' table with this task's row); (4) run the Grep of .gitattributes for 'lfs', tools/dev/import, tools/dev/run_tests, git status --short --untracked-files=all, git status --short and a privacy Grep of all written files, and append the real outputs at the end of COMMANDS.md; (5) update the handover and return the result.",
+        "commit_message": "docs(audit): record engine audit evidence and repository audit",
+        "evidence": [
+          "development/autonomy/evidence/00-repo-audit/COMMANDS.md (sections 1-6 and 8 written; the final-checks output is still to be appended)",
+          "development/autonomy/evidence/00-repo-audit/engine_audit.gd",
+          "development/autonomy/evidence/00-repo-audit/engine_audit.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_forward_plus.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_d3d12_mobile.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json",
+          "development/autonomy/evidence/00-repo-audit/render_probe_opengl3_compatibility.json",
+          "development/autonomy/handovers/00-repo-audit.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

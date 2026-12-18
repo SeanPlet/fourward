@@ -285,6 +285,8 @@ points are therefore recommendations only; none of them blocks Phase 00.
 | O-8 | Provide a Steam binding and test accounts if Steam verification is wanted | None is installed and none can be downloaded by a worker | Phase 05 |
 | O-9 | Re-confirm the public remote before any licensed third-party asset is committed, or make the repository private | A public repository redistributes whatever is committed | Phases 07 to 10 |
 | O-10 | Agree a representative midrange PC and a lower-spec target (09) | Only one machine exists and its GPU is far above midrange | Phase 00 budgets, every performance gate |
+| O-11 | Decide whether the public repository gets a licence file | No licence or notice file is tracked (CMD section 7), so no terms are stated for the project's own code, documents and art | Phase 10 at the latest |
+| O-12 | Document the origin and the licence terms of the reference images and the pitch PDF | The pack calls them generated concepts and names neither the tool nor its terms; they are published with the repository | Before Phase 10 (asset attribution) |
 
 ## 8. Mapping of the current state to the phase gates of 05
 

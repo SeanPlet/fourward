@@ -87,3 +87,19 @@ The exact tool calls and their outputs are in `COMMANDS.md` section 3.
 - The pictures inside the pitch pages are small (the race picture is 835x470 at most), so counts of small objects
   such as spectators or bar segments are approximate. They are given as ranges where they are used.
 - The observations describe concept art. Nothing in them is an in-engine result.
+
+## 7. Sessions 2 and 3 (2026-12-18, model `claude-fable-5-2`)
+
+The task ran in three sessions. Sessions 2 and 3 opened some files again with the Read tool, to read the counts of
+the stress-scene estimate (`docs/ART_ASSET_PLAN.md` section 13) and to complete the map. The tool calls of
+session 3 are in `COMMANDS.md` section 3.
+
+| Session | Files opened again | What was seen |
+|---|---|---|
+| 2 | `approved_pitch/17_live_race.png`, `16_start_grid.png`, `page-07.png`, `page-08.png`, `page-06.png`, `page-05.png` | The pictures on pages 5 and 6 show the whole scene of `16_start_grid.png` and `17_live_race.png`, not a part of it |
+| 3 | `approved_pitch/17_live_race.png`, `16_start_grid.png`, `page-06.png`, `page-07.png`, `page-08.png`, `page-05.png`, `page-02.png` | Live race: 4 racers, 1 train at the left, 1 striped barrier, 1 ramp, 1 token, 1 bridge with a `FOURWARD` banner and a second panel, a smaller banner farther on. Start grid: 5 lit red lamps, 2 floodlight towers, spectators at the left on a terrace and on a raised platform and at the right above the train. Page 7, PERFECT DODGE panel: a train at each side of the athlete. Page 8: 3 trains and balconies with spectators on about 3 levels |
+| 3 | `approved_pitch/Fourward_Visual_Sales_Pitch.pdf` | With `pages: "1-4"` the Read tool failed with the message quoted in section 4. Without `pages` it opened the file and returned **12 pages**, each as text plus a page image. Each page shows the content of the PNG with the same number; the footers read `02 / 12` to `12 / 12`, and the cover carries `VISUAL PITCH / ONE-MAP VERTICAL SLICE`. The Grep tool again found 12 matches of `/Type /Page` (as a whole word) and one `/Count 12` |
+
+Texts read on the larger page images of the PDF in session 3 and added to the map: the sub-lines of pages 2, 3, 7,
+9 and 12; the labels `METRO MADNESS` (page 5) and `LIVE GAMEPLAY` (page 6); the painted bubble texts and the four
+panel texts of page 11; on page 12 the figure at the right of the podium has blue hair and a yellow jacket.

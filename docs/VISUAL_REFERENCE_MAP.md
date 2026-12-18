@@ -1,6 +1,6 @@
 # Visual reference map
 
-_Written by task `00-visual-reference-map` on 2026-12-18 at repository HEAD `6aa656f`. It fulfils the Phase 00 duty
+_Written by task `00-visual-reference-map` on 2026-12-18 at repository HEAD `6aa656f` and completed at `ca58dcb`. It fulfils the Phase 00 duty
 of `08_APPROVED_ART_AND_UI.md` section 7 ("review the complete PDF and scene crops; document a reference-to-scene
 mapping") and of `13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md` section 3 ("establish comparison setups early")._
 
@@ -61,7 +61,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role (pages 1 and 2): "Logo, athlete silhouettes, sporting premise, gameplay composition" |
-| Shows | Cover. The picture fills the upper 74 % of the page; a dark band fills the rest. **Athletes**, chest up, seen from below, overlapping from left to right: Blaze (spiky dark hair with red tips, red and white headband, earring, oversized red jacket with a white jagged emblem and black straps); Vex (purple hair in a high bun, pink headphones, purple cropped jacket with a white four-point star); Bolt (yellow and black cap, wavy blond hair, gold hoop earrings, yellow jacket with black lettering, winking); Echo (spiky cyan hair under a grey beanie, earring, blue and white hoodie, headphones round the neck). **Environment**: towers, a pink airship lettered FOURWARD, an elevated curved track with rows of lamps, a magenta banner with a white crown-like mark, cherry blossom, blue sky with clouds. **Type**: wordmark FOURWARD in white heavy italic capitals; "THE POWER-BOOT RACING LEAGUE" in cyan; a pink rule; "Four friends. One finish line." in white and "Every loser gets stronger." in pink; four short dashes in red, purple, yellow and cyan |
+| Shows | Cover. The picture fills the upper 74 % of the page; a dark band fills the rest. **Athletes**, chest up, seen from below, overlapping from left to right: Blaze (spiky dark hair with red tips, red and white headband, earring, oversized red jacket with a white jagged emblem and black straps); Vex (purple hair in a high bun, pink headphones, purple cropped jacket with a white four-point star); Bolt (yellow and black cap, wavy blond hair, gold hoop earrings, yellow jacket with black lettering, winking); Echo (spiky cyan hair under a grey beanie, earring, blue and white hoodie, headphones round the neck). **Environment**: towers, a pink airship lettered FOURWARD, an elevated curved track with rows of lamps, a magenta banner with a white crown-like mark, cherry blossom, blue sky with clouds. **Type**: wordmark FOURWARD in white heavy italic capitals; "THE POWER-BOOT RACING LEAGUE" in cyan; a pink rule; "Four friends. One finish line." in white and "Every loser gets stronger." in pink; four short dashes in red, purple, yellow and cyan; a small line "VISUAL PITCH / ONE-MAP VERTICAL SLICE" at the bottom right |
 | Palette | Measured: band `#141B2B`; rule `#F84982`; dashes `#EF4444`, `#A855F7`, `#FACC15`, `#38BDF8`. Picture bands (upper two thirds): `#AB82AE`, `#99657E` |
 | Governs (08 §4) | Splash. Also the athlete style: MASTER section 5 and 08 §2 name pages 1 and 4 |
 | Owning phase | 07 (faces, hair, upper-body outfits); 09 (splash, wordmark); 10 (regression) |
@@ -72,7 +72,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: as page 1. MASTER 1B and 08 §5: "The live HUD must match pitch pages 2 and 6" |
-| Shows | Title "A sport built for speed, style and rivalries." The live-race picture (a smaller copy of `17_live_race.png`, see that entry for scene and HUD). Three panels: FLOW (red) "Master timing, build kinetic energy and unleash Overdrive."; BUILD (purple) "Draft new boot modules after losing a race."; ROUTE (cyan) "Choose the fast line, the rooftops or the risky shortcut." Line "1–4 human players • Solo with AI • Steam PC target • First to 10 points" |
+| Shows | Title "A sport built for speed, style and rivalries.", sub-line "Professional powered-foot racing, with a comeback mechanic that changes every round." The live-race picture (a smaller copy of `17_live_race.png`, see that entry for scene and HUD). Three panels: FLOW (red) "Master timing, build kinetic energy and unleash Overdrive."; BUILD (purple) "Draft new boot modules after losing a race."; ROUTE (cyan) "Choose the fast line, the rooftops or the risky shortcut." Line "1–4 human players • Solo with AI • Steam PC target • First to 10 points" |
 | Palette | Page design (section 6.1); picture as `17_live_race.png` |
 | Governs (08 §4) | Live race |
 | Owning phase | 01 and 02 (HUD anchors, binding, camera); 09 (final HUD); 08 (world) |
@@ -83,7 +83,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Paddock menu, diagonal Play treatment" |
-| Shows | Title "Welcome to the paddock." The paddock picture (a smaller copy of `14_paddock.png`). Right column "PLAY / LOBBY": "A living garage overlooking the circuit. The athletes prepare their boots while the crowd builds outside." and three option cards: SOLO RUSH "Race three AI opponents.", HOST GAME "Invite Steam friends.", JOIN FRIEND "Enter an available lobby." |
+| Shows | Title "Welcome to the paddock.", sub-line "An esports-style home screen and a fast path into a race with friends." The paddock picture (a smaller copy of `14_paddock.png`). Right column "PLAY / LOBBY": "A living garage overlooking the circuit. The athletes prepare their boots while the crowd builds outside." and three option cards: SOLO RUSH "Race three AI opponents.", HOST GAME "Invite Steam friends.", JOIN FRIEND "Enter an available lobby." |
 | Palette | Page design; picture as `14_paddock.png` |
 | Governs (08 §4) | Paddock; Play / lobby; Settings/tutorial (visual language) |
 | Owning phase | 09 (07 supplies the athletes, 08 the circuit seen from the garage) |
@@ -105,7 +105,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Start grid, race gantry, crowds and lights" |
-| Shows | Title "Four athletes. One starting line.", sub-line "A televised sporting event, not a chase or escape." The start-grid picture (a smaller copy of `16_start_grid.png`). Text: "Race lights, spectator stands, original sponsors and a shared countdown set the tone."; "Broadcast intro: Circuit flyover and athlete introductions."; "3 · 2 · 1 · GO: Synchronised start for all racers."; "45–75 seconds: Point-to-point rounds; **lap labels in art are illustrative**." |
+| Shows | Title "Four athletes. One starting line.", sub-line "A televised sporting event, not a chase or escape." The start-grid picture (a smaller copy of `16_start_grid.png`). Text at the right under the label "METRO MADNESS": "Race lights, spectator stands, original sponsors and a shared countdown set the tone."; "Broadcast intro: Circuit flyover and athlete introductions."; "3 · 2 · 1 · GO: Synchronised start for all racers."; "45–75 seconds: Point-to-point rounds; **lap labels in art are illustrative**." |
 | Palette | Page design; picture as `16_start_grid.png` |
 | Governs (08 §4) | Start grid; Loading / intro |
 | Owning phase | 08 (gantry, stands, train, lighting); 09 (intro, lights, countdown presentation); 07 (rear silhouettes, boots) |
@@ -116,7 +116,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Local rear-camera view and approved live HUD". 08 §2: "Preserve the lower-centre rear camera shown on page 6" |
-| Shows | Title "The race is always in your hands.", sub-line "A third-person camera, accessible controls, responsive movement and individual speed." The live-race picture, larger than on page 2 (a smaller copy of `17_live_race.png`). Key list: A / D Lane change; SPACE Jump; S Slide; E + A/D Powerstep; SHIFT Boost / Overdrive; Q Active module |
+| Shows | Title "The race is always in your hands.", sub-line "A third-person camera, accessible controls, responsive movement and individual speed." The live-race picture, larger than on page 2 (a smaller copy of `17_live_race.png`). Right column: label "LIVE GAMEPLAY", text "Switch lanes, jump, slide and boost through a vibrant circuit with moving trains and ramps." Key list: A / D Lane change; SPACE Jump; S Slide; E + A/D Powerstep; SHIFT Boost / Overdrive; Q Active module |
 | Palette | Page design; key chips measured `#283248`; picture as `17_live_race.png` |
 | Governs (08 §4) | Live race; Settings/tutorial (control prompts) |
 | Owning phase | 01 and 02 (camera, HUD anchors, binding); 09 (final HUD, prompts); 10 (tutorial) |
@@ -127,7 +127,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Skill VFX, segmented FLOW and Overdrive" |
-| Shows | Title "The runner’s equivalent of drifting." Four panels, each with a small picture: POWERSTEP (red athlete leaning into a skid, red and pink streaks from the boot; "Skid through valid lane changes. Release for a mini-turbo."); PERFECT DODGE (yellow athlete from behind between two trains, yellow callout cut off at "PERF" and "+15"; "Time a late, safe escape to earn FLOW."); AERIAL TRICKS (blue athlete in the air against blue sky, callout "TRIC", "+10 FL"; "Use ramp windows and land cleanly."); RAIL GRIND (purple athlete on a glowing orange rail before a neon city; "Magnetic soles enable technical rail transfers."). Bottom panel: "FLOW ×3" in cyan, "100 / 100", a bar of 12 squares (8 cyan, then 4 yellow), "OVERDRIVE READY" in yellow, "Chain precision actions, then spend stored energy on a burst of speed. A crash breaks the combo." |
+| Shows | Title "The runner’s equivalent of drifting.", sub-line "Good players avoid hazards. Great players turn those hazards into speed." Four panels, each with a small picture: POWERSTEP (red athlete leaning into a skid, red and pink streaks from the boot; "Skid through valid lane changes. Release for a mini-turbo."); PERFECT DODGE (yellow athlete from behind between two trains, yellow callout cut off at "PERF" and "+15"; "Time a late, safe escape to earn FLOW."); AERIAL TRICKS (blue athlete in the air against blue sky, callout "TRIC", "+10 FL"; "Use ramp windows and land cleanly."); RAIL GRIND (purple athlete on a glowing orange rail before a neon city; "Magnetic soles enable technical rail transfers."). Bottom panel: "FLOW ×3" in cyan, "100 / 100", a bar of 12 squares (8 cyan, then 4 yellow), "OVERDRIVE READY" in yellow, "Chain precision actions, then spend stored energy on a burst of speed. A crash breaks the combo." |
 | Palette | Page design. The headings use the four accent colours as skill colours on this page only; athlete colours identify people (08 §3) |
 | Governs (08 §4) | Live race (skill feedback, FLOW panel, Overdrive state) |
 | Owning phase | 02 (FLOW panel states and callouts on the HUD shell); 09 (final effects and HUD); 07 (action poses) |
@@ -149,7 +149,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Module draft, card artwork, rarity, selection buttons" |
-| Shows | Title "Lose the race. Upgrade the boots." A wide panel: "PIT LANE / MODULE DRAFT" in pink at the left, "4TH PLACE • CHOOSE ONE" at the right. Four cards side by side, each with a picture, a rarity label, a name in white bold italic, one line of effect and a full-width SELECT button: COMMON DOUBLE JUMP "Jump again in mid-air."; RARE ROCKET SLIDE "Turn precise slides into speed." (both with cyan outline and button); EPIC GHOST RUNNER "Phase through compatible hazards."; EPIC FLOW MASTER "Enhance your combo potential." (both purple). The card pictures are the four skill pictures of page 7. Below: "**Illustrative draft UI / actual rarity and card pool are playtest tunables.**" and "1ST 3 pts · no card", "2ND 2 pts · 2 choices", "3RD 1 pt · 3 choices", "4TH 0 pts · 4 choices" |
+| Shows | Title "Lose the race. Upgrade the boots.", sub-line "Non-winners choose one match-only module. Better placement earns points; worse placement earns choice." A wide panel: "PIT LANE / MODULE DRAFT" in pink at the left, "4TH PLACE • CHOOSE ONE" at the right. Four cards side by side, each with a picture, a rarity label, a name in white bold italic, one line of effect and a full-width SELECT button: COMMON DOUBLE JUMP "Jump again in mid-air."; RARE ROCKET SLIDE "Turn precise slides into speed." (both with cyan outline and button); EPIC GHOST RUNNER "Phase through compatible hazards."; EPIC FLOW MASTER "Enhance your combo potential." (both purple). The card pictures are the four skill pictures of page 7. Below: "**Illustrative draft UI / actual rarity and card pool are playtest tunables.**" and "1ST 3 pts · no card", "2ND 2 pts · 2 choices", "3RD 1 pt · 3 choices", "4TH 0 pts · 4 choices" |
 | Palette | Measured: draft panel `#1C1830`; card body `#252B3D`; buttons `#38BDF8` and `#A855F7` |
 | Governs (08 §4) | Module draft |
 | Owning phase | 09 (06 supplies the draft logic and card data) |
@@ -171,7 +171,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Commentary tone and duo presentation" |
-| Shows | Title "The commentators make every race a story.", sub-line "Original personalities react to confirmed gameplay events, like a live sports broadcast." A banner picture of the two commentators, both with headsets: Jax (dark spiky hair, wide smile, red jacket with a white star; plate "JAX / PLAY-BY-PLAY") and Nova (long purple hair, glasses, dark jacket with purple; plate "NOVA / TECHNICAL ANALYST"), each with a speech bubble. Below: JAX / PLAY-BY-PLAY "Echo takes the inside line! Two positions in one move!"; NOVA / TECHNICAL ANALYST "That Powerstep chain was textbook. Look at that acceleration!" Four panels: OVERTAKES, SKILL, CHAOS, FINISH. Line "Varied, event-driven lines. Separate volume, mute and subtitle settings." |
+| Shows | Title "The commentators make every race a story.", sub-line "Original personalities react to confirmed gameplay events, like a live sports broadcast." A banner picture of the two commentators, both with headsets: Jax (dark spiky hair, wide smile, red jacket with a white star; plate "JAX / PLAY-BY-PLAY") and Nova (long purple hair, glasses, dark jacket with purple; plate "NOVA / TECHNICAL ANALYST"), each with a speech bubble (painted text: "ECHO TAKES THE INSIDE LINE! BEAUTIFULLY EXECUTED!" and "THAT'S A PERFECT DODGE COMBO! THE FLOW IS REAL!"). Below: JAX / PLAY-BY-PLAY "Echo takes the inside line! Two positions in one move!"; NOVA / TECHNICAL ANALYST "That Powerstep chain was textbook. Look at that acceleration!" Four panels: OVERTAKES "Lead changes and dramatic comebacks."; SKILL "Perfect dodges, combos and Overdrive."; CHAOS "Legal sabotage, shields and crashes."; FINISH "Photo finishes and championship moments." Line "Varied, event-driven lines. Separate volume, mute and subtitle settings." |
 | Palette | Page design; Jax plate pink, Nova plate purple |
 | Governs (08 §4) | Broadcast |
 | Owning phase | 09 |
@@ -182,7 +182,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Podium, trophy, confetti and final results" |
-| Shows | Title "A complete playable championship." A small podium picture: three athletes on dark blocks with lit white numerals 2, 1, 3; the winner in a red jacket in the middle with both fists raised, a purple athlete at the left, an athlete in a yellow jacket at the right; a glowing crown outline above the winner; confetti; two spotlight beams; pink and purple haze; crowd silhouettes with raised arms in front. **No trophy and no city can be made out in the picture; the fourth athlete is not shown.** Caption THE PODIUM "Trophy, confetti, final standings, playful awards and a one-click rematch." A list PROPOSED VERTICAL SLICE (1 circuit; 4 athletes; 1–4 players; FLOW + BUILD + ROUTE; Complete match loop; Broadcast experience). Yellow line "Vision: more Grand Prix venues, more modules and deeper competition." |
+| Shows | Title "A complete playable championship.", sub-line "One polished venue, four athletes, and the entire experience from launch to rematch." A small podium picture: three athletes on dark blocks with lit white numerals 2, 1, 3; the winner in a red jacket in the middle with both fists raised, a purple athlete at the left, an athlete with blue hair in a yellow jacket at the right; a glowing crown outline above the winner; confetti; two spotlight beams; pink and purple haze; crowd silhouettes with raised arms in front. **No trophy and no city can be made out in the picture; the fourth athlete is not shown.** Caption THE PODIUM "Trophy, confetti, final standings, playful awards and a one-click rematch." A list PROPOSED VERTICAL SLICE (1 circuit; 4 athletes; 1–4 players; FLOW + BUILD + ROUTE; Complete match loop; Broadcast experience). Yellow line "Vision: more Grand Prix venues, more modules and deeper competition." |
 | Palette | Page design; picture in pink, purple and warm spotlight tones |
 | Governs (08 §4) | Podium; Results |
 | Owning phase | 09 (07 supplies the victory poses, 08 the city backdrop) |
@@ -283,7 +283,7 @@ adds: "Do not reuse old merge/rhythm UI or generic earlier HUD." None of them go
 | Shows | Upright picture (941x1672). Bright midday light, blue sky with white clouds, short soft shadows directly under the runners, warm saturated surfaces, clear separation of near, middle and far. Four small-proportioned runners seen from behind on four parallel tracks; one carries a skateboard. An oncoming grey train with red stripes, two red and white barriers, a yellow chevron panel, gold star coins, wooden crates, a stone arch bridge with a train, overhead wires, a wall painting of a white cat with headphones, shop awnings, street lamps, brick fronts with flower boxes, market stalls |
 | Palette | Bands `#86858F`, `#9C6F65`, `#8F6B6C`; sky blue `#4DAEFD` |
 | Governs (08 §4) | None |
-| Owning phase | 08 (daylight, shadow and sky set-up; Market District dressing) |
+| Owning phase | 08 (daylight, shadow and sky set-up only) |
 | Captures | E01 is checked against it for light direction, shadow softness and sky only. Its format cannot be matched to a 16:9 capture, so it is shown beside the capture unscaled |
 
 **`04_neon_environment_legacy.png`**
@@ -589,7 +589,7 @@ starting palette.
 Fonts: the PDF names `Lato-HeavyItalic`, `Lato-Heavy`, `Lato-Bold` and `Lato-Regular` (and `Helvetica`). The page
 titles and panel headings are therefore set in Lato. The lettering inside the scene pictures ("3RD /4", "087",
 "CHARACTER SELECT", the logo) is painted and is not a font. The font plan is in `docs/ART_ASSET_PLAN.md`
-section 8.
+section 8.2.
 
 ### 6.2 Typical colours of the approved scenes
 
@@ -616,5 +616,5 @@ style").
 | Athlete details differ between pages | Page 1 and pages 3 and 4 draw the same four athletes with different hair and headwear (Vex: bun or ponytail; Bolt: hoop earrings and wavy hair, or cap with goggles; Echo: cyan hair under a beanie, or dark hair with cyan streaks). The emblems on jackets also vary; the name plates of page 4 use star, crown, lightning bolt and X | Phase 07 plan. MASTER section 5 fixes colour, personality and the listed attributes and names pages 1 and 4 as the target |
 | Lobby layout | No picture of the lobby exists; 08 §4 calls it a derived design | Phase 09 plan, from pages 3 and 4 and MASTER section 5 |
 | Results layout | Pages 10 and 12 show standings and podium, not a results screen | Phase 09 plan, from 08 §4 and MASTER section 11 |
-| Display typeface | The pages use Lato; no font file is in the repository | `docs/ART_ASSET_PLAN.md` section 8 |
+| Display typeface | The pages use Lato; no font file is in the repository | `docs/ART_ASSET_PLAN.md` section 8.2 |
 | Ultrawide capture size | Not verified on the reference display | First task that captures (section 4.1) |

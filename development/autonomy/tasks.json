@@ -33,11 +33,11 @@
       "review_of": null,
       "root": "PLAN-00",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-18T14:35:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -62,6 +62,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T13:33:32Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-18T14:35:00Z"
         }
       ],
       "created_by": "seed",
@@ -82,6 +88,9 @@
         "development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.png",
         "development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.json",
         "development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.png",
+        "development/autonomy/evidence/PLAN-00/probe_scene.gd",
+        "development/autonomy/evidence/PLAN-00/probe_scene.tscn",
+        "development/autonomy/evidence/PLAN-00/probe_scene_1080p.png",
         "development/autonomy/handovers/PLAN-00.md",
         "docs/plans/PHASE_00.md"
       ],

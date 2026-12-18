@@ -33,8 +33,8 @@
       "review_of": null,
       "root": "PLAN-00",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 2,
+      "status": "RUNNING",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-18T14:35:00Z",
@@ -68,6 +68,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-18T14:35:00Z"
+        },
+        {
+          "at": "2026-12-18T14:35:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "seed",

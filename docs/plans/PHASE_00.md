@@ -2,8 +2,9 @@
 
 _Planning task `PLAN-00`. Written 2026-12-18 by `claude-fable-5-2` (effort max) planning sessions at repository HEAD
 `6d8731e` on `dev/fourward-autonomy`. Session 1 gathered the facts and wrote the plan; session 2 re-verified the
-command forms used in the acceptance criteria and refined sections 4 and 7. Phase 00-A (supervisor and backup) is
-complete and is not touched by this plan._
+command forms used in the acceptance criteria and refined sections 4 and 7; session 3 re-read the supervisor's plan
+validation and the cited specification sections and finalised the task definitions. Phase 00-A (supervisor and
+backup) is complete and is not touched by this plan._
 
 ## 1. Deliverable and gate
 
@@ -240,7 +241,8 @@ facade shells, instanced crowd stand, skyline cards, a moving train, four placeh
 recorder that produces every 09 metric into JSON, a runner with the fixed command-line interface of section 7.4
 (layers, density, quality profile, render scale, seed, run kind), a tool that compares two result files or a result
 against a budget file, an index tool that turns a folder of results into a table of warm-run medians with spread,
-unit tests for the statistics and determinism, and `docs/BENCHMARKING.md` with the repeatable procedure. Phase 01
+unit tests for the statistics and determinism, and `docs/BENCHMARKING.md` with the repeatable procedure and the
+profiling setup (including one logged run with the engine's `--gpu-profile` flag). Phase 01
 extends this corridor into the representative stress scene required by its own gate; Phase 00 does not build
 gameplay.
 
@@ -267,9 +269,9 @@ BLOCKED.
 
 Closes the phase: re-runs import, tests and boot runs on the final tree, rewrites `docs/DEVELOPMENT_STATUS.md` with a
 gate-readiness matrix (criterion → evidence path), consolidates known issues, extends the existing `README.md`, and
-logs a cross-document consistency check. For G5 the matrix lists every Phase 00 task with its review task and
-verdict file, or, for the non-major tasks, the rule under which no separate review is scheduled (D-008, D-012). It
-may not edit decisions, budgets or measured values.
+logs a cross-document consistency check. For G5 the matrix lists every Phase 00 task, including `PLAN-00`, with its
+review task and verdict file, or, for the plan task and the non-major tasks, the rule under which no separate
+review is scheduled (D-008, D-012; 13 §2; 11 §F). It may not edit decisions, budgets or measured values.
 
 ## 5. Ordering and dependencies
 
@@ -305,7 +307,7 @@ The chain is linear because the supervisor runs one writer at a time and each st
 | G2 | 4, re-run by 8 | `tools/dev/import` log; headless boot log with `BOOT_OK`; rendered boot log and `boot_1080p.png`; `tools/dev/run_tests` log |
 | G3 | 1, 2, 3, 6 | `docs/REPOSITORY_AUDIT.md`, `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md`, `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/RENDERER_DECISION.md` with run data |
 | G4 | 5, 7 | `scenes/benchmark/benchmark.tscn`, `scripts/benchmark/`, `docs/BENCHMARKING.md`, result JSON files, `docs/PERFORMANCE_BUDGETS.md`, `docs/PERFORMANCE_REPORT.md`; the reviewer can repeat a run with the documented command |
-| G5 | Supervisor; summarised by 8 | Review verdicts in `development/autonomy/reviews/` for tasks 3–7; tasks 1, 2 and 8 are non-major documentation tasks examined at the gate; the status document lists each task with its verdict file or the rule that applies |
+| G5 | Supervisor; summarised by 8 | Review verdicts in `development/autonomy/reviews/` for tasks 3–7; `PLAN-00` and tasks 1, 2 and 8 are a plan and non-major documentation tasks, which the supervisor accepts on its checks and which are examined at the gate; the status document lists each task with its verdict file or the rule that applies |
 | G6 | 4 onward, final log by 8 | `COMMANDS.md` of task 8 with import and test output; the supervisor's own checks |
 | G7 | 7 | Report entry compared against each budget, traceable to `bench/INDEX.md`; no budget altered after it is set |
 | G8 | Every task (task-log row), 8 (final rewrite) | `docs/DEVELOPMENT_STATUS.md` with commands and evidence paths; unverified items labelled |
@@ -335,6 +337,14 @@ The "existing project" is commit `d8ccdcf`. `icon.svg`, `icon.svg.import`, `new_
 `.editorconfig` stay byte-identical. `project.godot` may only gain lines; an original line changes only through a
 recorded decision `TD-nnn` that names the measurement or reason.
 
+Two consequences for the tasks that touch project settings:
+
+- `new_script.gd` has typed functions but an unused `delta` parameter. No GDScript warning that this file triggers
+  may be raised to error level for the whole project, because the file cannot be edited.
+- A hand edit of `project.godot` inserts each new key where the editor itself would write it (for example
+  `run/main_scene` directly after `config/name`), so that an editor save does not reorder the file. After each
+  edit the worker runs `tools/dev/import` and checks `git diff -- project.godot`.
+
 ### 7.3 Decision and assumption records
 
 `docs/TECHNICAL_PLAN.md` holds the registers: decisions `TD-nnn`, assumptions `A-nnn`. Later tasks append; they do
@@ -348,9 +358,12 @@ Conditions:
   Uncapped, VSync-off runs are for comparison only (09); they are not shipping settings.
 - Camera and scenery motion are time-based at the 18 m/s speed cap, so every run covers the same path in the same
   wall-clock time whatever its frame rate.
-- A reported configuration has one cold run (engine flag `--clear-shader-cache`) and at least three warm runs.
-  Tables show the median of the warm runs with the min–max spread. Every raw result file is kept, including
-  outliers and failures. The GPU driver's own shader cache cannot be cleared by a worker; this limit is stated.
+- Every reported configuration has at least three warm runs. Headline configurations also have one cold run
+  (engine flag `--clear-shader-cache`), reported separately: in task 6 each candidate under each condition, in
+  task 7 each quality profile on the representative preset. Sweep points (layers, density, resolution) need warm
+  runs only. The standard run is `--warmup=5 --duration=20`. Tables show the median of the warm runs with the
+  min–max spread. Every raw result file is kept, including outliers and failures. The GPU driver's own shader
+  cache cannot be cleared by a worker; this limit is stated.
 - A run under `--headless`, or with a window that cannot draw, is never reported as a valid rendering measurement.
 
 Interface of `res://scenes/benchmark/benchmark.tscn` (user arguments after `--`; names are fixed so that tasks 6 and 7
@@ -421,8 +434,10 @@ Each task writes `development/autonomy/evidence/<task-id>/COMMANDS.md`: every co
 output (or the relevant excerpt) and the exit status shown by the tool. Scripts used only to gather evidence live in
 the evidence folder and are run with `tools/dev/godot --headless -s res://development/autonomy/evidence/<task-id>/<name>.gd`.
 Because the remote is public, no file contains user names, user-profile paths, machine names, unique ids, e-mail
-addresses or environment variables. Result files stay small: statistics and coarse histograms by default, raw
-per-frame samples only behind an explicit option.
+addresses or environment variables. Evidence scripts never read or list anything outside the repository. Result
+files stay small: statistics and coarse histograms by default, raw per-frame samples only behind an explicit
+option. An evidence list names a literal path only for a file the worker can always produce; sets whose size
+depends on the outcome (captures, run files) are listed through an index file or a `*` pattern.
 
 ### 7.8 Status ledger
 
@@ -448,7 +463,7 @@ exists, exact verification commands, result, evidence path, unverified items.
 | R13 | The stress corridor is not representative of the final game. | Its densities come from the reference-derived estimate of task 2; its limits are stated in the report; Phase 01 and Phase 08 replace it with representative and polished corridors. |
 | R14 | Engine or driver updates during the mission. | The supervisor blocks on a Godot version change; every result records the driver version. |
 | R15 | A renderer is switched on the strength of differences that are large in percent and irrelevant in milliseconds, or the rule is bent after seeing the numbers. | The protocol (§7.5) is recorded and independently reviewed in task 3 before any measurement; task 6 applies it unchanged. |
-| R16 | The gate reviewer reads G5 as requiring a separate review of every task. | Only major deliverables get their own review by the supervisor's rules (D-008, D-012; 11 §F). Task 8 lists each task with its verdict file or the rule that applies, so the gate reviewer can examine the three documentation tasks directly. |
+| R16 | The gate reviewer reads G5 as requiring a separate review of every task. | Only major deliverables get their own review by the supervisor's rules (D-008, D-012; 13 §2; 11 §F); the plan task itself is never reviewed separately, so no plan could satisfy the literal reading. Task 8 lists each phase task, including `PLAN-00`, with its verdict file or the rule that applies, so the gate reviewer can examine the plan and the three documentation tasks directly. |
 | R17 | Evidence committed to the public remote exposes personal data. | Privacy rule in §3 and §7.7, restated in every task; the supervisor's content scan runs before every commit. |
 
 ## 9. External, blocked and unverified items

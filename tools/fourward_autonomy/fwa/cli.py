@@ -21,8 +21,9 @@ from .clock import RealClock
 from .config import ConfigError, Paths, load_config, resolve_claude, validate_config
 from .gitops import Git, GitError
 from .lock import SupervisorLock
-from .supervisor import Supervisor
-from .util import (atomic_write_json, combined_hash, hash_tree, iso, local_str, parse_iso, read_json, redact,
+from .supervisor import LEDGER_GLOBS, Supervisor
+from . import checks as chk
+from .util import (atomic_write_json, combined_hash, hash_tree, iso, local_str, matches_any, parse_iso, read_json, redact,
                    sha256_file, utcnow)
 from .worker import ClaudeProcess, sanitized_env
 
@@ -200,6 +201,34 @@ class _Tee:
         return "".join(self.parts)
 
 
+def export_templates_dir(cfg: dict) -> str:
+    """Where the configured engine looks for its templates: editor_data/ beside a self-contained binary (._sc_ or
+    _sc_ file), else %APPDATA%/Godot. Version folder = '<major>.<minor>[.<patch>].<status>' of the pinned build."""
+    exe = cfg["tools"]["godot"]
+    here = os.path.dirname(exe)
+    sc = any(os.path.exists(os.path.join(here, n)) for n in ("._sc_", "_sc_"))
+    base = os.path.join(here, "editor_data") if sc else os.path.join(os.environ.get("APPDATA", ""), "Godot")
+    parts = str(cfg["tools"].get("godot_expected_version", "")).split(".")
+    ver = ".".join(parts[:2] if len(parts) > 2 and parts[2] in ("stable", "dev", "beta", "rc") else parts[:3]) \
+        if parts else ""
+    status = next((p for p in parts if p in ("stable", "dev", "beta", "rc") or p.startswith(("dev", "beta", "rc"))),
+                  "stable")
+    return os.path.join(base, "export_templates", f"{ver}.{status}")
+
+
+def unexplained_progress(repo: str, state: dict, dirty) -> list[str]:
+    """For a keep-progress re-arm: dirty paths NOT explained by the stopped mission's own record.
+
+    The supervisor refreshes state['expected_dirty'] (path -> sha) after every session, so an in-progress task's
+    partial files match it exactly. Ledger files (rewritten by the supervisor itself) and paths it already excluded
+    as owner changes are ignored. Anything else (including uncommitted controller edits) is unexplained."""
+    exp = state.get("expected_dirty") or {}
+    cur = chk.file_states(repo, list(dirty))
+    excluded = set(state.get("excluded_paths") or [])
+    return [p for p in chk.attribute_changes(exp, cur)
+            if p not in excluded and not matches_any(p, LEDGER_GLOBS)]
+
+
 def cmd_preflight(args) -> int:
     paths, cfg = paths_and_cfg()
     probes = RealProbes(cfg)
@@ -229,8 +258,9 @@ def cmd_preflight(args) -> int:
     gv = probes.godot_version()
     add("godot", gv == cfg["tools"]["godot_expected_version"], gv)
     add("blender", os.path.isfile(cfg["tools"].get("blender", "")), cfg["tools"].get("blender"), blocking=False)
-    tmpl = os.path.join(os.environ.get("APPDATA", ""), "Godot", "export_templates")
-    has_tmpl = os.path.isdir(tmpl) and any(os.scandir(tmpl))
+    tmpl = export_templates_dir(cfg)
+    has_tmpl = os.path.isfile(os.path.join(tmpl, "version.txt")) and any(
+        n.startswith("windows_release_x86_64") for n in os.listdir(tmpl))
     add("godot_export_templates", has_tmpl, tmpl if has_tmpl else "not installed: exported-build benchmarks will be BLOCKED", blocking=False)
     gb = proc.free_disk_gb(REPO)
     add("disk", gb >= cfg["limits"]["min_free_disk_gb"], f"{gb:.1f} GB free")
@@ -239,7 +269,13 @@ def cmd_preflight(args) -> int:
         add("git_branch", git.branch() == cfg["git"]["green_branch"], git.branch())
         add("git_remote_url", git.remote_url() == cfg["git"]["remote_url"], git.remote_url())
         dirty = git.dirty()
-        add("git_clean", not dirty, "clean" if not dirty else f"{len(dirty)} uncommitted paths: {sorted(dirty)[:5]}")
+        if getattr(args, "keep_progress", False):
+            st = read_json(paths.state, default=None) or {}
+            bad = unexplained_progress(REPO, st, dirty)
+            add("git_clean", not bad, f"only the stopped mission's own in-progress work ({len(dirty)} paths)" if not bad
+                else f"{len(bad)} changes not recorded by the stopped mission: {sorted(bad)[:5]}")
+        else:
+            add("git_clean", not dirty, "clean" if not dirty else f"{len(dirty)} uncommitted paths: {sorted(dirty)[:5]}")
         add("git_push_default", git.out("config", "--get", "push.default") == "nothing", "push.default=nothing")
         hook = os.path.join(REPO, ".git", "hooks", "pre-push")
         add("git_pre_push_guard", os.path.exists(hook) and "fourward pre-push guard" in open(hook, encoding="utf-8").read(), hook)
@@ -354,6 +390,12 @@ def cmd_arm(args) -> int:
     if lk and proc.is_same_process_alive(lk.get("pid"), lk.get("create_time")):
         say(f"a supervisor is already running (pid {lk.get('pid')})")
         return 2
+    old_arm = read_json(paths.arm, default=None) or {}
+    if args.keep_progress:
+        st0 = read_json(paths.state, default=None) or {}
+        if not old_arm or st0.get("mission_status") not in ("STOPPED", "BLOCKED", "WAITING_USAGE", "RETRY_WAIT", "ARMED"):
+            say("--keep-progress continues a stopped mission: stop it first (status must be STOPPED)")
+            return 2
     git = Git(REPO, cfg["git"], paths.r("git"))
     git.install_pre_push_hook()
     rc = cmd_preflight(args)
@@ -365,11 +407,15 @@ def cmd_arm(args) -> int:
            "expiry_local": local_str(until), "remote": cfg["git"]["remote_url"],
            "branches": [cfg["git"]["green_branch"], cfg["git"]["wip_branch"]], **hashes,
            "owner_confirmed": {"billing": True, "remote": args.confirm_remote}}
+    if args.keep_progress:
+        arm["keep_progress"] = True
+        arm["previous_arm"] = {k: old_arm.get(k) for k in ("arm_id", "armed_at", "status", "code_sha", "config_sha")}
     atomic_write_json(paths.arm, arm)
     if os.path.exists(paths.stop_file):
         os.remove(paths.stop_file)
     st = read_json(paths.state, default=None) or {}
-    st["expected_dirty"] = {}
+    if not args.keep_progress:  # a fresh mission starts from a clean tree; a continued one keeps its record
+        st["expected_dirty"] = {}
     st["mission_status"] = "ARMED"
     atomic_write_json(paths.state, st)
     say(f"ARMED until {local_str(until)} (arm id {arm['arm_id']}). Starting supervisor in this window; "
@@ -504,6 +550,8 @@ def main(argv=None) -> int:
     s.add_argument("--confirm-billing", action="store_true")
     s.add_argument("--force-warnings", action="store_true", help=argparse.SUPPRESS)
     s.add_argument("--no-start", action="store_true")
+    s.add_argument("--keep-progress", action="store_true",
+                   help="re-arm a stopped mission after an owner-approved controller change, keeping its in-progress work")
     s.set_defaults(fn=cmd_arm)
     s = sub.add_parser("run"); s.add_argument("--autostart", action="store_true"); s.set_defaults(fn=cmd_run)
     s = sub.add_parser("stop"); s.add_argument("--reason"); s.set_defaults(fn=cmd_stop)

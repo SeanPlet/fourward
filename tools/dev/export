@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Export the project with the pinned engine and the installed official 4.8.stable templates.
+# Usage: tools/dev/export <release|debug> "<preset name from export_presets.cfg>" <build-name>
+# Output: builds/<build-name>/<build-name>.exe (builds/ is git-ignored; never commit builds).
+. "$(dirname "$0")/paths.sh"
+mode="${1:-}"; preset="${2:-}"; name="${3:-}"
+case "$mode" in release|debug) ;; *) echo "usage: tools/dev/export <release|debug> \"<preset>\" <build-name>" >&2; exit 2 ;; esac
+case "$name" in ""|*[!A-Za-z0-9._-]*|.*) echo "export: build-name must match [A-Za-z0-9._-]+ (got '$name')" >&2; exit 2 ;; esac
+[ -n "$preset" ] || { echo "export: preset name required" >&2; exit 2; }
+[ -f export_presets.cfg ] || { echo "export: export_presets.cfg not found in the project root" >&2; exit 2; }
+mkdir -p "builds/$name" || exit 2
+exec "$GODOT" --headless --path . "--export-$mode" "$preset" "builds/$name/$name.exe"

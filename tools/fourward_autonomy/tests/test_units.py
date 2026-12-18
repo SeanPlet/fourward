@@ -418,6 +418,44 @@ class RestoreBytes(unittest.TestCase):
         self.assertIsNone(git.head_blob("missing.txt"))
 
 
+class KeepProgressRearm(unittest.TestCase):
+    def test_only_the_stopped_missions_own_work_is_accepted(self):
+        from fwa import checks as chk
+        from fwa.cli import unexplained_progress
+        repo = tempfile.mkdtemp()
+        os.makedirs(os.path.join(repo, "docs"))
+        os.makedirs(os.path.join(repo, "development", "autonomy"))
+
+        def put(rel, text):
+            with open(os.path.join(repo, *rel.split("/")), "w", encoding="utf-8") as f:
+                f.write(text)
+        put("docs/partial.md", "worker partial work\n")
+        put("development/autonomy/tasks.json", "{}\n")
+        state = {"expected_dirty": chk.file_states(repo, ["docs/partial.md"]), "excluded_paths": ["docs/owner.md"]}
+        put("development/autonomy/tasks.json", '{"changed": true}\n')  # ledger rewritten by the supervisor
+        put("docs/owner.md", "known owner change\n")
+        dirty = ["docs/partial.md", "development/autonomy/tasks.json", "docs/owner.md"]
+        self.assertEqual(unexplained_progress(repo, state, dirty), [])
+        put("docs/partial.md", "edited after the stop\n")
+        put("tools_change.py", "x = 1\n")
+        self.assertEqual(unexplained_progress(repo, state, dirty + ["tools_change.py"]),
+                         ["docs/partial.md", "tools_change.py"])
+
+
+class TemplatesDir(unittest.TestCase):
+    def test_self_contained_and_appdata_lookup(self):
+        from fwa.cli import export_templates_dir
+        d = tempfile.mkdtemp()
+        exe = os.path.join(d, "godot.exe")
+        cfg = {"tools": {"godot": exe, "godot_expected_version": "4.8.stable.steam.6b1d9928d"}}
+        self.assertEqual(export_templates_dir(cfg),
+                         os.path.join(os.environ.get("APPDATA", ""), "Godot", "export_templates", "4.8.stable"))
+        open(os.path.join(d, "._sc_"), "w").close()
+        self.assertEqual(export_templates_dir(cfg), os.path.join(d, "editor_data", "export_templates", "4.8.stable"))
+        cfg["tools"]["godot_expected_version"] = "4.8.1.stable.official.abc"
+        self.assertTrue(export_templates_dir(cfg).endswith(os.path.join("export_templates", "4.8.1.stable")))
+
+
 class EditorCheck(unittest.TestCase):
     def test_process_running_exact_full_image_name(self):
         from fwa.cli import _process_running

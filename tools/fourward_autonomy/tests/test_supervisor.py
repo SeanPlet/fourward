@@ -238,6 +238,32 @@ class Usage(Base):
         self.assertTrue(any(x["event"] == "usage_wait" for x in e.events()))
         self.assertIn("src/a/wip.gd", git(e.repo, "log", "--name-only", "--format=", "backup/fourward-autonomy-wip"))
 
+    def _weekly(self, util, reset):
+        return {"rate_limit": {"status": "allowed", "overageStatus": "rejected", "isUsingOverage": False,
+                               "unifiedWindows": {"seven_day": {"status": "allowed", "utilization": util,
+                                                                "resetsAt": epoch(reset)}}}}
+
+    def test_weekly_reserve_cap_parks_launches_until_reset(self):
+        """Owner reserve (D-021): at >= 97 % of the seven-day window no new session starts until it resets."""
+        e = self.env([task("A", major=False), task("B", scope=["src/b/**"], major=False, prereqs=["A"])])
+        reset = START + dt.timedelta(days=3)
+        e.scripts["A"] = [ok_build("A", pre=[self._weekly(0.975, reset)])]
+        e.scripts["B"] = [ok_build("B")]
+        self.assertEqual(e.run(), "COMPLETE")
+        b = [l for l in e.launched if l["task"] == "B"][0]
+        self.assertGreaterEqual(b["at"], reset + dt.timedelta(seconds=300))
+        self.assertLess(b["at"], reset + dt.timedelta(minutes=30))
+        self.assertTrue(any(x["event"] == "usage_gate" and x.get("reason") == "weekly reserve cap" for x in e.events()))
+
+    def test_weekly_below_cap_keeps_working(self):
+        e = self.env([task("A", major=False), task("B", scope=["src/b/**"], major=False, prereqs=["A"])])
+        e.scripts["A"] = [ok_build("A", pre=[self._weekly(0.96, START + dt.timedelta(days=3))])]
+        e.scripts["B"] = [ok_build("B")]
+        self.assertEqual(e.run(), "COMPLETE")
+        a, b = [l["at"] for l in e.launched if l["task"] in ("A", "B")][:2]
+        self.assertLess(b - a, dt.timedelta(hours=1))
+        self.assertFalse(any(x["event"] == "usage_gate" for x in e.events()))
+
     def test_unknown_reset_uses_bounded_backoff(self):
         e = self.env([task("A")])
         err = session("A", stop_hook=False, result_over={"is_error": True, "result": "Claude usage limit reached"})

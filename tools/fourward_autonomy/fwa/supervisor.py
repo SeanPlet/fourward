@@ -235,9 +235,10 @@ class Supervisor:
         gate = self.usage_gate(task)
         if gate is not None and gate > now:
             # Park this task until its limit resets; tasks on other (non-exhausted) usage scopes may still run.
-            self.tasks.set_status(task, "WAITING_USAGE", now, f"usage limit; retry at {iso(gate)}")
+            why = "weekly reserve cap" if gate == self.weekly_cap_until() else "usage limit"
+            self.tasks.set_status(task, "WAITING_USAGE", now, f"{why}; retry at {iso(gate)}")
             task["wait_until"] = iso(gate)
-            self.event("usage_gate", task=task["id"], until=iso(gate))
+            self.event("usage_gate", task=task["id"], until=iso(gate), reason=why)
             self.save()
             return None
         problem = self.prelaunch(task)
@@ -293,7 +294,30 @@ class Supervisor:
             keys.add(u["model_scopes"][model])
         resets = [parse_iso(ex[k]) for k in keys]
         resets = [r for r in resets if r]
+        cap = self.weekly_cap_until()
+        if cap:
+            resets.append(cap)
         return max(resets) if resets else None
+
+    def weekly_cap_until(self) -> dt.datetime | None:
+        """Owner-set reserve: launch no new session while the global seven-day window is at or above
+        usage.weekly_launch_cap_fraction (D-021). The window is not exhausted, so a running session may finish.
+        Returns the window reset (+ safety margin) while the cap holds, else None."""
+        cap = float(self.cfg["usage"].get("weekly_launch_cap_fraction", 1.0))
+        if cap >= 1.0:
+            return None
+        now = self.clock.now()
+        w = ((self.st["usage"].get("last_info") or {}).get("unifiedWindows") or {}).get("seven_day")
+        if not isinstance(w, dict):
+            return None
+        try:
+            util = float(w.get("utilization") or 0)
+            reset = dt.datetime.fromtimestamp(float(w["resetsAt"]), dt.timezone.utc)
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            return None
+        if util < cap or reset <= now:
+            return None
+        return reset + dt.timedelta(seconds=float(self.cfg["usage"]["safety_margin_s"]))
 
     # ================================================================== pre-launch
     def class_blocked(self, task: dict) -> bool:

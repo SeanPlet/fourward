@@ -26,14 +26,12 @@ Set-Alias fw "$env:USERPROFILE\Documents\fourward\tools\fourward_autonomy\fourwa
    - Check which plan is shown (Pro or Max). The CLI reported `pro`, but local settings mention Max 5x.
    - The supervisor also kills any session whose telemetry shows overage or API-key billing, but the account
      setting is the real guarantee.
-3. **Godot pin.**
-   - In Steam, open **Godot Engine > Properties > Updates** and choose **"Only update this game when I launch it"**.
-   - If the version changes from `4.8.stable.steam.6b1d9928d`, the supervisor blocks instead of building on a
-     different engine.
-4. **Export templates** (needed from Phase 08/10 for builds).
-   - In the Godot editor, open **Editor > Manage Export Templates > Download and Install** for 4.8.stable.
-   - This is a one-time download that you perform yourself; workers may not download anything.
-   - Without it, packaging tasks block and are reported.
+3. **Godot pin** (done 2026-12-18, D-024). Workers use a private, byte-identical copy of Steam Godot
+   `4.8.stable.steam.6b1d9928d` in `%LOCALAPPDATA%\FourwardAutonomy\engine\`, so Steam updates never change the
+   mission engine. If that copy were ever replaced, the version check blocks the mission instead of building on a
+   different engine.
+4. **Export templates** (done, D-022). The 4.8.stable templates are present both for Steam Godot (`editor_data`)
+   and for the pinned copy (`%APPDATA%\Godot`, official SHA-512 verified).
 5. **Close the Godot editor** before arming. Workers import and run the project headless, and an open editor
    fights over `.godot/`.
 6. **Power and session.**
@@ -90,6 +88,20 @@ Notes:
   - `docs/DEVELOPMENT_STATUS.md`
 - **Restoring from the backup:** `git clone --branch dev/fourward-autonomy https://github.com/SeanPlet/fourward.git`.
   Unreviewed work-in-progress is on `backup/fourward-autonomy-wip`.
+
+## B2. Maintenance while armed (owner-approved controller changes)
+
+1. `fw stop --reason "..."`. Then **wait until the supervisor process has exited** (`fw status` shows `not running`).
+   While it is still finishing a session, any edit to `tools/**` or `config.json` is treated as a worker violation
+   and gets restored (D-023).
+2. Change the controller.
+3. Run `fw test`. Commit and push the change.
+4. Re-arm, keeping the in-progress task:
+   `fw arm --until 2027-01-03T23:59:00+02:00 --confirm-remote https://github.com/SeanPlet/fourward.git --confirm-billing --keep-progress`.
+   Add `--no-start`, then start it detached with the autostart launcher.
+
+Usage: no new session starts at 97 % or more of the weekly limit. The rest is the owner's reserve (D-021). The
+engine is a pinned private copy of Steam Godot 4.8 (D-024), so Steam updates no longer affect the mission.
 
 ## C. What the supervisor will never do
 

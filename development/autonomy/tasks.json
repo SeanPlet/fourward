@@ -34,7 +34,7 @@
       "root": "PLAN-00",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -50,14 +50,88 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T13:20:27Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read only development/autonomy/handovers/PLAN-00.md, development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md and docs/plans/PHASE_00.md (do not re-read the pack or re-run probes). The"
+        },
+        {
+          "at": "2026-12-18T13:20:27Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
-      "lineage_started_at": "2026-12-18T12:56:21Z"
+      "changed_files": [
+        "development/autonomy/evidence/PLAN-00/.gdignore",
+        "development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md",
+        "development/autonomy/evidence/PLAN-00/probe_engine.gd",
+        "development/autonomy/evidence/PLAN-00/probe_headless.json",
+        "development/autonomy/evidence/PLAN-00/probe_headless_gdignored.json",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.json",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.png",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_mobile_windowed.json",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_mobile_windowed.png",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.json",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_opengl3_compatibility_windowed.png",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.json",
+        "development/autonomy/evidence/PLAN-00/probe_rendered_vulkan_forward_plus_windowed.png",
+        "development/autonomy/handovers/PLAN-00.md",
+        "docs/plans/PHASE_00.md"
+      ],
+      "lineage_started_at": "2026-12-18T12:56:21Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Stopped at the supervisor's context wrap-up before returning proposed_tasks. The plan document docs/plans/PHASE_00.md is written (deliverable and gate, verified starting state, constraints, 8-task decomposition, ordering, gate-criterion evidence matrix, fixed conventions, risks, blocked items, out-of-scope, effort estimate). The exact fields for all 8 proposed tasks (class, major, prereqs, scope, spec refs, acceptance, evidence) are saved in development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md so a fresh session can return them without re-reading the pack. Verified by command this session: Godot 4.8.stable.steam.6b1d9928d; import exits 0; rendered runs work from a worker session at exactly 1920x1080 on the RTX 3080 Ti (D3D12 Forward+, D3D12 Mobile, Vulkan Forward+, OpenGL Compatibility all start via CLI overrides); the 09 metric APIs return data; headless loop is throttled to ~6.9 ms per iteration; .gdignore keeps evidence out of the import pipeline. Not verified: export-template presence (listing outside the repository was denied; not worked around). Not done: evidence/PLAN-00/COMMANDS.md, the final import/test re-run after the last doc edits, and returning proposed_tasks.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no Parse Error / SCRIPT ERROR; run twice (the second time after all probe evidence and the .gdignore existed). Not re-run after the later documentation-only edits (docs/plans/PHASE_00.md, handover, TASK_DEFINITIONS.md)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Printed 'tests/run_all.gd not present', exit 0. Run once at the start of the session; not re-run at the end."
+          },
+          {
+            "command": "tools/dev/capture res://development/autonomy/evidence/PLAN-00/probe_engine.gd --resolution 1920x1080 --disable-vsync -- --label=rendered_d3d12_forward_plus_windowed",
+            "result": "pass",
+            "evidence": "Banner 'D3D12 12_0 - Forward+ - NVIDIA GeForce RTX 3080 Ti'; JSON and 1920x1080 PNG written to development/autonomy/evidence/PLAN-00/ and the PNG inspected."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "docs/plans/PHASE_00.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+            "status": "pass",
+            "evidence": "docs/plans/PHASE_00.md sections 4 (decomposition), 5 (ordering), 8 (risks), 6 (gate criterion to evidence matrix)"
+          },
+          {
+            "criterion": "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope",
+            "status": "unverified",
+            "evidence": "Not returned in this session (stopped at the context wrap-up). The 8 task definitions are fully specified on disk in development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md for the next session to return."
+          }
+        ],
+        "next_action": "Fresh session: read only development/autonomy/handovers/PLAN-00.md, development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md and docs/plans/PHASE_00.md (do not re-read the pack or re-run probes). Then (1) write development/autonomy/evidence/PLAN-00/COMMANDS.md from the handover's verified-facts table, (2) run tools/dev/import, tools/dev/run_tests and git status --short --untracked-files=all, (3) return status complete with the 8 proposed_tasks (repo-audit, visual-reference-map, technical-plan, executable-baseline, benchmark-harness, renderer-selection, performance-baseline, status-docs) built from TASK_DEFINITIONS.md, with full evidence paths under development/autonomy/evidence/00-<id_suffix>/ and docs/plans/PHASE_00.md added to every spec_refs list.",
+        "commit_message": "docs(phase-00): plan phase 00 repository audit",
+        "evidence": [
+          "docs/plans/PHASE_00.md",
+          "development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md",
+          "development/autonomy/evidence/PLAN-00/probe_engine.gd",
+          "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.json",
+          "development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.png",
+          "development/autonomy/handovers/PLAN-00.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "id": "GATE-00",

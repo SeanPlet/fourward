@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run an exported build (made by tools/dev/export) for exported-build benchmarks and smoke runs.
+# Usage: tools/dev/run_build builds/<build-name>/<build-name>.exe [game args...]
+# Only executables inside builds/ are allowed. Add --headless for non-rendered checks; rendered runs need
+# an unlocked desktop session. The game decides what it measures and where it writes evidence.
+. "$(dirname "$0")/paths.sh"
+target="${1:-}"
+case "$target" in
+  builds/*.exe) ;;
+  *) echo "run_build: target must be builds/<name>/<name>.exe (got '$target')" >&2; exit 2 ;;
+esac
+case "$target" in *..*|*\\*|*:*) echo "run_build: '..', '\\' and ':' are not allowed in the target" >&2; exit 2 ;; esac
+[ -f "$target" ] || { echo "run_build: $target not found (export it first with tools/dev/export)" >&2; exit 2; }
+shift
+exec "./$target" "$@"

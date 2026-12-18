@@ -26,7 +26,7 @@
     "python": "%APPDATA%\\uv\\python\\cpython-3.11-windows-x86_64-none\\python.exe",
     "claude_glob": "%USERPROFILE%\\.vscode\\extensions\\anthropic.claude-code-*-win32-x64\\resources\\native-binary\\claude.exe",
     "claude_min_version": "2.1.348",
-    "godot": "Q:\\SteamLibrary\\steamapps\\common\\Godot Engine\\godot.windows.opt.tools.64.exe",
+    "godot": "%LOCALAPPDATA%\\FourwardAutonomy\\engine\\godot-4.8.stable.steam.6b1d9928d\\godot.windows.opt.tools.64.exe",
     "godot_expected_version": "4.8.stable.steam.6b1d9928d",
     "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe"
   },
@@ -61,7 +61,8 @@
     "safety_margin_s": 300,
     "unknown_reset_backoff_s": [1800, 3600, 7200, 21600],
     "max_unknown_reset_waits": 10,
-    "near_limit_fraction": 0.9
+    "near_limit_fraction": 0.9,
+    "weekly_launch_cap_fraction": 0.97
   },
   "transient": {
     "backoff_s": [60, 300, 900],
@@ -129,6 +130,7 @@
       "Bash(tools/dev/import *)", "Bash(tools/dev/import)",
       "Bash(tools/dev/run_tests *)", "Bash(tools/dev/run_tests)",
       "Bash(tools/dev/capture *)",
+      "Bash(tools/dev/export *)", "Bash(tools/dev/run_build *)",
       "Bash(tools/dev/godot_docs)",
       "Bash(tools/dev/blender *)",
       "Bash(tools/dev/ffmpeg *)", "Bash(tools/dev/ffprobe *)",

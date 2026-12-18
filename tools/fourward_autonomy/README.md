@@ -21,6 +21,7 @@ This is a local, deterministic controller for unattended development. It impleme
 | `fwa/dpapi.py`, `fwa/proc.py`, `fwa/lock.py`, `fwa/clock.py` | Token encryption, the Windows Job object (kill the whole process tree), keep-awake, and the single-instance lock. |
 | `fwa/mockworker.py`, `tests/` | The scripted mock worker, plus 79 deterministic tests on a simulated clock: `fourward.cmd test`. |
 | `fwa/smoke.py` | The real-model smoke test in an isolated clone, and the real push/restore test on the approved remote. |
+| `fourward.cmd arm ... --keep-progress` | Re-arms a **stopped** mission after an owner-approved controller change. In-progress work is kept, and only dirty paths that the mission itself recorded are accepted (D-023). |
 | `hook_capture.py` | The Stop hook. It records the model and effort level the CLI actually used. |
 
 ## Tests

@@ -50,6 +50,9 @@ test_known_reset_waits_then_restarts_same_task (test_supervisor.Usage.test_known
 test_model_scope_limit_lets_other_models_run (test_supervisor.Usage.test_model_scope_limit_lets_other_models_run) ... ok
 test_overlapping_limits_wait_for_latest (test_supervisor.Usage.test_overlapping_limits_wait_for_latest) ... ok
 test_unknown_reset_uses_bounded_backoff (test_supervisor.Usage.test_unknown_reset_uses_bounded_backoff) ... ok
+test_weekly_below_cap_keeps_working (test_supervisor.Usage.test_weekly_below_cap_keeps_working) ... ok
+test_weekly_reserve_cap_parks_launches_until_reset (test_supervisor.Usage.test_weekly_reserve_cap_parks_launches_until_reset)
+Owner reserve (D-021): at >= 97 % of the seven-day window no new session starts until it resets. ... ok
 test_context_pct (test_units.Classification.test_context_pct) ... ok
 test_crash_transient_malformed (test_units.Classification.test_crash_transient_malformed) ... ok
 test_model_and_effort_mismatch (test_units.Classification.test_model_and_effort_mismatch) ... ok
@@ -67,6 +70,7 @@ test_log_rotation_cap (test_units.GlobAndRedaction.test_log_rotation_cap) ... ok
 test_redaction_and_secret_hits (test_units.GlobAndRedaction.test_redaction_and_secret_hits) ... ok
 test_argv_env_and_settings (test_units.Invocations.test_argv_env_and_settings) ... ok
 test_blanket_bash_rejected (test_units.Invocations.test_blanket_bash_rejected) ... ok
+test_only_the_stopped_missions_own_work_is_accepted (test_units.KeepProgressRearm.test_only_the_stopped_missions_own_work_is_accepted) ... ok
 test_duplicate_and_stale (test_units.Locks.test_duplicate_and_stale) ... ok
 test_identity_checked_kill_never_hits_reused_pid (test_units.ProcessControl.test_identity_checked_kill_never_hits_reused_pid) ... ok
 test_job_object_kills_whole_tree (test_units.ProcessControl.test_job_object_kills_whole_tree) ... ok
@@ -77,23 +81,24 @@ test_cycle_rejected (test_units.TaskGraph.test_cycle_rejected) ... ok
 test_dependencies_and_order (test_units.TaskGraph.test_dependencies_and_order) ... ok
 test_lineage_reservation (test_units.TaskGraph.test_lineage_reservation) ... ok
 test_waiting (test_units.TaskGraph.test_waiting) ... ok
+test_self_contained_and_appdata_lookup (test_units.TemplatesDir.test_self_contained_and_appdata_lookup) ... ok
 test_rejections (test_units.Verdicts.test_rejections) ... ok
 test_valid_pass (test_units.Verdicts.test_valid_pass) ... ok
 test_visual_requires_reference_and_fresh_capture (test_units.Verdicts.test_visual_requires_reference_and_fresh_capture) ... ok
 
 ----------------------------------------------------------------------
-Ran 81 tests in 587.748s
+Ran 85 tests in 565.844s
 
 OK
 
 {
-  "at": "2026-12-18T12:15:55Z",
-  "code_hash": "fb3d1143f94681ef7fde9d7049ed0af7fcd66626c4d6fb766422fa12b22a4c59",
-  "tests_run": 81,
+  "at": "2026-12-18T20:41:56Z",
+  "code_hash": "a4322c7a151c390a4867d390bb139232b905b24643d4fec8f1b594b02408c094",
+  "tests_run": 85,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "ok": true,
-  "seconds": 587.8,
+  "seconds": 565.9,
   "pattern": "test_*.py"
 }

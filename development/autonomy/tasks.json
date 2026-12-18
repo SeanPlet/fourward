@@ -1560,10 +1560,8 @@
       "issues": [],
       "status": "READY",
       "sessions": 2,
-      "failures": 1,
-      "fingerprints": {
-        "protected-path-modified": 1
-      },
+      "failures": 0,
+      "fingerprints": {},
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
@@ -1601,11 +1599,7 @@
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
-      "last_failure": {
-        "fingerprint": "protected-path-modified",
-        "detail": "protected files were modified and restored: ['development/autonomy/config.json', 'tools/dev/README.md', 'tools/dev/export', 'tools/dev/run_build', 'tools/fourward_autonomy/fwa/cli.py', 'tools/fourward_autonomy/fwa/prompts.py', 'tools/fourward_autonomy/fwa/supervisor.py', 'tools/fourward_autonomy/tests/test_supervisor.py', 'tools/fourward_autonomy/tests/test_units.py']",
-        "at": "2026-12-18T20:26:55Z"
-      },
+      "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-visual-reference-map/blender_probe.json",
         "development/autonomy/evidence/00-visual-reference-map/blender_probe.py",

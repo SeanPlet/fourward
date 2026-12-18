@@ -1558,11 +1558,11 @@
       "review_of": null,
       "root": "00-visual-reference-map",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-19T00:35:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -1611,6 +1611,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T21:09:38Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-19T00:35:00Z"
         }
       ],
       "created_by": "plan:PLAN-00",

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run the pinned Godot editor binary against this project. Usage: tools/dev/godot [godot args...]
+# Example: tools/dev/godot --headless -s res://tests/run_all.gd
+. "$(dirname "$0")/paths.sh"
+exec "$GODOT" --path . "$@"

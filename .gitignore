@@ -1,3 +1,15 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Fourward autonomy supervisor (runtime state, logs, locks, quarantine; never committed)
+development/autonomy/runtime/
+development/autonomy/state.json
+development/autonomy/*.bak
+__pycache__/
+*.pyc
+
+# Exported builds and local captures that are too large for the repository
+/exports/
+/builds/
+*.tmp

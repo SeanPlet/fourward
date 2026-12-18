@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Headless (re)import of all project resources. Exit code != 0 means import errors.
+. "$(dirname "$0")/paths.sh"
+exec "$GODOT" --headless --path . --import "$@"

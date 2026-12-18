@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Rendered (non-headless) run for screenshots/benchmarks. Usage: tools/dev/capture <res://scene_or_script> [args...]
+# Scripts/scenes decide what to capture and where (under development/autonomy/evidence/<task>/).
+. "$(dirname "$0")/paths.sh"
+target="$1"; shift
+case "$target" in
+  res://*.gd) exec "$GODOT" --path . --rendering-driver d3d12 -s "$target" "$@" ;;
+  res://*) exec "$GODOT" --path . --rendering-driver d3d12 "$target" "$@" ;;
+  *) echo "usage: tools/dev/capture res://path [args]"; exit 2 ;;
+esac

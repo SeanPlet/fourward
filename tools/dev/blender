@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Headless Blender for asset generation/export. Usage: tools/dev/blender [file.blend] --python script.py -- [args]
+. "$(dirname "$0")/paths.sh"
+exec "$BLENDER" --background --factory-startup "$@"

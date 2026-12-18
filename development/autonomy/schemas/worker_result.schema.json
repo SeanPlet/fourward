@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "task_id": {"type": "string"},
+    "status": {"type": "string", "enum": ["complete", "partial", "blocked", "failed"]},
+    "summary": {"type": "string"},
+    "changed_files": {"type": "array", "items": {"type": "string"}},
+    "delete_files": {"type": "array", "items": {"type": "string"}},
+    "tests": {"type": "array", "items": {"type": "object", "properties": {
+      "command": {"type": "string"},
+      "result": {"type": "string", "enum": ["pass", "fail", "not_run"]},
+      "evidence": {"type": "string"}}, "required": ["command", "result"]}},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "self_check": {"type": "array", "items": {"type": "object", "properties": {
+      "criterion": {"type": "string"},
+      "status": {"type": "string", "enum": ["pass", "fail", "unverified"]},
+      "evidence": {"type": "string"}}, "required": ["criterion", "status"]}},
+    "commit_message": {"type": "string"},
+    "next_action": {"type": "string"},
+    "blocker": {"type": "object", "properties": {
+      "kind": {"type": "string", "enum": ["permission", "external", "missing_asset", "hardware", "spec_conflict", "scope", "tooling", "other"]},
+      "detail": {"type": "string"}}, "required": ["kind", "detail"]},
+    "proposed_tasks": {"type": "array", "items": {"type": "object", "properties": {
+      "id_suffix": {"type": "string"},
+      "title": {"type": "string"},
+      "description": {"type": "string"},
+      "class": {"type": "string", "enum": ["F0", "F1", "F2", "O", "S", "H"]},
+      "major": {"type": "boolean"},
+      "visual": {"type": "boolean"},
+      "prereqs": {"type": "array", "items": {"type": "string"}},
+      "scope": {"type": "array", "items": {"type": "string"}},
+      "spec_refs": {"type": "array", "items": {"type": "string"}},
+      "acceptance": {"type": "array", "items": {"type": "string"}},
+      "evidence": {"type": "array", "items": {"type": "string"}}},
+      "required": ["id_suffix", "title", "description", "class", "major", "visual", "prereqs", "scope", "spec_refs", "acceptance", "evidence"]}}
+  },
+  "required": ["task_id", "status", "summary", "changed_files", "tests", "evidence", "commit_message", "next_action"]
+}

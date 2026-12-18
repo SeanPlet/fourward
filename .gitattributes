@@ -1,2 +1,27 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Windows scripts need CRLF. Binary assets must never be EOL-converted. Git's NUL-byte heuristic
+# misdetects some PDFs as text, which would corrupt them.
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.exr   binary
+*.hdr   binary
+*.ktx2  binary
+*.glb   binary
+*.blend binary
+*.wav   binary
+*.ogg   binary
+*.mp3   binary
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+*.res   binary
+*.scn   binary
+*.mp4   binary
+*.ogv   binary

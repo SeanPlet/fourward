@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/paths.sh"
+exec "$FFPROBE" -hide_banner "$@"

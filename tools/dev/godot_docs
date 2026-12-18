@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Dump the exact engine API reference for the pinned Godot build into .godot/engine_docs (gitignored).
+. "$(dirname "$0")/paths.sh"
+mkdir -p .godot/engine_docs
+exec "$GODOT" --headless --doctool .godot/engine_docs

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Run the project's automated test entry point (tests/run_all.gd must quit with a non-zero code on failure).
+. "$(dirname "$0")/paths.sh"
+if [ ! -f tests/run_all.gd ]; then echo "tests/run_all.gd not present"; exit 0; fi
+exec "$GODOT" --headless --path . -s res://tests/run_all.gd "$@"

@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "mission": "Fourward foundation per Fourward_Development_Pack_V5_3 (phases 00-10, one map, no future backlog)",
+  "repo_root": "%USERPROFILE%\\Documents\\fourward",
+  "utc_offset_hours": 2,
+  "timezone_label": "SAST",
+  "expiry": "2027-01-03T23:59:00+02:00",
+  "auth": {
+    "mode": "oauth_token",
+    "note": "Subscription OAuth token from `claude setup-token`, stored DPAPI-encrypted outside the repo. No API keys, no other accounts."
+  },
+  "git": {
+    "remote": "origin",
+    "remote_url": "https://github.com/SeanPlet/fourward.git",
+    "remote_visibility": "public (owner decision 2026-12-18; see DECISIONS.md D-003)",
+    "green_branch": "dev/fourward-autonomy",
+    "wip_branch": "backup/fourward-autonomy-wip",
+    "forbidden_refs": ["main", "master", "release/*", "gh-pages", "refs/tags/*"],
+    "backup_interval_s": 900,
+    "max_backup_lag_s": 3600,
+    "push_backoff_s": [60, 300, 900, 1800],
+    "max_file_mb": 25,
+    "commit_trailer": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  },
+  "tools": {
+    "python": "%APPDATA%\\uv\\python\\cpython-3.11-windows-x86_64-none\\python.exe",
+    "claude_glob": "%USERPROFILE%\\.vscode\\extensions\\anthropic.claude-code-*-win32-x64\\resources\\native-binary\\claude.exe",
+    "claude_min_version": "2.1.348",
+    "godot": "Q:\\SteamLibrary\\steamapps\\common\\Godot Engine\\godot.windows.opt.tools.64.exe",
+    "godot_expected_version": "4.8.stable.steam.6b1d9928d",
+    "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe"
+  },
+  "models": {
+    "F0": {"model": "claude-fable-5-2", "effort": "max", "use": "foundational/advanced build, planning, diagnosis"},
+    "F1": {"model": "claude-fable-5-2", "effort": "max", "use": "visual/art-direction build"},
+    "F2": {"model": "claude-fable-5-2", "effort": "max", "use": "independent reviews, phase gates, repairs of F work"},
+    "O": {"model": "claude-opus-5-5", "effort": "xhigh", "use": "substantial bounded implementation"},
+    "S": {"model": "claude-sonnet-5-5", "effort": "high", "use": "routine bounded implementation, tests, docs"},
+    "H": {"model": "claude-haiku-5-5", "effort": "medium", "use": "mechanical edits, data entry, formatting"}
+  },
+  "budget_guard_usd": {"F": 60, "O": 30, "S": 15, "H": 5,
+                       "note": "client-side list-price estimate per session (--max-budget-usd); subscription usage is the real limit"},
+  "context": {
+    "window_tokens": 400000,
+    "autocompact_tokens": 400000,
+    "handover_pct": 65,
+    "rotate_pct": 75,
+    "stop_pct": 85,
+    "kill_pct": 95
+  },
+  "worker": {
+    "max_wall_s": {"F": 10800, "O": 7200, "S": 5400, "H": 2700},
+    "idle_timeout_s": 1800,
+    "graceful_stop_s": 240,
+    "max_sessions_per_task": 10,
+    "max_failures_same_fingerprint": 3,
+    "max_repair_cycles": 3,
+    "max_plan_tasks": 12
+  },
+  "usage": {
+    "safety_margin_s": 300,
+    "unknown_reset_backoff_s": [1800, 3600, 7200, 21600],
+    "max_unknown_reset_waits": 10,
+    "near_limit_fraction": 0.9
+  },
+  "transient": {
+    "backoff_s": [60, 300, 900],
+    "max_retries": 3,
+    "network_probe_interval_s": 3600,
+    "max_network_wait_s": 86400
+  },
+  "limits": {
+    "min_free_disk_gb": 8,
+    "keep_runs": 300,
+    "max_stream_mb": 64,
+    "max_run_log_mb": 20
+  },
+  "checks": [
+    {"id": "godot_import", "required": true, "timeout_s": 900,
+     "argv": ["{godot}", "--headless", "--path", "{repo}", "--import"],
+     "fail_on_output": ["Parse Error:", "SCRIPT ERROR:"]},
+    {"id": "godot_tests", "required": true, "required_if_exists": "tests/run_all.gd", "timeout_s": 1800,
+     "argv": ["{godot}", "--headless", "--path", "{repo}", "-s", "res://tests/run_all.gd"],
+     "fail_on_output": ["Parse Error:", "SCRIPT ERROR:"]}
+  ],
+  "protected_paths": [
+    "Fourward_Development_Pack_V5_3/**",
+    "tools/fourward_autonomy/**",
+    "tools/dev/**",
+    "CLAUDE.md",
+    ".gitignore",
+    ".gitattributes",
+    ".git/**",
+    "development/autonomy/config.json",
+    "development/autonomy/tasks.json",
+    "development/autonomy/tasks.json.bak",
+    "development/autonomy/state.json",
+    "development/autonomy/state.json.bak",
+    "development/autonomy/schemas/**",
+    "development/autonomy/runtime/**",
+    "development/autonomy/RUN_LOG.jsonl",
+    "development/autonomy/RUN_LOG.jsonl.1",
+    "development/autonomy/reviews/**",
+    "development/autonomy/reports/**",
+    "development/autonomy/HANDOVER.md",
+    "development/autonomy/BLOCKERS.md",
+    "development/autonomy/QUALITY_ISSUES.json",
+    "development/autonomy/VISUAL_REVIEW.md",
+    "development/autonomy/RECOVERY_MANIFEST.json",
+    "development/autonomy/DECISIONS.md",
+    "development/autonomy/PREFLIGHT.md",
+    "development/autonomy/README.md"
+  ],
+  "engine_generated_globs": ["**/*.import", "**/*.uid"],
+  "fable_required_scopes": [
+    "project.godot",
+    "**/net/**",
+    "**/netcode/**",
+    "**/sim/**",
+    "**/core/**",
+    "**/*.gdshader",
+    "**/shaders/**"
+  ],
+  "permissions": {
+    "tools_builder": "Bash,Read,Edit,Write,Glob,Grep",
+    "tools_reviewer": "Bash,Read,Write,Glob,Grep",
+    "bash_allow": [
+      "Bash(tools/dev/godot *)", "Bash(tools/dev/godot)",
+      "Bash(tools/dev/import *)", "Bash(tools/dev/import)",
+      "Bash(tools/dev/run_tests *)", "Bash(tools/dev/run_tests)",
+      "Bash(tools/dev/capture *)",
+      "Bash(tools/dev/godot_docs)",
+      "Bash(tools/dev/blender *)",
+      "Bash(tools/dev/ffmpeg *)", "Bash(tools/dev/ffprobe *)",
+      "Bash(git status *)", "Bash(git status)",
+      "Bash(git diff *)", "Bash(git diff)",
+      "Bash(git log *)", "Bash(git log)",
+      "Bash(git show *)", "Bash(git ls-files *)", "Bash(git ls-files)",
+      "Bash(ls *)", "Bash(ls)"
+    ],
+    "deny": [
+      "Bash(git push *)", "Bash(git push)", "Bash(git commit *)", "Bash(git add *)", "Bash(git rm *)",
+      "Bash(git reset *)", "Bash(git checkout *)", "Bash(git switch *)", "Bash(git restore *)",
+      "Bash(git stash *)", "Bash(git stash)", "Bash(git clean *)", "Bash(git rebase *)", "Bash(git merge *)",
+      "Bash(git branch *)", "Bash(git tag *)", "Bash(git remote *)", "Bash(git config *)",
+      "Bash(git update-ref *)", "Bash(git fetch *)", "Bash(git pull *)", "Bash(git gc *)",
+      "Bash(rm *)", "Bash(mv *)", "Bash(curl *)", "Bash(wget *)", "Bash(claude *)",
+      "Bash(npm *)", "Bash(npx *)", "Bash(node *)", "Bash(pip *)", "Bash(python *)", "Bash(py *)", "Bash(uv *)",
+      "Bash(winget *)", "Bash(powershell *)", "Bash(pwsh *)", "Bash(cmd *)", "Bash(schtasks *)",
+      "Bash(reg *)", "Bash(taskkill *)", "Bash(printenv *)", "Bash(printenv)", "Bash(env *)", "Bash(env)",
+      "Bash(set)", "Bash(export *)", "Bash(ssh *)", "Bash(scp *)",
+      "Read(~/.claude/**)", "Read(~/.claude.json)", "Read(~/.ssh/**)", "Read(~/.git-credentials)",
+      "Read(~/AppData/Local/FourwardAutonomy/**)", "Read(./development/autonomy/runtime/**)",
+      "Edit(./.git/**)"
+    ]
+  },
+  "phases": ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]
+}

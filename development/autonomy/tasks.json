@@ -1,0 +1,668 @@
+{
+ "schema": 1,
+ "mission": "Fourward foundation phases 00-10",
+ "tasks": [
+  {
+   "id": "PLAN-00",
+   "kind": "plan",
+   "phase": "00",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 00: Repository audit",
+   "description": "Plan Phase 00 (Repository audit) of the Fourward foundation. Deliverable per 05: Inspect installed engine, dependencies, existing work, input map, version control and licensing; create technical plan and docs, select reference hardware/renderer, record baseline and performance budgets. (Phase 00-A supervisor/backup setup is already complete; do not modify it.) Phase gate: Existing project preserved (original project.godot settings, icon and files intact unless a recorded decision changes them); Executable baseline: the project imports and a minimal main scene runs headless and rendered without errors; Assumptions and decisions recorded in docs (technical plan, architecture overview, renderer choice with justification); Repeatable benchmark plan and profiling setup exist: a benchmark/stress scene plus script producing the 09 metrics, with docs/PERFORMANCE_BUDGETS.md and a first docs/PERFORMANCE_REPORT.md entry from real measurements on the reference PC. Write the plan rationale to docs/plans/PHASE_00.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_00.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_00.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_00.md"
+   ],
+   "prereqs": [],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-00",
+   "kind": "gate",
+   "phase": "00",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 00 acceptance gate: Repository audit",
+   "description": "Independent Fable max acceptance review of Phase 00 (Repository audit) per 05 and 13.",
+   "acceptance": [
+    "Existing project preserved (original project.godot settings, icon and files intact unless a recorded decision changes them)",
+    "Executable baseline: the project imports and a minimal main scene runs headless and rendered without errors",
+    "Assumptions and decisions recorded in docs (technical plan, architecture overview, renderer choice with justification)",
+    "Repeatable benchmark plan and profiling setup exist: a benchmark/stress scene plus script producing the 09 metrics, with docs/PERFORMANCE_BUDGETS.md and a first docs/PERFORMANCE_REPORT.md entry from real measurements on the reference PC",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [
+    "Lower-spec reference hardware measurement (no second machine available unattended)"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md"
+   ],
+   "prereqs": [
+    "PLAN-00"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-01",
+   "kind": "plan",
+   "phase": "01",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 01: Runner fundamentals",
+   "description": "Plan Phase 01 (Runner fundamentals) of the Fourward foundation. Deliverable per 05: Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers. Phase gate: 10 consecutive clean finishes (automated run log as evidence); Responsive input (measured input-to-motion latency recorded); Stable view and recoveries (camera and collision-recovery tests); Baseline frame-time and stress-scene report recorded in docs/PERFORMANCE_REPORT.md. Write the plan rationale to docs/plans/PHASE_01.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_01.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_01.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_01.md"
+   ],
+   "prereqs": [
+    "GATE-00"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-01",
+   "kind": "gate",
+   "phase": "01",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 01 acceptance gate: Runner fundamentals",
+   "description": "Independent Fable max acceptance review of Phase 01 (Runner fundamentals) per 05 and 13.",
+   "acceptance": [
+    "10 consecutive clean finishes (automated run log as evidence)",
+    "Responsive input (measured input-to-motion latency recorded)",
+    "Stable view and recoveries (camera and collision-recovery tests)",
+    "Baseline frame-time and stress-scene report recorded in docs/PERFORMANCE_REPORT.md",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [
+    "Lower-spec reference hardware measurement (no second machine available unattended)"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md"
+   ],
+   "prereqs": [
+    "PLAN-01"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-02",
+   "kind": "plan",
+   "phase": "02",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 02: Skill and FLOW",
+   "description": "Plan Phase 02 (Skill and FLOW) of the Fourward foundation. Deliverable per 05: Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards. Phase gate: Empty weaving and repeated action spam award zero Flow (automated tests); A skilled baseline run beats a safe run (automated comparison); Collision recovery works (automated test). Write the plan rationale to docs/plans/PHASE_02.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_02.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_02.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_02.md"
+   ],
+   "prereqs": [
+    "GATE-01"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-02",
+   "kind": "gate",
+   "phase": "02",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 02 acceptance gate: Skill and FLOW",
+   "description": "Independent Fable max acceptance review of Phase 02 (Skill and FLOW) per 05 and 13.",
+   "acceptance": [
+    "Empty weaving and repeated action spam award zero Flow (automated tests)",
+    "A skilled baseline run beats a safe run (automated comparison)",
+    "Collision recovery works (automated test)",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md"
+   ],
+   "prereqs": [
+    "PLAN-02"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-03",
+   "kind": "plan",
+   "phase": "03",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 03: Advanced traversal",
+   "description": "Plan Phase 03 (Advanced traversal) of the Fourward foundation. Deliverable per 05: Grinding, transfers, drafting, routes and technical shortcuts; start with 5-8 authored segments. Phase gate: Safe baseline route and technical route both finish (automated runs); No checkpoint skip or impossible input (validation tests). Write the plan rationale to docs/plans/PHASE_03.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_03.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_03.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_03.md"
+   ],
+   "prereqs": [
+    "GATE-02"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-03",
+   "kind": "gate",
+   "phase": "03",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 03 acceptance gate: Advanced traversal",
+   "description": "Independent Fable max acceptance review of Phase 03 (Advanced traversal) per 05 and 13.",
+   "acceptance": [
+    "Safe baseline route and technical route both finish (automated runs)",
+    "No checkpoint skip or impossible input (validation tests)",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md"
+   ],
+   "prereqs": [
+    "PLAN-03"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-04",
+   "kind": "plan",
+   "phase": "04",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 04: Procedural circuit",
+   "description": "Plan Phase 04 (Procedural circuit) of the Fourward foundation. Deliverable per 05: Shared seeded manifest, hazard schedule, route stage progress, pickup and recovery rules, validation/fallback. Phase gate: Identical layouts reproduced from the same seed (automated); Many seeds verified at base and max speed; failing seeds tracked in a report. Write the plan rationale to docs/plans/PHASE_04.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_04.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_04.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_04.md"
+   ],
+   "prereqs": [
+    "GATE-03"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-04",
+   "kind": "gate",
+   "phase": "04",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 04 acceptance gate: Procedural circuit",
+   "description": "Independent Fable max acceptance review of Phase 04 (Procedural circuit) per 05 and 13.",
+   "acceptance": [
+    "Identical layouts reproduced from the same seed (automated)",
+    "Many seeds verified at base and max speed; failing seeds tracked in a report",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md"
+   ],
+   "prereqs": [
+    "PLAN-04"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-05",
+   "kind": "plan",
+   "phase": "05",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 05: Multiplayer racing",
+   "description": "Plan Phase 05 (Multiplayer racing) of the Fourward foundation. Deliverable per 05: Local authoritative host/clients, prediction/reconciliation, roster, start/countdown, race end, disconnections; then Steam adapter. Phase gate: 2-4 local instances finish the same race consistently (automated multi-instance test); Network tests (latency, results consistency, disconnect) pass; Actual Steam verification with real accounts is reported separately and never claimed without evidence. Write the plan rationale to docs/plans/PHASE_05.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_05.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_05.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_05.md"
+   ],
+   "prereqs": [
+    "GATE-04"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-05",
+   "kind": "gate",
+   "phase": "05",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 05 acceptance gate: Multiplayer racing",
+   "description": "Independent Fable max acceptance review of Phase 05 (Multiplayer racing) per 05 and 13.",
+   "acceptance": [
+    "2-4 local instances finish the same race consistently (automated multi-instance test)",
+    "Network tests (latency, results consistency, disconnect) pass",
+    "Actual Steam verification with real accounts is reported separately and never claimed without evidence",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [
+    "Actual Steam verification with real accounts is reported separately and never claimed without evidence"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md"
+   ],
+   "prereqs": [
+    "PLAN-05"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-06",
+   "kind": "plan",
+   "phase": "06",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 06: Grand Rush and modules",
+   "description": "Plan Phase 06 (Grand Rush and modules) of the Fourward foundation. Deliverable per 05: Score, draft, timer, active slot, persistence/reset, first 12-15 cards and synergy caps; expand to 25+ verified. Phase gate: An entire first-to-10 championship completes (automated); Deterministic scoring and offers (seeded tests); No winner upgrade, no final draft, rematch reset (tests); 25+ verified cards with synergy caps. Write the plan rationale to docs/plans/PHASE_06.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_06.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_06.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/02_UPGRADE_CATALOG.md",
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_06.md"
+   ],
+   "prereqs": [
+    "GATE-05"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-06",
+   "kind": "gate",
+   "phase": "06",
+   "class": "F2",
+   "major": false,
+   "visual": false,
+   "title": "Phase 06 acceptance gate: Grand Rush and modules",
+   "description": "Independent Fable max acceptance review of Phase 06 (Grand Rush and modules) per 05 and 13.",
+   "acceptance": [
+    "An entire first-to-10 championship completes (automated)",
+    "Deterministic scoring and offers (seeded tests)",
+    "No winner upgrade, no final draft, rematch reset (tests)",
+    "25+ verified cards with synergy caps",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/02_UPGRADE_CATALOG.md",
+    "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md"
+   ],
+   "prereqs": [
+    "PLAN-06"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-07",
+   "kind": "plan",
+   "phase": "07",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 07: Athletes and AI",
+   "description": "Plan Phase 07 (Athletes and AI) of the Fourward foundation. Deliverable per 05: Four original athletes, rigs/boot animation, character selection, AI difficulty, module draft and takeover. Phase gate: Solo and 1-4 human combinations finish championships fairly (automated with AI fill); Approved C streetwear direction: front/rear/action captures compared with pitch pages 1 and 4 pass the 13 section 3 visual matrix. Write the plan rationale to docs/plans/PHASE_07.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_07.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_07.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/07_SPORTS_WORLD_AND_BROADCAST.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_07.md"
+   ],
+   "prereqs": [
+    "GATE-06"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-07",
+   "kind": "gate",
+   "phase": "07",
+   "class": "F2",
+   "major": false,
+   "visual": true,
+   "title": "Phase 07 acceptance gate: Athletes and AI",
+   "description": "Independent Fable max acceptance review of Phase 07 (Athletes and AI) per 05 and 13.",
+   "acceptance": [
+    "Solo and 1-4 human combinations finish championships fairly (automated with AI fill)",
+    "Approved C streetwear direction: front/rear/action captures compared with pitch pages 1 and 4 pass the 13 section 3 visual matrix",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+    "Visual matrix (13 section 3) passes for every production-facing screen/asset in this phase against the approved pitch pages, using current in-engine captures"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/07_SPORTS_WORLD_AND_BROADCAST.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "prereqs": [
+    "PLAN-07"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-08",
+   "kind": "plan",
+   "phase": "08",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 08: Metro Madness production",
+   "description": "Plan Phase 08 (Metro Madness production) of the Fourward foundation. Deliverable per 05: Optimized scenery tiers, facade kits, baked detail, instanced crowds, layered skyline; city districts, 25-30 reusable segments, safe and elevated branches, racing sponsor assets, crowd stands, signage, marshal barriers, pit/podium. Phase gate: Original cohesive circuit faithful to pitch pages 5-8 (visual matrix with current in-engine captures); Readable hazards and validated layouts; Captured actual in-engine race; Both visual and performance gates pass, or blockers are reported (never disguised as complete). Write the plan rationale to docs/plans/PHASE_08.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_08.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_08.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_08.md"
+   ],
+   "prereqs": [
+    "GATE-07"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-08",
+   "kind": "gate",
+   "phase": "08",
+   "class": "F2",
+   "major": false,
+   "visual": true,
+   "title": "Phase 08 acceptance gate: Metro Madness production",
+   "description": "Independent Fable max acceptance review of Phase 08 (Metro Madness production) per 05 and 13.",
+   "acceptance": [
+    "Original cohesive circuit faithful to pitch pages 5-8 (visual matrix with current in-engine captures)",
+    "Readable hazards and validated layouts",
+    "Captured actual in-engine race",
+    "Both visual and performance gates pass, or blockers are reported (never disguised as complete)",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+    "Visual matrix (13 section 3) passes for every production-facing screen/asset in this phase against the approved pitch pages, using current in-engine captures"
+   ],
+   "external_criteria": [
+    "Lower-spec reference hardware measurement (no second machine available unattended)"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "prereqs": [
+    "PLAN-08"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-09",
+   "kind": "plan",
+   "phase": "09",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 09: Broadcast presentation",
+   "description": "Plan Phase 09 (Broadcast presentation) of the Fourward foundation. Deliverable per 05: Paddock menu, lobby, introductions, starting lights, race HUD, results, module pit draft, podium, event-based announcer with captions/volume. Phase gate: Entire launch-to-rematch flow works (automated walkthrough with captures); Screenshot comparison against pitch pages 3-12 with actual data-bound UI passes the visual matrix; Commentary reacts correctly without repeats, false calls or audio masking; mute works. Write the plan rationale to docs/plans/PHASE_09.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_09.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_09.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/07_SPORTS_WORLD_AND_BROADCAST.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_09.md"
+   ],
+   "prereqs": [
+    "GATE-08"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-09",
+   "kind": "gate",
+   "phase": "09",
+   "class": "F2",
+   "major": false,
+   "visual": true,
+   "title": "Phase 09 acceptance gate: Broadcast presentation",
+   "description": "Independent Fable max acceptance review of Phase 09 (Broadcast presentation) per 05 and 13.",
+   "acceptance": [
+    "Entire launch-to-rematch flow works (automated walkthrough with captures)",
+    "Screenshot comparison against pitch pages 3-12 with actual data-bound UI passes the visual matrix",
+    "Commentary reacts correctly without repeats, false calls or audio masking; mute works",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+    "Visual matrix (13 section 3) passes for every production-facing screen/asset in this phase against the approved pitch pages, using current in-engine captures"
+   ],
+   "external_criteria": [],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/07_SPORTS_WORLD_AND_BROADCAST.md",
+    "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "prereqs": [
+    "PLAN-09"
+   ],
+   "scope": [],
+   "checks": []
+  },
+  {
+   "id": "PLAN-10",
+   "kind": "plan",
+   "phase": "10",
+   "class": "F0",
+   "major": false,
+   "title": "Plan phase 10: Polish and delivery",
+   "description": "Plan Phase 10 (Polish and delivery) of the Fourward foundation. Deliverable per 05: Audio, music, final performance regression (not first optimization pass), accessibility, tutorial, settings persistence, exported builds, balance tests and asset attribution. Phase gate: Full regression passes; Playable packaged local build (exported) runs; Steam status stated accurately; Test reports and known issues delivered; final cross-screen visual regression passes; final acceptance checklist in 05 evaluated item by item. Write the plan rationale to docs/plans/PHASE_10.md and return proposed_tasks that together satisfy the gate.",
+   "acceptance": [
+    "docs/plans/PHASE_10.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+    "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope"
+   ],
+   "scope": [
+    "docs/plans/PHASE_10.md"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "evidence": [
+    "docs/plans/PHASE_10.md"
+   ],
+   "prereqs": [
+    "GATE-09"
+   ],
+   "checks": [],
+   "priority": 5
+  },
+  {
+   "id": "GATE-10",
+   "kind": "gate",
+   "phase": "10",
+   "class": "F2",
+   "major": false,
+   "visual": true,
+   "title": "Phase 10 acceptance gate: Polish and delivery",
+   "description": "Independent Fable max acceptance review of Phase 10 (Polish and delivery) per 05 and 13.",
+   "acceptance": [
+    "Full regression passes",
+    "Playable packaged local build (exported) runs",
+    "Steam status stated accurately",
+    "Test reports and known issues delivered; final cross-screen visual regression passes; final acceptance checklist in 05 evaluated item by item",
+    "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+    "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+    "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+    "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+    "Visual matrix (13 section 3) passes for every production-facing screen/asset in this phase against the approved pitch pages, using current in-engine captures"
+   ],
+   "external_criteria": [
+    "Steam status stated accurately",
+    "Human playtest with real players",
+    "Lower-spec reference hardware measurement (no second machine available unattended)"
+   ],
+   "spec_refs": [
+    "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+    "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+    "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+    "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md"
+   ],
+   "prereqs": [
+    "PLAN-10"
+   ],
+   "scope": [],
+   "checks": []
+  }
+ ],
+ "phases": {}
+}

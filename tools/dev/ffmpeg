@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# ffmpeg for evidence clips/contact sheets. Usage: tools/dev/ffmpeg [args...]
+. "$(dirname "$0")/paths.sh"
+exec "$FFMPEG" -hide_banner "$@"

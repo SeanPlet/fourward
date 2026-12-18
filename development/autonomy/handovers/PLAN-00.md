@@ -3,9 +3,16 @@
 ## Goal
 Write `docs/plans/PHASE_00.md` and return `proposed_tasks` (3–12) that together satisfy GATE-00.
 
-## State (session 1, 2026-12-18, context checkpoint at 65%)
-All reading and probing is DONE. Remaining work is writing only: the plan document, then the structured output.
+## State (session 1, 2026-12-18, periodic checkpoint after writing the plan)
+All reading and probing is DONE. `docs/plans/PHASE_00.md` is WRITTEN (11 sections, 8 tasks).
+Remaining: `evidence/PLAN-00/COMMANDS.md`, final import/test run, structured output with 8 proposed_tasks.
 Do not re-read the specs or re-run the probes; the facts below are verified.
+
+NOTE: the plan was finalised with 8 tasks, not the 9 listed further down. `test-harness` and `baseline-scene`
+were merged into `executable-baseline`; `renderer-selection` stays separate from `performance-baseline`.
+Final order: repo-audit -> visual-reference-map -> technical-plan -> executable-baseline -> benchmark-harness
+-> renderer-selection -> performance-baseline -> status-docs (linear prereq chain). The authoritative task
+definitions are in `docs/plans/PHASE_00.md` section 4 and section 7 (fixed paths and metric definitions).
 
 ### Done
 - Read: MASTER_PROMPT, 01, 04, 05, 08, 09, 11, 12, 13, pack README/KICKOFF, CLAUDE.md, docs/DEVELOPMENT_STATUS.md,
@@ -63,11 +70,23 @@ come from per-frame `Time.get_ticks_usec()` deltas.
 8. `performance-baseline` (F2, major) docs/PERFORMANCE_BUDGETS.md + first docs/PERFORMANCE_REPORT.md entry; export attempt.
 9. `status-docs` (F0) docs/DEVELOPMENT_STATUS.md, KNOWN_ISSUES.md, README.md gate-readiness update.
 
+## SESSION 1 ENDED AT THE SUPERVISOR'S CONTEXT WRAP-UP (83%) — status returned: partial
+Everything needed to finish is on disk. A fresh session needs only these three files (do NOT re-read the pack,
+the supervisor code or re-run probes):
+1. `development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md` — exact fields for all 8 proposed tasks
+   (class, major, prereqs, scope, spec refs, acceptance, evidence). Copy them into `proposed_tasks`.
+2. `docs/plans/PHASE_00.md` — the finished plan (sections 2 and 7 supply facts/conventions for task descriptions).
+3. This handover.
+
 ## Next action (exact)
-1. Write `docs/plans/PHASE_00.md` (decomposition, ordering, risks, gate-criterion evidence matrix, verified facts).
-2. Write `development/autonomy/evidence/PLAN-00/COMMANDS.md` (the command/outcome table above).
-3. Run `tools/dev/import`, then `tools/dev/run_tests` once more; `git status --short --untracked-files=all`.
-4. Return the structured output (task_id `PLAN-00`, status complete) with the 9 `proposed_tasks`.
+1. DONE: `docs/plans/PHASE_00.md`. DONE: `evidence/PLAN-00/TASK_DEFINITIONS.md`.
+2. Write `development/autonomy/evidence/PLAN-00/COMMANDS.md` (copy the "Verified facts" table of this handover).
+3. Run `tools/dev/import`, then `tools/dev/run_tests`; then `git status --short --untracked-files=all`
+   (expected new files: only under docs/plans/, development/autonomy/handovers/, development/autonomy/evidence/PLAN-00/).
+4. Return the structured output (task_id `PLAN-00`, status complete) with the 8 `proposed_tasks`
+   (id_suffixes: repo-audit, visual-reference-map, technical-plan, executable-baseline, benchmark-harness,
+   renderer-selection, performance-baseline, status-docs). Evidence paths in each task must be exact
+   `development/autonomy/evidence/00-<suffix>/...` files that the description tells the worker to create.
 
 ## Open problems
 - Export templates unverified (listing denied). Plan treats exported-build benchmarking as attempt-and-record.

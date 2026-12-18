@@ -418,6 +418,15 @@ class RestoreBytes(unittest.TestCase):
         self.assertIsNone(git.head_blob("missing.txt"))
 
 
+class EditorCheck(unittest.TestCase):
+    def test_process_running_exact_full_image_name(self):
+        from fwa.cli import _process_running
+        me = os.path.basename(sys.executable)
+        self.assertTrue(_process_running(me))
+        self.assertFalse(_process_running("no-such-image-name-for-fourward-tests-0123456789.exe"))
+        self.assertFalse(_process_running(me[:-4] + "x.exe"))
+
+
 class Dpapi(unittest.TestCase):
     def test_roundtrip_current_user(self):
         from fwa import dpapi

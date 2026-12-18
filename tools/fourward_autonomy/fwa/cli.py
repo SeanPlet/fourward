@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime as dt
+import csv
 import getpass
 import json
 import os
@@ -249,7 +250,7 @@ def cmd_preflight(args) -> int:
                 add(f"remote_{br}", False, f"{e.kind}: {e.detail}")
     except GitError as e:
         add("git", False, str(e))
-    godot_running = _process_running("godot.windows.opt.tools.64.exe")
+    godot_running = _process_running(os.path.basename(cfg["tools"]["godot"]))
     add("godot_editor_closed", not godot_running, "running: close the editor before arming" if godot_running else "not running")
     for name, label in (("mock_tests", "mock fault tests"), ("smoke", "real worker smoke"), ("backup_smoke", "real push+restore")):
         r = read_json(os.path.join(paths.records, f"{name}.json"), default=None)
@@ -275,9 +276,11 @@ def cmd_preflight(args) -> int:
 
 
 def _process_running(image: str) -> bool:
-    p = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {image}", "/NH"], capture_output=True, text=True,
-                       creationflags=proc.popen_flags())
-    return image.lower() in (p.stdout or "").lower()
+    """True if a process with exactly this image name runs. CSV output: the table form truncates names to 25 chars."""
+    p = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {image}", "/FO", "CSV", "/NH"], capture_output=True,
+                       text=True, errors="replace", creationflags=proc.popen_flags())
+    names = [row[0] for row in csv.reader((p.stdout or "").splitlines()) if row]
+    return any(n.lower() == image.lower() for n in names)
 
 
 def cmd_token_store(args) -> int:

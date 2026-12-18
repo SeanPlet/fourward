@@ -1,0 +1,99 @@
+test_api_key_source_is_billing_violation (test_supervisor.Billing.test_api_key_source_is_billing_violation) ... ok
+test_auth_failure_blocks_before_launch (test_supervisor.Billing.test_auth_failure_blocks_before_launch) ... ok
+test_godot_auto_update_blocks (test_supervisor.Billing.test_godot_auto_update_blocks) ... ok
+test_overage_enabled_detected_before_launch (test_supervisor.Billing.test_overage_enabled_detected_before_launch) ... ok
+test_overage_kills_worker_and_blocks_mission (test_supervisor.Billing.test_overage_kills_worker_and_blocks_mission) ... ok
+test_hard_context_limit_kills_and_continues (test_supervisor.Context.test_hard_context_limit_kills_and_continues) ... ok
+test_missing_context_telemetry_is_harmless (test_supervisor.Context.test_missing_context_telemetry_is_harmless) ... ok
+test_thresholds_inject_messages_and_rotate (test_supervisor.Context.test_thresholds_inject_messages_and_rotate) ... ok
+test_blocked_task_stops_dependents_independent_work_continues (test_supervisor.Failures.test_blocked_task_stops_dependents_independent_work_continues) ... ok
+test_disk_low_blocks (test_supervisor.Failures.test_disk_low_blocks) ... ok
+test_idle_hang_is_killed_and_retried (test_supervisor.Failures.test_idle_hang_is_killed_and_retried) ... ok
+test_large_file_never_committed (test_supervisor.Failures.test_large_file_never_committed) ... ok
+test_malformed_escalates_to_diagnosis_then_blocks (test_supervisor.Failures.test_malformed_escalates_to_diagnosis_then_blocks) ... ok
+test_nonzero_exit_retried_with_backoff (test_supervisor.Failures.test_nonzero_exit_retried_with_backoff) ... ok
+test_out_of_scope_write_quarantined (test_supervisor.Failures.test_out_of_scope_write_quarantined) ... ok
+test_owner_changes_never_overwritten (test_supervisor.Failures.test_owner_changes_never_overwritten) ... ok
+test_protected_and_reference_edits_restored (test_supervisor.Failures.test_protected_and_reference_edits_restored) ... ok
+test_secret_in_work_never_committed (test_supervisor.Failures.test_secret_in_work_never_committed) ... ok
+test_success_claim_with_failing_checks_rejected (test_supervisor.Failures.test_success_claim_with_failing_checks_rejected) ... ok
+test_divergence_and_auth_failure_never_force (test_supervisor.GitDurability.test_divergence_and_auth_failure_never_force) ... ok
+test_index_lock_waits_never_deletes (test_supervisor.GitDurability.test_index_lock_waits_never_deletes) ... ok
+test_interruption_between_commit_and_push_recovers (test_supervisor.GitDurability.test_interruption_between_commit_and_push_recovers) ... ok
+test_network_outage_backoff_and_backup_lag_pause (test_supervisor.GitDurability.test_network_outage_backoff_and_backup_lag_pause) ... ok
+test_pre_push_guard_refuses_main_and_force (test_supervisor.GitDurability.test_pre_push_guard_refuses_main_and_force) ... ok
+test_restore_from_remote (test_supervisor.GitDurability.test_restore_from_remote) ... ok
+test_wip_snapshot_touches_neither_index_nor_worktree (test_supervisor.GitDurability.test_wip_snapshot_touches_neither_index_nor_worktree) ... ok
+test_full_phase_plan_build_review_gate (test_supervisor.HappyPath.test_full_phase_plan_build_review_gate) ... ok
+test_fable_unavailable_blocks_class_without_fallback (test_supervisor.ModelVerification.test_fable_unavailable_blocks_class_without_fallback) ... ok
+test_init_rejects_api_key_and_mcp (test_supervisor.ModelVerification.test_init_rejects_api_key_and_mcp) ... ok
+test_silent_fallback_and_effort_mismatch_rejected (test_supervisor.ModelVerification.test_silent_fallback_and_effort_mismatch_rejected) ... ok
+test_unverified_effort_never_accepted (test_supervisor.ModelVerification.test_unverified_effort_never_accepted) ... ok
+test_wrong_reviewer_model_not_accepted (test_supervisor.ModelVerification.test_wrong_reviewer_model_not_accepted) ... ok
+test_gate_fails_visual_perf_then_repairs_phase (test_supervisor.ReviewLoop.test_gate_fails_visual_perf_then_repairs_phase) ... ok
+test_generic_hud_rejected_repaired_rereviewed (test_supervisor.ReviewLoop.test_generic_hud_rejected_repaired_rereviewed) ... ok
+test_malformed_verdict_and_wrong_sha_rejected (test_supervisor.ReviewLoop.test_malformed_verdict_and_wrong_sha_rejected) ... ok
+test_missing_or_stale_capture_rejected (test_supervisor.ReviewLoop.test_missing_or_stale_capture_rejected) ... ok
+test_plan_validation_rejects_unsafe_plans (test_supervisor.ReviewLoop.test_plan_validation_rejects_unsafe_plans) ... ok
+test_quota_during_review_resumes_review (test_supervisor.ReviewLoop.test_quota_during_review_resumes_review) ... ok
+test_repeated_defect_escalates_to_diagnosis_then_blocks (test_supervisor.ReviewLoop.test_repeated_defect_escalates_to_diagnosis_then_blocks) ... ok
+test_crash_restart_reconciles_partial_edits (test_supervisor.StopExpiryRestart.test_crash_restart_reconciles_partial_edits) ... ok
+test_expiry_while_waiting_and_running (test_supervisor.StopExpiryRestart.test_expiry_while_waiting_and_running) ... ok
+test_integrity_change_after_arming_blocks (test_supervisor.StopExpiryRestart.test_integrity_change_after_arming_blocks) ... ok
+test_not_armed_refuses (test_supervisor.StopExpiryRestart.test_not_armed_refuses) ... ok
+test_stale_lock_and_duplicate_supervisor (test_supervisor.StopExpiryRestart.test_stale_lock_and_duplicate_supervisor) ... ok
+test_stop_while_running_graceful (test_supervisor.StopExpiryRestart.test_stop_while_running_graceful) ... ok
+test_stop_while_running_ignored_then_killed (test_supervisor.StopExpiryRestart.test_stop_while_running_ignored_then_killed) ... ok
+test_stop_while_waiting (test_supervisor.StopExpiryRestart.test_stop_while_waiting) ... ok
+test_backups_continue_during_quota_sleep (test_supervisor.Usage.test_backups_continue_during_quota_sleep) ... ok
+test_known_reset_waits_then_restarts_same_task (test_supervisor.Usage.test_known_reset_waits_then_restarts_same_task) ... ok
+test_model_scope_limit_lets_other_models_run (test_supervisor.Usage.test_model_scope_limit_lets_other_models_run) ... ok
+test_overlapping_limits_wait_for_latest (test_supervisor.Usage.test_overlapping_limits_wait_for_latest) ... ok
+test_unknown_reset_uses_bounded_backoff (test_supervisor.Usage.test_unknown_reset_uses_bounded_backoff) ... ok
+test_context_pct (test_units.Classification.test_context_pct) ... ok
+test_crash_transient_malformed (test_units.Classification.test_crash_transient_malformed) ... ok
+test_model_and_effort_mismatch (test_units.Classification.test_model_and_effort_mismatch) ... ok
+test_model_unavailable_auth_billing (test_units.Classification.test_model_unavailable_auth_billing) ... ok
+test_quota_variants (test_units.Classification.test_quota_variants) ... ok
+test_stop_and_timeouts (test_units.Classification.test_stop_and_timeouts) ... ok
+test_success_requires_verified_effort (test_units.Classification.test_success_requires_verified_effort) ... ok
+test_invalid (test_units.CommitMessages.test_invalid) ... ok
+test_valid (test_units.CommitMessages.test_valid) ... ok
+test_roundtrip_current_user (test_units.Dpapi.test_roundtrip_current_user) ... ok
+test_process_running_exact_full_image_name (test_units.EditorCheck.test_process_running_exact_full_image_name) ... ok
+test_atomic_json_backup_recovery (test_units.GlobAndRedaction.test_atomic_json_backup_recovery) ... ok
+test_globs (test_units.GlobAndRedaction.test_globs) ... ok
+test_log_rotation_cap (test_units.GlobAndRedaction.test_log_rotation_cap) ... ok
+test_redaction_and_secret_hits (test_units.GlobAndRedaction.test_redaction_and_secret_hits) ... ok
+test_argv_env_and_settings (test_units.Invocations.test_argv_env_and_settings) ... ok
+test_blanket_bash_rejected (test_units.Invocations.test_blanket_bash_rejected) ... ok
+test_duplicate_and_stale (test_units.Locks.test_duplicate_and_stale) ... ok
+test_identity_checked_kill_never_hits_reused_pid (test_units.ProcessControl.test_identity_checked_kill_never_hits_reused_pid) ... ok
+test_job_object_kills_whole_tree (test_units.ProcessControl.test_job_object_kills_whole_tree) ... ok
+test_no_live_claude_in_tests (test_units.ProcessControl.test_no_live_claude_in_tests) ... ok
+test_head_blob_matches_checkout_bytes (test_units.RestoreBytes.test_head_blob_matches_checkout_bytes)
+Restoring a protected file must reproduce the working-tree bytes (eol rules, binary files). ... ok
+test_cycle_rejected (test_units.TaskGraph.test_cycle_rejected) ... ok
+test_dependencies_and_order (test_units.TaskGraph.test_dependencies_and_order) ... ok
+test_lineage_reservation (test_units.TaskGraph.test_lineage_reservation) ... ok
+test_waiting (test_units.TaskGraph.test_waiting) ... ok
+test_rejections (test_units.Verdicts.test_rejections) ... ok
+test_valid_pass (test_units.Verdicts.test_valid_pass) ... ok
+test_visual_requires_reference_and_fresh_capture (test_units.Verdicts.test_visual_requires_reference_and_fresh_capture) ... ok
+
+----------------------------------------------------------------------
+Ran 81 tests in 587.748s
+
+OK
+
+{
+  "at": "2026-12-18T12:15:55Z",
+  "code_hash": "fb3d1143f94681ef7fde9d7049ed0af7fcd66626c4d6fb766422fa12b22a4c59",
+  "tests_run": 81,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "ok": true,
+  "seconds": 587.8,
+  "pattern": "test_*.py"
+}

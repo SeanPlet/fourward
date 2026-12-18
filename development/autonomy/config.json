@@ -136,6 +136,7 @@
       "Bash(git diff *)", "Bash(git diff)",
       "Bash(git log *)", "Bash(git log)",
       "Bash(git show *)", "Bash(git ls-files *)", "Bash(git ls-files)",
+      "Bash(git ls-tree *)", "Bash(git rev-parse *)", "Bash(git cat-file *)",
       "Bash(ls *)", "Bash(ls)"
     ],
     "deny": [

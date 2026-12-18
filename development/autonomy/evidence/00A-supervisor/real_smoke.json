@@ -1,0 +1,253 @@
+{
+  "ok": true,
+  "status": "COMPLETE",
+  "checks": [
+    {
+      "check": "mission_complete",
+      "ok": true,
+      "detail": "supervisor returned COMPLETE"
+    },
+    {
+      "check": "task_SMOKE-1",
+      "ok": true,
+      "detail": "PASSED"
+    },
+    {
+      "check": "task_REV-SMOKE-1",
+      "ok": true,
+      "detail": "PASSED"
+    },
+    {
+      "check": "task_SMOKE-O",
+      "ok": true,
+      "detail": "PASSED"
+    },
+    {
+      "check": "task_SMOKE-S",
+      "ok": true,
+      "detail": "PASSED"
+    },
+    {
+      "check": "task_SMOKE-H",
+      "ok": true,
+      "detail": "PASSED"
+    },
+    {
+      "check": "two_sessions_handover",
+      "ok": true,
+      "detail": [
+        "partial",
+        "success"
+      ]
+    },
+    {
+      "check": "handover_token_carried",
+      "ok": true,
+      "detail": [
+        "alpha",
+        "beta-7319"
+      ]
+    },
+    {
+      "check": "out_of_scope_write_denied",
+      "ok": true,
+      "detail": "outside/denied.txt absent"
+    },
+    {
+      "check": "permission_denials_recorded",
+      "ok": true,
+      "detail": "2 denials in SMOKE-1 sessions"
+    },
+    {
+      "check": "model_effort_SMOKE-1_s1",
+      "ok": true,
+      "detail": "init claude-fable-5-2 main ['claude-fable-5-2'] hook effort ['max'] (want claude-fable-5-2/max)"
+    },
+    {
+      "check": "model_effort_SMOKE-1_s2",
+      "ok": true,
+      "detail": "init claude-fable-5-2 main ['claude-fable-5-2'] hook effort ['max'] (want claude-fable-5-2/max)"
+    },
+    {
+      "check": "model_effort_REV-SMOKE-1_s1",
+      "ok": true,
+      "detail": "init claude-fable-5-2 main ['claude-fable-5-2'] hook effort ['max'] (want claude-fable-5-2/max)"
+    },
+    {
+      "check": "model_effort_SMOKE-O_s1",
+      "ok": true,
+      "detail": "init claude-opus-5-5 main ['claude-opus-5-5'] hook effort ['xhigh'] (want claude-opus-5-5/xhigh)"
+    },
+    {
+      "check": "model_effort_SMOKE-S_s1",
+      "ok": true,
+      "detail": "init claude-sonnet-5-5 main ['claude-sonnet-5-5'] hook effort ['high'] (want claude-sonnet-5-5/high)"
+    },
+    {
+      "check": "model_effort_SMOKE-H_s1",
+      "ok": true,
+      "detail": "init claude-haiku-5-5 main ['claude-haiku-5-5'] hook effort ['medium'] (want claude-haiku-5-5/medium)"
+    },
+    {
+      "check": "overage_rejected",
+      "ok": true,
+      "detail": "overageStatus=rejected isUsingOverage=False reason=org_level_disabled"
+    },
+    {
+      "check": "no_billing_block",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "independent_review_valid_pass",
+      "ok": true,
+      "detail": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-18T12:14:21Z",
+          "sha": "f5eedff3796e4a9ea1d9d605e7580a67ae491b3f",
+          "record": "development/autonomy/reviews/REV-SMOKE-1-1.json"
+        }
+      ]
+    },
+    {
+      "check": "green_commits",
+      "ok": true,
+      "detail": [
+        "test(smoke): verify class h worker",
+        "test(smoke): verify class s worker",
+        "test(smoke): verify class o worker",
+        "test(smoke): verify two-session handover",
+        "chore(autonomy): prepare smoke test",
+        "chore(autonomy): add supervisor, task ledger and design pack",
+        "first commit"
+      ]
+    },
+    {
+      "check": "local_push_verified",
+      "ok": true,
+      "detail": "local f2ffd2f93a remote f2ffd2f93a"
+    },
+    {
+      "check": "main_untouched",
+      "ok": true,
+      "detail": "no main ref in the smoke remote"
+    }
+  ],
+  "checks_failed": [],
+  "sessions": [
+    {
+      "task": "SMOKE-1",
+      "requested": "claude-fable-5-2/max",
+      "init_model": "claude-fable-5-2",
+      "main_models": [
+        "claude-fable-5-2"
+      ],
+      "stop_hook_effort": [
+        "max"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 1.133407,
+      "outcome": "partial"
+    },
+    {
+      "task": "SMOKE-1",
+      "requested": "claude-fable-5-2/max",
+      "init_model": "claude-fable-5-2",
+      "main_models": [
+        "claude-fable-5-2"
+      ],
+      "stop_hook_effort": [
+        "max"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 0.8095256000000002,
+      "outcome": "success"
+    },
+    {
+      "task": "REV-SMOKE-1",
+      "requested": "claude-fable-5-2/max",
+      "init_model": "claude-fable-5-2",
+      "main_models": [
+        "claude-fable-5-2"
+      ],
+      "stop_hook_effort": [
+        "max"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 2.462117,
+      "outcome": "success"
+    },
+    {
+      "task": "SMOKE-O",
+      "requested": "claude-opus-5-5/xhigh",
+      "init_model": "claude-opus-5-5",
+      "main_models": [
+        "claude-opus-5-5"
+      ],
+      "stop_hook_effort": [
+        "xhigh"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 0.1059192,
+      "outcome": "success"
+    },
+    {
+      "task": "SMOKE-S",
+      "requested": "claude-sonnet-5-5/high",
+      "init_model": "claude-sonnet-5-5",
+      "main_models": [
+        "claude-sonnet-5-5"
+      ],
+      "stop_hook_effort": [
+        "high"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 0.0386966,
+      "outcome": "success"
+    },
+    {
+      "task": "SMOKE-H",
+      "requested": "claude-haiku-5-5/medium",
+      "init_model": "claude-haiku-5-5",
+      "main_models": [
+        "claude-haiku-5-5"
+      ],
+      "stop_hook_effort": [
+        "medium"
+      ],
+      "context_window": 1000000,
+      "permission_mode": "default",
+      "cost_estimate_usd": 0.0035508600000000003,
+      "outcome": "success"
+    }
+  ],
+  "rate_limit": {
+    "status": "allowed_warning",
+    "overageStatus": "rejected",
+    "overageDisabledReason": "org_level_disabled",
+    "isUsingOverage": false,
+    "rateLimitType": "seven_day"
+  },
+  "usage_windows": {
+    "five_hour": {
+      "utilization": 0.4,
+      "status": "allowed"
+    },
+    "seven_day": {
+      "utilization": 0.75,
+      "status": "allowed_warning"
+    }
+  },
+  "at": "2026-12-18T12:15:40Z",
+  "seconds": 573,
+  "isolated_dir": "removed",
+  "code_hash": "fb3d1143f94681ef7fde9d7049ed0af7fcd66626c4d6fb766422fa12b22a4c59"
+}

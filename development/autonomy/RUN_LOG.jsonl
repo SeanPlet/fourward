@@ -39,3 +39,6 @@
 {"at": "2026-12-18T15:30:11Z", "event": "usage_wait", "task": "00-repo-audit", "until": "2026-12-18T19:35:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-18T15:30:11Z", "event": "wip_commit", "sha": "c7f5b81c98f8b1f72590668d478ff8b44c7b9355", "reason": "usage wait during 00-repo-audit", "files": 17}
 {"at": "2026-12-18T15:30:14Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "c7f5b81c98f8b1f72590668d478ff8b44c7b9355"}
+{"at": "2026-12-18T15:30:15Z", "event": "wip_commit", "sha": "6eaee7ae278255db19367d145be74d2a1d58e9a3", "reason": "before waiting", "files": 17}
+{"at": "2026-12-18T15:30:18Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "6eaee7ae278255db19367d145be74d2a1d58e9a3"}
+{"at": "2026-12-18T15:30:18Z", "event": "wait", "until": "2026-12-18T19:35:00Z", "reason": "usage reset"}

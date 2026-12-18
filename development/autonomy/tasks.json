@@ -1312,11 +1312,11 @@
       "review_of": null,
       "root": "00-repo-audit",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-18T19:35:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -1341,6 +1341,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-18T15:30:11Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-18T19:35:00Z"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -1359,6 +1365,9 @@
         "development/autonomy/evidence/00-repo-audit/render_probe_vulkan_forward_plus.json",
         "development/autonomy/handovers/00-repo-audit.md",
         "docs/.gdignore",
+        "docs/ASSET_LICENSES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/REPOSITORY_AUDIT.md"
       ],
       "id": "00-repo-audit",

@@ -2,7 +2,9 @@
 
 _Written by task `00-visual-reference-map` on 2026-12-18 at repository HEAD `6aa656f` and completed at `ca58dcb`. It fulfils the Phase 00 duty
 of `08_APPROVED_ART_AND_UI.md` section 7 ("review the complete PDF and scene crops; document a reference-to-scene
-mapping") and of `13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md` section 3 ("establish comparison setups early")._
+mapping") and of `13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md` section 3 ("establish comparison setups early"). On
+2026-12-19 all 24 images were opened once more and compared with the entries of section 2; two small changes were
+made (`images_inspected.md` section 8)._
 
 This is the index of the approved reference images. A later task uses it to find the reference for a screen, an
 athlete or a part of the circuit, to see which in-engine captures it owes, and to see which details of the art
@@ -71,7 +73,7 @@ Section 6.1 gives its measured colours and fonts.
 
 | Field | Content |
 |---|---|
-| Status | Approved primary. Role: as page 1. MASTER 1B and 08 §5: "The live HUD must match pitch pages 2 and 6" |
+| Status | Approved primary. Role: as page 1. MASTER 1B: "The live HUD must match pitch pages 2 and 6"; 08 §5 is headed "Canonical live HUD (pitch pages 2 and 6)" |
 | Shows | Title "A sport built for speed, style and rivalries.", sub-line "Professional powered-foot racing, with a comeback mechanic that changes every round." The live-race picture (a smaller copy of `17_live_race.png`, see that entry for scene and HUD). Three panels: FLOW (red) "Master timing, build kinetic energy and unleash Overdrive."; BUILD (purple) "Draft new boot modules after losing a race."; ROUTE (cyan) "Choose the fast line, the rooftops or the risky shortcut." Line "1–4 human players • Solo with AI • Steam PC target • First to 10 points" |
 | Palette | Page design (section 6.1); picture as `17_live_race.png` |
 | Governs (08 §4) | Live race |
@@ -127,7 +129,7 @@ Section 6.1 gives its measured colours and fonts.
 | Field | Content |
 |---|---|
 | Status | Approved primary. Role: "Skill VFX, segmented FLOW and Overdrive" |
-| Shows | Title "The runner’s equivalent of drifting.", sub-line "Good players avoid hazards. Great players turn those hazards into speed." Four panels, each with a small picture: POWERSTEP (red athlete leaning into a skid, red and pink streaks from the boot; "Skid through valid lane changes. Release for a mini-turbo."); PERFECT DODGE (yellow athlete from behind between two trains, yellow callout cut off at "PERF" and "+15"; "Time a late, safe escape to earn FLOW."); AERIAL TRICKS (blue athlete in the air against blue sky, callout "TRIC", "+10 FL"; "Use ramp windows and land cleanly."); RAIL GRIND (purple athlete on a glowing orange rail before a neon city; "Magnetic soles enable technical rail transfers."). Bottom panel: "FLOW ×3" in cyan, "100 / 100", a bar of 12 squares (8 cyan, then 4 yellow), "OVERDRIVE READY" in yellow, "Chain precision actions, then spend stored energy on a burst of speed. A crash breaks the combo." |
+| Shows | Title "The runner’s equivalent of drifting.", sub-line "Good players avoid hazards. Great players turn those hazards into speed." Four panels, each with a small picture: POWERSTEP (red athlete leaning into a skid, red and pink streaks from the boot, half-cut painted lettering along the top edge of the picture that appears to end in "EQUIVALENT)"; "Skid through valid lane changes. Release for a mini-turbo."); PERFECT DODGE (yellow athlete from behind between two trains, yellow callout cut off at "PERF" and "+15"; "Time a late, safe escape to earn FLOW."); AERIAL TRICKS (blue athlete in the air against blue sky, callout "TRIC", "+10 FL"; "Use ramp windows and land cleanly."); RAIL GRIND (purple athlete on a glowing orange rail before a neon city; "Magnetic soles enable technical rail transfers."). Bottom panel: "FLOW ×3" in cyan, "100 / 100", a bar of 12 squares (8 cyan, then 4 yellow), "OVERDRIVE READY" in yellow, "Chain precision actions, then spend stored energy on a burst of speed. A crash breaks the combo." |
 | Palette | Page design. The headings use the four accent colours as skill colours on this page only; athlete colours identify people (08 §3) |
 | Governs (08 §4) | Live race (skill feedback, FLOW panel, Overdrive state) |
 | Owning phase | 02 (FLOW panel states and callouts on the HUD shell); 09 (final effects and HUD); 07 (action poses) |
@@ -544,7 +546,7 @@ The art shows example values and some details that the specifications override. 
 | 4 | Example numbers and standings: "3RD /4", "00:24.317", "FLOW ×2", the order BLAZE, VEX, ECHO, BOLT, ECHO as the local player | Pages 2 and 6, `17` | MASTER 1B: "display actual validated speed in km/h, actual standings and real resource state"; MASTER section 10: "Use actual host-confirmed race state, not the example numbers from the images"; 08 §5: "UI state is real" | Host-confirmed rank, names, time and FLOW of the running race |
 | 5 | The speed "087 KM/H" (and "238 km/h") | Pages 2 and 6, `17`; `01`, `05` to `07` | 08 §5: "calculated from real motion (m/s × 3.6, not exaggerated invented speed)"; MASTER 1B. With the starting values of 01 (12 m/s base, 18 m/s cap) the real readout is 43.2 to 64.8 km/h; 87 km/h would be 24.2 m/s | The measured speed of the local athlete in km/h |
 | 6 | Speed streaks, motion blur, strong boot glow and long light trails | Pages 2, 6 and 7, `17`; much stronger in `01`, `02`, `04` | MASTER section 8: "illustrative speed and glow are not mandatory numerical or lighting specifications"; MASTER 1B: no "full-screen neon bloom"; 08 §2: "Avoid ... motion blur masking hazards, constant bloom"; 07: "no giant glow effects hiding track decisions"; 13 §3: "no excessive bloom or obstruction" | Capped trails and sparks that keep hazards readable, with a reduced-effects setting (09; 08 §6) |
-| 7 | Baked reward text in pictures: "+15 FLOW", "+10 FLOW", "TRICK!", "PERFECT" | Pages 7 and 9 | 08 §3: "No baked-in text or hardcoded fake UI state"; MASTER section 2: all numeric values are tunables; 01 (reward caps and multipliers) | Callouts drawn by the UI with the value actually awarded |
+| 7 | Baked text in pictures: the reward callouts "+15 FLOW", "+10 FLOW", "TRICK!", "PERFECT", and half-cut lettering along the top edge of the Powerstep picture | Pages 7 and 9 | 08 §3: "No baked-in text or hardcoded fake UI state"; MASTER section 2: all numeric values are tunables; 01 (reward caps and multipliers) | Callouts drawn by the UI with the value actually awarded |
 | 8 | Segment counts and colours of the FLOW bar: about 6 or 7 segments on page 6, 12 on page 7, 6 in the diagram of 08 §5 | Pages 2, 6 and 7 | 08 §5: "segmented cyan-to-purple meter, combo xN, real value and readiness text, gold accent at full Overdrive. One meter only"; 01 (thresholds 40 and 100) | A segmented meter bound to the real FLOW value; the number of segments is not specified and is chosen with the thresholds of 01 in view |
 | 9 | Tokens drawn as coins, and a separate BOOST bar | Token on pages 2 and 6; star coins and BOOST bar in `01` to `03` | MASTER section 9: "Tokens feed FLOW modestly (not points) ... No duplicate parallel boost currency"; 08 §5: "no separate coin boost bar" | Tokens that add FLOW; one meter |
 | 10 | Menu with only PLAY, SETTINGS and QUIT | Page 3, `14` | MASTER section 5: "Menu: Play, How to Play, Settings, Credits, Quit"; 08 §4 Paddock: "Menu items per master spec" | The five items in the approved style |

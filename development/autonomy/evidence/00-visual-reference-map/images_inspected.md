@@ -90,7 +90,8 @@ The exact tool calls and their outputs are in `COMMANDS.md` section 3.
 
 ## 7. Sessions 2 and 3 (2026-12-18, model `claude-fable-5-2`)
 
-The task ran in three sessions. Sessions 2 and 3 opened some files again with the Read tool, to read the counts of
+The task ran in three sessions on 2026-12-18 and one closing session on 2026-12-19 (session 5, section 8).
+Sessions 2 and 3 opened some files again with the Read tool, to read the counts of
 the stress-scene estimate (`docs/ART_ASSET_PLAN.md` section 13) and to complete the map. The tool calls of
 session 3 are in `COMMANDS.md` section 3.
 
@@ -103,3 +104,39 @@ session 3 are in `COMMANDS.md` section 3.
 Texts read on the larger page images of the PDF in session 3 and added to the map: the sub-lines of pages 2, 3, 7,
 9 and 12; the labels `METRO MADNESS` (page 5) and `LIVE GAMEPLAY` (page 6); the painted bubble texts and the four
 panel texts of page 11; on page 12 the figure at the right of the podium has blue hair and a yellow jacket.
+
+## 8. Session 5 (2026-12-19, model `claude-fable-5-2`): all 24 PNGs opened again
+
+No record of a session 4 exists in this folder or in the handover file. Session 5 was the closing check. It opened
+every one of the 24 PNGs again with the Read tool, three files per call, and compared what is visible with the
+entry of the file in `docs/VISUAL_REFERENCE_MAP.md` section 2 and with the rows of sections 2 and 3 above.
+
+| Read call | Files | Seen again in this session (one fact per file) |
+|---|---|---|
+| 1 | `approved_pitch/13_streetwear_game_flow.png`, `14_paddock.png`, `15_athlete_selection.png` | `13`: the 2x2 sheet with paddock, character select, start grid and live race. `14`: `PLAY` on a magenta slanted bar above `SETTINGS` and `QUIT`; a person in a green shirt in the middle distance. `15`: name plates `BLAZE` (star), `VEX` (crown), `BOLT` (lightning bolt), `ECHO` (X), each with a green tick and `READY` |
+| 2 | `approved_pitch/16_start_grid.png`, `17_live_race.png`, `01_player_perspective.png` | `16`: five lit red lamps under the banner `FOURWARD / METRO MADNESS CIRCUIT`; two floodlight towers. `17`: `3RD /4`, `LAP 1/3`, `00:24.317`, `FLOW ×2`, `087 KM/H`; the `ECHO` row is cyan. `01`: `RACE 1 / 3`, `4th /4`, `SPEED 238 km/h`, a `BOOST` bar at the bottom centre |
+| 3 | `02_approved_visual_style_legacy.png`, `03_daylight_railway.png`, `04_neon_environment_legacy.png` | `02`: the giant glowing figure between two yellow arrow shapes; a pixel heart on the train at the right. `03`: upright; the runner at the left carries a skateboard on the back; a wall painting of a white cat with headphones. `04`: a timing bar with diamond markers along the bottom; a runner slides under a red and white barrier with amber lamps |
+| 4 | `05_athlete_style_comparison.png`, `06_athlete_style_comparison_alt.png`, `07_athlete_style_comparison_alt.png` | `05`: labels A, B and `C. STREETWEAR PARKOUR (URBAN ATHLETES)`; speeds `086`, `088`, `087`. `06`: three unlabelled strips, each with `4TH /4`, `LAP 1/3` and `0:24.817`. `07`: labels A, B and `C. Streetwear Parkour Racers`; a camera drone in the sky of each picture |
+| 5 | `approved_pitch/page-01.png`, `page-02.png`, `page-03.png` | Page 1: the wordmark, `VISUAL PITCH / ONE-MAP VERTICAL SLICE` at the bottom right. Page 2: `THE HOOK`, footer `02 / 12`. Page 3: cards `SOLO RUSH`, `HOST GAME`, `JOIN FRIEND` |
+| 6 | `approved_pitch/page-04.png`, `page-05.png`, `page-06.png` | Page 4: `Reserve a racer / Ready up / Host starts`. Page 5: `Point-to-point rounds; lap labels in art are illustrative.` Page 6: six key chips from `A / D` to `Q` |
+| 7 | `approved_pitch/page-07.png`, `page-08.png`, `page-09.png` | Page 7: a bar of 12 squares, 8 cyan and 4 yellow, beside `OVERDRIVE READY`. Page 8: three trains and the route diagram with a purple upper and a yellow lower branch. Page 9: `COMMON`, `RARE`, `EPIC`, `EPIC` above four `SELECT` buttons |
+| 8 | `approved_pitch/page-10.png`, `page-11.png`, `page-12.png` | Page 10: `7/10`, `6/10`, `3/10`, `2/10` on bars of 10 segments. Page 11: plates `JAX / PLAY-BY-PLAY` and `NOVA / TECHNICAL ANALYST`. Page 12: blocks numbered 2, 1, 3 and a crown outline above the winner |
+
+Result: **no entry of the map contradicts its image.** Two small changes were made to the map in session 5:
+
+1. An observation was added. On page 7 the Powerstep picture carries half-cut painted lettering along its top edge;
+   the same picture, with the same lettering, is the picture of the `ROCKET SLIDE` card on page 9. The lettering
+   appears to end in `EQUIVALENT)`; the letters before it cannot be read with certainty. It is now named in the
+   entry of `page-07.png` and in row 7 of section 5 (baked text in pictures).
+2. A source was stated more exactly. The entry of `page-02.png` attributed the sentence "The live HUD must match
+   pitch pages 2 and 6" to MASTER 1B and to 08 section 5. The sentence is in MASTER 1B; 08 section 5 carries the
+   heading "Canonical live HUD (pitch pages 2 and 6)". The entry now says so.
+
+PDF in session 5: the Read tool with `pages: "1-3"` failed with the same message as in section 4 (`pdftoppm is not
+installed`). The Grep tool again counted 12 matches of `/Type /Page` as a whole word. The file was not opened a
+third time without `pages`; the results of sessions 1 and 3 stand (12 pages that match the page PNGs).
+
+The counts of the stress-scene estimate (`docs/ART_ASSET_PLAN.md` section 13) were compared once more with
+`16_start_grid.png`, `17_live_race.png` and pages 7 and 8. The counted items (racers, trains, lamps, floodlight
+towers, barrier, ramp, token, bridges) are as stated. The ranges for spectators, towers, fronts and trees remain
+estimates by eye (section 6).

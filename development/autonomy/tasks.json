@@ -1558,15 +1558,15 @@
       "review_of": null,
       "root": "00-visual-reference-map",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 4,
+      "status": "PASSED",
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-19T00:35:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "3ab7e8a9708f0e154a359770ad7eee8b422461d3",
       "snapshot": null,
       "verdicts": [],
       "history": [
@@ -1617,6 +1617,18 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-19T00:35:00Z"
+        },
+        {
+          "at": "2026-12-19T00:35:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-19T00:45:50Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -1644,98 +1656,98 @@
       "phase": "00",
       "lineage_started_at": "2026-12-18T19:48:28Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Returned as partial on the supervisor's 75 % context wrap-up message. Every deliverable is written and was checked in this session; what remains is one short verification pass in a fresh session (re-run import/tests after the final document edits, re-check the handover for personal data, read the acceptance criteria against the files once more).\n\nDone in session 3:\n- docs/ART_ASSET_PLAN.md written (13 sections): rules for every asset; the nine asset categories, each with 09 tier or budget class, production approach with the installed tools only, owning phase and provenance rule; 15 blocked, external or unverified items with the fallback the specification allows (licensed fonts, licensed music, recorded voices and others); assets by phase; last section \"Stress-scene composition estimate\", labelled as an estimate from concept art, every number citing its pitch page, with a proposed composition per benchmark-harness layer.\n- docs/VISUAL_REFERENCE_MAP.md (written in session 1) completed: page texts that were missing, the owning phase of 03_daylight_railway.png limited to lighting as REFERENCES.md requires, pointers to plan section 8.2.\n- docs/DEVELOPMENT_STATUS.md: task-log row added, \"Last updated\" line and one summary sentence updated.\n- Evidence: COMMANDS.md written with real session-3 output; images_inspected.md extended; a new font probe (the engine's built-in font is Open Sans SemiBold and has every character of the sample HUD strings); reference, Blender and glTF probes re-run and passing.\n- The stress-scene pages (2, 5, 6, 7, 8 and the scene files 16 and 17) were re-opened, and the PDF was opened again: 12 pages matching the page PNGs.\n\nChecks: tools/dev/import clean, tools/dev/run_tests prints \"tests/run_all.gd not present\", the design-pack status command printed nothing, the privacy search found nothing in any file this task wrote. Import and tests ran before COMMANDS.md, the handover and the last two status-file edits were written; none of those files is imported by the engine, but the checks were not repeated afterwards.\n\nNote for task 00-status-docs: owner decision D-022 says export templates are installed and exported builds can be run, so the KI-001 and KI-002 rows in docs/KNOWN_ISSUES.md and the matching lines of docs/DEVELOPMENT_STATUS.md are out of date. They are outside this task's scope and were left as they are; the new status row says so.",
+        "status": "complete",
+        "summary": "The reference map and the art asset plan are finished and every acceptance criterion checks out. `tools/dev/import` and `tools/dev/run_tests` pass, and the design pack is unmodified.\n\nThis session was the closing pass that session 3 had to leave undone (nothing on disk records a session 4):\n\n- **Read-through:** I read both documents, the evidence files and the status row in full against the acceptance criteria.\n- **Quotations:** I compared the quotations in both documents with the design pack. All matched; one attribution in the `page-02.png` entry was inexact and is corrected.\n- **Images:** I opened all 24 reference PNGs again and compared them with their map entries. Nothing contradicted; I added one observation (half-cut painted lettering on the Powerstep picture of page 7).\n- **PDF:** the Read tool with `pages` still fails (`pdftoppm is not installed`), so the 12-page match with the page PNGs rests on the earlier sessions' reads without `pages` and on a text search that again counted 12 pages.\n- **Probes:** the four evidence probes (reference images, font, Blender, glTF load) were not re-run today; their passing results are from session 3.\n\nEdits this session were small: three spots in `docs/VISUAL_REFERENCE_MAP.md`, the dates in this task's row of `docs/DEVELOPMENT_STATUS.md`, a new section 8 in `images_inspected.md` and section 9 in `COMMANDS.md`. `docs/ART_ASSET_PLAN.md` is unchanged.\n\nThe spectator, tower, facade and tree counts in the stress-scene estimate remain by-eye ranges from concept art and are labelled as such.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "No 'Parse Error:' or 'SCRIPT ERROR:' and no non-zero exit status (COMMANDS.md section 6). Run before COMMANDS.md, the handover and the last two edits of docs/DEVELOPMENT_STATUS.md were written; not repeated afterwards."
+            "evidence": "Run twice in session 5 (at the start and after the last edit of the documents). Both stages printed [ DONE ]; no Parse Error:, no SCRIPT ERROR:, no non-zero exit status. Output in COMMANDS.md section 9.2."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Printed 'tests/run_all.gd not present', no non-zero exit status (COMMANDS.md section 6). The task adds documents and evidence only, so no test was added."
+            "evidence": "Run twice in session 5. Printed 'tests/run_all.gd not present' with no non-zero exit status (the test entry point does not exist yet; this task adds documents only). COMMANDS.md section 9.2."
           },
           {
             "command": "git status --short -- Fourward_Development_Pack_V5_3",
             "result": "pass",
-            "evidence": "Printed nothing (COMMANDS.md section 7)."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd",
-            "result": "pass",
-            "evidence": "REFERENCE_PROBE_OK pngs_loaded=24/24 crops_identical=4/4 samples=27 (COMMANDS.md section 4)."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/font_probe.gd",
-            "result": "pass",
-            "evidence": "FONT_PROBE_OK; fallback font Open Sans SemiBold, weight 600, 1009 characters, no missing character in 11 sample strings (COMMANDS.md section 5.4)."
-          },
-          {
-            "command": "tools/dev/blender --python development/autonomy/evidence/00-visual-reference-map/blender_probe.py",
-            "result": "pass",
-            "evidence": "BLENDER_PROBE_OK essential=True realtime_render=True (COMMANDS.md section 5.2). The first run in session 2 exited 1 because of a script error that was then corrected; this is recorded in COMMANDS.md."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/glb_probe.gd",
-            "result": "pass",
-            "evidence": "GLB_PROBE_OK, temporary_glb_removed=true (COMMANDS.md section 5.3). This is the run-time glTF loader, not the editor import path."
+            "evidence": "Run three times in session 5, the last after all edits: printed nothing each time. COMMANDS.md section 9.3."
           },
           {
             "command": "git status --short --untracked-files=all",
             "result": "pass",
-            "evidence": "Only the supervisor's four ledger files and docs/DEVELOPMENT_STATUS.md are modified; untracked files are this task's documents, evidence and handover plus the supervisor's reports/FINAL_REPORT.md. No *.import or *.uid file under development/ or docs/."
+            "evidence": "Only this task's files, docs/DEVELOPMENT_STATUS.md and the supervisor's ledger and report files are modified or untracked; no *.import or *.uid file under development/ or docs/. COMMANDS.md section 9.3."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd",
+            "result": "not_run",
+            "evidence": "Not run in session 5. Session 3 result on disk: REFERENCE_PROBE_OK pngs_loaded=24/24 crops_identical=4/4 samples=27 (COMMANDS.md section 4)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/font_probe.gd",
+            "result": "not_run",
+            "evidence": "Not run in session 5. Session 3 result on disk: FONT_PROBE_OK, built-in font Open Sans SemiBold (COMMANDS.md section 5.4)."
+          },
+          {
+            "command": "tools/dev/blender --python development/autonomy/evidence/00-visual-reference-map/blender_probe.py",
+            "result": "not_run",
+            "evidence": "Not run in session 5. Session 3 result on disk: BLENDER_PROBE_OK essential=True realtime_render=True (COMMANDS.md section 5.2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/glb_probe.gd",
+            "result": "not_run",
+            "evidence": "Not run in session 5. Session 3 result on disk: GLB_PROBE_OK, temporary_glb_removed=true (COMMANDS.md section 5.3)."
           }
         ],
         "self_check": [
           {
-            "criterion": "docs/VISUAL_REFERENCE_MAP.md has one entry for each of the 24 reference PNGs with status, description, governed screens, owning phase and required captures",
+            "criterion": "docs/VISUAL_REFERENCE_MAP.md has one entry for each of the 24 reference PNGs with status per REFERENCES.md, description, 08 section 4 screens governed, owning phase and in-engine captures",
             "status": "pass",
-            "evidence": "Map section 2: 12 page entries, 5 scene entries, 7 historical entries, each with the fields Status, Shows, Palette, Governs, Owning phase, Captures. Read in full in session 3."
+            "evidence": "Map section 2 read in full in session 5; a Grep count found 24 entry headings (12 pages, 5 scene files, 7 historical images); each entry has the fields Status, Shows, Palette, Governs (08 §4), Owning phase, Captures. All 24 images were re-opened and no entry contradicted its image."
           },
           {
-            "criterion": "All 13 rows of the 08 section 4 table and all 5 areas of the 13 section 3 matrix are mapped to references and captures; the minimum screenshot lists of 08 section 7 and 13 section 3 are reproduced without omission",
+            "criterion": "Each of the 13 rows of the 08 section 4 table and each of the 5 areas of the 13 section 3 matrix is mapped to at least one reference and its required captures; the minimum screenshot lists of 08 section 7 and 13 section 3 are reproduced without omission",
             "status": "pass",
-            "evidence": "Map sections 3.1 (13 rows), 3.2 (5 rows) and 3.3 (both lists quoted; compared in session 3 with the text of 08 section 7 and 13 section 3; captures C01 to C15 cover every item)."
+            "evidence": "Map section 3.1 has the 13 screens with the same page numbers as 08 §4; section 3.2 has the 5 areas (Performance maps to 09 and the benchmark runs, as 13 §3 itself cites document 09, not a page); section 3.3 quotes both minimum lists word for word (compared with 08 and 13 in session 5) and maps every item to captures C01 to C15."
           },
           {
-            "criterion": "Capture-setup conventions are defined (1920x1080, 1280x720, ultrawide check; fixed camera, FOV, seed, game state; naming; storage; side-by-side at matched aspect ratio; record of scene, commit, seed, settings and command)",
+            "criterion": "Capture-setup conventions are defined: 1920x1080 and 1280x720 plus the ultrawide check; fixed camera, FOV, seed and game state; naming; storage; side-by-side comparison at matched aspect ratio; recorded scene, commit, seed, settings and command",
             "status": "pass",
-            "evidence": "Map section 4.1 to 4.7. Whether a 2560x1080 window opens at full size on the reference display is marked unverified there."
+            "evidence": "Map sections 4.1 (resolutions and ultrawide check), 4.2 (scene, game state, seed, camera and FOV, lighting, positions, moment, settings), 4.3 (file names), 4.4 (storage in the capturing task's evidence folder), 4.5 (side-by-side at the same aspect ratio), 4.6 (record of scene, commit, seed, settings, command)."
           },
           {
-            "criterion": "Illustrative elements that must not be implemented literally are listed with the overriding clause (at least LAP labels, example numbers and standings, implied fixed race count, illustrative glow and speed)",
+            "criterion": "Illustrative elements that must not be implemented literally are listed, each with the overriding specification clause (at least LAP labels, example numbers and standings, implied fixed race count, illustrative glow and speed)",
             "status": "pass",
-            "evidence": "Map section 5, 21 rows; rows 1, 2, 4, 5 and 6 cover the four required items with the clauses of MASTER 1B, MASTER sections 8 and 10 and 08 section 5."
+            "evidence": "Map section 5 has 21 rows: row 1 LAP labels, row 2 fixed race count, row 4 example numbers and standings, row 5 speed value, row 6 glow and speed streaks, each with its clause. The quoted clauses were compared with MASTER, 01, 02, 03, 07, 08, 13 and REFERENCES.md in session 5."
           },
           {
-            "criterion": "docs/ART_ASSET_PLAN.md covers every named asset category with 09 tier, production approach using installed tools only, owning phase and provenance rule; assets that cannot be produced are marked blocked/external with the permitted fallback",
+            "criterion": "docs/ART_ASSET_PLAN.md covers every named asset category with 09 tier, production approach using installed tools only, owning phase and provenance rule; assets that cannot be produced within the mission's permissions are marked blocked/external with the permitted fallback",
             "status": "pass",
-            "evidence": "Plan overview table and sections 2 to 10 (nine categories); section 11 lists 15 blocked, external or unverified items with fallback and source. No triangle or draw-call budget is invented; 09 requires them to be measured."
+            "evidence": "Plan sections 2 to 10 cover athletes and boots, rig and animation, environment tiers A/B/C for the seven districts, hazards and trains, props/crowd/sponsors, VFX, UI theme/fonts/icons, module card art, audio/music/commentary voices. Section 11 lists 15 blocked, external or unverified items (licensed fonts, licensed music, recorded voices among them) with fallbacks. Quotations of 09 and MASTER compared with the pack in session 5."
           },
           {
-            "criterion": "docs/ART_ASSET_PLAN.md ends with a 'Stress-scene composition estimate' in which every number cites its pitch page and which is labelled as an estimate from concept art",
+            "criterion": "docs/ART_ASSET_PLAN.md ends with a 'Stress-scene composition estimate' in which every number cites the pitch page it was read from and which is labelled as an estimate from concept art",
             "status": "pass",
-            "evidence": "Plan section 13 is the last section; its first sentence labels it an estimate, not a measurement; every table row has a 'Read from' page; the pages were re-opened in session 3."
+            "evidence": "Section 13 is the last second-level heading (Grep). Its first line labels it an estimate read by eye from concept art; every table row has a 'Read from' page (5, 6, 7 or 8). Countable items were re-checked against the images in session 5; spectator, tower, facade and tree figures are ranges by eye."
           },
           {
-            "criterion": "images_inspected.md lists all 24 PNGs as opened with at least one factual observation each and records the PDF check",
+            "criterion": "images_inspected.md lists all 24 PNGs as opened in this task, each with at least one factual observation visible in that image, and records the result of the PDF check",
             "status": "pass",
-            "evidence": "images_inspected.md sections 2 and 3 (24 rows, written in session 1), section 4 (PDF: 12 pages matching the PNGs; the 'pages' call fails because pdftoppm is missing) and section 7 (repeated in session 3 with the same result)."
+            "evidence": "Sections 2 and 3 list all 24 files with observations (session 1); section 8 records the second opening of all 24 in session 5 with one fact per file; section 4 records the PDF check (Read with pages fails because pdftoppm is not installed; Read without pages returned 12 pages matching the page PNGs; 12 /Type /Page objects)."
           },
           {
-            "criterion": "The design pack is unmodified (logged); the documents propose no change of art direction, scope or acceptance criteria and present no future-backlog item as planned work; docs/DEVELOPMENT_STATUS.md has this task's row",
+            "criterion": "The design pack is unmodified (logged); the documents propose no change of art direction, scope or acceptance criteria and present no future-backlog item as planned work; docs/DEVELOPMENT_STATUS.md has this task's row in the Phase 00 task log",
             "status": "pass",
-            "evidence": "git status --short -- Fourward_Development_Pack_V5_3 printed nothing (COMMANDS.md section 7). Backlog items appear only under 'Not part of this slice' with the parking clause. The row is in the 'Phase 00 task log'. A final read-through of the documents after the last edits was not repeated because of the wrap-up."
+            "evidence": "git status --short -- Fourward_Development_Pack_V5_3 printed nothing (COMMANDS.md sections 7 and 9.3). Both documents state that the design pack prevails and mark backlog items as 'Not part of this slice'. The row 00-visual-reference-map is in the 'Phase 00 task log' table."
           },
           {
-            "criterion": "Nothing written contains user names, profile paths, machine names, unique ids, e-mail addresses or environment variables",
+            "criterion": "Nothing written contains user names, user-profile paths, machine names, unique ids, e-mail addresses or environment variables",
             "status": "pass",
-            "evidence": "Grep privacy search: no matches in the three documents under docs/, in every evidence file including COMMANDS.md, and in the handover before its final rewrite. The final handover text was not searched again."
+            "evidence": "Privacy search with the Grep tool on the three documents, every file of the evidence folder and the handover, repeated after the final edits: 'No matches found' each time."
           }
         ],
-        "next_action": "Fresh short session, following the handover's \"Exact next action\": (1) run tools/dev/import, tools/dev/run_tests, git status --short -- Fourward_Development_Pack_V5_3 (must print nothing) and git status --short --untracked-files=all; (2) run the privacy search on the handover file; (3) check each acceptance criterion against the files without re-opening the images (images_inspected.md is the record); (4) fix only what fails, otherwise change nothing and return status complete.",
+        "next_action": "None for a worker. The supervisor runs godot_import and godot_tests, then the independent review; task 00-benchmark-harness can take its density presets from docs/ART_ASSET_PLAN.md section 13.4.",
         "commit_message": "docs(art): map approved references and add art asset plan",
         "evidence": [
           "development/autonomy/evidence/00-visual-reference-map/COMMANDS.md",

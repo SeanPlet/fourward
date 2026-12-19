@@ -1,11 +1,13 @@
 # Commands and tool calls of task 00-visual-reference-map
 
-_Written in session 3 on 2026-12-18 at repository HEAD `ca58dcb`. The task ran in three sessions on the same day.
-Every command was run from the repository root, one command per call. Output in code blocks is the real output of
-session 3, complete unless a note says "excerpt". Where a line contained a path outside the repository, the line
-was left out or the part before the repository folder was replaced, and the note says so. Calls of sessions 1
-and 2 are described from the records those sessions left on disk (`images_inspected.md` and the handover file)
-and are marked as such._
+_Sections 1 to 8 were written in session 3 on 2026-12-18 at repository HEAD `ca58dcb`. Section 9 was added by the
+closing session 5 on 2026-12-19 at the same HEAD. The task ran in three sessions on 2026-12-18 and one on
+2026-12-19; no record of a session 4 exists on disk. Every command was run from the repository root, one command
+per call. Output in code blocks is the real output of session 3 (sections 1 to 8) or of session 5 (section 9),
+complete unless a note says "excerpt". Where a line contained a path outside the repository, the line was left out
+or the part before the repository folder was replaced, and the note says so. Calls of sessions 1 and 2 are
+described from the records those sessions left on disk (`images_inspected.md` and the handover file) and are
+marked as such._
 
 "No non-zero exit status" means that the tool result showed no exit-code message; the tool reports a non-zero exit
 status when there is one.
@@ -545,3 +547,239 @@ The same search was run on this file after it was written; its result is in the 
 - The licence of the `flite` voices; any speech synthesis.
 - An ultrawide window on the reference display (`docs/VISUAL_REFERENCE_MAP.md` section 4.1).
 - Counts read from the pictures are estimates by eye (`images_inspected.md` section 6).
+
+## 9. Session 5 (2026-12-19): closing checks
+
+Session 3 ended on the supervisor's wrap-up message before its last read-through. Session 5 did that read-through,
+ran the checks again and made the small edits listed in section 9.6. The handover file still described session 3
+when session 5 started; nothing on disk records a session 4.
+
+### 9.1 State at the start of session 5
+
+```
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/autonomy/evidence/00-visual-reference-map/
+?? development/autonomy/handovers/00-visual-reference-map.md
+?? development/autonomy/reports/DAILY-2026-12-19.md
+?? development/autonomy/reports/FINAL_REPORT.md
+?? docs/ART_ASSET_PLAN.md
+?? docs/VISUAL_REFERENCE_MAP.md
+```
+
+```
+$ git rev-parse HEAD
+ca58dcbc2e3d933a633294744d740c0a7754a6ae
+```
+
+No non-zero exit status in either call. `reports/DAILY-2026-12-19.md` is new since session 3 and is the
+supervisor's.
+
+### 9.2 Project checks
+
+Each of the two commands was run twice in session 5: once at the start, and once after the last edit of the
+documents under `docs/` and of `images_inspected.md` (section 9.6). Both runs of each command printed the same
+text.
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+The terminal colour codes of the output were left out; the text is complete. No non-zero exit status; no
+`Parse Error:` and no `SCRIPT ERROR:`.
+
+```
+$ tools/dev/run_tests
+tests/run_all.gd not present
+```
+
+No non-zero exit status.
+
+### 9.3 Design pack unmodified, and the final state
+
+```
+$ git status --short -- Fourward_Development_Pack_V5_3
+```
+
+The command printed nothing, in both runs (start of the session, and after the last edit of the documents).
+
+```
+$ git status --short --untracked-files=all
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/autonomy/evidence/00-visual-reference-map/COMMANDS.md
+?? development/autonomy/evidence/00-visual-reference-map/blender_probe.json
+?? development/autonomy/evidence/00-visual-reference-map/blender_probe.py
+?? development/autonomy/evidence/00-visual-reference-map/font_probe.gd
+?? development/autonomy/evidence/00-visual-reference-map/font_probe.json
+?? development/autonomy/evidence/00-visual-reference-map/glb_probe.gd
+?? development/autonomy/evidence/00-visual-reference-map/glb_probe.json
+?? development/autonomy/evidence/00-visual-reference-map/images_inspected.md
+?? development/autonomy/evidence/00-visual-reference-map/reference_probe.gd
+?? development/autonomy/evidence/00-visual-reference-map/reference_probe.json
+?? development/autonomy/handovers/00-visual-reference-map.md
+?? development/autonomy/reports/DAILY-2026-12-19.md
+?? development/autonomy/reports/FINAL_REPORT.md
+?? docs/ART_ASSET_PLAN.md
+?? docs/VISUAL_REFERENCE_MAP.md
+```
+
+Both runs printed this list. No non-zero exit status. The four modified ledger files and the two files under
+`reports/` are the supervisor's. No `*.import` or `*.uid` file appeared under `development/` or `docs/`.
+
+```
+$ ls development/autonomy/evidence/00-visual-reference-map
+COMMANDS.md
+blender_probe.json
+blender_probe.py
+font_probe.gd
+font_probe.json
+glb_probe.gd
+glb_probe.json
+images_inspected.md
+reference_probe.gd
+reference_probe.json
+```
+
+No non-zero exit status. Both expected evidence files exist; no temporary `.glb` or render is in the folder.
+
+### 9.4 Reading the references again (Read and Grep tools)
+
+All 24 PNGs were opened again with the Read tool in eight calls of three files. The order of the calls, one fact
+seen in each file and the result of the comparison with the map are in `images_inspected.md` section 8.
+
+Read tool on `Fourward_Development_Pack_V5_3/references/approved_pitch/Fourward_Visual_Sales_Pitch.pdf` with
+`pages: "1-3"`. Result (an error, complete):
+
+```
+pdftoppm is not installed. Install poppler-utils (e.g. `brew install poppler` or `apt-get install poppler-utils`) to enable PDF page rendering.
+```
+
+Grep tool on the PDF, pattern `/Type /Page\b`, output mode `count`:
+
+```
+Fourward_Development_Pack_V5_3\references\approved_pitch\Fourward_Visual_Sales_Pitch.pdf:12
+
+Found 12 total occurrences across 1 file.
+```
+
+The PDF was not opened again without `pages`; section 3.2 holds that result.
+
+### 9.5 Quotations checked against the design pack
+
+The two documents under `docs/` quote the design pack. Session 5 compared the quotations with the pack.
+
+Read in full with the Read tool: `MASTER_PROMPT.md`, `03_METRO_MADNESS.md`, `05_IMPLEMENTATION_PHASES.md`,
+`07_SPORTS_WORLD_AND_BROADCAST.md`, `08_APPROVED_ART_AND_UI.md`, `09_PERFORMANCE_AND_ENVIRONMENT.md`,
+`13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md`, `REFERENCES.md`. Read in part: `01_FLOW_AND_MOVEMENT.md` (lines 36 to
+47 and 68 to 77), `02_UPGRADE_CATALOG.md` (lines 1 to 40), `docs/plans/PHASE_00.md` (lines 200 to 239).
+
+Grep tool on `MASTER_PROMPT.md`, only the matching parts, pattern:
+
+```
+illustrative LAP labels|No fixed race count|actual validated speed|host-confirmed race state|illustrative speed and glow|full-screen neon bloom|No duplicate parallel boost currency|How to Play, Settings, Credits|Five lanes as default|original illustrated cards|not vehicles or skating|Temporary rigs are allowed|discarded co-op merging|One active ability slot|7[–-]9 ?m|No compulsory cooperation
+```
+
+Output (complete):
+
+```
+5:discarded co-op merging
+19:No compulsory cooperation
+23:not vehicles or skating
+25:Temporary rigs are allowed
+31:full-screen neon bloom
+33:illustrative LAP labels
+33:actual validated speed
+33:No fixed race count
+84:How to Play, Settings, Credits
+101:Five lanes as default
+103:One active ability slot
+105:7–9m
+122:original illustrated cards
+126:illustrative speed and glow
+138:No duplicate parallel boost currency
+142:host-confirmed race state
+```
+
+Grep tool on `10_FUTURE_BACKLOG.md`, pattern
+`beyond the existing basic league set dressing|beyond core readable ability cues|adaptive sound layers|beyond existing audio specification`
+(complete):
+
+```
+5:- Iconic boot customization and visually changing equipment modules beyond core readable ability cues.
+10:- Fictional team identities, sponsors and rivalries beyond the existing basic league set dressing.
+13:- More elaborate adaptive sound layers and athlete personality polish beyond existing audio specification.
+```
+
+What was compared, and the result:
+
+| Compared | Result |
+|---|---|
+| The 13 rows of the table in 08 section 4 (screen names and page numbers) with map section 3.1 | The same 13 screens with the same pages |
+| The 5 rows of the matrix in 13 section 3 (area names and pages) with map section 3.2 | The same 5 areas with the same pages |
+| The minimum screenshot lists of 08 section 7 and 13 section 3, the list of the visual approval gate in MASTER 1B and the state list of 08 section 7, with map sections 3.3 and 3.4 | Word for word the same |
+| The statuses and roles of `REFERENCES.md` with the status fields of map section 2 | The same |
+| The overriding clauses of map section 5 (rows 1 to 21) with MASTER, 01, 02, 03, 07, 08, 13 and `REFERENCES.md` | Every quoted clause is in the document named, with the same wording. Values: 01 gives 12 m/s base speed and an 18 m/s cap, a normal boost from 40 FLOW and Overdrive at 100; 02 lists Double Jump as `R/P` (rare, passive) and the cards Bubble Shield, Slipstream Plus and Daredevil (id `near_miss`) |
+| The tier table and the quoted rules of 09 with plan sections 1.5, 4, 5, 6 and 7 | The same words. Where a quotation starts inside a sentence of the pack, or stands inside a sentence of the plan, its first letter differs in case from the pack (for example "Modular facade kits ...", "Grouped illustrated cards ...", "Oncoming trains ...", "emissive signage ...") |
+| The segment ids of 03 (S01 to F02) and the districts of MASTER section 8 with plan section 4.2 | The same seven districts and 28 segment ids |
+| The phase deliverables of 05 with plan section 12 and with the owning phases of the map | Consistent |
+| The preset and layer names of `docs/plans/PHASE_00.md` section 7.4 (`representative`; `track,facades,crowd,skyline,train,racers,fx`) with plan section 13.4 | The same names |
+
+One inexact attribution was found and corrected (section 9.6, the entry of `page-02.png`).
+
+### 9.6 Edits made in session 5
+
+| File | Edit |
+|---|---|
+| `docs/VISUAL_REFERENCE_MAP.md` | One sentence in the header about the second look at the images. Entry `page-02.png`: the sentence "The live HUD must match pitch pages 2 and 6" is now attributed to MASTER 1B alone, and the heading of 08 section 5 is quoted beside it. Entry `page-07.png` and section 5 row 7: the half-cut lettering on the Powerstep picture is named |
+| `docs/ART_ASSET_PLAN.md` | None |
+| `docs/DEVELOPMENT_STATUS.md` | The "Last updated" date; in this task's row the date cell and one clause of the result cell |
+| `images_inspected.md` | New section 8 (session 5); the first sentence of section 7 |
+| This file | The first paragraph; this section |
+
+### 9.7 Privacy search
+
+The search of section 7 was repeated with the Grep tool, without regard to case. The pattern is again not
+reproduced. At the start of session 5 it was run on the three documents under `docs/`, on every file of this
+evidence folder and on the handover file; after the edits of section 9.6 it was run again on the three documents.
+Result of each of the four searches:
+
+```
+No matches found
+```
+
+The search on this evidence folder and on the handover file was repeated after this section was written; its
+result is in the handover file.
+
+### 9.8 What was not run in session 5
+
+- The four probes of sections 4 and 5 (reference images, Blender, glTF load, font). Their results are those of
+  session 3; their scripts and result files were not changed in session 5.
+- The Read tool on the PDF without `pages` (section 3.2 holds the result of session 3).
+- No rendered run, no export and no exported build, as before: this task produces documents.

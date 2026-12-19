@@ -8,7 +8,7 @@ Write `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMA
 ## State (session 1, 2026-12-19, HEAD 3ab7e8a) — checkpoint at 67 % context
 Reading is DONE (do not re-read the pack): MASTER, 01 to 09, 11 to 13, `docs/plans/PHASE_00.md`, the audit, the
 reference map, the art asset plan, `KNOWN_ISSUES.md`, `DEVELOPMENT_STATUS.md`, `DECISIONS.md`,
-`evidence/PLAN-00/TASK_DEFINITIONS.md`. **No deliverable file is written yet.** Only this handover exists.
+`evidence/PLAN-00/TASK_DEFINITIONS.md`. **See "CURRENT STATE (end of session 1)" near the end of this file for what is written.**
 
 ### Facts that the documents must respect (already checked)
 - `DECISIONS.md` supersedes the audit on three points: D-022 (exports work through `tools/dev/export` and
@@ -214,14 +214,76 @@ Further names verified by Grep: `Script.can_instantiate`, `Script.reload`, `Scri
 - `git rev-parse HEAD` -> `3ab7e8a9708f0e154a359770ad7eee8b422461d3`
 - Grep checks of the engine reference as listed above (tool: Grep, not Bash).
 
-## Next action (in this order, checkpoint after each)
-1. Finish the remaining API checks with a few Grep calls; run `tools/dev/godot --help` once for the flags.
-2. Write and run the probe (skip it if context is short; then mark the affected assumptions unverified).
-3. Write `api_checks.md`, then `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`.
-4. Add the task-log row to `docs/DEVELOPMENT_STATUS.md` (Edit: append one table row after the
-   `00-visual-reference-map` row; also update the "Last updated" line and the Phase 00 summary cell).
-5. Run `tools/dev/import`, `tools/dev/run_tests`, `git status --short`; write `COMMANDS.md`.
-6. Return the structured output (`task_id` = `00-technical-plan`).
+## CURRENT STATE (end of session 1; stopped by the supervisor at 85 % context; status partial)
+DONE and on disk:
+- `docs/TECHNICAL_PLAN.md`: COMPLETE. Sections 0 register rules, 1 assumptions `A-001` to `A-032`, 2 decisions
+  `TD-001` to `TD-020`, 3 approach per phase 00 to 10 with the quoted 05 gates, 4 test strategy, 5 risks `TR-01`
+  to `TR-16`, 6 external prerequisites. Read it first: the other two documents must agree with it. It refers to
+  `docs/ARCHITECTURE.md` sections 1 (layout), 3 (layer rules) and 4 (proposed interfaces) and to
+  `docs/DEVELOPMENT_ROADMAP.md` section 4 ("what continues without each prerequisite"): **keep those section
+  numbers** when writing the two documents.
+- `evidence/00-technical-plan/COMMANDS.md`: sections 1 to 5 with real output (including the complete probe
+  output); section 9 "Closing checks" is a stub to be replaced.
+- `evidence/00-technical-plan/plan_probe.gd`, `untyped_fixture.gd`, `settings_order_probe.godot` (probe output
+  file). Do not re-run the probe unless needed: the documents quote this run (`usec_per_step=1.075185`).
+
+NOT done:
+- `evidence/00-technical-plan/api_checks.md` (expected evidence path): not written. Source for it: the two
+  "verified" lists in this handover (file -> names). Add the flags after running `tools/dev/godot --help`.
+- `docs/ARCHITECTURE.md`: not written. `docs/DEVELOPMENT_ROADMAP.md`: not written.
+- The task-log row in `docs/DEVELOPMENT_STATUS.md`: not added.
+- Closing checks not run: `tools/dev/import`, `tools/dev/run_tests`, final `git status --short`.
+
+Engine names that `docs/TECHNICAL_PLAN.md` uses (all must appear in `api_checks.md`): classes `RefCounted`,
+`Resource`, `Input`, `CharacterBody3D`, `RandomNumberGenerator` (`seed`, `state`, `randi`, `randf`, `randomize`),
+`ENetMultiplayerPeer`, `MultiplayerPeer`, `PacketPeer` (`poll`), `Theme`, `StyleBoxFlat` (`skew`), `Control`,
+`Window.content_scale_size`, `SceneTree.change_scene_to_file`, `SceneTree` (as a base class), `MultiMesh`
+(`visible_instance_count`), `GeometryInstance3D` (`visibility_range_begin`, `visibility_range_end`),
+`ResourceLoader.load_threaded_request`, `OS.is_debug_build`, `OS.get_cmdline_user_args`, `Image.save_png`,
+`RenderingServer.frame_post_draw`, `FileAccess.get_sha256`, `ProjectSettings` (`save_custom`, `save`),
+`ConfigFile`, `Vector3`; annotations `@export`, `@warning_ignore`; settings
+`physics/common/physics_ticks_per_second`, `physics/3d/physics_engine`, `display/window/size/viewport_width`,
+`viewport_height`, `window_width_override`, `window_height_override`, `display/window/stretch/mode`,
+`gui/theme/custom`, `gui/common/auto_focus_strategy`,
+`rendering/lights_and_shadows/multi_bounce_occlusion/enabled`, `filesystem/import/blender/enabled`,
+`debug/gdscript/warnings/untyped_declaration`, `unused_parameter`, `inferred_declaration`,
+`unsafe_property_access`, `unsafe_method_access`, `unsafe_cast`, `unsafe_call_argument`, `directory_rules`;
+engine flags `--headless`, `-s`, `--clear-shader-cache`, `--rendering-driver`, `--resolution` (still to be
+confirmed in the `--help` output; `Vector3` and `MultiMesh` class files still to be confirmed by Glob).
+Benchmark-scene arguments (`--quality`, `--warmup`, `--duration`, `--preset`, `--render-scale`, `--smoke-frames`,
+`--capture`, `--seed`) are project arguments of plan section 7.4, not engine flags: say so in `api_checks.md`.
+
+## Next action (session 2, in this order, checkpoint after each)
+1. Read `docs/TECHNICAL_PLAN.md` (do NOT re-read the pack; only MASTER sections 15 and 16 and
+   `05_IMPLEMENTATION_PHASES.md` if exact wording is needed).
+2. Run `tools/dev/godot --help` once; Glob `Vector3.xml`, `MultiMesh.xml`; write `api_checks.md` (every engine
+   class, method, property, setting, annotation and flag named in the three documents, each with the engine-docs
+   file or the command output). Name no API in the two new documents that is not in that list.
+3. Write `docs/ARCHITECTURE.md` with exactly these sections: 1 directory layout (MASTER 15 names + plan 7.1
+   paths + additions `app`, `input`, `racers`, `camera`, `environment`, `broadcast`, `debug`, `capture`,
+   `asset_sources/`; which folders are the simulation layer), 2 module boundaries covering every system of
+   MASTER 15 (GameManager, SessionManager, SteamService, NetworkManager, LobbyManager, MatchManager, RaceManager,
+   RaceProgressTracker, TrackGenerator/Registry, PlayerController/MovementComponent, Momentum/FlowComponent,
+   SkillActionValidator, AbilityController, UpgradeManager/ModifierSystem/OfferGenerator, AIController,
+   SettingsManager, AudioManager, RaceEventBus, BroadcastDirector, CommentaryScheduler, SceneTransitionManager)
+   with layer, folder, responsibility and implementing phase, 3 layer dependency rules (simulation never depends
+   on presentation), 4 proposed typed interfaces as GDScript signatures labelled "proposed, implemented from
+   Phase 01" (`InputFrame`, `RacerState`, `RaceState`, `RaceEvent` with the fields of 07/04, `RaceSimulation`
+   with `step`, snapshot/restore and a state hash, `NetTransport`), 5 implementing phase of each module. Nothing
+   unimplemented may be described as implemented.
+4. Write `docs/DEVELOPMENT_ROADMAP.md`: 1 phases 00 to 10 with deliverables and gates as in 05, 2 Phase 00 task
+   list and status, 3 the 16 living documents of MASTER 16 with owning phase (README 00/10, GAME_DESIGN 01,
+   ARCHITECTURE 00, DEVELOPMENT_ROADMAP 00, DEVELOPMENT_STATUS 00, MULTIPLAYER_SETUP 05, UPGRADE_CATALOG 06,
+   TRACK_SEGMENT_GUIDE 03, FLOW_SYSTEM 02, BROADCAST_AND_COMMENTARY 09, BALANCE_NOTES 02, ASSET_LICENSES 00,
+   TESTING_GUIDE 00, KNOWN_ISSUES 00, PERFORMANCE_REPORT 00, PERFORMANCE_BUDGETS 00), 4 external prerequisites
+   and what continues without each (Steam binding and accounts, export templates, lower-spec hardware, licensed
+   fonts, voices and music, human playtests), 5 the future backlog only as "deferred, needs separate owner
+   authorisation" (name no backlog item as planned work).
+5. Add the task-log row to `docs/DEVELOPMENT_STATUS.md` (one table row after the `00-visual-reference-map` row;
+   update the "Last updated" line and the Phase 00 summary cell to "tasks 1 to 3 of 8").
+6. Run `tools/dev/import`, `tools/dev/run_tests`, `git status --short`; replace section 9 of `COMMANDS.md` with
+   the real outputs (and add the `--help` excerpt).
+7. Self-check the eight acceptance criteria, then return the structured output (`task_id` = `00-technical-plan`).
 
 ## Open problems
 - None blocking. Budget and context are limited: keep the three documents dense and avoid further reading.

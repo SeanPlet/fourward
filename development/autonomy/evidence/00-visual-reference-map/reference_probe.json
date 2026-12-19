@@ -1,0 +1,1735 @@
+{
+  "crops_of_sheet_13": [
+    {
+      "best_origin_in_sheet": [
+        0,
+        0
+      ],
+      "crop_size": [
+        836,
+        470
+      ],
+      "differing_percent": 0.0,
+      "differing_pixels": 0,
+      "expected_origin_in_sheet": [
+        0,
+        0
+      ],
+      "file": "approved_pitch/14_paddock.png",
+      "identical": true,
+      "max_channel_delta": 0,
+      "mean_channel_delta": 0.0,
+      "sheet": "approved_pitch/13_streetwear_game_flow.png",
+      "sheet_size": [
+        1672,
+        941
+      ]
+    },
+    {
+      "best_origin_in_sheet": [
+        837,
+        0
+      ],
+      "crop_size": [
+        835,
+        470
+      ],
+      "differing_percent": 0.0,
+      "differing_pixels": 0,
+      "expected_origin_in_sheet": [
+        837,
+        0
+      ],
+      "file": "approved_pitch/15_athlete_selection.png",
+      "identical": true,
+      "max_channel_delta": 0,
+      "mean_channel_delta": 0.0,
+      "sheet": "approved_pitch/13_streetwear_game_flow.png",
+      "sheet_size": [
+        1672,
+        941
+      ]
+    },
+    {
+      "best_origin_in_sheet": [
+        0,
+        471
+      ],
+      "crop_size": [
+        836,
+        470
+      ],
+      "differing_percent": 0.0,
+      "differing_pixels": 0,
+      "expected_origin_in_sheet": [
+        0,
+        471
+      ],
+      "file": "approved_pitch/16_start_grid.png",
+      "identical": true,
+      "max_channel_delta": 0,
+      "mean_channel_delta": 0.0,
+      "sheet": "approved_pitch/13_streetwear_game_flow.png",
+      "sheet_size": [
+        1672,
+        941
+      ]
+    },
+    {
+      "best_origin_in_sheet": [
+        837,
+        471
+      ],
+      "crop_size": [
+        835,
+        470
+      ],
+      "differing_percent": 0.0,
+      "differing_pixels": 0,
+      "expected_origin_in_sheet": [
+        837,
+        471
+      ],
+      "file": "approved_pitch/17_live_race.png",
+      "identical": true,
+      "max_channel_delta": 0,
+      "mean_channel_delta": 0.0,
+      "sheet": "approved_pitch/13_streetwear_game_flow.png",
+      "sheet_size": [
+        1672,
+        941
+      ]
+    }
+  ],
+  "engine_fallback_font": {
+    "available": true,
+    "class": "FontFile",
+    "font_name": "Open Sans SemiBold",
+    "font_style_name": "SemiBold"
+  },
+  "engine_version": "4.8-stable (steam)",
+  "method": {
+    "band_mean_hex": "mean colour of the top, middle and bottom third of the same sample grid",
+    "crops": "search of +/- 6 pixels around the expected quadrant origin; the best offset is compared byte by byte in RGB8",
+    "dominant_colours": "96 x 54 sample grid; colours quantised to 8 levels per channel; the 6 most frequent bins with the mean colour of their samples",
+    "samples": "mean, minimum and maximum of a (2r+1) x (2r+1) pixel block; flat means minimum equals maximum",
+    "sizes": "width and height are read from the IHDR chunk of each file and checked against the decoded image"
+  },
+  "png_count_expected": 24,
+  "png_count_loaded": 24,
+  "pngs": [
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#AB82AE",
+        "#99657E",
+        "#423646"
+      ],
+      "bit_depth": 8,
+      "bytes": 968697,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#141B2B",
+          "share_percent": 22.9
+        },
+        {
+          "hex": "#F7F1F8",
+          "share_percent": 4.8
+        },
+        {
+          "hex": "#F84A83",
+          "share_percent": 3.1
+        },
+        {
+          "hex": "#D0D0F8",
+          "share_percent": 2.2
+        },
+        {
+          "hex": "#120A0F",
+          "share_percent": 2.1
+        },
+        {
+          "hex": "#B1CEFC",
+          "share_percent": 1.9
+        }
+      ],
+      "file": "approved_pitch/page-01.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#363446",
+        "#604C60",
+        "#343044"
+      ],
+      "bit_depth": 8,
+      "bytes": 625087,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 42.5
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 16.2
+        },
+        {
+          "hex": "#6F546F",
+          "share_percent": 4.2
+        },
+        {
+          "hex": "#906E8B",
+          "share_percent": 2.2
+        },
+        {
+          "hex": "#554C6A",
+          "share_percent": 1.8
+        },
+        {
+          "hex": "#4A394F",
+          "share_percent": 1.8
+        }
+      ],
+      "file": "approved_pitch/page-02.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#302E3E",
+        "#594A67",
+        "#3A3242"
+      ],
+      "bit_depth": 8,
+      "bytes": 676006,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 48.8
+        },
+        {
+          "hex": "#342E4B",
+          "share_percent": 6.9
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 6.7
+        },
+        {
+          "hex": "#2D2737",
+          "share_percent": 3.2
+        },
+        {
+          "hex": "#483853",
+          "share_percent": 3.2
+        },
+        {
+          "hex": "#F7F5F9",
+          "share_percent": 2.6
+        }
+      ],
+      "file": "approved_pitch/page-03.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#25263D",
+        "#453B59",
+        "#383449"
+      ],
+      "bit_depth": 8,
+      "bytes": 567820,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 43.2
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 12.5
+        },
+        {
+          "hex": "#2E2B50",
+          "share_percent": 7.4
+        },
+        {
+          "hex": "#35346B",
+          "share_percent": 3.6
+        },
+        {
+          "hex": "#493971",
+          "share_percent": 3.1
+        },
+        {
+          "hex": "#2B2638",
+          "share_percent": 2.2
+        }
+      ],
+      "file": "approved_pitch/page-04.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#353950",
+        "#66506E",
+        "#483B4E"
+      ],
+      "bit_depth": 8,
+      "bytes": 730841,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 54.6
+        },
+        {
+          "hex": "#F7F5F9",
+          "share_percent": 2.9
+        },
+        {
+          "hex": "#51486F",
+          "share_percent": 2.0
+        },
+        {
+          "hex": "#72B0FC",
+          "share_percent": 1.7
+        },
+        {
+          "hex": "#4B3650",
+          "share_percent": 1.4
+        },
+        {
+          "hex": "#6E5272",
+          "share_percent": 1.3
+        }
+      ],
+      "file": "approved_pitch/page-05.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#343345",
+        "#655064",
+        "#3E374A"
+      ],
+      "bit_depth": 8,
+      "bytes": 706392,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 52.4
+        },
+        {
+          "hex": "#6F546F",
+          "share_percent": 4.5
+        },
+        {
+          "hex": "#2D3249",
+          "share_percent": 3.0
+        },
+        {
+          "hex": "#916E8B",
+          "share_percent": 2.7
+        },
+        {
+          "hex": "#4A3950",
+          "share_percent": 1.9
+        },
+        {
+          "hex": "#F6F5F9",
+          "share_percent": 1.7
+        }
+      ],
+      "file": "approved_pitch/page-06.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#2C2A38",
+        "#484257",
+        "#222736"
+      ],
+      "bit_depth": 8,
+      "bytes": 314248,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 41.2
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 24.7
+        },
+        {
+          "hex": "#252B3E",
+          "share_percent": 13.1
+        },
+        {
+          "hex": "#F5F4F7",
+          "share_percent": 1.9
+        },
+        {
+          "hex": "#2D314B",
+          "share_percent": 0.6
+        },
+        {
+          "hex": "#B5B8CF",
+          "share_percent": 0.6
+        }
+      ],
+      "file": "approved_pitch/page-07.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#2F3347",
+        "#51465F",
+        "#191A28"
+      ],
+      "bit_depth": 8,
+      "bytes": 363454,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 55.1
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 18.8
+        },
+        {
+          "hex": "#312E4F",
+          "share_percent": 1.7
+        },
+        {
+          "hex": "#F5F5FA",
+          "share_percent": 1.6
+        },
+        {
+          "hex": "#524A6E",
+          "share_percent": 0.9
+        },
+        {
+          "hex": "#8AB5FB",
+          "share_percent": 0.9
+        }
+      ],
+      "file": "approved_pitch/page-08.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#222232",
+        "#4E465C",
+        "#242945"
+      ],
+      "bit_depth": 8,
+      "bytes": 269834,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#131424",
+          "share_percent": 59.9
+        },
+        {
+          "hex": "#252B3D",
+          "share_percent": 18.2
+        },
+        {
+          "hex": "#F6F5F9",
+          "share_percent": 2.2
+        },
+        {
+          "hex": "#A855F7",
+          "share_percent": 1.9
+        },
+        {
+          "hex": "#38BCF7",
+          "share_percent": 1.5
+        },
+        {
+          "hex": "#52397C",
+          "share_percent": 0.8
+        }
+      ],
+      "file": "approved_pitch/page-09.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#22232F",
+        "#212637",
+        "#171B29"
+      ],
+      "bit_depth": 8,
+      "bytes": 95770,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 52.4
+        },
+        {
+          "hex": "#1A2032",
+          "share_percent": 39.9
+        },
+        {
+          "hex": "#343B4E",
+          "share_percent": 1.7
+        },
+        {
+          "hex": "#F6F6FB",
+          "share_percent": 1.2
+        },
+        {
+          "hex": "#B5BACE",
+          "share_percent": 0.9
+        },
+        {
+          "hex": "#FACC15",
+          "share_percent": 0.5
+        }
+      ],
+      "file": "approved_pitch/page-10.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#2A2A3D",
+        "#3E3A4D",
+        "#1B1F2E"
+      ],
+      "bit_depth": 8,
+      "bytes": 272682,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 42.0
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 38.6
+        },
+        {
+          "hex": "#F6F5F9",
+          "share_percent": 3.0
+        },
+        {
+          "hex": "#2F2E4F",
+          "share_percent": 1.4
+        },
+        {
+          "hex": "#31326C",
+          "share_percent": 1.0
+        },
+        {
+          "hex": "#B5B9CA",
+          "share_percent": 0.7
+        }
+      ],
+      "file": "approved_pitch/page-11.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": 0.0,
+      "aspect_ratio": 1.7778,
+      "band_mean_hex": [
+        "#2A2C3B",
+        "#483F51",
+        "#1A1D29"
+      ],
+      "bit_depth": 8,
+      "bytes": 276648,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#101320",
+          "share_percent": 47.3
+        },
+        {
+          "hex": "#1A2031",
+          "share_percent": 32.5
+        },
+        {
+          "hex": "#F8F6F8",
+          "share_percent": 2.1
+        },
+        {
+          "hex": "#534C72",
+          "share_percent": 0.9
+        },
+        {
+          "hex": "#726D8C",
+          "share_percent": 0.7
+        },
+        {
+          "hex": "#564E8A",
+          "share_percent": 0.6
+        }
+      ],
+      "file": "approved_pitch/page-12.png",
+      "height": 675,
+      "loaded": true,
+      "width": 1200
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#6A577E",
+        "#7A6689",
+        "#906F8B"
+      ],
+      "bit_depth": 8,
+      "bytes": 2802513,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#312D4E",
+          "share_percent": 9.9
+        },
+        {
+          "hex": "#493750",
+          "share_percent": 4.7
+        },
+        {
+          "hex": "#6E5370",
+          "share_percent": 4.3
+        },
+        {
+          "hex": "#2F2737",
+          "share_percent": 4.2
+        },
+        {
+          "hex": "#524871",
+          "share_percent": 3.2
+        },
+        {
+          "hex": "#8F6D8D",
+          "share_percent": 3.0
+        }
+      ],
+      "file": "approved_pitch/13_streetwear_game_flow.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": 0.0009,
+      "aspect_ratio": 1.7787,
+      "band_mean_hex": [
+        "#7E6D8F",
+        "#7A5D80",
+        "#70586C"
+      ],
+      "bit_depth": 8,
+      "bytes": 679173,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#342E4B",
+          "share_percent": 15.3
+        },
+        {
+          "hex": "#2D2637",
+          "share_percent": 7.1
+        },
+        {
+          "hex": "#483852",
+          "share_percent": 7.1
+        },
+        {
+          "hex": "#F8F5F9",
+          "share_percent": 4.3
+        },
+        {
+          "hex": "#52486D",
+          "share_percent": 2.9
+        },
+        {
+          "hex": "#6D5371",
+          "share_percent": 2.6
+        }
+      ],
+      "file": "approved_pitch/14_paddock.png",
+      "height": 470,
+      "loaded": true,
+      "width": 836
+    },
+    {
+      "aspect_minus_16_9": -0.0012,
+      "aspect_ratio": 1.7766,
+      "band_mean_hex": [
+        "#534577",
+        "#5D4E70",
+        "#695A7B"
+      ],
+      "bit_depth": 8,
+      "bytes": 572263,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#2E2B50",
+          "share_percent": 19.6
+        },
+        {
+          "hex": "#35356C",
+          "share_percent": 8.1
+        },
+        {
+          "hex": "#4A3971",
+          "share_percent": 7.1
+        },
+        {
+          "hex": "#2D2639",
+          "share_percent": 4.9
+        },
+        {
+          "hex": "#52498C",
+          "share_percent": 4.1
+        },
+        {
+          "hex": "#47364F",
+          "share_percent": 3.5
+        }
+      ],
+      "file": "approved_pitch/15_athlete_selection.png",
+      "height": 470,
+      "loaded": true,
+      "width": 835
+    },
+    {
+      "aspect_minus_16_9": 0.0009,
+      "aspect_ratio": 1.7787,
+      "band_mean_hex": [
+        "#8674A7",
+        "#9C789B",
+        "#997290"
+      ],
+      "bit_depth": 8,
+      "bytes": 729788,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#51486F",
+          "share_percent": 4.1
+        },
+        {
+          "hex": "#72AFFC",
+          "share_percent": 3.9
+        },
+        {
+          "hex": "#916D91",
+          "share_percent": 3.6
+        },
+        {
+          "hex": "#F9F3F9",
+          "share_percent": 3.5
+        },
+        {
+          "hex": "#4C374F",
+          "share_percent": 3.3
+        },
+        {
+          "hex": "#564A8A",
+          "share_percent": 2.6
+        }
+      ],
+      "file": "approved_pitch/16_start_grid.png",
+      "height": 470,
+      "loaded": true,
+      "width": 836
+    },
+    {
+      "aspect_minus_16_9": -0.0012,
+      "aspect_ratio": 1.7766,
+      "band_mean_hex": [
+        "#897192",
+        "#8E697D",
+        "#7C627F"
+      ],
+      "bit_depth": 8,
+      "bytes": 708363,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#6F546F",
+          "share_percent": 10.9
+        },
+        {
+          "hex": "#916F8C",
+          "share_percent": 6.1
+        },
+        {
+          "hex": "#4B3951",
+          "share_percent": 4.1
+        },
+        {
+          "hex": "#55496C",
+          "share_percent": 3.7
+        },
+        {
+          "hex": "#2F2636",
+          "share_percent": 3.3
+        },
+        {
+          "hex": "#8D6677",
+          "share_percent": 3.3
+        }
+      ],
+      "file": "approved_pitch/17_live_race.png",
+      "height": 470,
+      "loaded": true,
+      "width": 835
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#9B6F95",
+        "#9B688E",
+        "#6B6584"
+      ],
+      "bit_depth": 8,
+      "bytes": 2897777,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#4F3152",
+          "share_percent": 7.6
+        },
+        {
+          "hex": "#FBF8F9",
+          "share_percent": 3.8
+        },
+        {
+          "hex": "#71486F",
+          "share_percent": 3.8
+        },
+        {
+          "hex": "#6B3453",
+          "share_percent": 3.0
+        },
+        {
+          "hex": "#553867",
+          "share_percent": 2.4
+        },
+        {
+          "hex": "#8D5071",
+          "share_percent": 2.3
+        }
+      ],
+      "file": "01_player_perspective.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#AB7B96",
+        "#B18294",
+        "#966F89"
+      ],
+      "bit_depth": 8,
+      "bytes": 2811255,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#FCF7F6",
+          "share_percent": 6.7
+        },
+        {
+          "hex": "#4F314D",
+          "share_percent": 2.9
+        },
+        {
+          "hex": "#FAD0F4",
+          "share_percent": 2.2
+        },
+        {
+          "hex": "#724D6F",
+          "share_percent": 2.2
+        },
+        {
+          "hex": "#332F4E",
+          "share_percent": 1.9
+        },
+        {
+          "hex": "#FDF4D0",
+          "share_percent": 1.9
+        }
+      ],
+      "file": "02_approved_visual_style_legacy.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": -1.215,
+      "aspect_ratio": 0.5628,
+      "band_mean_hex": [
+        "#86858F",
+        "#9C6F65",
+        "#8F6B6C"
+      ],
+      "bit_depth": 8,
+      "bytes": 2260990,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#916E71",
+          "share_percent": 6.4
+        },
+        {
+          "hex": "#6E5158",
+          "share_percent": 4.7
+        },
+        {
+          "hex": "#725967",
+          "share_percent": 4.4
+        },
+        {
+          "hex": "#B1898C",
+          "share_percent": 2.9
+        },
+        {
+          "hex": "#AA7973",
+          "share_percent": 2.8
+        },
+        {
+          "hex": "#4DAEFD",
+          "share_percent": 2.3
+        }
+      ],
+      "file": "03_daylight_railway.png",
+      "height": 1672,
+      "loaded": true,
+      "width": 941
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#6E516B",
+        "#7A4F6A",
+        "#784F79"
+      ],
+      "bit_depth": 8,
+      "bytes": 2358304,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#4F2D50",
+          "share_percent": 5.7
+        },
+        {
+          "hex": "#2F1730",
+          "share_percent": 4.7
+        },
+        {
+          "hex": "#52336C",
+          "share_percent": 4.5
+        },
+        {
+          "hex": "#6C366D",
+          "share_percent": 3.2
+        },
+        {
+          "hex": "#4F2832",
+          "share_percent": 2.7
+        },
+        {
+          "hex": "#33284E",
+          "share_percent": 2.6
+        }
+      ],
+      "file": "04_neon_environment_legacy.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#896C7D",
+        "#7B6378",
+        "#856772"
+      ],
+      "bit_depth": 8,
+      "bytes": 2771432,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#2E2833",
+          "share_percent": 7.2
+        },
+        {
+          "hex": "#6E566E",
+          "share_percent": 6.8
+        },
+        {
+          "hex": "#8D6975",
+          "share_percent": 4.6
+        },
+        {
+          "hex": "#534C6D",
+          "share_percent": 4.5
+        },
+        {
+          "hex": "#92718B",
+          "share_percent": 4.4
+        },
+        {
+          "hex": "#6D4E53",
+          "share_percent": 4.2
+        }
+      ],
+      "file": "05_athlete_style_comparison.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#90646F",
+        "#976D76",
+        "#8D6576"
+      ],
+      "bit_depth": 8,
+      "bytes": 2563171,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#6E4951",
+          "share_percent": 6.0
+        },
+        {
+          "hex": "#6F536C",
+          "share_percent": 4.5
+        },
+        {
+          "hex": "#322633",
+          "share_percent": 3.8
+        },
+        {
+          "hex": "#4D384C",
+          "share_percent": 3.8
+        },
+        {
+          "hex": "#916873",
+          "share_percent": 3.7
+        },
+        {
+          "hex": "#CE9192",
+          "share_percent": 3.1
+        }
+      ],
+      "file": "06_athlete_style_comparison_alt.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    },
+    {
+      "aspect_minus_16_9": -0.0009,
+      "aspect_ratio": 1.7768,
+      "band_mean_hex": [
+        "#916D7D",
+        "#967786",
+        "#916D7F"
+      ],
+      "bit_depth": 8,
+      "bytes": 2587424,
+      "colour_type": 2,
+      "decoded_matches_ihdr": true,
+      "dominant_colours": [
+        {
+          "hex": "#312733",
+          "share_percent": 5.5
+        },
+        {
+          "hex": "#6F4C51",
+          "share_percent": 5.2
+        },
+        {
+          "hex": "#FBF8FA",
+          "share_percent": 5.0
+        },
+        {
+          "hex": "#916772",
+          "share_percent": 4.5
+        },
+        {
+          "hex": "#70546E",
+          "share_percent": 4.3
+        },
+        {
+          "hex": "#4D384D",
+          "share_percent": 3.8
+        }
+      ],
+      "file": "07_athlete_style_comparison_alt.png",
+      "height": 941,
+      "loaded": true,
+      "width": 1672
+    }
+  ],
+  "samples": [
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "top accent line",
+      "max_hex": "#F84982",
+      "mean_hex": "#F84982",
+      "min_hex": "#F84982",
+      "nearest_spec_colour": {
+        "hex": "#F43B85",
+        "max_channel_delta": 14,
+        "name": "pink selection"
+      },
+      "pixel": [
+        600,
+        2
+      ],
+      "x": 0.5,
+      "y": 0.0037
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "bottom band background",
+      "max_hex": "#141B2B",
+      "mean_hex": "#141B2B",
+      "min_hex": "#141B2B",
+      "nearest_spec_colour": {
+        "hex": "#111423",
+        "max_channel_delta": 8,
+        "name": "dark ink"
+      },
+      "pixel": [
+        600,
+        659
+      ],
+      "x": 0.5,
+      "y": 0.9768
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "underline rule below the wordmark",
+      "max_hex": "#F84982",
+      "mean_hex": "#F84982",
+      "min_hex": "#F84982",
+      "nearest_spec_colour": {
+        "hex": "#F43B85",
+        "max_channel_delta": 14,
+        "name": "pink selection"
+      },
+      "pixel": [
+        247,
+        630
+      ],
+      "x": 0.206,
+      "y": 0.9341
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "accent dash 1 (red)",
+      "max_hex": "#EF4444",
+      "mean_hex": "#EF4444",
+      "min_hex": "#EF4444",
+      "nearest_spec_colour": {
+        "hex": "#EF4444",
+        "max_channel_delta": 0,
+        "name": "red"
+      },
+      "pixel": [
+        981,
+        620
+      ],
+      "x": 0.818,
+      "y": 0.9194
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "accent dash 2 (purple)",
+      "max_hex": "#A855F7",
+      "mean_hex": "#A855F7",
+      "min_hex": "#A855F7",
+      "nearest_spec_colour": {
+        "hex": "#A855F7",
+        "max_channel_delta": 0,
+        "name": "purple"
+      },
+      "pixel": [
+        1030,
+        620
+      ],
+      "x": 0.8585,
+      "y": 0.9194
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "accent dash 3 (yellow)",
+      "max_hex": "#FACC15",
+      "mean_hex": "#FACC15",
+      "min_hex": "#FACC15",
+      "nearest_spec_colour": {
+        "hex": "#FACC15",
+        "max_channel_delta": 0,
+        "name": "yellow"
+      },
+      "pixel": [
+        1079,
+        620
+      ],
+      "x": 0.8997,
+      "y": 0.9194
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-01.png",
+      "flat": true,
+      "label": "accent dash 4 (cyan)",
+      "max_hex": "#38BDF8",
+      "mean_hex": "#38BDF8",
+      "min_hex": "#38BDF8",
+      "nearest_spec_colour": {
+        "hex": "#38BDF8",
+        "max_channel_delta": 0,
+        "name": "cyan"
+      },
+      "pixel": [
+        1128,
+        620
+      ],
+      "x": 0.9402,
+      "y": 0.9194
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "page background",
+      "max_hex": "#101320",
+      "mean_hex": "#101320",
+      "min_hex": "#101320",
+      "nearest_spec_colour": {
+        "hex": "#111423",
+        "max_channel_delta": 3,
+        "name": "dark ink"
+      },
+      "pixel": [
+        24,
+        329
+      ],
+      "x": 0.0206,
+      "y": 0.488
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "top accent line",
+      "max_hex": "#F84982",
+      "mean_hex": "#F84982",
+      "min_hex": "#F84982",
+      "nearest_spec_colour": {
+        "hex": "#F43B85",
+        "max_channel_delta": 14,
+        "name": "pink selection"
+      },
+      "pixel": [
+        600,
+        2
+      ],
+      "x": 0.5,
+      "y": 0.0037
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "FLOW panel body",
+      "max_hex": "#1A2031",
+      "mean_hex": "#1A2031",
+      "min_hex": "#1A2031",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 5,
+        "name": "panel"
+      },
+      "pixel": [
+        1071,
+        267
+      ],
+      "x": 0.8929,
+      "y": 0.3968
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "FLOW panel accent bar (red)",
+      "max_hex": "#EF4444",
+      "mean_hex": "#EF4444",
+      "min_hex": "#EF4444",
+      "nearest_spec_colour": {
+        "hex": "#EF4444",
+        "max_channel_delta": 0,
+        "name": "red"
+      },
+      "pixel": [
+        789,
+        218
+      ],
+      "x": 0.658,
+      "y": 0.3236
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "BUILD panel accent bar (purple)",
+      "max_hex": "#A855F7",
+      "mean_hex": "#A855F7",
+      "min_hex": "#A855F7",
+      "nearest_spec_colour": {
+        "hex": "#A855F7",
+        "max_channel_delta": 0,
+        "name": "purple"
+      },
+      "pixel": [
+        789,
+        359
+      ],
+      "x": 0.658,
+      "y": 0.5324
+    },
+    {
+      "block": 3,
+      "file": "approved_pitch/page-02.png",
+      "flat": true,
+      "label": "ROUTE panel accent bar (cyan)",
+      "max_hex": "#38BDF8",
+      "mean_hex": "#38BDF8",
+      "min_hex": "#38BDF8",
+      "nearest_spec_colour": {
+        "hex": "#38BDF8",
+        "max_channel_delta": 0,
+        "name": "cyan"
+      },
+      "pixel": [
+        789,
+        499
+      ],
+      "x": 0.658,
+      "y": 0.7399
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-06.png",
+      "flat": true,
+      "label": "control key chip",
+      "max_hex": "#283248",
+      "mean_hex": "#283248",
+      "min_hex": "#283248",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 18,
+        "name": "panel"
+      },
+      "pixel": [
+        914,
+        328
+      ],
+      "x": 0.7624,
+      "y": 0.486
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-09.png",
+      "flat": true,
+      "label": "draft panel background",
+      "max_hex": "#1C1830",
+      "mean_hex": "#1C1830",
+      "min_hex": "#1C1830",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 11,
+        "name": "panel"
+      },
+      "pixel": [
+        600,
+        504
+      ],
+      "x": 0.5,
+      "y": 0.7473
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-09.png",
+      "flat": true,
+      "label": "card body",
+      "max_hex": "#252B3D",
+      "mean_hex": "#252B3D",
+      "min_hex": "#252B3D",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 8,
+        "name": "panel"
+      },
+      "pixel": [
+        187,
+        436
+      ],
+      "x": 0.1566,
+      "y": 0.6471
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-09.png",
+      "flat": true,
+      "label": "SELECT button of a COMMON card (cyan)",
+      "max_hex": "#38BDF8",
+      "mean_hex": "#38BDF8",
+      "min_hex": "#38BDF8",
+      "nearest_spec_colour": {
+        "hex": "#38BDF8",
+        "max_channel_delta": 0,
+        "name": "cyan"
+      },
+      "pixel": [
+        98,
+        468
+      ],
+      "x": 0.0824,
+      "y": 0.6935
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-09.png",
+      "flat": true,
+      "label": "SELECT button of an EPIC card (purple)",
+      "max_hex": "#A855F7",
+      "mean_hex": "#A855F7",
+      "min_hex": "#A855F7",
+      "nearest_spec_colour": {
+        "hex": "#A855F7",
+        "max_channel_delta": 0,
+        "name": "purple"
+      },
+      "pixel": [
+        638,
+        468
+      ],
+      "x": 0.5323,
+      "y": 0.6935
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "standings row panel",
+      "max_hex": "#1A2031",
+      "mean_hex": "#1A2031",
+      "min_hex": "#1A2031",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 5,
+        "name": "panel"
+      },
+      "pixel": [
+        494,
+        215
+      ],
+      "x": 0.4121,
+      "y": 0.3199
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "BLAZE score segment (red)",
+      "max_hex": "#EF4444",
+      "mean_hex": "#EF4444",
+      "min_hex": "#EF4444",
+      "nearest_spec_colour": {
+        "hex": "#EF4444",
+        "max_channel_delta": 0,
+        "name": "red"
+      },
+      "pixel": [
+        201,
+        173
+      ],
+      "x": 0.1683,
+      "y": 0.2564
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "VEX score segment (purple)",
+      "max_hex": "#A855F7",
+      "mean_hex": "#A855F7",
+      "min_hex": "#A855F7",
+      "nearest_spec_colour": {
+        "hex": "#A855F7",
+        "max_channel_delta": 0,
+        "name": "purple"
+      },
+      "pixel": [
+        201,
+        263
+      ],
+      "x": 0.1683,
+      "y": 0.3907
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "BOLT score segment (yellow)",
+      "max_hex": "#FACC15",
+      "mean_hex": "#FACC15",
+      "min_hex": "#FACC15",
+      "nearest_spec_colour": {
+        "hex": "#FACC15",
+        "max_channel_delta": 0,
+        "name": "yellow"
+      },
+      "pixel": [
+        201,
+        355
+      ],
+      "x": 0.1683,
+      "y": 0.5263
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "ECHO score segment (cyan)",
+      "max_hex": "#38BDF8",
+      "mean_hex": "#38BDF8",
+      "min_hex": "#38BDF8",
+      "nearest_spec_colour": {
+        "hex": "#38BDF8",
+        "max_channel_delta": 0,
+        "name": "cyan"
+      },
+      "pixel": [
+        201,
+        446
+      ],
+      "x": 0.1683,
+      "y": 0.6618
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "unlit score segment",
+      "max_hex": "#343C50",
+      "mean_hex": "#343C50",
+      "min_hex": "#343C50",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 26,
+        "name": "panel"
+      },
+      "pixel": [
+        618,
+        446
+      ],
+      "x": 0.5151,
+      "y": 0.6618
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/page-10.png",
+      "flat": true,
+      "label": "THE COMEBACK panel body",
+      "max_hex": "#1B2034",
+      "mean_hex": "#1B2034",
+      "min_hex": "#1B2034",
+      "nearest_spec_colour": {
+        "hex": "#1D2336",
+        "max_channel_delta": 3,
+        "name": "panel"
+      },
+      "pixel": [
+        1071,
+        486
+      ],
+      "x": 0.8929,
+      "y": 0.7204
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/14_paddock.png",
+      "flat": false,
+      "label": "PLAY bar (painted, not flat)",
+      "max_hex": "#DB4A84",
+      "mean_hex": "#DA4983",
+      "min_hex": "#D94883",
+      "nearest_spec_colour": {
+        "hex": "#F43B85",
+        "max_channel_delta": 26,
+        "name": "pink selection"
+      },
+      "pixel": [
+        174,
+        177
+      ],
+      "x": 0.2093,
+      "y": 0.3787
+    },
+    {
+      "block": 5,
+      "file": "approved_pitch/17_live_race.png",
+      "flat": false,
+      "label": "highlighted ECHO leaderboard row (painted, not flat)",
+      "max_hex": "#5CA5DB",
+      "mean_hex": "#509ED4",
+      "min_hex": "#4D96CB",
+      "nearest_spec_colour": {
+        "hex": "#38BDF8",
+        "max_channel_delta": 36,
+        "name": "cyan"
+      },
+      "pixel": [
+        129,
+        116
+      ],
+      "x": 0.1555,
+      "y": 0.2489
+    }
+  ],
+  "spec_palette_08_section_3": [
+    {
+      "hex": "#111423",
+      "name": "dark ink"
+    },
+    {
+      "hex": "#1D2336",
+      "name": "panel"
+    },
+    {
+      "hex": "#F5F7FF",
+      "name": "white"
+    },
+    {
+      "hex": "#B6C0D2",
+      "name": "secondary"
+    },
+    {
+      "hex": "#F43B85",
+      "name": "pink selection"
+    },
+    {
+      "hex": "#38BDF8",
+      "name": "cyan"
+    },
+    {
+      "hex": "#A855F7",
+      "name": "purple"
+    },
+    {
+      "hex": "#FACC15",
+      "name": "yellow"
+    },
+    {
+      "hex": "#EF4444",
+      "name": "red"
+    }
+  ],
+  "task": "00-visual-reference-map"
+}

@@ -1,0 +1,56 @@
+{
+  "append_error_code": 0,
+  "bytes": 4916,
+  "engine_version": "4.8-stable (steam)",
+  "gltf_counts": {
+    "animations": 1,
+    "materials": 0,
+    "meshes": 1,
+    "nodes": 4,
+    "skeletons": 1,
+    "skins": 1
+  },
+  "loader": "GLTFDocument.append_from_buffer and GLTFDocument.generate_scene (run time, not the editor importer)",
+  "ok": true,
+  "scene": {
+    "animation_players": [
+      {
+        "animations": [
+          {
+            "length_seconds": 0.542,
+            "name": "probe_bend",
+            "tracks": 1
+          }
+        ],
+        "name": "AnimationPlayer"
+      }
+    ],
+    "classes": {
+      "AnimationPlayer": 1,
+      "MeshInstance3D": 1,
+      "Node3D": 2,
+      "Skeleton3D": 1
+    },
+    "mesh_instances": [
+      {
+        "class": "MeshInstance3D",
+        "has_skin": true,
+        "name": "ProbeBody",
+        "surfaces": 1,
+        "triangles": 20
+      }
+    ],
+    "skeletons": [
+      {
+        "bones": [
+          "lower",
+          "upper"
+        ],
+        "name": "Skeleton3D"
+      }
+    ]
+  },
+  "source": "blender_probe_mesh.glb",
+  "task": "00-visual-reference-map",
+  "temporary_glb_removed": true
+}

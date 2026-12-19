@@ -1,0 +1,92 @@
+{
+  "default_theme": {
+    "default_font": {
+      "class": "FontFile",
+      "face_count": 1,
+      "font_name": "Open Sans SemiBold",
+      "present": true,
+      "stretch": 100,
+      "style_flags": 0,
+      "style_name": "SemiBold",
+      "supported_char_count": 1009,
+      "variation_axis_count": 0,
+      "weight": 600
+    },
+    "default_font_is_fallback_font": true,
+    "default_font_size": 16,
+    "present": true
+  },
+  "display_server": "headless",
+  "engine_version": "4.8-stable (steam)",
+  "fallback_font": {
+    "class": "FontFile",
+    "face_count": 1,
+    "font_name": "Open Sans SemiBold",
+    "present": true,
+    "stretch": 100,
+    "style_flags": 0,
+    "style_name": "SemiBold",
+    "supported_char_count": 1009,
+    "variation_axis_count": 0,
+    "weight": 600
+  },
+  "fallback_font_size": 16,
+  "faux_styles": {
+    "embolden_0_8_width": 306.0,
+    "embolden_accepted": true,
+    "font_size": 64,
+    "plain_height": 88.0,
+    "plain_width": 300.0,
+    "slant_0_2_width": 300.0,
+    "slant_accepted": true,
+    "text": "087 KM/H"
+  },
+  "ok": true,
+  "sample_texts": [
+    {
+      "missing": [],
+      "text": "3RD / 4"
+    },
+    {
+      "missing": [],
+      "text": "RACE 3"
+    },
+    {
+      "missing": [],
+      "text": "00:24.317"
+    },
+    {
+      "missing": [],
+      "text": "FLOW ×2"
+    },
+    {
+      "missing": [],
+      "text": "087 KM/H"
+    },
+    {
+      "missing": [],
+      "text": "OVERDRIVE READY"
+    },
+    {
+      "missing": [],
+      "text": "3 · 2 · 1 · GO"
+    },
+    {
+      "missing": [],
+      "text": "4TH PLACE • CHOOSE ONE"
+    },
+    {
+      "missing": [],
+      "text": "45–75 seconds"
+    },
+    {
+      "missing": [],
+      "text": "The runner’s equivalent of drifting."
+    },
+    {
+      "missing": [],
+      "text": "ÄÖÜäöüßéèêñçåø"
+    }
+  ],
+  "task": "00-visual-reference-map"
+}

@@ -1,0 +1,142 @@
+{
+  "checks": {
+    "cycles_ambient_occlusion_bake": {
+      "image_size": [
+        32,
+        32
+      ],
+      "ok": true,
+      "operator_result": [
+        "FINISHED"
+      ],
+      "red_channel_after": {
+        "max": 1.0,
+        "mean": 0.9027,
+        "min": 0.6941
+      },
+      "red_channel_before": {
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      }
+    },
+    "cycles_still_render": {
+      "bytes": 6072,
+      "engine": "CYCLES",
+      "file_written": true,
+      "ok": true,
+      "operator_result": [
+        "FINISHED"
+      ],
+      "red_channel": {
+        "max": 0.8784,
+        "mean": 0.3678,
+        "min": 0.2
+      },
+      "size": [
+        64,
+        64
+      ],
+      "temporary_file_removed": true
+    },
+    "operators": {
+      "export_scene": [
+        "fbx",
+        "gltf"
+      ],
+      "fbx_export_operator_registered": true,
+      "gltf_export_operator_registered": true,
+      "import_scene": [
+        "fbx",
+        "gltf"
+      ],
+      "ok": true,
+      "wm_import_export": [
+        "alembic_export",
+        "alembic_import",
+        "fbx_import",
+        "obj_export",
+        "obj_import",
+        "otio_export",
+        "otio_import",
+        "ply_export",
+        "ply_import",
+        "spz_import",
+        "stl_export",
+        "stl_import",
+        "usd_export",
+        "usd_import"
+      ]
+    },
+    "python_modules": {
+      "numpy": "2.3.4",
+      "ok": true,
+      "wave": true
+    },
+    "realtime_still_render": {
+      "bytes": 4075,
+      "engine": "BLENDER_EEVEE",
+      "file_written": true,
+      "ok": true,
+      "operator_result": [
+        "FINISHED"
+      ],
+      "red_channel": {
+        "max": 0.8549,
+        "mean": 0.3651,
+        "min": 0.2275
+      },
+      "size": [
+        64,
+        64
+      ],
+      "temporary_file_removed": true
+    },
+    "render_engines": {
+      "default": "BLENDER_EEVEE",
+      "ok": true,
+      "selectable": [
+        "CYCLES",
+        "BLENDER_EEVEE",
+        "BLENDER_WORKBENCH"
+      ]
+    },
+    "skinned_animated_glb_export": {
+      "file": "blender_probe_mesh.glb",
+      "file_written": true,
+      "glb": {
+        "animations": [
+          "probe_bend"
+        ],
+        "bytes": 4916,
+        "container_version": 2,
+        "first_chunk": "JSON",
+        "generator": "Khronos glTF Blender I/O v5.3.43",
+        "gltf_version": "2.0",
+        "joints": 2,
+        "magic": "glTF",
+        "materials": 0,
+        "meshes": 1,
+        "nodes": 4,
+        "skins": 1
+      },
+      "ok": true,
+      "operator_result": [
+        "FINISHED"
+      ],
+      "source_bones": 2,
+      "source_quads": 10,
+      "source_vertices": 12
+    },
+    "versions": {
+      "background": true,
+      "blender": "5.3.0",
+      "factory_startup": true,
+      "ok": true,
+      "python": "3.13.13"
+    }
+  },
+  "essential_checks_ok": true,
+  "realtime_render_ok": true,
+  "task": "00-visual-reference-map"
+}

@@ -1,0 +1,203 @@
+{
+  "recorded_at": "2026-12-22T12:53:33Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-00-technical-plan",
+    "reviewed_task_id": "00-technical-plan",
+    "reviewed_sha": "db960dd4c24179f17569d68123016036c45e02cd",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "docs/TECHNICAL_PLAN.md contains an assumptions register (A-nnn, each verified with evidence or unverified), a decision register (TD-nnn with context, decision, alternatives, consequences, status and evidence or specification link), the technical approach for phases 00 to 10 mapped to the 05 gates, the test strategy, a risk register and the external prerequisites.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd -- cd (exit 0): ASSUMPTIONS rows=34 numbered_001_upward_without_gap=true verified_only=16 unverified_only=17 verified_in_part=1 [A-018] neither_word=[]; DECISIONS entries=20 with_all_six_fields=20; RISKS rows=16; PHASE_APPROACH rows=11 phases=00..10; EXTERNAL_PREREQUISITES rows=9; PHASE_ROWS total=11 verbatim_in_both=11",
+          "docs/TECHNICAL_PLAN.md lines 609-631 read: section 3 table with the gate of 05 quoted for each of 11 phases; '## 4. Test strategy' at line 629",
+          "git diff -U0 dfe532c db960dd -- docs/TECHNICAL_PLAN.md: one hunk (lines 626-627); the rest is byte-identical to the snapshot read in full in sessions 2 and 3",
+          "development/autonomy/evidence/REV-00-technical-plan/REVIEW.md sections 1 and 4"
+        ],
+        "notes": "Registers and sections all present. The plan differs from the fully read snapshot only in the last cell of rows 09 and 10 of section 3."
+      },
+      {
+        "id": "AC2",
+        "requirement": "The decision register covers every decision listed in the task description (simulation/presentation separation; fixed-tick deterministic simulation with proposed tick rate and seeded randomness; movement/collision and the role of Jolt; track-local coordinates; networking seam and transport interface with Steam status; tunables as Resources; autoload policy; UI theme and base UI resolution; performance architecture per 09; typed-GDScript enforcement with exact setting names and the new_script.gd constraint; test architecture; debug and capture tooling; reference hardware and its limits; the renderer entry).",
+        "status": "PASS",
+        "evidence": [
+          "rev_docs_probe.gd -- cd DECISION lines: TD-001 separation; TD-002 fixed tick, proposed rate 60; TD-003 seeded randomness; TD-004 movement and collision, role of Jolt; TD-005 track-local coordinates; TD-006 networking seam and transport; TD-007 tunables as Resources; TD-008 autoload policy; TD-009 UI theme; TD-010 base UI resolution 1920x1080; TD-011 performance architecture (09); TD-012 typed GDScript enforcement; TD-013 test architecture; TD-014 debug and capture tooling; TD-015 reference hardware and its limits; TD-016 renderer; each missing_fields=[]",
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_plan_facts_probe.gd (exit 0): HINT untyped_declaration hint_string=Ignore,Warn,Error project_value=0; NEW_SCRIPT fails_when_raised_to_2=[\"unused_parameter\"]; CONTROL untyped_source compiles_at_2=false; SAVE_CUSTOM equals_builder_file=true; ORDER application=8 debug=12 untyped=13 display=14 ...; ADDITIVE saved_file_without_the_four_new_lines_equals_project_godot=true",
+          "Grep of the three documents for Steam API names (GodotSteam, Steamworks, ISteam..., SteamMultiplayerPeer): no match"
+        ],
+        "notes": "No decision entry was touched by the repair. TD-012 keeps unused_parameter at its level because of new_script.gd, as reproduced by the reviewer probe."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The renderer selection protocol is recorded as a decision containing the incumbent, a materiality rule against the 8.33 ms frame budget, the conditions to measure, the rule for a candidate that cannot start, and the statement that task 00-renderer-selection applies it unchanged.",
+        "status": "PASS",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md lines 482-516 read in this session: TD-017 item 1 'Incumbent: Forward+ on D3D12'; item 2 conditions (A) representative, (B) heavy, (C) heavy with render scale 2.0, one cold and at least three warm runs; item 4 'A candidate that cannot start, or cannot complete a condition' -> repeated once, then ineligible; item 5 material = warm-run medians of p99 frame time differ by at least 0.83 ms (10 % of 8.33 ms) and min-max ranges do not overlap; line 484 'Task `00-renderer-selection` applies it unchanged.'"
+        ],
+        "notes": "Unchanged by the repair."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/ARCHITECTURE.md defines the directory layout, module boundaries covering the systems of MASTER section 15, layer dependency rules, proposed typed interfaces for tick-indexed input, state and events (labelled proposed) and the implementing phase of each module; no unimplemented system is described as implemented.",
+        "status": "PASS",
+        "evidence": [
+          "docs/ARCHITECTURE.md lines 1-200 and 596-667 read: sections 1.1-1.4 layout, 2.1 four layers, 2.2 (21 rows, 23 systems), 2.3 (11 modules), section 5 'This table decides the phases' with the new Systems column; every row 'not implemented', Steam adapter 'blocked'",
+          "Reviewer cell-by-cell comparison (REVIEW.md section 2): 23 of 23 systems of 2.2 and 11 of 11 modules of 2.3 equal section 5; union of bracket lists equals module list for the 5 bracketed modules; first phases of 1.2 and 1.3 fit section 5",
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd (exit 0, writes no file): SYSTEMS in_2_2=23 in_2_3=11 compared=34 equal=34; MODULES rows=23 with_brackets=5 union_equal=5 with_an_entry_per_phase=14 entries_equal=14; FOLDERS by_folder_column=36 equal=36 by_content=13 equal=13; three controls found=true; PHASE_TABLES_PROBE_OK failures=0",
+          "rev_docs_probe.gd -- cd: SYSTEMS in_master=21 rows_in_architecture_2_2=21; LAYOUT_FOLDERS in_master=31 missing_in_architecture=0",
+          "rev_interface_probe.gd (exit 0): BLOCKS found=12; compiles at project levels and with untyped_declaration at 2; REV_INTERFACE_PROBE_OK",
+          "05_IMPLEMENTATION_PHASES.md read in full: the added phases (Race 05, Interface 05, LobbyManager 07 and 09) fit the deliverables of phases 05, 07 and 09"
+        ],
+        "notes": "The one failing element of the first review (issue arch-module-phase-tables-disagree) is fixed: every pair it named now agrees. Other phase mentions of the document (section 4, 4.10) date the proposed interfaces and name no phase the owning module lacks."
+      },
+      {
+        "id": "AC5",
+        "requirement": "docs/DEVELOPMENT_ROADMAP.md lists phases 00 to 10 with deliverables and gates consistent with 05, assigns each of the 16 living documents of MASTER section 16 to an owning phase, lists the external prerequisites, and presents no future-backlog item as planned work.",
+        "status": "PASS",
+        "evidence": [
+          "rev_snapshot_probe.gd: docs/DEVELOPMENT_ROADMAP.md blob 18752759ebbd8880a54be4f9d9098401b86e4505, equal to the snapshot and unchanged since the snapshot read in full in sessions 2 and 3",
+          "rev_docs_probe.gd -- cd: PHASE_ROWS total=11 verbatim_in_both=11 (roadmap_row_has_deliverable_and_gate_verbatim=true for 00..10); LIVING_DOCS in_master=16 rows_in_roadmap=16; R quotes 36, 30 verbatim in the pack (27 from 05)",
+          "Grep 'backlog' in the three documents: roadmap section 5 'Future backlog' = '`10_FUTURE_BACKLOG.md` is not a requirement source of this roadmap. Everything in it is deferred, needs separate owner authorisation'; architecture line 667 'Nothing from `10_FUTURE_BACKLOG.md` is designed here'"
+        ],
+        "notes": "Roadmap untouched by the repair."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Every engine class, method, property, project setting and command-line flag named in the three documents appears in api_checks.md with the engine-docs file or command output in which it was found; no Steam API is described beyond the audit's finding.",
+        "status": "PASS",
+        "evidence": [
+          "rev_docs_probe.gd -- a (exit 0): backticked_tokens=840; ENGINE_NAMES count=75, ENGINE_NAMES_MISSING_IN_API_CHECKS count=1: data (a test folder name in architecture section 1.3, not the Image property); SETTINGS count=14 missing 0; FLAGS count=14 missing 0",
+          "rev_docs_probe.gd -- b (exit 0): line_refs=37 line_refs_declaring_the_cited_name=35 (the two others are the _step lines the row describes); setting_rows=21 setting_rows_declared_on_cited_line=21; cited_class_files=42 cited_class_files_missing=0",
+          "Grep for JSON, Shader, Performance in docs/TECHNICAL_PLAN.md: ordinary words (file format, headings, 'Shader or pipeline compilation'), not engine API references",
+          "Grep for Steam API names in the three documents: no match; SteamService is the project's own boundary, 'no interface of a binding is described here'",
+          "rev_snapshot_probe.gd: api_checks.md blob 1fc690fb... unchanged since dfe532c"
+        ],
+        "notes": "The repair added, removed and renamed no backticked token, so api_checks.md needed no change."
+      },
+      {
+        "id": "AC7",
+        "requirement": "The documents agree with docs/REPOSITORY_AUDIT.md, with the paths and definitions of docs/plans/PHASE_00.md section 7 and with the pack: no numeric value, rule or scope of the pack is changed, and any deliberate deviation is recorded as a decision with rationale.",
+        "status": "PASS",
+        "evidence": [
+          "rev_docs_probe.gd -- cd: quote totals P 71 (60 PACK_EXACT), A 19 (14), R 36 (30); every quote with a named source found in that source (39 of 39, 11 of 11, 2 of 2)",
+          "rev_interface_probe.gd: durations of 01 at 60 and 120 ticks, RACE_TICKS at_60 75s=4500 110s=6600",
+          "Changed cells compared by reading: 05_IMPLEMENTATION_PHASES.md (phases 04, 05, 07, 09, 10) and docs/VISUAL_REFERENCE_MAP.md section 3.3 lines 384-423 (C18 -> 09, C19 -> 10, V01 -> 07 and 09, V02 -> 09)",
+          "git diff -U0 dfe532c db960dd for the three documents: only phase cells, the section-5 intro and two evidence cells changed; no decision, number or rule touched"
+        ],
+        "notes": "Everything outside the repaired cells is byte-identical to the snapshot compared with the pack, the plan and the audit in full in sessions 2 and 3. Observations, not defects: row 07 of plan section 3 does not name V01 (the map remains the capture list); Interface has no 07 although 05 lists character selection for phase 07 (athlete reservation is in the phase-05 roster; the phase-07 plan adds 07 if the screen changes)."
+      },
+      {
+        "id": "AC8",
+        "requirement": "Only files in this task's scope and evidence folder changed (git status --short logged); tools/dev/import exits 0; docs/DEVELOPMENT_STATUS.md has this task's row.",
+        "status": "PASS",
+        "evidence": [
+          "git status --short --untracked-files=all (run after import and tests, and again for the reviewed paths): only the three documents, docs/DEVELOPMENT_STATUS.md, the evidence folders and handovers of 00-technical-plan and 00-technical-plan-fix1-1, the supervisor's ledgers and reports and the reviewer's files; no *.import or *.uid; project.godot, new_script.gd, new_script.gd.uid, icon.svg, icon.svg.import, .editorconfig not listed",
+          "rev_snapshot_probe.gd (run at the start and at the end): REV_SNAPSHOT_PROBE files=21 mismatches=0, including project.godot",
+          "tools/dev/import: exit 0, ends with '[ DONE ] loading_editor_layout', no 'Parse Error:' or 'SCRIPT ERROR:' line",
+          "tools/dev/run_tests: exit 0, 'tests/run_all.gd not present' (harness belongs to 00-executable-baseline)",
+          "Grep docs/DEVELOPMENT_STATUS.md: line 67 row `00-technical-plan` (2026-12-19 to 2026-12-22), line 68 row `00-technical-plan-fix1-1` (2026-12-22)",
+          "git status --short logged by the builder: development/autonomy/evidence/00-technical-plan/COMMANDS.md sections 9.3 and 12.5; development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md sections 8 and 11"
+        ],
+        "notes": "The builder's COMMANDS.md changed by additions only (230 insertions, 3 extended lines). No game code exists or was added."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "HEAD f5c0906 on dev/fourward-autonomy; dirty paths are the supervisor's ledgers, docs/DEVELOPMENT_STATUS.md, the three new documents, the two builder evidence folders and handovers, and the reviewer's files"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "f5c0906b9483c9d7ad4ee0129a183f7afa1579a7"
+      },
+      {
+        "command": "git ls-tree -r -l db960dd4c24179f17569d68123016036c45e02cd -- docs development/autonomy/evidence development/autonomy/handovers project.godot",
+        "outcome": "Exit 0; blob ids of the reviewed snapshot, used as constants of rev_snapshot_probe.gd"
+      },
+      {
+        "command": "git hash-object <21 paths under review>",
+        "outcome": "Denied by the permission mode, not run; replaced by rev_snapshot_probe.gd, which computes the same blob ids"
+      },
+      {
+        "command": "git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9 db960dd4c24179f17569d68123016036c45e02cd",
+        "outcome": "18 files; builder files that differ: docs/ARCHITECTURE.md, docs/TECHNICAL_PLAN.md, docs/DEVELOPMENT_STATUS.md, the builder's COMMANDS.md; new: the repair's evidence folder and handover; rest ledgers and reviewer files"
+      },
+      {
+        "command": "git diff --numstat dfe532c... db960dd... -- <builder COMMANDS.md and the four docs>",
+        "outcome": "COMMANDS.md 230/3; ARCHITECTURE.md 45/38; DEVELOPMENT_STATUS.md 3/2; TECHNICAL_PLAN.md 2/2; DEVELOPMENT_ROADMAP.md no difference"
+      },
+      {
+        "command": "git diff -U0 dfe532c... db960dd... -- docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md",
+        "outcome": "Plan: one hunk at lines 626-627 (rows 09 and 10 of section 3, last cell). Status: 'Last updated' line and the new row 00-technical-plan-fix1-1"
+      },
+      {
+        "command": "git diff -U0 dfe532c... db960dd... -- docs/ARCHITECTURE.md",
+        "outcome": "Hunks only at lines 98, 113, 117 (1.3), 146, 162 (2.2), 175, 182, 184 (2.3) and 630 (5); no gdscript block touched"
+      },
+      {
+        "command": "git diff -U0 dfe532c... db960dd... -- development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+        "outcome": "Additions only: intro sentence, notes in sections 8, 8.1, 8.2 and new section 12"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_snapshot_probe.gd",
+        "outcome": "Exit 0, run at the start and at the end: REV_SNAPSHOT_PROBE files=21 mismatches=0; UNCHANGED_SINCE_DFE532C count=11; CHANGED_SINCE_DFE532C count=4"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_interface_probe.gd",
+        "outcome": "Exit 0: BLOCKS found=12; both variants compile at project levels and with untyped_declaration at 2; control false; REV_INTERFACE_PROBE_OK"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd -- a",
+        "outcome": "Exit 0: 840 backticked tokens; ENGINE_NAMES count=75 missing 1 (data, a folder name); SETTINGS 14 missing 0; FLAGS 14 missing 0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd -- b",
+        "outcome": "Exit 0: line_refs=37 declaring=35; setting_rows=21 declared_on_cited_line=21; cited_class_files=42 missing=0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd -- cd",
+        "outcome": "Exit 0: PHASE_ROWS 11/11 verbatim; LIVING_DOCS 16/16; SYSTEMS 21/21; LAYOUT_FOLDERS 31 missing 0; ASSUMPTIONS 34; DECISIONS 20 with all six fields; RISKS 16; PHASE_APPROACH 11; EXTERNAL_PREREQUISITES 9"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-technical-plan/rev_plan_facts_probe.gd",
+        "outcome": "Exit 0: TD-010 and TD-012 facts reproduced (hint string, new_script.gd fails only for unused_parameter at 2, save_custom order and additivity, RNG values equal to the builder's log)"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd",
+        "outcome": "Exit 0: SYSTEMS compared=34 equal=34; MODULES union_equal=5 entries_equal=14; FOLDERS 36/36 and 13/13; three controls found; PHASE_TABLES_PROBE_OK failures=0 controls_found=3"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/typing_probe.gd",
+        "outcome": "Exit 0: both repair scripts compile with untyped_declaration at 2; control false; TYPING_PROBE_OK"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; ends with '[ DONE ] loading_editor_layout'; no 'Parse Error:' or 'SCRIPT ERROR:' line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; 'tests/run_all.gd not present' (no harness yet; belongs to 00-executable-baseline)"
+      },
+      {
+        "command": "git status --short --untracked-files=all",
+        "outcome": "No *.import or *.uid file; project.godot not listed; only scope files of the two tasks, supervisor ledgers and reviewer files"
+      },
+      {
+        "command": "git status --short --untracked-files=all -- docs development/autonomy/evidence development/autonomy/handovers project.godot new_script.gd new_script.gd.uid icon.svg icon.svg.import .editorconfig",
+        "outcome": "After the last probe: same list for the reviewed paths; the six original files are not listed"
+      }
+    ],
+    "reason": "Re-review of the repaired snapshot db960dd (working tree byte-identical: 21 files, 0 mismatches). Both findings of the first review are fixed. (1) arch-module-phase-tables-disagree: section 5 of docs/ARCHITECTURE.md now decides the phases and sections 1.2, 1.3, 2.2 and 2.3 repeat it; my own cell-by-cell reading (23 of 23 systems, 11 of 11 modules, the five bracketed unions, the folder first phases) and the repair's probe (34 of 34, PHASE_TABLES_PROBE_OK failures=0, three controls found) agree, and the phases added to section 5 (Race 05, Interface 05, LobbyManager 07 and 09) fit the deliverables of 05. (2) plan-phase09-evidence-includes-c19: row 09 of plan section 3 now names C01 to C18 with V01 and V02, row 10 names C19, as the visual reference map assigns them. The repair touched nothing else: the diff against the previously reviewed snapshot dfe532c shows hunks only in architecture sections 1.3, 2.2, 2.3 and 5 and plan lines 626-627; the roadmap, api_checks.md, every gdscript block and both probe outputs are byte-identical. All reviewer probes repeat the earlier results on the repaired tree (840 tokens, 0 missing settings and flags, 11 of 11 phase rows verbatim, 16 of 16 living documents, 21 of 21 systems, 34 assumptions, 20 complete decisions, 12 compiling interfaces), import and run_tests exit 0, project.godot and the original files are unchanged, and both status rows exist. AC1 to AC8 pass with evidence of this session. One command (git hash-object) was denied by the permission mode and was replaced by the reviewer's snapshot probe. Non-blocking observations for later phase plans: row 07 of plan section 3 does not name V01 (the map gives it to 07 and 09), and Interface has no 07 although 05 lists character selection for phase 07. Full record: development/autonomy/evidence/REV-00-technical-plan/REVIEW.md.",
+    "next_action": "Accept 00-technical-plan with its repair 00-technical-plan-fix1-1 and commit the snapshot (the repair proposes 'docs(plan): reconcile module phase tables and move C19 to phase 10'); then continue Phase 00 with the next eligible task (00-executable-baseline). The Phase 07 plan should take V01 from docs/VISUAL_REFERENCE_MAP.md section 3.3 and add 07 to Interface in architecture section 5 if the selection screen changes in that phase."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

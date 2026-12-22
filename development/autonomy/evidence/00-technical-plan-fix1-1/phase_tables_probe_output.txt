@@ -1,0 +1,114 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PHASE_TABLES_PROBE engine=4.8-stable (steam) document=res://docs/ARCHITECTURE.md
+SYSTEM section=2.2 name="GameManager" cell="01, 05, 09" module="Application shell and driver" section_5="01, 05, 09" equal=true
+SYSTEM section=2.2 name="SceneTransitionManager" cell="01, 09" module="Application shell and driver" section_5="01, 09" equal=true
+SYSTEM section=2.2 name="SettingsManager" cell="09, 10" module="Application shell and driver" section_5="09, 10" equal=true
+SYSTEM section=2.2 name="SessionManager" cell="05" module="Networking and session" section_5="05" equal=true
+SYSTEM section=2.2 name="NetworkManager" cell="05" module="Networking and session" section_5="05" equal=true
+SYSTEM section=2.2 name="SteamService" cell="05 (boundary only)" module="Networking and session" section_5="05, boundary only" equal=true
+SYSTEM section=2.2 name="LobbyManager" cell="05, 07, 09" module="Networking and session" section_5="05, 07, 09" equal=true
+SYSTEM section=2.2 name="MatchManager" cell="05, 06" module="Match" section_5="05, 06" equal=true
+SYSTEM section=2.2 name="RaceManager" cell="01, 04, 05" module="Race" section_5="01, 04, 05" equal=true
+SYSTEM section=2.2 name="RaceProgressTracker" cell="01, 03, 04" module="Race" section_5="01, 03, 04" equal=true
+SYSTEM section=2.2 name="TrackGenerator / Registry" cell="03, 04" module="Track generation" section_5="03, 04" equal=true
+SYSTEM section=2.2 name="PlayerController" cell="01, 10" module="Input" section_5="01, 10" equal=true
+SYSTEM section=2.2 name="MovementComponent" cell="01, 03" module="Movement and collision" section_5="01, 03" equal=true
+SYSTEM section=2.2 name="Momentum" cell="01" module="Movement and collision" section_5="01" equal=true
+SYSTEM section=2.2 name="FlowComponent" cell="02" module="FLOW and skills" section_5="02" equal=true
+SYSTEM section=2.2 name="SkillActionValidator" cell="02, 03" module="FLOW and skills" section_5="02, 03" equal=true
+SYSTEM section=2.2 name="AbilityController" cell="06" module="Upgrades" section_5="06" equal=true
+SYSTEM section=2.2 name="UpgradeManager / ModifierSystem / OfferGenerator" cell="06" module="Upgrades" section_5="06" equal=true
+SYSTEM section=2.2 name="AIController" cell="04, 07" module="AI" section_5="04, 07" equal=true
+SYSTEM section=2.2 name="RaceEventBus" cell="01, 05" module="Race" section_5="01, 05" equal=true
+SYSTEM section=2.2 name="BroadcastDirector" cell="09" module="Broadcast and commentary" section_5="09" equal=true
+SYSTEM section=2.2 name="CommentaryScheduler" cell="09" module="Broadcast and commentary" section_5="09" equal=true
+SYSTEM section=2.2 name="AudioManager" cell="02, 09, 10" module="Audio" section_5="02, 09, 10" equal=true
+SYSTEM section=2.3 name="Core types" cell="01" module="Core types" section_5="01" equal=true
+SYSTEM section=2.3 name="Simulation driver" cell="01" module="Application shell and driver" section_5="01" equal=true
+SYSTEM section=2.3 name="Racer visual" cell="01, 07" module="Racer visual" section_5="01, 07" equal=true
+SYSTEM section=2.3 name="Camera" cell="01, 03, 09" module="Camera" section_5="01, 03, 09" equal=true
+SYSTEM section=2.3 name="Environment" cell="01, 08" module="Environment" section_5="01, 08" equal=true
+SYSTEM section=2.3 name="Interface" cell="01, 02, 05, 06, 09, 10" module="Interface" section_5="01, 02, 05, 06, 09, 10" equal=true
+SYSTEM section=2.3 name="Debug tools" cell="01 onward" module="Debug tools" section_5="01 onward" equal=true
+SYSTEM section=2.3 name="Capture fixtures" cell="01 onward" module="Capture fixtures" section_5="01 onward" equal=true
+SYSTEM section=2.3 name="Benchmark harness" cell="00, then every phase" module="Benchmark harness" section_5="00, then every phase" equal=true
+SYSTEM section=2.3 name="Boot" cell="00" module="Boot scene" section_5="00" equal=true
+SYSTEM section=2.3 name="Test harness" cell="00" module="Test harness" section_5="00" equal=true
+SYSTEMS in_2_2=23 in_2_3=11 compared=34 equal=34
+MODULE_UNION module="Movement and collision" list="01, 03" union_of_its_systems="01, 03" every_system_has_a_list=true equal=true
+MODULE_TEXT module="Movement and collision" list="01, 03" phases_that_begin_an_entry="01, 03" equal=true
+MODULE_UNION module="Race" list="01, 03, 04, 05" union_of_its_systems="01, 03, 04, 05" every_system_has_a_list=true equal=true
+MODULE_TEXT module="Race" list="01, 03, 04, 05" phases_that_begin_an_entry="01, 03, 04, 05" equal=true
+MODULE_TEXT module="Input" list="01, 10" phases_that_begin_an_entry="01, 10" equal=true
+MODULE_UNION module="Application shell and driver" list="01, 05, 09, 10" union_of_its_systems="01, 05, 09, 10" every_system_has_a_list=true equal=true
+MODULE_TEXT module="Application shell and driver" list="01, 05, 09, 10" phases_that_begin_an_entry="01, 05, 09, 10" equal=true
+MODULE_TEXT module="Racer visual" list="01, 07" phases_that_begin_an_entry="01, 07" equal=true
+MODULE_TEXT module="Camera" list="01, 03, 09" phases_that_begin_an_entry="01, 03, 09" equal=true
+MODULE_TEXT module="Interface" list="01, 02, 05, 06, 09, 10" phases_that_begin_an_entry="01, 02, 05, 06, 09, 10" equal=true
+MODULE_TEXT module="Environment" list="01, 08" phases_that_begin_an_entry="01, 08" equal=true
+MODULE_UNION module="FLOW and skills" list="02, 03" union_of_its_systems="02, 03" every_system_has_a_list=true equal=true
+MODULE_TEXT module="FLOW and skills" list="02, 03" phases_that_begin_an_entry="02, 03" equal=true
+MODULE_TEXT module="Audio" list="02, 09, 10" phases_that_begin_an_entry="02, 09, 10" equal=true
+MODULE_TEXT module="Track generation" list="03, 04" phases_that_begin_an_entry="03, 04" equal=true
+MODULE_TEXT module="AI" list="04, 07" phases_that_begin_an_entry="04, 07" equal=true
+MODULE_UNION module="Networking and session" list="05, 07, 09" union_of_its_systems="05, 07, 09" every_system_has_a_list=true equal=true
+MODULE_TEXT module="Networking and session" list="05, 07, 09" phases_that_begin_an_entry="05, 07, 09" equal=true
+MODULE_TEXT module="Match" list="05, 06" phases_that_begin_an_entry="05, 06" equal=true
+MODULES rows=23 with_brackets=5 union_equal=5 with_an_entry_per_phase=14 entries_equal=14
+FOLDER section=1.2 folder=scripts/core first_phase=01 listed_by="Core types" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/movement first_phase=01 listed_by="Movement and collision" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/flow first_phase=02 listed_by="FLOW and skills" first_phase_in_section_5=02 equal=true
+FOLDER section=1.2 folder=scripts/race first_phase=01 listed_by="Race, Match" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/upgrades first_phase=06 listed_by="Upgrades" first_phase_in_section_5=06 equal=true
+FOLDER section=1.2 folder=scripts/track_generation first_phase=03 listed_by="Track generation" first_phase_in_section_5=03 equal=true
+FOLDER section=1.2 folder=scripts/ai first_phase=04 listed_by="AI" first_phase_in_section_5=04 equal=true
+FOLDER section=1.2 folder=scripts/networking first_phase=05 listed_by="Networking and session" first_phase_in_section_5=05 equal=true
+FOLDER section=1.2 folder=scripts/ui first_phase=01 listed_by="Interface" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/audio first_phase=02 listed_by="Audio" first_phase_in_section_5=02 equal=true
+FOLDER section=1.2 folder=scripts/app first_phase=01 listed_by="Application shell and driver" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/input first_phase=01 listed_by="Input" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/racers first_phase=01 listed_by="Racer visual" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/camera first_phase=01 listed_by="Camera" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/environment first_phase=01 listed_by="Environment" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/broadcast first_phase=09 listed_by="Broadcast and commentary" first_phase_in_section_5=09 equal=true
+FOLDER section=1.2 folder=scripts/boot first_phase=00 listed_by="Boot scene" first_phase_in_section_5=00 equal=true
+FOLDER section=1.2 folder=scripts/benchmark first_phase=00 listed_by="Benchmark harness" first_phase_in_section_5=00 equal=true
+FOLDER section=1.2 folder=scripts/debug first_phase=01 listed_by="Debug tools" first_phase_in_section_5=01 equal=true
+FOLDER section=1.2 folder=scripts/capture first_phase=01 listed_by="Capture fixtures" first_phase_in_section_5=01 equal=true
+FOLDER section=1.3 folder=scenes/boot first_phase=00 listed_by="Boot scene" first_phase_in_section_5=00 equal=true
+FOLDER section=1.3 folder=scenes/benchmark first_phase=00 listed_by="Benchmark harness" first_phase_in_section_5=00 equal=true
+FOLDER section=1.3 folder=scenes/app first_phase=01 listed_by="Application shell and driver" first_phase_in_section_5=01 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/race first_phase=01 module="Application shell and driver" list="01, 05, 09, 10" in_list=true word="race" first_entry_with_the_word=01 equal=true
+FOLDER section=1.3 folder=scenes/characters first_phase=01 listed_by="Racer visual" first_phase_in_section_5=01 equal=true
+FOLDER section=1.3 folder=scenes/track_segments first_phase=01 listed_by="Environment" first_phase_in_section_5=01 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/obstacles first_phase=01 module="Movement and collision" list="01, 03" in_list=true word="obstacle" first_entry_with_the_word=01 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/pickups first_phase=04 module="Race" list="01, 03, 04, 05" in_list=true word="pickups" first_entry_with_the_word=04 equal=true
+FOLDER section=1.3 folder=scenes/maps first_phase=01 listed_by="Environment" first_phase_in_section_5=01 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/menus first_phase=05 module="Interface" list="01, 02, 05, 06, 09, 10" in_list=true word="menu" first_entry_with_the_word=05 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/lobby first_phase=05 module="Interface" list="01, 02, 05, 06, 09, 10" in_list=true word="lobby" first_entry_with_the_word=05 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=scenes/results first_phase=05 module="Interface" list="01, 02, 05, 06, 09, 10" in_list=true word="results" first_entry_with_the_word=05 equal=true
+FOLDER section=1.3 folder=scenes/ui first_phase=01 listed_by="Interface" first_phase_in_section_5=01 equal=true
+FOLDER section=1.3 folder=scenes/broadcast first_phase=09 listed_by="Broadcast and commentary" first_phase_in_section_5=09 equal=true
+FOLDER section=1.3 folder=scenes/debug first_phase=01 listed_by="Debug tools" first_phase_in_section_5=01 equal=true
+FOLDER section=1.3 folder=scenes/capture first_phase=01 listed_by="Capture fixtures" first_phase_in_section_5=01 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=resources/movement first_phase=01 module="Movement and collision" list="01, 03" in_list=true
+FOLDER_BY_CONTENT section=1.3 folder=resources/match_settings first_phase=05 module="Match" list="05, 06" in_list=true
+FOLDER_BY_CONTENT section=1.3 folder=resources/characters first_phase=07 module="Racer visual" list="01, 07" in_list=true word="athletes" first_entry_with_the_word=07 equal=true
+FOLDER section=1.3 folder=resources/upgrades first_phase=06 listed_by="Upgrades" first_phase_in_section_5=06 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=resources/obstacles first_phase=01 module="Movement and collision" list="01, 03" in_list=true word="obstacle" first_entry_with_the_word=01 equal=true
+FOLDER section=1.3 folder=resources/maps first_phase=03 listed_by="Track generation" first_phase_in_section_5=03 equal=true
+FOLDER section=1.3 folder=resources/benchmark first_phase=00 listed_by="Benchmark harness" first_phase_in_section_5=00 equal=true
+FOLDER section=1.3 folder=resources/ui first_phase=01 listed_by="Interface" first_phase_in_section_5=01 equal=true
+FOLDER section=1.3 folder=resources/broadcast first_phase=09 listed_by="Broadcast and commentary" first_phase_in_section_5=09 equal=true
+FOLDER_TEXT section=1.3 row="assets/characters, environments, animations, audio, effects, ui" first_phase="01 for the characters folder (the temporary rig of TD-019); each other folder in the phase that makes its first file" (words, read by a person)
+FOLDER section=1.3 folder=tests/harness first_phase=00 listed_by="Test harness" first_phase_in_section_5=00 equal=true
+FOLDER_BY_CONTENT section=1.3 folder=tests/run_all.gd first_phase=00 module="Test harness" list="00" in_list=true
+FOLDER_BY_CONTENT section=1.3 folder=tests/project first_phase=00 module="Test harness" list="00" in_list=true
+FOLDER_BY_CONTENT section=1.3 folder=tests/benchmark first_phase=00 module="Benchmark harness" list="00, then every phase" in_list=true
+FOLDER_TEXT section=1.3 row="tests/<area>" first_phase="Each folder with the first suite of its area: 01 for the first code folders" (words, read by a person)
+FOLDERS by_folder_column=36 equal=36 by_content=13 equal=13 cells_in_words=2 not_compared=0
+CONTROL camera_cell_of_2_3_back_to_01 text_changed=true mismatches=1 found=true
+CONTROL interface_row_of_5_without_05 text_changed=true mismatches=4 found=true
+CONTROL pickups_folder_of_1_3_back_to_01 text_changed=true mismatches=1 found=true
+PHASE_TABLES_PROBE_OK failures=0 controls_found=3

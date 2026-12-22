@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "issues": [
+    {
+      "review": "REV-00-technical-plan",
+      "root": "00-technical-plan",
+      "phase": "00",
+      "id": "ISS-1",
+      "fingerprint": "arch-module-phase-tables-disagree",
+      "severity": "minor",
+      "requirement": "AC4: docs/ARCHITECTURE.md defines the implementing phase of each module.",
+      "reference": "docs/ARCHITECTURE.md lines 88 to 116, 143 to 188 and 622 to 653; Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+      "actual_evidence": "Section 2.2 defines its column 'Phase' as 'the phase that builds the module; several numbers mean that the module grows over several phases (section 5 has the detail)', and section 0 ties the state 'implemented' to 'all of its phases'. The tables then disagree: Camera '01' (2.3) against '01, 03, 09' (5); Interface '01, 09' against '01, 02, 06, 09, 10'; LobbyManager '05, 07, 09' against Networking and session '05'; RaceManager '01, 04, 05' and RaceEventBus '01, 05' against Race '01, 03, 04'; PlayerController / MovementComponent '01' against Input '01, 10' and Movement and collision '01, 03'; Momentum / FlowComponent '01, 02' against Movement '01, 03' and FLOW and skills '02, 03'; Debug tools, Capture fixtures and Benchmark harness '01', '01', '00' against '01 onward', '01 onward', '00, then every phase'. Of the same kind in section 1.3: scenes/menus, scenes/lobby and scenes/results have first phase 05 while Interface lists no 05 in either table; scenes/pickups has first phase 01 while section 5 puts pickups into Phase 04.",
+      "expected": "One answer per module: the phase cells of sections 1.3, 2.2, 2.3 and 5 name the same phases for the same module, so that a phase plan and the state 'implemented' can rely on any of the tables.",
+      "fix_hypothesis": "Decide the phase list per module once (section 5 is the detailed table and agrees with 05 and with section 3 of the technical plan), then correct the cells of sections 2.2, 2.3 and 1.3 to it, adding to section 5 any phase that is real but missing there (for example LobbyManager in 07 and 09, RaceManager and RaceEventBus in 05, the first screens in 05). Alternatively keep phase numbers only in section 5 and say so in sections 2.2 and 2.3. Change nothing else. Then re-run interface_probe.gd and api_names_probe.gd and update COMMANDS.md, api_names_probe_output.txt and, if a name changed, api_checks.md.",
+      "files": [
+        "docs/ARCHITECTURE.md",
+        "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+        "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-22T09:23:51Z",
+      "closed_at": "2026-12-22T12:53:33Z"
+    },
+    {
+      "review": "REV-00-technical-plan",
+      "root": "00-technical-plan",
+      "phase": "00",
+      "id": "ISS-2",
+      "fingerprint": "plan-phase09-evidence-includes-c19",
+      "severity": "minor",
+      "requirement": "Consistency of the evidence column of docs/TECHNICAL_PLAN.md section 3 with docs/VISUAL_REFERENCE_MAP.md section 3.3 and with the phase order of 05 (tutorial in Phase 10).",
+      "reference": "docs/VISUAL_REFERENCE_MAP.md section 3.3",
+      "actual_evidence": "docs/TECHNICAL_PLAN.md line 626, row 09: 'Captures C01 to C19 with state variants'. docs/VISUAL_REFERENCE_MAP.md lines 405 to 410 assign C19 (tutorial with a contextual prompt) to Phase 10, and 05 puts the tutorial into Phase 10, so the Phase 09 gate would need a capture of something Phase 10 builds.",
+      "expected": "Row 09 names the captures that the map assigns to Phase 09 (C01 to C18 with the state variants, and V01 and V02 where the map assigns them); row 10 names C19.",
+      "fix_hypothesis": "Edit the evidence cells of rows 09 and 10 of section 3 only. It fails no acceptance criterion by itself and belongs in the same repair as ISS-1.",
+      "files": [
+        "docs/TECHNICAL_PLAN.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-22T09:23:51Z",
+      "closed_at": "2026-12-22T12:53:33Z"
+    }
+  ]
+}

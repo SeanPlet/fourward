@@ -402,8 +402,8 @@ cannot be seen from a script.
 ## 7. The greybox corridor
 
 Built by `BenchCorridor` (static layers) and `BenchActors` (everything that moves) from a preset, the layer
-list, the density and the seed. Primitive meshes (box, capsule, cylinder, sphere, quad) in flat colours:
-no texture, no imported model, no production art, no UI, no gameplay.
+list, the density and the seed. Primitive meshes (box, capsule, cylinder, sphere, quad and plane) in flat
+colours: no texture, no imported model, no production art, no UI, no gameplay.
 
 | Layer | Tier (09) | What it builds | Per block of 160 m with the defaults |
 |---|---|---|---|

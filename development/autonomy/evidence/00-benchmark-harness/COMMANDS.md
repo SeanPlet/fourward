@@ -1234,4 +1234,45 @@ TESTS_INFO passed=68 skipped=0 engine_warnings=0 filter=tests/benchmark
 TESTS_SUMMARY suites=5 tests=68 failed=0
 ```
 
-<!-- CLOSING-NOTE -->
+18.7 Import and tests once more, after every document of this task was written (sections 17 and 18 of this
+file, the handover and the row in `docs/DEVELOPMENT_STATUS.md` are later than 18.4 and 18.5). Command:
+
+```
+tools/dev/import
+```
+
+Exit status: 0. The same two steps as in 18.4, each ending with `[ DONE ]`; no `ERROR`, `SCRIPT ERROR:` or
+`Parse Error:` line. Command:
+
+```
+tools/dev/run_tests
+```
+
+Exit status: 0. The thirteen `TEST_SUITE` lines are the same as in `run_tests.log` (every suite with
+`failed=0 skipped=0`). Its last three lines:
+
+```
+TESTS_DURATION run_msec=2152 since_engine_start_msec=2333
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+18.8 The check of section 17 once more, after sections 17 to 18.7 of this file and the handover were written
+(both are among the texts that it scans). Command:
+
+```
+tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd
+```
+
+Exit status: 0. The output was the one of section 17 line for line, with one difference: the first check line
+now gives the size of this file as 75983 bytes (56047 bytes in section 17). Its last two lines:
+
+```
+CHECK ok     50 of 50 scanned texts hold no drive path, user folder, e-mail address or environment variable: 9 invented paths of the unit tests were left out (see TEST_PATHS)
+EVIDENCE_CHECK_OK checks=115 failures=0
+```
+
+Only three things were written after that run: this section 18.8, a few closing lines of the handover, and one
+correction of two words in `docs/BENCHMARKING.md` section 7 (the list of primitive meshes now also names the
+plane). They hold plain sentences and the two lines above, and no path beside the `res://` path of the command.
+This is the end of the log.

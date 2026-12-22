@@ -1,0 +1,39 @@
+# boot_rendered.log (task 00-executable-baseline)
+#
+# Two rendered runs from the repository root (session 3, 2026-12-22, with the final version of
+# scripts/boot/boot.gd). Both opened a real window on the unlocked desktop of the reference PC.
+# Lines starting with "#" are notes of the worker; the text between the marker lines is the complete, unedited
+# output of each command.
+#
+# =================================================================================================================
+# Run 1: the boot scene named on the command line, through the capture wrapper, with a viewport capture
+# Command:
+#   tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png
+# Exit status: 0
+# One BOOT_OK line; no line with "ERROR:", "SCRIPT ERROR:" or "Parse Error:".
+# `capture_size=` is the pixel size of the image that was saved, read from the image itself.
+# ----------------------------------------------------------------------------------------------------- output ---
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png capture_size=1920x1080
+# ------------------------------------------------------------------------------------------------- end output ---
+#
+# =================================================================================================================
+# Run 2: no scene named, so the engine starts the main scene of the project setting `application/run/main_scene`;
+# rendered (no --headless), without the capture wrapper
+# Command:
+#   tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
+# Exit status: 0
+# One BOOT_OK line; no line with "ERROR:", "SCRIPT ERROR:" or "Parse Error:".
+# ----------------------------------------------------------------------------------------------------- output ---
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none
+# ------------------------------------------------------------------------------------------------- end output ---
+#
+# The capture `boot_1080p.png` of run 1 was opened by the worker. Its description and an independent measurement
+# of its pixel size (evidence script `capture_check.gd`) are in COMMANDS.md of this folder, section 6.
+# An earlier pair of the same two runs in this session, made before the result line of the boot scene was
+# corrected (it printed a misleading `viewport=` field), is also recorded there.

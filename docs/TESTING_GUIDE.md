@@ -1,0 +1,306 @@
+# Testing guide
+
+_Written by task `00-executable-baseline` on 2026-12-22 (Phase 00). It describes the test entry point
+`tests/run_all.gd`, the in-repo harness in `tests/harness/` and the boot scene, as they exist after that task.
+Every command in section 1 was run by that task; the outputs are in
+`development/autonomy/evidence/00-executable-baseline/` (`COMMANDS.md` and the log files), called **EB** below.
+Decisions behind this guide: `docs/TECHNICAL_PLAN.md` TD-012, TD-013, TD-014 and TD-021 to TD-024._
+
+No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
+(`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
+`engine_error_capture.gd` in `tests/harness/`).
+
+## 1. Commands
+
+All commands run from the repository root, through the wrappers in `tools/dev/`.
+
+| Purpose | Command | Result on 2026-12-22 |
+|---|---|---|
+| Import check. Writes the class cache that `class_name` needs (section 6) | `tools/dev/import` | Exit 0, no `SCRIPT ERROR:` or `Parse Error:` text |
+| **All tests** (the supervisor's check) | `tools/dev/run_tests` | Exit 0, `TESTS_SUMMARY suites=8 tests=70 failed=0`, under one second (EB `run_tests.log`) |
+| Only tests whose name contains a text | `tools/dev/run_tests -- --filter=test_user_args` | Exit 0, `TESTS_SUMMARY suites=1 tests=11 failed=0` |
+| A filter that matches nothing | `tools/dev/run_tests -- --filter=no_test_has_this_name` | Exit 1, `TEST_FAIL <run>::<harness> -- no test was selected` |
+| A wrong argument | `tools/dev/run_tests -- --bogus` | Exit 1, `TEST_FAIL <run>::<arguments> -- unknown argument: --bogus` |
+| Proof of the non-zero exit: also runs the deliberately failing fixture | `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail` | **Exit 1**, three `TEST_FAIL` lines that name `fixture_failing.gd` (EB `self_test_fail.log`) |
+| Also runs the fixtures with a real script error and a real parse error | `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors` | **Exit 1**; the script error fails its test, the parse error counts as a suite that failed to load |
+| Boot smoke check, headless | `tools/dev/godot --headless -- --smoke-frames=120` | Exit 0, one `BOOT_OK` line (EB `boot_headless.log`) |
+| Boot smoke check, rendered, main scene from the project setting | `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` | Exit 0, `BOOT_OK ... root=1920x1080` (EB `boot_rendered.log`) |
+| Rendered boot run with a capture | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` | Exit 0, `BOOT_OK ... capture_size=1920x1080`; the image shows the placeholder (EB `boot_rendered.log`, `boot_1080p.png`) |
+| A wrong boot argument | `tools/dev/godot --headless -- --bogus` | Exit 1, `BOOT_FAILED unknown argument: --bogus` |
+
+`tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
+`tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
+User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`
+(`scripts/boot/user_args.gd`). An unknown, repeated or malformed argument fails the run at once, so a typing
+error cannot turn a filtered run into a full one or leave an unattended run waiting.
+
+**The supervisor's check** after every task session is `tools/dev/import`, then `tools/dev/run_tests` without
+arguments, with a limit of 30 minutes. It fails the task on a non-zero exit code and on any `SCRIPT ERROR:` or
+`Parse Error:` text in the output. Run both commands, in this order, before you finish a task.
+
+Arguments of `tests/run_all.gd`:
+
+| Argument | Effect |
+|---|---|
+| `--filter=<text>` | Only tests whose name contains `<text>` run. The name of a test is `<suite path>::<test method>`, for example `res://tests/boot/test_user_args.gd::test_no_argument_gives_an_empty_result`, so the text may select a folder, a suite or a single test. A filter that selects nothing fails the run |
+| `--self-test-fail` | Adds `tests/harness/fixtures/fixture_failing.gd` to the run. It prints one engine `ERROR:` block on purpose |
+| `--self-test-errors` | Adds `fixture_script_error.gd` and `broken/fixture_parse_error.gd`. They print `SCRIPT ERROR:` and `Parse Error:` on purpose, which is why they are never part of the default run |
+
+## 2. What a run prints
+
+The default run of 2026-12-22, complete (EB `run_tests.log`):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=461 since_engine_start_msec=635
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=8 tests=70 failed=0
+```
+
+### Output markers
+
+| Line | Meaning |
+|---|---|
+| `TEST_FAIL <suite path>::<test method> -- <reason>` | The first failure of a test: one line with suite and test name |
+| `TEST_FAIL_MORE <suite path>::<test method> -- <reason>` | Each further failure of the same test |
+| `TEST_FAIL <suite path>::<load> -- suite failed to load: <reason>` | A suite that could not be loaded. It counts as one failure |
+| `TEST_FAIL <run>::<harness> -- <reason>` | A problem of the run itself: an engine error outside any test, or no test selected |
+| `TEST_FAIL <run>::<arguments> -- <reason>` | A wrong argument; nothing ran |
+| `TEST_SKIP <suite path>::<test method> -- <reason>` | A test that reported itself as not run. Never counted as passed |
+| `TEST_SUITE <suite path> tests=<n> failed=<n> skipped=<n>` | One line per suite that ran at least one test |
+| `TESTS_DURATION run_msec=<n> since_engine_start_msec=<n>` | Time of the suites, and time since the engine started |
+| `TESTS_INFO passed=<n> skipped=<n> engine_warnings=<n> filter=<text>` | Warnings that the engine logged are counted, they fail nothing |
+| `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>` | **Always the last line.** `failed` = failed tests + suites that failed to load + problems of the run |
+| `BOOT_OK ...` / `BOOT_FAILED <reasons>` | Result line of the boot scene (section 7) |
+
+The exit code is 0 only if `failed=0` **and** at least one test ran; otherwise it is 1.
+
+Engine markers that must never appear in the default run: `SCRIPT ERROR:` and `Parse Error:` (the supervisor
+fails the task on them) and `ERROR:` (the harness turns every logged engine error into a failure, see section 4).
+A tool or scene added later follows the same pattern: one result line that starts with an upper-case marker, and
+a non-zero exit code on failure.
+
+## 3. How to add a suite
+
+1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: today `boot`, `harness`,
+   `hygiene` and `project`; later one folder per code folder under test (`core`, `movement`, `benchmark`, ...,
+   `docs/ARCHITECTURE.md` section 1.3). Discovery finds exactly the files `test_*.gd` one folder level below
+   `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file. Nothing has to be
+   registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
+2. The first line is `extends "res://tests/harness/suite.gd"`: the base class is bound by path, not by
+   `class_name` (TD-022).
+3. Every method whose name starts with `test_` is one test. It takes no argument, returns nothing and may use
+   `await`. Name it after what it proves.
+4. Report through the check functions below. A test must make at least one check.
+5. Refer to game classes by their `class_name`, and run `tools/dev/import` before the tests when a `class_name`
+   script was added, moved or renamed (section 6).
+6. Run `tools/dev/run_tests -- --filter=test_<name>` while you work, then `tools/dev/run_tests` without arguments.
+
+The template is a real suite that runs with every test run, `tests/harness/test_template.gd`; copy it. In short:
+
+```gdscript
+extends "res://tests/harness/suite.gd"
+## What this suite proves.
+
+const SEED: int = 20261222
+
+var _generator: RandomNumberGenerator = null
+
+
+func set_up() -> void:
+	_generator = RandomNumberGenerator.new()
+	_generator.seed = SEED
+
+
+func test_equal_seeds_give_equal_values() -> void:
+	var other: RandomNumberGenerator = RandomNumberGenerator.new()
+	other.seed = SEED
+	check_eq(_generator.randi(), other.randi(), "first value of the two sequences")
+```
+
+How a test runs: for **each** test the runner creates a fresh object of the suite, calls `set_up()`, the test and
+`tear_down()`, and awaits each of the three. Member variables therefore never carry state from one test to the
+next. Tests run in the order of the source file. `tear_down()` also runs after a failed test.
+
+| Function of the suite | Use |
+|---|---|
+| `check(condition, message)` | The condition is true |
+| `check_eq(actual, expected, message)` | Same type and same value. `String` and `StringName` count as one type; `int` and `float` do not: `check_eq(3, 3.0)` fails |
+| `check_ne(actual, unexpected, message)` | Not the same value |
+| `check_near(actual, expected, tolerance, message)` | Two numbers differ by at most `tolerance` |
+| `check_null(value, message)`, `check_not_null(value, message)` | |
+| `check_contains(text, fragment, message)` | The text contains the fragment |
+| `fail(message)` | A failure without a condition |
+| `skip(reason)` | The test cannot run here (for example it needs a window). Return after calling it. It is reported as skipped, never as passed |
+| `take_engine_errors()` | Returns the engine errors logged since the test began and forgets them: for a test that provokes an error on purpose and checks its text |
+| `await wait_frames(count)` | Waits process frames. Only for what needs the scene tree (rule 3 below) |
+| `scene_tree()` | The `SceneTree` of the run, for tests that need nodes |
+| `get_timeout_msec()` | Override to change the time limit of the tests of the suite (default 5000) |
+| `set_up()`, `tear_down()` | Override; both may use `await` |
+
+Every check function returns whether it passed, so a dependent check can be guarded:
+`if check_not_null(scene, "the scene loads"): check(scene.can_instantiate())`. The `message` is optional and is
+put in front of the failure text: `lane index: expected <2> (int) but got <1> (int)`.
+
+## 4. What counts as a failure
+
+A **test** fails if
+
+- a check fails;
+- it makes no check and is not skipped (a test that checks nothing proves nothing);
+- it is not finished within its time limit, or it finished but took longer;
+- the engine logged an error, script error or shader error while it ran and the test did not take it with
+  `take_engine_errors()`. A harmless-looking `ERROR:` line can no longer hide in a passing run;
+- one of its checks arrives after the test is over: a coroutine was called without `await`. This is seen until
+  the suite is over; the runner keeps the suite objects until then.
+
+A **suite** fails to load, which counts as one failure, if its file is missing, if the engine logs an error while
+loading it (a parse error, a failing dependency), if it is not a GDScript, cannot be instantiated, does not extend
+`tests/harness/suite.gd`, or has no method that starts with `test_`.
+
+The **run** fails if anything above failed, if the engine logged an error outside any test, if no test was
+selected, or if an argument was wrong.
+
+After a time-out the runner only stops waiting: the engine has no way to cancel a coroutine. `tear_down()` does
+not run then, and whatever the abandoned test reports later is ignored.
+
+Each of these paths has a self-test in `tests/harness/test_runner.gd`, which runs quiet nested runs on the
+fixtures of `tests/harness/fixtures/`. A nested run has its own report, so a deliberately failing fixture never
+fails the real run:
+
+| Behaviour | Self-test (`test_runner.gd`) | Fixture |
+|---|---|---|
+| Passing tests, exit code 0 | `test_a_passing_suite_gives_exit_code_0` | `fixture_passing.gd` |
+| A failed check: one line with suite and test name, exit code 1 | `test_a_failed_check_gives_one_line_with_suite_and_test_name_and_exit_code_1` | `fixture_failing.gd` |
+| Awaitable tests, `set_up()` and `tear_down()` | `test_awaitable_tests_set_up_and_tear_down_are_awaited` | `fixture_async.gd` |
+| Per-test time limit | `test_a_test_that_outlives_its_limit_times_out`, `test_a_blocking_test_over_its_limit_fails` | `fixture_timeout.gd` (limit 40 ms), `fixture_slow_sync.gd` |
+| Filter | `test_the_filter_selects_by_suite_path_and_test_name`, `test_a_filter_that_selects_nothing_fails_the_run` | `fixture_passing.gd`, `fixture_skip.gd` |
+| A suite that fails to load is a failure | `test_a_script_that_is_not_a_suite_fails_to_load`, `test_a_missing_suite_file_fails_to_load`, `test_a_suite_without_a_test_method_fails_to_load`, `test_a_suite_that_fails_to_load_fails_a_run_whose_tests_all_pass` | `fixture_not_a_suite.gd`, `fixture_no_tests.gd`, a missing file |
+| A test without a check fails | `test_a_test_without_a_check_fails` | `fixture_no_check.gd` |
+| A skipped test is neither passed nor failed | `test_a_skipped_test_is_neither_passed_nor_failed` | `fixture_skip.gd` |
+| A check after the test is over | `test_a_check_after_the_test_is_over_fails_the_run` | `fixture_late_check.gd` |
+| An engine error during a test, and outside any test | `test_an_engine_error_logged_during_a_test_fails_that_test`, `test_an_engine_error_outside_any_test_fails_the_run` | `fixture_engine_error.gd` |
+| Discovery | `test_discovery_finds_only_test_files_one_folder_below_the_root`, `test_discovery_of_the_real_tree_finds_this_suite_and_no_fixture` | `fixtures/discovery/` |
+
+The two things a nested quiet run cannot show without printing an error marker are shown by logged commands
+instead: the real non-zero exit code of the process (`-- --self-test-fail`), and a real script error and a real
+parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
+
+## 5. Rules
+
+1. **Deterministic and seeded.** A test gives the same result on every run. Every random source is a
+   `RandomNumberGenerator` with an explicit `seed` (TD-003); `randi()`, `randf()` and `randomize()` are not used.
+   No test depends on wall-clock time, on the frame rate, on the order of files on disk or on another test.
+2. **Failures go through the harness.** Never `assert()` and never `push_error()` to report a failure. A failed
+   `assert()` prints `SCRIPT ERROR: Assertion failed` and leaves the function at once (EB `COMMANDS.md` section
+   3.3), so the rest of the test does not run and the supervisor sees a script error marker. Use `check...` and
+   `fail`.
+3. **Step logic directly; do not wait on frames.** Call the function under test in a loop (`for tick in 600:`).
+   A headless run makes only about 145 main-loop iterations per second, and a frame is not a simulation tick
+   (TD-002). `await wait_frames(n)` is only for what truly needs the scene tree, such as a node freed with
+   `queue_free()`. The boot test steps the scene with `advance_one_frame()` instead of waiting 120 frames.
+4. **Headless.** Tests run with `--headless`: `DisplayServer.get_name()` is `"headless"`, the root window is a
+   64x64 dummy and nothing is drawn. A test never claims what only a rendered run can show (layout, look, motion,
+   frame time); that is judged on captures and benchmarks (section 8). A test that needs a real window calls
+   `skip(reason)`.
+5. **Time budgets.** One test has 5 seconds unless its suite overrides `get_timeout_msec()`; set a lower limit
+   where you can. The default run stays under **60 seconds** on the reference PC (TD-022 item 6); on 2026-12-22 it
+   took less than one. The supervisor's 30 minutes are a backstop, not the budget. A sweep or soak that cannot fit
+   runs only behind a user argument that its task adds to `tests/run_all.gd` (list `known` in `_main()`), with a
+   self-test and a row in section 1 of this guide, and its output is stored as evidence. No real benchmark
+   duration runs inside `tests/run_all.gd`.
+6. **No error markers in the default run.** A fixture that makes the engine print `SCRIPT ERROR:` or
+   `Parse Error:` is never loaded by the default run; put it behind an argument like the two fixtures of
+   `--self-test-errors`, and keep a file that does not compile in a folder with a `.gdignore` file.
+7. **Typed GDScript.** `debug/gdscript/warnings/untyped_declaration=2` makes an untyped declaration a parse
+   error everywhere, also in tests and evidence scripts (TD-012). Do not silence it.
+8. **A test that cannot run on this machine is reported as skipped or not run, never as passed.**
+9. **Clean up.** Free the nodes a test adds to the tree (in `tear_down()`), and write no file outside a folder
+   that is meant for it.
+
+Two suites enforce rules for every file:
+
+- `tests/hygiene/test_scripts.gd` loads every `.gd` file under `scripts/`, `scenes/` and `tests/` (folders with a
+  `.gdignore` file excepted). It fails on a script that logs an error when loaded, on a line that silences
+  `untyped_declaration`, on indentation with spaces, on a line wider than 100 columns (a tab counts as 4), on a
+  file name that is not `snake_case`, on a `class_name` that is missing from the class cache, and on a script
+  under `scripts/` or `scenes/` that extends `SceneTree` or `MainLoop` (TD-023).
+- `tests/project/` keeps the original project intact (gate criterion "Existing project preserved"). It asserts
+  the ten original settings, the 37 original lines of `project.godot` in their order, the SHA-256 of `icon.svg`,
+  `new_script.gd`, `icon.svg.import`, `new_script.gd.uid` and `.editorconfig`, the additions decided so far, and
+  that **every added setting is named in a `TD-nnn` entry of `docs/TECHNICAL_PLAN.md`** (TD-024). A task that adds
+  a project setting appends its `TD` entry in the same task, or this suite fails.
+
+## 6. Autoloads and `class_name` in a `-s` run
+
+`tests/run_all.gd` is started with `-s`, so it extends `SceneTree`. What the engine resolves in such a run was
+observed in two nested probe projects (EB `COMMANDS.md` section 2; `docs/TECHNICAL_PLAN.md` A-037 and A-038):
+
+| Question | Observed |
+|---|---|
+| Is an autoload instantiated in a `-s` run? | Yes. Its node is in the root when `_initialize()` of the `-s` script runs |
+| Can a script that is loaded at run time use the autoload by name? | Yes |
+| Can the `-s` entry script itself use the autoload by name? | **No**: `Compile Error: Identifier not found`, exit status 1, with or without an import |
+| Does a `class_name` resolve in a `-s` run? | **Only if the class is in the class cache that `tools/dev/import` writes** (`.godot/global_script_class_cache.cfg`). After an import: yes, in the entry script and in scripts loaded at run time |
+| A `class_name` script added after the last import | Unknown to the `-s` run: `Parse Error: Identifier "..." not declared in the current scope`. A `-s` run never rescans the project |
+| The same script loaded by its path | Loads only if it does not use its own global name in an expression (a type hint is fine) |
+| Does `tools/dev/import` report a script with a parse error? | **No.** Only loading the script does |
+| Is `can_instantiate()` false after every failed load? | No: it was true for a script whose dependency had failed to compile. The logged errors are the reliable signal |
+
+What follows for everyday work:
+
+- **Import before tests.** After adding, moving or renaming a `class_name` script, and on a fresh checkout (the
+  `.godot/` folder is not in the repository), run `tools/dev/import` first. If the cache is stale, the hygiene
+  suite names the class: `class <Name> of <path> is not in the class cache: run tools/dev/import`.
+- The harness, `tests/run_all.gd` and every suite's `extends` line are bound **by path**, so the entry point
+  starts and reports even with a stale cache. `tests/run_all.gd` loads `UserArgs` by path for the same reason.
+- Suites use game classes by `class_name` (`UserArgs.new(...)` in `tests/boot/test_user_args.gd`).
+- The project has no autoload (TD-008) and no test may refer to one. The entry script could not use one anyway.
+- A script that nothing loads is still compiled by the hygiene suite, so a parse error cannot stay hidden behind
+  the import check.
+
+One more engine fact that the harness is built on (A-039, EB `COMMANDS.md` section 3.2): a waiting coroutine
+holds no reference to its `RefCounted` object. When the last reference is dropped, the object is freed, the
+coroutine never resumes and the engine logs nothing. Keep a reference to an object as long as you wait for it.
+
+## 7. The boot scene (engineering placeholder)
+
+`scenes/boot/boot.tscn` with `scripts/boot/boot.gd` is the main scene of Phase 00
+(`application/run/main_scene`, TD-021). **It is an engineering placeholder**: text on a plain background with the
+project name, the words "ENGINEERING PLACEHOLDER", the engine version, the renderer and the display. It is not
+production UI, not the splash screen of the specification, and it contains no gameplay. `tests/boot/` pins that.
+
+| Start | Behaviour |
+|---|---|
+| Without user arguments | The scene stays open: the project is launchable |
+| `-- --smoke-frames=<n>` (n at least 1) | Runs n process frames, prints one line that starts with `BOOT_OK`, quits with exit code 0 |
+| `-- --smoke-frames=<n> --capture=res://<path>.png` | Also saves the viewport to that file before quitting. Skipped in a headless run (`capture=skipped-headless`). If the window cannot draw or the file cannot be written: `BOOT_FAILED`, exit code 1 |
+| Any other, repeated or malformed argument | One line that starts with `BOOT_FAILED`, exit code 1 |
+
+The result line of the rendered capture run of 2026-12-22:
+
+```
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png capture_size=1920x1080
+```
+
+`root` is the size of the root window in pixels, `canvas` the size of the 2D canvas in canvas units,
+`canvas_scale` the factor between them, and `capture_size` the pixel size of the saved image, read from the image
+itself. In a headless run the values describe the 64x64 dummy window (`root=64x64 canvas=1920x1920
+canvas_scale=0.0333`). Observed window sizes (A-036): without a size argument the window opens at 1920x1080; a
+1280x720 window shows the same 1920x1080 canvas at scale 0.6667.
+
+## 8. What tests do not show
+
+Layout, look, motion and frame time need a rendered run: `tools/dev/capture` (it always uses D3D12 and opens a
+real window) or `tools/dev/godot` without `--headless`. Both need an unlocked desktop. If a rendered run cannot
+open a window, record the output and report a hardware blocker; a headless result is never a substitute. A
+capture is evidence only after someone has opened the image and described what it shows.

@@ -1,0 +1,28 @@
+# run_tests.log (task 00-executable-baseline)
+#
+# Command (run from the repository root, session 3, 2026-12-22; the closing run of the task, on its final tree,
+# directly after `tools/dev/import`, which exited with status 0):
+#   tools/dev/run_tests
+# Exit status: 0
+# Time: the line TESTS_DURATION below is printed by the harness itself. run_msec is the time from the start of
+# the first suite to the end of the last one (0.461 s); since_engine_start_msec is `Time.get_ticks_msec()` at the
+# end of the run, the time since the engine started (0.635 s). Both are far below the budget of 60 s.
+# The output has no "ERROR:", "SCRIPT ERROR:" or "Parse Error:" text.
+# What the suites cover: harness self-tests (tests/harness/test_runner.gd, test_suite_checks.gd, test_template.gd),
+# the boot scene and its argument parser (tests/boot/), project preservation (tests/project/) and script hygiene
+# (tests/hygiene/).
+# Lines starting with "#" are notes of the worker; everything below the next line is the complete, unedited output.
+# ---------------------------------------------------------------------------------------------------------------
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=461 since_engine_start_msec=635
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=8 tests=70 failed=0

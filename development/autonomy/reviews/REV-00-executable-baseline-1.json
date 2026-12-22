@@ -1,0 +1,256 @@
+{
+  "recorded_at": "2026-12-22T14:23:33Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-00-executable-baseline",
+    "reviewed_task_id": "00-executable-baseline",
+    "reviewed_sha": "297de51098914f79cf4c42eeb799fe31ebf71320",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "`tools/dev/run_tests` exits 0 and prints `TESTS_SUMMARY suites=<n> tests=<n> failed=0` covering at least the harness self-tests, the boot test and the project-preservation tests, with no `SCRIPT ERROR:` or `Parse Error:` text; the real output is stored in `run_tests.log`; the run takes under 60 seconds (time logged).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run of `tools/dev/run_tests`: exit 0, eight TEST_SUITE lines all failed=0 (tests/boot 10+11, tests/harness 23+8+3, tests/hygiene 7, tests/project 3+5), `TESTS_DURATION run_msec=468 since_engine_start_msec=645`, `TESTS_SUMMARY suites=8 tests=70 failed=0`, no ERROR:/SCRIPT ERROR:/Parse Error: text",
+          "development/autonomy/evidence/00-executable-baseline/run_tests.log (same output line for line except the duration line: run_msec=461, 0.461 s logged)",
+          "development/autonomy/evidence/REV-00-executable-baseline/COMMANDS.md section 2"
+        ],
+        "notes": "Reproduced after a fresh `tools/dev/import` (exit 0, no error text). Suites cover harness self-tests (test_runner.gd, test_suite_checks.gd, test_template.gd), boot (test_boot_scene.gd, test_user_args.gd) and preservation (tests/project/). Time is logged by the harness itself and is far below 60 s."
+      },
+      {
+        "id": "AC2",
+        "requirement": "`tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail` exits non-zero and its output names the failing fixture (stored in `self_test_fail.log`); a harness self-test proves that a suite which fails to load is counted as a failure.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run: exit code 1; `TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_a_check_on_purpose -- deliberate failure: expected <5> (int) but got <4> (int)` plus two further TEST_FAIL lines and one TEST_FAIL_MORE line naming the fixture; `TESTS_SUMMARY suites=9 tests=74 failed=3`",
+          "development/autonomy/evidence/00-executable-baseline/self_test_fail.log (identical apart from the duration line)",
+          "tests/harness/test_runner.gd: test_a_script_that_is_not_a_suite_fails_to_load, test_a_missing_suite_file_fails_to_load, test_a_suite_without_a_test_method_fails_to_load, test_a_suite_that_fails_to_load_fails_a_run_whose_tests_all_pass (assert failed_count 1, exit code 1, `TESTS_SUMMARY suites=2 tests=2 failed=1`); all pass in the default run",
+          "Reviewer run of `-- --self-test-errors`: exit 1; real parse error reported as `TEST_FAIL ...broken/fixture_parse_error.gd::<load> -- suite failed to load`; `TESTS_SUMMARY suites=10 tests=71 failed=2`"
+        ],
+        "notes": "Code read: tests/harness/runner.gd `_load_failure` adds the path to load_failure_paths, report.gd `failed_count()` includes load failures and `exit_code()` is 0 only with no failure and at least one test. The fixture's single engine `ERROR:` block is intended and only appears behind the argument."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The runner supports awaitable tests, a per-test timeout and `-- --filter=<text>`; each is exercised by a self-test or a logged command.",
+        "status": "PASS",
+        "evidence": [
+          "tests/harness/test_runner.gd::test_awaitable_tests_set_up_and_tear_down_are_awaited (fixture_async.gd: awaited set_up, test and tear_down; check made after three awaited frames is counted)",
+          "tests/harness/test_runner.gd::test_a_test_that_outlives_its_limit_times_out (fixture_timeout.gd, limit 40 ms, record abandoned, 'timed out') and ::test_a_blocking_test_over_its_limit_fails (fixture_slow_sync.gd)",
+          "tests/harness/test_runner.gd::test_the_filter_selects_by_suite_path_and_test_name and ::test_a_filter_that_selects_nothing_fails_the_run",
+          "Reviewer runs: `tools/dev/run_tests -- --filter=test_user_args` exit 0 with `TESTS_SUMMARY suites=1 tests=11 failed=0`; `tools/dev/run_tests -- --filter=no_test_has_this_name` exit 1 with `no test was selected`",
+          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md sections 8.5, 8.7, 10.7"
+        ],
+        "notes": "All listed self-tests are part of the default run that passed in the reviewer's reproduction. Implementation read in tests/harness/runner.gd (`_drive_case` awaits set_up, test and tear_down via Object.call; `_run_case` polls a done flag against `get_timeout_msec()`; filter matches `<suite path>::<test method>`). Known documented limit: a blocking test without await cannot be interrupted, its overrun is reported when it returns."
+      },
+      {
+        "id": "AC4",
+        "requirement": "`git diff d8ccdcf -- project.godot` shows added lines only, including `run/main_scene=\"res://scenes/boot/boot.tscn\"`; every other added setting is named by a `TD-nnn` entry in `docs/TECHNICAL_PLAN.md`; `git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig` is empty; both diffs are logged, and a `tools/dev/import` run afterwards leaves `project.godot` unchanged.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run of `git diff d8ccdcf -- project.godot`: one hunk, seven `+` lines, no `-` line, includes `+run/main_scene=\"res://scenes/boot/boot.tscn\"` directly after `config/name`; header `index e0ce206..708ea89`",
+          "Reviewer run of `git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`: no output; `git diff --numstat d8ccdcf -- <six files>`: `7 0 project.godot` only (before the import and again after all reviewer runs)",
+          "Reviewer run of `tools/dev/import` (exit 0) followed by `git diff d8ccdcf -- project.godot`: identical hunk and identical blob header `e0ce206..708ea89`",
+          "docs/TECHNICAL_PLAN.md TD-010 (`display/window/size/viewport_width=1920`, `display/window/size/viewport_height=1080`), TD-012 (`debug/gdscript/warnings/untyped_declaration=2`), TD-021 (`application/run/main_scene`), each with the stated position matching the diff",
+          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md sections 5.2, 5.3, 9.2, 10.3 (both diffs logged)",
+          "tests/project/test_project_settings.gd::test_every_added_setting_is_named_by_a_decision passes"
+        ],
+        "notes": "Positions in the file match the decisions exactly. Not verified by anyone (disclosed by the builder, A-035): a save from the editor's own window. Observation, not a defect of this criterion: the naming test accepts any key that a TD section mentions in backticks, also where the entry says the key is not changed (for example `physics/common/physics_ticks_per_second` in TD-002)."
+      },
+      {
+        "id": "AC5",
+        "requirement": "`tools/dev/godot --headless -- --smoke-frames=120` exits 0 and prints a `BOOT_OK` line with no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` line (output stored in `boot_headless.log`).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run: exit 0; complete output is the banner, an empty line and `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none`",
+          "development/autonomy/evidence/00-executable-baseline/boot_headless.log (identical output)"
+        ],
+        "notes": "No scene is named on the command line, so this run also proves that the main scene comes from `application/run/main_scene`. Additional reviewer run `tools/dev/godot --headless -- --bogus`: exit 1 with `BOOT_FAILED unknown argument: --bogus`, as the guide states."
+      },
+      {
+        "id": "AC6",
+        "requirement": "`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` exits 0 with a `BOOT_OK` line and no error line; `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` (main scene taken from the project setting, rendered) also exits 0 with `BOOT_OK`; both outputs are stored in `boot_rendered.log`; `boot_1080p.png` is 1920x1080 and shows the boot placeholder (opened and described by the worker).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run of the capture command with the capture path redirected to development/autonomy/evidence/REV-00-executable-baseline/boot_1080p_review.png: exit 0; `D3D12 12_0 - Forward+ ... NVIDIA GeForce RTX 3080 Ti`; `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=... capture_size=1920x1080`; no error line",
+          "Reviewer run of `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120`: exit 0; `BOOT_OK frames=120 drawn=119 display=Windows ... root=1920x1080 ... capture=none`; no error line",
+          "development/autonomy/evidence/00-executable-baseline/boot_rendered.log (both outputs stored, identical result lines)",
+          "review_probe.gd output: builder's boot_1080p.png size=1920x1080 bytes=55715 sha256=60faf0ba...5ba4565; reviewer capture has the same size, byte count and SHA-256; `CAPTURES_1080P same_size=true same_pixels=true`",
+          "Images opened by the reviewer: builder's boot_1080p.png and boot_720p.png, reviewer's boot_1080p_review.png",
+          "Worker description: development/autonomy/evidence/00-executable-baseline/COMMANDS.md sections 6.4 and 10.6, which matches what the reviewer sees"
+        ],
+        "notes": "The only deviation from the literal command is the capture path, changed so that the reviewer did not overwrite the builder's evidence file; the resulting image is byte-identical to the stored one, so the stored capture is what this tree renders. The image shows a flat dark background and a centred column of six text lines: 'Fourward', 'ENGINEERING PLACEHOLDER' in amber, 'Phase 00 boot scene. Not production UI, not the splash screen, no gameplay.', engine, renderer and display lines; nothing else. Unverified and disclosed by the builder: ultrawide window, other renderers or drivers, exported build."
+      },
+      {
+        "id": "AC7",
+        "requirement": "`tests/project/` asserts the ten original settings and the SHA-256 of `icon.svg` and `new_script.gd`, and these tests pass.",
+        "status": "PASS",
+        "evidence": [
+          "tests/project/test_project_settings.gd::test_the_ten_original_settings_keep_their_values (all ten keys with the values of the task definition), ::test_the_original_lines_are_still_in_the_file_in_their_order (37 lines), ::test_the_decided_additions_have_their_values, ::test_no_warning_that_new_script_triggers_is_an_error, ::test_every_added_setting_is_named_by_a_decision",
+          "tests/project/test_original_files.gd: SHA-256 of icon.svg (6c803843...) and new_script.gd (63cbf485...), plus icon.svg.import, new_script.gd.uid and .editorconfig",
+          "Reviewer run of `tools/dev/run_tests`: `TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0`, `TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0`",
+          "review_probe.gd output: the five files have exactly the expected SHA-256 values, zero carriage returns and byte sizes 995, 1117, 260, 20, 33, equal to the blob sizes printed by the reviewer's `git ls-tree -l d8ccdcf -- <files>`"
+        ],
+        "notes": "The hashes were measured independently of the test suite and of the builder's probe; combined with the empty `git diff d8ccdcf` and equal blob sizes, the expected values are those of the bytes stored in commit d8ccdcf."
+      },
+      {
+        "id": "AC8",
+        "requirement": "`docs/TESTING_GUIDE.md` documents the commands actually run, how to add a suite, the determinism, headless, time-budget and output-marker rules, and the observed autoload and `class_name` behaviour under `-s`.",
+        "status": "PASS",
+        "evidence": [
+          "docs/TESTING_GUIDE.md section 1 (command table; the reviewer reproduced ten of its eleven rows with the stated results, all except the capture row's literal output path), section 2 (output markers), section 3 (how to add a suite, with the running template tests/harness/test_template.gd), section 4 (what counts as a failure, mapped to self-tests), section 5 rules 1 (deterministic and seeded), 3 and 4 (step logic directly, headless), 5 (time budgets: 5 s per test, 60 s default run), 6 (no error markers), section 6 (autoload and class_name in a -s run), section 7 (boot scene)",
+          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md section 2 (nested probe projects with real outputs) behind section 6 of the guide"
+        ],
+        "notes": "Guide statements were checked against the code that was read in full (discovery rule, fresh instance per test, failure conditions, exit code rule, marker formats) and found accurate. The nested probe projects behind section 6 were read in the builder's log and not run again by the reviewer; the one case that every test run exercises (a class_name resolves after an import: suites use `UserArgs` by name) is confirmed by the reviewer's passing runs. A test run on a checkout without a `.godot/` folder remains unverified, as the builder disclosed."
+      },
+      {
+        "id": "AC9",
+        "requirement": "The boot scene contains no gameplay and no production UI and is labelled an engineering placeholder on screen and in the docs; all GDScript added is statically typed as the technical plan's policy requires; `docs/DEVELOPMENT_STATUS.md` has this task's row.",
+        "status": "PASS",
+        "evidence": [
+          "scenes/boot/boot.tscn: ten nodes, only Control, ColorRect, CenterContainer, VBoxContainer and six Labels; label text 'ENGINEERING PLACEHOLDER' and 'Phase 00 boot scene. Not production UI, not the splash screen, no gameplay.'",
+          "scripts/boot/boot.gd: argument handling, frame counting, capture and result line only",
+          "tests/boot/test_boot_scene.gd::test_the_scene_is_only_text_on_a_background and ::test_the_scene_instantiates_and_shows_the_placeholder_texts pass",
+          "Captures inspected by the reviewer show the label on screen",
+          "Docs: docs/TESTING_GUIDE.md section 7, docs/TECHNICAL_PLAN.md TD-021 item 2, docs/DEVELOPMENT_STATUS.md row `00-executable-baseline` ('an **engineering placeholder** (not production UI, not the splash screen, no gameplay)')",
+          "Typing: project.godot `gdscript/warnings/untyped_declaration=2`; tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error and ::test_no_script_silences_the_typing_rule pass for every .gd under scripts/, scenes/ and tests/; review_probe.gd: `EVIDENCE_SCRIPTS compiled=7 of=7` at level 2 with a failing untyped control; text search of all .gd files in the builder's evidence folder (nested probe projects included) found no untyped declaration",
+          "git diff HEAD -- docs/DEVELOPMENT_STATUS.md: the row of this task in the 'Phase 00 task log' with what exists, commands, results, evidence path and unverified items"
+        ],
+        "notes": "The two deliberately non-compiling fixtures (tests/harness/fixtures/broken/fixture_parse_error.gd and the evidence file parse_error_fixture.gd) are syntax-error fixtures kept out of import, discovery and hygiene by `.gdignore` or by location; they are not untyped code. The placeholder is engineering-only and is not judged as production visuals."
+      },
+      {
+        "id": "X-SCOPE",
+        "requirement": "Changed files stay inside the task's write scope (tests/**, scenes/boot/**, scripts/boot/**, project.godot, docs/TESTING_GUIDE.md, docs/TECHNICAL_PLAN.md, docs/DEVELOPMENT_STATUS.md), its evidence folder and handover, or are engine-generated `.uid` files; docs/TECHNICAL_PLAN.md is changed by appending only.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer runs of `git status --short --untracked-files=all` and `git diff HEAD --stat`",
+          "`git diff HEAD -- docs/TECHNICAL_PLAN.md`: rows A-018, A-026, A-031 and A-033 gained only a 'Superseded by' note; A-035 to A-040 and TD-021 to TD-024 are appended; nothing else changed"
+        ],
+        "notes": "The other modified files (development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json) are the supervisor's ledgers. Observation: TD-023 supersedes one sentence of TD-018 and TD-022 records an exception to it, but TD-018 gained no 'superseded by' note as the register rule of section 0 describes; a documentation follow-up can add it."
+      },
+      {
+        "id": "X-PRIVACY",
+        "requirement": "Nothing the task wrote for the public remote contains user names, user-profile paths, machine names, unique ids, e-mail addresses or environment variables.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer text search of the builder's evidence folder, its handover, tests/, scripts/, scenes/, project.godot and the three documents: no match in any tracked or untracked file",
+          "`git status --short --ignored -- <the two nested probe project folders>`: `!! .../probe_project/.godot/` and `!! .../probe_project_broken/.godot/`; .gitignore line 2 is `.godot/`"
+        ],
+        "notes": "The only matches are two engine-written files `probe_project/.godot/editor/project_metadata.cfg` and `probe_project_broken/.godot/editor/project_metadata.cfg` holding the engine binary's path inside the user profile. Both folders are git-ignored and must stay ignored; they are not part of the commit. `git check-ignore` was denied by the session's permission policy, so the ignore state was shown with `git status --ignored` instead."
+      },
+      {
+        "id": "X-VISUAL-MATRIX",
+        "requirement": "Visual acceptance matrix of 13 section 3 (UI and HUD, athletes, Metro Madness, motion and VFX, performance).",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/tasks.json: task 00-executable-baseline has `visual: false`",
+          "docs/plans/PHASE_00.md section 4: 'No task is visual: Phase 00 produces no production-facing visuals (the boot screen and the stress corridor are engineering placeholders)'"
+        ],
+        "notes": "The task delivers a test harness and an engineering boot placeholder that is explicitly not production UI, so no pitch page is its reference and no reference image was compared. The placeholder is not accepted as a production visual and does not count towards any visual gate. No performance budget applies beyond the 60 s test-run budget of AC1, which passes."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
+      "development/autonomy/evidence/00-executable-baseline/boot_720p.png",
+      "development/autonomy/evidence/REV-00-executable-baseline/boot_1080p_review.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status / git status --short --untracked-files=all / git log --oneline -15 / git diff HEAD --stat",
+        "outcome": "Exit 0. Modified: the supervisor's three ledgers, docs/DEVELOPMENT_STATUS.md, docs/TECHNICAL_PLAN.md, project.godot. Untracked: the builder's evidence folder and handover, docs/TESTING_GUIDE.md, scenes/, scripts/, tests/. All inside the task's scope."
+      },
+      {
+        "command": "git diff d8ccdcf -- project.godot",
+        "outcome": "Exit 0. One hunk, seven added lines, none removed, header `index e0ce206..708ea89`; identical before and after the reviewer's `tools/dev/import`."
+      },
+      {
+        "command": "git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+        "outcome": "Exit 0. No output."
+      },
+      {
+        "command": "git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+        "outcome": "Exit 0. `7 0 project.godot` only; same result again after all reviewer runs."
+      },
+      {
+        "command": "git diff HEAD -- project.godot docs/DEVELOPMENT_STATUS.md / git diff HEAD -- docs/TECHNICAL_PLAN.md",
+        "outcome": "Exit 0. Status row and summary cells added; technical plan changed by appended rows A-035 to A-040 and entries TD-021 to TD-024, plus 'Superseded by' notes on four rows."
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0. Only the blocks first_scan_filesystem and loading_editor_layout; no ERROR:, SCRIPT ERROR: or Parse Error: text."
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0. `TESTS_DURATION run_msec=468 since_engine_start_msec=645`, `TESTS_INFO passed=70 skipped=0 engine_warnings=0`, `TESTS_SUMMARY suites=8 tests=70 failed=0`; no error marker."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail",
+        "outcome": "Exit 1 (intended). Three TEST_FAIL lines and one TEST_FAIL_MORE line name res://tests/harness/fixtures/fixture_failing.gd; `TESTS_SUMMARY suites=9 tests=74 failed=3`."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors",
+        "outcome": "Exit 1 (intended). Script error fails its test; parse error reported as `::<load> -- suite failed to load`; `TESTS_SUMMARY suites=10 tests=71 failed=2`."
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=test_user_args",
+        "outcome": "Exit 0. `TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0`; `TESTS_SUMMARY suites=1 tests=11 failed=0`."
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=no_test_has_this_name",
+        "outcome": "Exit 1. `TEST_FAIL <run>::<harness> -- no test was selected`; `TESTS_SUMMARY suites=0 tests=0 failed=1`."
+      },
+      {
+        "command": "tools/dev/run_tests -- --bogus",
+        "outcome": "Exit 1. `TEST_FAIL <run>::<arguments> -- unknown argument: --bogus`; `TESTS_SUMMARY suites=0 tests=0 failed=1`."
+      },
+      {
+        "command": "tools/dev/godot --headless -- --smoke-frames=120",
+        "outcome": "Exit 0. `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none`; no error line."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/REV-00-executable-baseline/boot_1080p_review.png",
+        "outcome": "Exit 0. D3D12 Forward+ banner; `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=... capture_size=1920x1080`; no error line. Capture path redirected to the reviewer's folder so the builder's file was not overwritten."
+      },
+      {
+        "command": "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120",
+        "outcome": "Exit 0. `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none`; no error line."
+      },
+      {
+        "command": "tools/dev/godot --headless -- --bogus",
+        "outcome": "Exit 1. `BOOT_FAILED unknown argument: --bogus`."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-executable-baseline/review_probe.gd",
+        "outcome": "Exit 0. Five original files: expected SHA-256 values, sizes 995/1117/260/20/33, no carriage return; builder's boot_1080p.png 1920x1080 and byte-identical to the reviewer's capture (`same_pixels=true`); boot_720p.png 1280x720; `EVIDENCE_SCRIPTS compiled=7 of=7` under untyped_declaration=2; the untyped control fails to compile as intended."
+      },
+      {
+        "command": "git ls-tree -l d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+        "outcome": "Exit 0. Blob sizes 723, 995, 1117, 260, 20, 33."
+      },
+      {
+        "command": "git status --short --ignored -- development/autonomy/evidence/00-executable-baseline/probe_project development/autonomy/evidence/00-executable-baseline/probe_project_broken",
+        "outcome": "Exit 0. Both nested `.godot/` folders listed as ignored (`!!`)."
+      },
+      {
+        "command": "git check-ignore -v <two nested project_metadata.cfg paths>",
+        "outcome": "Denied by the session's permission policy; not run. Replaced by the `git status --ignored` command above."
+      },
+      {
+        "command": "ls -la tools/dev / ls -la development/autonomy/evidence/00-executable-baseline (and the two probe project folders)",
+        "outcome": "Exit 0. Wrapper list; evidence files with timestamps consistent with the four builder sessions."
+      },
+      {
+        "command": "git status --short (after all reviewer runs)",
+        "outcome": "Exit 0. Only additions: development/autonomy/evidence/REV-00-executable-baseline/ and development/autonomy/handovers/REV-00-executable-baseline.md."
+      }
+    ],
+    "reason": "All nine acceptance criteria pass on the reviewed snapshot, and each was reproduced by the reviewer rather than taken from the builder's narrative.\n\n- **Tests:** `tools/dev/import` is clean and `tools/dev/run_tests` exits 0 with `TESTS_SUMMARY suites=8 tests=70 failed=0` in 0.47 s, with no error marker.\n- **Failure paths:** `--self-test-fail` exits 1 and names `fixture_failing.gd`; `--self-test-errors` exits 1, with a real parse error counted as a load failure; the filter runs behave as documented.\n- **Preservation:** `project.godot` has seven added lines and none removed against `d8ccdcf`, each named by TD-010, TD-012 or TD-021, and is unchanged by an import. The five other original files are byte-identical; I re-measured their sizes and SHA-256 values independently.\n- **Boot scene:** headless and both rendered runs exit 0 with `BOOT_OK` and no error line. My own 1920x1080 capture is byte-identical to the stored `boot_1080p.png`.\n- **Placeholder and typing:** the three captures I opened show only the labelled engineering placeholder. Typing is enforced by `untyped_declaration=2`, the passing hygiene suite, and a compile check of the builder's seven evidence scripts.\n- **Docs:** `docs/TESTING_GUIDE.md` matches the code and the runs, and the status row exists.\n\nTwo limits on my own checks: the capture command used a path in my evidence folder so the builder's file was not overwritten, and the nested probe projects behind the guide's autoload and `class_name` section were read in the builder's log, not re-run.\n\nNo defect against a criterion was found, so there are no issues. Five non-blocking observations are in the handover, the main one being that `docs/ARCHITECTURE.md` is stale (outside the builder's scope, and disclosed).\n\nThe supervisor's wrap-up message at 76 % context asked for \"status partial\". This output format has only a verdict and no partial status, and no review work was open when the message arrived. I updated the handover as instructed and am returning the final verdict.",
+    "next_action": "Accept `00-executable-baseline` against reviewed snapshot `297de51098914f79cf4c42eeb799fe31ebf71320` and continue with `00-benchmark-harness`. If the tree changes before acceptance, this verdict no longer applies.\n\nFollow-ups, none blocking:\n1. Schedule a small documentation task with `docs/ARCHITECTURE.md` in its scope. Sections 1.1, 1.2, 1.3, 2.3 and 5 still say the test harness and boot scene do not exist, and `scripts/boot/user_args.gd` is not listed. The same task can add the missing \"superseded by TD-023 / exception TD-022\" note to TD-018 in `docs/TECHNICAL_PLAN.md`. Do this before GATE-00.\n2. Keep the nested `probe_project*/.godot/` folders git-ignored; they hold a user-profile path.\n3. When a later task touches `tests/project/`, tighten `test_every_added_setting_is_named_by_a_decision`. It currently accepts any key a TD entry merely mentions, including keys the entry says are not changed.\n4. The Phase 01 plan should decide where the shared `UserArgs` parser lives if presentation code needs it (layer rule R9).\n\nFinal state and the full command record are in `development/autonomy/handovers/REV-00-executable-baseline.md` and `development/autonomy/evidence/REV-00-executable-baseline/COMMANDS.md`."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

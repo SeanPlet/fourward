@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boot/boot.gd" id="1_lhnci"]
+
+[node name="Boot" type="Control" unique_id=1745261874]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lhnci")
+
+[node name="Background" type="ColorRect" parent="." unique_id=913561028]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.055, 0.063, 0.082, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=220088518]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Lines" type="VBoxContainer" parent="Center" unique_id=493734884]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ProjectName" type="Label" parent="Center/Lines" unique_id=1747920357]
+layout_mode = 2
+theme_override_font_sizes/font_size = 112
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+text = "Fourward"
+horizontal_alignment = 1
+
+[node name="PlaceholderBadge" type="Label" parent="Center/Lines" unique_id=890186649]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.76, 0.03, 1)
+text = "ENGINEERING PLACEHOLDER"
+horizontal_alignment = 1
+
+[node name="PlaceholderNote" type="Label" parent="Center/Lines" unique_id=2124834237]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.78, 0.8, 0.84, 1)
+text = "Phase 00 boot scene. Not production UI, not the splash screen, no gameplay."
+horizontal_alignment = 1
+
+[node name="EngineVersion" type="Label" parent="Center/Lines" unique_id=2031491532]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.6, 0.64, 0.7, 1)
+text = "Engine: (set when the scene starts)"
+horizontal_alignment = 1
+
+[node name="Renderer" type="Label" parent="Center/Lines" unique_id=278829443]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.6, 0.64, 0.7, 1)
+text = "Renderer: (set when the scene starts)"
+horizontal_alignment = 1
+
+[node name="Display" type="Label" parent="Center/Lines" unique_id=2065819222]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.6, 0.64, 0.7, 1)
+text = "Display server: (set when the scene starts)"
+horizontal_alignment = 1

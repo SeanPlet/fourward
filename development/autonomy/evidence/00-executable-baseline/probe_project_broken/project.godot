@@ -1,0 +1,15 @@
+; Evidence probe project of task 00-executable-baseline. It is NOT the game project.
+; It holds scripts with a deliberate parse error in a folder that the importer scans.
+; Question: does "--import" print the script error markers for such files?
+; File logging is off, so a run of this project writes nothing outside its own folder.
+
+config_version=5
+
+[application]
+
+config/name="Fourward"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[debug]
+
+file_logging/enable_file_logging.pc=false

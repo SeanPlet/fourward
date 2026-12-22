@@ -1,0 +1,53 @@
+extends SceneTree
+## Test entry point (docs/TESTING_GUIDE.md).
+##   tools/dev/run_tests                        every suite tests/<area>/test_*.gd
+##   tools/dev/run_tests -- --filter=<text>     only tests whose `<suite path>::<test method>` contains <text>
+##   tools/dev/run_tests -- --self-test-fail    also the deliberately failing fixture (proves the exit code)
+##   tools/dev/run_tests -- --self-test-errors  also the fixtures with a script error and a parse error
+##                                              (their SCRIPT ERROR lines are intended)
+## The last line is `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`. The exit code is 0 only if
+## nothing failed and at least one test ran.
+
+const Runner := preload("res://tests/harness/runner.gd")
+const Report := preload("res://tests/harness/report.gd")
+const UserArgsScript := preload("res://scripts/boot/user_args.gd")
+
+const ARG_FILTER: String = "filter"
+const ARG_SELF_TEST_FAIL: String = "self-test-fail"
+const ARG_SELF_TEST_ERRORS: String = "self-test-errors"
+const FAILING_FIXTURES: PackedStringArray = ["res://tests/harness/fixtures/fixture_failing.gd"]
+const ERROR_FIXTURES: PackedStringArray = [
+	"res://tests/harness/fixtures/fixture_script_error.gd",
+	"res://tests/harness/fixtures/broken/fixture_parse_error.gd",
+]
+
+
+func _initialize() -> void:
+	_main()
+
+
+func _main() -> void:
+	var arguments: UserArgsScript = UserArgsScript.new(OS.get_cmdline_user_args())
+	var usage_errors: PackedStringArray = arguments.problems()
+	for unknown: String in arguments.unknown_names([ARG_FILTER, ARG_SELF_TEST_FAIL, ARG_SELF_TEST_ERRORS]):
+		usage_errors.append("unknown argument: --%s" % unknown)
+	for stray: String in arguments.positional():
+		usage_errors.append("unexpected argument: %s" % stray)
+	if arguments.has(ARG_FILTER) and arguments.get_text(ARG_FILTER) == "":
+		usage_errors.append("--filter needs a text: --filter=<text>")
+	if usage_errors.size() > 0:
+		for usage_error: String in usage_errors:
+			print("TEST_FAIL <run>::<arguments> -- %s" % usage_error)
+		print("TESTS_SUMMARY suites=0 tests=0 failed=%d" % usage_errors.size())
+		quit(1)
+		return
+
+	var suite_paths: PackedStringArray = Runner.discover()
+	if arguments.has(ARG_SELF_TEST_FAIL):
+		suite_paths.append_array(FAILING_FIXTURES)
+	if arguments.has(ARG_SELF_TEST_ERRORS):
+		suite_paths.append_array(ERROR_FIXTURES)
+	var runner: Runner = Runner.new(self)
+	runner.filter = arguments.get_text(ARG_FILTER)
+	var report: Report = await runner.run(suite_paths)
+	quit(report.exit_code())

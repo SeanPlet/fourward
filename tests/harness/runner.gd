@@ -1,0 +1,205 @@
+extends RefCounted
+## Finds, loads and runs test suites and reports the result (docs/TESTING_GUIDE.md).
+## Harness scripts are bound by path, not by `class_name`, so that the test entry point does not
+## depend on the editor's class cache.
+
+const Suite := preload("res://tests/harness/suite.gd")
+const CaseRecord := preload("res://tests/harness/case_record.gd")
+const Report := preload("res://tests/harness/report.gd")
+const EngineErrorCapture := preload("res://tests/harness/engine_error_capture.gd")
+
+const TESTS_ROOT: String = "res://tests"
+const SUITE_FILE_PREFIX: String = "test_"
+const TEST_METHOD_PREFIX: String = "test_"
+const DEFAULT_DRAIN_FRAMES: int = 2
+
+## Only tests whose `<suite path>::<test method>` contains this text run. Empty: all.
+var filter: String = ""
+## A quiet run prints nothing; its lines are still collected in `lines` (used by the self-tests).
+var quiet: bool = false
+## Frames waited after the last test, so that a check of a coroutine that outlived its test is seen.
+var drain_frames: int = DEFAULT_DRAIN_FRAMES
+## Every line this run reported, in order.
+var lines: PackedStringArray = PackedStringArray()
+var capture: EngineErrorCapture = EngineErrorCapture.new()
+
+var _tree: SceneTree = null
+
+
+func _init(tree: SceneTree) -> void:
+	_tree = tree
+
+
+## Suites are the files `tests/<area>/test_*.gd`, one folder level below `tests/`, in sorted order.
+## A folder that holds a `.gdignore` file is not searched.
+static func discover(root: String = TESTS_ROOT) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var areas: PackedStringArray = DirAccess.get_directories_at(root)
+	areas.sort()
+	for area: String in areas:
+		var folder: String = root.path_join(area)
+		if FileAccess.file_exists(folder.path_join(".gdignore")):
+			continue
+		var files: PackedStringArray = DirAccess.get_files_at(folder)
+		files.sort()
+		for file: String in files:
+			if file.begins_with(SUITE_FILE_PREFIX) and file.ends_with(".gd"):
+				found.append(folder.path_join(file))
+	return found
+
+
+## Runs the given suites one after the other. Call it with `await`.
+func run(suite_paths: PackedStringArray) -> Report:
+	var report: Report = Report.new()
+	var started_usec: int = Time.get_ticks_usec()
+	OS.add_logger(capture)
+	for path: String in suite_paths:
+		await _run_suite(path, report)
+	for index: int in drain_frames:
+		await _tree.process_frame
+	_collect_outside_errors(report, "after the last test")
+	OS.remove_logger(capture)
+	report.engine_warnings = capture.warning_count()
+	for record: CaseRecord in report.records:
+		if record.late_checks > 0:
+			_emit("TEST_FAIL %s -- %d check(s) ran after the test had finished (a missing await?)"
+					% [record.full_name(), record.late_checks])
+	if report.test_count() == 0 and report.failed_count() == 0:
+		report.run_problems.append("no test was selected")
+	for problem: String in report.run_problems:
+		_emit("TEST_FAIL <run>::<harness> -- %s" % problem)
+	report.run_usec = Time.get_ticks_usec() - started_usec
+	_emit("TESTS_DURATION run_msec=%d since_engine_start_msec=%d"
+			% [_to_msec(report.run_usec), Time.get_ticks_msec()])
+	_emit("TESTS_INFO passed=%d skipped=%d engine_warnings=%d filter=%s" % [
+			report.count_with_status(CaseRecord.Status.PASSED),
+			report.count_with_status(CaseRecord.Status.SKIPPED),
+			report.engine_warnings, filter if filter != "" else "<none>"])
+	_emit(report.summary_line())
+	return report
+
+
+func _run_suite(path: String, report: Report) -> void:
+	var script: GDScript = _load_suite(path, report)
+	if script == null:
+		return
+	var selected: PackedStringArray = PackedStringArray()
+	var declared: int = 0
+	for info: Dictionary in script.get_script_method_list():
+		var method_name: String = str(info["name"])
+		if not method_name.begins_with(TEST_METHOD_PREFIX) or selected.has(method_name):
+			continue
+		declared += 1
+		if filter == "" or (path + "::" + method_name).contains(filter):
+			selected.append(method_name)
+	if declared == 0:
+		_load_failure(report, path, "it has no method whose name starts with test_")
+		return
+	if selected.is_empty():
+		return
+	report.suite_paths.append(path)
+	var failed: int = 0
+	var skipped: int = 0
+	for method_name: String in selected:
+		var record: CaseRecord = await _run_case(script, path, method_name, report)
+		match record.status():
+			CaseRecord.Status.FAILED:
+				failed += 1
+			CaseRecord.Status.SKIPPED:
+				skipped += 1
+	_emit("TEST_SUITE %s tests=%d failed=%d skipped=%d" % [path, selected.size(), failed, skipped])
+
+
+func _load_suite(path: String, report: Report) -> GDScript:
+	_collect_outside_errors(report, "before loading %s" % path)
+	if not ResourceLoader.exists(path):
+		return _load_failure(report, path, "file not found")
+	var resource: Resource = ResourceLoader.load(path)
+	var errors: PackedStringArray = capture.drain_errors()
+	if errors.size() > 0:
+		return _load_failure(report, path, "the engine reported %d error(s), first: %s"
+				% [errors.size(), errors[0]])
+	var script: GDScript = resource as GDScript
+	if script == null:
+		return _load_failure(report, path, "it is not a GDScript")
+	if not script.can_instantiate():
+		return _load_failure(report, path, "the script cannot be instantiated")
+	var base: Script = script.get_base_script()
+	while base != null and base != Suite:
+		base = base.get_base_script()
+	if base == null:
+		return _load_failure(report, path, "it does not extend res://tests/harness/suite.gd")
+	return script
+
+
+## Records a suite that could not be loaded. It counts as one failure. Returns null.
+func _load_failure(report: Report, path: String, reason: String) -> GDScript:
+	if not report.suite_paths.has(path):
+		report.suite_paths.append(path)
+	report.load_failure_paths.append(path)
+	report.load_failure_reasons.append(reason)
+	_emit("TEST_FAIL %s::<load> -- suite failed to load: %s" % [path, reason])
+	return null
+
+
+func _run_case(script: GDScript, path: String, method_name: String, report: Report) -> CaseRecord:
+	_collect_outside_errors(report, "before %s::%s" % [path, method_name])
+	var record: CaseRecord = CaseRecord.new(path, method_name)
+	report.records.append(record)
+	var instance: Suite = script.new() as Suite
+	if instance == null:
+		record.add_failure("the suite could not be instantiated")
+	else:
+		instance.bind_case(_tree, record, capture)
+		var limit_usec: int = maxi(1, instance.get_timeout_msec()) * 1000
+		var done: Array[bool] = [false]
+		var started_usec: int = Time.get_ticks_usec()
+		# Not awaited: the call returns at the first suspension of the test, or when it is over.
+		_drive_case(instance, method_name, done)
+		while not done[0] and Time.get_ticks_usec() - started_usec < limit_usec:
+			await _tree.process_frame
+		record.duration_usec = Time.get_ticks_usec() - started_usec
+		if not done[0]:
+			record.abandoned = true
+			record.add_failure("timed out: not finished after %d ms (limit %d ms)"
+					% [_to_msec(record.duration_usec), _to_msec(limit_usec)])
+		elif record.duration_usec > limit_usec:
+			record.add_failure("took %d ms, over its limit of %d ms"
+					% [_to_msec(record.duration_usec), _to_msec(limit_usec)])
+	for error: String in capture.drain_errors():
+		record.add_failure("the engine reported a %s" % error)
+	if record.failures.is_empty() and record.checks == 0 and not record.skipped:
+		record.add_failure("the test made no check")
+	record.closed = true
+	if record.failures.size() > 0:
+		_emit("TEST_FAIL %s -- %s" % [record.full_name(), record.failures[0]])
+		for index: int in range(1, record.failures.size()):
+			_emit("TEST_FAIL_MORE %s -- %s" % [record.full_name(), record.failures[index]])
+	elif record.skipped:
+		_emit("TEST_SKIP %s -- %s" % [record.full_name(), record.skip_reason])
+	return record
+
+
+## One test: set-up, the test method, tear-down. `Object.call` is used so that each of the three
+## may be a plain method or a coroutine.
+func _drive_case(instance: Suite, method_name: String, done: Array[bool]) -> void:
+	await instance.call(&"set_up")
+	await instance.call(StringName(method_name))
+	await instance.call(&"tear_down")
+	done[0] = true
+
+
+## An engine error that no test and no suite load caused still fails the run.
+func _collect_outside_errors(report: Report, where: String) -> void:
+	for error: String in capture.drain_errors():
+		report.run_problems.append("the engine reported a %s (outside a test, %s)" % [error, where])
+
+
+func _emit(line: String) -> void:
+	lines.append(line)
+	if not quiet:
+		print(line)
+
+
+func _to_msec(usec: int) -> int:
+	return int(float(usec) / 1000.0)

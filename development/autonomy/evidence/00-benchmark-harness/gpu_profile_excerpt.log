@@ -1,0 +1,59 @@
+# gpu_profile_excerpt.log - task 00-benchmark-harness, 2026-12-22
+#
+# One short run of the benchmark scene with the engine flag --gpu-profile (placed before the `--`).
+# The lines that begin with `#` are the worker's notes. Everything else is the complete output of the
+# command, unchanged. Exit status reported by the tool: 0.
+#
+# Command (run from the repository root):
+#
+#   tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --warmup=1 --duration=3 --label=gpu-profile
+#
+# What it shows: the flag prints one `GPU PROFILE` block about once per second (three blocks in a run of
+# 1 s warm-up and 3 s measurement). A block names the render passes that took more than 0.01 ms of GPU time,
+# averaged over the frames since the block before. The order of the first line differs between the blocks
+# as the engine printed them. No `--out` was given: this run is a profiling run, not a measurement, and it
+# wrote no result file (docs/BENCHMARKING.md section 10).
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+GPU PROFILE (total 0.975ms):
+	-Render Depth Pre-Pass: 0.10502108878409ms
+	-Resolve Depth Pre-Pass (MSAA): 0.04489640246721ms
+	-Setup Shadows: 0.01840842291834ms
+	-Render Directional/SpotLight Shadows: 0.01888983678586ms
+	-Prepare Depth for SSAO/SSIL: 0.01239227205273ms
+	-Process SSAO: 0.11531550378042ms
+	-Render Opaque Pass: 0.27473232077625ms
+	-Render 3D Transparent Pass: 0.01669372268009ms
+	-Resolve Color: 0.02987194834111ms
+	-Tonemap: 0.07452346208223ms
+	-Glow: 0.11362521574988ms
+	-Update GPUParticles: 0.03842959720853ms
+GPU PROFILE (total 0.994ms):
+	-Update GPUParticles: 0.03810294185366ms
+	-Render Depth Pre-Pass: 0.10719803401402ms
+	-Resolve Depth Pre-Pass (MSAA): 0.04452687785739ms
+	-Setup Shadows: 0.01827976675261ms
+	-Render Directional/SpotLight Shadows: 0.01885870099068ms
+	-Prepare Depth for SSAO/SSIL: 0.01219796282904ms
+	-Process SSAO: 0.11315718151274ms
+	-Render Opaque Pass: 0.27607050396147ms
+	-Render 3D Transparent Pass: 0.01844494115739ms
+	-Resolve Color: 0.0297262555077ms
+	-Tonemap: 0.072559209097ms
+	-Glow: 0.11226591609773ms
+GPU PROFILE (total 0.995ms):
+	-Update GPUParticles: 0.0382124004942ms
+	-Render Depth Pre-Pass: 0.10841970732718ms
+	-Resolve Depth Pre-Pass (MSAA): 0.04466226751154ms
+	-Setup Shadows: 0.01866212902647ms
+	-Render Directional/SpotLight Shadows: 0.02006675113331ms
+	-Prepare Depth for SSAO/SSIL: 0.01224550044898ms
+	-Process SSAO: 0.11387358000784ms
+	-Render Opaque Pass: 0.28125147964015ms
+	-Render 3D Transparent Pass: 0.01829697002064ms
+	-Resolve Color: 0.03048037904682ms
+	-Tonemap: 0.07240739302202ms
+	-Glow: 0.11370857701157ms
+BENCH_RESULT valid=true label=gpu-profile preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=1920x1080 frames=1974 mean_ms=1.52 median_ms=1.465 p95_ms=1.79 p99_ms=2.014 max_ms=16.024 low1_fps=264.86 hitch33=0 hitch50=0 cpu_ms=0.5224 gpu_ms=0.9381 draw_calls=309.0 primitives=57932.0 hash=d95c160cd165 out=-

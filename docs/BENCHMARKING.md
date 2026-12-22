@@ -1,0 +1,728 @@
+# Benchmarking
+
+_Written by task `00-benchmark-harness` on 2026-12-22. It is the repeatable procedure for performance evidence:
+what the benchmark harness is, how a run is started, what every number means and where results are kept._
+
+**Status.** The instrument exists and is tested. **No baseline has been measured with it yet**: tasks
+`00-renderer-selection` and `00-performance-baseline` take the measurements. Every number quoted in this document
+comes from smoke runs of the instrument on the editor build (debug) and is named as such; none of them says
+that the game meets a target.
+
+Short names: **MASTER** is `MASTER_PROMPT.md`; **01**, **05**, **09** and **13** are documents of
+`Fourward_Development_Pack_V5_3/`; **the plan** is `docs/plans/PHASE_00.md`; **TD-nnn** and **A-nnn** are
+entries of `docs/TECHNICAL_PLAN.md`; **D-nnn** is an entry of `development/autonomy/DECISIONS.md`; **the log** is
+`development/autonomy/evidence/00-benchmark-harness/COMMANDS.md`.
+
+## 1. Purpose
+
+Gate criterion of Phase 00 (05): "repeatable benchmark plan and profiling setup". 09 asks for a reproducible
+greybox corridor (track, facade, crowd, skyline, moving hazard, four placeholder racers, typical effects), for
+cold and warm runs reported apart, for a documented calculation of the 1 % lows and for a fixed list of
+metrics. The harness is that corridor together with the script that produces the metrics:
+
+- scene `res://scenes/benchmark/benchmark.tscn`, code in `scripts/benchmark/`, data in `resources/benchmark/`;
+- two tools in `scripts/benchmark/tools/` (comparison, index);
+- tests in `tests/benchmark/`, which run headless inside `tools/dev/run_tests`.
+
+The harness is an engineering instrument. It contains no production art, no UI and no gameplay system, and it
+changes nothing in `project.godot`.
+
+## 2. Arguments of the benchmark scene
+
+User arguments follow the `--` of the engine command line. The names are fixed (plan section 7.4): tasks
+`00-renderer-selection` and `00-performance-baseline` and the later phases rely on them.
+
+| Argument | Values | Default | Effect |
+|---|---|---|---|
+| `--preset=<name>` | Name of `[a-z0-9_]` whose file `res://resources/benchmark/preset_<name>.tres` exists. Shipped: `representative`, `heavy` | `representative` | Composition preset (section 7) |
+| `--layers=<csv>` | Subset of `track,facades,crowd,skyline,train,racers,fx`, each at most once | all seven | Only these layers are built. The base (sun, environment, camera) is always there |
+| `--density=<float>` | 0 to 64 | 1.0 | Multiplier on the scenery counts of the preset (facade fronts, overhead structures, banners, tree crowns, spectators, skyline towers), rounded to whole numbers. Nothing else is scaled |
+| `--quality=<high\|medium\|low>` | One of the three | `high` | Provisional quality profile, applied at run time (section 6) |
+| `--render-scale=<float>` | 0.25 to 2.0 | 1.0 | Sets `Viewport.scaling_3d_scale` of the root viewport. 2.0 renders four times the pixels: the GPU-load proxy |
+| `--seed=<int>` | Any integer | 20261222 | Seed of the composition |
+| `--warmup=<seconds>` | 0 to 3600 | 5 | Warm-up interval, reported apart (section 3.1) |
+| `--duration=<seconds>` | Above 0, at most 3600 | 20 | Measured interval |
+| `--run-kind=<cold\|warm>` | `cold` or `warm` | recorded as `unspecified` | A label. The harness clears no cache and cannot check the claim (section 5.3) |
+| `--label=<text>` | 1 to 64 characters of `[A-Za-z0-9._-]` | empty | Free label stored in the result |
+| `--out=<path>.json` | A path that ends with `.json` and has no `..` | none: no file | Result file. Missing folders are created |
+| `--capture=<path>.png` | A path that ends with `.png` and has no `..` | none: no capture | Picture of the root viewport at scenario time 6.0 s (section 3.1) |
+| `--raw-samples` | No value | off | Also stores the per-frame samples (section 4) |
+
+Number limits are inclusive. `--out` and `--capture` accept `res://`, `user://`, relative and absolute paths;
+a result stores a path outside `res://` without its folder (section 4).
+
+**What the scene does by itself.** It sets `Engine.max_fps = 0` and switches VSync off with
+`DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)`, builds the corridor, applies the quality
+profile and the render scale, measures, writes the JSON, prints one line and quits.
+
+**Output and exit code.**
+
+| Case | Printed | Exit code |
+|---|---|---|
+| The run finished | Exactly one line that starts with `BENCH_RESULT` | 0 |
+| The run finished but is no rendering measurement (headless, or the window drew nothing) | One `BENCH_RESULT valid=false reason="..."` line; every number is printed as `-` | 0 |
+| An argument is unknown, repeated, positional or has a refused value; the preset or profile is not a valid resource; the capture cannot be saved in a rendered run; the JSON cannot be written | One line `BENCH_ERROR <reason>` that names every problem found | 1 |
+
+A refused argument ends the run before anything is built, so a typing error cannot start a run with other
+conditions than the intended ones. The fields of the `BENCH_RESULT` line, in order: `valid`, (`reason`),
+`label`, `preset`, `layers`, `density`, `quality`, `render_scale`, `run_kind`, `renderer` (method/driver),
+`viewport`, `frames`, `mean_ms`, `median_ms`, `p95_ms`, `p99_ms`, `max_ms`, `low1_fps`, `hitch33`, `hitch50`,
+`cpu_ms`, `gpu_ms`, `draw_calls`, `primitives`, `hash` (first 12 characters), `out`. Example (the log,
+section 8):
+
+```
+BENCH_RESULT valid=true label=smoke preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14184 mean_ms=1.4101 median_ms=1.377 p95_ms=1.702 p99_ms=1.993 max_ms=3.232 low1_fps=436.27 hitch33=0 hitch50=0 cpu_ms=0.4819 gpu_ms=0.8089 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json
+```
+
+## 3. Formulas
+
+The definitions are those of plan section 7.4. The code is `scripts/benchmark/bench_stats.gd` (pure functions)
+and `scripts/benchmark/bench_recorder.gd` (sampling).
+
+### 3.1 Phases of a run
+
+| Phase | Begins | What is recorded |
+|---|---|---|
+| Start-up | Engine start | `startup.time_to_scene_ready_ms`: `Time.get_ticks_msec()` when the scene is ready (time since the engine started). `startup.composition_build_ms`: the time to build the corridor. The pipeline counters are read once |
+| First frame | First process callback; the scenario stands at time 0 | `startup.first_frame_at_ms` and `startup.first_frame_ms`: the time from the first process callback to the second. It belongs to no interval |
+| Warm-up | Second process callback. **The scenario clock starts here** | `startup.warmup_frames`, `startup.worst_warmup_frame_ms`, `startup.pipeline_compilations_during_warmup`. No frame of the warm-up enters a statistic |
+| Measured interval | First frame at which the warm-up time has passed | One frame-time sample and one render CPU and GPU sample per process frame; one snapshot of the monitors every 0.25 s and one at the end |
+| Capture | After the measured interval, only with `--capture` | The scenario is set to scenario time 6.0 s and held, three frames are drawn, the root viewport is saved as PNG |
+| End | | JSON written, `BENCH_RESULT` printed, exit |
+
+Consequences that matter when numbers are read:
+
+- A long first frame (compiling what the first view needs) does not shorten the warm-up: the warm-up has its
+  full length after it. With `--warmup=0` the measurement starts directly after the first frame.
+- The measured interval ends with the first frame at or after the duration, so `measured.seconds` is slightly
+  above the duration (20.000239 s in the smoke run).
+- The scenario time is the time since the first frame ended. Camera, racers and train are pure functions of it
+  (section 7), so every run covers the same path in the same time whatever its frame rate. A 5 s warm-up and
+  20 s measured cover 90 m to 450 m of travel at 18 m/s.
+- The capture is taken after the measurement and never disturbs it. It shows the same scenario moment in every
+  run.
+
+### 3.2 Statistics
+
+A frame time is the difference of `Time.get_ticks_usec()` between two consecutive process callbacks inside the
+measured interval, in whole microseconds. `N` is the number of samples, `sorted` the samples in ascending
+order (index from 0). Results are stored in milliseconds, rounded to 0.0001 ms (FPS values to 0.01).
+
+| Statistic | Formula | Stored as |
+|---|---|---|
+| Mean | sum of the samples / `N` | `frame_time_ms.mean` |
+| Percentile `p` (nearest rank) | `sorted[ceil(p * N) - 1]` | `frame_time_ms.median` (p = 0.50), `.p95`, `.p99` |
+| Maximum, minimum | `sorted[N - 1]`, `sorted[0]` | `frame_time_ms.max`, `.min` |
+| Mean FPS | 1000 / mean in ms | `frame_time_ms.mean_fps` |
+| **1 % low FPS** | 1000 / (mean of the slowest `ceil(0.01 * N)` frame times in ms) | `frame_time_ms.one_percent_low_fps`; the number of frames used is `.one_percent_low_samples` |
+| Hitches | Number of frames **strictly above** 33 ms, and strictly above 50 ms | `frame_time_ms.hitches_over_33_ms`, `.hitches_over_50_ms` |
+| Histogram | `counts[i]` = frames that are at most `upper_bounds_ms[i]` long and longer than the bound before; one more count holds the rest | `frame_time_histogram` |
+
+- The rank is computed with whole numbers (`(per_mille * N + 999) div 1000`, limited to 1..N), so that no
+  rounding of `p * N` can move it by one. A percentile is always a measured sample; nothing is interpolated.
+- The 1 % low is reported beside p99, never instead of it. It is a mean of the worst frames, so it is always at
+  or below the FPS that p99 alone would give.
+- The histogram bounds are 0.5, 1, 2, 4, 6, 8.333, 11.111, 16.667, 25, 33, 50 and 100 ms (inclusive upper
+  bounds), which gives 13 counts whose sum is `N`. The last three counts together are the hitches over 33 ms,
+  the last two those over 50 ms. 8.333 ms and 16.667 ms are the frame budgets of 120 and 60 FPS (09).
+- Without a sample every statistic is `null`, never 0.
+- Every other series (render CPU and GPU time per frame, and each monitor per snapshot) is summarised as
+  `samples`, `mean`, `median` (nearest rank), `p95`, `max` and `min`.
+
+Worked example. Ten frames of 4, 4, 4, 4, 5, 5, 5, 6, 8 and 40 ms: mean 85 / 10 = 8.5 ms; mean FPS 117.65;
+median `sorted[ceil(5) - 1]` = `sorted[4]` = 5 ms; p95 `sorted[ceil(9.5) - 1]` = `sorted[9]` = 40 ms; p99
+`sorted[ceil(9.9) - 1]` = `sorted[9]` = 40 ms; maximum 40 ms; the slowest `ceil(0.1)` = 1 frame has 40 ms, so
+the 1 % low is 1000 / 40 = 25 FPS; one hitch over 33 ms, none over 50 ms; histogram: 4 frames up to 4 ms, 4 up
+to 6 ms, 1 up to 8.333 ms, 1 up to 50 ms. The unit tests hold larger hand-computed fixtures (section 8), and
+`evidence_check.gd` of this task recomputes the statistics of one real run from its raw samples.
+
+### 3.3 Metric-to-API table
+
+"Frame" means: sampled in every process frame of the measured interval. "Snapshot" means: read with
+`Performance.get_monitor` in the first frame after each 0.25 s of the measured interval and once at its end (81
+snapshots in 20 s), so that reading the monitors costs the same at every frame rate. Each engine API below is
+listed in `development/autonomy/evidence/00-benchmark-harness/api_checks.md` with the file of the engine
+reference in which it was found.
+
+| Metric (09) | Path in the result | Engine API | Sampling |
+|---|---|---|---|
+| Frame time: mean, median, p95, p99, max, 1 % low, hitches, histogram | `frame_time_ms.*`, `frame_time_histogram` | `Time.get_ticks_usec()`, difference between consecutive process frames | Frame |
+| Render CPU ms | `render_cpu_ms.*` | `RenderingServer.viewport_get_measured_render_time_cpu(viewport)` + `RenderingServer.get_frame_setup_time_cpu()` for the root viewport, after `RenderingServer.viewport_set_measure_render_time(viewport, true)` | Frame |
+| Render GPU ms | `render_gpu_ms.*` | `RenderingServer.viewport_get_measured_render_time_gpu(viewport)` | Frame |
+| Physics time | `physics.time_ms.*` | `Performance.TIME_PHYSICS_PROCESS` (seconds, stored in ms). **A maximum over the last second**, not a time per tick | Snapshot |
+| Physics ticks | `physics.ticks`, `physics.ticks_per_second` | `Engine.get_physics_frames()` (difference over the interval), `Engine.physics_ticks_per_second` | Start and end |
+| Process time monitor | `process_time_monitor_ms.*` | `Performance.TIME_PROCESS`. **A maximum over the last second; it is not a frame time** and is never used as one | Snapshot |
+| Draw calls | `render_counts.draw_calls.*` | `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` | Snapshot |
+| Primitives | `render_counts.primitives.*` | `Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME` | Snapshot |
+| Objects in frame | `render_counts.objects.*` | `Performance.RENDER_TOTAL_OBJECTS_IN_FRAME` | Snapshot |
+| Node count | `nodes.count.*`, `nodes.objects.*` | `Performance.OBJECT_NODE_COUNT`, `Performance.OBJECT_COUNT` | Snapshot |
+| Colliders | `colliders.collision_shapes`, `colliders.physics_bodies` | Counted in the built tree: nodes of class `CollisionShape3D` and `CollisionObject3D` | Once |
+| Physics-object counts | `physics.active_objects.*`, `physics.collision_pairs.*`, `physics.islands.*`; maxima repeated as `colliders.active_objects_max`, `colliders.collision_pairs_max` | `Performance.PHYSICS_3D_ACTIVE_OBJECTS`, `PHYSICS_3D_COLLISION_PAIRS`, `PHYSICS_3D_ISLAND_COUNT` | Snapshot |
+| Static memory | `memory.static_bytes.*`, `memory.static_peak_bytes` | `Performance.MEMORY_STATIC`; `OS.get_static_memory_peak_usage()` | Snapshot; end |
+| Video memory | `memory.video_bytes.*` | `Performance.RENDER_VIDEO_MEM_USED` | Snapshot |
+| Texture memory | `memory.texture_bytes.*` | `Performance.RENDER_TEXTURE_MEM_USED` | Snapshot |
+| Buffer memory | `memory.buffer_bytes.*` | `Performance.RENDER_BUFFER_MEM_USED` | Snapshot |
+| Pipeline compilations | `pipeline_compilations.during_warmup`, `.during_measurement`, `.total_at_end`, each with `canvas`, `mesh`, `surface`, `draw`, `specialization`, `total` | `Performance.PIPELINE_COMPILATIONS_CANVAS`, `_MESH`, `_SURFACE`, `_DRAW`, `_SPECIALIZATION`; differences of the counters | Scene ready, measure start, measure end |
+| Frames drawn | `measured.frames_drawn`, `measured.frames_without_draw` | `Engine.get_frames_drawn()` (difference); `DisplayServer.window_can_draw()` | Start and end; frame |
+| Start-up record | `startup.*` | `Time.get_ticks_msec()`, `Time.get_ticks_usec()`, the pipeline counters | Section 3.1 |
+| Composition record | `composition.*` | Counted by the harness (section 7); hash with `String.sha256_text()` | Once |
+| CPU name and cores | `context.cpu_name`, `context.cpu_logical_cores` | `OS.get_processor_name()`, `OS.get_processor_count()` | Once |
+| RAM | `context.ram_bytes` | `OS.get_memory_info()`, key `physical` | Once |
+| OS version | `context.os_name`, `context.os_version` | `OS.get_name()`, `OS.get_version()` | Once |
+| GPU name, driver version | `context.gpu_name`, `.gpu_vendor`, `.gpu_api_version`, `.gpu_driver_name`, `.gpu_driver_version` | `RenderingServer.get_video_adapter_name()`, `get_video_adapter_vendor()`, `get_video_adapter_api_version()`; `OS.get_video_adapter_driver_info()` | Once |
+| Engine version, build type | `context.engine_version`, `.engine_build_type`, `.is_debug_build`, `.is_editor_build` | `Engine.get_version_info()`, `OS.is_debug_build()`, `OS.has_feature("editor")` | Once |
+| Rendering method and driver | `context.rendering_method`, `.rendering_driver` | `RenderingServer.get_current_rendering_method()`, `get_current_rendering_driver_name()` | Once |
+| Window and root viewport size | `context.window_size`, `.window_mode`, `.root_viewport_size`, `.render_3d_size`, `.screen_size`, `.display_server` | `DisplayServer.window_get_size()`, `window_get_mode()`, `Window.size` of the root, `DisplayServer.screen_get_size()`, `DisplayServer.get_name()` | Once |
+| Screen refresh rate | `context.screen_refresh_hz` | `DisplayServer.screen_get_refresh_rate()` | Once |
+| VSync mode, frame cap | `context.vsync_mode`, `context.max_fps` | `DisplayServer.window_get_vsync_mode()`, `Engine.max_fps` | Once, after the run |
+| Window focus | `context.window_focus.at_measure_start`, `.at_measure_end`, `.unfocused_snapshots` | `DisplayServer.window_is_focused()` | Start, end, snapshot |
+| Quality settings, render scale | `context.quality.*`, `context.render_scale.requested`, `.applied` | Section 6; `Viewport.scaling_3d_scale` | Once |
+| Preset, layers, density, seed, run kind, label, user arguments | `context.preset`, `.layers`, `.density`, `.seed`, `.run_kind`, `.label`, `.user_args` | The arguments of section 2 | Once |
+| Network rates | `network.status` = `not applicable in Phase 00`; `network.send_rate_bytes_per_second` and `.receive_rate_bytes_per_second` are present and `null` | None: there is no networking yet | |
+
+Render CPU time and render GPU time overlap in wall-clock time. **They are never added**, to each other or to
+the frame time (09: "CPU/GPU can overlap; do not sum their times as if serial"). The harness treats the three
+render-time values as milliseconds (plan section 7.4); section 11 states what was and was not confirmed.
+
+### 3.4 Validity
+
+Every result carries `valid_render_measurement` and `invalid_reasons`. A run is **not** a rendering measurement
+if any of these holds, and the reason is stored as text:
+
+| Reason stored | When |
+|---|---|
+| `headless display server: nothing is rendered` | `DisplayServer.get_name() == "headless"` (a run under `--headless`) |
+| `no frame was measured` | The measured interval holds no frame |
+| `the window could not draw in <k> of <N> measured frames` | `DisplayServer.window_can_draw()` was false in a measured frame (a locked desktop, a minimised window) |
+| `the engine drew no frame in the measured interval` | `Engine.get_frames_drawn()` did not advance |
+| `no draw call was recorded: the window drew nothing` | The draw-call monitor never rose above 0 |
+
+An invalid result is still written, so that no run disappears, but its `BENCH_RESULT` line shows no number, the
+index lists it as **INVALID** without numbers and never aggregates it, the comparison of two results refuses it
+(exit code 2), and against a budget every limit counts as a breach (exit code 1). A headless run still reports
+the renderer `forward_plus/d3d12` and a 64x64 root viewport, which is why validity asks the display server.
+
+The viewport size, the window focus, the rendering method and the VSync mode are **recorded, not judged** by
+the harness: whether a run counts for a comparison (intended renderer and driver, 1920x1080 root viewport,
+VSync off, no frame cap) is decided by the rule of TD-017 item 3 from those recorded values.
+
+Rendered runs need an unlocked desktop. If no window can open, the task that needs the run reports a blocker of
+kind hardware; headless numbers are never reported in its place.
+
+## 4. Result file
+
+JSON, schema `fourward.benchmark.result/1`, one object per run. Values are addressed by dotted paths such as
+`frame_time_ms.p99`. `BenchResult.REQUIRED` (in `scripts/benchmark/bench_result.gd`) lists the 123 paths that
+every result holds with a value that is not `null`; `BenchResult.problems_of` reports what a file lacks.
+
+| Top-level key | Content |
+|---|---|
+| `schema`, `valid_render_measurement`, `invalid_reasons` | Section 3.4 |
+| `run` | `started_utc`, `scenario` (`greybox_corridor`), `scene`, `warmup_seconds`, `duration_seconds`, `out`, `capture` (`requested`, `path`, `scenario_seconds`, `saved`, `size`) |
+| `measured` | `seconds`, `frames`, `frames_drawn`, `frames_without_draw`, `snapshots`, `snapshot_interval_seconds` |
+| `frame_time_ms`, `frame_time_histogram` | Section 3.2 |
+| `render_cpu_ms`, `render_gpu_ms` | Summary of the per-frame samples, each with its `definition` |
+| `physics`, `process_time_monitor_ms` | Monitors, each with a note that they are per-second maxima |
+| `render_counts`, `nodes`, `memory`, `pipeline_compilations`, `colliders` | Section 3.3 |
+| `startup` | Section 3.1 |
+| `composition` | `hash`, `seed`, `density`, `layers`, `preset` (every count of the preset), `instances_per_layer`, `layer_hashes`, `tiers`, `corridor`, and the census: `nodes`, `mesh_instances`, `multimeshes`, `multimesh_instances`, `mesh_surfaces`, `distinct_meshes`, `distinct_materials`, `lights`, `shadow_casting_lights`, `particle_emitters`, `particle_count`, `collision_shapes`, `physics_bodies` |
+| `context` | Section 3.3 |
+| `network` | Present as not applicable |
+| `raw_samples` | Only with `--raw-samples`: `frame_time_usec`, `render_cpu_ms`, `render_gpu_ms`, one value per measured frame |
+
+- **Size.** A result is about 9 KB: statistics and a coarse histogram. With `--raw-samples` it grows with the
+  number of frames (51 KB for 1525 frames, which is roughly 28 bytes per frame), so raw samples are for short
+  diagnostic runs.
+- **No personal data.** The harness reads no user name, no machine name, no unique id and no environment
+  variable, and it reads nothing outside the project. A result holds hardware and software names only (CPU,
+  GPU, OS version, driver version, engine version).
+- **No path outside `res://`.** A `--out` or `--capture` path that does not begin with `res://` is stored as
+  `<outside-res>/<file name>`, in the file and in the printed line. Tests check both rules
+  (`tests/benchmark/test_bench_result.gd`, `test_bench_args.gd`).
+- The composition hash is a SHA-256 over the hashes of the layers; each layer hash covers every placed
+  instance (kind, transform, colour). Two results with the same hash were built from the same corridor.
+
+## 5. Procedure
+
+### 5.1 Conditions
+
+- Root viewport exactly 1920x1080 (`--resolution 1920x1080`; checked from `context.root_viewport_size`),
+  windowed, VSync off (`--disable-vsync`; the scene also switches it off itself), `Engine.max_fps = 0`.
+  **Uncapped runs with VSync off are for comparison only (09); they are not shipping settings.**
+- The desktop is unlocked, the benchmark window is visible and has the focus, and nothing else that loads the
+  machine runs beside it. Runs are started one after the other, never in parallel. Each run is a new process.
+- The seed is the same within a comparison (the default, unless the comparison is about the seed).
+- Standard run: `--warmup=5 --duration=20`.
+- Every run writes its result with `--out`; a run without a result file is no evidence.
+
+### 5.2 The canonical command for each renderer candidate
+
+`<args>` stands for the arguments of section 2, for example
+`--preset=representative --quality=high --run-kind=warm --label=<text> --out=res://development/autonomy/evidence/<task-id>/bench/<file>.json`.
+
+| Candidate | Command |
+|---|---|
+| Forward+ on D3D12 (the project configuration) | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>` |
+| Mobile on D3D12 | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --rendering-method mobile -- <args>` |
+| Forward+ on Vulkan | `tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>` |
+| Compatibility on OpenGL | `tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>` |
+
+`tools/dev/capture` always selects the D3D12 driver, which is why the two candidates on another driver are
+started with `tools/dev/godot`. The result records what actually ran (`context.rendering_method`,
+`context.rendering_driver`); the banner line of the engine names it as well. All four forms were started once
+by this task and wrote complete results (the log, sections 8 and 13). The acceptance run of the harness is the
+first form with
+`--preset=representative --run-kind=warm --label=smoke --out=<...>/smoke_representative.json --capture=<...>/smoke_representative.png`.
+
+### 5.3 Cold runs
+
+A cold run is a run whose shaders and pipelines are not cached. It is started with the engine flag
+`--clear-shader-cache` **before the `--`**, and labelled with `--run-kind=cold`:
+
+```
+tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run-kind=cold <other args>
+```
+
+- What a cold run shows: `startup.time_to_scene_ready_ms`, `startup.first_frame_ms`,
+  `startup.worst_warmup_frame_ms`, `pipeline_compilations.during_warmup`, and any hitch or pipeline compilation
+  inside the measured interval. In the smoke runs the scene was ready after 2957 ms in the one run with the
+  flag (heavy preset) against 868 to 883 ms in runs without it (representative preset); the two differ in more
+  than the flag, so this shows the direction only.
+- A cold run is reported separately. It is never aggregated with the warm runs: the index tool aggregates only
+  runs labelled `warm`.
+- Where a configuration needs a cold run (plan section 7.4: each renderer candidate under each condition, and
+  each quality profile on the representative preset), it is made **first**, because it fills the cache again;
+  the warm repeats follow.
+- **Stated limit.** The flag clears the shader cache of the engine. The GPU driver keeps a cache of its own
+  outside the repository, and a worker cannot clear it. A "cold" run is therefore cold for the engine cache
+  only. The difference showed once: the first start ever of Vulkan and of OpenGL on this machine had first
+  frames of 2.6 s and 2.9 s; later starts of the same commands had 43 ms and 60 ms. Whether the flag has an
+  effect on the OpenGL driver was not examined.
+- `--run-kind` is a label. The harness cannot verify that a run was cold; the command in the log is the proof.
+
+### 5.4 Warm repeats
+
+Every reported configuration has **at least three warm runs**: the same command three times, one after the
+other, with `--run-kind=warm` and three different `--out` files (`<name>_warm_1.json` to `<name>_warm_3.json`).
+A warm run follows at least one earlier run of the same configuration, so the engine cache is filled. Sweep
+points (layers, density, render scale) need warm runs only. A run that fails or is invalid is repeated, and its
+file and output are kept.
+
+### 5.5 Aggregation rule
+
+- A **configuration** is one machine and engine build (CPU, cores, RAM, OS and version, GPU, driver version,
+  engine version, build type), rendering method and driver, root viewport size, preset, layers, density,
+  quality profile, render scale, seed, composition hash, warm-up seconds and measured seconds. Runs that differ
+  in any of these are never aggregated together.
+- Tables show, per configuration, the **median of the valid warm runs with the min–max spread**, written
+  `median (min–max)`. The median is taken by nearest rank on the sorted run values (`sorted[ceil(0.5 * N) - 1]`:
+  the middle run of three, the second lowest of four), separately for each column, so it is always a measured
+  value.
+- A configuration with fewer than three valid warm runs is marked `needs 3` and is not a reported
+  configuration.
+- Cold runs, runs without a run kind and invalid runs are listed and never aggregated.
+- No run is dropped as an outlier. Every raw result file is kept, including outliers and failures; a run that
+  is excluded from a table is named with its reason.
+- Differences between configurations are judged in milliseconds against the 8.33 ms frame budget of 09, not in
+  percent of sub-millisecond frame times (TD-017 item 5).
+
+The index tool (section 9) applies this rule; nobody aggregates by hand.
+
+### 5.6 Result storage convention
+
+- Each task keeps its runs in `development/autonomy/evidence/<task-id>/bench/`: one JSON per run, the optional
+  PNG beside it with the same base name, and `INDEX.md`, written by the index tool after the last run.
+- File names say what was run, in `snake_case`: `<renderer>_<preset>_<quality>_<condition>_<kind>_<n>.json`
+  is the recommended pattern; the label repeats it with hyphens. The index does not depend on names: it reads
+  the conditions from the files.
+- Result files are small text files and are committed. Nothing is overwritten to improve a number: a repeat
+  gets a new file name.
+- The exact command of every run, its output line and its exit status go into the task's `COMMANDS.md`.
+- Measured budgets are written as budget files of the format of section 9 and into
+  `docs/PERFORMANCE_BUDGETS.md`; reports go into `docs/PERFORMANCE_REPORT.md` (task
+  `00-performance-baseline`). Results of exported builds are kept as section 12 describes.
+
+## 6. Quality profiles (provisional)
+
+Three profiles exist as data: `resources/benchmark/quality_high.tres`, `quality_medium.tres` and
+`quality_low.tres` (class `BenchQualityProfile`). **They are provisional**: placeholders chosen before any
+measurement, so that the instrument can compare settings. They are not the graphics presets of the game; task
+`00-performance-baseline` measures them (TD-011 item 4). Each result records `"provisional": true`.
+
+A profile changes **exactly** the fourteen settings below, at run time, and nothing else: no project setting
+is written, and no profile can reach collision, timing or any simulation value. A test pins the list
+(`test_a_quality_profile_changes_exactly_the_listed_settings`).
+
+### 6.1 Values
+
+| Setting | Where it is set | high | medium | low |
+|---|---|---|---|---|
+| `msaa_3d` | Root viewport (`Viewport.msaa_3d`) | 2 (4x) | 1 (2x) | 0 (off) |
+| `screen_space_aa` | Root viewport (`Viewport.screen_space_aa`) | 0 (off) | 0 (off) | 1 (FXAA) |
+| `use_taa` | Root viewport (`Viewport.use_taa`) | false | false | false |
+| `use_debanding` | Root viewport (`Viewport.use_debanding`) | true | true | false |
+| `ssao_enabled` | Environment | true | false | false |
+| `ssil_enabled` | Environment | false | false | false |
+| `sdfgi_enabled` | Environment | false | false | false |
+| `glow_enabled` | Environment | true | true | false |
+| `volumetric_fog_enabled` | Environment | false | false | false |
+| `shadow_enabled` | The sun (`Light3D.shadow_enabled`) | true | true | true |
+| `shadow_mode` | The sun (`DirectionalLight3D.directional_shadow_mode`) | 2 (four splits) | 1 (two splits) | 0 (orthogonal) |
+| `shadow_max_distance` | The sun (`DirectionalLight3D.directional_shadow_max_distance`) | 150 m | 100 m | 60 m |
+| `shadow_atlas_size` | `RenderingServer.directional_shadow_atlas_set_size` | 4096 | 2048 | 1024 |
+| `shadow_filter_quality` | `RenderingServer.directional_soft_shadow_filter_set_quality` | 3 | 2 | 0 (hard) |
+
+The directional shadow stays on in every profile: 09 asks that shadows and contact cues survive low settings.
+Real-time global illumination, volumetric fog and temporal anti-aliasing are off in every profile; 09 treats
+them as optional and to be profiled before use. The render scale is a separate argument and no part of a
+profile.
+
+### 6.2 What a rendering method lacks
+
+Some settings do not exist on every rendering method. The engine prints a warning when one is switched on
+there, **and the object still reads back the value that was asked for**, so a read-back cannot show what a run
+really had. The harness therefore holds a table of what each method lacks, leaves such a setting off and names
+it in `context.quality.not_available`; the recorded value is `false` or 0. The record says what the run had,
+not what the profile asked for.
+
+| Rendering method | Settings of a profile that it lacks |
+|---|---|
+| `forward_plus` | None |
+| `mobile` | `use_taa`, `ssao_enabled`, `ssil_enabled`, `sdfgi_enabled`, `volumetric_fog_enabled` |
+| `gl_compatibility` | `screen_space_aa`, `use_taa`, `ssil_enabled`, `sdfgi_enabled`, `volumetric_fog_enabled` |
+
+Source: three probe runs on the pinned engine (`quality_probe.gd` in the evidence folder of this task; the
+log, section 6), which switched each setting on and collected the engine warnings. Consequences: the `high`
+profile runs **without SSAO on Mobile** (seen in the smoke run: `not_available` holds `ssao_enabled`), and by
+the same table the `low` profile runs without FXAA on Compatibility (no such run was made yet). A comparison
+between rendering methods at "the same" profile is therefore a comparison of different work wherever
+`not_available` is not empty, and its report must say so. A setting that a renderer ignores without a message
+cannot be seen from a script.
+
+## 7. The greybox corridor
+
+Built by `BenchCorridor` (static layers) and `BenchActors` (everything that moves) from a preset, the layer
+list, the density and the seed. Primitive meshes (box, capsule, cylinder, sphere, quad and plane) in flat
+colours: no texture, no imported model, no production art, no UI, no gameplay.
+
+| Layer | Tier (09) | What it builds | Per block of 160 m with the defaults |
+|---|---|---|---|
+| `track` | A | Five lanes 2.2 m wide on a slab, six lane lines, barriers on both sides in segments of 20 m, one barrier obstacle, one ramp and one token; **static collision**: box shapes on one `StaticBody3D` per block | 27 instances, 19 box colliders |
+| `facades` | B | Shallow building shells (4 m deep) on both sides with window bands and roof trims, overhead structures across the track, banners, trees. Shared materials, no collision, no script | 104 instances |
+| `crowd` | B | Spectator stands with a crowd of instanced low-poly figures: **MultiMesh chunks of 20 m** along each stand, so that each chunk is culled alone. No physics, no script per spectator | 31 instances |
+| `skyline` | C | Distant silhouettes in two depth layers, one MultiMesh per block and depth layer; unshaded boxes without shadows; the fog of the environment gives the atmospheric perspective | 12 instances |
+| `train` | A | One train of three cars beside the track with a collision body (`AnimatableBody3D`), moved by time | 7 instances in all |
+| `racers` | A | Four capsule racers in the athlete colours `#EF4444`, `#A855F7`, `#FACC15`, `#38BDF8`, each with a capsule collision body, moved by time. No input, no rules | 4 in all |
+| `fx` | A (cosmetic, capped) | Per racer one trail and one spark emitter, and one emitter of ground streaks (`GPUParticles3D`) | 9 emitters, 352 particles (cap 512) |
+
+Base of every run, whatever the layers: one directional light with shadows, a `WorldEnvironment` (procedural
+sky, filmic tone mapping, fog of density 0.0015) and the follow camera.
+
+**Camera.** It follows the centre of the middle lane like the game camera of MASTER section 6 (7 to 9 m behind,
+4 to 5 m above, vertical FOV 60 to 65 degrees, pitched 15 to 22 degrees down): 8 m behind and 4.5 m above the
+reference point, pitched 18 degrees down, vertical FOV 62 degrees, far plane 600 m.
+
+**Motion.** The reference point moves along the corridor at 18 m/s, the supported speed cap of 01, as a pure
+function of the scenario time. The racers hold lanes 2, 0, 3 and 4 at 0, 7, 14 and 24 m ahead of it with a
+slow sway; the train runs at 12 m/s against the direction of travel from 240 m ahead to 120 m behind and then
+starts again (period 12 s). Nothing moves by frame count, so a slow machine and a fast one show the same
+moments.
+
+**Length.** The corridor is a row of blocks. Block `b` has the content of block `b mod 3`, so the corridor
+repeats every 480 m; eight blocks are built (one behind the camera, three of the loop and enough ahead to fill
+the 600 m far plane), and the reference point wraps from 480 m to 0 without a visible change. **Any duration is
+valid.** All eight blocks stay loaded for the whole run.
+
+**Presets.** A preset (`BenchPreset`, `resources/benchmark/preset_<name>.tres`) gives counts "per view". One
+view is mapped to one block of 160 m; that mapping is a decision of this harness, because the estimate gives no
+scale in metres.
+
+| Count per view | `representative` | `heavy` | Read from the art (`docs/ART_ASSET_PLAN.md` sections 13.1 and 13.4) |
+|---|---|---|---|
+| Facade fronts per side | 8 | 16 | "about 6 to 8" |
+| Overhead structures | 2 | 4 | one bridge and one smaller banner bridge |
+| Banner and flag surfaces | 6 | 12 | "about 4 to 6" |
+| Tree crowns | 10 | 20 | "about 8 to 10" |
+| Spectators | 25 | 50 | "about 15 to 25", in 2 groups |
+| Skyline towers | 12 | 24 | "about 10 to 12", in 2 depth layers |
+| Barrier obstacle, ramp, token | 1, 1, 1 | 1, 1, 1 | one of each |
+| Train cars | 3 | 3 | "2 to 3 cars in view" |
+| Racers | 4 | 4 | four |
+
+`representative` is the composition that section 13.4 of that document proposes: the upper end of each range
+of the live-race picture. `heavy` doubles the six scenery counts and nothing else; `--density` multiplies the
+same six counts. The art plan names denser moments (about 3 times the crowd at the start grid, about 5 times in
+the elevated view): the density sweep of task `00-performance-baseline` reaches them. The estimate was read by
+eye from concept art and undercounts a finished district: it is not a measurement and not a budget.
+
+**Determinism.** Each layer and each block content draws from its own seeded random stream, so the same seed,
+preset, layers and density give the same corridor, and switching a layer off never changes another layer. The
+composition hash and the counts prove it per run: the default run has the hash `d95c160cd165...`, 1223 nodes,
+947 mesh instances, 48 MultiMeshes with 456 instances, 1004 mesh surfaces, 7 distinct meshes, 38 distinct
+materials, 1 light that casts shadows, 9 emitters with 352 particles, 159 collision shapes and 13 physics
+bodies. Three smoke runs with the same seed gave the same hash and identical composition records; a unit test
+shows that another seed changes the hash and not the counts.
+
+## 8. Tests
+
+`tests/benchmark/` holds 68 tests in five suites. They run headless inside `tools/dev/run_tests` (through
+`tests/run_all.gd`), build the corridor without rendering and step the run with clock values of their own
+(`step_frame(now_usec)`), so no test waits for a benchmark duration. A filter selects them:
+`tools/dev/run_tests -- --filter=tests/benchmark`.
+
+| Suite | Tests | Covers |
+|---|---|---|
+| `test_bench_stats.gd` | 13 | The formulas of section 3.2 against hand-computed fixtures (20 and 200 samples), nearest rank, the rounded-up 1 % sample count, strict hitch limits, the histogram, empty and single-sample input, the median of runs |
+| `test_bench_args.gd` | 10 | Defaults, every argument of the interface, inclusive limits, each refused form with its reason, output paths |
+| `test_bench_corridor.gd` | 17 | Determinism (same seed and preset: same hash and counts; another seed: another hash), layer toggles, presets, density, track geometry and collision, tiers without collision or script, MultiMesh chunks, camera, motion by time, the loop, racers, particle cap, quality profiles |
+| `test_bench_result.gd` | 16 | A stepped run gives a complete result (the JSON schema), the warm-up rules of section 3.1, the headless validity flag, network rates as not applicable, no path outside the project, no identity read, the JSON round trip, the headline line |
+| `test_bench_tools.gd` | 12 | Deltas and named condition differences, budget checks, the shipped budget against 09, the exit codes of both tools, the index (every file listed, only valid warm runs aggregated, invalid runs without numbers), the conventions of the two tool scripts |
+
+## 9. Tools and the budget file
+
+Both tools are `SceneTree` scripts in `scripts/benchmark/tools/` and are run with the editor binary, headless.
+They read and print; all logic is in `BenchCompare` and `BenchIndex`, which the tests call directly. Run
+`tools/dev/import` first on a fresh checkout (the tools find their classes through the class cache). TD-025
+records why these two scripts may extend `SceneTree`.
+
+**Comparison of two results** (a table of deltas, `b` minus `a`, in absolute numbers and in percent):
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=<result.json> --b=<result.json>
+```
+
+It prints `BENCH_COMPARE`, one line per run, every **condition that differs** between the two (machine, driver
+version, engine, build type, renderer, viewport, VSync, frame cap, quality, render scale, preset, layers,
+density, seed, composition hash, run kind, warm-up and measured seconds), a table of 31 metrics and
+`BENCH_COMPARE_OK`. A delta means little where a condition differs, so the differences are named before the
+table. The tool compares two single runs; a statement about configurations uses the medians of the index.
+
+**One result against a budget file:**
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<result.json> --budget=<budget.json>
+```
+
+It prints `BENCH_BUDGET`, a table with limit, value, headroom and status per limit, and `BENCH_BUDGET_OK` or
+`BENCH_BUDGET_BREACH`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Compared; or every limit of the budget holds |
+| 1 | **Budget breach**: a value is outside its limit, a metric is missing, or the result is no valid rendering measurement |
+| 2 | Wrong arguments, an unreadable file, a budget file with a wrong format, or a comparison with a result that is no valid rendering measurement (`BENCH_COMPARE_ERROR`) |
+
+**Budget file** (machine-readable, JSON, schema `fourward.benchmark.budget/1`):
+
+```json
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "<what the budget is>",
+	"provisional": true,
+	"source": "<where the limits come from>",
+	"limits": [
+		{"metric": "frame_time_ms.p99", "max": 8.33},
+		{"metric": "frame_time_ms.one_percent_low_fps", "min": 90}
+	]
+}
+```
+
+Each limit names a dotted path of the result and a `max` or a `min`. A value equal to its limit is inside the
+budget. Shipped: `resources/benchmark/budget_09_reference_targets.json`, the two frame-time targets of 09 for
+the reference PC copied unmodified (mean FPS at least 120, 1 % low at least 90 FPS). They are the targets of
+09, not measured scene budgets: task `00-performance-baseline` writes the measured budgets as a file of this
+format. The tool does not check that a result fits the conditions of a budget (machine, viewport, preset); it
+prints them. A greybox corridor that passes says nothing about the finished game. No budget is relaxed to pass
+a gate (09 step 4).
+
+**Index of a folder of results:**
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=<folder> [--out=<path>.md]
+```
+
+It writes `INDEX.md` into the folder (or the file named by `--out`) and prints
+`BENCH_INDEX_OK files=<n> valid=<n> invalid=<n> unreadable=<n> warm_configurations=<n> out=<path>`; exit code 2
+with `BENCH_INDEX_ERROR` for wrong arguments, a missing folder, a folder without result files or an index that
+cannot be written. The index holds the machines and engine builds found, one row for **every** `*.json` file
+(file, label, start time, machine, renderer and driver, viewport, preset, layers, density, quality, render
+scale, run kind, validity, the thirteen headline numbers, the capture) and, per configuration, the median and
+min–max of the warm runs by the rule of section 5.5. An invalid run is listed as **INVALID** with its reason
+and without numbers; a file that cannot be read is listed as unreadable.
+
+## 10. Profiling setup
+
+**What the harness instruments** in every run, without a human: frame times; render CPU and GPU time of the
+root viewport; the monitors of section 3.3 (draw calls, primitives, objects, process and physics time, physics
+objects, nodes, memory); pipeline compilations before and inside the measured interval; the start-up record;
+the composition census. Sweeps turn these into a first diagnosis without any other tool:
+
+| Question | Sweep | Reading |
+|---|---|---|
+| Is the frame bound by the GPU's pixel work? | `--render-scale=0.5`, `1.0`, `2.0` | Frame time and render GPU ms that follow the pixel count point to the GPU; unchanged values point to the CPU or to geometry |
+| Which layer costs what? | `--layers=track`, then one layer more per run | Deltas of frame time, render CPU ms, draw calls and primitives per layer |
+| How does cost grow with scenery? | `--density=0.5` to `4`, `--preset=heavy` | The slope per instance; the highest density inside a budget (plan section 7.6) |
+| What do the settings cost? | `--quality=high`, `medium`, `low` | Deltas per profile; section 6.2 applies between renderers |
+| Are there compilation stalls? | A cold run | Start-up record, hitches, `pipeline_compilations.during_measurement` (should be 0) |
+
+**Per-pass GPU breakdown: the engine flag `--gpu-profile`.** It goes before the `--`:
+
+```
+tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --warmup=1 --duration=3 --label=gpu-profile
+```
+
+About once per second the engine prints a block `GPU PROFILE (total <n> ms):` with one line per render pass
+above 0.01 ms. On Forward+ the smoke run showed these passes: Render Depth Pre-Pass, Resolve Depth Pre-Pass
+(MSAA), Setup Shadows, Render Directional/SpotLight Shadows, Prepare Depth for SSAO/SSIL, Process SSAO, Render
+Opaque Pass, Render 3D Transparent Pass, Resolve Color, Tonemap, Glow, Update GPUParticles
+(`development/autonomy/evidence/00-benchmark-harness/gpu_profile_excerpt.log`). The profile goes to the console
+only: the worker stores the output as evidence. A profiling run is a diagnosis, not a measurement: it gets no
+`--out` and enters no table. The flag was run on Forward+ with D3D12 only; what it prints on the other
+candidates is not verified.
+
+**Not usable unattended.**
+
+- The interactive Godot profiler (the Profiler, Visual Profiler and Monitors tabs of the editor's debugger)
+  needs the editor window and a person who operates it. A worker cannot use it.
+- Platform GPU and CPU profilers (frame debuggers, vendor tools, operating-system tracing) need an interactive
+  session, usually an installation, and files outside the repository. A worker may do none of these. Whether
+  such a tool is installed on the reference PC was not examined.
+- The frame-profile methods of `RenderingServer` are not exposed to scripts in this engine build (plan section
+  2.4); the harness does not use them.
+
+09 asks to use the actual Godot profiler and platform tools "where available" (step 2) and, where no profiler
+exists, to "say so and keep instrumentation ready" (step 4). For unattended work they are not available; the
+harness and `--gpu-profile` are the profiling setup. The owner can attach any profiler to the same canonical
+commands, because a run needs nothing but its command line.
+
+## 11. Limits
+
+Of the corridor:
+
+- **It is greybox.** Primitive meshes in flat colours without textures; no skinned or animated mesh; four
+  capsules stand for the four athletes; no gameplay simulation, HUD, audio, card effects or networking. The
+  finished game costs more than this corridor in every one of these points, which is why the budget derivation
+  reserves a share of the frame for them (plan section 7.6). A result of this corridor never shows that the
+  game meets a target.
+- Texture memory holds the render targets and the engine's own textures only; material and texture budgets
+  cannot be derived from it before real art exists.
+- The counts come from an estimate read by eye from concept art, and "one view = one block of 160 m" is a
+  decision of this harness. The representative corridor of Phase 01 replaces both.
+- The whole corridor is loaded all the time and repeats every 480 m: streaming, loading stalls, memory growth
+  from race to race and first-use compilation during a race are **not** exercised.
+- No level of detail, no visibility range and no occlusion culling are used; only the frustum and the 600 m
+  far plane cull. The MultiMesh chunks of the crowd are the one spatial grouping.
+- Physics holds static and animatable bodies only. `Performance.PHYSICS_3D_ACTIVE_OBJECTS` and
+  `PHYSICS_3D_COLLISION_PAIRS` read 0 in every run, so "physics time" here is the cost of an almost idle
+  physics step; the collider counts come from the census of the tree.
+- GPU particles are simulated by the engine with the frame times of the run. Their positions differ between
+  runs and between captures of the same scenario time; camera, racers, train and scenery do not.
+
+Of the instrument:
+
+- The monitors are snapshots. A snapshot is taken in the first frame after each 0.25 s, so its scenario time
+  depends on the frame times of the run: the **means** of draw calls and primitives differ slightly between
+  repeats of the same composition (308 against 307 draw calls, 58873 against 58866 primitives in the smoke
+  runs), while the maxima were equal. That this is the cause is a reading of the code; no test isolates it.
+- `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are maxima over the last second. There is no physics
+  time per tick and no per-thread CPU time: the harness cannot split the CPU time between a main and a render
+  thread beyond "frame time" and "render CPU time".
+- The render-time values are treated as milliseconds. The smoke runs fit that reading (0.48 ms CPU and 0.81 ms
+  GPU beside a frame time of 1.41 ms); no independent profiler confirmed it.
+- "RAM" is the static memory of the engine's allocator and "VRAM" the video memory that the engine reports.
+  The memory of the whole process and the memory that the driver really holds are not read.
+- Measuring costs time: three render-time calls and one window query per frame, fourteen monitors per
+  snapshot. At frame times near 1 ms this share is not negligible and is part of every number; it is the same
+  in every run.
+- On Compatibility the five pipeline-compilation monitors read 0, and the picture is visibly lighter and less
+  saturated than on the other three candidates (the log, sections 13 and 16). Cold-start cost on that renderer
+  shows only in the start-up times.
+- A setting that a rendering method lacks is known from a table made by probe runs (section 6.2), not from the
+  engine at run time.
+- `--run-kind` is a label, and the cache of the GPU driver cannot be cleared (section 5.3).
+- The harness records focus, viewport size and renderer and does not judge them (section 3.4). A run on a
+  locked desktop is invalid or fails at the capture; it never yields numbers.
+- Render scale 2.0 renders the 3D buffers at four times the pixels of 1920x1080. It is a proxy for GPU load,
+  not a test on a 3840x2160 display.
+- The capture is one still picture taken after the run. It documents the composition; it cannot show motion,
+  popping or parallax (09 step 5 needs that judged in motion).
+- All runs so far were made on one machine with the editor build. Exported builds (section 12) and a
+  lower-spec configuration (09) are not measured.
+
+## 12. Exported builds
+
+09 step 1: "Benchmark actual exported builds, not solely the editor." TD-020 makes exported release builds the
+source of gate numbers from the first successful export on.
+
+**Status: not yet measured.** This task could not export: the project has no `export_presets.cfg`, the file
+lies outside this task's write scope, and task `00-performance-baseline` creates it. No exported build of the
+benchmark has run. The following is therefore **unverified**: that an export succeeds (A-012); that an
+exported build accepts the scene path and the engine flags of section 5.2 on its command line; what
+`OS.is_debug_build()` returns there (A-034); that the folder `scripts/benchmark/tools/`, which carries a
+`.gdignore`, is left out of the build (A-029; the tools are only ever run with the editor binary).
+
+What is known and built in:
+
+- In an exported build `res://` is packed and cannot be written. **Results are then written to `user://` or
+  to an absolute or relative path**; the harness accepts all of these for `--out` and `--capture` and creates
+  missing folders. Such a path is recorded as `<outside-res>/<file name>` (section 4).
+- When this task was defined, a worker could not start an exported binary. D-022 has since added two wrappers:
+  `tools/dev/export <release|debug> "<preset>" <name>` writes `builds/<name>/<name>.exe` (git-ignored), and
+  `tools/dev/run_build builds/<name>/<name>.exe [args]` starts it from the repository root. A worker still may
+  not read outside the repository, so `user://` is of no use to a worker: TD-020 fixes that an exported build
+  writes its results into the git-ignored `builds/` folder.
+- A result records its build type (`context.engine_build_type`, `context.is_editor_build`), and the comparison
+  tool names a difference of build type. Numbers of the editor build and of an exported build never share a
+  table (TD-020).
+
+Procedure, to be exercised first by task `00-performance-baseline`:
+
+1. Create the export preset (a recorded decision of that task) and export:
+   `tools/dev/export release "<preset>" <name>`.
+2. Run the benchmark from the repository root, with a relative result path inside `builds/`:
+   `tools/dev/run_build builds/<name>/<name>.exe res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args> --out=builds/<name>/results/<file>.json`.
+   A relative `--out` path was exercised on the editor build (the log, section 14.2); this command form on an
+   exported build is unverified.
+3. Check `context.engine_build_type`, the viewport size and `valid_render_measurement` in the result, then
+   follow sections 5.3 to 5.5 unchanged (one cold run, at least three warm runs).
+4. Index and compare with the editor binary as in section 9. The files in `builds/` are not committed: the
+   task copies the numbers it reports, with the index, into its evidence folder and says where they came from.
+5. If the export or the run fails, the output is logged and the exported-build evidence of that gate is
+   reported as blocked, never as passed (TD-020).
+
+## 13. The five steps of the 09 benchmark and gate process, mapped to phases
+
+09: "Benchmark and gate process (begin in Phase 00, repeat each phase)".
+
+| Step of 09 | Phase 00 | Later phases |
+|---|---|---|
+| 1. Save a reproducible greybox and a representative polished corridor; benchmark exported builds; capture the cold first run apart from warm repeats; record the test configuration and the seed or path | The greybox corridor, the cold and warm protocol and the recorded configuration, seed and path: **this harness** (`00-benchmark-harness`). The first exported-build runs: `00-performance-baseline` | The representative corridor with fake skyline and crowd tiers: Phase 01 (05). The polished corridor: Phase 08. Each replaces the corridor behind the same interface, so results stay comparable in form |
+| 2. Compare the baseline with each art layer and with high, medium and low settings; profile at 1080p and at lower quality or resolution; use the Godot profiler and platform tools where available; identify the bottleneck before changing art | The layer, density, quality and render-scale sweeps on the greybox corridor: `00-performance-baseline`. The renderer comparison: `00-renderer-selection` (TD-017). Profiling: section 10; the interactive tools are not available to unattended work | Repeated in every phase that adds content or effects, with the same sweeps; Phase 01 repeats the renderer comparison on its corridor (TD-017 item 10) |
+| 3. Run a full race and championship with starts, tunnels, elevated routes, boost, crowd vistas, late-game effects, recovery, transitions, solo AI, host and client; measure load stalls, hitches, memory growth and leaks; multi-instance stress apart from single-client performance | **Nothing**: Phase 00 has no gameplay. The harness provides the statistics, the result format and the tools that those runs reuse | A first race: Phase 01. Host and client, local multi-instance: Phase 05. A full championship: Phase 06. Solo AI: Phase 07. The production circuit: Phase 08. The final regression: Phase 10 |
+| 4. Store captures, metrics, comparisons and open issues in `PERFORMANCE_REPORT.md` and `PERFORMANCE_BUDGETS.md`; compare with the previous gates; no next content batch while a reproducible regression breaches a budget; no relaxed budget | `docs/PERFORMANCE_REPORT.md`, `docs/PERFORMANCE_BUDGETS.md` and the measured budget file: `00-performance-baseline`. The storage convention, the index and the comparison tool with its non-zero exit on a breach: this harness | Every gate: runs stored by section 5.6, compared with the previous gate by the comparison tool, checked against the budget file. A breach is fixed or the gate is recorded as blocked |
+| 5. The final visual gate needs screenshots that match the approved pitch and measured gameplay performance, judged in motion | Not applicable: greybox only. The capture argument documents the composition of a run | Phase 08 (visual and performance gates of Metro Madness), Phase 09 (presentation), Phase 10 (final regression) |
+
+"If no target hardware or profiler exists, say so and keep instrumentation ready rather than inventing results"
+(09 step 4): the lower-spec configuration and the interactive profilers do not exist for this mission; the
+instrument is ready for both.
+
+## 14. Files
+
+| Path | Content |
+|---|---|
+| `scenes/benchmark/benchmark.tscn` | The benchmark scene: one `Node3D` with the runner script |
+| `scripts/benchmark/benchmark.gd` | The runner: arguments, conditions, phases of a run, capture, result |
+| `scripts/benchmark/bench_args.gd` | `BenchArgs`: the interface of section 2 |
+| `scripts/benchmark/bench_stats.gd` | `BenchStats`: the formulas of section 3.2 |
+| `scripts/benchmark/bench_recorder.gd` | `BenchRecorder`: sampling and validity (sections 3.3 and 3.4) |
+| `scripts/benchmark/bench_context.gd` | `BenchContext`: the context record |
+| `scripts/benchmark/bench_result.gd` | `BenchResult`: schema, required values, reading, writing, the headline line |
+| `scripts/benchmark/bench_preset.gd`, `bench_quality_profile.gd` | The two data classes |
+| `scripts/benchmark/bench_corridor.gd`, `bench_actors.gd`, `bench_kit.gd`, `bench_census.gd` | The corridor, what moves in it, shared meshes and materials, the count of what was built |
+| `scripts/benchmark/bench_compare.gd`, `bench_index.gd` | The logic of the two tools |
+| `scripts/benchmark/tools/compare_results.gd`, `index_results.gd` | The tool entry scripts (`-s`); the folder carries a `.gdignore` (TD-025) |
+| `resources/benchmark/preset_representative.tres`, `preset_heavy.tres` | The presets |
+| `resources/benchmark/quality_high.tres`, `quality_medium.tres`, `quality_low.tres` | The provisional quality profiles |
+| `resources/benchmark/budget_09_reference_targets.json` | The frame-time targets of 09 as a budget file |
+| `tests/benchmark/` | The five suites of section 8 and their fixture helper |
+| `development/autonomy/evidence/00-benchmark-harness/` | The log, `api_checks.md`, the smoke runs in `bench/` with their `INDEX.md`, the `--gpu-profile` excerpt, the probe and check scripts |

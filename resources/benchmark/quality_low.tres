@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BenchQualityProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_quality_profile.gd" id="1_quality"]
+
+[resource]
+script = ExtResource("1_quality")
+profile_name = "low"
+provisional = true
+description = "PROVISIONAL. No MSAA, FXAA, no debanding, no SSAO, no glow; the directional shadow stays on (09: contact cues are kept at low settings) with one orthogonal split to 60 m, 1024 atlas, hard filter. The Compatibility renderer has no screen-space anti-aliasing: there FXAA is left off and the result names it under not_available."
+msaa_3d = 0
+screen_space_aa = 1
+use_taa = false
+use_debanding = false
+ssao_enabled = false
+ssil_enabled = false
+sdfgi_enabled = false
+glow_enabled = false
+volumetric_fog_enabled = false
+shadow_enabled = true
+shadow_mode = 0
+shadow_max_distance = 60.0
+shadow_atlas_size = 1024
+shadow_filter_quality = 0

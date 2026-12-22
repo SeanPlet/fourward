@@ -1,0 +1,254 @@
+{
+  "recorded_at": "2026-12-22T22:54:01Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-00-benchmark-harness",
+    "reviewed_task_id": "00-benchmark-harness",
+    "reviewed_sha": "e850566204ea7e1bcc42b4e9d104e29a38cb17d7",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "benchmark.tscn builds the seeded greybox corridor with the seven layers track,facades,crowd,skyline,train,racers,fx and the MASTER section 6 follow camera moving at 18 m/s by elapsed time, and accepts every interface argument; project.godot is not changed (git diff HEAD -- project.godot empty, logged).",
+        "status": "PASS",
+        "evidence": [
+          "scenes/benchmark/benchmark.tscn: one Node3D with scripts/benchmark/benchmark.gd",
+          "scripts/benchmark/bench_corridor.gd: track, facades, crowd, skyline built per block from BenchKit.stream(seed, [layer, block content]); scripts/benchmark/bench_actors.gd builds train, racers and fx; one DirectionalLight3D with shadows and an Environment in _build_base",
+          "scripts/benchmark/bench_actors.gd:9-16: SPEED_M_PER_S 18.0, camera 8.0 m behind, 4.5 m above, pitch -18 degrees, FOV 62 (keep height); reference_distance = fposmod(18 * seconds, loop_length); benchmark.gd step_frame drives advance_to from Time.get_ticks_usec()",
+          "scripts/benchmark/bench_args.gd:25-28: KNOWN holds exactly the 13 arguments preset, layers, density, quality, render-scale, seed, warmup, duration, run-kind, label, out, capture, raw-samples",
+          "tests/benchmark/test_bench_corridor.gd: camera, motion-by-time, loop, layer and racer-colour tests; tests/benchmark/test_bench_args.gd (10 tests); all pass in tools/dev/run_tests (session 2, exit 0)",
+          "bench/smoke_representative.json composition.corridor: lane_count 5, lane_width_m 2.2, loop_length_m 480, speed_m_per_s 18.0; instances_per_layer above 0 for all seven layers",
+          "git diff HEAD -- project.godot: no output (session 2); logged by the builder in COMMANDS.md section 18.1",
+          "Session 1: tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus --quality=ultra --layers=track,roads gave exit 1 and one BENCH_ERROR line naming all three problems"
+        ],
+        "notes": "Camera values lie inside the ranges of MASTER section 6 (7-9 m, 4-5 m, FOV 60-65, pitch 15-22 down). The corridor repeats every 480 m (8 blocks built, content of block b mod 3), so any duration is valid. Racers 1 to 3 sway around the reference point by up to about 1.4 m/s; the camera and racer 0 move at exactly 18 m/s and every position is a pure function of scenario time. Not a defect: the criterion asks for the camera at 18 m/s."
+      },
+      {
+        "id": "AC2",
+        "requirement": "The acceptance smoke command exits 0 and prints one BENCH_RESULT line; the JSON records root viewport 1920x1080, VSync off, max_fps 0, valid_render_measurement true and non-null values for all named metrics, the start-up, composition and full context records; network rates present as not applicable.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json read in full in session 2: root_viewport_size [1920,1080], vsync_mode disabled, max_fps 0, valid_render_measurement true; frame_time_ms mean 1.4101, median 1.377, p95 1.702, p99 1.993, max 3.232, one_percent_low_fps 436.27, hitches 0 and 0; render_cpu_ms and render_gpu_ms, physics.time_ms, draw calls, primitives, node count, colliders (159 shapes, 13 bodies), static, video, texture and buffer memory, pipeline compilations, startup (7 keys), composition (22 keys), context (36 keys); network.status 'not applicable in Phase 00' with null rates",
+          "Internal consistency checked by hand: 14184 frames in 20.000239 s gives 1.4101 ms and 709.19 FPS; one_percent_low_samples 142 = ceil(0.01 * 14184); histogram counts sum to 14184",
+          "COMMANDS.md section 8: the exact command, exit status 0, one BENCH_RESULT line",
+          "Session 1 reproduction: development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_smoke_representative.json and .png: exit 0, exactly one BENCH_RESULT line, valid=true, 1920x1080, hash d95c160cd165, 308 draw calls",
+          "Session 2: tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd: '123 required values are present and not null', EVIDENCE_CHECK_OK checks=115 failures=0"
+        ],
+        "notes": "The rendered smoke run itself was reproduced in session 1, not again in session 2. git diff --stat between the session 1 snapshot c30cdb4 and e850566 shows no builder file changed, so that reproduction holds for this snapshot. Physics time is the Performance monitor (a per-second maximum) and is labelled as such in the result."
+      },
+      {
+        "id": "AC3",
+        "requirement": "bench/smoke_representative.png is 1920x1080 and shows every layer (opened and described by the worker); a --layers=track run stored as bench/smoke_track_only.json reports fewer draw calls and fewer primitives than the full run.",
+        "status": "PASS",
+        "evidence": [
+          "Opened with the Read tool in session 2: development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png, 1920x1080. Visible: five dark lanes with white lines, two light barriers, an orange ramp and a red obstacle (track); building shells with window bands, trees, a banner pole and a gantry (facades); a grey stand with coloured figures at the left (crowd); blue-grey towers in the haze (skyline); a white train with a cyan stripe at the right (train); four capsules in red, purple, yellow and cyan (racers); coloured particle trails and sparks (fx); a gantry shadow across the track",
+          "COMMANDS.md section 8 (lines 434-449): the worker's own description of the capture, layer by layer",
+          "evidence_check.gd (session 2): 'smoke_representative.png is 1920x1080', 'the capture was saved at 1920x1080'",
+          "COMMANDS.md section 10 and bench/INDEX.md: track-only 61 draw calls and 2432 primitives against 308 and 58873 in the full run",
+          "Session 1 reproduction: rev_track_only.json with 62 draw calls and 2495 primitives, hash b19401d9a87c (the builder's)"
+        ],
+        "notes": "The Mobile and Compatibility captures of the same scenario moment were also opened and show the same composition."
+      },
+      {
+        "id": "AC4",
+        "requirement": "A repeat with the same seed and preset (bench/smoke_representative_repeat.json) has the same composition hash and identical composition counts as bench/smoke_representative.json; a unit test shows that a different seed changes the hash.",
+        "status": "PASS",
+        "evidence": [
+          "Composition block of bench/smoke_representative_repeat.json (lines 260-344) compared line by line with bench/smoke_representative.json (lines 267-351) in session 2: hash d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad, all seven layer hashes, instances_per_layer (216, 832, 248, 96, 7, 4, 9) and the 13 census counts are identical",
+          "evidence_check.gd (session 2): 'smoke_representative_repeat.json: all 22 entries of the composition record are identical'",
+          "tests/benchmark/test_bench_corridor.gd:41 test_another_seed_changes_the_hash_but_not_the_counts: check_ne on the composition hash and on each seeded layer hash; passes in tools/dev/run_tests (session 2)"
+        ],
+        "notes": "The hash is a SHA-256 over per-layer manifests of every placed instance in whole millimetres (scripts/benchmark/bench_kit.gd), not an engine hash."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Statistics are unit-tested against hand-computed fixtures using the definitions of PHASE_00 section 7.4; argument-parsing, determinism, layer-toggle, JSON-schema, validity-flag and tool tests run headless under tests/run_all.gd; tools/dev/run_tests exits 0 in under 120 seconds without SCRIPT ERROR: or Parse Error: (output in run_tests.log).",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/run_tests (session 2): exit 0, TESTS_SUMMARY suites=13 tests=138 failed=0, run_msec=2451, engine_warnings=0, no SCRIPT ERROR: or Parse Error: line",
+          "tests/benchmark/test_bench_stats.gd read in full; the 20-sample and 200-sample fixtures recomputed by hand (sum 191 ms, mean 9.55, median 4, p95 40, p99 60, 1% low 16.67; sum 2010 ms, p99 19.8, 1% low 50.13) and they match docs/plans/PHASE_00.md section 7.4 (nearest rank sorted[ceil(p*N)-1], 1% low = 1000 / mean of the slowest ceil(0.01*N))",
+          "scripts/benchmark/bench_stats.gd: integer rank (per_mille*N+999)/1000, slowest count (N+99)/100, hitches strictly above 33000 and 50000 usec",
+          "Suites: test_bench_args.gd (10), test_bench_corridor.gd (17: determinism, layer toggles), test_bench_result.gd (16: schema via BenchResult.problems_of, headless validity flag), test_bench_stats.gd (13), test_bench_tools.gd (12)",
+          "development/autonomy/evidence/00-benchmark-harness/run_tests.log exists (1870 bytes)"
+        ],
+        "notes": "The expected numbers in the statistics suite are written out, not computed by the code under test."
+      },
+      {
+        "id": "AC6",
+        "requirement": "A headless run of the benchmark scene (logged) produces a result marked valid_render_measurement false with a reason, and the index tool labels it invalid.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md section 11: the command, exit status 0, BENCH_RESULT valid=false reason=\"headless display server: nothing is rendered\", every number printed as '-'",
+          "bench/headless_invalid.json: evidence_check.gd (session 2) reports valid_render_measurement false, a reason, display server headless",
+          "bench/INDEX.md line 20: '**INVALID**: headless display server: nothing is rendered', no number shown, not aggregated",
+          "scripts/benchmark/bench_recorder.gd invalid_reasons() and scripts/benchmark/bench_context.gd is_headless() (DisplayServer.get_name() == \"headless\")",
+          "Session 1 reproduction: rev_headless_invalid.json, and the index of the reviewer's bench folder lists it as INVALID without numbers"
+        ],
+        "notes": "A window that could not draw, no drawn frame and no draw call are also marked invalid with a reason."
+      },
+      {
+        "id": "AC7",
+        "requirement": "The comparison tool prints a delta table for two result files and exits non-zero when a result breaches a budget file (both shown by logged commands and covered by unit tests); the index tool, run on this task's bench/ folder, wrote bench/INDEX.md listing every run file.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md 15.1: compare_results.gd --a --b, exit 0, BENCH_COMPARE_OK metrics=31; 15.4: --result --budget=demo_strict_budget.json, exit 1, BENCH_BUDGET_BREACH limits=3 breaches=3",
+          "COMMANDS.md 16.2: index_results.gd --dir=<bench>, exit 0, BENCH_INDEX_OK files=10 valid=9 invalid=1",
+          "bench/INDEX.md read in session 2: all ten JSON run files of bench/ are listed, with the per-configuration median and min-max of the warm runs",
+          "tests/benchmark/test_bench_tools.gd (12 tests pass), among them test_the_tool_compares_two_result_files_with_exit_code_0, test_the_tool_exits_with_1_on_a_budget_breach, test_the_index_tool_writes_the_index_file",
+          "scripts/benchmark/bench_compare.gd read in session 2: exit codes 0, 1 (breach) and 2 (refused); an invalid result counts as a breach of every limit",
+          "Session 1 reproduction: comparison exit 0 with a 31-metric table, budget breach exit 1, and development/autonomy/evidence/REV-00-benchmark-harness/rev_index_of_builder_bench.md equal to the builder's INDEX.md"
+        ],
+        "notes": "resources/benchmark/budget_09_reference_targets.json holds the 09 targets unmodified (mean FPS at least 120, 1% low at least 90) and is marked provisional."
+      },
+      {
+        "id": "AC8",
+        "requirement": "One short run with the engine flag --gpu-profile was executed, and an excerpt of its real output is stored in gpu_profile_excerpt.log.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md section 12: tools/dev/capture ... --gpu-profile -- --warmup=1 --duration=3 --label=gpu-profile, exit 0",
+          "development/autonomy/evidence/00-benchmark-harness/gpu_profile_excerpt.log (3183 bytes)",
+          "Session 1 reproduction: the same flag printed three GPU PROFILE blocks with the same passes as the excerpt (total about 0.97 ms beside harness gpu_ms 0.93)"
+        ],
+        "notes": "Run on Forward+ with D3D12 only; the document says so."
+      },
+      {
+        "id": "AC9",
+        "requirement": "docs/BENCHMARKING.md contains every item listed for it in the task description, and each engine API it names is listed in api_checks.md with the engine-docs file where it was found.",
+        "status": "PASS",
+        "evidence": [
+          "docs/BENCHMARKING.md: 3.3 metric-to-API table; 3.1 and 3.2 formulas; 5.2 the four canonical renderer commands (lines 265-268, as the task gives them); 5.3 cold runs with --clear-shader-cache before the -- and the stated driver-cache limit; 5.4 warm repeats; 5.5 aggregation rule; 5.6 storage convention; 10 profiling setup (what is instrumented, --gpu-profile, interactive and platform profilers not usable unattended); 12 exported-build procedure and status (user:// or absolute path; launching an exported binary); 11 limits of the corridor; 13 the five steps of 09 mapped to phases",
+          "Search of the document for Class.member names in session 2: 69 hits, each one listed in development/autonomy/evidence/00-benchmark-harness/api_checks.md with its XML file",
+          "Spot check in session 2 against .godot/engine_docs/doc/classes/ (RenderingServer.xml, Performance.xml, GPUParticles3D.xml, OS.xml, DisplayServer.xml): 37 of 37 names found, among them get_frame_setup_time_cpu, viewport_get_measured_render_time_gpu, PIPELINE_COMPILATIONS_SPECIALIZATION, use_fixed_seed, get_video_adapter_driver_info, window_can_draw"
+        ],
+        "notes": "The exported-build command form is stated as unverified in section 12; no criterion asks for an exported run. api_checks.md omits a few names used only by tests, which the criterion does not cover."
+      },
+      {
+        "id": "AC10",
+        "requirement": "Result files and documents contain no personal data and no path outside res://; the corridor is greybox only; all GDScript is statically typed as the technical plan's policy requires; docs/DEVELOPMENT_STATUS.md has this task's row.",
+        "status": "PASS",
+        "evidence": [
+          "Search in session 2 for the user name, profile and drive paths, machine-name patterns, e-mail addresses and environment variables: no hit in development/autonomy/evidence/00-benchmark-harness/ (all text files including the scratch JSON); in docs/BENCHMARKING.md, docs/DEVELOPMENT_STATUS.md, the builder's handover, scripts, tests and data the only hits are the invented D:/private/... paths of unit tests",
+          "bench/smoke_representative.json context: hardware and software names only; every stored path begins with res://; scripts/benchmark/bench_args.gd recorded_path stores a path outside res:// as <outside-res>/<file name> (tested)",
+          "Search of scripts/benchmark for identity and environment calls: only OS.get_processor_name, OS.get_version and OS.get_video_adapter_driver_info, which the task asks for",
+          "Greybox: primitive meshes and flat-colour StandardMaterial3D only; search of scripts/benchmark for UI classes, input handling and art or audio assets found none; confirmed on the capture",
+          "Typing: project.godot gdscript/warnings/untyped_declaration=2 makes an untyped declaration a parse error; tests/hygiene/test_scripts.gd loads every script and passes; search for untyped var, const, for and func declarations in scripts/benchmark, tests/benchmark and the evidence scripts found none; @warning_ignore is used for integer_division only",
+          "git diff HEAD -- docs/DEVELOPMENT_STATUS.md: the row of 00-benchmark-harness is present in the Phase 00 task log with date, deliverables, commands, result, evidence path and unverified items"
+        ],
+        "notes": "The PNG captures were not scanned as text; the ones opened show only the greybox scene. Beside the row, the builder updated the 'last updated' line, two summary rows and one 'Where to look' line of the status file, which is inside the task's scope."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
+      "development/autonomy/evidence/00-benchmark-harness/bench/start_compatibility_opengl.png",
+      "development/autonomy/evidence/00-benchmark-harness/bench/start_mobile_d3d12.png",
+      "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_smoke_representative.png (session 1)",
+      "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_track_only.png (session 1)"
+    ],
+    "commands_run": [
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "7438bb043cf43df5f2893bbd0976c0cd7bdf8f82"
+      },
+      {
+        "command": "git cat-file -t e850566204ea7e1bcc42b4e9d104e29a38cb17d7 (and the same for c30cdb4684c5ed33b3f6ba928c3bdcaea06b9e49)",
+        "outcome": "commit, both"
+      },
+      {
+        "command": "git diff --stat c30cdb4684c5ed33b3f6ba928c3bdcaea06b9e49 e850566204ea7e1bcc42b4e9d104e29a38cb17d7",
+        "outcome": "12 files: reviewer evidence, reviewer handover, supervisor ledgers and the daily report only; no builder file differs between the session 1 and session 2 snapshots"
+      },
+      {
+        "command": "git ls-tree -r e850566204ea7e1bcc42b4e9d104e29a38cb17d7 -- scripts/benchmark tests/benchmark resources/benchmark scenes/benchmark docs/BENCHMARKING.md docs/DEVELOPMENT_STATUS.md docs/TECHNICAL_PLAN.md project.godot",
+        "outcome": "54 blobs listed; the snapshot holds every file under review"
+      },
+      {
+        "command": "git hash-object <the 54 working-tree files>",
+        "outcome": "Denied by the permission layer; not retried. Modification times were used in its place"
+      },
+      {
+        "command": "ls -l --time-style=full-iso scripts/benchmark scripts/benchmark/tools tests/benchmark resources/benchmark scenes/benchmark docs/BENCHMARKING.md docs/DEVELOPMENT_STATUS.md docs/TECHNICAL_PLAN.md project.godot",
+        "outcome": "All builder files last modified on 2026-12-22 between 15:28 and 21:30 (+0200), before the snapshot commit of 2026-12-23 00:45"
+      },
+      {
+        "command": "git diff --stat e850566204ea7e1bcc42b4e9d104e29a38cb17d7 -- docs/DEVELOPMENT_STATUS.md docs/TECHNICAL_PLAN.md project.godot",
+        "outcome": "No output: the tracked files equal the snapshot"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=13 tests=138 failed=0; run_msec=2451; engine_warnings=0; no SCRIPT ERROR: or Parse Error:"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd",
+        "outcome": "exit 0; EVIDENCE_CHECK_OK checks=115 failures=0"
+      },
+      {
+        "command": "git diff HEAD -- project.godot",
+        "outcome": "No output"
+      },
+      {
+        "command": "git diff HEAD --stat -- project.godot docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md tests/run_all.gd tests/harness tools Fourward_Development_Pack_V5_3 CLAUDE.md .gitignore .gitattributes",
+        "outcome": "Only docs/DEVELOPMENT_STATUS.md (8 lines) and docs/TECHNICAL_PLAN.md (54 insertions, no deletion); no protected path changed"
+      },
+      {
+        "command": "git diff HEAD -- docs/DEVELOPMENT_STATUS.md",
+        "outcome": "The row of 00-benchmark-harness added; three summary lines and one 'Where to look' line updated"
+      },
+      {
+        "command": "git diff HEAD -- docs/TECHNICAL_PLAN.md",
+        "outcome": "TD-025 appended after TD-024, insertions only"
+      },
+      {
+        "command": "ls -l development/autonomy/evidence/00-benchmark-harness development/autonomy/evidence/00-benchmark-harness/bench",
+        "outcome": "All nine evidence files the task lists exist; ten result files, five captures and INDEX.md in bench/"
+      },
+      {
+        "command": "ls tools/dev",
+        "outcome": "Wrappers present, including export and run_build that BENCHMARKING.md section 12 names"
+      },
+      {
+        "command": "git status --short --untracked-files=all (start and end of session 2)",
+        "outcome": "Same list both times: the reviewer changed only its handover; no stray file"
+      },
+      {
+        "command": "(session 1) tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke --out=<rev>/bench/rev_smoke_representative.json --capture=<rev>/bench/rev_smoke_representative.png",
+        "outcome": "exit 0; exactly one BENCH_RESULT line; valid=true; viewport 1920x1080; hash d95c160cd165; 308 draw calls, 58874 primitives"
+      },
+      {
+        "command": "(session 1) tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=1 --duration=2 --label=rev-headless --out=<rev>/bench/rev_headless_invalid.json",
+        "outcome": "exit 0; valid=false reason=\"headless display server: nothing is rendered\"; every number printed as '-'"
+      },
+      {
+        "command": "(session 1) tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus --quality=ultra --layers=track,roads",
+        "outcome": "exit 1; one BENCH_ERROR line naming all three problems"
+      },
+      {
+        "command": "(session 1) tools/dev/capture ... -- --preset=representative --layers=track --run-kind=warm --label=rev-track --warmup=2 --duration=5 --out=<rev>/bench/rev_track_only.json --capture=<rev>/bench/rev_track_only.png",
+        "outcome": "exit 0; 62 draw calls and 2495 primitives; hash b19401d9a87c"
+      },
+      {
+        "command": "(session 1) tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=<builder smoke> --b=<rev track only>",
+        "outcome": "exit 0; delta table of 31 metrics; four differing conditions named"
+      },
+      {
+        "command": "(session 1) compare_results.gd -- --result=<rev smoke> --budget=<builder demo_strict_budget.json>",
+        "outcome": "exit 1; BENCH_BUDGET_BREACH limits=3 breaches=3 (against the 09 budget file: exit 0, BENCH_BUDGET_OK; headless result against it: exit 1, NOT MEASURED)"
+      },
+      {
+        "command": "(session 1) tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=<builder bench> --out=<rev>/rev_index_of_builder_bench.md",
+        "outcome": "exit 0; files=10 valid=9 invalid=1; text equal to the builder's bench/INDEX.md"
+      },
+      {
+        "command": "(session 1) tools/dev/capture ... --gpu-profile -- --warmup=1 --duration=2 --label=rev-gpu-profile",
+        "outcome": "exit 0; three GPU PROFILE blocks with the same passes as the builder's excerpt"
+      }
+    ],
+    "reason": "All ten acceptance criteria pass with current evidence and I found no defect. In session 2 the test suite passed again (13 suites, 138 tests, 0 failures, 2.5 s), the builder's evidence check reproduced (115 checks, 0 failures), and `git diff HEAD -- project.godot` was empty with no protected path changed. I read the measurement core, corridor, actors, comparison code, both presets and the budget file in full. The statistics follow PHASE_00 section 7.4 and the hand-computed fixtures are correct. The camera values lie inside the MASTER section 6 ranges and move at 18 m/s by elapsed time. The representative preset matches ART_ASSET_PLAN section 13.4 and heavy doubles the scenery counts. The smoke JSON holds every required value, the repeat's composition record is identical, and the capture shows all seven layers at 1920x1080. BENCHMARKING.md contains all eleven listed items and every engine API it names is in api_checks.md. Searches found no personal data, no path outside res://, no untyped declaration and no UI, input or art in the harness.\n\nThe rendered runs, the headless run, both comparison modes, the index tool and the --gpu-profile run were reproduced in session 1, not again in session 2. No builder file differs between the session 1 snapshot and the reviewed one, so those reproductions hold. A hash comparison of the untracked working-tree files against the snapshot was denied by the permission layer; modification times (all before the snapshot commit) stand in for it. Five files were read in session 1 only: bench_index.gd, the three quality profile files and test_bench_tools.gd.\n\nObservations that are not defects: three racers sway slightly around 18 m/s while the camera is exact; exported builds were not exercised and are documented as unverified; three scratch files remain in the builder's evidence folder.",
+    "next_action": "Accept 00-benchmark-harness and commit the reviewed snapshot. Optional clean-up: delete the three scratch files in development/autonomy/evidence/00-benchmark-harness/ that the builder listed in delete_files. The exported-build run stays open for task 00-performance-baseline."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

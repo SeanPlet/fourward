@@ -1,0 +1,196 @@
+class_name BenchArgs
+extends RefCounted
+## The user arguments of the benchmark scene, checked and typed (docs/BENCHMARKING.md section 2).
+## The names are fixed by docs/plans/PHASE_00.md section 7.4; later tasks rely on them.
+## Built on the shared parser `UserArgs` (docs/TECHNICAL_PLAN.md TD-014 item 3).
+
+const LAYERS: PackedStringArray = [
+	"track", "facades", "crowd", "skyline", "train", "racers", "fx",
+]
+const QUALITIES: PackedStringArray = ["high", "medium", "low"]
+const RUN_KINDS: PackedStringArray = ["cold", "warm"]
+## Label of a run that was started without `--run-kind`. It is never aggregated as a warm run.
+const RUN_KIND_UNSPECIFIED: String = "unspecified"
+const DEFAULT_PRESET: String = "representative"
+const DEFAULT_QUALITY: String = "high"
+const DEFAULT_SEED: int = 20261222
+const DEFAULT_WARMUP_SECONDS: float = 5.0
+const DEFAULT_DURATION_SECONDS: float = 20.0
+const MAX_DENSITY: float = 64.0
+## `Viewport.scaling_3d_scale` is clamped by the engine to this range.
+const MIN_RENDER_SCALE: float = 0.25
+const MAX_RENDER_SCALE: float = 2.0
+const MAX_SECONDS: float = 3600.0
+const MAX_NAME_LENGTH: int = 64
+const KNOWN: PackedStringArray = [
+	"preset", "layers", "density", "quality", "render-scale", "seed", "warmup", "duration",
+	"run-kind", "label", "out", "capture", "raw-samples",
+]
+const PRESET_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
+const LABEL_CHARACTERS: String = (
+		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+const RES_PREFIX: String = "res://"
+const USER_PREFIX: String = "user://"
+## What a result stores instead of the folder of a path that is not inside `res://`.
+const OUTSIDE_RES: String = "<outside-res>"
+
+var preset: String = DEFAULT_PRESET
+## The enabled layers, always in the order of `LAYERS`.
+var layers: PackedStringArray = LAYERS.duplicate()
+var density: float = 1.0
+var quality: String = DEFAULT_QUALITY
+var render_scale: float = 1.0
+var composition_seed: int = DEFAULT_SEED
+var warmup_seconds: float = DEFAULT_WARMUP_SECONDS
+var duration_seconds: float = DEFAULT_DURATION_SECONDS
+var run_kind: String = RUN_KIND_UNSPECIFIED
+var label: String = ""
+var out_path: String = ""
+var capture_path: String = ""
+var raw_samples: bool = false
+## Everything that is wrong with the arguments. A run starts only if this is empty.
+var problems: PackedStringArray = PackedStringArray()
+## The arguments as a result file stores them: a path outside `res://` keeps its file name only.
+var recorded: PackedStringArray = PackedStringArray()
+
+
+func _init(user_args: UserArgs) -> void:
+	for unknown: String in user_args.unknown_names(KNOWN):
+		problems.append("unknown argument: --%s" % unknown)
+	for stray: String in user_args.positional():
+		problems.append("unexpected argument: %s" % stray)
+	_read_preset(user_args)
+	_read_layers(user_args)
+	density = _read_number(user_args, "density", density, 0.0, MAX_DENSITY)
+	render_scale = _read_number(
+			user_args, "render-scale", render_scale, MIN_RENDER_SCALE, MAX_RENDER_SCALE)
+	warmup_seconds = _read_number(user_args, "warmup", warmup_seconds, 0.0, MAX_SECONDS)
+	duration_seconds = _read_number(user_args, "duration", duration_seconds, 0.0, MAX_SECONDS)
+	if user_args.has("duration") and duration_seconds <= 0.0:
+		problems.append("--duration needs a number above 0")
+	composition_seed = user_args.get_int("seed", DEFAULT_SEED)
+	quality = _read_choice(user_args, "quality", quality, QUALITIES)
+	run_kind = _read_choice(user_args, "run-kind", run_kind, RUN_KINDS)
+	if user_args.has("label"):
+		label = user_args.get_text("label")
+		if not is_name(label, LABEL_CHARACTERS):
+			problems.append("--label needs 1 to %d characters of [A-Za-z0-9._-], got \"%s\""
+					% [MAX_NAME_LENGTH, label])
+	out_path = _read_path(user_args, "out", ".json")
+	capture_path = _read_path(user_args, "capture", ".png")
+	if user_args.has("raw-samples"):
+		raw_samples = true
+		if user_args.get_text("raw-samples") != "":
+			problems.append("--raw-samples takes no value")
+	# Last: the typed readers above add their problems to the parser.
+	for problem: String in user_args.problems():
+		if not problems.has(problem):
+			problems.append(problem)
+	recorded = _recorded_arguments(user_args)
+
+
+func is_valid() -> bool:
+	return problems.is_empty()
+
+
+func has_layer(layer: String) -> bool:
+	return layers.has(layer)
+
+
+## True for a text of 1 to 64 characters that are all in `allowed`.
+static func is_name(text: String, allowed: String) -> bool:
+	if text.is_empty() or text.length() > MAX_NAME_LENGTH:
+		return false
+	for character: String in text:
+		if not allowed.contains(character):
+			return false
+	return true
+
+
+## True for a path that `--out` or `--capture` accepts: it ends with `extension`, has a file
+## name and never climbs with `..`. `res://`, `user://`, relative and absolute paths pass.
+static func is_output_path(path: String, extension: String) -> bool:
+	var file_name: String = path.replace("\\", "/").get_file()
+	if not file_name.ends_with(extension) or file_name.length() <= extension.length():
+		return false
+	return not path.contains("..")
+
+
+## The path as a result may store it: unchanged inside `res://`, else the file name only.
+static func recorded_path(path: String) -> String:
+	if path.begins_with(RES_PREFIX):
+		return path
+	return "%s/%s" % [OUTSIDE_RES, path.replace("\\", "/").get_file()]
+
+
+func _read_preset(user_args: UserArgs) -> void:
+	if not user_args.has("preset"):
+		return
+	preset = user_args.get_text("preset")
+	if not is_name(preset, PRESET_CHARACTERS):
+		problems.append("--preset needs a name of [a-z0-9_], got \"%s\"" % preset)
+	elif not ResourceLoader.exists(BenchPreset.path_of(preset)):
+		problems.append("unknown preset \"%s\": %s does not exist"
+				% [preset, BenchPreset.path_of(preset)])
+
+
+func _read_layers(user_args: UserArgs) -> void:
+	if not user_args.has("layers"):
+		return
+	var requested: PackedStringArray = user_args.get_text("layers").split(",")
+	for layer: String in requested:
+		if not LAYERS.has(layer):
+			problems.append("--layers: unknown layer \"%s\" (known: %s)"
+					% [layer, ",".join(LAYERS)])
+		elif requested.count(layer) > 1 and not problems.has("--layers: %s twice" % layer):
+			problems.append("--layers: %s twice" % layer)
+	layers = PackedStringArray()
+	for layer: String in LAYERS:
+		if requested.has(layer):
+			layers.append(layer)
+
+
+func _read_number(
+		user_args: UserArgs, option: String, fallback: float, lowest: float, highest: float
+) -> float:
+	if not user_args.has(option):
+		return fallback
+	var value: float = user_args.get_float(option, fallback)
+	if not is_finite(value) or value < lowest or value > highest:
+		problems.append("--%s needs a number from %s to %s, got \"%s\""
+				% [option, lowest, highest, user_args.get_text(option)])
+		return fallback
+	return value
+
+
+func _read_choice(
+		user_args: UserArgs, option: String, fallback: String, choices: PackedStringArray
+) -> String:
+	if not user_args.has(option):
+		return fallback
+	var value: String = user_args.get_text(option)
+	if not choices.has(value):
+		problems.append("--%s needs one of %s, got \"%s\"" % [option, "|".join(choices), value])
+		return fallback
+	return value
+
+
+func _read_path(user_args: UserArgs, option: String, extension: String) -> String:
+	if not user_args.has(option):
+		return ""
+	var path: String = user_args.get_text(option)
+	if not is_output_path(path, extension):
+		problems.append("--%s needs a path that ends with %s and has no \"..\", got \"%s\""
+				% [option, extension, recorded_path(path)])
+		return ""
+	return path
+
+
+func _recorded_arguments(user_args: UserArgs) -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for option: String in user_args.names():
+		var value: String = user_args.get_text(option)
+		if option == "out" or option == "capture":
+			value = recorded_path(value)
+		result.append("--%s" % option if value == "" else "--%s=%s" % [option, value])
+	return result

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BenchPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+preset_name = "heavy"
+description = "Twice the scenery density of the representative preset: every count that --density multiplies is doubled. Track furniture, train, racers and effects are unchanged."
+view_length_m = 160.0
+loop_blocks = 3
+facade_fronts_per_side = 16
+overhead_structures = 4
+banner_surfaces = 12
+tree_crowns = 20
+crowd_spectators = 50
+skyline_towers = 24
+crowd_groups = 2
+skyline_depth_layers = 2
+track_barriers = 1
+track_ramps = 1
+track_tokens = 1
+train_cars = 3
+fx_trail_particles = 48
+fx_spark_particles = 24
+fx_streak_particles = 64
+fx_particle_cap = 512

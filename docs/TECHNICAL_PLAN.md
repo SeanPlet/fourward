@@ -718,6 +718,60 @@ _Appended by task `00-executable-baseline` on 2026-12-22._
 - **Status.** Decided; implemented by task `00-executable-baseline`.
 - **Links.** Section 0; plan section 7.2; TD-010, TD-012, TD-021.
 
+### TD-025 Benchmark harness: two tool entry scripts, the warm-up rule and what a result records
+
+_Appended by task `00-benchmark-harness` on 2026-12-22. It supersedes, for two named files only, the sentence of
+TD-018 "no script outside `tests/` and the evidence folders extends `SceneTree`", which TD-023 enforces. It details
+TD-011 item 4, TD-017 item 3 and TD-020 for the harness and changes none of them._
+
+- **Context.** The task definition asks for a comparison tool and an index tool that are run with
+  `tools/dev/godot --headless -s <script>` from `scripts/benchmark/tools/`. An entry script for `-s` extends
+  `SceneTree`, as `tests/run_all.gd` and the evidence scripts do; TD-018 allows that only under `tests/` and in the
+  evidence folders, and the hygiene suite of TD-023 fails for such a script under `scripts/`. The rule exists so
+  that no game code is written as a main loop. Besides, the plan (section 7.4) leaves three points of the harness
+  open on which tasks `00-renderer-selection` and `00-performance-baseline` depend when they read a result.
+- **Decision.**
+  1. **Exception.** Exactly two scripts under `scripts/` extend `SceneTree`:
+     `scripts/benchmark/tools/compare_results.gd` and `scripts/benchmark/tools/index_results.gd`. They are entry
+     scripts and nothing else: each passes the user arguments to one static function (`BenchCompare.run`,
+     `BenchIndex.run`), prints the lines it returns and quits with its exit code. All logic lives in those two
+     classes, which the tests call directly. The folder carries an empty `.gdignore`, so the hygiene suite leaves
+     it out (TD-023 covers folders without that file); `tests/benchmark/test_bench_tools.gd` applies the
+     conventions to the two files itself: it fails if the folder holds another script, if a file does not load, is
+     not shorter than 40 lines, is indented with spaces, is wider than 100 columns, silences the typing rule or is
+     not named in `snake_case`. A third script in that folder needs a new entry.
+  2. **Warm-up rule.** The first frame of a benchmark run is start-up: its time is recorded apart and belongs to
+     no interval. The warm-up and the scenario clock begin when it is over, so a long first frame never shortens
+     the warm-up, and `--warmup=0` starts the measurement directly after the first frame. Pipeline compilations
+     are counted from the ready scene to the start of the measurement and again inside it.
+  3. **A quality setting that a rendering method lacks** is left off and named in the result
+     (`context.quality.not_available`); the recorded value is what the run had, not what the profile asked for.
+     The list per rendering method is data of `BenchQualityProfile` and comes from probe runs on the pinned
+     engine, because the engine reads back the requested value even where it refuses the setting. A report that
+     compares rendering methods at one profile states the settings that differ (this applies to TD-017).
+  4. **Recorded, not judged.** The harness marks a run as no rendering measurement only when nothing was
+     rendered (a headless display server, a window that could not draw, no frame or no draw call). The intended
+     renderer and driver, the 1920x1080 root viewport, VSync off and the missing frame cap are recorded in every
+     result and judged by the rule of TD-017 item 3, by the task that uses the run.
+  5. **Paths in a result.** `--out` and `--capture` accept `res://`, `user://`, relative and absolute paths, which
+     an exported build needs (TD-020); a result stores a path outside `res://` as `<outside-res>/<file name>`.
+     The default run kind is `unspecified`; only runs labelled `warm` are aggregated.
+- **Alternatives.** The tools as scenes started without `-s`: rejected, the task definition fixes the `-s` form
+  and the folder. The tools under `tests/` or in an evidence folder: rejected, later phases use them at every
+  gate, and neither place is meant for tooling of the project. Counting the first frame as
+  warm-up: rejected after the first rendered runs, in which a first frame of 2.9 s was longer than a warm-up of
+  2 s, so that the warm-up ended after one frame and start-up work was measured (a frame of 754 ms inside the
+  measured interval). Recording the value read back from the engine: rejected, it showed SSAO as on where the
+  Mobile renderer had refused it.
+- **Consequences.** The hygiene suite does not see the two entry scripts; the benchmark suite does, and fails when
+  the folder gains a file. `tools/dev/import` runs before the tools on a fresh checkout, because they find their
+  classes through the class cache (A-037). Whether a folder with `.gdignore` stays out of an exported build is
+  still unverified (A-029); the tools are run with the editor binary only. `docs/BENCHMARKING.md` is the procedure
+  that applies this entry.
+- **Status.** Decided; implemented by task `00-benchmark-harness`.
+- **Links.** TD-011, TD-014, TD-017, TD-018, TD-020, TD-023; plan section 7.4; `docs/BENCHMARKING.md` sections
+  3.1, 3.4, 4, 6.2 and 9; `development/autonomy/evidence/00-benchmark-harness/COMMANDS.md` (sections 5 to 7).
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

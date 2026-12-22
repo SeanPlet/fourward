@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BenchQualityProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_quality_profile.gd" id="1_quality"]
+
+[resource]
+script = ExtResource("1_quality")
+profile_name = "high"
+provisional = true
+description = "PROVISIONAL. MSAA 4x, debanding, SSAO, glow; directional shadow with 4 splits to 150 m, 4096 atlas, medium soft filter. The Mobile renderer has no SSAO: there it is left off and the result names it under not_available."
+msaa_3d = 2
+screen_space_aa = 0
+use_taa = false
+use_debanding = true
+ssao_enabled = true
+ssil_enabled = false
+sdfgi_enabled = false
+glow_enabled = true
+volumetric_fog_enabled = false
+shadow_enabled = true
+shadow_mode = 2
+shadow_max_distance = 150.0
+shadow_atlas_size = 4096
+shadow_filter_quality = 3

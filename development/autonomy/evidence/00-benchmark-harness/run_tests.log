@@ -1,0 +1,31 @@
+# run_tests.log of task 00-benchmark-harness
+#
+# Command (run from the repository root, session 6, 2026-12-22, after the last change of this task to
+# scripts/, scenes/, resources/, tests/ and docs/TECHNICAL_PLAN.md, and directly after `tools/dev/import`,
+# which exited with status 0):
+#
+#   tools/dev/run_tests
+#
+# Exit status reported by the tool: 0.
+# The complete output follows, unchanged. It holds no line with `SCRIPT ERROR:` or `Parse Error:`.
+# `TESTS_DURATION run_msec=2148`: the run took 2.1 s (the acceptance limit is 120 s).
+# The five suites of tests/benchmark/ are the first five lines: 68 tests.
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2148 since_engine_start_msec=2332
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0

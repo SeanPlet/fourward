@@ -2438,8 +2438,8 @@
       "review_of": "00-technical-plan",
       "root": "00-technical-plan",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2449,7 +2449,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-22T08:37:56Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:00-technical-plan",
       "priority": 8,
       "repair_cycle": 0,
@@ -2457,7 +2464,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-00-technical-plan",
-      "phase": "00"
+      "phase": "00",
+      "under_review_sha": "23cce3b802aab2e2aa29bb8b9dd59ace593100cf",
+      "under_review_tree": "38ccc661198a90abcd94f42a49117209cbd3c537"
     }
   ],
   "phases": {

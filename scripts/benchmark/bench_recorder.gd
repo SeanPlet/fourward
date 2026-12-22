@@ -1,0 +1,259 @@
+class_name BenchRecorder
+extends RefCounted
+## Collects the samples of one benchmark run and turns them into the metric records of a
+## result (docs/BENCHMARKING.md sections 3 and 4).
+##
+## Every frame of the measured interval: the frame time, which the runner takes from
+## `Time.get_ticks_usec()`, and the render times of the root viewport. Every 0.25 s of the
+## measured interval: one snapshot of the `Performance` monitors, so that the cost of reading
+## them does not grow with the frame rate.
+## `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are maxima over the last second, not
+## frame times; they are stored as such.
+
+const SNAPSHOT_INTERVAL_USEC: int = 250000
+const PIPELINE_MONITORS: Dictionary = {
+	"canvas": Performance.PIPELINE_COMPILATIONS_CANVAS,
+	"mesh": Performance.PIPELINE_COMPILATIONS_MESH,
+	"surface": Performance.PIPELINE_COMPILATIONS_SURFACE,
+	"draw": Performance.PIPELINE_COMPILATIONS_DRAW,
+	"specialization": Performance.PIPELINE_COMPILATIONS_SPECIALIZATION,
+}
+## Snapshot series: name -> [monitor, factor].
+const SNAPSHOT_MONITORS: Dictionary = {
+	"draw_calls": [Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME, 1.0],
+	"primitives": [Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME, 1.0],
+	"objects": [Performance.RENDER_TOTAL_OBJECTS_IN_FRAME, 1.0],
+	"process_time_ms": [Performance.TIME_PROCESS, 1000.0],
+	"physics_time_ms": [Performance.TIME_PHYSICS_PROCESS, 1000.0],
+	"physics_active_objects": [Performance.PHYSICS_3D_ACTIVE_OBJECTS, 1.0],
+	"physics_collision_pairs": [Performance.PHYSICS_3D_COLLISION_PAIRS, 1.0],
+	"physics_islands": [Performance.PHYSICS_3D_ISLAND_COUNT, 1.0],
+	"node_count": [Performance.OBJECT_NODE_COUNT, 1.0],
+	"object_count": [Performance.OBJECT_COUNT, 1.0],
+	"static_memory_bytes": [Performance.MEMORY_STATIC, 1.0],
+	"video_memory_bytes": [Performance.RENDER_VIDEO_MEM_USED, 1.0],
+	"texture_memory_bytes": [Performance.RENDER_TEXTURE_MEM_USED, 1.0],
+	"buffer_memory_bytes": [Performance.RENDER_BUFFER_MEM_USED, 1.0],
+}
+const MONITOR_NOTE: String = (
+		"Performance monitor: the maximum over the last second, sampled every 0.25 s."
+		+ " It is not a per-frame time.")
+
+var frame_times_usec: PackedInt64Array = PackedInt64Array()
+
+var _viewport: RID = RID()
+var _render_cpu_ms: PackedFloat64Array = PackedFloat64Array()
+var _render_gpu_ms: PackedFloat64Array = PackedFloat64Array()
+## Series name -> Array of float samples.
+var _series: Dictionary[String, Array] = {}
+var _warmup_frames: int = 0
+var _first_frame_usec: int = -1
+var _worst_warmup_usec: int = 0
+var _pipelines_at_start: Dictionary = {}
+var _pipelines_at_measure: Dictionary = {}
+var _pipelines_at_end: Dictionary = {}
+var _measure_start_usec: int = 0
+var _measure_end_usec: int = 0
+var _next_snapshot_usec: int = 0
+var _frames_drawn_at_measure: int = 0
+var _frames_drawn: int = 0
+var _physics_ticks_at_measure: int = 0
+var _physics_ticks: int = 0
+var _frames_without_draw: int = 0
+var _unfocused_snapshots: int = 0
+var _focused_at_measure: bool = false
+var _focused_at_end: bool = false
+
+
+## Call when the scene is ready: starts the render-time measurement of the viewport.
+func start(viewport: RID) -> void:
+	_viewport = viewport
+	RenderingServer.viewport_set_measure_render_time(_viewport, true)
+	_pipelines_at_start = _pipeline_counts()
+	for series: String in SNAPSHOT_MONITORS:
+		_series[series] = []
+
+
+## Switches the render-time measurement off again.
+func stop() -> void:
+	if _viewport.is_valid():
+		RenderingServer.viewport_set_measure_render_time(_viewport, false)
+
+
+func add_warmup_frame(delta_usec: int) -> void:
+	if _first_frame_usec < 0:
+		_first_frame_usec = delta_usec
+	_warmup_frames += 1
+	_worst_warmup_usec = maxi(_worst_warmup_usec, delta_usec)
+
+
+func begin_measure(now_usec: int) -> void:
+	_measure_start_usec = now_usec
+	_next_snapshot_usec = now_usec + SNAPSHOT_INTERVAL_USEC
+	_pipelines_at_measure = _pipeline_counts()
+	_frames_drawn_at_measure = Engine.get_frames_drawn()
+	_physics_ticks_at_measure = Engine.get_physics_frames()
+	_focused_at_measure = DisplayServer.window_is_focused()
+
+
+func add_measured_frame(delta_usec: int, now_usec: int) -> void:
+	frame_times_usec.append(delta_usec)
+	_render_cpu_ms.append(RenderingServer.viewport_get_measured_render_time_cpu(_viewport)
+			+ RenderingServer.get_frame_setup_time_cpu())
+	_render_gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(_viewport))
+	if not DisplayServer.window_can_draw():
+		_frames_without_draw += 1
+	if now_usec >= _next_snapshot_usec:
+		_take_snapshot()
+		while _next_snapshot_usec <= now_usec:
+			_next_snapshot_usec += SNAPSHOT_INTERVAL_USEC
+
+
+func end_measure(now_usec: int) -> void:
+	_measure_end_usec = now_usec
+	_take_snapshot()
+	_pipelines_at_end = _pipeline_counts()
+	_frames_drawn = Engine.get_frames_drawn() - _frames_drawn_at_measure
+	_physics_ticks = Engine.get_physics_frames() - _physics_ticks_at_measure
+	_focused_at_end = DisplayServer.window_is_focused()
+
+
+## Why the run is not a rendering measurement; empty if it is one.
+func invalid_reasons() -> PackedStringArray:
+	var reasons: PackedStringArray = PackedStringArray()
+	if BenchContext.is_headless():
+		reasons.append("headless display server: nothing is rendered")
+		return reasons
+	var frames: int = frame_times_usec.size()
+	if frames == 0:
+		reasons.append("no frame was measured")
+	if _frames_without_draw > 0:
+		reasons.append("the window could not draw in %d of %d measured frames"
+				% [_frames_without_draw, frames])
+	if _frames_drawn <= 0:
+		reasons.append("the engine drew no frame in the measured interval")
+	var draw_calls: Dictionary = _summary("draw_calls", 1.0)
+	if draw_calls["max"] == null or float(draw_calls["max"]) <= 0.0:
+		reasons.append("no draw call was recorded: the window drew nothing")
+	return reasons
+
+
+## The start-up part that the recorder knows: first frame, warm-up, pipeline compilations.
+func startup_record() -> Dictionary:
+	return {
+		"first_frame_ms": BenchStats.usec_to_ms(maxi(_first_frame_usec, 0)),
+		"warmup_frames": _warmup_frames,
+		"worst_warmup_frame_ms": BenchStats.usec_to_ms(_worst_warmup_usec),
+		"pipeline_compilations_during_warmup": _pipeline_difference(
+				_pipelines_at_start, _pipelines_at_measure),
+	}
+
+
+func window_focus_record() -> Dictionary:
+	return {
+		"at_measure_start": _focused_at_measure,
+		"at_measure_end": _focused_at_end,
+		"unfocused_snapshots": _unfocused_snapshots,
+	}
+
+
+## The metric records of the measured interval.
+func metrics(raw_samples: bool) -> Dictionary:
+	var measured_usec: int = _measure_end_usec - _measure_start_usec
+	var record: Dictionary = {
+		"measured": {
+			"seconds": snappedf(float(measured_usec) / 1000000.0, 0.000001),
+			"frames": frame_times_usec.size(),
+			"frames_drawn": _frames_drawn,
+			"frames_without_draw": _frames_without_draw,
+			"snapshots": _series["draw_calls"].size(),
+			"snapshot_interval_seconds": float(SNAPSHOT_INTERVAL_USEC) / 1000000.0,
+		},
+		"frame_time_ms": BenchStats.summarize_frame_times(frame_times_usec),
+		"frame_time_histogram": BenchStats.histogram(frame_times_usec),
+		"render_cpu_ms": BenchStats.summarize_values(_render_cpu_ms),
+		"render_gpu_ms": BenchStats.summarize_values(_render_gpu_ms),
+		"physics": {
+			"time_ms": _summary("physics_time_ms", BenchStats.MS_STEP),
+			"time_note": MONITOR_NOTE,
+			"ticks": _physics_ticks,
+			"ticks_per_second": Engine.physics_ticks_per_second,
+			"active_objects": _summary("physics_active_objects", 1.0),
+			"collision_pairs": _summary("physics_collision_pairs", 1.0),
+			"islands": _summary("physics_islands", 1.0),
+		},
+		"process_time_monitor_ms": _summary("process_time_ms", BenchStats.MS_STEP),
+		"process_time_monitor_note": MONITOR_NOTE,
+		"render_counts": {
+			"draw_calls": _summary("draw_calls", 1.0),
+			"primitives": _summary("primitives", 1.0),
+			"objects": _summary("objects", 1.0),
+		},
+		"nodes": {
+			"count": _summary("node_count", 1.0),
+			"objects": _summary("object_count", 1.0),
+		},
+		"memory": {
+			"static_bytes": _summary("static_memory_bytes", 1.0),
+			"static_peak_bytes": OS.get_static_memory_peak_usage(),
+			"video_bytes": _summary("video_memory_bytes", 1.0),
+			"texture_bytes": _summary("texture_memory_bytes", 1.0),
+			"buffer_bytes": _summary("buffer_memory_bytes", 1.0),
+		},
+		"pipeline_compilations": {
+			"during_warmup": _pipeline_difference(_pipelines_at_start, _pipelines_at_measure),
+			"during_measurement": _pipeline_difference(_pipelines_at_measure, _pipelines_at_end),
+			"total_at_end": _pipelines_at_end,
+		},
+	}
+	record["render_cpu_ms"]["definition"] = (
+			"viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame")
+	record["render_gpu_ms"]["definition"] = "viewport_get_measured_render_time_gpu, per frame"
+	if raw_samples:
+		record["raw_samples"] = {
+			"frame_time_usec": Array(frame_times_usec),
+			"render_cpu_ms": _rounded(_render_cpu_ms),
+			"render_gpu_ms": _rounded(_render_gpu_ms),
+		}
+	return record
+
+
+func _take_snapshot() -> void:
+	for series: String in SNAPSHOT_MONITORS:
+		var source: Array = SNAPSHOT_MONITORS[series]
+		var monitor: Performance.Monitor = source[0]
+		var factor: float = source[1]
+		_series[series].append(Performance.get_monitor(monitor) * factor)
+	if not DisplayServer.window_is_focused():
+		_unfocused_snapshots += 1
+
+
+func _summary(series: String, step: float) -> Dictionary:
+	var samples: Array = _series.get(series, [])
+	return BenchStats.summarize_values(PackedFloat64Array(samples), step)
+
+
+func _pipeline_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	var total: int = 0
+	for kind: String in PIPELINE_MONITORS:
+		var monitor: Performance.Monitor = PIPELINE_MONITORS[kind]
+		var value: int = roundi(Performance.get_monitor(monitor))
+		counts[kind] = value
+		total += value
+	counts["total"] = total
+	return counts
+
+
+func _pipeline_difference(earlier: Dictionary, later: Dictionary) -> Dictionary:
+	var difference: Dictionary = {}
+	for kind: String in later:
+		difference[kind] = int(later[kind]) - int(earlier.get(kind, 0))
+	return difference
+
+
+func _rounded(values: PackedFloat64Array) -> Array[float]:
+	var rounded: Array[float] = []
+	for value: float in values:
+		rounded.append(snappedf(value, BenchStats.MS_STEP))
+	return rounded

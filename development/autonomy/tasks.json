@@ -1819,7 +1819,7 @@
       "review_of": null,
       "root": "00-technical-plan",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {
@@ -1830,7 +1830,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "4738bc3bf2824fa7a5b32a73ad1b367e41f77a28",
       "snapshot": "df472c01d7e930113e6672a1f1f5393834730519",
       "verdicts": [],
       "history": [
@@ -1893,6 +1893,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-22T12:53:33Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2078,8 +2084,8 @@
       "review_of": null,
       "root": "00-executable-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2089,7 +2095,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-22T12:53:37Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
@@ -2097,7 +2110,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "00-executable-baseline",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-22T12:53:37Z"
     },
     {
       "kind": "build",
@@ -2443,8 +2457,8 @@
       "review_of": "00-technical-plan",
       "root": "00-technical-plan",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 4,
+      "status": "PASSED",
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-22T12:45:00Z",
@@ -2461,6 +2475,14 @@
           "at": "2026-12-22T09:23:51Z",
           "sha": "dfe532c5b060f8a87076c2a1fd2662dc429c42d9",
           "record": "development/autonomy/reviews/REV-00-technical-plan-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-22T12:53:33Z",
+          "sha": "db960dd4c24179f17569d68123016036c45e02cd",
+          "record": "development/autonomy/reviews/REV-00-technical-plan-2.json"
         }
       ],
       "history": [
@@ -2511,6 +2533,18 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-22T12:45:00Z"
+        },
+        {
+          "at": "2026-12-22T12:45:01Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T12:53:33Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:00-technical-plan",
@@ -2529,19 +2563,19 @@
       ],
       "id": "REV-00-technical-plan",
       "phase": "00",
-      "under_review_sha": "ee4eb37d4a47e81cf3cedd266284882b18ebb5b6",
+      "under_review_sha": "db960dd4c24179f17569d68123016036c45e02cd",
       "under_review_tree": "96d65ef7eca4c81e8e49690be17eae649659ec0c",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "If the supervisor can take this output as the verdict: schedule one repair task for the builder, limited to the phase cells of docs/ARCHITECTURE.md sections 1.3, 2.2, 2.3 and 5 and to rows 09 and 10 of docs/TECHNICAL_PLAN.md section 3, followed by a re-run of the builder's interface_probe.gd and api_names_probe.gd with updated evidence files, then a re-review of the changed sections. If it is recorded as partial: the continuing session follows section 0 of development/autonomy/handovers/REV-00-technical-plan.md (run the reviewer probes, import, tests and git status; read only the cited lines; do not re-read the pack or the documents in full) and returns the verdict of section 2 of that handover as final before 65 % context.",
+        "next_action": "Accept 00-technical-plan with its repair 00-technical-plan-fix1-1 and commit the snapshot (the repair proposes 'docs(plan): reconcile module phase tables and move C19 to phase 10'); then continue Phase 00 with the next eligible task (00-executable-baseline). The Phase 07 plan should take V01 from docs/VISUAL_REFERENCE_MAP.md section 3.3 and add 07 to Interface in architecture section 5 if the selection screen changes in that phase.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "STATUS: PARTIAL, returned at the supervisor's request at 76 % context. The schema has no status field, so it is stated here. Factually no review work is open: session 3 repeated every check with its own reading and current evidence, and the verdict field holds its conclusion. Result: AC1, AC2, AC3, AC5, AC6, AC7 and AC8 pass; AC4 fails in one element, because docs/ARCHITECTURE.md gives different implementing phases for the same modules in sections 1.3, 2.2, 2.3 and 5 (ISS-1, minor). ISS-2 (minor) fails no criterion by itself and is fixed in the same repair. Sessions 2 and 3 reached the same result independently. The verdict becomes final when a session returns it without the partial status."
+        "verdict": "PASS",
+        "reason": "Re-review of the repaired snapshot db960dd (working tree byte-identical: 21 files, 0 mismatches). Both findings of the first review are fixed. (1) arch-module-phase-tables-disagree: section 5 of docs/ARCHITECTURE.md now decides the phases and sections 1.2, 1.3, 2.2 and 2.3 repeat it; my own cell-by-cell reading (23 of 23 systems, 11 of 11 modules, the five bracketed unions, the folder first phases) and the repair's probe (34 of 34, PHASE_TABLES_PROBE_OK failures=0, three controls found) agree, and the phases added to section 5 (Race 05, Interface 05, LobbyManager 07 and 09) fit the deliverables of 05. (2) plan-phase09-evidence-includes-c19: row 09 of plan section 3 now names C01 to C18 with V01 and V02, row 10 names C19, as the visual reference map assigns them. The repair touched nothing else: the diff against the previously reviewed snapshot dfe532c shows hunks only in architecture sections 1.3, 2.2, 2.3 and 5 and plan lines 626-627; the roadmap, api_checks.md, every gdscript block and both probe outputs are byte-identical. All reviewer probes repeat the earlier results on the repaired tree (840 tokens, 0 missing settings and flags, 11 of 11 phase rows verbatim, 16 of 16 living documents, 21 of 21 systems, 34 assumptions, 20 complete decisions, 12 compiling interfaces), import and run_tests exit 0, project.godot and the original files are unchanged, and both status rows exist. AC1 to AC8 pass with evidence of this session. One command (git hash-object) was denied by the permission mode and was replaced by the reviewer's snapshot probe. Non-blocking observations for later phase plans: row 07 of plan section 3 does not name V01 (the map gives it to 07 and 09), and Interface has no 07 although 05 lists character selection for phase 07. Full record: development/autonomy/evidence/REV-00-technical-plan/REVIEW.md."
       }
     },
     {

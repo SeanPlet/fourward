@@ -1,0 +1,20 @@
+; Evidence probe project of task 00-executable-baseline. It is NOT the game project.
+; It exists only to observe how an autoload and a class_name behave in a "-s" run,
+; because the game project has no autoload (TD-008) and must not gain one for a probe.
+; File logging is off, so a run of this project writes nothing outside its own folder.
+
+config_version=5
+
+[application]
+
+config/name="Fourward"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+ProbeAutoload="*res://probe_autoload.gd"
+
+[debug]
+
+file_logging/enable_file_logging.pc=false
+gdscript/warnings/untyped_declaration=2

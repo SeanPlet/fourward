@@ -18,8 +18,9 @@
         "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
         "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-22T09:23:51Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-22T09:23:51Z",
+      "closed_at": "2026-12-22T12:53:33Z"
     },
     {
       "review": "REV-00-technical-plan",
@@ -36,8 +37,9 @@
       "files": [
         "docs/TECHNICAL_PLAN.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-22T09:23:51Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-22T09:23:51Z",
+      "closed_at": "2026-12-22T12:53:33Z"
     }
   ]
 }

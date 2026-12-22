@@ -3591,11 +3591,11 @@
       "review_of": "00-benchmark-harness",
       "root": "00-benchmark-harness",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-22T22:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -3608,6 +3608,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T19:39:45Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-22T22:45:00Z"
         }
       ],
       "created_by": "supervisor:00-benchmark-harness",
@@ -3615,7 +3621,16 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/INDEX.md",
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_headless_invalid.json",
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_smoke_representative.json",
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_smoke_representative.png",
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_track_only.json",
+        "development/autonomy/evidence/REV-00-benchmark-harness/bench/rev_track_only.png",
+        "development/autonomy/evidence/REV-00-benchmark-harness/rev_index_of_builder_bench.md",
+        "development/autonomy/handovers/REV-00-benchmark-harness.md"
+      ],
       "id": "REV-00-benchmark-harness",
       "phase": "00",
       "under_review_sha": "c30cdb4684c5ed33b3f6ba928c3bdcaea06b9e49",

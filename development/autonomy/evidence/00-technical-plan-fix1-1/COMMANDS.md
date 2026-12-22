@@ -5,6 +5,7 @@ Every command was run from the repository root. Output is copied from the tool r
 and finished the repair: sections 3 to 9. Files of this folder: this log; `phase_tables_probe.gd`, the probe
 that compares the phase tables of `docs/ARCHITECTURE.md`; `phase_tables_probe_output.txt`, its complete output;
 `typing_probe.gd`, which compiles the two scripts of this folder under the typing level of TD-012 (section 10).
+Session 3 ran on the same day at the same HEAD, edited no document and ran every check again: section 11.
 
 ## 1. Session 1: state before any edit
 
@@ -391,3 +392,155 @@ Exit status: 0. For these paths it printed the lines of section 8 and one more l
 `?? development/autonomy/evidence/00-technical-plan-fix1-1/typing_probe.gd`. No `*.import` and no `*.uid` file.
 `tools/dev/import` was not run again after this file was added: the folder `development/` has a `.gdignore`,
 and the supervisor runs the import check itself.
+
+## 11. Session 3: every check run again, no document edited
+
+Session 3 wrote two files only: this log (the sentence in the introduction and this section) and this task's
+handover. It wrote nothing under `docs/` and nothing in the builder's folder with the Write or Edit tool. The
+two output files of the builder's probes were rewritten by the probes with unchanged content, as the diffs
+below show. Every command of this section exited with status 0.
+
+Command: `git status --short --untracked-files=all` (at the start)
+
+It printed the list of section 8 and one more line,
+`?? development/autonomy/evidence/00-technical-plan-fix1-1/typing_probe.gd`.
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd`
+
+The probe writes no file. Its output was compared by reading with lines 3 to 114 of
+`phase_tables_probe_output.txt` (the output of session 2): the same `SYSTEM`, `MODULE_UNION`, `MODULE_TEXT`,
+`FOLDER`, `FOLDER_BY_CONTENT` and `FOLDER_TEXT` lines in the same order, every one of them with the same cells.
+Its summary lines:
+
+```
+SYSTEMS in_2_2=23 in_2_3=11 compared=34 equal=34
+MODULES rows=23 with_brackets=5 union_equal=5 with_an_entry_per_phase=14 entries_equal=14
+FOLDERS by_folder_column=36 equal=36 by_content=13 equal=13 cells_in_words=2 not_compared=0 
+CONTROL camera_cell_of_2_3_back_to_01 text_changed=true mismatches=1 found=true
+CONTROL interface_row_of_5_without_05 text_changed=true mismatches=4 found=true
+CONTROL pickups_folder_of_1_3_back_to_01 text_changed=true mismatches=1 found=true
+PHASE_TABLES_PROBE_OK failures=0 controls_found=3
+```
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd`
+
+Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+INTERFACE_PROBE engine=4.8-stable (steam) document=res://docs/ARCHITECTURE.md
+BLOCKS found=12
+CLASS name=SimulationConfig extends=Resource lines=15 signatures_without_body=0
+CLASS name=InputFrame extends=RefCounted lines=24 signatures_without_body=0
+CLASS name=RacerState extends=RefCounted lines=30 signatures_without_body=0
+CLASS name=RaceState extends=RefCounted lines=10 signatures_without_body=0
+CLASS name=RaceEvent extends=RefCounted lines=24 signatures_without_body=0
+CLASS name=RaceSetup extends=RefCounted lines=11 signatures_without_body=0
+CLASS name=RaceSimulation extends=RefCounted lines=23 signatures_without_body=7
+CLASS name=SimulationDriver extends=Node lines=14 signatures_without_body=3
+CLASS name=RaceEventBus extends=RefCounted lines=9 signatures_without_body=1
+CLASS name=MatchRequest extends=RefCounted lines=12 signatures_without_body=0
+CLASS name=SkillActionId extends=RefCounted lines=12 signatures_without_body=1
+CLASS name=NetTransport extends=RefCounted lines=30 signatures_without_body=7
+GENERATED written=true file=res://development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt lines=234
+COMPILE project_untyped_level=0 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true
+CONTROL untyped_member_added compiles_with_untyped_declaration_2=false
+INTERFACE_PROBE_OK
+```
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/api_names_probe.gd`
+
+Complete output: `development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt`, which the run wrote
+again. First and last line, and the counts of the lines between them:
+
+```
+API_NAMES_PROBE engine=4.8-stable (steam) backticked_tokens=840 documents=P:TECHNICAL_PLAN,A:ARCHITECTURE,R:DEVELOPMENT_ROADMAP
+API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0
+```
+
+`FLAG_LIKE count=15`, `SETTINGS_KNOWN_TO_ENGINE count=14`, `SETTING_LIKE_UNKNOWN count=0`,
+`ENGINE_CLASS_NAMES count=33`, `ANNOTATIONS count=3`, `OTHER_CAPITALISED count=42`, `LOWER_CASE count=79`: the
+numbers of the reviewed state, so `api_checks.md` needs no change.
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/typing_probe.gd`
+
+Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TYPING_PROBE engine=4.8-stable (steam)
+SCRIPT name=phase_tables_probe.gd source_chars=20059 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true
+SCRIPT name=typing_probe.gd source_chars=2553 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true
+CONTROL untyped_source compiles_with_untyped_declaration_2=false
+TYPING_PROBE_OK project_untyped_level=0
+```
+
+Comparison with the reviewed snapshot, run after the four probes. Each command has the form
+`git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:<path> <path>`, except the one for the technical
+plan, which was run without `--stat`.
+
+| Path | Output |
+|---|---|
+| `development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt` | none |
+| `development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt` | none |
+| `docs/ARCHITECTURE.md` | ` docs/ARCHITECTURE.md \| 83 ++++++++++++++++++++++++++++------------------------` and ` 1 file changed, 45 insertions(+), 38 deletions(-)` |
+| `docs/TECHNICAL_PLAN.md` | one hunk, `@@ -623,8 +623,8 @@`: the rows 09 and 10 of section 3 removed and added, different in their last cell only (row 09: "Captures C01 to C18 with state variants, and the sampled sequences V01 and V02; ..."; row 10: "Capture C19 (tutorial with a contextual prompt); ...") |
+| `docs/DEVELOPMENT_ROADMAP.md` | none |
+| `development/autonomy/evidence/00-technical-plan/api_checks.md` | none |
+
+Command: `git diff --unified=0 dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/ARCHITECTURE.md docs/ARCHITECTURE.md`
+
+Read in full again. The hunks are those of section 7: `@@ -98 +98,2 @@`, `@@ -112 +113 @@`, `@@ -116 +117 @@`
+(section 1.3); `@@ -145,2 +146,2 @@`, `@@ -161,2 +162,2 @@` (section 2.2); `@@ -174 +175 @@`, `@@ -181 +182 @@`,
+`@@ -183,4 +184,4 @@` (section 2.3); `@@ -629,25 +630,31 @@` (section 5). No other line differs.
+
+Read again with the Read and Grep tools, no command: sections 0, 1.2, 1.3, 2.2, 2.3 and 5 of
+`docs/ARCHITECTURE.md` and every other line of it that names a phase number (sections 1.1, 3.3 and 4: none
+gives a module a phase that section 5 does not have); section 3 of `docs/TECHNICAL_PLAN.md`; section 3.3 of
+`docs/VISUAL_REFERENCE_MAP.md`, where C18 has phase 09, C19 phase 10, V01 "07 and 09" and V02 09, and where C08
+alone of C01 to C17 has its final evidence from phase 08 (row 09 keeps the range "C01 to C18" that the review
+expects; row 08 of the plan names C08 too).
+
+Command: `tools/dev/import` (the first run since `typing_probe.gd` was added)
+
+Without the colour escape sequences, and without the progress lines between the lines shown:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[ DONE ] first_scan_filesystem
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[ DONE ] loading_editor_layout
+```
+
+The output holds no `Parse Error:` and no `SCRIPT ERROR:` line.
+
+Command: `tools/dev/run_tests`
+
+```
+tests/run_all.gd not present
+```
+
+Command: `git status --short --untracked-files=all` (after the import and the tests)
+
+The same lines as at the start of this section: the list of section 8 and the line of `typing_probe.gd`. No
+`*.import` and no `*.uid` file appeared, and `project.godot` is not listed.
+
+Command: `git rev-parse HEAD`
+
+```
+f5c0906b9483c9d7ad4ee0129a183f7afa1579a7
+```
+
+Search for personal data, with the Grep tool as in section 9, over this folder and this task's handover after
+the texts of session 3 were written (this paragraph was added after it and holds no path, name or id): the
+only matches were the four-letter fragment inside the word "complete" and its forms. No personal data.
+
+Command: `git status --short --untracked-files=all -- docs development/autonomy/evidence/00-technical-plan development/autonomy/evidence/00-technical-plan-fix1-1 development/autonomy/handovers project.godot`
+(after the last write of session 3)
+
+For these paths it printed the lines of section 8 and the line of `typing_probe.gd`, as before: session 3
+created no file, and `project.godot` is not listed.

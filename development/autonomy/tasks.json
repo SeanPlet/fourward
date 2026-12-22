@@ -3591,8 +3591,8 @@
       "review_of": "00-benchmark-harness",
       "root": "00-benchmark-harness",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3602,7 +3602,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-22T19:31:58Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:00-benchmark-harness",
       "priority": 8,
       "repair_cycle": 0,
@@ -3610,7 +3617,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-00-benchmark-harness",
-      "phase": "00"
+      "phase": "00",
+      "under_review_sha": "c30cdb4684c5ed33b3f6ba928c3bdcaea06b9e49",
+      "under_review_tree": "c4daceb1589e6bb663c0e643021352e917490fad"
     }
   ],
   "phases": {

@@ -102,9 +102,11 @@ at the start):
 2. Append `TD-025` after TD-024 in `docs/TECHNICAL_PLAN.md` (before `## 3.`), append only.
 3. Add the row to the "Phase 00 task log" table of `docs/DEVELOPMENT_STATUS.md` (after the row of
    `00-executable-baseline`).
-4. Write `api_checks.md` (check each API with Grep in `.godot/engine_docs/doc/classes/<Class>.xml`).
+4. (DONE in session 5) `api_checks.md` is written; only add a row for an engine API that a new document names
+   and the file lacks.
 5. `tools/dev/import`, `tools/dev/run_tests`; Write the complete test output to `run_tests.log`.
-6. Run `evidence_check.gd` again (expect `EVIDENCE_CHECK_OK`), write sections 17 and 18 of `COMMANDS.md`,
+6. Run `evidence_check.gd` again (expect `EVIDENCE_CHECK_OK`), write sections 17 and 18 of `COMMANDS.md`
+   (replace the paragraph "**Not written yet (next session):** ..." that stands directly above the marker),
    remove the marker line and the paragraph "Short names in the commands of this file ..." near its top, and
    correct its overview table (section 16 now also holds the third warm run and the opened captures).
 7. Final handover; structured output with `delete_files`: `scratch_zoom_centre.png`, `scratch_look.png`,
@@ -147,15 +149,18 @@ What session 4 changed in the code (all tested, details in `COMMANDS.md` section
   marker with the Edit tool, and remove the note and the marker at the end. Also delete the clumsy paragraph
   "Short names in the commands of this file ..." near the top.
 
-**Stale / missing:**
-- `bench/INDEX.md` is STALE (session 3, old corridor): regenerate it with the index tool.
-- Missing: `api_checks.md`, `run_tests.log`, `demo_strict_budget.json`, `docs/BENCHMARKING.md`, `TD-025` in
+**Stale / missing (as session 4 left it; session 5 has since regenerated `bench/INDEX.md` and written
+`api_checks.md` and `demo_strict_budget.json`):**
+- Still missing after session 5: `run_tests.log`, `docs/BENCHMARKING.md`, `TD-025` in
   `docs/TECHNICAL_PLAN.md`, the row in `docs/DEVELOPMENT_STATUS.md`.
 - Scratch files of session 3 still on disk (asked for deletion through `delete_files` again):
   `scratch_zoom_centre.png`, `scratch_look.png`, `scratch_headless.json` in the evidence folder. If Glob still
   finds them, list them in `delete_files` once more.
 
 ## Still to do (in this order)
+**Session 5 finished steps 1 to 4, wrote the script of step 5 and ran step 6; of step 7 only `api_checks.md`
+is done. The list is kept for its detail (step 7 describes the three documents); the order to follow now is
+"Next action" in the session 5 block at the top.**
 `<E>` is `res://development/autonomy/evidence/00-benchmark-harness`, `<S>` is
 `res://scenes/benchmark/benchmark.tscn`. Write each command with its real output and exit status into
 `COMMANDS.md` as soon as it has run.
@@ -288,7 +293,9 @@ None known in the code. Engine facts: the `.godot/engine_docs` XML has signature
 the hygiene suite counts a tab as 4 columns, so check long lines.
 
 ## Next action
-Step 1 of "Still to do" (import and tests to confirm the state), then step 2: run
-`tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus` and log it as section 14.3 of
-`COMMANDS.md`; then the comparison and index tools (steps 3 and 4), the checks (5, 6), the documents (7) and the
-closing checks (8).
+Session 6 starts here: confirm the state with `tools/dev/import` and `tools/dev/run_tests` (expect exit 0 and
+`TESTS_SUMMARY suites=13 tests=138 failed=0`), then write `docs/BENCHMARKING.md` from the facts in the session 5
+block at the top (no code needs to be read again for it), then follow the numbered "Next action" list of that
+block: TD-025, the status row, `run_tests.log`, the second run of `evidence_check.gd` (it was edited after its
+only run and has NOT been run since: if it does not compile, look at the constant `TEST_PATHS`), sections 17
+and 18 of `COMMANDS.md`, the final handover and the structured output with `delete_files`.

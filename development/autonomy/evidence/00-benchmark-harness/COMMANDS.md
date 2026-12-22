@@ -932,4 +932,10 @@ In every capture the camera, the racers, the train and the scenery are at the sa
 because the scenario is frozen at scenario time 6.0 s. The particles are not: they are simulated on the GPU with
 the frame times of the run (`docs/BENCHMARKING.md` section 11).
 
+**Not written yet (next session):** sections 17 and 18. `evidence_check.gd` was run once in session 5 before the
+documents existed (117 checks, 5 failures: three missing documents and two hits of the script on one of its own
+constants, which was then rewritten); its final run and output belong in section 17. `git diff HEAD --
+project.godot` was run in session 5 and printed nothing (exit status 0); it is logged in section 18 together
+with the closing import and test runs.
+
 <!-- LOG-CONTINUES -->

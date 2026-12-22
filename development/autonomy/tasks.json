@@ -2084,7 +2084,7 @@
       "review_of": null,
       "root": "00-executable-baseline",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
@@ -2092,7 +2092,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "7438bb043cf43df5f2893bbd0976c0cd7bdf8f82",
       "snapshot": "2a9199a9284e9081843bab645f3cd558d8d3ed29",
       "verdicts": [],
       "history": [
@@ -2143,6 +2143,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-22T14:23:33Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2474,8 +2480,8 @@
       "review_of": null,
       "root": "00-benchmark-harness",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2485,7 +2491,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-22T14:23:37Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
@@ -2493,7 +2506,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "00-benchmark-harness",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-22T14:23:37Z"
     },
     {
       "kind": "build",
@@ -3176,8 +3190,8 @@
       "review_of": "00-executable-baseline",
       "root": "00-executable-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3186,16 +3200,57 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-22T14:23:33Z",
+          "sha": "297de51098914f79cf4c42eeb799fe31ebf71320",
+          "record": "development/autonomy/reviews/REV-00-executable-baseline-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-22T14:12:54Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T14:23:33Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:00-executable-baseline",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-00-executable-baseline/COMMANDS.md",
+        "development/autonomy/evidence/REV-00-executable-baseline/boot_1080p_review.png",
+        "development/autonomy/evidence/REV-00-executable-baseline/review_probe.gd",
+        "development/autonomy/handovers/REV-00-executable-baseline.md"
+      ],
       "id": "REV-00-executable-baseline",
-      "phase": "00"
+      "phase": "00",
+      "under_review_sha": "297de51098914f79cf4c42eeb799fe31ebf71320",
+      "under_review_tree": "985e0241d56842510f439d2da098305e12e9444c",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept `00-executable-baseline` against reviewed snapshot `297de51098914f79cf4c42eeb799fe31ebf71320` and continue with `00-benchmark-harness`. If the tree changes before acceptance, this verdict no longer applies.\n\nFollow-ups, none blocking:\n1. Schedule a small documentation task with `docs/ARCHITECTURE.md` in its scope. Sections 1.1, 1.2, 1.3, 2.3 and 5 still say the test harness and boot scene do not exist, and `scripts/boot/user_args.gd` is not listed. The same task can add the missing \"superseded by TD-023 / exception TD-022\" note to TD-018 in `docs/TECHNICAL_PLAN.md`. Do this before GATE-00.\n2. Keep the nested `probe_project*/.godot/` folders git-ignored; they hold a user-profile path.\n3. When a later task touches `tests/project/`, tighten `test_every_added_setting_is_named_by_a_decision`. It currently accepts any key a TD entry merely mentions, including keys the entry says are not changed.\n4. The Phase 01 plan should decide where the shared `UserArgs` parser lives if presentation code needs it (layer rule R9).\n\nFinal state and the full command record are in `development/autonomy/handovers/REV-00-executable-baseline.md` and `development/autonomy/evidence/REV-00-executable-baseline/COMMANDS.md`.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All nine acceptance criteria pass on the reviewed snapshot, and each was reproduced by the reviewer rather than taken from the builder's narrative.\n\n- **Tests:** `tools/dev/import` is clean and `tools/dev/run_tests` exits 0 with `TESTS_SUMMARY suites=8 tests=70 failed=0` in 0.47 s, with no error marker.\n- **Failure paths:** `--self-test-fail` exits 1 and names `fixture_failing.gd`; `--self-test-errors` exits 1, with a real parse error counted as a load failure; the filter runs behave as documented.\n- **Preservation:** `project.godot` has seven added lines and none removed against `d8ccdcf`, each named by TD-010, TD-012 or TD-021, and is unchanged by an import. The five other original files are byte-identical; I re-measured their sizes and SHA-256 values independently.\n- **Boot scene:** headless and both rendered runs exit 0 with `BOOT_OK` and no error line. My own 1920x1080 capture is byte-identical to the stored `boot_1080p.png`.\n- **Placeholder and typing:** the three captures I opened show only the labelled engineering placeholder. Typing is enforced by `untyped_declaration=2`, the passing hygiene suite, and a compile check of the builder's seven evidence scripts.\n- **Docs:** `docs/TESTING_GUIDE.md` matches the code and the runs, and the status row exists.\n\nTwo limits on my own checks: the capture command used a path in my evidence folder so the builder's file was not overwritten, and the nested probe projects behind the guide's autoload and `class_name` section were read in the builder's log, not re-run.\n\nNo defect against a criterion was found, so there are no issues. Five non-blocking observations are in the handover, the main one being that `docs/ARCHITECTURE.md` is stale (outside the builder's scope, and disclosed).\n\nThe supervisor's wrap-up message at 76 % context asked for \"status partial\". This output format has only a verdict and no partial status, and no review work was open when the message arrived. I updated the handover as instructed and am returning the final verdict."
+      }
     }
   ],
   "phases": {

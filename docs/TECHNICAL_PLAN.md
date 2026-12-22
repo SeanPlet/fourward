@@ -27,8 +27,9 @@ Short names: **MASTER** is `MASTER_PROMPT.md`; 01 to 13 are the other documents 
 
 ## 1. Assumptions register
 
-Status: **verified** (with evidence), **inherited** (recorded by an earlier session, not re-checked here) or
-**unverified** (nothing is built on it as if it were known; the last column says who checks it).
+Status: every row is **verified** (the last column names the evidence) or **unverified** (nothing is built on it
+as if it were known; the last column says who checks it). "Stored evidence" marks a verified row that rests on a
+result file of an earlier task: this task read the file and did not repeat the measurement.
 
 | ID | Assumption | Status | Evidence, or who verifies it |
 |---|---|---|---|
@@ -40,14 +41,14 @@ Status: **verified** (with evidence), **inherited** (recorded by an earlier sess
 | A-006 | `ENetMultiplayerPeer` and the generic `MultiplayerPeer` interface exist in this build | verified (presence only) | Audit section 3.3; API |
 | A-007 | A local ENet connection works on this PC | **unverified** | KI-012; first loopback test in Phase 05 |
 | A-008 | No Steam binding is installed and none can be obtained during the mission | verified | Audit section 3.5; KI-005 |
-| A-009 | The reference PC is an Intel i7-8700K (12 logical cores), 32 GB class RAM, NVIDIA RTX 3080 Ti, Windows 10 build 19045, with a 2560x1440 display at 165 Hz; it is the only machine | verified (GPU, OS) and inherited (CPU, RAM, display from the planning probe) | Audit section 2; plan section 2.3 |
-| A-010 | Headless runs are throttled to about 145 main-loop iterations per second | inherited | Plan section 2.4 (`evidence/PLAN-00/probe_headless.json`) |
-| A-011 | Rendered runs open a window from a worker session while the desktop is unlocked | inherited; can stop being true | Plan section 2.4; KI-022 |
-| A-012 | Exported builds can be produced with `tools/dev/export` and started with `tools/dev/run_build` | inherited | D-022. First exercised by task `00-performance-baseline` |
+| A-009 | The reference PC is an Intel i7-8700K (12 logical cores), 32 GB class RAM, NVIDIA RTX 3080 Ti, Windows 10 build 19045, with a 2560x1440 display at 165 Hz; it is the only machine | verified: GPU and OS by the audit; CPU, RAM and display from stored evidence | Audit section 2; plan section 2.3; in `development/autonomy/evidence/PLAN-00/` the result files `probe_headless.json` (processor name, 12 logical cores, 34,289,475,584 bytes of physical memory) and `probe_rendered_d3d12_forward_plus_windowed.json` (screen 2560x1440 at 165.08 Hz) |
+| A-010 | Headless runs are throttled to about 145 main-loop iterations per second | verified from stored evidence | Plan section 2.4; `development/autonomy/evidence/PLAN-00/probe_headless.json` (300 iterations with a mean of 6.90 ms, which is 144.9 per second) |
+| A-011 | Rendered runs open a window from a worker session while the desktop is unlocked | verified for 2026-12-18 from stored evidence; it can stop being true at any time | Plan section 2.4; `development/autonomy/evidence/PLAN-00/probe_rendered_d3d12_forward_plus_windowed.json` (a 1920x1080 window that could draw); KI-022. This task made no rendered run |
+| A-012 | Exported builds can be produced with `tools/dev/export` and started with `tools/dev/run_build` | **unverified** by a worker | D-022 records an end-to-end check by the session that added the two wrappers; no worker has repeated it. First exercised by task `00-performance-baseline` |
 | A-013 | The GDScript warning levels are 0 = Ignore, 1 = Warn, 2 = Error | verified | PROBE line `HINT debug/gdscript/warnings/untyped_declaration ... hint_string=Ignore,Warn,Error` |
 | A-014 | A warning raised to level 2 makes the script fail to compile and prints `SCRIPT ERROR: Parse Error: ... (Warning treated as error.)` | verified | PROBE lines between `CONTROL_ERROR_TEXT_BEGIN` and `_END`; `CONTROL ... level_2=false` |
 | A-015 | Of the 50 warning-level settings, `new_script.gd` triggers only `unused_parameter` | verified | PROBE line `NEW_SCRIPT ... fails_when_this_warning_is_an_error=["unused_parameter"]` |
-| A-016 | The six evidence scripts of earlier tasks compile when `untyped_declaration` is an error | verified | PROBE lines `OLD_SCRIPT ... compiles_with_untyped_error=true` (six lines) |
+| A-016 | The six evidence scripts of earlier tasks and the four probe scripts of this task compile when `untyped_declaration` is an error (the fixture `untyped_fixture.gd` is untyped on purpose, TD-012) | verified | PROBE lines `OLD_SCRIPT ... compiles_with_untyped_error=true` (six lines); for this task's scripts the four lines `SCRIPT ... compiles_with_untyped_declaration_2=true` of `own_scripts_probe.gd` (`COMMANDS.md` section 8.3) |
 | A-017 | An entry `"res://<folder>": 0` in `debug/gdscript/warnings/directory_rules` exempts that folder (0 = Exclude, 1 = Include) | verified | PROBE lines `HINT ...directory_rules ... Exclude,Include` and `DIRECTORY_RULES ...` |
 | A-018 | The engine writes the new keys of TD-010 and TD-012 at the positions stated there | verified for `ProjectSettings.save_custom`; unverified for an editor save | PROBE block `SETTINGS_ORDER_BEGIN`; file `settings_order_probe.godot`. Task `00-executable-baseline` re-checks with `tools/dev/import` and `git diff` |
 | A-019 | In this single-precision build a GDScript `float` and `int` are 64-bit, while `Vector3` components are 32-bit | verified | PROBE line `NUMBERS scalar_float_keeps_16777217=true vector3_component_keeps_16777217=false int_2pow53_plus_1=9007199254740993` |
@@ -61,7 +62,7 @@ Status: **verified** (with evidence), **inherited** (recorded by an earlier sess
 | A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019) |
 | A-028 | Scripted authoring can reach the approved quality for athletes, animation and card art | **unverified** | `docs/ART_ASSET_PLAN.md` section 1.6; judged on captures in phases 07 to 09 |
 | A-029 | A folder with `.gdignore` is left out of an exported build | **unverified** | First export (task `00-performance-baseline`); Phase 10 |
-| A-030 | The owner supplies no Steam binding, licensed font, music or voice recording during the mission | assumption for planning | KI-005, KI-008. The slice is planned as local-playtest-ready |
+| A-030 | The owner supplies no Steam binding, licensed font, music or voice recording during the mission | **unverified** (a planning assumption; it cannot be checked in advance) | KI-005, KI-008. The slice is planned as local-playtest-ready; an item that the owner does supply is taken up through a new entry |
 | A-031 | An autoload can be used by name from every script of a `-s` run | **unverified** | Task `00-executable-baseline` records what it observes. TD-008 and TD-013 do not rely on it |
 | A-032 | The meaning of `gui/common/auto_focus_strategy=1` and the cost of `rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true` | **unverified** | KI-019: measured by tasks `00-renderer-selection` and `00-performance-baseline`; focus tested with the first menus |
 | A-033 | A class declared with `class_name` in a game folder can be used by name in a `-s` run (the test entry point) after the project has been imported | **unverified** | Task `00-executable-baseline` records what it observes (its definition asks for the `class_name` behaviour under `-s`). Fallback: suites load scripts by path. TD-013 and TD-018 name it |
@@ -367,10 +368,10 @@ Each entry has: context, decision, alternatives considered, consequences, status
      (`unsafe_property_access`, `unsafe_method_access`, `unsafe_cast`, `unsafe_call_argument`) stay 0; raising one
      later needs a new entry that repeats the probe for `new_script.gd`.
   3. `debug/gdscript/warnings/directory_rules` keeps its default `{ "res://addons": 0 }`. No rule is needed for
-     `res://development`: the earlier evidence scripts compile under the raised level (A-016). New evidence
-     scripts are typed as well. The one deliberate exception is `untyped_fixture.gd` in this task's evidence
-     folder: it is the untyped control of the PROBE, lies in a folder that the engine does not import, and is
-     loaded by nothing else.
+     `res://development`: the evidence scripts of the earlier tasks and of this task compile under the raised
+     level (A-016). New evidence scripts are typed as well. The one deliberate exception is
+     `untyped_fixture.gd` in this task's evidence folder: it is the untyped control of the PROBE, lies in a
+     folder that the engine does not import, and is loaded by nothing else.
   4. Convention on top of the setting: every variable, parameter and return value has a declared or inferred
      static type; `Variant` is written explicitly where a value is dynamic; `@warning_ignore` for
      `untyped_declaration` is not used in game or test code. A hygiene suite (TD-013) loads every script of the
@@ -661,7 +662,7 @@ Risks of the autonomous set-up and of Phase 00 are in plan section 8 and audit s
 | ID | Risk | Effect | Mitigation | Where handled |
 |---|---|---|---|---|
 | TR-01 | The project-owned movement and collision code (TD-004) has edge-case defects (tunnelling, wrong clearance, bad recovery) | Unfair hits or exploits | Swept tests by construction; hand-computed cases at base and maximum speed; proxy-against-mesh test; seed sweeps with a bot; debug collision display | Phases 01 to 04 |
-| TR-02 | Simulation runs are not reproducible on one machine (A-022) | Replays, golden tests and reconciliation tests become unreliable | Scalar arithmetic only; fixed iteration order; no time, node or unseeded random access in the simulation (architecture test); determinism suite from the first step function | Phase 01 |
+| TR-02 | Simulation runs are not reproducible on one machine (A-022) | Client replay after a correction, golden tests and reconciliation tests become unreliable | Scalar arithmetic only; fixed iteration order; no time, node or unseeded random access in the simulation (architecture test); determinism suite from the first step function | Phase 01 |
 | TR-03 | GDScript is too slow for four racers plus AI look-ahead plus client replay inside the frame budget (A-024) | Frame-time spikes on the frames that carry ticks | Measure in Phase 01; cap ticks per frame and the replay window; spread AI planning over ticks; simplify before content grows. No other language is available (A-002) | Phase 01, 05, 07 |
 | TR-04 | 60 ticks per second feels late at 120 FPS, or the tick rounding distorts timing windows (A-025) | Input response below the "responsive input" gate | Phase 01 measurement with 120 as the prepared alternative; the rate is data (TD-002) | Phase 01 |
 | TR-05 | The loopback transport hides problems of real sockets (A-007) | Late surprises in Phase 05 | One early real ENet loopback test in the Phase 05 plan; instance tests for the gate (KI-024) | Phase 05 |

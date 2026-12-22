@@ -329,7 +329,7 @@ func seconds_to_ticks(seconds: float) -> int:
 class_name InputFrame
 extends RefCounted
 ## Proposed, implemented from Phase 01. The input of one racer for one tick.
-## Human racers, AI racers, tests and replays all drive the simulation with this type only.
+## Human racers, AI racers, tests and client replay all drive the simulation with this type only.
 
 const LANE_LEFT: int = 1 << 0
 const LANE_RIGHT: int = 1 << 1

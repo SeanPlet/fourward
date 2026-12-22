@@ -95,7 +95,7 @@ func _run_suite(path: String, report: Report) -> void:
 		return
 	report.suite_paths.append(path)
 	var records: Array[CaseRecord] = []
-	# The suite objects of the finished tests stay alive until the suite is over (see `drain_frames`).
+	# The suite objects of the finished tests live until the suite is over (see `drain_frames`).
 	var finished_instances: Array[Suite] = []
 	for method_name: String in selected:
 		records.append(await _run_case(script, path, method_name, report, finished_instances))

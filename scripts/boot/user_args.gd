@@ -1,7 +1,8 @@
 class_name UserArgs
 extends RefCounted
 ## Command-line user arguments: everything after `--` on the engine command line, parsed once
-## (docs/TECHNICAL_PLAN.md TD-014 item 3). Read them with `UserArgs.new(OS.get_cmdline_user_args())`.
+## (docs/TECHNICAL_PLAN.md TD-014 item 3 and TD-021).
+## Read them with `UserArgs.new(OS.get_cmdline_user_args())`.
 ##
 ## Forms:  `--name=value`  an option with a value;  `--name`  a flag (its value is the empty text).
 ## Any other token is a positional argument. A name given twice is a problem; the last value wins.
@@ -67,7 +68,8 @@ func names() -> PackedStringArray:
 	return PackedStringArray(_values.keys())
 
 
-## Options that are present but not in `known`: a caller reports them instead of ignoring a typing error.
+## Options that are present but not in `known`. A caller reports them, so that a typing error on the
+## command line is not ignored silently.
 func unknown_names(known: PackedStringArray) -> PackedStringArray:
 	var unknown: PackedStringArray = PackedStringArray()
 	for option_name: String in _values:

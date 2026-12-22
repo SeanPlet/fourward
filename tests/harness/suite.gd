@@ -25,7 +25,8 @@ func bind_case(tree: SceneTree, record: CaseRecord, capture: EngineErrorCapture)
 	_capture = capture
 
 
-## Time limit of one test of this suite, including `set_up()` and `tear_down()`. Override to change it.
+## Time limit of one test of this suite, including `set_up()` and `tear_down()`.
+## Override it to change the limit.
 func get_timeout_msec() -> int:
 	return DEFAULT_TIMEOUT_MSEC
 
@@ -35,7 +36,8 @@ func set_up() -> void:
 	pass
 
 
-## Runs after each test, also after a failed one. Not after a time-out. Override it; it may use `await`.
+## Runs after each test, also after a failed one, but not when the test timed out.
+## Override it; it may use `await`.
 func tear_down() -> void:
 	pass
 
@@ -70,21 +72,22 @@ func check(condition: bool, message: String = "") -> bool:
 ## Same type and same value. `String` and `StringName` count as one type; `int` and `float` do not.
 func check_eq(actual: Variant, expected: Variant, message: String = "") -> bool:
 	var passed: bool = values_match(actual, expected)
-	_record.add_check(passed, _with_note("expected %s but got %s" % [describe(expected), describe(actual)],
-			message))
+	var text: String = "expected %s but got %s" % [describe(expected), describe(actual)]
+	_record.add_check(passed, _with_note(text, message))
 	return passed
 
 
 func check_ne(actual: Variant, unexpected: Variant, message: String = "") -> bool:
 	var passed: bool = not values_match(actual, unexpected)
-	_record.add_check(passed, _with_note("expected a value other than %s" % describe(unexpected), message))
+	var text: String = "expected a value other than %s" % describe(unexpected)
+	_record.add_check(passed, _with_note(text, message))
 	return passed
 
 
 func check_near(actual: float, expected: float, tolerance: float, message: String = "") -> bool:
 	var passed: bool = absf(actual - expected) <= tolerance
-	_record.add_check(passed, _with_note("expected %s within %s but got %s" % [expected, tolerance, actual],
-			message))
+	var text: String = "expected %s within %s but got %s" % [expected, tolerance, actual]
+	_record.add_check(passed, _with_note(text, message))
 	return passed
 
 
@@ -102,8 +105,8 @@ func check_not_null(value: Variant, message: String = "") -> bool:
 
 func check_contains(text: String, fragment: String, message: String = "") -> bool:
 	var passed: bool = text.contains(fragment)
-	_record.add_check(passed, _with_note("expected %s to contain %s" % [describe(text), describe(fragment)],
-			message))
+	var failure: String = "expected %s to contain %s" % [describe(text), describe(fragment)]
+	_record.add_check(passed, _with_note(failure, message))
 	return passed
 
 

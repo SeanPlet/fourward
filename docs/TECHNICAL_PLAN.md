@@ -606,6 +606,106 @@ section leaves open.
 - **Status.** Decided; first applied by task `00-performance-baseline`.
 - **Links.** 09 gate process step 1; 13 section 3 (Performance); D-022; KI-001, KI-002.
 
+### TD-021 Main scene of Phase 00 and its boot arguments (addition to `project.godot`)
+
+_Appended by task `00-executable-baseline` on 2026-12-22._
+
+- **Context.** The project had no main scene (A-003). Plan section 7.1 fixes `scenes/boot/boot.tscn` with
+  `scripts/boot/boot.gd` as the engineering boot placeholder, and section 7.2 fixes where a hand edit puts the key.
+  TD-014 item 3 asks for one shared parser of the user arguments.
+- **Decision.**
+  1. One key is **added** to `project.godot` by task `00-executable-baseline`: `application/run/main_scene` with
+     the value `"res://scenes/boot/boot.tscn"`. In the file it is the line
+     `run/main_scene="res://scenes/boot/boot.tscn"` in section `[application]`, directly after the line
+     `config/name="Fourward"`. The value is the path of the scene, not a `uid://` reference: the scene file has no
+     uid, because the engine's scene saver writes none outside the editor.
+  2. The boot scene is an engineering placeholder: text on a background (project name, the words "ENGINEERING
+     PLACEHOLDER", engine version, renderer, display). It is not production UI and not the splash screen of the
+     specification, and it holds no gameplay. A test pins its node classes.
+  3. Its user arguments: `--smoke-frames=<n>` (n at least 1) runs n process frames, prints one line that starts
+     with `BOOT_OK` and quits with exit code 0; `--capture=<res path>.png` together with `--smoke-frames` saves
+     the viewport before quitting and is skipped in a headless run; without arguments the scene stays open. An
+     unknown, repeated or malformed argument prints one line that starts with `BOOT_FAILED` and quits with exit
+     code 1, so that a typing error cannot leave an unattended run waiting.
+  4. The shared parser of TD-014 item 3 is the class `UserArgs` in `scripts/boot/user_args.gd`.
+- **Alternatives.** A `uid://` value for the main scene: rejected, it needs a uid that only an editor save writes.
+  Ignoring unknown arguments: rejected for the reason in item 3.
+- **Consequences.** `tools/dev/godot --headless -- --smoke-frames=120` is the smoke check of the project. How the
+  application shell of Phase 01 is started (the boot scene hands over, or this key is pointed at the shell by a
+  new entry) stays with the Phase 01 plan (`docs/ARCHITECTURE.md` section 2.3).
+- **Status.** Decided; applied by task `00-executable-baseline`.
+- **Links.** Plan sections 7.1 and 7.2; TD-008, TD-014; A-035;
+  `development/autonomy/evidence/00-executable-baseline/COMMANDS.md` (sections 5 and 6).
+
+### TD-022 Test harness: binding by path, what counts as a failure, order of import and tests
+
+_Appended by task `00-executable-baseline` on 2026-12-22. It details TD-013 and records an exception to TD-018._
+
+- **Context.** TD-013 left the details of the harness to this task. A-037 and A-038 record what a `-s` run can
+  resolve: a `class_name` only if the class cache written by `tools/dev/import` is current, and an autoload never
+  from the `-s` entry script itself.
+- **Decision.**
+  1. **Exception to TD-018** ("classes shared between scripts have a `class_name`"): the scripts of
+     `tests/harness/`, `tests/run_all.gd` and every suite's reference to its base class are bound by path
+     (`preload`, `extends "res://tests/harness/suite.gd"`). The test entry point then starts and reports even when
+     the class cache is out of date. `tests/run_all.gd` loads `UserArgs` by path for the same reason; that script
+     never uses its own global name in an expression (A-038).
+  2. Suites refer to game classes by their `class_name`. `tools/dev/import` therefore runs before
+     `tools/dev/run_tests` whenever a `class_name` script was added, moved or renamed; the supervisor's checks run
+     in this order. The hygiene suite (TD-023) names a class that is missing from the cache.
+  3. A test fails if a check fails, if it makes no check and is not skipped, if it is not finished within its time
+     limit (default 5 s, per suite), if the engine logs an error or script error while it runs that the test does
+     not take explicitly, or if one of its checks arrives after the test is over. A suite that cannot be loaded,
+     an engine error outside any test, and a run that selects no test each count as one failure.
+  4. The run starts with the first process frame, so that the root window is inside the tree while tests run.
+  5. Output markers and arguments are documented in `docs/TESTING_GUIDE.md`; the last line is
+     `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`.
+- **Alternatives.** `class_name` for the harness: rejected, a stale cache would stop the entry point itself with a
+  parse error before it could report anything. Treating a test without checks as passed: rejected, it proves
+  nothing.
+- **Consequences.** An engine error line can no longer hide in a passing run. A fixture that makes the engine
+  print a script error marker runs only behind `-- --self-test-errors`.
+- **Status.** Decided; implemented by task `00-executable-baseline`.
+- **Links.** TD-013, TD-018; A-037, A-038; `docs/TESTING_GUIDE.md`.
+
+### TD-023 Hygiene suite: part of the conventions of TD-018 is enforced by a test
+
+_Appended by task `00-executable-baseline` on 2026-12-22. It supersedes one sentence of the consequences of
+TD-018 ("Indentation and line length are enforced by no tool")._
+
+- **Context.** TD-012 item 4 and the test strategy (section 4) plan a hygiene suite that loads every game script.
+  TD-018 fixed conventions that no tool checked (audit risk A-16).
+- **Decision.** `tests/hygiene/test_scripts.gd` covers every `.gd` file under `scripts/`, `scenes/` and `tests/`
+  outside folders with a `.gdignore` file. It fails if a script logs an error when loaded; if a line silences
+  `untyped_declaration`; if a line is indented with spaces; if a line is wider than 100 columns, **a tab counted
+  as 4 columns**; if a file name is not `snake_case`; if a declared `class_name` is missing from the class cache
+  or registered with another path; or if a script under `scripts/` or `scenes/` extends `SceneTree` or `MainLoop`.
+  Evidence scripts under `development/` are outside the suite; TD-012 still applies to them.
+- **Alternatives.** Leaving the conventions to reviews: rejected, a test is exact and costs milliseconds.
+- **Consequences.** A violation fails the test check of the task that introduces it. A folder of scripts outside
+  the three roots is added to the suite by the task that creates it.
+- **Status.** Decided; implemented by task `00-executable-baseline`.
+- **Links.** TD-012, TD-018; TR-12; audit risk A-16.
+
+### TD-024 Every setting added to `project.godot` is named by a decision, and a test checks it
+
+_Appended by task `00-executable-baseline` on 2026-12-22._
+
+- **Context.** Register rule of section 0: a decision that changes `project.godot` names the exact key. Gate
+  criterion G1 allows a change of the original project only by a recorded decision.
+- **Decision.** `tests/project/test_project_settings.gd` reads the keys of `project.godot`. Every key beyond the
+  ten original ones must appear in a `### TD-nnn` section of this document, in backticks, as `section/key` or as
+  `section/key=value` (examples: `application/run/main_scene`, `display/window/size/viewport_width=1920`). The
+  suite also asserts the ten original values, the 37 original lines in their order, and the values of the
+  additions decided so far. A task that adds a setting appends its `TD` entry in the same task; a task that
+  changes an original value by a recorded decision changes the suite in the same task (TD-016).
+- **Alternatives.** A list of allowed keys inside the suite: rejected, every later task with a new setting would
+  need `tests/project/` in its write scope, and the list would repeat the register.
+- **Consequences.** A task that adds a setting needs `docs/TECHNICAL_PLAN.md` in its write scope. An input map
+  (Phase 01) names each of its `input/<action>` keys in its entry.
+- **Status.** Decided; implemented by task `00-executable-baseline`.
+- **Links.** Section 0; plan section 7.2; TD-010, TD-012, TD-021.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

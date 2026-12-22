@@ -29,7 +29,8 @@ func count_with_status(status: CaseRecord.Status) -> int:
 
 ## Failed tests, suites that failed to load and problems of the run.
 func failed_count() -> int:
-	return count_with_status(CaseRecord.Status.FAILED) + load_failure_paths.size() + run_problems.size()
+	return (count_with_status(CaseRecord.Status.FAILED) + load_failure_paths.size()
+			+ run_problems.size())
 
 
 func find_record(test_name: String) -> CaseRecord:
@@ -40,7 +41,8 @@ func find_record(test_name: String) -> CaseRecord:
 
 
 func summary_line() -> String:
-	return "TESTS_SUMMARY suites=%d tests=%d failed=%d" % [suite_paths.size(), test_count(), failed_count()]
+	return "TESTS_SUMMARY suites=%d tests=%d failed=%d" % [
+			suite_paths.size(), test_count(), failed_count()]
 
 
 ## 0 only if nothing failed and at least one test ran.

@@ -22,7 +22,8 @@ func record(error_type: int, function: String, file: String, line: int, code: St
 	if error_type == ERROR_TYPE_WARNING:
 		_warning_count += 1
 	else:
-		_errors.append("%s: %s (%s:%d in %s)" % [_type_label(error_type), text, file, line, function])
+		_errors.append("%s: %s (%s:%d in %s)"
+				% [_type_label(error_type), text, file, line, function])
 	_mutex.unlock()
 
 

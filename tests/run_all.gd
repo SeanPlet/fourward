@@ -1,10 +1,12 @@
 extends SceneTree
 ## Test entry point (docs/TESTING_GUIDE.md).
 ##   tools/dev/run_tests                        every suite tests/<area>/test_*.gd
-##   tools/dev/run_tests -- --filter=<text>     only tests whose `<suite path>::<test method>` contains <text>
-##   tools/dev/run_tests -- --self-test-fail    also the deliberately failing fixture (proves the exit code)
-##   tools/dev/run_tests -- --self-test-errors  also the fixtures with a script error and a parse error
-##                                              (their SCRIPT ERROR lines are intended)
+##   tools/dev/run_tests -- --filter=<text>     only tests whose name contains <text>; the name
+##                                              of a test is `<suite path>::<test method>`
+##   tools/dev/run_tests -- --self-test-fail    also the deliberately failing fixture
+##                                              (proves the non-zero exit code)
+##   tools/dev/run_tests -- --self-test-errors  also the fixtures with a script error and with a
+##                                              parse error (their error lines are intended)
 ## The last line is `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`. The exit code is 0 only if
 ## nothing failed and at least one test ran.
 
@@ -29,7 +31,8 @@ func _initialize() -> void:
 func _main() -> void:
 	var arguments: UserArgsScript = UserArgsScript.new(OS.get_cmdline_user_args())
 	var usage_errors: PackedStringArray = arguments.problems()
-	for unknown: String in arguments.unknown_names([ARG_FILTER, ARG_SELF_TEST_FAIL, ARG_SELF_TEST_ERRORS]):
+	var known: PackedStringArray = [ARG_FILTER, ARG_SELF_TEST_FAIL, ARG_SELF_TEST_ERRORS]
+	for unknown: String in arguments.unknown_names(known):
 		usage_errors.append("unknown argument: --%s" % unknown)
 	for stray: String in arguments.positional():
 		usage_errors.append("unexpected argument: %s" % stray)
@@ -42,6 +45,9 @@ func _main() -> void:
 		quit(1)
 		return
 
+	# The run starts with the first process frame, so that the root window is inside the tree:
+	# a node that a test adds to the root must be ready when `add_child` returns.
+	await process_frame
 	var suite_paths: PackedStringArray = Runner.discover()
 	if arguments.has(ARG_SELF_TEST_FAIL):
 		suite_paths.append_array(FAILING_FIXTURES)

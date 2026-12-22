@@ -31,7 +31,8 @@ func test_a_failed_check_gives_one_line_with_suite_and_test_name_and_exit_code_1
 	check_eq(_report.exit_code(), 1, "exit code")
 	check_eq(_lines_starting_with("TEST_FAIL ").size(), 1, "TEST_FAIL lines")
 	check_eq(_line_with("TEST_FAIL "), "TEST_FAIL " + FIXTURES + FAILING
-			+ "::test_fails_a_check_on_purpose -- deliberate failure: expected <5> (int) but got <4> (int)")
+			+ "::test_fails_a_check_on_purpose -- deliberate failure: "
+			+ "expected <5> (int) but got <4> (int)")
 	check_eq(_last_line(), "TESTS_SUMMARY suites=1 tests=1 failed=1")
 
 
@@ -104,7 +105,7 @@ func test_a_skipped_test_is_neither_passed_nor_failed() -> void:
 	check_eq(_report.count_with_status(CaseRecord.Status.PASSED), 1, "passed")
 	check_eq(_report.failed_count(), 0, "failed")
 	check_eq(_report.exit_code(), 0, "exit code")
-	check_contains(_line_with("TEST_SKIP "), "::test_is_skipped -- deliberate skip of fixture_skip.gd")
+	check_contains(_line_with("TEST_SKIP "), "::test_is_skipped -- deliberate skip of fixture_skip")
 	check_contains(_line_with("TESTS_INFO "), "passed=1 skipped=1 ")
 
 
@@ -117,7 +118,8 @@ func test_a_check_after_the_test_is_over_fails_the_run() -> void:
 	if check_not_null(record, "record of the test"):
 		check_eq(record.checks, 1, "checks made in time")
 		check_eq(record.late_checks, 1, "late checks")
-	check_contains(_line_with("TEST_FAIL "), "::test_forgets_to_await -- 1 check(s) ran after the test")
+	check_contains(_line_with("TEST_FAIL "), "::test_forgets_to_await -- 1 check(s) ran after the")
+	check_contains(_line_with("TEST_SUITE "), "tests=1 failed=1 skipped=0")
 
 
 func test_an_engine_error_logged_during_a_test_fails_that_test() -> void:
@@ -147,13 +149,14 @@ func test_an_engine_error_outside_any_test_fails_the_run() -> void:
 	check_eq(_report.count_with_status(CaseRecord.Status.FAILED), 0, "failed tests")
 	check_eq(_report.run_problems.size(), 1, "problems of the run")
 	check_eq(_report.exit_code(), 1, "exit code")
-	check_contains(_line_with("TEST_FAIL <run>::<harness>"), "synthetic error before the first suite")
+	check_contains(_line_with("TEST_FAIL <run>::<harness>"), "synthetic error before the first")
 	check_eq(_last_line(), "TESTS_SUMMARY suites=1 tests=2 failed=1")
 
 
 func test_a_script_that_is_not_a_suite_fails_to_load() -> void:
 	await _run_fixtures(["fixture_not_a_suite.gd"])
-	_check_one_load_failure("fixture_not_a_suite.gd", "it does not extend res://tests/harness/suite.gd")
+	_check_one_load_failure("fixture_not_a_suite.gd",
+			"it does not extend res://tests/harness/suite.gd")
 
 
 func test_a_missing_suite_file_fails_to_load() -> void:
@@ -227,7 +230,13 @@ func test_discovery_of_the_real_tree_finds_this_suite_and_no_fixture() -> void:
 	for path: String in found:
 		var parts: PackedStringArray = path.trim_prefix("res://tests/").split("/")
 		check_eq(parts.size(), 2, "%s lies one folder below res://tests" % path)
-		check(path.get_file().begins_with("test_") and path.ends_with(".gd"), "%s is test_*.gd" % path)
+		var file: String = path.get_file()
+		check(file.begins_with("test_") and file.ends_with(".gd"), "%s is test_*.gd" % path)
+
+
+func test_tests_run_while_the_root_window_is_inside_the_tree() -> void:
+	check_not_null(scene_tree(), "the scene tree of the run")
+	check(scene_tree().root.is_inside_tree(), "a node added to the root is ready at once")
 
 
 func test_the_last_lines_of_a_run_are_duration_info_and_summary() -> void:
@@ -237,7 +246,8 @@ func test_the_last_lines_of_a_run_are_duration_info_and_summary() -> void:
 		check_eq(_runner.lines[count - 4],
 				"TEST_SUITE " + FIXTURES + "fixture_passing.gd tests=2 failed=0 skipped=0")
 		check(_runner.lines[count - 3].begins_with("TESTS_DURATION run_msec="), "duration line")
-		check_eq(_runner.lines[count - 2], "TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=<none>")
+		check_eq(_runner.lines[count - 2],
+				"TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=<none>")
 		check_eq(_runner.lines[count - 1], _report.summary_line())
 
 

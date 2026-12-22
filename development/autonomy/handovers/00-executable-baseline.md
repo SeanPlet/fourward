@@ -5,29 +5,193 @@
 Test entry point `tests/run_all.gd` with an in-repo harness, the engineering boot scene as main scene, the additive
 `project.godot` changes (main scene, TD-010, TD-012), preservation tests, `docs/TESTING_GUIDE.md`, evidence.
 
-## State at the end of session 1 (2026-12-22): PARTIAL, test check green
+## State at the end of session 2 (2026-12-22): PARTIAL, test check green
 
-**Exists and works** (`tools/dev/import` exit 0; `tools/dev/run_tests` exit 0 with
-`TESTS_SUMMARY suites=1 tests=8 failed=0`, `TESTS_DURATION run_msec=12 since_engine_start_msec=188`):
+Last command of the session: `tools/dev/run_tests`, exit 0, complete output after the engine banner:
 
-- `tests/run_all.gd`: entry point; arguments `--filter=<text>`, `--self-test-fail`, `--self-test-errors`; an
-  unknown argument fails the run. **The fixture files it names do not exist yet** (see next action 1).
-- `tests/harness/case_record.gd`, `engine_error_capture.gd` (extends `Logger`), `report.gd`, `suite.gd` (base
-  class: `check`, `check_eq`, `check_ne`, `check_near`, `check_null`, `check_not_null`, `check_contains`, `fail`,
-  `skip`, `take_engine_errors`, `wait_frames`, `scene_tree`, `set_up`, `tear_down`, `get_timeout_msec`),
-  `runner.gd` (`discover()`, `run(paths)`, `filter`, `quiet`, `lines`, `drain_frames`, `capture`).
-- `tests/harness/test_suite_checks.gd`: 8 passing self-tests of the check functions.
-- `scripts/boot/user_args.gd` (`class_name UserArgs`; shared argument utility of TD-014 item 3; preloaded by
-  path from `tests/run_all.gd`). The import registered the global class `UserArgs`.
-- Evidence: `COMMANDS.md` sections 1 to 4 (baseline diff, probe projects, behaviour probe, first harness runs);
-  `probe_project/`, `probe_project_broken/`, `harness_behaviour_probe.gd`, `parse_error_fixture.gd`.
+```
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=469 since_engine_start_msec=648
+TESTS_INFO passed=67 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=7 tests=67 failed=0
+```
 
-**Not done:** fixtures and the other self-test suites, boot scene and script, `project.godot` (still unchanged:
-no main scene, no TD-010 and TD-012 keys), suites `tests/project/`, `tests/boot/`, `tests/hygiene/`, the logged
-runs (`run_tests.log`, `self_test_fail.log`, `boot_headless.log`, `boot_rendered.log`, `boot_1080p.png`),
-`docs/TESTING_GUIDE.md`, the appends to `docs/TECHNICAL_PLAN.md`, the row in `docs/DEVELOPMENT_STATUS.md`.
+`tools/dev/import` last ran before `tests/project/` and `tests/hygiene/` were written (exit 0 then); their `.uid`
+files appear with the next import.
 
-## Facts found by the probes (evidence: `COMMANDS.md` sections 2 and 3)
+**All code of the task is written and passes** (do not rewrite it; read a file only if a run fails):
+
+- Harness `tests/harness/` (`runner.gd`, `suite.gd`, `report.gd`, `case_record.gd`, `engine_error_capture.gd`),
+  entry `tests/run_all.gd` (starts after the first process frame; arguments `--filter=<text>`,
+  `--self-test-fail`, `--self-test-errors`; an unknown argument fails the run).
+- Fixtures `tests/harness/fixtures/` (passing, failing, async, timeout, slow_sync, no_check, skip, late_check,
+  engine_error, not_a_suite, no_tests, script_error, `broken/fixture_parse_error.gd` with `.gdignore`, tree
+  `discovery/`).
+- Suites: `tests/harness/test_runner.gd` (23), `tests/harness/test_suite_checks.gd` (8),
+  `tests/boot/test_user_args.gd` (11), `tests/boot/test_boot_scene.gd` (10),
+  `tests/project/test_project_settings.gd` (5), `tests/project/test_original_files.gd` (3),
+  `tests/hygiene/test_scripts.gd` (7).
+- `scripts/boot/boot.gd`, `scripts/boot/user_args.gd`, `scenes/boot/boot.tscn` (written by
+  `<EV>/build_boot_scene.gd`; `<EV>` = `development/autonomy/evidence/00-executable-baseline`).
+- `project.godot`: the three additions are applied.
+- `docs/TECHNICAL_PLAN.md`: TD-021 (main scene, boot arguments), TD-022 (harness: binding by path, failure
+  rules), TD-023 (hygiene suite, tab = 4 columns), TD-024 (every added setting named by a `TD` entry) are
+  appended after TD-020. They cite A-035, A-037, A-038 and `COMMANDS.md` sections 5 and 6, **which do not
+  exist yet** (next action 3 and 5).
+
+**NEVER RUN YET: the boot scene as a stand-alone program** (only embedded in tests), `-- --self-test-fail`,
+`-- --self-test-errors`, `-- --filter=<text>`. A first stand-alone run may show a defect in `boot.gd`.
+
+## Next action (in this order)
+
+1. `tools/dev/import`, then `tools/dev/run_tests`: both must exit 0. Write the complete test output and the
+   `TESTS_DURATION` line (time under 60 s) into `<EV>/run_tests.log`.
+2. Logged runs, each output written to its file at once with the Write tool (exact command, exit status,
+   real output):
+   - `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail` -> `<EV>/self_test_fail.log`
+     (must exit non-zero; lines `TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::...`; one engine
+     `ERROR:` block from `push_error` is intended there).
+   - `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors` (non-zero; shows a real
+     script error and a real parse error as failures) and `tools/dev/run_tests -- --filter=test_user_args`
+     -> `COMMANDS.md`.
+   - `tools/dev/godot --headless -- --smoke-frames=120` -> `<EV>/boot_headless.log` (exit 0, a `BOOT_OK` line,
+     no `ERROR:` line).
+   - `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png`
+     and `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` -> `<EV>/boot_rendered.log`; open
+     `boot_1080p.png` with the Read tool, confirm 1920x1080 (the `BOOT_OK` line prints `viewport=`) and describe
+     it. For A-026 also `tools/dev/godot -- --smoke-frames=120` and
+     `tools/dev/godot --resolution 1280x720 -- --smoke-frames=120` (read `root=`, `canvas=`, `canvas_scale=`).
+     If a rendered run cannot open a window: record the output, status blocked, kind hardware; never a
+     headless stand-in.
+   - A wrong argument: `tools/dev/godot --headless -- --bogus` (expect `BOOT_FAILED unknown argument: --bogus`,
+     exit 1) -> `COMMANDS.md`.
+3. `docs/TECHNICAL_PLAN.md`, assumptions table: append rows A-035 (supersedes A-018: `tools/dev/import` leaves
+   `project.godot` unchanged and `ProjectSettings.save_custom` writes a byte-identical file, see the outputs
+   below; an editor save from the GUI stays unverified), A-036 (supersedes A-026, from the rendered runs),
+   A-037 (supersedes A-031: autoload observations of `COMMANDS.md` section 2), A-038 (supersedes A-033:
+   `class_name` observations); the four old rows gain only "superseded by A-03x". Add one more row for the
+   finding of session 2: releasing a `RefCounted` suite object cancels its waiting coroutines without a trace
+   (found by the failing late-check self-test; the runner now keeps suite objects until the suite is over).
+4. `docs/TESTING_GUIDE.md` (commands actually run; how to add a suite; rules: deterministic and seeded, step
+   logic directly, time budgets, no `assert()` or `push_error()` for failures, output markers; autoload and
+   `class_name` behaviour under `-s`; import before tests; the harness behaviour listed below; boot arguments).
+5. `<EV>/COMMANDS.md`: replace the "status of this file" note; add section 5 (project settings: the diffs and
+   the `settings_order_check` output below), section 6 (boot scene: build output below, boot runs), section 7
+   (hashes: probe output below), section 8 (test runs, including the two instructive failures of session 2:
+   the late-check self-test and the 38 lines over 100 columns), then the final
+   `git diff d8ccdcf -- project.godot` and
+   `git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig` (must be empty)
+   and a final `tools/dev/import` followed by `git diff -- project.godot` (unchanged).
+6. One row for this task in the `Phase 00 task log` of `docs/DEVELOPMENT_STATUS.md`.
+7. Final `tools/dev/import` and `tools/dev/run_tests`; return the structured output.
+
+## Outputs of session 2 to copy into `COMMANDS.md` (real, unedited)
+
+`git diff -- project.godot` after `tools/dev/import` (exit 0):
+
+```
+@@ -11,11 +11,18 @@ config_version=5
+ [application]
+ 
+ config/name="Fourward"
++run/main_scene="res://scenes/boot/boot.tscn"
+ config/features=PackedStringArray("4.8", "Forward Plus")
+ config/icon="res://icon.svg"
+ 
++[debug]
++
++gdscript/warnings/untyped_declaration=2
++
+ [display]
+ 
++window/size/viewport_width=1920
++window/size/viewport_height=1080
+ window/stretch/mode="canvas_items"
+ window/stretch/aspect="expand"
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/settings_order_check.gd`
+(exit 0):
+
+```
+SETTINGS_ORDER save_custom=OK
+SETTINGS_ORDER project_godot bytes=883 sha256=3eb35ca14dd42394f2cecf48e2490d40cf20ba44c52b4cb199368a55ac14d4e1
+SETTINGS_ORDER engine_written bytes=883 sha256=3eb35ca14dd42394f2cecf48e2490d40cf20ba44c52b4cb199368a55ac14d4e1
+SETTINGS_ORDER lines project_godot=45 engine_written=45 differing=0 identical=true
+```
+
+`git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig` before
+the edit: exit 0, no output. `git ls-tree -l d8ccdcf -- <the six files>`: sizes 33 (`.editorconfig`), 995
+(`icon.svg`), 1117 (`icon.svg.import`), 260 (`new_script.gd`), 20 (`new_script.gd.uid`), 723 (`project.godot`).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/original_files_probe.gd`
+(exit 0, before the edit of `project.godot`):
+
+```
+ORIGINAL_FILE path=res://icon.svg exists=true bytes=995 carriage_returns=0 sha256=6c80384360a5b269d1054bfb27241258154e2cc8167c522016fdc1820e84e0f8
+ORIGINAL_FILE path=res://icon.svg.import exists=true bytes=1117 carriage_returns=0 sha256=1e3a0fe17aca4674a45b853cca30ce3afc527846a60593a990984ea42c1754da
+ORIGINAL_FILE path=res://new_script.gd exists=true bytes=260 carriage_returns=0 sha256=63cbf485c8ff1d37fe1b2437b6de65b418314a6b7254c8145bfe34dd7b0c7359
+ORIGINAL_FILE path=res://new_script.gd.uid exists=true bytes=20 carriage_returns=0 sha256=3eeeec56293f892f1f27c18618dde15de11d2bb48a46b378afa3315a4cd7d150
+ORIGINAL_FILE path=res://.editorconfig exists=true bytes=33 carriage_returns=0 sha256=3b2c749c8a940905a08f727d8be9017c9568a12421c0aee7e37e9543b3751b1b
+ORIGINAL_FILE path=res://project.godot exists=true bytes=723 carriage_returns=0 sha256=6876d6afe4b871ab2465237715e667c80d7003e981baca864eace9e4f85ea9b7
+ORIGINAL_FILES_PROBE_DONE
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd`
+(exit 0; second version of the script. The first version called `set_anchors_and_offsets_preset()` and the
+engine saved `anchors_preset = 0` and no grow direction, which an editor save would rewrite):
+
+```
+BUILD_BOOT_SCENE layout Boot: [3, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE layout Background: [1, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE layout Center: [1, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE_OK path=res://scenes/boot/boot.tscn nodes=10 bytes=2500 sha256=fdbcdb4e56555f493342ee4d037624b8c3fc966918dc1acc8d137ee5f92efa46
+```
+
+The scene header is `[gd_scene format=3]`: the saver wrote no `uid=` in a `-s` run, and the script reference has
+a path only.
+
+Two instructive failing runs of `tools/dev/run_tests` in session 2 (both exit 1, both fixed):
+
+- `TEST_FAIL res://tests/harness/test_runner.gd::test_a_check_after_the_test_is_over_fails_the_run -- failed:
+  expected <1> (int) but got <0> (int)` (summary `suites=2 tests=30 failed=1`). Cause: the runner released the
+  suite object when the test returned, and the engine then cancels the waiting coroutines of that object
+  silently. Fix: `runner.gd` keeps the objects of finished tests until the suite is over plus `drain_frames`.
+- `TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns`
+  with 38 findings (summary `suites=7 tests=67 failed=1`), for example
+  `res://tests/harness/suite.gd:73 has 107 columns (limit 100, a tab counts as 4)`. All 38 lines were wrapped.
+
+## Harness behaviour as implemented (for `docs/TESTING_GUIDE.md`)
+
+- Suites: `tests/<area>/test_*.gd`, one level below `tests/`, sorted; folders with `.gdignore` are not searched.
+  Harness files other than suites must not start with `test_`. A suite starts with
+  `extends "res://tests/harness/suite.gd"`; game classes are used by `class_name` (import first).
+- One fresh suite object per test: `set_up()`, the test, `tear_down()`; each may use `await`. Tests run in the
+  order of the source file. Checks: `check`, `check_eq` (strict about types; String and StringName count as
+  one), `check_ne`, `check_near`, `check_null`, `check_not_null`, `check_contains`, `fail`, `skip`,
+  `take_engine_errors`, `wait_frames`, `scene_tree`, `get_timeout_msec` (default 5000).
+- A test fails if: a check fails; it makes no check (and is not skipped); it is not finished within its limit or
+  took longer; the engine logged an error during it that the test did not take with `take_engine_errors()`; a
+  check arrived after it was over (missing `await`) before its suite objects were released.
+- After a time-out the runner only stops waiting (the engine cannot cancel a coroutine); `tear_down()` does not
+  run then; what the abandoned test reports later is ignored.
+- A suite fails to load (one failure) if: file missing; the engine logged an error during its load; not a
+  GDScript; cannot be instantiated; does not extend `suite.gd`; has no `test_` method.
+- An engine error outside tests, or no selected test, fails the run.
+- Lines: `TEST_FAIL <suite>::<test> -- <text>` (first failure of a test), `TEST_FAIL_MORE` (further failures of
+  the same test), `TEST_SKIP`, `TEST_SUITE <path> tests= failed= skipped=`, `TESTS_DURATION run_msec=
+  since_engine_start_msec=`, `TESTS_INFO passed= skipped= engine_warnings= filter=`, last line
+  `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`. Exit 0 only if failed is 0 and at least one test ran.
+- Boot lines: `BOOT_OK frames= drawn= display= driver= method= root=WxH viewport=WxH canvas=WxH canvas_scale=
+  capture=<none|skipped-headless|path>`; `BOOT_FAILED <reasons joined by "; ">` with exit code 1.
+
+## Facts found by the probes (evidence: `COMMANDS.md` sections 2 and 3, session 1)
 
 - Autoload under `-s`: instantiated before `_initialize()`; usable by name from scripts loaded at run time; NOT
   from the `-s` entry script itself (`Compile Error: Identifier not found`, exit 1).
@@ -37,86 +201,11 @@ runs (`run_tests.log`, `self_test_fail.log`, `boot_headless.log`, `boot_rendered
 - `--import` does not compile scripts: a parse error in a scanned folder is not reported by the import check.
 - `can_instantiate()` was true for a script whose dependency failed to compile: logged errors are the signal.
 - `Logger` + `OS.add_logger` receives warnings (type 1), engine errors (0), script errors (2) synchronously.
-- `str(3.0)` is `3.0` in this engine (failure texts show `<3.0> (float)`).
-
-## Harness behaviour as implemented (document it in `docs/TESTING_GUIDE.md`)
-
-- Suites: `tests/<area>/test_*.gd`, one level below `tests/`, sorted; folders with `.gdignore` are not searched.
-  Harness files must not start with `test_`. A suite starts with `extends "res://tests/harness/suite.gd"`.
-- One fresh suite instance per test: `set_up()`, the test, `tear_down()`; each may use `await`. Tests run in
-  the order of the source file.
-- A test fails if: a check fails; it makes no check (and is not skipped); it is not finished within
-  `get_timeout_msec()` (default 5000) or took longer; the engine logged an error during it that the test did not
-  take with `take_engine_errors()`; a check arrived after it was over (missing `await`).
-- A suite fails to load (one failure) if: file missing; the engine logged an error during its load; not a
-  GDScript; cannot be instantiated; does not extend `suite.gd`; has no `test_` method.
-- An engine error outside tests, or no selected test, fails the run.
-- Lines: `TEST_FAIL <suite>::<test> -- <text>` (first failure of a test), `TEST_FAIL_MORE` (further failures of
-  the same test), `TEST_SKIP`, `TEST_SUITE <path> tests= failed= skipped=`, `TESTS_DURATION run_msec=
-  since_engine_start_msec=`, `TESTS_INFO passed= skipped= engine_warnings= filter=`, last line
-  `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`. Exit 0 only if failed is 0 and at least one test ran.
-
-## Next action (in this order)
-
-1. Fixtures in `tests/harness/fixtures/` (each `extends "res://tests/harness/suite.gd"`): `fixture_passing.gd`,
-   `fixture_failing.gd` (used by `--self-test-fail`: a failed check and a `push_error`), `fixture_async.gd`
-   (awaits frames, then checks), `fixture_timeout.gd` (`get_timeout_msec()` returns 40; awaits
-   `scene_tree().create_timer(3600.0).timeout`), `fixture_slow_sync.gd` (limit 1 ms, busy loop 3 ms),
-   `fixture_no_check.gd`, `fixture_skip.gd`, `fixture_late_check.gd` (a coroutine called without `await` that
-   checks one frame later), `fixture_engine_error.gd` (calls `_capture.record(...)` with a synthetic error, so
-   nothing is printed), `fixture_not_a_suite.gd` (extends `RefCounted` only), `fixture_script_error.gd` (run-time
-   error; only with `--self-test-errors`), `broken/fixture_parse_error.gd` plus an empty `broken/.gdignore`.
-2. Self-test suite `tests/harness/test_runner.gd`: quiet nested `Runner` runs on the fixtures (pass, fail, async,
-   time-out, slow sync, no check, skip, late check with `drain_frames = 2`, synthetic engine error, not a suite,
-   missing file, filter that selects one test, filter that selects nothing, `discover()` result, summary line
-   format and `exit_code()`). Suite `tests/boot/test_user_args.gd` for `UserArgs`.
-3. Boot: `scripts/boot/boot.gd` (extends `Control`; `var user_args: UserArgs = null` and
-   `var quit_when_finished: bool = true` set by tests before the node enters the tree; `advance_one_frame()`
-   called by `_process`; `signal run_finished(exit_code: int, report_line: String)`; `--smoke-frames=<n>` prints
-   `BOOT_OK frames= display= driver= method= root=WxH canvas=WxH canvas_scale= capture=` and quits 0;
-   `--capture=<res://...png>` needs `--smoke-frames`, is skipped when `DisplayServer.get_name() == "headless"`,
-   else `await RenderingServer.frame_post_draw` then `get_viewport().get_texture().get_image().save_png()`; a
-   failed capture or an unknown or invalid argument prints `BOOT_ERROR ...` and quits non-zero; no argument:
-   `set_process(false)`, stays open). Scene `scenes/boot/boot.tscn`: full-rect `Control` root with the script, a
-   dark `ColorRect`, a centred `VBoxContainer` with labels: project name, "ENGINEERING PLACEHOLDER", a line saying
-   it is not production UI and not the splash screen, engine version, renderer (method and driver), display and
-   sizes. Build the scene file with an evidence script (`PackedScene.pack` + `ResourceSaver.save`) so the format
-   and uid are the engine's own; check those two APIs in `.godot/engine_docs/doc/classes/` first.
-4. `project.godot` additions only: `run/main_scene="res://scenes/boot/boot.tscn"` directly after `config/name`;
-   new section `[debug]` with `gdscript/warnings/untyped_declaration=2` between `[application]` and `[display]`;
-   `window/size/viewport_width=1920` then `window/size/viewport_height=1080` directly before
-   `window/stretch/mode`. The expected file is `development/autonomy/evidence/00-technical-plan/settings_order_probe.godot`
-   plus the main-scene line. Then `tools/dev/import`, `git diff -- project.godot`, `git diff d8ccdcf -- ...`
-   (both logged), and a `ProjectSettings.save_custom` probe into the evidence folder to compare the order.
-   All scripts already written are fully typed; re-run the tests after the setting is on.
-5. Suites: `tests/project/` (ten original settings through `ProjectSettings`; the 37 original lines of
-   `project.godot` still present in order; key whitelist = originals + decided additions, read with `ConfigFile`
-   after checking its API; TD-010 and TD-012 values; `unused_parameter` still 1; no `autoload/` key; SHA-256 of
-   `icon.svg`, `new_script.gd`, `icon.svg.import`, `new_script.gd.uid`, `.editorconfig` taken with a probe using
-   `FileAccess.get_sha256` and sizes compared with `git cat-file -s d8ccdcf:<file>`; `new_script.gd` loads and
-   `can_instantiate()`), `tests/boot/test_boot_scene.gd` (main-scene setting points to an existing scene; the
-   scene instantiates; labels present; smoke path stepped with `advance_one_frame()`; capture skipped headless;
-   no argument: nothing finishes), `tests/hygiene/test_scripts.gd` (every `.gd` under `scripts/`, `scenes/`,
-   `tests/` outside `.gdignore` folders loads cleanly; no `@warning_ignore` of `untyped_declaration`; tabs only
-   and at most 100 columns with a tab counted as 4; every declared `class_name` is in
-   `ProjectSettings.get_global_class_list()` with the same path).
-6. Logged runs: `tools/dev/run_tests` (store `run_tests.log`; under 60 s),
-   `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail` (`self_test_fail.log`, must exit
-   non-zero and name the fixture), `-- --self-test-errors`, `-- --filter=<text>`,
-   `tools/dev/godot --headless -- --smoke-frames=120` (`boot_headless.log`), the capture command of the task and
-   `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` (`boot_rendered.log`, `boot_1080p.png`: open and
-   describe it), plus for A-026 a rendered run without `--resolution` and one with `--resolution 1280x720`. If a
-   rendered run cannot open a window: record the output, status blocked, kind hardware; never a headless stand-in.
-7. `docs/TESTING_GUIDE.md`; append to `docs/TECHNICAL_PLAN.md` (new rows that supersede A-018, A-026, A-031, A-033
-   with their evidence, the old rows gain only "superseded by ..."; new `TD` entries for the main-scene key and
-   position, for the harness bound by path as an exception to TD-018 with the stale-cache reason, and for the
-   hygiene checks); one row in the `Phase 00 task log` of `docs/DEVELOPMENT_STATUS.md`; finish `COMMANDS.md`
-   (remove its "status of this file" note).
 
 ## Open problems
 
 - `docs/ARCHITECTURE.md` is outside the write scope: section 5 (state of "Test harness" and "Boot scene") and
   section 1.2 (`scripts/boot` now also holds the shared `UserArgs` utility) cannot be updated by this task.
   Report it in the final output and propose a documentation follow-up.
-- Workers cannot delete files. Nothing needs deleting so far; the probe projects stay as evidence.
+- Workers cannot delete files. Nothing needs deleting; the probe projects stay as evidence.
 - Privacy: nothing written contains user names, profile paths, machine names or e-mail addresses. Keep it so.

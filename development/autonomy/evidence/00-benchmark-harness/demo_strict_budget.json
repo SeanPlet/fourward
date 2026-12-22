@@ -1,0 +1,21 @@
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "demo: strict limits that the smoke run must breach",
+	"provisional": true,
+	"source": "evidence of task 00-benchmark-harness; not a project budget",
+	"note": "Written only to show that the comparison tool exits non-zero on a breach. The three limits are far beyond what any run can meet.",
+	"limits": [
+		{
+			"metric": "frame_time_ms.p99",
+			"max": 0.5
+		},
+		{
+			"metric": "render_counts.draw_calls.max",
+			"max": 100
+		},
+		{
+			"metric": "frame_time_ms.one_percent_low_fps",
+			"min": 100000
+		}
+	]
+}

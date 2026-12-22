@@ -621,6 +621,315 @@ BENCH_RESULT valid=true label=args-raw-samples preset=representative layers=trac
 The path was not a `res://` path, so the line and the file record it as `<outside-res>/args_raw_samples.json`:
 a result never holds a folder outside `res://`. Without `--run-kind` the run is labelled `unspecified`.
 
-**Not run yet (next session):** a refused argument (`-- --bogus`), and sections 15 to 18.
+## Session 5 (2026-12-22)
+
+Session 5 changed no file under `scripts/`, `scenes/`, `resources/` or `tests/`. It confirmed the state
+(`tools/dev/import` exit status 0; `tools/dev/run_tests` exit status 0 with
+`TESTS_SUMMARY suites=13 tests=138 failed=0`; the closing runs are in section 18), made the runs below and wrote
+the documents.
+
+14.3 A refused argument. Command:
+
+```
+tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus
+```
+
+Exit status: 1. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_ERROR unknown argument: --bogus
+```
+
+14.4 Several refused values at once. Command:
+
+```
+tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --quality=ultra --layers=track,roads --duration=0 --preset=missing
+```
+
+Exit status: 1. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_ERROR unknown preset "missing": res://resources/benchmark/preset_missing.tres does not exist; --layers: unknown layer "roads" (known: track,facades,crowd,skyline,train,racers,fx); --duration needs a number above 0; --quality needs one of high|medium|low, got "ultra"
+```
+
+Both runs print one `BENCH_ERROR` line that names every reason, no `BENCH_RESULT` line, and quit non-zero
+before anything is built or measured.
+
+### 15. Comparison tool
+
+15.1 Two result files: the full smoke run against the track-only run. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_COMPARE a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json
+a: label=smoke renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14184 hash=d95c160cd165
+b: label=smoke-track renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=track density=1 quality=high render_scale=1 run_kind=warm frames=22322 hash=b19401d9a87c
+condition differs: layers: track,facades,crowd,skyline,train,racers,fx -> track
+condition differs: composition_hash: d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad -> b19401d9a87c1ab5b3a6b2caa4492315eaaa359052f2c2317e54b3c35e55d2e2
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms     1.4101      0.896      -0.5141   -36.46
+frame_time_ms.median                                    ms      1.377      0.867        -0.51   -37.04
+frame_time_ms.p95                                       ms      1.702      1.223       -0.479   -28.14
+frame_time_ms.p99                                       ms      1.993      1.329       -0.664   -33.32
+frame_time_ms.max                                       ms      3.232      1.968       -1.264   -39.11
+frame_time_ms.mean_fps                                 FPS     709.19    1116.07      +406.88   +57.37
+frame_time_ms.one_percent_low_fps                      FPS     436.27     696.91      +260.64   +59.74
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4819     0.1985      -0.2834   -58.81
+render_cpu_ms.p95                                       ms       0.57      0.228       -0.342      -60
+render_gpu_ms.mean                                      ms     0.8089      0.693      -0.1159   -14.33
+render_gpu_ms.p95                                       ms      0.824      0.703       -0.121   -14.68
+physics.time_ms.max                                     ms      0.503      0.059       -0.444   -88.27
+render_counts.draw_calls.mean                        calls        308         61         -247   -80.19
+render_counts.draw_calls.max                         calls        324         66         -258   -79.63
+render_counts.primitives.mean                   primitives      58873       2432       -56441   -95.87
+render_counts.primitives.max                    primitives      64856       2664       -62192   -95.89
+render_counts.objects.mean                         objects        683        152         -531   -77.75
+nodes.count.max                                      nodes       1225        397         -828   -67.59
+colliders.collision_shapes                          shapes        159        152           -7     -4.4
+colliders.physics_bodies                            bodies         13          8           -5   -38.46
+memory.static_bytes.max                              bytes  137133168  129097399     -8035769    -5.86
+memory.video_bytes.max                               bytes  377622528  368513024     -9109504    -2.41
+memory.texture_bytes.max                             bytes  330371072  330371072            0        0
+memory.buffer_bytes.max                              bytes   28031960   27850820      -181140    -0.65
+pipeline_compilations.during_warmup.total        pipelines         37         15          -22   -59.46
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms     52.207     11.476      -40.731   -78.02
+startup.first_frame_ms                                  ms      47.92     36.283      -11.637   -24.28
+startup.worst_warmup_frame_ms                           ms     30.026     53.113      +23.087   +76.89
+BENCH_COMPARE_OK metrics=31 condition_differences=2
+```
+
+The tool prints the delta table (`b` minus `a`) and names the two conditions that differ. Draw calls: 308
+against 61 (mean) and 324 against 66 (maximum); primitives: 58873 against 2432 (mean) and 64856 against 2664
+(maximum). The track-only run has fewer of both.
+
+15.2 Two result files: the smoke run against its repeat. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_COMPARE a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json
+a: label=smoke renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14184 hash=d95c160cd165
+b: label=smoke-repeat renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14362 hash=d95c160cd165
+conditions: the same in both runs
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms     1.4101     1.3927      -0.0174    -1.23
+frame_time_ms.median                                    ms      1.377      1.365       -0.012    -0.87
+frame_time_ms.p95                                       ms      1.702      1.669       -0.033    -1.94
+frame_time_ms.p99                                       ms      1.993       1.88       -0.113    -5.67
+frame_time_ms.max                                       ms      3.232       3.08       -0.152     -4.7
+frame_time_ms.mean_fps                                 FPS     709.19     718.06        +8.87    +1.25
+frame_time_ms.one_percent_low_fps                      FPS     436.27     477.72       +41.45     +9.5
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4819     0.4793      -0.0026    -0.54
+render_cpu_ms.p95                                       ms       0.57      0.555       -0.015    -2.63
+render_gpu_ms.mean                                      ms     0.8089     0.8124      +0.0035    +0.43
+render_gpu_ms.p95                                       ms      0.824      0.827       +0.003    +0.36
+physics.time_ms.max                                     ms      0.503      0.286       -0.217   -43.14
+render_counts.draw_calls.mean                        calls        308        307           -1    -0.32
+render_counts.draw_calls.max                         calls        324        324            0        0
+render_counts.primitives.mean                   primitives      58873      58866           -7    -0.01
+render_counts.primitives.max                    primitives      64856      64856            0        0
+render_counts.objects.mean                         objects        683        683            0        0
+nodes.count.max                                      nodes       1225       1225            0        0
+colliders.collision_shapes                          shapes        159        159            0        0
+colliders.physics_bodies                            bodies         13         13            0        0
+memory.static_bytes.max                              bytes  137133168  137131928        -1240        0
+memory.video_bytes.max                               bytes  377622528  377622528            0        0
+memory.texture_bytes.max                             bytes  330371072  330371072            0        0
+memory.buffer_bytes.max                              bytes   28031960   28031960            0        0
+pipeline_compilations.during_warmup.total        pipelines         37         37            0        0
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms     52.207     51.227        -0.98    -1.88
+startup.first_frame_ms                                  ms      47.92     48.731       +0.811    +1.69
+startup.worst_warmup_frame_ms                           ms     30.026      30.28       +0.254    +0.85
+BENCH_COMPARE_OK metrics=31 condition_differences=0
+```
+
+The tool finds no condition that differs, the composition hash included. The maxima of draw calls, primitives
+and nodes are equal. The mean draw calls and primitives differ by 1 and by 7 although the composition is the
+same. They are means over the 81 snapshots of a run, and a snapshot is taken in the first frame after each
+0.25 s of the measured interval, so its scenario time depends on the frame times of that run. That this is the
+cause is the worker's reading of `BenchRecorder`; no test isolates it. The limit is stated in
+`docs/BENCHMARKING.md` section 11.
+
+15.3 One result against the budget file of the project (`resources/benchmark/budget_09_reference_targets.json`,
+the two frame-time targets of 09). Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=smoke renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14184 hash=d95c160cd165
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  709.19   +589.19      ok
+frame_time_ms.one_percent_low_fps   min 90  436.27   +346.27      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+```
+
+This shows the tool on a passing result. It is **not** a statement that the game meets a target: the result is
+one smoke run of a greybox corridor in an editor build.
+
+15.4 One result against a budget that it must breach. `demo_strict_budget.json` (in this folder) was written for
+this purpose only; it is not a project budget. Its three limits: `frame_time_ms.p99` at most 0.5,
+`render_counts.draw_calls.max` at most 100, `frame_time_ms.one_percent_low_fps` at least 100000. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --budget=res://development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json
+```
+
+Exit status: 1. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json budget=res://development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json
+budget: demo: strict limits that the smoke run must breach (provisional)
+result: label=smoke renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14184 hash=d95c160cd165
+metric                                  limit   value   headroom  status
+---------------------------------  ----------  ------  ---------  ------
+frame_time_ms.p99                     max 0.5   1.993     -1.493  BREACH
+render_counts.draw_calls.max          max 100     324       -224  BREACH
+frame_time_ms.one_percent_low_fps  min 100000  436.27  -99563.73  BREACH
+BENCH_BUDGET_BREACH limits=3 breaches=3
+```
+
+The tool exits non-zero on a budget breach.
+
+15.5 The headless result against a budget. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+```
+
+Exit status: 1. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=headless renderer=forward_plus/d3d12 build=debug viewport=64x64 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=unspecified frames=145 hash=d95c160cd165
+the result is not a valid rendering measurement (headless display server: nothing is rendered): no value is compared
+metric                               limit  value  headroom        status
+---------------------------------  -------  -----  --------  ------------
+frame_time_ms.mean_fps             min 120      -         -  NOT MEASURED
+frame_time_ms.one_percent_low_fps   min 90      -         -  NOT MEASURED
+BENCH_BUDGET_BREACH limits=2 breaches=2
+```
+
+A result that is no rendering measurement can never pass a budget: no value of it is shown, and every limit
+counts as a breach.
+
+15.6 A valid result against the headless result. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --b=res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json
+```
+
+Exit status: 2. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_COMPARE_ERROR res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json is not a valid rendering measurement (headless display server: nothing is rendered): it is not compared
+```
+
+The tool refuses to print deltas against a run that rendered nothing.
+
+### 16. Index tool
+
+16.1 A third warm run of the acceptance configuration, so that the folder holds one configuration with the
+three warm runs that a reported configuration needs. Command:
+
+```
+tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke-repeat-2 --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat_2.json
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=smoke-repeat-2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14369 mean_ms=1.392 median_ms=1.364 p95_ms=1.666 p99_ms=1.955 max_ms=3.815 low1_fps=432.07 hitch33=0 hitch50=0 cpu_ms=0.4753 gpu_ms=0.8099 draw_calls=308.0 primitives=58867.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat_2.json
+```
+
+16.2 The index of the folder `bench/`. Command:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-benchmark-harness/bench
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=10 valid=9 invalid=1 unreadable=0 warm_configurations=5 out=res://development/autonomy/evidence/00-benchmark-harness/bench/INDEX.md
+```
+
+`bench/INDEX.md` was read by the worker after this run. It lists each of the ten `*.json` files of the folder
+in its table "Runs" (`args_heavy_cold`, `args_raw_samples`, `headless_invalid`, `smoke_representative`,
+`smoke_representative_repeat`, `smoke_representative_repeat_2`, `smoke_track_only`,
+`start_compatibility_opengl`, `start_forward_plus_vulkan`, `start_mobile_d3d12`) with file, label, start time,
+machine, renderer and driver, viewport, preset, layers, density, quality, render scale, run kind, validity and
+the thirteen headline numbers. The row of `headless_invalid.json` reads
+`**INVALID**: headless display server: nothing is rendered` and shows `–` in every number column. Its machine
+entry is a second one (E2) because a headless run reports no graphics adapter.
+
+The table "Warm runs per configuration" has five rows. The acceptance configuration (Forward+ on D3D12,
+representative, all layers, high, 5 s warm-up, 20 s measured) has 3 warm runs and reads, as
+`median (min–max)`: mean 1.3927 (1.392–1.4101) ms, p99 1.955 (1.88–1.993) ms, 1% low 436.27 (432.07–477.72)
+FPS, draw calls 308 (307–308), primitives 58867 (58866–58873). The four other configurations have one warm run
+each and are marked `1 (needs 3)`. The cold run and the two runs without `--run-kind` are in no aggregate.
+Every number of this index describes a smoke run of the instrument, not a baseline.
+
+16.3 The captures. The worker opened all five PNG files of `bench/` in this session:
+
+- `smoke_representative.png`: as described in section 8 (checked again: nothing to correct).
+- `start_mobile_d3d12.png` and `start_forward_plus_vulkan.png`: the same view as the smoke capture (same
+  camera position, racers, ramp, obstacle, stand, trees, train, gantry and skyline); only the particle squares
+  lie differently.
+- `start_compatibility_opengl.png`: the same view with visibly lighter, less saturated colours; the facades at
+  the right and the barrier are almost white, the train is still to be seen at the right. The different look of
+  this renderer was already noted in `docs/plans/PHASE_00.md` section 2.4.
+- `args_heavy_cold.png` (heavy preset, density 1.5, seed 7, medium quality, render scale 2.0): a much denser
+  corridor: a row of gantries with pink, cyan and yellow banners over the track, more trees and banner poles,
+  more facade fronts, a larger crowd on the stand at the left; the four racers and their effects as before.
+
+In every capture the camera, the racers, the train and the scenery are at the same place for the same seed,
+because the scenario is frozen at scenario time 6.0 s. The particles are not: they are simulated on the GPU with
+the frame times of the run (`docs/BENCHMARKING.md` section 11).
 
 <!-- LOG-CONTINUES -->

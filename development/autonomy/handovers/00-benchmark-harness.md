@@ -6,6 +6,110 @@ layers `track,facades,crowd,skyline,train,racers,fx`), code in `scripts/benchmar
 `resources/benchmark/`, tools in `scripts/benchmark/tools/`, tests in `tests/benchmark/`,
 `docs/BENCHMARKING.md`, evidence in `development/autonomy/evidence/00-benchmark-harness/`.
 
+## Session 5 progress (2026-12-22) - read this first
+Done in session 5 (no code change; `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0 with 138 tests
+at the start):
+- Steps 1 to 4 of "Still to do" below are DONE and logged in `COMMANDS.md` sections 14.3, 14.4, 15.1 to 15.6,
+  16.1 to 16.3: refused arguments (exit 1), comparison tool (two results exit 0; budget ok exit 0; strict demo
+  budget exit 1; headless against budget exit 1; valid against headless exit 2), a third warm run
+  `bench/smoke_representative_repeat_2.json`, index tool (`bench/INDEX.md` is current: 10 files, 9 valid,
+  1 invalid, 5 warm configurations, the acceptance configuration with 3 warm runs).
+- `demo_strict_budget.json` exists. All five PNGs of `bench/` were opened and are described in section 16.3.
+- `COMMANDS.md` still ends with the marker `<!-- LOG-CONTINUES -->`; sections 17 and 18 are missing.
+
+**State at the end of session 5 (stopped by the supervisor at 75 % context, status partial):**
+- DONE and final: `api_checks.md` (every API of the harness searched in `.godot/engine_docs/doc/classes/*.xml`;
+  the engine flags from the `--help` log of task `00-technical-plan`, lines 267 to 277 of its `COMMANDS.md`).
+  Add a row only if `docs/BENCHMARKING.md` names an engine API that it lacks.
+- NOT done: `docs/BENCHMARKING.md`, `TD-025`, the status row, `run_tests.log`, `COMMANDS.md` sections 17 and 18
+  (the file still ends with the marker line), the second run of `evidence_check.gd`.
+- No file under `scripts/`, `scenes/`, `resources/`, `tests/` was touched in session 5.
+
+**Facts checked in session 5 for `docs/BENCHMARKING.md` (so that the code need not be read again):**
+- Outline to write: 1 purpose; 2 arguments; 3 formulas (3.1 phases of a run, 3.2 statistics, 3.3
+  metric-to-API table, 3.4 validity); 4 result file; 5 procedure (conditions, the four canonical commands of
+  the task text word for word, cold runs, warm repeats, aggregation rule, storage); 6 quality profiles (6.1
+  values, 6.2 what a renderer lacks); 7 corridor; 8 tests; 9 tools and budget file; 10 profiling; 11 limits;
+  12 exported builds; 13 the five steps of 09 mapped to phases; 14 files.
+- Arguments (`bench_args.gd`): density 0 to 64; render scale 0.25 to 2.0; warm-up 0 to 3600 s; duration above
+  0 to 3600 s; label 1 to 64 characters of `[A-Za-z0-9._-]`; preset name of `[a-z0-9_]` whose file
+  `res://resources/benchmark/preset_<name>.tres` exists; default seed 20261222; refused: unknown, positional,
+  nameless or repeated argument, unknown or repeated layer, `--raw-samples` with a value, a path with `..` or
+  the wrong ending.
+- Exit: 0 with one `BENCH_RESULT` line (also for a run that is no rendering measurement: `valid=false
+  reason="..."`, numbers `-`); 1 with one `BENCH_ERROR` line (wrong argument; preset or profile not a valid
+  resource; capture not saved in a rendered run; JSON not written).
+- Validity reasons (`BenchRecorder.invalid_reasons`): headless display server; no frame measured; the window
+  could not draw in k of N measured frames; the engine drew no frame in the interval; no draw call recorded.
+  Viewport size, focus and renderer are recorded, not judged (TD-017 item 3 judges them).
+- Sampling: frame time and render CPU/GPU every measured frame; monitors every 0.25 s plus once at the end (81
+  snapshots in 20 s); pipeline counts at scene ready, measure start and measure end. A result is about 9 KB;
+  with `--raw-samples` 51 KB for 1525 frames. `BenchResult.REQUIRED` has 123 paths.
+- Histogram bounds (ms, inclusive): 0.5, 1, 2, 4, 6, 8.333, 11.111, 16.667, 25, 33, 50, 100, then the rest.
+- Profiles (`quality_*.tres`), high / medium / low: `msaa_3d` 2 (4x) / 1 (2x) / 0; `screen_space_aa` 0 / 0 /
+  1 (FXAA); `use_taa` false in all; `use_debanding` true / true / false; `ssao_enabled` true / false / false;
+  `ssil_enabled`, `sdfgi_enabled`, `volumetric_fog_enabled` false in all; `glow_enabled` true / true / false;
+  shadow on in all; `shadow_mode` 2 (4 splits) / 1 (2 splits) / 0 (orthogonal); `shadow_max_distance` 150 /
+  100 / 60; `shadow_atlas_size` 4096 / 2048 / 1024; `shadow_filter_quality` 3 / 2 / 0.
+- Corridor: per block of 160 m the track has 27 instances (apron, slab, 6 lane lines, 16 barrier segments of
+  20 m, obstacle, ramp, token) and 19 box colliders on one `StaticBody3D`; default totals per layer: track 216,
+  facades 832, crowd 248, skyline 96, train 7, racers 4, fx 9; 1004 mesh surfaces, 7 distinct meshes. Train: 3
+  cars of 18 m at x = 8.4 m, 12 m/s against the travel direction, from 240 m ahead to 120 m behind, period
+  12 s. Racers: lanes 2, 0, 3, 4 at 0, 7, 14, 24 m ahead with a sway. Effects: 4 x (48 + 24) + 64 = 352
+  particles, cap 512. Skyline towers are unshaded boxes 10 m deep. Fog density 0.0015. Crowd chunks of 20 m.
+- Wrappers (read in session 5): `tools/dev/export <release|debug> "<preset>" <name>` needs
+  `export_presets.cfg` in the project root; `tools/dev/run_build builds/<name>/<name>.exe [args]` starts the
+  program from the repository root and refuses `..`, a backslash and `:` in the target.
+- `--gpu-profile` pass names on Forward+ (`gpu_profile_excerpt.log`): Render Depth Pre-Pass, Resolve Depth
+  Pre-Pass (MSAA), Setup Shadows, Render Directional/SpotLight Shadows, Prepare Depth for SSAO/SSIL, Process
+  SSAO, Render Opaque Pass, Render 3D Transparent Pass, Resolve Color, Tonemap, Glow, Update GPUParticles.
+- Tests of `tests/benchmark/`: 68 in five suites (stats 13, args 10, corridor 17, result 16, tools 12).
+- The three warm runs of the acceptance configuration (`bench/INDEX.md`): p99 1.955 (1.88 to 1.993) ms, mean
+  1.3927 ms, 1% low 436.27 FPS, draw calls 308 (307 to 308), primitives 58867 (58866 to 58873). Time to scene
+  ready 868 ms warm against 2957 ms with `--clear-shader-cache`.
+- 09 steps to phases: 1 greybox corridor and cold/warm protocol = Phase 00 (this harness), representative
+  corridor = Phase 01, polished corridor = Phase 08, exported build first by `00-performance-baseline`; 2 layer,
+  quality and resolution comparison = `00-performance-baseline` (and `00-renderer-selection`), repeated each
+  phase; 3 full race and championship = phases 01, 05, 06, 07, 08, 10 (nothing in Phase 00: no gameplay); 4
+  report and budgets = `00-performance-baseline`, then every gate with the comparison tool; 5 final visual
+  gate = phases 08, 09, 10.
+
+**Detail of the 65 % checkpoint (still true unless the block above says otherwise):**
+- `evidence_check.gd` EXISTS in the evidence folder (typed `SceneTree` script; run with
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd`).
+  First run: 117 checks, 5 failures, all expected or since repaired: `api_checks.md`, `run_tests.log` and
+  `docs/BENCHMARKING.md` did not exist yet (3 failures), and the script found its own constant `TEST_PATHS`
+  (2 failures; repaired by writing the strings as `"D" + ":/private"`, NOT re-run yet). Everything else was
+  `ok`: all five PNGs are 1920x1080; the smoke JSON has its 123 required values, root viewport 1920x1080, VSync
+  `disabled`, `max_fps` 0, valid true; both repeats have the same hash and identical composition records;
+  track-only has fewer draw calls (61 against 308 mean, 66 against 324 max) and primitives (2432 against 58873
+  mean, 2664 against 64856 max); headless is invalid with a reason; all ten result files are complete; the
+  statistics recomputed from the raw samples of `args_raw_samples.json` match; `INDEX.md` lists all ten files
+  and shows no number of the headless one; no result file holds `user://` or a backslash.
+  It must be run again LAST (after the documents exist) and its real output goes into `COMMANDS.md`
+  section 17. It scans `docs/BENCHMARKING.md`, the evidence folder, the handover and the sources for a drive
+  path, a user folder, an e-mail address or an environment variable: do not write such things into them (no
+  example of an absolute path with a drive letter in the documents).
+- `git diff HEAD -- project.godot` was run in session 5: it printed nothing (exit 0). Log it in section 18.
+- `git status --short --untracked-files=all` shows only this task's files beside the supervisor's ledgers.
+
+**Next action (in this order):**
+1. Write `docs/BENCHMARKING.md` (sections 1 to 14, numbering fixed below under "Still to do" step 7; section
+   11 = limits of the corridor and of the instrument, and it must state: means of draw calls and primitives
+   vary slightly between repeats because the snapshot instants depend on the frame times; GPU particles are
+   simulated with the frame times of the run, so particles differ between captures of the same scenario time;
+   Compatibility reads 0 for the pipeline monitors and looks lighter; `PHYSICS_3D_ACTIVE_OBJECTS` reads 0).
+2. Append `TD-025` after TD-024 in `docs/TECHNICAL_PLAN.md` (before `## 3.`), append only.
+3. Add the row to the "Phase 00 task log" table of `docs/DEVELOPMENT_STATUS.md` (after the row of
+   `00-executable-baseline`).
+4. Write `api_checks.md` (check each API with Grep in `.godot/engine_docs/doc/classes/<Class>.xml`).
+5. `tools/dev/import`, `tools/dev/run_tests`; Write the complete test output to `run_tests.log`.
+6. Run `evidence_check.gd` again (expect `EVIDENCE_CHECK_OK`), write sections 17 and 18 of `COMMANDS.md`,
+   remove the marker line and the paragraph "Short names in the commands of this file ..." near its top, and
+   correct its overview table (section 16 now also holds the third warm run and the opened captures).
+7. Final handover; structured output with `delete_files`: `scratch_zoom_centre.png`, `scratch_look.png`,
+   `scratch_headless.json` (all in the evidence folder; they are still on disk).
+
 ## State at the end of session 4 (2026-12-22; stopped by the supervisor at 75 % context, status partial)
 **Code, data and tests are finished and consistent.** Last checks, made after the last code change:
 `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=13 tests=138 failed=0`,

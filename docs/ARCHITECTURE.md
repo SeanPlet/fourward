@@ -95,7 +95,8 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/race` | MASTER 15 | The race scene: racers, camera, HUD attachment | 01 |
 | `scenes/characters` | MASTER 15 | Racer visuals: the placeholder, later the four athletes | 01 |
 | `scenes/track_segments` | MASTER 15 | One scene per segment template, built from tier A, B and C parts | 01 |
-| `scenes/obstacles`, `scenes/pickups` | MASTER 15 | Visuals of hazards and pickups. Their collision proxies are data (TD-004) | 01 |
+| `scenes/obstacles` | MASTER 15 | Visuals of hazards. Their collision proxies are data (TD-004) | 01 |
+| `scenes/pickups` | MASTER 15 | Visuals of pickups. The pickup rules are simulation data (section 5, Race) | 04 |
 | `scenes/maps` | MASTER 15 | Shared sets of Metro Madness: sky, skyline layers, lighting, presentation sets | 01 |
 | `scenes/menus`, `scenes/lobby`, `scenes/results` | MASTER 15 | The screens of 08 section 4 | 05 |
 | `scenes/ui` | Proposed | Shared interface components and the HUD | 01 |
@@ -109,7 +110,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `resources/maps` | MASTER 15 | `TrackSegmentDefinition` data, the fallback course, district data | 03 |
 | `resources/benchmark` | Plan 7.1 | Benchmark presets, the provisional quality profiles, the budget file | 00 |
 | `resources/ui`, `resources/broadcast` | Proposed | The `Theme` resource; commentary rules and caption keys | 01; 09 |
-| `assets/characters`, `environments`, `animations`, `audio`, `effects`, `ui` | MASTER 15 | Files produced from `asset_sources/` by the pipeline of TD-019 | 01 |
+| `assets/characters`, `environments`, `animations`, `audio`, `effects`, `ui` | MASTER 15 | Files produced from `asset_sources/` by the pipeline of TD-019 | 01 for the characters folder (the temporary rig of TD-019); each other folder in the phase that makes its first file |
 | `tests/harness`, `tests/run_all.gd` | Plan 7.1 | The in-repo test harness and its entry point (TD-013) | 00 |
 | `tests/project` | TD-010, TD-012 | Preservation tests: the ten original settings, the decided additions, file hashes | 00 |
 | `tests/benchmark` | Plan 7.1 | Tests of the benchmark statistics and determinism | 00 |

@@ -307,7 +307,57 @@ Benchmark-scene arguments (`--quality`, `--warmup`, `--duration`, `--preset`, `-
   - `docs/ARCHITECTURE.md` is complete and self-consistent without the probe.
   - NOT written yet: `docs/DEVELOPMENT_ROADMAP.md`, `evidence/00-technical-plan/api_checks.md`, the status row,
     `COMMANDS.md` sections for session 2, the closing checks.
-- EXACT NEXT ACTION: run
+- **FINAL STATE OF SESSION 2 (stopped by the supervisor at 79 % context; status partial) — READ THIS FIRST:**
+  - WRITTEN and complete: `docs/TECHNICAL_PLAN.md` (session 1), `docs/ARCHITECTURE.md`,
+    `docs/DEVELOPMENT_ROADMAP.md`, `evidence/00-technical-plan/api_checks.md`, `COMMANDS.md` sections 1 to 8
+    (6 session-2 start state, 7 `--help` excerpt, 8.1 interface probe output, 8.2 names probe).
+  - Evidence files present: `COMMANDS.md`, `api_checks.md`, `plan_probe.gd`, `untyped_fixture.gd`,
+    `settings_order_probe.godot`, `interface_probe.gd`, `interface_probe_generated.txt`, `api_names_probe.gd`,
+    `api_names_probe_output.txt`.
+  - Both probes of session 2 ran with exit 0: `INTERFACE_PROBE_OK` (12 blocks compile, also with
+    `untyped_declaration` at 2) and `API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0` (807 tokens).
+  - **REMAINING, in this order (small; about one short session):**
+    1. Add this task's row to the `Phase 00 task log` table of `docs/DEVELOPMENT_STATUS.md`, directly after the
+       `00-visual-reference-map` row (columns: task id, date `2026-12-19 to 2026-12-22`, what now exists, exact
+       verification commands, result, evidence path, unverified items). Also change the "Last updated" line at
+       the top to name this task and 2026-12-22, and in the Summary table change the Phase 00 cell to say that
+       tasks 1 to 3 of 8 have written their documents and that tasks 4 to 8 and the gate review have not started.
+       Do not touch anything else in that file. Commands to list in the row: the two probe commands of
+       `COMMANDS.md` section 8, the `plan_probe.gd` command of section 4, `tools/dev/godot --help`,
+       `tools/dev/import`, `tools/dev/run_tests`, `git status --short`. Unverified items to list: every
+       assumption marked unverified in the plan (A-005, A-007, A-021 to A-029, A-031, A-032), the tick rate
+       (proposed until Phase 01), A-018 for an editor save, that nothing of the architecture is implemented, the
+       owner's agreement of the hardware targets, Steam.
+    2. Run `tools/dev/import`, then `tools/dev/run_tests` (expected: `tests/run_all.gd not present`, exit 0), then
+       `git status --short`; replace `COMMANDS.md` section 9 with the three real outputs and exit statuses, and
+       remove the sentence "This log is not complete yet ..." from the first paragraph of `COMMANDS.md`. The
+       status must show only: the supervisor's ledgers and reports, this handover, the evidence folder, and the
+       four docs files (`TECHNICAL_PLAN.md`, `ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md` untracked;
+       `DEVELOPMENT_STATUS.md` modified). No `*.import` or `*.uid` file may appear.
+    3. Optional small fix: `api_checks.md` section 5 quotes the `--` help line without the backticks that the
+       real output has around `OS.get_cmdline_user_args()`; the exact line is in `COMMANDS.md` section 7. Either
+       leave it (the sentence above the table now says so) or adjust.
+    4. Self-check of the eight acceptance criteria against the files, then return the structured output with
+       status complete. If any of the three documents is edited, re-run `api_names_probe.gd` (and
+       `interface_probe.gd` if a gdscript block changed) and update `COMMANDS.md` section 8 and `api_checks.md`.
+  - Known facts for the self-check: the three documents name no Steam API; the roadmap names no backlog item;
+    ARCHITECTURE states "not implemented" for every module; TD-017 holds incumbent, materiality (0.83 ms = 10 %
+    of 8.33 ms, non-overlapping ranges), conditions A/B/C, the cannot-start rule and "applies it unchanged".
+- **CHECKPOINT 2 (periodic, earlier in session 2; superseded by the block above):**
+  - Probe RUN, exit 0: `BLOCKS found=12`, twelve `CLASS` lines (SimulationConfig, InputFrame, RacerState,
+    RaceState, RaceEvent, RaceSetup, RaceSimulation 7 body-less, SimulationDriver 3, RaceEventBus 1, MatchRequest,
+    SkillActionId 1, NetTransport 7), `GENERATED written=true ... lines=234`,
+    `COMPILE project_untyped_level=0 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true`,
+    `CONTROL untyped_member_added compiles_with_untyped_declaration_2=false`, `INTERFACE_PROBE_OK`.
+    `interface_probe_generated.txt` exists in the evidence folder.
+  - `docs/ARCHITECTURE.md` section 4 now has the paragraph "Syntax check, and its limit"; it cites
+    `COMMANDS.md` **section 8** for the probe output, so the probe output MUST be logged as section 8.
+  - `docs/DEVELOPMENT_ROADMAP.md` is WRITTEN (sections 0 to 6).
+  - Still NOT written: `api_checks.md`, the status row, `COMMANDS.md` sections 6 to 9, the closing checks.
+  - If the probe is ever re-run after an edit of an ARCHITECTURE gdscript block, update the logged output.
+- EXACT NEXT ACTION: write `development/autonomy/evidence/00-technical-plan/api_checks.md` (step 3 below), then
+  steps 4 to 6. Steps 1 and 2 below are DONE.
+- (Superseded) earlier next action, already done: run
   `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd`.
 - Then, in order: (1) if `INTERFACE_PROBE_OK`, add one sentence about the syntax check to ARCHITECTURE section 4
   (after "`NetTransport` is the only class designed as abstract."). (2) `docs/DEVELOPMENT_ROADMAP.md`

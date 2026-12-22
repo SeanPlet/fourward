@@ -71,3 +71,16 @@ nearest rank (`BenchStats.median_of`), so it is a measured value. Video memory i
 | C | Mobile on D3D12 | 2.587 (2.306–2.736) | 3.833 (3.822–3.853) | -1.246 | yes | no | **yes, for the candidate** | candidate | 343.36 / 253.32 |
 | C | Forward+ on Vulkan | 3.793 (3.766–3.815) | 3.833 (3.822–3.853) | -0.040 | no | no | no | candidate | 236.93 / 253.32 |
 | C | Compatibility on OpenGL | 3.255 (3.166–3.585) | 3.833 (3.822–3.853) | -0.578 | no | no | no | candidate | 270.86 / 253.32 |
+
+## TD-017 items 3, 4, 6 and 10: what the measurements give per candidate
+
+"Valid runs" counts the runs that pass the rule of TD-017 item 3 and carry the intended
+conditions, as `cold + warm` per condition. The last condition of item 6 (every capability
+the approved look needs is shown by evidence) is not a measurement and is not in this table.
+
+| Candidate | Valid runs in A / B / C | Eligible (item 4) | Material advantage over the incumbent in | The incumbent's material advantage over it in | 1 % low FPS median not lower in each condition of its material advantage | The four measured conditions of item 6 hold | Lower p99 median than the incumbent in (item 10) |
+|---|---|---|---|---|---|---|---|
+| Forward+ on D3D12 (incumbent) | 1 + 3 / 1 + 3 / 1 + 3 | yes | – | – | – | – | – |
+| Mobile on D3D12 | 1 + 3 / 1 + 3 / 1 + 3 | yes | C | none | yes | **yes** | A, C |
+| Forward+ on Vulkan | 1 + 3 / 1 + 3 / 1 + 3 | yes | none | none | no material advantage | no | A, B, C |
+| Compatibility on OpenGL | 1 + 3 / 1 + 3 / 1 + 3 | yes | none | A, B | no material advantage | no | C |

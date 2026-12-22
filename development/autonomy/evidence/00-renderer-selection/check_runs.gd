@@ -46,6 +46,8 @@ const COLUMNS: Dictionary = {
 var _problems: PackedStringArray = PackedStringArray()
 var _cold: Dictionary = {}
 var _warm: Dictionary = {}
+## "<candidate>|<condition>" -> [valid cold runs, valid warm runs] by TD-017 item 3.
+var _valid: Dictionary = {}
 var _timeline: Array[Dictionary] = []
 var _log: PackedStringArray = PackedStringArray()
 var _log_results: int = 0
@@ -53,6 +55,10 @@ var _log_commands: int = 0
 var _unfocused: int = 0
 var _hitches: int = 0
 var _compiled_in_measurement: int = 0
+var _diagnosis_printed: bool = false
+## Field name -> number of runs whose logged text differs from the regenerated text while the
+## two are the same number.
+var _text_differences: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -63,6 +69,7 @@ func _initialize() -> void:
 		for condition: Dictionary in CONDITIONS:
 			var key: String = "%s|%s" % [candidate["id"], condition["id"]]
 			_warm[key] = []
+			_valid[key] = [0, 0]
 			for kind: String in KINDS:
 				files += 1
 				_read_run(candidate, condition, kind, key)
@@ -74,9 +81,17 @@ func _initialize() -> void:
 	_check_document(tables)
 	for problem: String in _problems:
 		print("PROBLEM %s" % problem)
+	var only_numbers: PackedStringArray = PackedStringArray()
+	for key: String in _text_differences:
+		only_numbers.append("%s:%d" % [key, _text_differences[key]])
+	print("HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY %s" % (
+			"none" if only_numbers.is_empty() else ",".join(only_numbers)))
+	if not _timeline.is_empty():
+		print("RUN_WINDOW first_scene_ready_utc=%s last_scene_ready_utc=%s" % [
+				_timeline[0]["started"], _timeline[_timeline.size() - 1]["started"]])
 	print("RUN_INTEGRITY files=%d problems=%d log_result_lines=%d/%d log_commands=%d/%d" % [
 			files, _problems.size(), _log_results, files, _log_commands, files]
-			+ " min_gap_between_runs_s=%.1f unfocused_runs=%d runs_with_hitch_over_33ms=%d" % [
+			+ " min_gap_between_runs_s=%.3f unfocused_runs=%d runs_with_hitch_over_33ms=%d" % [
 			min_gap, _unfocused, _hitches]
 			+ " runs_compiling_in_measurement=%d" % _compiled_in_measurement)
 	print("CHECK_RUNS_OK" if _problems.is_empty() else "CHECK_RUNS_FAILED")
@@ -89,6 +104,7 @@ func _read_run(candidate: Dictionary, condition: Dictionary, kind: String, key: 
 	if result.has("load_error"):
 		_problems.append("%s: %s" % [name, result["load_error"]])
 		return
+	var problems_before: int = _problems.size()
 	var size: Array = BenchResult.lookup(result, "context.root_viewport_size")
 	var expected: Dictionary = {
 		"context.rendering_method": candidate["method"],
@@ -112,6 +128,9 @@ func _read_run(candidate: Dictionary, condition: Dictionary, kind: String, key: 
 		_problems.append("%s: not a valid rendering measurement" % name)
 	if size.size() != 2 or int(size[0]) != 1920 or int(size[1]) != 1080:
 		_problems.append("%s: root viewport is %s" % [name, size])
+	if _problems.size() == problems_before:
+		var counts: Array = _valid[key]
+		counts[0 if kind == "cold1" else 1] += 1
 	if BenchResult.lookup(result, "context.window_focus.at_measure_start") != true \
 			or BenchResult.lookup(result, "context.window_focus.at_measure_end") != true \
 			or BenchResult.number(result, "context.window_focus.unfocused_snapshots") > 0.0:
@@ -123,15 +142,12 @@ func _read_run(candidate: Dictionary, condition: Dictionary, kind: String, key: 
 	var ready: int = Time.get_unix_time_from_datetime_string(
 			BenchResult.text(result, "run.started_utc"))
 	_timeline.append({
-		"name": name, "ready": ready,
+		"name": name, "ready": ready, "started": BenchResult.text(result, "run.started_utc"),
 		"start": float(ready) - BenchResult.number(result, "startup.time_to_scene_ready_ms") / 1000.0,
 		"end": float(ready) + BenchResult.number(result, "startup.first_frame_ms") / 1000.0
 				+ 5.0 + BenchResult.number(result, "measured.seconds"),
 	})
-	if _log.count(BenchResult.headline(result)) == 1:
-		_log_results += 1
-	else:
-		_problems.append("%s: its BENCH_RESULT line is not exactly once in COMMANDS.md" % name)
+	_check_logged_headline(name, result)
 	var user_args: PackedStringArray = PackedStringArray()
 	for argument: Variant in BenchResult.lookup(result, "context.user_args"):
 		user_args.append(str(argument))
@@ -147,6 +163,47 @@ func _read_run(candidate: Dictionary, condition: Dictionary, kind: String, key: 
 	else:
 		var warm: Array = _warm[key]
 		warm.append(result)
+
+
+## The log must quote the `BENCH_RESULT` line of a run exactly once. The line is regenerated
+## from the stored result and compared with the logged one field by field: as text, and where
+## the texts differ, as numbers. A result read back from JSON prints a whole number with a
+## decimal point where the run printed it without one, so a comparison of the whole line as
+## text fails for every run; `_text_differences` names the fields that are equal only as numbers.
+func _check_logged_headline(name: String, result: Dictionary) -> void:
+	var regenerated: String = BenchResult.headline(result)
+	var logged: PackedStringArray = PackedStringArray()
+	for line: String in _log:
+		if line.begins_with("BENCH_RESULT ") and line.contains(" label=%s " % name):
+			logged.append(line)
+	if logged.size() != 1:
+		_problems.append("%s: %d BENCH_RESULT lines in COMMANDS.md, expected 1" % [
+				name, logged.size()])
+		return
+	if not _diagnosis_printed and logged[0] != regenerated:
+		_diagnosis_printed = true
+		print("HEADLINE_DIAGNOSIS logged      %s" % logged[0])
+		print("HEADLINE_DIAGNOSIS regenerated %s" % regenerated)
+	var logged_fields: PackedStringArray = logged[0].split(" ")
+	var new_fields: PackedStringArray = regenerated.split(" ")
+	if logged_fields.size() != new_fields.size():
+		_problems.append("%s: logged line has %d fields, the result gives %d" % [
+				name, logged_fields.size(), new_fields.size()])
+		return
+	for index: int in logged_fields.size():
+		if logged_fields[index] == new_fields[index]:
+			continue
+		var key: String = logged_fields[index].get_slice("=", 0)
+		var logged_value: String = logged_fields[index].trim_prefix(key + "=")
+		var new_value: String = new_fields[index].trim_prefix(key + "=")
+		if new_fields[index].get_slice("=", 0) == key and logged_value.is_valid_float() \
+				and new_value.is_valid_float() and float(logged_value) == float(new_value):
+			_text_differences[key] = int(_text_differences.get(key, 0)) + 1
+			continue
+		_problems.append("%s: field %s is logged as %s, the result gives %s" % [
+				name, key, logged_value, new_value])
+		return
+	_log_results += 1
 
 
 ## The smallest gap in seconds between the end of a run and the engine start of the next one.
@@ -194,6 +251,30 @@ func _row(cells: PackedStringArray) -> String:
 
 func _rule(columns: int) -> String:
 	return "|" + "---|".repeat(columns)
+
+
+## The test of TD-017 item 5 for one candidate in one condition, against the incumbent.
+func _judge(candidate_id: String, condition_id: String) -> Dictionary:
+	var base: Array = _warm["%s|%s" % [CANDIDATES[0]["id"], condition_id]]
+	var warm: Array = _warm["%s|%s" % [candidate_id, condition_id]]
+	var base_p99: PackedFloat64Array = _values(base, "frame_time_ms.p99")
+	var p99: PackedFloat64Array = _values(warm, "frame_time_ms.p99")
+	var difference: float = BenchStats.median_of(p99) - BenchStats.median_of(base_p99)
+	var apart: bool = absf(difference) >= MATERIAL_MS
+	var overlap: bool = maxf(_low(p99), _low(base_p99)) <= minf(_high(p99), _high(base_p99))
+	var leader: String = "candidate" if difference < 0.0 else "incumbent"
+	if is_zero_approx(difference):
+		leader = "tie"
+	return {
+		"p99": p99, "base_p99": base_p99, "difference": difference, "apart": apart,
+		"overlap": overlap, "leader": leader, "material": apart and not overlap,
+		"low": BenchStats.median_of(_values(warm, "frame_time_ms.one_percent_low_fps")),
+		"base_low": BenchStats.median_of(_values(base, "frame_time_ms.one_percent_low_fps")),
+	}
+
+
+func _letters(letters: PackedStringArray) -> String:
+	return "none" if letters.is_empty() else ", ".join(letters)
 
 
 func _tables() -> PackedStringArray:
@@ -268,30 +349,73 @@ func _tables() -> PackedStringArray:
 	]
 	lines.append(_row(test_titles))
 	lines.append(_rule(test_titles.size()))
-	var incumbent_id: String = str(CANDIDATES[0]["id"])
 	for condition: Dictionary in CONDITIONS:
-		var base: Array = _warm["%s|%s" % [incumbent_id, condition["id"]]]
-		var base_p99: PackedFloat64Array = _values(base, "frame_time_ms.p99")
 		for candidate: Dictionary in CANDIDATES.slice(1):
-			var warm: Array = _warm["%s|%s" % [candidate["id"], condition["id"]]]
-			var p99: PackedFloat64Array = _values(warm, "frame_time_ms.p99")
-			var difference: float = BenchStats.median_of(p99) - BenchStats.median_of(base_p99)
-			var apart: bool = absf(difference) >= MATERIAL_MS
-			var overlap: bool = maxf(_low(p99), _low(base_p99)) <= minf(_high(p99), _high(base_p99))
-			var leader: String = "candidate" if difference < 0.0 else "incumbent"
-			if is_zero_approx(difference):
-				leader = "tie"
+			var judged: Dictionary = _judge(candidate["id"], condition["id"])
 			var material: String = "no"
-			if apart and not overlap:
-				material = "**yes, for the %s**" % leader
+			if judged["material"]:
+				material = "**yes, for the %s**" % judged["leader"]
 			lines.append(_row(PackedStringArray([
-				str(condition["letter"]), str(candidate["title"]), _spread(p99, "%.3f"),
-				_spread(base_p99, "%.3f"), "%+.3f" % difference, "yes" if apart else "no",
-				"yes" if overlap else "no", material, leader,
-				"%.2f / %.2f" % [
-					BenchStats.median_of(_values(warm, "frame_time_ms.one_percent_low_fps")),
-					BenchStats.median_of(_values(base, "frame_time_ms.one_percent_low_fps"))],
+				str(condition["letter"]), str(candidate["title"]), _spread(judged["p99"], "%.3f"),
+				_spread(judged["base_p99"], "%.3f"), "%+.3f" % judged["difference"],
+				"yes" if judged["apart"] else "no", "yes" if judged["overlap"] else "no",
+				material, str(judged["leader"]),
+				"%.2f / %.2f" % [judged["low"], judged["base_low"]],
 			])))
+	lines.append_array(PackedStringArray([
+		"", "## TD-017 items 3, 4, 6 and 10: what the measurements give per candidate", "",
+		"\"Valid runs\" counts the runs that pass the rule of TD-017 item 3 and carry the intended",
+		"conditions, as `cold + warm` per condition. The last condition of item 6 (every capability",
+		"the approved look needs is shown by evidence) is not a measurement and is not in this table.",
+		"",
+	]))
+	var six_titles: PackedStringArray = [
+		"Candidate", "Valid runs in A / B / C", "Eligible (item 4)",
+		"Material advantage over the incumbent in", "The incumbent's material advantage over it in",
+		"1 % low FPS median not lower in each condition of its material advantage",
+		"The four measured conditions of item 6 hold",
+		"Lower p99 median than the incumbent in (item 10)",
+	]
+	lines.append(_row(six_titles))
+	lines.append(_rule(six_titles.size()))
+	for candidate: Dictionary in CANDIDATES:
+		var is_incumbent: bool = candidate["id"] == CANDIDATES[0]["id"]
+		var runs: PackedStringArray = PackedStringArray()
+		var eligible: bool = true
+		var wins: PackedStringArray = PackedStringArray()
+		var losses: PackedStringArray = PackedStringArray()
+		var leads: PackedStringArray = PackedStringArray()
+		var low_holds: bool = true
+		for condition: Dictionary in CONDITIONS:
+			var counts: Array = _valid["%s|%s" % [candidate["id"], condition["id"]]]
+			runs.append("%d + %d" % [counts[0], counts[1]])
+			if int(counts[0]) < 1 or int(counts[1]) < 3:
+				eligible = false
+			if is_incumbent:
+				continue
+			var judged: Dictionary = _judge(candidate["id"], condition["id"])
+			if judged["leader"] == "candidate":
+				leads.append(str(condition["letter"]))
+			if judged["material"] and judged["leader"] == "candidate":
+				wins.append(str(condition["letter"]))
+				if float(judged["low"]) < float(judged["base_low"]):
+					low_holds = false
+			elif judged["material"] and judged["leader"] == "incumbent":
+				losses.append(str(condition["letter"]))
+		var cells: PackedStringArray = [str(candidate["title"]), " / ".join(runs),
+				"yes" if eligible else "no"]
+		if is_incumbent:
+			cells.append_array(PackedStringArray(["–", "–", "–", "–", "–"]))
+		else:
+			var measured: bool = eligible and not wins.is_empty() and losses.is_empty() and low_holds
+			var low_text: String = "no material advantage"
+			if not wins.is_empty():
+				low_text = "yes" if low_holds else "no"
+			cells.append_array(PackedStringArray([
+				_letters(wins), _letters(losses), low_text,
+				"**yes**" if measured else "no", _letters(leads),
+			]))
+		lines.append(_row(cells))
 	return lines
 
 

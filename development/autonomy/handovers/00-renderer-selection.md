@@ -96,6 +96,22 @@ Warm 1 % low FPS in C: Forward+ D3D12 253.32, 253.5, 253.03; Mobile D3D12 343.36
     `COMMANDS.md` yet: log it (as the first, failing run of the script) together with the fixed run.
 - `bench/INDEX.md` does not exist yet (item 3). No capture has been opened yet (item 4).
 
+## Session 2 progress (2026-12-23; newest state, overrides the list below where they differ)
+- **Item 2 done.** Cause of the 48 "problems" diagnosed: a result read back from JSON prints `hitch33=0.0
+  hitch50=0.0` where the run printed `hitch33=0 hitch50=0`. `check_runs.gd` now compares the logged and the
+  regenerated line field by field (text, else number). Second run: exit 0,
+  `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48`,
+  `RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51`,
+  `RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016
+  unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`, `CHECK_RUNS_OK`.
+  `decision_tables.md` was read and now also holds the table "TD-017 items 3, 4, 6 and 10" (Mobile: the four
+  measured conditions of item 6 hold; Vulkan and Compatibility: no).
+- **Item 3 done.** Index tool: `BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12`.
+- Both outputs still have to be written into `COMMANDS.md` (sections "Run integrity" and "Index").
+- `LightmapGI.xml` has no method at all: a bake cannot be started from a script. `LightmapGIData` has
+  `add_user`, `lightmap_textures`, `set_uses_spherical_harmonics`: the probe can show the *display* of a
+  hand-made lightmap, never a bake. The bake stays unverified for all four candidates.
+
 ## Next action (in this order)
 1. Run the 8 missing runs (two blocks of cold1, warm1, warm2, warm3), then append them to `COMMANDS.md` as
    sections 3.3.3 and 3.3.4 with their exact output lines:

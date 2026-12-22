@@ -1,0 +1,79 @@
+class_name BenchPreset
+extends Resource
+## Composition preset of the benchmark corridor (data: resources/benchmark/preset_<name>.tres).
+##
+## Every count is "per view": what the approved pictures show at once
+## (docs/ART_ASSET_PLAN.md section 13.4). The harness maps one view to one corridor block of
+## `view_length_m` metres (docs/BENCHMARKING.md section 7). The scenery counts are multiplied
+## by `--density`; the other values are not.
+
+const FOLDER: String = "res://resources/benchmark"
+## The counts that `--density` multiplies, by property name.
+const SCENERY_COUNTS: PackedStringArray = [
+	"facade_fronts_per_side", "overhead_structures", "banner_surfaces", "tree_crowns",
+	"crowd_spectators", "skyline_towers",
+]
+
+@export var preset_name: String = ""
+@export_multiline var description: String = ""
+## Length of corridor that holds the counts of one view.
+@export var view_length_m: float = 160.0
+## Number of blocks after which the corridor repeats. The camera loops over this length.
+@export var loop_blocks: int = 3
+
+@export_group("Scenery per view (multiplied by --density)")
+@export var facade_fronts_per_side: int = 0
+@export var overhead_structures: int = 0
+@export var banner_surfaces: int = 0
+@export var tree_crowns: int = 0
+@export var crowd_spectators: int = 0
+@export var skyline_towers: int = 0
+
+@export_group("Fixed per view")
+@export var crowd_groups: int = 2
+@export var skyline_depth_layers: int = 2
+@export var track_barriers: int = 1
+@export var track_ramps: int = 1
+@export var track_tokens: int = 1
+
+@export_group("Train and effects")
+@export var train_cars: int = 3
+@export var fx_trail_particles: int = 48
+@export var fx_spark_particles: int = 24
+@export var fx_streak_particles: int = 64
+## Upper limit of the particles of all emitters together; the emitters are scaled down to it.
+@export var fx_particle_cap: int = 512
+
+
+static func path_of(name_of_preset: String) -> String:
+	return "%s/preset_%s.tres" % [FOLDER, name_of_preset]
+
+
+## The preset with this name, or null if its file does not exist or is not a preset.
+static func load_named(name_of_preset: String) -> BenchPreset:
+	var path: String = path_of(name_of_preset)
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as BenchPreset
+
+
+## A scenery count of this preset multiplied by the density, rounded to a whole number.
+func scaled(count_name: String, density: float) -> int:
+	var base: int = get(count_name)
+	return maxi(roundi(float(base) * density), 0)
+
+
+## The preset as a result file stores it.
+func describe() -> Dictionary:
+	var record: Dictionary = {
+		"name": preset_name, "view_length_m": view_length_m, "loop_blocks": loop_blocks,
+	}
+	for count_name: String in SCENERY_COUNTS:
+		record[count_name] = get(count_name)
+	for other: String in [
+		"crowd_groups", "skyline_depth_layers", "track_barriers", "track_ramps", "track_tokens",
+		"train_cars", "fx_trail_particles", "fx_spark_particles", "fx_streak_particles",
+		"fx_particle_cap",
+	]:
+		record[other] = get(other)
+	return record

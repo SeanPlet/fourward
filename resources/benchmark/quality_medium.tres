@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BenchQualityProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_quality_profile.gd" id="1_quality"]
+
+[resource]
+script = ExtResource("1_quality")
+profile_name = "medium"
+provisional = true
+description = "PROVISIONAL. MSAA 2x, debanding, glow, no SSAO; directional shadow with 2 splits to 100 m, 2048 atlas, low soft filter."
+msaa_3d = 1
+screen_space_aa = 0
+use_taa = false
+use_debanding = true
+ssao_enabled = false
+ssil_enabled = false
+sdfgi_enabled = false
+glow_enabled = true
+volumetric_fog_enabled = false
+shadow_enabled = true
+shadow_mode = 1
+shadow_max_distance = 100.0
+shadow_atlas_size = 2048
+shadow_filter_quality = 2

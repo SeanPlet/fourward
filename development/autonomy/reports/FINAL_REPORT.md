@@ -1,19 +1,20 @@
 # Final mission report (STOPPED)
 
-Written: 2026-12-18 22:26:55 SAST
+Written: 2026-12-22 09:47:04 SAST
 Reason: explicit stop requested
 
 ```
-Fourward supervisor status @ 2026-12-18 22:26:55 SAST
-  mission: RUNNING  (00-visual-reference-map session 2)
+Fourward supervisor status @ 2026-12-22 09:47:04 SAST
+  mission: WAITING_USAGE  (usage limit: 00-technical-plan resumes 2026-12-23 09:05:00 SAST)
   arm: stopped; expiry 2027-01-03 23:59:00 SAST
-  supervisor process: running (pid 24328)
-  tasks: {"PASSED": 2, "PENDING": 27, "READY": 1}
-  last green commit: 6aa656f7d1db docs(audit): add repository audit, licence register and known issues
-  remote green: 6aa656f7d1db at 2026-12-18 21:48:21 SAST; WIP: c7826841e1d8 at 2026-12-18 22:26:52 SAST; backup lag 0.0 min
-  usage (observed 2026-12-18 22:26:51 SAST): five_hour 68.0% (resets 2026-12-19 02:30:00 SAST), seven_day 91.0% (resets 2026-12-23 09:00:00 SAST), seven_day_overage_included 34.0% (resets 2026-12-23 09:00:00 SAST); overage=rejected using=False
-  check godot_import: pass (exit 0, 3.4s) [00-repo-audit]
-  check godot_tests: pass (exit None, 0.0s) [00-repo-audit]
+  supervisor process: running (pid 31584)
+  tasks: {"PASSED": 3, "PENDING": 26, "WAITING_USAGE": 1}
+  waiting: 00-technical-plan until 2026-12-23 09:05:00 SAST
+  last green commit: 3ab7e8a9708f docs(art): map approved references and add art asset plan
+  remote green: 3ab7e8a9708f at 2026-12-19 02:45:51 SAST; WIP: c5eaa82fe567 at 2026-12-19 03:06:20 SAST; backup lag 0.0 min
+  usage (observed 2026-12-19 03:06:16 SAST): five_hour 42.0% (resets 2026-12-19 07:30:00 SAST), seven_day 97.0% (resets 2026-12-23 09:00:00 SAST), seven_day_overage_included 46.0% (resets 2026-12-23 09:00:00 SAST); overage=rejected using=False
+  check godot_import: pass (exit 0, 3.3s) [00-visual-reference-map]
+  check godot_tests: pass (exit None, 0.0s) [00-visual-reference-map]
   phase 00: OPEN accepted -
 ```
 
@@ -41,8 +42,10 @@ Fourward supervisor status @ 2026-12-18 22:26:55 SAST
 - PLAN-10 [PENDING] Plan phase 10: Polish and delivery | commit None | 
 - GATE-10 [PENDING] Phase 10 acceptance gate: Polish and delivery | commit None | 
 - 00-repo-audit [PASSED] Audit the repository, toolchain, licensing and version control | commit 6aa656f7d1 | Session 3 finished the audit. On disk the task was further along than the session-2 handover said (session 2 was cut off by a usage limit after writing docs/KNOWN_ISSUES.md and rewriting docs/DEVELOPM
-- 00-visual-reference-map [READY] Map the approved references to screens and write the art asset plan | commit None | Session 1 stopped at the supervisor's wrap-up message (context 82 %). Done: all 24 reference PNGs were opened with the Read tool and recorded in images_inspected.md; the PDF check is complete (the Rea
-- 00-technical-plan [PENDING] Write the technical plan, architecture overview and roadmap | commit None | 
+- 00-visual-reference-map [PASSED] Map the approved references to screens and write the art asset plan | commit 3ab7e8a970 | The reference map and the art asset plan are finished and every acceptance criterion checks out. `tools/dev/import` and `tools/dev/run_tests` pass, and the design pack is unmodified.
+
+This session was
+- 00-technical-plan [WAITING_USAGE] Write the technical plan, architecture overview and roadmap | commit None | Session 1 stopped at the supervisor's 85 % context limit. Done: the complete textual pack, plan, audit, reference map, art plan and DECISIONS.md were read; docs/TECHNICAL_PLAN.md is written in full (r
 - 00-executable-baseline [PENDING] Create the test entry point and a minimal runnable main scene | commit None | 
 - 00-benchmark-harness [PENDING] Build the benchmark harness and layered greybox stress corridor | commit None | 
 - 00-renderer-selection [PENDING] Compare renderers on the stress corridor and record the renderer decision | commit None | 

@@ -1,0 +1,15 @@
+# boot_headless.log (task 00-executable-baseline)
+#
+# Command (run from the repository root, session 3, 2026-12-22, with the final version of scripts/boot/boot.gd):
+#   tools/dev/godot --headless -- --smoke-frames=120
+# No scene is named: the engine starts the main scene of the project setting
+# `application/run/main_scene` ("res://scenes/boot/boot.tscn").
+# Exit status: 0
+# The output has one BOOT_OK line and no line with "ERROR:", "SCRIPT ERROR:" or "Parse Error:".
+# In a headless run nothing is drawn (drawn=0) and the root window is the 64x64 dummy window of the headless
+# display server, so `root=`, `canvas=` and `canvas_scale=` describe that dummy window, not a real one.
+# Lines starting with "#" are notes of the worker; everything below the next line is the complete, unedited output.
+# ---------------------------------------------------------------------------------------------------------------
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none

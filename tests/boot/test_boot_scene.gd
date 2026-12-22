@@ -108,8 +108,12 @@ func test_the_result_line_reports_what_the_engine_reports() -> void:
 	check_contains(_report_line, " driver=%s " % driver)
 	check_contains(_report_line, " method=%s " % RenderingServer.get_current_rendering_method())
 	check_contains(_report_line, " root=%dx%d " % [root_size.x, root_size.y])
-	check_contains(_report_line, " canvas=")
-	check_contains(_report_line, " canvas_scale=")
+	var canvas_size: Vector2 = scene_tree().root.get_visible_rect().size
+	check_contains(_report_line, " canvas=%dx%d " % [roundi(canvas_size.x), roundi(canvas_size.y)])
+	check_contains(_report_line, " canvas_scale=%.4f "
+			% scene_tree().root.get_stretch_transform().get_scale().x)
+	# A size is reported only for an image that was really saved.
+	check(not _report_line.contains("capture_size="), "no capture size without a capture")
 	check(_report_line.ends_with(" capture=none"), "end of the line: %s" % _report_line)
 	check(not _report_line.contains("\n"), "the result is one line")
 

@@ -1,0 +1,43 @@
+# self_test_fail.log (task 00-executable-baseline)
+#
+# Command (run from the repository root, session 3, 2026-12-22, on the final tree of the task):
+#   tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail
+# Exit status: 1 (the tool reported "Exit code 1"). This is the intended result: with `--self-test-fail` the run
+# also executes the deliberately failing fixture `res://tests/harness/fixtures/fixture_failing.gd`.
+# What the output shows:
+#   - the eight real suites still pass (failed=0 on each of their TEST_SUITE lines);
+#   - each failing test of the fixture has one TEST_FAIL line with suite path and test name
+#     (`<suite path>::<test method> -- <reason>`); a second failed check of the same test has a TEST_FAIL_MORE line;
+#   - the one engine "ERROR:" block is intended: the third fixture test calls `push_error` on purpose and proves
+#     that an engine error logged during a test fails that test even though its check passed. The fixture prints
+#     no script error marker and no parse error marker;
+#   - the last line counts the three failed tests, and the exit status is non-zero.
+# Lines starting with "#" are notes of the worker; everything below the next line is the complete, unedited output.
+# ---------------------------------------------------------------------------------------------------------------
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_a_check_on_purpose -- deliberate failure: expected <5> (int) but got <4> (int)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- first deliberate failure
+TEST_FAIL_MORE res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- second deliberate failure: expected <rail> (String) but got <lane> (String)
+ERROR: deliberate engine error of fixture_failing.gd
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_logs_an_engine_error_on_purpose (res://tests/harness/fixtures/fixture_failing.gd:18)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_logs_an_engine_error_on_purpose -- logged during the test: engine error: deliberate engine error of fixture_failing.gd (core/variant/variant_utility.cpp:1024 in push_error)
+TEST_SUITE res://tests/harness/fixtures/fixture_failing.gd tests=4 failed=3 skipped=0
+TESTS_DURATION run_msec=479 since_engine_start_msec=656
+TESTS_INFO passed=71 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=9 tests=74 failed=3

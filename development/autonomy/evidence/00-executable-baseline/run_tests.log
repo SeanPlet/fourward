@@ -1,0 +1,22 @@
+# run_tests.log (task 00-executable-baseline)
+#
+# Command (run from the repository root, session 3, 2026-12-22, directly after `tools/dev/import`, exit status 0):
+#   tools/dev/run_tests
+# Exit status: 0
+# Time: the line TESTS_DURATION below is printed by the harness itself. run_msec is the time from the start of
+# the first suite to the end of the last one; since_engine_start_msec is `Time.get_ticks_msec()` at the end of the
+# run, the time since the engine started. Both are far below the 60 s budget.
+# Lines starting with "#" are notes of the worker; everything below the next line is the complete, unedited output.
+# ---------------------------------------------------------------------------------------------------------------
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=459 since_engine_start_msec=638
+TESTS_INFO passed=67 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=7 tests=67 failed=0

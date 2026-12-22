@@ -6,8 +6,22 @@ it says so; terminal colour codes of the import progress lines are removed and n
 
 `<EV>` = `development/autonomy/evidence/00-executable-baseline`.
 
-**Status of this file: sections 1 to 4 are written (session 1, 2026-12-22). The fixtures, the other suites, the
-boot scene, the project settings and their logged runs are not done yet; their sections follow when they exist.**
+The task took three worker sessions on 2026-12-22. Sections 1 to 4 were written in session 1; sections 5 to 9 and
+the parts 3.2 and 3.3 in session 3. Where a block comes from session 2 it says so: those outputs were written
+into the task's handover file when they were produced and are copied from there. The acceptance runs are in
+sections 5 (project settings), 6 (boot scene), 8 (tests) and 9 (closing checks).
+
+| Section | Content |
+|---|---|
+| 1 | Baseline before any edit |
+| 2 | Autoload and `class_name` in a `-s` run |
+| 3 | Engine behaviour the harness is built on (3.1 logger, `await`, method order; 3.2 a released object and its coroutines; 3.3 a failed `assert()`) |
+| 4 | First runs of the harness (intermediate) |
+| 5 | `project.godot`: the additions, their position, the diffs |
+| 6 | Boot scene: building it, stand-alone runs headless and rendered, the captures |
+| 7 | Hashes of the original files |
+| 8 | Test runs: two instructive failures, the acceptance run, the self-test arguments, the filter |
+| 9 | Closing checks: import, diffs, tests, file list |
 
 ## 1. Baseline before any edit (session 1)
 
@@ -192,6 +206,8 @@ No `SCRIPT ERROR:` and no `Parse Error:` text.
 
 ## 3. Engine behaviour the harness is built on
 
+### 3.1 Logger, run-time errors, `await`, method order (session 1)
+
 `tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd`:
 exit status 0. `parse_error_fixture.gd` in the same folder is deliberately broken and is loaded only by this
 probe. Excerpt (the lines printed by the probe; the engine's own `WARNING:`, `ERROR:` and `SCRIPT ERROR:` blocks
@@ -241,6 +257,75 @@ What it shows:
 - A coroutine called without `await` runs to its first suspension; a flag and a deadline are enough to stop
   waiting for it (8 polls in 50 ms: the headless main loop ran at about 145 iterations per second).
 - `Script.get_script_method_list()` lists the methods in the order of the source file.
+
+### 3.2 What happens to a waiting coroutine when its object is released (session 3)
+
+Session 2 had concluded from a failing self-test (section 8.1) that the engine drops the waiting coroutines of a
+released object without a trace. `coroutine_release_probe.gd` checks this directly. It starts four coroutines on
+four `RefCounted` objects: A and D keep their reference, B and C drop it while the coroutine waits (B for the next
+frame, C for a timer of 0.02 s).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/coroutine_release_probe.gd`:
+exit status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COROUTINE_PROBE engine=4.8-stable (steam) display=headless
+COROUTINE_PROBE references_while_waiting B=1 C=1
+COROUTINE_PROBE at_once events=["A_kept_frame:started", "B_dropped_frame:started", "B_dropped_frame:freed", "C_dropped_timer:started", "C_dropped_timer:freed", "D_kept_timer:started"] errors=0
+COROUTINE_PROBE later events=["A_kept_frame:started", "B_dropped_frame:started", "B_dropped_frame:freed", "C_dropped_timer:started", "C_dropped_timer:freed", "D_kept_timer:started", "A_kept_frame:resumed", "D_kept_timer:resumed"] errors=0
+COROUTINE_PROBE A_kept_frame resumed=true
+COROUTINE_PROBE B_dropped_frame freed=true resumed=false
+COROUTINE_PROBE C_dropped_timer freed=true resumed=false
+COROUTINE_PROBE D_kept_timer resumed=true
+COROUTINE_PROBE_DONE engine_errors_logged=0
+```
+
+What it shows: a waiting coroutine holds no reference to its object (the count is 1 while it waits, which is the
+variable of the probe). When that reference is dropped, the object is freed at once; its coroutine never resumes;
+the engine logs nothing. This is assumption A-039 of `docs/TECHNICAL_PLAN.md`, and the reason why `runner.gd`
+keeps the suite object of a finished test until the suite is over.
+
+The first version of this probe had a defect of its own, recorded here because its run was real: it called a
+method of the object from `_notification(NOTIFICATION_PREDELETE)`. That run also ended with exit status 0, but
+the engine printed four blocks of this form (two before `COROUTINE_PROBE references_while_waiting`, two after
+`COROUTINE_PROBE_DONE engine_errors_logged=2`), and no `freed` entry was recorded:
+
+```
+SCRIPT ERROR: Attempt to call function '_note' in base 'null instance' on a null instance.
+   at: Waiter._notification (res://development/autonomy/evidence/00-executable-baseline/coroutine_release_probe.gd:48)
+```
+
+The probe was corrected to write its entry through the member variables, and the output above is from the
+corrected script. The answers for B and C (`resumed=false`) were the same in both runs.
+
+### 3.3 What a failed `assert()` does (session 3)
+
+Reason for the rule "no `assert()` to report a test failure" of `docs/TESTING_GUIDE.md`.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/assert_probe.gd`:
+exit status 0. Complete output (the script error block is the intended subject of the probe):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+ASSERT_PROBE engine=4.8-stable (steam) debug_build=true
+ASSERT_PROBE_BEGIN (the error text up to ASSERT_PROBE_END is intended)
+SCRIPT ERROR: Assertion failed: deliberate assert of the probe
+   at: _function_with_a_failing_assert (res://development/autonomy/evidence/00-executable-baseline/assert_probe.gd:41)
+   GDScript backtrace (most recent call first):
+       [0] _function_with_a_failing_assert (res://development/autonomy/evidence/00-executable-baseline/assert_probe.gd:41)
+       [1] _initialize (res://development/autonomy/evidence/00-executable-baseline/assert_probe.gd:29)
+ASSERT_PROBE_END
+ASSERT_PROBE the caller went on; returned=0 (7 would mean that the function ran on after its assert)
+  LOG_ERROR type=2 function=_function_with_a_failing_assert line=41 code=<Assertion failed: deliberate assert of the probe> rationale=<>
+ASSERT_PROBE_DONE logged=1
+```
+
+What it shows: in this build a failed `assert()` prints a `SCRIPT ERROR:` block, leaves its function at once (the
+caller received 0, not 7) and is logged as a script error (type 2). In a test it would cut the test short and put
+the marker into the output that the supervisor's check rejects.
 
 ## 4. First runs of the harness (session 1; intermediate state, not the acceptance runs)
 

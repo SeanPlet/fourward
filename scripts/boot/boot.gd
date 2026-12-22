@@ -30,6 +30,8 @@ var embedded: bool = false
 
 var _smoke_frames: int = 0
 var _capture_path: String = ""
+## Pixel size of the image that `--capture` saved; zero until then.
+var _capture_size: Vector2i = Vector2i.ZERO
 var _frames_done: int = 0
 var _finished: bool = false
 
@@ -117,7 +119,8 @@ func _complete_smoke_run() -> void:
 			if capture_problem != "":
 				_finish(1, "BOOT_FAILED capture not saved: %s" % capture_problem)
 				return
-			capture_note = _capture_path
+			capture_note = "%s capture_size=%dx%d" % [
+					_capture_path, _capture_size.x, _capture_size.y]
 	_finish(0, _report_line(capture_note))
 
 
@@ -138,20 +141,21 @@ func _save_capture(path: String) -> String:
 	var save_error: Error = image.save_png(path)
 	if save_error != OK:
 		return "cannot write %s (%s)" % [path, error_string(save_error)]
+	_capture_size = image.get_size()
 	return ""
 
 
+## `root` is the size of the root window in pixels, `canvas` the size of the 2D canvas in canvas
+## units and `canvas_scale` the factor between the two. A saved capture adds its own pixel size.
 func _report_line(capture_note: String) -> String:
 	var root_size: Vector2i = get_tree().root.size
 	var canvas_size: Vector2 = get_viewport().get_visible_rect().size
-	var texture_size: Vector2 = get_viewport().get_texture().get_size()
-	return ("BOOT_OK frames=%d drawn=%d display=%s driver=%s method=%s root=%dx%d viewport=%dx%d"
+	return ("BOOT_OK frames=%d drawn=%d display=%s driver=%s method=%s root=%dx%d"
 			+ " canvas=%dx%d canvas_scale=%.4f capture=%s") % [
 			_frames_done, Engine.get_frames_drawn(), DisplayServer.get_name(),
 			RenderingServer.get_current_rendering_driver_name(),
 			RenderingServer.get_current_rendering_method(),
-			root_size.x, root_size.y, roundi(texture_size.x), roundi(texture_size.y),
-			roundi(canvas_size.x), roundi(canvas_size.y),
+			root_size.x, root_size.y, roundi(canvas_size.x), roundi(canvas_size.y),
 			get_viewport().get_stretch_transform().get_scale().x, capture_note]
 
 

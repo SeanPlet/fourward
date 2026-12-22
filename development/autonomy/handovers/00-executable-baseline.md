@@ -5,6 +5,58 @@
 Test entry point `tests/run_all.gd` with an in-repo harness, the engineering boot scene as main scene, the additive
 `project.godot` changes (main scene, TD-010, TD-012), preservation tests, `docs/TESTING_GUIDE.md`, evidence.
 
+## Session 3 (2026-12-22), in progress: read this block first
+
+Done and logged in session 3 (outputs are in the tool results of the session and in the log files):
+
+- `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=7 tests=67 failed=0`
+  (`<EV>/run_tests.log` written; rewrite it from the final run).
+- `-- --self-test-fail`: exit 1, `suites=8 tests=71 failed=3` (`<EV>/self_test_fail.log` written, final).
+- `-- --self-test-errors`: exit 1, `suites=9 tests=68 failed=2` (script error fails its test; the parse-error
+  suite is a load failure). `-- --filter=test_user_args`: exit 0, `suites=1 tests=11 failed=0`.
+  `-- --filter=no_test_has_this_name`: exit 1, `no test was selected`. `-- --bogus`: exit 1,
+  `TEST_FAIL <run>::<arguments> -- unknown argument: --bogus`. All four go into `COMMANDS.md` section 8.
+- Boot runs with the FIRST version of the result line (all exit 0, `BOOT_OK`): headless
+  `root=64x64 viewport=3x3 canvas=1920x1920 canvas_scale=0.0333`; capture wrapper at 1920x1080 and
+  `tools/dev/godot --resolution 1920x1080`: `root=1920x1080 viewport=1920x1080 canvas=1920x1080
+  canvas_scale=1.0000`; `tools/dev/godot -- --smoke-frames=120` (no size): `root=1920x1080`;
+  `--resolution 1280x720`: `root=1280x720 viewport=854x480 canvas=1920x1080 canvas_scale=0.6667`.
+  The rendered runs opened a window (desktop unlocked). `boot_1080p.png` was opened: dark background, "Fourward",
+  amber "ENGINEERING PLACEHOLDER", the note line, engine, renderer and display lines.
+- **Finding:** `get_viewport().get_texture().get_size()` of the root viewport is the pixel size multiplied by
+  the stretch scale and rounded up (854x480 for a 1280x720 window, 3x3 headless), so the field `viewport=` was
+  misleading. **`scripts/boot/boot.gd` was changed**: the field `viewport=` is gone; a saved capture now reports
+  `capture=<path> capture_size=<W>x<H>` from the saved image. `tests/boot/test_boot_scene.gd` checks `canvas=`,
+  `canvas_scale=` and the absence of `capture_size=` without a capture.
+
+After that change, all done again with the final `boot.gd` (every run exit 0 unless stated):
+
+- `tools/dev/run_tests`: `suites=7 tests=67 failed=0` (`run_msec=464 since_engine_start_msec=643`).
+- Headless boot: `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64
+  canvas=1920x1920 canvas_scale=0.0333 capture=none` (`boot_headless.log` rewritten, final).
+- Capture wrapper at 1920x1080: `root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=<path>
+  capture_size=1920x1080`; `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120`: same values,
+  `capture=none` (`boot_rendered.log` rewritten, final; `boot_1080p.png` rewritten and opened again).
+- `tools/dev/godot -- --smoke-frames=120` (no size): `root=1920x1080 canvas=1920x1080 canvas_scale=1.0000`.
+- Capture wrapper at 1280x720 into `<EV>/boot_720p.png`: `root=1280x720 canvas=1920x1080 canvas_scale=0.6667
+  capture_size=1280x720`; opened: same layout, scaled.
+- `tools/dev/godot --headless -- --bogus`: exit 1, `BOOT_FAILED unknown argument: --bogus`.
+  `tools/dev/godot --headless -- --smoke-frames=5 --capture=res://.../headless_capture_is_skipped.png`: exit 0,
+  `capture=skipped-headless`, no file written.
+- `<EV>/capture_check.gd` (new): `boot_1080p.png` 1920x1080, 55715 bytes, corners `#0e1015`, 97.81 % background,
+  light/grey/amber text pixels 17762/10457/6858, box 482..1436 x 350..761; `boot_720p.png` 1280x720, box
+  321..958 x 234..508; `CAPTURE_CHECK_OK files=2`.
+- `<EV>/coroutine_release_probe.gd` (new; first version logged script errors of its own, corrected): a waiting
+  coroutine holds no reference to its RefCounted object; dropping the last reference frees the object at once,
+  the coroutine never resumes, the engine logs nothing (`engine_errors_logged=0`). This is A-039.
+- `settings_order_check.gd` and `original_files_probe.gd` re-run: same values as in session 2 (project.godot
+  883 bytes, `identical=true`). `git diff d8ccdcf -- project.godot`: 7 added lines, 0 removed
+  (`git diff --numstat`: `7 0`). The diff of the five other original files is empty.
+
+**Remaining:** next actions 3 (assumption rows A-035 to A-040; A-040 = the `ViewportTexture.get_size()` finding),
+4 (`docs/TESTING_GUIDE.md`), 5 (`COMMANDS.md` sections 5 to 8), 6 (status row), 7 (final import, tests,
+`git diff -- project.godot`, rewrite `run_tests.log` from the final run).
+
 ## State at the end of session 2 (2026-12-22): PARTIAL, test check green
 
 Last command of the session: `tools/dev/run_tests`, exit 0, complete output after the engine banner:

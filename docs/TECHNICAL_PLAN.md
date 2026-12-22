@@ -50,7 +50,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-015 | Of the 50 warning-level settings, `new_script.gd` triggers only `unused_parameter` | verified | PROBE line `NEW_SCRIPT ... fails_when_this_warning_is_an_error=["unused_parameter"]` |
 | A-016 | The six evidence scripts of earlier tasks and the four probe scripts of this task compile when `untyped_declaration` is an error (the fixture `untyped_fixture.gd` is untyped on purpose, TD-012) | verified | PROBE lines `OLD_SCRIPT ... compiles_with_untyped_error=true` (six lines); for this task's scripts the four lines `SCRIPT ... compiles_with_untyped_declaration_2=true` of `own_scripts_probe.gd` (`COMMANDS.md` section 8.3) |
 | A-017 | An entry `"res://<folder>": 0` in `debug/gdscript/warnings/directory_rules` exempts that folder (0 = Exclude, 1 = Include) | verified | PROBE lines `HINT ...directory_rules ... Exclude,Include` and `DIRECTORY_RULES ...` |
-| A-018 | The engine writes the new keys of TD-010 and TD-012 at the positions stated there | verified for `ProjectSettings.save_custom`; unverified for an editor save | PROBE block `SETTINGS_ORDER_BEGIN`; file `settings_order_probe.godot`. Task `00-executable-baseline` re-checks with `tools/dev/import` and `git diff` |
+| A-018 | The engine writes the new keys of TD-010 and TD-012 at the positions stated there | verified for `ProjectSettings.save_custom`; unverified for an editor save | PROBE block `SETTINGS_ORDER_BEGIN`; file `settings_order_probe.godot`. Task `00-executable-baseline` re-checks with `tools/dev/import` and `git diff`. **Superseded by A-035** |
 | A-019 | In this single-precision build a GDScript `float` and `int` are 64-bit, while `Vector3` components are 32-bit | verified | PROBE line `NUMBERS scalar_float_keeps_16777217=true vector3_component_keeps_16777217=false int_2pow53_plus_1=9007199254740993` |
 | A-020 | Two `RandomNumberGenerator` objects with the same `seed` give the same sequence in one process | verified | PROBE line `RNG seed=20261219 ... two_generators_equal=true` |
 | A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (the PROBE line gives the first four `randi` values for seed 20261219) |
@@ -58,15 +58,21 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-023 | Simulation results are bit-identical on different machines | **unverified and not required** | TD-004: the host is authoritative and clients reconcile |
 | A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation |
 | A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002) |
-| A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture) |
+| A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture). **Superseded by A-036** |
 | A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019) |
 | A-028 | Scripted authoring can reach the approved quality for athletes, animation and card art | **unverified** | `docs/ART_ASSET_PLAN.md` section 1.6; judged on captures in phases 07 to 09 |
 | A-029 | A folder with `.gdignore` is left out of an exported build | **unverified** | First export (task `00-performance-baseline`); Phase 10 |
 | A-030 | The owner supplies no Steam binding, licensed font, music or voice recording during the mission | **unverified** (a planning assumption; it cannot be checked in advance) | KI-005, KI-008. The slice is planned as local-playtest-ready; an item that the owner does supply is taken up through a new entry |
-| A-031 | An autoload can be used by name from every script of a `-s` run | **unverified** | Task `00-executable-baseline` records what it observes. TD-008 and TD-013 do not rely on it |
+| A-031 | An autoload can be used by name from every script of a `-s` run | **unverified** | Task `00-executable-baseline` records what it observes. TD-008 and TD-013 do not rely on it. **Superseded by A-037** |
 | A-032 | The meaning of `gui/common/auto_focus_strategy=1` and the cost of `rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true` | **unverified** | KI-019: measured by tasks `00-renderer-selection` and `00-performance-baseline`; focus tested with the first menus |
-| A-033 | A class declared with `class_name` in a game folder can be used by name in a `-s` run (the test entry point) after the project has been imported | **unverified** | Task `00-executable-baseline` records what it observes (its definition asks for the `class_name` behaviour under `-s`). Fallback: suites load scripts by path. TD-013 and TD-018 name it |
+| A-033 | A class declared with `class_name` in a game folder can be used by name in a `-s` run (the test entry point) after the project has been imported | **unverified** | Task `00-executable-baseline` records what it observes (its definition asks for the `class_name` behaviour under `-s`). Fallback: suites load scripts by path. TD-013 and TD-018 name it. **Superseded by A-038** |
 | A-034 | `OS.is_debug_build()` returns false in an exported release build | **unverified** (it returns true in the editor build: audit section 2) | The first task that runs an exported release build records it (TD-020). TD-014 relies on it for production builds only |
+| A-035 | Supersedes A-018. With the additions of TD-010, TD-012 and TD-021 in place, the engine writes `project.godot` exactly as the hand edit left it: every added key stands where the engine itself puts it | verified for `tools/dev/import` and for `ProjectSettings.save_custom`; **unverified** for a save from the editor's own window, which no worker can operate | **EB** section 5 (EB is `development/autonomy/evidence/00-executable-baseline/COMMANDS.md`): after `tools/dev/import`, `git diff -- project.godot` shows the seven added lines and nothing else; `settings_order_check.gd` prints `differing=0 identical=true` (883 bytes, equal hashes) |
+| A-036 | Supersedes A-026. With the 1920x1080 base of TD-010 and the existing stretch settings: a window opened without a size argument is 1920x1080; a 1920x1080 window shows a 1920x1080 canvas at scale 1; a 1280x720 window shows the same 1920x1080 canvas scaled by two thirds | verified on the reference PC (2560x1440 display, A-009) with Forward+ on D3D12 on 2026-12-22; an ultrawide window is **unverified** | EB section 6: the `BOOT_OK` lines `root=1920x1080 canvas=1920x1080 canvas_scale=1.0000` (without a size argument and with `--resolution 1920x1080`) and `root=1280x720 canvas=1920x1080 canvas_scale=0.6667`; the captures `boot_1080p.png` and `boot_720p.png`, measured by `capture_check.gd`. Ultrawide: first checked with the HUD shell of Phase 01 (TR-14) |
+| A-037 | Supersedes A-031. In a `-s` run an autoload is instantiated before `_initialize()` of the `-s` script runs, and a script that is loaded at run time can use it by name. The `-s` entry script itself **cannot**: it does not compile (`Compile Error: Identifier not found`, exit status 1), with or without an import | verified in a nested probe project (the game has no autoload, TD-008) | EB section 2 (2.1, 2.3 and the table of 2.6) |
+| A-038 | Supersedes A-033. A class declared with `class_name` can be used by name in a `-s` run, in the entry script and in scripts loaded at run time, **only if it is in the class cache that `tools/dev/import` writes**. A `-s` run never rescans the project: a class added after the last import is unknown (`Parse Error: Identifier ... not declared`), and its script loaded by path compiles only if it does not use its own global name in an expression. `--import` reports no parse error of a script; only loading the script does | verified in the nested probe projects; for the game itself by every run of `tests/run_all.gd`, whose suites use `UserArgs` by name | EB sections 2.1 to 2.6 and 4.1. Consequences: TD-022 items 1 and 2 |
+| A-039 | A coroutine that waits on a signal holds no reference to its `RefCounted` object: when the last reference is dropped the object is freed at once, the coroutine never resumes, and the engine logs nothing | verified | EB section 3.2: `coroutine_release_probe.gd` prints `B_dropped_frame freed=true resumed=false`, `C_dropped_timer freed=true resumed=false` and `engine_errors_logged=0`; EB section 8.1 (the self-test that found it). The test runner therefore keeps the suite object of a finished test until its suite is over (TD-022 item 3) |
+| A-040 | `ViewportTexture.get_size()` of the root viewport is **not** its pixel size while the canvas is stretched: it gave 854x480 for a 1280x720 window whose saved image is 1280x720, and 3x3 for the 64x64 window of a headless run (both equal the window size times the stretch scale, rounded up). The pixel size of a capture is read from the saved `Image` | verified for the three observed cases; the rule in brackets is an inference from them | EB section 6.2 (the first version of the `BOOT_OK` line printed this value as `viewport=`) and 6.3 (`capture_size=` from the image). It matters for the capture fixtures of TD-014 and for the size that a benchmark records (plan section 7.4) |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6).
@@ -634,7 +640,7 @@ _Appended by task `00-executable-baseline` on 2026-12-22._
   application shell of Phase 01 is started (the boot scene hands over, or this key is pointed at the shell by a
   new entry) stays with the Phase 01 plan (`docs/ARCHITECTURE.md` section 2.3).
 - **Status.** Decided; applied by task `00-executable-baseline`.
-- **Links.** Plan sections 7.1 and 7.2; TD-008, TD-014; A-035;
+- **Links.** Plan sections 7.1 and 7.2; TD-008, TD-010, TD-014; A-035, A-036, A-040;
   `development/autonomy/evidence/00-executable-baseline/COMMANDS.md` (sections 5 and 6).
 
 ### TD-022 Test harness: binding by path, what counts as a failure, order of import and tests
@@ -660,13 +666,19 @@ _Appended by task `00-executable-baseline` on 2026-12-22. It details TD-013 and 
   4. The run starts with the first process frame, so that the root window is inside the tree while tests run.
   5. Output markers and arguments are documented in `docs/TESTING_GUIDE.md`; the last line is
      `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`.
+  6. Time budgets (the "stated time budget" of TD-013): one test has 5 s unless its suite overrides the limit;
+     the default run, `tools/dev/run_tests` without arguments, stays under **60 s** on the reference PC. A sweep
+     or soak that cannot fit runs only behind a user argument that its task adds to `tests/run_all.gd`, and its
+     output is stored as evidence. The supervisor's limit of 30 minutes is a backstop, not the budget.
 - **Alternatives.** `class_name` for the harness: rejected, a stale cache would stop the entry point itself with a
   parse error before it could report anything. Treating a test without checks as passed: rejected, it proves
   nothing.
 - **Consequences.** An engine error line can no longer hide in a passing run. A fixture that makes the engine
-  print a script error marker runs only behind `-- --self-test-errors`.
+  print a script error marker runs only behind `-- --self-test-errors`. The suite object of a finished test is
+  kept until its suite is over, because the engine drops the waiting coroutines of a released object silently
+  (A-039).
 - **Status.** Decided; implemented by task `00-executable-baseline`.
-- **Links.** TD-013, TD-018; A-037, A-038; `docs/TESTING_GUIDE.md`.
+- **Links.** TD-013, TD-018; A-037, A-038, A-039; `docs/TESTING_GUIDE.md`.
 
 ### TD-023 Hygiene suite: part of the conventions of TD-018 is enforced by a test
 

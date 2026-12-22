@@ -7,25 +7,31 @@
 Test entry point `tests/run_all.gd` with an in-repo harness, the engineering boot scene as main scene, the additive
 `project.godot` changes (main scene TD-021, TD-010, TD-012), preservation tests, `docs/TESTING_GUIDE.md`, evidence.
 
-## State at the end of session 3 (2026-12-22): ALL WORK DONE AND VERIFIED; returned with status partial
+## State at the end of session 4 (2026-12-22): COMPLETE, confirmed on the unchanged tree
 
-The supervisor sent its wrap-up message (context at 76 %) when the last confirming run had just finished, and
-asked for status partial. **Nothing of the task is open.** Every acceptance criterion is met and logged; a fresh
-session only has to confirm the state (see "Next action") and return status complete. Do not rewrite anything.
+Session 3 finished the work and returned partial only because of the supervisor's wrap-up message. Session 4
+read the deliverable, repeated every acceptance command and returned status complete. It edited two files only:
+`<EV>/COMMANDS.md` (a note in the introduction, row 10 of the section table, the new section 10) and this file.
+No script, scene, test, project setting, decision or guide was changed.
 
-A confirming `tools/dev/run_tests` after the last documentation edit: exit 0,
-`TESTS_SUMMARY suites=8 tests=70 failed=0` (`run_msec=476 since_engine_start_msec=653`).
+Commands of session 4 and their outcomes (outputs in `<EV>/COMMANDS.md` section 10):
 
-Closing checks on the final tree, in this order (logged in `<EV>/COMMANDS.md` section 9):
-
-- `tools/dev/import`: exit 0, no error text.
-- `git diff d8ccdcf -- project.godot`: the hunk with seven added lines, same blob as before the import
-  (`index e0ce206..708ea89`); `git diff --numstat d8ccdcf -- <six original files>`: `7 0 project.godot` only;
-  `git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`: no output.
-- `tools/dev/run_tests`: exit 0, `TESTS_SUMMARY suites=8 tests=70 failed=0`,
-  `TESTS_DURATION run_msec=461 since_engine_start_msec=635`, no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` text.
-  After this run only `docs/TESTING_GUIDE.md`, `docs/DEVELOPMENT_STATUS.md`, `<EV>/COMMANDS.md`,
-  `<EV>/run_tests.log` and this file were edited; no test reads them.
+- `tools/dev/import`: exit 0, no error text (twice: at the start and as closing check).
+- `tools/dev/run_tests`: exit 0, `TESTS_SUMMARY suites=8 tests=70 failed=0` (twice; the closing run:
+  `TESTS_DURATION run_msec=477 since_engine_start_msec=655`).
+- `git diff --numstat d8ccdcf -- <six original files>`: `7 0 project.godot` only; `git diff d8ccdcf -- project.godot`:
+  the seven added lines, blob `708ea89` before and after the imports; the diff of the five other files: no output.
+- `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail`: exit 1,
+  `TESTS_SUMMARY suites=9 tests=74 failed=3`, the failure lines name `fixture_failing.gd`.
+- `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors`: exit 1,
+  `TESTS_SUMMARY suites=10 tests=71 failed=2`.
+- `tools/dev/run_tests -- --filter=test_user_args`: exit 0, `TESTS_SUMMARY suites=1 tests=11 failed=0`.
+- `tools/dev/godot --headless -- --smoke-frames=120`: exit 0, `BOOT_OK ... display=headless`.
+- `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120`: exit 0,
+  `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 ...`.
+- `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://<EV>/boot_1080p.png`:
+  exit 0, `BOOT_OK ... capture_size=1920x1080`. The file was written again and is byte-identical to the capture of
+  session 3 (`capture_check.gd`: 55715 bytes, the same SHA-256). Opened and described again.
 
 ## What exists
 
@@ -44,41 +50,41 @@ Closing checks on the final tree, in this order (logged in `<EV>/COMMANDS.md` se
 - `docs/TESTING_GUIDE.md` (new). `docs/TECHNICAL_PLAN.md`: TD-021 to TD-024 and A-035 to A-040 appended; A-018,
   A-026, A-031, A-033 carry "Superseded by". `docs/DEVELOPMENT_STATUS.md`: the row of this task, the date line,
   two summary cells and one "Where to look" line.
-- Evidence in `<EV>`: `COMMANDS.md` (sections 1 to 9), `run_tests.log`, `self_test_fail.log` (exit 1,
-  `suites=9 tests=74 failed=3`), `boot_headless.log`, `boot_rendered.log`, `boot_1080p.png` (1920x1080, opened
-  and described, measured by `capture_check.gd`), `boot_720p.png`, seven evidence scripts, two nested probe
-  projects.
+- Evidence in `<EV>`: `COMMANDS.md` (sections 1 to 10; the criterion to evidence table is section 9.5),
+  `run_tests.log`, `self_test_fail.log`, `boot_headless.log`, `boot_rendered.log` (outputs of session 3),
+  `boot_1080p.png` (1920x1080), `boot_720p.png`, seven evidence scripts, two nested probe projects.
 
-## Findings of session 3 (all in `COMMANDS.md`)
-
-- `ViewportTexture.get_size()` of the root viewport is not a pixel size while the canvas is stretched (854x480
-  for a 1280x720 window, 3x3 headless). The boot line no longer prints it; a capture reports the size of the
-  saved image (A-040).
-- A-036 verified: no size argument gives a 1920x1080 window; 1280x720 shows the 1920x1080 canvas at 0.6667.
-- A-039 verified by `coroutine_release_probe.gd`: dropping the last reference to a `RefCounted` object frees it
-  at once; its waiting coroutine never resumes; the engine logs nothing.
-- A failed `assert()` prints `SCRIPT ERROR: Assertion failed` and leaves its function (`assert_probe.gd`).
-
-## Open points (reported in the final output)
+## Open points (reported in the final output; none blocks the task)
 
 - `docs/ARCHITECTURE.md` is outside the write scope of this task, although its section 6 asks the building task
-  to update it: section 5 still says "not implemented" for "Test harness" and "Boot scene", section 1.1 says
-  `tests/` does not exist, section 1.2 does not list `scripts/boot/user_args.gd`. A follow-up documentation task
-  was proposed.
+  to update it: section 5 still says "not implemented" for "Test harness" and "Boot scene" (and its first
+  paragraph says that every module is not implemented), section 1.1 says `tests/`, `scripts/` and `scenes/` do
+  not exist, section 1.2 does not list `scripts/boot/user_args.gd`, section 2.3 says every row is not
+  implemented. A follow-up documentation task was proposed in the structured output.
 - Unverified: a save of `project.godot` from the editor's own window (A-035); an ultrawide window (A-036); a
   test run on a checkout without a `.godot/` folder (observed in a nested probe project only); the boot scene
   with another renderer or driver, and in an exported build.
+- Known limit of the harness, by design: a test that blocks without `await` cannot be interrupted; its overrun
+  is reported when it returns (`tests/harness/fixtures/fixture_slow_sync.gd`), and the supervisor's 30 minutes
+  are the backstop (`docs/TESTING_GUIDE.md` section 5, rule 5).
 - Workers cannot delete files: the probe projects and `settings_order_check.godot` stay as evidence.
 
-## Next action (fresh session: confirm and return complete; about five commands, no edits expected)
+## Exact state at the supervisor's checkpoint (session 4, context at 65 %)
 
-1. `tools/dev/import` (expect exit 0, no error text).
-2. `tools/dev/run_tests` (expect exit 0 and `TESTS_SUMMARY suites=8 tests=70 failed=0`).
-3. `git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
-   (expect the single line `7 0 project.godot`).
-4. Check with Glob that the six evidence files exist in `<EV>`: `COMMANDS.md`, `run_tests.log`,
-   `self_test_fail.log`, `boot_headless.log`, `boot_rendered.log`, `boot_1080p.png`.
-5. If all four hold: return the structured output with status complete (criterion to evidence table:
-   `<EV>/COMMANDS.md` section 9.5; open points: the section above). The rendered runs need no repetition; they
-   are logged in `boot_rendered.log` and `COMMANDS.md` section 6.3. Only if a check fails: read its output and
-   compare with `<EV>/run_tests.log` before changing anything.
+Every command of the list above has run and is logged in `<EV>/COMMANDS.md` section 10, including the closing
+checks (10.9: import exit 0; tests exit 0 with `suites=8 tests=70 failed=0`; numstat `7 0 project.godot`). After
+those closing checks only `<EV>/COMMANDS.md` and this file were edited; no test reads either. Nothing is half
+done: no file is open for a further edit. The only step left in session 4 was to return the structured output
+with status complete.
+
+## Next action
+
+None for this task. If a further session is started all the same: run `tools/dev/import`, then
+`tools/dev/run_tests` (expect exit 0 and `TESTS_SUMMARY suites=8 tests=70 failed=0`), then
+`git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
+(expect the single line `7 0 project.godot`), and return status complete without any edit. The follow-up task
+for `docs/ARCHITECTURE.md` (open points above) is proposed in the structured output of session 4.
+
+If the supervisor's own checks or the independent review report a finding: read it, compare with
+`<EV>/COMMANDS.md` sections 9 and 10 and `<EV>/run_tests.log`, and change only what the finding names. Run
+`tools/dev/import` and then `tools/dev/run_tests` after any change.

@@ -2085,7 +2085,7 @@
       "root": "00-executable-baseline",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2125,6 +2125,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T14:03:03Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: follow \"Next action\" of development/autonomy/handovers/00-executable-baseline.md. It is a confirmation only (tools/dev/import; tools/dev/run_tests expecting TESTS_SUMMARY suites=8 tests"
+        },
+        {
+          "at": "2026-12-22T14:03:04Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2134,7 +2146,14 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-executable-baseline/COMMANDS.md",
+        "development/autonomy/evidence/00-executable-baseline/assert_probe.gd",
+        "development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
+        "development/autonomy/evidence/00-executable-baseline/boot_720p.png",
+        "development/autonomy/evidence/00-executable-baseline/boot_headless.log",
+        "development/autonomy/evidence/00-executable-baseline/boot_rendered.log",
         "development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd",
+        "development/autonomy/evidence/00-executable-baseline/capture_check.gd",
+        "development/autonomy/evidence/00-executable-baseline/coroutine_release_probe.gd",
         "development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd",
         "development/autonomy/evidence/00-executable-baseline/original_files_probe.gd",
         "development/autonomy/evidence/00-executable-baseline/parse_error_fixture.gd",
@@ -2161,10 +2180,14 @@
         "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd",
         "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd.uid",
         "development/autonomy/evidence/00-executable-baseline/probe_project_broken/project.godot",
+        "development/autonomy/evidence/00-executable-baseline/run_tests.log",
+        "development/autonomy/evidence/00-executable-baseline/self_test_fail.log",
         "development/autonomy/evidence/00-executable-baseline/settings_order_check.gd",
         "development/autonomy/evidence/00-executable-baseline/settings_order_check.godot",
         "development/autonomy/handovers/00-executable-baseline.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "project.godot",
         "scenes/boot/boot.tscn",
         "scripts/boot/boot.gd",
@@ -2227,9 +2250,14 @@
         "tests/harness/test_runner.gd.uid",
         "tests/harness/test_suite_checks.gd",
         "tests/harness/test_suite_checks.gd.uid",
+        "tests/harness/test_template.gd",
+        "tests/harness/test_template.gd.uid",
         "tests/hygiene/test_scripts.gd",
+        "tests/hygiene/test_scripts.gd.uid",
         "tests/project/test_original_files.gd",
+        "tests/project/test_original_files.gd.uid",
         "tests/project/test_project_settings.gd",
+        "tests/project/test_project_settings.gd.uid",
         "tests/run_all.gd",
         "tests/run_all.gd.uid"
       ],
@@ -2238,126 +2266,140 @@
       "lineage_started_at": "2026-12-22T12:53:37Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 wrote all the code of the task and left the test check green, but the logged acceptance runs, the testing guide and the status row are still missing. Stopped on the supervisor's context wrap-up message.\n\nWhat now exists and passes (`tools/dev/run_tests`: exit 0, `TESTS_SUMMARY suites=7 tests=67 failed=0`, 648 ms since engine start):\n- Harness: entry `tests/run_all.gd`, `tests/harness/`, fixtures, and seven suites (runner self-tests, check self-tests, `UserArgs`, boot scene, project settings, original-file hashes, script hygiene).\n- Boot: `scripts/boot/boot.gd` and `scenes/boot/boot.tscn`, an engineering placeholder with `--smoke-frames` and `--capture`.\n- `project.godot`: three additions only (main scene, `untyped_declaration=2`, viewport 1920x1080). The import left the file unchanged, and the engine's own writer (`ProjectSettings.save_custom`) produced a byte-identical file.\n- `docs/TECHNICAL_PLAN.md`: TD-021 to TD-024 appended.\n\nNot done:\n- The boot scene has never been run as a stand-alone program, headless or rendered; it has only run embedded in tests.\n- `-- --self-test-fail`, `-- --self-test-errors` and `-- --filter` have not been run.\n- The five required evidence files do not exist: `run_tests.log`, `self_test_fail.log`, `boot_headless.log`, `boot_rendered.log`, `boot_1080p.png`.\n- `docs/TESTING_GUIDE.md` is not written and `docs/DEVELOPMENT_STATUS.md` has no row for this task.\n- `COMMANDS.md` still ends at section 4; the real outputs of session 2 are kept verbatim in the handover for copying.\n- TD-021 and TD-022 cite assumption rows A-035, A-037 and A-038, which are not appended yet; A-018, A-026, A-031 and A-033 have no \"superseded by\" note yet.\n- `tools/dev/import` was last run before `tests/project/` and `tests/hygiene/` were added (exit 0 then).\n\nTwo things changed from the session-1 design:\n- The runner now keeps the suite objects of finished tests until their suite is over. A failing self-test showed that a check arriving after its test was never seen once the object was released.\n- The boot failure line is `BOOT_FAILED`, not `BOOT_ERROR`, so it cannot be confused with the engine's `ERROR:` marker.\n\nOutside my write scope: `docs/ARCHITECTURE.md` section 5 still says the harness and boot scene are not implemented, and section 1.2 does not mention `UserArgs` in `scripts/boot`.",
+        "summary": "Status is \"partial\" only because the supervisor's wrap-up message (context at 76%) asked for it. All work of the task is done and verified in this session; nothing is open. A fresh session only needs to confirm the state (about five commands, listed in the handover) and return complete.\n\nWhat exists: (1) the test entry point tests/run_all.gd with the in-repo harness tests/harness/ (suite discovery tests/<area>/test_*.gd, awaitable tests, per-test time limit, -- --filter=<text>, one TEST_FAIL line per failure, last line TESTS_SUMMARY, exit 0 only without failures; a suite that fails to load counts as a failure); 8 suites, 70 tests, all passing in under one second. (2) the main scene scenes/boot/boot.tscn with scripts/boot/boot.gd, an engineering placeholder (not production UI, not the splash screen, no gameplay) with --smoke-frames and --capture, plus the shared argument parser UserArgs. (3) project.godot with seven added lines and no changed line (run/main_scene TD-021, untyped_declaration=2 TD-012, viewport 1920x1080 TD-010); the five other original files are byte-identical to d8ccdcf. (4) tests/project preservation tests (ten settings, 37 original lines, SHA-256 hashes, every added setting named by a TD entry) and a hygiene suite. (5) docs/TESTING_GUIDE.md; docs/TECHNICAL_PLAN.md with TD-021 to TD-024 and A-035 to A-040 appended; the task's row in docs/DEVELOPMENT_STATUS.md.\n\nDone in session 3: all logged acceptance runs (tests, self-test-fail exit 1, self-test-errors exit 1, filter, headless boot, two rendered boot runs with a 1920x1080 capture that I opened and described), the closing import/diff/test checks, and the documentation. One defect found and fixed: the boot result line printed a field `viewport=` taken from ViewportTexture.get_size(), which is not a pixel size while the canvas is stretched (854x480 for a 1280x720 window); it now reports the pixel size of the saved capture instead, and all boot runs were repeated with the final script.\n\nOpen point outside my write scope: docs/ARCHITECTURE.md still describes the test harness and the boot scene as not implemented (its section 6 asks the building task to update it); a follow-up task is proposed.",
         "tests": [
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Last command of the session, exit 0: seven TEST_SUITE lines with failed=0, TESTS_DURATION run_msec=469 since_engine_start_msec=648, TESTS_INFO passed=67 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=7 tests=67 failed=0. No SCRIPT ERROR: or Parse Error: text. Output is copied in the handover; run_tests.log is not written yet."
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0, no error lines. Last run after the project.godot edit and the boot suites, but before tests/project/ and tests/hygiene/ were added; not repeated afterwards."
+            "evidence": "Exit 0, no ERROR:, SCRIPT ERROR: or Parse Error: text (closing run; COMMANDS.md section 9.1)"
           },
           {
-            "command": "git diff -- project.godot",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "After tools/dev/import: seven added lines only (run/main_scene, the [debug] section with untyped_declaration=2, viewport_width, viewport_height); no original line changed."
+            "evidence": "Exit 0. TESTS_SUMMARY suites=8 tests=70 failed=0; TESTS_DURATION run_msec=461 since_engine_start_msec=635 (run_tests.log). A confirming run after the last documentation edit: exit 0, same summary, run_msec=476"
           },
           {
-            "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+            "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail",
             "result": "pass",
-            "evidence": "Run before the project.godot edit: exit 0, no output. The five other files were not touched afterwards; the final logged diff is still owed."
+            "evidence": "Exit 1 as intended; three TEST_FAIL lines name res://tests/harness/fixtures/fixture_failing.gd; TESTS_SUMMARY suites=9 tests=74 failed=3 (self_test_fail.log)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors",
+            "result": "pass",
+            "evidence": "Exit 1 as intended; a real script error fails its test, a real parse error counts as a suite that failed to load; TESTS_SUMMARY suites=10 tests=71 failed=2 (COMMANDS.md section 8.4)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_user_args",
+            "result": "pass",
+            "evidence": "Exit 0; TESTS_SUMMARY suites=1 tests=11 failed=0. A filter that matches nothing: exit 1, 'no test was selected'. An unknown argument: exit 1 (COMMANDS.md sections 8.5 and 8.6)"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "Exit 0; BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none; no error line (boot_headless.log)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
+            "result": "pass",
+            "evidence": "Exit 0; BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=<path> capture_size=1920x1080; no error line (boot_rendered.log)"
+          },
+          {
+            "command": "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "Exit 0; BOOT_OK ... display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none (boot_rendered.log)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/capture_check.gd",
+            "result": "pass",
+            "evidence": "Exit 0; boot_1080p.png size=1920x1080 size_matches=true, corners #0e1015, light/grey/amber text pixels present, CAPTURE_CHECK_OK files=2 (COMMANDS.md section 6.4)"
+          },
+          {
+            "command": "git diff d8ccdcf -- project.godot",
+            "result": "pass",
+            "evidence": "One hunk with seven added lines and no removed line (git diff --numstat: 7 0); identical before and after the closing tools/dev/import (COMMANDS.md sections 5.2 and 9.2)"
+          },
+          {
+            "command": "git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+            "result": "pass",
+            "evidence": "Exit 0, no output (COMMANDS.md sections 5.3 and 9.2)"
           },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/settings_order_check.gd",
             "result": "pass",
-            "evidence": "Exit 0: save_custom=OK; project.godot and the engine-written file are both 883 bytes with sha256 3eb35ca1...14d4e1; differing=0 identical=true."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/original_files_probe.gd",
-            "result": "pass",
-            "evidence": "Exit 0: SHA-256 and sizes of the five original files; sizes equal git ls-tree -l d8ccdcf (33, 995, 1117, 260, 20), no carriage returns."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd",
-            "result": "pass",
-            "evidence": "Exit 0: BUILD_BOOT_SCENE_OK path=res://scenes/boot/boot.tscn nodes=10 bytes=2500."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail",
-            "result": "not_run"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors",
-            "result": "not_run"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=<text>",
-            "result": "not_run",
-            "evidence": "The filter is exercised only by nested self-tests so far."
-          },
-          {
-            "command": "tools/dev/godot --headless -- --smoke-frames=120",
-            "result": "not_run"
-          },
-          {
-            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
-            "result": "not_run"
-          },
-          {
-            "command": "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120",
-            "result": "not_run"
+            "evidence": "The engine's own writer gives a byte-identical project.godot: differing=0 identical=true, 883 bytes (COMMANDS.md section 5.4)"
           }
         ],
         "self_check": [
           {
-            "criterion": "tools/dev/run_tests exits 0 with TESTS_SUMMARY failed=0 covering harness self-tests, boot test and preservation tests, no error markers; output stored in run_tests.log; under 60 seconds (time logged)",
-            "status": "fail",
-            "evidence": "The run itself passes (exit 0, suites=7 tests=67 failed=0, 648 ms since engine start), but run_tests.log is not written yet."
-          },
-          {
-            "criterion": "-- --self-test-fail exits non-zero and names the failing fixture (self_test_fail.log); a self-test proves a suite that fails to load counts as a failure",
-            "status": "fail",
-            "evidence": "The command was not run and self_test_fail.log does not exist. The load-failure half is met: test_a_suite_that_fails_to_load_fails_a_run_whose_tests_all_pass and three load-failure tests pass in tests/harness/test_runner.gd."
-          },
-          {
-            "criterion": "The runner supports awaitable tests, a per-test timeout and -- --filter=<text>; each exercised by a self-test or a logged command",
+            "criterion": "tools/dev/run_tests exits 0 with TESTS_SUMMARY ... failed=0, covers harness self-tests, boot test and preservation tests, no SCRIPT ERROR:/Parse Error: text, output in run_tests.log, under 60 s with the time logged",
             "status": "pass",
-            "evidence": "Passing self-tests in tests/harness/test_runner.gd: awaitable tests with awaited set-up and tear-down, a test that times out, a blocking test over its limit, filter by suite and test name, filter that selects nothing. The filter was exercised through nested runs, not yet through the command line."
+            "evidence": "run_tests.log: exit 0, suites=8 tests=70 failed=0, run_msec=461, since_engine_start_msec=635"
           },
           {
-            "criterion": "git diff d8ccdcf -- project.godot shows added lines only including run/main_scene; every other added setting named by a TD entry; the five other files unchanged; both diffs logged; import leaves project.godot unchanged",
-            "status": "fail",
-            "evidence": "Substance met: the diff after an import shows seven added lines only; TD-010, TD-012 and TD-021 name the keys; the five-file diff was empty before the edit. Not met: the two diffs are not logged in COMMANDS.md and the final import-then-diff check is owed."
+            "criterion": "-- --self-test-fail exits non-zero and names the failing fixture (self_test_fail.log); a self-test proves that a suite which fails to load counts as a failure",
+            "status": "pass",
+            "evidence": "self_test_fail.log: exit 1, TEST_FAIL lines with fixture_failing.gd. Four load-failure self-tests in tests/harness/test_runner.gd, plus a real parse error under --self-test-errors (COMMANDS.md 8.4)"
+          },
+          {
+            "criterion": "Awaitable tests, per-test timeout and -- --filter=<text> are each exercised by a self-test or a logged command",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 8.7 maps each to its self-test; filter runs logged in 8.5"
+          },
+          {
+            "criterion": "git diff d8ccdcf -- project.godot shows added lines only including run/main_scene; every other added setting is named by a TD entry; the diff of the five other files is empty; both logged; an import afterwards leaves project.godot unchanged",
+            "status": "pass",
+            "evidence": "COMMANDS.md 5.1 to 5.4 and 9.2; numstat 7 0; TD-010, TD-012, TD-021; the suite tests/project enforces the TD naming"
           },
           {
             "criterion": "tools/dev/godot --headless -- --smoke-frames=120 exits 0 with a BOOT_OK line and no error line (boot_headless.log)",
-            "status": "unverified",
-            "evidence": "Not run. The smoke path passes only when stepped inside the test run."
-          },
-          {
-            "criterion": "Rendered capture run and rendered main-scene run exit 0 with BOOT_OK (boot_rendered.log); boot_1080p.png is 1920x1080 and shows the placeholder, opened and described",
-            "status": "unverified",
-            "evidence": "No rendered run was made; no capture exists."
-          },
-          {
-            "criterion": "tests/project/ asserts the ten original settings and the SHA-256 of icon.svg and new_script.gd, and these tests pass",
             "status": "pass",
-            "evidence": "tests/project/test_project_settings.gd (5 tests) and tests/project/test_original_files.gd (3 tests) pass; they also cover the 37 original lines in order and the three other original files."
+            "evidence": "boot_headless.log"
           },
           {
-            "criterion": "docs/TESTING_GUIDE.md documents the commands, how to add a suite, the rules and the autoload and class_name behaviour under -s",
-            "status": "fail",
-            "evidence": "The file is not written. Its content is listed in the handover."
+            "criterion": "Rendered runs through tools/dev/capture and from the project setting exit 0 with BOOT_OK (boot_rendered.log); boot_1080p.png is 1920x1080 and shows the placeholder, opened and described by the worker",
+            "status": "pass",
+            "evidence": "boot_rendered.log; COMMANDS.md 6.3 and 6.4 (description; capture_check.gd measured 1920x1080)"
           },
           {
-            "criterion": "Boot scene has no gameplay and no production UI and is labelled an engineering placeholder on screen and in the docs; all added GDScript statically typed; DEVELOPMENT_STATUS.md has this task's row",
+            "criterion": "tests/project asserts the ten original settings and the SHA-256 of icon.svg and new_script.gd, and the tests pass",
+            "status": "pass",
+            "evidence": "tests/project/test_project_settings.gd (5 tests) and test_original_files.gd (3 tests), all passed in run_tests.log"
+          },
+          {
+            "criterion": "docs/TESTING_GUIDE.md documents the commands run, how to add a suite, the determinism, headless, time-budget and output-marker rules, and the autoload and class_name behaviour under -s",
+            "status": "pass",
+            "evidence": "docs/TESTING_GUIDE.md sections 1 to 8; the template of section 3 is the running suite tests/harness/test_template.gd"
+          },
+          {
+            "criterion": "The boot scene has no gameplay and no production UI and is labelled an engineering placeholder on screen and in the docs; all added GDScript is statically typed; docs/DEVELOPMENT_STATUS.md has this task's row",
+            "status": "pass",
+            "evidence": "boot_1080p.png shows 'ENGINEERING PLACEHOLDER'; test_the_scene_is_only_text_on_a_background; untyped_declaration=2 with the hygiene suite loading every script; row added to the Phase 00 task log"
+          },
+          {
+            "criterion": "A save of project.godot from the editor's own window keeps the file unchanged",
+            "status": "unverified",
+            "evidence": "A worker cannot operate the editor window. Verified only for tools/dev/import and ProjectSettings.save_custom (A-035)"
+          },
+          {
+            "criterion": "docs/ARCHITECTURE.md reflects that the test harness and the boot scene exist",
             "status": "fail",
-            "evidence": "Met: the scene is ten nodes of text on a background with the label ENGINEERING PLACEHOLDER (pinned by a test); every script compiles with untyped_declaration=2 and the hygiene suite loads them all. Not met: the status row is missing, and the on-screen label has not been seen in a capture."
+            "evidence": "The file is outside this task's write scope; sections 1.1, 1.2 and 5 still say 'does not exist' / 'not implemented'. Not an acceptance criterion of this task; a follow-up task is proposed"
           }
         ],
-        "next_action": "Read the handover first; do not rewrite code that passes. Then, in order:\n1. Run `tools/dev/import` and `tools/dev/run_tests` (both must exit 0) and write `run_tests.log`.\n2. Run and log `-- --self-test-fail` (`self_test_fail.log`), `-- --self-test-errors`, `-- --filter=test_user_args`, and `tools/dev/godot --headless -- --smoke-frames=120` (`boot_headless.log`). This is the first stand-alone run of the boot scene, so fix `boot.gd` if it shows a defect.\n3. Run the capture command and `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` (`boot_rendered.log`, `boot_1080p.png`); open and describe the PNG. Also run once without `--resolution` and once at 1280x720 for A-026. If no window opens, return blocked with kind hardware.\n4. Append assumption rows A-035 to A-038 plus the coroutine-cancellation finding to `docs/TECHNICAL_PLAN.md`, and add \"superseded by\" notes to A-018, A-026, A-031 and A-033.\n5. Write `docs/TESTING_GUIDE.md`.\n6. Complete `COMMANDS.md` from the outputs kept in the handover, including the final two `git diff d8ccdcf` commands and an import followed by `git diff -- project.godot`.\n7. Add the task row to `docs/DEVELOPMENT_STATUS.md`, run import and tests a last time, and return the result.",
-        "commit_message": "feat(tests): add test harness, boot placeholder scene and preservation suites",
+        "next_action": "Fresh session: follow \"Next action\" of development/autonomy/handovers/00-executable-baseline.md. It is a confirmation only (tools/dev/import; tools/dev/run_tests expecting TESTS_SUMMARY suites=8 tests=70 failed=0; git diff --numstat d8ccdcf for the six original files expecting the single line \"7 0 project.godot\"; check that the six expected evidence files exist), then return status complete. No edit is expected and the rendered runs need no repetition.",
+        "commit_message": "feat(tests): add test harness, engineering boot scene and project preservation tests",
         "evidence": [
-          "development/autonomy/handovers/00-executable-baseline.md (exact state, ordered next actions, and the real outputs of session 2 to copy into COMMANDS.md)",
-          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md (sections 1 to 4 from session 1 only; session 2 not added yet)",
-          "development/autonomy/evidence/00-executable-baseline/settings_order_check.gd and settings_order_check.godot (engine-written settings file, byte-identical to project.godot)",
-          "development/autonomy/evidence/00-executable-baseline/original_files_probe.gd (source of the expected SHA-256 values)",
-          "development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd (how scenes/boot/boot.tscn was written)",
-          "docs/TECHNICAL_PLAN.md (TD-021 to TD-024 appended after TD-020)",
-          "MISSING, required by the task: run_tests.log, self_test_fail.log, boot_headless.log, boot_rendered.log, boot_1080p.png"
+          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md",
+          "development/autonomy/evidence/00-executable-baseline/run_tests.log",
+          "development/autonomy/evidence/00-executable-baseline/self_test_fail.log",
+          "development/autonomy/evidence/00-executable-baseline/boot_headless.log",
+          "development/autonomy/evidence/00-executable-baseline/boot_rendered.log",
+          "development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
+          "development/autonomy/evidence/00-executable-baseline/boot_720p.png",
+          "development/autonomy/evidence/00-executable-baseline/capture_check.gd",
+          "development/autonomy/evidence/00-executable-baseline/coroutine_release_probe.gd",
+          "development/autonomy/evidence/00-executable-baseline/assert_probe.gd",
+          "development/autonomy/handovers/00-executable-baseline.md"
         ],
         "blocker": null,
         "verdict": null,

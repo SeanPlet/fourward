@@ -11,6 +11,9 @@ the parts 3.2 and 3.3 in session 3. Where a block comes from session 2 it says s
 into the task's handover file when they were produced and are copied from there. The acceptance runs are in
 sections 5 (project settings), 6 (boot scene), 8 (tests) and 9 (closing checks).
 
+A fourth session on the same day changed no script, scene, test, setting or document of the deliverable. It
+repeated the acceptance commands on the unchanged tree and wrote section 10.
+
 | Section | Content |
 |---|---|
 | 1 | Baseline before any edit |
@@ -22,6 +25,7 @@ sections 5 (project settings), 6 (boot scene), 8 (tests) and 9 (closing checks).
 | 7 | Hashes of the original files |
 | 8 | Test runs: two instructive failures, the acceptance run, the self-test arguments, the filter |
 | 9 | Closing checks: import, diffs, tests, file list |
+| 10 | Session 4: the acceptance commands repeated on the unchanged tree |
 
 ## 1. Baseline before any edit (session 1)
 
@@ -979,3 +983,183 @@ lines are the row of this task and one line under "Where to look".
 **Not verified by this task:** a save of `project.godot` from the editor's own window; an ultrawide window; a test
 run on a checkout without a `.godot/` folder (the missing class cache was observed in the nested probe project
 only); the boot scene with another renderer or driver than Forward+ on D3D12, and in an exported build.
+
+## 10. Session 4 (2026-12-22): the acceptance commands repeated on the unchanged tree
+
+Session 3 had finished the work and returned "partial" only because the supervisor's wrap-up message arrived
+with the last run. Session 4 read every file under `tests/`, `scripts/` and `scenes/`, `project.godot`,
+`docs/TESTING_GUIDE.md`, the row of this task in `docs/DEVELOPMENT_STATUS.md`, the entries that this task
+appended to `docs/TECHNICAL_PLAN.md`, the four log files and this file; it did not re-read the seven evidence
+scripts. It repeated the commands below, each as its own call from the repository root: 10.1, 10.2 and the
+first two commands of 10.3 at the start of the session, the others during and after the reading, and the closing
+checks of 10.9 last. It edited this file and the handover and nothing else: no script, scene, test, project
+setting, decision or guide. The log files `run_tests.log`, `self_test_fail.log`, `boot_headless.log` and
+`boot_rendered.log` keep their outputs of session 3; the outputs of session 4 are here.
+
+### 10.1 `tools/dev/import`
+
+Exit status 0. The output was the two blocks of section 9.1 (`first_scan_filesystem`, `loading_editor_layout`),
+line for line, with no `update_scripts_classes` block and no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` text.
+
+### 10.2 `tools/dev/run_tests`
+
+**Exit status 0.** Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=464 since_engine_start_msec=644
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=8 tests=70 failed=0
+```
+
+### 10.3 The original files, after the import of 10.1
+
+`git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`:
+exit status 0, output `7	0	project.godot` and no other line.
+
+`git diff d8ccdcf -- project.godot`: exit status 0. The output is the hunk of section 5.2, character for
+character, with the header line `index e0ce206..708ea89 100644`: the import left `project.godot` unchanged.
+
+`git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`: exit status 0, **no
+output**.
+
+`git diff --numstat -- docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md project.godot`: exit status 0, the three
+lines of section 9.4 (`5 3`, `116 4`, `7 0`). `git diff -U0 -- docs/TECHNICAL_PLAN.md` was read in full: the four
+removed lines are the rows A-018, A-026, A-031 and A-033, each of which came back with only the note "Superseded
+by ..." added; everything else is added lines (A-035 to A-040, TD-021 to TD-024).
+
+### 10.4 `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail`
+
+**Exit status 1**, as intended. The output was that of `self_test_fail.log`, line for line, except the duration
+line, which read `TESTS_DURATION run_msec=476 since_engine_start_msec=653`. Its last line:
+`TESTS_SUMMARY suites=9 tests=74 failed=3`.
+
+### 10.5 `tools/dev/godot --headless -- --smoke-frames=120`
+
+Exit status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none
+```
+
+### 10.6 The two rendered runs
+
+Both opened a real window on the unlocked desktop. The run without a capture was made first: its `drawn=119`
+showed that the window could draw before the capture file was written again.
+
+`tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` (main scene from the project setting): exit status
+0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none
+```
+
+`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png`:
+exit status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png capture_size=1920x1080
+```
+
+This run wrote `boot_1080p.png` again. `tools/dev/godot --headless -s
+res://development/autonomy/evidence/00-executable-baseline/capture_check.gd` afterwards: exit status 0, and its
+output was that of section 6.4, line for line. For the new file:
+
+```
+CAPTURE file=boot_1080p.png exists=true size=1920x1080 expected=1920x1080 size_matches=true stored_format=4
+  FILE bytes=55715 sha256=60faf0ba454be35358e3cba952ce63d7a273be9e52bdfe4fdb75c344d5ba4565
+```
+
+The capture of session 4 is byte-identical to the capture of session 3 (same size, same SHA-256). The worker of
+session 4 opened the image before and after the run. It shows what section 6.4 describes: a flat, very dark
+blue-grey background; a centred column of six lines and nothing else, "Fourward" in large white letters,
+"ENGINEERING PLACEHOLDER" in amber capitals, "Phase 00 boot scene. Not production UI, not the splash screen, no
+gameplay." in light grey, then in smaller grey text "Engine: Godot 4.8-stable (steam)", "Renderer: forward_plus on
+d3d12" and "Display server: Windows   Window: 1920 x 1080   2D canvas: 1920 x 1080". No logo, button, panel, 3D
+content or game element.
+
+### 10.7 Filter and the error fixtures
+
+`tools/dev/run_tests -- --filter=test_user_args`: exit status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=113 since_engine_start_msec=292
+TESTS_INFO passed=11 skipped=0 engine_warnings=0 filter=test_user_args
+TESTS_SUMMARY suites=1 tests=11 failed=0
+```
+
+`tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors`: **exit status 1**, as intended. The
+output was that of section 8.4, line for line, except the duration line
+(`TESTS_DURATION run_msec=484 since_engine_start_msec=665`). Its last line:
+`TESTS_SUMMARY suites=10 tests=71 failed=2`.
+
+### 10.8 Files and personal data
+
+`git status --short --untracked-files=all`: exit status 0. The list is that of section 9.4 together with the
+files of the three folders that 9.4 excluded (the two nested probe projects and `tests/harness/fixtures/`). No
+path lies outside the write scope of the task, apart from the supervisor's three ledger files; no `.import` file
+exists; session 4 created no file.
+
+A text search of the evidence folder (this file included, after section 10 was written), `tests/`, `scripts/`,
+`scenes/`, the three documents under `docs/` that this task wrote or changed and the handover for a user name, a
+user-profile path, an e-mail address, a machine name and the usual environment variable names found nothing.
+
+A search of every `.gd` file of the evidence folder and of `tests/` for a function without a return type, a
+`var` or `const` without a type and a `for` variable without a type found nothing either.
+
+### 10.9 Closing checks of session 4
+
+Run in this order after everything above; only this file and the handover were edited afterwards, and no test
+reads either.
+
+`tools/dev/import`: exit status 0. The output was again the two blocks of section 9.1, line for line, with no
+`ERROR:`, `SCRIPT ERROR:` or `Parse Error:` text.
+
+`tools/dev/run_tests`: **exit status 0.** Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=477 since_engine_start_msec=655
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=8 tests=70 failed=0
+```
+
+Time: 0.477 s for the suites and 0.655 s since the engine started, against the budget of 60 s.
+
+`git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`:
+exit status 0, output `7	0	project.godot` and no other line.
+
+`git diff d8ccdcf -- project.godot`: exit status 0, the hunk of section 5.2 with the header line
+`index e0ce206..708ea89 100644`. The blob is the one from before both imports of this session.
+
+The table of section 9.5 holds for the tree as session 4 leaves it. The items listed there as not verified are
+still not verified.

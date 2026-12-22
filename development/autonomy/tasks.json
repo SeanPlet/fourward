@@ -2616,7 +2616,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2632,6 +2632,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T09:43:11Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start a fresh session of 00-technical-plan-fix1-1 and follow \"Exact next action\" of development/autonomy/handovers/00-technical-plan-fix1-1.md: (1) apply steps A to F to docs/ARCHITECTURE.md, reading "
+        },
+        {
+          "at": "2026-12-22T09:43:12Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "review:REV-00-technical-plan",
@@ -2639,9 +2651,92 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md",
+        "development/autonomy/handovers/00-technical-plan-fix1-1.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md"
+      ],
       "id": "00-technical-plan-fix1-1",
-      "phase": "00"
+      "phase": "00",
+      "last_result": {
+        "status": "partial",
+        "summary": "Stopped at the supervisor's wrap-up request (76 % context). The repair is fully designed and partly applied; no probe, import or test was run after the edits.\n\nDone:\n- ISS-2 (docs/TECHNICAL_PLAN.md section 3, evidence cells only): row 09 now names \"Captures C01 to C18 with state variants, and the sampled sequences V01 and V02\"; row 10 now names \"Capture C19 (tutorial with a contextual prompt)\". Edits applied, not yet re-checked by the probes.\n- ISS-1 (docs/ARCHITECTURE.md), section 1.3 only so far: the row of scenes/obstacles and scenes/pickups is split (obstacles 01, pickups 04), and the \"First phase\" cell of the assets row no longer gives one number for six folders.\n\nNot done (ISS-1 remains open): the phase cells of sections 2.2 and 2.3, the tests/<area> cell of 1.3, and section 5 (new \"Systems\" column, per-system phase lists, the added phases 05 for Race and Interface and 07/09 for LobbyManager). The exact replacement text of every remaining cell is in the handover, so the next session applies them without re-deriving anything. Still owed after that: a phase-table consistency probe, re-runs of the builder's interface_probe.gd and api_names_probe.gd, the builder's COMMANDS.md and api_names_probe_output.txt, the DEVELOPMENT_STATUS.md row, and the closing checks.\n\nConstraint found: api_checks.md and interface_probe_generated.txt are outside this task's write scope, and api_checks.md states 840 backticked tokens. Every edit is therefore designed to leave the token count at 840 and to add no engine name; the four edits made so far add or remove no backticked token (unverified until the names probe is re-run).\n\nThe document is in a coherent intermediate state: no table is half-edited, and the disagreements of sections 2.2, 2.3 and 5 are exactly as the review found them.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1: stopped at the supervisor's wrap-up request. Only Markdown under docs/ (which has a .gdignore) and under development/ changed."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd",
+            "result": "not_run",
+            "evidence": "Not re-run yet; no gdscript block was changed."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/api_names_probe.gd",
+            "result": "not_run",
+            "evidence": "Not re-run yet; expected backticked_tokens=840 because the four edits add and remove no backticked token."
+          },
+          {
+            "command": "git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/ARCHITECTURE.md docs/ARCHITECTURE.md",
+            "result": "pass",
+            "evidence": "Run before the first edit: exit 0, no output, so the working file was identical to the reviewed snapshot. Not repeated after the edits."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "ISS-2: row 09 of docs/TECHNICAL_PLAN.md section 3 names C01 to C18 with V01 and V02, and row 10 names C19",
+            "status": "unverified",
+            "evidence": "Both Edit calls reported success; the cells were not re-read and the probes were not re-run after the edit."
+          },
+          {
+            "criterion": "ISS-1: the phase cells of docs/ARCHITECTURE.md sections 1.3, 2.2, 2.3 and 5 name the same phases for the same module",
+            "status": "fail",
+            "evidence": "Only two cells of section 1.3 are corrected. Sections 2.2, 2.3 and 5 still disagree as the review found; the exact remaining edits are in the handover."
+          },
+          {
+            "criterion": "interface_probe.gd and api_names_probe.gd re-run, and COMMANDS.md and api_names_probe_output.txt of the builder's evidence folder updated",
+            "status": "fail",
+            "evidence": "Not done in session 1."
+          },
+          {
+            "criterion": "docs/DEVELOPMENT_STATUS.md has this task's row",
+            "status": "fail",
+            "evidence": "Row not added yet; the file is unchanged by this session."
+          },
+          {
+            "criterion": "Only files in this task's scope and evidence folder changed",
+            "status": "unverified",
+            "evidence": "This session wrote docs/ARCHITECTURE.md, docs/TECHNICAL_PLAN.md, the task's handover and the task's evidence COMMANDS.md, all in scope. No closing git status was run."
+          },
+          {
+            "criterion": "tools/dev/import exits 0",
+            "status": "unverified",
+            "evidence": "Not run in session 1."
+          },
+          {
+            "criterion": "No engine name added and the backticked-token count stays 840, so api_checks.md (outside the write scope) stays accurate",
+            "status": "unverified",
+            "evidence": "By construction of the four edits; to be confirmed by the names probe."
+          }
+        ],
+        "next_action": "Start a fresh session of 00-technical-plan-fix1-1 and follow \"Exact next action\" of development/autonomy/handovers/00-technical-plan-fix1-1.md: (1) apply steps A to F to docs/ARCHITECTURE.md, reading only lines 88 to 190 and 622 to 660; (2) write and run phase_tables_probe.gd in the task's evidence folder; (3) re-run the builder's interface_probe.gd and api_names_probe.gd, expecting INTERFACE_PROBE_OK and backticked_tokens=840; (4) run the blob-against-file diffs of the three documents against dfe532c5b060, tools/dev/import, tools/dev/run_tests and git status --short; (5) update the builder's COMMANDS.md, add this task's row to docs/DEVELOPMENT_STATUS.md, extend the task's own COMMANDS.md, update the handover and return status complete. Do not re-read the pack or the three documents in full: the design is finished.",
+        "commit_message": "docs(plan): begin repair of phase tables and phase 09 capture evidence",
+        "evidence": [
+          "development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md: real commands and outputs of session 1 (HEAD f5c0906b9483; snapshot dfe532c5b060 is a commit; blob ids and sizes of the reviewed files from git ls-tree; the blob-against-file diff that printed nothing before the first edit) and the list of the four edits made, with what was not run.",
+          "development/autonomy/handovers/00-technical-plan-fix1-1.md: exact state, the exact text of every remaining cell edit (steps A to F), the constraints and the next action.",
+          "Baseline for the re-review: git ls-tree of the reviewed snapshot gave docs/ARCHITECTURE.md blob c8969deedb55ae1c0969cfd3b0c32f5d5b04ccdd, docs/TECHNICAL_PLAN.md blob 3bf02b71c6c8c1141294774e2adabe2b99abd1d1, docs/DEVELOPMENT_ROADMAP.md blob 18752759ebbd8880a54be4f9d9098401b86e4505 (roadmap not touched)."
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

@@ -96,7 +96,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/characters` | MASTER 15 | Racer visuals: the placeholder, later the four athletes | 01 |
 | `scenes/track_segments` | MASTER 15 | One scene per segment template, built from tier A, B and C parts | 01 |
 | `scenes/obstacles` | MASTER 15 | Visuals of hazards. Their collision proxies are data (TD-004) | 01 |
-| `scenes/pickups` | MASTER 15 | Visuals of pickups. The pickup rules are simulation data (section 5, Race) | 04 |
+| `scenes/pickups` | MASTER 15 | Visuals of pickups. The pickup rules are part of the simulation (section 5, Race) | 04 |
 | `scenes/maps` | MASTER 15 | Shared sets of Metro Madness: sky, skyline layers, lighting, presentation sets | 01 |
 | `scenes/menus`, `scenes/lobby`, `scenes/results` | MASTER 15 | The screens of 08 section 4 | 05 |
 | `scenes/ui` | Proposed | Shared interface components and the HUD | 01 |
@@ -114,7 +114,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `tests/harness`, `tests/run_all.gd` | Plan 7.1 | The in-repo test harness and its entry point (TD-013) | 00 |
 | `tests/project` | TD-010, TD-012 | Preservation tests: the ten original settings, the decided additions, file hashes | 00 |
 | `tests/benchmark` | Plan 7.1 | Tests of the benchmark statistics and determinism | 00 |
-| `tests/<area>` | Plan 7.1 | One folder per code folder under test (`core`, `movement`, `flow`, `race`, ...), plus `architecture`, `hygiene` and `data` for the suites of the technical plan, section 4 | 01 |
+| `tests/<area>` | Plan 7.1 | One folder per code folder under test (`core`, `movement`, `flow`, `race`, ...), plus `architecture`, `hygiene` and `data` for the suites of the technical plan, section 4 | Each folder with the first suite of its area: 01 for the first code folders |
 
 ### 1.4 Rules of the layout
 
@@ -143,8 +143,8 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 
 ### 2.2 The systems of MASTER section 15
 
-Every row is **not implemented**. "Phase" is the phase that builds the module; several numbers mean that the
-module grows over several phases (section 5 has the detail).
+Every row is **not implemented**. "Phase" repeats section 5, which decides the phases: it lists the phases in
+which the system is built or grows. A row that names two systems with different phases gives each its own list.
 
 | System (MASTER 15) | Layer and folder | It owns | It must not | Phase |
 |---|---|---|---|---|
@@ -159,8 +159,8 @@ module grows over several phases (section 5 has the detail).
 | RaceManager | S, `scripts/race` | One race: builds the `RaceSimulation` from the course, the tunables and the participants; gathers the inputs of human and AI racers for each tick; steps; derives the confirmed sports events (overtake, lead change, combo milestone, crash, comeback, finish) by the rules of 07; start tick, finish grace and hard limit | Load a visual; depend on what any camera shows | 01, 04, 05 |
 | RaceProgressTracker | S, `scripts/race` | Stage index and mapped progress (TD-005), checkpoint order, the live rank estimate, the crossing of the finish gate with its fraction inside the tick, the last valid recovery anchor | Use world distance or world Z (MASTER 8) | 01, 03, 04 |
 | TrackGenerator / Registry | S, `scripts/track_generation`; data in `resources/maps` | The registry of `TrackSegmentDefinition` data; the seeded generator that emits a versioned, hashed manifest; validation by simulation at base speed and at the speed cap; rejection sampling with bounded retries; the known safe fallback course | Instantiate a segment scene: a definition names its scene by path, and only the presentation loads it | 03, 04 |
-| PlayerController / MovementComponent | Controller: P, `scripts/input`. Movement: S, `scripts/movement` | Controller: turns device input into one `InputFrame` per tick (dead zone, repeat, input context). Movement: the kinematic integrator and the swept collision of TD-004, with `MovementConfig` | Controller: move anything. Movement: read a device, an animation or a Jolt query | 01 |
-| Momentum / FlowComponent | S, `scripts/movement` (speed) and `scripts/flow` (FLOW) | Momentum: eased acceleration, speed sources, the strongest-multiplier rule and the speed cap of 01. FLOW: the single meter from 0 to 100, combo tiers, reward groups and caps, boost and Overdrive | Multiply speed bonuses without bound; keep a second boost currency (01) | 01, 02 |
+| PlayerController / MovementComponent | Controller: P, `scripts/input`. Movement: S, `scripts/movement` | Controller: turns device input into one `InputFrame` per tick (dead zone, repeat, input context). Movement: the kinematic integrator and the swept collision of TD-004, with `MovementConfig` | Controller: move anything. Movement: read a device, an animation or a Jolt query | PlayerController: 01, 10; MovementComponent: 01, 03 |
+| Momentum / FlowComponent | S, `scripts/movement` (speed) and `scripts/flow` (FLOW) | Momentum: eased acceleration, speed sources, the strongest-multiplier rule and the speed cap of 01. FLOW: the single meter from 0 to 100, combo tiers, reward groups and caps, boost and Overdrive | Multiply speed bonuses without bound; keep a second boost currency (01) | Momentum: 01; FlowComponent: 02 |
 | SkillActionValidator | S, `scripts/flow` | The outcome of every `SkillOpportunity`, from ticks and swept geometry: last safe initiation, payment only after clearance or landing, one reward per stable id, a logged reason for each grant and each rejection | Trust a client that reports a perfect action (01) | 02, 03 |
 | AbilityController | S, `scripts/upgrades` | The single manual slot: activation request, cooldown, duration, charges; host-validated outcomes of attacks and traps | Let a client create a hazard (02) | 06 |
 | UpgradeManager / ModifierSystem / OfferGenerator | S, `scripts/upgrades`; data in `resources/upgrades` | The cards each racer owns; derived stats recomputed from the baseline plus the validated card set; composable effect resources with priority and caps; seeded offers with rarity weights and re-normalisation; validated, idempotent draft confirmation | Change stats by repeated mutation; branch on card names; remove a safeguard of 01 | 06 |
@@ -172,19 +172,19 @@ module grows over several phases (section 5 has the detail).
 
 ### 2.3 Modules that the decisions of the technical plan add
 
-Every row is **not implemented**.
+Every row is **not implemented**. "Phase" repeats section 5, as in section 2.2.
 
 | Module | Layer and folder | Purpose | Decision | Phase |
 |---|---|---|---|---|
 | Core types | S, `scripts/core` | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | TD-002, TD-003 | 01 |
 | Simulation driver | P, `scripts/app` | Owns the accumulator, converts frame time into whole ticks, calls the step, keeps the states of the last two ticks, gives the interpolation fraction | TD-002 | 01 |
 | Racer visual | P, `scripts/racers` | Draws a racer at the interpolated position; animation follows simulation state, never the reverse (01) | TD-001 | 01, 07 |
-| Camera | P, `scripts/camera` | The follow camera of MASTER 6; collision avoidance through Jolt queries | TD-004 | 01 |
+| Camera | P, `scripts/camera` | The follow camera of MASTER 6; collision avoidance through Jolt queries | TD-004 | 01, 03, 09 |
 | Environment | P, `scripts/environment` | Scenery tiers, instancing, visibility ranges, residency window, warm-up, quality profiles | TD-011 | 01, 08 |
-| Interface | P, `scripts/ui` | One `Theme`, custom `Control` components, view models bound to confirmed state | TD-009, TD-010 | 01, 09 |
-| Debug tools | T, `scripts/debug` | The developer-only tools listed in MASTER 15; loaded only in debug builds | TD-014 | 01 |
-| Capture fixtures | T, `scripts/capture` | Named, seeded states of real scenes for labelled captures | TD-014 | 01 |
-| Benchmark harness | T, `scripts/benchmark` | The instrument of plan section 7.4 | TD-011, TD-020 | 00 |
+| Interface | P, `scripts/ui` | One `Theme`, custom `Control` components, view models bound to confirmed state | TD-009, TD-010 | 01, 02, 05, 06, 09, 10 |
+| Debug tools | T, `scripts/debug` | The developer-only tools listed in MASTER 15; loaded only in debug builds | TD-014 | 01 onward |
+| Capture fixtures | T, `scripts/capture` | Named, seeded states of real scenes for labelled captures | TD-014 | 01 onward |
+| Benchmark harness | T, `scripts/benchmark` | The instrument of plan section 7.4 | TD-011, TD-020 | 00, then every phase |
 | Boot | T, `scripts/boot` | The main scene of Phase 00 (plan section 7.1). How the application shell is started once it exists (the boot scene hands over to it, or `application/run/main_scene` is pointed at it by a new `TD` entry) is decided by the Phase 01 plan | TD-008 | 00 |
 | Test harness | T, `tests/harness` | Suite discovery, timeouts, a non-zero exit on failure | TD-013 | 00 |
 
@@ -627,31 +627,37 @@ modules of the first rows, in tasks that have not started (`docs/DEVELOPMENT_ROA
 number means "built in that phase and proven by its gate" (the gates are in `docs/DEVELOPMENT_ROADMAP.md`
 section 1).
 
-| Module | Folder | Built in phase | What each phase adds | State |
-|---|---|---|---|---|
-| Test harness | `tests/harness` | 00 | Task `00-executable-baseline`: runner, suite discovery, preservation tests | not implemented |
-| Boot scene | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | not implemented |
-| Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | not implemented |
-| Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | not implemented |
-| Movement and collision | `scripts/movement` | 01, 03 | 01: lanes, jump, slide, buffers, swept collision, the three recoveries, speed. 03: rails, transfers, route connectors | not implemented |
-| Race | `scripts/race` | 01, 03, 04 | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, RaceEventBus. 03: branches and checkpoints across them. 04: manifest-driven hazards, pickups, recovery rules | not implemented |
-| Input | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
-| Application shell and driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 | 01: shell that starts a race, simulation driver. 05: host, join and leave flows. 09: the whole journey of MASTER 4. 10: saved settings | not implemented |
-| Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | not implemented |
-| Camera | `scripts/camera` | 01, 03, 09 | 01: follow camera. 03: curves and branches. 09: flyover and presentation cameras | not implemented |
-| Interface | `scripts/ui`, `scenes/ui`, `resources/ui` | 01, 02, 06, 09, 10 | 01: theme skeleton and HUD shell. 02: FLOW panel. 06: working draft and standings. 09: the final screens. 10: settings and tutorial prompts | not implemented |
-| Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | not implemented |
-| Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | not implemented |
-| Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | not implemented |
-| FLOW and skills | `scripts/flow` | 02, 03 | 02: FLOW, combo, boost, Overdrive, Powerstep, perfect dodge and slide, one trick and landing. 03: grind, transfers, slipstream, route transitions | not implemented |
-| Audio | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
-| Track generation | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
-| AI | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |
-| Networking and session | `scripts/networking` | 05 | Transports (loopback, ENet), messages, host and client sessions, prediction and replay, lobby roster, the SteamService boundary | not implemented |
-| Match | `scripts/race` (MatchManager) | 05, 06 | 05: the phases of one networked race. 06: championship, draft sequencing, podium, rematch | not implemented |
-| Upgrades | `scripts/upgrades`, `resources/upgrades` | 06 | Offers, cards and effects (12 to 15, then 25 or more), the active slot | not implemented |
-| Broadcast and commentary | `scripts/broadcast`, `scenes/broadcast`, `resources/broadcast` | 09 | Director, scheduler, rules, captions. The events they consume exist from Phase 01 | not implemented |
-| Steam adapter | `scripts/networking` | blocked | Only if the owner supplies a binding that matches the pinned engine (KI-005) | blocked |
+**This table decides the phases.** Sections 2.2 and 2.3 repeat them; a phase is changed here first, then there.
+The column "Systems" names the systems of section 2.2 and the modules of section 2.3 that the module covers. If
+they do not all have the phases of the module, brackets in the phase cell give each of them its own list. Without
+brackets, each of them has the phases of the module. A first phase in sections 1.2 and 1.3 is the phase in which
+this table first builds what the folder holds.
+
+| Module | Systems (sections 2.2 and 2.3) | Folder | Built in phase | What each phase adds | State |
+|---|---|---|---|---|---|
+| Test harness | Test harness | `tests/harness` | 00 | Task `00-executable-baseline`: runner, suite discovery, preservation tests | not implemented |
+| Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | not implemented |
+| Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | not implemented |
+| Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | not implemented |
+| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | not implemented |
+| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick, finish grace and hard limit; RaceEventBus: events received from the host | not implemented |
+| Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
+| Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | not implemented |
+| Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | not implemented |
+| Camera | Camera | `scripts/camera` | 01, 03, 09 | 01: follow camera. 03: curves and branches. 09: flyover and presentation cameras | not implemented |
+| Interface | Interface | `scripts/ui`, `scenes/ui`, `resources/ui` | 01, 02, 05, 06, 09, 10 | 01: theme skeleton and HUD shell. 02: FLOW panel. 05: first working menu, lobby and results screens on the skeleton. 06: working draft and standings. 09: the final screens. 10: settings and tutorial prompts | not implemented |
+| Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | not implemented |
+| Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | not implemented |
+| Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | not implemented |
+| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | not implemented |
+| Audio | AudioManager | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
+| Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
+| AI | AIController | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |
+| Networking and session | SessionManager, NetworkManager, SteamService, LobbyManager | `scripts/networking` | 05, 07, 09 (SessionManager: 05; NetworkManager: 05; SteamService: 05, boundary only; LobbyManager: 05, 07, 09) | 05: transports (loopback, ENet), messages, host and client sessions, prediction and replay, lobby roster, the SteamService boundary. 07: LobbyManager: AI fill and AI difficulty. 09: LobbyManager: the host settings of the lobby screen | not implemented |
+| Match | MatchManager | `scripts/race` (MatchManager) | 05, 06 | 05: the phases of one networked race. 06: championship, draft sequencing, podium, rematch | not implemented |
+| Upgrades | AbilityController, UpgradeManager / ModifierSystem / OfferGenerator | `scripts/upgrades`, `resources/upgrades` | 06 | Offers, cards and effects (12 to 15, then 25 or more), the active slot | not implemented |
+| Broadcast and commentary | BroadcastDirector, CommentaryScheduler | `scripts/broadcast`, `scenes/broadcast`, `resources/broadcast` | 09 | Director, scheduler, rules, captions. The events they consume exist from Phase 01 | not implemented |
+| Steam adapter | – | `scripts/networking` | blocked | Only if the owner supplies a binding that matches the pinned engine (KI-005) | blocked |
 
 ## 6. Change control
 

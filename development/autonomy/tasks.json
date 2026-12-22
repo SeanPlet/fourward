@@ -2085,7 +2085,7 @@
       "root": "00-executable-baseline",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2101,6 +2101,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T13:16:14Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from development/autonomy/handovers/00-executable-baseline.md, section \"Next action\", in order: (1) write the fixtures in tests/harness/fixtures/ (including broken/fixture_parse_error.gd behi"
+        },
+        {
+          "at": "2026-12-22T13:16:14Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2108,10 +2120,166 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/00-executable-baseline/COMMANDS.md",
+        "development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd",
+        "development/autonomy/evidence/00-executable-baseline/parse_error_fixture.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_autoload.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_autoload.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_class_name.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_class_name.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/late_named_thing.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/named_thing.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/named_thing.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/probe_autoload.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/probe_autoload.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/probe_dynamic.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/probe_dynamic.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/project.godot",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_autoload.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_autoload.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_class_name.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_class_name.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_late_by_path.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project/uses_late_class_name.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_named.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_named.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd",
+        "development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd.uid",
+        "development/autonomy/evidence/00-executable-baseline/probe_project_broken/project.godot",
+        "development/autonomy/handovers/00-executable-baseline.md",
+        "scripts/boot/user_args.gd",
+        "scripts/boot/user_args.gd.uid",
+        "tests/harness/case_record.gd",
+        "tests/harness/case_record.gd.uid",
+        "tests/harness/engine_error_capture.gd",
+        "tests/harness/engine_error_capture.gd.uid",
+        "tests/harness/report.gd",
+        "tests/harness/report.gd.uid",
+        "tests/harness/runner.gd",
+        "tests/harness/runner.gd.uid",
+        "tests/harness/suite.gd",
+        "tests/harness/suite.gd.uid",
+        "tests/harness/test_suite_checks.gd",
+        "tests/harness/test_suite_checks.gd.uid",
+        "tests/run_all.gd",
+        "tests/run_all.gd.uid"
+      ],
       "id": "00-executable-baseline",
       "phase": "00",
-      "lineage_started_at": "2026-12-22T12:53:37Z"
+      "lineage_started_at": "2026-12-22T12:53:37Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped on the supervisor's context wrap-up. The test entry point and the core of the in-repo harness exist and the test check is green; the boot scene, the project.godot additions, most suites, the logged acceptance runs and the documents are still to do.\n\nDone:\n- Behaviour probes that decided the design (evidence in COMMANDS.md sections 2 and 3). Autoload under -s: instantiated before _initialize() and usable by name from scripts loaded at run time, but not from the -s entry script itself (Compile Error, exit 1). class_name under -s: resolves only for classes in the cache written by tools/dev/import; a class added after the last import is unknown and a -s run never rescans. --import does not compile scripts, so a parse error in a scanned folder passes the import check. can_instantiate() was true for a script whose dependency failed to compile, so logged errors are the reliable signal. A Logger registered with OS.add_logger receives warnings, engine errors and script errors synchronously.\n- Harness core, bound by path (not class_name) so the entry point does not depend on the class cache: tests/run_all.gd (arguments --filter=, --self-test-fail, --self-test-errors; unknown argument fails), tests/harness/case_record.gd, engine_error_capture.gd (extends Logger), report.gd, suite.gd (check functions, skip, take_engine_errors, set_up/tear_down, per-suite time limit), runner.gd (discovery of tests/<area>/test_*.gd, fresh instance per test, awaitable tests, time-out by polling, failure on no check / late check / engine error / load error, TEST_FAIL lines, final TESTS_SUMMARY line, exit 0 only if nothing failed and at least one test ran).\n- scripts/boot/user_args.gd (class_name UserArgs): the shared user-argument utility of TD-014 item 3.\n- tests/harness/test_suite_checks.gd: 8 self-tests of the check functions, passing.\n\nNot done: the fixtures named by run_all.gd (--self-test-fail and --self-test-errors would report \"file not found\" until they exist), the runner self-tests (pass, fail, async, time-out, filter, load failure), scripts/boot/boot.gd and scenes/boot/boot.tscn, the three project.godot additions (project.godot is still byte-identical to d8ccdcf), tests/project, tests/boot, tests/hygiene, run_tests.log, self_test_fail.log, boot_headless.log, boot_rendered.log, boot_1080p.png, docs/TESTING_GUIDE.md, the appends to docs/TECHNICAL_PLAN.md and the row in docs/DEVELOPMENT_STATUS.md. No rendered run was made in this session.\n\nOpen problem to carry to the final session: docs/ARCHITECTURE.md is outside the write scope, so its section 5 state column (Test harness, Boot scene) and section 1.2 (scripts/boot now also holds UserArgs) cannot be updated by this task.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no SCRIPT ERROR: or Parse Error: text; registered the global class UserArgs (COMMANDS.md section 4.1)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Final run of the session: exit 0, 'TESTS_SUMMARY suites=1 tests=8 failed=0', 'TESTS_DURATION run_msec=12 since_engine_start_msec=188' (COMMANDS.md section 4.3). The run before it exited 1 with failed=2: two wrong expected texts in the new self-test file, corrected (section 4.2). This covers only the check-function self-tests, not yet the boot test or the preservation tests."
+          },
+          {
+            "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+            "result": "pass",
+            "evidence": "Empty output, exit 0, taken before any edit (COMMANDS.md section 1.1). project.godot has not been edited in this session."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd",
+            "result": "pass",
+            "evidence": "Exit 0, HARNESS_PROBE_DONE as last line; the error lines inside it are provoked on purpose (COMMANDS.md section 3)."
+          },
+          {
+            "command": "tools/dev/godot --path development/autonomy/evidence/00-executable-baseline/probe_project --headless -s res://probe_dynamic.gd",
+            "result": "pass",
+            "evidence": "Exit 0 in all three states (before import, after import, with a class newer than the cache); the two entry-script probes that name the autoload exit 1 by design (COMMANDS.md section 2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail",
+            "result": "not_run",
+            "evidence": "The failing fixture does not exist yet."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "not_run",
+            "evidence": "No main scene yet."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png",
+            "result": "not_run",
+            "evidence": "No boot scene yet; no rendered run was made in this session."
+          },
+          {
+            "command": "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120",
+            "result": "not_run",
+            "evidence": "No main scene yet."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tools/dev/run_tests exits 0 with TESTS_SUMMARY ... failed=0 covering harness self-tests, boot test and preservation tests; output in run_tests.log; under 60 seconds",
+            "status": "fail",
+            "evidence": "Not met yet. The run exits 0 with 'TESTS_SUMMARY suites=1 tests=8 failed=0' in 12 ms of run time, but it covers only the check-function self-tests; no boot test, no preservation tests, no run_tests.log."
+          },
+          {
+            "criterion": "--self-test-fail exits non-zero and names the failing fixture (self_test_fail.log); a self-test proves that a suite which fails to load counts as a failure",
+            "status": "fail",
+            "evidence": "Not met yet. The argument and the load-failure accounting are implemented in tests/run_all.gd and tests/harness/runner.gd, but the fixtures and the self-test do not exist and the command was not run."
+          },
+          {
+            "criterion": "Runner supports awaitable tests, a per-test time-out and --filter=<text>, each exercised by a self-test or a logged command",
+            "status": "fail",
+            "evidence": "Implemented in tests/harness/runner.gd; none of the three is exercised yet."
+          },
+          {
+            "criterion": "git diff d8ccdcf -- project.godot shows added lines only incl. run/main_scene; other additions named by a TD entry; the five other original files unchanged; import leaves project.godot unchanged",
+            "status": "fail",
+            "evidence": "Not met yet: project.godot has not been edited. The diff of all six original files against d8ccdcf was empty at the start of the session (COMMANDS.md 1.1)."
+          },
+          {
+            "criterion": "tools/dev/godot --headless -- --smoke-frames=120 exits 0 with BOOT_OK and no error line (boot_headless.log)",
+            "status": "fail",
+            "evidence": "Not met yet: no boot scene."
+          },
+          {
+            "criterion": "Rendered capture run and rendered main-scene run exit 0 with BOOT_OK (boot_rendered.log); boot_1080p.png is 1920x1080 and shows the placeholder",
+            "status": "fail",
+            "evidence": "Not met yet: no boot scene; no rendered run was attempted in this session."
+          },
+          {
+            "criterion": "tests/project asserts the ten original settings and the SHA-256 of icon.svg and new_script.gd, and passes",
+            "status": "fail",
+            "evidence": "Not met yet: tests/project does not exist."
+          },
+          {
+            "criterion": "docs/TESTING_GUIDE.md documents commands, adding a suite, the rules and the observed autoload and class_name behaviour under -s",
+            "status": "fail",
+            "evidence": "Not written yet. The autoload and class_name observations it needs are made and logged (COMMANDS.md section 2)."
+          },
+          {
+            "criterion": "Boot scene is an engineering placeholder; all added GDScript statically typed; docs/DEVELOPMENT_STATUS.md has this task's row",
+            "status": "fail",
+            "evidence": "Not met yet: no boot scene and no status row. The GDScript written so far declares a type for every variable, parameter and return value, but untyped_declaration=2 is not yet set in project.godot, so this is not yet enforced by the engine."
+          }
+        ],
+        "next_action": "Continue from development/autonomy/handovers/00-executable-baseline.md, section \"Next action\", in order: (1) write the fixtures in tests/harness/fixtures/ (including broken/fixture_parse_error.gd behind an empty .gdignore) that tests/run_all.gd already names; (2) write tests/harness/test_runner.gd (quiet nested runs: pass, fail, async, time-out, filter, load failure, late check, synthetic engine error) and tests/boot/test_user_args.gd; (3) write scripts/boot/boot.gd and build scenes/boot/boot.tscn through the engine's own scene writer; (4) apply the three additions to project.godot at the positions given in the handover, run tools/dev/import and log both diffs; (5) write tests/project, tests/boot/test_boot_scene.gd and tests/hygiene; (6) make the logged headless and rendered runs and the capture, including the A-026 checks; (7) write docs/TESTING_GUIDE.md, append to docs/TECHNICAL_PLAN.md, add the row to docs/DEVELOPMENT_STATUS.md and finish COMMANDS.md.",
+        "commit_message": "test(harness): add test entry point and in-repo harness core",
+        "evidence": [
+          "development/autonomy/evidence/00-executable-baseline/COMMANDS.md (sections 1 to 4; marked as not final)",
+          "development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd",
+          "development/autonomy/evidence/00-executable-baseline/parse_error_fixture.gd (deliberately broken, loaded only by the probe)",
+          "development/autonomy/evidence/00-executable-baseline/probe_project/ (nested probe project: autoload and class_name under -s)",
+          "development/autonomy/evidence/00-executable-baseline/probe_project_broken/ (nested probe project: --import does not report parse errors)",
+          "development/autonomy/handovers/00-executable-baseline.md",
+          "Missing so far (required by the task): run_tests.log, self_test_fail.log, boot_headless.log, boot_rendered.log, boot_1080p.png"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

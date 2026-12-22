@@ -11,13 +11,15 @@ const EngineErrorCapture := preload("res://tests/harness/engine_error_capture.gd
 const TESTS_ROOT: String = "res://tests"
 const SUITE_FILE_PREFIX: String = "test_"
 const TEST_METHOD_PREFIX: String = "test_"
-const DEFAULT_DRAIN_FRAMES: int = 2
+const DEFAULT_DRAIN_FRAMES: int = 1
 
 ## Only tests whose `<suite path>::<test method>` contains this text run. Empty: all.
 var filter: String = ""
 ## A quiet run prints nothing; its lines are still collected in `lines` (used by the self-tests).
 var quiet: bool = false
-## Frames waited after the last test, so that a check of a coroutine that outlived its test is seen.
+## Frames waited after the last test of each suite before its suite objects are released. A check
+## that a coroutine makes after its test is over (a missing `await`) is seen until then; releasing
+## a suite object cancels the coroutines of that object that are still waiting, without a trace.
 var drain_frames: int = DEFAULT_DRAIN_FRAMES
 ## Every line this run reported, in order.
 var lines: PackedStringArray = PackedStringArray()
@@ -55,15 +57,9 @@ func run(suite_paths: PackedStringArray) -> Report:
 	OS.add_logger(capture)
 	for path: String in suite_paths:
 		await _run_suite(path, report)
-	for index: int in drain_frames:
-		await _tree.process_frame
 	_collect_outside_errors(report, "after the last test")
 	OS.remove_logger(capture)
 	report.engine_warnings = capture.warning_count()
-	for record: CaseRecord in report.records:
-		if record.late_checks > 0:
-			_emit("TEST_FAIL %s -- %d check(s) ran after the test had finished (a missing await?)"
-					% [record.full_name(), record.late_checks])
 	if report.test_count() == 0 and report.failed_count() == 0:
 		report.run_problems.append("no test was selected")
 	for problem: String in report.run_problems:
@@ -98,10 +94,20 @@ func _run_suite(path: String, report: Report) -> void:
 	if selected.is_empty():
 		return
 	report.suite_paths.append(path)
+	var records: Array[CaseRecord] = []
+	# The suite objects of the finished tests stay alive until the suite is over (see `drain_frames`).
+	var finished_instances: Array[Suite] = []
+	for method_name: String in selected:
+		records.append(await _run_case(script, path, method_name, report, finished_instances))
+	for index: int in drain_frames:
+		await _tree.process_frame
+	finished_instances.clear()
 	var failed: int = 0
 	var skipped: int = 0
-	for method_name: String in selected:
-		var record: CaseRecord = await _run_case(script, path, method_name, report)
+	for record: CaseRecord in records:
+		if record.late_checks > 0:
+			_emit("TEST_FAIL %s -- %d check(s) ran after the test had finished (a missing await?)"
+					% [record.full_name(), record.late_checks])
 		match record.status():
 			CaseRecord.Status.FAILED:
 				failed += 1
@@ -142,7 +148,11 @@ func _load_failure(report: Report, path: String, reason: String) -> GDScript:
 	return null
 
 
-func _run_case(script: GDScript, path: String, method_name: String, report: Report) -> CaseRecord:
+## Runs one test on a fresh suite object and adds the object of a test that finished to
+## `finished_instances`. After a time-out the runner only stops waiting: the engine offers no way
+## to cancel the test, so it may go on later; nothing it then reports is counted (`abandoned`).
+func _run_case(script: GDScript, path: String, method_name: String, report: Report,
+		finished_instances: Array[Suite]) -> CaseRecord:
 	_collect_outside_errors(report, "before %s::%s" % [path, method_name])
 	var record: CaseRecord = CaseRecord.new(path, method_name)
 	report.records.append(record)
@@ -163,11 +173,13 @@ func _run_case(script: GDScript, path: String, method_name: String, report: Repo
 			record.abandoned = true
 			record.add_failure("timed out: not finished after %d ms (limit %d ms)"
 					% [_to_msec(record.duration_usec), _to_msec(limit_usec)])
-		elif record.duration_usec > limit_usec:
-			record.add_failure("took %d ms, over its limit of %d ms"
-					% [_to_msec(record.duration_usec), _to_msec(limit_usec)])
+		else:
+			finished_instances.append(instance)
+			if record.duration_usec > limit_usec:
+				record.add_failure("took %d ms, over its limit of %d ms"
+						% [_to_msec(record.duration_usec), _to_msec(limit_usec)])
 	for error: String in capture.drain_errors():
-		record.add_failure("the engine reported a %s" % error)
+		record.add_failure("logged during the test: %s" % error)
 	if record.failures.is_empty() and record.checks == 0 and not record.skipped:
 		record.add_failure("the test made no check")
 	record.closed = true
@@ -192,7 +204,7 @@ func _drive_case(instance: Suite, method_name: String, done: Array[bool]) -> voi
 ## An engine error that no test and no suite load caused still fails the run.
 func _collect_outside_errors(report: Report, where: String) -> void:
 	for error: String in capture.drain_errors():
-		report.run_problems.append("the engine reported a %s (outside a test, %s)" % [error, where])
+		report.run_problems.append("logged outside a test (%s): %s" % [where, error])
 
 
 func _emit(line: String) -> void:

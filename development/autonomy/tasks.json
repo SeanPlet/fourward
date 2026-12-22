@@ -2481,7 +2481,7 @@
       "root": "00-benchmark-harness",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-22T17:45:00Z",
@@ -2521,6 +2521,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T18:35:35Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover, then start at its step 3: re-run the acceptance smoke command on the final corridor and open the PNG, then the repeat, `--layers=track`, headless, `--gpu-profile`, other-renderer, i"
+        },
+        {
+          "at": "2026-12-22T18:35:36Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2530,7 +2542,14 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md",
+        "development/autonomy/evidence/00-benchmark-harness/bench/INDEX.md",
+        "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json",
+        "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
+        "development/autonomy/evidence/00-benchmark-harness/scratch_headless.json",
+        "development/autonomy/evidence/00-benchmark-harness/scratch_look.png",
+        "development/autonomy/evidence/00-benchmark-harness/scratch_zoom_centre.png",
         "development/autonomy/handovers/00-benchmark-harness.md",
+        "resources/benchmark/budget_09_reference_targets.json",
         "resources/benchmark/preset_heavy.tres",
         "resources/benchmark/preset_representative.tres",
         "resources/benchmark/quality_high.tres",
@@ -2543,10 +2562,14 @@
         "scripts/benchmark/bench_args.gd.uid",
         "scripts/benchmark/bench_census.gd",
         "scripts/benchmark/bench_census.gd.uid",
+        "scripts/benchmark/bench_compare.gd",
+        "scripts/benchmark/bench_compare.gd.uid",
         "scripts/benchmark/bench_context.gd",
         "scripts/benchmark/bench_context.gd.uid",
         "scripts/benchmark/bench_corridor.gd",
         "scripts/benchmark/bench_corridor.gd.uid",
+        "scripts/benchmark/bench_index.gd",
+        "scripts/benchmark/bench_index.gd.uid",
         "scripts/benchmark/bench_kit.gd",
         "scripts/benchmark/bench_kit.gd.uid",
         "scripts/benchmark/bench_preset.gd",
@@ -2560,94 +2583,125 @@
         "scripts/benchmark/bench_stats.gd",
         "scripts/benchmark/bench_stats.gd.uid",
         "scripts/benchmark/benchmark.gd",
-        "scripts/benchmark/benchmark.gd.uid"
+        "scripts/benchmark/benchmark.gd.uid",
+        "scripts/benchmark/tools/.gdignore",
+        "scripts/benchmark/tools/compare_results.gd",
+        "scripts/benchmark/tools/index_results.gd",
+        "tests/benchmark/bench_fixture.gd",
+        "tests/benchmark/test_bench_args.gd",
+        "tests/benchmark/test_bench_corridor.gd",
+        "tests/benchmark/test_bench_result.gd",
+        "tests/benchmark/test_bench_stats.gd",
+        "tests/benchmark/test_bench_tools.gd"
       ],
       "id": "00-benchmark-harness",
       "phase": "00",
       "lineage_started_at": "2026-12-22T14:23:37Z",
       "last_result": {
         "status": "partial",
-        "summary": "The task is not finished: the benchmark scene and its core code now exist and run headless, but no rendered run, tool, benchmark test or document exists yet. Session 1 had left nothing on disk, so session 2 started from zero and was ended by the supervisor's context wrap-up at 76%, not by a problem.\n\nWhat exists now:\n- **Scene and runner:** `scenes/benchmark/benchmark.tscn` with `scripts/benchmark/benchmark.gd`. It parses the fixed argument interface, sets VSync off and `Engine.max_fps = 0`, builds the corridor, runs warm-up and measurement, and prints one `BENCH_RESULT` line or `BENCH_ERROR <reason>`.\n- **Corridor:** eleven `Bench*` classes in `scripts/benchmark/` cover the seven layers, the follow camera at 18 m/s by elapsed time, the statistics, the recorder, the context record and the result schema.\n- **Data:** `representative` and `heavy` presets and three provisional quality profiles in `resources/benchmark/`.\n\nWhat was checked by command:\n- `tools/dev/import` exits 0 and registers all eleven classes.\n- A short headless run of the scene exits 0 with one `BENCH_RESULT valid=false` line and no error line.\n- `tools/dev/run_tests` exits 0 with 70 tests passing; these are the eight existing suites, including hygiene on the new scripts.\n\nNot verified: any rendered run, the capture, the JSON file content (`--out` was never used), the layer, density, quality and render-scale paths, the other three renderers, and the `BENCH_ERROR` path.\n\nStill missing: the comparison and index tools, the budget file, every suite under `tests/benchmark/`, `docs/BENCHMARKING.md`, the `TD-025` entry, the status row, and all expected evidence except an unfinished `COMMANDS.md`.\n\nOne conflict needs a decision record next session: the task requires the tools to be `SceneTree` scripts under `scripts/benchmark/tools/`, which TD-018 and the hygiene suite forbid. The plan in the handover is a `.gdignore` in that folder, a superseding `TD-025`, and the hygiene checks repeated for those files in `tests/benchmark/`.",
+        "summary": "Session 3 stopped on the supervisor's context wrap-up, not on a problem. The harness code and its tests are complete and green; the evidence runs and the documents are still owed.\n\nDone and verified this session:\n- Rendered runs work: the acceptance smoke command opened a window and printed one `BENCH_RESULT valid=true ...` line (root viewport 1920x1080, VSync disabled, max_fps 0, 13954 frames, draw calls 308, primitives 59648). Every required path of the JSON was non-null.\n- The first capture showed crowd and skyline poorly, so the corridor changed: stands start at a fixed anchor plus seeded jitter, skyline towers are taller and darker, fog is lighter, instance colours are treated as sRGB. A later capture, opened by me, shows all seven layers. The default composition hash is now `d95c160cd165...`.\n- Comparison and index tools written (`BenchCompare`, `BenchIndex`, two `SceneTree` entry scripts in `scripts/benchmark/tools/` with a `.gdignore`, and a budget file with the 09 targets). Both ran on a real result file.\n- Five test suites and a fixture helper under `tests/benchmark/` (64 tests: statistics against hand-computed fixtures, arguments, determinism, layer toggles, result schema, headless validity flag, tools). `tools/dev/run_tests` exits 0 with `TESTS_SUMMARY suites=13 tests=134 failed=0` in about 2 s.\n\nNot done:\n- The evidence runs on the final corridor: smoke, repeat, track-only, headless with a result file, `--gpu-profile`, the three other renderer candidates, an invalid argument, the compare and index commands, and `git diff HEAD -- project.godot`.\n- `docs/BENCHMARKING.md`, `TD-025` in `docs/TECHNICAL_PLAN.md`, the row in `docs/DEVELOPMENT_STATUS.md`, `api_checks.md`, `run_tests.log`, `gpu_profile_excerpt.log`, and the final `COMMANDS.md` (it still holds only session 2).\n\nThe files currently in `bench/` (`smoke_representative.json`, `.png`, `INDEX.md`) were written before the corridor change and are stale; `smoke_representative_repeat.json` and `smoke_track_only.json` do not exist yet. Engine-generated `.uid` files for the new scripts are not in the list of changed files.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; registered BenchActors, BenchArgs, BenchCensus, BenchContext, BenchCorridor, BenchKit, BenchPreset, BenchQualityProfile, BenchRecorder, BenchResult, BenchStats; no ERROR, SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 1)"
-          },
-          {
-            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=shakeout",
-            "result": "pass",
-            "evidence": "Exit 0; one line: BENCH_RESULT valid=false label=shakeout preset=representative layers=track,facades,crowd,skyline,train,racers,fx ... frames=145 mean_ms=6.9 ... draw_calls=0.0 primitives=0.0 hash=44cf883333f4 out=- (COMMANDS.md section 2). A headless shake-out, not a rendering measurement"
+            "evidence": "Exit 0; registered BenchCompare and BenchIndex among the global classes. Run before the test suites were added; no class_name script was added afterwards. Not repeated on the final tree of this session."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Exit 0; TESTS_SUMMARY suites=8 tests=70 failed=0, run_msec=627 (COMMANDS.md section 3). Only the eight existing suites: no tests/benchmark suite exists yet"
+            "evidence": "Last run of the session, after the line-length fixes: exit 0, `TESTS_DURATION run_msec=2024`, `TESTS_INFO passed=134 skipped=0 engine_warnings=0`, `TESTS_SUMMARY suites=13 tests=134 failed=0`; the five benchmark suites report tests=10, 16, 13, 13, 12 with failed=0. The run before it failed only the hygiene suite (nine lines over 100 columns), which was fixed. Output not yet stored as run_tests.log."
           },
           {
             "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --capture=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
+            "result": "pass",
+            "evidence": "Exit 0, one line `BENCH_RESULT valid=true label=smoke ... viewport=1920x1080 frames=13954 mean_ms=1.4333 ... hash=44cf883333f4`. Run on the corridor BEFORE the look changes, so the stored files are stale and the command must be repeated."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --warmup=1 --duration=2 --label=look --capture=res://development/autonomy/evidence/00-benchmark-harness/scratch_look.png",
+            "result": "pass",
+            "evidence": "Exit 0 on the changed corridor: `BENCH_RESULT valid=true ... frames=1392 ... draw_calls=311.0 primitives=58236.0 hash=d95c160cd165`. The PNG was opened and shows all seven layers. Scratch run, not acceptance evidence."
+          },
+          {
+            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=headless-scratch --out=res://development/autonomy/evidence/00-benchmark-harness/scratch_headless.json",
+            "result": "pass",
+            "evidence": "Exit 0, `BENCH_RESULT valid=false ...`; the JSON holds `invalid_reasons: [\"headless display server: nothing is rendered\"]`. Scratch run; the logged headless run for the acceptance criterion is still to be made."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<smoke json> --budget=res://resources/benchmark/budget_09_reference_targets.json",
+            "result": "pass",
+            "evidence": "Exit 0, budget table with two `ok` rows and `BENCH_BUDGET_OK limits=2 breaches=0`. The two-result form also ran: `BENCH_COMPARE_OK metrics=31 condition_differences=0`. Shake-out on the stale smoke file; the non-zero exit on a breach is shown by unit tests only so far, not yet by a logged command."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-benchmark-harness/bench",
+            "result": "pass",
+            "evidence": "Exit 0, `BENCH_INDEX_OK files=1 valid=1 invalid=0 unreadable=0 warm_configurations=1 out=.../bench/INDEX.md`. The index was opened; it lists the one stale run and must be regenerated."
+          },
+          {
+            "command": "git diff HEAD -- project.godot",
             "result": "not_run",
-            "evidence": "Not reached before the supervisor's wrap-up; it is the next action in the handover"
+            "evidence": "Not run this session. No script of this task writes project.godot and `git status --short` at session start did not list it."
           }
         ],
         "self_check": [
           {
-            "criterion": "benchmark.tscn builds the seeded seven-layer corridor with the MASTER section 6 follow camera at 18 m/s by elapsed time and accepts every interface argument; project.godot unchanged (git diff logged)",
+            "criterion": "Scene builds the seeded seven-layer corridor with the MASTER section 6 camera at 18 m/s by elapsed time, accepts every argument; project.godot unchanged (diff logged)",
             "status": "unverified",
-            "evidence": "Scene and code exist and a headless run with defaults plus --warmup, --duration and --label exits 0. No rendered run, the other arguments were not exercised, and git diff HEAD -- project.godot was not run or logged (git status shows the file unmodified)"
+            "evidence": "Corridor, camera constants, motion by time and every argument are covered by passing unit tests and by rendered runs. `git diff HEAD -- project.godot` was not run or logged this session."
           },
           {
-            "criterion": "The rendered smoke command exits 0 with one BENCH_RESULT line and a JSON with 1920x1080 root viewport, VSync off, max_fps 0, valid true and all listed metrics non-null",
+            "criterion": "Acceptance smoke command exits 0 with one BENCH_RESULT line and a complete JSON (1920x1080, VSync off, max_fps 0, valid true, all metrics non-null, network not applicable)",
             "status": "unverified",
-            "evidence": "Not run"
+            "evidence": "It passed on the earlier corridor and the JSON was read in full, but the stored files predate the corridor change. Must be re-run and logged."
           },
           {
             "criterion": "smoke_representative.png is 1920x1080 and shows every layer; a --layers=track run reports fewer draw calls and primitives",
-            "status": "unverified",
-            "evidence": "Not run"
-          },
-          {
-            "criterion": "A repeat run has the same composition hash and counts; a unit test shows another seed changes the hash",
-            "status": "unverified",
-            "evidence": "Not run; no test written"
-          },
-          {
-            "criterion": "Statistics tested against hand-computed fixtures; argument, determinism, layer-toggle, schema, validity-flag and tool tests run under tests/run_all.gd; run_tests exits 0 in under 120 s (run_tests.log)",
             "status": "fail",
-            "evidence": "No suite exists under tests/benchmark/. run_tests exits 0 with the eight existing suites only; run_tests.log not written"
+            "evidence": "The stored PNG is the old capture, in which crowd and skyline are barely visible. A scratch capture of the changed corridor shows all layers. `smoke_track_only.json` does not exist yet."
           },
           {
-            "criterion": "A logged headless run produces a result file marked valid_render_measurement false with a reason, and the index tool labels it invalid",
+            "criterion": "Repeat run has the same composition hash and counts; a unit test shows another seed changes the hash",
+            "status": "fail",
+            "evidence": "`smoke_representative_repeat.json` does not exist yet. The unit tests for equal seed and for another seed pass."
+          },
+          {
+            "criterion": "Statistics unit-tested against hand-computed fixtures; argument, determinism, layer-toggle, schema, validity-flag and tool tests run under tests/run_all.gd; run_tests exits 0 in under 120 s without error markers (run_tests.log)",
             "status": "unverified",
-            "evidence": "The headless run printed valid=false but wrote no file (no --out); the index tool does not exist"
+            "evidence": "`tools/dev/run_tests` exit 0, 134 tests, about 2 s, no `SCRIPT ERROR:` or `Parse Error:`. `run_tests.log` is not written yet."
           },
           {
-            "criterion": "Comparison tool prints a delta table and exits non-zero on a budget breach; index tool wrote bench/INDEX.md",
-            "status": "fail",
-            "evidence": "Neither tool is written"
-          },
-          {
-            "criterion": "One short --gpu-profile run executed and its excerpt stored in gpu_profile_excerpt.log",
-            "status": "fail",
-            "evidence": "Not run"
-          },
-          {
-            "criterion": "docs/BENCHMARKING.md holds every listed item and each engine API it names is in api_checks.md",
-            "status": "fail",
-            "evidence": "Neither file is written. The APIs were checked against .godot/engine_docs during the session but not yet recorded"
-          },
-          {
-            "criterion": "No personal data and no path outside res:// in results and documents; greybox only; all GDScript statically typed; DEVELOPMENT_STATUS.md has the task row",
+            "criterion": "A logged headless run gives valid_render_measurement false with a reason, and the index tool labels it invalid",
             "status": "unverified",
-            "evidence": "The hygiene suite loaded every new script without error under untyped_declaration=2. No result file exists to inspect, and the status row is not added"
+            "evidence": "A scratch headless run gave the flag and reason; a unit test covers the INVALID label. Neither the logged run nor the index over it exists yet."
+          },
+          {
+            "criterion": "Comparison tool prints a delta table and exits non-zero on a budget breach (logged commands and unit tests); index tool wrote bench/INDEX.md listing every run",
+            "status": "unverified",
+            "evidence": "Delta table and budget check ran with exit 0; the breach exit code is covered by unit tests only. No command is logged in COMMANDS.md yet and INDEX.md is stale."
+          },
+          {
+            "criterion": "One short run with --gpu-profile executed, excerpt stored in gpu_profile_excerpt.log",
+            "status": "fail",
+            "evidence": "Not run yet."
+          },
+          {
+            "criterion": "docs/BENCHMARKING.md contains every listed item; each engine API it names is in api_checks.md",
+            "status": "fail",
+            "evidence": "Neither file exists yet."
+          },
+          {
+            "criterion": "No personal data and no path outside res://; greybox only; all GDScript statically typed; DEVELOPMENT_STATUS.md has the task row",
+            "status": "fail",
+            "evidence": "The status row is not written. Passing tests cover path sanitising, a scan for identity and environment calls, and the hygiene typing rule. The context record holds hardware model names only."
           }
         ],
-        "next_action": "Start a fresh session from development/autonomy/handovers/00-benchmark-harness.md. First run the rendered smoke command of the acceptance criteria and inspect its PNG and JSON (return blocked/hardware if no window opens). Then write the comparison and index tools, the budget file and the tests/benchmark suites; make the remaining logged runs; write docs/BENCHMARKING.md, TD-025, api_checks.md and the status row.",
-        "commit_message": "feat(benchmark): add greybox stress corridor scene, recorder and result schema (work in progress)",
+        "next_action": "Read the handover, then start at its step 3: re-run the acceptance smoke command on the final corridor and open the PNG, then the repeat, `--layers=track`, headless, `--gpu-profile`, other-renderer, invalid-argument, compare (two results, and a strict demo budget for the non-zero exit) and index commands plus `git diff HEAD -- project.godot`, logging each in COMMANDS.md. Then write docs/BENCHMARKING.md, TD-025, the DEVELOPMENT_STATUS row, api_checks.md, gpu_profile_excerpt.log and run_tests.log, and finish with `tools/dev/import` and `tools/dev/run_tests`.",
+        "commit_message": "feat(benchmark): add benchmark scene, comparison and index tools and unit tests",
         "evidence": [
-          "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md (sections 1 to 3: import, headless shake-out run, run_tests; marked unfinished)",
-          "development/autonomy/handovers/00-benchmark-harness.md (exact state, design decisions, remaining steps, next action)",
-          "Not yet produced: api_checks.md, run_tests.log, gpu_profile_excerpt.log, bench/smoke_representative.json, bench/smoke_representative.png, bench/smoke_representative_repeat.json, bench/smoke_track_only.json, bench/INDEX.md"
+          "development/autonomy/handovers/00-benchmark-harness.md (exact state, remaining steps with their commands, next action)",
+          "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md (session 2 sections only; marked unfinished; session 3 commands not yet logged)",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json and .png (STALE: old corridor, hash 44cf883333f4)",
+          "development/autonomy/evidence/00-benchmark-harness/bench/INDEX.md (STALE: lists only that run)",
+          "Missing so far: api_checks.md, run_tests.log, gpu_profile_excerpt.log, bench/smoke_representative_repeat.json, bench/smoke_track_only.json"
         ],
         "blocker": null,
         "verdict": null,

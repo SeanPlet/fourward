@@ -50,7 +50,8 @@ const REQUIRED: PackedStringArray = [
 	"context.vsync_mode", "context.max_fps", "context.window_focus.at_measure_start",
 	"context.window_focus.at_measure_end", "context.quality.name",
 	"context.quality.provisional", "context.quality.viewport", "context.quality.environment",
-	"context.quality.directional_shadow", "context.render_scale.requested",
+	"context.quality.not_available", "context.quality.directional_shadow",
+	"context.render_scale.requested",
 	"context.render_scale.applied", "context.preset", "context.layers", "context.density",
 	"context.seed", "context.run_kind", "context.label", "context.user_args",
 	"network.status",
@@ -202,14 +203,18 @@ static func load_file(path: String) -> Dictionary:
 
 
 ## The one line that the benchmark scene prints: the headline numbers of a result.
+## A result that is not a valid rendering measurement gives its reason instead: its numbers
+## are printed as `-`, so that the line never presents them as a measurement.
 static func headline(result: Dictionary) -> String:
 	var layers: Variant = lookup(result, "context.layers")
 	var layer_list: Array = layers if typeof(layers) == TYPE_ARRAY else []
 	var viewport: Variant = lookup(result, "context.root_viewport_size")
 	var size: Array = viewport if typeof(viewport) == TYPE_ARRAY else [0, 0]
-	var parts: PackedStringArray = [
-		"BENCH_RESULT",
-		"valid=%s" % str(is_valid_measurement(result)).to_lower(),
+	var valid: bool = is_valid_measurement(result)
+	var parts: PackedStringArray = ["BENCH_RESULT", "valid=%s" % str(valid).to_lower()]
+	if not valid:
+		parts.append("reason=\"%s\"" % invalid_reason(result).replace("\"", "'"))
+	parts.append_array(PackedStringArray([
 		"label=%s" % _or_dash(text(result, "context.label")),
 		"preset=%s" % text(result, "context.preset"),
 		"layers=%s" % ",".join(PackedStringArray(layer_list)),
@@ -221,7 +226,7 @@ static func headline(result: Dictionary) -> String:
 			text(result, "context.rendering_method"), text(result, "context.rendering_driver")],
 		"viewport=%dx%d" % [int(size[0]), int(size[1])],
 		"frames=%d" % int(number(result, "frame_time_ms.samples", 0.0)),
-	]
+	]))
 	for item: PackedStringArray in [
 		["mean_ms", "frame_time_ms.mean"], ["median_ms", "frame_time_ms.median"],
 		["p95_ms", "frame_time_ms.p95"], ["p99_ms", "frame_time_ms.p99"],
@@ -232,7 +237,7 @@ static func headline(result: Dictionary) -> String:
 		["draw_calls", "render_counts.draw_calls.mean"],
 		["primitives", "render_counts.primitives.mean"],
 	]:
-		parts.append("%s=%s" % [item[0], _or_dash(text(result, item[1]))])
+		parts.append("%s=%s" % [item[0], _or_dash(text(result, item[1])) if valid else "-"])
 	parts.append("hash=%s" % text(result, "composition.hash").substr(0, 12))
 	parts.append("out=%s" % _or_dash(text(result, "run.out")))
 	return " ".join(parts)

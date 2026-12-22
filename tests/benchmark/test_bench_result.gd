@@ -45,7 +45,8 @@ func test_a_stepped_run_gives_a_complete_result() -> void:
 	var result: Dictionary = _scene.get_result()
 	var problems: PackedStringArray = BenchResult.problems_of(result)
 	check_eq(problems.size(), 0, "problems of the result: %s" % str(problems))
-	# Warm-up: 25 frames of 4 ms. Measured: 4 ms x100, 40 ms, 60 ms = 0.5 s in 102 frames.
+	# The first frame of 4 ms, then the warm-up: 25 frames of 4 ms. Measured: 4 ms x100, 40 ms,
+	# 60 ms = 0.5 s in 102 frames.
 	_check_number(result, "startup.warmup_frames", 25.0)
 	_check_number(result, "startup.first_frame_ms", 4.0)
 	_check_number(result, "startup.worst_warmup_frame_ms", 4.0)
@@ -85,6 +86,55 @@ func test_a_stepped_run_gives_a_complete_result() -> void:
 	check_eq(_finish_count, 1, "run_finished emissions after a further frame")
 
 
+func test_a_long_first_frame_does_not_shorten_the_warm_up() -> void:
+	# A first frame of 3 s (a cold start that compiles its shaders) against a warm-up of 0.1 s.
+	if not _start(SHORT_RUN):
+		return
+	_step(_frame_times(3000000))
+	check(_scene.is_finished(), "the run is over")
+	var result: Dictionary = _scene.get_result()
+	_check_number(result, "startup.first_frame_ms", 3000.0)
+	_check_number(result, "startup.warmup_frames", 25.0)
+	_check_number(result, "startup.worst_warmup_frame_ms", 4.0)
+	_check_number(result, "measured.seconds", 0.5)
+	_check_number(result, "measured.frames", 102.0)
+	_check_number(result, "frame_time_ms.max", 60.0)
+	_check_number(result, "frame_time_ms.p99", 40.0)
+
+
+func test_the_scenario_clock_starts_when_the_first_frame_is_over() -> void:
+	if not _start(SHORT_RUN):
+		return
+	var actors: BenchActors = _scene.get_corridor().actors
+	_scene.step_frame(START_USEC)
+	check_near(actors.scenario_seconds, 0.0, TOLERANCE, "scenario time in the first frame")
+	_scene.step_frame(START_USEC + 3000000)
+	check_near(actors.scenario_seconds, 0.0, TOLERANCE, "scenario time after a first frame of 3 s")
+	_scene.step_frame(START_USEC + 3050000)
+	check_near(actors.scenario_seconds, 0.05, TOLERANCE, "scenario time 50 ms later")
+	check_near(actors.camera.position.z, -18.0 * 0.05 + BenchActors.CAMERA_BEHIND_M, 0.0001,
+			"the camera has moved 18 m/s x 0.05 s")
+
+
+func test_without_a_warm_up_the_measurement_starts_after_the_first_frame() -> void:
+	if not _start(["--warmup=0", "--duration=0.5"]):
+		return
+	var times: PackedInt64Array = PackedInt64Array([2000000])
+	for index: int in 100:
+		times.append(4000)
+	times.append(40000)
+	times.append(60000)
+	_step(times)
+	check(_scene.is_finished(), "the run is over")
+	var result: Dictionary = _scene.get_result()
+	check_eq(BenchResult.problems_of(result).size(), 0, "the result is complete")
+	_check_number(result, "startup.first_frame_ms", 2000.0)
+	_check_number(result, "startup.warmup_frames", 0.0)
+	_check_number(result, "startup.worst_warmup_frame_ms", 0.0)
+	_check_number(result, "measured.frames", 102.0)
+	_check_number(result, "frame_time_ms.max", 60.0)
+
+
 func test_a_headless_run_is_never_a_valid_rendering_measurement() -> void:
 	if DisplayServer.get_name() != BenchContext.HEADLESS_DISPLAY:
 		skip("needs a headless run")
@@ -97,6 +147,9 @@ func test_a_headless_run_is_never_a_valid_rendering_measurement() -> void:
 	check_eq(reasons.size(), 1, "reasons: %s" % str(reasons))
 	check_contains(BenchResult.invalid_reason(result), "headless display server")
 	check_contains(_report_line, " valid=false ")
+	check_contains(_report_line, " reason=\"headless display server: nothing is rendered\" ")
+	for name_of_number: String in ["mean_ms", "p99_ms", "low1_fps", "cpu_ms", "gpu_ms"]:
+		check_contains(_report_line, " %s=- " % name_of_number)
 	check_eq(BenchResult.text(result, "context.display_server"), "headless", "display server")
 	check_eq(BenchResult.problems_of(result).size(), 0, "an invalid result is still complete")
 
@@ -120,6 +173,9 @@ func test_the_arguments_reach_the_result() -> void:
 	_check_number(result, "context.seed", 5.0)
 	check_eq(BenchResult.text(result, "context.quality.name"), "medium", "quality")
 	check_eq(BenchResult.lookup(result, "context.quality.provisional"), true, "provisional")
+	# The medium profile switches on MSAA, debanding and glow: every renderer offers them.
+	check_eq(BenchResult.lookup(result, "context.quality.not_available"), [],
+			"settings of the profile that the renderer does not offer")
 	check_eq(BenchResult.text(result, "context.run_kind"), "cold", "run kind")
 	check_eq(BenchResult.text(result, "context.label"), "sweep-1", "label")
 	check_eq(BenchResult.lookup(result, "context.user_args"), Array(given), "user arguments")
@@ -282,14 +338,24 @@ func test_the_headline_is_one_line_with_the_headline_numbers() -> void:
 			+ " low1_fps=300.0 hitch33=0 hitch50=0 cpu_ms=0.5 gpu_ms=0.8 draw_calls=300.0"
 			+ " primitives=60000.0 hash=0123456789ab out=res://bench/x.json")
 	check_eq(line, expected, "headline")
+	# A result that is no rendering measurement: the reason, and no number shown as measured.
 	var invalid: String = BenchResult.headline(Fixture.invalid_result({"context.label": ""}))
-	check(invalid.begins_with("BENCH_RESULT valid=false label=- "), "start of: %s" % invalid)
+	var expected_invalid: String = (
+			"BENCH_RESULT valid=false reason=\"headless display server: nothing is rendered\""
+			+ " label=- preset=representative"
+			+ " layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high"
+			+ " render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080"
+			+ " frames=1000 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=-"
+			+ " hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=-"
+			+ " hash=0123456789ab out=-")
+	check_eq(invalid, expected_invalid, "headline of an invalid result")
+	check(not invalid.contains("\n"), "the headline of an invalid result is one line")
 
 
-## Frame times in microseconds: 25 warm-up frames of 4 ms (0.1 s), then the measured interval
-## of 0.5 s: 4 ms x100, 40 ms, 60 ms.
-func _frame_times() -> PackedInt64Array:
-	var times: PackedInt64Array = PackedInt64Array()
+## Frame times in microseconds: the first frame, 25 warm-up frames of 4 ms (0.1 s), then the
+## measured interval of 0.5 s: 4 ms x100, 40 ms, 60 ms.
+func _frame_times(first_frame_usec: int = 4000) -> PackedInt64Array:
+	var times: PackedInt64Array = PackedInt64Array([first_frame_usec])
 	for index: int in 125:
 		times.append(4000)
 	times.append(40000)

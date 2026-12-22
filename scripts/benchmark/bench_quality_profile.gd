@@ -13,6 +13,21 @@ const VIEWPORT_SETTINGS: PackedStringArray = [
 const ENVIRONMENT_SETTINGS: PackedStringArray = [
 	"ssao_enabled", "ssil_enabled", "sdfgi_enabled", "glow_enabled", "volumetric_fog_enabled",
 ]
+## The settings above that a rendering method does not offer, by the name that
+## `RenderingServer.get_current_rendering_method()` gives. The engine prints a warning when
+## one of them is switched on there, and the object still reads back the value that was asked
+## for. `apply` therefore leaves such a setting off and names it under `not_available`: the
+## record says what the run had, not what the profile asked for.
+## Source: the probe runs of 2026-12-22 on the pinned engine (docs/BENCHMARKING.md section
+## 6.2). A setting that a renderer ignores without a message cannot be seen from a script.
+const NOT_AVAILABLE: Dictionary = {
+	"mobile": [
+		"use_taa", "ssao_enabled", "ssil_enabled", "sdfgi_enabled", "volumetric_fog_enabled",
+	],
+	"gl_compatibility": [
+		"screen_space_aa", "use_taa", "ssil_enabled", "sdfgi_enabled", "volumetric_fog_enabled",
+	],
+}
 const SHADOW_ATLAS_SETTING: String = "rendering/lights_and_shadows/directional_shadow/size"
 const SHADOW_FILTER_SETTING: String = (
 		"rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")
@@ -56,17 +71,33 @@ static func load_named(name_of_profile: String) -> BenchQualityProfile:
 	return load(path) as BenchQualityProfile
 
 
+## The settings that `rendering_method` does not offer (see `NOT_AVAILABLE`).
+static func not_available_on(rendering_method: String) -> PackedStringArray:
+	var listed: Array = NOT_AVAILABLE.get(rendering_method, [])
+	return PackedStringArray(listed)
+
+
 ## Applies the profile. Returns what was set, read back where the engine offers a getter.
-func apply(viewport: Viewport, environment: Environment, sun: DirectionalLight3D) -> Dictionary:
+## A setting that the profile switches on and that `rendering_method` does not offer is left
+## off and listed under `not_available`. Without `rendering_method` the one of this run counts.
+func apply(
+		viewport: Viewport, environment: Environment, sun: DirectionalLight3D,
+		rendering_method: String = ""
+) -> Dictionary:
+	if rendering_method == "":
+		rendering_method = RenderingServer.get_current_rendering_method()
+	var missing: PackedStringArray = not_available_on(rendering_method)
+	var left_off: PackedStringArray = PackedStringArray()
 	var applied: Dictionary = {"name": profile_name, "provisional": provisional}
 	var viewport_record: Dictionary = {}
 	for setting: String in VIEWPORT_SETTINGS:
-		viewport.set(setting, get(setting))
+		viewport.set(setting, _value_for(setting, missing, left_off))
 		viewport_record[setting] = viewport.get(setting)
 	var environment_record: Dictionary = {}
 	for setting: String in ENVIRONMENT_SETTINGS:
-		environment.set(setting, get(setting))
+		environment.set(setting, _value_for(setting, missing, left_off))
 		environment_record[setting] = environment.get(setting)
+	applied["not_available"] = Array(left_off)
 	sun.shadow_enabled = shadow_enabled
 	sun.directional_shadow_mode = shadow_mode
 	sun.directional_shadow_max_distance = shadow_max_distance
@@ -82,6 +113,24 @@ func apply(viewport: Viewport, environment: Environment, sun: DirectionalLight3D
 		"soft_shadow_filter_quality": shadow_filter_quality,
 	}
 	return applied
+
+
+## The value of a setting to apply: the value of the profile, or "off" (false, or 0 for the two
+## anti-aliasing modes) if the profile switches on what is listed in `missing`. Such a setting
+## is added to `left_off`.
+func _value_for(
+		setting: String, missing: PackedStringArray, left_off: PackedStringArray
+) -> Variant:
+	var wanted: Variant = get(setting)
+	if not missing.has(setting):
+		return wanted
+	if typeof(wanted) == TYPE_BOOL:
+		if wanted:
+			left_off.append(setting)
+		return false
+	if int(wanted) != 0:
+		left_off.append(setting)
+	return 0
 
 
 ## The viewport values that `apply` and the render scale change, to put back with `restore`.

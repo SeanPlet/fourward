@@ -15,7 +15,9 @@ extends Node3D
 ## Emitted once, when the run is over or was refused.
 signal run_finished(exit_code: int, report_line: String)
 
-enum Phase { IDLE, FIRST_FRAME, WARMUP, MEASURE, CAPTURE, DONE }
+## START: no process frame yet. FIRST_FRAME: the first frame is being drawn. The warm-up and
+## the scenario clock begin when the first frame is over (docs/BENCHMARKING.md section 3.1).
+enum Phase { IDLE, START, FIRST_FRAME, WARMUP, MEASURE, CAPTURE, DONE }
 
 const SCENE_PATH: String = "res://scenes/benchmark/benchmark.tscn"
 const SCENARIO: String = "greybox_corridor"
@@ -80,7 +82,7 @@ func _ready() -> void:
 	viewport.scaling_3d_scale = _args.render_scale
 	_recorder = BenchRecorder.new()
 	_recorder.start(viewport.get_viewport_rid())
-	_phase = Phase.FIRST_FRAME
+	_phase = Phase.START
 	set_process(true)
 
 
@@ -102,21 +104,28 @@ func _exit_tree() -> void:
 ## instead of waiting for a real benchmark duration.
 func step_frame(now_usec: int) -> void:
 	match _phase:
-		Phase.FIRST_FRAME:
-			_start_usec = now_usec
+		Phase.START:
 			_last_usec = now_usec
 			_first_frame_at_msec = Time.get_ticks_msec()
 			_corridor.advance_to(0.0)
+			_phase = Phase.FIRST_FRAME
+		Phase.FIRST_FRAME:
+			# The first frame is over. It built and compiled what the first view needs, so its
+			# time is start-up and belongs to no interval: however long it took, the warm-up
+			# that follows has its full length. The scenario clock starts here as well.
+			_recorder.note_first_frame(now_usec - _last_usec)
+			_start_usec = now_usec
+			_last_usec = now_usec
 			_phase = Phase.WARMUP
+			if _args.warmup_seconds <= 0.0:
+				_begin_measure(now_usec)
 		Phase.WARMUP:
 			_recorder.add_warmup_frame(now_usec - _last_usec)
 			_last_usec = now_usec
 			var elapsed: float = float(now_usec - _start_usec) / 1000000.0
 			_corridor.advance_to(elapsed)
 			if elapsed >= _args.warmup_seconds:
-				_measure_start_usec = now_usec
-				_recorder.begin_measure(now_usec)
-				_phase = Phase.MEASURE
+				_begin_measure(now_usec)
 		Phase.MEASURE:
 			_recorder.add_measured_frame(now_usec - _last_usec, now_usec)
 			_last_usec = now_usec
@@ -139,6 +148,12 @@ func get_result() -> Dictionary:
 
 func get_corridor() -> BenchCorridor:
 	return _corridor
+
+
+func _begin_measure(now_usec: int) -> void:
+	_measure_start_usec = now_usec
+	_recorder.begin_measure(now_usec)
+	_phase = Phase.MEASURE
 
 
 func _complete_run() -> void:

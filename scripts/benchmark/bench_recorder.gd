@@ -80,9 +80,13 @@ func stop() -> void:
 		RenderingServer.viewport_set_measure_render_time(_viewport, false)
 
 
+## The time of the first frame: from the first process callback to the second. It is start-up
+## and counts neither as a warm-up frame nor as a measured one.
+func note_first_frame(delta_usec: int) -> void:
+	_first_frame_usec = delta_usec
+
+
 func add_warmup_frame(delta_usec: int) -> void:
-	if _first_frame_usec < 0:
-		_first_frame_usec = delta_usec
 	_warmup_frames += 1
 	_worst_warmup_usec = maxi(_worst_warmup_usec, delta_usec)
 
@@ -138,7 +142,8 @@ func invalid_reasons() -> PackedStringArray:
 	return reasons
 
 
-## The start-up part that the recorder knows: first frame, warm-up, pipeline compilations.
+## The start-up part that the recorder knows: the first frame, the frames of the warm-up that
+## follows it, and the pipeline compilations from the ready scene to the measured interval.
 func startup_record() -> Dictionary:
 	return {
 		"first_frame_ms": BenchStats.usec_to_ms(maxi(_first_frame_usec, 0)),

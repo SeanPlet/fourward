@@ -375,6 +375,53 @@ func test_a_quality_profile_changes_exactly_the_listed_settings() -> void:
 	sun.free()
 
 
+func test_a_setting_that_a_renderer_does_not_offer_is_left_off_and_named() -> void:
+	var viewport: SubViewport = SubViewport.new()
+	var environment: Environment = Environment.new()
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	var high: BenchQualityProfile = BenchQualityProfile.load_named("high")
+	var low: BenchQualityProfile = BenchQualityProfile.load_named("low")
+	# Forward+ offers everything: the record names nothing.
+	var on_forward: Dictionary = high.apply(viewport, environment, sun, "forward_plus")
+	check_eq(on_forward["not_available"], [], "high on forward_plus")
+	check(environment.ssao_enabled, "high on forward_plus: SSAO is on")
+	# Mobile has no SSAO: it stays off, the record says so, and the rest is applied.
+	var on_mobile: Dictionary = high.apply(viewport, environment, sun, "mobile")
+	var mobile_environment: Dictionary = on_mobile["environment"]
+	check_eq(on_mobile["not_available"], ["ssao_enabled"], "high on mobile")
+	check(not environment.ssao_enabled, "high on mobile: SSAO is left off")
+	check_eq(mobile_environment["ssao_enabled"], false, "high on mobile: SSAO in the record")
+	check(environment.glow_enabled, "high on mobile: glow is on")
+	check_eq(viewport.msaa_3d, Viewport.MSAA_4X, "high on mobile: MSAA 4x")
+	# Compatibility has SSAO but no screen-space anti-aliasing, which the low profile uses.
+	check_eq(high.apply(viewport, environment, sun, "gl_compatibility")["not_available"], [],
+			"high on gl_compatibility")
+	check(environment.ssao_enabled, "high on gl_compatibility: SSAO is on")
+	var low_on_gl: Dictionary = low.apply(viewport, environment, sun, "gl_compatibility")
+	var gl_viewport: Dictionary = low_on_gl["viewport"]
+	check_eq(low_on_gl["not_available"], ["screen_space_aa"], "low on gl_compatibility")
+	check_eq(viewport.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED,
+			"low on gl_compatibility: no screen-space anti-aliasing")
+	check_eq(gl_viewport["screen_space_aa"], Viewport.SCREEN_SPACE_AA_DISABLED,
+			"low on gl_compatibility: screen-space anti-aliasing in the record")
+	check_eq(low.apply(viewport, environment, sun, "mobile")["not_available"], [],
+			"low on mobile: it switches on nothing that mobile lacks")
+	check_eq(viewport.screen_space_aa, Viewport.SCREEN_SPACE_AA_FXAA, "low on mobile: FXAA")
+	# A rendering method that the table does not know gets the whole profile.
+	check_eq(high.apply(viewport, environment, sun, "some_new_method")["not_available"], [],
+			"an unknown rendering method")
+	# The table names only settings that a profile can switch on.
+	check(not BenchQualityProfile.NOT_AVAILABLE.has("forward_plus"), "forward_plus lacks nothing")
+	for method: String in BenchQualityProfile.NOT_AVAILABLE:
+		for setting: String in BenchQualityProfile.not_available_on(method):
+			check(BenchQualityProfile.VIEWPORT_SETTINGS.has(setting)
+					or BenchQualityProfile.ENVIRONMENT_SETTINGS.has(setting),
+					"%s lacks %s, which is a setting of a profile" % [method, setting])
+	check_eq(BenchQualityProfile.not_available_on("forward_plus").size(), 0, "nothing listed")
+	viewport.free()
+	sun.free()
+
+
 func _preset(preset_name: String) -> BenchPreset:
 	return BenchPreset.load_named(preset_name)
 

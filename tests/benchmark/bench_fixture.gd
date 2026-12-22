@@ -68,6 +68,7 @@ static func synthetic_result(overrides: Dictionary = {}) -> Dictionary:
 		"context.max_fps": 0,
 		"context.quality.name": "high",
 		"context.quality.provisional": true,
+		"context.quality.not_available": [],
 		"context.render_scale.requested": 1.0,
 		"context.render_scale.applied": 1.0,
 		"context.preset": "representative",

@@ -2438,7 +2438,7 @@
       "review_of": "00-technical-plan",
       "root": "00-technical-plan",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -2467,6 +2467,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T09:11:29Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-00-technical-plan.md and development/autonomy/evidence/REV-00-technical-plan/REVIEW.md (do not re-read the pack or the three documents i"
         }
       ],
       "created_by": "supervisor:00-technical-plan",
@@ -2475,6 +2481,10 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-00-technical-plan/REVIEW.md",
+        "development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd",
+        "development/autonomy/evidence/REV-00-technical-plan/rev_interface_probe.gd",
+        "development/autonomy/evidence/REV-00-technical-plan/rev_snapshot_probe.gd",
         "development/autonomy/handovers/REV-00-technical-plan.md"
       ],
       "id": "REV-00-technical-plan",
@@ -2486,12 +2496,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Continue REV-00-technical-plan in a fresh session from development/autonomy/handovers/REV-00-technical-plan.md, section 3. Do not re-read the pack. (1) Confirm the issue arch-module-phase-tables-disagree in docs/ARCHITECTURE.md sections 2.2, 2.3 and 5 and decide whether it alone prevents PASS. (2) Write two own probes into development/autonomy/evidence/REV-00-technical-plan/ and run them with tools/dev/godot --headless -s: compile the twelve gdscript blocks at project levels and with untyped_declaration at 2 with an untyped control; cross-check the backticked engine names of the three documents against the text of api_checks.md. Do not run the builder's interface_probe.gd, api_names_probe.gd or plan_probe.gd, because they rewrite files in the builder's folder. (3) Grep .godot/engine_docs for a sample of the cited line numbers. (4) Run tools/dev/import, tools/dev/run_tests and git status --short. (5) Grep tasks.json for the task-level status of PLAN-00, 00-repo-audit and 00-visual-reference-map. (6) Grep TASK_DEFINITIONS.md section 6 against TD-017. (7) Write REVIEW.md into the reviewer evidence folder and return the final verdict for reviewed_sha 23cce3b802aab2e2aa29bb8b9dd59ace593100cf.",
+        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-00-technical-plan.md and development/autonomy/evidence/REV-00-technical-plan/REVIEW.md (do not re-read the pack or the three documents in full). Re-run the three reviewer probes (rev_snapshot_probe.gd, rev_interface_probe.gd, rev_docs_probe.gd with '-- a', '-- b', '-- cd' separately; they write nothing), confirm ISSUE-1 at docs/ARCHITECTURE.md lines 143 to 188 and 622 to 653 and ISSUE-2 at docs/TECHNICAL_PLAN.md line 626, run tools/dev/import, tools/dev/run_tests and git status --short, then return the final structured verdict (session 2 concluded NEEDS_FIX with the two minor issues above). If the verdict is NEEDS_FIX, the repair is a focused edit of the phase cells in docs/ARCHITECTURE.md and of one evidence cell in docs/TECHNICAL_PLAN.md, followed by a re-run of the builder's probes and an update of COMMANDS.md.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "NEEDS_FIX",
-        "reason": "PARTIAL REVIEW, not a final verdict. The supervisor asked for a rotation at 77 % context, so this session stops with status partial. The verdict field is provisional because the schema demands a value. PASS cannot be given: AC6 and AC8 are not yet verified by command, and one minor inconsistency was found under AC4. No project file and no builder file was modified.\n\nDone: the working tree was matched to snapshot 23cce3b by blob size (one file also by hash). The three documents, the builder's api_checks.md and COMMANDS.md, the task definition, the Phase 00 plan, pack documents MASTER, 01 to 09 and 11 to 13, the audit, the known issues and the cited decisions were read. AC1, AC2, AC3, AC5 and AC7 hold by reading, with file and line evidence.\n\nFound: one minor issue, arch-module-phase-tables-disagree. Sections 2.2 and 2.3 of docs/ARCHITECTURE.md give other implementing phases than section 5 for RaceManager, RaceEventBus, LobbyManager, MovementComponent, PlayerController, Camera and Interface.\n\nNot done: the reviewer's own compile check of the twelve interface blocks, the line-number sample and token cross-check for api_checks.md, tools/dev/import, tools/dev/run_tests, and the task-ledger status behind the roadmap's 'Passed' cells. No engine command was run in this session."
+        "reason": "PARTIAL, not a final verdict: the supervisor asked at 75 % context for a rotation with status partial. All checks of this review are done and recorded in development/autonomy/evidence/REV-00-technical-plan/REVIEW.md; the verdict field holds the provisional conclusion of session 2. Seven of eight criteria pass with current, independently reproduced evidence (snapshot identity by blob id, 12 interface blocks compiled in two variants, every engine name and all 37 line citations and 21 setting rows of api_checks.md checked against the engine reference, 126 quotes checked against the pack, the 05 table cell for cell, 16 living documents, 21 systems, registers complete, import exit 0, status row present). AC4 fails in one element: docs/ARCHITECTURE.md gives two different implementing-phase lists for seven modules (sections 2.2/2.3 against section 5), although the criterion asks for the implementing phase of each module and section 0 ties the state 'implemented' to that list. A second minor finding (Phase 09 evidence names capture C19, which the reference map gives to Phase 10) fails no criterion and can be fixed in the same repair. No file of the builder and no project file was modified."
       }
     }
   ],

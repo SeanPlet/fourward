@@ -361,4 +361,264 @@ All 48 measurement runs (four candidates, three conditions, one cold and three w
 status 0 and one `BENCH_RESULT valid=true` line. No run failed, none was repeated, none printed an `ERROR` or
 `WARNING` line. Session 1 made no other run in `bench/`.
 
+## 4. Run integrity
+
+`check_runs.gd` (in this folder) reads the 48 result files, applies the rule of TD-017 item 3 to each, checks
+the times of the runs against each other, compares the log above with the files, and writes
+`decision_tables.md`. It reads files of this repository only.
+
+### 4.1 First run (session 1): failed, cause in the script
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+RUN_INTEGRITY files=48 problems=48 log_result_lines=0/48 log_commands=48/48 min_gap_between_runs_s=-0.0 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_FAILED
+```
+
+Exit status 1. Only these two lines were kept word for word. The run also printed 48 lines that began with
+`PROBLEM`, one per run, all with the same text after the run name ("its BENCH_RESULT line is not exactly once in
+COMMANDS.md"); they were not copied at the time. No line reported a wrong renderer, driver, viewport, VSync
+mode, frame cap, seed, profile, preset, render scale, run kind, label, warm-up, duration, an invalid
+measurement or an overlap.
+
+Diagnosis (session 2): the script compared the whole logged `BENCH_RESULT` line with
+`BenchResult.headline(<result read from the JSON file>)` as text. A result that is read back from JSON holds
+every number as a floating-point value, so the regenerated line prints `hitch33=0.0 hitch50=0.0` where the run
+itself printed `hitch33=0 hitch50=0`. The logged lines are right; the comparison was wrong. The logged lines
+were not touched. The script now compares the two lines field by field: as text, and where the texts differ, as
+numbers; it prints which fields were equal only as numbers.
+
+### 4.2 Second run (session 2): passed
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=forward_plus_d3d12_a_representative_cold1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=14063 mean_ms=1.4222 median_ms=1.399 p95_ms=1.682 p99_ms=1.927 max_ms=3.209 low1_fps=458.88 hitch33=0 hitch50=0 cpu_ms=0.4857 gpu_ms=0.81 draw_calls=307.0 primitives=58873.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_d3d12_a_representative_cold1.json
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=forward_plus_d3d12_a_representative_cold1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=14063 mean_ms=1.4222 median_ms=1.399 p95_ms=1.682 p99_ms=1.927 max_ms=3.209 low1_fps=458.88 hitch33=0.0 hitch50=0.0 cpu_ms=0.4857 gpu_ms=0.81 draw_calls=307.0 primitives=58873.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_d3d12_a_representative_cold1.json
+DOCUMENT_CHECK skipped: res://docs/RENDERER_DECISION.md does not exist yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51
+RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. What it shows, and its limits:
+
+- All 48 files carry the renderer and driver of their candidate, a 1920x1080 root viewport, VSync `disabled`,
+  `max_fps` 0, `valid_render_measurement` true, seed 20261222, the `high` profile, the preset and render scale
+  of their condition, their run kind, their label, a warm-up of 5 s and a duration of 20 s (`problems=0`).
+- Every logged `BENCH_RESULT` line equals the line regenerated from its file in every field; in 48 runs the
+  fields `hitch33` and `hitch50` are equal as numbers and not as text (`0` against `0.0`). Every logged command
+  equals `<engine part> -- <context.user_args of the file>`.
+- No run had an unfocused window at the start, at the end or in a snapshot; none had a frame over 33 ms; none
+  compiled a pipeline inside the measured interval.
+- `min_gap_between_runs_s=-0.016`: the smallest distance between the computed end of one run (scene ready +
+  first frame + 5 s + measured seconds) and the computed engine start of the next (scene ready - time to scene
+  ready). `run.started_utc` has a resolution of one second, so this value is exact to about one second only;
+  the script reports an overlap only below -1 s. That runs of one tool block do not overlap is shown by the
+  preflight of section 2.
+- The script found no outlier rule to apply: no run is dropped. The two warm runs noted in sections 3.2.1 and
+  3.2.2 as slower than their neighbours are inside the aggregates.
+
+## 5. Index
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12 out=res://development/autonomy/evidence/00-renderer-selection/bench/INDEX.md
+```
+
+Exit status 0. `bench/INDEX.md` lists every run file with its renderer and driver (the candidate), preset and
+render scale (the condition), run kind, validity and headline numbers, and the twelve warm aggregates. The
+index is written by the tool and is not edited by hand; the runs that are slower than their neighbours are
+named in `bench/RUN_NOTES.md`.
+
+## 6. Captures
+
+Each candidate's capture was written by its run `<candidate>_a_representative_warm3` (section 3.1), after the
+measured interval, at scenario time 6.0 s. All four files are 1920x1080 PNGs. They were opened one by one in
+session 2. What is visible:
+
+- `captures/forward_plus_d3d12.png` and `captures/forward_plus_vulkan.png`: the same picture to the eye
+  (composition, colours, shadow shapes, glow around the particle trails).
+- `captures/mobile_d3d12.png`: the same composition, colours and shadows as the two Forward+ pictures. No
+  difference could be named with certainty at full view. Mobile ran the `high` profile without SSAO
+  (`context.quality.not_available`), so the soft darkening in corners that SSAO adds is absent; it is too weak
+  in this flat-coloured corridor to be pointed out by eye.
+- `captures/compatibility_opengl.png`: clearly lighter and less saturated. The facades on the right are nearly
+  white, the track is a lighter blue-grey, the racers and the yellow obstacle are paler (the red racer reads as
+  salmon, the purple one as light pink), the particles are nearly white with a wider bright halo, and the far
+  end of the corridor washes out to white. The shadows have the same shapes and directions.
+
+The positions of the particles differ a little between the pictures (`docs/BENCHMARKING.md` section 11:
+GPU particles are simulated with the frame times of the run).
+
+## 7. `--gpu-profile` diagnostic in condition C (no measurement)
+
+Two short runs without `--out`. They enter no table: a profiling run is a diagnosis
+(`docs/BENCHMARKING.md` section 10). Purpose: to see which render passes make up the GPU time of the incumbent
+at render scale 2.0, and which of them Mobile does not run.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=1 --duration=3 --label=gpu-profile-c-forward-plus-d3d12
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+GPU PROFILE (total 2.688ms): 
+	-Render Depth Pre-Pass: 0.41257154901954ms
+	-Resolve Depth Pre-Pass (MSAA): 0.16048873698593ms
+	-Setup Shadows: 0.02341190445859ms
+	-Render Directional/SpotLight Shadows: 0.02225575969861ms
+	-Prepare Depth for SSAO/SSIL: 0.03184383176886ms
+	-Process SSAO: 0.35154536554584ms
+	-Pre Opaque Render: 0.01491364292132ms
+	-Render Opaque Pass: 0.99731232399164ms
+	-Render Sky: 0.01154816903149ms
+	-Render 3D Transparent Pass: 0.03199333685181ms
+	-Resolve Color: 0.09673759865998ms
+	-Tonemap: 0.07171441391853ms
+	-Glow: 0.39973824840051ms
+	-Update GPUParticles: 0.04394677944754ms
+GPU PROFILE (total 2.731ms): 
+	-Update GPUParticles: 0.04363605040538ms
+	-Render Depth Pre-Pass: 0.41856954067568ms
+	-Resolve Depth Pre-Pass (MSAA): 0.1584496558467ms
+	-Setup Shadows: 0.02304108384289ms
+	-Render Directional/SpotLight Shadows: 0.02322467067574ms
+	-Prepare Depth for SSAO/SSIL: 0.03214553941654ms
+	-Process SSAO: 0.31334220306783ms
+	-Pre Opaque Render: 0.01704118221621ms
+	-Render Opaque Pass: 0.99181308022028ms
+	-Render Sky: 0.01079113272172ms
+	-Render 3D Transparent Pass: 0.039461989946ms
+	-Resolve Color: 0.09684185438518ms
+	-Tonemap: 0.06633559963371ms
+	-Glow: 0.39895649197735ms
+GPU PROFILE (total 2.92ms): 
+	-Update GPUParticles: 0.04328566354419ms
+	-Render Depth Pre-Pass: 0.41813635447669ms
+	-Resolve Depth Pre-Pass (MSAA): 0.15833364819723ms
+	-Setup Shadows: 0.02301580035497ms
+	-Render Directional/SpotLight Shadows: 0.02580319359189ms
+	-Prepare Depth for SSAO/SSIL: 0.03177139645531ms
+	-Process SSAO: 0.31316564650763ms
+	-Pre Opaque Render: 0.01531747030833ms
+	-Render Opaque Pass: 0.99452669658358ms
+	-Process Post Opaque Compositor Effects: 0.0135174448528ms
+	-Render Sky: 0.01385714061677ms
+	-Render 3D Transparent Pass: 0.03170156024751ms
+	-Resolve Color: 0.0962762862917ms
+	-Tonemap: 0.0661144438244ms
+	-Glow: 0.40033707391648ms
+BENCH_RESULT valid=true label=gpu-profile-c-forward-plus-d3d12 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=1920x1080 frames=940 mean_ms=3.1947 median_ms=3.122 p95_ms=3.646 p99_ms=3.892 max_ms=14.673 low1_fps=167.1 hitch33=0 hitch50=0 cpu_ms=0.6279 gpu_ms=2.7226 draw_calls=363.0 primitives=104927.0 hash=d3e12cf57f9d out=-
+```
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync --gpu-profile -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=1 --duration=3 --label=gpu-profile-c-mobile-d3d12
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+GPU PROFILE (total 1.184ms): 
+	-Setup Shadows: 0.01786899199146ms
+	-Render Shadows: 0.02132948469335ms
+	-Render Opaque + Transparent: 0.97049103077207ms
+	-Tonemap: 0.03367442753963ms
+	-Glow: 0.03832742106708ms
+	-Update GPUParticles: 0.03950114240995ms
+GPU PROFILE (total 1.211ms): 
+	-Update GPUParticles: 0.04028435919782ms
+	-Setup Shadows: 0.01784176449124ms
+	-Render Shadows: 0.02233448817576ms
+	-Render Opaque + Transparent: 1.00004775232548ms
+	-Tonemap: 0.02735974119722ms
+	-Glow: 0.03865455723495ms
+GPU PROFILE (total 1.173ms): 
+	-Update GPUParticles: 0.04048946925572ms
+	-Setup Shadows: 0.01779822281429ms
+	-Render Shadows: 0.02550714697157ms
+	-Render Opaque + Transparent: 1.00274287632533ms
+	-Tonemap: 0.02910357202802ms
+	-Glow: 0.03858201163156ms
+BENCH_RESULT valid=true label=gpu-profile-c-mobile-d3d12 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=unspecified renderer=mobile/d3d12 viewport=1920x1080 frames=1669 mean_ms=1.7982 median_ms=1.746 p95_ms=2.115 p99_ms=2.801 max_ms=11.861 low1_fps=256.98 hitch33=0 hitch50=0 cpu_ms=0.6905 gpu_ms=1.1602 draw_calls=957.0 primitives=104931.0 hash=d3e12cf57f9d out=-
+```
+
+Both: exit status 0. The `BENCH_RESULT` lines of these two runs are not measurements (1 s of warm-up, 3 s,
+profiling on, no result file). Reading of the three blocks of each run:
+
+| Pass | Forward+ on D3D12, ms | Mobile on D3D12, ms |
+|---|---|---|
+| Total of a block | 2.688, 2.731, 2.92 | 1.184, 1.211, 1.173 |
+| Render Opaque Pass / Render Opaque + Transparent | 0.997, 0.992, 0.995 | 0.970, 1.000, 1.003 |
+| Render Depth Pre-Pass | 0.413, 0.419, 0.418 | no such pass |
+| Resolve Depth Pre-Pass (MSAA) | 0.160, 0.158, 0.158 | no such pass |
+| Prepare Depth for SSAO/SSIL + Process SSAO | 0.383, 0.345, 0.345 | no such pass (SSAO is not available) |
+| Glow | 0.400, 0.399, 0.400 | 0.038, 0.039, 0.039 |
+| Resolve Color | 0.097, 0.097, 0.096 | no such pass |
+| Tonemap | 0.072, 0.066, 0.066 | 0.034, 0.027, 0.029 |
+
+(The sums of the SSAO row are 0.03184 + 0.35155, 0.03215 + 0.31334 and 0.03177 + 0.31317, rounded.) The main
+colour pass costs the same on both. The gap comes from passes that Mobile does not have: SSAO with about 0.35
+to 0.38 ms, the depth pre-pass with its MSAA resolve with about 0.58 ms, a glow that costs ten times less on
+Mobile, the colour resolve and tone mapping. Whether the depth pre-pass and its resolve would be cheaper or
+absent on Forward+ without SSAO was not examined. What this GPU, far above midrange, hides or exaggerates is
+unknown.
+
+## 8. Supplementary condition D: `--preset=heavy --render-scale=2.0 --quality=medium` (outside TD-017)
+
+**Not one of the three conditions of TD-017 and no part of the test of its item 5.** The conditions of the
+protocol are fixed at `--quality=high`, where Mobile runs without SSAO. The `medium` profile switches SSAO off
+for every method (and uses MSAA 2x, two shadow splits, a 2048 shadow atlas: `docs/BENCHMARKING.md` section 6.1),
+so both D3D12 candidates run all of it. The question: how large is the lead of Mobile under the four-times
+pixel load when both do the same listed work? Result files in `supplementary/`, same block form as section 3
+(the cold run first), started after the diagnostic of section 7, nothing else running.
+
+Renderer lines as in section 3: `D3D12 12_0 - Forward+ - ...` for the first four runs, `D3D12 12_0 - Forward
+Mobile - ...` for the last four.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=supp_forward_plus_d3d12_d_heavy_scale2_medium_cold1 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_cold1.json
+BENCH_RESULT valid=true label=supp_forward_plus_d3d12_d_heavy_scale2_medium_cold1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=9566 mean_ms=2.0909 median_ms=2.049 p95_ms=2.485 p99_ms=2.71 max_ms=3.632 low1_fps=352.63 hitch33=0 hitch50=0 cpu_ms=0.498 gpu_ms=1.7029 draw_calls=287.0 primitives=84212.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_cold1.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm1 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm1.json
+BENCH_RESULT valid=true label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9417 mean_ms=2.1239 median_ms=2.078 p95_ms=2.532 p99_ms=2.746 max_ms=3.276 low1_fps=351.25 hitch33=0 hitch50=0 cpu_ms=0.4985 gpu_ms=1.7313 draw_calls=287.0 primitives=84213.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm1.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm2 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm2.json
+BENCH_RESULT valid=true label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm2 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9360 mean_ms=2.1369 median_ms=2.094 p95_ms=2.538 p99_ms=2.73 max_ms=3.061 low1_fps=355.46 hitch33=0 hitch50=0 cpu_ms=0.4795 gpu_ms=1.7473 draw_calls=287.0 primitives=84212.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm2.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm3 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm3.json
+BENCH_RESULT valid=true label=supp_forward_plus_d3d12_d_heavy_scale2_medium_warm3 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9364 mean_ms=2.1359 median_ms=2.096 p95_ms=2.54 p99_ms=2.758 max_ms=3.565 low1_fps=351.35 hitch33=0 hitch50=0 cpu_ms=0.4801 gpu_ms=1.7466 draw_calls=287.0 primitives=84213.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm3.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=supp_mobile_d3d12_d_heavy_scale2_medium_cold1 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_cold1.json
+BENCH_RESULT valid=true label=supp_mobile_d3d12_d_heavy_scale2_medium_cold1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=cold renderer=mobile/d3d12 viewport=1920x1080 frames=12179 mean_ms=1.6423 median_ms=1.596 p95_ms=1.933 p99_ms=2.362 max_ms=3.752 low1_fps=366.93 hitch33=0 hitch50=0 cpu_ms=0.6065 gpu_ms=1.0173 draw_calls=924.0 primitives=84213.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_cold1.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_mobile_d3d12_d_heavy_scale2_medium_warm1 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm1.json
+BENCH_RESULT valid=true label=supp_mobile_d3d12_d_heavy_scale2_medium_warm1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=12209 mean_ms=1.6382 median_ms=1.606 p95_ms=1.93 p99_ms=2.166 max_ms=3.876 low1_fps=398.91 hitch33=0 hitch50=0 cpu_ms=0.577 gpu_ms=1.0314 draw_calls=924.0 primitives=84212.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm1.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_mobile_d3d12_d_heavy_scale2_medium_warm2 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm2.json
+BENCH_RESULT valid=true label=supp_mobile_d3d12_d_heavy_scale2_medium_warm2 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=12130 mean_ms=1.6489 median_ms=1.6 p95_ms=1.945 p99_ms=2.511 max_ms=3.766 low1_fps=349.61 hitch33=0 hitch50=0 cpu_ms=0.6058 gpu_ms=1.0334 draw_calls=924.0 primitives=84212.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm2.json
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=supp_mobile_d3d12_d_heavy_scale2_medium_warm3 --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm3.json
+BENCH_RESULT valid=true label=supp_mobile_d3d12_d_heavy_scale2_medium_warm3 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=2.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=12204 mean_ms=1.6388 median_ms=1.601 p95_ms=1.944 p99_ms=2.196 max_ms=3.894 low1_fps=389.87 hitch33=0 hitch50=0 cpu_ms=0.5791 gpu_ms=1.0358 draw_calls=924.0 primitives=84213.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm3.json
+```
+
+All eight: exit status 0, one `BENCH_RESULT valid=true` line, no `ERROR` or `WARNING` line. Warm p99 frame
+times: Forward+ on D3D12 2.746, 2.73, 2.758 ms (median 2.746); Mobile on D3D12 2.166, 2.511, 2.196 ms (median
+2.196). Mobile leads by 2.746 - 2.196 = 0.550 ms; the ranges 2.166 to 2.511 and 2.73 to 2.758 do not overlap;
+0.550 is below 0.83. Read with the rule of item 5, the lead of Mobile at this profile would not be material.
+The index of these runs is section 8.1.
+
+### 8.1 Index of the supplementary runs
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/supplementary
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=2 out=res://development/autonomy/evidence/00-renderer-selection/supplementary/INDEX.md
+```
+
+Exit status 0. These eight files are not in `bench/` and not in `bench/INDEX.md`, so that the index of the
+protocol's 48 runs holds the protocol's runs only.
+
 LOG-CONTINUES-HERE

@@ -7,183 +7,179 @@ the decision entry to `docs/TECHNICAL_PLAN.md`, add the row to `docs/DEVELOPMENT
 Evidence folder (EV): `development/autonomy/evidence/00-renderer-selection/` (`COMMANDS.md`, `bench/`,
 `captures/`).
 
-## Conventions fixed in session 1 (2026-12-23 local time; the runs carry UTC times of 2026-12-22 23:xx)
+## Conventions (fixed in session 1)
 - Candidates (file prefix): `forward_plus_d3d12`, `mobile_d3d12`, `forward_plus_vulkan`, `compatibility_opengl`.
 - Conditions (file part): `a_representative`, `b_heavy`, `c_heavy_scale2`.
 - Run files: `bench/<candidate>_<condition>_<cold1|warm1|warm2|warm3>.json`; the label equals the base name.
 - Every run: `--quality=high --seed=20261222 --warmup=5 --duration=20`; a cold run has the engine flag
   `--clear-shader-cache` before the `--` and `--run-kind=cold`.
-- Order: per condition, per candidate one block of cold1, warm1, warm2, warm3 (the cold run first).
-- Captures: `captures/<candidate>.png`, written by the `a_representative_warm3` run of each candidate.
 - Command forms: exactly those of `COMMANDS.md` section 3.1 (D3D12 candidates through `tools/dev/capture`,
   Mobile with `--rendering-method mobile`; Vulkan and OpenGL through `tools/dev/godot --rendering-driver ...`).
-- Several Bash calls issued in one tool block run one after the other (preflight, `COMMANDS.md` section 2), so a
-  block of four or eight runs can be issued at once. Put nothing else beside benchmark runs in such a block.
+- Several Bash calls issued in one tool block run one after the other (preflight, `COMMANDS.md` section 2).
+- Never copy the usage line of `tools/dev/godot --help` or any other absolute path into a file: it holds a
+  user-profile path. The remote is public.
 
-## State at the supervisor's checkpoint after the last run (session 1)
-**The measurement matrix is complete: 48 of 48 runs, all valid** (`bench/` holds 48 JSON files). No run
-failed, none was invalid, none was repeated, no `ERROR`/`WARNING` line. **Next action items 2 to 8 below are
-all still open; item 1 is done.**
-- Baseline: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0 (`suites=13 tests=138 failed=0`).
-- Conditions A, B and C: all four candidates (16 runs each); the four captures exist (not opened yet).
-- `COMMANDS.md` holds sections 1, 2 and 3.1 to 3.3 (all 48 runs) with the exact commands and `BENCH_RESULT`
-  lines. It ends with the line `LOG-CONTINUES-HERE`: later sections replace it; remove it at the end.
-  Sections still to write: "Run integrity" (output of the check script; sections 2 and 3 refer to it by that
-  name), index tool, captures, `--gpu-profile` diagnostic, capability probe, closing checks.
-- Condition C, the two candidates that the table below lacks (warm p99 in ms; warm 1 % low FPS):
-  Forward+ Vulkan 3.766, 3.815, 3.793 (239.24, 235.63, 236.93); Compatibility OpenGL 3.166, 3.255, 3.585
-  (279.83, 270.86, 252.56). Against the incumbent's median of 3.833 ms: Vulkan 0.040 ms lower and
-  Compatibility 0.578 ms lower, both below 0.83, so **not material**. Compatibility is also slower than the
-  incumbent in A by 2.907 - 1.978 = 0.929 ms with ranges that do not overlap: the incumbent has a material
-  advantage over it in A and in B. Only Mobile on D3D12 has a material advantage (in C).
-- Nothing outside EV and this handover has been changed. `project.godot` is untouched. No document under
-  `docs/` has been written yet.
+## State at the end of session 2 (2026-12-23; returned as partial at the supervisor's 76 % context notice)
 
-Warm-run p99 frame times seen so far (ms; three warm runs each, in run order):
+**`COMMANDS.md` now holds sections 1 to 8** (4 run integrity, 5 index, 6 captures, 7 `--gpu-profile`, 8
+supplementary condition D with 8.1 its index) and still ends with the line `LOG-CONTINUES-HERE`.
+`bench/RUN_NOTES.md` (labels: no failed, invalid or repeated run; the two slower warm runs) and
+`supplementary/INDEX.md` exist. **Not started: the capability probe, every file under `docs/`, the closing
+checks.** `tools/dev/import` and `tools/dev/run_tests` were not run in session 2 (only files under
+`development/`, which carries `.gdignore`, were written); session 1 ran both with exit 0.
 
-| Candidate | A | B | C |
-|---|---|---|---|
-| Forward+ D3D12 | 1.998, 1.978, 1.953 | 1.914, 2.315, 1.99 | 3.822, 3.833, 3.853 |
-| Mobile D3D12 | 1.779, 1.84, 1.959 | 2.611, 2.179, 2.149 | 2.587, 2.306, 2.736 |
-| Forward+ Vulkan | 1.56, 1.565, 1.613 | 1.53, 1.713, 1.605 | not run yet |
-| Compatibility OpenGL | 2.907, 2.723, 2.947 | 3.474, 3.582, 3.529 | not run yet |
+Done and on disk:
+1. **48 of 48 measurement runs, all valid** (`bench/`, session 1), logged in `COMMANDS.md` sections 3.1 to
+   3.3.
+2. **Run integrity (`EV/check_runs.gd`, rewritten in session 2).** First run (session 1): exit 1,
+   `RUN_INTEGRITY files=48 problems=48 log_result_lines=0/48 log_commands=48/48 min_gap_between_runs_s=-0.0
+   unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`, `CHECK_RUNS_FAILED`.
+   Cause, diagnosed in session 2: a result read back from JSON prints `hitch33=0.0 hitch50=0.0` where the run
+   printed `hitch33=0 hitch50=0`; the old check compared whole lines as text. The script now compares field by
+   field (text, else as numbers). Second run:
+   `tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd`
+   gave exit 0 with two `HEADLINE_DIAGNOSIS` lines (logged and regenerated line of
+   `forward_plus_d3d12_a_representative_cold1`, differing only in `hitch33=0`/`0.0`, `hitch50=0`/`0.0`),
+   `DOCUMENT_CHECK skipped: res://docs/RENDERER_DECISION.md does not exist yet`,
+   `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48`,
+   `RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51`,
+   `RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016
+   unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`, `CHECK_RUNS_OK`.
+   It wrote `EV/decision_tables.md` (read and checked): per-condition tables, cold table, `not_available`
+   table, the TD-017 item 5 table and the table "TD-017 items 3, 4, 6 and 10". Once
+   `docs/RENDERER_DECISION.md` exists the script also checks that every table row stands in it unchanged
+   (`DOCUMENT_CHECK table_rows=<n> found_unchanged=<n>`): paste the tables from `decision_tables.md` verbatim
+   and run the script again at the end.
+3. **Index.** `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench`
+   printed `BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12 out=res://development/autonomy/evidence/00-renderer-selection/bench/INDEX.md`
+   (exit 0). `bench/INDEX.md` exists.
+4. **Captures opened** (all four PNGs, 1920x1080, same scenario moment). Seen by eye: Forward+ on D3D12 and
+   Forward+ on Vulkan cannot be told apart; Mobile on D3D12 has the same composition, colours and shadows as
+   Forward+ (differences too small to name by eye at full view; Mobile ran without SSAO); Compatibility on
+   OpenGL is clearly lighter and less saturated: the facades on the right are nearly white, the track is a
+   lighter blue-grey, the racers and the yellow obstacle are paler (red reads as salmon, purple as light
+   pink), the particles are nearly white with a wider bright halo, the far end of the corridor washes out to
+   white; shadows have the same shapes. Written into `COMMANDS.md` section 6; not yet in the document. Optional: a small
+   script `EV/capture_compare.gd` (mean colour per image, mean absolute difference to the incumbent) to put
+   numbers beside the description; `Image.load_from_file` works on the PNGs (`development/.gdignore` exists).
+5. **`--gpu-profile` diagnostic (no measurement, no `--out`), condition C**, both run once in session 2 and
+   logged word for word in `COMMANDS.md` section 7 (with a table of the passes):
+   `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=1 --duration=3 --label=gpu-profile-c-forward-plus-d3d12`
+   and the same with `--rendering-method mobile` after the scene path and the label
+   `gpu-profile-c-mobile-d3d12`. Seen: Forward+ three blocks with totals 2.688, 2.731, 2.92 ms: Render Depth
+   Pre-Pass 0.41 to 0.42, Resolve Depth Pre-Pass (MSAA) 0.16, Prepare Depth for SSAO/SSIL 0.03, Process SSAO
+   0.31 to 0.35, Render Opaque Pass 0.99 to 1.00, Resolve Color 0.10, Tonemap 0.07, Glow 0.40, shadows 0.05,
+   particles 0.04. Mobile three blocks with totals 1.184, 1.211, 1.173 ms: Render Opaque + Transparent 0.97 to
+   1.00, Tonemap 0.03, Glow 0.04, shadows 0.04, particles 0.04. So SSAO (process and prepare) is about 0.34 to
+   0.38 ms of the incumbent's GPU profile; the rest of the gap is the depth pre-pass with its MSAA resolve
+   (0.57 to 0.58 ms), glow (0.40 against 0.04 ms), the colour resolve and tone mapping.
+6. **Supplementary condition D (outside TD-017, labelled as such): heavy, render scale 2.0,
+   `--quality=medium`**, a profile that both D3D12 candidates run completely (SSAO off for both). 8 runs in
+   `EV/supplementary/` (`supp_<candidate>_d_heavy_scale2_medium_<cold1|warm1|warm2|warm3>.json`), all valid,
+   exit 0, logged in `COMMANDS.md` section 8 and indexed (section 8.1: `BENCH_INDEX_OK files=8 valid=8 invalid=0
+   unreadable=0 warm_configurations=2`, `supplementary/INDEX.md`). Warm p99 ms: Forward+ on D3D12 2.746, 2.73, 2.758
+   (median 2.746); Mobile on D3D12 2.166, 2.511, 2.196 (median 2.196). Difference 0.550 ms: **below 0.83, not
+   material**; ranges do not overlap. It does not enter the test of item 5 (the conditions of TD-017 are fixed
+   at `--quality=high`); it shows that part of the 1.246 ms of condition C is work that Mobile does not do at
+   `high`.
+7. `tools/dev/godot --help` lists no option that bakes lightmaps. `LightmapGI.xml` has no method at all: a
+   bake cannot be started from a script. `LightmapGIData` has `add_user(path, uv_scale, slice_index,
+   sub_instance)`, `lightmap_textures`, `set_uses_spherical_harmonics`.
 
-Warm 1 % low FPS in C: Forward+ D3D12 253.32, 253.5, 253.03; Mobile D3D12 343.36, 357.12, 332.12.
+Nothing outside EV and this handover has been changed. `project.godot` is untouched. No file under `docs/`
+has been written yet.
 
-**Preliminary reading of TD-017 (to be confirmed by the evidence script, not by hand):**
-- Mobile on D3D12 has a **material advantage in condition C** (medians 2.587 against 3.833 ms, difference
-  1.246 ms, at least 0.83; ranges 2.306 to 2.736 and 3.822 to 3.853 do not overlap) and its 1 % low is not
-  lower there. In A and B no difference to the incumbent reaches 0.83 ms.
-- Compatibility on OpenGL is slower than the incumbent in B by 3.529 - 1.99 = 1.539 ms with ranges that do not
-  overlap: the incumbent has a material advantage over it, so it cannot replace the incumbent.
-- Forward+ on Vulkan leads the incumbent in A and B by about 0.4 ms (not material); C is not measured yet.
-- So whether Mobile replaces the incumbent rests on the last condition of TD-017 item 6: every capability the
-  approved look needs must be shown by evidence to work on Mobile; an unverified capability blocks replacement.
-  Facts to state beside it (TD-025 item 3): `high` on Mobile runs **without SSAO**
-  (`context.quality.not_available`), so in C the two candidates do different work; Forward+ pays SSAO at four
-  times the pixels. Do not bend the rule either way: gather the capability evidence honestly, then apply
-  item 6 as written. If any required capability stays unverified on Mobile (baked lightmaps cannot be baked
-  unattended: check `LightmapGI.xml` for a script-exposed bake method), the incumbent stays and Mobile is named
-  for the Phase 01 repeat (item 10). If every capability is shown to work, the protocol selects Mobile and
-  `project.godot`, a `TD-nnn` and `tests/project/` must change as the task describes.
-
-## State at the end of session 1 (returned as partial at the supervisor's 75 % context notice)
-- Item 1 below is **done** (all 48 runs exist and are logged). Items 3 to 8 are **not started**.
-- Item 2: `EV/check_runs.gd` is written and was run **once**:
-  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd`
-  gave **exit status 1** with
-  `RUN_INTEGRITY files=48 problems=48 log_result_lines=0/48 log_commands=48/48 min_gap_between_runs_s=-0.0 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`
-  and `CHECK_RUNS_FAILED`. Reading of that output:
-  - It printed **no** problem about renderer, driver, viewport, VSync, frame cap, seed, quality, preset, render
-    scale, run kind, label, warm-up, duration, validity or overlap for any of the 48 files, and all 48 logged
-    commands equal `<engine part> -- <context.user_args>`. No run was unfocused, had a hitch over 33 ms or
-    compiled a pipeline inside the measurement.
-  - **All 48 problems are one and the same**: "its BENCH_RESULT line is not exactly once in COMMANDS.md". The
-    comparison of `BenchResult.headline(<loaded JSON>)` with the logged line fails for every run, so it is a
-    systematic difference in the check, not 48 typing errors. **The cause is not diagnosed.** A guess to test,
-    not a finding: after loading from JSON every number is a float, so the regenerated line may print for
-    example `frames=14063.0` where the run printed `frames=14063`. Diagnose first: print one regenerated
-    headline beside the logged line of the same run (read `BenchResult.headline` in
-    `scripts/benchmark/bench_result.gd`, line 208). Then compare in a way that is exact for what was printed
-    (for example field by field as numbers), and say in the log what is compared. Do not edit the logged
-    lines to fit: they are copied from the tool output. `scripts/benchmark/` is in scope only for a defect that
-    blocks measurement; this is not one, so fix the evidence script.
-  - `min_gap_between_runs_s=-0.0`: the smallest gap between the end of one run and the engine start of the
-    next is about zero, and start times have a resolution of one second. No overlap above that resolution was
-    found (the script reports one only below -1 s). Say it with that limit; the preflight is the other proof.
-  - `EV/decision_tables.md` was written by that run, **but nobody has read it yet**: open it and check a few
-    cells against the table above before using it. The run with exit status 1 and its output are not in
-    `COMMANDS.md` yet: log it (as the first, failing run of the script) together with the fixed run.
-- `bench/INDEX.md` does not exist yet (item 3). No capture has been opened yet (item 4).
-
-## Session 2 progress (2026-12-23; newest state, overrides the list below where they differ)
-- **Item 2 done.** Cause of the 48 "problems" diagnosed: a result read back from JSON prints `hitch33=0.0
-  hitch50=0.0` where the run printed `hitch33=0 hitch50=0`. `check_runs.gd` now compares the logged and the
-  regenerated line field by field (text, else number). Second run: exit 0,
-  `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48`,
-  `RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51`,
-  `RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016
-  unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`, `CHECK_RUNS_OK`.
-  `decision_tables.md` was read and now also holds the table "TD-017 items 3, 4, 6 and 10" (Mobile: the four
-  measured conditions of item 6 hold; Vulkan and Compatibility: no).
-- **Item 3 done.** Index tool: `BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12`.
-- Both outputs still have to be written into `COMMANDS.md` (sections "Run integrity" and "Index").
-- `LightmapGI.xml` has no method at all: a bake cannot be started from a script. `LightmapGIData` has
-  `add_user`, `lightmap_textures`, `set_uses_spherical_harmonics`: the probe can show the *display* of a
-  hand-made lightmap, never a bake. The bake stays unverified for all four candidates.
+## Reading of TD-017 so far (from `decision_tables.md`, not by hand)
+- All four candidates are eligible (1 cold + 3 warm valid runs in A, B and C).
+- Mobile on D3D12: material advantage in C (2.587 against 3.833 ms, -1.246 ms, ranges do not overlap), none
+  for the incumbent in A (-0.138) or B (+0.189), 1 % low in C 343.36 against 253.32: **the four measured
+  conditions of item 6 hold.** It leads in A and C.
+- Forward+ on Vulkan: leads in A, B, C by 0.413, 0.385, 0.040 ms: never material.
+- Compatibility on OpenGL: the incumbent has a material advantage over it in A (+0.929) and B (+1.539); it
+  leads in C by 0.578 ms (not material). It cannot replace the incumbent.
+- So the outcome rests on the last condition of item 6 for Mobile: every capability the approved look needs
+  must be shown by evidence to work on it; **a capability marked unverified blocks replacement**. The bake of a
+  lightmap cannot be exercised by a worker (no script method, no command-line option, the editor window cannot
+  be operated), so "baked lightmaps" stays unverified in its bake part for all four candidates. As written,
+  that blocks replacement: **the incumbent stays**, and Mobile, Vulkan and Compatibility are named for the
+  Phase 01 repeat (item 10: each led in at least one condition). Do not bend this either way: say plainly that
+  Mobile met the four measured conditions and that the capability condition alone decides; report the
+  supplementary condition D and the profile beside it. `project.godot` then stays untouched
+  (`git diff HEAD -- project.godot` empty, logged) and `tests/project/` is not changed.
+- If the probe shows another capability missing on Mobile, name it too. If, against expectation, a later
+  session finds a real way to verify a bake, the protocol would select Mobile: then a `TD-nnn` with the
+  measurements, the minimal change of `project.godot`, the change of `tests/project/`, import, tests and boot
+  runs are due, and the first line of `CLAUDE.md` (it names Forward+ and D3D12, read-only for workers) has to
+  be reported as an owner item.
 
 ## Next action (in this order)
-1. Run the 8 missing runs (two blocks of cold1, warm1, warm2, warm3), then append them to `COMMANDS.md` as
-   sections 3.3.3 and 3.3.4 with their exact output lines:
-   `tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=<cold|warm> --label=forward_plus_vulkan_c_heavy_scale2_<kind><n> --out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_<kind><n>.json`
-   and the same with `tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility ...` and the
-   name `compatibility_opengl_c_heavy_scale2_<kind><n>`.
-2. Evidence script `EV/check_runs.gd` (`extends SceneTree`, typed, run with
-   `tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd`).
-   Use `BenchResult.load_file`, `.lookup`, `.number`, `.text`, `.is_valid_measurement`, `.headline`,
-   `.number_text` and `BenchStats.median_of(PackedFloat64Array)` (nearest rank). It must:
-   - check each of the 48 files: `context.rendering_method`/`rendering_driver` equal the candidate of the file
-     name (`forward_plus`/`d3d12`, `mobile`/`d3d12`, `forward_plus`/`vulkan`, `gl_compatibility`/`opengl3`),
-     `context.root_viewport_size` [1920,1080], `context.vsync_mode` "disabled", `context.max_fps` 0,
-     `valid_render_measurement` true, `context.seed` 20261222, `context.quality.name` "high", preset and
-     `context.render_scale.applied` of the condition, `context.run_kind`, `run.warmup_seconds` 5,
-     `run.duration_seconds` 20, `context.window_focus.*`, hitches, `pipeline_compilations.during_measurement.total`;
-   - check that no two runs overlap in time (`run.started_utc` is taken at scene ready; a run lasts about
-     26 s after it; `startup.time_to_scene_ready_ms` gives the engine start before it);
-   - check that every `BENCH_RESULT` line in `COMMANDS.md` equals `BenchResult.headline(result)` of the JSON
-     named in its `out=` field, and that the user arguments of each logged command equal `context.user_args`;
-   - write the decision tables as Markdown into `EV/decision_tables.md`: per condition and candidate the
-     `median (min–max)` of the three warm runs for `frame_time_ms.mean`, `.p95`, `.p99`,
-     `.one_percent_low_fps`, `render_cpu_ms.mean`, `render_gpu_ms.mean`, `render_counts.draw_calls.mean`,
-     `memory.video_bytes.mean` (as MiB = bytes / 1048576); the cold-run table (`startup.time_to_scene_ready_ms`,
-     `startup.first_frame_ms`, `startup.worst_warmup_frame_ms`, `pipeline_compilations.during_warmup.total`,
-     `.during_measurement.total`, cold p99, hitches); `context.quality.not_available` per candidate; and the
-     TD-017 item 5 test per candidate and condition against the incumbent (difference of the p99 medians,
-     threshold 0.83, overlap of the min–max ranges, who leads, 1 % low medians);
-   - the tables of `docs/RENDERER_DECISION.md` are pasted from that file, and a last check compares the pasted
-     rows with the generated ones.
-3. Index: `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench`
-   (writes `bench/INDEX.md`; expect `files=48 valid=48 invalid=0 warm_configurations=12`).
-4. Open the four PNGs in `captures/` with the Read tool and describe the visible differences
-   (`docs/BENCHMARKING.md` section 11 already notes that Compatibility looks lighter and less saturated).
-5. Diagnostic, no measurement (no `--out`): one `--gpu-profile` run of Forward+ on D3D12 in condition C
-   (`tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --preset=heavy --render-scale=2.0 --quality=high --warmup=1 --duration=3 --label=gpu-profile-c`)
-   to show how much of its GPU time is SSAO, which Mobile does not run.
-6. Capability probe `EV/capability_probe.gd` (`extends SceneTree`), run rendered under each candidate
-   (`tools/dev/capture res://development/.../capability_probe.gd --resolution 1280x720 -- --out=...` for D3D12,
-   with `--rendering-method mobile` for Mobile; `tools/dev/godot --rendering-driver vulkan -s res://...` and
-   `tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility -s res://...` for the other
-   two). Check every API in `.godot/engine_docs/doc/classes/<Class>.xml` first. One small test per capability,
-   each judged from the saved viewport image or from `RenderingServer.get_rendering_info`:
-   MSAA 2x/4x/8x, FXAA, SMAA (if the enum exists), TAA (count blended pixels on a slanted edge against "off");
-   directional shadow (ground pixel in shadow darker than lit; control with shadow off); glow on/off with an
-   emissive object (halo near it, far pixels unchanged = under control); SSAO on/off (is `high` really the same
-   work on Compatibility?); MultiMesh (instances drawn, draw calls); `visibility_range_end` (object inside and
-   outside the range); mesh LOD (`ArrayMesh.add_surface_from_arrays` with a `lods` dictionary; primitives in
-   frame near against far); occlusion culling (`OccluderInstance3D` with `BoxOccluder3D`,
-   `Viewport.use_occlusion_culling`; objects in frame with and without); custom spatial shader with a banded
-   `light()` function (few distinct shades against many); emissive unlit sign in a dark scene; `GPUParticles3D`
-   and `CPUParticles3D` (pixels drawn); `scaling_3d_scale` 0.5/1.0/2.0 and the scaling modes. Baked lightmaps:
-   state honestly whether a bake can be started from a script; if not, mark it unverified for all four.
-   Mark each claim verified (run, capture or API reference) or unverified. Nothing proves more than it shows.
-7. `docs/RENDERER_DECISION.md` (all parts listed in the task; conclusions limited to the greybox corridor on
-   the reference PC with the editor binary; no claim that the game meets a target); append `TD-026` (or the
-   next free number) to `docs/TECHNICAL_PLAN.md` after `TD-025` (append only; it confirms or supersedes TD-016
-   and links `docs/RENDERER_DECISION.md`); if `project.godot` changes, name the exact key in backticks in that
-   entry (TD-024) and update `tests/project/`; add the row to the `Phase 00 task log` of
-   `docs/DEVELOPMENT_STATUS.md`.
-8. Closing: `git diff HEAD -- project.godot` (logged), `git diff HEAD --stat -- docs/TECHNICAL_PLAN.md`
-   (additions only), `tools/dev/import`, `tools/dev/run_tests`, finish `COMMANDS.md` (remove the end marker),
-   check that no file holds a user name, profile path, machine name, e-mail address or environment variable.
+1. **Done in session 2:** `COMMANDS.md` sections 4 to 8.1. Still to add there, in place of the end marker
+   `LOG-CONTINUES-HERE`: section 9 capability probe (the four commands with their output, what the contact
+   sheets show, and the note that `tools/dev/godot --help` lists no option that bakes lightmaps: quote no line
+   of that output that holds a path), section 10 closing checks. Start with item 2.
+2. **Capability probe `EV/capability_probe.gd`** (`extends SceneTree`, typed, explicit types, no `:=`): not
+   written yet. Design, all APIs already checked against `.godot/engine_docs/doc/classes/*.xml`:
+   - run rendered once per candidate, 1280x720 window, with a user argument `--name=<candidate>`; it writes
+     `EV/probe/<candidate>.json` and one contact sheet `EV/probe/<candidate>.png` (tiles of 320x180) and prints
+     one line `CAP <test> verdict=<works|no_effect|inconclusive> <numbers>` per test. Commands:
+     `tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_d3d12`,
+     the same with `--rendering-method mobile` and `--name=mobile_d3d12`,
+     `tools/dev/godot --rendering-driver vulkan -s res://.../capability_probe.gd --resolution 1280x720 -- --name=forward_plus_vulkan`,
+     `tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility -s res://.../capability_probe.gd --resolution 1280x720 -- --name=compatibility_opengl`;
+   - a `Logger` subclass registered with `OS.add_logger` collects the engine warnings and errors of each test
+     (signature as in `tests/harness/engine_error_capture.gd`);
+   - every test uses the root viewport, builds its nodes under one holder node, waits some frames, awaits
+     `RenderingServer.frame_post_draw`, reads `root.get_texture().get_image()` (convert to RGBA8), judges
+     pixels, frees the holder. World points are mapped to pixels with
+     `camera.unproject_position(p) / root.get_visible_rect().size * image size`. Each test has a control so
+     that a broken set-up reads as `inconclusive`, not as a missing capability;
+   - tests: slanted white quad on black for anti-aliasing (off, `msaa_3d` 2x/4x/8x, FXAA, SMAA = value 2,
+     `use_taa`; count blended pixels and distinct grey levels); directional shadow off / orthogonal / four
+     splits (ground point under a box against a lit point); glow off/on with an emitter of energy 4 and a dim
+     one of 0.5 (halo beside the bright one, far corner unchanged, `glow_intensity` 0.3 against 1.0,
+     `glow_hdr_threshold` 6.0 switches it off); MultiMesh 10x10 with `use_colors` (100 centre pixels, draw
+     calls); `visibility_range_begin/end` (two hidden, two visible) and `VISIBILITY_RANGE_FADE_SELF` with a
+     margin (any box partly opaque?); mesh LOD (`ArrayMesh.add_surface_from_arrays(..., [], {0.25: indices})`,
+     `root.mesh_lod_threshold = 8`, primitives near against far, control without LOD); occlusion culling
+     (`OccluderInstance3D` + `BoxOccluder3D`, `root.use_occlusion_culling`, objects in frame 61 against 1);
+     lightmap **display** (quad with UV2, `LightmapGI` + `LightmapGIData` with a hand-made one-layer
+     `Texture2DArray`, ambient black, no light: half red, half green; control without it is black); spatial
+     shader with a banded `light()` function against a standard sphere (distinct levels); emissive sign with
+     `emission_texture` and `EMISSION_OP_MULTIPLY` in a dark scene beside an unlit box that must stay black;
+     `GPUParticles3D` and `CPUParticles3D` with `preprocess` (white pixels left and right); `scaling_3d_scale`
+     0.5 / 2.0 bilinear, FSR 1 (mode 1), FSR 2 (mode 2), nearest (mode 5) against the 1.0 image; informational:
+     SSAO on/off (floor point beside a box against an open one, ambient light only) and depth fog on/off;
+   - the bake of a lightmap: state `ClassDB.class_has_method("LightmapGI", "bake")` and mark it unverified.
+   Log the four commands with their output in `COMMANDS.md`, open the four contact sheets.
+3. **`docs/RENDERER_DECISION.md`**: candidates and exact commands; reference PC and engine build (from a
+   result file: i7-8700K, 12 logical cores, 34,289,475,584 bytes RAM, Windows 10.0.19045, RTX 3080 Ti, driver
+   32.0.16.2147, Godot 4.8-stable (steam), debug editor build, display 2560x1440 at 165.08 Hz); the tables of
+   `decision_tables.md` pasted verbatim; cold-run observations; the two slower warm runs
+   (`forward_plus_d3d12_b_heavy_warm2`, `mobile_d3d12_b_heavy_warm1`) named as kept; the capability comparison
+   (each claim verified with its evidence or unverified); the capture-wrapper constraint (TD-017 item 9); the
+   protocol step by step with the numbers (items 1 to 11); decision, justification, consequences; conditions
+   for the Phase 01 repeat; the supplementary condition D and the profile as labelled diagnostics; limits (no
+   claim that the game meets a target; greybox corridor, reference PC, editor binary).
+4. Append `### TD-026` (check that 026 is the next free number) to `docs/TECHNICAL_PLAN.md` directly after
+   TD-025 and before `## 3.`: it confirms TD-016 (or supersedes it) and links `docs/RENDERER_DECISION.md`;
+   TD-016 only gains the note the register rules allow if needed. Add the row to the `Phase 00 task log` of
+   `docs/DEVELOPMENT_STATUS.md`. If the procedure changed, note it in `docs/BENCHMARKING.md` (so far nothing
+   changed; a remark that `BenchResult.headline` of a result read from JSON prints `0.0` for the two hitch
+   counts may be added to section 11 as a limit, without touching the code).
+5. Closing: `check_runs.gd` again (document check), `git diff HEAD -- project.godot` (logged, expected empty),
+   `git diff HEAD --stat -- docs/TECHNICAL_PLAN.md` (additions only), `tools/dev/import`, `tools/dev/run_tests`,
+   finish `COMMANDS.md`, check that no written file holds a user name, a profile path, a machine name, an
+   e-mail address or an environment variable, `git status`.
 
 ## Notes for whoever continues
 - Read only what is needed: this handover, the task prompt, TD-017 and TD-025 in `docs/TECHNICAL_PLAN.md`
-  (search for `### TD-017`), `docs/BENCHMARKING.md` sections 3.3, 5.5 and 6.2. A result file is about 9 KB;
-  `preflight/serial_1.json` shows every path.
+  (search for `### TD-017`), `EV/decision_tables.md`. Do not read the result files one by one.
 - Observations to report: in every candidate the corridor is CPU-bound at render scale 1.0 (render GPU ms is
   0.36 to 0.86 beside frame times of 1.1 to 2.3 ms); draw calls differ by method for the same composition
   (Forward+ 308/361, Mobile 593/957, Compatibility 683/1084 in A/B); warm runs still count pipeline
-  compilations during the warm-up (37 in the preflight run); two warm runs were slower than their neighbours
-  (`forward_plus_d3d12_b_heavy_warm2`, `mobile_d3d12_b_heavy_warm1`) with nothing printed: kept, noted in the
-  log.
-- Window focus was `true` at start and end in the preflight run; the script should report it for all runs.
+  compilations during the warm-up (37 on Forward+, 29 on Mobile, 0 reported on Compatibility); no run had a
+  hitch over 33 ms, an unfocused window or a compilation inside the measurement; `context.render_3d_size` is
+  3840x2160 in condition C; video memory in C: 1112 MiB Forward+ D3D12, 626 MiB Mobile, 1096 MiB Vulkan,
+  351 MiB Compatibility.
+- The engine reference of `.godot/engine_docs` holds signatures only (descriptions are empty): it can show that
+  an API exists, never that a renderer supports it.

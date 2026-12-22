@@ -2438,8 +2438,8 @@
       "review_of": "00-technical-plan",
       "root": "00-technical-plan",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 2,
+      "status": "RUNNING",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2473,6 +2473,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-00-technical-plan.md and development/autonomy/evidence/REV-00-technical-plan/REVIEW.md (do not re-read the pack or the three documents i"
+        },
+        {
+          "at": "2026-12-22T09:11:30Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:00-technical-plan",
@@ -2489,7 +2495,7 @@
       ],
       "id": "REV-00-technical-plan",
       "phase": "00",
-      "under_review_sha": "d72f2bc81cb2ae13f6dfcaa68b9ecc5dd41d4461",
+      "under_review_sha": "dfe532c5b060f8a87076c2a1fd2662dc429c42d9",
       "under_review_tree": "38ccc661198a90abcd94f42a49117209cbd3c537",
       "last_result": {
         "status": "partial",

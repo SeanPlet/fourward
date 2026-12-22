@@ -1820,7 +1820,7 @@
       "root": "00-technical-plan",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-22T07:47:52Z",
@@ -1860,6 +1860,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T08:10:53Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/00-technical-plan.md, block \"FINAL STATE OF SESSION 2\". Then (1) add this task's row to the \"Phase 00 task log\" table of docs/DEVELOPMENT_STATUS.md a"
+        },
+        {
+          "at": "2026-12-22T08:10:54Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -1869,10 +1881,17 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+        "development/autonomy/evidence/00-technical-plan/api_checks.md",
+        "development/autonomy/evidence/00-technical-plan/api_names_probe.gd",
+        "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt",
+        "development/autonomy/evidence/00-technical-plan/interface_probe.gd",
+        "development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt",
         "development/autonomy/evidence/00-technical-plan/plan_probe.gd",
         "development/autonomy/evidence/00-technical-plan/settings_order_probe.godot",
         "development/autonomy/evidence/00-technical-plan/untyped_fixture.gd",
         "development/autonomy/handovers/00-technical-plan.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
         "docs/TECHNICAL_PLAN.md"
       ],
       "id": "00-technical-plan",
@@ -1880,85 +1899,93 @@
       "lineage_started_at": "2026-12-19T00:45:57Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 stopped at the supervisor's 85 % context limit. Done: the complete textual pack, plan, audit, reference map, art plan and DECISIONS.md were read; docs/TECHNICAL_PLAN.md is written in full (register rules, assumptions A-001 to A-032, decisions TD-001 to TD-020 covering every required decision including the renderer selection protocol TD-017, per-phase approach mapped to the quoted 05 gates, test strategy, risks TR-01 to TR-16, external prerequisites). A real evidence probe ran on the pinned engine (exit 0) and fixed the facts that later Phase 00 tasks apply: warning levels are 0 Ignore / 1 Warn / 2 Error; new_script.gd triggers only unused_parameter out of 50 warning-level settings; all six earlier evidence scripts compile with untyped_declaration as an error; the engine writes the new keys as a [debug] section between [application] and [display] and as window/size/viewport_width, viewport_height before window/stretch/mode. COMMANDS.md holds the real outputs so far. NOT done: docs/ARCHITECTURE.md, docs/DEVELOPMENT_ROADMAP.md, evidence api_checks.md (an expected evidence path), the task-log row in docs/DEVELOPMENT_STATUS.md, tools/dev/godot --help for the command-line flags, and the closing checks (import, run_tests, final git status). The handover lists the exact state, every verified API name with its engine-docs file, the engine names used by the technical plan, and the ordered next actions with the required section numbers of the two missing documents.",
+        "summary": "Session 2 stopped at the supervisor's wrap-up message (79 % context) with the task nearly finished. Written this session: docs/ARCHITECTURE.md (directory layout, four layers, all 21 systems of MASTER section 15 with layer, folder, boundary and phase, dependency rules R1 to R12, twelve proposed typed interfaces labelled \"proposed, implemented from Phase 01\", implementing phase of each module; every module stated as not implemented), docs/DEVELOPMENT_ROADMAP.md (phases 00 to 10 with the deliverables and gates quoted from 05, Phase 00 tasks and state, the 16 living documents with owning phase, external prerequisites and what continues without each, future backlog only as \"deferred, needs separate owner authorisation\"), evidence api_checks.md and COMMANDS.md sections 6 to 8. Two new evidence probes ran with exit 0: interface_probe.gd compiled the twelve interface blocks of the architecture document on the pinned engine, also with untyped_declaration at error level (INTERFACE_PROBE_OK); api_names_probe.gd listed all 807 backticked tokens of the three documents and found no unknown setting-like token and no missing Class.member (API_NAMES_PROBE_OK). docs/TECHNICAL_PLAN.md (session 1: A-001 to A-032, TD-001 to TD-020, phase approach, test strategy, risks, prerequisites) was re-read in full and left unchanged. NOT done yet: the task-log row in docs/DEVELOPMENT_STATUS.md, the closing checks (tools/dev/import, tools/dev/run_tests, git status --short) with COMMANDS.md section 9, and the final self-check. No game code and no project.godot change were made.",
         "tests": [
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/plan_probe.gd",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd",
             "result": "pass",
-            "evidence": "Exit 0, last line PLAN_PROBE_OK. Key lines: 'HINT debug/gdscript/warnings/untyped_declaration type=2 hint=2 hint_string=Ignore,Warn,Error value=0'; 'CONTROL untyped_source compiles_at_level_0=true level_1=true level_2=false'; 'NEW_SCRIPT compiles_with_project_levels=true fails_when_this_warning_is_an_error=[\"unused_parameter\"]'; six 'OLD_SCRIPT ... compiles_with_untyped_error=true' lines; 'SAVE_CUSTOM error=0'. The one 'SCRIPT ERROR: Parse Error' block in the output is the intended control case. Full output in development/autonomy/evidence/00-technical-plan/COMMANDS.md section 4."
+            "evidence": "Exit 0. BLOCKS found=12; COMPILE project_untyped_level=0 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true; CONTROL untyped_member_added compiles_with_untyped_declaration_2=false; INTERFACE_PROBE_OK. Full output in COMMANDS.md section 8.1."
           },
           {
-            "command": "git status --short --untracked-files=all",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/api_names_probe.gd",
             "result": "pass",
-            "evidence": "Only the supervisor's three ledgers are modified; new files are docs/TECHNICAL_PLAN.md, the handover and files in the task's evidence folder (COMMANDS.md section 5)."
+            "evidence": "Exit 0. backticked_tokens=807; SETTING_LIKE_UNKNOWN count=0; ENGINE_CLASS_NAMES count=33; API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0. Full output in api_names_probe_output.txt; summary in COMMANDS.md section 8.2."
+          },
+          {
+            "command": "tools/dev/godot --help",
+            "result": "pass",
+            "evidence": "Exit 0. Excerpt in COMMANDS.md section 7 (the Usage line is left out because it prints a user-profile path)."
           },
           {
             "command": "tools/dev/import",
             "result": "not_run",
-            "evidence": "Not run in session 1 (stopped at the context limit). No file outside docs/ and development/ was added; both folders carry .gdignore."
+            "evidence": "Closing check; not run before the supervisor's wrap-up message."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run in session 1; tests/run_all.gd does not exist yet."
+            "evidence": "Closing check; not run before the supervisor's wrap-up message. tests/run_all.gd does not exist yet."
           },
           {
-            "command": "tools/dev/godot --help",
+            "command": "git status --short",
             "result": "not_run",
-            "evidence": "Still needed to evidence the command-line flags named in the documents (api_checks.md)."
+            "evidence": "Run at the start of the session only (COMMANDS.md section 6); the closing run is still owed."
           }
         ],
         "self_check": [
           {
-            "criterion": "AC1: TECHNICAL_PLAN.md has assumptions register, decision register, per-phase approach mapped to 05 gates, test strategy, risk register, external prerequisites",
+            "criterion": "docs/TECHNICAL_PLAN.md contains the assumptions register, decision register, phase approach mapped to the 05 gates, test strategy, risk register and external prerequisites",
             "status": "pass",
-            "evidence": "docs/TECHNICAL_PLAN.md sections 1 to 6: A-001 to A-032 each marked verified, inherited or unverified with evidence; TD-001 to TD-020 each with context, decision, alternatives, consequences, status, links."
+            "evidence": "Written in session 1 and re-read in full this session: sections 1 (A-001 to A-032, each verified with evidence, inherited or unverified), 2 (TD-001 to TD-020 with context, decision, alternatives, consequences, status, links), 3, 4, 5 (TR-01 to TR-16), 6."
           },
           {
-            "criterion": "AC2: decision register covers every decision listed in the task description",
+            "criterion": "The decision register covers every decision listed in the task description",
             "status": "pass",
-            "evidence": "TD-001 separation; TD-002 tick rate (proposed 60) and ids; TD-003 seeded randomness; TD-004 movement, collision, role of Jolt; TD-005 track-local coordinates; TD-006 networking seam and Steam status; TD-007 tunables; TD-008 autoloads; TD-009 theme; TD-010 base resolution; TD-011 performance architecture; TD-012 typed GDScript with exact setting names and the new_script.gd constraint; TD-013 tests; TD-014 debug and capture; TD-015 reference hardware; TD-016 renderer entry."
+            "evidence": "TD-001 separation; TD-002 and TD-003 fixed tick, proposed 60 ticks per second, seeded randomness; TD-004 movement, collision and Jolt; TD-005 track-local coordinates; TD-006 networking seam with Steam status BLOCKED; TD-007 tunables; TD-008 autoload policy; TD-009 and TD-010 theme and 1920x1080 base; TD-011 performance architecture; TD-012 typed GDScript with exact setting names and the new_script.gd constraint; TD-013 tests; TD-014 debug and capture; TD-015 reference hardware; TD-016 renderer entry."
           },
           {
-            "criterion": "AC3: renderer selection protocol recorded with incumbent, materiality against 8.33 ms, conditions, cannot-start rule, applied unchanged by 00-renderer-selection",
+            "criterion": "The renderer selection protocol is a decision with incumbent, materiality rule against 8.33 ms, conditions, cannot-start rule and the statement that task 00-renderer-selection applies it unchanged",
             "status": "pass",
-            "evidence": "TD-017 items 1 to 11."
+            "evidence": "TD-017 items 1 to 11: incumbent Forward+ on D3D12; material = at least 0.83 ms (10 % of 8.33 ms) between warm-run p99 medians with non-overlapping ranges; conditions A, B, C; item 4 ineligibility after one retry; opening sentence \"Task 00-renderer-selection applies it unchanged\"."
           },
           {
-            "criterion": "AC4: ARCHITECTURE.md defines layout, module boundaries, layer rules, proposed interfaces, implementing phases",
-            "status": "fail",
-            "evidence": "Not written yet (session stopped at the context limit)."
+            "criterion": "docs/ARCHITECTURE.md defines layout, module boundaries for the MASTER 15 systems, layer rules, proposed typed interfaces and implementing phases; nothing unimplemented described as implemented",
+            "status": "pass",
+            "evidence": "Sections 1 to 5 written; section 2.2 has all 21 names of MASTER 15; section 4 is headed \"proposed, implemented from Phase 01\" and its twelve blocks compile (INTERFACE_PROBE_OK); every row of sections 2 and 5 says not implemented."
           },
           {
-            "criterion": "AC5: DEVELOPMENT_ROADMAP.md lists phases, 16 living documents, external prerequisites, no backlog item as planned work",
-            "status": "fail",
-            "evidence": "Not written yet."
+            "criterion": "docs/DEVELOPMENT_ROADMAP.md lists phases 00 to 10 consistent with 05, assigns the 16 living documents, lists external prerequisites, presents no backlog item as planned work",
+            "status": "pass",
+            "evidence": "Section 1 quotes the deliverable and gate cells of 05; section 3 has 16 rows; section 4 has the six required prerequisites plus three more; section 5 names no backlog item."
           },
           {
-            "criterion": "AC6: every engine API named appears in api_checks.md; no Steam API described",
-            "status": "fail",
-            "evidence": "api_checks.md not written yet. The names were checked with Grep/Glob against .godot/engine_docs and are listed with their files in the handover; the command-line flags still need the --help output. No Steam API is described in TECHNICAL_PLAN.md."
+            "criterion": "Every engine name in the three documents appears in api_checks.md with its source; no Steam API described",
+            "status": "pass",
+            "evidence": "api_checks.md sections 1 to 7, built from the lists of api_names_probe.gd (missing_members=0, setting_like_unknown=0) and from the compiled code blocks; section 7 states that no Steam API is named."
           },
           {
-            "criterion": "AC7: documents agree with the audit, plan section 7 and the pack; no pack value, rule or scope changed",
+            "criterion": "The documents agree with the audit, with plan section 7 and with the pack; no value, rule or scope changed",
             "status": "unverified",
-            "evidence": "TECHNICAL_PLAN.md was written against those sources and changes no pack value; it follows D-022 and D-025 where they supersede the audit. A final cross-check across all three documents is only possible once the other two exist."
+            "evidence": "Checked while writing against the pack sections, the audit and the plan read this session, but the final cross-document consistency pass was not made before the wrap-up."
           },
           {
-            "criterion": "AC8: only in-scope files changed; tools/dev/import exits 0; DEVELOPMENT_STATUS.md has this task's row",
+            "criterion": "Only scope files changed (git status --short logged); tools/dev/import exits 0; docs/DEVELOPMENT_STATUS.md has this task's row",
             "status": "fail",
-            "evidence": "git status shows only in-scope, handover and evidence files plus the supervisor's ledgers. Import was not run and the status row is not added yet."
+            "evidence": "Not done yet: the status row is not added and the closing checks were not run. Only files in the task's scope, handover and evidence folder were written this session."
           }
         ],
-        "next_action": "Fresh session: read development/autonomy/handovers/00-technical-plan.md and docs/TECHNICAL_PLAN.md (do not re-read the pack). Then, in order: (1) run tools/dev/godot --help once and write evidence api_checks.md from the verified lists in the handover; (2) write docs/ARCHITECTURE.md with sections 1 layout, 2 module boundaries for every MASTER section 15 system, 3 layer rules, 4 proposed typed interfaces labelled 'proposed, implemented from Phase 01', 5 implementing phase per module; (3) write docs/DEVELOPMENT_ROADMAP.md (phases and gates as in 05, the 16 living documents with owning phase, section 4 external prerequisites and what continues without them, backlog only as deferred); (4) add the task-log row to docs/DEVELOPMENT_STATUS.md; (5) run tools/dev/import, tools/dev/run_tests and git status --short and replace section 9 of COMMANDS.md with the real outputs; (6) self-check the eight acceptance criteria and return the structured output.",
-        "commit_message": "docs(plan): add technical plan with assumption and decision registers",
+        "next_action": "Fresh session: read development/autonomy/handovers/00-technical-plan.md, block \"FINAL STATE OF SESSION 2\". Then (1) add this task's row to the \"Phase 00 task log\" table of docs/DEVELOPMENT_STATUS.md after the 00-visual-reference-map row, and update its \"Last updated\" line and the Phase 00 summary cell; (2) run tools/dev/import, tools/dev/run_tests and git status --short, replace COMMANDS.md section 9 with the real outputs and remove the \"not complete yet\" sentence from its first paragraph; (3) self-check the eight acceptance criteria against the files (re-run api_names_probe.gd if a document is edited) and return status complete.",
+        "commit_message": "docs(plan): add technical plan, architecture overview and roadmap",
         "evidence": [
-          "development/autonomy/evidence/00-technical-plan/COMMANDS.md (sections 1 to 5 with real output; section 9 closing checks is a stub)",
+          "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+          "development/autonomy/evidence/00-technical-plan/api_checks.md",
+          "development/autonomy/evidence/00-technical-plan/interface_probe.gd",
+          "development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt",
+          "development/autonomy/evidence/00-technical-plan/api_names_probe.gd",
+          "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt",
           "development/autonomy/evidence/00-technical-plan/plan_probe.gd",
-          "development/autonomy/evidence/00-technical-plan/untyped_fixture.gd",
-          "development/autonomy/evidence/00-technical-plan/settings_order_probe.godot (written by the probe with ProjectSettings.save_custom; project.godot untouched)",
-          "development/autonomy/handovers/00-technical-plan.md",
-          "MISSING: development/autonomy/evidence/00-technical-plan/api_checks.md (expected evidence path, not written yet)"
+          "development/autonomy/evidence/00-technical-plan/settings_order_probe.godot",
+          "development/autonomy/handovers/00-technical-plan.md"
         ],
         "blocker": null,
         "verdict": null,

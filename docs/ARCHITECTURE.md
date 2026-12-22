@@ -163,7 +163,7 @@ module grows over several phases (section 5 has the detail).
 | SkillActionValidator | S, `scripts/flow` | The outcome of every `SkillOpportunity`, from ticks and swept geometry: last safe initiation, payment only after clearance or landing, one reward per stable id, a logged reason for each grant and each rejection | Trust a client that reports a perfect action (01) | 02, 03 |
 | AbilityController | S, `scripts/upgrades` | The single manual slot: activation request, cooldown, duration, charges; host-validated outcomes of attacks and traps | Let a client create a hazard (02) | 06 |
 | UpgradeManager / ModifierSystem / OfferGenerator | S, `scripts/upgrades`; data in `resources/upgrades` | The cards each racer owns; derived stats recomputed from the baseline plus the validated card set; composable effect resources with priority and caps; seeded offers with rarity weights and re-normalisation; validated, idempotent draft confirmation | Change stats by repeated mutation; branch on card names; remove a safeguard of 01 | 06 |
-| AIController | S, `scripts/ai` | The `InputFrame` of an AI racer for each tick, planned on the simulation and the route graph with a reaction delay; difficulty changes decision quality and reaction delay only; evaluation of draft offers; takeover of a disconnected racer | Teleport, exceed the speed cap or be invulnerable (04) | 04, 07 |
+| AIController | S, `scripts/ai` | The `InputFrame` of an AI racer for each tick, planned on the simulation and the route graph with a reaction delay; difficulty changes decision quality and reaction delay only; evaluation of draft offers; takeover of a disconnected racer | Teleport, exceed the speed cap or be invulnerable (MASTER 12; 04) | 04, 07 |
 | RaceEventBus | S, `scripts/race` | Hands each confirmed `RaceEvent` to its subscribers exactly once and in id order; drops a repeated id | Carry a predicted or unconfirmed fact to the commentary | 01, 05 |
 | BroadcastDirector | P, `scripts/broadcast` | Consumes confirmed events locally and chooses the presentation reaction: callouts, broadcast graphics, intro and result sequences; offers candidates to the scheduler | Change gameplay; announce from a predicted rank (07) | 09 |
 | CommentaryScheduler | P, `scripts/broadcast` | `CommentaryRule` data (conditions, priority, speaker, variants, caption key, maximum age, cooldown); one line at a time; a bounded priority queue; expiry of stale events; captions first, with the missing-audio fallback; reset at phase changes | Let voice availability or selection change gameplay (07) | 09 |
@@ -499,7 +499,10 @@ func restore(snapshot_bytes: PackedByteArray) -> Error
 func state_hash() -> int
 ```
 
-### 4.7 Presentation side: driver and event bus
+### 4.7 The seam to the presentation: driver and event bus
+
+`SimulationDriver` is a node of the presentation layer (`scripts/app`). `RaceEventBus` is an object of the
+simulation layer (`scripts/race`) to which the presentation subscribes (sections 1.2 and 2.2).
 
 ```gdscript
 class_name SimulationDriver

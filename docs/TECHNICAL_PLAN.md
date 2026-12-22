@@ -1,8 +1,8 @@
 # Technical plan
 
-_Written by task `00-technical-plan` on 2026-12-19 at repository HEAD `3ab7e8a` (`dev/fourward-autonomy`), before
-any game code exists. It records the assumptions and decisions that later tasks apply. Nothing described here is
-implemented unless a row says so._
+_Written by task `00-technical-plan` between 2026-12-19 (repository HEAD `3ab7e8a`) and 2026-12-22 (HEAD `f5c0906`)
+on `dev/fourward-autonomy`, before any game code exists. It records the assumptions and decisions that later tasks
+apply. Nothing described here is implemented unless a row says so._
 
 Related documents: `docs/ARCHITECTURE.md` (layout, modules, layer rules, proposed interfaces),
 `docs/DEVELOPMENT_ROADMAP.md` (phases, living documents, external prerequisites), `docs/REPOSITORY_AUDIT.md`
@@ -57,13 +57,15 @@ Status: **verified** (with evidence), **inherited** (recorded by an earlier sess
 | A-023 | Simulation results are bit-identical on different machines | **unverified and not required** | TD-004: the host is authoritative and clients reconcile |
 | A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation |
 | A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002) |
-| A-026 | With a 1920x1080 base and the existing stretch settings, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot capture) |
+| A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture) |
 | A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019) |
 | A-028 | Scripted authoring can reach the approved quality for athletes, animation and card art | **unverified** | `docs/ART_ASSET_PLAN.md` section 1.6; judged on captures in phases 07 to 09 |
 | A-029 | A folder with `.gdignore` is left out of an exported build | **unverified** | First export (task `00-performance-baseline`); Phase 10 |
 | A-030 | The owner supplies no Steam binding, licensed font, music or voice recording during the mission | assumption for planning | KI-005, KI-008. The slice is planned as local-playtest-ready |
 | A-031 | An autoload can be used by name from every script of a `-s` run | **unverified** | Task `00-executable-baseline` records what it observes. TD-008 and TD-013 do not rely on it |
 | A-032 | The meaning of `gui/common/auto_focus_strategy=1` and the cost of `rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true` | **unverified** | KI-019: measured by tasks `00-renderer-selection` and `00-performance-baseline`; focus tested with the first menus |
+| A-033 | A class declared with `class_name` in a game folder can be used by name in a `-s` run (the test entry point) after the project has been imported | **unverified** | Task `00-executable-baseline` records what it observes (its definition asks for the `class_name` behaviour under `-s`). Fallback: suites load scripts by path. TD-013 and TD-018 name it |
+| A-034 | `OS.is_debug_build()` returns false in an exported release build | **unverified** (it returns true in the editor build: audit section 2) | The first task that runs an exported release build records it (TD-020). TD-014 relies on it for production builds only |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6).
@@ -128,7 +130,8 @@ Each entry has: context, decision, alternatives considered, consequences, status
   starting point and it doubles input and replay volume; it stays the alternative of item 7. 30 ticks per second:
   rejected, the 0.15 s and 0.16 s windows of 01 would be 4 to 5 ticks wide.
 - **Consequences.** A 75 s race is 4,500 ticks; the 110 s hard limit of 04 is 6,600. Snapshot and input rates are
-  whole divisors of the tick rate. Replays and tests are input scripts indexed by tick.
+  whole divisors of the tick rate. Tests, pinned reference runs and the re-simulation on a client are driven by
+  input scripts indexed by tick. This decision plans no replay feature for players.
 - **Status.** Structure decided; **the rate is proposed** until Phase 01 confirms it.
 - **Links.** 04 "Authority and replication"; 01 "Baseline movement"; MASTER 16; PROBE; API.
 
@@ -184,7 +187,7 @@ Each entry has: context, decision, alternatives considered, consequences, status
   of the presentation colliders of item 4.
 - **Status.** Decided; Phase 01 confirms item 6.
 - **Links.** 01 "Baseline movement", "Perfect actions"; 03 "Segment data and assembly", "Hazard readability";
-  04; 09 tier A; KI-013; audit risk A-9.
+  04; 09 tier A; KI-013; audit risk A-9; API (the 3D physics server has no step method that a script can call).
 
 ### TD-005 Track-local coordinates and progress along race stages
 
@@ -283,6 +286,9 @@ Each entry has: context, decision, alternatives considered, consequences, status
   adds no theme and no theme setting; the boot scene is an engineering placeholder.
 - **Alternatives.** Per-screen styling, or images of the references as panels: rejected by 08 section 3 and MASTER
   1B.
+- **Consequences.** The look changes in one place and reaches every screen; a font that the owner supplies later is
+  taken up there. One base layout is scaled, so every screen needs captures at 1280x720, 1920x1080 and an ultrawide
+  size (TR-14). A screen can be tested headless through its view model; how it looks is judged on captures only.
 - **Status.** Decided; implemented from Phase 01 (skeleton) to Phase 09 (final).
 - **Links.** 08 sections 3 and 5; 09; `docs/VISUAL_REFERENCE_MAP.md` section 6.1.
 
@@ -300,10 +306,12 @@ Each entry has: context, decision, alternatives considered, consequences, status
 - **Alternatives.** Keep 1152x648 and scale the theme: rejected, the measures of 08 (32 px margin, 8/16/24
   rhythm) are given at 1080p. Set `Window.content_scale_size` from a script: rejected, a scene started on its own
   by a capture command would not have it.
-- **Consequences.** Without a `--resolution` argument the window opens at 1920x1080. The benchmark conditions of
-  plan section 7.4 are unchanged: they request 1920x1080 explicitly and record the size reached. With stretch mode
-  `canvas_items` the 3D view renders at the window's real resolution. Window mode and resolution of the shipped
-  game are user settings of Phase 10.
+- **Consequences.** Expected, and checked by task `00-executable-baseline` (A-026): without a `--resolution`
+  argument the window opens at 1920x1080. The benchmark conditions of plan section 7.4 are unchanged: they request
+  1920x1080 explicitly and record the size reached. With stretch mode `canvas_items` the 3D view is rendered at the
+  size of the window, not of the base (plan sections 2.1 and 2.4: a 1920x1080 window had a root viewport of
+  1920x1080 while its 2D base was 1152x648). Window mode and resolution of the shipped game are user settings of
+  Phase 10.
 - **Status.** Decided; applied by task `00-executable-baseline`; A-026 is checked there.
 - **Links.** 08 section 3; KI-015; audit section 5 and risk A-8; PROBE block `SETTINGS_ORDER`; API.
 
@@ -331,6 +339,11 @@ Each entry has: context, decision, alternatives considered, consequences, status
   6. Effects are capped and pooled; decorative trains, crowds and drones are local animation without simulation.
 - **Alternatives.** A streamed open city, live crowd agents, real-time global illumination as a baseline:
   excluded by 09.
+- **Consequences.** Every segment scene and asset carries its tier from the first greybox on, so a benchmark can
+  compare the layers one by one (09 gate process step 2). Course data and visuals have separate lifetimes: a client
+  may show less than the host simulates, and nothing that a racer still needs is unloaded on the host (09). Content
+  is added in batches with a benchmark after each one; a batch that breaches a budget is fixed before the next, or
+  the performance gate is recorded as blocked. Profiles and numbers stay provisional until they are measured.
 - **Status.** Decided as architecture; numbers pending tasks `00-benchmark-harness` to `00-performance-baseline`
   and Phase 01.
 - **Links.** 09; 03 "Mandatory scenery strategy"; 08 "Performance-compatible art contract";
@@ -338,10 +351,11 @@ Each entry has: context, decision, alternatives considered, consequences, status
 
 ### TD-012 Typed GDScript enforcement (addition to `project.godot`)
 
-- **Context.** MASTER 2 and `CLAUDE.md`: "Prefer typed GDScript". The supervisor fails a task on `SCRIPT ERROR:`
-  or `Parse Error:` output. `new_script.gd` must stay byte-identical and has an unused `delta` parameter (plan
-  section 7.2). Warning levels are 0 = Ignore, 1 = Warn, 2 = Error (A-013); warnings at level 1 are not shown in
-  an unattended run, so only level 2 enforces anything.
+- **Context.** MASTER 2: "Prefer typed GDScript"; `CLAUDE.md`: "Typed GDScript, small focused scripts". The
+  supervisor fails a task on `SCRIPT ERROR:` or `Parse Error:` output. `new_script.gd` must stay byte-identical and
+  has an unused `delta` parameter (plan section 7.2). Warning levels are 0 = Ignore, 1 = Warn, 2 = Error (A-013). A
+  warning at level 1 printed nothing in the headless run of the PROBE (its complete output has no warning line for
+  the level-1 compile), so only level 2 enforces anything in an unattended run.
 - **Decision.**
   1. One key is **added** to `project.godot` by task `00-executable-baseline`:
      `debug/gdscript/warnings/untyped_declaration=2`. In the file it is a new section `[debug]` with the line
@@ -354,7 +368,9 @@ Each entry has: context, decision, alternatives considered, consequences, status
      later needs a new entry that repeats the probe for `new_script.gd`.
   3. `debug/gdscript/warnings/directory_rules` keeps its default `{ "res://addons": 0 }`. No rule is needed for
      `res://development`: the earlier evidence scripts compile under the raised level (A-016). New evidence
-     scripts are typed as well.
+     scripts are typed as well. The one deliberate exception is `untyped_fixture.gd` in this task's evidence
+     folder: it is the untyped control of the PROBE, lies in a folder that the engine does not import, and is
+     loaded by nothing else.
   4. Convention on top of the setting: every variable, parameter and return value has a declared or inferred
      static type; `Variant` is written explicitly where a value is dynamic; `@warning_ignore` for
      `untyped_declaration` is not used in game or test code. A hygiene suite (TD-013) loads every script of the
@@ -383,6 +399,11 @@ Each entry has: context, decision, alternatives considered, consequences, status
   budget and long sweeps run only behind an argument, with their output stored as evidence.
 - **Alternatives.** A third-party framework: not obtainable. Tests that drive the real scene through frames only:
   rejected (slow under A-010 and not reproducible).
+- **Consequences.** Every rule must be reachable without a scene, which TD-001 provides; a rule that can be tested
+  only through a running scene is treated as a design defect. Suites refer to game classes by `class_name`; whether
+  those names resolve in a `-s` run is A-033, and loading a script by path is the fallback. Each task adds the
+  suites of its code, and the duration of the default run is watched against the supervisor's limit. What only a
+  rendered run can show (layout, look, motion, frame time) is never claimed from a test.
 - **Status.** Decided; harness by task `00-executable-baseline`; suites grow with every phase.
 - **Links.** Plan sections 3 and 7.1; `docs/TESTING_GUIDE.md` (written by task `00-executable-baseline`).
 
@@ -407,6 +428,11 @@ Each entry has: context, decision, alternatives considered, consequences, status
      metric definitions.
 - **Alternatives.** Debug code mixed into game scripts behind flags: rejected, it cannot be excluded from a
   production build.
+- **Consequences.** A production build never loads the debug module, provided that `OS.is_debug_build()` is false
+  in an exported release build (A-034); because nothing refers to the module statically, its files can also be left
+  out of an export, which Phase 10 settles. Every state that a capture or a debug action needs must be reachable
+  through a scripted fixture or a host request, which also makes it testable. A capture needs a rendered run and
+  therefore an unlocked desktop (A-011, TR-16).
 - **Status.** Decided; boot arguments in task `00-executable-baseline`; debug module from Phase 01; capture
   fixtures from Phase 01.
 - **Links.** MASTER 15; 04 "Tests and developer tooling"; 07 (debug timeline); API.
@@ -430,6 +456,10 @@ Each entry has: context, decision, alternatives considered, consequences, status
   - a run of the Low preset or of render scale 2.0 on this PC is a labelled proxy, never a lower-spec result.
 - **Alternatives.** Treat this PC as "representative": rejected, it is not. Wait for other hardware: rejected,
   it would stop every performance gate.
+- **Consequences.** Every result names the hardware, the build type and the preset it was measured with. Because
+  this GPU hides GPU-side cost, budgets are derived with a stated reserve and checked under the render-scale proxy
+  (TR-09; plan section 7.6). The lower-spec criterion of the gates stays external and unverified (KI-003), and the
+  report of each performance gate repeats these limits.
 - **Status.** Decided for the reference PC; the midrange and lower-spec agreement is **open** (KI-003, KI-004).
 - **Links.** 09 "Frame-time goals"; D-025; plan section 2.3 and risk R3; audit recommendation O-10.
 
@@ -441,6 +471,10 @@ Each entry has: context, decision, alternatives considered, consequences, status
   `00-renderer-selection`. No rendering setting of `project.godot` changes before that task; it changes afterwards
   only if TD-017 selects another candidate, through a new entry.
 - **Alternatives.** Choosing a renderer now, without a measurement: rejected by 09.
+- **Consequences.** Tasks `00-executable-baseline` and `00-benchmark-harness` are built and run on Forward+ on
+  D3D12, which is also what `tools/dev/capture` uses. The benchmark scene must still start under the other three
+  candidates by command-line override alone, so that TD-017 can be applied. If another candidate is selected later,
+  the preservation tests of `tests/project/` are changed in the same task to the decided values.
 - **Status.** Pending task `00-renderer-selection`.
 - **Links.** 09 "Godot rendering approach"; 05 phase 00; plan sections 4.6 and 7.5.
 
@@ -476,9 +510,12 @@ section leaves open.
      (a capability marked unverified blocks replacement). Otherwise the incumbent stays.
   7. **Several candidates qualify.** The one with the lowest warm-run median of p99 frame time in condition B is
      chosen; if two are within 0.83 ms there, the one on D3D12 is preferred, then the one using Forward+.
-  8. **The incumbent itself is ineligible.** Its failure is reported with the exact output. The eligible
-     candidates are then compared with each other by rules 5 and 7, in the order Forward+ on Vulkan, Mobile on
-     D3D12, Compatibility on OpenGL as the provisional reference, and the change needs its own `TD` entry.
+  8. **The incumbent itself is ineligible.** Its failure is reported with the exact output. Among the eligible
+     candidates on which every capability the approved look needs is shown by evidence to work, the first in the
+     order Forward+ on Vulkan, Mobile on D3D12, Compatibility on OpenGL takes the incumbent's place as the
+     provisional reference, and rules 5 to 7 are applied with it in that place. A change of the project
+     configuration that results needs its own `TD` entry. If there is no such candidate, nothing is selected: the
+     existing configuration stays and the comparison is reported as blocked.
   9. **Capture wrapper.** `tools/dev/capture` always uses D3D12. A selected candidate on another driver is
      acceptable only if task `00-renderer-selection` shows that captures can be made with
      `tools/dev/godot --rendering-driver <driver>`; the constraint is then reported as an owner recommendation
@@ -491,8 +528,14 @@ section leaves open.
 - **Alternatives.** A percentage threshold: rejected, sub-millisecond frame times make small absolute gaps look
   large. Mean frame time or FPS as the yardstick: rejected, 09 asks for pacing (percentiles, 1 % lows). Choosing
   by capability alone: rejected, 09 asks for a measured comparison.
+- **Consequences.** The comparison needs at least 48 valid runs (four configurations, three conditions, one cold
+  and three warm runs each). An advantage that is real but smaller than 0.83 ms does not change the renderer in
+  Phase 00; it is listed for the repeat in Phase 01 (item 10). A candidate that depends on a capability marked
+  unverified cannot be selected until evidence exists. The outcome is appended as a new entry that confirms or
+  supersedes TD-016.
 - **Status.** Decided.
-- **Links.** Plan sections 2.4, 7.4 and 7.5; 09; `TASK_DEFINITIONS.md` section 6; API.
+- **Links.** Plan sections 2.4, 7.4 and 7.5; 09; `development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md`
+  section 6; API.
 
 ### TD-018 Directory layout and code conventions
 
@@ -506,6 +549,10 @@ section leaves open.
   evidence folders extends `SceneTree`.
 - **Alternatives.** A top-level split into `sim` and `presentation`: rejected, it would abandon the names of
   MASTER 15; the layer is instead a property of each folder.
+- **Consequences.** Specification and code can be matched by name. Because the layer is a property of a folder,
+  the architecture suite works from the folder list of `docs/ARCHITECTURE.md` section 2.1 and changes when a folder
+  is added. Indentation and line length are enforced by no tool (audit risk A-16); reviews read them from the diff.
+  Sharing classes through `class_name` rests on A-033.
 - **Status.** Decided.
 - **Links.** MASTER 15; plan section 7.1; `docs/ARCHITECTURE.md` sections 1 and 3.
 
@@ -531,6 +578,10 @@ section leaves open.
   6. Every added asset gets its row in `docs/ASSET_LICENSES.md` in the same task, before first use.
 - **Alternatives.** Committing `.blend` sources: rejected (binary history, and the engine would try to import
   them). Sources under `tools/`: not allowed for task scopes.
+- **Consequences.** A model can be rebuilt from its script at any time, and a binary file changes only when its
+  script changes, which keeps the history small (KI-020). Work that needs hand editing in an interactive tool is
+  not possible in the mission (`docs/ART_ASSET_PLAN.md` section 1.6). `asset_sources/` must stay out of exported
+  builds (A-029). A file type without a binary rule in `.gitattributes` waits for the owner (audit O-1).
 - **Status.** Decided; first applied in Phase 01.
 - **Links.** `docs/ART_ASSET_PLAN.md` sections 1.1 to 1.4; `docs/ASSET_LICENSES.md` section 5; KI-014, KI-020; API.
 
@@ -547,6 +598,10 @@ section leaves open.
   (task `00-performance-baseline`). Until an exported benchmark has actually run, its status is reported as not
   yet measured, never as passed.
 - **Alternatives.** Editor-runtime numbers only: rejected by 09 once exports are possible.
+- **Consequences.** Every performance gate needs a working export preset and a benchmark scene that runs in an
+  exported build; both are first produced in Phase 00. Numbers of the editor runtime and of an exported build are
+  never mixed in one table. If an export or a run of an exported build fails, the output is logged and the
+  exported-build evidence of that gate is reported as blocked (TR-10).
 - **Status.** Decided; first applied by task `00-performance-baseline`.
 - **Links.** 09 gate process step 1; 13 section 3 (Performance); D-022; KI-001, KI-002.
 
@@ -627,7 +682,7 @@ Risks of the autonomous set-up and of Phase 00 are in plan section 8 and audit s
 None of these can be resolved by a worker. Each is reported as it is and never counted as done. What continues
 without each of them is in `docs/DEVELOPMENT_ROADMAP.md` section 4.
 
-| Item | Status on 2026-12-19 | Needed for | Reference |
+| Item | Status on 2026-12-22 | Needed for | Reference |
 |---|---|---|---|
 | Steam binding matching the pinned engine, application set-up and test accounts | BLOCKED: no binding installed | Steam adapter, friends and invite lobby, any "Steam-verified" label | KI-005; audit O-8 |
 | Export templates and a way to start an exported build | Reported installed and usable through `tools/dev/export` and `tools/dev/run_build` by D-022; not yet exercised by a worker (A-012) | Exported-build benchmarks of every gate; packaged build of Phase 10 | D-022; KI-001, KI-002 |

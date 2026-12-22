@@ -222,7 +222,7 @@ static func build_markdown(folder: String, entries: Array[Dictionary]) -> String
 		"",
 		"Folder: `%s`. Written by `scripts/benchmark/tools/index_results.gd`"
 				% BenchArgs.recorded_path(folder)
-				+ " (`docs/BENCHMARKING.md` section 9). Do not edit it by hand: run the tool again.",
+				+ " (`docs/BENCHMARKING.md` section 9). Do not edit it by hand: run the tool.",
 		"",
 		"Result files: %d. Valid rendering measurements: %d. Invalid: %d. Unreadable: %d."
 				% [entries.size(), counts["valid"], counts["invalid"], counts["unreadable"]],

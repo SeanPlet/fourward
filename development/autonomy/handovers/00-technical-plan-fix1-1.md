@@ -7,62 +7,74 @@ Change nothing else. Then re-run the builder's `interface_probe.gd` and `api_nam
 `COMMANDS.md` and `api_names_probe_output.txt`, add a row to the Phase 00 task log of
 `docs/DEVELOPMENT_STATUS.md`, and keep own evidence in `development/autonomy/evidence/00-technical-plan-fix1-1/`.
 
-## State in session 2 (2026-12-22, HEAD f5c0906): all document edits applied; verification NOT yet run
-Session 1 log and session 2 log: `development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md`.
+## State at the end of session 2 (2026-12-22, HEAD f5c0906): returned PARTIAL at the supervisor's request (75 % context)
+**Factually no work is open.** Both defects are fixed, every check passed after the last document edit, and all
+logs, the status row and this handover are written. The status is partial only because the supervisor asked for
+it at the context limit. A fresh session confirms the state with the short list below and returns complete.
 
-### Done
-- `docs/TECHNICAL_PLAN.md` section 3, evidence cells of rows 09 and 10 only (ISS-2, session 1). Checked in
-  session 2 against `docs/VISUAL_REFERENCE_MAP.md` section 3.3: C01 to C18 are Phase 09 or earlier, V01 is
-  "07 and 09", V02 is 09, C19 is 10.
-- `docs/ARCHITECTURE.md` (ISS-1), session 1: section 1.3 row of obstacles and pickups split (01; 04); the
-  `assets/...` first-phase cell.
-- `docs/ARCHITECTURE.md` (ISS-1), session 2, steps A to F of the session 1 design, all applied:
-  A. 1.3 `tests/<area>` first-phase cell. B. 2.2 intro: "Phase" repeats section 5. C. 2.2 cells of the two
-  two-system rows (`PlayerController: 01, 10; MovementComponent: 01, 03` and `Momentum: 01; FlowComponent: 02`).
-  D. 2.3 intro and cells: Camera `01, 03, 09`; Interface `01, 02, 05, 06, 09, 10`; Debug tools and Capture
-  fixtures `01 onward`; Benchmark harness `00, then every phase`. E. Section 5 intro paragraph "This table
-  decides the phases". F. Section 5 table: new column "Systems (sections 2.2 and 2.3)"; changed phase cells and
-  texts of Movement and collision, Race (+05), Application shell and driver, Interface (+05), FLOW and skills,
-  Networking and session (+07, +09 for LobbyManager).
-- Two small deviations from the session 1 texts: the E paragraph was reworded (same content); the Movement row
-  says "swept collision against obstacle proxies" so that section 5 names obstacles in Phase 01, as section 1.3
-  does for `scenes/obstacles` and `resources/obstacles`.
-- Deliberately unchanged: Environment stays `01, 08` in sections 2.3 and 5; sections 1.1, 1.2, 1.4, 3, 4 and 6;
-  `docs/DEVELOPMENT_ROADMAP.md`; row 07 of the technical plan (the map gives V01 to "07 and 09"; the repair is
-  limited to rows 09 and 10).
+### What is on disk
+- `docs/TECHNICAL_PLAN.md` section 3, evidence cells of rows 09 and 10 only (ISS-2): row 09 names C01 to C18
+  with V01 and V02, row 10 names C19.
+- `docs/ARCHITECTURE.md`, sections 1.3, 2.2, 2.3 and 5 only (ISS-1). Section 5 decides the phases: new intro
+  paragraph, new column "Systems (sections 2.2 and 2.3)", lists in brackets per system for five modules; phases
+  added: Race 05, Interface 05, Networking and session 07 and 09. Cells of 2.2 (two rows), 2.3 (five rows) and
+  1.3 (pickups row of its own with 04, `assets/...` cell, `tests/<area>` cell) set to section 5.
+- `docs/DEVELOPMENT_STATUS.md`: row `00-technical-plan-fix1-1` in the Phase 00 task log; "Last updated" line.
+- Builder's `development/autonomy/evidence/00-technical-plan/COMMANDS.md`: one sentence in the introduction,
+  notes in sections 8, 8.1 and 8.2, new section 12 (12.1 to 12.5).
+- `development/autonomy/evidence/00-technical-plan-fix1-1/`: `COMMANDS.md` (sections 1 and 2 session 1, 3 to 10
+  session 2), `phase_tables_probe.gd`, `phase_tables_probe_output.txt`, `typing_probe.gd`.
+- Unchanged on purpose: `docs/DEVELOPMENT_ROADMAP.md`, `api_checks.md`, every `gdscript` block, Environment
+  `01, 08`, row 07 of the technical plan. `api_names_probe_output.txt` and `interface_probe_generated.txt` were
+  rewritten by the builder's probes with identical bytes.
 
-### Constraints (do not re-derive)
+### Results of session 2 (all after the last document edit)
+- Phase tables probe: exit 0, `SYSTEMS in_2_2=23 in_2_3=11 compared=34 equal=34`, `MODULES rows=23
+  with_brackets=5 union_equal=5 with_an_entry_per_phase=14 entries_equal=14`, `FOLDERS by_folder_column=36
+  equal=36 by_content=13 equal=13 cells_in_words=2 not_compared=0`, three controls `found=true`,
+  `PHASE_TABLES_PROBE_OK failures=0 controls_found=3`.
+- Builder's `interface_probe.gd`: exit 0, `BLOCKS found=12`, `INTERFACE_PROBE_OK`. Builder's
+  `api_names_probe.gd`: exit 0, `backticked_tokens=840`, counts 15 / 14 / 0 / 33 / 3 / 42 / 79,
+  `API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0`.
+- `typing_probe.gd`: exit 0, both scripts of this task compile with `untyped_declaration` at level 2,
+  `TYPING_PROBE_OK project_untyped_level=0`.
+- Blob-against-file diffs with the reviewed snapshot `dfe532c5b060f8a87076c2a1fd2662dc429c42d9`: nothing for
+  the roadmap, `api_checks.md`, `api_names_probe_output.txt`, `interface_probe_generated.txt`;
+  `docs/TECHNICAL_PLAN.md` 2 and 2; `docs/ARCHITECTURE.md` 45 insertions and 38 deletions.
+- Reviewer probes that write no file (`rev_docs_probe.gd -- a`, `-- b`, `-- cd`, `rev_interface_probe.gd`):
+  exit 0, the totals of the review.
+- `tools/dev/import`: exit 0. `tools/dev/run_tests`: exit 0, `tests/run_all.gd not present`. `git status`: no
+  `*.import` or `*.uid` file, `project.godot` not listed, only scope files written.
+- Search for personal data over the written files: none.
+
+## Exact next action (fresh session; about ten commands, no reading of the pack or of whole documents)
+1. `git status --short --untracked-files=all`: expect the list of section 8 of this task's `COMMANDS.md` plus
+   `typing_probe.gd`.
+2. Run and compare with the results above: the phase tables probe
+   (`tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd`),
+   the same form for `typing_probe.gd`, the builder's `interface_probe.gd` and `api_names_probe.gd`, then
+   `tools/dev/import` and `tools/dev/run_tests`.
+3. If every result is as above: change the heading "State at the end of session 2" of this file to say that
+   session 3 confirmed it, and return the structured output with status complete. Write nothing else.
+4. Only if a result differs: read section 12 of the builder's `COMMANDS.md` and sections 5 to 8 of this task's
+   `COMMANDS.md`, find the difference, and repair it inside sections 1.3, 2.2, 2.3 and 5 of
+   `docs/ARCHITECTURE.md`.
+
+## Constraints (do not re-derive)
 - `api_checks.md` and `interface_probe_generated.txt` are outside the write scope. `api_checks.md` says "840
-  tokens", so every edit must be neutral in backticked tokens: the names probe must print
-  `backticked_tokens=840` and the counts 15 / 14 / 0 / 33 / 3 / 42 / 79.
+  tokens", so every edit of the three documents must be neutral in backticked tokens.
 - No `gdscript` block may change: `interface_probe_generated.txt` must keep blob id
   `6b0ff696df023b65aafc05d726a67acd890b5bed` after `interface_probe.gd` rewrites it.
-- The reviewed snapshot is commit `dfe532c5b060f8a87076c2a1fd2662dc429c42d9`. Exact diff of a file against it,
-  also for untracked files: `git diff dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/ARCHITECTURE.md docs/ARCHITECTURE.md`
-  (blob against file). `git diff <commit> -- <path>` is useless here: it shows untracked files as deleted.
+- Exact diff of a file against the reviewed snapshot, also for untracked files:
+  `git diff dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/ARCHITECTURE.md docs/ARCHITECTURE.md` (blob against
+  file). `git diff <commit> -- <path>` is useless here: it shows untracked files as deleted.
 - Never copy the owner column of `ls -l` or the `Usage:` line of `--help` into evidence.
 - The reviewer's `rev_docs_probe.gd` and `rev_interface_probe.gd` write no file and may be run as a regression
   check; `rev_plan_facts_probe.gd` writes into the reviewer's folder and must not be run.
 
-## Exact next action
-1. Write `development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd` (typed GDScript,
-   `extends SceneTree`, reads only `res://docs/ARCHITECTURE.md`): for every row of sections 2.2 and 2.3 find the
-   one row of section 5 whose "Systems" cell names it (the two-part rows of 2.2 by each part), take the bracket
-   list of that system or else the module list, and compare phase numbers and the words "onward", "every phase",
-   "boundary only" with the cell of 2.2 or 2.3; check that the module list is the union of its systems; compare
-   the first phases of the folders of 1.2 and 1.3 that section 5 lists; print one line per system and
-   `PHASE_TABLES_PROBE_OK` or a failure with exit code 1. Run it with
-   `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd`.
-2. Run the builder's `interface_probe.gd` and `api_names_probe.gd` (expect `BLOCKS found=12`,
-   `INTERFACE_PROBE_OK`, `backticked_tokens=840`, `API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0`).
-3. Run the blob-against-file diffs of the three documents (the roadmap must print nothing), `tools/dev/import`,
-   `tools/dev/run_tests`, `git status --short`.
-4. Update the builder's `COMMANDS.md` (intro lines, section 8 with the new runs, a new section 12 for this
-   repair), add the row of this task to the Phase 00 task log of `docs/DEVELOPMENT_STATUS.md` (and its "Last
-   updated" line), extend `COMMANDS.md` of this task's evidence folder, update this handover and return the
-   structured output with status complete.
-
 ## Open problems
 - None. Observations for the re-review, not changed: (1) `docs/TECHNICAL_PLAN.md` section 4 starts the
   script-hygiene suite in Phase 00, while section 1.3 lists `hygiene` among the `tests/<area>` folders; the cell
-  no longer gives one number for all of them. (2) Row 07 of the technical plan, section 3, does not name V01.
+  no longer gives one number for all of them. (2) Row 07 of the technical plan, section 3, does not name V01,
+  which the map gives to "07 and 09"; the repair was limited to rows 09 and 10. (3) `tools/dev/import` was not
+  run again after `typing_probe.gd` was added; `development/` has a `.gdignore`, so the import does not see it.

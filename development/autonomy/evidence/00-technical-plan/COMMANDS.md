@@ -7,7 +7,10 @@ Every command was run from the repository root. Output is copied from the tool r
 Where each session is logged: sections 1 to 5 are session 1; sections 6 and 7 are session 2; section 8 shows the
 last run of the two document probes (session 4, after the last edit of the documents); section 9 holds the
 closing checks of session 4; section 10 the searches of the engine reference; section 11 the notes of sessions 3
-and 4.
+and 4. Section 12 was added by the repair task `00-technical-plan-fix1-1` (2026-12-22, same HEAD), which
+corrected the two findings of review `REV-00-technical-plan` and ran the two document probes again. Sections 1 to
+11 show the state before that repair; the only words the repair added to them are this sentence and the notes in
+sections 8, 8.1 and 8.2 that point to section 12.
 
 Checks of the engine API reference were made with the Grep and Glob tools on `.godot/engine_docs/` (they are not
 shell commands); their results are listed in `api_checks.md`, and the searches of the closing session are
@@ -286,6 +289,11 @@ start (after the fixes of session 3) and after each of its own edits of the docu
 shown is that of the last run, which was made after the last edit of the three documents. Every run ended with
 exit status 0. The probe of section 8.3 was written and run in session 4.
 
+Note of the repair task `00-technical-plan-fix1-1`: the documents were edited once more after session 4 (review
+findings ISS-1 and ISS-2), and both document probes were then run again. Those runs are logged in section 12.
+They printed the same lines as the runs shown here, and the two files that the probes write came out
+byte-identical.
+
 ### 8.1 Syntax check of the proposed interfaces
 
 Script: `interface_probe.gd`. It reads `docs/ARCHITECTURE.md`, turns every fenced `gdscript` block into an inner
@@ -323,7 +331,8 @@ Exit status: 0. The control (the same script plus one untyped member) was compil
 off, so its parse error is not in the output; `false` is the expected result. The check proves syntax and type
 resolution only. All four runs (one in session 2, three in session 4) printed the same lines: between them no
 `gdscript` block changed except one comment line of the `InputFrame` block (section 11), which leaves the line
-count at 24.
+count at 24. The runs of the repair task (section 12.2) printed the same lines again: the repair changed no
+`gdscript` block.
 
 ### 8.2 Names used by the three documents
 
@@ -349,7 +358,9 @@ Earlier runs, for comparison: session 2 printed `backticked_tokens=807` and `OTH
 three runs of session 4 printed `backticked_tokens=832` (at its start), `836` (after its first edits) and `840`
 (the last run, shown above), each with the same seven counts. Every run ended with
 `API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0`. The probe overwrites `api_names_probe_output.txt`
-on each run, so that file holds the last run.
+on each run, so that file holds the last run. The last run is now that of the repair task (section 12.2). It
+printed `backticked_tokens=840` and the same seven counts, and the file it wrote is byte-identical to the file of
+session 4, because the repair added, removed and renamed no backticked token.
 
 ### 8.3 This task's own evidence scripts under the typing level of TD-012
 
@@ -729,3 +740,219 @@ two format placeholders of a git command in the row of task `00-repo-audit` (`do
 the evidence folder and in the handover the only matches are the file names `@GlobalScope.xml` and
 `@GDScript.xml`. No personal data was found. The search was repeated over this file after it was finished, with
 the same result.
+
+## 12. Repair task `00-technical-plan-fix1-1` (2026-12-22)
+
+This section was written by the repair task, not by the builder sessions. Review `REV-00-technical-plan`
+(verdict NEEDS_FIX, `development/autonomy/reviews/REV-00-technical-plan-1.json`) examined the snapshot
+`dfe532c5b060f8a87076c2a1fd2662dc429c42d9` and reported two findings, ISS-1 and ISS-2. The repair ran at HEAD
+`f5c0906b9483c9d7ad4ee0129a183f7afa1579a7` (`git rev-parse HEAD`, exit status 0). Every command was run from
+the repository root, and the outputs are copied from the tool results. The complete log of the repair is
+`development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md`; this section holds what a reader of this
+folder needs.
+
+### 12.1 What the repair changed
+
+- **ISS-1** (`arch-module-phase-tables-disagree`), `docs/ARCHITECTURE.md`, sections 1.3, 2.2, 2.3 and 5 only.
+  Section 5 now decides the phases, and says so. It has a new column "Systems (sections 2.2 and 2.3)" that names
+  the systems each module covers; where the systems of a module do not all have its phases, brackets in the
+  phase cell give each system its own list. Phases that sections 1.3 and 2.2 already named were added to
+  section 5 with a text entry each: Race 05, Interface 05, Networking and session 07 and 09 (both for
+  LobbyManager). The cells of the other tables were set to section 5: in section 2.2 the two rows that name two
+  systems (`PlayerController: 01, 10; MovementComponent: 01, 03` and `Momentum: 01; FlowComponent: 02`); in
+  section 2.3 Camera (`01, 03, 09`), Interface (`01, 02, 05, 06, 09, 10`), Debug tools and Capture fixtures
+  (`01 onward`) and Benchmark harness (`00, then every phase`); in section 1.3 the row of `scenes/obstacles` and
+  `scenes/pickups` became two rows (first phase 01 and 04), and the first-phase cells of the `assets/...` row
+  and of the `tests/<area>` row no longer give one number for several folders.
+- **ISS-2** (`plan-phase09-evidence-includes-c19`), `docs/TECHNICAL_PLAN.md`, section 3, the evidence cells of
+  rows 09 and 10 only: row 09 names C01 to C18 with V01 and V02, row 10 names C19, as
+  `docs/VISUAL_REFERENCE_MAP.md` section 3.3 assigns them.
+- **Not changed:** `docs/DEVELOPMENT_ROADMAP.md`; every `gdscript` block; every decision, assumption and number;
+  `api_checks.md`. No engine class, method, property, setting or flag was added, removed or renamed, and the
+  number of backticked tokens is still 840, so `api_checks.md` needed no change.
+
+### 12.2 The two document probes after the last edit
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd`
+
+Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+INTERFACE_PROBE engine=4.8-stable (steam) document=res://docs/ARCHITECTURE.md
+BLOCKS found=12
+CLASS name=SimulationConfig extends=Resource lines=15 signatures_without_body=0
+CLASS name=InputFrame extends=RefCounted lines=24 signatures_without_body=0
+CLASS name=RacerState extends=RefCounted lines=30 signatures_without_body=0
+CLASS name=RaceState extends=RefCounted lines=10 signatures_without_body=0
+CLASS name=RaceEvent extends=RefCounted lines=24 signatures_without_body=0
+CLASS name=RaceSetup extends=RefCounted lines=11 signatures_without_body=0
+CLASS name=RaceSimulation extends=RefCounted lines=23 signatures_without_body=7
+CLASS name=SimulationDriver extends=Node lines=14 signatures_without_body=3
+CLASS name=RaceEventBus extends=RefCounted lines=9 signatures_without_body=1
+CLASS name=MatchRequest extends=RefCounted lines=12 signatures_without_body=0
+CLASS name=SkillActionId extends=RefCounted lines=12 signatures_without_body=1
+CLASS name=NetTransport extends=RefCounted lines=30 signatures_without_body=7
+GENERATED written=true file=res://development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt lines=234
+COMPILE project_untyped_level=0 compiles_at_project_levels=true compiles_with_untyped_declaration_2=true
+CONTROL untyped_member_added compiles_with_untyped_declaration_2=false
+INTERFACE_PROBE_OK
+```
+
+Exit status: 0.
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/api_names_probe.gd`
+
+First and last line of the output (the lines between them are in `api_names_probe_output.txt`, which this run
+wrote):
+
+```
+API_NAMES_PROBE engine=4.8-stable (steam) backticked_tokens=840 documents=P:TECHNICAL_PLAN,A:ARCHITECTURE,R:DEVELOPMENT_ROADMAP
+API_NAMES_PROBE_OK missing_members=0 setting_like_unknown=0
+```
+
+Exit status: 0. Counts printed: `FLAG_LIKE count=15`, `SETTINGS_KNOWN_TO_ENGINE count=14`,
+`SETTING_LIKE_UNKNOWN count=0`, `ENGINE_CLASS_NAMES count=33`, `ANNOTATIONS count=3`,
+`OTHER_CAPITALISED count=42`, `LOWER_CASE count=79`: the numbers of section 8.2.
+
+Both probes were run twice by the repair: after the edits of the tables, and again after two last changes of
+wording in `docs/ARCHITECTURE.md`. Both runs of each probe printed the same lines. The output above is that of
+the second run, after which no document was edited.
+
+### 12.3 The phase tables compared with each other
+
+Script: `development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd` (written by the repair).
+It reads `docs/ARCHITECTURE.md` only and writes no file. It compares each row of sections 2.2 and 2.3 with the
+row of section 5 that names it, each module list of section 5 with the lists in its brackets and with the phase
+numbers that begin its text entries, and the first phase of each folder of sections 1.2 and 1.3 with section 5.
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd`
+
+The summary lines of the output (the complete output is
+`development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe_output.txt`):
+
+```
+SYSTEMS in_2_2=23 in_2_3=11 compared=34 equal=34
+MODULES rows=23 with_brackets=5 union_equal=5 with_an_entry_per_phase=14 entries_equal=14
+FOLDERS by_folder_column=36 equal=36 by_content=13 equal=13 cells_in_words=2 not_compared=0 
+CONTROL camera_cell_of_2_3_back_to_01 text_changed=true mismatches=1 found=true
+CONTROL interface_row_of_5_without_05 text_changed=true mismatches=4 found=true
+CONTROL pickups_folder_of_1_3_back_to_01 text_changed=true mismatches=1 found=true
+PHASE_TABLES_PROBE_OK failures=0 controls_found=3
+```
+
+Exit status: 0. Each control puts one cell of the reviewed snapshot back in memory and must be reported as a
+mismatch. Limit: the probe shows that the tables agree with each other. That a phase is the right one was read
+against `05_IMPLEMENTATION_PHASES.md`, `04_MULTIPLAYER_AND_MATCH_FLOW.md` and `docs/ART_ASSET_PLAN.md`
+section 12; it is not proven by the probe. Two first-phase cells are words and were read, not compared.
+
+### 12.4 Comparison with the reviewed snapshot
+
+The command form `git diff --stat <commit>:<path> <path>` compares the file of the snapshot with the working
+file. It also works for the files that are still untracked.
+
+| Command | Output | Exit status |
+|---|---|---|
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/ARCHITECTURE.md docs/ARCHITECTURE.md` | ` docs/ARCHITECTURE.md \| 83 ++++++++++++++++++++++++++++------------------------` and ` 1 file changed, 45 insertions(+), 38 deletions(-)` | 0 |
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/TECHNICAL_PLAN.md docs/TECHNICAL_PLAN.md` | ` docs/TECHNICAL_PLAN.md \| 4 ++--` and ` 1 file changed, 2 insertions(+), 2 deletions(-)` | 0 |
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:docs/DEVELOPMENT_ROADMAP.md docs/DEVELOPMENT_ROADMAP.md` | none | 0 |
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:development/autonomy/evidence/00-technical-plan/api_checks.md development/autonomy/evidence/00-technical-plan/api_checks.md` | none | 0 |
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt` | none | 0 |
+| `git diff --stat dfe532c5b060f8a87076c2a1fd2662dc429c42d9:development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt` | none | 0 |
+
+The 45 inserted and 38 deleted lines of `docs/ARCHITECTURE.md` are: section 1.3, 4 and 3 (one row became two,
+two cells); section 2.2, 4 and 4 (the two lines of the introduction, two rows); section 2.3, 6 and 6 (the
+introduction, five rows); section 5, 31 and 25 (a new paragraph of five lines with its empty line, the header
+and separator rows, the 23 rows, each of which gained the cell of the new column). The two changed lines of
+`docs/TECHNICAL_PLAN.md` are rows 09 and 10 of section 3. The line-by-line diff was read in full with
+`git diff --unified=0` in the same form.
+
+### 12.5 Closing checks of the repair
+
+Command: `tools/dev/import`
+
+Output, without the colour escape sequences of the progress lines; the two blocks of progress lines between the
+lines shown are left out:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[ DONE ] first_scan_filesystem
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[ DONE ] loading_editor_layout
+```
+
+Exit status: 0. The output holds no `Parse Error:` and no `SCRIPT ERROR:` line.
+
+Command: `tools/dev/run_tests`
+
+```
+tests/run_all.gd not present
+```
+
+Exit status: 0. The test harness belongs to task `00-executable-baseline`.
+
+Command: `git status --short --untracked-files=all`
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/reports/FINAL_REPORT.md
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+?? development/autonomy/QUALITY_ISSUES.json
+?? development/autonomy/evidence/00-technical-plan-fix1-1/COMMANDS.md
+?? development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd
+?? development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe_output.txt
+?? development/autonomy/evidence/00-technical-plan/COMMANDS.md
+?? development/autonomy/evidence/00-technical-plan/api_checks.md
+?? development/autonomy/evidence/00-technical-plan/api_names_probe.gd
+?? development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt
+?? development/autonomy/evidence/00-technical-plan/interface_probe.gd
+?? development/autonomy/evidence/00-technical-plan/interface_probe_generated.txt
+?? development/autonomy/evidence/00-technical-plan/own_scripts_probe.gd
+?? development/autonomy/evidence/00-technical-plan/plan_probe.gd
+?? development/autonomy/evidence/00-technical-plan/settings_order_probe.godot
+?? development/autonomy/evidence/00-technical-plan/untyped_fixture.gd
+?? development/autonomy/evidence/REV-00-technical-plan/REVIEW.md
+?? development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd
+?? development/autonomy/evidence/REV-00-technical-plan/rev_interface_probe.gd
+?? development/autonomy/evidence/REV-00-technical-plan/rev_plan_facts_probe.gd
+?? development/autonomy/evidence/REV-00-technical-plan/rev_settings_order.godot
+?? development/autonomy/evidence/REV-00-technical-plan/rev_snapshot_probe.gd
+?? development/autonomy/handovers/00-technical-plan-fix1-1.md
+?? development/autonomy/handovers/00-technical-plan.md
+?? development/autonomy/handovers/REV-00-technical-plan.md
+?? development/autonomy/reports/DAILY-2026-12-20.md
+?? development/autonomy/reports/DAILY-2026-12-21.md
+?? development/autonomy/reports/DAILY-2026-12-22.md
+?? development/autonomy/reviews/REV-00-technical-plan-1.json
+?? docs/ARCHITECTURE.md
+?? docs/DEVELOPMENT_ROADMAP.md
+?? docs/TECHNICAL_PLAN.md
+```
+
+Exit status: 0. Written by the repair task: `docs/ARCHITECTURE.md`, `docs/TECHNICAL_PLAN.md`,
+`docs/DEVELOPMENT_STATUS.md`, this file, the three files of
+`development/autonomy/evidence/00-technical-plan-fix1-1/` and the handover
+`development/autonomy/handovers/00-technical-plan-fix1-1.md`. The two probe output files of this folder were
+rewritten by the probes with unchanged content (section 12.4). The other listed paths belong to the builder
+sessions (unchanged since the review), to the reviewer and to the supervisor. No `*.import` and no `*.uid` file
+appeared; `project.godot` and the five preserved files are not listed. After this listing the repair added one
+more file to its own folder, `typing_probe.gd`: it compiles the two scripts of that folder with
+`debug/gdscript/warnings/untyped_declaration` at level 2 (`TYPING_PROBE_OK`, exit status 0; output in section 10
+of the repair's `COMMANDS.md`). A later status command showed this one additional line and nothing else new.
+
+The reviewer's own probes that write no file were run as well, unchanged, as a regression check. Their totals
+are those of the review: `rev_docs_probe.gd -- a` printed `ENGINE_NAMES count=75`,
+`ENGINE_NAMES_MISSING_IN_API_CHECKS count=1: data`, `SETTINGS_MISSING_IN_API_CHECKS count=0` and
+`FLAGS_MISSING_IN_API_CHECKS count=0`; `-- b` printed `line_refs=37 line_refs_declaring_the_cited_name=35
+setting_rows=21 setting_rows_declared_on_cited_line=21 cited_class_files=42 cited_class_files_missing=0`;
+`-- cd` printed `PHASE_ROWS total=11 verbatim_in_both=11`, `LIVING_DOCS in_master=16 rows_in_roadmap=16`,
+`SYSTEMS in_master=21 rows_in_architecture_2_2=21` and `LAYOUT_FOLDERS in_master=31 missing_in_architecture=0`;
+`rev_interface_probe.gd` printed `BLOCKS found=12` and `REV_INTERFACE_PROBE_OK`. Each exited with status 0.
+`rev_snapshot_probe.gd` and `rev_plan_facts_probe.gd` were not run: the first holds the blob ids of the reviewed
+snapshot, the second writes into the reviewer's folder.

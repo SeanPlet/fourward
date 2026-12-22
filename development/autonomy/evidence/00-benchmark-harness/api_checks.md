@@ -178,3 +178,28 @@ of this task). Each flag was also used in a logged run of this task.
 - **Units of the render-time getters.** The harness treats the three values as milliseconds
   (`docs/plans/PHASE_00.md` section 7.4). The logged runs fit that reading: 0.48 ms CPU and 0.81 ms GPU beside
   a frame time of 1.41 ms (`COMMANDS.md` section 8). No independent profiler was available to confirm it.
+
+## 8. The APIs that `docs/BENCHMARKING.md` names (session 6, 2026-12-22)
+
+`docs/BENCHMARKING.md` was written in session 6, after this list. One search of the document for every text of
+the form `<Class>.<member>` with one of the engine classes of sections 1 to 5 gave 69 hits with 57 different
+names (at the time of the search); each was compared with the tables above by the worker, and each is listed
+there:
+
+- section 1: `Time.get_ticks_usec`, `Time.get_ticks_msec`, `Engine.max_fps`, `Engine.get_frames_drawn`,
+  `Engine.get_physics_frames`, `Engine.physics_ticks_per_second`, `Engine.get_version_info`, the four
+  render-time methods of `RenderingServer`, `Performance.get_monitor` with the monitors it names,
+  `OS.get_static_memory_peak_usage`;
+- section 2: the `OS` methods for processor, memory, system, driver, build type and feature; the
+  `RenderingServer` methods for adapter, rendering method and driver; the `DisplayServer` methods and the
+  constant `VSYNC_DISABLED`; `Window.size`;
+- section 3: `Viewport.scaling_3d_scale`, the four viewport settings, `Light3D.shadow_enabled`, the two members
+  of `DirectionalLight3D`, the two shadow methods of `RenderingServer`;
+- section 4: `String.sha256_text`, and the classes that the document names without a member (`StaticBody3D`,
+  `AnimatableBody3D`, `GPUParticles3D`, `WorldEnvironment`, `MultiMesh`, `CollisionShape3D`,
+  `CollisionObject3D`);
+- section 6: the engine flags `--resolution`, `--disable-vsync`, `--rendering-method`, `--rendering-driver`,
+  `--clear-shader-cache`, `--gpu-profile`, `--headless` and `-s`.
+
+The document names no engine API that this list lacks, so no row was added. `TD-025` of
+`docs/TECHNICAL_PLAN.md` names `SceneTree` only.

@@ -4,26 +4,27 @@ Every command was run from the repository root. Each section gives the exact com
 excerpt that is named as one) and the exit status that the tool reported. Nothing was tidied: where an output
 is shortened, the section says what was left out.
 
-Short names in the commands of this file, used only where a line would otherwise be unreadable: none. Every
-command is written out in full.
+Every command is written out in full. The task was worked on in six sessions; this log holds the commands of
+sessions 2, 4, 5 and 6 (all on 2026-12-22) and has no section from sessions 1 and 3. The three `scratch_*`
+files of this folder are left-overs of session 3: they are no evidence and are listed for deletion.
 
 Overview of the sections:
 
-| Section | What |
-|---|---|
-| 1 to 3 | Session 2: first import, first headless shake-out, tests (old corridor, before the suites existed) |
-| 4 | Session 4: state at the start (import, tests) |
-| 5 | First round of rendered runs and the three defects that it showed |
-| 6 | Probe: which quality settings a rendering method refuses |
-| 7 | Import and tests after the three fixes |
-| 8 to 11 | The acceptance runs: smoke with capture, repeat, track only, headless |
-| 12 | The run with `--gpu-profile` |
-| 13 | Short starts of the three other renderer candidates |
-| 14 | Runs that exercise the remaining arguments; a refused argument |
-| 15 | Comparison tool |
-| 16 | Index tool |
-| 17 | Checks of the result files (`evidence_check.gd`) |
-| 18 | `project.godot` is unchanged; closing import and tests |
+| Section | Session | What |
+|---|---|---|
+| 1 to 3 | 2 | First import, first headless shake-out, tests (old corridor, before the suites existed) |
+| 4 | 4 | State at the start (import, tests) |
+| 5 | 4 | First round of rendered runs and the three defects that it showed |
+| 6 | 4 | Probe: which quality settings a rendering method refuses |
+| 7 | 4 | Import and tests after the three fixes |
+| 8 to 11 | 4 | The acceptance runs: smoke with capture, repeat, track only, headless |
+| 12 | 4 | The run with `--gpu-profile` |
+| 13 | 4 | Short starts of the three other renderer candidates |
+| 14 | 4 and 5 | Runs that exercise the remaining arguments (14.1, 14.2); refused arguments (14.3, 14.4) |
+| 15 | 5 | Comparison tool: two results, a budget that holds, a budget that is breached, an invalid result |
+| 16 | 5 | A third warm run; the index tool; the five captures, opened and described |
+| 17 | 6 | Checks of the result files and texts (`evidence_check.gd`) |
+| 18 | 6 | `project.godot` is unchanged; the closing import and tests; the state of the working tree |
 
 ## Session 2 (2026-12-22)
 
@@ -626,7 +627,7 @@ a result never holds a folder outside `res://`. Without `--run-kind` the run is 
 Session 5 changed no file under `scripts/`, `scenes/`, `resources/` or `tests/`. It confirmed the state
 (`tools/dev/import` exit status 0; `tools/dev/run_tests` exit status 0 with
 `TESTS_SUMMARY suites=13 tests=138 failed=0`; the closing runs are in section 18), made the runs below and wrote
-the documents.
+`api_checks.md`, `demo_strict_budget.json` and `evidence_check.gd`. The documents were written in session 6.
 
 14.3 A refused argument. Command:
 
@@ -932,10 +933,305 @@ In every capture the camera, the racers, the train and the scenery are at the sa
 because the scenario is frozen at scenario time 6.0 s. The particles are not: they are simulated on the GPU with
 the frame times of the run (`docs/BENCHMARKING.md` section 11).
 
-**Not written yet (next session):** sections 17 and 18. `evidence_check.gd` was run once in session 5 before the
-documents existed (117 checks, 5 failures: three missing documents and two hits of the script on one of its own
-constants, which was then rewritten); its final run and output belong in section 17. `git diff HEAD --
-project.godot` was run in session 5 and printed nothing (exit status 0); it is logged in section 18 together
-with the closing import and test runs.
+## Session 6 (2026-12-22)
 
-<!-- LOG-CONTINUES -->
+Session 6 changed no file under `scripts/`, `scenes/`, `resources/` or `tests/`. It wrote
+`docs/BENCHMARKING.md`, appended `TD-025` to `docs/TECHNICAL_PLAN.md`, added the row of this task to
+`docs/DEVELOPMENT_STATUS.md`, added section 8 to `api_checks.md`, wrote `run_tests.log` and made the runs below.
+At its start `tools/dev/import` exited with status 0 and `tools/dev/run_tests` with status 0
+(`TESTS_SUMMARY suites=13 tests=138 failed=0`, `run_msec=2225`). The worker opened
+`bench/smoke_representative.png` once more in this session: the description of section 8 holds.
+
+### 17. Checks of the result files and texts (`evidence_check.gd`)
+
+`evidence_check.gd` (in this folder) is a typed `SceneTree` script that reads files of the repository only. It
+checks: that the nine evidence files of the task exist; the size of every PNG of `bench/`, measured with
+`Image.load_from_file`, and that it is no blank picture; every value that the acceptance criteria name in
+`bench/smoke_representative.json`; the composition hash and every entry of the composition record of the two
+repeats against the smoke run; draw calls and primitives of the track-only run; the headless result; the
+completeness of every result file (`BenchResult.problems_of`, histogram sum, conditions); the statistics of
+`bench/args_raw_samples.json`, recomputed from its raw samples with the formulas of `docs/plans/PHASE_00.md`
+section 7.4 written out without `BenchStats`; `bench/INDEX.md`; and that no text of this task (this folder,
+`bench/`, the five source folders, `docs/BENCHMARKING.md`, the handover) holds a path with a drive letter, a
+user or home folder, an e-mail address or an environment variable.
+
+Its first run, in session 5, came before the documents existed: 117 checks, 5 failures (`api_checks.md`,
+`run_tests.log` and `docs/BENCHMARKING.md` were missing, and the script found its own constant `TEST_PATHS`,
+which was then written in two parts). That output was not kept. The run below is the first one after that
+change and after the documents were written. Command:
+
+```
+tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+== The evidence files that the task lists
+CHECK ok     COMMANDS.md exists and is not empty: 56047 bytes
+CHECK ok     api_checks.md exists and is not empty: 17785 bytes
+CHECK ok     run_tests.log exists and is not empty: 1870 bytes
+CHECK ok     gpu_profile_excerpt.log exists and is not empty: 3183 bytes
+CHECK ok     bench/smoke_representative.json exists and is not empty: 9447 bytes
+CHECK ok     bench/smoke_representative.png exists and is not empty: 1602022 bytes
+CHECK ok     bench/smoke_representative_repeat.json exists and is not empty: 9181 bytes
+CHECK ok     bench/smoke_track_only.json exists and is not empty: 8610 bytes
+CHECK ok     bench/INDEX.md exists and is not empty: 7425 bytes
+== Captures of bench/
+CHECK ok     args_heavy_cold.png is 1920x1080: size 1920x1080, 610 different colours at 1296 sample points
+CHECK ok     args_heavy_cold.png is not a blank picture
+CHECK ok     smoke_representative.png is 1920x1080: size 1920x1080, 678 different colours at 1296 sample points
+CHECK ok     smoke_representative.png is not a blank picture
+CHECK ok     start_compatibility_opengl.png is 1920x1080: size 1920x1080, 419 different colours at 1296 sample points
+CHECK ok     start_compatibility_opengl.png is not a blank picture
+CHECK ok     start_forward_plus_vulkan.png is 1920x1080: size 1920x1080, 681 different colours at 1296 sample points
+CHECK ok     start_forward_plus_vulkan.png is not a blank picture
+CHECK ok     start_mobile_d3d12.png is 1920x1080: size 1920x1080, 629 different colours at 1296 sample points
+CHECK ok     start_mobile_d3d12.png is not a blank picture
+== smoke_representative.json: the values that the acceptance criteria name
+CHECK ok     123 required values are present and not null
+CHECK ok     valid_render_measurement: true
+CHECK ok     context.root_viewport_size: [1920.0,1080.0]
+CHECK ok     context.vsync_mode: "disabled"
+CHECK ok     context.max_fps: 0.0
+CHECK ok     frame_time_ms.mean: 1.4101
+CHECK ok     frame_time_ms.median: 1.377
+CHECK ok     frame_time_ms.p95: 1.702
+CHECK ok     frame_time_ms.p99: 1.993
+CHECK ok     frame_time_ms.max: 3.232
+CHECK ok     frame_time_ms.one_percent_low_fps: 436.27
+CHECK ok     frame_time_ms.hitches_over_33_ms: 0.0
+CHECK ok     frame_time_ms.hitches_over_50_ms: 0.0
+CHECK ok     render_cpu_ms.mean: 0.4819
+CHECK ok     render_gpu_ms.mean: 0.8089
+CHECK ok     physics.time_ms.max: 0.503
+CHECK ok     render_counts.draw_calls.mean: 308.0
+CHECK ok     render_counts.primitives.mean: 58873.0
+CHECK ok     nodes.count.max: 1225.0
+CHECK ok     colliders.collision_shapes: 159.0
+CHECK ok     colliders.physics_bodies: 13.0
+CHECK ok     colliders.active_objects_max: 0.0
+CHECK ok     colliders.collision_pairs_max: 0.0
+CHECK ok     memory.static_bytes.max: 137133168.0
+CHECK ok     memory.video_bytes.max: 377622528.0
+CHECK ok     memory.texture_bytes.max: 330371072.0
+CHECK ok     memory.buffer_bytes.max: 28031960.0
+CHECK ok     pipeline_compilations.during_warmup.total: 37.0
+CHECK ok     pipeline_compilations.during_measurement.total: 0.0
+CHECK ok     pipeline_compilations.total_at_end.total: 37.0
+CHECK ok     network.status: "not applicable in Phase 00"
+CHECK ok     record startup: 7 keys: time_to_scene_ready_ms, composition_build_ms, first_frame_at_ms, first_frame_ms, warmup_frames, worst_warmup_frame_ms, pipeline_compilations_during_warmup
+CHECK ok     record composition: 22 keys: hash, seed, density, layers, preset, instances_per_layer, layer_hashes, tiers, corridor, nodes, mesh_instances, multimeshes, multimesh_instances, mesh_surfaces, distinct_meshes, distinct_materials, lights, shadow_casting_lights, particle_emitters, particle_count, collision_shapes, physics_bodies
+CHECK ok     record context: 36 keys: cpu_name, cpu_logical_cores, ram_bytes, os_name, os_version, gpu_name, gpu_vendor, gpu_api_version, gpu_driver_name, gpu_driver_version, engine_version, engine_build_type, is_debug_build, is_editor_build, rendering_method, rendering_driver, display_server, window_size, window_mode, root_viewport_size, screen_size, screen_refresh_hz, vsync_mode, max_fps, physics_ticks_per_second, render_3d_size, window_focus, quality, render_scale, preset, layers, density, seed, run_kind, label, user_args
+CHECK ok     record network: 3 keys: status, send_rate_bytes_per_second, receive_rate_bytes_per_second
+CHECK ok     root viewport is 1920x1080
+CHECK ok     VSync is off
+CHECK ok     max_fps is 0
+CHECK ok     valid_render_measurement is true
+CHECK ok     network rates are present as not applicable: {"receive_rate_bytes_per_second":null,"send_rate_bytes_per_second":null,"status":"not applicable in Phase 00"}
+CHECK ok     the capture was saved at 1920x1080
+== Repeats with the same seed and preset
+CHECK ok     smoke_representative_repeat.json: same composition hash: d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad
+CHECK ok     smoke_representative_repeat.json: all 22 entries of the composition record are identical: hash="d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad", seed=20261222.0, density=1.0, layers, preset, instances_per_layer, layer_hashes, tiers, corridor, nodes=1223.0, mesh_instances=947.0, multimeshes=48.0, multimesh_instances=456.0, mesh_surfaces=1004.0, distinct_meshes=7.0, distinct_materials=38.0, lights=1.0, shadow_casting_lights=1.0, particle_emitters=9.0, particle_count=352.0, collision_shapes=159.0, physics_bodies=13.0
+CHECK ok     smoke_representative_repeat_2.json: same composition hash: d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad
+CHECK ok     smoke_representative_repeat_2.json: all 22 entries of the composition record are identical: hash="d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad", seed=20261222.0, density=1.0, layers, preset, instances_per_layer, layer_hashes, tiers, corridor, nodes=1223.0, mesh_instances=947.0, multimeshes=48.0, multimesh_instances=456.0, mesh_surfaces=1004.0, distinct_meshes=7.0, distinct_materials=38.0, lights=1.0, shadow_casting_lights=1.0, particle_emitters=9.0, particle_count=352.0, collision_shapes=159.0, physics_bodies=13.0
+== smoke_track_only.json against smoke_representative.json
+CHECK ok     the track-only run is a valid measurement of the layer track alone: track
+CHECK ok     fewer render_counts.draw_calls.mean: 61 against 308
+CHECK ok     fewer render_counts.draw_calls.max: 66 against 324
+CHECK ok     fewer render_counts.primitives.mean: 2432 against 58873
+CHECK ok     fewer render_counts.primitives.max: 2664 against 64856
+== headless_invalid.json
+CHECK ok     valid_render_measurement is false
+CHECK ok     a reason is given: headless display server: nothing is rendered
+CHECK ok     display server is headless
+CHECK ok     its headline shows no number
+== Every result file of bench/
+CHECK ok     args_heavy_cold.json is a complete result: 9529 bytes, valid=true, forward_plus/d3d12, frames=2326, histogram=2326, problems=0
+CHECK ok     args_raw_samples.json is a complete result: 51110 bytes, valid=true, forward_plus/d3d12, frames=1525, histogram=1525, problems=0
+CHECK ok     headless_invalid.json is a complete result: 8896 bytes, valid=false, forward_plus/d3d12, frames=145, histogram=145, problems=0
+CHECK ok     smoke_representative.json is a complete result: 9447 bytes, valid=true, forward_plus/d3d12, frames=14184, histogram=14184, problems=0
+CHECK ok     smoke_representative_repeat.json is a complete result: 9181 bytes, valid=true, forward_plus/d3d12, frames=14362, histogram=14362, problems=0
+CHECK ok     smoke_representative_repeat_2.json is a complete result: 9193 bytes, valid=true, forward_plus/d3d12, frames=14369, histogram=14369, problems=0
+CHECK ok     smoke_track_only.json is a complete result: 8610 bytes, valid=true, forward_plus/d3d12, frames=22322, histogram=22322, problems=0
+CHECK ok     start_compatibility_opengl.json is a complete result: 9541 bytes, valid=true, gl_compatibility/opengl3, frames=2576, histogram=2576, problems=0
+CHECK ok     start_forward_plus_vulkan.json is a complete result: 9534 bytes, valid=true, forward_plus/vulkan, frames=4682, histogram=4682, problems=0
+CHECK ok     start_mobile_d3d12.json is a complete result: 9497 bytes, valid=true, mobile/d3d12, frames=3859, histogram=3859, problems=0
+== args_raw_samples.json: statistics recomputed from the raw samples
+CHECK ok     one raw sample per measured frame: 1525 samples
+CHECK ok     frame_time_ms.mean: stored 0.656, recomputed 0.655984
+CHECK ok     frame_time_ms.median: stored 0.625, recomputed 0.625
+CHECK ok     frame_time_ms.p95: stored 0.842, recomputed 0.842
+CHECK ok     frame_time_ms.p99: stored 0.971, recomputed 0.971
+CHECK ok     frame_time_ms.max: stored 1.344, recomputed 1.344
+CHECK ok     frame_time_ms.one_percent_low_fps: stored 934.58, recomputed 934.579439
+CHECK ok     frame_time_ms.hitches_over_33_ms: stored 0, recomputed 0
+CHECK ok     frame_time_ms.hitches_over_50_ms: stored 0, recomputed 0
+== bench/INDEX.md
+CHECK ok     lists args_heavy_cold.json
+CHECK ok     lists args_raw_samples.json
+CHECK ok     lists headless_invalid.json
+CHECK ok     labels headless_invalid.json as invalid and shows no number of it: **INVALID**: headless display server: nothing is rendered
+CHECK ok     lists smoke_representative.json
+CHECK ok     lists smoke_representative_repeat.json
+CHECK ok     lists smoke_representative_repeat_2.json
+CHECK ok     lists smoke_track_only.json
+CHECK ok     lists start_compatibility_opengl.json
+CHECK ok     lists start_forward_plus_vulkan.json
+CHECK ok     lists start_mobile_d3d12.json
+CHECK ok     has a table of the warm runs per configuration
+== No personal data and no path outside res://
+CHECK ok     args_heavy_cold.json holds no user:// path and no backslash: 5 res:// paths
+CHECK ok     args_raw_samples.json holds no user:// path and no backslash: 1 res:// paths
+CHECK ok     headless_invalid.json holds no user:// path and no backslash: 3 res:// paths
+CHECK ok     smoke_representative.json holds no user:// path and no backslash: 5 res:// paths
+CHECK ok     smoke_representative_repeat.json holds no user:// path and no backslash: 3 res:// paths
+CHECK ok     smoke_representative_repeat_2.json holds no user:// path and no backslash: 3 res:// paths
+CHECK ok     smoke_track_only.json holds no user:// path and no backslash: 3 res:// paths
+CHECK ok     start_compatibility_opengl.json holds no user:// path and no backslash: 5 res:// paths
+CHECK ok     start_forward_plus_vulkan.json holds no user:// path and no backslash: 5 res:// paths
+CHECK ok     start_mobile_d3d12.json holds no user:// path and no backslash: 5 res:// paths
+CHECK ok     50 of 50 scanned texts hold no drive path, user folder, e-mail address or environment variable: 9 invented paths of the unit tests were left out (see TEST_PATHS)
+EVIDENCE_CHECK_OK checks=115 failures=0
+```
+
+What this shows against the acceptance criteria:
+
+- `bench/smoke_representative.json` records a root viewport of 1920x1080, VSync `disabled`, `max_fps` 0 and
+  `valid_render_measurement` true, and holds a value that is not null for each of its 123 required paths, among
+  them the frame-time statistics, the render CPU and GPU times, physics time, draw calls, primitives, node
+  count, collider counts, the four memory values and the pipeline compilations; the start-up, composition,
+  context and network records are present, the network rates as not applicable. (The numbers print as `1920.0`
+  or `0.0` because a JSON number is read back as a float.)
+- All five captures are 1920x1080 and no blank pictures.
+- Both repeats have the composition hash of the smoke run, and all 22 entries of their composition records are
+  identical to it.
+- The track-only run has fewer draw calls and fewer primitives than the full run, as mean and as maximum.
+- The headless result is marked as no rendering measurement with its reason, and the index labels it invalid
+  and shows none of its numbers.
+- The stored statistics of a real run equal the statistics recomputed from its raw samples.
+- The index lists all ten result files.
+- No result file holds a `user://` path or an escaped backslash, and none of the 50 scanned texts holds a path
+  with a drive letter, a user or home folder, an e-mail address or an environment variable. The nine left-out
+  hits are invented paths in two unit tests (a drive letter D with the folder `private` or `results`), which
+  show that a result never stores a folder outside `res://`. The scan covers this file and the handover in the
+  state they had at that moment; the end of section 18 names the repeat after both were finished.
+  `docs/TECHNICAL_PLAN.md` and `docs/DEVELOPMENT_STATUS.md` are not scanned by the script; the worker read the
+  parts that this task added to them and found none of the four.
+
+The limits of this check: it reads what the files say. That the capture *shows* every layer is the worker's
+reading of the picture (section 8), not a measurement.
+
+### 18. `project.godot` is unchanged; the closing import and tests; the working tree
+
+18.1 Command:
+
+```
+git diff HEAD -- project.godot
+```
+
+Exit status: 0. The command printed nothing: `project.godot` is identical to the committed file. (HEAD is
+`7438bb0`; the task has made no commit, the supervisor commits.)
+
+18.2 Command:
+
+```
+git diff HEAD --stat -- project.godot docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md tests/run_all.gd tests/harness
+```
+
+Exit status: 0. Complete output:
+
+```
+ docs/DEVELOPMENT_STATUS.md |  8 ++++---
+ docs/TECHNICAL_PLAN.md     | 54 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+), 3 deletions(-)
+```
+
+`docs/TECHNICAL_PLAN.md` has insertions only (`TD-025`, appended after `TD-024`). In
+`docs/DEVELOPMENT_STATUS.md` the row of this task and one line under "Where to look" are new, and three lines
+changed (the "last updated" line and two rows of the summary, which now name this task). `project.godot`,
+`tests/run_all.gd` and `tests/harness/` do not appear: they are unchanged.
+
+18.3 Command:
+
+```
+git status --short
+```
+
+Exit status: 0. Complete output:
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/TECHNICAL_PLAN.md
+?? development/autonomy/evidence/00-benchmark-harness/
+?? development/autonomy/handovers/00-benchmark-harness.md
+?? docs/BENCHMARKING.md
+?? resources/
+?? scenes/benchmark/
+?? scripts/benchmark/
+?? tests/benchmark/
+```
+
+The first three files are the supervisor's own ledgers. Everything else lies in the write scope of this task.
+`git status --short --untracked-files=all`, run a little earlier in this session, listed 78 untracked files:
+26 in this evidence folder (three of them the `scratch_*` files), the handover, `docs/BENCHMARKING.md`, 6 in
+`resources/benchmark/`, 1 in `scenes/benchmark/`, 31 in `scripts/benchmark/` (14 scripts with their `.uid`
+files, the two tool scripts and their `.gdignore`) and 12 in `tests/benchmark/`; no `*.import` file and nothing
+outside these folders.
+
+18.4 Closing import, after the last change to `docs/TECHNICAL_PLAN.md` (which a test reads). Command:
+
+```
+tools/dev/import
+```
+
+Exit status: 0. The output held the engine banner and the progress lines of two steps
+(`first_scan_filesystem`, `loading_editor_layout`), each ending with `[ DONE ]`, and no `ERROR`,
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+18.5 Closing tests, directly after 18.4. Command:
+
+```
+tools/dev/run_tests
+```
+
+Exit status: 0. The complete output is stored in `run_tests.log` (in this folder). Its last three lines:
+
+```
+TESTS_DURATION run_msec=2148 since_engine_start_msec=2332
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+13 suites and 138 tests, no failure, 2.1 s (the limit of the acceptance criterion is 120 s), no line with
+`SCRIPT ERROR:` or `Parse Error:`.
+
+18.6 The suites of this task alone, as `docs/BENCHMARKING.md` section 8 gives the command. (In time this run
+came before 18.1 to 18.5: after `docs/BENCHMARKING.md` was written and before `TD-025` was appended. No file
+under `scripts/`, `scenes/`, `resources/` or `tests/` changed in this session.)
+
+```
+tools/dev/run_tests -- --filter=tests/benchmark
+```
+
+Exit status: 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TESTS_DURATION run_msec=1770 since_engine_start_msec=1949
+TESTS_INFO passed=68 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=5 tests=68 failed=0
+```
+
+<!-- CLOSING-NOTE -->

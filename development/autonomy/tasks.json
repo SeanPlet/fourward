@@ -2481,7 +2481,7 @@
       "root": "00-benchmark-harness",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-22T17:45:00Z",
@@ -2545,6 +2545,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T19:14:04Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6: read the handover (session 5 block at the top). Confirm the state with tools/dev/import and tools/dev/run_tests. Write docs/BENCHMARKING.md from the facts recorded in the handover (sections"
+        },
+        {
+          "at": "2026-12-22T19:14:05Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2554,6 +2566,7 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md",
+        "development/autonomy/evidence/00-benchmark-harness/api_checks.md",
         "development/autonomy/evidence/00-benchmark-harness/bench/INDEX.md",
         "development/autonomy/evidence/00-benchmark-harness/bench/args_heavy_cold.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/args_heavy_cold.png",
@@ -2562,6 +2575,7 @@
         "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
         "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json",
+        "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat_2.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/start_compatibility_opengl.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/start_compatibility_opengl.png",
@@ -2569,6 +2583,8 @@
         "development/autonomy/evidence/00-benchmark-harness/bench/start_forward_plus_vulkan.png",
         "development/autonomy/evidence/00-benchmark-harness/bench/start_mobile_d3d12.json",
         "development/autonomy/evidence/00-benchmark-harness/bench/start_mobile_d3d12.png",
+        "development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json",
+        "development/autonomy/evidence/00-benchmark-harness/evidence_check.gd",
         "development/autonomy/evidence/00-benchmark-harness/gpu_profile_excerpt.log",
         "development/autonomy/evidence/00-benchmark-harness/quality_probe.gd",
         "development/autonomy/evidence/00-benchmark-harness/scratch_headless.json",
@@ -2631,123 +2647,122 @@
       "lineage_started_at": "2026-12-22T14:23:37Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4 stopped on the supervisor's 75 % context wrap-up. The harness code, data and tests are finished and consistent; the documents and the tool evidence are still owed.\n\nDone in this session:\n- Confirmed the state on disk (import exit 0, 134 tests passing), then made a first round of rendered runs on all four renderer candidates. Every run exited 0, but the round exposed three defects of the instrument, which I fixed and covered with tests:\n  1. Warm-up clock: the warm-up was counted from the first process callback, so a 2.9 s first frame on Compatibility ended a 2 s warm-up after one frame and start-up work was measured (a 753 ms frame in the measured interval). The first frame is now start-up; the warm-up and the scenario clock begin when it is over.\n  2. Quality record per renderer: a profile setting that the rendering method lacks drew an engine WARNING and was still recorded as applied (Mobile recorded SSAO as on). A probe on Forward+, Mobile and Compatibility gave the table of refused settings; such a setting is now left off and named in `context.quality.not_available`.\n  3. Headline of an invalid run: a headless run printed its throttled-loop numbers beside `valid=false`. It now prints the reason and `-` for every number.\n- After the fixes: import exit 0, `tools/dev/run_tests` exit 0 with 138 tests, 0 failed, about 2.2 s.\n- Second round of evidence runs, all exit 0: acceptance smoke with capture (PNG opened, 1920x1080, all seven layers described), repeat (same hash prefix), track only (61 draw calls and 2432 primitives against 308 and 58873), headless (marked invalid with reason), short starts of Mobile, Vulkan and Compatibility (no warning any more), a cold heavy run with `--clear-shader-cache` at render scale 2.0, and a raw-samples run with a relative `--out` path.\n- `gpu_profile_excerpt.log` is written; `COMMANDS.md` holds sections 1 to 14.2 with real outputs.\n\nNot done yet: the refused-argument run, the comparison and index tool runs (`bench/INDEX.md` on disk is stale from session 3), the field-by-field check of the rewritten result files, the logged `git diff HEAD -- project.godot`, `docs/BENCHMARKING.md`, `TD-025`, the status row, `api_checks.md` and `run_tests.log`. The handover lists these in order with the exact commands.",
+        "summary": "Session 5 (stopped by the supervisor at 75 % context). No file under scripts/, scenes/, resources/ or tests/ was changed; the code, data and tests of the harness are finished and were confirmed at the start of the session (import exit 0; run_tests exit 0, 13 suites, 138 tests, 0 failed). Done this session: logged the refused-argument runs (BENCH_ERROR, exit 1), the comparison tool (two results exit 0 with a delta table; budget inside exit 0; strict demo budget exit 1 with BENCH_BUDGET_BREACH; headless result against a budget exit 1; valid against headless refused with exit 2), a third warm run of the acceptance configuration, and the index tool (bench/INDEX.md regenerated: 10 files, 9 valid, 1 INVALID headless run without numbers, 5 warm configurations, the acceptance configuration with 3 warm runs). Opened all five captures (1920x1080, all seven layers visible in smoke_representative.png). Wrote demo_strict_budget.json, the typed evidence script evidence_check.gd and the complete api_checks.md (every engine API searched in the engine docs dump). git diff HEAD -- project.godot printed nothing. NOT done yet: docs/BENCHMARKING.md, TD-025 in docs/TECHNICAL_PLAN.md, the row in docs/DEVELOPMENT_STATUS.md, run_tests.log, COMMANDS.md sections 17 and 18, and the final run of evidence_check.gd (it was edited after its only run and has not been re-run). The handover holds the checked facts for the documents so the next session need not read the code again.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Run after the last code change: exit 0; the three import steps each ended with [ DONE ]; no ERROR, SCRIPT ERROR: or Parse Error: line."
+            "evidence": "Exit 0 at the start of session 5; engine banner and the import steps ending with [ DONE ]; no ERROR, SCRIPT ERROR: or Parse Error: line. No code changed afterwards."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Run after the last code change: exit 0; TESTS_DURATION run_msec=2176; TESTS_INFO passed=138 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=13 tests=138 failed=0. The output is in COMMANDS.md section 7; run_tests.log is not written yet."
-          },
-          {
-            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --capture=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
-            "result": "pass",
-            "evidence": "Exit 0; one line: BENCH_RESULT valid=true label=smoke ... renderer=forward_plus/d3d12 viewport=1920x1080 frames=14184 mean_ms=1.4101 median_ms=1.377 p95_ms=1.702 p99_ms=1.993 max_ms=3.232 low1_fps=436.27 hitch33=0 hitch50=0 cpu_ms=0.4819 gpu_ms=0.8089 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165"
-          },
-          {
-            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --layers=track --run-kind=warm --label=smoke-track --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json",
-            "result": "pass",
-            "evidence": "Exit 0; BENCH_RESULT valid=true label=smoke-track ... layers=track ... draw_calls=61.0 primitives=2432.0 hash=b19401d9a87c"
-          },
-          {
-            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=headless --out=res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json",
-            "result": "pass",
-            "evidence": "Exit 0; BENCH_RESULT valid=false reason=\"headless display server: nothing is rendered\" label=headless ... frames=145 mean_ms=- ... primitives=- hash=d95c160cd165"
-          },
-          {
-            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --warmup=1 --duration=3 --label=gpu-profile",
-            "result": "pass",
-            "evidence": "Exit 0; three GPU PROFILE blocks (totals 0.975, 0.994, 0.995 ms) and one BENCH_RESULT line; complete output in gpu_profile_excerpt.log."
+            "evidence": "Exit 0 at the start of session 5: TESTS_DURATION run_msec=2146, TESTS_INFO passed=138 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=13 tests=138 failed=0. run_tests.log is not written yet."
           },
           {
             "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus",
-            "result": "not_run",
-            "evidence": "Refused-argument run not made in this session; the unit test test_a_wrong_argument_ends_the_run_with_bench_error_and_exit_code_1 passes."
+            "result": "pass",
+            "evidence": "Exit 1 as intended; output: BENCH_ERROR unknown argument: --bogus (COMMANDS.md section 14.3)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=<result> --b=<result> (and --result/--budget)",
-            "result": "not_run",
-            "evidence": "Not run in this session on the current result files; the unit tests of BenchCompare pass."
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json",
+            "result": "pass",
+            "evidence": "Exit 0; delta table of 31 metrics; BENCH_COMPARE_OK metrics=31 condition_differences=2; draw calls 308 against 61, primitives 58873 against 2432 (COMMANDS.md section 15.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --budget=res://development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json",
+            "result": "pass",
+            "evidence": "Exit 1 as intended; BENCH_BUDGET_BREACH limits=3 breaches=3 (COMMANDS.md section 15.4)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke-repeat-2 --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat_2.json",
+            "result": "pass",
+            "evidence": "Exit 0; BENCH_RESULT valid=true ... frames=14369 mean_ms=1.392 p99_ms=1.955 ... hash=d95c160cd165 (COMMANDS.md section 16.1)"
           },
           {
             "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-benchmark-harness/bench",
-            "result": "not_run",
-            "evidence": "Not run in this session; bench/INDEX.md on disk is stale (session 3, older corridor)."
+            "result": "pass",
+            "evidence": "Exit 0; BENCH_INDEX_OK files=10 valid=9 invalid=1 unreadable=0 warm_configurations=5 (COMMANDS.md section 16.2)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd",
+            "result": "fail",
+            "evidence": "Exit 1 on its only run: EVIDENCE_CHECK_FAILED checks=117 failures=5. Three failures are documents that do not exist yet (api_checks.md at that time, run_tests.log, docs/BENCHMARKING.md); two are the script finding its own constant TEST_PATHS, which was then rewritten. All checks of the result files themselves were ok. The script has NOT been re-run after the edit."
           },
           {
             "command": "git diff HEAD -- project.godot",
-            "result": "not_run",
-            "evidence": "Not run; git status at the start of the session did not list project.godot as modified."
+            "result": "pass",
+            "evidence": "Printed nothing, exit 0 (not yet logged as section 18 of COMMANDS.md)"
           }
         ],
         "self_check": [
           {
-            "criterion": "benchmark.tscn builds the seeded greybox corridor with the seven layers and the MASTER section 6 follow camera at 18 m/s by elapsed time, accepts every argument of the interface; project.godot unchanged (git diff logged)",
-            "status": "unverified",
-            "evidence": "Scene, layers, camera and every argument are implemented, unit-tested (138 tests pass) and exercised in rendered runs (preset, layers, density, quality, render-scale, seed, warmup, duration, run-kind, label, out, capture, raw-samples). The command git diff HEAD -- project.godot has not been run and logged yet."
-          },
-          {
-            "criterion": "The acceptance smoke command exits 0 and prints one BENCH_RESULT line; the JSON records root viewport 1920x1080, VSync off, max_fps 0, valid true and non-null values for every listed metric, start-up, composition and context record; network rates not applicable",
-            "status": "unverified",
-            "evidence": "Exit 0 and one BENCH_RESULT line with valid=true and viewport=1920x1080 are verified for the current file. Every listed field was read in full from the first-round file of the same command (root viewport [1920,1080], vsync disabled, max_fps 0, network 'not applicable in Phase 00'); the rewritten file was not re-read field by field."
-          },
-          {
-            "criterion": "smoke_representative.png is 1920x1080 and shows every layer (opened and described); the --layers=track run reports fewer draw calls and primitives",
+            "criterion": "benchmark.tscn builds the seeded seven-layer corridor with the MASTER section 6 follow camera at 18 m/s and accepts every argument; project.godot unchanged",
             "status": "pass",
-            "evidence": "PNG opened in this round and described in COMMANDS.md section 8. Track only: 61 draw calls and 2432 primitives against 308 and 58873."
+            "evidence": "Unit tests of tests/benchmark (138 tests pass in total); logged runs with every argument (COMMANDS.md sections 8 to 14); git diff HEAD -- project.godot printed nothing, but that command is not yet logged in COMMANDS.md section 18"
           },
           {
-            "criterion": "The repeat has the same composition hash and identical composition counts; a unit test shows that a different seed changes the hash",
-            "status": "unverified",
-            "evidence": "Both BENCH_RESULT lines show hash=d95c160cd165 and the unit test test_another_seed_changes_the_hash_but_not_the_counts passes. The full hash and the composition counts of the two files have not been compared yet."
-          },
-          {
-            "criterion": "Statistics unit-tested against hand-computed fixtures; argument, determinism, layer-toggle, JSON-schema, validity-flag and tool tests run headless under tests/run_all.gd; run_tests exits 0 in under 120 s without SCRIPT ERROR:/Parse Error: (output in run_tests.log)",
-            "status": "fail",
-            "evidence": "tools/dev/run_tests: exit 0, 13 suites, 138 tests, 0 failed, run_msec=2176. run_tests.log has not been written yet."
-          },
-          {
-            "criterion": "A logged headless run produces a result marked valid_render_measurement false with a reason, and the index tool labels it invalid",
-            "status": "unverified",
-            "evidence": "Headless run logged (COMMANDS.md section 11): valid=false with the reason. The index tool has not been run on the current folder; its unit test for invalid runs passes."
-          },
-          {
-            "criterion": "The comparison tool prints a delta table for two result files and exits non-zero on a budget breach (logged commands and unit tests); the index tool wrote bench/INDEX.md listing every run file",
-            "status": "fail",
-            "evidence": "Unit tests pass, but neither tool was run on the current result files in this session; bench/INDEX.md on disk is stale."
-          },
-          {
-            "criterion": "One short run with --gpu-profile was executed and an excerpt of its real output is stored in gpu_profile_excerpt.log",
+            "criterion": "Acceptance smoke command exits 0 with one BENCH_RESULT line; JSON records 1920x1080, VSync off, max_fps 0, valid true and all named values non-null; network not applicable",
             "status": "pass",
-            "evidence": "gpu_profile_excerpt.log holds the complete output: three GPU PROFILE blocks and the BENCH_RESULT line."
+            "evidence": "COMMANDS.md section 8; evidence_check.gd first run: 123 required values present, every named value ok"
           },
           {
-            "criterion": "docs/BENCHMARKING.md contains every listed item, and each engine API it names is in api_checks.md with its engine-docs file",
-            "status": "fail",
-            "evidence": "Neither file exists yet."
+            "criterion": "smoke_representative.png is 1920x1080 and shows every layer; track-only run has fewer draw calls and primitives",
+            "status": "pass",
+            "evidence": "Opened in session 5 (description in COMMANDS.md sections 8 and 16.3); evidence_check.gd: size 1920x1080; 61 against 308 draw calls, 2432 against 58873 primitives"
           },
           {
-            "criterion": "No personal data and no path outside res:// in result files and documents; greybox only; all GDScript statically typed; DEVELOPMENT_STATUS.md has this task's row",
+            "criterion": "Repeat has the same composition hash and identical counts; a unit test shows another seed changes the hash",
+            "status": "pass",
+            "evidence": "evidence_check.gd first run: both repeats same hash d95c160c... and all 22 composition entries identical; test_another_seed_changes_the_hash_but_not_the_counts passes"
+          },
+          {
+            "criterion": "Statistics, argument, determinism, layer, schema, validity and tool tests run headless under run_all.gd; run_tests exits 0 under 120 s; output in run_tests.log",
             "status": "fail",
-            "evidence": "The status row is not written. Typing is enforced by the hygiene suite (passes); a non-res:// output path is recorded as <outside-res>/<file> (seen in the raw-samples run); the scan of the result files for outside paths has not been run yet."
+            "evidence": "Tests pass (exit 0, run_msec=2146), but run_tests.log is not written yet"
+          },
+          {
+            "criterion": "Headless run gives valid_render_measurement false with a reason and the index labels it invalid",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 11 and 16.2; INDEX.md row reads **INVALID**: headless display server: nothing is rendered"
+          },
+          {
+            "criterion": "Comparison tool prints a delta table and exits non-zero on a budget breach; index tool wrote bench/INDEX.md listing every run file",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 15.1 to 15.6 and 16.2; 12 unit tests in test_bench_tools.gd"
+          },
+          {
+            "criterion": "One short run with --gpu-profile, excerpt stored in gpu_profile_excerpt.log",
+            "status": "pass",
+            "evidence": "gpu_profile_excerpt.log holds three GPU PROFILE blocks and the BENCH_RESULT line (session 4)"
+          },
+          {
+            "criterion": "docs/BENCHMARKING.md contains every listed item and each engine API it names is in api_checks.md",
+            "status": "fail",
+            "evidence": "docs/BENCHMARKING.md is not written yet; api_checks.md is written"
+          },
+          {
+            "criterion": "No personal data and no path outside res://; greybox only; typed GDScript; DEVELOPMENT_STATUS.md has this task's row",
+            "status": "fail",
+            "evidence": "Result files hold no user:// path and no backslash (evidence_check.gd first run); the status row and TD-025 are not written yet; the final privacy scan has not run"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/00-benchmark-harness.md and follow 'Still to do' from step 1: confirm import and tests (138 tests), run the refused-argument command (tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus) and log it as COMMANDS.md section 14.3; run the comparison tool (two results; result against the shipped budget; result against a strict demo budget written as demo_strict_budget.json, expecting exit 1) and the index tool to regenerate bench/INDEX.md; check the result files field by field and log git diff HEAD -- project.godot; then write docs/BENCHMARKING.md, TD-025 in docs/TECHNICAL_PLAN.md, the row in docs/DEVELOPMENT_STATUS.md and api_checks.md; finish with import, tests and run_tests.log.",
+        "next_action": "Session 6: read the handover (session 5 block at the top). Confirm the state with tools/dev/import and tools/dev/run_tests. Write docs/BENCHMARKING.md from the facts recorded in the handover (sections 1 to 14; no code needs to be re-read). Append TD-025 after TD-024 in docs/TECHNICAL_PLAN.md (append only). Add the task row to the Phase 00 task log of docs/DEVELOPMENT_STATUS.md. Run tools/dev/import and tools/dev/run_tests and write the complete test output to run_tests.log. Re-run evidence_check.gd (expect EVIDENCE_CHECK_OK; if it does not compile, check the constant TEST_PATHS), write sections 17 and 18 of COMMANDS.md, remove the 'Not written yet' note, the marker line and the 'Short names' paragraph. Final handover and structured output (complete if every criterion is met), listing the three scratch files in delete_files again if they are still on disk.",
         "commit_message": "feat(benchmark): add benchmark harness, greybox stress corridor and result tools",
         "evidence": [
-          "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md sections 1 to 14.2: every command of this session with its real output and exit status; sections 14.3 to 18 are not written yet (the file ends with a 'Not run yet' note).",
-          "Defect 1 evidence (first round, Mobile): 'WARNING: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers.' while the result recorded ssao_enabled true. After the fix: no WARNING line, and start_mobile_d3d12.json holds not_available [\"ssao_enabled\"] and ssao_enabled false.",
-          "Defect 2 evidence (first round, Compatibility, --warmup=2): first_frame_ms 2928.633, warmup_frames 1, frame_time_ms.max 753.726, hitch33=1. After the fix: max_ms=4.21, hitch33=0, warmup_frames 1053. The shader cache was also warm in the second run, so the unit test test_a_long_first_frame_does_not_shorten_the_warm_up is what proves the fix.",
-          "Quality probe (quality_probe.gd, three rendered runs, exit 0 each): Mobile warns for use_taa, ssao_enabled, ssil_enabled, sdfgi_enabled, volumetric_fog_enabled; Compatibility warns for screen_space_aa, use_taa, ssil_enabled, sdfgi_enabled, volumetric_fog_enabled; Forward+ prints no message. Every setting reads back the requested value even where refused.",
-          "Smoke and repeat BENCH_RESULT lines both end with hash=d95c160cd165; the full hash and the composition counts of the two files have not been compared yet.",
-          "bench/smoke_representative.png opened by the worker: 1920x1080; lanes with barriers, ramp and obstacle; facades with window bands, trees, banner and gantry; a crowd terrace at the left; skyline towers in the haze; a white train with cyan stripe at the right; four capsule racers in red, purple, yellow and cyan; trails, sparks and ground streaks.",
-          "Cold run with --clear-shader-cache (args_heavy_cold.json): time_to_scene_ready_ms 2957 against 883 in a warm run; render_3d_size [3840, 2160] at --render-scale=2.0.",
-          "The four PNGs start_mobile_d3d12, start_forward_plus_vulkan, start_compatibility_opengl and args_heavy_cold were written but not opened.",
-          "Exported builds were not exercised: no export_presets.cfg exists and that file is outside this task's write scope."
+          "development/autonomy/evidence/00-benchmark-harness/COMMANDS.md (sections 1 to 16.3 written; 17 and 18 missing, marked in the file)",
+          "development/autonomy/evidence/00-benchmark-harness/api_checks.md",
+          "development/autonomy/evidence/00-benchmark-harness/gpu_profile_excerpt.log",
+          "development/autonomy/evidence/00-benchmark-harness/bench/INDEX.md",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat_2.json",
+          "development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json",
+          "development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json",
+          "development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json",
+          "development/autonomy/evidence/00-benchmark-harness/evidence_check.gd",
+          "MISSING: development/autonomy/evidence/00-benchmark-harness/run_tests.log"
         ],
         "blocker": null,
         "verdict": null,

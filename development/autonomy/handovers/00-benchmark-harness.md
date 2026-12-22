@@ -6,7 +6,18 @@ layers `track,facades,crowd,skyline,train,racers,fx`), code in `scripts/benchmar
 `resources/benchmark/`, tools in `scripts/benchmark/tools/`, tests in `tests/benchmark/`,
 `docs/BENCHMARKING.md`, evidence in `development/autonomy/evidence/00-benchmark-harness/`.
 
-## Session 5 progress (2026-12-22) - read this first
+## Session 6 progress (2026-12-22) - read this first
+- Start of session: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0 (`TESTS_SUMMARY suites=13 tests=138
+  failed=0`, `run_msec=2225`). No file under `scripts/`, `scenes/`, `resources/`, `tests/` was touched.
+- DONE: `docs/BENCHMARKING.md` (sections 1 to 14, every item of the task text). Its claim
+  `tools/dev/run_tests -- --filter=tests/benchmark` was run: exit 0, `suites=5 tests=68 failed=0`.
+- Still to do, in this order: `TD-025` (append after TD-024, before `## 3.`); the status row; `api_checks.md`
+  rows for APIs that the new document names and the file lacks; `run_tests.log`; second run of
+  `evidence_check.gd`; `COMMANDS.md` sections 17 and 18 (remove the marker and the "Not written yet" paragraph,
+  remove the paragraph "Short names in the commands ..."); final handover; structured output with
+  `delete_files` (three scratch files).
+
+## Session 5 progress (2026-12-22)
 Done in session 5 (no code change; `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0 with 138 tests
 at the start):
 - Steps 1 to 4 of "Still to do" below are DONE and logged in `COMMANDS.md` sections 14.3, 14.4, 15.1 to 15.6,

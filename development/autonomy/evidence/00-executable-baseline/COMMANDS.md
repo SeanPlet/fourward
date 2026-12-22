@@ -375,3 +375,607 @@ TESTS_DURATION run_msec=12 since_engine_start_msec=188
 TESTS_INFO passed=8 skipped=0 engine_warnings=0 filter=<none>
 TESTS_SUMMARY suites=1 tests=8 failed=0
 ```
+
+## 5. `project.godot`: the additions, their position, the diffs
+
+### 5.1 What was added (session 2)
+
+Seven lines, by hand, each where the engine itself writes the key. No original line was changed or moved.
+
+| Added line(s) | Full setting | Decision |
+|---|---|---|
+| `run/main_scene="res://scenes/boot/boot.tscn"` in `[application]`, directly after `config/name="Fourward"` | `application/run/main_scene` | TD-021 (the task definition names this key) |
+| A new section `[debug]` between `[application]` and `[display]` with `gdscript/warnings/untyped_declaration=2` (section line, blank line, key, blank line) | `debug/gdscript/warnings/untyped_declaration=2` | TD-012 |
+| `window/size/viewport_width=1920` and `window/size/viewport_height=1080` in `[display]`, directly before `window/stretch/mode="canvas_items"` | `display/window/size/viewport_width=1920`, `display/window/size/viewport_height=1080` | TD-010 |
+
+`tests/project/test_project_settings.gd` asserts the four values and fails if a key of `project.godot` is named
+by no `### TD-nnn` section of `docs/TECHNICAL_PLAN.md` (TD-024).
+
+### 5.2 `git diff d8ccdcf -- project.godot` (session 3)
+
+Exit status 0. Complete output:
+
+```
+diff --git a/project.godot b/project.godot
+index e0ce206..708ea89 100644
+--- a/project.godot
++++ b/project.godot
+@@ -11,11 +11,18 @@ config_version=5
+ [application]
+ 
+ config/name="Fourward"
++run/main_scene="res://scenes/boot/boot.tscn"
+ config/features=PackedStringArray("4.8", "Forward Plus")
+ config/icon="res://icon.svg"
+ 
++[debug]
++
++gdscript/warnings/untyped_declaration=2
++
+ [display]
+ 
++window/size/viewport_width=1920
++window/size/viewport_height=1080
+ window/stretch/mode="canvas_items"
+ window/stretch/aspect="expand"
+```
+
+`git diff --numstat d8ccdcf -- project.godot`: exit status 0, output `7	0	project.godot` (seven lines added, none
+removed).
+
+### 5.3 The other original files
+
+`git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig` (session 3): exit
+status 0, **no output**.
+
+`git diff d8ccdcf HEAD -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
+(session 3): exit status 0, no output. The six files of HEAD (`4738bc3`) are those of `d8ccdcf`, so a diff of the
+working tree against HEAD and against `d8ccdcf` is the same diff.
+
+### 5.4 Does the engine leave the file as edited?
+
+Session 2 ran `tools/dev/import` directly after the edit (exit status 0) and then `git diff -- project.godot`: the
+hunk was the one of 5.2, nothing else. Session 3 ran `tools/dev/import` three more times; the closing check is in
+section 9.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/settings_order_check.gd`
+(session 3; session 2 had printed the same four lines): exit status 0. The script lets the engine write the
+current settings with `ProjectSettings.save_custom` into `settings_order_check.godot` and compares that file with
+`project.godot`. Output after the banner:
+
+```
+SETTINGS_ORDER save_custom=OK
+SETTINGS_ORDER project_godot bytes=883 sha256=3eb35ca14dd42394f2cecf48e2490d40cf20ba44c52b4cb199368a55ac14d4e1
+SETTINGS_ORDER engine_written bytes=883 sha256=3eb35ca14dd42394f2cecf48e2490d40cf20ba44c52b4cb199368a55ac14d4e1
+SETTINGS_ORDER lines project_godot=45 engine_written=45 differing=0 identical=true
+```
+
+The engine's own writer produces a byte-identical file: every added key stands where the engine puts it
+(assumption A-035). **Not verified:** a save from the editor's own window, which a worker cannot operate.
+
+## 6. Boot scene
+
+`scenes/boot/boot.tscn` with `scripts/boot/boot.gd` is an **engineering placeholder**: not production UI, not the
+splash screen of the specification, no gameplay.
+
+### 6.1 Building the scene file (session 2)
+
+The scene file was written by the engine's own scene saver through the evidence script `build_boot_scene.gd`, so
+that it has the form an editor save has. `tools/dev/godot --headless -s
+res://development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd`: exit status 0. Output after the
+banner (session 2, second version of the script):
+
+```
+BUILD_BOOT_SCENE layout Boot: [3, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE layout Background: [1, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE layout Center: [1, 15, 1.0, 1.0, 2, 2]
+BUILD_BOOT_SCENE_OK path=res://scenes/boot/boot.tscn nodes=10 bytes=2500 sha256=fdbcdb4e56555f493342ee4d037624b8c3fc966918dc1acc8d137ee5f92efa46
+```
+
+The first version of the script called `set_anchors_and_offsets_preset()`; the engine then saved
+`anchors_preset = 0` and no grow direction, which an editor save would rewrite, so the script was changed to set
+the two layout properties that the editor's layout menu sets. The scene header is `[gd_scene format=3]`: the saver
+wrote no `uid=` in a `-s` run, and the script reference has a path only (TD-021 item 1). The script was not run
+again in session 3; the scene file is unchanged since.
+
+### 6.2 First stand-alone runs, and a misleading field (session 3)
+
+The scene had only run inside tests before. All five commands: exit status 0. Result lines:
+
+| Command | Result line |
+|---|---|
+| `tools/dev/godot --headless -- --smoke-frames=120` | `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 viewport=3x3 canvas=1920x1920 canvas_scale=0.0333 capture=none` |
+| `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 viewport=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` |
+| `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 viewport=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none` |
+| `tools/dev/godot -- --smoke-frames=120` | the same line as the row above |
+| `tools/dev/godot --resolution 1280x720 -- --smoke-frames=120` | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1280x720 viewport=854x480 canvas=1920x1080 canvas_scale=0.6667 capture=none` |
+
+The field `viewport=` printed `get_viewport().get_texture().get_size()`. For a 1280x720 window it gave 854x480,
+and 3x3 for the headless dummy window: the value is not the pixel size of the viewport while the canvas is
+stretched (assumption A-040). A field that looks like a pixel size and is none does not belong in a result line.
+`scripts/boot/boot.gd` was changed: the field is gone, and a saved capture reports `capture_size=<W>x<H>`, read
+from the saved image. `tests/boot/test_boot_scene.gd` gained checks of `canvas=` and `canvas_scale=` and a check
+that no `capture_size=` appears without a capture. All runs were then repeated (6.3).
+
+### 6.3 Acceptance runs with the final script (session 3)
+
+Every rendered run printed the two banner lines
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org` and
+`D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti`, an empty line and its result line;
+the headless run printed the first banner line, an empty line and its result line. No run printed a line with
+`ERROR:`, `SCRIPT ERROR:` or `Parse Error:`. The complete outputs of the first three are in `boot_headless.log`
+and `boot_rendered.log`.
+
+| Command | Exit | Result line |
+|---|---|---|
+| `tools/dev/godot --headless -- --smoke-frames=120` | 0 | `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none` |
+| `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` | 0 | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png capture_size=1920x1080` |
+| `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` (main scene from the project setting) | 0 | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none` |
+| `tools/dev/godot -- --smoke-frames=120` (no size argument) | 0 | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none` |
+| `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1280x720 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_720p.png` | 0 | `BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1280x720 canvas=1920x1080 canvas_scale=0.6667 capture=res://development/autonomy/evidence/00-executable-baseline/boot_720p.png capture_size=1280x720` |
+
+What the lines show for assumption A-036 (TD-010): without a size argument the window opens at 1920x1080; a
+1920x1080 window has a 1920x1080 canvas at scale 1; a 1280x720 window has the same 1920x1080 canvas at scale
+0.6667. The headless values describe the 64x64 dummy window of the headless display server.
+
+### 6.4 The captures
+
+The worker opened both images with the image viewer of the session.
+
+`boot_1080p.png`: a flat, very dark blue-grey background over the whole image. In the middle a centred column of
+six lines of text and nothing else: "Fourward" in large white letters; below it "ENGINEERING PLACEHOLDER" in amber
+capitals; then "Phase 00 boot scene. Not production UI, not the splash screen, no gameplay." in light grey; then
+three smaller grey lines, "Engine: Godot 4.8-stable (steam)", "Renderer: forward_plus on d3d12" and "Display
+server: Windows   Window: 1920 x 1080   2D canvas: 1920 x 1080". The text is sharp, horizontally centred and not
+clipped. There is no logo, button, panel, 3D content or game element. The typeface is the engine's built-in font.
+
+`boot_720p.png`: the same picture at 1280x720, with the same six lines at two thirds of the size; its last line
+reads "Display server: Windows   Window: 1280 x 720   2D canvas: 1920 x 1080".
+
+Measured independently of the boot script, from the files on disk:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/capture_check.gd`: exit
+status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+CAPTURE file=boot_1080p.png exists=true size=1920x1080 expected=1920x1080 size_matches=true stored_format=4
+  FILE bytes=55715 sha256=60faf0ba454be35358e3cba952ce63d7a273be9e52bdfe4fdb75c344d5ba4565
+  CORNERS top_left=#0e1015 top_right=#0e1015 bottom_left=#0e1015 bottom_right=#0e1015
+  PIXELS total=2073600 background=2028253 (97.81 %) light_text=17762 grey_text=10457 amber_text=6858 other_edge_pixels=10270
+  NOT_BACKGROUND_BOX left=482 top=350 right=1436 bottom=761
+  BOX_CENTRE x=959.0 y=555.5 image_centre x=959.5 y=539.5
+CAPTURE file=boot_720p.png exists=true size=1280x720 expected=1280x720 size_matches=true stored_format=4
+  FILE bytes=57213 sha256=139a185ab5cba866f27e47785a9ee6ada2400dd4d7505a7b0caaec60705b5afc
+  CORNERS top_left=#0e1015 top_right=#0e1015 bottom_left=#0e1015 bottom_right=#0e1015
+  PIXELS total=921600 background=893136 (96.91 %) light_text=6706 grey_text=5311 amber_text=2339 other_edge_pixels=14108
+  NOT_BACKGROUND_BOX left=321 top=234 right=958 bottom=508
+  BOX_CENTRE x=639.5 y=371.0 image_centre x=639.5 y=359.5
+CAPTURE_CHECK_OK files=2
+```
+
+`boot_1080p.png` is 1920x1080 pixels (`stored_format=4` is `Image.FORMAT_RGB8`). The corner colour `#0e1015` is
+the background colour of the scene, `Color(0.055, 0.063, 0.082)`. Everything that is not background lies in a box
+that is centred horizontally (959.0 against 959.5). The box of the 720p capture is 638 pixels wide against 955
+pixels at 1080p, a ratio of 0.668. The vertical centre of the box lies below the centre of the image because the
+box is measured on the drawn glyphs, not on the layout boxes of the labels.
+
+### 6.5 Other paths of the boot script (session 3)
+
+`tools/dev/godot --headless -- --bogus`: **exit status 1**. Output after the banner:
+
+```
+BOOT_FAILED unknown argument: --bogus
+```
+
+`tools/dev/godot --headless -- --smoke-frames=5 --capture=res://development/autonomy/evidence/00-executable-baseline/headless_capture_is_skipped.png`:
+exit status 0. Output after the banner:
+
+```
+BOOT_OK frames=5 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=skipped-headless
+```
+
+A file search of the evidence folder for `*.png*` afterwards found `boot_1080p.png` and `boot_720p.png` only: a
+headless run writes no capture, and the captures have no `.import` file (the folder `development/` holds a
+`.gdignore` file).
+
+A capture that cannot be saved must fail the run. The path below lies "inside" a file, so it cannot be written:
+`tools/dev/godot --resolution 1280x720 -- --smoke-frames=5 --capture=res://development/autonomy/evidence/00-executable-baseline/run_tests.log/cannot_be_saved.png`:
+**exit status 1**. Complete output (the engine's `ERROR:` block is the intended subject):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+ERROR: Can't save PNG at path: 'res://development/autonomy/evidence/00-executable-baseline/run_tests.log/cannot_be_saved.png'.
+   at: save_image (drivers/png/resource_saver_png.cpp:56)
+   GDScript backtrace (most recent call first):
+       [0] _save_capture (res://scripts/boot/boot.gd:141)
+BOOT_FAILED capture not saved: cannot write res://development/autonomy/evidence/00-executable-baseline/run_tests.log/cannot_be_saved.png (File not found)
+```
+
+Without user arguments the scene must stay open. A worker cannot wait on a window that never closes, so the
+engine's own option `--quit-after` ended this run: `tools/dev/godot --resolution 1920x1080 --quit-after 240`: exit
+status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+```
+
+The project started from its main scene and ran 240 iterations without a result line (no smoke run was asked
+for) and without an error line. That the scene does not finish by itself is also a test
+(`test_without_arguments_the_scene_stays_open`).
+
+## 7. Hashes of the original files
+
+The expected values of `tests/project/test_original_files.gd` were taken in session 2, before `project.godot` was
+edited and after `git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid
+.editorconfig` had printed nothing (exit status 0). The probe then printed the five hashes below and, for
+`project.godot`, `bytes=723 sha256=6876d6afe4b871ab2465237715e667c80d7003e981baca864eace9e4f85ea9b7`.
+
+`git ls-tree -l d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
+(session 3): exit status 0. Output:
+
+```
+100644 blob f28239ba52858394ae47b28ba1602bbd54baa833      33	.editorconfig
+100644 blob c6bbb7d820dd72528b71ac28bab9f45ec7613e6d     995	icon.svg
+100644 blob fea0d53ee200877cd865d1e6346f9e21bd924be0    1117	icon.svg.import
+100644 blob fae2c760346b296c01abea02515f40fa0bcb4b82     260	new_script.gd
+100644 blob bfc59b5237a7efe5657b70ad253001e0895d9a30      20	new_script.gd.uid
+100644 blob e0ce20684c8b4aa30f7c1f015b502bf752079396     723	project.godot
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/original_files_probe.gd`
+(session 3, after the edit of `project.godot`): exit status 0. Output after the banner:
+
+```
+ORIGINAL_FILE path=res://icon.svg exists=true bytes=995 carriage_returns=0 sha256=6c80384360a5b269d1054bfb27241258154e2cc8167c522016fdc1820e84e0f8
+ORIGINAL_FILE path=res://icon.svg.import exists=true bytes=1117 carriage_returns=0 sha256=1e3a0fe17aca4674a45b853cca30ce3afc527846a60593a990984ea42c1754da
+ORIGINAL_FILE path=res://new_script.gd exists=true bytes=260 carriage_returns=0 sha256=63cbf485c8ff1d37fe1b2437b6de65b418314a6b7254c8145bfe34dd7b0c7359
+ORIGINAL_FILE path=res://new_script.gd.uid exists=true bytes=20 carriage_returns=0 sha256=3eeeec56293f892f1f27c18618dde15de11d2bb48a46b378afa3315a4cd7d150
+ORIGINAL_FILE path=res://.editorconfig exists=true bytes=33 carriage_returns=0 sha256=3b2c749c8a940905a08f727d8be9017c9568a12421c0aee7e37e9543b3751b1b
+ORIGINAL_FILE path=res://project.godot exists=true bytes=883 carriage_returns=0 sha256=3eb35ca14dd42394f2cecf48e2490d40cf20ba44c52b4cb199368a55ac14d4e1
+ORIGINAL_FILES_PROBE_DONE
+```
+
+The sizes of the five unchanged files equal the blob sizes of `d8ccdcf`, their hashes equal the values of session
+2, and the working-tree files have no carriage return, so the values hold for the bytes that git stores.
+
+## 8. Test runs
+
+### 8.1 Two instructive failures (session 2; both fixed in that session)
+
+Both were runs of `tools/dev/run_tests` with **exit status 1**.
+
+1. `TEST_FAIL res://tests/harness/test_runner.gd::test_a_check_after_the_test_is_over_fails_the_run -- failed:
+   expected <1> (int) but got <0> (int)`, summary `TESTS_SUMMARY suites=2 tests=30 failed=1`. The self-test
+   expected the runner to report a check that a forgotten coroutine makes after its test is over. The runner
+   released the suite object when the test returned, and the check never arrived. Fix: `runner.gd` keeps the suite
+   objects of finished tests until the suite is over and waits `drain_frames` frames before it releases them. The
+   engine behaviour behind it is shown directly in section 3.2.
+2. `TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns`
+   with 38 findings, for example `res://tests/harness/suite.gd:73 has 107 columns (limit 100, a tab counts as
+   4)`, summary `TESTS_SUMMARY suites=7 tests=67 failed=1`. The new hygiene suite found lines over 100 columns in
+   the task's own scripts. All 38 lines were wrapped.
+
+### 8.2 `tools/dev/run_tests` in session 3
+
+Four runs, each directly usable as the acceptance run of its moment; all **exit status 0**, none with `ERROR:`,
+`SCRIPT ERROR:` or `Parse Error:` text:
+
+| When | Last three lines |
+|---|---|
+| Start of the session, after `tools/dev/import` | `TESTS_DURATION run_msec=459 since_engine_start_msec=638`, `TESTS_INFO passed=67 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=7 tests=67 failed=0` |
+| After the change of `boot.gd` and its test (6.2) | `TESTS_DURATION run_msec=464 since_engine_start_msec=643`, `TESTS_INFO passed=67 ...`, `TESTS_SUMMARY suites=7 tests=67 failed=0` |
+| After `tests/harness/test_template.gd` was added, after `tools/dev/import` | `TESTS_DURATION run_msec=468 since_engine_start_msec=646`, `TESTS_INFO passed=70 ...`, `TESTS_SUMMARY suites=8 tests=70 failed=0` |
+| Closing run | section 9.3 and `run_tests.log` |
+
+`tests/harness/test_template.gd` (three tests) is the template of `docs/TESTING_GUIDE.md` section 3, kept as a
+running suite.
+
+### 8.3 `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail`
+
+**Exit status 1**, as intended. The complete output is `self_test_fail.log`. Its lines that name the failing
+fixture, and its end:
+
+```
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_a_check_on_purpose -- deliberate failure: expected <5> (int) but got <4> (int)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- first deliberate failure
+TEST_FAIL_MORE res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- second deliberate failure: expected <rail> (String) but got <lane> (String)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_logs_an_engine_error_on_purpose -- logged during the test: engine error: deliberate engine error of fixture_failing.gd (core/variant/variant_utility.cpp:1024 in push_error)
+TEST_SUITE res://tests/harness/fixtures/fixture_failing.gd tests=4 failed=3 skipped=0
+TESTS_DURATION run_msec=479 since_engine_start_msec=656
+TESTS_INFO passed=71 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=9 tests=74 failed=3
+```
+
+The same command had run earlier in the session, before the template suite existed: exit status 1,
+`TESTS_SUMMARY suites=8 tests=71 failed=3`, the same four failure lines.
+
+### 8.4 `tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors`
+
+**Exit status 1**, as intended. This run exists to show what a real script error and a real parse error do, so
+its `SCRIPT ERROR:` and `Parse Error:` text is the subject. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+SCRIPT ERROR: Cannot call method 'call' on a null value.
+   at: test_runs_into_a_script_error (res://tests/harness/fixtures/fixture_script_error.gd:11)
+   GDScript backtrace (most recent call first):
+       [0] test_runs_into_a_script_error (res://tests/harness/fixtures/fixture_script_error.gd:11)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+TEST_FAIL res://tests/harness/fixtures/fixture_script_error.gd::test_runs_into_a_script_error -- logged during the test: script error: Cannot call method 'call' on a null value. (res://tests/harness/fixtures/fixture_script_error.gd:11 in test_runs_into_a_script_error)
+TEST_SUITE res://tests/harness/fixtures/fixture_script_error.gd tests=1 failed=1 skipped=0
+SCRIPT ERROR: Parse Error: Expected parameter name.
+   at: GDScript::reload (res://tests/harness/fixtures/broken/fixture_parse_error.gd:7)
+   GDScript backtrace (most recent call first):
+       [0] _load_suite (res://tests/harness/runner.gd:123)
+       [1] _run_suite (res://tests/harness/runner.gd:79)
+       [2] run (res://tests/harness/runner.gd:59)
+       [3] _run_suite (res://tests/harness/runner.gd:116)
+ERROR: Failed to load script "res://tests/harness/fixtures/broken/fixture_parse_error.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+   GDScript backtrace (most recent call first):
+       [0] _load_suite (res://tests/harness/runner.gd:123)
+       [1] _run_suite (res://tests/harness/runner.gd:79)
+       [2] run (res://tests/harness/runner.gd:59)
+       [3] _run_suite (res://tests/harness/runner.gd:116)
+TEST_FAIL res://tests/harness/fixtures/broken/fixture_parse_error.gd::<load> -- suite failed to load: the engine reported 2 error(s), first: script error: Parse Error: Expected parameter name. (res://tests/harness/fixtures/broken/fixture_parse_error.gd:7 in GDScript::reload)
+TESTS_DURATION run_msec=487 since_engine_start_msec=667
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=10 tests=71 failed=2
+```
+
+A script error inside a test fails that test, and the run goes on. A suite with a parse error is counted as one
+failure (`suites=10`, `failed=2`) although none of its tests ran (`tests=71` = 70 + the one test of
+`fixture_script_error.gd`). Earlier in the session, before the template suite existed, the same command gave exit
+status 1 and `TESTS_SUMMARY suites=9 tests=68 failed=2`.
+
+### 8.5 Filter
+
+`tools/dev/run_tests -- --filter=test_user_args`: exit status 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=103 since_engine_start_msec=279
+TESTS_INFO passed=11 skipped=0 engine_warnings=0 filter=test_user_args
+TESTS_SUMMARY suites=1 tests=11 failed=0
+```
+
+`tools/dev/run_tests -- --filter=no_test_has_this_name`: **exit status 1**. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_FAIL <run>::<harness> -- no test was selected
+TESTS_DURATION run_msec=103 since_engine_start_msec=276
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=no_test_has_this_name
+TESTS_SUMMARY suites=0 tests=0 failed=1
+```
+
+`tools/dev/run_tests -- --filter=test_template`: exit status 0. Output after the banner:
+
+```
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TESTS_DURATION run_msec=119 since_engine_start_msec=296
+TESTS_INFO passed=3 skipped=0 engine_warnings=0 filter=test_template
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+`tools/dev/run_tests -- --self-test-fail --filter=fixture_failing` (both arguments, through the test wrapper):
+**exit status 1**. The output had the four failure lines and the engine `ERROR:` block of 8.3 and ended with:
+
+```
+TEST_SUITE res://tests/harness/fixtures/fixture_failing.gd tests=4 failed=3 skipped=0
+TESTS_DURATION run_msec=126 since_engine_start_msec=301
+TESTS_INFO passed=1 skipped=0 engine_warnings=0 filter=fixture_failing
+TESTS_SUMMARY suites=1 tests=4 failed=3
+```
+
+### 8.6 A wrong argument
+
+`tools/dev/run_tests -- --bogus`: **exit status 1**. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_FAIL <run>::<arguments> -- unknown argument: --bogus
+TESTS_SUMMARY suites=0 tests=0 failed=1
+```
+
+### 8.7 Where each required behaviour of the runner is exercised
+
+| Behaviour | Self-test in `tests/harness/test_runner.gd` (part of every run) | Logged command |
+|---|---|---|
+| Awaitable tests | `test_awaitable_tests_set_up_and_tear_down_are_awaited` (fixture `fixture_async.gd`); also `tests/harness/test_template.gd` | every run |
+| Per-test time limit | `test_a_test_that_outlives_its_limit_times_out` (fixture limit 40 ms), `test_a_blocking_test_over_its_limit_fails` | every run |
+| `--filter=<text>` | `test_the_filter_selects_by_suite_path_and_test_name`, `test_a_filter_that_selects_nothing_fails_the_run` | 8.5 |
+| A failure gives one line with suite and test name and a non-zero exit | `test_a_failed_check_gives_one_line_with_suite_and_test_name_and_exit_code_1` | 8.3 |
+| A suite that fails to load counts as a failure | `test_a_script_that_is_not_a_suite_fails_to_load`, `test_a_missing_suite_file_fails_to_load`, `test_a_suite_without_a_test_method_fails_to_load`, `test_a_suite_that_fails_to_load_fails_a_run_whose_tests_all_pass` | 8.4 (a real parse error) |
+| Failures never through `assert()` or `push_error()` | The harness and the suites contain neither for reporting; `fixture_failing.gd` calls `push_error` once, on purpose, to prove that a logged engine error fails its test | 8.3; section 3.3 |
+
+## 9. Closing checks (session 3, on the final tree of the task)
+
+Run in this order, after the last edit of a script, a scene, a test or `docs/TECHNICAL_PLAN.md`.
+
+### 9.1 `tools/dev/import`
+
+Exit status 0. No `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` text. Complete output (colour codes removed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+The two earlier imports of the session also exited with status 0 and had, between these two blocks, a block
+`update_scripts_classes | Started Registering global classes...` (12 steps with the entry `UserArgs` at the start
+of the session; 3 steps after `boot.gd`, its test and the template suite had changed). The closing import found
+nothing to register.
+
+### 9.2 The original files after that import
+
+`git diff d8ccdcf -- project.godot`: exit status 0. The output is the hunk of section 5.2, character for
+character, with the same header line `index e0ce206..708ea89 100644`: the blob of the working-tree file is the
+one from before the import, so **the import left `project.godot` unchanged**.
+
+`git diff d8ccdcf -- icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`: exit status 0, **no
+output**.
+
+`git diff --numstat d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`:
+exit status 0, output `7	0	project.godot` and no other line.
+
+### 9.3 `tools/dev/run_tests`
+
+**Exit status 0.** Complete output (also stored as `run_tests.log`):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=461 since_engine_start_msec=635
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=8 tests=70 failed=0
+```
+
+Time: 0.461 s for the suites and 0.635 s since the engine started, against the budget of 60 s.
+
+### 9.4 Files of the task
+
+`git status --short --untracked-files=all -- . ":(exclude)development/autonomy/evidence/00-executable-baseline/probe_project" ":(exclude)development/autonomy/evidence/00-executable-baseline/probe_project_broken" ":(exclude)tests/harness/fixtures"`:
+exit status 0. The three excluded folders hold only new files of this task (the two nested probe projects of
+section 2 and the fixtures of the harness self-tests). Output:
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/TECHNICAL_PLAN.md
+ M project.godot
+?? development/autonomy/evidence/00-executable-baseline/COMMANDS.md
+?? development/autonomy/evidence/00-executable-baseline/assert_probe.gd
+?? development/autonomy/evidence/00-executable-baseline/boot_1080p.png
+?? development/autonomy/evidence/00-executable-baseline/boot_720p.png
+?? development/autonomy/evidence/00-executable-baseline/boot_headless.log
+?? development/autonomy/evidence/00-executable-baseline/boot_rendered.log
+?? development/autonomy/evidence/00-executable-baseline/build_boot_scene.gd
+?? development/autonomy/evidence/00-executable-baseline/capture_check.gd
+?? development/autonomy/evidence/00-executable-baseline/coroutine_release_probe.gd
+?? development/autonomy/evidence/00-executable-baseline/harness_behaviour_probe.gd
+?? development/autonomy/evidence/00-executable-baseline/original_files_probe.gd
+?? development/autonomy/evidence/00-executable-baseline/parse_error_fixture.gd
+?? development/autonomy/evidence/00-executable-baseline/run_tests.log
+?? development/autonomy/evidence/00-executable-baseline/self_test_fail.log
+?? development/autonomy/evidence/00-executable-baseline/settings_order_check.gd
+?? development/autonomy/evidence/00-executable-baseline/settings_order_check.godot
+?? development/autonomy/handovers/00-executable-baseline.md
+?? docs/TESTING_GUIDE.md
+?? scenes/boot/boot.tscn
+?? scripts/boot/boot.gd
+?? scripts/boot/boot.gd.uid
+?? scripts/boot/user_args.gd
+?? scripts/boot/user_args.gd.uid
+?? tests/boot/test_boot_scene.gd
+?? tests/boot/test_boot_scene.gd.uid
+?? tests/boot/test_user_args.gd
+?? tests/boot/test_user_args.gd.uid
+?? tests/harness/case_record.gd
+?? tests/harness/case_record.gd.uid
+?? tests/harness/engine_error_capture.gd
+?? tests/harness/engine_error_capture.gd.uid
+?? tests/harness/report.gd
+?? tests/harness/report.gd.uid
+?? tests/harness/runner.gd
+?? tests/harness/runner.gd.uid
+?? tests/harness/suite.gd
+?? tests/harness/suite.gd.uid
+?? tests/harness/test_runner.gd
+?? tests/harness/test_runner.gd.uid
+?? tests/harness/test_suite_checks.gd
+?? tests/harness/test_suite_checks.gd.uid
+?? tests/harness/test_template.gd
+?? tests/harness/test_template.gd.uid
+?? tests/hygiene/test_scripts.gd
+?? tests/hygiene/test_scripts.gd.uid
+?? tests/project/test_original_files.gd
+?? tests/project/test_original_files.gd.uid
+?? tests/project/test_project_settings.gd
+?? tests/project/test_project_settings.gd.uid
+?? tests/run_all.gd
+?? tests/run_all.gd.uid
+```
+
+The three ledger files at the top are the supervisor's own. `icon.svg`, `icon.svg.import`, `new_script.gd`,
+`new_script.gd.uid` and `.editorconfig` are not listed: they are unchanged. No `.import` file was created.
+`docs/DEVELOPMENT_STATUS.md` and `docs/TECHNICAL_PLAN.md` were edited inside the write scope of the task.
+`git diff --numstat -- docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md project.godot`: exit status 0. Output:
+
+```
+5	3	docs/DEVELOPMENT_STATUS.md
+116	4	docs/TECHNICAL_PLAN.md
+7	0	project.godot
+```
+
+In `docs/TECHNICAL_PLAN.md` the four removed lines are the rows A-018, A-026, A-031 and A-033, which came back
+with the note "Superseded by ..." and no other change; the other 112 added lines are the rows A-035 to A-040 and
+the entries TD-021 to TD-024. In `docs/DEVELOPMENT_STATUS.md` the three changed lines are the date line and two
+cells of the summary that this task made untrue (number of finished tasks, game content); the two further added
+lines are the row of this task and one line under "Where to look".
+
+### 9.5 Acceptance criteria and where their evidence is
+
+| Criterion | Evidence |
+|---|---|
+| `tools/dev/run_tests` exits 0 with `TESTS_SUMMARY ... failed=0`, covers harness self-tests, boot test and preservation tests, no error marker, under 60 s | 9.3; `run_tests.log` |
+| `-- --self-test-fail` exits non-zero and names the failing fixture; a self-test proves that a suite that fails to load is a failure | 8.3; `self_test_fail.log`; 8.7 (four self-tests); 8.4 (a real parse error) |
+| Awaitable tests, per-test time limit and `--filter` are each exercised | 8.7; 8.5 |
+| `git diff d8ccdcf -- project.godot` shows added lines only, with `run/main_scene`; every other added setting is named by a `TD` entry; the five other files are unchanged; an import leaves `project.godot` unchanged | 5.1 to 5.4; 9.2; the suite `tests/project/` |
+| Headless boot: exit 0, `BOOT_OK`, no error line | 6.3; `boot_headless.log` |
+| Rendered boot through the capture wrapper and from the project setting: exit 0, `BOOT_OK`; `boot_1080p.png` is 1920x1080 and shows the placeholder | 6.3; 6.4; `boot_rendered.log`; `boot_1080p.png` |
+| `tests/project/` asserts the ten original settings and the SHA-256 of `icon.svg` and `new_script.gd` | 7; 9.3 (`test_project_settings.gd` 5 tests, `test_original_files.gd` 3 tests, all passed) |
+| `docs/TESTING_GUIDE.md` | The file; its commands are those of sections 6, 8 and 9 |
+| No gameplay and no production UI in the boot scene; labelled an engineering placeholder; typed GDScript; status row | 6.4 (the label is on screen); `test_the_scene_is_only_text_on_a_background`; the hygiene suite loads every script with `untyped_declaration` as an error; `docs/DEVELOPMENT_STATUS.md` |
+
+**Not verified by this task:** a save of `project.godot` from the editor's own window; an ultrawide window; a test
+run on a checkout without a `.godot/` folder (the missing class cache was observed in the nested probe project
+only); the boot scene with another renderer or driver than Forward+ on D3D12, and in an exported build.

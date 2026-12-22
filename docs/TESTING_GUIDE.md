@@ -61,7 +61,7 @@ TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
 TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
 TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
 TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
-TESTS_DURATION run_msec=468 since_engine_start_msec=646
+TESTS_DURATION run_msec=461 since_engine_start_msec=635
 TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=<none>
 TESTS_SUMMARY suites=8 tests=70 failed=0
 ```
@@ -91,10 +91,11 @@ a non-zero exit code on failure.
 
 ## 3. How to add a suite
 
-1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/` (`boot`, `harness`,
-   `hygiene`, `project`, later `simulation`, `benchmark`, ...). Discovery finds exactly the files `test_*.gd` one
-   folder level below `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file. Nothing
-   has to be registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
+1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: today `boot`, `harness`,
+   `hygiene` and `project`; later one folder per code folder under test (`core`, `movement`, `benchmark`, ...,
+   `docs/ARCHITECTURE.md` section 1.3). Discovery finds exactly the files `test_*.gd` one folder level below
+   `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file. Nothing has to be
+   registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
 2. The first line is `extends "res://tests/harness/suite.gd"`: the base class is bound by path, not by
    `class_name` (TD-022).
 3. Every method whose name starts with `test_` is one test. It takes no argument, returns nothing and may use

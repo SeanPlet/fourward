@@ -1822,7 +1822,10 @@
       "status": "REVIEW",
       "sessions": 4,
       "failures": 0,
-      "fingerprints": {},
+      "fingerprints": {
+        "review:arch-module-phase-tables-disagree": 1,
+        "review:plan-phase09-evidence-includes-c19": 1
+      },
       "wait_until": "2026-12-22T07:47:52Z",
       "unknown_waits": 0,
       "transient_retries": 0,
@@ -2399,7 +2402,9 @@
       "title": "Independent review of 00-technical-plan",
       "description": "",
       "class": "F2",
-      "prereqs": [],
+      "prereqs": [
+        "00-technical-plan-fix1-1"
+      ],
       "scope": [],
       "spec_refs": [
         "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
@@ -2438,7 +2443,7 @@
       "review_of": "00-technical-plan",
       "root": "00-technical-plan",
       "issues": [],
-      "status": "RUNNING",
+      "status": "PENDING",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -2448,7 +2453,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-22T09:23:51Z",
+          "sha": "dfe532c5b060f8a87076c2a1fd2662dc429c42d9",
+          "record": "development/autonomy/reviews/REV-00-technical-plan-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-22T08:37:56Z",
@@ -2479,17 +2493,25 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T09:23:51Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['00-technical-plan-fix1-1']"
         }
       ],
       "created_by": "supervisor:00-technical-plan",
       "priority": 8,
-      "repair_cycle": 0,
+      "repair_cycle": 1,
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/REV-00-technical-plan/REVIEW.md",
         "development/autonomy/evidence/REV-00-technical-plan/rev_docs_probe.gd",
         "development/autonomy/evidence/REV-00-technical-plan/rev_interface_probe.gd",
+        "development/autonomy/evidence/REV-00-technical-plan/rev_plan_facts_probe.gd",
+        "development/autonomy/evidence/REV-00-technical-plan/rev_settings_order.godot",
         "development/autonomy/evidence/REV-00-technical-plan/rev_snapshot_probe.gd",
         "development/autonomy/handovers/REV-00-technical-plan.md"
       ],
@@ -2498,17 +2520,128 @@
       "under_review_sha": "dfe532c5b060f8a87076c2a1fd2662dc429c42d9",
       "under_review_tree": "38ccc661198a90abcd94f42a49117209cbd3c537",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-00-technical-plan.md and development/autonomy/evidence/REV-00-technical-plan/REVIEW.md (do not re-read the pack or the three documents in full). Re-run the three reviewer probes (rev_snapshot_probe.gd, rev_interface_probe.gd, rev_docs_probe.gd with '-- a', '-- b', '-- cd' separately; they write nothing), confirm ISSUE-1 at docs/ARCHITECTURE.md lines 143 to 188 and 622 to 653 and ISSUE-2 at docs/TECHNICAL_PLAN.md line 626, run tools/dev/import, tools/dev/run_tests and git status --short, then return the final structured verdict (session 2 concluded NEEDS_FIX with the two minor issues above). If the verdict is NEEDS_FIX, the repair is a focused edit of the phase cells in docs/ARCHITECTURE.md and of one evidence cell in docs/TECHNICAL_PLAN.md, followed by a re-run of the builder's probes and an update of COMMANDS.md.",
+        "next_action": "If the supervisor can take this output as the verdict: schedule one repair task for the builder, limited to the phase cells of docs/ARCHITECTURE.md sections 1.3, 2.2, 2.3 and 5 and to rows 09 and 10 of docs/TECHNICAL_PLAN.md section 3, followed by a re-run of the builder's interface_probe.gd and api_names_probe.gd with updated evidence files, then a re-review of the changed sections. If it is recorded as partial: the continuing session follows section 0 of development/autonomy/handovers/REV-00-technical-plan.md (run the reviewer probes, import, tests and git status; read only the cited lines; do not re-read the pack or the documents in full) and returns the verdict of section 2 of that handover as final before 65 % context.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "NEEDS_FIX",
-        "reason": "PARTIAL, not a final verdict: the supervisor asked at 75 % context for a rotation with status partial. All checks of this review are done and recorded in development/autonomy/evidence/REV-00-technical-plan/REVIEW.md; the verdict field holds the provisional conclusion of session 2. Seven of eight criteria pass with current, independently reproduced evidence (snapshot identity by blob id, 12 interface blocks compiled in two variants, every engine name and all 37 line citations and 21 setting rows of api_checks.md checked against the engine reference, 126 quotes checked against the pack, the 05 table cell for cell, 16 living documents, 21 systems, registers complete, import exit 0, status row present). AC4 fails in one element: docs/ARCHITECTURE.md gives two different implementing-phase lists for seven modules (sections 2.2/2.3 against section 5), although the criterion asks for the implementing phase of each module and section 0 ties the state 'implemented' to that list. A second minor finding (Phase 09 evidence names capture C19, which the reference map gives to Phase 10) fails no criterion and can be fixed in the same repair. No file of the builder and no project file was modified."
+        "reason": "STATUS: PARTIAL, returned at the supervisor's request at 76 % context. The schema has no status field, so it is stated here. Factually no review work is open: session 3 repeated every check with its own reading and current evidence, and the verdict field holds its conclusion. Result: AC1, AC2, AC3, AC5, AC6, AC7 and AC8 pass; AC4 fails in one element, because docs/ARCHITECTURE.md gives different implementing phases for the same modules in sections 1.3, 2.2, 2.3 and 5 (ISS-1, minor). ISS-2 (minor) fails no criterion by itself and is fixed in the same repair. Sessions 2 and 3 reached the same result independently. The verdict becomes final when a session returns it without the partial status."
       }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 00-technical-plan (cycle 1)",
+      "description": "Fix the defects found by independent review REV-00-technical-plan of 00-technical-plan. Original objective: Phase 00 deliverable (05; MASTER section 2): create the technical plan, architecture decisions, test strategy and roadmap, and record assumptions and decisions before any game code exists. You are the \"first architectural session\" of 11 section D: read the complete textual pack (`MASTER_PROMPT.md` and documents 01 to 09 and 11 to 13; `10_FUTURE_BACKLOG.md` is not a requirement source), then `docs/REPOSITORY_AUDIT.md`, `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md` and `docs/plans/PHASE_00.md`. Use the reference map instead of re-opening all images. This task writes documents only: no code and no `project.godot` change.\n\nFacts to build on (confirm them in the audit before citing). Godot 4.8 stable (Steam editor build), GDScript. Project settings: Forward+ renderer, D3D12 driver, Jolt Physics, stretch mode `canvas_items` with aspect `expand`, no window size (the 2D canvas base is the engine default 1152x648), no input map, no autoloads, no add-ons (no Steam binding). Reference PC: Intel i7-8700K (12 logical cores), 32 GB class RAM, NVIDIA RTX 3080 Ti, Windows 10 build 19045, 2560x1440 display at 165 Hz; it is the only machine. Headless runs are throttled to about 145 main-loop iterations per second, so tests step simulation logic directly instead of waiting on frames. The supervisor's test check runs `godot --headless -s res://tests/run_all.gd` with no arguments and fails on a non-zero exit or on any `SCRIPT ERROR:` or `Parse Error:` output.\n\nWrite `docs/TECHNICAL_PLAN.md` with: (1) an assumptions register `A-001`.. (each marked verified with its evidence, or unverified); (2) a decision register `TD-001`.. (context, decision, alternatives considered, consequences, status, evidence or specification link); (3) the technical approach for each phase 00 to 10 mapped to its 05 gate; (4) the test strategy; (5) a risk register; (6) the external prerequisites. Later tasks append to the registers and supersede entries with new ones; they never rewrite them.\n\nDecisions that must be recorded (later Phase 00 tasks apply them, so be exact):\n- simulation/presentation separation;\n- fixed-tick deterministic simulation with tick-indexed inputs, action ids and seeded randomness, including the proposed simulation tick rate and how it relates to rendering at 120 FPS (labelled proposed where Phase 01 must confirm it by measurement);\n- the authoritative movement and collision approach and the role of Jolt;\n- track-local coordinates and progress along race stages;\n- the host-authoritative networking seam with a transport interface (ENet as the development transport if the audit shows the classes exist; Steam adapter status: binding absent, external prerequisite);\n- tunables as Resources; the autoload policy;\n- the UI theme approach and the base UI resolution (08 section 3 requires a base 1920x1080 layout: state whether `display/window/size/viewport_width` and `viewport_height` are added to `project.godot`, to be applied by task 00-executable-baseline);\n- the performance architecture of 09 (three scenery tiers, instancing, residency, quality profiles);\n- typed-GDScript enforcement: which project warning settings, if any, are raised, with exact setting names from the API reference. Constraint: `new_script.gd` must stay byte-identical and has an unused `delta` parameter, so no warning it triggers may become an error;\n- the test architecture; debug and capture tooling;\n- reference hardware: this PC is the reference PC; state its limits (the GPU is far above midrange, there is no lower-spec machine, and the agreement of a midrange and a lower-spec target with the owner stays open);\n- the renderer entry \"keep the existing Forward+ on D3D12 configuration pending the measured decision of task 00-renderer-selection\";\n- the renderer selection protocol: adopt the default of `docs/plans/PHASE_00.md` section 7.5 or record a different rule with reasons. It is fixed here, before any measurement exists, and includes the incumbent, the materiality rule, the conditions to measure and the rule for a candidate that cannot start.\n\nWrite `docs/ARCHITECTURE.md`: the directory layout (starting from MASTER section 15 and the paths fixed in `docs/plans/PHASE_00.md` section 7.1), module boundaries covering the systems listed in MASTER section 15, layer dependency rules (what may depend on what; simulation never depends on presentation), the proposed typed interfaces for tick-indexed input, state and events (GDScript signatures, labelled \"proposed, implemented from Phase 01\"), and the phase that implements each module. Nothing unimplemented may be described as implemented.\n\nWrite `docs/DEVELOPMENT_ROADMAP.md`: phases 00 to 10 with deliverables and gates as in 05; the owning phase of each of the 16 living documents required by MASTER section 16; the external prerequisites (Steam binding and accounts, export templates, lower-spec hardware, licensed fonts, voices and music, human playtests) and what continues without them. The future backlog appears only as \"deferred, needs separate owner authorisation\".\n\nList every engine class, method, property, project setting and command-line flag you name in `development/autonomy/evidence/00-technical-plan/api_checks.md` with the engine-docs file or the real command output in which you found it. Stay within the approved scope: one map, no extra modes, no redesign; the numeric values of the pack remain data-driven tunables.\n\nWorking rules. Run commands from the repository root, one command per Bash call, with no pipes, redirection or chaining: the `tools/dev/*` wrappers (`godot`, `import`, `run_tests`, `capture`, `godot_docs`, `blender`, `ffmpeg`), read-only git (`status`, `diff`, `log`, `show`, `ls-files`, `ls-tree`, `rev-parse`, `cat-file`) and `ls`. The tool result is your evidence: write each exact command, its real output (or the relevant excerpt) and its exit status into `development/autonomy/evidence/00-technical-plan/COMMANDS.md` with the Write tool; never invent or tidy output. Check every engine API against `.godot/engine_docs/doc/classes/<Class>.xml` (run `tools/dev/godot_docs` if that folder is missing). The remote repository is public: nothing you write may contain user names, user-profile paths, machine names, unique ids, e-mail addresses or environment variables, and no script may read or list anything outside the repository. Every evidence path listed for this task must exist when you finish. Add one row for this task to the `Phase 00 task log` table in `docs/DEVELOPMENT_STATUS.md` (task id, date, what now exists, exact verification commands, result, evidence path, unverified items).",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [
+        "docs/TECHNICAL_PLAN.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+        "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/02_UPGRADE_CATALOG.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+        "Fourward_Development_Pack_V5_3/07_SPORTS_WORLD_AND_BROADCAST.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/11_AUTONOMOUS_DEVELOPMENT.md",
+        "Fourward_Development_Pack_V5_3/12_GIT_BACKUP_AND_COMMITS.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_00.md",
+        "docs/REPOSITORY_AUDIT.md",
+        "docs/VISUAL_REFERENCE_MAP.md",
+        "docs/ART_ASSET_PLAN.md"
+      ],
+      "acceptance": [
+        "`docs/TECHNICAL_PLAN.md` contains an assumptions register (`A-nnn`, each marked verified with evidence or unverified), a decision register (`TD-nnn` with context, decision, alternatives, consequences, status and evidence or specification link), the technical approach for phases 00 to 10 mapped to the 05 gates, the test strategy, a risk register and the external prerequisites.",
+        "The decision register covers every decision listed in the task description: simulation/presentation separation; fixed-tick deterministic simulation with the proposed tick rate and seeded randomness; movement and collision approach and the role of Jolt; track-local coordinates; networking seam and transport interface with Steam status; tunables as Resources; autoload policy; UI theme approach and base UI resolution; performance architecture per 09; typed-GDScript enforcement with exact setting names and the `new_script.gd` constraint; test architecture; debug and capture tooling; reference hardware and its limits; the renderer entry.",
+        "The renderer selection protocol is recorded as a decision containing the incumbent, a materiality rule expressed against the 8.33 ms frame budget, the conditions to measure, the rule for a candidate that cannot start, and the statement that task 00-renderer-selection applies it unchanged.",
+        "`docs/ARCHITECTURE.md` defines the directory layout, module boundaries covering the systems of MASTER section 15, layer dependency rules, proposed typed interfaces for tick-indexed input, state and events (labelled proposed) and the implementing phase of each module; no unimplemented system is described as implemented.",
+        "`docs/DEVELOPMENT_ROADMAP.md` lists phases 00 to 10 with deliverables and gates consistent with 05, assigns each of the 16 living documents of MASTER section 16 to an owning phase, lists the external prerequisites, and presents no future-backlog item as planned work.",
+        "Every engine class, method, property, project setting and command-line flag named in the three documents appears in `api_checks.md` with the engine-docs file or command output in which it was found; no Steam API is described beyond the audit's finding.",
+        "The documents agree with `docs/REPOSITORY_AUDIT.md`, with the paths and definitions of `docs/plans/PHASE_00.md` section 7 and with the pack: no numeric value, rule or scope of the pack is changed, and any deliberate deviation is recorded as a decision with rationale.",
+        "Only files in this task's scope and evidence folder changed (`git status --short` logged); `tools/dev/import` exits 0; `docs/DEVELOPMENT_STATUS.md` has this task's row.",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "00-technical-plan",
+      "issues": [
+        {
+          "id": "ISS-1",
+          "severity": "minor",
+          "fingerprint": "arch-module-phase-tables-disagree",
+          "requirement": "AC4: docs/ARCHITECTURE.md defines the implementing phase of each module.",
+          "actual_evidence": "Section 2.2 defines its column 'Phase' as 'the phase that builds the module; several numbers mean that the module grows over several phases (section 5 has the detail)', and section 0 ties the state 'implemented' to 'all of its phases'. The tables then disagree: Camera '01' (2.3) against '01, 03, 09' (5); Interface '01, 09' against '01, 02, 06, 09, 10'; LobbyManager '05, 07, 09' against Networking and session '05'; RaceManager '01, 04, 05' and RaceEventBus '01, 05' against Race '01, 03, 04'; PlayerController / MovementComponent '01' against Input '01, 10' and Movement and collision '01, 03'; Momentum / FlowComponent '01, 02' against Movement '01, 03' and FLOW and skills '02, 03'; Debug tools, Capture fixtures and Benchmark harness '01', '01', '00' against '01 onward', '01 onward', '00, then every phase'. Of the same kind in section 1.3: scenes/menus, scenes/lobby and scenes/results have first phase 05 while Interface lists no 05 in either table; scenes/pickups has first phase 01 while section 5 puts pickups into Phase 04.",
+          "expected": "One answer per module: the phase cells of sections 1.3, 2.2, 2.3 and 5 name the same phases for the same module, so that a phase plan and the state 'implemented' can rely on any of the tables.",
+          "fix_hypothesis": "Decide the phase list per module once (section 5 is the detailed table and agrees with 05 and with section 3 of the technical plan), then correct the cells of sections 2.2, 2.3 and 1.3 to it, adding to section 5 any phase that is real but missing there (for example LobbyManager in 07 and 09, RaceManager and RaceEventBus in 05, the first screens in 05). Alternatively keep phase numbers only in section 5 and say so in sections 2.2 and 2.3. Change nothing else. Then re-run interface_probe.gd and api_names_probe.gd and update COMMANDS.md, api_names_probe_output.txt and, if a name changed, api_checks.md.",
+          "files": [
+            "docs/ARCHITECTURE.md",
+            "development/autonomy/evidence/00-technical-plan/COMMANDS.md",
+            "development/autonomy/evidence/00-technical-plan/api_names_probe_output.txt"
+          ],
+          "reference": "docs/ARCHITECTURE.md lines 88 to 116, 143 to 188 and 622 to 653; Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md"
+        },
+        {
+          "id": "ISS-2",
+          "severity": "minor",
+          "fingerprint": "plan-phase09-evidence-includes-c19",
+          "requirement": "Consistency of the evidence column of docs/TECHNICAL_PLAN.md section 3 with docs/VISUAL_REFERENCE_MAP.md section 3.3 and with the phase order of 05 (tutorial in Phase 10).",
+          "actual_evidence": "docs/TECHNICAL_PLAN.md line 626, row 09: 'Captures C01 to C19 with state variants'. docs/VISUAL_REFERENCE_MAP.md lines 405 to 410 assign C19 (tutorial with a contextual prompt) to Phase 10, and 05 puts the tutorial into Phase 10, so the Phase 09 gate would need a capture of something Phase 10 builds.",
+          "expected": "Row 09 names the captures that the map assigns to Phase 09 (C01 to C18 with the state variants, and V01 and V02 where the map assigns them); row 10 names C19.",
+          "fix_hypothesis": "Edit the evidence cells of rows 09 and 10 of section 3 only. It fails no acceptance criterion by itself and belongs in the same repair as ISS-1.",
+          "files": [
+            "docs/TECHNICAL_PLAN.md"
+          ],
+          "reference": "docs/VISUAL_REFERENCE_MAP.md section 3.3"
+        }
+      ],
+      "status": "RUNNING",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-22T09:23:55Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
+      "created_by": "review:REV-00-technical-plan",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "00-technical-plan-fix1-1",
+      "phase": "00"
     }
   ],
   "phases": {

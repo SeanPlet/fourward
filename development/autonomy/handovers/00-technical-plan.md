@@ -285,5 +285,52 @@ Benchmark-scene arguments (`--quality`, `--warmup`, `--duration`, `--preset`, `-
    the real outputs (and add the `--help` excerpt).
 7. Self-check the eight acceptance criteria, then return the structured output (`task_id` = `00-technical-plan`).
 
+## SESSION 2 PROGRESS (2026-12-22, HEAD f5c0906) — newest state, overrides the "NOT done" list above
+- DONE: `docs/ARCHITECTURE.md` written (sections 0 to 6; section numbers 1, 3, 4 as the plan cites them). Its
+  gdscript blocks in section 4 are meant to be compiled by `evidence/00-technical-plan/interface_probe.gd`
+  (reads the document, turns each block into an inner class, body-less `func` lines get `@abstract`).
+- DONE: `tools/dev/godot --help` run (exit 0). Its `Usage:` line prints a user-profile path: NEVER copy that line
+  into evidence. Flags confirmed there: `--headless`, `-s, --script`, `--import`, `--resolution`,
+  `--rendering-driver`, `--rendering-method`, `--clear-shader-cache`, `--gpu-profile`, `--disable-vsync`,
+  `--export-release`, `--export-debug`, `--path`, `--quit-after`, `--`.
+- DONE: Grep checks with line numbers for all names (ProjectSettings, RandomNumberGenerator, MultiplayerPeer,
+  ENetMultiplayerPeer, PacketPeer, @GlobalScope random functions and `maxi`/`roundi`, annotations, Node,
+  DisplayServer.get_name, and the class files by Glob). `ls -a` of the root: no `scripts`, `scenes`, `resources`,
+  `assets`, `tests`, `addons`, `builds`, `export_presets.cfg`.
+- CHECKPOINT at 68 % context (supervisor message). Exact state:
+  - `evidence/00-technical-plan/interface_probe.gd` is WRITTEN but has NOT been run yet. It writes
+    `interface_probe_generated.txt` beside itself and ends with `INTERFACE_PROBE_OK` (exit 0) or
+    `INTERFACE_PROBE_FAILED` (exit 1). Uncertain point: whether `@abstract` on an inner class and
+    `@abstract func name() -> T` without a body compile on this engine. If they do not, change the probe (not the
+    design) or, as a last resort, delete the probe and its mention; ARCHITECTURE.md does NOT yet claim that the
+    blocks were compiled, so it is true as it stands.
+  - `docs/ARCHITECTURE.md` is complete and self-consistent without the probe.
+  - NOT written yet: `docs/DEVELOPMENT_ROADMAP.md`, `evidence/00-technical-plan/api_checks.md`, the status row,
+    `COMMANDS.md` sections for session 2, the closing checks.
+- EXACT NEXT ACTION: run
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd`.
+- Then, in order: (1) if `INTERFACE_PROBE_OK`, add one sentence about the syntax check to ARCHITECTURE section 4
+  (after "`NetTransport` is the only class designed as abstract."). (2) `docs/DEVELOPMENT_ROADMAP.md`
+  (sections 1 phases 00 to 10 with the 05 deliverables and gates quoted, 2 Phase 00 tasks and state, 3 the 16
+  living documents with owning phase as listed in step 4 of "Next action" above, 4 external prerequisites and
+  what continues without each, 5 future backlog only as "deferred, needs separate owner authorisation").
+  (3) `api_checks.md`: every engine name of the three documents with file and line (the lines are in this
+  session's Grep results; if they are lost, re-run one Grep per file). (4) status row in
+  `docs/DEVELOPMENT_STATUS.md` after the `00-visual-reference-map` row; update "Last updated" and the Phase 00
+  summary cell. (5) `tools/dev/import`, `tools/dev/run_tests`, `git status --short`; replace `COMMANDS.md`
+  section 9 and add sections 6 to 8 for session 2 (`git status --short` at start, `ls -a`, `--help` excerpt
+  WITHOUT the `Usage:` path line, the probe output). (6) self-check of the eight criteria, structured output.
+- Facts needed for the remaining documents (no further reading required):
+  - Ledger state: `PLAN-00`, `00-repo-audit`, `00-visual-reference-map` PASSED; `00-technical-plan` RUNNING;
+    `00-executable-baseline`, `00-benchmark-harness`, `00-renderer-selection`, `00-performance-baseline`,
+    `00-status-docs`, `GATE-00` and all `PLAN-01`..`GATE-10` PENDING.
+  - Living documents that exist today: `README.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/ASSET_LICENSES.md`,
+    `docs/KNOWN_ISSUES.md`, `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md` (the other MASTER 16 documents
+    do not exist yet). `docs/TESTING_GUIDE.md` is written by `00-executable-baseline`; `PERFORMANCE_BUDGETS.md`
+    and `PERFORMANCE_REPORT.md` by `00-performance-baseline`; `README.md` is extended by `00-status-docs`.
+  - Session 2 start `git status --short`: ledgers modified (`HANDOVER.md`, `RECOVERY_MANIFEST.json`,
+    `RUN_LOG.jsonl`, `reports/FINAL_REPORT.md`, `tasks.json`), untracked: this evidence folder, this handover,
+    `reports/DAILY-2026-12-20/21/22.md`, `docs/TECHNICAL_PLAN.md`.
+
 ## Open problems
-- None blocking. Budget and context are limited: keep the three documents dense and avoid further reading.
+- None blocking.

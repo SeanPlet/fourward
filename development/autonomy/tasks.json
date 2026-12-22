@@ -1819,11 +1819,11 @@
       "review_of": null,
       "root": "00-technical-plan",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": "2026-12-23T07:05:00Z",
+      "wait_until": "2026-12-22T07:47:52Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -1848,6 +1848,18 @@
           "from": "CHECKPOINTED",
           "to": "WAITING_USAGE",
           "note": "weekly reserve cap; retry at 2026-12-23T07:05:00Z"
+        },
+        {
+          "at": "2026-12-22T07:47:52Z",
+          "from": "WAITING_USAGE",
+          "to": "WAITING_USAGE",
+          "note": "maintenance: usage wait released (was 2026-12-23T07:05:00Z); owner-reported usage reset confirmed by live reading seven_day=0.0"
+        },
+        {
+          "at": "2026-12-22T07:48:22Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",

@@ -297,3 +297,6 @@
 {"at": "2026-12-22T19:39:45Z", "event": "usage_wait", "task": "REV-00-benchmark-harness", "until": "2026-12-22T22:45:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-22T19:39:46Z", "event": "wip_commit", "sha": "ec7cfec41f4789b248b29d4d97436b3de4911a8e", "reason": "usage wait during REV-00-benchmark-harness", "files": 91}
 {"at": "2026-12-22T19:39:51Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "ec7cfec41f4789b248b29d4d97436b3de4911a8e"}
+{"at": "2026-12-22T19:39:52Z", "event": "wip_commit", "sha": "7a2dbad3ab45c9a9df50d40fb3958aa3d74d87b9", "reason": "before waiting", "files": 91}
+{"at": "2026-12-22T19:39:55Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "7a2dbad3ab45c9a9df50d40fb3958aa3d74d87b9"}
+{"at": "2026-12-22T19:39:55Z", "event": "wait", "until": "2026-12-22T22:45:00Z", "reason": "usage reset"}

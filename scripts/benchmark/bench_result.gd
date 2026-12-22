@@ -102,6 +102,41 @@ static func is_valid_measurement(result: Dictionary) -> bool:
 	return lookup(result, "valid_render_measurement") == true
 
 
+## Why a result is not a rendering measurement, as one text; empty for a valid one.
+static func invalid_reason(result: Dictionary) -> String:
+	if is_valid_measurement(result):
+		return ""
+	var reasons: Variant = lookup(result, "invalid_reasons")
+	if typeof(reasons) != TYPE_ARRAY:
+		return "no reason recorded"
+	var reason_list: Array = reasons
+	if reason_list.is_empty():
+		return "no reason recorded"
+	return "; ".join(PackedStringArray(reason_list))
+
+
+## A number as the tools print it: at most `decimals` decimals, no trailing zeros, and `-` for a
+## value that is not a finite number.
+static func number_text(value: float, decimals: int = 4) -> String:
+	if not is_finite(value):
+		return "-"
+	var written: String = ("%." + str(decimals) + "f") % value
+	if written.contains("."):
+		written = written.rstrip("0").rstrip(".")
+	return "0" if written == "-0" else written
+
+
+## The enabled layers of a result as one text: `all` for the seven layers, else the list.
+static func layers_text(result: Dictionary) -> String:
+	var layers: Variant = lookup(result, "context.layers")
+	if typeof(layers) != TYPE_ARRAY:
+		return "-"
+	var layer_list: Array = layers
+	if layer_list.size() == BenchArgs.LAYERS.size():
+		return "all"
+	return ",".join(PackedStringArray(layer_list)) if not layer_list.is_empty() else "none"
+
+
 ## Everything that keeps a Dictionary from being a complete result; empty for a complete one.
 static func problems_of(result: Dictionary) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()

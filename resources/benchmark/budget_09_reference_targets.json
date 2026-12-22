@@ -1,0 +1,20 @@
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "09 reference-PC frame-time targets",
+	"provisional": true,
+	"source": "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md, section 'Frame-time goals and performance budgets': 120 FPS at 1080p on the reference PC with the recommended preset (8.33 ms per frame) and a 1% low of at least 90 FPS. Copied unmodified.",
+	"applies_to": "A valid rendering measurement with a 1920x1080 root viewport on the reference PC. The tool does not check these conditions; it prints them.",
+	"note": "These are the targets of 09, not measured scene budgets. The measured budgets (draw calls, primitives, materials, memory, particles, nodes) are written by task 00-performance-baseline into docs/PERFORMANCE_BUDGETS.md and into a budget file of this format. A greybox corridor that passes says nothing about the finished game.",
+	"limits": [
+		{
+			"metric": "frame_time_ms.mean_fps",
+			"min": 120,
+			"note": "120 FPS, which is a mean frame time of at most 8.33 ms"
+		},
+		{
+			"metric": "frame_time_ms.one_percent_low_fps",
+			"min": 90,
+			"note": "1% low FPS = 1000 / mean of the slowest ceil(0.01 * N) frame times in ms"
+		}
+	]
+}

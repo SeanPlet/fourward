@@ -87,6 +87,8 @@ func material(
 func instance_colored_material(key: String, unshaded: bool = false) -> StandardMaterial3D:
 	var made: StandardMaterial3D = material(key, Color.WHITE, 0.0, unshaded)
 	made.vertex_color_use_as_albedo = true
+	# Instance colours are given like albedo colours (sRGB); without this they look washed out.
+	made.vertex_color_is_srgb = true
 	return made
 
 

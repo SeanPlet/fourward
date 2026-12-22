@@ -43,6 +43,12 @@ const STAND_ROW_RISE_M: float = 0.5
 const SEAT_SPACING_M: float = 0.7
 ## A stand is split into MultiMesh chunks of this length, so that each chunk is culled alone.
 const CROWD_CHUNK_M: float = 20.0
+## Where the stands of a block begin, as a fraction of the free length of the block: the first
+## group at this fraction, the others spread evenly behind it, each moved by a seeded jitter.
+## The camera then passes a stand of every group once per block, whatever the seed.
+const STAND_FIRST_ANCHOR: float = 0.8
+const STAND_ANCHOR_JITTER: float = 0.03
+const FOG_DENSITY: float = 0.0015
 
 var kit: BenchKit = BenchKit.new()
 var environment: Environment = null
@@ -140,7 +146,7 @@ func _build_base() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.72, 0.8, 0.9)
-	environment.fog_density = 0.0025
+	environment.fog_density = FOG_DENSITY
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.name = "environment"
 	world.environment = environment
@@ -316,7 +322,9 @@ func _build_crowd(holder: Node3D, generator: RandomNumberGenerator) -> void:
 		var seats_per_row: int = ceili(float(in_group) / float(rows))
 		var stand_length: float = maxf(float(seats_per_row) * SEAT_SPACING_M + 1.0, 6.0)
 		var free_length: float = maxf(block_length - stand_length - 4.0, 0.0)
-		var start_z: float = -2.0 - generator.randf() * free_length
+		var anchor: float = fposmod(STAND_FIRST_ANCHOR - float(group) / float(groups), 1.0)
+		anchor += generator.randf_range(-STAND_ANCHOR_JITTER, STAND_ANCHOR_JITTER)
+		var start_z: float = -2.0 - clampf(anchor, 0.0, 1.0) * free_length
 		for row: int in rows:
 			var rise: float = STAND_ROW_RISE_M * float(row + 1)
 			kit.add_box(holder, "crowd", "terrace",
@@ -364,14 +372,14 @@ func _build_skyline(holder: Node3D, generator: RandomNumberGenerator) -> void:
 		for index: int in in_layer:
 			var side: float = -1.0 if generator.randf() < 0.5 else 1.0
 			var width: float = generator.randf_range(14.0, 30.0)
-			var height: float = 45.0 + 45.0 * float(depth) + generator.randf_range(0.0, 55.0)
+			var height: float = 70.0 + 50.0 * float(depth) + generator.randf_range(0.0, 70.0)
 			var tower_x: float = side * (60.0 + 60.0 * float(depth)
 					+ generator.randf_range(0.0, 45.0))
 			var tower_z: float = -generator.randf() * block_length
-			var shade: float = 0.34 + 0.12 * float(depth) + generator.randf_range(0.0, 0.06)
+			var shade: float = 0.2 + 0.14 * float(depth) + generator.randf_range(0.0, 0.06)
 			transforms.append(Transform3D(Basis.from_scale(Vector3(width, height, 10.0)),
 					Vector3(tower_x, height * 0.5 - 3.0, tower_z)))
-			colors.append(Color(shade, shade + 0.04, shade + 0.1))
+			colors.append(Color(shade, shade + 0.06, shade + 0.22))
 		if not transforms.is_empty():
 			kit.add_multimesh(holder, "skyline", "tower_%d" % depth, kit.unit_box, surface,
 					transforms, colors, false)

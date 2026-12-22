@@ -58,6 +58,15 @@ Files that exist (typed GDScript, tabs, lines <= 100 columns with a tab counted 
 - `scenes/benchmark/benchmark.tscn` — one `Node3D` root with that script.
 - Evidence: `development/autonomy/evidence/00-benchmark-harness/COMMANDS.md` (sections 1 to 3; unfinished).
 
+## Session 3 (2026-12-22), progress so far
+- Rendered runs work (window opens, `valid=true`, capture 1920x1080, every REQUIRED path non-null). The first
+  capture showed crowd and skyline badly, so three things changed in the corridor (the composition hash changed
+  from `44cf883333f4` to `d95c160cd165`): stands now begin at a fixed anchor of the block plus a seeded jitter
+  (`STAND_FIRST_ANCHOR`), skyline towers are taller and darker, fog density 0.0015, and instance-coloured
+  materials set `vertex_color_is_srgb`. `scratch_look.png` (evidence folder) shows all seven layers.
+- The smoke files in `bench/` written BEFORE that change are stale: re-run the three smoke commands at the end.
+- Scratch files `scratch_zoom_centre.png` and `scratch_look.png` in the evidence folder go into `delete_files`.
+
 ## Design decisions already taken (keep them)
 - One "view" of the art estimate = one corridor block of 160 m; the corridor is periodic over `loop_blocks` = 3
   blocks (480 m); built blocks = 1 behind + 3 + ceil(600 m far plane / 160 m) = 8; block `b` uses content index

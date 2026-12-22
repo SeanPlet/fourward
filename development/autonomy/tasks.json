@@ -2480,7 +2480,7 @@
       "review_of": null,
       "root": "00-benchmark-harness",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -2488,7 +2488,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "dc2d171be4a5f9c5c238b65b701602e5b02c1030",
       "snapshot": "4370b4d11b0bbad1008152a5d742562710b6d513",
       "verdicts": [],
       "history": [
@@ -2563,6 +2563,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-22T22:54:02Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2864,8 +2870,8 @@
       "review_of": null,
       "root": "00-renderer-selection",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2875,7 +2881,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-22T22:54:08Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
@@ -2883,7 +2896,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "00-renderer-selection",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-22T22:54:08Z"
     },
     {
       "kind": "build",
@@ -3591,8 +3605,8 @@
       "review_of": "00-benchmark-harness",
       "root": "00-benchmark-harness",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-22T22:45:00Z",
@@ -3601,7 +3615,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-22T22:54:01Z",
+          "sha": "e850566204ea7e1bcc42b4e9d104e29a38cb17d7",
+          "record": "development/autonomy/reviews/REV-00-benchmark-harness-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-22T19:31:58Z",
@@ -3614,6 +3637,18 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-22T22:45:00Z"
+        },
+        {
+          "at": "2026-12-22T22:45:01Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T22:54:01Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:00-benchmark-harness",
@@ -3633,8 +3668,20 @@
       ],
       "id": "REV-00-benchmark-harness",
       "phase": "00",
-      "under_review_sha": "c30cdb4684c5ed33b3f6ba928c3bdcaea06b9e49",
-      "under_review_tree": "c4daceb1589e6bb663c0e643021352e917490fad"
+      "under_review_sha": "e850566204ea7e1bcc42b4e9d104e29a38cb17d7",
+      "under_review_tree": "c4daceb1589e6bb663c0e643021352e917490fad",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 00-benchmark-harness and commit the reviewed snapshot. Optional clean-up: delete the three scratch files in development/autonomy/evidence/00-benchmark-harness/ that the builder listed in delete_files. The exported-build run stays open for task 00-performance-baseline.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All ten acceptance criteria pass with current evidence and I found no defect. In session 2 the test suite passed again (13 suites, 138 tests, 0 failures, 2.5 s), the builder's evidence check reproduced (115 checks, 0 failures), and `git diff HEAD -- project.godot` was empty with no protected path changed. I read the measurement core, corridor, actors, comparison code, both presets and the budget file in full. The statistics follow PHASE_00 section 7.4 and the hand-computed fixtures are correct. The camera values lie inside the MASTER section 6 ranges and move at 18 m/s by elapsed time. The representative preset matches ART_ASSET_PLAN section 13.4 and heavy doubles the scenery counts. The smoke JSON holds every required value, the repeat's composition record is identical, and the capture shows all seven layers at 1920x1080. BENCHMARKING.md contains all eleven listed items and every engine API it names is in api_checks.md. Searches found no personal data, no path outside res://, no untyped declaration and no UI, input or art in the harness.\n\nThe rendered runs, the headless run, both comparison modes, the index tool and the --gpu-profile run were reproduced in session 1, not again in session 2. No builder file differs between the session 1 snapshot and the reviewed one, so those reproductions hold. A hash comparison of the untracked working-tree files against the snapshot was denied by the permission layer; modification times (all before the snapshot commit) stand in for it. Five files were read in session 1 only: bench_index.gd, the three quality profile files and test_bench_tools.gd.\n\nObservations that are not defects: three racers sway slightly around 18 m/s while the camera is exact; exported builds were not exercised and are documented as unverified; three scratch files remain in the builder's evidence folder."
+      }
     }
   ],
   "phases": {

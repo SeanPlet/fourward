@@ -20,15 +20,22 @@ Evidence folder (EV): `development/autonomy/evidence/00-renderer-selection/` (`C
 - Several Bash calls issued in one tool block run one after the other (preflight, `COMMANDS.md` section 2), so a
   block of four or eight runs can be issued at once. Put nothing else beside benchmark runs in such a block.
 
-## State at the supervisor's 66 % context notice (session 1)
-Measured and valid so far: **40 of 48 runs**. No run failed, none was invalid, no `ERROR`/`WARNING` line.
+## State at the supervisor's checkpoint after the last run (session 1)
+**The measurement matrix is complete: 48 of 48 runs, all valid** (`bench/` holds 48 JSON files). No run
+failed, none was invalid, none was repeated, no `ERROR`/`WARNING` line. **Next action items 2 to 8 below are
+all still open; item 1 is done.**
 - Baseline: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0 (`suites=13 tests=138 failed=0`).
-- Condition A: all four candidates (16 runs) and the four captures.
-- Condition B: all four candidates (16 runs).
-- Condition C: Forward+ on D3D12 and Mobile on D3D12 (8 runs). **Missing: Forward+ on Vulkan and
-  Compatibility on OpenGL in condition C (8 runs).**
-- `COMMANDS.md` holds sections 1, 2, 3.1, 3.2 and 3.3.1, 3.3.2 with the exact commands and `BENCH_RESULT`
+- Conditions A, B and C: all four candidates (16 runs each); the four captures exist (not opened yet).
+- `COMMANDS.md` holds sections 1, 2 and 3.1 to 3.3 (all 48 runs) with the exact commands and `BENCH_RESULT`
   lines. It ends with the line `LOG-CONTINUES-HERE`: later sections replace it; remove it at the end.
+  Sections still to write: "Run integrity" (output of the check script; sections 2 and 3 refer to it by that
+  name), index tool, captures, `--gpu-profile` diagnostic, capability probe, closing checks.
+- Condition C, the two candidates that the table below lacks (warm p99 in ms; warm 1 % low FPS):
+  Forward+ Vulkan 3.766, 3.815, 3.793 (239.24, 235.63, 236.93); Compatibility OpenGL 3.166, 3.255, 3.585
+  (279.83, 270.86, 252.56). Against the incumbent's median of 3.833 ms: Vulkan 0.040 ms lower and
+  Compatibility 0.578 ms lower, both below 0.83, so **not material**. Compatibility is also slower than the
+  incumbent in A by 2.907 - 1.978 = 0.929 ms with ranges that do not overlap: the incumbent has a material
+  advantage over it in A and in B. Only Mobile on D3D12 has a material advantage (in C).
 - Nothing outside EV and this handover has been changed. `project.godot` is untouched. No document under
   `docs/` has been written yet.
 
@@ -59,6 +66,35 @@ Warm 1 % low FPS in C: Forward+ D3D12 253.32, 253.5, 253.03; Mobile D3D12 343.36
   unattended: check `LightmapGI.xml` for a script-exposed bake method), the incumbent stays and Mobile is named
   for the Phase 01 repeat (item 10). If every capability is shown to work, the protocol selects Mobile and
   `project.godot`, a `TD-nnn` and `tests/project/` must change as the task describes.
+
+## State at the end of session 1 (returned as partial at the supervisor's 75 % context notice)
+- Item 1 below is **done** (all 48 runs exist and are logged). Items 3 to 8 are **not started**.
+- Item 2: `EV/check_runs.gd` is written and was run **once**:
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd`
+  gave **exit status 1** with
+  `RUN_INTEGRITY files=48 problems=48 log_result_lines=0/48 log_commands=48/48 min_gap_between_runs_s=-0.0 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0`
+  and `CHECK_RUNS_FAILED`. Reading of that output:
+  - It printed **no** problem about renderer, driver, viewport, VSync, frame cap, seed, quality, preset, render
+    scale, run kind, label, warm-up, duration, validity or overlap for any of the 48 files, and all 48 logged
+    commands equal `<engine part> -- <context.user_args>`. No run was unfocused, had a hitch over 33 ms or
+    compiled a pipeline inside the measurement.
+  - **All 48 problems are one and the same**: "its BENCH_RESULT line is not exactly once in COMMANDS.md". The
+    comparison of `BenchResult.headline(<loaded JSON>)` with the logged line fails for every run, so it is a
+    systematic difference in the check, not 48 typing errors. **The cause is not diagnosed.** A guess to test,
+    not a finding: after loading from JSON every number is a float, so the regenerated line may print for
+    example `frames=14063.0` where the run printed `frames=14063`. Diagnose first: print one regenerated
+    headline beside the logged line of the same run (read `BenchResult.headline` in
+    `scripts/benchmark/bench_result.gd`, line 208). Then compare in a way that is exact for what was printed
+    (for example field by field as numbers), and say in the log what is compared. Do not edit the logged
+    lines to fit: they are copied from the tool output. `scripts/benchmark/` is in scope only for a defect that
+    blocks measurement; this is not one, so fix the evidence script.
+  - `min_gap_between_runs_s=-0.0`: the smallest gap between the end of one run and the engine start of the
+    next is about zero, and start times have a resolution of one second. No overlap above that resolution was
+    found (the script reports one only below -1 s). Say it with that limit; the preflight is the other proof.
+  - `EV/decision_tables.md` was written by that run, **but nobody has read it yet**: open it and check a few
+    cells against the table above before using it. The run with exit status 1 and its output are not in
+    `COMMANDS.md` yet: log it (as the first, failing run of the script) together with the fixed run.
+- `bench/INDEX.md` does not exist yet (item 3). No capture has been opened yet (item 4).
 
 ## Next action (in this order)
 1. Run the 8 missing runs (two blocks of cold1, warm1, warm2, warm3), then append them to `COMMANDS.md` as

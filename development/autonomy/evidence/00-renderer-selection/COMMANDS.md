@@ -320,4 +320,45 @@ Note: the render GPU time of Mobile at render scale 2.0 is 1.17 to 1.18 ms again
 on D3D12. The two candidates do different work at the `high` profile: Mobile has no SSAO
 (`context.quality.not_available` of its result files; `docs/BENCHMARKING.md` section 6.2).
 
+#### 3.3.3 Forward+ on Vulkan
+
+Renderer line of all four runs: `Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti`
+
+```
+$ tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=forward_plus_vulkan_c_heavy_scale2_cold1 --out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_cold1.json
+BENCH_RESULT valid=true label=forward_plus_vulkan_c_heavy_scale2_cold1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/vulkan viewport=1920x1080 frames=6604 mean_ms=3.0288 median_ms=3.039 p95_ms=3.512 p99_ms=3.721 max_ms=5.82 low1_fps=243.55 hitch33=0 hitch50=0 cpu_ms=0.6216 gpu_ms=2.7824 draw_calls=361.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_cold1.json
+
+$ tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_c_heavy_scale2_warm1 --out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm1.json
+BENCH_RESULT valid=true label=forward_plus_vulkan_c_heavy_scale2_warm1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=6534 mean_ms=3.0611 median_ms=3.068 p95_ms=3.55 p99_ms=3.766 max_ms=5.706 low1_fps=239.24 hitch33=0 hitch50=0 cpu_ms=0.601 gpu_ms=2.8158 draw_calls=361.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm1.json
+
+$ tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_c_heavy_scale2_warm2 --out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm2.json
+BENCH_RESULT valid=true label=forward_plus_vulkan_c_heavy_scale2_warm2 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=6497 mean_ms=3.0785 median_ms=3.087 p95_ms=3.563 p99_ms=3.815 max_ms=6.061 low1_fps=235.63 hitch33=0 hitch50=0 cpu_ms=0.6185 gpu_ms=2.8282 draw_calls=361.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm2.json
+
+$ tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_c_heavy_scale2_warm3 --out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm3.json
+BENCH_RESULT valid=true label=forward_plus_vulkan_c_heavy_scale2_warm3 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=6465 mean_ms=3.0937 median_ms=3.096 p95_ms=3.577 p99_ms=3.793 max_ms=6.218 low1_fps=236.93 hitch33=0 hitch50=0 cpu_ms=0.6178 gpu_ms=2.8366 draw_calls=361.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/forward_plus_vulkan_c_heavy_scale2_warm3.json
+```
+
+#### 3.3.4 Compatibility on OpenGL
+
+Renderer line of all four runs:
+`OpenGL API 3.3.0 NVIDIA 621.47 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3080 Ti`
+
+```
+$ tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=compatibility_opengl_c_heavy_scale2_cold1 --out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_cold1.json
+BENCH_RESULT valid=true label=compatibility_opengl_c_heavy_scale2_cold1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=cold renderer=gl_compatibility/opengl3 viewport=1920x1080 frames=8327 mean_ms=2.402 median_ms=2.33 p95_ms=2.888 p99_ms=3.651 max_ms=5.347 low1_fps=245.09 hitch33=0 hitch50=0 cpu_ms=2.0205 gpu_ms=1.4254 draw_calls=1084.0 primitives=109286.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_cold1.json
+
+$ tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=compatibility_opengl_c_heavy_scale2_warm1 --out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm1.json
+BENCH_RESULT valid=true label=compatibility_opengl_c_heavy_scale2_warm1 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=gl_compatibility/opengl3 viewport=1920x1080 frames=8670 mean_ms=2.307 median_ms=2.269 p95_ms=2.677 p99_ms=3.166 max_ms=4.664 low1_fps=279.83 hitch33=0 hitch50=0 cpu_ms=1.9343 gpu_ms=1.419 draw_calls=1084.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm1.json
+
+$ tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=compatibility_opengl_c_heavy_scale2_warm2 --out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm2.json
+BENCH_RESULT valid=true label=compatibility_opengl_c_heavy_scale2_warm2 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=gl_compatibility/opengl3 viewport=1920x1080 frames=8467 mean_ms=2.3623 median_ms=2.307 p95_ms=2.798 p99_ms=3.255 max_ms=4.942 low1_fps=270.86 hitch33=0 hitch50=0 cpu_ms=1.9799 gpu_ms=1.416 draw_calls=1084.0 primitives=109286.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm2.json
+
+$ tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=compatibility_opengl_c_heavy_scale2_warm3 --out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm3.json
+BENCH_RESULT valid=true label=compatibility_opengl_c_heavy_scale2_warm3 preset=heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=gl_compatibility/opengl3 viewport=1920x1080 frames=8606 mean_ms=2.3241 median_ms=2.263 p95_ms=2.734 p99_ms=3.585 max_ms=4.804 low1_fps=252.56 hitch33=0 hitch50=0 cpu_ms=1.9622 gpu_ms=1.4432 draw_calls=1084.0 primitives=109286.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_c_heavy_scale2_warm3.json
+```
+
+All 48 measurement runs (four candidates, three conditions, one cold and three warm runs each) ended with exit
+status 0 and one `BENCH_RESULT valid=true` line. No run failed, none was repeated, none printed an `ERROR` or
+`WARNING` line. Session 1 made no other run in `bench/`.
+
 LOG-CONTINUES-HERE

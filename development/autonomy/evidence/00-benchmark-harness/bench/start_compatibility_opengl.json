@@ -3,7 +3,7 @@
 	"valid_render_measurement": true,
 	"invalid_reasons": [],
 	"run": {
-		"started_utc": "2026-12-22T18:40:21",
+		"started_utc": "2026-12-22T18:53:56",
 		"scenario": "greybox_corridor",
 		"scene": "res://scenes/benchmark/benchmark.tscn",
 		"warmup_seconds": 2.0,
@@ -21,26 +21,26 @@
 		}
 	},
 	"measured": {
-		"seconds": 5.000868,
-		"frames": 2031,
-		"frames_drawn": 2031,
+		"seconds": 5.000993,
+		"frames": 2576,
+		"frames_drawn": 2576,
 		"frames_without_draw": 0,
-		"snapshots": 19,
+		"snapshots": 21,
 		"snapshot_interval_seconds": 0.25
 	},
 	"frame_time_ms": {
-		"samples": 2031,
-		"mean": 2.4623,
-		"median": 1.911,
-		"p95": 2.334,
-		"p99": 9.403,
-		"max": 753.726,
-		"min": 1.663,
-		"mean_fps": 406.13,
-		"one_percent_low_fps": 21.27,
-		"one_percent_low_samples": 21,
-		"hitches_over_33_ms": 1,
-		"hitches_over_50_ms": 1
+		"samples": 2576,
+		"mean": 1.9414,
+		"median": 1.89,
+		"p95": 2.276,
+		"p99": 2.783,
+		"max": 4.21,
+		"min": 1.642,
+		"mean_fps": 515.1,
+		"one_percent_low_fps": 322.93,
+		"one_percent_low_samples": 26,
+		"hitches_over_33_ms": 0,
+		"hitches_over_50_ms": 0
 	},
 	"frame_time_histogram": {
 		"upper_bounds_ms": [
@@ -60,51 +60,51 @@
 		"counts": [
 			0,
 			0,
-			1491,
-			506,
-			0,
-			1,
-			25,
-			6,
-			0,
+			1966,
+			609,
 			1,
 			0,
 			0,
-			1
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
 		]
 	},
 	"render_cpu_ms": {
-		"samples": 2031,
-		"mean": 3.0508,
-		"median": 1.574,
-		"p95": 1.824,
-		"max": 2922.613,
-		"min": 0.015,
+		"samples": 2576,
+		"mean": 1.5936,
+		"median": 1.557,
+		"p95": 1.841,
+		"max": 3.586,
+		"min": 1.368,
 		"definition": "viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame"
 	},
 	"render_gpu_ms": {
-		"samples": 2031,
-		"mean": 2.1514,
-		"median": 0.59,
-		"p95": 1.115,
-		"max": 2772.781,
-		"min": 0.0,
+		"samples": 2576,
+		"mean": 0.6421,
+		"median": 0.592,
+		"p95": 1.098,
+		"max": 1.355,
+		"min": 0.55,
 		"definition": "viewport_get_measured_render_time_gpu, per frame"
 	},
 	"physics": {
 		"time_ms": {
-			"samples": 19,
-			"mean": 0.2876,
-			"median": 0.271,
-			"p95": 0.381,
-			"max": 0.381,
-			"min": 0.147
+			"samples": 21,
+			"mean": 0.2442,
+			"median": 0.249,
+			"p95": 0.256,
+			"max": 0.256,
+			"min": 0.223
 		},
 		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
-		"ticks": 262,
+		"ticks": 300,
 		"ticks_per_second": 60,
 		"active_objects": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 0.0,
 			"median": 0.0,
 			"p95": 0.0,
@@ -112,7 +112,7 @@
 			"min": 0.0
 		},
 		"collision_pairs": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 0.0,
 			"median": 0.0,
 			"p95": 0.0,
@@ -120,7 +120,7 @@
 			"min": 0.0
 		},
 		"islands": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 0.0,
 			"median": 0.0,
 			"p95": 0.0,
@@ -129,43 +129,43 @@
 		}
 	},
 	"process_time_monitor_ms": {
-		"samples": 19,
-		"mean": 50.2902,
-		"median": 3.63,
-		"p95": 752.127,
-		"max": 752.127,
-		"min": 2.641
+		"samples": 21,
+		"mean": 3.4747,
+		"median": 3.584,
+		"p95": 3.772,
+		"max": 3.772,
+		"min": 2.857
 	},
 	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 	"render_counts": {
 		"draw_calls": {
-			"samples": 19,
-			"mean": 675.0,
-			"median": 674.0,
-			"p95": 693.0,
-			"max": 693.0,
-			"min": 653.0
+			"samples": 21,
+			"mean": 678.0,
+			"median": 677.0,
+			"p95": 694.0,
+			"max": 701.0,
+			"min": 663.0
 		},
 		"primitives": {
-			"samples": 19,
-			"mean": 59913.0,
-			"median": 59888.0,
-			"p95": 65000.0,
-			"max": 65000.0,
-			"min": 54956.0
+			"samples": 21,
+			"mean": 59702.0,
+			"median": 59216.0,
+			"p95": 64820.0,
+			"max": 64856.0,
+			"min": 54680.0
 		},
 		"objects": {
-			"samples": 19,
-			"mean": 675.0,
-			"median": 674.0,
-			"p95": 693.0,
-			"max": 693.0,
-			"min": 653.0
+			"samples": 21,
+			"mean": 678.0,
+			"median": 677.0,
+			"p95": 694.0,
+			"max": 701.0,
+			"min": 663.0
 		}
 	},
 	"nodes": {
 		"count": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 1225.0,
 			"median": 1225.0,
 			"p95": 1225.0,
@@ -173,7 +173,7 @@
 			"min": 1225.0
 		},
 		"objects": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 2871.0,
 			"median": 2871.0,
 			"p95": 2871.0,
@@ -183,16 +183,16 @@
 	},
 	"memory": {
 		"static_bytes": {
-			"samples": 19,
-			"mean": 114715759.0,
-			"median": 114695840.0,
-			"p95": 114764776.0,
-			"max": 114764776.0,
-			"min": 114665004.0
+			"samples": 21,
+			"mean": 114785231.0,
+			"median": 114780897.0,
+			"p95": 114833889.0,
+			"max": 114833889.0,
+			"min": 114742213.0
 		},
-		"static_peak_bytes": 140838096,
+		"static_peak_bytes": 140906345,
 		"video_bytes": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 110894783.0,
 			"median": 110894783.0,
 			"p95": 110894783.0,
@@ -200,7 +200,7 @@
 			"min": 110894783.0
 		},
 		"texture_bytes": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 104237963.0,
 			"median": 104237963.0,
 			"p95": 104237963.0,
@@ -208,7 +208,7 @@
 			"min": 104237963.0
 		},
 		"buffer_bytes": {
-			"samples": 19,
+			"samples": 21,
 			"mean": 6656820.0,
 			"median": 6656820.0,
 			"p95": 6656820.0,
@@ -249,12 +249,12 @@
 		"collision_pairs_max": 0.0
 	},
 	"startup": {
-		"time_to_scene_ready_ms": 975,
-		"composition_build_ms": 38.288,
-		"first_frame_at_ms": 1021,
-		"first_frame_ms": 2928.633,
-		"warmup_frames": 1,
-		"worst_warmup_frame_ms": 2928.633,
+		"time_to_scene_ready_ms": 828,
+		"composition_build_ms": 35.171,
+		"first_frame_at_ms": 870,
+		"first_frame_ms": 60.088,
+		"warmup_frames": 1053,
+		"worst_warmup_frame_ms": 14.795,
 		"pipeline_compilations_during_warmup": {
 			"canvas": 0,
 			"mesh": 0,
@@ -396,6 +396,7 @@
 		"quality": {
 			"name": "high",
 			"provisional": true,
+			"not_available": [],
 			"viewport": {
 				"msaa_3d": 2,
 				"screen_space_aa": 0,

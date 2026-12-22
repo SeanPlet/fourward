@@ -5,7 +5,7 @@
 		"headless display server: nothing is rendered"
 	],
 	"run": {
-		"started_utc": "2026-12-22T18:38:40",
+		"started_utc": "2026-12-22T18:53:25",
 		"scenario": "greybox_corridor",
 		"scene": "res://scenes/benchmark/benchmark.tscn",
 		"warmup_seconds": 0.5,
@@ -16,7 +16,7 @@
 		}
 	},
 	"measured": {
-		"seconds": 1.000505,
+		"seconds": 1.000528,
 		"frames": 145,
 		"frames_drawn": 0,
 		"frames_without_draw": 145,
@@ -25,14 +25,14 @@
 	},
 	"frame_time_ms": {
 		"samples": 145,
-		"mean": 6.9,
-		"median": 6.9,
-		"p95": 7.125,
-		"p99": 7.155,
-		"max": 7.208,
-		"min": 6.591,
-		"mean_fps": 144.93,
-		"one_percent_low_fps": 139.25,
+		"mean": 6.9002,
+		"median": 6.901,
+		"p95": 7.111,
+		"p99": 7.138,
+		"max": 7.158,
+		"min": 6.636,
+		"mean_fps": 144.92,
+		"one_percent_low_fps": 139.9,
 		"one_percent_low_samples": 2,
 		"hitches_over_33_ms": 0,
 		"hitches_over_50_ms": 0
@@ -89,11 +89,11 @@
 	"physics": {
 		"time_ms": {
 			"samples": 5,
-			"mean": 1.444,
-			"median": 1.444,
-			"p95": 1.444,
-			"max": 1.444,
-			"min": 1.444
+			"mean": 1.455,
+			"median": 1.455,
+			"p95": 1.455,
+			"max": 1.455,
+			"min": 1.455
 		},
 		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 		"ticks": 60,
@@ -125,11 +125,11 @@
 	},
 	"process_time_monitor_ms": {
 		"samples": 5,
-		"mean": 0.087,
-		"median": 0.087,
-		"p95": 0.087,
-		"max": 0.087,
-		"min": 0.087
+		"mean": 0.079,
+		"median": 0.079,
+		"p95": 0.079,
+		"max": 0.079,
+		"min": 0.079
 	},
 	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 	"render_counts": {
@@ -179,13 +179,13 @@
 	"memory": {
 		"static_bytes": {
 			"samples": 5,
-			"mean": 100108829.0,
-			"median": 100108749.0,
-			"p95": 100111197.0,
-			"max": 100111197.0,
-			"min": 100105813.0
+			"mean": 100147694.0,
+			"median": 100147614.0,
+			"p95": 100150062.0,
+			"max": 100150062.0,
+			"min": 100144678.0
 		},
-		"static_peak_bytes": 100196665,
+		"static_peak_bytes": 100235554,
 		"video_bytes": {
 			"samples": 5,
 			"mean": 0.0,
@@ -244,12 +244,12 @@
 		"collision_pairs_max": 0.0
 	},
 	"startup": {
-		"time_to_scene_ready_ms": 251,
-		"composition_build_ms": 33.796,
-		"first_frame_at_ms": 289,
-		"first_frame_ms": 0.196,
-		"warmup_frames": 75,
-		"worst_warmup_frame_ms": 7.157,
+		"time_to_scene_ready_ms": 252,
+		"composition_build_ms": 35.4,
+		"first_frame_at_ms": 292,
+		"first_frame_ms": 0.17,
+		"warmup_frames": 74,
+		"worst_warmup_frame_ms": 7.145,
 		"pipeline_compilations_during_warmup": {
 			"canvas": 0,
 			"mesh": 0,
@@ -391,6 +391,7 @@
 		"quality": {
 			"name": "high",
 			"provisional": true,
+			"not_available": [],
 			"viewport": {
 				"msaa_3d": 2,
 				"screen_space_aa": 0,

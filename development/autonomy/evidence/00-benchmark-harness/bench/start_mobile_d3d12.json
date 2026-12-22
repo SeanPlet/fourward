@@ -3,7 +3,7 @@
 	"valid_render_measurement": true,
 	"invalid_reasons": [],
 	"run": {
-		"started_utc": "2026-12-22T18:39:31",
+		"started_utc": "2026-12-22T18:53:32",
 		"scenario": "greybox_corridor",
 		"scene": "res://scenes/benchmark/benchmark.tscn",
 		"warmup_seconds": 2.0,
@@ -21,24 +21,24 @@
 		}
 	},
 	"measured": {
-		"seconds": 5.000976,
-		"frames": 3717,
-		"frames_drawn": 3717,
+		"seconds": 5.000107,
+		"frames": 3859,
+		"frames_drawn": 3859,
 		"frames_without_draw": 0,
 		"snapshots": 21,
 		"snapshot_interval_seconds": 0.25
 	},
 	"frame_time_ms": {
-		"samples": 3717,
-		"mean": 1.3454,
-		"median": 1.303,
-		"p95": 1.591,
-		"p99": 1.984,
-		"max": 2.61,
-		"min": 1.058,
-		"mean_fps": 743.25,
-		"one_percent_low_fps": 445.34,
-		"one_percent_low_samples": 38,
+		"samples": 3859,
+		"mean": 1.2957,
+		"median": 1.275,
+		"p95": 1.531,
+		"p99": 1.743,
+		"max": 2.593,
+		"min": 1.055,
+		"mean_fps": 771.78,
+		"one_percent_low_fps": 521.06,
+		"one_percent_low_samples": 39,
 		"hitches_over_33_ms": 0,
 		"hitches_over_50_ms": 0
 	},
@@ -60,8 +60,8 @@
 		"counts": [
 			0,
 			0,
-			3680,
-			37,
+			3850,
+			9,
 			0,
 			0,
 			0,
@@ -74,31 +74,31 @@
 		]
 	},
 	"render_cpu_ms": {
-		"samples": 3717,
-		"mean": 0.516,
-		"median": 0.501,
-		"p95": 0.678,
-		"max": 1.311,
-		"min": 0.366,
+		"samples": 3859,
+		"mean": 0.46,
+		"median": 0.467,
+		"p95": 0.554,
+		"max": 0.923,
+		"min": 0.364,
 		"definition": "viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame"
 	},
 	"render_gpu_ms": {
-		"samples": 3717,
-		"mean": 0.3694,
-		"median": 0.368,
-		"p95": 0.39,
-		"max": 0.401,
-		"min": 0.349,
+		"samples": 3859,
+		"mean": 0.3532,
+		"median": 0.354,
+		"p95": 0.362,
+		"max": 0.368,
+		"min": 0.332,
 		"definition": "viewport_get_measured_render_time_gpu, per frame"
 	},
 	"physics": {
 		"time_ms": {
 			"samples": 21,
-			"mean": 0.219,
-			"median": 0.192,
-			"p95": 0.305,
-			"max": 0.305,
-			"min": 0.173
+			"mean": 0.214,
+			"median": 0.199,
+			"p95": 0.278,
+			"max": 0.278,
+			"min": 0.187
 		},
 		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 		"ticks": 300,
@@ -130,11 +130,11 @@
 	},
 	"process_time_monitor_ms": {
 		"samples": 21,
-		"mean": 5.7907,
-		"median": 2.401,
-		"p95": 26.205,
-		"max": 26.205,
-		"min": 2.297
+		"mean": 2.1493,
+		"median": 2.09,
+		"p95": 2.523,
+		"max": 2.523,
+		"min": 1.911
 	},
 	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 	"render_counts": {
@@ -148,7 +148,7 @@
 		},
 		"primitives": {
 			"samples": 21,
-			"mean": 59680.0,
+			"mean": 59702.0,
 			"median": 59216.0,
 			"p95": 64820.0,
 			"max": 64856.0,
@@ -184,13 +184,13 @@
 	"memory": {
 		"static_bytes": {
 			"samples": 21,
-			"mean": 130688419.0,
-			"median": 130676301.0,
-			"p95": 130786049.0,
-			"max": 130786049.0,
-			"min": 130620121.0
+			"mean": 130750874.0,
+			"median": 130744506.0,
+			"p95": 130821474.0,
+			"max": 130821474.0,
+			"min": 130688326.0
 		},
-		"static_peak_bytes": 145308273,
+		"static_peak_bytes": 145343698,
 		"video_bytes": {
 			"samples": 21,
 			"mean": 231723008.0,
@@ -249,12 +249,12 @@
 		"collision_pairs_max": 0.0
 	},
 	"startup": {
-		"time_to_scene_ready_ms": 797,
-		"composition_build_ms": 428.683,
-		"first_frame_at_ms": 1240,
-		"first_frame_ms": 1311.83,
-		"warmup_frames": 443,
-		"worst_warmup_frame_ms": 1311.83,
+		"time_to_scene_ready_ms": 736,
+		"composition_build_ms": 49.857,
+		"first_frame_at_ms": 793,
+		"first_frame_ms": 41.025,
+		"warmup_frames": 1499,
+		"worst_warmup_frame_ms": 45.618,
 		"pipeline_compilations_during_warmup": {
 			"canvas": 0,
 			"mesh": 0,
@@ -396,6 +396,9 @@
 		"quality": {
 			"name": "high",
 			"provisional": true,
+			"not_available": [
+				"ssao_enabled"
+			],
 			"viewport": {
 				"msaa_3d": 2,
 				"screen_space_aa": 0,
@@ -403,7 +406,7 @@
 				"use_debanding": true
 			},
 			"environment": {
-				"ssao_enabled": true,
+				"ssao_enabled": false,
 				"ssil_enabled": false,
 				"sdfgi_enabled": false,
 				"glow_enabled": true,

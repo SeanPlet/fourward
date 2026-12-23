@@ -6,7 +6,46 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## STATE AT THE END OF SESSION 3 (status partial at the supervisor's 75 % message; READ THIS FIRST)
+## SESSION 4 PROGRESS (newest first; READ THIS FIRST, it supersedes the blocks below)
+
+- Start of session 4: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1 with exactly the two
+  expected failing tests (interface document, TD-031 citation): 44 suites, 401 tests, 2 failed,
+  `run_msec=19769`. Nothing else is broken. The order of work is the list "EXACT NEXT ACTION (session 4)"
+  below.
+- **Item 1 DONE: `tests/movement/test_hazard_run.gd` passes** (`tools/dev/run_tests --
+  --filter=tests/movement/test_hazard_run`: 7 tests, 0 failed, `run_msec=6096`). Course: 64 slots of 18 m,
+  pattern of 16 kinds (low, blocker, gap_wide, overhead, train_wide, gap, low_wide, blocker_major, crosser,
+  tunnel, train, gap_wide, wall, overhead_wide, gap, wall_major), 45 s, seeds 20261224 (script) and
+  20261225 (course). Pins: 60: final `1883f842cd6b2891` trace `563e577739c89d0b`; 120: final
+  `0c0e0251c7a581f8` trace `745abe7469193600`. Tallies of the pinned run at both rates: 8 minor hits, 4
+  major hits, 2 falls, 14 recoveries ended, 13 protections ended; per hazard type low 2, overhead 3,
+  blocks 4, scheduled 3, gap 2; protected 1274 of 2700 ticks (60) and 2548 of 5400 (120); 492.4 m and
+  493.7 m. Bytes round trip and the run goes on identically from a state halfway inside minor, major,
+  fall and protection. (Earlier course variants and their printed values are in COMMANDS.md 4.2.)
+- **Item 2 in progress: `tests/data/test_obstacle_data.gd`.** It cites TD-031 rows that must then stand
+  in `docs/TECHNICAL_PLAN.md` exactly (the suite builds them from its table):
+  `` | `low_barricade.tres` | 1 | `low` | -0.2 to 0.2 m | -1.0 to 1.0 m | 0.0 to 0.6 m | ``,
+  `` | `overhead_sign.tres` | 2 | `overhead` | -0.2 to 0.2 m | -1.0 to 1.0 m | 1.0 to 3.0 m | ``,
+  `` | `full_blocker.tres` | 3 | `blocks` | -0.5 to 0.5 m | -1.0 to 1.0 m | 0.0 to 3.0 m | ``,
+  `` | `gap.tres` | 4 | `gap` | -2.5 to 2.5 m | -1.1 to 1.1 m | not used | ``,
+  `` | `scheduled_blocker.tres` | 5 | `blocks`, `major` | -0.5 to 0.5 m | -1.0 to 1.0 m | 0.0 to 3.0 m | ``,
+  and the schedule rows `` | `start_seconds` | 0.5 s | ``, `` | `travel_seconds` | 2.0 s | ``,
+  `` | `delta_s` | -24.0 m | ``, `` | `delta_lateral` | 0.0 m | ``, `` | `delta_height` | 0.0 m | ``,
+  `` | `returns` | true | ``. Then items 3 to 5 of the list below.
+- **Item 2 DONE except the citations** (`--filter=tests/data/test_obstacle_data`: 8 tests, 2 fail only
+  because TD-031 is not written). **Item 3 DONE** (IMPLEMENTED + 5 classes; layer rules list + 5, count 19).
+- **Item 4 (documents) IN PROGRESS.** Done in `docs/ARCHITECTURE.md`: 3.3 bullet, section 4 state paragraph,
+  4.4 refinement note, 4.10 rows (they cite **KI-042** = the one-spent-proxy limit: write that row in
+  `docs/KNOWN_ISSUES.md`; they cite **section 4.14** (collision) and **4.15** (refinements): write both).
+  Still open: 4.12 blocks + tick table, 4.14, 4.15, section 5; TECHNICAL_PLAN TD-031 + TD-032;
+  DEVELOPMENT_STATUS; TESTING_GUIDE 9; KNOWN_ISSUES KI-042; COMMANDS.md section 4.
+- Real values of the hand-computed cases (printed once by a temporary line in `test_sweep_cases.gd`, now
+  removed; for TD-032): arrival 60.5 ticks (60/s) and 120.5 (120/s) in every case; near faces at 12 / 18
+  m/s: rest 12.4 / 18.45 m (60/s), 12.35 / 18.375 m (120/s); scheduled 18.5 / 24.55 and 18.4 / 24.425 m;
+  jump lead a = 4.0593 (60/s), 8.1164 (120/s): last safe jump tick 56 / 112; slide lead 0: last safe 60 /
+  120; lane lead f*C = 5.9091 / 11.2273: last safe 54 / 109 (also scheduled); hit tick 60 / 120, share 0.5.
+
+## STATE AT THE END OF SESSION 3 (status partial at the supervisor's 75 % message)
 
 _This block supersedes everything below it where they differ. Trust the files on disk._
 

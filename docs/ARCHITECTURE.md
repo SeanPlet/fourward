@@ -298,21 +298,28 @@ With the test strategy of the technical plan (section 4). The first two checks e
     script of that class.
   - Planned: from the first segment scenes, the tier check of R11.
 - **Determinism suite (begun).** `tests/movement/test_free_run.gd` runs a scripted minute of free movement
-  twice and compares the state hashes with values pinned for 60 and for 120 ticks per second. The same check
-  for a whole race (R3, R4) comes with `RaceSimulation` (task `01-race-simulation`). The simulation tests run
-  without any presentation, which shows R7 by construction.
+  twice and compares the state hashes with values pinned for 60 and for 120 ticks per second.
+  `tests/movement/test_hazard_run.gd` does the same for 45 seconds on a course that holds every kind of
+  collision proxy, with every hit type and recovery in the run, and carries a run on from the canonical bytes
+  of a state inside each recovery (task `01-collision-recovery`). The same check for a whole race (R3, R4)
+  comes with `RaceSimulation` (task `01-race-simulation`). The simulation tests run without any presentation,
+  which shows R7 by construction.
 - **Independent review:** R6, R8 and R9 are read from the diff of each task.
 
 ## 4. Typed interfaces: implemented and proposed
 
 **State on 2026-12-23.** Task `01-sim-core-movement` implemented the classes of sections 4.2, 4.3, 4.5, 4.8,
-4.11 and 4.12. Their blocks begin with "Implemented by task ..." and show every public declaration of the
+4.11 and 4.12. Task `01-collision-recovery` extended four classes of section 4.12 (`MovementConfig`,
+`MovementParams`, `MotionState`, `MovementIntegrator`) and implemented the five classes of section 4.14
+(`ProxySchedule`, `CollisionProxy`, `RecoveryAnchor`, `StepReport`, `HazardField`). Their blocks begin with
+"Implemented by task ..." and show every public declaration of the
 script. The blocks of `RacerState`, `RaceState`, `RaceSetup`, `RaceSimulation`, `SimulationDriver`,
 `RaceEventBus` and `NetTransport` are still **proposed**: none of these classes exists. The later tasks of
 Phase 01 implement the state, simulation and driver interfaces (05: "Define tick-based interfaces"; MASTER 16);
 `NetTransport` (section 4.9) is implemented in Phase 05 (TD-006). A task may refine names and fields; a change
 that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
-it. The refinements of task `01-sim-core-movement` are listed in section 4.13.
+it. The refinements of task `01-sim-core-movement` are listed in section 4.13, those of task
+`01-collision-recovery` in section 4.15.
 
 The blocks are GDScript as it is written under TD-012. Each block is one script file. A function is shown by
 its signature only, without a body. `NetTransport` is the only class designed as abstract.
@@ -466,6 +473,13 @@ the integrator may not refer to `scripts/race` (R12), so the state that it advan
 is `MotionState.Mode` with the values `GROUNDED`, `AIRBORNE` and `SLIDING`; the tasks that build grinding,
 recovery and the finish append their values and never renumber one. `RacerState` itself does not exist yet:
 task `01-race-simulation` builds it with one `MotionState` and rewrites the block above.
+
+**Refinement by task `01-collision-recovery` (TD-031).** `MotionState.Mode` gained its fourth value,
+`RECOVERING`: the racer waits on the ground and does not move (a crash, or the wait at a recovery anchor after
+a fall). Which recovery runs is a second enum, `MotionState.Recovery` (`NONE`, `MINOR`, `MAJOR`, `FALL`),
+because a minor hit is a stumble in which the racer keeps its mode. The state also holds the ticks that the
+recovery and the protection after it still last, the proxy that the racer has last been hit by, and where it
+lost the ground (sections 4.12 and 4.14).
 
 ```gdscript
 class_name RaceState
@@ -736,10 +750,12 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 | The semantics of `JUMP` and `JUMP_CONTEXT` under the priority list of 01 | **Phase 01: decided by task `01-sim-core-movement` (TD-028 item 3).** `JUMP` and `JUMP_CONTEXT` both start a normal jump, and both in one tick give one jump. **Open for Phase 02:** the contextual priority list of 01 "Inputs" for `JUMP_CONTEXT` (grind hop, pre-landing technique, trick window, card-based additional jump) |
 | The fields of FLOW, rails and modules in `RacerState` | Phases 02, 03, 06 |
 | The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | Task `01-race-simulation` |
-| The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | Task `01-collision-recovery` |
+| The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | **Decided by task `01-collision-recovery` (TD-031).** `Mode.RECOVERING`; the enum `MotionState.Recovery`; the events `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED` and `PROTECTION_ENDED` (sections 4.12 and 4.14). **Open for later phases:** the values of rails, breakables and attacks |
 | The format of a network snapshot (the canonical bytes, or a reduced message built from them) | Phase 05 |
-| Range checks on a restored `MotionState`. Today `read_from` rejects bytes that end early and a mode that does not exist, and accepts every other value: a lane outside the track, a negative counter, a number that is not finite | Phase 05, with the snapshot format: a client restores only what its host sent; whether that is checked further is decided there |
-| What a racer below the surface does. Today it keeps falling, and it does not land on ground that it reaches from below | Task `01-collision-recovery` (fall recovery) |
+| Range checks on a restored `MotionState`. Today `read_from` rejects bytes that end early, a mode that does not exist and a recovery that does not exist, and accepts every other value: a lane outside the track, a negative counter, a number that is not finite, a proxy id that no proxy has | Phase 05, with the snapshot format: a client restores only what its host sent; whether that is checked further is decided there |
+| What a racer below the surface does | **Decided by task `01-collision-recovery` (TD-031 item 6).** On a course (`step_on_course`) a racer in the air that has come down to the surface where there is no ground, or is below it, and has no coyote time left has fallen: it is placed at a recovery anchor in that tick (section 4.14). In free movement (`step`) there are no anchors: it keeps falling, and it does not land on ground that it reaches from below |
+| How a hit, a fall and the end of a recovery become race events, which anchors a racer may use (the checkpoint rule of TD-005), and the validation of a course (ids, anchors, no proxy between a gap and the anchor that serves it) | Task `01-race-simulation`; the integrator reports them as plain data (`StepReport`, section 4.14) |
+| A state remembers one spent proxy. A racer that falls into a gap, is then hit by another proxy between its anchor and that gap, and reaches the gap again falls again (KI-042) | Task `01-race-simulation`, by the validation of the course |
 | The values of `RaceEvent.type` (the event catalogue of 07 as data) | Phase 01 (first events); Phase 09 (complete) |
 
 ### 4.11 Canonical bytes, hash and random streams
@@ -880,12 +896,16 @@ the same parts.
 
 ### 4.12 Movement
 
-Decision: TD-028. All five classes live in `scripts/movement` and refer to `scripts/core` only (R12).
+Decisions: TD-028 for the free movement, TD-031 for what collision and recovery add to these classes (the
+tunables and tick counts of the recoveries, the recovery fields of the state, the events and
+`step_on_course`). All five classes live in `scripts/movement` and refer to `scripts/core` only (R12). The
+classes of the proxies and of the report are in section 4.14.
 
 ```gdscript
 class_name MovementConfig
 extends Resource
-## Implemented by task `01-sim-core-movement`. Tunables of the movement of one racer (TD-007).
+## Implemented by task `01-sim-core-movement`; the recovery tunables by task `01-collision-recovery`.
+## Tunables of the movement of one racer (TD-007).
 ## Data: resources/movement/movement_config.tres. Durations are in seconds and lengths in metres.
 
 ## Largest cap of queued lane shifts that the motion state can hold.
@@ -901,8 +921,16 @@ const QUEUED_LANE_SHIFTS_LIMIT: int = 8
 @export var jump_buffer_seconds: float = 0.10
 @export var coyote_seconds: float = 0.08
 @export var lane_count: int = 5
+## Minor hit: a short stumble in which no action starts.
+@export var minor_recovery_seconds: float = 0.35
+## Major hit: the crash before the safe placement.
+@export var major_recovery_seconds: float = 1.2
+## Fall: the wait at the recovery anchor.
+@export var fall_recovery_seconds: float = 1.5
+## Protection after a recovery; it lasts longer while the racer overlaps a proxy.
+@export var recovery_protection_seconds: float = 0.75
 
-## Export group "Plan values, not pack values": TD-028 item 9.
+## Export group "Plan values, not pack values": TD-028 item 9, and TD-031 item 9 for the last one.
 @export var max_queued_lane_shifts: int = 1
 @export var jump_air_seconds: float = 0.6
 @export var acceleration_ease_rate: float = 4.0
@@ -912,6 +940,8 @@ const QUEUED_LANE_SHIFTS_LIMIT: int = 8
 @export var racer_length_m: float = 0.6
 @export var standing_height_m: float = 1.8
 @export var sliding_height_m: float = 0.7
+## Momentum loss of a minor hit: the share of the forward speed that the racer keeps.
+@export var minor_hit_speed_factor: float = 0.5
 
 
 ## Reasons why these values cannot run a race. Empty when they can.
@@ -921,9 +951,10 @@ func problems() -> PackedStringArray
 ```gdscript
 class_name MovementParams
 extends RefCounted
-## Implemented by task `01-sim-core-movement`. The tunables of `MovementConfig` converted once for one tick
-## rate (TD-002 item 5, TD-007). A race builds one at set-up and nothing writes to it afterwards. Its tick
-## counts are the effective values that a debug read-out shows.
+## Implemented by task `01-sim-core-movement`; the recovery values by task `01-collision-recovery`. The
+## tunables of `MovementConfig` converted once for one tick rate (TD-002 item 5, TD-007). A race builds one
+## at set-up and nothing writes to it afterwards. Its tick counts are the effective values that a debug
+## read-out shows.
 
 var ticks_per_second: int = 0
 var tick_seconds: float = 0.0
@@ -935,6 +966,11 @@ var jump_buffer_ticks: int = 0
 var slide_buffer_ticks: int = 0
 var coyote_ticks: int = 0
 var jump_air_ticks: int = 0
+## Ticks of the three recoveries, and of the protection after a recovery.
+var minor_recovery_ticks: int = 0
+var major_recovery_ticks: int = 0
+var fall_recovery_ticks: int = 0
+var protection_ticks: int = 0
 
 ## Metres per second.
 var base_speed: float = 0.0
@@ -960,6 +996,9 @@ var racer_length: float = 0.0
 var standing_height: float = 0.0
 var sliding_height: float = 0.0
 
+## Share of the forward speed that a racer keeps after a minor hit, 0 to 1.
+var minor_hit_speed_factor: float = 0.0
+
 
 func _init(config: MovementConfig, simulation: SimulationConfig) -> void
 
@@ -968,6 +1007,10 @@ func is_lane(lane: int) -> bool
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
+
+## The lane whose centre is nearest to a lateral position; halfway between two lanes, the one
+## on the right.
+func nearest_lane(lateral: float) -> int
 
 ## The middle lane; with an even number of lanes, the one left of the centreline.
 func middle_lane() -> int
@@ -979,15 +1022,23 @@ func body_height(low_profile: bool) -> float
 ```gdscript
 class_name MotionState
 extends RefCounted
-## Implemented by task `01-sim-core-movement`. Authoritative motion state of one racer after one tick: the
-## motion fields that section 4.4 proposed for `RacerState`. Every field is part of the canonical bytes.
+## Implemented by task `01-sim-core-movement`; `RECOVERING`, `Recovery` and the fields from `recovery` on by
+## task `01-collision-recovery`. Authoritative motion state of one racer after one tick: the motion fields
+## that section 4.4 proposed for `RacerState`. Every field is part of the canonical bytes.
 
 ## Later tasks append values. A value is never renumbered: the canonical bytes hold it.
-enum Mode { GROUNDED, AIRBORNE, SLIDING }
+## `RECOVERING`: the racer waits on the ground and does not move (a crash, or the wait at a
+## recovery anchor after a fall).
+enum Mode { GROUNDED, AIRBORNE, SLIDING, RECOVERING }
+## The recovery that is running (section 4.14). Appended to, never renumbered, like `Mode`.
+enum Recovery { NONE, MINOR, MAJOR, FALL }
 
-const MODE_COUNT: int = 3
+const MODE_COUNT: int = 4
+const RECOVERY_COUNT: int = 4
+## The value of a proxy id field that names no proxy.
+const NO_PROXY: int = -1
 ## Size of the canonical bytes of one state.
-const BYTE_SIZE: int = 122
+const BYTE_SIZE: int = 163
 
 ## Track-local position (TD-005): route, metres along its centreline, metres from it (positive
 ## to the right), metres above its surface.
@@ -1016,6 +1067,20 @@ var slide_buffer_ticks_left: int = 0
 var coyote_ticks_left: int = 0
 ## Ticks that the running slide still moves in low profile.
 var slide_ticks_left: int = 0
+## The recovery that is running, and the coming ticks that it still lasts. No action starts
+## while it runs.
+var recovery: Recovery = Recovery.NONE
+var recovery_ticks_left: int = 0
+## Coming ticks of protection after a recovery. No proxy affects a racer that is in a recovery
+## or protected.
+var protection_ticks_left: int = 0
+## The proxy of the last hit or fall of this racer, or `NO_PROXY`. It does not affect this
+## racer again until another proxy has caused a recovery.
+var spent_proxy_id: int = NO_PROXY
+## Where the racer lost the ground under it: the gap proxy, and the position along the route
+## that a recovery anchor must not lie ahead of. Read when the fall is declared.
+var ground_lost_proxy_id: int = NO_PROXY
+var ground_lost_s: float = 0.0
 
 
 ## Puts the racer at rest on the ground at the start of its route, in the given lane.
@@ -1023,13 +1088,17 @@ func reset_to_lane(lane: int, lane_lateral: float) -> void
 
 func is_changing_lane() -> bool
 
+## True while no proxy affects the racer: in a recovery, and in the protection after it.
+func is_protected() -> bool
+
 func copy_from(other: MotionState) -> void
 
-## Appends the state in the canonical byte layout: the fields in the order above.
+## Appends the state in the canonical byte layout: the fields in the order above; `mode` and
+## `recovery` as `write_u8`.
 func write_to(writer: CanonicalWriter) -> void
 
 ## Takes every field from the reader. Returns false and changes nothing if the bytes end early
-## or hold a mode that does not exist.
+## or hold a mode or a recovery that does not exist.
 func read_from(reader: CanonicalReader) -> bool
 
 ## The canonical bytes of this state alone: equal states give equal bytes.
@@ -1052,11 +1121,14 @@ func has_ground(_route_id: int, _s: float, _lateral: float) -> bool
 ```gdscript
 class_name MovementIntegrator
 extends RefCounted
-## Implemented by task `01-sim-core-movement`. Moves one racer by one tick in track-local coordinates:
-## automatic forward motion, lane changes, jump and slide, on one route and without hazards. No node, no
-## clock and no random source: equal state, input, multiplier and ground give equal results.
+## Implemented by task `01-sim-core-movement`; the five events from `HIT_MINOR` on and `step_on_course` by
+## task `01-collision-recovery`. Moves one racer by one tick in track-local coordinates: automatic forward
+## motion, lane changes, jump and slide, and on a course the swept collision against its proxies with the
+## three recoveries (section 4.14). No node, no clock, no physics engine and no random source: equal state,
+## input, multiplier, tick and proxies give equal results. A step reads the state of one racer only, so
+## racers never block each other.
 
-## What happened in a tick. `step` returns a combination of these bits.
+## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
 const LANDED: int = 1 << 1
 const LEFT_GROUND: int = 1 << 2
@@ -1064,6 +1136,15 @@ const SLIDE_STARTED: int = 1 << 3
 const SLIDE_ENDED: int = 1 << 4
 const LANE_CHANGE_STARTED: int = 1 << 5
 const LANE_CHANGE_COMPLETED: int = 1 << 6
+## The racer volume met a solid proxy: a minor hit (stumble) or a major one (crash).
+const HIT_MINOR: int = 1 << 7
+const HIT_MAJOR: int = 1 << 8
+## The racer fell where the course has no ground, and was placed at a recovery anchor.
+const FELL: int = 1 << 9
+## The recovery ran out in this tick; the protection after it starts.
+const RECOVERY_ENDED: int = 1 << 10
+## The protection ended in this tick: the racer overlaps no proxy.
+const PROTECTION_ENDED: int = 1 << 11
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
@@ -1074,32 +1155,45 @@ func _init(params: MovementParams) -> void
 
 func get_params() -> MovementParams
 
-## Advances `state` by exactly one tick. `speed_multiplier` is the strongest active speed multiplier (01):
-## 1.0 is the base speed; the effective speed never exceeds the speed cap, and a multiplier that is negative
-## or not a number counts as zero. Returns the events of the tick.
+## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs off the ground
+## of `ground` falls without end. `speed_multiplier` is the strongest active speed multiplier (01): 1.0 is
+## the base speed; the effective speed never exceeds the speed cap, and a multiplier that is negative or
+## not a number counts as zero. Returns the events of the tick.
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile) -> int
+
+## Advances `state` by exactly one tick on a course: the movement of `step`, with the racer volume swept
+## against the proxies of `hazards` over the whole movement of tick `tick`. The course has ground
+## everywhere except inside its gap proxies. A hit starts a minor or a major recovery; a racer that falls
+## is placed at the last anchor of `anchors` that does not lie ahead of the place where it lost the
+## ground. `report`, if given, is cleared and then filled with the proxy, the contact and the anchor of
+## this tick. Returns the events of the tick.
+func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
+		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport) -> int
 ```
 
-**One tick of `MovementIntegrator.step`,** in this order (TD-028 item 2). Presses are applied before the racer
-moves, so an action starts in the tick whose `InputFrame` holds its press.
+**One tick of `MovementIntegrator`,** in this order (TD-028 item 2; TD-031 item 3 for what a course adds).
+Presses are applied before the racer moves, so an action starts in the tick whose `InputFrame` holds its
+press. `step` and `step_on_course` run the same code; the parts marked "on a course" need the proxies.
 
 | Step | What happens |
 |---|---|
 | A | A slide whose `slide_ticks_left` is 0 ends: `GROUNDED`, low profile off, `SLIDE_ENDED` |
 | B | Presses are latched from `input.pressed`; `held` is not read. `LANE_LEFT` with `LANE_RIGHT` cancel. `JUMP` or `JUMP_CONTEXT` sets `jump_buffer_ticks_left` to the jump buffer plus one, `SLIDE` sets `slide_buffer_ticks_left` to the slide buffer plus one: the value counts the ticks, this one included, in which the press can act |
-| C | Actions start by the table below: lane press, then jump, then slide. Then `coyote_ticks_left` ages by one |
-| D | Movement. Speed: the target is the base speed times the multiplier, at most the cap (a multiplier that is negative or not a number counts as zero); eased approach to the target, never past it, clamped to the cap; `s` grows by the mean of the old and new speed times the tick. Lane: `lane_change_ticks_done` grows by one and `lateral` is computed from the two lane centres. Air: `height` and `vertical_speed` take the exact sample of the parabola. Slide: `slide_ticks_left` falls by one |
-| E | Transitions. A lane change that has made its ticks completes (`LANE_CHANGE_COMPLETED`); a queued shift starts at once (`LANE_CHANGE_STARTED`) and moves from the next tick. An airborne racer that descends onto ground lands (`LANDED`), and a kept jump press jumps in that same tick (`LANDED` with `JUMP_STARTED`). A racer on the ground whose new position has no ground becomes `AIRBORNE` with `coyote_ticks_left` set (`LEFT_GROUND`); a slide ends there |
-| F | `jump_buffer_ticks_left` and `slide_buffer_ticks_left` age by one |
+| C | Actions start by the table below: lane press, then jump, then slide. No action starts while a recovery runs (`recovery_ticks_left` above 0). Then `coyote_ticks_left` ages by one |
+| D | Movement; a racer in the mode `RECOVERING` does not move. Speed: the target is the base speed times the multiplier, at most the cap (a multiplier that is negative or not a number counts as zero); eased approach to the target, never past it, clamped to the cap; `s` grows by the mean of the old and new speed times the tick. Lane: `lane_change_ticks_done` grows by one and `lateral` is computed from the two lane centres; a change that has made its ticks completes, and a queued shift starts at once and moves from the next tick. Air: `height` and `vertical_speed` take the exact sample of the parabola. Slide: `slide_ticks_left` falls by one. **On a course,** if the racer is not protected: its volume (low for exactly the ticks of a slide, as fixed after step C) is swept from its position before the move to its position after it against every solid proxy; the earliest contact is a hit, and the minor or the major recovery starts (section 4.14) |
+| E | Transitions (none for a racer that `RECOVERING` holds in place). `LANE_CHANGE_COMPLETED` and the `LANE_CHANGE_STARTED` of a queued shift are returned, unless a hit of this tick cut the change short. An airborne racer that descends onto ground lands (`LANDED`), and a kept jump press jumps in that same tick (`LANDED` with `JUMP_STARTED`) unless a recovery runs. A racer on the ground whose new position has no ground becomes `AIRBORNE` with `coyote_ticks_left` set (`LEFT_GROUND`); a slide ends there. **On a course** the ground is missing inside the footprint of a gap proxy, unless the racer is protected or the gap is its spent proxy; a racer in the air that has come down to the surface where there is no ground, or is below it, with no coyote time left has fallen (`FELL`) and is placed at a recovery anchor |
+| F | `jump_buffer_ticks_left` and `slide_buffer_ticks_left` age by one. Then, unless a recovery started in this tick: a running recovery loses one tick and ends at 0 (`RECOVERY_ENDED`; the protection starts); otherwise a running protection loses one tick and ends at 0 (`PROTECTION_ENDED`), or stays at 1 while the racer overlaps a proxy |
 
-**Which motion state accepts which action** (TD-028 item 4; tested by `tests/movement/test_press_semantics.gd`):
+**Which motion state accepts which action** (TD-028 item 4; tested by `tests/movement/test_press_semantics.gd`;
+the recovery rows by TD-031 item 7, tested by `tests/movement/test_recovery.gd`):
 
 | Motion state | Lane press | Jump press | Slide press |
 |---|---|---|---|
 | `GROUNDED` | Starts a change, or is queued behind the running one (one queued shift) | Jumps in this tick | Slides in this tick |
 | `AIRBORNE` | The same: airborne lane changes are permitted | Within coyote time: jumps in this tick. Otherwise kept for the jump buffer and used on the landing tick | Kept for the slide buffer; the slide starts in the first tick that begins on the ground |
 | `SLIDING` | The same | Ends the slide and jumps in this tick | Kept for the slide buffer; a new slide starts if the running one ends in time |
+| Any mode while a recovery runs (a stumble keeps its mode; a crash and a fall hold the racer in `RECOVERING`) | Dropped | Kept for the jump buffer; it acts only if the buffer outlasts the recovery | Kept for the slide buffer, in the same way |
 
 A lane press is never kept: one that can neither start nor be queued (no such lane, queue at its cap) is
 dropped in its tick. With the tick counts B (jump buffer), C (coyote time), S (slide), L (lane change) and N

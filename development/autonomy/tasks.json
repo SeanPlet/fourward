@@ -2871,7 +2871,7 @@
       "root": "00-renderer-selection",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -2899,6 +2899,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-22T23:51:00Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/00-renderer-selection.md, then: (1) write development/autonomy/evidence/00-renderer-selection/capability_probe.gd as designed there and run it rendered under each o"
+        },
+        {
+          "at": "2026-12-22T23:51:00Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -2908,6 +2920,8 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/00-renderer-selection/COMMANDS.md",
+        "development/autonomy/evidence/00-renderer-selection/bench/INDEX.md",
+        "development/autonomy/evidence/00-renderer-selection/bench/RUN_NOTES.md",
         "development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_a_representative_cold1.json",
         "development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_a_representative_warm1.json",
         "development/autonomy/evidence/00-renderer-selection/bench/compatibility_opengl_a_representative_warm2.json",
@@ -2964,6 +2978,15 @@
         "development/autonomy/evidence/00-renderer-selection/decision_tables.md",
         "development/autonomy/evidence/00-renderer-selection/preflight/serial_1.json",
         "development/autonomy/evidence/00-renderer-selection/preflight/serial_2.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/INDEX.md",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_forward_plus_d3d12_d_heavy_scale2_medium_warm3.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/00-renderer-selection/supplementary/supp_mobile_d3d12_d_heavy_scale2_medium_warm3.json",
         "development/autonomy/handovers/00-renderer-selection.md"
       ],
       "id": "00-renderer-selection",
@@ -2971,92 +2994,102 @@
       "lineage_started_at": "2026-12-22T22:54:08Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 completed the whole measurement matrix and stopped at the supervisor's 75 % context notice. Done: baseline import and tests (both exit 0); a preflight showing that tool calls of one block run one after the other; all 48 benchmark runs (four candidates x three conditions x one cold + three warm), every one exit 0 with `BENCH_RESULT valid=true`, none failed, invalid or repeated, no ERROR/WARNING line; four captures written by the condition A warm3 runs; `COMMANDS.md` with the exact command and output line of every run; the evidence script `check_runs.gd`. Not done: the script's log-line comparison fails for all 48 runs (systematic, cause not diagnosed), `bench/INDEX.md` does not exist, the captures have not been opened, no capability probe, no `docs/RENDERER_DECISION.md`, no entry in `docs/TECHNICAL_PLAN.md`, no row in `docs/DEVELOPMENT_STATUS.md`, no closing checks. `project.godot` and everything under `docs/`, `scripts/`, `tests/` are untouched. Preliminary reading of TD-017 from the printed lines (not yet confirmed by a passing script): only Mobile on D3D12 has a material advantage over the incumbent, in condition C (p99 medians 2.587 against 3.833 ms, ranges not overlapping), where its `high` profile runs without SSAO; Compatibility on OpenGL is materially slower than the incumbent in A and B; Forward+ on Vulkan leads by about 0.4 ms in A and B and 0.04 ms in C, not material. Whether Mobile replaces the incumbent therefore rests on the capability evidence of TD-017 item 6, which is still to be gathered. No decision has been taken.",
+        "summary": "Session 2 stopped at the supervisor's 76 % context notice. The measurement side is finished and logged; the capability probe, the decision document and the register entries are not started, so no renderer decision is recorded yet.\n\nDone this session (all on disk, logged in COMMANDS.md sections 4 to 8.1):\n- Run integrity: the session-1 failure (48 identical \"problems\") was diagnosed as a defect of the evidence script, not of the runs: a result read back from JSON prints hitch33=0.0 where the run printed hitch33=0. check_runs.gd now compares field by field; second run exit 0, problems=0, 48/48 logged result lines and 48/48 logged commands match the files, no unfocused run, no hitch over 33 ms, no pipeline compilation inside a measurement. Limit stated: run start times have one-second resolution (computed smallest gap -0.016 s).\n- bench/INDEX.md generated by the index tool (48 files, 48 valid, 12 warm configurations); bench/RUN_NOTES.md labels the runs (no failed, invalid or repeated run; two slower warm runs kept inside the aggregates).\n- decision_tables.md regenerated from the JSON files, now including the TD-017 item 3/4/6/10 table.\n- All four captures opened and described in the log: the two Forward+ pictures are the same to the eye, Mobile shows no difference that can be named by eye, Compatibility on OpenGL is clearly lighter and less saturated.\n- --gpu-profile diagnostic in condition C for Forward+ and Mobile on D3D12 (no measurement): the main colour pass costs the same; the gap is SSAO (about 0.35 to 0.38 ms), the depth pre-pass with its MSAA resolve (about 0.58 ms), glow (0.40 against 0.04 ms), colour resolve and tone mapping.\n- Supplementary condition D, labelled as outside TD-017 (heavy, render scale 2.0, --quality=medium, which both D3D12 candidates run completely): 8 valid runs; Mobile leads by 0.550 ms at p99 (2.196 against 2.746 ms), below the 0.83 ms threshold.\n\nReading of TD-017 so far (from the generated tables, not yet a decision): all four candidates are eligible; Mobile on D3D12 meets the four measured conditions of item 6 (material advantage only in C: 2.587 against 3.833 ms p99, 1 % low 343.36 against 253.32 FPS); Forward+ on Vulkan leads in A, B and C but never materially; the incumbent has a material advantage over Compatibility in A and B. The outcome therefore rests on the capability condition of item 6. LightmapGI exposes no bake method to scripts and the engine has no command-line bake option, so the bake part of \"baked lightmaps\" is expected to stay unverified, which by item 6 as written keeps the incumbent; this still has to be established by the probe and written down.\n\nNot done: capability probe (designed in the handover, APIs checked, not written), docs/RENDERER_DECISION.md, the TD entry in docs/TECHNICAL_PLAN.md, the row in docs/DEVELOPMENT_STATUS.md, the closing checks. project.godot, docs/ and tests/ are untouched. tools/dev/import and tools/dev/run_tests were not run in this session (only files under development/, which carries .gdignore, were written). The files of session 1 in the same evidence folder (48 bench JSON, 4 captures, 2 preflight JSON) are still untracked.",
         "tests": [
           {
-            "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "Run once at the start of the session, before any measurement: exit 0, no ERROR, Parse Error or SCRIPT ERROR line (COMMANDS.md section 1.1). Not re-run at the end of the session."
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Run once at the start of the session: exit 0, TESTS_SUMMARY suites=13 tests=138 failed=0, run_msec=2151 (COMMANDS.md section 1.2). Not re-run at the end; no file under scripts/, scenes/, resources/, tests/ or project.godot was changed in between."
-          },
-          {
-            "command": "48 benchmark runs: tools/dev/capture res://scenes/benchmark/benchmark.tscn [--rendering-method mobile] --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args>, and tools/dev/godot --rendering-driver vulkan|opengl3 [--rendering-method gl_compatibility] res://scenes/benchmark/benchmark.tscn ... (exact commands in COMMANDS.md sections 3.1 to 3.3)",
-            "result": "pass",
-            "evidence": "All 48 exit 0, each printed one BENCH_RESULT valid=true line with the intended renderer/driver and viewport=1920x1080; 48 JSON files in bench/."
-          },
-          {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd",
-            "result": "fail",
-            "evidence": "Exit 1. RUN_INTEGRITY files=48 problems=48 log_result_lines=0/48 log_commands=48/48 min_gap_between_runs_s=-0.0 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0; CHECK_RUNS_FAILED. All 48 problems are the same one: the regenerated BenchResult.headline of each JSON does not equal the logged BENCH_RESULT line. Cause not diagnosed. No per-run condition problem (renderer, driver, viewport, VSync, frame cap, seed, validity, overlap) was reported. This run is not yet logged in COMMANDS.md."
+            "result": "pass",
+            "evidence": "Exit 0. RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0; HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48; CHECK_RUNS_OK. The document check was skipped because docs/RENDERER_DECISION.md does not exist yet. (The first run of this script, in session 1, failed with exit 1 because of the script's own text comparison; logged in COMMANDS.md section 4.1.)"
           },
           {
             "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench",
-            "result": "not_run",
-            "evidence": "bench/INDEX.md does not exist yet."
+            "result": "pass",
+            "evidence": "Exit 0. BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12"
           },
           {
-            "command": "git diff HEAD -- project.godot",
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/supplementary",
+            "result": "pass",
+            "evidence": "Exit 0. BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=2"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn [--rendering-method mobile] --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --preset=heavy --render-scale=2.0 --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=<cold|warm> --label=<name> --out=res://development/autonomy/evidence/00-renderer-selection/supplementary/<name>.json (eight runs; the exact eight commands are in COMMANDS.md section 8)",
+            "result": "pass",
+            "evidence": "All eight: exit 0 and one BENCH_RESULT valid=true line. Warm p99 ms: Forward+ on D3D12 2.746, 2.73, 2.758; Mobile on D3D12 2.166, 2.511, 2.196. Supplementary, outside TD-017."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn [--rendering-method mobile] --resolution 1920x1080 --disable-vsync --gpu-profile -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=1 --duration=3 --label=gpu-profile-c-<candidate> (two diagnostic runs, no result file)",
+            "result": "pass",
+            "evidence": "Both exit 0. GPU PROFILE totals: Forward+ on D3D12 2.688, 2.731, 2.92 ms; Mobile on D3D12 1.184, 1.211, 1.173 ms. Full output in COMMANDS.md section 7. A diagnosis, not a measurement."
+          },
+          {
+            "command": "git status --short",
+            "result": "pass",
+            "evidence": "Only the supervisor's three ledgers are modified; untracked: development/autonomy/evidence/00-renderer-selection/ and development/autonomy/handovers/00-renderer-selection.md. project.godot, docs/ and tests/ are not modified."
+          },
+          {
+            "command": "tools/dev/import",
             "result": "not_run",
-            "evidence": "Not run this session. The session wrote nothing outside the evidence folder and the handover."
+            "evidence": "Not run in session 2. Session 1 ran it before the measurements with exit 0 (COMMANDS.md section 1.1). Since then only files under development/ were written."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 2. Session 1: exit 0, TESTS_SUMMARY suites=13 tests=138 failed=0 (COMMANDS.md section 1.2)."
           }
         ],
         "self_check": [
           {
-            "criterion": "AC1: one cold and at least three warm runs per candidate and condition at 1920x1080, VSync off, uncapped, matching renderer and driver; bench/INDEX.md lists every run; failed, invalid and outlier runs kept and labelled",
-            "status": "fail",
-            "evidence": "The 48 runs exist and each printed valid=true with the intended renderer/driver and viewport=1920x1080; check_runs.gd reported no condition problem for any file. But bench/INDEX.md has not been generated, and the check script has not passed. Two slower warm runs (forward_plus_d3d12_b_heavy_warm2, mobile_d3d12_b_heavy_warm1) are kept and noted in COMMANDS.md."
+            "criterion": "Four candidates x three conditions: one cold and at least three warm runs at root viewport 1920x1080, VSync off, uncapped, recorded renderer and driver match; bench/INDEX.md lists every run; failed, invalid and outlier runs kept and labelled",
+            "status": "pass",
+            "evidence": "check_runs.gd: files=48 problems=0, each candidate 1 + 3 valid runs in A, B and C; BENCH_INDEX_OK files=48 valid=48 invalid=0; bench/RUN_NOTES.md labels the two slower warm runs and states that there is no failed or invalid run"
           },
           {
-            "criterion": "AC2: each candidate has a capture of the same scenario moment and the decision document describes the visible differences",
+            "criterion": "Each candidate that starts has a capture of the same scenario moment under captures/, and the decision document describes the visible differences found by opening them",
             "status": "fail",
-            "evidence": "The four PNG files were written; none has been opened and no decision document exists."
+            "evidence": "The four captures exist and were opened; the description is in COMMANDS.md section 6. docs/RENDERER_DECISION.md does not exist yet."
           },
           {
-            "criterion": "AC3: docs/RENDERER_DECISION.md with all required parts",
+            "criterion": "docs/RENDERER_DECISION.md contains candidates and commands, reference PC and engine build, per-condition tables, cold-run observations, capability comparison, capture-wrapper constraint, decision, justification, consequences and Phase 01 repeat conditions",
             "status": "fail",
-            "evidence": "Not written."
+            "evidence": "Not written. The tables are generated in decision_tables.md; the capability probe has not been written or run."
           },
           {
-            "criterion": "AC4: the protocol of TD-017 applied step by step with the measured numbers, unchanged",
+            "criterion": "The decision applies the protocol of docs/TECHNICAL_PLAN.md step by step with the measured numbers and without changing it; the incumbent is replaced only if the protocol's conditions are met",
             "status": "fail",
-            "evidence": "Not applied yet. Only a preliminary reading exists in the handover; the capability evidence that TD-017 item 6 needs has not been gathered."
+            "evidence": "No decision is recorded yet. The measured conditions of items 3 to 6 are computed by check_runs.gd; the capability condition of item 6 is open."
           },
           {
-            "criterion": "AC5: every number in the decision tables re-derivable from the JSON files",
+            "criterion": "Every number in the decision tables can be re-derived from the JSON files listed in bench/INDEX.md",
             "status": "unverified",
-            "evidence": "decision_tables.md was generated by check_runs.gd from the JSON files but has not been read or checked, and no decision table exists in a document."
+            "evidence": "decision_tables.md is written by check_runs.gd from the 48 files; the document that must carry these rows does not exist yet, so its document check was skipped."
           },
           {
-            "criterion": "AC6: project.godot changed with TD, tests and logged runs, or git diff HEAD -- project.godot empty and logged",
+            "criterion": "If project.godot did not change: git diff HEAD -- project.godot is empty (logged)",
             "status": "unverified",
-            "evidence": "project.godot was not edited this session; the git diff was not run or logged."
+            "evidence": "git status --short shows project.godot as unmodified, but the git diff command has not been run and logged in COMMANDS.md yet."
           },
           {
-            "criterion": "AC7: appended renderer decision entry in docs/TECHNICAL_PLAN.md linking the decision document",
+            "criterion": "docs/TECHNICAL_PLAN.md has an appended renderer decision entry that links docs/RENDERER_DECISION.md; earlier entries are not rewritten",
             "status": "fail",
-            "evidence": "Not written."
+            "evidence": "Not appended yet; docs/TECHNICAL_PLAN.md is unmodified."
           },
           {
-            "criterion": "AC8: no claim that the game meets targets; import and run_tests exit 0 (logged); status row present",
+            "criterion": "No statement claims that the game meets its performance targets; tools/dev/import and tools/dev/run_tests exit 0 (logged); docs/DEVELOPMENT_STATUS.md has this task's row",
             "status": "fail",
-            "evidence": "Import and run_tests passed and are logged at the start of the session only; the row in docs/DEVELOPMENT_STATUS.md is not written."
+            "evidence": "No such claim is made in any file written so far. Import and tests were run and logged in session 1 only (both exit 0); they were not run in session 2. The status row is not added yet."
           }
         ],
-        "next_action": "Continue from development/autonomy/handovers/00-renderer-selection.md (sections \"State at the end of session 1\" and \"Next action\", items 2 to 8). First: diagnose why BenchResult.headline of a loaded JSON differs from the logged BENCH_RESULT line (print one regenerated line beside the logged one; read scripts/benchmark/bench_result.gd line 208), fix the comparison in check_runs.gd without editing the logged lines, re-run it until CHECK_RUNS_OK, read decision_tables.md and log both the failing and the passing run in COMMANDS.md. Then: run the index tool to create bench/INDEX.md; open the four captures and describe the differences; one --gpu-profile diagnostic of Forward+ on D3D12 in condition C; write and run the capability probe under the four candidates; write docs/RENDERER_DECISION.md applying TD-017 as written (Mobile on D3D12 has a material advantage in condition C, so item 6's capability condition decides); append the decision entry to docs/TECHNICAL_PLAN.md; add the row to docs/DEVELOPMENT_STATUS.md; closing checks (git diff HEAD -- project.godot, tools/dev/import, tools/dev/run_tests) and remove the end marker of COMMANDS.md.",
-        "commit_message": "chore(renderer): record the 48 renderer comparison runs and their command log",
+        "next_action": "Read development/autonomy/handovers/00-renderer-selection.md, then: (1) write development/autonomy/evidence/00-renderer-selection/capability_probe.gd as designed there and run it rendered under each of the four candidates (1280x720, --name=<candidate>), log the four outputs in COMMANDS.md section 9 and open the contact sheets; (2) write docs/RENDERER_DECISION.md with the tables of decision_tables.md pasted verbatim, the capability comparison (each claim verified with its evidence or unverified), the capture-wrapper constraint, TD-017 applied item by item, the decision, and the Phase 01 repeat conditions; apply item 6 as written (an unverified capability blocks replacement), reporting supplementary condition D and the GPU profile as labelled diagnostics; (3) append the next free TD entry to docs/TECHNICAL_PLAN.md after TD-025 and add the row to the Phase 00 task log of docs/DEVELOPMENT_STATUS.md; (4) closing: check_runs.gd again for the document check, git diff HEAD -- project.godot, git diff HEAD --stat -- docs/TECHNICAL_PLAN.md, tools/dev/import, tools/dev/run_tests, remove the end marker of COMMANDS.md, check that no file holds a user name or profile path.",
+        "commit_message": "docs(renderer): record renderer comparison runs, run integrity check and index",
         "evidence": [
-          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md: sections 1 (baseline), 2 (preflight) and 3.1 to 3.3 (all 48 runs with exact commands and BENCH_RESULT lines). It still ends with the marker line LOG-CONTINUES-HERE and lacks the sections for the check script, index, captures, capability probe and closing checks.",
-          "development/autonomy/evidence/00-renderer-selection/bench/: 48 result JSON files (4 candidates x 3 conditions x cold1, warm1, warm2, warm3).",
-          "development/autonomy/evidence/00-renderer-selection/captures/: forward_plus_d3d12.png, mobile_d3d12.png, forward_plus_vulkan.png, compatibility_opengl.png, written by the a_representative_warm3 runs. Not opened or described yet.",
-          "development/autonomy/evidence/00-renderer-selection/preflight/serial_1.json and serial_2.json: two short runs, not measurements; run.started_utc 22:58:20 and 22:58:26 show serial execution.",
-          "development/autonomy/evidence/00-renderer-selection/check_runs.gd: evidence script; its first run exited 1 (see tests).",
-          "development/autonomy/evidence/00-renderer-selection/decision_tables.md: generated by that run; unverified, nobody has read it yet.",
-          "MISSING: development/autonomy/evidence/00-renderer-selection/bench/INDEX.md (expected evidence, not generated yet).",
-          "Warm-run p99 frame times in ms as printed by the runs (run order warm1, warm2, warm3). A: Forward+ D3D12 1.998, 1.978, 1.953; Mobile D3D12 1.779, 1.84, 1.959; Forward+ Vulkan 1.56, 1.565, 1.613; Compatibility OpenGL 2.907, 2.723, 2.947. B: 1.914, 2.315, 1.99; 2.611, 2.179, 2.149; 1.53, 1.713, 1.605; 3.474, 3.582, 3.529. C: 3.822, 3.833, 3.853; 2.587, 2.306, 2.736; 3.766, 3.815, 3.793; 3.166, 3.255, 3.585."
+          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md: sections 1 to 8.1 (baseline, preflight, the 48 runs, run integrity, index, captures, --gpu-profile diagnostic, supplementary condition D with its index); it still ends with the marker LOG-CONTINUES-HERE",
+          "development/autonomy/evidence/00-renderer-selection/bench/INDEX.md: 48 run files, 48 valid, 12 warm configurations (written by the index tool)",
+          "development/autonomy/evidence/00-renderer-selection/bench/RUN_NOTES.md: no failed, invalid or repeated run; forward_plus_d3d12_b_heavy_warm2 and mobile_d3d12_b_heavy_warm1 are slower than their neighbours and kept",
+          "development/autonomy/evidence/00-renderer-selection/decision_tables.md: generated tables; TD-017 item 5: Mobile on D3D12 -0.138 / +0.189 / -1.246 ms against the incumbent in A / B / C (material only in C, for the candidate); Forward+ on Vulkan -0.413 / -0.385 / -0.040 ms (never material); Compatibility on OpenGL +0.929 / +1.539 / -0.578 ms (material for the incumbent in A and B)",
+          "development/autonomy/evidence/00-renderer-selection/captures/forward_plus_d3d12.png, mobile_d3d12.png, forward_plus_vulkan.png, compatibility_opengl.png: opened in this session; description in COMMANDS.md section 6",
+          "development/autonomy/evidence/00-renderer-selection/supplementary/INDEX.md and eight result files: supplementary condition D, outside TD-017",
+          "development/autonomy/handovers/00-renderer-selection.md: exact state, reading of TD-017 so far, ordered next actions and the design of the capability probe",
+          "Engine API reference: .godot/engine_docs/doc/classes/LightmapGI.xml lists members and constants only, no method, so a lightmap bake cannot be started from a script; tools/dev/godot --help lists no bake option (its output is not copied into any file because its usage line holds an absolute path)"
         ],
         "blocker": null,
         "verdict": null,

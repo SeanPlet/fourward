@@ -772,6 +772,52 @@ TD-011 item 4, TD-017 item 3 and TD-020 for the harness and changes none of them
 - **Links.** TD-011, TD-014, TD-017, TD-018, TD-020, TD-023; plan section 7.4; `docs/BENCHMARKING.md` sections
   3.1, 3.4, 4, 6.2 and 9; `development/autonomy/evidence/00-benchmark-harness/COMMANDS.md` (sections 5 to 7).
 
+### TD-026 Renderer decision of Phase 00: Forward+ on D3D12 stays (confirms TD-016)
+
+_Appended by task `00-renderer-selection` on 2026-12-23. It confirms TD-016 and applies TD-017 unchanged. It
+changes no earlier entry and no setting of `project.godot`._
+
+- **Context.** TD-016 kept the existing configuration pending a measured decision, and TD-017 fixed the protocol
+  before any measurement existed. Task `00-renderer-selection` measured the four configurations on the greybox
+  benchmark corridor (reference PC, editor binary): three conditions, one cold and three warm runs each, 48
+  valid runs. It also probed, on each configuration, the capabilities that the approved look and 09 name. The
+  full record, with the commands, the tables and the application of TD-017 item by item, is
+  [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md).
+- **Decision.** **The project keeps Forward+ on D3D12.** No rendering setting of `project.godot` changes. By
+  TD-017 item 6, with the warm-run medians of p99 frame time and the threshold of 0.83 ms:
+  1. Forward+ on Vulkan has no material advantage: it is 0.413, 0.385 and 0.040 ms ahead of the incumbent in
+     conditions A, B and C.
+  2. Compatibility on OpenGL has no material advantage (0.578 ms ahead in C), and the incumbent has a material
+     advantage over it in A (0.929 ms) and in B (1.539 ms).
+  3. Mobile on D3D12 meets the four measured conditions: in C it has 2.587 ms against 3.833 ms with ranges that
+     do not overlap, the incumbent has no material advantage in A or B, and its 1 % low FPS median in C is
+     343.36 against 253.32. It fails the capability condition: the bake of lightmaps is unverified on every
+     configuration (no script method and no command-line option starts one, and none was made in an editor
+     session), and the fade of visibility ranges is shown not to work on Mobile. Item 6: "a capability marked
+     unverified blocks replacement".
+  4. All four configurations are compared again in Phase 01 on its representative corridor (item 10: every
+     candidate led the incumbent in at least one condition), under the conditions of
+     `docs/RENDERER_DECISION.md` section 12.
+- **Alternatives.** Selecting Mobile on D3D12 on the measured conditions alone: rejected, the capability
+  condition is part of the rule and was fixed before the numbers were seen. Treating the lightmap bake as
+  verified because every configuration displays lightmap data: rejected, a display test is not a bake. Dropping
+  "baked lightmaps" from the needs because 09 also allows baking into art: not for this task to decide; the task
+  definition lists the capability, and section 12 of the decision document names the recorded decision that
+  would remove it.
+- **Consequences.** `tests/project/` is unchanged and keeps asserting the existing values. `tools/dev/capture`,
+  which always uses D3D12, keeps matching the project configuration. Task `00-performance-baseline` measures on
+  Forward+ on D3D12. The material lead of Mobile exists under the GPU-load proxy at the provisional `high`
+  profile, in which Mobile runs without SSAO; with the same listed work on both (a supplementary condition
+  outside the protocol) the lead is 0.550 ms. A later task that makes the look or a graphics preset depend on
+  TAA, FSR, SSAO or the fade of visibility ranges thereby decides against Mobile and Compatibility and records
+  it. No conclusion goes beyond the greybox corridor, the reference PC and the editor binary, and nothing here
+  says that the game meets a target.
+- **Status.** Decided for Phase 00; the comparison is repeated in Phase 01.
+- **Links.** TD-015, TD-016, TD-017, TD-020, TD-025; 09 "Godot rendering approach";
+  [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md);
+  `development/autonomy/evidence/00-renderer-selection/` (`COMMANDS.md`, `bench/INDEX.md`,
+  `decision_tables.md`, `probe/`).
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

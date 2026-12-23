@@ -1,8 +1,10 @@
 # Commands of task `00-status-docs`
 
-Every command was run from the repository root on 2026-12-23, at repository HEAD
-`de0d621d53fd4a4ba8b79689e0480fc1c15d7c43` on `dev/fourward-autonomy`, each as its own call. The output below is
-the output the tool returned. Where it is shortened, the place is marked with `[...]` and the reason is given.
+Every command was run from the repository root on 2026-12-23 on `dev/fourward-autonomy`, each as its own call.
+Sections 1 to 14 (sessions 1 to 3) ran at repository HEAD `de0d621d53fd4a4ba8b79689e0480fc1c15d7c43`. Sections
+15 and 16 (session 4) ran at HEAD `082a925bc20f78bd0a5084aa3e6f809df1a718e1`: the supervisor added that commit
+between the sessions, and it changes one file, `development/autonomy/DECISIONS.md` (section 15.2). The output
+below is the output the tool returned. Where it is shortened, the place is marked with `[...]` and the reason is given.
 The terminal colour codes that the import prints around its progress lines are left out; nothing else is
 changed. "Exit status 0" means: the tool reported no non-zero exit status.
 
@@ -795,3 +797,337 @@ BENCH_BUDGET_OK limits=17 breaches=0
 Exit status 0. The 23 lines from `BENCH_BUDGET` to `BENCH_BUDGET_OK` equal, line for line, the block that
 `docs/PERFORMANCE_REPORT.md` entry 1 section 12 quotes for the same command. The tool reads the two files and
 prints; it writes nothing.
+
+## 15. Session 4 (2026-12-23): the new HEAD, the old head of the status document, the probe
+
+Session 3 ended at the supervisor's context limit with the new head of `docs/DEVELOPMENT_STATUS.md` written as
+far as the gate-readiness matrix. Session 4 started at HEAD `082a925bc20f78bd0a5084aa3e6f809df1a718e1`
+(`git rev-parse HEAD`, exit status 0).
+
+### 15.1 `git status --short` at the start of session 4
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/reports/FINAL_REPORT.md
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/00-status-docs/
+?? development/autonomy/handovers/00-status-docs.md
+```
+
+Exit status 0. Against section 14.1: two more files of the supervisor (`RECOVERY_MANIFEST.json` and
+`reports/FINAL_REPORT.md`, both under `development/autonomy/`) and `docs/DEVELOPMENT_STATUS.md`, which session 3
+had begun to rewrite. No file of the project is listed.
+
+### 15.2 What the commit between the sessions changed
+
+Command: `git show --stat --format="%h %s%n%cI" 082a925`
+
+```
+082a925 docs(autonomy): record delegated model-selection decision (D-027)
+2026-12-23T10:42:36+02:00
+
+ development/autonomy/DECISIONS.md | 1 +
+ 1 file changed, 1 insertion(+)
+```
+
+Command: `git diff --stat de0d621 HEAD`
+
+```
+ development/autonomy/DECISIONS.md | 1 +
+ 1 file changed, 1 insertion(+)
+```
+
+Both: exit status 0. Between the commit at which sections 1 to 14 ran and the present HEAD exactly one file
+differs, by one inserted line (decision D-027). `project.godot`, the scenes, the scripts, the resources, the
+tests, the export preset and every document under `docs/` are the same at both commits. The two rendered runs
+with a capture (sections 5 and 6) were therefore not repeated; a rendered boot run without a capture was
+(section 16.8).
+
+### 15.3 `ls development/autonomy/reviews`
+
+```
+REV-00-benchmark-harness-1.json
+REV-00-executable-baseline-1.json
+REV-00-performance-baseline-1.json
+REV-00-renderer-selection-1.json
+REV-00-technical-plan-1.json
+REV-00-technical-plan-2.json
+```
+
+Exit status 0. The same six verdict records as in section 14.2.
+
+### 15.4 Removing the superseded head of the status document
+
+Command: `tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/cut_old_head.gd`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+CUT_OLD_HEAD_OK characters_before=85022 removed=8493 after=76529
+```
+
+Exit status 0. The script reads and writes `docs/DEVELOPMENT_STATUS.md` only. It removed the text from the
+marker line that stood below the new head up to the heading "## Phase 00 task log": the old summary, the
+environment table dated 2026-12-18, the table "Corrections made by `00-repo-audit`" and the list of known
+risks. That text is the committed version of the file at `de0d621`; nothing of it that is still true was
+dropped (the new head and `docs/KNOWN_ISSUES.md` hold it). The script was run once; a second run would refuse,
+because the marker no longer exists.
+
+### 15.5 The probe on the final documents
+
+Command:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/consistency_probe.gd`
+
+Run twice in session 4: after the three documents were written, and again after the last edit of a document.
+Both: exit status 0. `consistency_probe_output.txt` is the complete record of the last run. Lines of its
+printed summary that the documents of this task rely on, copied unchanged:
+
+```
+DOCUMENTS count=16
+RENDERER project.godot d3d12=true forward_plus_feature=true method_override=false
+RENDERER switch_wording_hits=3 (each is listed in the output file)
+BUDGET_FILE budget_09_reference_targets.json provisional=true limits=2
+BUDGET_FILE budget_phase00_greybox_scene.json provisional=true limits=17
+PATHS README checked=23 existing=23 not_present_planned_or_ignored=0 patterns_skipped=6
+PATHS DEVELOPMENT_STATUS checked=92 existing=92 not_present_planned_or_ignored=0 patterns_skipped=60
+PATHS KNOWN_ISSUES checked=47 existing=47 not_present_planned_or_ignored=0 patterns_skipped=5
+PATHS_TOTAL checked=634 missing_where_it_must_exist=9 not_present_in_planned_areas=55
+LEDGER 00-status-docs kind=build class=F0 major=false status=RUNNING sessions=4 commit=<null> review_of=<null> verdicts=[]
+LEDGER phases={"00":{"accepted_at":null,"gate_sha":null,"started_at":"2026-12-18T12:56:21Z","status":"OPEN"}}
+TASK_IDS distinct_used=19 not_in_ledger=6
+DOCUMENT_LINKS checked=142 missing=9
+SCOPE_RESULT backlog hits=13 without_deferral_word=3 per_document={"ARCHITECTURE":1,"ART_ASSET_PLAN":3,"DEVELOPMENT_ROADMAP":2,"DEVELOPMENT_STATUS":4,"PHASE_00":2,"VISUAL_REFERENCE_MAP":1}
+SCOPE_RESULT campaign hits=4 without_deferral_word=3 per_document={"PERFORMANCE_REPORT":2,"VISUAL_REFERENCE_MAP":2}
+SCOPE_RESULT economy_and_services hits=2 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"TECHNICAL_PLAN":1}
+SCOPE_RESULT parked_features hits=22 without_deferral_word=12 per_document={"ARCHITECTURE":7,"ART_ASSET_PLAN":3,"TECHNICAL_PLAN":11,"VISUAL_REFERENCE_MAP":1}
+SCOPE_RESULT extra_maps hits=5 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"DEVELOPMENT_STATUS":3,"PHASE_00":1}
+SCOPE_RESULT extra_modes hits=2 without_deferral_word=0 per_document={"DEVELOPMENT_STATUS":1,"VISUAL_REFERENCE_MAP":1}
+CAPTURE boot_final_1080p.png size=1920x1080
+CAPTURE bench_final_smoke.png size=1920x1080
+EVIDENCE_FILE COMMANDS.md exists=true
+EVIDENCE_FILE consistency_check.md exists=true
+EVIDENCE_FILE boot_final_1080p.png exists=true
+EVIDENCE_FILE bench_final_smoke.json exists=true
+CONSISTENCY_PROBE_DONE documents=16 output_lines=531
+```
+
+Of the lines copied here, three were different in the first run of session 4: `PATHS DEVELOPMENT_STATUS
+checked=91 existing=91`, `PATHS_TOTAL checked=633` and `output_lines=530`; one sentence that names two more
+wrappers was added to the status document between the runs. The nine missing paths and the nine missing links are those of
+section 10.1 and lie in `docs/DEVELOPMENT_ROADMAP.md`, `docs/TECHNICAL_PLAN.md` and `docs/TESTING_GUIDE.md`,
+none in a document of this task. The six tokens of `not_in_ledger=6` are the file names of the six verdict
+records of section 15.3, not task ids. The reading of all results is `consistency_check.md` in this folder.
+
+### 15.6 Read in session 4 (Read and Grep tools, no command)
+
+- `development/autonomy/DECISIONS.md`: D-008, D-012, D-013 to D-016 and D-027 (the quotations of row G5 of the
+  gate-readiness matrix, of `docs/KNOWN_ISSUES.md` KI-041 and of the row "Usage limits and the end of the
+  mission").
+- `development/autonomy/tasks.json`: the 36 task ids with their statuses (`PLAN-00` `PASSED`; `GATE-00` and
+  `PLAN-01` to `GATE-10` `PENDING`; seven `00-*` builds, the repair and the five review tasks `PASSED`;
+  `00-status-docs` `RUNNING`; phase `00` `OPEN`); `PLAN-01` has the one prerequisite `GATE-00`. No task exists
+  for a follow-up of `docs/KNOWN_ISSUES.md`.
+- `Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md`, the whole file (the rows of Phase 00 and Phase
+  01 are quoted in "Next steps").
+- `tools/dev/README.md`; `docs/TESTING_GUIDE.md` sections 1 and 7; `docs/BENCHMARKING.md` sections 5.1, 5.2
+  and 9; `docs/DEVELOPMENT_ROADMAP.md` section 3; `docs/PERFORMANCE_BUDGETS.md` sections 6 and 7;
+  `docs/RENDERER_DECISION.md` section 1 (lines 36 to 44) and section 12 (lines 543 to 556);
+  `docs/TECHNICAL_PLAN.md` TD-020 and the rows A-012 to A-045 that carry a note "Superseded by".
+- Searches that confirmed the findings C-1, C-3, C-5, C-6 and C-7 of `consistency_check.md` section 5:
+  "State on 2026-12-22" (`docs/ARCHITECTURE.md` lines 44 and 625; `docs/DEVELOPMENT_ROADMAP.md` lines 38, 109
+  and 139), "Status on 2026-12-22" and "not yet exercised by a worker" (`docs/TECHNICAL_PLAN.md` lines 938 and
+  941), "Not done yet" (`docs/PERFORMANCE_REPORT.md` line 664), "has not been reviewed independently yet"
+  (`docs/RENDERER_DECISION.md` line 620).
+
+## 16. Closing runs after the last edit (session 4, HEAD `082a925`)
+
+Run after the last edit of `docs/DEVELOPMENT_STATUS.md`, `docs/KNOWN_ISSUES.md` and `README.md`. After these
+runs only files of this task's evidence folder and its handover were written.
+
+### 16.1 `tools/dev/import`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0. The same 19 lines as in section 2 (the terminal colour codes are left out). No `ERROR:`,
+`WARNING:`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 16.2 `tools/dev/run_tests`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2290 since_engine_start_msec=2471
+TESTS_INFO passed=142 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=14 tests=142 failed=0
+```
+
+Exit status 0. 14 suites, 142 tests, 0 failed, 0 skipped, in 2.3 seconds: the same suites and counts as in
+sections 3 and 13.2. No `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 16.3 `tools/dev/godot --headless -- --smoke-frames=120`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none
+```
+
+Exit status 0. The same `BOOT_OK` line as in section 4. No error or warning line.
+
+### 16.4 `git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig`
+
+```
+diff --git a/project.godot b/project.godot
+index e0ce206..708ea89 100644
+--- a/project.godot
++++ b/project.godot
+@@ -11,11 +11,18 @@ config_version=5
+ [application]
+ 
+ config/name="Fourward"
++run/main_scene="res://scenes/boot/boot.tscn"
+ config/features=PackedStringArray("4.8", "Forward Plus")
+ config/icon="res://icon.svg"
+ 
++[debug]
++
++gdscript/warnings/untyped_declaration=2
++
+ [display]
+ 
++window/size/viewport_width=1920
++window/size/viewport_height=1080
+ window/stretch/mode="canvas_items"
+ window/stretch/aspect="expand"
+```
+
+Exit status 0. This is the complete output and it equals section 8.1: only `project.godot` differs, by the
+seven added lines of TD-021, TD-012 and TD-010 (the table of section 8.1); no line was removed or changed; the
+five other files have no difference from `d8ccdcf`.
+
+### 16.5 `git diff --stat HEAD`
+
+```
+ README.md                                    |  69 ++++++++
+ development/autonomy/HANDOVER.md             |   5 +-
+ development/autonomy/RECOVERY_MANIFEST.json  |  22 +--
+ development/autonomy/RUN_LOG.jsonl           |  33 ++++
+ development/autonomy/reports/FINAL_REPORT.md |  48 +++--
+ development/autonomy/tasks.json              | 172 +++++++++++++++++-
+ docs/DEVELOPMENT_STATUS.md                   | 251 +++++++++++++++++++++------
+ docs/KNOWN_ISSUES.md                         | 167 +++++++++++-------
+ 8 files changed, 613 insertions(+), 154 deletions(-)
+```
+
+Exit status 0. Eight tracked files differ from HEAD: the three documents of this task's scope, and five files
+of the supervisor under `development/autonomy/`, which no worker writes. `README.md` has 69 added lines and no
+removed line: its twelve original lines are kept. No file of the project, no decision, no budget file, no
+result file and no document of another task is listed.
+
+### 16.6 `git status --short`
+
+```
+ M README.md
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/reports/FINAL_REPORT.md
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/00-status-docs/
+?? development/autonomy/handovers/00-status-docs.md
+```
+
+Exit status 0. The eight files of section 16.5, and as untracked paths this task's evidence folder and its
+handover. Nothing else: no `*.import` or `*.uid` file appeared, and `project.godot` is not listed.
+
+### 16.7 History
+
+Command: `git log --oneline -15`
+
+```
+082a925 docs(autonomy): record delegated model-selection decision (D-027)
+de0d621 feat(benchmark): add Phase 00 baseline, scene budgets and export preset
+6642d28 docs(renderer): record the Phase 00 renderer decision and keep Forward+ on D3D12
+dc2d171 feat(benchmark): add benchmark harness, greybox stress corridor and result tools
+7438bb0 feat(tests): add test harness, engineering boot scene and project preservation tests
+4738bc3 docs(plan): add technical plan, architecture and development roadmap
+f5c0906 docs(autonomy): record owner-reported usage reset and wait release (D-026)
+3ab7e8a docs(art): map approved references and add art asset plan
+ca58dcb feat(autonomy): add exported-build runner, weekly reserve cap and keep-progress re-arm
+6aa656f docs(audit): add repository audit, licence register and known issues
+324716b docs(plan): plan phase 00 repository audit
+6d8731e docs(autonomy): record owner approval of scope, billing and end date
+d064221 docs(autonomy): record phase 00-A supervisor and backup evidence
+2d47242 fix(autonomy): harden worker prompts and editor check after real smoke
+4cb7009 chore(autonomy): add supervisor, task ledger and design pack
+```
+
+Exit status 0. These are the newest fifteen commits. Command: `git log --oneline` (exit status 0) prints the
+same fifteen lines and one more, the sixteenth:
+
+```
+d8ccdcf first commit
+```
+
+The branch has sixteen commits; `d8ccdcf` is the preservation baseline.
+
+### 16.8 Rendered boot run at the final HEAD, main scene from the project setting
+
+Command: `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none
+```
+
+Exit status 0. The same lines as in section 14.11. The window opened: the desktop was unlocked. No `ERROR:`,
+`WARNING:`, `Parse Error:` or `SCRIPT ERROR:` line. This run writes no file; the capture of the boot scene is
+that of section 5.
+
+### 16.9 What the closing runs show against the status document
+
+Each result equals what `docs/DEVELOPMENT_STATUS.md` states in the rows 1, 2, 3, 4, 7, 9 and 10 of "Final
+verification of Phase 00" and in the rows G1, G2 and G6 of the gate-readiness matrix. No document was edited
+after section 16.1.

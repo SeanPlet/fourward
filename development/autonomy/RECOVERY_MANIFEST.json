@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "written_at": "2026-12-23T08:42:23Z",
-  "mission_status": "STOPPED",
+  "written_at": "2026-12-23T09:01:38Z",
+  "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
@@ -109,21 +109,16 @@
       "id": "GATE-10",
       "status": "PENDING",
       "wait_until": null
-    },
-    {
-      "id": "00-status-docs",
-      "status": "WAITING_USAGE",
-      "wait_until": "2026-12-23T08:45:00Z"
     }
   ],
-  "next_eligible": [],
-  "usage_exhausted": {
-    "five_hour": "2026-12-23T08:45:00Z"
-  },
+  "next_eligible": [
+    "GATE-00"
+  ],
+  "usage_exhausted": {},
   "previous_green_commit": "de0d621d53fd4a4ba8b79689e0480fc1c15d7c43",
   "remote_verified": {
-    "green": "de0d621d53fd4a4ba8b79689e0480fc1c15d7c43",
-    "wip": "83b6acaf05da320b852b1975a6ac96a2fd1d8d8f"
+    "green": "082a925bc20f78bd0a5084aa3e6f809df1a718e1",
+    "wip": "17aeca216bbbd653e74d6e56ec366e4d7c6a6c82"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

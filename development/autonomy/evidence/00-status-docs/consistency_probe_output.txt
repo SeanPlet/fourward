@@ -1,11 +1,11 @@
-DOCUMENT README.md lines=12 characters=555
+DOCUMENT README.md lines=81 characters=6834
 DOCUMENT docs/ARCHITECTURE.md lines=669 characters=50025
 DOCUMENT docs/ART_ASSET_PLAN.md lines=496 characters=60689
 DOCUMENT docs/ASSET_LICENSES.md lines=375 characters=26667
 DOCUMENT docs/BENCHMARKING.md lines=789 characters=65470
 DOCUMENT docs/DEVELOPMENT_ROADMAP.md lines=166 characters=19782
-DOCUMENT docs/DEVELOPMENT_STATUS.md lines=90 characters=44740
-DOCUMENT docs/KNOWN_ISSUES.md lines=80 characters=19012
+DOCUMENT docs/DEVELOPMENT_STATUS.md lines=229 characters=88083
+DOCUMENT docs/KNOWN_ISSUES.md lines=127 characters=31958
 DOCUMENT docs/PERFORMANCE_BUDGETS.md lines=259 characters=19610
 DOCUMENT docs/PERFORMANCE_REPORT.md lines=665 characters=65303
 DOCUMENT docs/RENDERER_DECISION.md lines=642 characters=54095
@@ -17,9 +17,9 @@ DOCUMENT docs/plans/PHASE_00.md lines=503 characters=40150
 DOCUMENTS count=16
 FACT ENGINE_VERSION distinct=4
   [4.8-stable (official)] x3 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
-  [4.8-stable (steam)] x5 in ASSET_LICENSES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN
+  [4.8-stable (steam)] x6 in ASSET_LICENSES, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN
   [4.8.stable] x6 in ART_ASSET_PLAN, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
-  [4.8.stable.steam.6b1d9928d] x8 in ASSET_LICENSES, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, PHASE_00
+  [4.8.stable.steam.6b1d9928d] x10 in README, ASSET_LICENSES, DEVELOPMENT_STATUS, KNOWN_ISSUES, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, PHASE_00
 FACT GODOT_NAMED distinct=1
   [Godot 4.8] x6 in README, ART_ASSET_PLAN, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, PHASE_00
 FACT CPU distinct=3
@@ -30,7 +30,7 @@ FACT GPU distinct=5
   [GTX 1060] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
   [GTX 1650] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
   [RTX 3060] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
-  [RTX 3080 Ti] x14 in DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [RTX 3080 Ti] x15 in DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
   [RX 6600] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
 FACT RAM distinct=5
   [16 GB] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
@@ -46,32 +46,34 @@ FACT GPU_DRIVER distinct=2
   [621.47] x3 in RENDERER_DECISION, PHASE_00
 FACT DISPLAY distinct=3
   [165 Hz] x1 in TECHNICAL_PLAN
-  [165.08 Hz] x6 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, PHASE_00
-  [2560x1440] x7 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, VISUAL_REFERENCE_MAP
+  [165.08 Hz] x7 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, PHASE_00
+  [2560x1440] x8 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, VISUAL_REFERENCE_MAP
 FACT CORES distinct=1
   [12 logical cores] x8 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
 FACT FRAME_TARGETS distinct=9
-  [120 FPS] x12 in KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [120 FPS] x13 in KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
   [16.667 ms] x1 in BENCHMARKING
-  [16.67 ms] x4 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
-  [4.165 ms] x17 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN
-  [60 FPS] x9 in BENCHMARKING, DEVELOPMENT_ROADMAP, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN, PHASE_00
+  [16.67 ms] x6 in DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
+  [4.165 ms] x18 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN
+  [60 FPS] x11 in BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN, PHASE_00
   [8.33 ms] x16 in BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN, PHASE_00
   [8.333 ms] x2 in BENCHMARKING
-  [at least 50 FPS] x3 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
+  [at least 50 FPS] x5 in DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
   [at least 90 FPS] x3 in BENCHMARKING, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
 FACT RENDERER_NAMES distinct=4
   [Compatibility on OpenGL] x28 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
-  [Forward+ on D3D12] x39 in BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [Forward+ on D3D12] x43 in README, BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
   [Forward+ on Vulkan] x29 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
   [Mobile on D3D12] x35 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
-FACT TEST_TOTALS distinct=8
+FACT TEST_TOTALS distinct=10
   [13 suites and 138 tests] x1 in DEVELOPMENT_STATUS
-  [14 suites and 142 tests] x1 in DEVELOPMENT_STATUS
+  [14 suites and 142 tests] x2 in DEVELOPMENT_STATUS
   [5 suites and 68 tests] x1 in DEVELOPMENT_STATUS
+  [8 suites and 70 tests] x1 in DEVELOPMENT_STATUS
   [suites=1 tests=11 failed=0] x1 in TESTING_GUIDE
   [suites=13 tests=138 failed=0] x2 in DEVELOPMENT_STATUS
-  [suites=14 tests=142 failed=0] x1 in DEVELOPMENT_STATUS
+  [suites=14 tests=142 failed=0] x5 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+  [suites=2 tests=8 failed=0] x1 in DEVELOPMENT_STATUS
   [suites=8 tests=70 failed=0] x3 in DEVELOPMENT_STATUS, TESTING_GUIDE
   [suites=9 tests=74 failed=3] x1 in DEVELOPMENT_STATUS
 RENDERER project.godot d3d12=true forward_plus_feature=true method_override=false
@@ -80,7 +82,7 @@ RENDERER project.godot d3d12=true forward_plus_feature=true method_override=fals
   SWITCH_WORDING TECHNICAL_PLAN:806 ...- **Alternatives.** Selecting Mobile on D3D12 on the measured conditions alone: rejected, the capability...
 RENDERER switch_wording_hits=3 (each is listed in the output file)
 BUDGET_FILE budget_09_reference_targets.json provisional=true limits=2
-  frame_time_ms.mean_fps min 120 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  frame_time_ms.mean_fps min 120 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
   frame_time_ms.one_percent_low_fps min 90 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, VISUAL_REFERENCE_MAP, PHASE_00
 BUDGET_FILE budget_phase00_greybox_scene.json provisional=true limits=17
   frame_time_ms.p99 max 4.165 quoted_in_budgets_document=true also=DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN
@@ -89,18 +91,18 @@ BUDGET_FILE budget_phase00_greybox_scene.json provisional=true limits=17
   render_counts.primitives.mean max 209811 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   render_counts.primitives.max max 236420 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   render_counts.objects.mean max 1887 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
-  composition.distinct_materials max 38 quoted_in_budgets_document=true also=ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP
+  composition.distinct_materials max 38 quoted_in_budgets_document=true also=ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP
   composition.mesh_surfaces max 3020 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   memory.texture_bytes.max max 330371072 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   memory.video_bytes.max max 377622528 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   composition.lights max 1 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
   composition.shadow_casting_lights max 1 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
-  composition.particle_emitters max 9 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  composition.particle_emitters max 9 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
   composition.particle_count max 352 quoted_in_budgets_document=true also=ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT
   nodes.count.max max 3241 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION
   colliders.collision_shapes max 159 quoted_in_budgets_document=true also=ASSET_LICENSES, BENCHMARKING, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
   colliders.physics_bodies max 13 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
-PATHS README checked=5 existing=5 not_present_planned_or_ignored=0 patterns_skipped=0
+PATHS README checked=23 existing=23 not_present_planned_or_ignored=0 patterns_skipped=6
   PATH_NOT_PRESENT planned_or_ignored_area assets in ARCHITECTURE
   PATH_NOT_PRESENT planned_or_ignored_area addons in ARCHITECTURE
   PATH_NOT_PRESENT planned_or_ignored_area asset_sources in ARCHITECTURE
@@ -152,8 +154,8 @@ PATHS ART_ASSET_PLAN checked=18 existing=18 not_present_planned_or_ignored=0 pat
 PATHS ASSET_LICENSES checked=27 existing=25 not_present_planned_or_ignored=2 patterns_skipped=3
 PATHS BENCHMARKING checked=47 existing=47 not_present_planned_or_ignored=0 patterns_skipped=18
 PATHS DEVELOPMENT_ROADMAP checked=31 existing=23 not_present_planned_or_ignored=0 patterns_skipped=0
-PATHS DEVELOPMENT_STATUS checked=63 existing=63 not_present_planned_or_ignored=0 patterns_skipped=53
-PATHS KNOWN_ISSUES checked=25 existing=25 not_present_planned_or_ignored=0 patterns_skipped=5
+PATHS DEVELOPMENT_STATUS checked=92 existing=92 not_present_planned_or_ignored=0 patterns_skipped=60
+PATHS KNOWN_ISSUES checked=47 existing=47 not_present_planned_or_ignored=0 patterns_skipped=5
 PATHS PERFORMANCE_BUDGETS checked=10 existing=10 not_present_planned_or_ignored=0 patterns_skipped=1
 PATHS PERFORMANCE_REPORT checked=27 existing=27 not_present_planned_or_ignored=0 patterns_skipped=7
 PATHS RENDERER_DECISION checked=15 existing=15 not_present_planned_or_ignored=0 patterns_skipped=4
@@ -171,7 +173,7 @@ PATHS VISUAL_REFERENCE_MAP checked=11 existing=11 not_present_planned_or_ignored
   PATH_NOT_PRESENT planned_or_ignored_area assets in PHASE_00
   PATH_NOT_PRESENT planned_or_ignored_area addons in PHASE_00
 PATHS PHASE_00 checked=61 existing=59 not_present_planned_or_ignored=2 patterns_skipped=18
-PATHS_TOTAL checked=565 missing_where_it_must_exist=9 not_present_in_planned_areas=55
+PATHS_TOTAL checked=634 missing_where_it_must_exist=9 not_present_in_planned_areas=55
   PATH_MISSING docs/BALANCE_NOTES.md in DEVELOPMENT_ROADMAP, TECHNICAL_PLAN
   PATH_MISSING docs/BROADCAST_AND_COMMENTARY.md in DEVELOPMENT_ROADMAP
   PATH_MISSING docs/FLOW_SYSTEM.md in DEVELOPMENT_ROADMAP
@@ -190,7 +192,7 @@ LEDGER 00-executable-baseline kind=build class=F0 major=true status=PASSED sessi
 LEDGER 00-benchmark-harness kind=build class=F2 major=true status=PASSED sessions=6 commit=dc2d171 review_of=<null> verdicts=[]
 LEDGER 00-renderer-selection kind=build class=F2 major=true status=PASSED sessions=6 commit=6642d28 review_of=<null> verdicts=[]
 LEDGER 00-performance-baseline kind=build class=F2 major=true status=PASSED sessions=6 commit=de0d621 review_of=<null> verdicts=[]
-LEDGER 00-status-docs kind=build class=F0 major=false status=RUNNING sessions=1 commit=<null> review_of=<null> verdicts=[]
+LEDGER 00-status-docs kind=build class=F0 major=false status=RUNNING sessions=4 commit=<null> review_of=<null> verdicts=[]
 LEDGER REV-00-technical-plan kind=review class=F2 major=false status=PASSED sessions=5 commit=<null> review_of=00-technical-plan verdicts=[NEEDS_FIX@dfe532c valid=true development/autonomy/reviews/REV-00-technical-plan-1.json exists=true; PASS@db960dd valid=true development/autonomy/reviews/REV-00-technical-plan-2.json exists=true]
 LEDGER 00-technical-plan-fix1-1 kind=repair class=F2 major=false status=PASSED sessions=3 commit=<null> review_of=<null> verdicts=[]
 LEDGER REV-00-executable-baseline kind=review class=F2 major=false status=PASSED sessions=1 commit=<null> review_of=00-executable-baseline verdicts=[PASS@297de51 valid=true development/autonomy/reviews/REV-00-executable-baseline-1.json exists=true]
@@ -204,19 +206,34 @@ REVIEW_RECORD REV-00-performance-baseline-1.json valid=true task=REV-00-performa
 REVIEW_RECORD REV-00-renderer-selection-1.json valid=true task=REV-00-renderer-selection reviewed=00-renderer-selection sha=197a8df verdict=PASS criteria={"N/A":2,"PASS":10} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
 REVIEW_RECORD REV-00-technical-plan-1.json valid=true task=REV-00-technical-plan reviewed=00-technical-plan sha=dfe532c verdict=NEEDS_FIX criteria={"FAIL":1,"PASS":7} issues=2 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
 REVIEW_RECORD REV-00-technical-plan-2.json valid=true task=REV-00-technical-plan reviewed=00-technical-plan sha=db960dd verdict=PASS criteria={"PASS":8} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
-TASK_IDS distinct_used=12 not_in_ledger=0
-COMMAND_WRAPPER tools/dev/export x20 exists=true
-COMMAND_WRAPPER tools/dev/blender x7 exists=true
-COMMAND_WRAPPER tools/dev/ffmpeg x9 exists=true
-COMMAND_WRAPPER tools/dev/run_build x20 exists=true
-COMMAND_WRAPPER tools/dev/capture x40 exists=true
-COMMAND_WRAPPER tools/dev/import x30 exists=true
+TASK_IDS distinct_used=19 not_in_ledger=6
+  TASK_ID_NOT_IN_LEDGER REV-00-technical-plan-2 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+  TASK_ID_NOT_IN_LEDGER REV-00-renderer-selection-1 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+  TASK_ID_NOT_IN_LEDGER REV-00-benchmark-harness-1 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+  TASK_ID_NOT_IN_LEDGER REV-00-performance-baseline-1 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+  TASK_ID_NOT_IN_LEDGER REV-00-technical-plan-1 in DEVELOPMENT_STATUS
+  TASK_ID_NOT_IN_LEDGER REV-00-executable-baseline-1 in DEVELOPMENT_STATUS, KNOWN_ISSUES
+COMMAND_WRAPPER tools/dev/import x36 exists=true
+COMMAND_WRAPPER tools/dev/run_tests x42 exists=true
+COMMAND_WRAPPER tools/dev/godot x92 exists=true
+COMMAND_WRAPPER tools/dev/capture x46 exists=true
+COMMAND_WRAPPER tools/dev/export x23 exists=true
+COMMAND_WRAPPER tools/dev/blender x8 exists=true
+COMMAND_WRAPPER tools/dev/ffmpeg x10 exists=true
+COMMAND_WRAPPER tools/dev/run_build x22 exists=true
 COMMAND_WRAPPER tools/dev/paths x2 exists=false
-COMMAND_WRAPPER tools/dev/godot x75 exists=true
-COMMAND_WRAPPER tools/dev/ffprobe x2 exists=true
-COMMAND_WRAPPER tools/dev/run_tests x30 exists=true
-COMMAND_WRAPPER tools/dev/godot_docs x3 exists=true
-COMMAND_FORMS README distinct=0
+COMMAND_WRAPPER tools/dev/ffprobe x3 exists=true
+COMMAND_WRAPPER tools/dev/godot_docs x4 exists=true
+  COMMAND_FORM README: tools/dev/README.md
+  COMMAND_FORM README: tools/dev/import
+  COMMAND_FORM README: tools/dev/run_tests
+  COMMAND_FORM README: tools/dev/run_tests -- --filter=tests/project
+  COMMAND_FORM README: tools/dev/godot --headless -- --smoke-frames=120
+  COMMAND_FORM README: tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
+  COMMAND_FORM README: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/<task-id>/<name>.png
+  COMMAND_FORM README: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=<text> --out=res://development/autonomy/evidence/<task-id>/bench/<file>.json
+  COMMAND_FORM README: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/<task-id>/bench/<file>.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+COMMAND_FORMS README distinct=9
   COMMAND_FORM ARCHITECTURE: tools/dev/export
 COMMAND_FORMS ARCHITECTURE distinct=1
   COMMAND_FORM ART_ASSET_PLAN: tools/dev/blender
@@ -256,12 +273,26 @@ COMMAND_FORMS BENCHMARKING distinct=18
   COMMAND_FORM DEVELOPMENT_ROADMAP: tools/dev/export
   COMMAND_FORM DEVELOPMENT_ROADMAP: tools/dev/run_build
 COMMAND_FORMS DEVELOPMENT_ROADMAP distinct=2
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/import
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --version
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/blender --version
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/ffmpeg -version
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/export
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot_docs
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_build
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/ffprobe
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/import
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -- --smoke-frames=120
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-status-docs/boot_final_1080p.png
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=final-smoke --out=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.json --capture=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.png
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=tests/project
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/consistency_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<result file> --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=tests/benchmark
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/font_probe.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/blender --python development/autonomy/evidence/00-visual-reference-map/blender_probe.py
@@ -276,14 +307,11 @@ COMMAND_FORMS DEVELOPMENT_ROADMAP distinct=2
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=test_user_args
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -- --smoke-frames=120
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot -- --smoke-frames=120
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1280x720 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_720p.png
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/capture_check.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/settings_order_check.gd
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=tests/benchmark
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --capture=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke-repeat --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --layers=track --run-kind=warm --label=smoke-track --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json
@@ -301,21 +329,19 @@ COMMAND_FORMS DEVELOPMENT_ROADMAP distinct=2
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_d3d12
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_build
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args>
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<name>.json
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/capture_diff.gd
   COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=test_bench_export
-  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/export
-COMMAND_FORMS DEVELOPMENT_STATUS distinct=55
-  COMMAND_FORM KNOWN_ISSUES: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/cut_old_head.gd
+COMMAND_FORMS DEVELOPMENT_STATUS distinct=64
   COMMAND_FORM KNOWN_ISSUES: tools/dev/export
-  COMMAND_FORM KNOWN_ISSUES: tools/dev/run_build
   COMMAND_FORM KNOWN_ISSUES: tools/dev/export release "Windows Desktop" bench_p00
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/run_build
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
   COMMAND_FORM KNOWN_ISSUES: tools/dev/run_tests
 COMMAND_FORMS KNOWN_ISSUES distinct=5
   COMMAND_FORM PERFORMANCE_BUDGETS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
@@ -417,7 +443,7 @@ LIVING_DOCUMENT docs/PERFORMANCE_BUDGETS.md exists=true
   DOCUMENT_LINK_MISSING docs/BALANCE_NOTES.md in DEVELOPMENT_ROADMAP
   DOCUMENT_LINK_MISSING docs/plans/PHASE_nn.md in DEVELOPMENT_ROADMAP
   DOCUMENT_LINK_MISSING docs/BALANCE_NOTES.md in TECHNICAL_PLAN
-DOCUMENT_LINKS checked=119 missing=9
+DOCUMENT_LINKS checked=142 missing=9
 SCOPE_SEARCH window=160 deferral_words=(?i)defer|out of scope|not part|exclud|parked|\bowner|never|\bno\b|\bnot\b|separate|future work|\buntil\b|without|forbid|prohibit|must not|do not|does not
 SCOPE_PATTERN backlog = (?i)10_FUTURE_BACKLOG|future[- ]backlog|\bbacklog\b
   SCOPE_HIT backlog ARCHITECTURE:667 deferral_word_near=true [10_FUTURE_BACKLOG] ...- Nothing from `10_FUTURE_BACKLOG.md` is designed here. Its items are deferred and need separate owner...
@@ -427,11 +453,16 @@ SCOPE_PATTERN backlog = (?i)10_FUTURE_BACKLOG|future[- ]backlog|\bbacklog\b
   SCOPE_HIT backlog DEVELOPMENT_ROADMAP:151 deferral_word_near=false [Future backlog] ...## 5. Future backlog...
   TO_READ DEVELOPMENT_ROADMAP:151 [Future backlog] ...## 5. Future backlog...
   SCOPE_HIT backlog DEVELOPMENT_ROADMAP:153 deferral_word_near=true [10_FUTURE_BACKLOG] ...`10_FUTURE_BACKLOG.md` is not a requirement source of this roadmap. Everything in it is **deferred, needs...
+  SCOPE_HIT backlog DEVELOPMENT_STATUS:124 deferral_word_near=true [future-backlog] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes | This file was rewritten by this task. A statement names a command of SD `COMMANDS.md` or the evidence file of the task that record...
+  SCOPE_HIT backlog DEVELOPMENT_STATUS:124 deferral_word_near=true [future-backlog] ...ope: state statements, summary rows and one missing note that are behind the present state (C-1 to C-7; listed as KI-032 to KI-037, not edited). The search for future-backlog scope, extra maps or modes uses six groups of patterns. Every hit was read, and none presents such an item as planned work | SD `consistency_check.md`; SD `con...
+  SCOPE_HIT backlog DEVELOPMENT_STATUS:178 deferral_word_near=false [10_FUTURE_BACKLOG] ...`10_FUTURE_BACKLOG.md` is planned or started, and the approved scope stays one map, Metro Madness....
+  TO_READ DEVELOPMENT_STATUS:178 [10_FUTURE_BACKLOG] ...`10_FUTURE_BACKLOG.md` is planned or started, and the approved scope stays one map, Metro Madness....
+  SCOPE_HIT backlog DEVELOPMENT_STATUS:207 deferral_word_near=true [future-backlog] ...in five documents outside the scope (C-1 to C-7) are listed as KI-032 to KI-037 and were not edited; every hit of the scope search was read, and none presents future-backlog scope, an extra map or an extra mode as planned work. `git status --short` after the last edit: the three documents, this task's evidence folder and handover,...
   SCOPE_HIT backlog VISUAL_REFERENCE_MAP:559 deferral_word_near=true [10_FUTURE_BACKLOG] ...| 17 | The line "Vision: more Grand Prix venues, more modules and deeper competition." | Page 12 | MASTER section 17; `10_FUTURE_BACKLOG.md` | Nothing. It is not part of this slice |...
   SCOPE_HIT backlog PHASE_00:26 deferral_word_near=true [future-backlog] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes |...
   SCOPE_HIT backlog PHASE_00:489 deferral_word_near=false [10_FUTURE_BACKLOG] ...- Everything in `10_FUTURE_BACKLOG.md`....
   TO_READ PHASE_00:489 [10_FUTURE_BACKLOG] ...- Everything in `10_FUTURE_BACKLOG.md`....
-SCOPE_RESULT backlog hits=9 without_deferral_word=2 per_document={"ARCHITECTURE":1,"ART_ASSET_PLAN":3,"DEVELOPMENT_ROADMAP":2,"PHASE_00":2,"VISUAL_REFERENCE_MAP":1}
+SCOPE_RESULT backlog hits=13 without_deferral_word=3 per_document={"ARCHITECTURE":1,"ART_ASSET_PLAN":3,"DEVELOPMENT_ROADMAP":2,"DEVELOPMENT_STATUS":4,"PHASE_00":2,"VISUAL_REFERENCE_MAP":1}
 SCOPE_PATTERN campaign = (?i)Road to Glory|\bcareer\b|\bcampaign\b|\bstory\b
   SCOPE_HIT campaign PERFORMANCE_REPORT:3 deferral_word_near=false [campaign] ...Dated entries, one per measurement campaign, oldest first. Each entry is tied to a commit, names its hardware...
   TO_READ PERFORMANCE_REPORT:3 [campaign] ...Dated entries, one per measurement campaign, oldest first. Each entry is tied to a commit, names its hardware...
@@ -483,14 +514,18 @@ SCOPE_PATTERN parked_features = (?i)\breplays?\b|highlight|Perfect Launch|boot c
 SCOPE_RESULT parked_features hits=22 without_deferral_word=12 per_document={"ARCHITECTURE":7,"ART_ASSET_PLAN":3,"TECHNICAL_PLAN":11,"VISUAL_REFERENCE_MAP":1}
 SCOPE_PATTERN extra_maps = (?i)(?:second|third|additional|new|more|extra|other|multiple|further|future|next) (?:map|maps|circuit|circuits|venue|venues|track|tracks)\b|seven separate maps
   SCOPE_HIT extra_maps ART_ASSET_PLAN:219 deferral_word_near=true [second circuit] ...| Not part of this slice | No open-world systems, building interiors, simulated traffic or crowd agents (09, binding design decision). No second circuit (MASTER section 17) |...
+  SCOPE_HIT extra_maps DEVELOPMENT_STATUS:124 deferral_word_near=true [extra maps] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes | This file was rewritten by this task. A statement names a command of SD `COMMANDS.md` or the evidence file of the task that recorded it; what is not...
+  SCOPE_HIT extra_maps DEVELOPMENT_STATUS:124 deferral_word_near=true [extra maps] ...summary rows and one missing note that are behind the present state (C-1 to C-7; listed as KI-032 to KI-037, not edited). The search for future-backlog scope, extra maps or modes uses six groups of patterns. Every hit was read, and none presents such an item as planned work | SD `consistency_check.md`; SD `consistency_probe.gd`...
+  SCOPE_HIT extra_maps DEVELOPMENT_STATUS:207 deferral_word_near=true [extra map] ...e the scope (C-1 to C-7) are listed as KI-032 to KI-037 and were not edited; every hit of the scope search was read, and none presents future-backlog scope, an extra map or an extra mode as planned work. `git status --short` after the last edit: the three documents, this task's evidence folder and handover, and files of the sup...
   SCOPE_HIT extra_maps PHASE_00:26 deferral_word_near=true [extra maps] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes |...
-SCOPE_RESULT extra_maps hits=2 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"PHASE_00":1}
+SCOPE_RESULT extra_maps hits=5 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"DEVELOPMENT_STATUS":3,"PHASE_00":1}
 SCOPE_PATTERN extra_modes = (?i)(?:extra|additional|new|optional|other|more|further|future) (?:game )?modes?\b|time trial|battle mode|\bco-?op\b|split[- ]screen|team (?:mode|race)
+  SCOPE_HIT extra_modes DEVELOPMENT_STATUS:207 deferral_word_near=true [extra mode] ...to C-7) are listed as KI-032 to KI-037 and were not edited; every hit of the scope search was read, and none presents future-backlog scope, an extra map or an extra mode as planned work. `git status --short` after the last edit: the three documents, this task's evidence folder and handover, and files of the supervisor; nothing...
   SCOPE_HIT extra_modes VISUAL_REFERENCE_MAP:563 deferral_word_near=true [co-op] ...CES.md`: "Do not reuse old merge/rhythm UI or generic earlier HUD ... use C only; A/B not approved"; MASTER, opening paragraph: "Do not implement the discarded co-op merging premise"; MASTER section 1: "No compulsory cooperation, fusion, rhythm inputs"; MASTER section 6: "One active ability slot"; 08 §2: no "helmeted chibi...
-SCOPE_RESULT extra_modes hits=1 without_deferral_word=0 per_document={"VISUAL_REFERENCE_MAP":1}
+SCOPE_RESULT extra_modes hits=2 without_deferral_word=0 per_document={"DEVELOPMENT_STATUS":1,"VISUAL_REFERENCE_MAP":1}
 CAPTURE boot_final_1080p.png size=1920x1080
 CAPTURE bench_final_smoke.png size=1920x1080
 EVIDENCE_FILE COMMANDS.md exists=true
-EVIDENCE_FILE consistency_check.md exists=false
+EVIDENCE_FILE consistency_check.md exists=true
 EVIDENCE_FILE boot_final_1080p.png exists=true
 EVIDENCE_FILE bench_final_smoke.json exists=true

@@ -4,8 +4,10 @@ _Created by task `00-repo-audit` on 2026-12-18. Updated by task `00-performance-
 KI-002, KI-019; KI-026 to KI-031). **Consolidated by task `00-status-docs` on 2026-12-23 at repository HEAD
 `de0d621` for the Phase 00 gate:** one entry per issue with description, impact, status, what unblocks it and
 the owning phase; the entries that are resolved stand apart in section E; KI-004, KI-010, KI-013, KI-014,
-KI-022, KI-026 and KI-030 were brought up to date from the records named in their rows; KI-032 to KI-040 are
-new. No entry was removed. No game code exists yet, so there are no gameplay bugs to list._
+KI-022, KI-026 and KI-030 were brought up to date from the records named in their rows; KI-032 to KI-041 are
+new. No entry was removed. The same task closed at HEAD `082a925`; the one commit between the two adds decision
+D-027 to `development/autonomy/DECISIONS.md` and changes no other file. No game code exists yet, so there are
+no gameplay bugs to list._
 
 Sources: `docs/REPOSITORY_AUDIT.md` (owner recommendations **O-n**, risks **A-n**), `docs/ASSET_LICENSES.md`,
 `docs/plans/PHASE_00.md` section 9, the external criteria in `development/autonomy/tasks.json`, the decisions
@@ -29,8 +31,8 @@ Rules for later tasks: keep the ids; add new rows at the end of a section; chang
 name the evidence in the row. An item is never removed because it is inconvenient. A BLOCKED or UNVERIFIED item is
 never reported as done.
 
-**Count on 2026-12-23:** 6 BLOCKED (section A), 8 UNVERIFIED (section B), 22 OPEN (sections C and D), 4 resolved
-(section E). No review record rates an open entry as critical or major: the six records list two issues, both
+**Count on 2026-12-23:** 6 BLOCKED (section A), 8 UNVERIFIED (section B), 23 OPEN (sections C and D), 4 resolved
+(section E): 41 entries. No review record rates an open entry as critical or major: the six records list two issues, both
 minor and both repaired (`docs/DEVELOPMENT_STATUS.md`, row G5 of the gate-readiness matrix). Whether an entry
 weighs more than that is for the gate review to judge.
 
@@ -83,10 +85,11 @@ human playtests KI-007.
 ## D. Open documentation and review follow-ups (OPEN)
 
 Found by the cross-document check of task `00-status-docs` (SD `consistency_check.md`, findings C-1 to C-7) or
-named as non-blocking follow-ups by the review records. Each was confirmed by reading the lines named. The
-documents are outside the write scope of that task and were not edited. **None of them changes a decision, a
-budget or a measured value**: in every case the registers, the result files and `docs/DEVELOPMENT_STATUS.md`
-hold the present state, and a summary row or a dated state column is behind it.
+named as non-blocking follow-ups by the review records; KI-041 was found while row G5 of the gate-readiness
+matrix was written. Each was confirmed by reading the lines named. The documents are outside the write scope of
+that task and were not edited. **None of them changes a decision, a budget or a measured value.** For KI-032
+to KI-037 the registers, the result files and `docs/DEVELOPMENT_STATUS.md` hold the present state, and a
+summary row, a note or a dated state column is behind it.
 
 | ID | Issue | Description | Impact | Status | What unblocks it | Owning phase |
 |---|---|---|---|---|---|---|
@@ -99,6 +102,7 @@ hold the present state, and a summary row or a dated state column is behind it.
 | KI-038 | The settings test accepts a key that a decision merely mentions | Reported by the review record of `00-executable-baseline` (follow-up 3), not re-examined by task `00-status-docs`: `test_every_added_setting_is_named_by_a_decision` in `tests/project/test_project_settings.gd` accepts any key that a `TD` entry names, including a key that the entry says is not changed | A setting could be added without a decision of its own if some entry happens to name its key. The seven added lines of the present file are each decided (TD-010, TD-012, TD-021; SD `COMMANDS.md` section 8) | OPEN | The next task that touches `tests/project/` tightens the test | Phase 01 (the input map adds keys, TD-024) |
 | KI-039 | Nested probe projects keep an engine cache with a user-profile path | Reported by the review record of `00-executable-baseline` (follow-up 2): running the two probe projects in `development/autonomy/evidence/00-executable-baseline/` left a `.godot/` folder in each, and those folders hold a user-profile path. `git ls-files` for the two folders lists 23 tracked files and none under `.godot/` (SD `COMMANDS.md` section 12) | The remote is public (D-003). The folders are ignored and untracked today; a change of the ignore rules or a forced add would publish the path | OPEN | Keep `.godot/` ignored everywhere; the supervisor's content scan runs before every commit. A task that re-runs the probes changes nothing about this | Whole mission |
 | KI-040 | Review observations for later phase plans | Named by review records as non-blocking: where the shared `UserArgs` parser lives if presentation code needs it (layer rule R9; `REV-00-executable-baseline-1.json`); row 07 of the technical plan's section 3 does not name the sequence V01, and Interface has no phase 07 although 05 lists character selection for Phase 07 (`REV-00-technical-plan-2.json`); three scratch files in the evidence folder of `00-benchmark-harness` (`REV-00-benchmark-harness-1.json`; not re-checked) | None for Phase 00. Each is a point that a later plan must decide | OPEN | The Phase 01 plan decides the place of `UserArgs`; the Phase 07 plan takes V01 from `docs/VISUAL_REFERENCE_MAP.md` section 3.3 and adds 07 to Interface if the selection screen changes then | Phase 01; Phase 07 |
+| KI-041 | Two decision entries word the review rule differently | `development/autonomy/DECISIONS.md` D-008: "Every major build and every O/S build gets an independent Fable max review." D-027, recorded on 2026-12-23 for the tasks that planners propose from `PLAN-01` onward, lists under "Unchanged": "Every task still gets an independent Fable max review" and "No controller change". On 2026-12-23 the task ledger holds a review task for each of the five major builds of Phase 00 and for no other task; `PLAN-00` and the builds that are not marked major (`00-repo-audit`, `00-visual-reference-map`, `00-status-docs`) have none. Not edited: a worker never edits a decision | A reader of D-027 alone can expect a review record for every task. For Phase 00 the tasks without a record are named in `docs/DEVELOPMENT_STATUS.md` (row G5), and the gate reviewer examines their deliverables directly | OPEN | The owner or the supervisor states which wording holds; until then D-008, D-012 and the task ledger describe what is scheduled | Phase 00 gate; whole mission |
 
 ## E. Resolved, kept for the record
 

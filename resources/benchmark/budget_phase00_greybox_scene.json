@@ -1,0 +1,94 @@
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "Phase 00 greybox corridor scene budgets",
+	"provisional": true,
+	"source": "docs/PERFORMANCE_BUDGETS.md section 5. Each count is the largest value that any warm run of the greybox corridor at density 4 recorded (development/autonomy/evidence/00-performance-baseline/bench/density_4_scale1_warm1.json to _warm3.json and density_4_scale2_warm1.json to _warm3.json; the two memory limits come from the three runs at render scale 1.0). Density 4 is the highest density of the sweep whose warm-run median p99 frame time stayed inside the unreserved share at 1920x1080 and at render scale 2.0. Nothing is extrapolated.",
+	"applies_to": "A valid rendering measurement of the benchmark corridor on the reference PC with a 1920x1080 root viewport, render scale 1.0, VSync off and no frame cap, with the high profile. The tool does not check these conditions; it prints them. A run at render scale 2.0 holds larger render targets and breaches the two memory limits by construction.",
+	"note": "Provisional until the representative corridor of Phase 01 confirms or refines each limit by the same method. Counts that --density does not change (materials, texture memory, lights, particles, colliders) are the values present in every run that stayed inside the share; no capacity was established for them. The frame-time targets of 09 are in budget_09_reference_targets.json. A greybox corridor that passes says nothing about the finished game. No limit is relaxed to pass a gate.",
+	"limits": [
+		{
+			"metric": "frame_time_ms.p99",
+			"max": 4.165,
+			"note": "The unreserved share: one half of the 8.33 ms frame budget of 09 (A-041). The derivation judges the median of three warm runs; the tool checks one run"
+		},
+		{
+			"metric": "render_counts.draw_calls.mean",
+			"max": 397,
+			"note": "Draw calls in a frame, mean of a run"
+		},
+		{
+			"metric": "render_counts.draw_calls.max",
+			"max": 414,
+			"note": "Draw calls in a frame, highest snapshot"
+		},
+		{
+			"metric": "render_counts.primitives.mean",
+			"max": 209811,
+			"note": "Primitives in a frame as the engine monitor counts them, mean of a run"
+		},
+		{
+			"metric": "render_counts.primitives.max",
+			"max": 236420,
+			"note": "Primitives in a frame, highest snapshot"
+		},
+		{
+			"metric": "render_counts.objects.mean",
+			"max": 1887,
+			"note": "Objects in a frame, mean of a run"
+		},
+		{
+			"metric": "composition.distinct_materials",
+			"max": 38,
+			"note": "Not varied by the sweep"
+		},
+		{
+			"metric": "composition.mesh_surfaces",
+			"max": 3020
+		},
+		{
+			"metric": "memory.texture_bytes.max",
+			"max": 330371072,
+			"note": "Render targets and engine textures only: the corridor has no art texture. Render scale 1.0"
+		},
+		{
+			"metric": "memory.video_bytes.max",
+			"max": 377622528,
+			"note": "Video memory as the engine reports it. Render scale 1.0"
+		},
+		{
+			"metric": "composition.lights",
+			"max": 1,
+			"note": "Not varied by the sweep"
+		},
+		{
+			"metric": "composition.shadow_casting_lights",
+			"max": 1,
+			"note": "Not varied by the sweep"
+		},
+		{
+			"metric": "composition.particle_emitters",
+			"max": 9,
+			"note": "Not varied by the sweep"
+		},
+		{
+			"metric": "composition.particle_count",
+			"max": 352,
+			"note": "Sum of the emitter amounts. Not varied by the sweep"
+		},
+		{
+			"metric": "nodes.count.max",
+			"max": 3241,
+			"note": "Nodes in the scene tree"
+		},
+		{
+			"metric": "colliders.collision_shapes",
+			"max": 159,
+			"note": "Not varied by the sweep"
+		},
+		{
+			"metric": "colliders.physics_bodies",
+			"max": 13,
+			"note": "Not varied by the sweep"
+		}
+	]
+}

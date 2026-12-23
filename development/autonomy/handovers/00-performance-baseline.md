@@ -111,7 +111,128 @@ EV = `development/autonomy/evidence/00-performance-baseline`.
   `EV/bench_exported/` holds 16 files and a new `INDEX.md` (16 valid, 5 warm configurations).
 - Next: step 4 below (`check_runs.gd` over both folders), then 5, 6, 7.
 
+### Session 3, checkpoint 8 (supervisor checkpoint): `check_runs.gd` is written, not yet run
+- `EV/check_runs.gd` exists (written, **never run yet**: expect a first-run compile or logic fix). It checks
+  the 78 + 16 result files (conditions per run name, one machine record, no overlap, each command and
+  `BENCH_RESULT` line exactly once in COMMANDS.md), writes `EV/tables.md` (sections T1 to T17, each tagged
+  with the document that must hold its rows), and, once they exist, checks the budget file
+  (`resources/benchmark/budget_phase00_greybox_scene.json`: limits must equal the script's `BUDGET_ROWS`
+  values plus `frame_time_ms.p99` max 4.165) and that every table row stands unchanged in
+  `docs/PERFORMANCE_BUDGETS.md` (T1, T11, T12, T13) and `docs/PERFORMANCE_REPORT.md` (all T1 to T17).
+- Budget rule coded there: limit = the largest value any warm run at density 4 recorded (three runs at render
+  scale 1.0 plus three at 2.0); memory paths from render scale 1.0 only.
+- Findings to put in the documents: the exported release build reads 0 for `memory.static_bytes` and
+  `memory.static_peak_bytes` (RAM cannot be measured there with this instrument); the primitives monitor
+  changes with the quality profile for the same composition (58,872 high, 45,109 medium, 40,576 low), so it
+  counts primitives over all passes, not the triangles of the meshes in view; the offline API reference has
+  no descriptions, so the unit of that monitor is unverified.
+- **Exact next action:** run
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd`,
+  fix what it reports, log command and output as COMMANDS.md section 9, read `EV/tables.md`, then step 5
+  (budget file + comparison tool + test), 6 (documents), 7 (closing checks).
+
+### Session 3, checkpoint 9 (context 67 %): check script passes, tables exist
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd`
+  → exit 0, `CHECK_RUNS_OK`: `RUN_INTEGRITY files=94 editor=78 exported=16 problems=0 log_result_lines=94/94
+  log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0
+  runs_compiling_in_measurement=0`; `SAFETY_STOP peak_static_bytes=262371944 peak_video_bytes=1167118336`;
+  `EXPORTED_STATIC_MEMORY ...=0`; `WORST_FRAME run=density_32_scale1_warm1 max_ms=8.933`;
+  `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:94,hitch50:94`. (The first run exited 1 with 15 problems
+  "the runs are not one configuration": a defect of the script itself, `_budget_value` used `_warm` over two
+  configurations; fixed with `_runs_of`.) **Not yet logged in COMMANDS.md**: log both runs as section 9
+  (re-run the script to quote its output exactly; it is deterministic).
+- `EV/tables.md` exists: T1 machine record; T2 profiles; T3 baseline blocks; T4 cold runs; T5 layers; T6 layer
+  deltas; T7 resolution and scale; T8 proxy on both presets; T9/T10 density sweeps; T11 budget density;
+  T12 budgets beside the representative composition; T13 memory by render scale; T14 response table for the
+  bottleneck argument; T15 the 09 metric list for the baseline; T16 exported warm; T17 exported cold.
+  **Copy rows verbatim** (the script then checks them): budgets document needs T1, T11, T12, T13; the
+  report needs all of T1 to T17.
+- Budget file values (limits are all `max`; the script checks them): `frame_time_ms.p99` 4.165;
+  `render_counts.draw_calls.mean` 397, `.max` 414; `render_counts.primitives.mean` 209811, `.max` 236420;
+  `render_counts.objects.mean` 1887, `.max` 1956; `composition.distinct_materials` 38;
+  `composition.mesh_surfaces` 3020; `memory.texture_bytes.max` 330371072; `memory.video_bytes.max` 377622528;
+  `composition.lights` 1; `composition.shadow_casting_lights` 1; `composition.particle_emitters` 9;
+  `composition.particle_count` 352; `nodes.count.max` 3241; `colliders.collision_shapes` 159;
+  `colliders.physics_bodies` 13. Exactly these 18 limits, `"provisional": true`.
+- Things the prose must say (from the tables): quantities that `--density` does not change (materials,
+  texture memory, lights, particles, colliders) have budget = representative value: "present in every run
+  that stayed inside; not varied; no capacity established", never "100 % used up"; texture memory is render
+  targets only (no art textures exist); p99 at render scale 1.0 is noisy (density 2: 2.330, density 4:
+  2.318) while the mean is monotonic; the editor-binary cold runs do not differ from warm ones (37
+  compilations before the measured interval in both, first frame 48.7 against 47.8 ms), the exported cold run
+  had a first frame of **2110.9 ms** against a warm median of 45.9 ms (flag or first start of that scene in
+  that executable: not separated; all before the measured interval); `low` has more render CPU ms than
+  `medium` (0.4833 against 0.4442, not explained); the `fx` layer adds 0.14 ms of frame time with only
+  +0.06 CPU and −0.005 GPU render ms (cost outside both render-time counters); bottleneck: 720p to 1080p
+  frame +0.03 ms for GPU +0.40 ms (not GPU-bound at scale 1.0), scale 1.0 to 2.0 frame +1.70 ms for GPU
+  +1.83 ms (GPU-bound under the proxy), density 4 to 32 frame +2.26 ms with CPU +1.94 and GPU +0.65
+  (CPU-bound at high density).
+- Exported build facts: T16 (density 4 inside at both scales: 2.199 and 4.073; density 8 at scale 2.0
+  exceeds: 4.300); static memory reads 0 in the release build.
+
+### Session 3, checkpoint 10: budget file, comparison and test are done and logged
+- `resources/benchmark/budget_phase00_greybox_scene.json` exists with **17 limits** (the list of checkpoint 9
+  without `render_counts.objects.max`: the new test showed that the result format does not guarantee that
+  path, so the limit was removed everywhere; T12 has 16 count rows now).
+- `tests/benchmark/test_bench_tools.gd`: new test
+  `test_the_measured_scene_budget_is_provisional_and_holds_upper_limits_only`. `tools/dev/run_tests` → exit 0,
+  `TESTS_SUMMARY suites=13 tests=139 failed=0`.
+- Comparison tool with `bench/quality_high_warm3.json` against the budget file → exit 0,
+  `BENCH_BUDGET_OK limits=17 breaches=0` (full output in COMMANDS.md section 11; that output is the one the
+  documents quote).
+- `check_runs.gd` → exit 0, `BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12
+  limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max`,
+  `CHECK_RUNS_OK`. COMMANDS.md is complete up to section 11 and ends with `<!-- LOG-CONTINUES -->`.
+- **Steps 4 and 5 below are DONE. Remaining: step 6 (all documents) and step 7 (closing checks).**
+
+### End of session 3 (returned status partial on the supervisor's 77 % context message)
+- **`docs/PERFORMANCE_BUDGETS.md` is written and verified**: `check_runs.gd` → exit 0,
+  `DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48`, `CHECK_RUNS_OK` (COMMANDS.md section 12). It
+  covers items (a) to (g) of the task. It cites the report by section number, so **the report must use this
+  outline**:
+  1. Scope of this entry (date 2026-12-23, commit `6642d28b538f9547ae8e7031bd4db47acf7cea5e`, note that the
+     working tree also held this task's uncommitted files; greybox, reference PC, editor binary build type
+     `debug`; no claim that the game meets its targets)
+  2. Hardware and configuration (T1)
+  3. Method (link to `docs/BENCHMARKING.md`; rules of COMMANDS.md section 2)
+  4. Baseline configuration: the 09 metric list (T15) and the three blocks (T3)
+  5. Quality profiles, warm (T2), and the recommended profile (`high`, rule 3)
+  6. Cold runs, separately (T4)
+  7. Layer by layer (T5, T6)
+  8. 1280x720 and 1920x1080, and the four-times-pixel proxy on both presets (T7, T8; label: GPU-load proxy,
+     never lower-spec hardware)
+  9. Density sweep (T9, T10, T11)
+  10. CPU or GPU: what limits the frame in each regime (T14; argument in checkpoint 9 above)
+  11. Exported release build (T16, T17; `export_attempt.log`; static memory reads 0; scene path refused;
+      `override.cfg`; relative `--out`; A-029 and A-034 results; only five configurations were run, the rest
+      of the sweep is editor binary only)
+  12. The representative composition against each budget (T12, T13, and the 17-limit output of the comparison
+      tool from COMMANDS.md section 11)
+  13. Open issues
+  14. Unverified, blocked, not applicable yet: lower-spec hardware (external), midrange agreement (open),
+      platform GPU/CPU profilers and the interactive Godot profiler (not usable unattended), network rates
+      (not applicable in Phase 00), full race and championship scenarios, load stalls and race-to-race memory
+      growth (not measurable before those systems exist), exported build beyond the five configurations,
+      RAM on the release build, the unit of the primitives monitor, the cache of the GPU driver.
+- COMMANDS.md is complete up to section 12 and ends with `<!-- LOG-CONTINUES -->` (remove the marker when
+  the log is finished).
+- Last test run on this tree: `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=13 tests=139 failed=0`.
+  `tools/dev/import` was not run in session 3; `git diff HEAD -- project.godot` was not run in session 3.
+
 ## Next actions, in order (a fresh session can do all of them)
+0. **Start here (session 4):** read this handover and `EV/tables.md` only. Remaining work:
+   a. `docs/PERFORMANCE_REPORT.md` with the outline above; copy the rows of T1 to T17 verbatim (header and
+      rule rows too), then run `check_runs.gd`: `DOCUMENT_CHECK report` must show every row found.
+   b. `docs/KNOWN_ISSUES.md`: KI-001 and KI-002 resolved by D-022 plus this export (with the limits: scene
+      path refused, `override.cfg`, static memory 0 in release); KI-019 cost not isolated; new entries for
+      the 2.1 s cold first frame of the exported build and for the missing boot argument.
+   c. `docs/BENCHMARKING.md`: status line at the top; section 12 rewritten to what the export showed
+      (command form without scene path, `override.cfg` content, `--out=results/<file>.json`, copy script).
+   d. `docs/TECHNICAL_PLAN.md`: new rows A-042 to A-044 that supersede A-012 (export and run work for a
+      worker), A-029 (`.gdignore` folders are left out: verified from the "Storing File" list) and A-034
+      (`OS.is_debug_build()` false in the release build: verified); old rows only gain "superseded by".
+   e. `docs/DEVELOPMENT_STATUS.md`: one row in the "Phase 00 task log" table.
+   f. Step 7 below (closing checks), remove the log marker, open the three captures once.
 1. DONE (copy script).
 2. DONE (index of `bench_exported`).
 3. Index: `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench` (log it).

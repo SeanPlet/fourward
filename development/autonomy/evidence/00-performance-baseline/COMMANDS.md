@@ -714,4 +714,241 @@ BENCH_INDEX_OK files=16 valid=16 invalid=0 unreadable=0 warm_configurations=5 ou
 Both with exit status 0. `bench_exported/` holds 16 byte-identical copies and an index with five warm
 configurations. This index replaces the one of section 5 (7 files, 2 configurations).
 
+## 9. Check of all runs and the tables of the documents
+
+`check_runs.gd` of this folder reads the 78 + 16 result files, checks each against the conditions of its run
+(renderer and driver, build type, viewport, window and 3D buffer size, VSync off, no frame cap, seed, 5 s +
+20 s, preset, layers, density, profile, render scale, run kind, label, complete and valid result, focus for
+the whole run, one machine record in all files, memory under the safety stop of rule 5), checks that no two
+runs overlapped, that each command and each `BENCH_RESULT` line stands exactly once in this log, and writes
+`tables.md`.
+
+Its first run failed on a defect of the script itself: the budget value of a count is taken over the runs of
+two configurations (density 4 at both render scales), and the script's own test "one table cell never
+aggregates two configurations" flagged that 15 times.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FOLDER bench files=78 expected=78 warm_configurations=23
+FOLDER bench_exported files=16 expected=16 warm_configurations=5
+BUDGET_FILE_CHECK skipped: res://resources/benchmark/budget_phase00_greybox_scene.json does not exist yet
+DOCUMENT_CHECK budgets skipped: the file does not exist yet
+DOCUMENT_CHECK report skipped: the file does not exist yet
+PROBLEM density_4_scale1,density_4_scale2: the runs are not one configuration
+[... the same line 14 more times ...]
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:94,hitch50:94
+[...]
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=15 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_FAILED
+```
+
+Exit status 1. The budget value now reads its runs without that test (`_runs_of`); the test still guards
+every table cell. Second run:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FOLDER bench files=78 expected=78 warm_configurations=23
+FOLDER bench_exported files=16 expected=16 warm_configurations=5
+BUDGET_FILE_CHECK skipped: res://resources/benchmark/budget_phase00_greybox_scene.json does not exist yet
+DOCUMENT_CHECK budgets skipped: the file does not exist yet
+DOCUMENT_CHECK report skipped: the file does not exist yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:94,hitch50:94
+RUN_WINDOW first_scene_ready_utc=2026-12-23T03:48:27 last_scene_ready_utc=2026-12-23T04:47:08
+MACHINE cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz cpu_logical_cores=12.0 ram_bytes=34289475584.0 os_name=Windows os_version=10.0.19045 gpu_name=NVIDIA GeForce RTX 3080 Ti gpu_vendor=NVIDIA gpu_api_version=12_0 gpu_driver_name=NVIDIA gpu_driver_version=32.0.16.2147 screen_size=[2560.0, 1440.0] screen_refresh_hz=165.08 display_server=Windows physics_ticks_per_second=60.0
+SAFETY_STOP peak_static_bytes=262371944 peak_video_bytes=1167118336 limit_bytes=8589934592
+EXPORTED_STATIC_MEMORY highest_static_bytes_in_any_exported_run=0
+WORST_FRAME run=density_32_scale1_warm1 max_ms=8.933
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=0 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. What it shows:
+
+- All 94 files are complete, valid rendering measurements with the conditions of their runs; one machine
+  record in all of them (the `MACHINE` line; the engine and build type differ between the two folders as
+  expected). No run lost the focus, none had a frame over 33 ms, none compiled a pipeline inside its measured
+  interval.
+- No two runs overlapped: the smallest gap between the end of a run and the engine start of the next is
+  0.050 s (start times have a resolution of one second; only a gap below -1 s would be an overlap).
+- Each of the 94 commands and each of the 94 `BENCH_RESULT` lines stands exactly once in this log. The two
+  hitch fields are equal as numbers only (`0` printed by the run, `0.0` regenerated from the JSON).
+- Safety stop (c) of rule 5 was never near: the highest static memory peak is 262,371,944 bytes and the
+  highest video memory 1,167,118,336 bytes, against 8,589,934,592.
+- **In the exported release build the static-memory values are 0 in every run** (`memory.static_bytes`,
+  `memory.static_peak_bytes`): the release build does not report them.
+- The longest frame of any measured interval is 8.933 ms (`density_32_scale1_warm1`).
+
+## 10. The budget file and the comparison tool
+
+`resources/benchmark/budget_phase00_greybox_scene.json` was written with the 17 counts of table T12 of
+`tables.md` and the unreserved share as the limit of the p99 frame time.
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+budget: Phase 00 greybox corridor scene budgets (provisional)
+result: label=quality_high_warm3 renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=13978 hash=d95c160cd165
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165       2.11    +2.055      ok
+render_counts.draw_calls.mean            max 397        308       +89      ok
+render_counts.draw_calls.max             max 414        324       +90      ok
+render_counts.primitives.mean         max 209811      58868   +150943      ok
+render_counts.primitives.max          max 236420      64856   +171564      ok
+render_counts.objects.mean              max 1887        683     +1204      ok
+render_counts.objects.max               max 1956        720     +1236      ok
+composition.distinct_materials            max 38         38         0      ok
+composition.mesh_surfaces               max 3020       1004     +2016      ok
+memory.texture_bytes.max           max 330371072  330371072         0      ok
+memory.video_bytes.max             max 377622528  377622528         0      ok
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters              max 9          9         0      ok
+composition.particle_count               max 352        352         0      ok
+nodes.count.max                         max 3241       1225     +2016      ok
+colliders.collision_shapes               max 159        159         0      ok
+colliders.physics_bodies                  max 13         13         0      ok
+BENCH_BUDGET_OK limits=18 breaches=0
+```
+
+Exit status 0. A headroom of 0 marks a count that `--density` does not change: the representative composition
+and the runs at density 4 hold the same value.
+
+The check script with the budget file present failed once more on the same kind of defect of its own (the
+runs that must be inside the budget are two configurations):
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+[...]
+BUDGET_FILE_CHECK limits=18 equal_to_the_runs=18 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+[...]
+PROBLEM quality_high,layers_7_fx,baseline_repeat,density_4_scale1: the runs are not one configuration
+[...]
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=1 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_FAILED
+```
+
+Exit status 1. After the same correction:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+[...]
+BUDGET_FILE_CHECK limits=18 equal_to_the_runs=18 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+DOCUMENT_CHECK budgets skipped: the file does not exist yet
+DOCUMENT_CHECK report skipped: the file does not exist yet
+[...]
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=0 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0 (`[...]` stands for lines that are the same as in section 9). The 18 limits of the file equal
+the values that the script computes from the runs; the nine warm runs of the baseline configuration and the
+three at density 4 and render scale 1.0 are inside the file; the three runs at density 4 and render scale 2.0
+breach the two memory limits and no other, as the file says (their render targets are four times as large).
+
+## 11. Test of the budget file; one limit removed
+
+`tests/benchmark/test_bench_tools.gd` gained the test
+`test_the_measured_scene_budget_is_provisional_and_holds_upper_limits_only`: the file loads, is marked
+provisional, limits each metric once and with an upper limit only, limits the p99 frame time to one half of
+8.33 ms, and names only values that every result holds. Its first run failed:
+
+```
+$ tools/dev/run_tests
+[...]
+TEST_FAIL res://tests/benchmark/test_bench_tools.gd::test_the_measured_scene_budget_is_provisional_and_holds_upper_limits_only -- a result holds render_counts.objects.max
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=1 skipped=0
+[...]
+TESTS_SUMMARY suites=13 tests=139 failed=1
+```
+
+Exit status 1. `render_counts.objects.max` is in the result files of this task, but it is not one of the
+values that the result format guarantees (`BenchResult.REQUIRED` holds `render_counts.objects.mean` only). A
+budget must not rest on a value that a result may lack, so **that limit was removed** from the budget file,
+from the budget rows of `check_runs.gd` (table T12) and from the list of the test; the mean of the objects in
+a frame stays. The budget file now has 17 limits. The harness code was not changed.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2115 since_engine_start_msec=2300
+TESTS_INFO passed=139 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=139 failed=0
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+budget: Phase 00 greybox corridor scene budgets (provisional)
+result: label=quality_high_warm3 renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=13978 hash=d95c160cd165
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165       2.11    +2.055      ok
+render_counts.draw_calls.mean            max 397        308       +89      ok
+render_counts.draw_calls.max             max 414        324       +90      ok
+render_counts.primitives.mean         max 209811      58868   +150943      ok
+render_counts.primitives.max          max 236420      64856   +171564      ok
+render_counts.objects.mean              max 1887        683     +1204      ok
+composition.distinct_materials            max 38         38         0      ok
+composition.mesh_surfaces               max 3020       1004     +2016      ok
+memory.texture_bytes.max           max 330371072  330371072         0      ok
+memory.video_bytes.max             max 377622528  377622528         0      ok
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters              max 9          9         0      ok
+composition.particle_count               max 352        352         0      ok
+nodes.count.max                         max 3241       1225     +2016      ok
+colliders.collision_shapes               max 159        159         0      ok
+colliders.physics_bodies                  max 13         13         0      ok
+BENCH_BUDGET_OK limits=17 breaches=0
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+[...]
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+[...]
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=0 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+All three with exit status 0. **This comparison (17 limits) is the one that the documents quote**; the
+output of section 10 shows the file before the correction. `tables.md` was written again by the last
+command (table T12 without the removed row).
+
+## 12. `docs/PERFORMANCE_BUDGETS.md` against the tables
+
+After the budgets document was written:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+[...]
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48
+DOCUMENT_CHECK report skipped: the file does not exist yet
+[...]
+RUN_INTEGRITY files=94 editor=78 exported=16 problems=0 log_result_lines=94/94 log_commands=94/94 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. The 48 rows of tables T1, T11, T12 and T13 stand unchanged in the budgets document. Session 3
+ended here on a supervisor message (context limit). Still open: `docs/PERFORMANCE_REPORT.md`, the updates of
+the four other documents and the closing checks.
+
 <!-- LOG-CONTINUES -->

@@ -1088,4 +1088,161 @@ no speed and says nothing about quality beyond the numbers printed. The limits o
 choices, which is why the two results below a limit (SSAO on Compatibility here, SSAO on Forward+ in section
 9.1) are reported with their numbers.
 
-LOG-CONTINUES-HERE
+## 10. Closing checks (session 4, 2026-12-23)
+
+Run after `docs/RENDERER_DECISION.md` was written and `TD-026` was appended to `docs/TECHNICAL_PLAN.md`.
+
+### 10.1 The tables of the decision document against the 48 files
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+DOCUMENT_CHECK table_rows=48 found_unchanged=48
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51
+RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. Left out of the block: the two `HEADLINE_DIAGNOSIS` lines that the script prints before
+`DOCUMENT_CHECK`; they were the same as in section 4.2. The script rewrote `decision_tables.md` from the 48
+result files and found each of its 48 table rows unchanged in `docs/RENDERER_DECISION.md`. The same command
+was run once more after section 10 of this log had been written: exit status 0 and the same five lines.
+
+### 10.2 `project.godot` and the preservation tests are untouched; the plan has additions only
+
+```
+$ git diff HEAD -- project.godot
+```
+
+Exit status 0, no output: the diff is empty.
+
+```
+$ git diff HEAD --stat -- project.godot tests/project docs/TECHNICAL_PLAN.md
+ docs/TECHNICAL_PLAN.md | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+$ git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md
+45	0	docs/TECHNICAL_PLAN.md
+```
+
+Both: exit status 0. `project.godot` and `tests/project` do not appear. `docs/TECHNICAL_PLAN.md`: 45 lines
+added, 0 removed (the entry `TD-026`, appended after `TD-025`).
+
+### 10.3 Index
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12 out=res://development/autonomy/evidence/00-renderer-selection/bench/INDEX.md
+```
+
+Exit status 0. The same line as in section 5; `bench/INDEX.md` was written again from the same 48 files.
+
+### 10.4 `tools/dev/import`
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0. The terminal colour codes of the progress lines are left out; nothing else is changed. No
+`ERROR`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 10.5 `tools/dev/run_tests`
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2174 since_engine_start_msec=2355
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+Exit status 0. The same 13 suites and 138 tests as in section 1.2: this task added no game code and no test,
+because `project.godot` did not change and no defect of the benchmark code had to be fixed.
+
+### 10.6 Other commands of session 4 that are not quoted above
+
+- `tools/dev/godot --help`: exit status 0. Read for options that bake lightmaps (section 9.6); its output is
+  not copied because its usage line holds a path of the machine.
+- `ls -la` on the evidence folder and on its sub-folders `probe`, `captures` and `supplementary`, and
+  `git status` at the start of the session: used to see the state left by session 3; nothing was derived from
+  them that is not shown elsewhere in this log.
+- Searches with the Grep tool (no shell command): the engine reference for methods with "bake" or "lightmap"
+  in the name (section 9.6); `distance_fade_mode` and `visibility_range_fade_mode` in the engine reference
+  (both exist, in `BaseMaterial3D.xml` and `GeometryInstance3D.xml`); the condition-C result files for the
+  recorded 3D size (all 16 hold a width of 3840) and the four `warm1` files of C for method, driver and
+  `"applied": 2.0`; this log for the composition hashes (16 `BENCH_RESULT` lines of condition A with
+  `hash=d95c160cd165`, 32 of B and C with `hash=d3e12cf57f9d`).
+- The four captures and the four probe contact sheets were opened with the Read tool.
+
+### 10.7 Nothing personal in the written files
+
+Searched with the Grep tool in this evidence folder (all text files), in `docs/RENDERER_DECISION.md`,
+`docs/TECHNICAL_PLAN.md`, `docs/DEVELOPMENT_STATUS.md` and in the handover of this task, for: a user name, a
+user-profile folder, an upper-case drive letter followed by a slash or backslash, an e-mail address, the names
+of the usual environment variables for user, profile and machine, a percent-quoted variable, and the usual
+prefixes of machine names. **No match in any of them.** PNG files are pictures written by the engine and are
+not text-searched.
+
+### 10.8 State of the working tree at the end
+
+```
+$ git diff HEAD --numstat -- docs project.godot tests scripts scenes resources
+5	2	docs/DEVELOPMENT_STATUS.md
+45	0	docs/TECHNICAL_PLAN.md
+
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/TECHNICAL_PLAN.md
+?? development/autonomy/evidence/00-renderer-selection/
+?? development/autonomy/handovers/00-renderer-selection.md
+?? docs/RENDERER_DECISION.md
+```
+
+Both: exit status 0. The first three modified files are the supervisor's own ledgers. This task changed
+`docs/DEVELOPMENT_STATUS.md` (its row in the task log, a pointer under "Where to look", the date line and the
+Phase 00 row of the summary: the two removed lines are those two, rewritten) and `docs/TECHNICAL_PLAN.md`
+(additions only), and created `docs/RENDERER_DECISION.md`, this evidence folder and the handover. Nothing
+under `scripts/`, `scenes/`, `resources/`, `tests/` or in `project.godot` was changed, so no run had to be
+repeated and `docs/BENCHMARKING.md` needed no change of procedure.
+
+End of the log.

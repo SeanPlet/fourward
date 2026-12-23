@@ -78,7 +78,7 @@ Read from the `context` record of the result files (the same in all 48):
 | Display | 2560x1440 at 165.08 Hz; the runs are windowed at 1920x1080 |
 | Engine | Godot 4.8-stable (steam), banner `v4.8.stable.steam.6b1d9928d` |
 | Build type | The editor binary: `is_editor_build` true, `is_debug_build` true, `engine_build_type` "debug". **No exported build was measured** |
-| Physics ticks | 60 per second (project default) |
+| Physics ticks | 60 per second |
 
 This PC is the reference PC of TD-015. Its GPU is far above midrange and its CPU is a 2017 six-core part; there
 is no second machine, so no midrange and no lower-spec measurement exists (KI-003, KI-004).
@@ -151,17 +151,17 @@ measured value. Video memory is the mean of `memory.video_bytes` divided by 1048
   configurations spend 2.72 and 2.83 ms of GPU time in a mean frame of 3.08 ms; Mobile spends 1.18 ms in
   1.80 ms.
 - **The same composition is counted as a different number of draw calls by each method:** 308 and 361 on
-  Forward+ (A and B), 593 and 957 on Mobile, 683 and 1084 on Compatibility. Render CPU time: about 0.5 to
-  0.6 ms on the three configurations of the two newer methods, 1.59 and 1.96 ms on Compatibility.
+  Forward+ (A and B), 593 and 957 on Mobile, 683 and 1084 on Compatibility. Render CPU time in A and B: 0.48
+  to 0.62 ms on the two Forward+ configurations and on Mobile, 1.59 and 1.96 ms on Compatibility.
 - **Forward+ on Vulkan is ahead of Forward+ on D3D12 at render scale 1.0** by 0.413 ms (A) and 0.385 ms (B) in
-  p99 and by 0.34 and 0.37 ms in the mean frame time, with equal draw calls and equal GPU time; in C the two
-  are 0.040 ms apart.
+  p99 and by 0.34 and 0.37 ms in the mean frame time, with equal draw calls and a GPU time within 0.03 ms; in
+  C the two are 0.040 ms apart.
 - **Mobile on D3D12** is level with the incumbent in A (0.138 ms ahead, ranges overlapping), 0.189 ms behind in
   B and **1.246 ms ahead in C**, where its GPU time is 1.18 ms against 2.72 ms. Section 6 shows which work the
   difference consists of.
-- **Compatibility on OpenGL** is the slowest at render scale 1.0 (p99 2.907 and 3.529 ms) and third in C
-  (3.255 ms); its frame time is the same in B and C (2.3232 and 2.3241 ms mean) and follows its render CPU
-  time.
+- **Compatibility on OpenGL** is the slowest at render scale 1.0 (p99 2.907 and 3.529 ms) and second in C
+  (3.255 ms, behind Mobile). Its mean frame time is the same in B and C (2.3232 and 2.3241 ms), and so is its
+  render CPU time (1.9627 and 1.9622 ms), while its GPU time doubles (0.6910 to 1.4190 ms).
 - **Two warm runs are slower than their neighbours and are kept inside the aggregates:**
   `forward_plus_d3d12_b_heavy_warm2` (p99 2.315 ms; neighbours 1.914 and 1.990) and
   `mobile_d3d12_b_heavy_warm1` (p99 2.611 ms; neighbours 2.179 and 2.149). Nothing was printed that explains
@@ -195,16 +195,18 @@ shader cache only: the cache of the GPU driver cannot be cleared by a worker (`d
 
 Observations:
 
-- **Start-up.** The scene was ready after 0.72 to 0.94 s in every warm run. A cold start was longer by a clear
-  margin in two blocks only, both in condition A, the first block of each configuration: Forward+ on Vulkan
-  (1343 ms against 869 ms) and Mobile on D3D12 (805 against 720 ms). In B and C the cold and warm values are
-  within 40 ms of each other.
-- **First frames.** The first frame took 41 to 86 ms on the three configurations of the two newer methods, cold
-  or warm, and grew with the render scale. On Compatibility the first cold run had a first frame of 112.0 ms
-  against a warm median of 64.7 ms, and a worst warm-up frame of 28.5 ms against 15.7 ms.
-- **The warm-up contains a long frame on D3D12 in every run, cold or warm:** the worst warm-up frame is 23 to
-  34 ms on the two D3D12 configurations, 6 to 9 ms on Vulkan and 15 to 16 ms on Compatibility (28.5 ms in its
-  first cold run). It lies before the measured interval and enters no frame-time statistic.
+- **Start-up.** The warm medians of the time to a ready scene are 720 to 940 ms. A cold start was longer by a
+  clear margin in two blocks only, both in condition A, the first block of each configuration: Forward+ on
+  Vulkan (1343 ms against 869 ms) and Mobile on D3D12 (805 against 720 ms). In B and C the cold value and the
+  warm median are within 40 ms of each other.
+- **First frames.** On the two Forward+ configurations and on Mobile the first frame took 40.8 to 86.0 ms
+  (cold values and warm medians), and more in C than in A and B. On Compatibility the first cold run had a
+  first frame of 112.0 ms against a warm median of 64.7 ms, and a worst warm-up frame of 28.5 ms against
+  15.7 ms.
+- **The warm-up contains a long frame on D3D12, cold and warm alike:** the worst warm-up frame (cold values
+  and warm medians) is 23.5 to 33.6 ms on the two D3D12 configurations, 5.8 to 9.3 ms on Vulkan and 14.9 to
+  16.0 ms on Compatibility (28.5 ms in its first cold run). It lies before the measured interval and enters
+  no frame-time statistic.
 - **Pipeline compilations.** The engine counted 37 compilations before the measurement on Forward+ and 29 on
   Mobile, **the same number in cold and in warm runs**: clearing the engine's shader cache did not change the
   count. On Compatibility the monitors read 0 (`docs/BENCHMARKING.md` section 11). No run, cold or warm,
@@ -522,10 +524,10 @@ and every eligible candidate that led it in any condition, by the same rules.
 **The repeat is mandatory, and it covers all four configurations:** Forward+ on D3D12 (selected), Mobile on
 D3D12 (led in A and C), Forward+ on Vulkan (led in A, B and C), Compatibility on OpenGL (led in C).
 
-**When.** On the representative corridor of Phase 01, once it holds what the Phase 01 gate calls the
-stress scene (track, fake skyline and crowd tiers, placeholder racer, HUD shell), and before the Phase 01
-baseline and stress-scene report is written, so that the report is measured on the configuration that the
-repeat confirms. A repeat is also due earlier or again whenever one of these happens before the Phase 01 gate:
+**When.** On the representative corridor of Phase 01, once it has grown into the representative stress scene
+that `docs/TECHNICAL_PLAN.md` section 3 describes for Phase 01 (fake skyline and crowd tiers, placeholder
+racer, HUD shell), and before the "baseline frame-time and stress-scene report" of the Phase 01 gate is
+written, so that the report is measured on the configuration that the repeat confirms. A repeat is also due earlier or again whenever one of these happens before the Phase 01 gate:
 
 1. the pinned engine build changes (the results belong to `v4.8.stable.steam.6b1d9928d` and GPU driver
    32.0.16.2147);

@@ -6,7 +6,46 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## SESSION 6 (in progress; READ THIS FIRST, it supersedes everything below)
+## END OF SESSION 6: STATUS COMPLETE (READ THIS FIRST, it supersedes everything below)
+
+**Nothing is open.** The confirming run that the checkpoint below asked for is done: `tools/dev/run_tests`
+after the last edit of a document **exit 0, `suites=46 tests=417 failed=0`, `engine_warnings=0`,
+`run_msec=26694`** (COMMANDS.md 6.5); no `MUTATION` mark under `scripts/`, `tests/`, `resources/`;
+`git status --short` lists only files of the write scope and of the supervisor. If a later session is
+started all the same: run `tools/dev/import` and `tools/dev/run_tests`, expect the same result, and return
+status complete without changing code or documents.
+
+Known and recorded, not open work: KI-042 (one spent proxy; a fall can repeat if a course puts a proxy
+between a gap and its anchor), gaps are not swept (TD-031 item 6), plan values are not tuned by play, the
+step cost on a course is not measured (task `01-race-simulation`), no independent review yet.
+
+## SESSION 6, CHECKPOINT (supervisor's periodic message; older than the block above)
+
+**State: everything of the task is done and verified by a whole run; one confirming run is left.**
+- Code changed in session 6: `scripts/movement/movement_integrator.gd`, `_free_lane` only (the side rule
+  of the safe placement, see the block below). No `MUTATION` mark is left (searched after the last revert).
+- Suite changed: `tests/movement/test_recovery.gd` (side checks in `test_ten_quiet_seconds_...`; fast-train
+  cases, constants `SWEEPER_*` and helper `meetings_after` in `test_a_train_that_crosses_...`; comment of
+  `expected_lane`). Still 14 tests in that suite, 417 in all.
+- Documents changed: `docs/ARCHITECTURE.md` 4.14 (cell and bullet "Safe placement"),
+  `docs/TECHNICAL_PLAN.md` TD-031 item 4, `docs/TESTING_GUIDE.md` 9.2 rule 6 and the last paragraph of
+  9.3, `docs/DEVELOPMENT_STATUS.md` task log row (columns Result and Unverified items; it cites the run of
+  COMMANDS.md 6.4: 27.3 s, `run_msec=27299`).
+- Evidence: COMMANDS.md "## Session 6", sections 6.1 (start), 6.2 (finding, failing run, fix), 6.3 (bite
+  runs M3, M6, M4 and the new train cases), 6.4 (final import and run, both outputs verbatim).
+- **Final run (6.4):** `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, `suites=46 tests=417
+  failed=0`, `engine_warnings=0`, `run_msec=27299`. It ran after every change of a script, a suite,
+  ARCHITECTURE, TECHNICAL_PLAN and TESTING_GUIDE, but **before** the last edit of one phrase of the task
+  log row in `docs/DEVELOPMENT_STATUS.md` (the duration of that run).
+
+**EXACT NEXT ACTION:**
+1. `tools/dev/run_tests` once more (expect exit 0, 46 suites, 417 tests, about 27 s); `git status --short`
+   (only files of the write scope and of the supervisor).
+2. Append "### 6.5 The same run again, after the last edit of a document" to COMMANDS.md with the last
+   three lines of that run and the result of `git status --short`.
+3. Return status **complete**. Nothing else is open; do not change code or documents again.
+
+## SESSION 6, NOTES BEFORE THE CHECKPOINT (older than the block above)
 
 - **Start verified:** no `MUTATION` mark; `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0,
   `suites=46 tests=417 failed=0`, `run_msec=26660`.

@@ -850,3 +850,276 @@ TESTS_SUMMARY suites=46 tests=417 failed=0
 The session ended here at the supervisor's 76 % context message with status partial, as that message
 orders. Nothing of the task is known to be open: every acceptance criterion is covered by a suite of the
 run above or by a document that was written.
+
+## Session 6 (2026-12-23, repository HEAD `bbde801`)
+
+A new session with no memory of the earlier ones: it verified the state that session 5 left, read the
+scripts and the recovery suite again, fixed one finding of that reading, and made the three bite runs that
+section 5.3 lists as not tried.
+
+### 6.1 Start of the session: the state that session 5 left
+
+A search for the word `MUTATION` under `scripts/`, `tests/` and `resources/` found nothing.
+`tools/dev/import` **exit 0**, no `SCRIPT ERROR:` and no `Parse Error:` line (the two blocks
+`first_scan_filesystem` and `loading_editor_layout`, each ending with `[ DONE ]`).
+`tools/dev/run_tests` **exit 0**; every one of the 46 `TEST_SUITE` lines with `failed=0`, the same lines as
+in section 5.4; last lines, verbatim:
+
+```
+TESTS_DURATION run_msec=26660 since_engine_start_msec=26845
+TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=0
+```
+
+### 6.2 A finding of the review of this session: the safe placement beside a proxy
+
+Reading `MovementIntegrator._free_lane`: of two free lanes at the same distance from the racer's own lane it
+took the left one, always. The racer's own lane after a crash is the lane nearest to the place of the
+contact. A racer that crashes in a lane change lies between two lanes; if the nearest lane is the blocked
+one, the two lanes at distance 1 are the lane it came from and the lane beyond the proxy. So a crash into a
+wall on the **left** ended in the free lane beyond the wall, and the mirrored crash to the right ended in
+the lane the racer came from. No acceptance criterion was broken (the racer stood in a free lane and was not
+hit again), but the same crash to the left and to the right ended differently, and one of them on the far
+side of the proxy.
+
+New checks in `tests/movement/test_recovery.gd`, in the side cases of
+`test_ten_quiet_seconds_after_every_hazard_and_recovery` (a wall beside the racer, minor and major, to the
+left and to the right; the wall is reached after the share 0.66 of the lane change): the lane beyond the
+wall exists and is free, and the racer ends in the lane it came from.
+`tools/dev/run_tests -- --filter=tests/movement/test_recovery` on the code as session 5 left it, **exit 1**;
+output, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- lane at the end: the one that the racer came from, blocker beside the racer, major, to the left, at 60 ticks per second: expected <2> (int) but got <0> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- lateral at the end, blocker beside the racer, major, to the left, at 60 ticks per second: expected <0.0> (float) but got <-4.4> (float)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- lane at the end: the one that the racer came from, blocker beside the racer, major, to the left, at 120 ticks per second: expected <2> (int) but got <0> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- lateral at the end, blocker beside the racer, major, to the left, at 120 ticks per second: expected <0.0> (float) but got <-4.4> (float)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=1 skipped=0
+TESTS_DURATION run_msec=6840 since_engine_start_msec=7076
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=1
+```
+
+The fix, in `_free_lane` only: of two lanes at the same distance, the one on the side of the centre of its
+own lane on which the racer lies is tried first (`state.lateral > lane_center(own)`: the racer has not moved
+since the crash), and the left one if it lies in that centre. A head-on crash of a racer in the centre of
+its lane ends as before. The same command, **exit 0**:
+
+```
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=6155 since_engine_start_msec=6338
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/movement`, **exit 0**; every one of the 18 `TEST_SUITE` lines with
+`failed=0`; last lines, verbatim:
+
+```
+TESTS_DURATION run_msec=24523 since_engine_start_msec=24715
+TESTS_INFO passed=163 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=18 tests=163 failed=0
+```
+
+`tests/movement/test_hazard_run.gd` passed in that run with its `PINNED` values as they were: the pinned run
+on a course does not reach the changed rule (`docs/TESTING_GUIDE.md` section 9.3: such a rule needs a test
+of its own, which is the new check). Documents changed with the rule: `docs/ARCHITECTURE.md` section 4.14
+(the cell and the bullet "Safe placement"), `docs/TECHNICAL_PLAN.md` TD-031 item 4.
+
+### 6.3 The recovery suite bites: the three runs that section 5.3 lists as not tried
+
+Each change was one step in `scripts/movement/movement_integrator.gd`, marked `MUTATION` in a comment, run
+with `tools/dev/run_tests -- --filter=tests/movement/test_recovery`, and put back.
+
+**M3: the protection is one tick short** (`_params.protection_ticks - 1` in `_end_recovery`). **Exit 1.** The
+tool cut the output after 20,000 characters, so its last lines are not recorded; failing checks in every
+test that uses `check_recovery`. Lines of it, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_each_recovery_lasts_its_ticks_and_the_protection_follows -- tick in which the protection ends: the first from tick 126 on at whose end the racer overlaps no proxy, minor recovery, at 60 ticks per second: expected <[126]> (PackedInt32Array) but got <[125]> (PackedInt32Array)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_each_recovery_lasts_its_ticks_and_the_protection_follows -- states of the protection with another counter, minor recovery, at 60 ticks per second: expected <0> (int) but got <45> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_each_recovery_lasts_its_ticks_and_the_protection_follows -- tick in which the protection ends: the first from tick 400 on at whose end the racer overlaps no proxy, fall recovery, at 120 ticks per second: expected <[400]> (PackedInt32Array) but got <[399]> (PackedInt32Array)
+TEST_FAIL res://tests/movement/test_recovery.gd::test_the_protection_lasts_while_the_racer_overlaps_a_proxy -- states of the protection with another counter, long wall, at 60 ticks per second: expected <0> (int) but got <44> (int)
+```
+
+**M6: an anchor ahead of the place of the fall is allowed** (the condition `anchor.s > state.ground_lost_s`
+removed in `_fall`). **Exit 1**; 24 failing checks in two tests. Lines of the output and its end, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_the_anchor_of_a_fall_is_the_last_one_that_is_not_ahead -- anchor that the fall reports, several anchors, at 60 ticks per second: expected <2> (int) but got <5> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_the_anchor_of_a_fall_is_the_last_one_that_is_not_ahead -- place of the racer after the fall, several anchors, at 60 ticks per second: expected <4.1> (float) but got <32.1> (float)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_the_anchor_of_a_fall_is_the_last_one_that_is_not_ahead -- it is not ahead of the gap or of the place of the fall, several anchors, at 60 ticks per second
+TEST_FAIL res://tests/movement/test_recovery.gd::test_a_lane_change_into_a_gap_falls_and_the_anchor_is_behind_the_gap -- anchor of the fall, to the left, at 60 ticks per second: expected <0> (int) but got <1> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_lane_change_into_a_gap_falls_and_the_anchor_is_behind_the_gap -- place after the fall, to the left, at 60 ticks per second: expected <2.0> (float) but got <10.0> (float)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=2 skipped=0
+TESTS_DURATION run_msec=6163 since_engine_start_msec=6342
+TESTS_INFO passed=12 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=2
+```
+
+**M4: no spent proxy** (`MotionState.NO_PROXY` in place of `state.spent_proxy_id` in the two queries of
+`_advance`). **Exit 1**, but with one failing case only; the whole output, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- hits and falls in the run: each proxy at most once, gap, at 60 ticks per second: expected <1> (int) but got <4> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- hits and falls in the run: each proxy at most once, gap, at 120 ticks per second: expected <1> (int) but got <4> (int)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=1 skipped=0
+TESTS_DURATION run_msec=6191 since_engine_start_msec=6372
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=1
+```
+
+**This is a finding about the suite:** the rule of the spent proxy was needed by the gap of that one case
+and by no solid proxy. The blockers and trains of the suite move at the speed of a racer and over short
+ways: after the hit they never come over the racer again once its protection has ended, so the protection
+and the safe placement alone kept them from hitting twice. New cases, in
+`test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once`: a train as wide as the track
+that runs back and forth at 30 m/s over 30 m, minor and major, met head-on near the far end of its first
+way; the suite counts on its own that the train comes over the racer again after the protection has ended
+(`meetings_after`), and `check_recovery` demands one hit in the ten seconds. The same command with M4 still
+in, **exit 1**; output, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- hits and falls in the run: each proxy at most once, gap, at 60 ticks per second: expected <1> (int) but got <4> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_ten_quiet_seconds_after_every_hazard_and_recovery -- hits and falls in the run: each proxy at most once, gap, at 120 ticks per second: expected <1> (int) but got <4> (int)
+TEST_FAIL res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- hits and falls in the run: each proxy at most once, major train at 30.0 m/s, at 60 ticks per second: expected <1> (int) but got <3> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- hits and falls in the run: each proxy at most once, minor train at 30.0 m/s, at 60 ticks per second: expected <1> (int) but got <2> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- hits and falls in the run: each proxy at most once, major train at 30.0 m/s, at 120 ticks per second: expected <1> (int) but got <3> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- hits and falls in the run: each proxy at most once, minor train at 30.0 m/s, at 120 ticks per second: expected <1> (int) but got <2> (int)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=2 skipped=0
+TESTS_DURATION run_msec=6212 since_engine_start_msec=6390
+TESTS_INFO passed=12 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=2
+```
+
+M3, M6 and M4 were removed; a search for `MUTATION` under `scripts/` found nothing. The same command on the
+code of the task, **exit 0** (the new cases pass: one hit each, and the train comes over the unprotected
+racer again at least once):
+
+```
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=6239 since_engine_start_msec=6418
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=0
+```
+
+**Not tried:** a change of the turn back of a lane change after a stumble, or of the order of two proxies
+that are met at the same moment.
+
+### 6.4 Final verification
+
+Run after the last change of a script or a suite, and after the changes of `docs/ARCHITECTURE.md`,
+`docs/TECHNICAL_PLAN.md`, `docs/TESTING_GUIDE.md` and of the two bite phrases in the task log row of
+`docs/DEVELOPMENT_STATUS.md`.
+
+`tools/dev/import` **exit 0**; no `SCRIPT ERROR:` and no `Parse Error:` line. Output, verbatim (colour codes
+of the terminal and blanks at the ends of lines removed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (2 steps)
+[   0% ] update_scripts_classes | MovementIntegrator
+[  33% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+`tools/dev/run_tests` **exit 0**; no `SCRIPT ERROR:` and no `Parse Error:` line; 27.3 s (limit of the default
+run: 60 s). Output, verbatim:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=27299 since_engine_start_msec=27482
+TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=0
+```
+
+The counts are those of session 5 (46 suites, 417 tests): no test was added in session 6; two tests of
+`tests/movement/test_recovery.gd` got more cases.
+
+### 6.5 The same run again, after the last edit of a document
+
+After the run of 6.4 one phrase of the task log row in `docs/DEVELOPMENT_STATUS.md` was changed (it now
+cites the run of 6.4: 27.3 s, `run_msec=27299`), and this file and the handover were written. No script,
+suite or data file changed. `tools/dev/run_tests` again, **exit 0**; the 46 `TEST_SUITE` lines are the ones
+of 6.4, each with `failed=0`; last lines, verbatim:
+
+```
+TESTS_DURATION run_msec=26694 since_engine_start_msec=26877
+TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=0
+```
+
+A search for the word `MUTATION` under `scripts/`, `tests/` and `resources/` after it found nothing.
+`git status --short` after it lists, beside the files of the supervisor (`development/autonomy/HANDOVER.md`,
+`RUN_LOG.jsonl`, `tasks.json`), only files inside the write scope of the task: `docs/ARCHITECTURE.md`,
+`docs/DEVELOPMENT_STATUS.md`, `docs/KNOWN_ISSUES.md`, `docs/TECHNICAL_PLAN.md`, `docs/TESTING_GUIDE.md`,
+`resources/movement/movement_config.tres`, `resources/obstacles/`, files of `scripts/movement`,
+`tests/architecture`, `tests/data` and `tests/movement`, this evidence folder and the handover of the task.
+
+Session 6 ends here with status complete.

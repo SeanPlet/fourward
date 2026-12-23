@@ -1,20 +1,21 @@
 # Final mission report (STOPPED)
 
-Written: 2026-12-22 09:47:04 SAST
+Written: 2026-12-23 10:42:23 SAST
 Reason: explicit stop requested
 
 ```
-Fourward supervisor status @ 2026-12-22 09:47:04 SAST
-  mission: WAITING_USAGE  (usage limit: 00-technical-plan resumes 2026-12-23 09:05:00 SAST)
+Fourward supervisor status @ 2026-12-23 10:42:23 SAST
+  mission: WAITING_USAGE  (usage limit: 00-status-docs resumes 2026-12-23 10:45:00 SAST)
   arm: stopped; expiry 2027-01-03 23:59:00 SAST
-  supervisor process: running (pid 31584)
-  tasks: {"PASSED": 3, "PENDING": 26, "WAITING_USAGE": 1}
-  waiting: 00-technical-plan until 2026-12-23 09:05:00 SAST
-  last green commit: 3ab7e8a9708f docs(art): map approved references and add art asset plan
-  remote green: 3ab7e8a9708f at 2026-12-19 02:45:51 SAST; WIP: c5eaa82fe567 at 2026-12-19 03:06:20 SAST; backup lag 0.0 min
-  usage (observed 2026-12-19 03:06:16 SAST): five_hour 42.0% (resets 2026-12-19 07:30:00 SAST), seven_day 97.0% (resets 2026-12-23 09:00:00 SAST), seven_day_overage_included 46.0% (resets 2026-12-23 09:00:00 SAST); overage=rejected using=False
-  check godot_import: pass (exit 0, 3.3s) [00-visual-reference-map]
-  check godot_tests: pass (exit None, 0.0s) [00-visual-reference-map]
+  supervisor process: running (pid 26672)
+  tasks: {"PASSED": 14, "PENDING": 21, "WAITING_USAGE": 1}
+  waiting: 00-status-docs until 2026-12-23 10:45:00 SAST
+  last green commit: de0d621d53fd feat(benchmark): add Phase 00 baseline, scene budgets and export preset
+  remote green: de0d621d53fd at 2026-12-23 08:09:37 SAST; WIP: c5c6825180af at 2026-12-23 08:45:47 SAST; backup lag 0.0 min
+  usage (observed 2026-12-23 08:45:42 SAST): five_hour 100.0% (resets 2026-12-23 10:40:00 SAST), seven_day 38.0% (resets 2026-12-23 09:00:00 SAST), seven_day_overage_included 75.0% (resets 2026-12-23 09:00:00 SAST); overage=rejected using=False
+  usage waits: {'five_hour': '2026-12-23T08:45:00Z'}
+  check godot_import: pass (exit 0, 3.5s) [00-performance-baseline]
+  check godot_tests: pass (exit 0, 2.4s) [00-performance-baseline]
   phase 00: OPEN accepted -
 ```
 
@@ -45,12 +46,25 @@ Fourward supervisor status @ 2026-12-22 09:47:04 SAST
 - 00-visual-reference-map [PASSED] Map the approved references to screens and write the art asset plan | commit 3ab7e8a970 | The reference map and the art asset plan are finished and every acceptance criterion checks out. `tools/dev/import` and `tools/dev/run_tests` pass, and the design pack is unmodified.
 
 This session was
-- 00-technical-plan [WAITING_USAGE] Write the technical plan, architecture overview and roadmap | commit None | Session 1 stopped at the supervisor's 85 % context limit. Done: the complete textual pack, plan, audit, reference map, art plan and DECISIONS.md were read; docs/TECHNICAL_PLAN.md is written in full (r
-- 00-executable-baseline [PENDING] Create the test entry point and a minimal runnable main scene | commit None | 
-- 00-benchmark-harness [PENDING] Build the benchmark harness and layered greybox stress corridor | commit None | 
-- 00-renderer-selection [PENDING] Compare renderers on the stress corridor and record the renderer decision | commit None | 
-- 00-performance-baseline [PENDING] Measure the Phase 00 baseline and write performance budgets and the first report | commit None | 
-- 00-status-docs [PENDING] Finalise Phase 00 status, known issues and README for the gate | commit None | 
+- 00-technical-plan [PASSED] Write the technical plan, architecture overview and roadmap | commit 4738bc3bf2 | The three documents are finished and the closing work is done: `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md` and `docs/DEVELOPMENT_ROADMAP.md` exist, the task's row is in `docs/DEVELOPMENT_STATUS.m
+- 00-executable-baseline [PASSED] Create the test entry point and a minimal runnable main scene | commit 7438bb043c | Every acceptance criterion is met and was re-verified in session 4 on the unchanged tree. Session 3 had finished the work and returned partial only because of the supervisor's wrap-up message; session
+- 00-benchmark-harness [PASSED] Build the benchmark harness and layered greybox stress corridor | commit dc2d171be4 | The benchmark harness is finished: every deliverable and every listed evidence file exists, and the closing checks pass (import exit 0; run_tests exit 0 with 13 suites, 138 tests, 0 failures in 2.1 s)
+- 00-renderer-selection [PASSED] Compare renderers on the stress corridor and record the renderer decision | commit 6642d28b53 | Renderer decision of Phase 00 is recorded: the incumbent Forward+ on D3D12 stays, project.godot and tests/project/ are untouched. 48 valid runs (4 configurations x 3 conditions x 1 cold + 3 warm, 1920
+- 00-performance-baseline [PASSED] Measure the Phase 00 baseline and write performance budgets and the first report | commit de0d621d53 | Phase 00 baseline is measured and written up; all closing checks pass on the final tree.
+
+Sessions 2 to 5 produced the measurements and documents. Session 6 ran the outstanding closing checks, re-read
+- 00-status-docs [WAITING_USAGE] Finalise Phase 00 status, known issues and README for the gate | commit None | Session 2 stopped at the supervisor's 76 % context message. One of the three documents is done; two are untouched, so the task is not complete.
+
+Done in this session:
+- docs/KNOWN_ISSUES.md is consoli
+- REV-00-technical-plan [PASSED] Independent review of 00-technical-plan | commit None | 
+- 00-technical-plan-fix1-1 [PASSED] Repair review findings for 00-technical-plan (cycle 1) | commit None | Both review findings of REV-00-technical-plan are fixed, and session 3 confirmed the state with a full re-run of every check (no document was edited in session 3).
+
+ISS-1 (arch-module-phase-tables-dis
+- REV-00-executable-baseline [PASSED] Independent review of 00-executable-baseline | commit None | 
+- REV-00-benchmark-harness [PASSED] Independent review of 00-benchmark-harness | commit None | 
+- REV-00-renderer-selection [PASSED] Independent review of 00-renderer-selection | commit None | 
+- REV-00-performance-baseline [PASSED] Independent review of 00-performance-baseline | commit None | 
 
 ## Restore
 git clone --branch dev/fourward-autonomy https://github.com/SeanPlet/fourward.git

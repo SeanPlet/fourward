@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-23T06:09:36Z",
+  "written_at": "2026-12-23T09:01:38Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -109,21 +109,16 @@
       "id": "GATE-10",
       "status": "PENDING",
       "wait_until": null
-    },
-    {
-      "id": "00-status-docs",
-      "status": "PENDING",
-      "wait_until": null
     }
   ],
   "next_eligible": [
-    "00-status-docs"
+    "GATE-00"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "6642d28b538f9547ae8e7031bd4db47acf7cea5e",
+  "previous_green_commit": "de0d621d53fd4a4ba8b79689e0480fc1c15d7c43",
   "remote_verified": {
-    "green": "6642d28b538f9547ae8e7031bd4db47acf7cea5e",
-    "wip": "7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a"
+    "green": "082a925bc20f78bd0a5084aa3e6f809df1a718e1",
+    "wip": "17aeca216bbbd653e74d6e56ec366e4d7c6a6c82"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

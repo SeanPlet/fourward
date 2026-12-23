@@ -337,7 +337,7 @@
       "root": "PLAN-01",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -353,14 +353,66 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T09:56:18Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read docs/plans/PHASE_01.md and development/autonomy/handovers/PLAN-01.md only (do not re-read the pack in full). Look up KI-032 to KI-037 in docs/KNOWN_ISSUES.md to fix the scope of th"
+        },
+        {
+          "at": "2026-12-23T09:56:18Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
-      "lineage_started_at": "2026-12-23T09:41:51Z"
+      "changed_files": [
+        "development/autonomy/handovers/PLAN-01.md",
+        "docs/plans/PHASE_01.md"
+      ],
+      "lineage_started_at": "2026-12-23T09:41:51Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Stopped on the supervisor's context messages. The plan document is written; the proposed tasks have NOT been returned yet.\n\nDone in this session:\n- Wrote docs/plans/PHASE_01.md: gate criteria, Phase 00 hand-offs with an owning task each, binding conventions, definitions of \"clean finish\", \"responsive input\" and \"stable view\" fixed before any measurement, a 12-task decomposition with classes and prerequisites, ordering, evidence per gate criterion, risks, external items, out of scope.\n- Wrote the handover with the per-task scopes, evidence paths and acceptance points that the plan document does not spell out. It is current; nothing changed after it was written.\n\nNot done:\n- development/autonomy/evidence/PLAN-01/proposed_tasks.json does not exist, although the plan document names it as the place of the exact task fields.\n- No proposed_tasks returned.\n- tools/dev/import and tools/dev/run_tests were not run (this session changed no file that either reads).\n\nThe 12 planned tasks: sim-core-movement, collision-recovery, race-simulation, playable-race-loop, follow-camera, placeholder-racer-rig, hud-shell (the only visual task), input-latency-tick-rate, stress-corridor, renderer-repeat, performance-baseline (all Fable, major) and status-docs (class S, reviewed).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1; left to the next session and to the supervisor's own check."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1; left to the next session and to the supervisor's own check."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "docs/plans/PHASE_01.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+            "status": "pass",
+            "evidence": "docs/plans/PHASE_01.md sections 5 (decomposition), 6 (ordering), 7 (evidence per gate criterion G1 to G8 and EXT1), 8 (risks). It names proposed_tasks.json, which does not exist yet."
+          },
+          {
+            "criterion": "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope",
+            "status": "fail",
+            "evidence": "Not returned in this session. The 12 tasks are decided (plan section 5; handover table with scopes, evidence and acceptance points) but the full definitions are not written."
+          }
+        ],
+        "next_action": "Fresh session: read docs/plans/PHASE_01.md and development/autonomy/handovers/PLAN-01.md only (do not re-read the pack in full). Look up KI-032 to KI-037 in docs/KNOWN_ISSUES.md to fix the scope of the status-docs task. Write development/autonomy/evidence/PLAN-01/proposed_tasks.json with the 12 full task definitions from the handover table. Run tools/dev/import, then tools/dev/run_tests, and record both outputs in development/autonomy/evidence/PLAN-01/COMMANDS.md. Return status complete with the same 12 tasks as proposed_tasks.",
+        "commit_message": "docs(plan): draft phase 01 plan for runner fundamentals",
+        "evidence": [
+          "docs/plans/PHASE_01.md",
+          "development/autonomy/handovers/PLAN-01.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "id": "GATE-01",

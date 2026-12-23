@@ -16,6 +16,15 @@ Write `docs/plans/PHASE_01.md` and return `proposed_tasks` (12 tasks, dependency
   the place of the exact task fields, **does not exist yet**. No `proposed_tasks` were returned.
 - **Not run:** `tools/dev/import`, `tools/dev/run_tests` (session 1 changed no file that either reads).
 
+## Session 2 log (2026-12-23)
+
+- Verified on disk: `docs/plans/PHASE_01.md` complete (276 lines); evidence folder `PLAN-01` empty; `git status`
+  shows only the supervisor ledgers, this handover and the plan document as changed.
+- Re-read (cheap, needed for self-contained task texts): pack 01, 05, 08, 09, MASTER; ARCH sections 1 to 5;
+  `KNOWN_ISSUES.md` rows KI-032 to KI-041; `supervisor.py` `apply_plan` (rules below confirmed; evidence paths
+  are repo-relative and checked with `os.path.exists` unless they contain `*`).
+- In progress: writing `development/autonomy/evidence/PLAN-01/proposed_tasks.json` (steps 3 to 5 below).
+
 ## Next action (exact, for a fresh session)
 
 1. Read `docs/plans/PHASE_01.md` (sections 3, 4 and 5 are the source) and this handover. Do **not** re-read the

@@ -714,4 +714,378 @@ pixel 331,205 of the 1280x720 picture. It answers in the units of the stretched 
 The files `probe/forward_plus_d3d12.json` and `probe/forward_plus_d3d12.png` of this run are replaced by the
 next run of the same candidate; the complete output of this run is the block above.
 
+### 9.2 Forward+ on D3D12 (session 4, the script as it now stands)
+
+```
+$ tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_d3d12
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAPABILITY_PROBE_BEGIN name=forward_plus_d3d12 method=forward_plus driver=d3d12 display=Windows window=1280x720
+CAP calibration/four_markers verdict=works markers_found=4 markers=4 centre_lum=0.000 beside_marker_lum=0.000 image=1280x720 window=1280x720 visible_rect=1920x1080 marker0_pixel=331,205 marker0_unproject_position=496.8,308.4 messages=0 tile=0
+CAP anti_aliasing/control_off verdict=works blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/false messages=0 tile=1
+CAP anti_aliasing/msaa_2x verdict=works blended_pixels=744 grey_levels=1 read_back_msaa_ssaa_taa=1/0/false messages=0 tile=2
+CAP anti_aliasing/msaa_4x verdict=works blended_pixels=1224 grey_levels=3 read_back_msaa_ssaa_taa=2/0/false messages=0 tile=3
+CAP anti_aliasing/msaa_8x verdict=works blended_pixels=1369 grey_levels=7 read_back_msaa_ssaa_taa=3/0/false messages=0 tile=4
+CAP anti_aliasing/fxaa verdict=works blended_pixels=1926 grey_levels=9 read_back_msaa_ssaa_taa=0/1/false messages=0 tile=5
+CAP anti_aliasing/smaa verdict=works blended_pixels=1152 grey_levels=7 read_back_msaa_ssaa_taa=0/2/false messages=0 tile=6
+CAP anti_aliasing/taa verdict=works blended_pixels=1273 grey_levels=12 read_back_msaa_ssaa_taa=0/0/true messages=0 tile=7
+CAP directional_shadow/control_shadow_off verdict=works open_ground_lum=1.000 ground_under_plate_lum=1.000 messages=0 tile=8
+CAP directional_shadow/orthogonal verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=9
+CAP directional_shadow/two_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=10
+CAP directional_shadow/four_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=11
+CAP glow/control_glow_off verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=12
+CAP glow/default_settings verdict=works halo_lum_beside_energy_4=0.468 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=13
+CAP glow/intensity_1.0 verdict=works halo_lum_beside_energy_4=0.810 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=1.00/1.00 messages=0 tile=14
+CAP glow/hdr_threshold_3.0 verdict=works halo_lum_beside_energy_4=0.265 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/3.00 messages=0 tile=15
+CAP glow/hdr_threshold_6.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/6.00 messages=0 tile=16
+CAP multimesh/100_instances_with_colours verdict=works instances_with_their_colour=100 instances=100 dark_gaps_between_instances=90 gaps=90 draw_calls_in_frame=1 objects_in_frame=1 messages=0 tile=17
+CAP visibility_range/control_no_range verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1111 expected=1111 messages=0 tile=18
+CAP visibility_range/begin_and_end verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1001 expected=1001 messages=0 tile=19
+CAP visibility_range/fade_self verdict=works box_lum_by_camera_distance=5m:1.00,7m:0.95,9m:0.75,10m:0.57,11m:0.31,13m:0.00 distances_with_a_partly_transparent_box=3 messages=0 tile=20
+CAP visibility_range/visibility_parent verdict=works parent_child_visible_at_10m=01 parent_child_visible_at_20m=10 expected=01 then 10 messages=0 tile=21
+CAP mesh_lod/lod_of_2_triangles_for_2048 verdict=works primitives_with_lod_near=2048 primitives_with_lod_far=2 primitives_without_lod_near=2048 primitives_without_lod_far=2048 plane_visible_in_all_four=true messages=0 tile=22
+CAP occlusion_culling/60_boxes_behind_a_box_occluder verdict=works objects_in_frame_without=61 objects_in_frame_with=1 read_back_use_occlusion_culling=true messages=0 tile=23
+CAP lightmap_display/control_without_lightmap verdict=works left_rgb=0.00,0.00,0.00 right_rgb=0.00,0.00,0.00 messages=0 tile=24
+CAP lightmap_display/hand_made_lightmap_data verdict=works left_rgb=1.00,0.00,0.00 right_rgb=0.00,1.00,0.00 texture_create_error=0 messages=0 tile=25
+CAP custom_shader/banded_light_function verdict=works distinct_values_on_banded_sphere=4 distinct_values_on_standard_sphere=125 banded_bright_side_lum=1.000 banded_dark_side_lum=0.000 messages=0 tile=26
+CAP emissive_sign/emission_texture_without_light verdict=works left_rgb=1.00,0.00,1.00 right_rgb=0.00,1.00,1.00 unlit_neighbour_lum=0.000 messages=0 tile=27
+CAP particles/gpu_particles_3d verdict=works bright_pixels_in_emitter_box=7048 bright_pixels_between_emitters=0 messages=0 tile=28
+CAP particles/cpu_particles_3d verdict=works bright_pixels_in_emitter_box=6941 bright_pixels_between_emitters=0 messages=0 tile=29
+CAP resolution_scaling/control_scale_1.0 verdict=works blended_pixels=0 messages=0 tile=30
+CAP resolution_scaling/bilinear_0.5 verdict=works pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=-1 blended_pixels=3616 image=1280x720 read_back_mode_scale=0/0.50 messages=0 tile=31
+CAP resolution_scaling/bilinear_2.0 verdict=works pixels_changed_against_scale_1.0=972 pixels_different_from_bilinear_0.5=-1 blended_pixels=972 image=1280x720 read_back_mode_scale=0/2.00 messages=0 tile=32
+CAP resolution_scaling/fsr1_0.5 verdict=works pixels_changed_against_scale_1.0=2936 pixels_different_from_bilinear_0.5=2372 blended_pixels=2932 image=1280x720 read_back_mode_scale=1/0.50 messages=0 tile=33
+CAP resolution_scaling/fsr2_0.5 verdict=works pixels_changed_against_scale_1.0=2670 pixels_different_from_bilinear_0.5=2643 blended_pixels=3057 image=1280x720 read_back_mode_scale=2/0.50 messages=0 tile=34
+CAP resolution_scaling/nearest_0.5 verdict=works pixels_changed_against_scale_1.0=740 pixels_different_from_bilinear_0.5=3168 blended_pixels=0 image=1280x720 read_back_mode_scale=5/0.50 messages=0 tile=35
+CAP ssao_informational/control_ssao_off verdict=works darkest_floor_at_box_lum=0.796 open_floor_lum=0.796 messages=0 tile=36
+CAP ssao_informational/ssao_on verdict=works darkest_floor_at_box_lum=0.776 open_floor_lum=0.796 messages=0 tile=37
+CAP depth_fog_informational/control_fog_off verdict=works emitter_rgb=1.00,1.00,1.00 messages=0 tile=38
+CAP depth_fog_informational/fog_on verdict=works emitter_rgb=1.00,0.51,0.51 messages=0 tile=39
+CAP_BAKE verdict=unverified lightmap_gi_has_method_bake=false lightmap_gi_methods_with_bake_in_the_name=set_bake_quality,get_bake_quality lightmapper_rd_class_exists=true lightmapper_rd_can_instantiate=true lightmapper_rd_has_method_bake=false editor_hint=false
+CAPABILITY_PROBE_END name=forward_plus_d3d12 records=40 works=40 no_effect=0 inconclusive=0 records_with_engine_messages=0 tiles=40 calibrated=true sheet=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_d3d12.png json=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_d3d12.json
+```
+
+Exit status 0. The edited script ran at its first attempt: no `SCRIPT ERROR`, `ERROR` or `WARNING` line.
+Against section 9.1 only the two edited judgements and the particle counts differ: `custom_shader` now reports
+4 distinct values on the banded sphere and 125 on the standard one; `ssao_on` is `works` (darkest floor pixel
+0.776 against 0.796 in the control); the bright-pixel counts of the two particle tests are 7048 and 6941
+(7113 and 7074 in section 9.1: particles are not the same from run to run). `probe/forward_plus_d3d12.json`
+and `.png` are now those of this run.
+
+### 9.3 Mobile on D3D12
+
+```
+$ tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --rendering-method mobile --resolution 1280x720 -- --name=mobile_d3d12
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAPABILITY_PROBE_BEGIN name=mobile_d3d12 method=mobile driver=d3d12 display=Windows window=1280x720
+CAP calibration/four_markers verdict=works markers_found=4 markers=4 centre_lum=0.000 beside_marker_lum=0.000 image=1280x720 window=1280x720 visible_rect=1920x1080 marker0_pixel=331,205 marker0_unproject_position=496.8,308.4 messages=0 tile=0
+CAP anti_aliasing/control_off verdict=works blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/false messages=0 tile=1
+CAP anti_aliasing/msaa_2x verdict=works blended_pixels=744 grey_levels=1 read_back_msaa_ssaa_taa=1/0/false messages=0 tile=2
+CAP anti_aliasing/msaa_4x verdict=works blended_pixels=1224 grey_levels=3 read_back_msaa_ssaa_taa=2/0/false messages=0 tile=3
+CAP anti_aliasing/msaa_8x verdict=works blended_pixels=1369 grey_levels=7 read_back_msaa_ssaa_taa=3/0/false messages=0 tile=4
+CAP anti_aliasing/fxaa verdict=works blended_pixels=1926 grey_levels=9 read_back_msaa_ssaa_taa=0/1/false messages=0 tile=5
+CAP anti_aliasing/smaa verdict=works blended_pixels=1152 grey_levels=7 read_back_msaa_ssaa_taa=0/2/false messages=0 tile=6
+WARNING: TAA is only available when using the Forward+ renderer.
+   at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+   GDScript backtrace (most recent call first):
+       [0] _test_anti_aliasing (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:444)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP anti_aliasing/taa verdict=no_effect blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/true messages=1 tile=7
+CAP_MESSAGE anti_aliasing/taa warning: TAA is only available when using the Forward+ renderer. (viewport_set_use_taa, servers/rendering/renderer_viewport.cpp:1478)
+CAP directional_shadow/control_shadow_off verdict=works open_ground_lum=1.000 ground_under_plate_lum=1.000 messages=0 tile=8
+CAP directional_shadow/orthogonal verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=9
+CAP directional_shadow/two_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=10
+CAP directional_shadow/four_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=11
+CAP glow/control_glow_off verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=12
+CAP glow/default_settings verdict=works halo_lum_beside_energy_4=0.170 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=13
+CAP glow/intensity_1.0 verdict=works halo_lum_beside_energy_4=0.316 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=1.00/1.00 messages=0 tile=14
+CAP glow/hdr_threshold_3.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/3.00 messages=0 tile=15
+CAP glow/hdr_threshold_6.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/6.00 messages=0 tile=16
+CAP multimesh/100_instances_with_colours verdict=works instances_with_their_colour=100 instances=100 dark_gaps_between_instances=90 gaps=90 draw_calls_in_frame=1 objects_in_frame=1 messages=0 tile=17
+CAP visibility_range/control_no_range verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1111 expected=1111 messages=0 tile=18
+CAP visibility_range/begin_and_end verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1001 expected=1001 messages=0 tile=19
+CAP visibility_range/fade_self verdict=no_effect box_lum_by_camera_distance=5m:1.00,7m:1.00,9m:1.00,10m:1.00,11m:1.00,13m:0.00 distances_with_a_partly_transparent_box=0 messages=0 tile=20
+CAP visibility_range/visibility_parent verdict=works parent_child_visible_at_10m=01 parent_child_visible_at_20m=10 expected=01 then 10 messages=0 tile=21
+CAP mesh_lod/lod_of_2_triangles_for_2048 verdict=works primitives_with_lod_near=2048 primitives_with_lod_far=2 primitives_without_lod_near=2048 primitives_without_lod_far=2048 plane_visible_in_all_four=true messages=0 tile=22
+CAP occlusion_culling/60_boxes_behind_a_box_occluder verdict=works objects_in_frame_without=61 objects_in_frame_with=1 read_back_use_occlusion_culling=true messages=0 tile=23
+CAP lightmap_display/control_without_lightmap verdict=works left_rgb=0.00,0.00,0.00 right_rgb=0.00,0.00,0.00 messages=0 tile=24
+CAP lightmap_display/hand_made_lightmap_data verdict=works left_rgb=1.00,0.00,0.00 right_rgb=0.00,1.00,0.00 texture_create_error=0 messages=0 tile=25
+CAP custom_shader/banded_light_function verdict=works distinct_values_on_banded_sphere=4 distinct_values_on_standard_sphere=123 banded_bright_side_lum=1.000 banded_dark_side_lum=0.000 messages=0 tile=26
+CAP emissive_sign/emission_texture_without_light verdict=works left_rgb=1.00,0.00,1.00 right_rgb=0.00,1.00,1.00 unlit_neighbour_lum=0.000 messages=0 tile=27
+CAP particles/gpu_particles_3d verdict=works bright_pixels_in_emitter_box=6817 bright_pixels_between_emitters=0 messages=0 tile=28
+CAP particles/cpu_particles_3d verdict=works bright_pixels_in_emitter_box=6881 bright_pixels_between_emitters=0 messages=0 tile=29
+CAP resolution_scaling/control_scale_1.0 verdict=works blended_pixels=0 messages=0 tile=30
+CAP resolution_scaling/bilinear_0.5 verdict=works pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=-1 blended_pixels=3616 image=1280x720 read_back_mode_scale=0/0.50 messages=0 tile=31
+CAP resolution_scaling/bilinear_2.0 verdict=works pixels_changed_against_scale_1.0=972 pixels_different_from_bilinear_0.5=-1 blended_pixels=972 image=1280x720 read_back_mode_scale=0/2.00 messages=0 tile=32
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+   at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1056)
+   GDScript backtrace (most recent call first):
+       [0] _test_resolution_scaling (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:1006)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP resolution_scaling/fsr1_0.5 verdict=no_effect pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=0 blended_pixels=3616 image=1280x720 read_back_mode_scale=1/0.50 messages=1 tile=33
+CAP_MESSAGE resolution_scaling/fsr1_0.5 warning: FSR1 3D scaling is only available when using the Forward+ renderer. (viewport_set_scaling_3d_mode, servers/rendering/renderer_viewport.cpp:1056)
+WARNING: FSR2 3D scaling is only available when using the Forward+ renderer.
+   at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1060)
+   GDScript backtrace (most recent call first):
+       [0] _test_resolution_scaling (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:1006)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP resolution_scaling/fsr2_0.5 verdict=no_effect pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=0 blended_pixels=3616 image=1280x720 read_back_mode_scale=2/0.50 messages=1 tile=34
+CAP_MESSAGE resolution_scaling/fsr2_0.5 warning: FSR2 3D scaling is only available when using the Forward+ renderer. (viewport_set_scaling_3d_mode, servers/rendering/renderer_viewport.cpp:1060)
+CAP resolution_scaling/nearest_0.5 verdict=works pixels_changed_against_scale_1.0=740 pixels_different_from_bilinear_0.5=3168 blended_pixels=0 image=1280x720 read_back_mode_scale=5/0.50 messages=0 tile=35
+CAP ssao_informational/control_ssao_off verdict=works darkest_floor_at_box_lum=0.796 open_floor_lum=0.796 messages=0 tile=36
+WARNING: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers.
+   at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:700)
+   GDScript backtrace (most recent call first):
+       [0] _test_ssao (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:1046)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP ssao_informational/ssao_on verdict=no_effect darkest_floor_at_box_lum=0.796 open_floor_lum=0.796 messages=1 tile=37
+CAP_MESSAGE ssao_informational/ssao_on warning: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers. (environment_set_ssao, servers/rendering/storage/environment_storage.cpp:700)
+CAP depth_fog_informational/control_fog_off verdict=works emitter_rgb=1.00,1.00,1.00 messages=0 tile=38
+CAP depth_fog_informational/fog_on verdict=works emitter_rgb=1.00,0.51,0.51 messages=0 tile=39
+CAP_BAKE verdict=unverified lightmap_gi_has_method_bake=false lightmap_gi_methods_with_bake_in_the_name=set_bake_quality,get_bake_quality lightmapper_rd_class_exists=true lightmapper_rd_can_instantiate=true lightmapper_rd_has_method_bake=false editor_hint=false
+CAPABILITY_PROBE_END name=mobile_d3d12 records=40 works=35 no_effect=5 inconclusive=0 records_with_engine_messages=4 tiles=40 calibrated=true sheet=res://development/autonomy/evidence/00-renderer-selection/probe/mobile_d3d12.png json=res://development/autonomy/evidence/00-renderer-selection/probe/mobile_d3d12.json
+```
+
+Exit status 0. Five results are `no_effect`; four of them carry an engine warning that names the reason:
+TAA, FSR 1, FSR 2 and SSAO are refused by the engine on this rendering method (the values read back still
+show the request: `read_back_msaa_ssaa_taa=0/0/true`, `read_back_mode_scale=1/0.50` and `2/0.50`; FSR 1 and
+FSR 2 at 0.5 give a picture with 0 pixels different from bilinear at 0.5). The fifth, `visibility_range/fade_self`,
+has no engine message: the box is fully opaque at 5, 7, 9, 10 and 11 m and gone at 13 m, so the range hides
+it, and the fade between does not happen.
+
+### 9.4 Forward+ on Vulkan
+
+```
+$ tools/dev/godot --rendering-driver vulkan -s res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_vulkan
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAPABILITY_PROBE_BEGIN name=forward_plus_vulkan method=forward_plus driver=vulkan display=Windows window=1280x720
+CAP calibration/four_markers verdict=works markers_found=4 markers=4 centre_lum=0.000 beside_marker_lum=0.000 image=1280x720 window=1280x720 visible_rect=1920x1080 marker0_pixel=331,205 marker0_unproject_position=496.8,308.4 messages=0 tile=0
+CAP anti_aliasing/control_off verdict=works blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/false messages=0 tile=1
+CAP anti_aliasing/msaa_2x verdict=works blended_pixels=744 grey_levels=1 read_back_msaa_ssaa_taa=1/0/false messages=0 tile=2
+CAP anti_aliasing/msaa_4x verdict=works blended_pixels=1224 grey_levels=3 read_back_msaa_ssaa_taa=2/0/false messages=0 tile=3
+CAP anti_aliasing/msaa_8x verdict=works blended_pixels=1369 grey_levels=7 read_back_msaa_ssaa_taa=3/0/false messages=0 tile=4
+CAP anti_aliasing/fxaa verdict=works blended_pixels=1926 grey_levels=9 read_back_msaa_ssaa_taa=0/1/false messages=0 tile=5
+CAP anti_aliasing/smaa verdict=works blended_pixels=1152 grey_levels=7 read_back_msaa_ssaa_taa=0/2/false messages=0 tile=6
+CAP anti_aliasing/taa verdict=works blended_pixels=1273 grey_levels=12 read_back_msaa_ssaa_taa=0/0/true messages=0 tile=7
+CAP directional_shadow/control_shadow_off verdict=works open_ground_lum=1.000 ground_under_plate_lum=1.000 messages=0 tile=8
+CAP directional_shadow/orthogonal verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=9
+CAP directional_shadow/two_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=10
+CAP directional_shadow/four_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=11
+CAP glow/control_glow_off verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=12
+CAP glow/default_settings verdict=works halo_lum_beside_energy_4=0.468 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=13
+CAP glow/intensity_1.0 verdict=works halo_lum_beside_energy_4=0.810 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=1.00/1.00 messages=0 tile=14
+CAP glow/hdr_threshold_3.0 verdict=works halo_lum_beside_energy_4=0.265 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/3.00 messages=0 tile=15
+CAP glow/hdr_threshold_6.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/6.00 messages=0 tile=16
+CAP multimesh/100_instances_with_colours verdict=works instances_with_their_colour=100 instances=100 dark_gaps_between_instances=90 gaps=90 draw_calls_in_frame=1 objects_in_frame=1 messages=0 tile=17
+CAP visibility_range/control_no_range verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1111 expected=1111 messages=0 tile=18
+CAP visibility_range/begin_and_end verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1001 expected=1001 messages=0 tile=19
+CAP visibility_range/fade_self verdict=works box_lum_by_camera_distance=5m:1.00,7m:0.95,9m:0.75,10m:0.57,11m:0.31,13m:0.00 distances_with_a_partly_transparent_box=3 messages=0 tile=20
+CAP visibility_range/visibility_parent verdict=works parent_child_visible_at_10m=01 parent_child_visible_at_20m=10 expected=01 then 10 messages=0 tile=21
+CAP mesh_lod/lod_of_2_triangles_for_2048 verdict=works primitives_with_lod_near=2048 primitives_with_lod_far=2 primitives_without_lod_near=2048 primitives_without_lod_far=2048 plane_visible_in_all_four=true messages=0 tile=22
+CAP occlusion_culling/60_boxes_behind_a_box_occluder verdict=works objects_in_frame_without=61 objects_in_frame_with=1 read_back_use_occlusion_culling=true messages=0 tile=23
+CAP lightmap_display/control_without_lightmap verdict=works left_rgb=0.00,0.00,0.00 right_rgb=0.00,0.00,0.00 messages=0 tile=24
+CAP lightmap_display/hand_made_lightmap_data verdict=works left_rgb=1.00,0.00,0.00 right_rgb=0.00,1.00,0.00 texture_create_error=0 messages=0 tile=25
+CAP custom_shader/banded_light_function verdict=works distinct_values_on_banded_sphere=4 distinct_values_on_standard_sphere=125 banded_bright_side_lum=1.000 banded_dark_side_lum=0.000 messages=0 tile=26
+CAP emissive_sign/emission_texture_without_light verdict=works left_rgb=1.00,0.00,1.00 right_rgb=0.00,1.00,1.00 unlit_neighbour_lum=0.000 messages=0 tile=27
+CAP particles/gpu_particles_3d verdict=works bright_pixels_in_emitter_box=7123 bright_pixels_between_emitters=0 messages=0 tile=28
+CAP particles/cpu_particles_3d verdict=works bright_pixels_in_emitter_box=6787 bright_pixels_between_emitters=0 messages=0 tile=29
+CAP resolution_scaling/control_scale_1.0 verdict=works blended_pixels=0 messages=0 tile=30
+CAP resolution_scaling/bilinear_0.5 verdict=works pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=-1 blended_pixels=3616 image=1280x720 read_back_mode_scale=0/0.50 messages=0 tile=31
+CAP resolution_scaling/bilinear_2.0 verdict=works pixels_changed_against_scale_1.0=972 pixels_different_from_bilinear_0.5=-1 blended_pixels=972 image=1280x720 read_back_mode_scale=0/2.00 messages=0 tile=32
+CAP resolution_scaling/fsr1_0.5 verdict=works pixels_changed_against_scale_1.0=2936 pixels_different_from_bilinear_0.5=2372 blended_pixels=2932 image=1280x720 read_back_mode_scale=1/0.50 messages=0 tile=33
+CAP resolution_scaling/fsr2_0.5 verdict=works pixels_changed_against_scale_1.0=2670 pixels_different_from_bilinear_0.5=2643 blended_pixels=3057 image=1280x720 read_back_mode_scale=2/0.50 messages=0 tile=34
+CAP resolution_scaling/nearest_0.5 verdict=works pixels_changed_against_scale_1.0=740 pixels_different_from_bilinear_0.5=3168 blended_pixels=0 image=1280x720 read_back_mode_scale=5/0.50 messages=0 tile=35
+CAP ssao_informational/control_ssao_off verdict=works darkest_floor_at_box_lum=0.796 open_floor_lum=0.796 messages=0 tile=36
+CAP ssao_informational/ssao_on verdict=works darkest_floor_at_box_lum=0.776 open_floor_lum=0.796 messages=0 tile=37
+CAP depth_fog_informational/control_fog_off verdict=works emitter_rgb=1.00,1.00,1.00 messages=0 tile=38
+CAP depth_fog_informational/fog_on verdict=works emitter_rgb=1.00,0.51,0.51 messages=0 tile=39
+CAP_BAKE verdict=unverified lightmap_gi_has_method_bake=false lightmap_gi_methods_with_bake_in_the_name=set_bake_quality,get_bake_quality lightmapper_rd_class_exists=true lightmapper_rd_can_instantiate=true lightmapper_rd_has_method_bake=false editor_hint=false
+CAPABILITY_PROBE_END name=forward_plus_vulkan records=40 works=40 no_effect=0 inconclusive=0 records_with_engine_messages=0 tiles=40 calibrated=true sheet=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_vulkan.png json=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_vulkan.json
+```
+
+Exit status 0. Every `CAP` line equals that of Forward+ on D3D12 (section 9.2) except the bright-pixel counts of
+the two particle tests (7123 and 6787). This run also shows that a script can read the root viewport back and
+save a PNG with `tools/dev/godot --rendering-driver vulkan`, without `tools/dev/capture` (TD-017 item 9).
+
+### 9.5 Compatibility on OpenGL
+
+```
+$ tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility -s res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=compatibility_opengl
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.47 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAPABILITY_PROBE_BEGIN name=compatibility_opengl method=gl_compatibility driver=opengl3 display=Windows window=1280x720
+CAP calibration/four_markers verdict=works markers_found=4 markers=4 centre_lum=0.000 beside_marker_lum=0.000 image=1280x720 window=1280x720 visible_rect=1920x1080 marker0_pixel=331,205 marker0_unproject_position=496.8,308.4 messages=0 tile=0
+CAP anti_aliasing/control_off verdict=works blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/false messages=0 tile=1
+CAP anti_aliasing/msaa_2x verdict=works blended_pixels=744 grey_levels=1 read_back_msaa_ssaa_taa=1/0/false messages=0 tile=2
+CAP anti_aliasing/msaa_4x verdict=works blended_pixels=1224 grey_levels=3 read_back_msaa_ssaa_taa=2/0/false messages=0 tile=3
+CAP anti_aliasing/msaa_8x verdict=works blended_pixels=1369 grey_levels=7 read_back_msaa_ssaa_taa=3/0/false messages=0 tile=4
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+   at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1463)
+   GDScript backtrace (most recent call first):
+       [0] _test_anti_aliasing (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:443)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP anti_aliasing/fxaa verdict=no_effect blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/1/false messages=1 tile=5
+CAP_MESSAGE anti_aliasing/fxaa warning: Screen-space AA is only available when using the Forward+ or Mobile renderer. (viewport_set_screen_space_aa, servers/rendering/renderer_viewport.cpp:1463)
+CAP anti_aliasing/smaa verdict=no_effect blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/2/false messages=0 tile=6
+WARNING: TAA is only available when using the Forward+ renderer.
+   at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+   GDScript backtrace (most recent call first):
+       [0] _test_anti_aliasing (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:444)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP anti_aliasing/taa verdict=no_effect blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/true messages=1 tile=7
+CAP_MESSAGE anti_aliasing/taa warning: TAA is only available when using the Forward+ renderer. (viewport_set_use_taa, servers/rendering/renderer_viewport.cpp:1478)
+CAP directional_shadow/control_shadow_off verdict=works open_ground_lum=1.000 ground_under_plate_lum=1.000 messages=0 tile=8
+CAP directional_shadow/orthogonal verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=9
+CAP directional_shadow/two_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=10
+CAP directional_shadow/four_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=11
+CAP glow/control_glow_off verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.502 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=12
+CAP glow/default_settings verdict=works halo_lum_beside_energy_4=0.201 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.502 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=13
+CAP glow/intensity_1.0 verdict=works halo_lum_beside_energy_4=0.685 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.502 top_centre_lum=0.000 read_back_intensity_threshold=1.00/1.00 messages=0 tile=14
+CAP glow/hdr_threshold_3.0 verdict=works halo_lum_beside_energy_4=0.069 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.502 top_centre_lum=0.000 read_back_intensity_threshold=0.30/3.00 messages=0 tile=15
+CAP glow/hdr_threshold_6.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.502 top_centre_lum=0.000 read_back_intensity_threshold=0.30/6.00 messages=0 tile=16
+CAP multimesh/100_instances_with_colours verdict=works instances_with_their_colour=100 instances=100 dark_gaps_between_instances=90 gaps=90 draw_calls_in_frame=1 objects_in_frame=1 messages=0 tile=17
+CAP visibility_range/control_no_range verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1111 expected=1111 messages=0 tile=18
+CAP visibility_range/begin_and_end verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1001 expected=1001 messages=0 tile=19
+CAP visibility_range/fade_self verdict=no_effect box_lum_by_camera_distance=5m:1.00,7m:1.00,9m:1.00,10m:1.00,11m:1.00,13m:0.00 distances_with_a_partly_transparent_box=0 messages=0 tile=20
+CAP visibility_range/visibility_parent verdict=works parent_child_visible_at_10m=01 parent_child_visible_at_20m=10 expected=01 then 10 messages=0 tile=21
+CAP mesh_lod/lod_of_2_triangles_for_2048 verdict=works primitives_with_lod_near=2048 primitives_with_lod_far=2 primitives_without_lod_near=2048 primitives_without_lod_far=2048 plane_visible_in_all_four=true messages=0 tile=22
+CAP occlusion_culling/60_boxes_behind_a_box_occluder verdict=works objects_in_frame_without=61 objects_in_frame_with=1 read_back_use_occlusion_culling=true messages=0 tile=23
+CAP lightmap_display/control_without_lightmap verdict=works left_rgb=0.00,0.00,0.00 right_rgb=0.00,0.00,0.00 messages=0 tile=24
+ERROR: Parameter "texture" is null.
+   at: texture_get_size (drivers/gles3/storage/texture_storage.cpp:2285)
+   GDScript backtrace (most recent call first):
+       [0] _test_lightmap_display (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:824)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+ERROR: Parameter "texture" is null.
+   at: texture_get_texid (drivers/gles3/storage/texture_storage.cpp:2277)
+   GDScript backtrace (most recent call first):
+       [0] _test_lightmap_display (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:824)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP lightmap_display/hand_made_lightmap_data verdict=works left_rgb=1.00,0.00,0.00 right_rgb=0.00,1.00,0.00 texture_create_error=0 messages=2 tile=25
+CAP_MESSAGE lightmap_display/hand_made_lightmap_data error: Parameter "texture" is null. (texture_get_size, drivers/gles3/storage/texture_storage.cpp:2285)
+CAP_MESSAGE lightmap_display/hand_made_lightmap_data error: Parameter "texture" is null. (texture_get_texid, drivers/gles3/storage/texture_storage.cpp:2277)
+CAP custom_shader/banded_light_function verdict=works distinct_values_on_banded_sphere=4 distinct_values_on_standard_sphere=126 banded_bright_side_lum=1.000 banded_dark_side_lum=0.000 messages=0 tile=26
+CAP emissive_sign/emission_texture_without_light verdict=works left_rgb=1.00,0.00,1.00 right_rgb=0.00,1.00,1.00 unlit_neighbour_lum=0.000 messages=0 tile=27
+CAP particles/gpu_particles_3d verdict=works bright_pixels_in_emitter_box=7151 bright_pixels_between_emitters=0 messages=0 tile=28
+CAP particles/cpu_particles_3d verdict=works bright_pixels_in_emitter_box=7065 bright_pixels_between_emitters=0 messages=0 tile=29
+CAP resolution_scaling/control_scale_1.0 verdict=works blended_pixels=0 messages=0 tile=30
+CAP resolution_scaling/bilinear_0.5 verdict=works pixels_changed_against_scale_1.0=3388 pixels_different_from_bilinear_0.5=-1 blended_pixels=3612 image=1280x720 read_back_mode_scale=0/0.50 messages=0 tile=31
+CAP resolution_scaling/bilinear_2.0 verdict=works pixels_changed_against_scale_1.0=972 pixels_different_from_bilinear_0.5=-1 blended_pixels=972 image=1280x720 read_back_mode_scale=0/2.00 messages=0 tile=32
+WARNING: FSR1 3D scaling is only available when using the Forward+ renderer.
+   at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1056)
+   GDScript backtrace (most recent call first):
+       [0] _test_resolution_scaling (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:1006)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP resolution_scaling/fsr1_0.5 verdict=no_effect pixels_changed_against_scale_1.0=3388 pixels_different_from_bilinear_0.5=0 blended_pixels=3612 image=1280x720 read_back_mode_scale=1/0.50 messages=1 tile=33
+CAP_MESSAGE resolution_scaling/fsr1_0.5 warning: FSR1 3D scaling is only available when using the Forward+ renderer. (viewport_set_scaling_3d_mode, servers/rendering/renderer_viewport.cpp:1056)
+WARNING: FSR2 3D scaling is only available when using the Forward+ renderer.
+   at: viewport_set_scaling_3d_mode (servers/rendering/renderer_viewport.cpp:1060)
+   GDScript backtrace (most recent call first):
+       [0] _test_resolution_scaling (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:1006)
+       [1] _reset (res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd:168)
+CAP resolution_scaling/fsr2_0.5 verdict=no_effect pixels_changed_against_scale_1.0=3388 pixels_different_from_bilinear_0.5=0 blended_pixels=3612 image=1280x720 read_back_mode_scale=2/0.50 messages=1 tile=34
+CAP_MESSAGE resolution_scaling/fsr2_0.5 warning: FSR2 3D scaling is only available when using the Forward+ renderer. (viewport_set_scaling_3d_mode, servers/rendering/renderer_viewport.cpp:1060)
+CAP resolution_scaling/nearest_0.5 verdict=works pixels_changed_against_scale_1.0=740 pixels_different_from_bilinear_0.5=3388 blended_pixels=0 image=1280x720 read_back_mode_scale=5/0.50 messages=0 tile=35
+CAP ssao_informational/control_ssao_off verdict=works darkest_floor_at_box_lum=0.800 open_floor_lum=0.800 messages=0 tile=36
+CAP ssao_informational/ssao_on verdict=no_effect darkest_floor_at_box_lum=0.792 open_floor_lum=0.796 messages=0 tile=37
+CAP depth_fog_informational/control_fog_off verdict=works emitter_rgb=1.00,1.00,1.00 messages=0 tile=38
+CAP depth_fog_informational/fog_on verdict=works emitter_rgb=1.00,0.51,0.51 messages=0 tile=39
+CAP_BAKE verdict=unverified lightmap_gi_has_method_bake=false lightmap_gi_methods_with_bake_in_the_name=set_bake_quality,get_bake_quality lightmapper_rd_class_exists=true lightmapper_rd_can_instantiate=true lightmapper_rd_has_method_bake=false editor_hint=false
+CAPABILITY_PROBE_END name=compatibility_opengl records=40 works=33 no_effect=7 inconclusive=0 records_with_engine_messages=5 tiles=40 calibrated=true sheet=res://development/autonomy/evidence/00-renderer-selection/probe/compatibility_opengl.png json=res://development/autonomy/evidence/00-renderer-selection/probe/compatibility_opengl.json
+```
+
+Exit status 0. Seven results are `no_effect`:
+
+- FXAA, TAA, FSR 1 and FSR 2: refused with an engine warning.
+- SMAA: no engine message of its own (the warning "Screen-space AA is only available when using the Forward+
+  or Mobile renderer" came with the FXAA request before it), and the edge has 0 blended pixels.
+- `visibility_range/fade_self`: as on Mobile, no message, and the box is opaque up to 11 m and gone at 13 m.
+- `ssao_informational/ssao_on`: no engine message (the engine's own text in section 9.3 names Compatibility as
+  a method that has SSAO). The floor reads 0.800 in the control and, with SSAO on, 0.796 in the open and 0.792
+  at its darkest in front of the box: a change of 0.008, below the limit of 0.01 that the probe asks for. The
+  tile shows two faint short marks at the foot of the box and no smudge as on Forward+. Reported as measured:
+  a weak effect below the probe's limit, not a refusal by the engine.
+
+`lightmap_display/hand_made_lightmap_data` is `works` (red left, green right) and carries two engine errors,
+`Parameter "texture" is null` from `texture_get_size` and `texture_get_texid` of the OpenGL driver. Both come
+from line 824 of the probe, the call `set_uses_spherical_harmonics(false)` on a `LightmapGIData` that has no
+texture yet (the textures are assigned on the next line). The other three candidates print nothing at that
+call. Whether another order of the two calls avoids the errors was not tried.
+
+Other differences of this candidate that the numbers show: the emitter of energy 0.5 reads 0.502 (0.737 on the
+other three), and the glow halo is 0.201 at the default, 0.685 at intensity 1.0 and 0.069 at an HDR threshold
+of 3.0.
+
+### 9.6 The four contact sheets, and the capability table made from the `CAP` lines
+
+All four sheets were opened in session 4 (`probe/<candidate>.png`, 40 tiles each, six per row).
+
+- `forward_plus_d3d12.png` and `forward_plus_vulkan.png`: the same picture to the eye, tile by tile as
+  described in section 9.1, except tile 37, which shows the faint dark smudge in front of the box in both,
+  and the particle clouds of tiles 28 and 29, whose dots lie differently.
+- `mobile_d3d12.png`: as the two above except: tiles 13 and 14 show a smaller, weaker halo and tile 15 none;
+  tile 20 shows a white (opaque) box where Forward+ shows a grey (half transparent) one; tiles 33 and 34 show
+  the same soft steps as tile 31; tile 37 shows no smudge. Tile 7 (TAA) cannot be told from tile 1 at the
+  size of the sheet; the numbers say it is the same stepped edge (0 blended pixels).
+- `compatibility_opengl.png`: as Mobile for tiles 20, 33 and 34; tiles 13 to 15 show a halo that is tighter
+  and has a harder rim than on Forward+; the dimmer emitter of tiles 12 to 16 is a darker grey; tile 37 shows
+  two faint short marks at the foot of the box; tile 25 shows the red and green quad as on the others.
+
+| Capability (test) | Forward+ on D3D12 | Mobile on D3D12 | Forward+ on Vulkan | Compatibility on OpenGL |
+|---|---|---|---|---|
+| MSAA 2x, 4x, 8x (grey levels on the edge) | works: 1, 3, 7 | works: 1, 3, 7 | works: 1, 3, 7 | works: 1, 3, 7 |
+| FXAA | works | works | works | no effect, engine warning |
+| SMAA | works | works | works | no effect |
+| TAA | works | no effect, engine warning | works | no effect, engine warning |
+| Directional shadow: orthogonal, two splits, four splits | works | works | works | works |
+| Glow off: no halo | yes | yes | yes | yes |
+| Glow halo beside the emitter of energy 4: default / intensity 1.0 / threshold 3.0 / threshold 6.0 | 0.468 / 0.810 / 0.265 / 0.000 | 0.170 / 0.316 / 0.000 / 0.000 | 0.468 / 0.810 / 0.265 / 0.000 | 0.201 / 0.685 / 0.069 / 0.000 |
+| Glow halo beside the emitter of energy 0.5, all five variants | 0.000 | 0.000 | 0.000 | 0.000 |
+| MultiMesh, 100 instances with their own colour | works, 1 draw call | works, 1 draw call | works, 1 draw call | works, 1 draw call |
+| Visibility range begin and end | works | works | works | works |
+| Visibility range fade (`fade_self`) | works (0.95, 0.75, 0.57, 0.31 at 7, 9, 10, 11 m) | no effect (opaque to 11 m, gone at 13 m) | works (same values) | no effect (opaque to 11 m, gone at 13 m) |
+| Visibility parent | works | works | works | works |
+| Mesh LOD (2048 to 2 primitives) | works | works | works | works |
+| Occlusion culling (objects in frame 61 to 1) | works | works | works | works |
+| Lightmap display, hand-made data | works | works | works | works, two engine errors at one call |
+| Lightmap bake | not exercised | not exercised | not exercised | not exercised |
+| Custom shader with a banded `light()` (distinct values banded / standard) | works: 4 / 125 | works: 4 / 123 | works: 4 / 125 | works: 4 / 126 |
+| Emissive sign, unlit neighbour stays black | works | works | works | works |
+| GPU particles, CPU particles | works, works | works, works | works, works | works, works |
+| 3D scaling bilinear 0.5 and 2.0, nearest 0.5 | works | works | works | works |
+| 3D scaling FSR 1, FSR 2 | works, works | no effect, engine warnings | works, works | no effect, engine warnings |
+| SSAO (informational) | works (0.796 to 0.776) | no effect, engine warning | works (0.796 to 0.776) | below the probe's limit (0.800 to 0.792), no engine message |
+| Depth fog (informational) | works | works | works | works |
+
+Lightmap bake. Every run prints the same `CAP_BAKE` line: the class `LightmapGI` has no method `bake` that a
+script can call (its only methods with "bake" in the name are `set_bake_quality` and `get_bake_quality`), and
+`LightmapperRD` exists, can be instantiated and has no method `bake` either. The engine reference agrees
+(searched in session 4 with the Grep tool, all files of `.godot/engine_docs/doc/classes/`): `LightmapGI.xml`
+lists members only and no method; `Lightmapper.xml`, `LightmapperRD.xml` and `LightmapProbe.xml` list neither
+methods nor members; `LightmapGIData.xml` has `add_user`, `clear_users`, `get_user_count`, `get_user_path`,
+`is_using_spherical_harmonics` and `set_uses_spherical_harmonics`. Over all classes, the methods with "bake"
+or "lightmap" in the name that concern lighting are `VoxelGI.bake` and `VoxelGI.debug_bake` (another
+technique, not lightmaps), `ArrayMesh.lightmap_unwrap`, the size hint of `ImporterMesh`, and on
+`RenderingServer` `bake_render_uv2`, `light_set_bake_mode`, `environment_bake_panorama`, `sky_bake_panorama`,
+`instance_geometry_set_lightmap`, the two `..._set_baked_exposure_normalization` and the `lightmap_*` calls
+that create a lightmap object and set its textures and probe data. None of them starts a lightmap bake. The
+option list of `tools/dev/godot --help` was read in session 3 and again in session 4 (exit status 0). Its
+group "Standalone tools" offers `--script`, `--main-loop`, `--check-only`, `--import`, the four `--export-*`
+options with `--patches`, `--install-android-build-template`, the two 3-to-4 conversion options, `--doctool`
+with its three variants, `--build-solutions`, the four GDExtension dump and validation options, `--benchmark`
+and `--benchmark-file`: no option bakes lightmaps, and none of the other groups (general, run, display,
+debug) does. The output is not copied here because its usage line holds a path of the machine. The editor
+window, where the bake is a button, cannot be operated by a worker. **The bake of a lightmap was therefore exercised on no candidate.**
+
+Limits of the probe: each test shows that one small case works, in a 1280x720 window, on this PC; it measures
+no speed and says nothing about quality beyond the numbers printed. The limits of the judgements are first
+choices, which is why the two results below a limit (SSAO on Compatibility here, SSAO on Forward+ in section
+9.1) are reported with their numbers.
+
 LOG-CONTINUES-HERE

@@ -348,8 +348,8 @@
 			"numbers": {
 				"banded_bright_side_lum": 1.0,
 				"banded_dark_side_lum": 0.0,
-				"levels_on_banded_sphere": 4,
-				"levels_on_standard_sphere": 12
+				"distinct_values_on_banded_sphere": 4,
+				"distinct_values_on_standard_sphere": 125
 			},
 			"test": "custom_shader",
 			"tile": 26,
@@ -372,7 +372,7 @@
 			"messages": [],
 			"numbers": {
 				"bright_pixels_between_emitters": 0,
-				"bright_pixels_in_emitter_box": 7113
+				"bright_pixels_in_emitter_box": 7048
 			},
 			"test": "particles",
 			"tile": 28,
@@ -383,7 +383,7 @@
 			"messages": [],
 			"numbers": {
 				"bright_pixels_between_emitters": 0,
-				"bright_pixels_in_emitter_box": 7074
+				"bright_pixels_in_emitter_box": 6941
 			},
 			"test": "particles",
 			"tile": 29,
@@ -473,7 +473,7 @@
 		{
 			"messages": [],
 			"numbers": {
-				"floor_at_box_lum": 0.796078443527222,
+				"darkest_floor_at_box_lum": 0.796078443527222,
 				"open_floor_lum": 0.796078443527222
 			},
 			"test": "ssao_informational",
@@ -484,13 +484,13 @@
 		{
 			"messages": [],
 			"numbers": {
-				"floor_at_box_lum": 0.780392169952392,
+				"darkest_floor_at_box_lum": 0.776470601558685,
 				"open_floor_lum": 0.796078443527222
 			},
 			"test": "ssao_informational",
 			"tile": 37,
 			"variant": "ssao_on",
-			"verdict": "no_effect"
+			"verdict": "works"
 		},
 		{
 			"messages": [],
@@ -523,8 +523,8 @@
 	],
 	"verdict_counts": {
 		"inconclusive": 0,
-		"no_effect": 1,
-		"works": 39
+		"no_effect": 0,
+		"works": 40
 	},
 	"window_size": [
 		1280,

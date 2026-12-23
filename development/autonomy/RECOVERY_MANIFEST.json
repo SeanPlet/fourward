@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-23T10:29:34Z",
+  "written_at": "2026-12-23T18:51:39Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -101,11 +101,6 @@
       "wait_until": null
     },
     {
-      "id": "01-sim-core-movement",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "01-collision-recovery",
       "status": "PENDING",
       "wait_until": null
@@ -162,13 +157,13 @@
     }
   ],
   "next_eligible": [
-    "01-sim-core-movement"
+    "01-collision-recovery"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "a731e761614c4af16dc112ed35fea0375e03b6e4",
+  "previous_green_commit": "b71c817dba5fc1d11f20c24f4091628d0669d9ef",
   "remote_verified": {
-    "green": "a731e761614c4af16dc112ed35fea0375e03b6e4",
-    "wip": "bbe751e38253ebc3d6894a3e2059d09713ded833"
+    "green": "b71c817dba5fc1d11f20c24f4091628d0669d9ef",
+    "wip": "a9959997beb011bfe2e545b385f049919a4f17f5"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

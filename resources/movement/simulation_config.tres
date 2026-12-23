@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SimulationConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/simulation_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+ticks_per_second = 60
+max_ticks_per_frame = 4
+max_replay_ticks = 30

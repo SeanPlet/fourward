@@ -344,7 +344,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "b71c817dba5fc1d11f20c24f4091628d0669d9ef",
       "snapshot": null,
       "verdicts": [],
       "history": [
@@ -4935,26 +4935,342 @@
       "review_of": null,
       "root": "01-sim-core-movement",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-23T13:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "d2516d62efdd6e0fd9f77e67e2f7e5c0a8cfd5b8",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T10:29:38Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T10:52:28Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/01-sim-core-movement.md and the 14 scripts under scripts/core and scripts/movement only (do not re-read TECHNICAL_PLAN, DEVELOPMENT_STATUS, KNOWN_ISS"
+        },
+        {
+          "at": "2026-12-23T10:52:29Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T11:17:06Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-23T13:45:00Z"
+        },
+        {
+          "at": "2026-12-23T13:45:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:08:09Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the block 'SESSION 3 END STATE' of development/autonomy/handovers/01-sim-core-movement.md and start at its step 1: edit section 5 of docs/ARCHITECTURE.md (state paragraph and the last cell of the"
+        },
+        {
+          "at": "2026-12-23T14:08:10Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:25:01Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Closing pass in a fresh session (about ten tool calls), as written at the top of development/autonomy/handovers/01-sim-core-movement.md: (1) run tools/dev/import, then tools/dev/run_tests, expecting e"
+        },
+        {
+          "at": "2026-12-23T14:25:01Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:39:24Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session, four tool calls and nothing else to read: run tools/dev/import, then tools/dev/run_tests (expect exit 0 and 'TESTS_SUMMARY suites=37 tests=335 failed=0'), then git status --short (expec"
+        },
+        {
+          "at": "2026-12-23T14:39:24Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:55:16Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-23T18:51:39Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md",
+        "development/autonomy/handovers/01-sim-core-movement.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "resources/movement/movement_config.tres",
+        "resources/movement/simulation_config.tres",
+        "scripts/core/canonical_reader.gd",
+        "scripts/core/canonical_reader.gd.uid",
+        "scripts/core/canonical_writer.gd",
+        "scripts/core/canonical_writer.gd.uid",
+        "scripts/core/input_frame.gd",
+        "scripts/core/input_frame.gd.uid",
+        "scripts/core/match_request.gd",
+        "scripts/core/match_request.gd.uid",
+        "scripts/core/race_event.gd",
+        "scripts/core/race_event.gd.uid",
+        "scripts/core/random_streams.gd",
+        "scripts/core/random_streams.gd.uid",
+        "scripts/core/sim_hash.gd",
+        "scripts/core/sim_hash.gd.uid",
+        "scripts/core/simulation_config.gd",
+        "scripts/core/simulation_config.gd.uid",
+        "scripts/core/skill_action_id.gd",
+        "scripts/core/skill_action_id.gd.uid",
+        "scripts/movement/ground_profile.gd",
+        "scripts/movement/ground_profile.gd.uid",
+        "scripts/movement/motion_state.gd",
+        "scripts/movement/motion_state.gd.uid",
+        "scripts/movement/movement_config.gd",
+        "scripts/movement/movement_config.gd.uid",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/movement_integrator.gd.uid",
+        "scripts/movement/movement_params.gd",
+        "scripts/movement/movement_params.gd.uid",
+        "tests/architecture/architecture_scan.gd",
+        "tests/architecture/architecture_scan.gd.uid",
+        "tests/architecture/fixtures/.gdignore",
+        "tests/architecture/fixtures/clean/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/clean/scripts/core/clean_types.gd",
+        "tests/architecture/fixtures/clean/scripts/core/random_streams.gd",
+        "tests/architecture/fixtures/clean/scripts/movement/clean_motion.gd",
+        "tests/architecture/fixtures/clean/scripts/networking/clean_session.gd",
+        "tests/architecture/fixtures/clean/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/movement/names_other_layers.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/networking/net_session.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/r2_engine_use/scripts/core/uses_engine.gd",
+        "tests/architecture/fixtures/r5_network/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/r5_network/scripts/networking/bad_session.gd",
+        "tests/architecture/fixtures/r5_network/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/core/fine.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/mystery/thing.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/stray.gd",
+        "tests/architecture/interface_blocks.gd",
+        "tests/architecture/interface_blocks.gd.uid",
+        "tests/architecture/test_architecture_scan.gd",
+        "tests/architecture/test_architecture_scan.gd.uid",
+        "tests/architecture/test_interface_document.gd",
+        "tests/architecture/test_interface_document.gd.uid",
+        "tests/architecture/test_layer_rules.gd",
+        "tests/architecture/test_layer_rules.gd.uid",
+        "tests/core/script_fields.gd",
+        "tests/core/script_fields.gd.uid",
+        "tests/core/test_canonical_bytes.gd",
+        "tests/core/test_canonical_bytes.gd.uid",
+        "tests/core/test_input_frame.gd",
+        "tests/core/test_input_frame.gd.uid",
+        "tests/core/test_match_request.gd",
+        "tests/core/test_match_request.gd.uid",
+        "tests/core/test_race_event.gd",
+        "tests/core/test_race_event.gd.uid",
+        "tests/core/test_random_streams.gd",
+        "tests/core/test_random_streams.gd.uid",
+        "tests/core/test_sim_hash.gd",
+        "tests/core/test_sim_hash.gd.uid",
+        "tests/core/test_simulation_config.gd",
+        "tests/core/test_simulation_config.gd.uid",
+        "tests/core/test_skill_action_id.gd",
+        "tests/core/test_skill_action_id.gd.uid",
+        "tests/data/default_table.gd",
+        "tests/data/default_table.gd.uid",
+        "tests/data/test_movement_defaults.gd",
+        "tests/data/test_movement_defaults.gd.uid",
+        "tests/data/test_simulation_defaults.gd",
+        "tests/data/test_simulation_defaults.gd.uid",
+        "tests/movement/gap_ground.gd",
+        "tests/movement/gap_ground.gd.uid",
+        "tests/movement/movement_fixture.gd",
+        "tests/movement/movement_fixture.gd.uid",
+        "tests/movement/recording_ground.gd",
+        "tests/movement/recording_ground.gd.uid",
+        "tests/movement/test_free_run.gd",
+        "tests/movement/test_free_run.gd.uid",
+        "tests/movement/test_ground_profile.gd",
+        "tests/movement/test_ground_profile.gd.uid",
+        "tests/movement/test_jump.gd",
+        "tests/movement/test_jump.gd.uid",
+        "tests/movement/test_lane_change.gd",
+        "tests/movement/test_lane_change.gd.uid",
+        "tests/movement/test_motion_state_bytes.gd",
+        "tests/movement/test_motion_state_bytes.gd.uid",
+        "tests/movement/test_movement_config.gd",
+        "tests/movement/test_movement_config.gd.uid",
+        "tests/movement/test_movement_params.gd",
+        "tests/movement/test_movement_params.gd.uid",
+        "tests/movement/test_press_semantics.gd",
+        "tests/movement/test_press_semantics.gd.uid",
+        "tests/movement/test_slide.gd",
+        "tests/movement/test_slide.gd.uid",
+        "tests/movement/test_speed.gd",
+        "tests/movement/test_speed.gd.uid"
+      ],
       "id": "01-sim-core-movement",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-23T10:29:38Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Session 6 (closing pass); handover updated at the supervisor's 65 % checkpoint with the exact state and next action. Start state verified green before any edit (import exit 0; run_tests exit 0, suites=37 tests=335 failed=0). I read the fourteen scripts of scripts/core and scripts/movement and the main movement and data suites against the acceptance criteria: no defect of the simulation code. One inconsistency found and repaired, in tests only: seven movement suites held small literal tick counts as waits and margins (e.g. fx.run(10), press_tick = 3), against PHASE_01 section 3 item 2 and rule 2 of TESTING_GUIDE 9.2, and five tests ran at 60 ticks per second only. Fix: movement_fixture.gd gained MOMENT_SECONDS (0.05 s) and moment(); every wait and margin is now derived; the five tests loop over both rates; the coyote-gap test now presses in the last coyote tick. No file under scripts/ or resources/ changed, no pinned value changed, no test added or removed, docs/TECHNICAL_PLAN.md not edited. Two mutation checks of the edited tests (coyote time one tick shorter; opposite lane presses acting as right) each gave exit 1 with 3 failing tests and were reverted; the pinned free-run hashes hold afterwards. TESTING_GUIDE 9.2 (rules 2 and 6), 9.1 and the DEVELOPMENT_STATUS row were updated. Final verification after the last edit of a test or document: import exit 0 without an error line; run_tests exit 0, TESTS_SUMMARY suites=37 tests=335 failed=0, run_msec=6247, engine_warnings=0. Only COMMANDS.md (section \"Session 6\", 6.1 to 6.8, real outputs) and the handover were written after that run. Whole task: nine core classes, five movement classes, two data files, 23 new suites with 193 tests in four new areas, ARCHITECTURE sections 0 to 5, TECHNICAL_PLAN additions (A-046, A-047, TD-028 to TD-030, note on TD-018, two corrected summary rows), KI-032 to KI-034 resolved, Phase 01 task log. Not verified: feel and responsiveness (nothing is drawn), cost of step/bytes/hash, other machines, engine versions and exported builds; outputs of sessions 2 and 3 are quoted from the handover; no independent review yet.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Final verification of session 6, after the last edit of a test and of every document under docs/: exit 0; progress blocks end with [ DONE ]; no ERROR:, SCRIPT ERROR: or Parse Error: line (COMMANDS.md 6.7). Also exit 0 at the session start (6.1) and after the test edits (6.5)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Final verification: exit 0, 37 TEST_SUITE lines each failed=0, TESTS_DURATION run_msec=6247, TESTS_INFO passed=335 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=37 tests=335 failed=0 (COMMANDS.md 6.7). Session start before any edit: same summary, run_msec=5710 (6.1)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement",
+            "result": "pass",
+            "evidence": "After the test edits: exit 0, TESTS_SUMMARY suites=10 tests=89 failed=0, run_msec=4274 (COMMANDS.md 6.3); after both mutations were reverted: exit 0, suites=10 tests=89 failed=0, run_msec=4177 (6.4)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement (mutation 1: _leave_ground sets coyote_ticks - 1; reverted)",
+            "result": "pass",
+            "evidence": "Expected failure observed: exit 1, TESTS_SUMMARY suites=10 tests=89 failed=3, all in test_jump.gd (press within coyote time, coyote countdown, coyote jump over a gap). Reverted (COMMANDS.md 6.4)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement (mutation 2: opposite lane presses act as a right press; reverted)",
+            "result": "pass",
+            "evidence": "Expected failure observed: exit 1, TESTS_SUMMARY suites=10 tests=89 failed=3 (test_opposite_lane_presses_in_one_tick_cancel and the two pinned free-run tests). Reverted; original lines confirmed by search (COMMANDS.md 6.4)."
+          },
+          {
+            "command": "git status --short",
+            "result": "pass",
+            "evidence": "17 lines: the three supervisor ledgers, the five documents under docs/, the handover, the evidence folder and the seven new folders; nothing outside the write scope (COMMANDS.md 6.8)."
+          },
+          {
+            "command": "git diff --numstat -- docs/ARCHITECTURE.md docs/DEVELOPMENT_STATUS.md docs/KNOWN_ISSUES.md docs/TECHNICAL_PLAN.md docs/TESTING_GUIDE.md",
+            "result": "pass",
+            "evidence": "569/63, 14/0, 19/9, 212/3, 109/3. TECHNICAL_PLAN unchanged since session 5 (212 added, 3 removed)."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "scripts/core and scripts/movement hold typed implementations of every class named; each has behaviour tests; ARCHITECTURE section 4 matches the code",
+            "status": "pass",
+            "evidence": "Nine scripts in scripts/core and five in scripts/movement, all read in session 6 (typed, no node, clock, device or unseeded random call). tests/core 8 suites / 67 tests, tests/movement 10 suites / 89 tests, all passing. tests/architecture/test_interface_document.gd (6 tests) compares each gdscript block of ARCHITECTURE section 4 with its script and passes."
+          },
+          {
+            "criterion": "tests/data compares each default of SimulationConfig and MovementConfig with a table that cites its source",
+            "status": "pass",
+            "evidence": "tests/data/test_movement_defaults.gd (18 rows: eight values cited verbatim from 01 'Baseline movement', lane count from MASTER 6 'Five lanes as default', nine plan values from TD-028) and test_simulation_defaults.gd (60: TD-002 item 2; 4: TD-002 item 3; 30: names TD-002 and cites the number where it stands, TD-006 item 1, because TD-002 holds no number for the replay window). Script default and .tres value both compared; every fragment is checked to stand in its file. 14 tests pass."
+          },
+          {
+            "criterion": "Kinematic suites pass at 60 and 120 ticks per second with every tick count derived from SimulationConfig; lane change rules",
+            "status": "pass",
+            "evidence": "tests/movement/test_lane_change.gd (10 tests) loops over Fixture.RATES: seconds_to_ticks(0.16) ticks, exactly one lane width, equal steps, no overshoot; second press runs directly after; third dropped; no change beyond an outer lane; airborne change completes. Session 6 removed the remaining literal tick counts from the movement suites (a search finds none); durations come from fx.ticks(seconds), waits from fx.moment()."
+          },
+          {
+            "criterion": "Jump and slide: apex within 0.015 m of 1.5 m at both rates; buffer and coyote windows; slide low for exactly seconds_to_ticks(0.7) ticks",
+            "status": "pass",
+            "evidence": "tests/movement/test_jump.gd (12 tests, APEX_TOLERANCE_M = 0.015; every press position inside the buffer jumps on the landing tick, buffer+1 and buffer+2 do not; presses 1..C ticks after the edge of the stub ground jump, C+1 and later do not) and test_slide.gd (8 tests; low_states == slide_ticks). Mutation checks: jump buffer +1 (session 4) and coyote -1 (session 6) both fail the suite."
+          },
+          {
+            "criterion": "Speed: monotonic rise to 12 m/s without overshoot; never above 18 m/s under seeded random multipliers; distance in 10 s equals speed times time within 0.01 m at both rates",
+            "status": "pass",
+            "evidence": "tests/movement/test_speed.gd (10 tests): test_from_rest_the_speed_rises_to_the_base_speed_without_overshoot, test_random_multipliers_never_exceed_the_cap (seeded, 60 s per rate), test_the_distance_at_constant_speed_is_speed_times_time (DISTANCE_TOLERANCE_M = 0.01, at base speed and at the cap)."
+          },
+          {
+            "criterion": "Press semantics: an edge without held acts; one edge starts at most one action; opposite lane presses in one tick have a documented and tested result",
+            "status": "pass",
+            "evidence": "tests/movement/test_press_semantics.gd (9 tests). Opposite presses cancel: documented in ARCHITECTURE 4.12 (tick table row B) and TD-028, tested by test_opposite_lane_presses_in_one_tick_cancel, which fails under mutation 2 of session 6."
+          },
+          {
+            "criterion": "Canonical bytes and hash: equal states equal bytes; any field change changes the hash; round trip restores every field; 60-second scripted free run gives the same hash twice and equals a pin per tick rate",
+            "status": "pass",
+            "evidence": "tests/movement/test_motion_state_bytes.gd (12 tests, its field table is checked against the script's fields) and test_free_run.gd (two runs per rate compared with each other and with PINNED for 60 and 120). The pins held in every process of sessions 3 to 6."
+          },
+          {
+            "criterion": "Golden values pinned for a seeded RandomNumberGenerator and for the stream derivation; a new assumption row supersedes A-021 and names the test",
+            "status": "pass",
+            "evidence": "tests/core/test_random_streams.gd (8 tests: first four randi values and state for seed 20261219, pinned derived seeds and first draws). Row A-046 supersedes A-021 and names tests/core/test_random_streams.gd; A-021 ends with 'Superseded by A-046'."
+          },
+          {
+            "criterion": "tests/architecture fails on an R2 identifier in a simulation folder, on a simulation script naming a presentation or tools class, and on a scripts/ folder missing from the layer table; each proven by a negative fixture; passes on the tree",
+            "status": "pass",
+            "evidence": "tests/architecture/test_architecture_scan.gd (11 tests on fixture trees r2_engine_use, r1_other_layers, r5_network, unlisted_folder, clean) and test_layer_rules.gd (6 tests on the project; the layer table equals ARCHITECTURE 1.2 and 2.1). 23 tests pass. Not re-read in session 6; read and audited in session 5."
+          },
+          {
+            "criterion": "KI-032, KI-033, KI-034 repaired and marked resolved; git diff of docs/TECHNICAL_PLAN.md shows added text and the two corrected summary rows only, no changed decision",
+            "status": "pass",
+            "evidence": "KNOWN_ISSUES section E holds the three rows. numstat of the technical plan: 212 added, 3 removed; the three removed lines are the row A-021 (returned with its supersession note) and the two summary rows, as recorded from the diff in session 4 (COMMANDS.md 4.8); session 6 re-checked the numstat only and did not edit the file."
+          },
+          {
+            "criterion": "tools/dev/import then tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:; default run under 60 s; both outputs in COMMANDS.md; DEVELOPMENT_STATUS holds the Phase 01 task log with this task's row",
+            "status": "pass",
+            "evidence": "Final verification of session 6: import exit 0, no error line; run_tests exit 0, suites=37 tests=335 failed=0, 6.2 s (run_msec=6247). Both in COMMANDS.md 6.7. docs/DEVELOPMENT_STATUS.md line 209 '## Phase 01 task log', row at line 221."
+          },
+          {
+            "criterion": "Feel, responsiveness and cost of the simulation; other machines, engine versions, exported builds",
+            "status": "unverified",
+            "evidence": "Nothing is drawn or played in this task; step, bytes and hash cost are not measured; the golden values and pins were only run with the pinned engine on the reference PC. Listed under 'Not verified by this task' in COMMANDS.md and in the status row."
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests (expect exit 0 and TESTS_SUMMARY suites=37 tests=335 failed=0), commit, and schedule the independent review. Next build task: 01-collision-recovery (hazards, collision, recovery; it also owns the open point of ARCHITECTURE 4.10 that a racer below the surface keeps falling).",
+        "commit_message": "feat(sim): add simulation core types and free movement of one racer",
+        "evidence": [
+          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md: sections for sessions 1, 2 and 3 (quoted from the handover, said so there), 4, 5 and 6; section 6.7 holds the complete output of the final run (TESTS_SUMMARY suites=37 tests=335 failed=0, run_msec=6247)",
+          "development/autonomy/handovers/01-sim-core-movement.md: block 'SESSION 6 END STATE' with the checkpoint note written at the supervisor's 65 % message (exact state, exact next action)",
+          "Pinned free-run hashes hold in every run of session 6: 60 ticks/s final 561dfafe82fa13c7, trace 30befea423589cf7; 120 ticks/s final 10d5c091e793cfee, trace 08678627d3b3a8c5 (tests/movement/test_free_run.gd)",
+          "Six mutation checks over the task show that the suites bite, each reverted: jump buffer +1 tick, two on the text check of CanonicalReader, the finite-number check of MovementConfig.problems(), coyote time -1 tick, opposite lane presses acting as right (COMMANDS.md 4.4, 5.5, 6.4)",
+          "docs/TECHNICAL_PLAN.md: 212 lines added, 3 removed; session 4 recorded the three removed lines as the row A-021 (returned with 'Superseded by A-046') and the two corrected summary rows (COMMANDS.md 4.8); the numstat was re-checked in session 6, the diff text was not re-read",
+          "Row A-046 of docs/TECHNICAL_PLAN.md supersedes A-021 and names tests/core/test_random_streams.gd (search in session 6, one matching line)",
+          "docs/KNOWN_ISSUES.md: rows KI-032, KI-033, KI-034 stand in section E 'Resolved, kept for the record' (lines 124 to 126)",
+          "docs/ARCHITECTURE.md line 736 (section 4.10): JUMP and JUMP_CONTEXT both start a normal jump in Phase 01; the contextual priority list of 01 is open for Phase 02",
+          "docs/DEVELOPMENT_STATUS.md: '## Phase 01 task log' with the row of 01-sim-core-movement (line 221)",
+          "Unverified: feel and responsiveness (nothing is drawn); cost of a step, of the canonical bytes and of the hash; other machines, engine versions, exported builds; no independent review yet"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -5913,6 +6229,126 @@
       "changed_files": [],
       "id": "01-status-docs",
       "phase": "01"
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-sim-core-movement",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "acceptance": [
+        "scripts/core and scripts/movement hold typed implementations of every class named in the description; each has behaviour tests under tests/core or tests/movement, and docs/ARCHITECTURE.md section 4 matches the code (every refinement recorded).",
+        "tests/data compares each default of SimulationConfig and MovementConfig with a table that cites its source: 12 m/s, 18 m/s, 2.2 m, 0.16 s, 1.5 m, 0.7 s, 0.10 s, 0.08 s (01 'Baseline movement'), five lanes (MASTER 6), 60, 4 and 30 (TD-002).",
+        "Kinematic suites pass at 60 and at 120 ticks per second with every tick count derived from SimulationConfig: a lane change takes seconds_to_ticks(0.16) ticks, moves exactly one lane width, is monotonic and never overshoots; a second press during a change runs directly after it and a third is dropped; no change goes beyond an outer lane; a lane change started airborne completes.",
+        "Jump and slide: the apex is within 0.015 m of 1.5 m at both rates; a press at most 0.10 s before landing jumps on the landing tick and an earlier press does not; a press at most 0.08 s after ground support ends (stub ground profile) jumps and a later one does not; a slide holds the low profile for exactly seconds_to_ticks(0.7) ticks.",
+        "Speed: from rest the forward speed rises monotonically to 12 m/s without overshoot; under seeded random multiplier inputs it never exceeds 18 m/s; the distance covered in 10 s at constant speed equals speed times time within 0.01 m at both rates.",
+        "Press semantics: an edge present in `pressed` without `held` still acts; one edge starts at most one action; opposite lane presses in one tick have a documented and tested result.",
+        "Canonical bytes and hash: equal states give equal bytes, a change of any state field changes the hash, a round trip restores every field; a 60-second scripted free run gives the same hash twice in one process and equals a hash that the suite pins per tick rate.",
+        "Golden values: a test pins the first values of a seeded RandomNumberGenerator and of the stream derivation for fixed inputs; a new assumption row of docs/TECHNICAL_PLAN.md supersedes A-021 and names the test.",
+        "tests/architecture fails on a forbidden identifier of rule R2 in a simulation folder, on a simulation script that names a presentation or tools class, and on a scripts/ folder missing from its layer table; each check is proven by a negative fixture, and the suite passes on the tree.",
+        "KI-032, KI-033 and KI-034 are repaired as described and marked resolved in docs/KNOWN_ISSUES.md; `git diff` of docs/TECHNICAL_PLAN.md shows added text and the two corrected summary rows only, and no changed decision.",
+        "`tools/dev/import` and then `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line; the default run stays under 60 s; both outputs are in COMMANDS.md; docs/DEVELOPMENT_STATUS.md holds the Phase 01 task log with this task's row."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-sim-core-movement",
+      "root": "01-sim-core-movement",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 3,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": "2026-12-23T18:45:00Z",
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T18:51:39Z",
+          "sha": "a9959997beb011bfe2e545b385f049919a4f17f5",
+          "record": "development/autonomy/reviews/REV-01-sim-core-movement-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T14:55:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T15:08:30Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-sim-core-movement.md and do only its section 4. (1) Read `git diff HEAD -- docs/TESTING_GUIDE.md` and check section 9 against the sui"
+        },
+        {
+          "at": "2026-12-23T15:08:30Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T15:20:32Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-23T18:45:00Z"
+        },
+        {
+          "at": "2026-12-23T18:45:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T18:51:39Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-sim-core-movement",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-sim-core-movement/probe_output.txt",
+        "development/autonomy/evidence/REV-01-sim-core-movement/review_probe.gd",
+        "development/autonomy/evidence/REV-01-sim-core-movement/session3_checks.md",
+        "development/autonomy/handovers/REV-01-sim-core-movement.md"
+      ],
+      "id": "REV-01-sim-core-movement",
+      "phase": "01",
+      "under_review_sha": "a9959997beb011bfe2e545b385f049919a4f17f5",
+      "under_review_tree": "1738cd70bdfd752395924efefb43d4b2d37dc16d",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept task 01-sim-core-movement at snapshot a9959997beb011bfe2e545b385f049919a4f17f5 and commit it; then continue with the next Phase 01 task. No fix is required.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every criterion AC1 to AC11 passes with evidence produced in this session, and no defect was found. The snapshot a9959997 differs from the snapshot 016ea441, which reviewer session 2 read in full, only in three supervisor ledgers and the reviewer handover; the 14 simulation scripts and both data files in the working tree are byte-identical to the snapshot. Reproduced now: import exit 0 without an error line; the default run exit 0 with suites=37 tests=335 failed=0 and engine_warnings=0 in 6.2 s; the reviewer's own probe confirms every kinematic number of AC3 to AC6 at 60 and at 120 ticks per second and a repeatable scripted minute. Read again in this session as a sample: the integrator, its parameters, the motion state, both tunables classes and data files, both data suites with their sources in the pack and the plan, the lane, jump, speed, slide, press and free-run suites, the golden-value suite, the architecture suites, and the diffs of KNOWN_ISSUES, DEVELOPMENT_STATUS and the three changed lines of TECHNICAL_PLAN. The task draws nothing, so there is no capture or reference image to compare; the builder states this as unverified feel. Notes that are not defects: the value 30 is cited where it stands (TD-006 item 1) rather than in TD-002; row A-021 shows as changed only through its appended supersession note; the final import output in COMMANDS.md is abridged and equals my run; tick windows are whole ticks by TD-002 item 5; bit-identical results on other machines, engine versions and exported builds are declared unverified. Not repeated by this read-only review: the builder's six mutation checks. Session log: development/autonomy/evidence/REV-01-sim-core-movement/session3_checks.md."
+      }
     }
   ],
   "phases": {

@@ -1,0 +1,263 @@
+extends "res://tests/harness/suite.gd"
+## The scanner of the architecture suite, tried on the small trees under
+## tests/architecture/fixtures. Each check of tests/architecture/test_layer_rules.gd is shown
+## here to find what it is there to find: a clean tree gives no finding, and each other tree
+## gives exactly the findings listed below, with file and line. The fixture folder holds a
+## `.gdignore` file, so the engine and the hygiene suite never load the fixture scripts.
+
+const Scan := preload("res://tests/architecture/architecture_scan.gd")
+
+const FIXTURES: String = "res://tests/architecture/fixtures"
+## The layer table of the fixture trees. `mystery` is missing on purpose.
+const LAYERS: Dictionary[String, String] = {
+	"core": "S", "movement": "S", "networking": "N", "ui": "P", "boot": "T",
+}
+
+
+func test_comments_and_strings_are_taken_out_of_the_code() -> void:
+	var source: String = "\n".join(PackedStringArray([
+		"var a: int = 1  # Node in a comment",
+		"var b: String = \"Input in a string\"",
+		"var c: String = 'Time \\' still inside'",
+		"var d: String = \"\"\"Engine",
+		"# not a comment, OS\"\"\"",
+		"var e: int = 2",
+	]))
+	var parts: Dictionary = Scan.split_source(source)
+	var code: String = parts["code"]
+	check_eq(code.count("\n"), source.count("\n"), "line breaks of the code")
+	for word: String in ["Node", "Input", "Time", "still", "Engine", "OS", "comment"]:
+		check(not code.contains(word), "'%s' is no longer in the code" % word)
+	for word: String in ["var a: int = 1", "var b: String = \"", "var e: int = 2"]:
+		check_contains(code, word, "the code is kept")
+	check_eq(code.split("\n")[5], "var e: int = 2", "the line after a string of two lines")
+	var strings: Array[Dictionary] = parts["strings"]
+	check_eq(strings.size(), 3, "string literals")
+	if strings.size() == 3:
+		check_eq(strings[0], {"line": 2, "text": "Input in a string"}, "first literal")
+		check_eq(strings[1], {"line": 3, "text": "Time \\' still inside"}, "second literal")
+		check_eq(strings[2], {"line": 4, "text": "Engine\n# not a comment, OS"},
+				"third literal")
+
+
+func test_an_unclosed_string_ends_with_its_line() -> void:
+	var parts: Dictionary = Scan.split_source("var a: String = \"open\nvar node: Node = null")
+	var code: String = parts["code"]
+	check_contains(code, "var node: Node = null", "the next line is code again")
+	check(not code.contains("open"), "the open literal is taken out")
+
+
+func test_identifiers_are_whole_words_with_their_line() -> void:
+	var code: String = ("var frame: InputFrame = source.randi()\n"
+			+ "x = 0x1F + input_count\n\ty .\n\t\tz")
+	var names: PackedStringArray = PackedStringArray()
+	var lines: PackedInt32Array = PackedInt32Array()
+	var after_dot: PackedStringArray = PackedStringArray()
+	for token: Dictionary in Scan.identifiers(code):
+		names.append(token["name"])
+		lines.append(token["line"])
+		if token["after_dot"]:
+			after_dot.append(token["name"])
+	check_eq(names, PackedStringArray(["var", "frame", "InputFrame", "source", "randi", "x",
+			"input_count", "y", "z"]), "identifiers; the number 0x1F is none")
+	check_eq(lines, PackedInt32Array([1, 1, 1, 1, 1, 2, 2, 3, 4]), "their lines")
+	check_eq(after_dot, PackedStringArray(["randi", "z"]),
+			"identifiers that follow a dot, also across a line break")
+
+
+func test_a_clean_tree_has_no_finding() -> void:
+	var root: String = FIXTURES.path_join("clean")
+	check_eq(Scan.layer_scripts(root, LAYERS, Scan.SIMULATION).size(), 3,
+			"simulation scripts of the clean tree")
+	check_eq(Scan.layer_scripts(root, LAYERS, Scan.NETWORK).size(), 1,
+			"networking scripts of the clean tree")
+	check_eq(Scan.simulation_findings(root, LAYERS), PackedStringArray(), "R1 and R2")
+	check_eq(Scan.network_findings(root, LAYERS), PackedStringArray(), "R5")
+	check_eq(Scan.unlisted_folders(root, LAYERS), PackedStringArray(), "folders without a layer")
+	check_eq(Scan.existing_folders(root), PackedStringArray(["boot", "core", "movement",
+			"networking", "ui"]), "folders of the clean tree")
+	var classes: Dictionary[String, String] = Scan.declared_classes(root, LAYERS,
+			[Scan.PRESENTATION, Scan.TOOLS])
+	var expected_classes: Dictionary[String, String] = {
+		"HudPanel": "scripts/ui/hud_panel.gd", "BootTool": "scripts/boot/boot_tool.gd",
+	}
+	check_eq(classes, expected_classes, "classes of the presentation and tools folders")
+
+
+func test_an_r2_identifier_in_a_simulation_folder_is_found() -> void:
+	var root: String = FIXTURES.path_join("r2_engine_use")
+	var file: String = "scripts/core/uses_engine.gd"
+	var expected: PackedStringArray = PackedStringArray([
+		"%s:2 R2: names Node" % file,
+		"%s:5 R2: names Time" % file,
+		"%s:6 R2: uses the global random function randi" % file,
+		"%s:7 R2: names Input" % file,
+		"%s:8 R2: makes a generator outside scripts/core/random_streams.gd" % file,
+		"%s:13 R2: uses shuffle" % file,
+		"%s:14 R2: uses pick_random" % file,
+		"%s:15 R2: names Engine" % file,
+		"%s:16 R2: names OS" % file,
+		"%s:17 R2: names ProjectSettings" % file,
+		"%s:18 R2: uses get_tree" % file,
+		"%s:19 R2: uses the global random function seed" % file,
+		"%s:20 R2: names the engine class Timer" % file,
+		"%s:20 R2: names the engine class Timer" % file,
+		"%s:20 R2: uses a node path ($)" % file,
+		"%s:21 R2: names the engine class FileAccess" % file,
+		"%s:22 R2: names the autoload GameState" % file,
+	])
+	var findings: PackedStringArray = Scan.simulation_findings(root, LAYERS, ["GameState"])
+	check_eq(sorted(findings), sorted(expected), "findings with the autoload GameState")
+	# Without the autoload list the name on line 22 is an identifier like any other.
+	var without_autoloads: PackedStringArray = Scan.simulation_findings(root, LAYERS)
+	check_eq(without_autoloads.size(), expected.size() - 1, "findings without an autoload list")
+	# The method calls on a generator in lines 23 and 24 are draws from a seeded stream.
+	for finding: String in findings:
+		var on_a_generator_line: bool = (finding.begins_with("%s:23 " % file)
+				or finding.begins_with("%s:24 " % file))
+		check(not on_a_generator_line, "no finding for a method of a generator: %s" % finding)
+
+
+func test_a_simulation_script_that_names_another_layer_is_found() -> void:
+	var root: String = FIXTURES.path_join("r1_other_layers")
+	var file: String = "scripts/movement/names_other_layers.gd"
+	var expected: PackedStringArray = PackedStringArray([
+		"%s:5 R1: names a path under scenes (presentation)" % file,
+		"%s:6 R1: names a path under scripts/ui (layer P)" % file,
+		"%s:7 R1: names a path under tests (tools)" % file,
+		"%s:8 R1: names a path under scripts/mystery, which is in no layer" % file,
+		"%s:9 R1: a uid path hides the layer of its target" % file,
+		"%s:12 R1: names HudPanel, declared in scripts/ui/hud_panel.gd" % file,
+		"%s:13 R1: names BootTool, declared in scripts/boot/boot_tool.gd" % file,
+		"%s:14 R1: names NetSession, declared in scripts/networking/net_session.gd" % file,
+	])
+	check_eq(sorted(Scan.simulation_findings(root, LAYERS)), sorted(expected), "findings")
+	# The networking script of this tree names nothing of P or T.
+	check_eq(Scan.network_findings(root, LAYERS), PackedStringArray(), "R5 in the same tree")
+
+
+func test_a_networking_script_that_breaks_r5_is_found() -> void:
+	var root: String = FIXTURES.path_join("r5_network")
+	var file: String = "scripts/networking/bad_session.gd"
+	var expected: PackedStringArray = PackedStringArray([
+		"%s:2 R5: names the node class Node" % file,
+		"%s:5 R5: names a path under scripts/ui (layer P)" % file,
+		"%s:8 R5: names HudPanel, declared in scripts/ui/hud_panel.gd" % file,
+		"%s:9 R5: names BootTool, declared in scripts/boot/boot_tool.gd" % file,
+		"%s:10 R5: names the node class Timer" % file,
+		"%s:15 R5: uses get_tree" % file,
+		"%s:16 R5: names the node class Node3D" % file,
+		"%s:16 R5: uses a node path ($)" % file,
+		"%s:17 R5: names Time" % file,
+	])
+	check_eq(sorted(Scan.network_findings(root, LAYERS)), sorted(expected), "findings")
+	# The tree has no simulation script, so R1 and R2 have nothing to find in it.
+	check_eq(Scan.simulation_findings(root, LAYERS), PackedStringArray(), "R1 and R2")
+
+
+func test_a_folder_missing_from_the_layer_table_is_found() -> void:
+	var root: String = FIXTURES.path_join("unlisted_folder")
+	check_eq(Scan.unlisted_folders(root, LAYERS), PackedStringArray([
+		"scripts/mystery is not in the layer table",
+		"scripts/stray.gd lies in no layer folder",
+	]), "what lies outside the layer table")
+	var with_mystery: Dictionary[String, String] = LAYERS.duplicate()
+	with_mystery["mystery"] = Scan.TOOLS
+	check_eq(Scan.unlisted_folders(root, with_mystery), PackedStringArray([
+		"scripts/stray.gd lies in no layer folder",
+	]), "with the folder in the table, the stray script stays a finding")
+	# The script of the unlisted folder extends Node. No rule scan reads it: the folder itself
+	# must be the finding.
+	check_eq(Scan.simulation_findings(root, LAYERS), PackedStringArray(),
+			"findings of the rule scans in this tree")
+
+
+func test_a_path_in_a_string_is_judged_by_its_layer() -> void:
+	var simulation: PackedStringArray = [Scan.SIMULATION]
+	var both: PackedStringArray = [Scan.SIMULATION, Scan.NETWORK]
+	check_eq(Scan.path_problem("res://scripts/core/a.gd", LAYERS, simulation), "", "S to S")
+	check_eq(Scan.path_problem("res://resources/movement/a.tres", LAYERS, simulation), "",
+			"S to data")
+	check_eq(Scan.path_problem("no path at all", LAYERS, simulation), "", "plain text")
+	check_ne(Scan.path_problem("res://scripts/networking/a.gd", LAYERS, simulation), "",
+			"S to N")
+	check_eq(Scan.path_problem("res://scripts/networking/a.gd", LAYERS, both), "", "N to N")
+	check_ne(Scan.path_problem("res://scripts/ui/a.gd", LAYERS, both), "", "N to P")
+	check_ne(Scan.path_problem("res://scripts/boot/a.gd", LAYERS, both), "", "N to T")
+	check_ne(Scan.path_problem("load res://scenes/race/race.tscn now", LAYERS, both), "",
+			"a scene path inside a longer text")
+	check_ne(Scan.path_problem("res://tests/run_all.gd", LAYERS, both), "", "a test path")
+	check_ne(Scan.path_problem("uid://abc", LAYERS, both), "", "a uid path")
+
+
+func test_autoload_names_are_read_from_a_project_file() -> void:
+	var text: String = "\n".join(PackedStringArray([
+		"[application]",
+		"config/name=\"Fixture\"",
+		"",
+		"[autoload]",
+		"; a comment",
+		"GameState=\"*res://scripts/app/game_state.gd\"",
+		"Music = \"res://scripts/audio/music.gd\"",
+		"",
+		"[rendering]",
+		"Renderer=\"x\"",
+	]))
+	check_eq(Scan.autoload_names(text), PackedStringArray(["GameState", "Music"]), "autoloads")
+	check_eq(Scan.autoload_names("[application]\nconfig/name=\"x\""), PackedStringArray(),
+			"a project file without the section")
+
+
+func test_the_layer_tables_are_read_from_a_document() -> void:
+	var document: String = "\n".join(PackedStringArray([
+		"## 1. Directory layout",
+		"### 1.1 Top level",
+		"| `scripts/wrong_section` | x | T | y | 00 |",
+		"### 1.2 `scripts/`, by layer",
+		"| Folder | Source | Layer | Holds | First phase |",
+		"|---|---|---|---|---|",
+		"| `scripts/core` | MASTER 15 | S | Types | 01 |",
+		"| `scripts/networking` | MASTER 15 | N | Transport | 05 |",
+		"| `scripts/ui` | MASTER 15 | P | Theme | 01 |",
+		"| `scripts/boot` | Plan 7.1 | T | `boot.gd` | 00 |",
+		"| `scripts/odd` | Plan 7.1 | simulation | no letter | 00 |",
+		"### 1.3 Other folders",
+		"| `scripts/too_late` | x | S | y | 01 |",
+		"## 2. Module boundaries",
+		"### 2.1 The four layers",
+		"| Layer | Folders | What it is | Engine |",
+		"|---|---|---|---|",
+		"| **S: simulation and rules** | `scripts/core`, `movement` | Rules | `RefCounted` |",
+		"| **N: session** | `scripts/networking` | Session | What S may use |",
+		"| **P: presentation** | `scripts/ui`, `audio`; the scenes of the game | Shown | All |",
+		"| **T: tools** | `scripts/boot`; `tests/` | Tools | Everything |",
+		"### 2.2 Systems",
+	]))
+	var by_folder: Dictionary[String, String] = Scan.folder_table_layers(document)
+	var expected_by_folder: Dictionary[String, String] = {
+		"core": "S", "networking": "N", "ui": "P", "boot": "T", "odd": "?",
+	}
+	check_eq(by_folder, expected_by_folder, "rows of section 1.2 only")
+	var by_layer: Dictionary[String, String] = Scan.layer_table_layers(document)
+	var expected_by_layer: Dictionary[String, String] = {
+		"core": "S", "movement": "S", "networking": "N", "ui": "P", "audio": "P", "boot": "T",
+	}
+	check_eq(by_layer, expected_by_layer,
+			"folders of section 2.1; what follows a semicolon is no folder")
+	check_eq(Scan.table_differences(by_layer, by_folder), PackedStringArray([
+		"audio is not expected", "movement is not expected", "odd is missing",
+	]), "differences between the two tables of this document")
+	var moved: Dictionary[String, String] = by_folder.duplicate()
+	moved["core"] = "P"
+	check_eq(Scan.table_differences(moved, by_folder), PackedStringArray([
+		"core is P, expected S",
+	]), "a folder with another layer")
+	check_eq(Scan.table_differences(by_folder, by_folder), PackedStringArray(), "equal tables")
+	check_eq(Scan.folder_table_layers("# No such section").size(), 0,
+			"a document without the section")
+
+
+func sorted(lines: PackedStringArray) -> PackedStringArray:
+	var copy: PackedStringArray = lines.duplicate()
+	copy.sort()
+	return copy

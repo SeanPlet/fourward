@@ -1,0 +1,198 @@
+extends "res://tests/harness/suite.gd"
+## Determinism of the free movement of one racer (docs/TECHNICAL_PLAN.md TD-004 item 5: "The
+## same build, seed and inputs give the same state hash on one machine"). A scripted run of 60
+## seconds is made twice in one process and compared with hashes that are pinned per tick rate.
+##
+## The script is generated once from a seeded stream and holds seconds, not ticks
+## (docs/plans/PHASE_01.md section 3, item 2): the same script is converted for each rate.
+##
+## Re-pinning (docs/TESTING_GUIDE.md section 9.3): a pinned hash changes only when the movement
+## rules, a tunable of resources/movement, the byte layout of `MotionState` or the script below
+## changes on purpose. The task that makes such a change replaces the values of `PINNED` with
+## the ones that the failing check prints, and says so in its evidence. A hash that changes for
+## any other reason is a defect.
+
+const Fixture := preload("res://tests/movement/movement_fixture.gd")
+
+const SCRIPT_SEED: int = 20261223
+const RUN_SECONDS: float = 60.0
+## The script presses something about every quarter of a second, from this time on.
+const FIRST_PRESS_SECONDS: float = 0.5
+const PRESS_INTERVAL_SECONDS: float = 0.23
+## A second lane press this long after a first one is queued behind it.
+const QUEUE_DELAY_SECONDS: float = 0.06
+## The strongest speed multiplier changes this often.
+const MULTIPLIER_INTERVAL_SECONDS: float = 3.7
+const MULTIPLIERS: PackedFloat64Array = [1.0, 1.5, 1.25, 0.5, 2.0, 1.0, 0.0, 1.1]
+
+## Per tick rate: the hash of the last state, and the hash of the bytes of the state and of
+## the events of every tick.
+const PINNED: Dictionary[int, Dictionary] = {
+	60: {"final": "561dfafe82fa13c7", "trace": "30befea423589cf7"},
+	120: {"final": "10d5c091e793cfee", "trace": "08678627d3b3a8c5"},
+}
+
+
+## Two runs of 7200 ticks with a hash over every state take about a second.
+func get_timeout_msec() -> int:
+	return 30000
+
+
+func test_every_rate_of_the_suites_has_pinned_hashes() -> void:
+	var pinned_rates: PackedInt32Array = PackedInt32Array(PINNED.keys())
+	check_eq(pinned_rates, Fixture.RATES, "rates with pinned hashes")
+
+
+func test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second() -> void:
+	check_run(60)
+
+
+func test_a_scripted_minute_gives_the_pinned_hashes_at_120_ticks_per_second() -> void:
+	check_run(120)
+
+
+func test_the_script_is_the_same_on_every_call() -> void:
+	var first: Array[Dictionary] = build_script()
+	var second: Array[Dictionary] = build_script()
+	check_eq(first, second, "two builds of the script")
+	check(first.size() > 250, "entries of the script: %d" % first.size())
+	var last_seconds: float = first[first.size() - 1]["seconds"]
+	check(last_seconds < RUN_SECONDS, "the last entry lies inside the run: %s s" % last_seconds)
+
+
+func test_another_script_gives_another_hash() -> void:
+	# The pinned hashes would be worthless if the run ignored its inputs.
+	var changed_script: Array[Dictionary] = build_script()
+	var changed_entries: int = 0
+	for index: int in range(changed_script.size() - 1, -1, -1):
+		var entry: Dictionary = changed_script[index]
+		if entry.has("pressed"):
+			# The last press of the script gains or loses a slide.
+			entry["pressed"] = int(entry["pressed"]) ^ InputFrame.SLIDE
+			changed_entries += 1
+			break
+	check_eq(changed_entries, 1, "presses of the script that were changed")
+	for rate: int in Fixture.RATES:
+		var plain: Dictionary = run_once(rate, build_script())
+		var changed: Dictionary = run_once(rate, changed_script)
+		check_ne(changed["trace"], plain["trace"],
+				"trace hash after one press was changed, at %d ticks per second" % rate)
+
+
+func check_run(rate: int) -> void:
+	var script: Array[Dictionary] = build_script()
+	var first: Dictionary = run_once(rate, script)
+	var second: Dictionary = run_once(rate, script)
+	var note: String = "at %d ticks per second" % rate
+	check_eq(second["final"], first["final"], "hash of the last state, second run, %s" % note)
+	check_eq(second["trace"], first["trace"], "hash of all ticks, second run, %s" % note)
+	var pinned: Dictionary = PINNED.get(rate, {})
+	check_eq(first["final"], pinned.get("final", "<no pin>"), "pinned final hash, %s" % note)
+	check_eq(first["trace"], pinned.get("trace", "<no pin>"), "pinned trace hash, %s" % note)
+	# The run must have exercised what it pins.
+	var counts: Dictionary = first["counts"]
+	check(int(counts[MovementIntegrator.JUMP_STARTED]) >= 40, "jumps: %d, %s"
+			% [counts[MovementIntegrator.JUMP_STARTED], note])
+	check(int(counts[MovementIntegrator.LANDED]) >= 40, "landings: %d, %s"
+			% [counts[MovementIntegrator.LANDED], note])
+	check(int(counts[MovementIntegrator.SLIDE_STARTED]) >= 25, "slides: %d, %s"
+			% [counts[MovementIntegrator.SLIDE_STARTED], note])
+	check(int(counts[MovementIntegrator.SLIDE_ENDED]) >= 25, "slide ends: %d, %s"
+			% [counts[MovementIntegrator.SLIDE_ENDED], note])
+	check(int(counts[MovementIntegrator.LANE_CHANGE_STARTED]) >= 80, "lane changes: %d, %s"
+			% [counts[MovementIntegrator.LANE_CHANGE_STARTED], note])
+	check_eq(counts[MovementIntegrator.LANE_CHANGE_COMPLETED],
+			counts[MovementIntegrator.LANE_CHANGE_STARTED], "lane changes completed, %s" % note)
+	check_eq(counts[MovementIntegrator.LEFT_GROUND], 0, "the ground never ends, %s" % note)
+	check_eq(first["ticks"], Fixture.new(rate).ticks(RUN_SECONDS), "ticks of the run, %s" % note)
+	check_eq(first["highest_speed"], Fixture.load_movement_config().speed_cap_mps,
+			"the speed cap was reached and not exceeded, %s" % note)
+	var metres: float = first["s"]
+	check(metres > 400.0 and metres < 18.0 * RUN_SECONDS, "metres covered: %s, %s"
+			% [metres, note])
+
+
+## The script of the run: entries `{seconds, pressed}` and `{seconds, multiplier}`, in order of
+## time. Nothing in it depends on a tick rate.
+func build_script() -> Array[Dictionary]:
+	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+	generator.seed = SCRIPT_SEED
+	var entries: Array[Dictionary] = []
+	var seconds: float = FIRST_PRESS_SECONDS
+	while seconds < RUN_SECONDS - 0.2:
+		var pressed: int = random_press(generator)
+		if pressed != 0:
+			entries.append({"seconds": seconds, "pressed": pressed})
+		var lane_bits: int = pressed & (InputFrame.LANE_LEFT | InputFrame.LANE_RIGHT)
+		if lane_bits != 0 and generator.randi_range(0, 3) == 0:
+			entries.append({"seconds": seconds + QUEUE_DELAY_SECONDS, "pressed": lane_bits})
+		seconds += PRESS_INTERVAL_SECONDS
+	seconds = MULTIPLIER_INTERVAL_SECONDS
+	while seconds < RUN_SECONDS:
+		var multiplier: float = MULTIPLIERS[generator.randi_range(0, MULTIPLIERS.size() - 1)]
+		entries.append({"seconds": seconds, "multiplier": multiplier})
+		seconds += MULTIPLIER_INTERVAL_SECONDS
+	return entries
+
+
+func random_press(generator: RandomNumberGenerator) -> int:
+	var draw: int = generator.randi_range(0, 99)
+	if draw < 22:
+		return InputFrame.LANE_LEFT
+	if draw < 44:
+		return InputFrame.LANE_RIGHT
+	if draw < 58:
+		return InputFrame.JUMP
+	if draw < 64:
+		return InputFrame.JUMP_CONTEXT
+	if draw < 78:
+		return InputFrame.SLIDE
+	if draw < 80:
+		return InputFrame.LANE_LEFT | InputFrame.LANE_RIGHT
+	if draw < 83:
+		return InputFrame.JUMP | InputFrame.SLIDE
+	if draw < 88:
+		return InputFrame.JUMP | InputFrame.LANE_RIGHT
+	if draw < 93:
+		return InputFrame.SLIDE | InputFrame.LANE_LEFT
+	return 0
+
+
+## One run from rest. Returns the two hashes as text, the number of ticks, how often each
+## event happened, the highest speed and the metres covered.
+func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
+	var fx: Fixture = Fixture.new(rate)
+	fx.place(fx.params.middle_lane(), false)
+	# Seconds become ticks here, once, for this rate.
+	var presses: Dictionary[int, int] = {}
+	var multipliers: Dictionary[int, float] = {}
+	for entry: Dictionary in script:
+		var at_tick: int = fx.ticks(entry["seconds"])
+		if entry.has("pressed"):
+			presses[at_tick] = presses.get(at_tick, 0) | int(entry["pressed"])
+		else:
+			multipliers[at_tick] = entry["multiplier"]
+	var counts: Dictionary[int, int] = {}
+	for bit_index: int in 7:
+		counts[1 << bit_index] = 0
+	var trace: CanonicalWriter = CanonicalWriter.new()
+	var highest_speed: float = 0.0
+	var total: int = fx.ticks(RUN_SECONDS)
+	for index: int in total:
+		if multipliers.has(index):
+			fx.multiplier = multipliers[index]
+		var events: int = fx.step(presses.get(index, 0))
+		for bit: int in counts:
+			if (events & bit) != 0:
+				counts[bit] += 1
+		highest_speed = maxf(highest_speed, fx.state.forward_speed)
+		fx.state.write_to(trace)
+		trace.write_u8(events)
+	return {
+		"final": SimHash.to_hex(fx.state.state_hash()),
+		"trace": SimHash.to_hex(SimHash.hash_bytes(trace.to_bytes())),
+		"ticks": fx.tick,
+		"counts": counts,
+		"highest_speed": highest_speed,
+		"s": fx.state.s,
+	}

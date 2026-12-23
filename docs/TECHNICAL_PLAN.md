@@ -53,7 +53,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-018 | The engine writes the new keys of TD-010 and TD-012 at the positions stated there | verified for `ProjectSettings.save_custom`; unverified for an editor save | PROBE block `SETTINGS_ORDER_BEGIN`; file `settings_order_probe.godot`. Task `00-executable-baseline` re-checks with `tools/dev/import` and `git diff`. **Superseded by A-035** |
 | A-019 | In this single-precision build a GDScript `float` and `int` are 64-bit, while `Vector3` components are 32-bit | verified | PROBE line `NUMBERS scalar_float_keeps_16777217=true vector3_component_keeps_16777217=false int_2pow53_plus_1=9007199254740993` |
 | A-020 | Two `RandomNumberGenerator` objects with the same `seed` give the same sequence in one process | verified | PROBE line `RNG seed=20261219 ... two_generators_equal=true` |
-| A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (the PROBE line gives the first four `randi` values for seed 20261219) |
+| A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (the PROBE line gives the first four `randi` values for seed 20261219). **Superseded by A-046** |
 | A-022 | The same build, seed and tick-indexed inputs give the same simulation state on one machine | **unverified** | Determinism tests from Phase 01 (TD-002, TD-004) |
 | A-023 | Simulation results are bit-identical on different machines | **unverified and not required** | TD-004: the host is authoritative and clients reconcile |
 | A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation |
@@ -78,6 +78,8 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-043 | Supersedes A-029. A folder with `.gdignore` is left out of an exported build: the pack of the `Windows Desktop` preset stores no file of `development/`, `Fourward_Development_Pack_V5_3/`, `scripts/benchmark/tools/` or `builds/`. A folder without one is stored, `tests/` included (KI-031) | verified for this preset and this export | The list of stored files in `export_attempt.log`; PB section 4.1 |
 | A-044 | Supersedes the cost part of A-032. `rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true` changes the picture of the greybox corridor (with the setting off about one pixel in seven of a 1920x1080 capture differs, most of them by one to seven steps of 255), and its cost on the `high` profile is not distinguishable from the drift between blocks of one configuration (0.02 to 0.06 ms of mean render GPU time) at render scale 1.0 and at 2.0 | verified on the exported release build for the greybox corridor and the `high` profile; **unverified** with production materials, on other profiles and on the editor binary. The meaning of `gui/common/auto_focus_strategy=1` stays **unverified** (A-032) | `docs/PERFORMANCE_REPORT.md` entry 1 section 11.5; PB sections 14 and 16; KI-019. The focus behaviour is examined with the first menus |
 | A-045 | Supersedes A-034. `OS.is_debug_build()` returns false in an exported release build and true in the editor binary | verified | The 35 result files of the exported build record `context.is_debug_build` false and `context.engine_build_type` `release`; the 78 files of the editor binary record true and `debug` (table T1 of `tables.md` in the PB folder, written by `check_runs.gd` from the files) |
+| A-046 | Supersedes A-021. A `RandomNumberGenerator` whose `seed` is set explicitly gives the same sequence in every run of the pinned engine, and a stored `state` continues it. For seed 20261219 the first four `randi` values and the `state` after them equal the PROBE line, which another process printed on 2026-12-22; the values of `randf`, `randi_range` and `randf_range` that follow, the seeds that `RandomStreams.derive_seed` gives for fixed inputs and the first draws of a derived stream are pinned as well | verified for the pinned engine `4.8.stable.steam.6b1d9928d` on the reference PC, in separate processes on two days; **unverified** for any other engine version, build or machine: the test exists to detect such a change | The golden-value test `tests/core/test_random_streams.gd` (`test_a_seeded_generator_gives_the_pinned_values`, `test_a_stored_state_continues_the_sequence`, `test_the_stream_derivation_gives_the_pinned_seeds`, `test_a_derived_stream_gives_the_pinned_values`); `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
+| A-047 | `PackedByteArray.encode_s32`, `encode_s64` and `encode_double` write little-endian, `decode_*` returns what was written, and a `float` keeps its exact bit pattern through both (1.0 is the bytes `000000000000f03f`; 0.0 and -0.0 differ). The canonical bytes of TD-029 rest on this. Found on the way: a literal `-0.0` beside `0.0` in one function is stored as `0.0` (a test that needs negative zero computes it at run time); `"".contains("")` is false; `PackedByteArray.get_string_from_utf8` prints lines "Unicode parsing error ..." for malformed bytes (44 lines for the 19 malformed sequences of the suite) and puts U+FFFD in their place, and the test harness does not count such a line as an engine error; for a NUL byte and for a byte order mark at the start it printed nothing (seen once, with the check of `CanonicalReader.read_string` switched off; the reader therefore checks the bytes itself, TD-029 item 1) | verified for the pinned engine on the reference PC; **unverified** on another platform (no other machine exists, KI-003). The offline API reference describes none of this (KI-025) | `tests/core/test_canonical_bytes.gd` (`test_the_layout_is_fixed_width_and_little_endian`, `test_the_bit_pattern_of_a_float_is_kept`, `test_every_value_comes_back_as_written`, `test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error`); `tests/data/default_table.gd` (`group_matches`); the run with the check switched off is in `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md` (session 4) |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6). It is A-041.
@@ -551,6 +553,14 @@ section leaves open.
 
 ### TD-018 Directory layout and code conventions
 
+_Note added by task `01-sim-core-movement` on 2026-12-23 (section 0: an entry that a later entry changes gains
+a note; KI-033). The text of this entry is unchanged. **Superseded by TD-023** in one sentence of its
+consequences ("Indentation and line length are enforced by no tool ...; reviews read them from the diff": the
+hygiene suite enforces both). **Superseded by TD-025, for two named files only,** in the sentence "no script
+outside `tests/` and the evidence folders extends `SceneTree`". **TD-022 item 1 records an exception** to
+"classes shared between scripts have a `class_name`" (the test harness is bound by path). TD-030 details how
+the architecture suite reads the folder list._
+
 - **Context.** MASTER 15 recommends a layout; plan section 7.1 fixes some paths; `.editorconfig` sets only the
   character set and cannot change (audit risk A-16).
 - **Decision.** The layout of MASTER 15 is kept with its names. It is extended by the engineering folders of the
@@ -858,6 +868,205 @@ setting of `project.godot`._
   `docs/PERFORMANCE_REPORT.md` entry 1 section 11; `docs/PERFORMANCE_BUDGETS.md` section 5.4;
   `development/autonomy/evidence/00-performance-baseline/COMMANDS.md` sections 4, 8 and 14.
 
+### TD-028 Free movement of one racer: order of a tick, life of a press, plan values
+
+_Appended by task `01-sim-core-movement` on 2026-12-23. It applies TD-001, TD-002, TD-004, TD-005 and TD-007 to
+movement without hazards and changes none of them. Collision, recovery and the race are later tasks of Phase 01
+(`docs/plans/PHASE_01.md` section 5)._
+
+- **Context.** 01 "Baseline movement" gives eight starting values and the rules "Forward acceleration is eased",
+  "Permit airborne lane changes, queued adjacent shifts with cap" and "A lane change has start, target, progress
+  and completion"; 01 "Inputs" asks to "only consume one action per press". The pack does not say in which order
+  one tick applies these, how long a press that cannot act yet is kept, which motion state accepts which action,
+  or which further numbers an integrator needs. The task definition fixes one queued shift, and that `JUMP` and
+  `JUMP_CONTEXT` both start a normal jump in Phase 01.
+- **Decision.**
+  1. **Where it lives.** `scripts/movement` holds `MovementConfig` (data:
+     `resources/movement/movement_config.tres`), `MovementParams` (the immutable copy in ticks of TD-007),
+     `MotionState`, `GroundProfile` and `MovementIntegrator`. The motion fields that `docs/ARCHITECTURE.md`
+     section 4.4 proposed for `RacerState` are the class `MotionState`, because `scripts/movement` may not refer
+     to `scripts/race` (layer rule R12); `RacerState` will own one.
+  2. **One tick**, in this order: (A) a slide that has made all its ticks ends; (B) the presses of the
+     `InputFrame` are latched; (C) the actions that the motion state accepts start; (D) the racer moves;
+     (E) the end of a lane change, a landing and the loss of ground are resolved; (F) kept presses age. An
+     action starts in the tick whose `InputFrame` holds its press, and the racer moves in that same tick.
+  3. **A press is an edge.** Only `InputFrame.pressed` starts an action; a bit that is set in `pressed` and not
+     in `held` acts all the same, and `held` is not read by the movement of Phase 01. One edge starts at most one
+     action. A jump press or slide press that cannot act yet is kept for `jump_buffer_seconds` or
+     `slide_buffer_seconds` (in ticks); it is used once, or it expires; a later press renews it. A lane press is
+     never kept: it starts a change, or it is queued behind the running change (at most
+     `max_queued_lane_shifts`, and only if the lane it leads to exists), or it is dropped in its tick.
+     `LANE_LEFT` and `LANE_RIGHT` pressed in one tick cancel: both are used up and neither acts. `JUMP` and
+     `JUMP_CONTEXT` are one jump request, and both in one tick give one jump; the contextual priority list of
+     01 "Inputs" is Phase 02 work. Jump and slide pressed in one tick: the jump starts, and the slide press is
+     kept for its buffer.
+  4. **Which motion state accepts which action:**
+
+     | Motion state | Lane press | Jump press | Slide press |
+     |---|---|---|---|
+     | `GROUNDED` | Starts a change, or is queued behind the running one | Jumps in this tick | Slides in this tick |
+     | `AIRBORNE` | The same: airborne lane changes are permitted (01) | Within coyote time: jumps in this tick. Otherwise kept for the jump buffer and used on the landing tick | Kept for the slide buffer; the slide starts in the first tick that begins on the ground |
+     | `SLIDING` | The same | Ends the slide and jumps in this tick | Kept for the slide buffer; a new slide starts if the running one ends in time |
+
+  5. **Lane change.** It takes `seconds_to_ticks(lane_change_seconds)` ticks. The lateral position of each tick
+     is computed from the two lane centres and the tick count and is never accumulated: it is monotonic, never
+     overshoots and ends exactly on the target centre. A queued shift starts in the tick in which the running
+     change completes and moves from the next tick on. No change leads beyond an outer lane. Lanes are numbered
+     from 0 on the left; a positive lateral position is to the right.
+  6. **Jump.** A parabola through the apex `jump_apex_m` that is back on the surface after
+     `seconds_to_ticks(jump_air_seconds)` ticks: with T the time of those whole ticks, the start speed is
+     4 · apex / T and gravity is 8 · apex / T². Each tick takes an exact sample of that parabola. The highest
+     sample is exactly the apex for an even number N of air ticks (36 at 60 ticks per second, 72 at 120) and
+     apex · (1 − 1/N²) for an odd one. A press within the jump buffer before a landing jumps on the landing
+     tick. A racer that runs off the ground can still jump for `coyote_seconds` (in ticks); where a route has
+     ground is asked of a `GroundProfile`, an unbroken surface until the course of task `01-race-simulation`
+     supplies gaps. There is no second jump in the air.
+  7. **Slide.** The low profile lasts exactly `seconds_to_ticks(slide_seconds)` ticks. A jump ends a slide, and
+     so does running off the ground.
+  8. **Speed.** The target speed is `base_speed_mps` times the strongest active multiplier, at most
+     `speed_cap_mps`. The integrator takes that multiplier as an argument; boost logic is Phase 02 work. A
+     multiplier that is negative or not a number counts as zero, so a defect of a caller cannot move a racer
+     backwards or make its position a value that is not a number. Each
+     tick closes the share 1 − exp(−`acceleration_ease_rate` · tick length) of the gap to the target, at least
+     `min_acceleration_mps2` · tick length, and never passes the target; the result is clamped to the cap. The
+     distance of a tick is the mean of the old and the new speed times the tick length.
+  9. **Plan values.** The pack gives no number for the following tunables. They are data of `MovementConfig`
+     in an export group marked "not pack values". A later task may tune them: it then appends an entry here
+     and changes the table of `tests/data/test_movement_defaults.gd` in the same task.
+
+     | Tunable | Value | Reason for the starting value |
+     |---|---|---|
+     | `max_queued_lane_shifts` | 1 | 01 asks for "queued adjacent shifts with cap" and gives no number; the task definition fixes one queued shift |
+     | `jump_air_seconds` | 0.6 s | With the apex of 1.5 m: start speed 10 m/s, gravity 33.3 m/s², 7.2 m of travel at the base speed and 10.8 m at the cap; an even number of ticks at 60 and at 120 ticks per second |
+     | `acceleration_ease_rate` | 4.0 per second | From rest the base speed is reached in about 0.94 s by the continuous curve (computed, not tuned by play) |
+     | `min_acceleration_mps2` | 3.0 m/s² | An eased approach alone never arrives; this floor ends it, so the base speed is reached exactly |
+     | `slide_buffer_seconds` | 0.10 s | The same window as the jump buffer of 01 |
+     | `racer_width_m` | 0.6 m | Racer volume for the swept collision of task `01-collision-recovery`; under a third of the lane width of 2.2 m |
+     | `racer_length_m` | 0.6 m | The same volume, along the route |
+     | `standing_height_m` | 1.8 m | The same volume, standing |
+     | `sliding_height_m` | 0.7 m | The same volume while the low profile of a slide is on |
+
+- **Alternatives.** Moving first and applying the presses afterwards: rejected, every action would start one
+  tick later. Keeping a lane press in a time buffer like a jump press: rejected, the queue with its cap is the
+  rule of 01, and a buffered third press would act long after the player gave it. Opposite lane presses decided
+  by a fixed preference for one side: rejected, it would favour a direction. Accumulating the lateral position
+  tick by tick: rejected, rounding would leave the racer beside the lane centre. A semi-implicit Euler step for
+  the jump: rejected, its apex depends on the tick rate; the exact samples give the same curve at 60 and at 120.
+- **Consequences.** Every count of ticks comes from `SimulationConfig.seconds_to_ticks`, so the suites run
+  unchanged at 60 and at 120 ticks per second. The rounding of TD-002 item 5 is visible in the windows: at 60
+  ticks per second a lane change takes 10 ticks (0.167 s) and the coyote time is 5 ticks (0.083 s). The racer
+  volume is data now and is first used by task `01-collision-recovery`. A racer below the surface keeps
+  falling: the fall recovery belongs to that task as well. `MovementConfig.problems()` lists why a set of
+  tunables cannot run a race: a value outside its range, two values that contradict each other, or a value
+  that is not a finite number, which is reported alone (`tests/movement/test_movement_config.gd`). The
+  starting values have no problem. Nothing but the suites calls it yet: whether the set-up of a race refuses
+  such values is decided by task `01-race-simulation`.
+- **Status.** Decided; implemented by task `01-sim-core-movement`. The plan values are starting values.
+- **Links.** 01 "Inputs", "Baseline movement"; MASTER 6; TD-002, TD-004, TD-005, TD-007; `docs/ARCHITECTURE.md`
+  sections 4.4 and 4.12; `tests/movement/`; `tests/data/test_movement_defaults.gd`;
+  `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`.
+
+### TD-029 Canonical bytes, the project-owned hash and the seeds of the random streams
+
+_Appended by task `01-sim-core-movement` on 2026-12-23. It details TD-003 and the snapshot and hash interfaces
+of `docs/ARCHITECTURE.md` section 4.6 and changes no earlier entry._
+
+- **Context.** TD-003 asks for "a project-owned, tested integer hash" to derive stream seeds, because the
+  stability of the engine's hash functions is not documented offline (KI-025). The determinism tests and the
+  later snapshots need "a canonical byte layout: equal states give equal bytes". A GDScript `int` and `float`
+  are 64-bit (A-019). The offline reference does not say how the engine treats an integer overflow.
+- **Decision.**
+  1. **Canonical bytes.** `CanonicalWriter` appends values of fixed width, little-endian, in the order of the
+     calls: a flag as one byte (0 or 1), `u8` as one byte, `s32` as four bytes, `s64` as eight, `f64` as the
+     eight bytes of an IEEE 754 binary64 with its bit pattern kept, bytes as an `s32` length and the bytes, a
+     text as its UTF-8 bytes written the same way. There is no tag, no padding and no version inside the
+     bytes: the layout belongs to the type that writes it. `CanonicalReader` mirrors the writer with bounds
+     checks. A read that fails sets an error flag, gives zero and logs no engine error; `read_from` of a type
+     changes its object only if every field was read and is valid. A text is read only from the one byte form
+     that the writer gives it: well-formed UTF-8 without a NUL byte and without a byte order mark at the start
+     (`CanonicalReader.is_canonical_text`). Every other byte sequence fails, so two byte sequences never give
+     the same text, and the engine's decoder never sees malformed bytes (A-047).
+  2. **Rules for every state and message type.** Fields are written in the order of their declaration. Every
+     `int` field is an `s64`, so no value loses bits. Every `float` is an `f64`, so 0.0 and -0.0 are different
+     states and a restored state goes on exactly as the original. An enum is a `u8`, and its values are never
+     renumbered: later tasks append values. A count is an `s32` that the reader bounds. `MotionState` is 122
+     bytes; `RaceEvent` and `MatchRequest` have no fixed length.
+  3. **Hash.** `SimHash.hash_bytes` is FNV-1a 64 over the bytes, then the finalizer of splitmix64, cut to 63
+     bits so that the result is never negative. All arithmetic runs on 32-bit limbs: no intermediate value
+     exceeds 63 bits, so the result does not depend on how the engine treats an overflow. A hash is logged as
+     sixteen hexadecimal digits (`SimHash.to_hex`), because a JSON number cannot hold it exactly.
+  4. **Stream seeds.** `RandomStreams.derive_seed(match_seed, race_index, stream_name)` is `SimHash.hash_bytes`
+     of the canonical bytes of the three values (`s64`, `s64`, text). `RandomStreams.create_stream` sets the
+     seed of its generator explicitly and is the only place in the simulation layer that makes a
+     `RandomNumberGenerator`; the architecture suite fails on any other (TD-030).
+  5. **`SkillActionId.key()`** packs race (20 bits), racer slot (2), opportunity (32) and action (8) into 62
+     bits, so a key is never negative; a value outside its range gives the key -1.
+  6. **Pinned values.** The published test vectors of FNV-1a 64 and the first outputs of splitmix64 for seed 0
+     pin the two stages of the hash. Golden values pin the engine's generator and the stream derivation
+     (A-046). The hashes of a scripted free run of 60 seconds are pinned for 60 and for 120 ticks per second
+     (`tests/movement/test_free_run.gd`). A pinned value is changed only by the task that changes its cause on
+     purpose, with the reason in its evidence (`docs/TESTING_GUIDE.md`); a golden value of the engine's
+     generator only with a new assumption entry.
+- **Alternatives.** The engine's `hash()` or `var_to_bytes()`: rejected by TD-003 (not documented offline).
+  Native 64-bit multiplication that relies on wrap-around: rejected, the limb form costs more per byte but
+  every step of it is checked against published values. A digest through the engine class `HashingContext`:
+  not chosen, rule R2 keeps such classes out of the simulation layer. A self-describing format with tags and
+  names: rejected for state that is written every tick; a version belongs to the network message that carries
+  the bytes (Phase 05).
+- **Consequences.** A field added to a state type is added to its `write_to`, `read_from` and `copy_from`, and
+  its suite fails otherwise (`tests/movement/test_motion_state_bytes.gd` holds a table of every field). A
+  changed layout changes the pinned hashes of the free run on purpose. The cost of writing and hashing a state
+  is not measured by this task: task `01-race-simulation` measures step, snapshot and hash cost on the first
+  course (TD-004 item 6; A-024).
+- **Status.** Decided; implemented by task `01-sim-core-movement`.
+- **Links.** TD-002, TD-003, TD-004, TD-007; A-019, A-046, A-047; `docs/ARCHITECTURE.md` sections 4.8 and 4.11;
+  `tests/core/`; `tests/movement/test_motion_state_bytes.gd`, `tests/movement/test_free_run.gd`.
+
+### TD-030 Architecture suite: how the layer rules R1, R2 and R5 are checked
+
+_Appended by task `01-sim-core-movement` on 2026-12-23. It details TD-001, TD-013 and TD-018 ("the architecture
+suite works from the folder list") and changes no layer rule._
+
+- **Context.** TD-001 and TD-013 plan a test that scans the simulation folders for forbidden identifiers.
+  `docs/plans/PHASE_01.md` section 3 item 1 asks the first Phase 01 task for the suite. Rule R2 of
+  `docs/ARCHITECTURE.md` section 3 says what simulation code uses and lists what it does not use.
+- **Decision.**
+  1. **Layer table.** The suite `tests/architecture` holds the layer of every folder under `scripts/`. It
+     fails unless that table equals the table of `docs/ARCHITECTURE.md` section 1.2 and the folder lists of
+     section 2.1, and unless every folder that exists under `scripts/` is in it. A script that lies directly
+     under `scripts/` fails as well. A new folder therefore needs its row in the document and in the suite.
+  2. **R2 is checked as an allow-list.** A script of a simulation folder may name the engine classes
+     `RefCounted`, `Resource` and `RandomNumberGenerator` and no other engine class. It also fails on the
+     names that R2 lists, on `get_tree`, on a node path (`$`), on a global random function (`randfn`
+     included) unless the name follows a dot, on `shuffle` and `pick_random` (the "relatives" of TD-003: they
+     take no generator), on the name of an autoload of `project.godot` (TD-008), and on
+     `RandomNumberGenerator.new` outside `scripts/core/random_streams.gd` (TD-029 item 4).
+  3. **R1.** A simulation script fails if it names a `class_name` that a script of a networking, presentation
+     or tools folder declares, or holds a string with a path under `res://scripts/<folder of another layer>`,
+     `res://scenes` or `res://tests`, or with a `uid://` path, which hides where it leads.
+  4. **R5.** A networking script fails if it names a class or a path of the presentation or tools layer, an
+     engine class derived from `Node`, `get_tree`, a node path or `Time`. Which script may name an engine
+     networking class is decided with the first transport (Phase 05).
+  5. **How it scans.** The scan reads text and loads no script. Comments and the content of string literals
+     are taken out before identifiers are compared, and an identifier is compared as a whole word. Folders
+     with a `.gdignore` file are scanned too.
+  6. **Proof.** Each check is run against a small tree under `tests/architecture/fixtures` (a clean tree and
+     one tree per rule), and the expected findings are listed with file and line.
+  7. **Interfaces.** `tests/architecture/test_interface_document.gd` compares each block of
+     `docs/ARCHITECTURE.md` section 4 whose class exists with the script of that class: every declaration of
+     the block must be in the script, and every public declaration of the script must be in the block.
+- **Alternatives.** A deny-list alone: rejected, every engine class that the list forgets would pass. Loading
+  the scripts and inspecting them by reflection: rejected, a text scan needs no class cache and also sees a
+  name that is used only as a type. Skipping folders with `.gdignore`: rejected, a rule of a layer holds for
+  every script that lies in its folder.
+- **Consequences.** A task that needs another engine class in the simulation layer adds it to the allow-list
+  of `tests/architecture/architecture_scan.gd` and records the reason in `docs/ARCHITECTURE.md` section 3.3.
+  No simulation identifier can be `seed`, `randi` or another name of item 2 unless it follows a dot. The rules
+  R3, R4 and R6 to R11 are not scanned; `docs/ARCHITECTURE.md` section 3.3 says how each is checked.
+- **Status.** Decided; implemented by task `01-sim-core-movement`.
+- **Links.** TD-001, TD-003, TD-008, TD-013, TD-018, TD-029; `docs/ARCHITECTURE.md` sections 1.2, 2.1, 3 and
+  4; `tests/architecture/`; `docs/TESTING_GUIDE.md`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression
@@ -885,7 +1094,7 @@ check passes only on exit code 0 with no `SCRIPT ERROR:` or `Parse Error:` text 
 
 | Family | What it proves | How | From phase |
 |---|---|---|---|
-| Project preservation | The ten original settings, the decided additions (TD-010, TD-012) and the hashes of the original files | Reads `ProjectSettings` and file hashes (`FileAccess.get_sha256`) | 00 |
+| Project preservation | The ten original settings, the decided additions (TD-010, TD-012, TD-021) and the hashes of the original files | Reads `ProjectSettings` and file hashes (`FileAccess.get_sha256`) | 00 |
 | Script hygiene | Every game script compiles under the typed policy; no forbidden `@warning_ignore` | Loads every script under the game folders; text scan | 00 (first game scripts) |
 | Architecture | The layer rules of `docs/ARCHITECTURE.md` section 3 | Text scan of the simulation folders for forbidden identifiers; tier checks of segment scenes | 01 |
 | Simulation unit tests | Movement, collision sweeps, timers, FLOW arithmetic, scoring, offers | Direct calls and direct tick stepping on small hand-built courses | 01 |
@@ -938,7 +1147,7 @@ without each of them is in `docs/DEVELOPMENT_ROADMAP.md` section 4.
 | Item | Status on 2026-12-22 | Needed for | Reference |
 |---|---|---|---|
 | Steam binding matching the pinned engine, application set-up and test accounts | BLOCKED: no binding installed | Steam adapter, friends and invite lobby, any "Steam-verified" label | KI-005; audit O-8 |
-| Export templates and a way to start an exported build | Reported installed and usable through `tools/dev/export` and `tools/dev/run_build` by D-022; not yet exercised by a worker (A-012) | Exported-build benchmarks of every gate; packaged build of Phase 10 | D-022; KI-001, KI-002 |
+| Export templates and a way to start an exported build | Installed (D-022). Since 2026-12-23 one export with the engine export command and 36 starts of the exported build through `tools/dev/run_build` are on record (A-042, which supersedes A-012); the wrapper `tools/dev/export` has not yet been run by a worker (KI-030) | Exported-build benchmarks of every gate; packaged build of Phase 10 | D-022; A-042; TD-027; KI-001 and KI-002 (resolved); KI-026, KI-030 |
 | Lower-spec machine and a representative midrange PC; the owner's agreement of both targets | BLOCKED: one machine; targets named by D-025 as a delegated assumption, agreement open | The 60 FPS lower-spec target; any claim beyond the reference PC | KI-003, KI-004; D-025; TD-015 |
 | Licensed fonts | BLOCKED: no font file in the repository | The display typeface of the pitch pages | KI-008; art plan section 8.2 |
 | Recorded voices (commentary, character reactions) and licensed music | BLOCKED | The final voice library; licensed tracks | KI-008; art plan section 10 |

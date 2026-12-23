@@ -834,7 +834,9 @@ setting of `project.godot`._
 - **Decision.**
   1. `export_presets.cfg` holds one preset, named exactly `Windows Desktop`: no credentials, no absolute path,
      an empty export path (the path is given on the command line). `builds/` carries an empty `.gdignore` and
-     is git-ignored.
+     is git-ignored. The suite `tests/benchmark/test_bench_export.gd` keeps this true: it fails when the
+     preset name is missing or doubled, when the export path leaves `builds/`, and when any value of the file
+     is an absolute path, names a user folder, holds an e-mail address or fills a credential key.
   2. An exported build is started through `tools/dev/run_build` only (D-022). A release template refuses a
      scene path on its command line, so the benchmark scene is made the main scene of one build folder by an
      `override.cfg` beside the executable. `project.godot` and the pack are not changed for a measurement.

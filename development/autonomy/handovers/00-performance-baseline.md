@@ -455,9 +455,45 @@ EV = `development/autonomy/evidence/00-performance-baseline`.
   `EV/capture_diff.gd` (new), `EV/captures/difference_setting_off_against_on.png` (new), `EV/tables.md`
   (rewritten by the check script with the same content), this handover.
 
+### Session 6, checkpoint 18 (supervisor message: context at 65 %): everything is done and logged
+- **The four closing checks of "End of session 5" were run on the tree as session 5 left it and passed**
+  (`tools/dev/import` exit 0; `tools/dev/run_tests` exit 0 with 13 suites and 139 tests; `check_runs.gd` exit 0
+  with `DOCUMENT_CHECK budgets 48/48`, `report 172/172`, `RUN_INTEGRITY files=113 ... problems=0`,
+  `CHECK_RUNS_OK`; `git diff HEAD -- project.godot` printed nothing). Logged as COMMANDS.md section 17.3.
+- **Added in session 6:** `tests/benchmark/test_bench_export.gd` (three tests; `tools/dev/import` wrote its
+  `.uid` file): `export_presets.cfg` holds exactly one preset named `Windows Desktop` with an export path that
+  is empty or in `builds/`, and no absolute path, user folder, e-mail address or filled credential key. A
+  control (two made-up values written into `export_presets.cfg` by hand) made it fail with exit 1; the two
+  values were taken back and the file read again (the same 34 lines as before). Logged as section 17.4.
+- **Corrected in session 6** (section 17.5; no measured value and no table row changed):
+  `docs/BENCHMARKING.md` section 8 (72 tests in six suites; `test_bench_tools.gd` has 13; row of the new suite),
+  section 12 step 1 and section 14; `docs/TECHNICAL_PLAN.md` TD-027 decision item 1 (the suite);
+  `docs/PERFORMANCE_REPORT.md` section 1 (exact list of uncommitted files) and 11.1 (the suite);
+  `docs/DEVELOPMENT_STATUS.md` (task-log row: `suites=14 tests=142`, the suite and its command; summary cell
+  of the game content; environment row of processor and memory).
+- **Closing checks on the final tree, all passed** (section 17.6): `tools/dev/import` exit 0;
+  `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=14 tests=142 failed=0`; `check_runs.gd` exit 0,
+  `DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48`, `DOCUMENT_CHECK report table_rows=172
+  found_unchanged=172`, `RUN_INTEGRITY files=113 editor=78 exported=35 problems=0 log_result_lines=113/113
+  log_commands=113/113`, `CHECK_RUNS_OK`; `git diff HEAD -- project.godot` printed nothing;
+  `git status --short` lists only the supervisor's three ledger files and paths inside the write scope
+  (new since session 5: `tests/benchmark/test_bench_export.gd` and its `.uid`).
+- **COMMANDS.md is finished:** sections 17.3 to 17.6 are written and the marker `<!-- LOG-CONTINUES -->` is
+  removed. The log ends with section 17.6.
+- Not done, by decision: `tools/dev/export` was not tried again (its call was denied in session 4; a denied
+  call is final). `builds/override.cfg` holds the main-scene setting only.
+- **Confirmation after the log was closed (done, not quoted in the log):**
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd`
+  was run once more after section 17.6 was written: exit 0, the same output as in 17.6
+  (`log_result_lines=113/113 log_commands=113/113`, `CHECK_RUNS_OK`); the log holds no marker any more.
+- **Exact next action:** none. The session returns the structured output with status **complete** and the
+  follow-up proposal for KI-026 (see "End of session 5", item 4). If a later session finds this handover and
+  the task is still open: nothing is half-edited; run the five closing commands of section 17.6 again and
+  return complete.
+
 ## Next actions, in order (a fresh session can do all of them)
-**Superseded: every step of the list below is DONE. The only open work is "End of session 5" above (four
-closing commands, their log entries, removal of the log marker, then status complete).**
+**Superseded: every step of the list below is DONE, and so are the closing checks (session 6, checkpoint 18
+above). Nothing is open.**
 0. **Start here (session 4):** read this handover and `EV/tables.md` only. Remaining work:
    a. `docs/PERFORMANCE_REPORT.md` with the outline above; copy the rows of T1 to T17 verbatim (header and
       rule rows too), then run `check_runs.gd`: `DOCUMENT_CHECK report` must show every row found.

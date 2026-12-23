@@ -472,7 +472,9 @@ shows that another seed changes the hash and not the counts.
 
 ## 8. Tests
 
-`tests/benchmark/` holds 68 tests in five suites. They run headless inside `tools/dev/run_tests` (through
+`tests/benchmark/` holds 72 tests in six suites (68 in five suites when the harness was written; task
+`00-performance-baseline` added the test of the measured scene budget and the suite of the export preset). They
+run headless inside `tools/dev/run_tests` (through
 `tests/run_all.gd`), build the corridor without rendering and step the run with clock values of their own
 (`step_frame(now_usec)`), so no test waits for a benchmark duration. A filter selects them:
 `tools/dev/run_tests -- --filter=tests/benchmark`.
@@ -483,7 +485,8 @@ shows that another seed changes the hash and not the counts.
 | `test_bench_args.gd` | 10 | Defaults, every argument of the interface, inclusive limits, each refused form with its reason, output paths |
 | `test_bench_corridor.gd` | 17 | Determinism (same seed and preset: same hash and counts; another seed: another hash), layer toggles, presets, density, track geometry and collision, tiers without collision or script, MultiMesh chunks, camera, motion by time, the loop, racers, particle cap, quality profiles |
 | `test_bench_result.gd` | 16 | A stepped run gives a complete result (the JSON schema), the warm-up rules of section 3.1, the headless validity flag, network rates as not applicable, no path outside the project, no identity read, the JSON round trip, the headline line |
-| `test_bench_tools.gd` | 12 | Deltas and named condition differences, budget checks, the shipped budget against 09, the exit codes of both tools, the index (every file listed, only valid warm runs aggregated, invalid runs without numbers), the conventions of the two tool scripts |
+| `test_bench_tools.gd` | 13 | Deltas and named condition differences, budget checks, the shipped budget against 09, the measured scene budget of Phase 00 (marked provisional, upper limits only, the unreserved share as its frame-time limit), the exit codes of both tools, the index (every file listed, only valid warm runs aggregated, invalid runs without numbers), the conventions of the two tool scripts |
+| `test_bench_export.gd` | 3 | The export preset of section 12: `export_presets.cfg` holds exactly one preset named `Windows Desktop`, whose export path is empty or lies in `builds/`; no value of the file is an absolute path, names a user folder or holds an e-mail address, and no credential key has a value; the check itself is tested on control texts. No test exports or starts a build |
 
 ## 9. Tools and the budget file
 
@@ -712,8 +715,11 @@ Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of th
    `tools/dev/export release "Windows Desktop" <name>`, which writes `builds/<name>/<name>.exe` (D-022; not yet
    run by a worker, KI-030), or the engine command
    `tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe` (verified). `builds/`
-   holds an empty `.gdignore`. Store the complete output as evidence. Afterwards `git diff HEAD -- project.godot`
-   must print nothing.
+   holds an empty `.gdignore`; the folder is git-ignored, so a fresh checkout has neither and the file is
+   written again before the first export. Store the complete output as evidence. Afterwards
+   `git diff HEAD -- project.godot` must print nothing, and `tools/dev/run_tests` must still pass: the suite
+   `tests/benchmark/test_bench_export.gd` fails if the export left an absolute path, a user folder, an e-mail
+   address or a credential in `export_presets.cfg` (the file is committed to a public repository).
 2. **Select the scene.** Write `<dir>/override.cfg`. The folder is git-ignored, so each task writes the file
    again:
 
@@ -778,5 +784,5 @@ instrument is ready for both.
 | `resources/benchmark/budget_09_reference_targets.json` | The frame-time targets of 09 as a budget file |
 | `resources/benchmark/budget_phase00_greybox_scene.json` | The provisional scene budgets of Phase 00, measured on the greybox corridor (`docs/PERFORMANCE_BUDGETS.md` section 5; added by task `00-performance-baseline`) |
 | `export_presets.cfg` | The export preset `Windows Desktop` (section 12; added by task `00-performance-baseline`) |
-| `tests/benchmark/` | The five suites of section 8 and their fixture helper |
+| `tests/benchmark/` | The six suites of section 8 and their fixture helper |
 | `development/autonomy/evidence/00-benchmark-harness/` | The log, `api_checks.md`, the smoke runs in `bench/` with their `INDEX.md`, the `--gpu-profile` excerpt, the probe and check scripts |

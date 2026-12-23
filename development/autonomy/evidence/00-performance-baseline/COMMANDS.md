@@ -1457,8 +1457,279 @@ Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
 Exit status 0, with all documents of this task in place (the terminal colour codes are left out). No
 `Parse Error:` and no `SCRIPT ERROR:` line.
 
-Session 5 ended here on a supervisor message (context limit). **Not run yet; the next session runs them and
-appends them to this section:** `tools/dev/run_tests`, the final run of `check_runs.gd`,
-`git diff HEAD -- project.godot` and `git status --short`.
+Session 5 ended here on a supervisor message (context limit), before `tools/dev/run_tests`, the final run of
+`check_runs.gd`, `git diff HEAD -- project.godot` and `git status --short` were run. Session 6 ran them
+(section 17.3), added one guard test (17.4), corrected a few lines of the documents (17.5) and ran the closing
+checks again on the final tree (17.6).
 
-<!-- LOG-CONTINUES -->
+### 17.3 Session 6 (2026-12-23 SAST): the tree as session 5 left it
+
+All commands of this section were run before any file was changed in session 6.
+
+```
+$ git rev-parse HEAD
+6642d28b538f9547ae8e7031bd4db47acf7cea5e
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/BENCHMARKING.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TECHNICAL_PLAN.md
+ M tests/benchmark/test_bench_tools.gd
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? docs/PERFORMANCE_BUDGETS.md
+?? docs/PERFORMANCE_REPORT.md
+?? export_presets.cfg
+?? resources/benchmark/budget_phase00_greybox_scene.json
+$ git diff HEAD -- project.godot
+```
+
+`git diff HEAD -- project.godot` printed nothing (exit status 0): `project.godot` is the committed file.
+`tools/dev/import` ended with exit status 0 and the same output as in section 17.2 (not quoted again).
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2171 since_engine_start_msec=2351
+TESTS_INFO passed=139 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=139 failed=0
+```
+
+Exit status 0.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FOLDER bench files=78 expected=78 warm_configurations=23
+FOLDER bench_exported files=29 expected=29 warm_configurations=5
+FOLDER bench_exported_setting_off files=6 expected=6 warm_configurations=2
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48
+DOCUMENT_CHECK report table_rows=172 found_unchanged=172
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:113,hitch50:113
+RUN_WINDOW first_scene_ready_utc=2026-12-23T03:48:27 last_scene_ready_utc=2026-12-23T05:17:53
+MACHINE cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz cpu_logical_cores=12.0 ram_bytes=34289475584.0 os_name=Windows os_version=10.0.19045 gpu_name=NVIDIA GeForce RTX 3080 Ti gpu_vendor=NVIDIA gpu_api_version=12_0 gpu_driver_name=NVIDIA gpu_driver_version=32.0.16.2147 screen_size=[2560.0, 1440.0] screen_refresh_hz=165.08 display_server=Windows physics_ticks_per_second=60.0
+SAFETY_STOP peak_static_bytes=262371944 peak_video_bytes=1167118336 limit_bytes=8589934592
+EXPORTED_STATIC_MEMORY highest_static_bytes_in_any_exported_run=0
+WORST_FRAME run=density_32_scale1_warm1 max_ms=8.933
+RUN_INTEGRITY files=113 editor=78 exported=35 problems=0 log_result_lines=113/113 log_commands=113/113 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. The tree of session 5 passes every closing check.
+
+Then the deliverables were read once more against the acceptance criteria of the task: the two performance
+documents in full, `export_presets.cfg`, the budget file, `bench/INDEX.md`, `docs/KNOWN_ISSUES.md`, the rows
+A-041 to A-045 and TD-027 of `docs/TECHNICAL_PLAN.md`, section 12 of `docs/BENCHMARKING.md` and the task-log
+row of `docs/DEVELOPMENT_STATUS.md`. The quotation of 09 in `docs/PERFORMANCE_BUDGETS.md` section 1 was
+compared with the design pack (identical), and the three medians that report section 4.3 takes from
+`docs/RENDERER_DECISION.md` were found there. A search of the evidence folder, of `docs/` and of the text files
+in `builds/` for drive paths, user folders, a user name, an e-mail address and names of environment variables
+found nothing. `builds/override.cfg` holds the main-scene setting of section 4.3 and nothing else. Two things
+were found and are dealt with below: `export_presets.cfg` had no test (17.4), and the test counts of
+`docs/BENCHMARKING.md` section 8 were stale since the budget-file test of section 10 (17.5).
+
+### 17.4 A guard test for the export preset
+
+`export_presets.cfg` is committed to a public repository, and the editor writes the file again when somebody
+exports from its window (an export path, for instance). The acceptance criteria of this task name three
+properties of the file (a preset named exactly `Windows Desktop`, no credentials, no absolute path); until now
+they were checked by reading. New suite `tests/benchmark/test_bench_export.gd` with three tests: the preset
+name exists exactly once, with the platform `Windows Desktop` and an export path that is empty or lies in
+`builds/`; no text value of the file is an absolute path, names a user folder or holds an e-mail address, and
+no key that names a credential has a value; the check itself finds each kind in control texts and accepts ten
+clean ones. A failure message names the section, the key and the kind of text, never the text. No test exports
+or starts anything.
+
+Engine API used, checked against `.godot/engine_docs/doc/classes/`: `ConfigFile.load`, `get_sections`,
+`get_section_keys`, `get_value` (with a default), `has_section`; `RegEx.create_from_string`, `RegEx.search`;
+`String.begins_with`, `to_lower`, `contains`. The reference has no descriptions (KI-025), so the behaviour that
+the suite relies on (no match gives `null`; a missing key gives the default) is shown by its third test and by
+the control below.
+
+`tools/dev/import` after the file was added: exit status 0, the same output as in section 17.2; it wrote
+`tests/benchmark/test_bench_export.gd.uid`.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2212 since_engine_start_msec=2392
+TESTS_INFO passed=142 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=14 tests=142 failed=0
+```
+
+Exit status 0. The hygiene suite loads the new file too (typing rule, tabs, 100 columns).
+
+**Control.** Two lines of `export_presets.cfg` were changed by hand for one run: `export_path=""` became
+`export_path="D:/private/fourward.exe"` (a made-up path), and the line `codesign/password="control"` was added
+after `codesign/enable=false`.
+
+```
+$ tools/dev/run_tests -- --filter=test_bench_export
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_FAIL res://tests/benchmark/test_bench_export.gd::test_the_preset_that_the_documented_commands_name_exists_once -- its export path is empty or lies in the git-ignored folder builds/
+TEST_FAIL res://tests/benchmark/test_bench_export.gd::test_the_presets_hold_no_private_text_and_no_credential -- [preset.0] export_path: expected <[]> (PackedStringArray) but got <["an absolute path"]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/benchmark/test_bench_export.gd::test_the_presets_hold_no_private_text_and_no_credential -- [preset.0.options] codesign/password is a credential and stays empty
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=2 skipped=0
+TESTS_DURATION run_msec=538 since_engine_start_msec=718
+TESTS_INFO passed=1 skipped=0 engine_warnings=0 filter=test_bench_export
+TESTS_SUMMARY suites=1 tests=3 failed=2
+```
+
+Exit status 1, as intended: both findings are reported with their place and kind, and the made-up path is not
+printed. The two changes were then taken back. The file was read at the start of session 6 and again after
+the control: the same 34 lines (`export_path=""`, no `codesign/password` line). Nothing was exported while the
+control values stood in the file.
+
+```
+$ tools/dev/run_tests -- --filter=test_bench_export
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TESTS_DURATION run_msec=528 since_engine_start_msec=707
+TESTS_INFO passed=3 skipped=0 engine_warnings=0 filter=test_bench_export
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+Exit status 0.
+
+### 17.5 Corrections of the documents in session 6
+
+No measured value and no table row of the two performance documents was changed (the script of 17.6 checks
+the rows again).
+
+- `docs/BENCHMARKING.md` section 8: the test counts. It said 68 tests in five suites and 12 tests in
+  `test_bench_tools.gd`; since the budget-file test of section 10 that suite has 13, and with the new suite the
+  folder holds 72 tests in six suites (10 + 17 + 3 + 16 + 13 + 13, the `TEST_SUITE` lines above). The table has
+  a row for the new suite; section 14 says "six suites"; step 1 of the procedure in section 12 names the suite
+  and says that a fresh checkout has no `builds/.gdignore` (the folder is git-ignored).
+- `docs/TECHNICAL_PLAN.md`, TD-027, item 1 of the decision: the suite that keeps the item true.
+- `docs/PERFORMANCE_REPORT.md` section 1: the list of this task's uncommitted files is now exact about what
+  the tree held while the runs were made and what was written after the last run. Section 11.1: the suite and
+  its control.
+- `docs/DEVELOPMENT_STATUS.md`: the task-log row of this task (the suite, its command, `suites=14 tests=142`);
+  the summary cell of the game content (what this task added); the environment row of processor and memory
+  (the 113 result files record the same values as the planning probe).
+
+### 17.6 Closing checks on the final tree
+
+Run after the last change of any file other than this log and the handover of the task, each command as a
+call of its own, in this order.
+
+`tools/dev/import`: exit status 0, the same output as in section 17.2 (two blocks, both ending with
+`[ DONE ]`; no `Parse Error:` and no `SCRIPT ERROR:` line).
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2180 since_engine_start_msec=2356
+TESTS_INFO passed=142 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=14 tests=142 failed=0
+```
+
+Exit status 0.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FOLDER bench files=78 expected=78 warm_configurations=23
+FOLDER bench_exported files=29 expected=29 warm_configurations=5
+FOLDER bench_exported_setting_off files=6 expected=6 warm_configurations=2
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48
+DOCUMENT_CHECK report table_rows=172 found_unchanged=172
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:113,hitch50:113
+RUN_WINDOW first_scene_ready_utc=2026-12-23T03:48:27 last_scene_ready_utc=2026-12-23T05:17:53
+MACHINE cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz cpu_logical_cores=12.0 ram_bytes=34289475584.0 os_name=Windows os_version=10.0.19045 gpu_name=NVIDIA GeForce RTX 3080 Ti gpu_vendor=NVIDIA gpu_api_version=12_0 gpu_driver_name=NVIDIA gpu_driver_version=32.0.16.2147 screen_size=[2560.0, 1440.0] screen_refresh_hz=165.08 display_server=Windows physics_ticks_per_second=60.0
+SAFETY_STOP peak_static_bytes=262371944 peak_video_bytes=1167118336 limit_bytes=8589934592
+EXPORTED_STATIC_MEMORY highest_static_bytes_in_any_exported_run=0
+WORST_FRAME run=density_32_scale1_warm1 max_ms=8.933
+RUN_INTEGRITY files=113 editor=78 exported=35 problems=0 log_result_lines=113/113 log_commands=113/113 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. After the corrections of 17.5 all 48 table rows of the budgets document and all 172 of the
+report still stand unchanged, the 17 limits of the budget file equal the values of the runs, and each of the
+113 commands and 113 `BENCH_RESULT` lines stands exactly once in this log (the log as it stood before this
+section was added; this section adds no run command and no result line).
+
+```
+$ git diff HEAD -- project.godot
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/BENCHMARKING.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TECHNICAL_PLAN.md
+ M tests/benchmark/test_bench_tools.gd
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? docs/PERFORMANCE_BUDGETS.md
+?? docs/PERFORMANCE_REPORT.md
+?? export_presets.cfg
+?? resources/benchmark/budget_phase00_greybox_scene.json
+?? tests/benchmark/test_bench_export.gd
+?? tests/benchmark/test_bench_export.gd.uid
+```
+
+`git diff HEAD -- project.godot` printed nothing (exit status 0): the export and every run left
+`project.godot` as committed. The first three modified files are the supervisor's own ledgers; every other
+path is inside the write scope of the task. `builds/` does not appear because it is git-ignored. The evidence
+folder holds no `*.import` and no `*.uid` file (`development/` carries a `.gdignore`).
+
+What was not done, stated once more: the wrapper `tools/dev/export` was not run (its call was denied in
+session 4, section 14.2, and was not tried again); the exported build ran five configurations and one
+diagnostic, not the whole protocol; no lower-spec or midrange machine exists; no profiler was used. The log
+ends here.

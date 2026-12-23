@@ -15,9 +15,14 @@ Section numbers restart in every entry. `docs/PERFORMANCE_BUDGETS.md` cites the 
 
 - **Date and commit.** Measured and written on 2026-12-23 by task `00-performance-baseline`. `git rev-parse HEAD`
   gave `6642d28b538f9547ae8e7031bd4db47acf7cea5e` during all runs. **The working tree also held this task's
-  uncommitted files**: the two performance documents, `resources/benchmark/budget_phase00_greybox_scene.json`,
-  `export_presets.cfg`, one added test in `tests/benchmark/test_bench_tools.gd`, the row A-041 of
-  `docs/TECHNICAL_PLAN.md` and the evidence folder. No file of the benchmark harness, no scene and no line of
+  uncommitted files.** While the runs were made these were, growing as the task went on: the evidence folder,
+  the row A-041 of `docs/TECHNICAL_PLAN.md`, `export_presets.cfg` and, by the time of the last block of
+  exported-build runs (section 11.5), `docs/PERFORMANCE_BUDGETS.md`,
+  `resources/benchmark/budget_phase00_greybox_scene.json` and one added test in
+  `tests/benchmark/test_bench_tools.gd`. Written after the last run: this report, the updates of
+  `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md`, `docs/TECHNICAL_PLAN.md` and `docs/DEVELOPMENT_STATUS.md`, and
+  the suite `tests/benchmark/test_bench_export.gd`. The supervisor's own ledger files under
+  `development/autonomy/` were modified as well. No file of the benchmark harness, no scene and no line of
   `project.godot` differed from the commit.
 - **What was measured.** The greybox stress corridor of the benchmark harness (`docs/BENCHMARKING.md` section 7):
   primitive meshes in flat colours, no textures, four capsules in place of the athletes, no gameplay, no UI, no
@@ -416,6 +421,9 @@ exported build was measured at five configurations; every sweep above exists on 
 
 - `export_presets.cfg` has one preset, named `Windows Desktop`, without credentials and without an absolute
   path. An empty `builds/.gdignore` keeps the editor from importing the output folder; `builds/` is git-ignored.
+  A suite of three tests (`tests/benchmark/test_bench_export.gd`) keeps the preset name and fails on an
+  absolute path, a user folder, an e-mail address or a filled credential key in the file; a control with such
+  values made it fail (the log, section 17.4).
 - `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` ended with exit
   status 0 ("savepack", 102 steps, no error and no warning). The complete output is `EV/export_attempt.log`.
   It produced `builds/fourward_bench.exe` (104,544,768 bytes) and `builds/fourward_bench.pck` (260,988 bytes),

@@ -3989,7 +3989,7 @@
       "review_of": "00-renderer-selection",
       "root": "00-renderer-selection",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -4006,6 +4006,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T01:13:27Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh review session (read development/autonomy/handovers/REV-00-renderer-selection.md first): run tools/dev/import and tools/dev/run_tests, search the builder's evidence for personal data, optionally"
         }
       ],
       "created_by": "supervisor:00-renderer-selection",
@@ -4013,11 +4019,27 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-00-renderer-selection/verify_runs.gd",
+        "development/autonomy/evidence/REV-00-renderer-selection/verify_runs_output.txt",
+        "development/autonomy/handovers/REV-00-renderer-selection.md"
+      ],
       "id": "REV-00-renderer-selection",
       "phase": "00",
       "under_review_sha": "62e90d413a6949e6672d161f965d63cd31c46896",
-      "under_review_tree": "9533c61465eb2f529633d75140551aa49cb246f6"
+      "under_review_tree": "9533c61465eb2f529633d75140551aa49cb246f6",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Fresh review session (read development/autonomy/handovers/REV-00-renderer-selection.md first): run tools/dev/import and tools/dev/run_tests, search the builder's evidence for personal data, optionally open the probe sheets, then return the final verdict. Do not repeat the checks listed as verified, and do not run the builder's check_runs.gd (it rewrites a builder file). If the open points are clean, the evidence supports PASS.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "PARTIAL REVIEW, status partial: returned on the supervisor's instruction at 78 % context so that a fresh session can continue. It is not a final verdict. No defect was found and no repair is needed; the verdict field holds the provisional result of the evidence gathered so far. Verified in this session: the diff and scope (project.godot unchanged, TD-026 appended with additions only, status row present); the decision document read in full against TD-017 and the task definition; all eight images of captures/ and capture_crops/ opened; and an independent re-derivation by the reviewer's own script (4227 checks, 0 problems) covering the validity of all 48 runs under TD-017 item 3, their internal consistency, the 48 logged commands and result lines, the index, every cell of the warm and cold tables, sections 6.1 and 6.3, and the tables of items 5 and 6. The recomputed protocol outcome equals the document: only Mobile on D3D12 meets the four measured conditions (C: 2.587 against 3.833 ms p99, ranges apart, 1 % low 343.36 against 253.32), it is stopped by the capability condition as TD-017 item 6 words it, and the incumbent Forward+ on D3D12 stays. Not done by the reviewer in this session: reproducing tools/dev/import and tools/dev/run_tests, a search of the builder's evidence for personal data, opening the probe contact sheets, and an optional repeat of one benchmark pair."
+      }
     }
   ],
   "phases": {

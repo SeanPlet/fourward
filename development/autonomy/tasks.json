@@ -3234,7 +3234,7 @@
       "root": "00-performance-baseline",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-23T03:45:00Z",
@@ -3262,6 +3262,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T04:40:40Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: read the handover and continue at its step 4. Write check_runs.gd in the evidence folder (run integrity, no overlap, log quotes, tables.md), then resources/benchmark/budget_phase00_greybox_"
+        },
+        {
+          "at": "2026-12-23T04:40:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -3269,10 +3281,208 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/00-performance-baseline/COMMANDS.md",
+        "development/autonomy/evidence/00-performance-baseline/bench/INDEX.md",
+        "development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/heavy_scale1_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/heavy_scale1_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/heavy_scale1_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_1_track_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_1_track_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_1_track_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_2_facades_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_2_facades_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_2_facades_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_3_crowd_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_3_crowd_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_3_crowd_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_4_skyline_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_4_skyline_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_4_skyline_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_5_train_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_5_train_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_5_train_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_6_racers_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_6_racers_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_6_racers_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_7_fx_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_7_fx_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/layers_7_fx_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_heavy_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_heavy_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_representative_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_representative_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/proxy_representative_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_high_cold1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_low_cold1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_low_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_low_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_low_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_medium_cold1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_medium_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_medium_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/quality_medium_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/res_720p_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/res_720p_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench/res_720p_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_cold1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_proxy_scale2_warm1.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_proxy_scale2_warm2.json",
+        "development/autonomy/evidence/00-performance-baseline/bench_exported/exported_proxy_scale2_warm3.json",
+        "development/autonomy/evidence/00-performance-baseline/captures/quality_high.png",
+        "development/autonomy/evidence/00-performance-baseline/captures/quality_low.png",
+        "development/autonomy/evidence/00-performance-baseline/captures/quality_medium.png",
+        "development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd",
+        "development/autonomy/evidence/00-performance-baseline/export_attempt.log",
+        "development/autonomy/handovers/00-performance-baseline.md",
+        "docs/TECHNICAL_PLAN.md",
+        "export_presets.cfg"
+      ],
       "id": "00-performance-baseline",
       "phase": "00",
-      "lineage_started_at": "2026-12-23T01:28:17Z"
+      "lineage_started_at": "2026-12-23T01:28:17Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 2 (session 1 left nothing on disk) took every measurement the task needs; the documents and the budget file are not written yet. Stopped on the supervisor's 75 % context message.\n\nMeasured on Forward+ on D3D12, editor binary, reference PC: 78 runs (3 cold, 75 warm), all exit 0 and valid at the first attempt, none repeated or dropped.\n- Quality profiles (representative preset, warm p99 median of three): high 2.110 ms, medium 1.809 ms, low 1.800 ms. Recommended profile by the rule fixed beforehand: high.\n- Layers (cumulative), 1280x720, the four-times-pixel proxy on representative and heavy, heavy at scale 1.0, and nine warm runs of the baseline configuration in three blocks.\n- Density sweep at render scale 1.0: 0.5 → 1.856, 2 → 2.330, 4 → 2.318, 8 → 2.551, 16 → 3.386, 32 → 5.028 ms (exceeds, sweep ends).\n- Density sweep at render scale 2.0: 0.5 → 3.813, 1 → 3.839, 2 → 3.924, 4 → 4.043, 8 → 4.253 ms (exceeds, sweep ends).\n- Budget density is 4, the highest inside the unreserved share at both scales. The limit was reached at both scales and no safety stop triggered.\n\nThe reserved share is recorded as A-041 in docs/TECHNICAL_PLAN.md: half of 8.33 ms, so the unreserved share is 4.165 ms. It and the sweep rules were written into the log after the first cold run and before every other run.\n\nExported build: the export command succeeded (exit 0) and produced builds/fourward_bench.exe and .pck; project.godot is unchanged.\n- The release build refuses a scene path on its command line (exit 1, exact message logged), so the command form in docs/BENCHMARKING.md section 12 does not work.\n- With a builds/override.cfg that sets the benchmark scene as main scene, the build ran the benchmark through tools/dev/run_build: 7 valid runs (1 cold, 3 warm at high, 3 warm at render scale 2.0). Warm p99 1.840 / 1.888 / 1.874 ms at scale 1.0 and 3.903 / 3.903 / 3.916 ms at scale 2.0.\n- The exported build was not run at any other density, profile or resolution, so the sweeps and the budgets rest on the editor binary.\n- A relative --out is resolved against the executable's folder, so the results landed in builds/builds/results/; they were copied byte for byte into the evidence folder.\n\nBoth indexes exist (bench/INDEX.md: 78 files, 23 warm configurations; bench_exported/INDEX.md: 7 files). tools/dev/run_tests passes on the current tree (138 tests, 0 failed).\n\nStill open for session 3, which needs no further runs: the check script with its tables, the budget file and the comparison-tool run, docs/PERFORMANCE_BUDGETS.md, docs/PERFORMANCE_REPORT.md, the updates to KNOWN_ISSUES, BENCHMARKING and DEVELOPMENT_STATUS, and the closing checks. The three profile captures have not been opened.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 at the start of the session, before any file of this task existed (COMMANDS.md section 1). Not re-run after export_presets.cfg and builds/ were added."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0 at the end of the session with export_presets.cfg, builds/ and the evidence in the tree: TESTS_SUMMARY suites=13 tests=138 failed=0 (COMMANDS.md section 6)."
+          },
+          {
+            "command": "tools/dev/godot --headless --export-release \"Windows Desktop\" builds/fourward_bench.exe",
+            "result": "pass",
+            "evidence": "Exit 0; complete output in export_attempt.log; produced fourward_bench.exe (104,544,768 bytes) and fourward_bench.pck (260,988 bytes)."
+          },
+          {
+            "command": "tools/dev/run_build builds/fourward_bench.exe res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- <bench args>",
+            "result": "fail",
+            "evidence": "Exit 1: 'ERROR: Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.' (COMMANDS.md section 4.2). Worked afterwards without the scene path, using builds/override.cfg (section 4.3)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench",
+            "result": "pass",
+            "evidence": "BENCH_INDEX_OK files=78 valid=78 invalid=0 unreadable=0 warm_configurations=23"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench_exported",
+            "result": "pass",
+            "evidence": "First call exit 2 (folder still empty, logged); after the copy: BENCH_INDEX_OK files=7 valid=7 invalid=0 unreadable=0 warm_configurations=2"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<representative run> --budget=<new budget file>",
+            "result": "not_run",
+            "evidence": "The budget file does not exist yet."
+          },
+          {
+            "command": "git diff HEAD -- project.godot",
+            "result": "not_run",
+            "evidence": "Only 'git diff HEAD --stat -- project.godot export_presets.cfg' was run after the export; it printed nothing. The exact closing command is still to be run and logged."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "PERFORMANCE_BUDGETS.md states the 09 targets, the reference-PC record, metric definitions, open midrange/lower-spec agreement and the no-relaxation rule",
+            "status": "fail",
+            "evidence": "Not written yet. The reference-PC record is noted in the handover and must be confirmed from the result files by the check script."
+          },
+          {
+            "criterion": "Every scene budget is derived as prescribed, cites its result files, shows the representative composition, states the A-nnn reserve and is labelled provisional",
+            "status": "fail",
+            "evidence": "The measurements exist (budget density 4; A-041 recorded in docs/TECHNICAL_PLAN.md), but the budgets are not written."
+          },
+          {
+            "criterion": "A machine-readable budget file exists in resources/benchmark/ and the comparison tool was run against it",
+            "status": "fail",
+            "evidence": "Not written, not run."
+          },
+          {
+            "criterion": "PERFORMANCE_REPORT.md has a first dated entry with all required sections",
+            "status": "fail",
+            "evidence": "Not written yet."
+          },
+          {
+            "criterion": "All reported numbers trace to JSON files in bench/INDEX.md: at least three warm runs per configuration, cold runs separate, all raw runs kept",
+            "status": "unverified",
+            "evidence": "bench/INDEX.md lists all 78 files and every configuration has at least three warm runs, but no document reports numbers yet and the check script that ties the tables to the files is not written."
+          },
+          {
+            "criterion": "Exported-build status is a fact: preset without credentials or absolute paths, export command run with its real output in export_attempt.log, no exported binary started by another route",
+            "status": "unverified",
+            "evidence": "The preset, the export (exit 0), the log and 7 runs through tools/dev/run_build exist and are logged; the report that must state the status is not written."
+          },
+          {
+            "criterion": "No statement claims the game meets its targets; lower-spec reported as unverified",
+            "status": "unverified",
+            "evidence": "Nothing written so far makes such a claim; the two documents do not exist yet."
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot is empty (logged); KNOWN_ISSUES and DEVELOPMENT_STATUS updated; import and run_tests exit 0 (logged)",
+            "status": "fail",
+            "evidence": "run_tests exit 0 is logged (section 6) and a --stat diff after the export was empty, but the exact closing diff, the closing import and both document updates are still open."
+          }
+        ],
+        "next_action": "Session 3: read the handover and continue at its step 4. Write check_runs.gd in the evidence folder (run integrity, no overlap, log quotes, tables.md), then resources/benchmark/budget_phase00_greybox_scene.json from the density-4 runs and the logged comparison-tool run, then docs/PERFORMANCE_BUDGETS.md and docs/PERFORMANCE_REPORT.md, the updates to KNOWN_ISSUES, BENCHMARKING section 12, TECHNICAL_PLAN (A-012, A-029, A-034 as new rows) and the DEVELOPMENT_STATUS row, and finally the closing checks (import, run_tests, git diff HEAD -- project.godot). No further benchmark runs are needed unless the check script finds a problem.",
+        "commit_message": "feat(benchmark): measure the Phase 00 baseline runs and export a Windows build",
+        "evidence": [
+          "development/autonomy/evidence/00-performance-baseline/COMMANDS.md (sections 1 to 6: starting state, rules fixed before the measurements, all 78 editor-binary runs, export, exported-build runs, copy, indexes, test run)",
+          "development/autonomy/evidence/00-performance-baseline/bench/INDEX.md (78 result files, 23 warm configurations)",
+          "development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md (7 result files of the exported release build)",
+          "development/autonomy/evidence/00-performance-baseline/export_attempt.log (complete output of the export command, exit 0)",
+          "development/autonomy/evidence/00-performance-baseline/captures/ (one capture per quality profile; not opened yet)",
+          "development/autonomy/handovers/00-performance-baseline.md (exact state and ordered next actions)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

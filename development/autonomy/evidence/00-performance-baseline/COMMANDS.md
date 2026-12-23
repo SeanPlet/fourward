@@ -583,4 +583,135 @@ Exit status 0. Session 2 ended here on a supervisor message (context limit). Sti
 and its tables, the budget file with the comparison tool, the two documents, the updates of the other
 documents, and the closing checks (`tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD -- project.godot`).
 
+## 7. Session 3 (2026-12-23 SAST): starting state
+
+```
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/TECHNICAL_PLAN.md
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? export_presets.cfg
+$ git rev-parse HEAD
+6642d28b538f9547ae8e7031bd4db47acf7cea5e
+```
+
+The files of session 2 are all on disk: 78 result files and `INDEX.md` in `bench/`, seven result files and
+`INDEX.md` in `bench_exported/`, three captures, `export_attempt.log`, `export_presets.cfg`, and in the
+git-ignored `builds/` folder the exported program, its pack, `override.cfg` and the seven original results.
+
+## 8. Exported build: check of the budget density
+
+### 8.1 Rule, written before the first run of this section
+
+TD-020 takes the numbers of a performance gate from an exported release build once an export works. The
+density sweep of section 3 was made with the editor binary, as the task prescribes, and rule 6 of section 2
+gave the budget density 4 from it. The exported build has so far run the representative preset at density 1
+only (section 4.3). Before any run of this section the following is fixed:
+
+1. The exported build runs the representative preset with the `high` profile at **density 4** at render
+   scale 1.0 and at render scale 2.0, and at **density 8** at render scale 2.0 (the first point of the
+   editor-binary sweep that exceeded), three warm runs each, with the conditions of section 4.3
+   (`--seed=20261222 --warmup=5 --duration=20`, 1920x1080, VSync off) and `--out=results/<file>.json`
+   (section 4.4: a relative path is resolved against the folder of the executable).
+2. "Stays inside" and "exceeds" are those of rule 2 of section 2 (nearest-rank median of the three warm p99
+   frame times against 4.165 ms).
+3. **The check can confirm the budget density or lower it; it can never raise it.** If the exported build
+   stays inside at density 4 at both render scales, the budget density 4 stands. If it exceeds at either
+   render scale, the exported build also runs density 2 at both render scales, and the budget density
+   becomes the highest density that stays inside at both render scales in **both** builds. Whatever density 8
+   shows on the exported build, density 8 is no budget, because the editor binary exceeded there.
+4. Numbers of the exported build and of the editor binary never share a table or an aggregate (TD-020).
+   Every result file is kept; a failed or invalid run is repeated once and reported.
+
+### 8.2 The nine runs
+
+Each run printed the banner of the release template first (quoted in section 4.2). The first command was a
+tool call of its own; the other eight were one tool block and ran one after the other.
+
+```
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale1_warm1 --out=results/exported_density_4_scale1_warm1.json
+BENCH_RESULT valid=true label=exported_density_4_scale1_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11853 mean_ms=1.6874 median_ms=1.667 p95_ms=1.962 p99_ms=2.199 max_ms=3.915 low1_fps=398.89 hitch33=0 hitch50=0 cpu_ms=0.6515 gpu_ms=0.899 draw_calls=397.0 primitives=209808.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale1_warm1.json
+$ ls builds builds/results
+builds:
+builds
+fourward_bench.exe
+fourward_bench.pck
+override.cfg
+results
+
+builds/results:
+exported_density_4_scale1_warm1.json
+```
+
+The form `--out=results/<file>.json` writes to `builds/results/`, as section 4.4 concluded.
+
+```
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale1_warm2 --out=results/exported_density_4_scale1_warm2.json
+BENCH_RESULT valid=true label=exported_density_4_scale1_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11913 mean_ms=1.6789 median_ms=1.657 p95_ms=1.971 p99_ms=2.22 max_ms=4.108 low1_fps=390.41 hitch33=0 hitch50=0 cpu_ms=0.6513 gpu_ms=0.9066 draw_calls=397.0 primitives=209810.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale1_warm2.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale1_warm3 --out=results/exported_density_4_scale1_warm3.json
+BENCH_RESULT valid=true label=exported_density_4_scale1_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11868 mean_ms=1.6852 median_ms=1.666 p95_ms=1.964 p99_ms=2.175 max_ms=4.108 low1_fps=402.15 hitch33=0 hitch50=0 cpu_ms=0.6515 gpu_ms=0.9128 draw_calls=397.0 primitives=209809.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale1_warm3.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale2_warm1 --out=results/exported_density_4_scale2_warm1.json
+BENCH_RESULT valid=true label=exported_density_4_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6100 mean_ms=3.2789 median_ms=3.216 p95_ms=3.781 p99_ms=4.047 max_ms=4.464 low1_fps=240.93 hitch33=0 hitch50=0 cpu_ms=0.725 gpu_ms=2.8268 draw_calls=397.0 primitives=209811.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale2_warm1.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale2_warm2 --out=results/exported_density_4_scale2_warm2.json
+BENCH_RESULT valid=true label=exported_density_4_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6061 mean_ms=3.3003 median_ms=3.239 p95_ms=3.789 p99_ms=4.073 max_ms=4.463 low1_fps=237.87 hitch33=0 hitch50=0 cpu_ms=0.73 gpu_ms=2.8446 draw_calls=397.0 primitives=209810.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale2_warm2.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_4_scale2_warm3 --out=results/exported_density_4_scale2_warm3.json
+BENCH_RESULT valid=true label=exported_density_4_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6022 mean_ms=3.3213 median_ms=3.259 p95_ms=3.826 p99_ms=4.078 max_ms=4.634 low1_fps=236.38 hitch33=0 hitch50=0 cpu_ms=0.738 gpu_ms=2.8614 draw_calls=397.0 primitives=209807.0 hash=6a7d6f8ffee9 out=<outside-res>/exported_density_4_scale2_warm3.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_8_scale2_warm1 --out=results/exported_density_8_scale2_warm1.json
+BENCH_RESULT valid=true label=exported_density_8_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5699 mean_ms=3.5094 median_ms=3.447 p95_ms=4.018 p99_ms=4.3 max_ms=4.925 low1_fps=225.87 hitch33=0 hitch50=0 cpu_ms=0.982 gpu_ms=3.0475 draw_calls=434.0 primitives=414803.0 hash=9768a399be75 out=<outside-res>/exported_density_8_scale2_warm1.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_8_scale2_warm2 --out=results/exported_density_8_scale2_warm2.json
+BENCH_RESULT valid=true label=exported_density_8_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5719 mean_ms=3.4977 median_ms=3.432 p95_ms=4.008 p99_ms=4.254 max_ms=4.812 low1_fps=225.91 hitch33=0 hitch50=0 cpu_ms=0.9636 gpu_ms=3.0403 draw_calls=434.0 primitives=414800.0 hash=9768a399be75 out=<outside-res>/exported_density_8_scale2_warm2.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_density_8_scale2_warm3 --out=results/exported_density_8_scale2_warm3.json
+BENCH_RESULT valid=true label=exported_density_8_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5649 mean_ms=3.541 median_ms=3.471 p95_ms=4.068 p99_ms=4.3 max_ms=5.012 low1_fps=222.1 hitch33=0 hitch50=0 cpu_ms=0.9946 gpu_ms=3.0571 draw_calls=434.0 primitives=414849.0 hash=9768a399be75 out=<outside-res>/exported_density_8_scale2_warm3.json
+```
+
+All nine with exit status 0 and `valid=true` at the first attempt. Exported-build runs in all: 16 (1 cold,
+15 warm).
+
+**Rule 3 of section 8.1 applied.** Warm p99 of the exported build, median of three: density 4 at render
+scale 1.0 **2.199 ms** (2.199, 2.220, 2.175); density 4 at render scale 2.0 **4.073 ms** (4.047, 4.073,
+4.078); density 8 at render scale 2.0 **4.300 ms** (4.300, 4.254, 4.300). Density 4 stays inside 4.165 ms at
+both render scales on the exported build as well, so **the budget density 4 stands**, and density 2 was not
+run on the exported build. Density 8 at render scale 2.0 exceeds on the exported build as it did on the
+editor binary (4.253 ms).
+
+### 8.3 Copy into the evidence folder and the new index of the exported-build results
+
+`copy_exported_results.gd` now reads both folders in which the exported build wrote (`builds/builds/results/`
+from session 2, `builds/results/` from this session).
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/builds/results files=7
+COPIED exported_high_cold1.json bytes=9125 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_cold1.json
+COPIED exported_high_warm1.json bytes=9122 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm1.json
+COPIED exported_high_warm2.json bytes=9122 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm2.json
+COPIED exported_high_warm3.json bytes=9123 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm3.json
+COPIED exported_proxy_scale2_warm1.json bytes=9182 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm1.json
+COPIED exported_proxy_scale2_warm2.json bytes=9181 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm2.json
+COPIED exported_proxy_scale2_warm3.json bytes=9184 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm3.json
+SOURCE res://builds/results files=9
+COPIED exported_density_4_scale1_warm1.json bytes=9206 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale1_warm1.json
+COPIED exported_density_4_scale1_warm2.json bytes=9202 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale1_warm2.json
+COPIED exported_density_4_scale1_warm3.json bytes=9206 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale1_warm3.json
+COPIED exported_density_4_scale2_warm1.json bytes=9230 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale2_warm1.json
+COPIED exported_density_4_scale2_warm2.json bytes=9229 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale2_warm2.json
+COPIED exported_density_4_scale2_warm3.json bytes=9231 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_4_scale2_warm3.json
+COPIED exported_density_8_scale2_warm1.json bytes=9233 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_8_scale2_warm1.json
+COPIED exported_density_8_scale2_warm2.json bytes=9236 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_8_scale2_warm2.json
+COPIED exported_density_8_scale2_warm3.json bytes=9228 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_density_8_scale2_warm3.json
+COPY_EXPORTED_RESULTS files=16 failed=0
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench_exported
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=16 valid=16 invalid=0 unreadable=0 warm_configurations=5 out=res://development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md
+```
+
+Both with exit status 0. `bench_exported/` holds 16 byte-identical copies and an index with five warm
+configurations. This index replaces the one of section 5 (7 files, 2 configurations).
+
 <!-- LOG-CONTINUES -->

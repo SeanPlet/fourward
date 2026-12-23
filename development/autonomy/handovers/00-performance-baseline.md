@@ -100,6 +100,17 @@ EV = `development/autonomy/evidence/00-performance-baseline`.
 - Proposed follow-up (also in the structured output): a boot argument or another recorded way to start the
   benchmark scene in an exported build without a hand-written `override.cfg`.
 
+### Session 3, checkpoint 7 (2026-12-23): exported-build check of the budget density is done and logged
+- COMMANDS.md sections 7 (starting state) and 8.1 to 8.3. Rule written before the runs (8.1): the check can
+  confirm or lower the budget density, never raise it.
+- Nine more exported-build runs through `tools/dev/run_build ... --out=results/<file>.json` (files land in
+  `builds/results/`), all exit 0 and valid: density 4 scale 1.0 p99 2.199, 2.220, 2.175 (median **2.199**);
+  density 4 scale 2.0 p99 4.047, 4.073, 4.078 (median **4.073**, inside 4.165); density 8 scale 2.0 p99 4.300,
+  4.254, 4.300 (median **4.300**, exceeds). **Budget density 4 stands on both builds.**
+- `copy_exported_results.gd` now copies from both `builds/builds/results/` and `builds/results/`;
+  `EV/bench_exported/` holds 16 files and a new `INDEX.md` (16 valid, 5 warm configurations).
+- Next: step 4 below (`check_runs.gd` over both folders), then 5, 6, 7.
+
 ## Next actions, in order (a fresh session can do all of them)
 1. DONE (copy script).
 2. DONE (index of `bench_exported`).

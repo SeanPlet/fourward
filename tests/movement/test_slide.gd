@@ -96,7 +96,8 @@ func test_a_slide_press_in_the_air_is_kept_for_the_slide_buffer() -> void:
 			fx.step(InputFrame.JUMP)
 			fx.run_to(first_ground_tick - ticks_before)
 			fx.step(InputFrame.SLIDE)
-			check(not fx.happened(MovementIntegrator.SLIDE_STARTED), "no slide in the air, %s" % note)
+			check(not fx.happened(MovementIntegrator.SLIDE_STARTED),
+					"no slide in the air, %s" % note)
 			var seen: int = fx.run_to(first_ground_tick)
 			check_eq(seen & MovementIntegrator.SLIDE_STARTED, 0, "nor on the landing, %s" % note)
 			check(not fx.state.low_profile, "standing after the landing tick, %s" % note)
@@ -172,7 +173,8 @@ func test_running_off_the_ground_ends_a_slide() -> void:
 		if not check(edge_tick > 3, "the racer reaches the edge, %s" % probe.label()):
 			continue
 		var fx: Fixture = Fixture.new(rate, GapGround.new(gap_start, 1000000.0))
-		check(fx.ticks(fx.config.slide_seconds) > 4, "the slide outlasts the run-up, %s" % fx.label())
+		check(fx.ticks(fx.config.slide_seconds) > 4,
+				"the slide outlasts the run-up, %s" % fx.label())
 		fx.run_to(edge_tick - 3)
 		fx.step(InputFrame.SLIDE)
 		fx.run_to(edge_tick)

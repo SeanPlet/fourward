@@ -100,7 +100,8 @@ func test_jump_and_slide_in_one_tick_give_the_jump() -> void:
 		var slide_buffer: int = fx.ticks(fx.config.slide_buffer_seconds)
 		check(air_ticks > slide_buffer + 1, "the jump outlasts the slide buffer, %s" % fx.label())
 		fx.step(InputFrame.JUMP | InputFrame.SLIDE)
-		check_eq(fx.events & STARTS, MovementIntegrator.JUMP_STARTED, "what starts, %s" % fx.label())
+		check_eq(fx.events & STARTS, MovementIntegrator.JUMP_STARTED,
+				"what starts, %s" % fx.label())
 		check_eq(fx.state.slide_buffer_ticks_left, slide_buffer,
 				"the slide press is kept for its buffer, %s" % fx.label())
 		var seen: int = fx.run(air_ticks + fx.ticks(fx.config.slide_seconds))

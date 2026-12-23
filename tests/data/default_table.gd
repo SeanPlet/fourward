@@ -53,7 +53,7 @@ static func coverage_problems(resource: Resource, rows: Array[Dictionary]) -> Pa
 		row_names[property] = true
 		if not groups.has(property):
 			problems.append("the row %s names no exported property" % property)
-		elif not groups[property].contains(str(row["group"])):
+		elif not group_matches(groups[property], str(row["group"])):
 			problems.append("%s is in the export group '%s', its row says '%s'"
 					% [property, groups[property], row["group"]])
 	for property: String in groups:
@@ -112,6 +112,14 @@ static func exported_properties(resource: Resource) -> Dictionary[String, String
 		elif (usage & exported) == exported:
 			found[str(property["name"])] = group
 	return found
+
+
+## A row with the group text "" stands for a property outside every export group. (The engine's
+## `String.contains("")` is false, so the empty text needs its own case.)
+static func group_matches(actual_group: String, row_group: String) -> bool:
+	if row_group.is_empty():
+		return actual_group.is_empty()
+	return actual_group.contains(row_group)
 
 
 static func single_spaced(text: String) -> String:

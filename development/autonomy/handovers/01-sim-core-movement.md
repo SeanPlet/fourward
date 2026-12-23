@@ -3,7 +3,44 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 2 STATE AT 66 % CONTEXT (supervisor message; read this block first, it overrides all below)
+## SESSION 3 STATE (read this block first; it overrides all below)
+
+Verified at the start of session 3 (`tools/dev/import` exit 0, 27 classes; `tools/dev/run_tests` exit 1,
+`TESTS_SUMMARY suites=32 tests=295 failed=4`, run 5.3 s):
+- `tests/core` (8 suites, 65 tests) and `tests/movement` (8 suites, 74 tests, the free run pins included)
+  pass in a fresh process. Steps 1 and 2 of the session 2 list are done on disk (the pins are in
+  `test_free_run.gd`; `tests/data/default_table.gd`, `test_movement_defaults.gd`, `test_simulation_defaults.gd`
+  exist).
+- The 4 failures: (a) `tests/data/default_table.gd` `coverage_problems`: `"".contains("")` is false in the
+  engine, so a row with group `""` never matches (2 tests of `test_simulation_defaults.gd`); (b)
+  `test_movement_defaults.gd` cites table rows of TD-028 that `docs/TECHNICAL_PLAN.md` does not hold yet
+  (fragments such as ``| `jump_air_seconds` | 0.6 s |``: write TD-028 with exactly these rows); (c) hygiene:
+  4 lines over 100 columns (`tests/core/test_sim_hash.gd:148`, `tests/movement/test_press_semantics.gd:103`,
+  `tests/movement/test_slide.gd:99` and `:175`).
+- Session 3 order: fix (a) and (c); `tests/architecture`; documents (TD-028 first, it repairs (b)); evidence.
+  Progress of session 3 is logged at the end of this block as it happens.
+
+### Session 3 log (newest last)
+
+- (start) state verified as above; nothing changed yet.
+- Fixed (a): `default_table.gd` has `group_matches` (a row group `""` means "in no export group"). Fixed
+  (c): the 4 long lines are wrapped (no logic change).
+- **Architecture suite written and green:** `tests/architecture/architecture_scan.gd` (helper: `split_source`,
+  `identifiers`, `simulation_findings` R1+R2, `network_findings` R5, `unlisted_folders`, `folder_table_layers`
+  for ARCH 1.2, `layer_table_layers` for ARCH 2.1, `autoload_names`), `test_architecture_scan.gd` (11 tests on
+  the fixture trees `fixtures/{clean,r2_engine_use,r1_other_layers,r5_network,unlisted_folder}`, one
+  `.gdignore` in `fixtures/`), `test_layer_rules.gd` (6 tests on the project; layer table constant `LAYERS`
+  must equal ARCH 1.2 and 2.1). `tools/dev/run_tests -- --filter=tests/architecture`:
+  `TESTS_SUMMARY suites=2 tests=17 failed=0` (1.2 s). R2 is an allow-list (`RefCounted`, `Resource`,
+  `RandomNumberGenerator`) plus the names of the rule, `get_tree`, `shuffle`, `pick_random`, the global random
+  functions unless after a dot, `$`, autoload names, and `RandomNumberGenerator.new` outside
+  `scripts/core/random_streams.gd`. Record this in ARCH 3.3 and TD-030.
+- NEXT: `tests/architecture/interface_blocks.gd` + `test_interface_document.gd` (ARCH section 4 blocks
+  against the scripts, both directions for public declarations), then the documents in the order
+  TECHNICAL_PLAN (A-046, A-047, note on TD-018, TD-028, TD-029, TD-030, two summary rows), ARCHITECTURE,
+  KNOWN_ISSUES, DEVELOPMENT_STATUS, TESTING_GUIDE; then import, full run, mutation proof, COMMANDS.md.
+
+## SESSION 2 STATE AT 66 % CONTEXT (supervisor message; superseded by the block above)
 
 **Done and green (do not redo):**
 - `tests/core`: 8 suites, 65 tests, all pass (`tools/dev/run_tests -- --filter=tests/core`).

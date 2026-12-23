@@ -145,8 +145,9 @@ func test_the_hash_depends_on_length_and_order() -> void:
 	var two_zeros: int = SimHash.hash_bytes(PackedByteArray([0, 0]))
 	check_ne(one_zero, empty, "one zero byte against no byte")
 	check_ne(two_zeros, one_zero, "two zero bytes against one")
-	check_ne(SimHash.hash_bytes(PackedByteArray([1, 2])), SimHash.hash_bytes(PackedByteArray([2, 1])),
-			"the same bytes in another order")
+	var forward: int = SimHash.hash_bytes(PackedByteArray([1, 2]))
+	var backward: int = SimHash.hash_bytes(PackedByteArray([2, 1]))
+	check_ne(forward, backward, "the same bytes in another order")
 
 
 func random_bytes(generator: RandomNumberGenerator, length: int) -> PackedByteArray:

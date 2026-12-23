@@ -472,9 +472,13 @@ func _end_recovery(state: MotionState, hazards: HazardField, tick: int) -> int:
 
 
 ## Safe placement after a crash: the lane nearest to the racer's own in whose centre a standing
-## racer neither overlaps a proxy at the end of this tick nor touches one along the route; of
-## two lanes at the same distance, the left one. So a racer that crashed head-on into a proxy
-## that still stands there stands up beside it and not in front of it. If no lane is free the
+## racer neither overlaps a proxy at the end of this tick nor touches one along the route. Of
+## two lanes at the same distance, the one on the side of the centre of its own lane on which
+## the racer lies comes first, and the left one if it lies in that centre: a racer that
+## crashed in a lane change lies between two lanes, and the same crash to the left and to the
+## right ends alike. So a racer that crashed head-on into a proxy that still stands there
+## stands up beside it and not in front of it, and one that crashed into a proxy beside it
+## stands up on its own side of that proxy if the lane there is free. If no lane is free the
 ## racer keeps its own, and the protection lasts until it is clear.
 func _free_lane(state: MotionState, hazards: HazardField, tick: int) -> int:
 	var own: int = state.lane_to
@@ -482,10 +486,12 @@ func _free_lane(state: MotionState, hazards: HazardField, tick: int) -> int:
 		return own
 	var half_length: float = 0.5 * _params.racer_length + PLACEMENT_TOLERANCE
 	var half_width: float = 0.5 * _params.racer_width
+	# The racer has not moved since the crash: it lies at the lateral place of the contact.
+	var near_side: int = 1 if state.lateral > _params.lane_center(own) else -1
 	for distance: int in _params.lane_count:
-		for side: int in [-1, 1]:
+		for side: int in [near_side, -near_side]:
 			var lane: int = own + side * distance
-			if not _params.is_lane(lane) or (distance == 0 and side > 0):
+			if not _params.is_lane(lane) or (distance == 0 and side != near_side):
 				continue
 			if hazards.overlap_at(state.route_id, tick + 1, state.s, _params.lane_center(lane),
 					0.0, half_length, half_width, _params.standing_height) == HazardField.NONE:

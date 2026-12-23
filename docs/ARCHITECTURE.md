@@ -1484,7 +1484,7 @@ protection (`MovementParams`); t is the tick of the hit or fall.
 | In tick t | A stumble: the racer keeps its place, its mode and its motion and runs on through the proxy. Its forward speed is multiplied by `minor_hit_speed_factor`; kept presses, coyote time and queued lane shifts are dropped. A running lane change turns back if the proxy stands in the lane it leads to and not in the lane it came from; otherwise it goes on | A crash: the racer is put at the place of the contact (`contact_s`, `contact_lateral`), on the ground and at rest, in the mode `RECOVERING`, in the lane nearest to that place. The lane change, the slide and every kept press end | The racer is put at rest in the centre of the lane of a recovery anchor, in the mode `RECOVERING`: the anchor with the greatest `s` among those of its route with `s` at or behind `ground_lost_s`, the first of the list among equals. Without such an anchor: at `ground_lost_s` in the lane it was moving to, and `anchor_index` is `NONE` |
 | Duration R | `minor_recovery_ticks` (0.35 s) | `major_recovery_ticks` (1.2 s) | `fall_recovery_ticks` (1.5 s) |
 | While it runs | The racer moves, eases back towards its target speed, lands if it was in the air; no action starts | The racer does not move; no action starts | The same |
-| In tick t + R (`RECOVERY_ENDED`) | The protection starts | **Safe placement:** the racer stands up in the centre of the lane nearest to its own (the left one of two at the same distance) in which a standing racer neither overlaps a proxy at the end of that tick nor touches one along the route; if no lane is free it keeps its own. Then the protection starts | The racer stands up; the protection starts |
+| In tick t + R (`RECOVERY_ENDED`) | The protection starts | **Safe placement:** the racer stands up in the centre of the lane nearest to its own (of two at the same distance the one on the side of the centre of its own lane on which it lies, the left one if it lies in that centre) in which a standing racer neither overlaps a proxy at the end of that tick nor touches one along the route; if no lane is free it keeps its own. Then the protection starts | The racer stands up; the protection starts |
 
 - **Counters.** The state after tick t holds `recovery_ticks_left` = R. Each later tick takes one off in step F;
   tick t + R takes the last one, returns `RECOVERY_ENDED`, sets `recovery` to `NONE` and
@@ -1500,8 +1500,13 @@ protection (`MovementParams`); t is the tick of the hit or fall.
   to the front or the back of the volume. A racer that crashed head-on rests with its front on the face of
   the proxy, give or take a rounding error. So while that proxy stands there its lane is not free, and the
   racer stands up beside it, on the left if that lane is free. A blocker that has moved away leaves the
-  lane free. If no lane is free (a wall across the track) the racer keeps its lane and runs through the
-  proxy under the protection, which then lasts until it is clear.
+  lane free. A racer that crashed in a lane change lies between two lanes, and its own lane is the one
+  nearest to it: of the two lanes at the same distance from that lane, the one on the side of its centre on
+  which the racer lies is tried first (`lateral` against the lane centre; the left one if they are equal).
+  So the same crash to the left and to the right ends alike, and a racer that crashed into a proxy beside
+  it stands up on its own side of that proxy if the lane there is free, not in a free lane beyond it. If
+  no lane is free (a wall across the track) the racer keeps its lane and runs through the proxy under the
+  protection, which then lasts until it is clear.
 - **Protected** (`MotionState.is_protected`): in a recovery or in the protection. No proxy affects a protected
   racer: it is not swept, and a gap counts as ground.
 - **The spent proxy.** `spent_proxy_id` is the proxy of the last hit or fall of the racer. It never affects

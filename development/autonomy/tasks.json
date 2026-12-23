@@ -5327,7 +5327,7 @@
       "root": "01-collision-recovery",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -5391,6 +5391,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T20:45:56Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6 (about five minutes, nothing is known to be open): read the block 'STATE AT THE END OF SESSION 5' of development/autonomy/handovers/01-collision-recovery.md; Grep MUTATION under scripts/, re"
+        },
+        {
+          "at": "2026-12-23T20:45:56Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -5405,6 +5417,7 @@
         "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "resources/movement/movement_config.tres",
         "resources/obstacles/full_blocker.tres",
         "resources/obstacles/gap.tres",
@@ -5460,108 +5473,110 @@
       "lineage_started_at": "2026-12-23T18:51:43Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4 stopped at the supervisor's 78 % context message. All code and all suites of the task are finished; nearly all documents are written; NO test was run after the documents and the two architecture lists were written, so the task is not verified as complete.\n\nDone this session: (1) tests/movement/test_hazard_run.gd (criterion 9): a seeded 45 s run over a 64-slot course with every kind of proxy, run twice and pinned per rate (60: final 1883f842cd6b2891, trace 563e577739c89d0b; 120: final 0c0e0251c7a581f8, trace 745abe7469193600); the pinned run holds 8 minor hits, 4 major hits and 2 falls at both rates; canonical bytes of a state halfway inside minor, major, fall and protection round-trip and a run resumed from them gives the same final hash and trace. Passes (7 tests). (2) tests/data/test_obstacle_data.gd (8 tests; 6 passed before TD-031 existed, the other 2 need its rows, which are now written but not re-run). (3) tests/architecture lists extended (five new classes, 19 simulation scripts). (4) Documents: docs/ARCHITECTURE.md sections 3.3, 4, 4.4, 4.10, 4.12 (four blocks, tick table, action table), new 4.14 (five class blocks, tag table, sweep, recoveries, rules) and 4.15, section 5; docs/TECHNICAL_PLAN.md TD-031 (rules, plan value, shape tables) and TD-032 (cross-check of the sweep against the 16 hand-computed cases, with real values); docs/KNOWN_ISSUES.md KI-042 (one spent proxy: a fall can repeat; owner 01-race-simulation); counts paragraph of the Phase 01 task log. (5) COMMANDS.md section \"Session 4\" with the real outputs.\n\nStill open: the task-log row in docs/DEVELOPMENT_STATUS.md (its counts paragraph already refers to it), docs/TESTING_GUIDE.md section 9, and the final tools/dev/import and tools/dev/run_tests with their outputs in COMMANDS.md. The default run is expected to be green now (46 suites, 416 tests) but that is unverified; a mismatch between an ARCHITECTURE block and its script, or a missing citation, would show in the first run of the next session.",
+        "summary": "Status is partial ONLY because the supervisor's 76 % context message orders a wrap-up with that status. Nothing of the task is known to be open: the final `tools/dev/import` (exit 0) and `tools/dev/run_tests` (exit 0, `TESTS_SUMMARY suites=46 tests=417 failed=0`, `engine_warnings=0`, 26.7 s) pass, and every acceptance criterion is covered by a suite of that run or by a written document.\n\nSession 5 did this: (1) First whole run after the documents of session 4: exit 0, 46 suites, 416 tests, nothing had to be fixed. (2) A review of the code and suites against the criteria and the pack found one rule that did not do what its name says: after a head-on major hit the racer stood up in its own lane, in front of the blocker it had crashed into, and ran through it under protection (touching volumes do not overlap, so the lane counted as free). A new test (180 cases per tick rate) failed on the old code in 150 of 180 cases at both rates; fix: constant `PLACEMENT_TOLERANCE` (1e-9 m) used in `_free_lane` only, so a lane whose proxy the racer touches along the route is not free and the racer stands up beside the blocker. The pins of the free run and of the hazard run did not change; the course of one older test (`pair_course`) was adapted. ARCHITECTURE 4.12/4.14 and TD-031 item 4 document the rule. (3) Two recorded 'suite bites' runs, each reverted and verified gone: a test of end positions only (misses 360 and 131 of the intersecting no-tunnelling cases, fails at least five suites) and a sliding volume one tick longer (fails 4 of 5 tests). (4) The missing documents: the task log row in docs/DEVELOPMENT_STATUS.md (and 417 tests in its counts paragraph) and section 9 of docs/TESTING_GUIDE.md. (5) COMMANDS.md sections 5.1 to 5.5 with the real outputs; handover updated.\n\nNot done (no acceptance criterion needs it, listed as not tried in COMMANDS.md 5.3): bite runs for the protection count, the spent proxy and the anchor choice. Unverified by nature of the task: nothing can be seen or played; step cost and replay cost are not measured (task 01-race-simulation); plan values are not tuned by play; KI-042 (one spent proxy) stays open for the course validation of 01-race-simulation.",
         "tests": [
           {
-            "command": "tools/dev/import (start of session 4)",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; blocks first_scan_filesystem and loading_editor_layout end in [ DONE ]; no SCRIPT ERROR: or Parse Error: line"
+            "evidence": "Final run of session 5: exit 0, the blocks first_scan_filesystem, update_scripts_classes and loading_editor_layout each end in [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 5.4, verbatim)."
           },
           {
-            "command": "tools/dev/run_tests (start of session 4, before this session's work)",
-            "result": "fail",
-            "evidence": "exit 1 with exactly the two expected failing tests that waited for documents (test_interface_document, test_movement_defaults citation): TESTS_SUMMARY suites=44 tests=401 failed=2, run_msec=19769"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/test_hazard_run",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0 with the pins set: TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0; TESTS_DURATION run_msec=6096. Three earlier runs printed the hashes and tallies (COMMANDS.md 4.2)"
+            "evidence": "Final run: exit 0, TESTS_DURATION run_msec=26703, TESTS_INFO passed=417 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=46 tests=417 failed=0 (COMMANDS.md 5.4, verbatim). Repeated after the last document edit: exit 0, run_msec=26603, suites=46 tests=417 failed=0 (COMMANDS.md 5.5)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/data/test_obstacle_data",
+            "command": "tools/dev/run_tests -- --filter=tests/movement",
+            "result": "pass",
+            "evidence": "After the placement fix and after mutation M1 was removed: exit 0, TESTS_SUMMARY suites=18 tests=163 failed=0, run_msec=24314 (COMMANDS.md 5.3)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_recovery",
+            "result": "pass",
+            "evidence": "On the code of session 4 the new head-on test failed (exit 1: 150 of 180 cases per rate stood up in front of the blocker); after the fix exit 0, tests=14 failed=0, run_msec=6217 (COMMANDS.md 5.2)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_no_tunnelling (with temporary mutation M1: end positions only)",
             "result": "fail",
-            "evidence": "exit 1: tests=8 failed=2, run_msec=1614. The two failing tests look for the TD-031 rows in docs/TECHNICAL_PLAN.md, which did not exist at that moment; TD-031 was written afterwards and the suite was NOT run again"
+            "evidence": "Intended failure that shows the suite bites: exit 1, tests=5 failed=3; missed 360 (60/s) and 131 (120/s) intersecting cases, wrong_moment 1860 and 2080. Mutation removed afterwards; search for MUTATION finds nothing (COMMANDS.md 5.3)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/test_sweep_cases (with a temporary print line)",
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_slide_volume (with temporary mutation M2: sliding volume one tick longer)",
             "result": "fail",
-            "evidence": "exit 1 only because of the temporary fail(\"CASE ...\") line that printed the 16 case values (tests=5 failed=4); every real check passed (hit_tick equals got_tick in all 16 lines). The line was removed; the suite was NOT run again after the removal"
-          },
-          {
-            "command": "tools/dev/import (after the documents and the architecture lists)",
-            "result": "not_run",
-            "evidence": "stopped by the supervisor's wrap-up message before the final verification"
-          },
-          {
-            "command": "tools/dev/run_tests (after the documents and the architecture lists)",
-            "result": "not_run",
-            "evidence": "not run; expected 46 suites and 416 tests, exit 0, about 28 s, but that is a sum of suite counts and not the output of a run"
+            "evidence": "Intended failure that shows the suite bites: exit 1, tests=5 failed=4. Mutation removed; the suite passes in the final whole run (COMMANDS.md 5.3, 5.4)."
           }
         ],
         "self_check": [
           {
-            "criterion": "Proxy and schedule data are typed Resources with tests; tags blocks, low, overhead, gap, major implemented and documented in docs/ARCHITECTURE.md",
-            "status": "unverified",
-            "evidence": "Resources and suites exist and passed in earlier runs (test_collision_proxy 16, test_hazard_field 12); the tag table is written in ARCHITECTURE 4.14 and TD-031 item 1, but test_interface_document.gd and test_obstacle_data.gd were not run after the documents were written"
+            "criterion": "Proxy and schedule data are typed Resources with tests; the tags blocks, low, overhead, gap and major are implemented and documented in docs/ARCHITECTURE.md",
+            "status": "pass",
+            "evidence": "scripts/movement/collision_proxy.gd and proxy_schedule.gd (extends Resource, typed exports, problems()); tests/movement/test_collision_proxy.gd (16 tests) and tests/data/test_obstacle_data.gd (8 tests) pass in the final run; tag table in ARCHITECTURE 4.14 and TD-031 item 1."
           },
           {
-            "criterion": "Hand-computed cases pass at 12 and 18 m/s, at 60 and 120 ticks per second (low, overhead, blocker, scheduled blocker)",
+            "criterion": "Hand-computed cases pass at 12 and 18 m/s, at 60 and 120 ticks per second, with last safe tick and hit tick derived by formula",
             "status": "pass",
-            "evidence": "test_sweep_cases.gd: all 16 cases, hit_tick equals got_tick (COMMANDS.md 4.4); passed in the whole run at the start of session 4. Not re-run after a temporary print line was removed again"
+            "evidence": "tests/movement/test_sweep_cases.gd (5 tests) passes in the final run; the 16 case values are in COMMANDS.md 4.4 and TD-032. With mutation M1 the suite failed (share 0.0 instead of 0.5; no hit for the blocker)."
           },
           {
             "criterion": "A lane change into or across a blocker is hit during the change at the swept position; both directions and a queued second shift",
             "status": "pass",
-            "evidence": "test_lane_change_hits.gd tests=6 failed=0 in the whole run at the start of session 4"
+            "evidence": "tests/movement/test_lane_change_hits.gd (6 tests) passes in the final run; it failed under mutation M1."
           },
           {
-            "criterion": "No tunnelling: at least 10,000 seeded random cases per rate against an independent interval-overlap reference",
+            "criterion": "No tunnelling: at least 10,000 seeded cases per tick rate against an independent interval-overlap reference; no missed and no false hit",
             "status": "pass",
-            "evidence": "test_no_tunnelling.gd tests=5 failed=0 in the whole run at the start of session 4; tallies of session 3: missed 0, false hits 0 at both rates (COMMANDS.md 3.2)"
+            "evidence": "tests/movement/test_no_tunnelling.gd (5 tests, CASES = 10000 per rate, reference in tests/movement/hazard_kit.gd reference_entry) passes in the final run; tallies in COMMANDS.md 3.2; under mutation M1 it reported 360 and 131 missed cases."
           },
           {
-            "criterion": "Sliding volume for exactly the slide ticks; rule for a slide that ends under an overhead proxy decided, documented and tested",
+            "criterion": "The sliding volume applies for exactly the slide ticks; the end of a slide under an overhead proxy is decided, documented and tested",
             "status": "pass",
-            "evidence": "test_slide_volume.gd tests=5 failed=0; rule (no hold rule, hit at share 0 of the first standing tick) documented in ARCHITECTURE 4.14 and TD-031 item 5"
+            "evidence": "Decision: no hold rule, hit at share 0 of the first standing tick (TD-031 item 5, ARCHITECTURE 4.14); tests/movement/test_slide_volume.gd (5 tests) passes in the final run and failed 4 tests under mutation M2."
           },
           {
-            "criterion": "Recovery durations and protection in ticks; tests/data checks the MovementConfig defaults against 01",
-            "status": "unverified",
-            "evidence": "test_recovery.gd passes (13 tests); tests/data/test_movement_defaults.gd failed only its TD-031 citation at the start of the session; TD-031 with the row is written now, not re-run"
-          },
-          {
-            "criterion": "Ten quiet seconds per hazard type and recovery: same proxy id hits at most once, no overlap when protection ends, progress resumes, including the returning scheduled blocker",
+            "criterion": "Recovery durations equal seconds_to_ticks of 0.35 s, 1.2 s and 1.5 s; protection lasts seconds_to_ticks(0.75) ticks or longer while a proxy is overlapped; tests/data checks the defaults against 01",
             "status": "pass",
-            "evidence": "test_recovery.gd tests=13 failed=0 in the whole run at the start of session 4"
+            "evidence": "tests/movement/test_recovery.gd (durations, counters, extended protection) and tests/data/test_movement_defaults.gd (7 tests, rows citing 01) pass in the final run."
           },
           {
-            "criterion": "A fall places the racer at an anchor at or behind the gap, never ahead; two overlapping racers do not change each other",
+            "criterion": "For each hazard type and recovery, 10 s without input: the same proxy id hits at most once, no overlap when protection ends, forward progress resumes, including the returning scheduled blocker",
             "status": "pass",
-            "evidence": "test_recovery.gd (anchor table, lane change into a gap, two racers), same run"
+            "evidence": "test_recovery.gd: test_ten_quiet_seconds_after_every_hazard_and_recovery, test_a_blocker_that_is_back_at_the_crash_place_sends_the_racer_to_a_free_lane, test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once, and the new head-on test; all pass in the final run."
+          },
+          {
+            "criterion": "A fall places the racer at a given anchor at or behind the gap and never ahead of where it fell; two overlapping racers do not change each other's state",
+            "status": "pass",
+            "evidence": "test_recovery.gd: the fall, anchor-choice, jump-across and lane-change-into-a-gap tests, and test_two_racers_at_one_place_do_not_change_each_other (byte-for-byte equal to the solo runs); pass in the final run."
           },
           {
             "criterion": "Same inputs give the same state hash twice for a scripted run with every hit type, pinned per rate; canonical bytes round-trip a state inside each recovery",
             "status": "pass",
-            "evidence": "test_hazard_run.gd tests=7 failed=0, run_msec=6096, pins confirmed by a second process (COMMANDS.md 4.2)"
+            "evidence": "tests/movement/test_hazard_run.gd (7 tests) passes with its pins at 60 and 120 ticks per second; tests/movement/test_motion_state_bytes.gd (14 tests) covers every new field."
           },
           {
             "criterion": "tests/architecture passes; no script of scripts/movement or scripts/core refers to a physics server, a node or a clock",
-            "status": "unverified",
-            "evidence": "test_layer_rules.gd passed at the start of the session with all new scripts present; its list and test_interface_document.gd's IMPLEMENTED list were extended afterwards and not run"
+            "status": "pass",
+            "evidence": "test_architecture_scan.gd 11, test_interface_document.gd 6, test_layer_rules.gd 6 tests, failed=0 in the final run (the five new scripts are in KNOWN_SIMULATION_SCRIPTS; the block of MovementIntegrator holds PLACEMENT_TOLERANCE)."
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, default run under 60 s, both outputs in COMMANDS.md; ARCHITECTURE, the technical plan entry and the task log row are written",
-            "status": "fail",
-            "evidence": "Final runs not made; the task log row in docs/DEVELOPMENT_STATUS.md and docs/TESTING_GUIDE.md section 9 are still missing. ARCHITECTURE 4/5, TD-031 and TD-032 are written"
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:, default run under 60 s, both outputs in COMMANDS.md; ARCHITECTURE, the technical plan entry and the task log row are written",
+            "status": "pass",
+            "evidence": "COMMANDS.md 5.4 (both outputs verbatim; 26.7 s); ARCHITECTURE sections 4.12, 4.14, 4.15 and 5; TD-031 and TD-032; the row of 01-collision-recovery in the Phase 01 task log of docs/DEVELOPMENT_STATUS.md. The supervisor's own run of the checks remains authoritative."
+          },
+          {
+            "criterion": "Suite-bites runs for the protection count, the spent proxy and the anchor choice (TESTING_GUIDE 9.2 rule 6; not an acceptance criterion)",
+            "status": "unverified",
+            "evidence": "Not tried; listed as such in COMMANDS.md 5.3 and in the task log row. The recovery suite was shown to bite by two real defects (COMMANDS.md 3.4 and 5.2)."
           }
         ],
-        "next_action": "Session 5: (1) run tools/dev/import, then tools/dev/run_tests; expected exit 0 with 46 suites and 416 tests. If test_interface_document.gd fails, fix the named line in the block of docs/ARCHITECTURE.md 4.12/4.14 (never the script); if a citation fails, make the printed fragment stand word for word in TD-031. (2) Add the row of 01-collision-recovery as the last row of the table under '## Phase 01 task log' in docs/DEVELOPMENT_STATUS.md (Edit by anchor, do not read the whole file) and correct the counts in the paragraph above it if the run says otherwise. (3) docs/TESTING_GUIDE.md section 9: counts of tests/movement (18 suites, 162 tests) and tests/data (3, 22) in 9.1, a row for PINNED of test_hazard_run.gd in 9.3. (4) Final tools/dev/import and tools/dev/run_tests, both outputs verbatim into COMMANDS.md, update the handover, return complete.",
+        "next_action": "Session 6 (about five minutes, nothing is known to be open): read the block 'STATE AT THE END OF SESSION 5' of development/autonomy/handovers/01-collision-recovery.md; Grep MUTATION under scripts/, resources/ and tests/ (expect no match); run tools/dev/import and tools/dev/run_tests (expect exit 0, 46 suites, 417 tests, about 27 s); append both results to COMMANDS.md as 'Session 6'; return status complete. Do not rewrite code or documents. Optional only: the three untried bite runs listed in the handover (protection count, spent proxy, anchor choice), each reverted and followed by a whole final run.",
         "commit_message": "feat(movement): add swept collision against proxies and the three recoveries",
         "evidence": [
-          "development/autonomy/evidence/01-collision-recovery/COMMANDS.md section 'Session 4' (4.1 start of session, 4.2 the four runs of test_hazard_run.gd with printed hashes and tallies, 4.3 test_obstacle_data.gd, 4.4 the 16 hand-computed case values verbatim, 4.5 what is not verified)",
-          "Pinned hazard run at both rates: 8 minor hits, 4 major hits, 2 falls, 14 recoveries ended, 13 protections ended; hits per hazard type low 2, overhead 3, blocks 4, scheduled 3, gap 2; protected 1274 of 2700 ticks (60/s) and 2548 of 5400 (120/s)",
-          "Hand-computed cases (printed by the suite): arrival 60.5 ticks at 60/s and 120.5 at 120/s; last safe tick 56/112 (jump over low), 60/120 (slide under overhead), 54/109 (lane change, resting and scheduled blocker); late action hit in tick 60/120 at share 0.5 in all 16 cases",
-          "development/autonomy/handovers/01-collision-recovery.md block 'STATE AT THE END OF SESSION 4' holds the exact state and next action"
+          "development/autonomy/evidence/01-collision-recovery/COMMANDS.md sections 5.1 to 5.5 (session 5: start run, the head-on placement finding with failing and passing runs, two 'suite bites' runs, final import and test outputs verbatim, the confirming run)",
+          "Final run: TESTS_DURATION run_msec=26703; TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>; TESTS_SUMMARY suites=46 tests=417 failed=0",
+          "Pins of tests/movement/test_hazard_run.gd unchanged by the fix and passing: 60/s final 1883f842cd6b2891 trace 563e577739c89d0b; 120/s final 0c0e0251c7a581f8 trace 745abe7469193600",
+          "Old code, new test: 'cases in which the racer did not stand up in the centre of the nearest free lane, of 180; 150 of them in front of the blocker' at 60 and at 120 ticks per second",
+          "git status --short after the last run: only files of the write scope plus the supervisor's own files (development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json)",
+          "Grep for MUTATION under scripts/, resources/ and tests/ after each revert: no matches"
         ],
         "blocker": null,
         "verdict": null,

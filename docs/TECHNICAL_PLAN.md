@@ -1113,11 +1113,15 @@ The course, its checkpoints, the finish and the race events are task `01-race-si
      proxy stands in the lane it leads to and not in the lane it came from, and goes on otherwise. A major
      hit is a crash: the racer is put at the place of the contact, on the ground and at rest, in the lane
      nearest to it, and waits (`Mode.RECOVERING`). When the wait ends it stands up in the lane nearest to its
-     own in which a standing racer overlaps no proxy at that moment (of two at the same distance the left
-     one; its own lane if none is free): the safe placement of MASTER 9. For this choice a solid proxy
+     own in which a standing racer overlaps no proxy at that moment (of two at the same distance the one on
+     the side of the centre of its own lane on which the racer lies, and the left one if it lies in that
+     centre; its own lane if none is free): the safe placement of MASTER 9. For this choice a solid proxy
      that the volume only touches along the route counts as well (`PLACEMENT_TOLERANCE`, 10⁻⁹ m, a
      numerical tolerance and not a tunable): a racer that crashed head-on rests with its front on the face
-     of the proxy, so it stands up beside a proxy that still stands there and not in front of it.
+     of the proxy, so it stands up beside a proxy that still stands there and not in front of it. A racer
+     that crashed in a lane change lies between two lanes; the side rule makes the same crash to the left
+     and to the right end alike, on the racer's side of a proxy beside it if the lane there is free, and
+     never in a free lane beyond that proxy while the nearer one is free.
   5. **The sliding volume; no hold rule.** A slide pressed in tick p makes the volume low for exactly the
      ticks p to p + S - 1 (S = `seconds_to_ticks(slide_seconds)`). In tick p + S the racer stands for the
      whole tick, so a slide that ends under an overhead proxy is hit at share 0 of that tick. A second slide

@@ -56,6 +56,11 @@ const SIDE_SHARE: float = 0.66
 ## Times of one way of the train that crosses the place of a crash again and again.
 const TRAIN_TRAVEL_SECONDS: PackedFloat64Array = [0.3, 0.45, 0.6, 0.75, 0.9, 1.2]
 const TRAIN_LENGTH: float = 6.0
+## The fast train: faster than a racer, it runs one way of 30 m in a second and comes over a
+## racer on its stretch again and again.
+const SWEEPER_SPEED: float = 30.0
+const SWEEPER_TRAVEL_SECONDS: float = 1.0
+const SWEEPER_LENGTH: float = 2.0
 ## The head-on cases: the times of the approach, and the shares of a tick at which the racer
 ## reaches the blocker. They differ so that the rounding error of the place of the contact
 ## falls differently from case to case.
@@ -310,6 +315,22 @@ func test_ten_quiet_seconds_after_every_hazard_and_recovery() -> void:
 				var change: int = fx.ticks(fx.config.lane_change_seconds)
 				check_eq(found["hit_tick"], press_tick + floori(SIDE_SHARE * float(change)),
 						"tick of the hit: during the lane change, %s" % note)
+				if int(found["hit_tick"]) < 0:
+					continue
+				# The racer ends on its own side of the wall, to the left as to the right: a
+				# stumble turns the change back, and after a crash the racer lies between two
+				# lanes and stands up in the free lane on its side of the lane of the wall, not
+				# in the lane beyond the wall, which is free as well.
+				var places: PackedFloat64Array = run["s"]
+				var beyond: int = fx.params.middle_lane() + 2 * direction
+				var there: PackedFloat64Array = Kit.volume([places[found["hit_tick"]],
+						fx.lane_center(beyond), 0.0], fx.params, false)
+				check(fx.params.is_lane(beyond) and not Kit.boxes_overlap(there,
+						Kit.own_box(wall, fx.simulation, 0)),
+						"the lane beyond the wall exists and is free, %s" % note)
+				check_eq(fx.state.lane_from, fx.params.middle_lane(),
+						"lane at the end: the one that the racer came from, %s" % note)
+				check_eq(fx.state.lateral, lane_lateral(fx), "lateral at the end, %s" % note)
 
 
 func test_a_blocker_that_is_back_at_the_crash_place_sends_the_racer_to_a_free_lane() -> void:
@@ -459,6 +480,38 @@ func test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once() 
 			if major:
 				check(extended >= 1, "%s that covered the racer when its protection would have "
 						% which + "ended: %d" % extended)
+		# A train that is faster than a racer and sweeps its stretch once in two seconds. The
+		# racer meets it near the far end of that stretch, so the train comes over the racer
+		# again, from behind or head-on, after the protection has ended and before the racer has
+		# left the stretch. Neither the protection nor the safe placement helps there: only the
+		# rule of the spent proxy keeps the train from hitting a second time (TD-031 item 8).
+		for major: bool in [true, false]:
+			var fx: Fixture = Fixture.new(rate)
+			var note: String = "%s train at %s m/s, %s" % ["major" if major else "minor",
+					SWEEPER_SPEED, fx.label()]
+			var tags: Array[StringName] = [BLOCKS]
+			if major:
+				tags.append(TAG_MAJOR)
+			var half_track: float = 0.5 * float(fx.params.lane_count) * fx.config.lane_width_m
+			var way: int = fx.ticks(SWEEPER_TRAVEL_SECONDS)
+			var per_tick: float = SWEEPER_SPEED * fx.simulation.tick_seconds()
+			# The front of the racer meets the near face in the middle of a tick, an eighth of
+			# a way before the train turns at the far end of its first way.
+			var wanted: float = float(way - way / 8) + 0.5
+			var face: float = front_place(fx, wanted) + per_tick * wanted
+			var sweeper: CollisionProxy = Kit.box(FIRST_ID, tags, [face, face + SWEEPER_LENGTH,
+					-half_track, half_track, 0.0, 3.0])
+			sweeper.schedule = Kit.schedule(0.0, SWEEPER_TRAVEL_SECONDS,
+					[-per_tick * float(way), 0.0, 0.0], true)
+			check_eq(sweeper.problems(), PackedStringArray(), "problems of the train, %s" % note)
+			var run: Dictionary = watch(fx, [sweeper], {}, quiet_ticks(fx))
+			var found: Dictionary = check_recovery(fx, run, MAJOR if major else MINOR, note)
+			if int(found["hit_tick"]) < 0:
+				continue
+			check_eq(found["hit_tick"], floori(wanted), "tick of the hit, %s" % note)
+			var meetings: int = meetings_after(run, found["protection_end"])
+			check(meetings >= 1, "times that the train came over the racer again after the "
+					+ "protection had ended: %d, %s" % [meetings, note])
 
 
 func test_a_racer_that_runs_into_a_gap_falls_when_the_coyote_time_is_over() -> void:
@@ -846,9 +899,11 @@ func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
 	return result
 
 
-## The lane in which a racer of `lane` must stand up after a crash when its own lane and the
-## lanes of `taken` are not free: the nearest other lane, the left one of two at the same
-## distance; its own lane if there is none. This suite's own reading of TD-031 item 4.
+## The lane in which a racer that lies in the centre of `lane` must stand up after a crash when
+## its own lane and the lanes of `taken` are not free: the nearest other lane, the left one of
+## two at the same distance; its own lane if there is none. This suite's own reading of TD-031
+## item 4 for a head-on crash (a racer that lies between two lanes: the side cases of
+## `test_ten_quiet_seconds_after_every_hazard_and_recovery`).
 func expected_lane(lane_count: int, lane: int, taken: PackedInt32Array) -> int:
 	for distance: int in range(1, lane_count):
 		for candidate: int in [lane - distance, lane + distance]:
@@ -924,6 +979,17 @@ func watch(fx: Fixture, proxies: Array[CollisionProxy], presses: Dictionary,
 			"lanes": lanes, "speeds": speeds, "modes": modes, "recoveries": recoveries,
 			"recovery_left": recovery_left, "protection_left": protection_left,
 			"overlaps": overlaps}
+
+
+## How often a proxy came over the racer after tick `from` of a run: the ticks at whose end the
+## racer overlaps a proxy and did not at the end of the tick before.
+func meetings_after(run: Dictionary, from: int) -> int:
+	var overlaps: PackedInt32Array = run["overlaps"]
+	var count: int = 0
+	for tick: int in range(from + 1, overlaps.size()):
+		if overlaps[tick] > 0 and overlaps[tick - 1] == 0:
+			count += 1
+	return count
 
 
 ## The ticks of a run whose events hold at least one of the given bits.

@@ -6,7 +6,39 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## STATE AT THE END OF SESSION 5 (status partial ONLY because the supervisor's 76 % message orders it; READ THIS FIRST)
+## SESSION 6 (in progress; READ THIS FIRST, it supersedes everything below)
+
+- **Start verified:** no `MUTATION` mark; `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0,
+  `suites=46 tests=417 failed=0`, `run_msec=26660`.
+- **Review finding of session 6, fixed in code and suite:** the safe placement preferred the left lane also
+  when the racer lay on the right of the centre of its (blocked) lane: a racer that crashed into a major
+  wall on its left in a lane change stood up in the free lane **beyond** the wall (lane 0), the mirrored
+  crash to the right in the lane it came from. New checks in `tests/movement/test_recovery.gd`
+  (`test_ten_quiet_seconds_...`, the side cases: "lane at the end: the one that the racer came from")
+  failed on the old code (major, to the left, both rates: lane 0 and lateral -4.4 instead of 2 and 0.0).
+  Fix in `MovementIntegrator._free_lane`: of two lanes at the same distance the one on the side of the
+  centre of its own lane on which the racer lies comes first (`state.lateral > lane_center(own)`), the
+  left one if it lies in the centre. `tools/dev/run_tests -- --filter=tests/movement/test_recovery`
+  exit 0, 14 tests, `run_msec=6155`.
+- **Done after the fix:** `tools/dev/run_tests -- --filter=tests/movement` exit 0, 18 suites, 163 tests,
+  `run_msec=24523`: the pins of `test_hazard_run.gd` did **not** change. Documents updated for the side
+  rule: `docs/ARCHITECTURE.md` 4.14 (table cell and bullet "Safe placement"), `docs/TECHNICAL_PLAN.md`
+  TD-031 item 4, comment of `expected_lane` in `test_recovery.gd`.
+- **Bite runs of session 6** (each `tools/dev/run_tests -- --filter=tests/movement/test_recovery`, each
+  reverted; no `MUTATION` mark is left): M3 (protection one tick short) exit 1, many failing checks in the
+  tests that use `check_recovery`; M6 (anchors ahead allowed) exit 1, 2 tests, 24 failing checks; M4 (no
+  spent proxy) exit 1 but **only the gap case of the ten quiet seconds failed**: no test needed the spent
+  rule for a solid proxy. New cases in `test_a_train_that_crosses_the_place_of_the_hit_...` (a train at
+  30 m/s that comes over the racer again after the protection; constants `SWEEPER_*`, helper
+  `meetings_after`): with M4 they fail (3 hits major, 2 hits minor, both rates), without it they pass.
+  After the last revert: `--filter=tests/movement/test_recovery` exit 0, 14 tests, `run_msec=6239`.
+- **Open, in this order:** (1) COMMANDS.md "## Session 6" (start, finding, bite runs, final outputs);
+  (2) `docs/DEVELOPMENT_STATUS.md` row of the task (bite phrases in the columns Result and Unverified) and
+  `docs/TESTING_GUIDE.md` 9.2 rule 6 if it lists the bite runs; (3) final `tools/dev/import` and
+  `tools/dev/run_tests` (expect 46 suites, 417 tests: no test was added, two tests got more cases);
+  (4) status complete.
+
+## STATE AT THE END OF SESSION 5 (status partial ONLY because the supervisor's 76 % message orders it)
 
 _This block supersedes everything below it. Trust the files on disk._
 

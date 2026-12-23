@@ -362,10 +362,14 @@ shapes in section 9.4._
    evidence of the task. Task `01-sim-core-movement` did so for the jump buffer, for the text check of
    `CanonicalReader`, for the finite-number check of `MovementConfig.problems()`, for coyote time and for
    opposite lane presses in one tick. Task `01-collision-recovery` did so for the sweep (a test of the end
-   positions alone) and for the sliding volume (one tick longer), and two of its suites failed on a real
-   defect before the fix (the fall that hung on rounding, the safe placement after a head-on crash); its
-   evidence, sections 3.4, 5.2 and 5.3. A temporary change is marked with the word `MUTATION` in a comment,
-   and a search for that word after the revert must find nothing.
+   positions alone), for the sliding volume (one tick longer), for the protection (one tick shorter), for
+   the anchor of a fall (anchors ahead allowed) and for the spent proxy (none), and its recovery suite
+   failed on a real defect before each of three fixes (the fall that hung on rounding, the safe placement
+   after a head-on crash, the safe placement beside a proxy); its evidence, sections 3.4, 5.2, 5.3, 6.2 and
+   6.3. The run without a spent proxy at first failed one case only, a gap: no test needed the rule for a
+   solid proxy, and cases with a fast train that returns were added. So a bite run also shows a rule that
+   fewer tests reach than its text suggests. A temporary change is marked with the word `MUTATION` in a
+   comment, and a search for that word after the revert must find nothing.
 
 ### 9.3 Pinned values, and when one may change
 
@@ -394,8 +398,8 @@ task records the old values, the new values and the reason. If a tunable changed
 holds what it pins (minor hits, major hits and falls, a hit or fall of every hazard type, states inside each
 recovery): a change after which one of them is missing needs another course or script, not only new values.
 A change of a rule that leaves these pins as they are is no defect, but it shows that the pinned run does not
-reach the rule: the rule then needs a test of its own (the safe placement after a head-on crash has one in
-`tests/movement/test_recovery.gd`).
+reach the rule: the rule then needs a test of its own (the safe placement after a head-on crash and after a
+crash into a proxy beside the racer have theirs in `tests/movement/test_recovery.gd`).
 
 ### 9.4 The data suites
 

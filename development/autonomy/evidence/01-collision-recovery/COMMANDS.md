@@ -351,3 +351,128 @@ filtered runs above are the last evidence. The default run is expected to fail i
 each recovery (`test_hazard_run.gd`), `tests/data/test_obstacle_data.gd`, the two lists of
 `tests/architecture`, and every document (ARCHITECTURE sections 4 and 5, TD-031, TD-032, the task log row,
 TESTING_GUIDE section 9). Details: the handover, block "SESSION 3 PROGRESS".
+
+## Session 4 (2026-12-23, repository HEAD `bbde801`)
+
+Every command was run from the repository root. The session ended at the supervisor's 78 % context message
+with status partial. **The task is not complete, and no test was run after the documents of section 4.5 were
+written.**
+
+### 4.1 Start of the session
+
+`tools/dev/import` **exit 0** (the blocks `first_scan_filesystem` and `loading_editor_layout`, each ending in
+`[ DONE ]`; no `SCRIPT ERROR:` and no `Parse Error:` line).
+
+`tools/dev/run_tests` **exit 1**, with exactly the two failing tests that session 3 expected
+(`tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script` and
+`tests/data/test_movement_defaults.gd::test_every_cited_fragment_stands_in_its_source`). Last lines, verbatim:
+
+```
+TESTS_DURATION run_msec=19769 since_engine_start_msec=20059
+TESTS_INFO passed=399 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=44 tests=401 failed=2
+```
+
+### 4.2 `tests/movement/test_hazard_run.gd` (new): three courses, then the pins
+
+`tools/dev/run_tests -- --filter=tests/movement/test_hazard_run`, run four times. In the first three runs the
+pins were the text `unpinned` and the suite ended with a temporary line `fail("TALLY ...")` that printed the
+counts; that line was removed before the fourth run. The keys of `counts` are the event bits (128 minor hit,
+256 major hit, 512 fall, 1024 recovery ended, 2048 protection ended).
+
+| Run | Course | Printed at 60 ticks per second (final, trace) | Printed at 120 (final, trace) | Why it was not kept |
+|---|---|---|---|---|
+| 1 | 54 slots of 16 m, 12 kinds | `0019a67563479366`, `09547bf3e8991163` | `6d29b9250bbe4779`, `670bbb2b8dcf435c` | One fall only at both rates (9 minor, 4 major, 1 fall) |
+| 2 | 56 slots of 18 m, 14 kinds | `31bee107d8d5c87a`, `0f98714253da9c01` | `112332197fbaee3e`, `66086fc870990487` | 2 major hits; no hit of a scheduled proxy at 60 and none of an overhead proxy at 120 |
+| 3 | 64 slots of 18 m, 16 kinds (the committed course) | `1883f842cd6b2891`, `563e577739c89d0b` | `0c0e0251c7a581f8`, `745abe7469193600` | Kept: these are the pins |
+
+Run 2 also failed the check "last state after one proxy was moved" at both rates: the run on the changed
+course ended in the same state as the plain run, although its trace differed. That is no defect: a fall puts
+the racer at an anchor at rest, so two runs that differ for a while can meet again. The check was removed;
+the comparison of the traces stays.
+
+Run 3, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned final hash, at 60 ticks per second: expected <unpinned> (String) but got <1883f842cd6b2891> (String)
+TEST_FAIL_MORE res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned trace hash, at 60 ticks per second: expected <unpinned> (String) but got <563e577739c89d0b> (String)
+TEST_FAIL_MORE res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_60_ticks_per_second -- TALLY at 60 ticks per second: counts { 1: 24, 2: 22, 4: 2, 8: 21, 16: 21, 32: 60, 64: 58, 128: 8, 256: 4, 512: 2, 1024: 14, 2048: 13 } harms { "low": 2, "overhead": 3, "blocks": 4, "scheduled": 3, "gap": 2 } protected 1274 of 2700 metres 492.393053620489 snapshots ["minor", "protection", "fall", "major"]
+TEST_FAIL res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned final hash, at 120 ticks per second: expected <unpinned> (String) but got <0c0e0251c7a581f8> (String)
+TEST_FAIL_MORE res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned trace hash, at 120 ticks per second: expected <unpinned> (String) but got <745abe7469193600> (String)
+TEST_FAIL_MORE res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_120_ticks_per_second -- TALLY at 120 ticks per second: counts { 1: 26, 2: 24, 4: 2, 8: 19, 16: 19, 32: 62, 64: 59, 128: 8, 256: 4, 512: 2, 1024: 14, 2048: 13 } harms { "low": 2, "overhead": 3, "blocks": 4, "scheduled": 3, "gap": 2 } protected 2548 of 5400 metres 493.745047271693 snapshots ["minor", "protection", "fall", "major"]
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=2 skipped=0
+TESTS_DURATION run_msec=6093 since_engine_start_msec=6305
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/movement/test_hazard_run
+TESTS_SUMMARY suites=1 tests=7 failed=2
+```
+
+Run 4, with the four values in `PINNED` and without the temporary line, **exit 0**. The pins were set from
+one process and confirmed by this second one:
+
+```
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=6096 since_engine_start_msec=6278
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/movement/test_hazard_run
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 4.3 `tests/data/test_obstacle_data.gd` (new)
+
+`tools/dev/import` **exit 0**, then `tools/dev/run_tests -- --filter=tests/data/test_obstacle_data`
+**exit 1**: six of eight tests passed; the two that failed look for the rows of TD-031 in
+`docs/TECHNICAL_PLAN.md`, which did not exist yet at that moment (five rows of the shapes, six of the
+schedule). Last lines, verbatim:
+
+```
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=2 skipped=0
+TESTS_DURATION run_msec=1614 since_engine_start_msec=1795
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=tests/data/test_obstacle_data
+TESTS_SUMMARY suites=1 tests=8 failed=2
+```
+
+**Not run again after TD-031 was written.**
+
+### 4.4 The values of the hand-computed cases (for TD-032)
+
+`tools/dev/run_tests -- --filter=tests/movement/test_sweep_cases` with a temporary line
+`fail("CASE ...")` at the end of `check_case`; **exit 1** only because of that line (every other check of
+the 16 cases passed: `tests=5 failed=4`, the four tests that call `check_case`). The line was removed
+afterwards; **the suite was not run again after the removal.** Text of the 16 lines, verbatim after the
+word `CASE`:
+
+```
+low barricade at 12.0 m/s and 60 ticks per second: face 12.4 arrival 60.5 lead 4.05925925925926 last_safe 56 hit_tick 60 got_tick 60 share 0.50000000000006
+low barricade at 18.0 m/s and 60 ticks per second: face 18.45 arrival 60.5 lead 4.05925925925926 last_safe 56 hit_tick 60 got_tick 60 share 0.49999999999992
+low barricade at 12.0 m/s and 120 ticks per second: face 12.35 arrival 120.5 lead 8.11636363636364 last_safe 112 hit_tick 120 got_tick 120 share 0.50000000000028
+low barricade at 18.0 m/s and 120 ticks per second: face 18.375 arrival 120.5 lead 8.11636363636364 last_safe 112 hit_tick 120 got_tick 120 share 0.49999999999995
+overhead sign at 12.0 m/s and 60 ticks per second: face 12.4 arrival 60.5 lead 0.0 last_safe 60 hit_tick 60 got_tick 60 share 0.50000000000006
+overhead sign at 18.0 m/s and 60 ticks per second: face 18.45 arrival 60.5 lead 0.0 last_safe 60 hit_tick 60 got_tick 60 share 0.49999999999992
+overhead sign at 12.0 m/s and 120 ticks per second: face 12.35 arrival 120.5 lead 0.0 last_safe 120 hit_tick 120 got_tick 120 share 0.50000000000028
+overhead sign at 18.0 m/s and 120 ticks per second: face 18.375 arrival 120.5 lead 0.0 last_safe 120 hit_tick 120 got_tick 120 share 0.49999999999995
+full blocker at 12.0 m/s and 60 ticks per second: face 12.4 arrival 60.5 lead 5.90909090909091 last_safe 54 hit_tick 60 got_tick 60 share 0.50000000000006
+full blocker at 18.0 m/s and 60 ticks per second: face 18.45 arrival 60.5 lead 5.90909090909091 last_safe 54 hit_tick 60 got_tick 60 share 0.49999999999992
+full blocker at 12.0 m/s and 120 ticks per second: face 12.35 arrival 120.5 lead 11.2272727272727 last_safe 109 hit_tick 120 got_tick 120 share 0.50000000000028
+full blocker at 18.0 m/s and 120 ticks per second: face 18.375 arrival 120.5 lead 11.2272727272727 last_safe 109 hit_tick 120 got_tick 120 share 0.49999999999995
+scheduled blocker at 12.0 m/s and 60 ticks per second: face 18.5 arrival 60.5 lead 5.90909090909091 last_safe 54 hit_tick 60 got_tick 60 share 0.50000000000003
+scheduled blocker at 18.0 m/s and 60 ticks per second: face 24.55 arrival 60.5 lead 5.90909090909091 last_safe 54 hit_tick 60 got_tick 60 share 0.49999999999996
+scheduled blocker at 12.0 m/s and 120 ticks per second: face 18.4 arrival 120.5 lead 11.2272727272727 last_safe 109 hit_tick 120 got_tick 120 share 0.50000000000014
+scheduled blocker at 18.0 m/s and 120 ticks per second: face 24.425 arrival 120.5 lead 11.2272727272727 last_safe 109 hit_tick 120 got_tick 120 share 0.49999999999998
+```
+
+`hit_tick` is the tick that the formula gives, `got_tick` the tick in which the run with the action one tick
+late was hit, `share` the reported share of that tick.
+
+### 4.5 State at the end of session 4
+
+Written after the last test run and therefore **not verified by any run**: the two lists of
+`tests/architecture` (`IMPLEMENTED` with the five new classes; `KNOWN_SIMULATION_SCRIPTS` with the five new
+scripts and the count 19), the comment of `scripts/movement/ground_profile.gd`, and the documents
+(`docs/ARCHITECTURE.md` sections 3.3, 4, 4.4, 4.10, 4.12, 4.14, 4.15 and 5; `docs/TECHNICAL_PLAN.md` TD-031
+and TD-032; `docs/KNOWN_ISSUES.md` KI-042; the counts paragraph of the Phase 01 task log in
+`docs/DEVELOPMENT_STATUS.md`).
+
+**Open** (the task is not complete): the row of the task in the Phase 01 task log of
+`docs/DEVELOPMENT_STATUS.md` (its counts paragraph already names it and says 46 suites and 416 tests, which
+is a sum of the suite counts above and not the output of a run), `docs/TESTING_GUIDE.md` section 9, and the
+final `tools/dev/import` and `tools/dev/run_tests` with both outputs in this file. Details: the handover,
+block "STATE AT THE END OF SESSION 4".

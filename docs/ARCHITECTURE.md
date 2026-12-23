@@ -1111,9 +1111,10 @@ func state_hash() -> int
 ```gdscript
 class_name GroundProfile
 extends RefCounted
-## Implemented by task `01-sim-core-movement`. Where a route has a surface to run on. This base class is an
-## unbroken surface; a course with gaps extends it. The integrator asks it once per racer and tick with a
-## track-local position, and it answers from that position alone.
+## Implemented by task `01-sim-core-movement`. Where a route has a surface to run on, for the free movement
+## (`MovementIntegrator.step`). This base class is an unbroken surface; a test extends it to end the ground.
+## The integrator asks it once per racer and tick with a track-local position, and it answers from that
+## position alone. On a course the missing ground is data: the proxies with the tag `gap` (section 4.14).
 
 func has_ground(_route_id: int, _s: float, _lateral: float) -> bool
 ```
@@ -1218,11 +1219,329 @@ Each is recorded in the block it concerns; none touches a decision of the techni
 | "canonical byte layout", "project-owned integer hash", "seeded random streams" (sections 1.2 and 4.6, TD-003) | `CanonicalWriter`, `CanonicalReader`, `SimHash`, `RandomStreams` (section 4.11) | TD-029 |
 | "the kinematic integrator" and `MovementConfig` (sections 1.2 and 2.2) | `MovementConfig`, `MovementParams`, `MotionState`, `GroundProfile`, `MovementIntegrator` (section 4.12) | TD-028 |
 
+### 4.14 Collision and recovery
+
+Decisions: TD-004 (the swept test against authored proxies; Jolt is not used, R8), TD-031 (the rules below)
+and TD-032 (the cross-check of the sweep against hand-computed cases). The five classes live in
+`scripts/movement` and refer to `scripts/core` only (R12). No class is a node and none reads a clock. Data:
+`resources/obstacles/` holds one shape per kind of hazard; a course places copies of them
+(`CollisionProxy.placed`).
+
+```gdscript
+class_name ProxySchedule
+extends Resource
+## Implemented by task `01-collision-recovery`. The linear motion of a moving collision proxy: from
+## `start_seconds` on, the box moves in a straight line by the three `delta` values within `travel_seconds`,
+## and then stays there or, with `returns`, moves back and forth for the rest of the race. The position is a
+## pure function of the race tick. A race converts the seconds once for its tick rate, so the start and every
+## turning point lie on a tick and the motion inside one tick is a straight line.
+
+## Race time at which the motion starts.
+@export var start_seconds: float = 0.0
+## Time of one way from the authored box to the displaced box.
+@export var travel_seconds: float = 1.0
+## Displacement after one way: metres along the route, to the right, and upwards.
+@export var delta_s: float = 0.0
+@export var delta_lateral: float = 0.0
+@export var delta_height: float = 0.0
+## False: the box stays displaced. True: it moves back and forth without end.
+@export var returns: bool = false
+
+
+## Reasons why this schedule cannot run. Empty when it can.
+func problems() -> PackedStringArray
+
+## The tick at which the motion starts: the nearest tick, which may be tick 0.
+func start_tick(simulation: SimulationConfig) -> int
+
+## Ticks of one way: the nearest tick, at least one.
+func travel_ticks(simulation: SimulationConfig) -> int
+
+## The share of the displacement that the box has at the start of `tick`, 0 to 1. It is computed from the
+## tick alone and never accumulated.
+static func fraction_at(tick: int, first_tick: int, way_ticks: int, moves_back: bool) -> float
+```
+
+```gdscript
+class_name CollisionProxy
+extends Resource
+## Implemented by task `01-collision-recovery`. One authored collision proxy (TD-004): a box in the
+## track-local space of one route, a stable id, tags that say what the box is, and for a moving proxy a
+## linear schedule. Collision is decided against these boxes and never against what the presentation draws
+## (09 tier A). Data: resources/obstacles/.
+
+const TAG_BLOCKS: StringName = &"blocks"
+const TAG_LOW: StringName = &"low"
+const TAG_OVERHEAD: StringName = &"overhead"
+const TAG_GAP: StringName = &"gap"
+const TAG_MAJOR: StringName = &"major"
+## The tags that say what a proxy is. A proxy has exactly one of them.
+const KIND_TAGS: Array[StringName] = [TAG_BLOCKS, TAG_LOW, TAG_OVERHEAD, TAG_GAP]
+## Every tag that the collision of Phase 01 knows. A later phase appends its own.
+const KNOWN_TAGS: Array[StringName] = [TAG_BLOCKS, TAG_LOW, TAG_OVERHEAD, TAG_GAP, TAG_MAJOR]
+
+## Stable id: it names this proxy in the state of a racer, in reports and in race events, and no two
+## proxies of a course share it.
+@export var id: int = 0
+## The route in whose track-local space the box lies (TD-005).
+@export var route_id: int = 0
+## Range along the centreline of the route, in metres.
+@export var s_min: float = 0.0
+@export var s_max: float = 0.0
+## Range across the route, in metres from the centreline; positive is to the right.
+@export var lateral_min: float = 0.0
+@export var lateral_max: float = 0.0
+## Range above the surface of the route, in metres. A gap does not use it.
+@export var height_min: float = 0.0
+@export var height_max: float = 0.0
+@export var tags: Array[StringName] = []
+## The motion of a moving proxy; null for a proxy that stays where it was authored.
+@export var schedule: ProxySchedule = null
+
+
+func has_tag(tag: StringName) -> bool
+
+## The one tag of `KIND_TAGS` that this proxy has; an empty name if it has none.
+func kind_tag() -> StringName
+
+## True for missing ground; false for a solid box.
+func is_gap() -> bool
+
+func is_major() -> bool
+
+## A copy with another id, moved along the route and across it. The copy has its own list of tags; the
+## schedule is shared.
+func placed(new_id: int, s_offset: float, lateral_offset: float) -> CollisionProxy
+
+## Reasons why a race cannot use this proxy. Empty when it can.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name RecoveryAnchor
+extends Resource
+## Implemented by task `01-collision-recovery`. A place where a racer is put back on the course after a
+## fall: a position along a route and a lane. A course authors and validates its anchors; the race passes
+## the integrator the ones that a racer may use (the checkpoint rule of TD-005 is applied there).
+
+@export var route_id: int = 0
+## Metres along the centreline of the route.
+@export var s: float = 0.0
+## The lane in whose centre the racer is placed.
+@export var lane: int = 0
+
+
+## A new anchor with the given values.
+static func create(new_route_id: int, new_s: float, new_lane: int) -> RecoveryAnchor
+
+## Reasons why a race with `lane_count` lanes cannot use this anchor. Empty when it can.
+func problems(lane_count: int) -> PackedStringArray
+```
+
+```gdscript
+class_name StepReport
+extends RefCounted
+## Implemented by task `01-collision-recovery`. What one tick of `MovementIntegrator.step_on_course` did to
+## one racer, as plain data. The step clears it and fills it; the race reads it and turns hits, falls and
+## the ends of recoveries into race events. It is not part of the simulation state.
+
+## The value of `proxy_id` and of `anchor_index` when the tick names none.
+const NONE: int = -1
+
+## The race tick that was stepped.
+var tick: int = 0
+## The events of the tick: the bits that the step returned.
+var events: int = 0
+## The proxy of the hit or fall of this tick; in the tick that ends a recovery or a protection, the proxy
+## that caused it. `NONE`: no proxy.
+var proxy_id: int = NONE
+## A hit: the share of the tick after which the volumes touched, 0 to 1, and the track-local position of
+## the racer at that moment.
+var contact_fraction: float = 0.0
+var contact_s: float = 0.0
+var contact_lateral: float = 0.0
+var contact_height: float = 0.0
+## A fall: the index of the anchor, in the list that the step was given, at which the racer was placed.
+## `NONE`: no anchor of the list lies at or behind the place of the fall.
+var anchor_index: int = NONE
+
+
+## Back to the values of a tick in which nothing happened.
+func clear() -> void
+```
+
+```gdscript
+class_name HazardField
+extends RefCounted
+## Implemented by task `01-collision-recovery`. The collision proxies of a course, prepared once for one
+## tick rate. A race builds one at set-up; nothing writes to it afterwards, and every racer of the race
+## reads the same one. Its answers depend on its proxies, the tick and the arguments alone. An index into
+## the field is an index into the list that it was built from.
+
+## The index that names no proxy.
+const NONE: int = -1
+## What `sweep_entry` returns when the volumes do not meet in the tick.
+const NO_ENTRY: float = -1.0
+## The bounds of a box, as the second argument of `bound_at` and as the places in the array of `box_at`.
+const S_MIN: int = 0
+const S_MAX: int = 1
+const LATERAL_MIN: int = 2
+const LATERAL_MAX: int = 3
+const HEIGHT_MIN: int = 4
+const HEIGHT_MAX: int = 5
+const BOUND_COUNT: int = 6
+
+
+func _init(proxies: Array[CollisionProxy], simulation: SimulationConfig) -> void
+
+## Reasons why a race cannot use these proxies: the problems of every proxy, an empty entry, an id that
+## two proxies share. Empty when it can.
+func problems() -> PackedStringArray
+
+## The number of proxies.
+func size() -> int
+
+func id_at(index: int) -> int
+
+## The index of the proxy with the given id, or `NONE`.
+func index_of(proxy_id: int) -> int
+
+## The tag of `CollisionProxy.KIND_TAGS` that the proxy has.
+func kind_tag_at(index: int) -> StringName
+
+## True for missing ground; false for a solid box.
+func is_gap(index: int) -> bool
+
+## True if a hit of this solid proxy is a major impact.
+func is_major(index: int) -> bool
+
+## The share of its displacement that a proxy has at the start of `tick`, 0 to 1.
+func shift_at(index: int, tick: int) -> float
+
+## One bound (`S_MIN` to `HEIGHT_MAX`) of the box of a proxy at the start of `tick`.
+func bound_at(index: int, bound: int, tick: int) -> float
+
+## The six bounds of the box of a proxy at the start of `tick`, in the order `S_MIN` to `HEIGHT_MAX`.
+func box_at(index: int, tick: int) -> PackedFloat64Array
+
+## The share of tick `tick`, 0 to 1, after which a moving racer volume first meets the moving box of one
+## proxy, or `NO_ENTRY`. The volume moves in a straight line from (`s0`, `lateral0`, `height0`) to
+## (`s1`, `lateral1`, `height1`). Volumes that already overlap at the start of the tick meet at 0.
+func sweep_entry(index: int, tick: int, s0: float, lateral0: float, height0: float,
+		s1: float, lateral1: float, height1: float, half_length: float, half_width: float,
+		body_height: float) -> float
+
+## The index of the solid proxy of route `route_id` that the moving racer volume meets first in tick
+## `tick`, or `NONE`. Of two proxies that are met at the same moment, the one with the lower index. The
+## proxy with the id `skip_id` is left out.
+func first_solid_hit(route_id: int, tick: int, s0: float, lateral0: float, height0: float,
+		s1: float, lateral1: float, height1: float, half_length: float, half_width: float,
+		body_height: float, skip_id: int) -> int
+
+## The index of the gap of route `route_id` inside whose footprint the point lies at the start of `tick`,
+## or `NONE`. A point on the edge of a footprint has ground. The proxy with the id `skip_id` is left out.
+func gap_at(route_id: int, tick: int, s: float, lateral: float, skip_id: int) -> int
+
+## The index of a proxy of route `route_id` that a resting racer volume overlaps at the start of `tick`, or
+## `NONE`. A solid proxy is overlapped by the volume, a gap by the point (`s`, `lateral`) alone.
+func overlap_at(route_id: int, tick: int, s: float, lateral: float, height: float,
+		half_length: float, half_width: float, body_height: float) -> int
+```
+
+**Tags** (TD-031 item 1). A proxy has exactly one of the four kind tags. The collision treats the three
+solid kinds alike: the box decides what clears it, and the tag names the action that the box was authored
+for (course validation, the AI and the HUD of later phases read it). Later phases append their own tags
+(breakables, rails, attacks).
+
+| Tag | What the proxy is | The action that avoids it | What it does to a racer that does not |
+|---|---|---|---|
+| `blocks` | Full blocker: a solid box that fills its lane from the ground to above a jump | Change lane | A hit |
+| `low` | Low barricade: a solid box on the ground, lower than a jump | Jump over it | A hit |
+| `overhead` | Overhead sign: a solid box whose underside lies between the sliding and the standing height | Slide under it | A hit |
+| `gap` | Missing ground: no box, but a footprint (the ranges along and across the route); the height range is not used | Jump across it | Loss of ground, then a fall |
+| `major` | Added to a solid proxy: its hit is a major impact. Without it a hit is a minor one. Not allowed on a gap | – | A crash instead of a stumble |
+
+**The swept test** (TD-031 item 2). The racer volume is a box centred on `s` and `lateral`, `racer_length`
+long and `racer_width` wide, that stands on `height` and is `standing_height` tall, or `sliding_height` while
+`low_profile` is on. Within one tick everything moves in a straight line: the volume from the position of the
+racer before the move of step D to its position after it (along the route, across it for a running lane
+change, and in height for a jump), and a proxy from its box at `tick` to its box at `tick + 1`. The relative
+motion is therefore linear, and `sweep_entry` solves on each axis for the part of the tick in which the open
+ranges overlap; the boxes meet if the three parts have a common moment inside the tick. Boxes that only touch
+do not meet. No step size enters the test, so no speed tunnels through a proxy however thin it is. Of several
+proxies the earliest contact wins, then the lower index. A racer that is protected is not swept at all, and
+the spent proxy of a racer is left out.
+
+**Hits and recoveries** (TD-031 items 4 to 8). R is the tick count of the recovery and P the one of the
+protection (`MovementParams`); t is the tick of the hit or fall.
+
+| | Minor hit (`HIT_MINOR`) | Major hit (`HIT_MAJOR`) | Fall (`FELL`) |
+|---|---|---|---|
+| Cause | The volume meets a solid proxy without `major` | The volume meets a solid proxy with `major` | The racer is in the air at or below the surface where there is no ground, not rising, with no coyote time left, and was not hit in this tick |
+| In tick t | A stumble: the racer keeps its place, its mode and its motion and runs on through the proxy. Its forward speed is multiplied by `minor_hit_speed_factor`; kept presses, coyote time and queued lane shifts are dropped. A running lane change turns back if the proxy stands in the lane it leads to and not in the lane it came from; otherwise it goes on | A crash: the racer is put at the place of the contact (`contact_s`, `contact_lateral`), on the ground and at rest, in the mode `RECOVERING`, in the lane nearest to that place. The lane change, the slide and every kept press end | The racer is put at rest in the centre of the lane of a recovery anchor, in the mode `RECOVERING`: the anchor with the greatest `s` among those of its route with `s` at or behind `ground_lost_s`, the first of the list among equals. Without such an anchor: at `ground_lost_s` in the lane it was moving to, and `anchor_index` is `NONE` |
+| Duration R | `minor_recovery_ticks` (0.35 s) | `major_recovery_ticks` (1.2 s) | `fall_recovery_ticks` (1.5 s) |
+| While it runs | The racer moves, eases back towards its target speed, lands if it was in the air; no action starts | The racer does not move; no action starts | The same |
+| In tick t + R (`RECOVERY_ENDED`) | The protection starts | **Safe placement:** the racer stands up in the centre of the lane nearest to its own (the left one of two at the same distance) in which a standing racer overlaps no proxy at the end of that tick; if no lane is free it keeps its own. Then the protection starts | The racer stands up; the protection starts |
+
+- **Counters.** The state after tick t holds `recovery_ticks_left` = R. Each later tick takes one off in step F;
+  tick t + R takes the last one, returns `RECOVERY_ENDED`, sets `recovery` to `NONE` and
+  `protection_ticks_left` to P. Each later tick takes one off; tick t + R + P would take the last one, and does
+  so only if the racer, where it is at the end of that tick, overlaps no proxy (`HazardField.overlap_at`: its
+  volume against the solid boxes, its point against the footprints of the gaps, the spent proxy included).
+  Then it returns `PROTECTION_ENDED`; otherwise the counter stays at 1 and the next tick asks again (01:
+  "0.75 s, until safe if needed"). So R states are inside the recovery and at least P states are protected
+  after it.
+- **Protected** (`MotionState.is_protected`): in a recovery or in the protection. No proxy affects a protected
+  racer: it is not swept, and a gap counts as ground.
+- **The spent proxy.** `spent_proxy_id` is the proxy of the last hit or fall of the racer. It never affects
+  that racer again until another proxy has caused a recovery: a blocker on a schedule that comes back to the
+  place of the crash does not hit a second time, and the gap of a fall is crossed like ground after the
+  respawn behind it (MASTER 9: "Prevent repeated collision at the same recovery location"). The state holds
+  one such id; the limit of that is KI-042.
+- **Loss of ground and the place of a fall.** On a course the ground is missing inside the open footprint of
+  a gap, tested with the point of the racer where it is at the end of a tick against the gap as it is then. A
+  racer on the ground whose point is inside leaves the ground (`LEFT_GROUND`, coyote time); a racer that comes
+  down from a jump there does not land. Both write `ground_lost_proxy_id` and `ground_lost_s`: the position of
+  the racer before the move of that tick, or the near edge of the gap if that lies further back. An anchor is
+  never ahead of `ground_lost_s`, so a fall never moves a racer forward. A gap is not swept: one that the
+  point of the racer passes completely within one tick takes no ground. For a gap that rests, that needs a gap
+  shorter than the way of one tick (0.3 m at the speed cap and 60 ticks per second); the gap of the data is
+  5 m long.
+- **The sliding volume** (TD-031 item 5). The volume of a tick is fixed after step C. A slide pressed in tick p
+  makes it low for exactly the ticks p to p + S - 1; in tick p + S the racer stands for the whole tick. There
+  is no hold rule: a slide that ends under an overhead proxy is hit in tick p + S with `contact_fraction` 0.
+  A second slide press inside the slide buffer starts the next slide in tick p + S and keeps the volume low. A
+  jump out of a slide under an overhead proxy is hit in its tick at 0.
+- **Racers never block each other** (01). A step reads the state of one racer and the field, which nothing
+  writes to: two racers at one place each move exactly as they would alone.
+- **The report.** `StepReport` names the proxy and the contact of a hit, the proxy and the anchor of a fall,
+  and in the tick that ends a recovery or a protection the proxy that caused it. Task `01-race-simulation`
+  turns it into race events, chooses the anchors that a racer may use, and validates a course before the race
+  (`HazardField.problems()` empty, anchors clear of proxies, no proxy between a gap and the anchor that serves
+  it).
+
+Tests: `tests/movement/test_collision_proxy.gd`, `test_hazard_field.gd`, `test_sweep_cases.gd`,
+`test_lane_change_hits.gd`, `test_no_tunnelling.gd`, `test_slide_volume.gd`, `test_recovery.gd`,
+`test_hazard_run.gd`; `tests/data/test_obstacle_data.gd` (`docs/TESTING_GUIDE.md` section 9).
+
+### 4.15 Refinements of the interfaces by task `01-collision-recovery`
+
+Each is recorded in the block it concerns. The rules are the decision TD-031; none changes an earlier decision.
+
+| Before the task | Implemented | Why |
+|---|---|---|
+| `MotionState.Mode` with three values; 17 fields in 122 bytes | `RECOVERING` appended; `enum Recovery`; the fields `recovery`, `recovery_ticks_left`, `protection_ticks_left`, `spent_proxy_id`, `ground_lost_proxy_id` and `ground_lost_s` appended behind the others; `RECOVERY_COUNT`, `NO_PROXY`, `is_protected()`; 163 bytes | A snapshot must hold a running recovery and what it protects from. The first 122 bytes are the bytes of the earlier layout: the pinned hashes of the free run over them are unchanged (`tests/movement/test_free_run.gd`) |
+| `MovementIntegrator.step` and seven events | `step_on_course` beside it, and the events `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED`, `PROTECTION_ENDED`. `step` behaves as before | The proxies are data of a course; the free movement stays testable alone |
+| "a course with gaps extends" `GroundProfile` (section 4.12; TD-028 item 6) | On a course a gap is a `CollisionProxy` with the tag `gap` in the `HazardField`, and `step_on_course` takes no `GroundProfile`. `GroundProfile` remains the ground of the free movement | A gap needs what every proxy has: a stable id for reports and for the spent rule, and a schedule. One data type holds every hazard of a segment (TD-004 item 3) |
+| The tags of TD-004 item 2: "blocks, low, overhead, breakable, phase-compatible" | Phase 01 implements `blocks`, `low` and `overhead` and adds `gap` and `major`. `breakable` and `phase-compatible` belong to later phases | The task definition; 01 names minor and major hits and falls |
+| `MovementConfig` with 18 tunables, `MovementParams` | Four pack values (the three recoveries and the protection) and the plan value `minor_hit_speed_factor`; their tick counts and `nearest_lane()` in `MovementParams` | 01 "Baseline movement"; TD-031 item 9 |
+
 ## 5. Implementing phase of each module
 
-State on 2026-12-23 (task `01-sim-core-movement`; KI-032). Phase 00 built the three engineering modules of the
-first rows and its gate is accepted (commit `a731e76`). Phase 01 is running: its first task built the core
-types and the free movement of one racer, which stay **built, gate pending** until the Phase 01 gate passes.
+State on 2026-12-23 (tasks `01-sim-core-movement` and `01-collision-recovery`; KI-032). Phase 00 built the
+three engineering modules of the first rows and its gate is accepted (commit `a731e76`). Phase 01 is running:
+its first task built the core types and the free movement of one racer, its second the swept collision
+against proxies and the three recoveries, which stay **built, gate pending** until the Phase 01 gate passes.
 **Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
 path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
@@ -1239,7 +1558,7 @@ this table first builds what the folder holds.
 | Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | **implemented**: task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is accepted (commit `a731e76`) |
 | Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes |
 | Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
-| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for the free movement only (lanes, jump, slide, buffers, speed; section 4.12): task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`. Swept collision and the three recoveries (task `01-collision-recovery`) and everything of Phase 03 are not implemented |
+| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. Everything of Phase 03 is not implemented |
 | Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick, finish grace and hard limit; RaceEventBus: events received from the host | not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | not implemented |

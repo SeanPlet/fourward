@@ -212,8 +212,9 @@ Each Phase 01 task adds one row, by the rule of the Phase 00 log above: a row is
 day the task ended. **The head of this file (from "Summary" to "Next steps") still describes the state at the
 Phase 00 gate.** Task `01-status-docs` rewrites it for the Phase 01 gate. What has changed since that head was
 written: the Phase 00 gate was accepted (commit `a731e76`); Phase 01 is planned (`docs/plans/PHASE_01.md`,
-commit `b71c817`); the first simulation code exists (first row below); KI-032, KI-033 and KI-034 are resolved,
-so `docs/KNOWN_ISSUES.md` counts 20 OPEN and 7 resolved entries; the default test run has 37 suites and 335
+commit `b71c817`); the first simulation code exists (first row below); the swept collision against proxies
+and the three recoveries exist (second row below); KI-032, KI-033 and KI-034 are resolved and KI-042 is new,
+so `docs/KNOWN_ISSUES.md` counts 21 OPEN and 7 resolved entries; the default test run has 46 suites and 416
 tests.
 
 | Task id | Date | What now exists | Exact verification commands | Result | Evidence path | Unverified items |

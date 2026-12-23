@@ -6,7 +6,116 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## SESSION 4 PROGRESS (newest first; READ THIS FIRST, it supersedes the blocks below)
+## STATE AT THE END OF SESSION 4 (status partial at the supervisor's 78 % message; READ THIS FIRST)
+
+_This block supersedes everything below it. Trust the files on disk. Do not re-read the big documents in
+full: `docs/DEVELOPMENT_STATUS.md` has rows of several thousand words (use Grep and anchors)._
+
+**All code and all suites are finished. Nearly all documents are written. NO TEST WAS RUN after the
+documents and the two architecture lists were written**, so the first run of session 5 decides what is left.
+
+**Written in session 4 (on disk):**
+- `tests/movement/test_hazard_run.gd` (7 tests, passes with its pins, `run_msec=6096`),
+  `tests/data/test_obstacle_data.gd` (8 tests; 6 passed before TD-031 existed, the 2 others need its rows).
+- `tests/architecture/test_interface_document.gd` (`IMPLEMENTED` + `ProxySchedule`, `CollisionProxy`,
+  `RecoveryAnchor`, `StepReport`, `HazardField`), `tests/architecture/test_layer_rules.gd` (five scripts in
+  `KNOWN_SIMULATION_SCRIPTS`, count 19). Comment of `scripts/movement/ground_profile.gd`.
+- `docs/ARCHITECTURE.md`: 3.3 bullet; section 4 state paragraph; 4.4 note; 4.10 rows; 4.12 intro, the four
+  changed blocks, tick table, action table, `GroundProfile` comment; **new 4.14** (five blocks, tag table,
+  sweep, table of the three recoveries, rules) and **new 4.15** (refinements); section 5 paragraph and row.
+- `docs/TECHNICAL_PLAN.md`: **TD-031** (11 items; plan-value row; shapes table; schedule table) and
+  **TD-032** (formulas, the 16 cases, result, no-tunnelling tallies), appended after TD-030.
+- `docs/KNOWN_ISSUES.md`: row **KI-042** in section C and an update note above "## Status values".
+- `docs/DEVELOPMENT_STATUS.md`: only the counts paragraph under "## Phase 01 task log" (it already says
+  "second row below", 21 OPEN, 46 suites and 416 tests: **the row itself is still missing**).
+- `COMMANDS.md`: "## Session 4" with sections 4.1 to 4.5 (real outputs of this session).
+
+**EXACT NEXT ACTION (session 5), in this order:**
+1. `tools/dev/import`, then `tools/dev/run_tests`. Expected: exit 0, 46 suites, 416 tests, about 28 s. If
+   `test_interface_document.gd` fails it prints every line that differs between a block of ARCH 4.12/4.14
+   and its script ("only in the script: ..." / "only in the document: ..."): fix the block in
+   `docs/ARCHITECTURE.md` (never the script). If `test_obstacle_data.gd` or `test_movement_defaults.gd`
+   fails a citation, the printed fragment must stand word for word in TD-031 of `docs/TECHNICAL_PLAN.md`.
+   Other suites that read documents (`tests/hygiene`, `tests/project`, `tests/architecture`) may object to a
+   long line or a layer table: fix what they print.
+2. `docs/DEVELOPMENT_STATUS.md`: add the row of `01-collision-recovery` as the last row of the table under
+   "## Phase 01 task log" (directly before the blank line and `## Where to look`; anchor for Edit: the end
+   of the previous row `The task has not been reviewed independently yet |` followed by that heading).
+   Columns: Task id | Date | What now exists | Exact verification commands | Result | Evidence path |
+   Unverified items. Content: the five new classes and what they do, the tags, the rules of TD-031 in short,
+   the suites (8 new in `tests/movement`: 69 tests; `tests/data/test_obstacle_data.gd`: 8), the pins of both
+   runs, the tallies (no tunnelling: COMMANDS 3.2; hazard run: COMMANDS 4.2), the real final numbers of step
+   1, unverified: nothing can be seen or played, step cost not measured, KI-042, plan values not tuned, gaps
+   not swept, not reviewed. Correct "46 suites and 416 tests" in the paragraph above if step 1 says otherwise.
+3. `docs/TESTING_GUIDE.md` section 9 (Grep the anchors, do not read the whole file): in the table of 9.1
+   the row `tests/movement` becomes "18, 162" with the collision suites and the helper `hazard_kit.gd`, the
+   row `tests/data` becomes "3, 22" with the shapes of `resources/obstacles`; in the table of 9.3 a row for
+   `PINNED` of `tests/movement/test_hazard_run.gd` (it may change when the rules of movement, collision or
+   recovery, a tunable, a shape of `resources/obstacles`, the byte layout, or the course or script of the
+   run changes on purpose; re-pinned by the four steps of the free run); one sentence that the free run now
+   has `PINNED_FREE_MOVEMENT` over the first 122 bytes.
+4. Final `tools/dev/import` and `tools/dev/run_tests`: exit 0, under 60 s; both outputs verbatim into
+   COMMANDS.md as section 5.x; update this handover; return status complete.
+
+**Acceptance criteria:** 2 to 9 are met by suites that passed in their last runs (criterion 9 by
+`test_hazard_run.gd`). 1 (tags documented: ARCH 4.14, TD-031 item 1), 10 (architecture suite) and 11
+(documents, final outputs) are written but **not verified by a run**.
+
+## SESSION 4 CHECKPOINT AT 66 % CONTEXT (older; superseded by the block above)
+
+**All code and all suites are finished. Only documents and the final runs are open.**
+
+State of the default run (last whole run: start of session 4, 2 expected failures; since then only
+filtered runs): expected now = failures in exactly three suites, all waiting for documents:
+`tests/architecture/test_interface_document.gd` (blocks of the five new classes are missing in ARCH 4.14),
+`tests/data/test_movement_defaults.gd` (TD-031 row `` | `minor_hit_speed_factor` | 0.5 | ``),
+`tests/data/test_obstacle_data.gd` (TD-031 rows of the five shapes and of the schedule, listed below).
+
+**Done in `docs/ARCHITECTURE.md` (this session):** 3.3 determinism bullet; section 4 state paragraph (names
+sections 4.14 and 4.15); 4.4 refinement note; 4.10 rows (cite KI-042, TD-031 item 6); 4.12 intro and the
+four blocks `MovementConfig`, `MovementParams`, `MotionState`, `MovementIntegrator` (all declarations
+added), the tick table (steps C to F extended) and the action table (row for a running recovery).
+
+**EXACT NEXT ACTION, in this order:**
+1. `docs/ARCHITECTURE.md`: insert before `## 5. Implementing phase of each module` the new sections
+   **`### 4.14 Collision and recovery`** (five `gdscript` blocks, each with the text "Implemented by task
+   `01-collision-recovery`" and **every public declaration and `_init`** of `proxy_schedule.gd`,
+   `collision_proxy.gd`, `recovery_anchor.gd`, `step_report.gd`, `hazard_field.gd` as the same text; the tag
+   table blocks / low / overhead / gap / major; the rules: geometry of the sweep, minor hit, major hit with
+   safe placement, fall with anchors, counters R and P, protected, spent proxy, slide rule = no hold rule,
+   gaps are tested at the end point of a tick and not swept, racers never block each other, the report) and
+   **`### 4.15 Refinements ... by task 01-collision-recovery`** (table like 4.13: Mode/Recovery/fields
+   122 -> 163 bytes; `step_on_course` beside `step`; gaps are `gap` proxies in the `HazardField` and
+   `GroundProfile` stays for free movement only (TD-028 item 6 said "a course with gaps extends it");
+   tags of TD-004 item 2: Phase 01 has blocks, low, overhead + gap, major). Also the comment line of the
+   `GroundProfile` block in 4.12 and of `scripts/movement/ground_profile.gd` ("a course with gaps extends
+   it" is no longer true on a course). Section 5: state paragraph and the row "Movement and collision"
+   (state: built, gate pending, both tasks, evidence paths).
+2. `docs/TECHNICAL_PLAN.md`, appended after TD-030 and before `## 3.`: **TD-031** (rules above as numbered
+   items: item 3 = order of a tick, item 6 = fall and "below the surface", item 7 = no action in a
+   recovery, item 9 = plan values with the row `` | `minor_hit_speed_factor` | 0.5 | ``; the shapes table
+   with exactly the five rows listed in "Item 2 in progress" below, each followed by a schedule column; the
+   schedule table with the six rows listed there; the limit KI-042; gaps not swept) and **TD-032**
+   (cross-check of the sweep, TD-004 item 6 first part: formulas of the header of `test_sweep_cases.gd`, the
+   table of the 16 cases from the values in the last bullet of "SESSION 4 PROGRESS", the no-tunnelling
+   tallies of COMMANDS.md 3.2, the hazard-run pins).
+3. `docs/KNOWN_ISSUES.md`: new row **KI-042** (one spent proxy: a fall, then a hit by another proxy between
+   the anchor and the gap, then the same gap again; owner task `01-race-simulation`, course validation).
+   `docs/DEVELOPMENT_STATUS.md`: row in "Phase 01 task log" and the counts above it.
+   `docs/TESTING_GUIDE.md` section 9: the new suites and the pins of `test_hazard_run.gd` (re-pin rule).
+4. `tools/dev/import`, `tools/dev/run_tests`: must be exit 0, under 60 s (expected about 28 s: 46 suites,
+   416 tests). Fix what the interface-document suite prints (it names every missing line).
+5. `development/autonomy/evidence/01-collision-recovery/COMMANDS.md`: append "## Session 4" with 4.1 start
+   (import exit 0; run exit 1, 44 suites, 401 tests, 2 failed, `run_msec=19769`), 4.2 the three runs of
+   `test_hazard_run.gd` (first course: 60 final `0019a67563479366` trace `09547bf3e8991163`, 120 final
+   `6d29b9250bbe4779` trace `670bbb2b8dcf435c`, 1 fall only; second course: 60 `31bee107d8d5c87a` /
+   `0f98714253da9c01`, 120 `112332197fbaee3e` / `66086fc870990487`, 2 major hits and a hazard type without
+   a hit; final course: the pins and tallies of the bullet below; then the passing run `run_msec=6096`),
+   4.3 `test_obstacle_data.gd` (8 tests, 2 failed for the citations, `run_msec=1614`), 4.4 the case values
+   of `test_sweep_cases.gd`, 4.5 both final outputs verbatim.
+6. Return status complete only if the final run is exit 0.
+
+## SESSION 4 PROGRESS (newest first)
 
 - Start of session 4: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1 with exactly the two
   expected failing tests (interface document, TD-031 citation): 44 suites, 401 tests, 2 failed,

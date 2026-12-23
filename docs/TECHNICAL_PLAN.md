@@ -1067,6 +1067,211 @@ suite works from the folder list") and changes no layer rule._
 - **Links.** TD-001, TD-003, TD-008, TD-013, TD-018, TD-029; `docs/ARCHITECTURE.md` sections 1.2, 2.1, 3 and
   4; `tests/architecture/`; `docs/TESTING_GUIDE.md`.
 
+### TD-031 Collision against proxies and the three recoveries: rules, order in a tick, plan values
+
+_Appended by task `01-collision-recovery` on 2026-12-23. It applies TD-004 items 1 and 2, TD-005 and TD-007 to
+the movement of TD-028 and changes none of them. It refines one sentence of TD-028 item 6 (see item 6 below).
+The course, its checkpoints, the finish and the race events are task `01-race-simulation`._
+
+- **Context.** TD-004 decides a swept test of the racer volume against authored proxies with tags and, for
+  moving hazards, a schedule that is a pure function of the race tick. 01 "Baseline movement" gives the
+  durations (minor recovery 0.35 s, major recovery 1.2 s, fall recovery 1.5 s, recovery protection "0.75 s,
+  until safe if needed") and says "Racers do not hard-body block one another"; 01 "Perfect actions" says
+  "Too-late attempts collide normally"; MASTER 9 says "Minor: short stumble/momentum loss. Major: crash then
+  safe placement. Fall: validated recovery anchor with penalty. Prevent repeated collision at the same
+  recovery location". The pack does not say what a stumble does to the speed, how a recovery is counted in
+  ticks, what "safe placement" picks, what happens when a slide ends under a sign, or how a repeated collision
+  is prevented.
+- **Decision.**
+  1. **Proxy data and tags.** `CollisionProxy` (a typed Resource) is a box in the track-local space of one
+     route (range along the route, lateral range, height range), a stable id, tags and an optional
+     `ProxySchedule`. Exactly one kind tag: `blocks` (full blocker: change lane), `low` (low barricade: jump
+     over), `overhead` (overhead sign: slide under), `gap` (missing ground: jump across, otherwise fall).
+     `major` is added to a solid proxy whose hit is a major impact; a solid proxy without it gives a minor
+     hit. The three solid kinds collide alike: the box decides what clears it, the tag names the action it
+     was authored for. A gap has no box: inside its footprint (the ranges along and across the route) the
+     route has no ground. A `ProxySchedule` moves the box in a straight line by a displacement within
+     `travel_seconds` from `start_seconds` on, and then stays or, with `returns`, moves back and forth. Start
+     and way are converted to whole ticks once, so every turning point lies on a tick and the position is
+     computed from the tick alone, never accumulated. A race prepares its proxies once as a `HazardField`,
+     which nothing writes to afterwards.
+  2. **The swept test.** The racer volume is the box of TD-028 item 9 (0.6 m by 0.6 m, 1.8 m standing, 0.7 m
+     sliding). Within a tick it moves in a straight line from the position before the move to the position
+     after it, in all three coordinates, and a proxy moves from its box at the tick to its box at the next
+     tick. The test solves for the share of the tick in which the open ranges overlap on each axis and takes
+     the common part: no step size enters it, so nothing tunnels at any speed or thickness. Boxes that only
+     touch do not meet; boxes that overlap at the start of the tick meet at share 0. The earliest contact
+     wins, then the lower index in the list of the course.
+  3. **Order in a tick.** The steps A to F of TD-028 item 2 stay. No action starts in step C while a recovery
+     runs. The volume of the tick (standing or sliding) is the one after step C. In step D the racer moves and
+     is then swept, unless it is protected. A hit starts its recovery; in that tick the racer can no longer
+     lose the ground or fall. Step E resolves landing, loss of ground and the fall. Step F ages the kept
+     presses and then counts a running recovery or protection down, except in the tick that started it.
+  4. **Minor and major hit.** A minor hit is a stumble: the racer keeps its place and its mode and runs on
+     through the proxy; its forward speed is multiplied by `minor_hit_speed_factor` and eases back as always;
+     kept presses, coyote time and queued lane shifts are dropped; a running lane change turns back if the
+     proxy stands in the lane it leads to and not in the lane it came from, and goes on otherwise. A major
+     hit is a crash: the racer is put at the place of the contact, on the ground and at rest, in the lane
+     nearest to it, and waits (`Mode.RECOVERING`). When the wait ends it stands up in the lane nearest to its
+     own in which a standing racer overlaps no proxy at that moment (of two at the same distance the left
+     one; its own lane if none is free): the safe placement of MASTER 9.
+  5. **The sliding volume; no hold rule.** A slide pressed in tick p makes the volume low for exactly the
+     ticks p to p + S - 1 (S = `seconds_to_ticks(slide_seconds)`). In tick p + S the racer stands for the
+     whole tick, so a slide that ends under an overhead proxy is hit at share 0 of that tick. A second slide
+     press inside the slide buffer starts the next slide in tick p + S and keeps the volume low.
+  6. **Loss of ground, the fall, and a racer below the surface.** On a course the ground is missing inside the
+     open footprint of a gap proxy; a gap replaces the `GroundProfile` that TD-028 item 6 expected a course to
+     supply, and `GroundProfile` remains the ground of the free movement. The point of the racer at the end
+     of a tick is tested against the gap as it is then (a gap is not swept: one that the point passes
+     completely within one tick takes no ground). A racer on the ground that is inside leaves the ground
+     with its coyote time, as in TD-028; one that comes down from a jump there does not land. The state
+     notes the gap and `ground_lost_s`: the position before the move of that tick, or the near edge of the
+     gap if that lies further back. A racer has **fallen** in the first tick that ends with it in the air, at
+     or below the surface (within the landing tolerance), not rising and without coyote time; a jump that
+     comes down in a gap therefore falls in that same tick at every tick rate. It is put at rest at the
+     recovery anchor with the greatest position among those of its route at or behind `ground_lost_s` (the
+     first of the list among equals; without one, at `ground_lost_s` in the lane it was moving to), and
+     waits. An anchor ahead of the place of the fall is never used. Anchors are passed in as data; which
+     ones a racer may use (the checkpoint rule of TD-005) is decided by the race. In the free movement
+     (`step`) nothing changes: a racer below the surface keeps falling.
+  7. **Durations and counters.** With a hit or fall in tick t, a recovery of R ticks and a protection of P
+     ticks (`seconds_to_ticks` of 0.35 s, 1.2 s or 1.5 s, and of 0.75 s): the states after the ticks t to
+     t + R - 1 are in the recovery and no action starts in the ticks t + 1 to t + R (a lane press is dropped;
+     a jump or slide press lives only as long as its buffer); tick t + R ends the recovery; tick t + R + P
+     ends the protection if the racer then overlaps no proxy, and otherwise the protection lasts tick by tick
+     until it does not ("until safe if needed").
+  8. **Protection and the spent proxy.** A racer in a recovery or in the protection is affected by no proxy:
+     it is not swept and gaps count as ground. The proxy of the last hit or fall of a racer (the spent
+     proxy) never affects that racer again until another proxy has caused a recovery. Together they give the
+     rule of MASTER 9: the same proxy does not hit twice at the place of a recovery, also when a blocker on a
+     schedule comes back to it, and the gap of a fall is crossed like ground after the respawn behind it. A
+     step reads the state of one racer only: racers never block each other.
+  9. **Plan value.** The pack gives the durations and no number for the "momentum loss" of a minor hit:
+
+     | Tunable | Value | Reason for the starting value |
+     |---|---|---|
+     | `minor_hit_speed_factor` | 0.5 | Half of the forward speed is kept. At the base speed the eased acceleration of TD-028 item 8 brings the racer back to full speed in about 0.8 s, and the stumble costs about 1.4 m against a clean run (both computed from the continuous curve, not measured and not tuned by play) |
+
+  10. **Shapes.** `resources/obstacles/` holds one shape per kind of hazard, at the origin of a lane; a course
+      places copies (`CollisionProxy.placed`). The sizes are plan values, chosen so that each shape is the
+      hazard that its tag names (`tests/data/test_obstacle_data.gd`): the low barricade is lower than a jump
+      and a jump is above it for longer than the racer needs to pass it; a slide passes under the overhead
+      sign and a standing racer does not; nothing but a lane change avoids the full blocker, and the lanes
+      beside it stay free; the gap is as wide as a lane and shorter than a jump at the base speed.
+
+      | File | Id | Tags | Along the route | Across the route | Height | Schedule |
+      |---|---|---|---|---|---|---|
+      | `low_barricade.tres` | 1 | `low` | -0.2 to 0.2 m | -1.0 to 1.0 m | 0.0 to 0.6 m | none |
+      | `overhead_sign.tres` | 2 | `overhead` | -0.2 to 0.2 m | -1.0 to 1.0 m | 1.0 to 3.0 m | none |
+      | `full_blocker.tres` | 3 | `blocks` | -0.5 to 0.5 m | -1.0 to 1.0 m | 0.0 to 3.0 m | none |
+      | `gap.tres` | 4 | `gap` | -2.5 to 2.5 m | -1.1 to 1.1 m | not used | none |
+      | `scheduled_blocker.tres` | 5 | `blocks`, `major` | -0.5 to 0.5 m | -1.0 to 1.0 m | 0.0 to 3.0 m | the table below |
+
+      | Value of the schedule of `scheduled_blocker.tres` | Value | Meaning |
+      |---|---|---|
+      | `start_seconds` | 0.5 s | The blocker rests until then |
+      | `travel_seconds` | 2.0 s | One way; 12 m/s against the racers |
+      | `delta_s` | -24.0 m | Towards the start of the route |
+      | `delta_lateral` | 0.0 m | It stays in its lane |
+      | `delta_height` | 0.0 m | It stays on the ground |
+      | `returns` | true | Back and forth without end |
+
+  11. **What the integrator reports.** `MovementIntegrator.step_on_course` returns the events of the tick
+      (`HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED`, `PROTECTION_ENDED` beside those of TD-028) and
+      fills a `StepReport` with the tick, the proxy id, the share of the tick and the position of a contact,
+      and the anchor of a fall, as plain data. Task `01-race-simulation` turns them into race events.
+- **Alternatives.** Testing the volume at the end of each tick only: rejected by TD-004, a thin or fast proxy
+  would be passed. Sub-steps inside a tick: rejected, the linear solution is exact and costs one test per
+  proxy near the racer. A hold rule that keeps a racer low while it is under an overhead proxy: rejected, it
+  would make every overhead proxy passable by one slide of any length and hide a slide that started too
+  early. Pushing a racer back out of a solid proxy after a minor hit: rejected, it would move a racer
+  backwards and could push it into another proxy; the stumble runs through and the protection lasts until the
+  racer is clear. A list of every proxy that has hit a racer: not chosen for Phase 01, see the consequences.
+  Sweeping the point of the racer against gaps: not chosen, a racer that steps over a crack shorter than the
+  way of one tick should not fall, and the coyote time already forgives more than that.
+- **Consequences.** `MotionState` grows from 122 to 163 bytes; the pinned hashes of the free run change on
+  purpose, while the same hashes over the first 122 bytes of every state keep the values of task
+  `01-sim-core-movement`, which shows that the free movement is unchanged. The state remembers **one** spent
+  proxy: a racer that falls into a gap, is then hit by another proxy between its anchor and that gap, and
+  reaches the gap again falls again (KI-042). Solid proxies never move a racer back, so only a fall can
+  repeat; the validation of a course by task `01-race-simulation` must refuse a proxy between a gap and the
+  anchor that serves it. A course must also give every proxy its own id (`HazardField.problems()`), keep its
+  anchors clear of proxies, and make a gap longer than the way of a few ticks. A crash that finds no free
+  lane keeps the racer in its lane under protection until the proxy is gone or passed. The cost of a step on
+  a course is not measured here: task `01-race-simulation` measures it on the first course (TD-004 item 6).
+- **Status.** Decided; implemented by task `01-collision-recovery`. `minor_hit_speed_factor` and the sizes of
+  the shapes are starting values.
+- **Links.** 01 "Baseline movement", "Perfect actions"; MASTER 9; 09 tier A; TD-004, TD-005, TD-007, TD-028,
+  TD-029, TD-032; TR-01; KI-042; `docs/ARCHITECTURE.md` sections 4.12, 4.14 and 4.15; `tests/movement/`;
+  `tests/data/test_movement_defaults.gd`, `tests/data/test_obstacle_data.gd`;
+  `development/autonomy/evidence/01-collision-recovery/COMMANDS.md`.
+
+### TD-032 Cross-check of the sweep against hand-computed cases (TD-004 item 6, first part)
+
+_Appended by task `01-collision-recovery` on 2026-12-23. It records the confirmation that TD-004 item 6 asks of
+Phase 01 for the sweep. Step cost and replay cost, the other parts of that item, are measured by task
+`01-race-simulation` on the first course._
+
+- **Context.** TD-004 item 6: "Phase 01 confirms the approach on the first greybox course: step cost, replay
+  cost, and a cross-check of the sweep against hand-computed cases at base speed and at the speed cap." The
+  collision code is the project's own and needs thorough tests (TR-01).
+- **Decision.**
+  1. **The formulas.** Time is counted in ticks from the start of tick 0, as a number with a fraction. A racer
+     that starts at s = 0 and holds the speed v moves d = v · tick length per tick; its front, half a racer
+     length L/2 ahead, reaches the near face of a proxy at `face` after t_in = (face − L/2) / d ticks, and
+     for a proxy that moves e per tick against the racer from tick T on, after
+     t_in = (face − L/2 + e · T) / (d + e) ticks. A hit at t_in happens in tick floor(t_in), after the share
+     frac(t_in) of that tick. The last tick in which the avoiding action can start is:
+     - low barricade of height h: floor(t_in − a), where a jump is above h from a ticks after its start on:
+       a = j + (h − h_j) / (h_j+1 − h_j) for the samples h_j < h ≤ h_j+1 of the parabola of TD-028 item 6;
+     - overhead sign: floor(t_in), because the volume is low from the start of the tick of the slide press;
+     - full blocker of half width B in the lane of the racer: floor(t_in − f · C) with f = (B + W/2) / G for
+       the racer width W, the lane width G and the C ticks of a lane change;
+     - blocker on a linear schedule: the same, with the second form of t_in.
+  2. **The cases.** `tests/movement/test_sweep_cases.gd` derives these numbers from the tunables and the
+     shapes of `resources/obstacles/`, places each shape so that t_in is half a tick past one second, and
+     runs each case twice: with the action in the last safe tick, and one tick later. Values of the 16 cases
+     (the same at 12 and at 18 m/s unless two are given; printed once by the suite, evidence section 4.4):
+
+     | Hazard | Ticks per second | Near face at 12 / 18 m/s | t_in | Lead of the action | Last safe tick | Hit tick, share |
+     |---|---|---|---|---|---|---|
+     | Low barricade | 60 | 12.4 / 18.45 m | 60.5 | a = 4.059 | 56 | 60, 0.5 |
+     | Low barricade | 120 | 12.35 / 18.375 m | 120.5 | a = 8.116 | 112 | 120, 0.5 |
+     | Overhead sign | 60 | 12.4 / 18.45 m | 60.5 | 0 | 60 | 60, 0.5 |
+     | Overhead sign | 120 | 12.35 / 18.375 m | 120.5 | 0 | 120 | 120, 0.5 |
+     | Full blocker | 60 | 12.4 / 18.45 m | 60.5 | f · C = 5.909 | 54 | 60, 0.5 |
+     | Full blocker | 120 | 12.35 / 18.375 m | 120.5 | f · C = 11.227 | 109 | 120, 0.5 |
+     | Scheduled blocker | 60 | 18.5 / 24.55 m | 60.5 | f · C = 5.909 | 54 | 60, 0.5 |
+     | Scheduled blocker | 120 | 18.4 / 24.425 m | 120.5 | f · C = 11.227 | 109 | 120, 0.5 |
+
+  3. **Result.** In all 16 cases the action started in the last safe tick clears the proxy (no hit, the
+     racer ends beyond it, no spent proxy), and the action started one tick later is hit in tick
+     floor(t_in) by that proxy, with the reported share within 10⁻⁶ of frac(t_in) and the reported position
+     within 10⁻⁶ m of d · t_in. The sweep agrees with the hand computation at the base speed and at the speed
+     cap, at 60 and at 120 ticks per second.
+  4. **Beyond the hand cases.** `tests/movement/test_no_tunnelling.gd` compares 10,000 seeded random cases
+     per tick rate (racer speed up to 18 m/s, proxy thickness down to 0.05 m, proxy speed up to 30 m/s
+     against the racer, lane change, jump and slide in progress) with a reference that the suite computes on
+     its own by another method (resting boxes tested between the moments at which two faces pass). At 60
+     ticks per second 3055 cases hit and 6945 miss, at 120 ticks per second 3225 and 6775; no case differs
+     from the reference in whether or when it hits, and 165 and 26 of the hits overlap at neither end of
+     their tick, so a test of the end positions alone would have missed them (evidence section 3.2).
+     `tests/movement/test_lane_change_hits.gd` checks the tick and the swept position of a hit during a lane
+     change in both directions and with a queued second shift. `tests/movement/test_hazard_run.gd` pins the
+     state hashes of a scripted run with every hit type per tick rate.
+- **Alternatives.** Comparing the sweep with Jolt shape casts: rejected by TD-004 (no gameplay result may
+  depend on a Jolt query, and a physics space cannot be stepped by a test). Hand cases with tick numbers
+  written into the suite: rejected, the numbers would hold for one tick rate and one set of tunables; the
+  suite derives them by the formulas above.
+- **Consequences.** A change of a movement tunable or of a shape moves the cases with it. A case that would
+  sit within 0.15 ticks of a whole tick is placed at another share of a tick, because rounding and not the
+  rule would decide it. The first part of TD-004 item 6 is confirmed; the item stays open for step cost and
+  replay cost.
+- **Status.** Decided; done by task `01-collision-recovery`.
+- **Links.** TD-004 item 6, TD-028, TD-031; TR-01; 01 "Perfect actions"; `tests/movement/test_sweep_cases.gd`,
+  `tests/movement/test_no_tunnelling.gd`, `tests/movement/hazard_kit.gd`;
+  `development/autonomy/evidence/01-collision-recovery/COMMANDS.md` sections 3.2 and 4.4.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

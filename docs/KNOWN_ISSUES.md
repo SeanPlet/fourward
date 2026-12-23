@@ -24,6 +24,9 @@ Sources: `docs/REPOSITORY_AUDIT.md` (owner recommendations **O-n**, risks **A-n*
 `development/autonomy/evidence/`. **SD** below is `development/autonomy/evidence/00-status-docs/`: `COMMANDS.md`
 (the final verification of Phase 00) and `consistency_check.md` (the cross-document check, findings C-1 to C-7).
 
+_Updated by task `01-collision-recovery` on 2026-12-23 at repository HEAD `bbde801`: KI-042 is new (section C).
+No other entry was changed. The register now holds 42 entries._
+
 ## Status values
 
 | Status | Meaning |
@@ -90,6 +93,7 @@ human playtests KI-007.
 | KI-027 | No RAM figure on an exported release build | The static-memory values of the benchmark result (`memory.static_bytes`, `memory.static_peak_bytes`) read 0 in the exported release build, in all 35 result files; the editor binary reports them | RAM use and memory growth can be neither measured nor gated on an exported build with the present harness | OPEN | A memory source that works in a release build, added to the harness and tested, before the first gate that checks memory growth | Phase 01; every gate with memory criteria |
 | KI-029 | The margin that decides the provisional scene budgets is narrow | Under the four-times-pixel proxy the budget density 4 stays inside the unreserved share by 0.122 ms (0.092 ms on the exported build), and density 8 exceeds by 0.088 ms (0.135 ms). One configuration measured in two sessions about five hours apart differed by 0.10 ms in its median p99 under the proxy (`docs/PERFORMANCE_REPORT.md` entry 1 sections 4.3, 9 and 13) | A repeat could put density 4 on the other side of the limit | OPEN | Phase 01 derives the budgets again by the same method on its representative corridor (`docs/PERFORMANCE_BUDGETS.md` section 6). A budget is never relaxed to pass a gate | Phase 01 |
 | KI-031 | The `Windows Desktop` export preset has no filters | The pack of the benchmark build holds `tests/**` and `new_script.gd` (the list of stored files in `export_attempt.log` of task `00-performance-baseline`). The folders with a `.gdignore` are left out | Harmless for a benchmark build; a shipping build should not hold tests | OPEN | Export filters, set and verified when the packaged build is made | Phase 10 |
+| KI-042 | A racer remembers one spent proxy, so a fall can repeat | `MotionState.spent_proxy_id` holds the proxy of the last hit or fall, which does not affect the racer again (`docs/TECHNICAL_PLAN.md` TD-031 item 8). If a racer falls into a gap, respawns at its anchor, is then hit by another proxy that lies or moves between the anchor and the gap, and reaches the gap again without jumping, the gap is no longer the spent proxy and the racer falls again; the two can alternate while no input is given. Solid proxies never move a racer back, so only a fall can repeat. Found by reasoning in task `01-collision-recovery`; its suites place no proxy between a gap and its anchor in the cases that check "the same proxy hits at most once" | A racer without input could loop between an anchor and a gap on a course that puts a proxy between them. With input the racer jumps the gap or changes lane | OPEN | The validation of a course refuses a proxy whose reach lies between a gap and the anchor that serves it, with a test; or a later decision lets the state remember more than one proxy | Phase 01, task `01-race-simulation` |
 
 ## D. Open documentation and review follow-ups (OPEN)
 

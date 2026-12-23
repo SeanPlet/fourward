@@ -6258,11 +6258,11 @@
       "review_of": "01-sim-core-movement",
       "root": "01-sim-core-movement",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-23T18:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -6287,6 +6287,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T15:20:32Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-23T18:45:00Z"
         }
       ],
       "created_by": "supervisor:01-sim-core-movement",

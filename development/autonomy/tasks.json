@@ -204,8 +204,8 @@
       "review_of": null,
       "root": "GATE-00",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -215,13 +215,23 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T09:01:46Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "seed",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": []
+      "changed_files": [],
+      "lineage_started_at": "2026-12-23T09:01:46Z",
+      "under_review_sha": "40c291719f10eddd5bd9321422217e371616f2fd",
+      "under_review_tree": "d94f2f98872afa713f7adfe4cc65a775a57c5442"
     },
     {
       "id": "PLAN-01",

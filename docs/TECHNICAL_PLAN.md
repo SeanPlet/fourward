@@ -792,8 +792,9 @@ changes no earlier entry and no setting of `project.godot`._
   3. Mobile on D3D12 meets the four measured conditions: in C it has 2.587 ms against 3.833 ms with ranges that
      do not overlap, the incumbent has no material advantage in A or B, and its 1 % low FPS median in C is
      343.36 against 253.32. It fails the capability condition: the bake of lightmaps is unverified on every
-     configuration (a worker cannot start a bake), and the fade of visibility ranges is shown not to work on
-     Mobile. Item 6: "a capability marked unverified blocks replacement".
+     configuration (no script method and no command-line option starts one, and none was made in an editor
+     session), and the fade of visibility ranges is shown not to work on Mobile. Item 6: "a capability marked
+     unverified blocks replacement".
   4. All four configurations are compared again in Phase 01 on its representative corridor (item 10: every
      candidate led the incumbent in at least one condition), under the conditions of
      `docs/RENDERER_DECISION.md` section 12.

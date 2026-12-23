@@ -1,8 +1,9 @@
 # Renderer decision (Phase 00)
 
-Task `00-renderer-selection`, 2026-12-23. Measurements of 2026-12-22 (22:58 to 23:42 UTC), capability probe of
-2026-12-23. This document applies the protocol **TD-017** of `docs/TECHNICAL_PLAN.md` unchanged and is linked
-from the register entry **TD-026**.
+Task `00-renderer-selection`, 2026-12-23. Measurements of 2026-12-22 (the 48 runs of the protocol from 22:58
+to 23:25 UTC, the two diagnostics of section 6 until 23:42 UTC), capability probe of 2026-12-23. This document
+applies the protocol **TD-017** of `docs/TECHNICAL_PLAN.md` unchanged and is linked from the register entry
+**TD-026**.
 
 **Decision: the incumbent stays. The project keeps Forward+ on D3D12, and `project.godot` is not changed.**
 
@@ -11,9 +12,9 @@ In short:
 - All four configurations ran all three conditions; all 48 runs are valid.
 - **Mobile on D3D12 met the four measured conditions of the protocol** (a material advantage under the GPU-load
   proxy, condition C: 2.587 ms against 3.833 ms p99). It does **not** meet the fifth condition, the capability
-  condition: the bake of lightmaps could not be exercised by a worker on any configuration and is marked
-  unverified, and the fade of visibility ranges is shown not to work on Mobile. By the protocol a capability
-  marked unverified blocks replacement.
+  condition: the bake of lightmaps was exercised on no configuration (no script method and no command-line
+  option starts one) and is marked unverified, and the fade of visibility ranges is shown not to work on
+  Mobile. By the protocol a capability marked unverified blocks replacement.
 - Forward+ on Vulkan led the incumbent in every condition, never by 0.83 ms. Compatibility on OpenGL is behind
   the incumbent by a material margin in conditions A and B.
 - Every candidate led the incumbent in at least one condition, so **Phase 01 repeats the comparison for all
@@ -95,11 +96,12 @@ is no second machine, so no midrange and no lower-spec measurement exists (KI-00
   window. It is not a measurement on lower-spec hardware and not a test on a 3840x2160 display.
 - **Every run:** root viewport 1920x1080, windowed, VSync off, no frame cap, `--quality=high`, 5 s of warm-up
   after the first frame, 20 s measured. One cold and three warm runs per configuration and condition: 48 runs,
-  each its own process, none overlapping another.
+  each its own process, none overlapping another (`COMMANDS.md` sections 2 and 4.2).
 - **Order:** condition A for the four configurations, then B, then C; inside a block `cold1`, `warm1`,
   `warm2`, `warm3`. First scene ready 2026-12-22T22:58:46 UTC, last 23:24:51 UTC.
 - **Disturbances:** none seen. The worker started nothing else during the runs; every run kept the window
-  focus from start to end, and no run had a frame over 33 ms. What else ran on the machine cannot be seen by a
+  focus from start to end, and no run had a frame over 33 ms inside its measured interval (the first frame and
+  the warm-up lie before it and are reported in section 5). What else ran on the machine cannot be seen by a
   worker. Two warm runs are slower than their neighbours without a visible cause; they are kept and counted
   (section 4.4).
 - **Files:** `development/autonomy/evidence/00-renderer-selection/bench/` holds the 48 result files;
@@ -107,7 +109,9 @@ is no second machine, so no midrange and no lower-spec measurement exists (KI-00
   kind, validity and headline numbers; `bench/RUN_NOTES.md` carries the labels (no failed, invalid or repeated
   run; the two slower runs). **Every number in the tables of sections 4, 5, 6.1 and 10 is computed from these
   48 files** by `check_runs.gd` in the evidence folder, which writes `decision_tables.md`; the tables below are
-  copied from that file line by line, and the script fails if a row of this document differs.
+  copied from that file line by line, and the script fails if a row of this document differs. The two tables
+  of sections 6.2 and 6.3 are diagnostics outside the protocol; they have their own sources, named there, and
+  no part of the protocol's test uses them.
 - **The `high` profile is provisional** (`docs/BENCHMARKING.md` section 6): MSAA 4x, debanding, SSAO, glow, a
   directional shadow with four splits to 150 m on a 4096 atlas. It is a placeholder of the harness, not the
   game's graphics preset.
@@ -146,10 +150,12 @@ measured value. Video memory is the mean of `memory.video_bytes` divided by 1048
 
 ### 4.4 Reading of the warm runs
 
-- **At render scale 1.0 (A and B) the GPU render time is the smaller part of the frame** on every
-  configuration: 0.36 to 0.87 ms beside mean frame times of 1.08 to 2.32 ms. In condition C the two Forward+
-  configurations spend 2.72 and 2.83 ms of GPU time in a mean frame of 3.08 ms; Mobile spends 1.18 ms in
-  1.80 ms.
+- **At render scale 1.0 (A and B) the measured GPU render time is 0.36 to 0.87 ms** beside mean frame times
+  of 1.08 to 2.32 ms: 0.82 to 0.87 ms beside 1.08 to 1.49 ms on the two Forward+ configurations (more than
+  half of the mean frame time), and 0.36 to 0.69 ms beside 1.35 to 2.32 ms on Mobile and Compatibility (a
+  third or less). In condition C the two Forward+ configurations spend 2.72 and 2.83 ms of GPU time in a mean
+  frame of 3.08 ms; Mobile spends 1.18 ms in 1.80 ms. CPU and GPU time overlap and are not added together
+  (09).
 - **The same composition is counted as a different number of draw calls by each method:** 308 and 361 on
   Forward+ (A and B), 593 and 957 on Mobile, 683 and 1084 on Compatibility. Render CPU time in A and B: 0.48
   to 0.62 ms on the two Forward+ configurations and on Mobile, 1.59 and 1.96 ms on Compatibility.
@@ -165,10 +171,10 @@ measured value. Video memory is the mean of `memory.video_bytes` divided by 1048
 - **Two warm runs are slower than their neighbours and are kept inside the aggregates:**
   `forward_plus_d3d12_b_heavy_warm2` (p99 2.315 ms; neighbours 1.914 and 1.990) and
   `mobile_d3d12_b_heavy_warm1` (p99 2.611 ms; neighbours 2.179 and 2.149). Nothing was printed that explains
-  them, the window had the focus, and no frame was longer than 33 ms. `docs/BENCHMARKING.md` section 5.5 has no
-  outlier rule, so no run is dropped. They widen the two ranges of condition B, which is why those ranges
-  overlap. The outcome does not rest on them: the largest distance between any warm run of Mobile and any warm
-  run of the incumbent in B is 2.611 - 1.914 = 0.697 ms, below 0.83 ms.
+  them, the window had the focus, and no measured frame was longer than 33 ms. `docs/BENCHMARKING.md` section
+  5.5 rules that "No run is dropped as an outlier", so both count. They widen the two ranges of condition B,
+  which is why those ranges overlap. The outcome does not rest on them: the largest distance between any warm
+  run of Mobile and any warm run of the incumbent in B is 2.611 - 1.914 = 0.697 ms, below 0.83 ms.
 - Video memory is the value that the engine reports, with render targets and the engine's own textures only:
   the corridor has no texture (`docs/BENCHMARKING.md` section 11).
 
@@ -213,7 +219,8 @@ Observations:
   compiled a pipeline inside the measured interval.
 - **Inside the measured interval a cold run is not slower than the warm runs:** every cold p99 lies inside or
   below the range of its warm runs, except Compatibility in C (3.651 ms against a warm range of 3.166 to
-  3.585 ms). No cold run had a frame over 33 ms; the longest frame of any cold run is 5.852 ms.
+  3.585 ms). No cold run had a frame over 33 ms inside the measured interval; the longest measured frame of
+  any cold run is 5.852 ms.
 - What this does not show: the corridor is loaded whole and repeats, so first-use compilation and loading
   stalls during a race are not exercised (`docs/BENCHMARKING.md` section 11).
 
@@ -243,7 +250,7 @@ Two short runs without a result file, one per D3D12 configuration, with the engi
 | Pass | Forward+ on D3D12 | Mobile on D3D12 |
 |---|---|---|
 | Total of a block | 2.688, 2.731, 2.92 | 1.184, 1.211, 1.173 |
-| Main colour pass | 0.997, 0.992, 0.995 | 0.970, 1.000, 1.003 |
+| Main colour pass (`Render Opaque Pass`; on Mobile `Render Opaque + Transparent`) | 0.997, 0.992, 0.995 | 0.970, 1.000, 1.003 |
 | Depth pre-pass | 0.413, 0.419, 0.418 | no such pass |
 | Resolve of the depth pre-pass (MSAA) | 0.160, 0.158, 0.158 | no such pass |
 | SSAO (preparation and processing) | 0.383, 0.345, 0.345 | no such pass (not available) |
@@ -251,18 +258,20 @@ Two short runs without a result file, one per D3D12 configuration, with the engi
 | Colour resolve | 0.097, 0.097, 0.096 | no such pass |
 | Tone mapping | 0.072, 0.066, 0.066 | 0.034, 0.027, 0.029 |
 
-The main colour pass costs the same on both. The difference lies in passes that Mobile does not run or runs
-more cheaply: the depth pre-pass with its resolve (about 0.58 ms), SSAO (0.35 to 0.38 ms), a glow of 0.40 ms
-against 0.04 ms, the colour resolve and tone mapping. The probe of section 8 shows that the cheaper glow of
-Mobile is also a weaker one. Whether Forward+ needs its depth pre-pass and resolve when SSAO is off was not
-examined.
+The main colour pass costs about the same on both, 0.97 to 1.00 ms (the figure of Mobile includes the
+transparent pass, which Forward+ lists apart with 0.03 to 0.04 ms). The difference lies in passes that Mobile
+does not run or runs more cheaply: the depth pre-pass with its resolve (about 0.58 ms), SSAO (0.35 to
+0.38 ms), a glow of 0.40 ms against 0.04 ms, the colour resolve and tone mapping. The probe of section 8
+shows that the cheaper glow of Mobile is also a weaker one. Whether Forward+ needs its depth pre-pass and
+resolve when SSAO is off was not examined.
 
 ### 6.3 Diagnostic: supplementary condition D, the same listed work on both D3D12 configurations
 
 `--preset=heavy --render-scale=2.0 --quality=medium`: the `medium` profile has SSAO off for every method (and
-MSAA 2x, two shadow splits, a 2048 atlas), so neither configuration lacks a setting. One cold and three warm
-runs each, in `development/autonomy/evidence/00-renderer-selection/supplementary/` with their own `INDEX.md`
-(these eight files are **not** in `bench/INDEX.md`; `COMMANDS.md` section 8).
+MSAA 2x, two shadow splits to 100 m, a 2048 atlas and a lower shadow filter quality), so neither configuration
+lacks a setting. One cold and three warm runs each, in
+`development/autonomy/evidence/00-renderer-selection/supplementary/` with their own `INDEX.md` (these eight
+files are **not** in `bench/INDEX.md`; `COMMANDS.md` section 8).
 
 | Configuration | Warm p99 ms: median (min–max) | Warm frame mean ms: median | Warm render GPU ms: median |
 |---|---|---|---|
@@ -272,14 +281,15 @@ runs each, in `development/autonomy/evidence/00-renderer-selection/supplementary
 Mobile leads by 2.746 - 2.196 = 0.550 ms and the ranges do not overlap. Read with the rule of item 5, a lead
 of 0.550 ms is below 0.83 ms and would not be material. So on this corridor the material lead of Mobile in
 condition C exists at the `high` profile, where Mobile leaves SSAO out, and shrinks below the threshold at a
-profile in which both do the same listed work. This is context for the decision, not a part of the protocol's
-test.
+profile in which both do the same listed work. The two profiles differ in more than SSAO, so the difference
+between the two leads is not the cost of SSAO alone. This is context for the decision, not a part of the
+protocol's test.
 
 ## 7. Captures of the same scenario moment
 
 Each configuration's capture was written by its third warm run of condition A, after the measured interval, at
 scenario time 6.0 s: `development/autonomy/evidence/00-renderer-selection/captures/<file prefix>.png`, each
-1920x1080. All four were opened (in session 2 and again in session 4). Camera, racers, train and scenery are
+1920x1080. All four were opened (in sessions 2, 4 and 5 of the task). Camera, racers, train and scenery are
 at the same place in all four; the GPU particles are simulated with the frame times of the run and lie
 slightly differently.
 
@@ -287,7 +297,9 @@ slightly differently.
   shapes, the soft glow round the particle trails.
 - **Mobile on D3D12:** the same composition, colours and shadows as the two Forward+ pictures. No difference
   could be named with certainty at full view. Mobile ran without SSAO, so the soft darkening that SSAO adds in
-  corners is absent; in this flat-coloured corridor it is too weak to point out by eye.
+  corners is absent; in this flat-coloured corridor it is too weak to point out by eye. The probe measures a
+  weaker glow on Mobile (section 8, row 5); in these captures the halo round the particle trails could not be
+  told apart from that of Forward+ with certainty.
 - **Compatibility on OpenGL: clearly different.** The picture is lighter and less saturated. The lit facades
   on the right are nearly white and their window bands hardly stand out; the track is a lighter blue-grey; the
   red racer reads as salmon, the purple one as light pink, the yellow obstacle as pale yellow; the particles
@@ -302,9 +314,11 @@ A still picture cannot show motion, popping or parallax (09 step 5).
 
 **Evidence.** `capability_probe.gd` in the evidence folder builds one small scene per capability, draws it in
 a 1280x720 window, reads the picture back and judges pixels or engine counters; every test has a control, and
-engine warnings and errors are collected per test. It ran once per configuration (each exit status 0) and
-refuses a run whose method or driver is not the named one. Complete outputs: `COMMANDS.md` sections 9.2 to
-9.5; results and contact sheets: `probe/<file prefix>.json` and `.png`, all four sheets opened (section 9.6).
+engine warnings and errors are collected per test. In its final form it ran once per configuration (each exit
+status 0); an earlier run on the incumbent, made before two changes of the judging code, is kept in
+`COMMANDS.md` section 9.1. It refuses a run whose method or driver is not the named one. Complete outputs:
+`COMMANDS.md` sections 9.2 to 9.5; results and contact sheets: `probe/<file prefix>.json` and `.png`, all
+four sheets opened (`COMMANDS.md` section 9.6).
 The engine reference `.godot/engine_docs/doc/classes/` holds signatures only: it shows that an API exists,
 never that a rendering method supports it, so no claim below rests on it alone.
 
@@ -324,7 +338,7 @@ obvious flat cards, repeating patterns, popping, seam artifacts".
 | # | Capability | Forward+ on D3D12 | Mobile on D3D12 | Forward+ on Vulkan | Compatibility on OpenGL | Marking and evidence |
 |---|---|---|---|---|---|---|
 | 1 | Anti-aliasing: MSAA 2x, 4x, 8x | works | works | works | works | verified: probe `anti_aliasing/msaa_*` (1, 3 and 7 grey levels on a slanted edge on all four); the `high` profile of all 48 runs uses MSAA 4x |
-| 2 | Anti-aliasing: FXAA and SMAA | works | works | works | absent | verified: probe `anti_aliasing/fxaa`, `/smaa`; on Compatibility 0 blended pixels and the engine warning "Screen-space AA is only available when using the Forward+ or Mobile renderer." |
+| 2 | Anti-aliasing: FXAA and SMAA | works | works | works | absent | verified: probe `anti_aliasing/fxaa`, `/smaa`; on Compatibility 0 blended pixels for both and the engine warning "Screen-space AA is only available when using the Forward+ or Mobile renderer." (printed at the FXAA request; the SMAA request printed no message of its own) |
 | 3 | Anti-aliasing: TAA | works | absent | works | absent | verified: probe `anti_aliasing/taa`; engine warning "TAA is only available when using the Forward+ renderer." |
 | 4 | Directional shadow: orthogonal, two splits, four splits | works | works | works | works | verified: probe `directional_shadow/*` (ground under a plate 1.000 without and 0.000 with the shadow); the four captures show the same shadow shapes with four splits |
 | 5 | Glow kept under control: off, on, intensity, HDR threshold | works | works | works | works | verified: probe `glow/*`. Off: no halo. On: a halo beside the emitter of energy 4 only, never beside the one of energy 0.5. Intensity 1.0 raises it; a threshold of 6.0 removes it. Strength differs: halo at default / intensity 1.0 / threshold 3.0 is 0.468 / 0.810 / 0.265 on Forward+ (both drivers), 0.170 / 0.316 / 0.000 on Mobile, 0.201 / 0.685 / 0.069 on Compatibility |
@@ -334,7 +348,7 @@ obvious flat cards, repeating patterns, popping, seam artifacts".
 | 9 | Mesh LOD (selection at run time) | works | works | works | works | verified: probe `mesh_lod/*` (2048 primitives near, 2 far, with a hand-made LOD). The generation of LODs by the importer is not a matter of the renderer and was not exercised |
 | 10 | Occlusion culling | works | works | works | works | verified: probe `occlusion_culling/*` (objects in the frame 61 without and 1 with the occluder, an occluder shape made by script). The editor's occluder bake was not exercised |
 | 11 | Baked lightmaps: **display** of lightmap data | works | works | works | works, with two engine errors | verified: probe `lightmap_display/hand_made_lightmap_data` (a `LightmapGIData` made by hand shows red and green on an otherwise black quad). On Compatibility the call `set_uses_spherical_harmonics(false)` before the textures were assigned printed `Parameter "texture" is null` twice; the picture is right |
-| 12 | Baked lightmaps: **the bake** | not exercised | not exercised | not exercised | not exercised | **unverified on all four.** No script method starts a bake (`CAP_BAKE` line of every probe run; `LightmapGI.xml` lists no method), `tools/dev/godot --help` lists no option that bakes, and the editor window cannot be operated by a worker (`COMMANDS.md` section 9.6) |
+| 12 | Baked lightmaps: **the bake** | not exercised | not exercised | not exercised | not exercised | **unverified on all four.** No script method starts a bake (`CAP_BAKE` line of every probe run; `LightmapGI.xml` lists no method), `tools/dev/godot --help` lists no option that bakes, and a worker cannot operate the editor window, where the bake is a button, by hand (`COMMANDS.md` section 9.6). Starting the editor's bake from a tool script inside a rendered editor session was not tried (section 13) |
 | 13 | Stylised shading with a custom shader | works | works | works | works | verified: probe `custom_shader/banded_light_function` (a spatial shader whose `light()` quantises the light: 4 distinct values on the banded sphere, 123 to 126 on the standard one). Outlines were not tested |
 | 14 | Emissive signage that does not light its surroundings | works | works | works | works | verified: probe `emissive_sign/emission_texture_without_light` (magenta and cyan from an emission texture without any light; the unlit box beside it stays black) |
 | 15 | Particles: GPU and CPU | works | works | works | works | verified: probe `particles/gpu_particles_3d`, `/cpu_particles_3d`; the particle trails of the corridor stand in all four captures |
@@ -348,11 +362,12 @@ obvious flat cards, repeating patterns, popping, seam artifacts".
 
 - **Rows 1, 4, 5, 6, 7, 9, 10, 13, 14, 15, 16** are shown to work on all four configurations.
 - **Rows 2, 3, 17 and 19** (FXAA and SMAA, TAA, FSR, SSAO) are absent on one or two candidates. 08 and 09
-  name no anti-aliasing method, no upscaler and no SSAO; 09 treats several screen-space effects as optional.
-  The reading taken here is that one working form per listed capability satisfies the need (MSAA for
-  anti-aliasing, bilinear scaling for resolution scaling). **This is a reading, not a finding**: a later
-  decision that the look or a preset depends on TAA, FSR or SSAO would exclude Mobile and Compatibility for
-  that reason alone.
+  name no anti-aliasing method, no upscaler and no SSAO; the list of effects that 09 treats as optional
+  ("volumetrics, real-time GI, screen-space reflections, expensive transparency and dense particles") does not
+  name them either. The reading taken here is that one working form per listed capability satisfies the need
+  (MSAA for anti-aliasing, bilinear scaling for resolution scaling). **This is a reading, not a finding**: a
+  later decision that the look or a preset depends on TAA, FSR or SSAO would exclude Mobile and Compatibility
+  for that reason alone.
 - **Row 8, the fade of visibility ranges, is absent on Mobile and on Compatibility.** 09 asks for authored
   visibility ranges/HLOD and, for the scenery, to avoid popping; the fade is the engine's own means against a
   hard switch at a range limit. Without it a range switches from fully visible to gone between two frames.
@@ -362,8 +377,9 @@ obvious flat cards, repeating patterns, popping, seam artifacts".
 - **Row 12, the bake of lightmaps, is unverified on every configuration**, the incumbent included. What is
   verified is that each configuration displays lightmap data (row 11). 09 words it as "into reusable art or
   lightmaps where feasible", so baked textures are a second route; the Blender bake was probed by task
-  `00-visual-reference-map`. The task definition lists "baked lightmaps" among the capabilities to compare, so
-  it is kept on the list here and marked as it is.
+  `00-visual-reference-map`, and `docs/ART_ASSET_PLAN.md` (row "Lighting") plans "ambient occlusion baked into
+  textures; `LightmapGI` only where it is validated for assembled segments". The task definition lists "baked
+  lightmaps" among the capabilities to compare, so it is kept on the list here and marked as it is.
 - **Row 20:** on Compatibility the same settings give visibly different colours. 08 asks for "saturated but
   controlled" colours; that a matching picture can be reached on Compatibility is unverified.
 
@@ -461,8 +477,9 @@ that pass item 3 and carry the intended conditions; the capability condition is 
 
 Stated plainly, because the protocol must not bend after the numbers are seen: the measured numbers alone
 would have selected Mobile on D3D12. What stops the switch is the capability condition, which TD-017 fixed
-before any measurement. Point 1 could not have been satisfied by any candidate in this task, since a worker
-cannot bake a lightmap; the evidence that would lift it is named in section 12.
+before any measurement. Point 1 is open for every configuration alike, the incumbent included: no script
+method and no command-line option starts a bake, and none was made in an editor session (section 13); the
+evidence that would lift it is named in section 12. Point 2 does not depend on point 1.
 
 **Item 7, several candidates qualify.** Not applicable: none qualifies.
 
@@ -497,12 +514,13 @@ justification."
   advantage over the incumbent, and the incumbent has one over Compatibility.
 - The picture of Compatibility differs visibly from the other three at equal settings.
 - Mobile and Compatibility lack things that Forward+ has (TAA, FSR 1 and 2, the fade of visibility ranges;
-  Mobile also SSAO; Compatibility also FXAA and SMAA). None of them is used by the game yet.
+  Mobile also SSAO; Compatibility also FXAA and SMAA). No game code uses any of them yet; of the benchmark
+  harness, the provisional `high` profile switches SSAO on and the provisional `low` profile FXAA.
 
 **Consequences.**
 
-1. `project.godot` is untouched (`git diff HEAD -- project.godot` is empty; `COMMANDS.md` section 10). The
-   preservation tests keep asserting `d3d12` as the Windows driver.
+1. `project.godot` is untouched (`git diff HEAD -- project.godot` is empty; `COMMANDS.md` sections 10.2 and
+   11.4). The preservation tests keep asserting `d3d12` as the Windows driver.
 2. `tools/dev/capture` and the project configuration keep matching; visual evidence needs no other command
    form.
 3. Task `00-performance-baseline` measures its baseline and derives its provisional budgets on Forward+ on
@@ -512,8 +530,9 @@ justification."
    ranges thereby decides against Mobile and Compatibility; it should record that in its own decision entry,
    so that the Phase 01 repeat does not compare configurations that can no longer be chosen.
 5. The lead of Forward+ on Vulkan at render scale 1.0 (about 0.4 ms of p99, same picture, same capabilities in
-   the probe) and the lead of Mobile under GPU load are real, reproducible within three runs each, and below
-   or blocked by the protocol's conditions. They are listed for Phase 01 and are no reason to act now.
+   the probe) and the lead of Mobile under GPU load were consistent across the three warm runs of each (ranges
+   that do not overlap), and they are below or blocked by the protocol's conditions. They are listed for
+   Phase 01 and are no reason to act now.
 6. The comparison is repeated in Phase 01 (section 12).
 
 ## 12. Conditions for repeating the comparison in Phase 01
@@ -549,9 +568,10 @@ of item 5, the replacement rule of item 6. On an exported release build as soon 
 **What a replacement needs then, beyond the measured conditions** (the evidence that was missing here):
 
 - **Lightmap bake:** evidence that a bake works in this project's pipeline on the candidate (for example a
-  bake made by the owner in the editor, with its output committed and displayed by a test), or a recorded
-  decision that the look bakes its static light into art and textures and does not use lightmaps, which
-  removes the capability from the list of needs. Without one of the two, item 6 blocks every candidate again.
+  bake made by the owner in the editor, or one started by a tool script if a task shows that this works, with
+  its output committed and displayed by a test), or a recorded decision that the look bakes its static light
+  into art and textures and does not use lightmaps, which removes the capability from the list of needs.
+  Without one of the two, item 6 blocks every candidate again.
 - **Fade of visibility ranges (Mobile and Compatibility):** a scene that uses visibility ranges at racing
   speed, judged in motion, which shows either that the hard switch is not visible or that a fade by material
   or shader works on the candidate.
@@ -573,6 +593,9 @@ of item 5, the replacement rule of item 6. On an exported release build as soon 
   the same GPU; what a slower GPU, another vendor or another driver would show is unknown.
 - **Three warm runs** per cell. The median of three is a measured run, and the min–max range of three runs is
   a small sample.
+- **Fixed order.** In every condition the configurations ran in the same order (incumbent, Mobile, Vulkan,
+  Compatibility), each as one block of four runs. An effect of the order, for example of the temperature of
+  the machine, is not separated from the configuration.
 - **Cold runs** are cold for the engine's shader cache only.
 - **The render-time values** are read as milliseconds; no independent profiler confirmed the unit
   (`docs/BENCHMARKING.md` section 11). Platform profilers were not used.
@@ -582,6 +605,11 @@ of item 5, the replacement rule of item 6. On an exported release build as soon 
   outlines; volumetric fog, real-time GI and screen-space reflections (off in every profile, optional in 09);
   whether the colours of Compatibility can be matched; whether another order of calls avoids the two engine
   errors of the lightmap display on Compatibility.
+- **The lightmap bake was not attempted from inside the editor.** A worker has no means to press the editor's
+  bake button by hand. Whether a tool script in a rendered editor session can start that bake was not tried.
+  The evidence folder is skipped by the importer (`development/.gdignore`), and this task may add to the
+  project's own scenes only to fix a defect that blocks measurement, so such a trial belongs to a task whose
+  scope holds a scene of the project.
 - **The boot scene** was not run on another configuration than the incumbent; only the benchmark scene and
   the probe were.
 - The decision has not been reviewed independently yet.
@@ -592,7 +620,7 @@ All under `development/autonomy/evidence/00-renderer-selection/`:
 
 | File or folder | Content |
 |---|---|
-| `COMMANDS.md` | Every command with its output and exit status: baseline (1), preflight (2), the 48 runs (3), run integrity (4), index (5), captures (6), GPU profile (7), supplementary condition D (8), capability probe (9), closing checks (10) |
+| `COMMANDS.md` | Every command with its output and exit status: baseline (1), preflight (2), the 48 runs (3), run integrity (4), index (5), captures (6), GPU profile (7), supplementary condition D (8), capability probe (9), closing checks (10), the read-through of session 5 with its checks (11) |
 | `bench/` | The 48 result files, `INDEX.md` (index tool), `RUN_NOTES.md` (labels) |
 | `captures/` | `forward_plus_d3d12.png`, `mobile_d3d12.png`, `forward_plus_vulkan.png`, `compatibility_opengl.png` |
 | `check_runs.gd`, `decision_tables.md` | The check of the 48 files against TD-017 item 3 and against the log, and the tables of this document as generated from the files |

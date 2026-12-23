@@ -1245,4 +1245,185 @@ Phase 00 row of the summary: the two removed lines are those two, rewritten) and
 under `scripts/`, `scenes/`, `resources/`, `tests/` or in `project.godot` was changed, so no run had to be
 repeated and `docs/BENCHMARKING.md` needed no change of procedure.
 
+## 11. Read-through of session 5 (2026-12-23) and its checks
+
+Session 5 made no benchmark run and no probe run. It read `docs/RENDERER_DECISION.md` from top to bottom
+against `decision_tables.md`, `bench/INDEX.md`, `supplementary/INDEX.md`, sections 7 to 9 of this log, 08, 09,
+`docs/BENCHMARKING.md` sections 5, 6 and 11, TD-017 and `tools/dev/capture`, and corrected sentences that said
+more than this evidence shows. No table row of sections 4, 5, 6.1 and 10 of the document was changed.
+
+### 11.1 What was corrected in the decision document
+
+- **Section 4.4, first bullet (a wrong sentence).** It said that at render scale 1.0 the GPU render time is
+  "the smaller part of the frame on every configuration". The tables show otherwise for the two Forward+
+  configurations: 0.8228 of 1.4230 ms and 0.8543 of 1.4894 ms on D3D12, 0.8518 of 1.0844 ms and 0.8730 of
+  1.1242 ms on Vulkan, which is more than half. On Mobile (0.3641 of 1.3495, 0.4609 of 1.6941) and on
+  Compatibility (0.6448 of 1.9410, 0.6910 of 2.3232) it is a third or less. The bullet now says this.
+- **Section 4.4, outlier bullet.** It said that `docs/BENCHMARKING.md` section 5.5 "has no outlier rule". The
+  section rules "No run is dropped as an outlier"; the bullet now quotes it. Section 4.2 of this log has the
+  same loose wording ("found no outlier rule to apply") and is left as it was written.
+- **"No frame over 33 ms"** (sections 3, 4.4 and 5): now "inside the measured interval". The first frames
+  (40.8 to 112.0 ms) and the worst warm-up frames (up to 33.6 ms) lie before it, as section 5 reports.
+- **Lightmap bake** (summary, section 8 row 12, section 10, section 13): "could not be exercised" and "a
+  worker cannot bake a lightmap" now read as what was established: no script method and no command-line
+  option starts a bake, a worker cannot operate the editor window by hand, and **starting the editor's bake
+  from a tool script inside a rendered editor session was not tried**. Reason given in section 13: the
+  evidence folder is skipped by the importer (`development/.gdignore`), and the project's own scenes are in
+  the scope of this task only for a defect that blocks measurement. The marking (unverified on all four) and
+  the decision are unchanged.
+- **Section 6.2:** the row of the main colour pass names the two pass names of the engine, and the reading
+  says that the figure of Mobile includes the transparent pass (0.03 to 0.04 ms on Forward+, listed apart).
+  **Section 6.3:** the list of what `medium` changes is complete (shadows to 100 m, filter quality), and a
+  sentence says that the two profiles differ in more than SSAO.
+- **Section 8:** the probe ran once per configuration "in its final form" (section 9.1 of this log is an
+  earlier run); row 2 says that the warning came at the FXAA request; the reading of rows 2, 3, 17 and 19
+  quoted 09 as treating "several screen-space effects" as optional, which 09 does not say: it now quotes 09's
+  list ("volumetrics, real-time GI, screen-space reflections, expensive transparency and dense particles").
+  The reading of row 12 cites the row "Lighting" of `docs/ART_ASSET_PLAN.md`.
+- **Section 11:** "are real, reproducible within three runs each" now reads "were consistent across the three
+  warm runs of each (ranges that do not overlap)"; "None of them is used by the game yet" names the two
+  harness profiles that use SSAO and FXAA.
+- **Section 13:** a new limit, the fixed order of the configurations inside every condition (incumbent,
+  Mobile, Vulkan, Compatibility), so that an effect of the order is not separated from the configuration.
+- Smaller: the header separates the 48 runs (22:58 to 23:25 UTC) from the diagnostics (until 23:42 UTC);
+  section 3 points to sections 2 and 4.2 of this log for "none overlapping" and says that the tables of
+  sections 6.2 and 6.3 have their own sources; section 7 names the sessions in which the captures were
+  opened and refers to the weaker glow of the probe; section 12 allows a bake started by a tool script as
+  evidence, if a task shows that it works; section 14 names this section.
+- For the same wording: the parenthesis of item 3 of `TD-026` in `docs/TECHNICAL_PLAN.md` and the cell
+  "unverified" of this task's row in `docs/DEVELOPMENT_STATUS.md`.
+
+### 11.2 The captures, opened again
+
+`captures/forward_plus_d3d12.png`, `mobile_d3d12.png`, `forward_plus_vulkan.png` and
+`compatibility_opengl.png` were opened with the Read tool. The descriptions of section 6 of this log hold:
+the two Forward+ pictures and the Mobile picture show the same composition, colours and shadows; the
+Compatibility picture is clearly lighter and less saturated (facades on the right nearly white, racers and
+obstacle paler, particles nearly white, the far end washed out), with the same shadow shapes. A weaker glow
+on Mobile, which the probe measures, could not be told apart with certainty in the captures.
+
+### 11.3 The tables of the decision document against the 48 files, after the edits
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+DOCUMENT_CHECK table_rows=48 found_unchanged=48
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51
+RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. Left out of the block: the two `HEADLINE_DIAGNOSIS` lines that the script prints before
+`DOCUMENT_CHECK`; they were the same as in section 4.2. The same command was run again after section 11 of
+this log had been written and after the last edit of the decision document: exit status 0 and the same five
+lines. `git status --short` then listed the eight entries of section 10.8 and nothing else.
+
+### 11.4 `project.godot` is untouched; the plan has additions only
+
+```
+$ git diff HEAD -- project.godot
+```
+
+Exit status 0, no output: the diff is empty.
+
+```
+$ git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md project.godot tests scripts scenes resources docs/DEVELOPMENT_STATUS.md docs/BENCHMARKING.md
+5	2	docs/DEVELOPMENT_STATUS.md
+46	0	docs/TECHNICAL_PLAN.md
+
+$ git diff HEAD --stat -- docs/DEVELOPMENT_STATUS.md docs/TECHNICAL_PLAN.md
+ docs/DEVELOPMENT_STATUS.md |  7 +++++--
+ docs/TECHNICAL_PLAN.md     | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 51 insertions(+), 2 deletions(-)
+```
+
+Both: exit status 0. `docs/TECHNICAL_PLAN.md`: 46 lines added, 0 removed (the entry `TD-026`; one line more
+than in section 10.2 because its item 3 was reworded in this session, before any commit). `project.godot`,
+`tests`, `scripts`, `scenes`, `resources` and `docs/BENCHMARKING.md` do not appear: unchanged against HEAD.
+
+### 11.5 `tools/dev/import`
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0. The terminal colour codes of the progress lines are left out; nothing else is changed. No
+`ERROR`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 11.6 `tools/dev/run_tests`
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2158 since_engine_start_msec=2337
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+Exit status 0. `tools/dev/import` and `tools/dev/run_tests` were both run once more at the end of the session,
+after the last edit of the three documents: both exit status 0; the import printed the same lines as in
+section 11.5, and the tests the same 13 suite lines with `TESTS_DURATION run_msec=2205
+since_engine_start_msec=2384`, `TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>` and
+`TESTS_SUMMARY suites=13 tests=138 failed=0`.
+
+### 11.7 Other commands and searches of session 5
+
+- `git status` and `ls -la` on the evidence folder and on its sub-folders `captures`, `probe`,
+  `supplementary` and `preflight`, at the start of the session: the state left by session 4 (the files named
+  in section 10.8, four captures, four probe results with their sheets, eight supplementary results, two
+  preflight results). `git diff HEAD -- docs/DEVELOPMENT_STATUS.md`: read to see this task's row.
+- Searches with the Grep and Glob tools (no shell command): `LightmapGI.xml` of the engine reference holds 23
+  `<member>` lines and no `<method>` line; `GeometryInstance3D.xml` holds `visibility_range_fade_mode` and the
+  three constants `VISIBILITY_RANGE_FADE_DISABLED`, `_SELF` and `_DEPENDENCIES` without any describing text
+  (the reference holds signatures only); the `context` record of
+  `bench/forward_plus_d3d12_c_heavy_scale2_warm1.json` for the values of section 2 of the decision document
+  and for the 3D size of 3840 by 2160 with a render scale of 2.0 requested and applied; `.gdignore` files of
+  the repository (one of them is `development/.gdignore`); the quotations of 08, 09 and 05 in the decision
+  document; the entries O-7, KI-003 and KI-004.
+- Nothing personal in the written files: searched in all `.md`, `.gd` and `.json` files of this evidence
+  folder and in the handover of this task, and in `docs/RENDERER_DECISION.md`, `docs/TECHNICAL_PLAN.md` and
+  `docs/DEVELOPMENT_STATUS.md`, for a user name (without regard to case), a user-profile folder, an
+  upper-case drive letter followed by a colon and a slash or backslash, an e-mail address, the names of the
+  usual environment variables for user, profile and machine, a percent-quoted variable and the usual prefixes
+  of machine names. **No match in the evidence folder, the handover and the decision document.** One match in
+  `docs/DEVELOPMENT_STATUS.md`, line 65: the placeholder of a `git show --format` string in the row of an
+  earlier task, a line that this task did not write and that is unchanged against HEAD; it is no environment
+  variable. A first attempt of this search applied the drive-letter pattern without regard to case; it matched
+  the `s:/` of every `res://` path, was a faulty pattern and was repeated as described.
+
 End of the log.

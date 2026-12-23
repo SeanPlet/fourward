@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MovementConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/movement_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+base_speed_mps = 12.0
+speed_cap_mps = 18.0
+lane_width_m = 2.2
+lane_change_seconds = 0.16
+jump_apex_m = 1.5
+slide_seconds = 0.7
+jump_buffer_seconds = 0.1
+coyote_seconds = 0.08
+lane_count = 5
+max_queued_lane_shifts = 1
+jump_air_seconds = 0.6
+acceleration_ease_rate = 4.0
+min_acceleration_mps2 = 3.0
+slide_buffer_seconds = 0.1
+racer_width_m = 0.6
+racer_length_m = 0.6
+standing_height_m = 1.8
+sliding_height_m = 0.7

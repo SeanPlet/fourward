@@ -1,0 +1,249 @@
+# Handover: 01-sim-core-movement (simulation core types and free movement)
+
+_Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
+71 % context message._
+
+## STATE: read this first
+
+- **Session 1 ended with status partial** (supervisor message at 81 % context). **Step 1 of the next action
+  is done; steps 2 to 7 are open.**
+- **Written and compiling:** the nine scripts of `scripts/core`, the five scripts of `scripts/movement`,
+  `resources/movement/movement_config.tres` and `simulation_config.tres`, as designed below.
+  `tools/dev/import`: exit 0, 14 classes registered, no error line. `tools/dev/run_tests`: exit 0,
+  `TESTS_SUMMARY suites=14 tests=142 failed=0` (the hygiene suite loaded the 14 new scripts). Both outputs
+  are in `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md` section 1.
+- **Not verified: any behaviour of the new code.** No suite of the task exists. The code was written in one
+  pass and never executed beyond loading. Expect the first suites to find defects: fix the code, not the
+  test. Check first, because everything else rests on them: the FNV-1a 64 vectors (`""` cbf29ce484222325,
+  `"a"` af63dc4c8601ec8c, `"foobar"` 85944171f73967e8 through `SimHash.fnv1a64_hex`); the splitmix64
+  finalizer (`SimHash.mix64_hex(0x9E3779B9, 0x7F4A7C15)` must be `e220a8397b1dcdaf` and
+  `mix64_hex(0x3C6EF372, 0xFE94F82A)` must be `6e789e6aa1b965f4`: the first two outputs of splitmix64 for
+  seed 0); `mul32_low` and `mul32_high` against the native product for operands whose product stays below
+  2^63; the byte order of `encode_double` (1.0 must be `000000000000f03f`).
+- **No document was edited** and no acceptance criterion is met yet.
+- Names in the code that the design text below does not spell out: `MotionState.BYTE_SIZE` (86) and
+  `MODE_COUNT`, `is_changing_lane()`; `CanonicalReader.remaining()`; `SimHash.mix64_hex`, `mul32_low`,
+  `mul32_high`; `RaceEvent.MAX_CONTEXT_TAGS` (16), `VALIDITY_COUNT`, `VISIBILITY_COUNT`;
+  `SkillActionId.KEY_BITS`; `MovementConfig.QUEUED_LANE_SHIFTS_LIMIT` (8); `MovementParams.is_lane`,
+  `middle_lane`, `gravity_speed_step`, `gravity_height_step`; `MovementIntegrator.get_params`,
+  `LANDING_TOLERANCE`. `max_queued_lane_shifts` stands in the plan-value group of `MovementConfig` (the
+  pack gives no number for the cap), not in the pack group as the list below says.
+- `git status --short` at the start of session 1: only the three supervisor ledgers
+  (`development/autonomy/HANDOVER.md`, `RUN_LOG.jsonl`, `tasks.json`). At its end: those, this handover, the
+  evidence file and the 30 new files under `scripts/core`, `scripts/movement` and `resources/movement`
+  (14 scripts, their 14 `.gd.uid` files, 2 data files).
+- The tree before the task: `scripts/` holds `boot` and `benchmark` only; `tests/` holds `benchmark`, `boot`,
+  `harness`, `hygiene`, `project`; `resources/` holds `benchmark` only; `scenes/` holds `boot`, `benchmark`;
+  `assets/`, `asset_sources/`, `addons/` do not exist; `export_presets.cfg` and `builds/` exist.
+
+**Keep the context small in the next session.** Do NOT re-read `docs/TECHNICAL_PLAN.md`,
+`docs/DEVELOPMENT_STATUS.md`, `docs/KNOWN_ISSUES.md` or the pack in full (they cost about 150 K tokens and
+ended session 1). Everything needed from them is in this file. Use `Grep` for the exact lines to edit.
+
+## NEXT ACTION (exact order)
+
+1. **Done in session 1.** Write the nine core scripts and five movement scripts and the two data files.
+2. **Done in session 1.** `tools/dev/import`, then a first `tools/dev/run_tests` (both green).
+   **Start the next session here:** read the fourteen scripts (they are short; do not read the documents),
+   then go on with step 3. Begin with `tests/core/test_sim_hash.gd` and `test_canonical_bytes.gd`, then the
+   movement suites, so that defects of the session 1 code show early.
+3. Write the suites: `tests/core`, `tests/movement`, `tests/data`, `tests/architecture` (lists below).
+   Run with `tools/dev/run_tests -- --filter=tests/<area>` while working.
+4. Run the 60-second free run once, read the printed hashes, pin them per rate in the suite.
+5. Documents: `docs/ARCHITECTURE.md` (sections 0, 1.1, 1.2, 2.2/2.3 intros, 3.3, 4, 5), `docs/TECHNICAL_PLAN.md`
+   (additions only plus two summary rows), `docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`,
+   `docs/TESTING_GUIDE.md`.
+6. `tools/dev/import`, `tools/dev/run_tests`, `git diff --stat`, `git diff -- docs/TECHNICAL_PLAN.md`,
+   `git status --short`; write every command with its real output into
+   `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`.
+7. Update this handover; return the structured output.
+
+## Facts verified in session 1 (do not look them up again)
+
+- Harness: a suite is `tests/<area>/test_<name>.gd`, first line `extends "res://tests/harness/suite.gd"`;
+  checks `check`, `check_eq` (int and float are different types), `check_ne`, `check_near`, `check_null`,
+  `check_not_null`, `check_contains`, `fail`, `skip`, `take_engine_errors`; override `get_timeout_msec()`
+  (default 5000 per test). Helpers must not start with `test_`. Discovery is one folder level below `tests/`
+  and skips a folder with `.gdignore`. Each test runs on a fresh suite object.
+- Hygiene suite (`tests/hygiene/test_scripts.gd`) loads every `.gd` under `scripts/`, `scenes/`, `tests/`
+  outside `.gdignore` folders: tabs only, at most 100 columns (a tab counts 4), `snake_case` file names,
+  every `class_name` in the class cache (so import before tests), no `extends SceneTree` under `scripts/`.
+- Typed GDScript is enforced (`untyped_declaration=2`): every variable, parameter and return value typed.
+- `.tres` form used by the project (`resources/benchmark/preset_heavy.tres`):
+  `[gd_resource type="Resource" script_class="X" format=3]`, one `[ext_resource type="Script" path=... id="1_x"]`,
+  then `[resource]`, `script = ExtResource("1_x")` and one line per value.
+- Engine API (from `.godot/engine_docs/doc/classes`): `PackedByteArray` has `resize`, `encode_u8/s32/s64/
+  double(byte_offset, value)`, `decode_u8/u32/s32/s64/double(byte_offset)`, `append_array`,
+  `get_string_from_utf8`, `hex_encode`; `RandomNumberGenerator` has `seed`, `state`, `randi`, `randf`,
+  `randi_range`, `randf_range`. The docs have no descriptions (KI-025): confirm byte order of
+  `encode_double` and the wrap of int arithmetic by a test, and log it.
+- PROBE line of task `00-technical-plan` (line 137 of its `COMMANDS.md`), to pin in the golden test:
+  `RNG seed=20261219 first_randi=[3284266460, 1371474074, 905945173, 1969867918] ... state_after=1517357229686383613`.
+- Registers end at **A-045** and **TD-027**. New entries of this task: A-046 (supersedes A-021), TD-028,
+  TD-029 (below). A-021 row is line 56 of `docs/TECHNICAL_PLAN.md`; it only gains "**Superseded by A-046**".
+- KI counts line of `docs/KNOWN_ISSUES.md` (line 34): "6 BLOCKED (section A), 8 UNVERIFIED (section B),
+  23 OPEN (sections C and D), 4 resolved (section E): 41 entries". After this task: 20 OPEN, 7 resolved.
+  KI-032, KI-033, KI-034 are rows of section D (lines 96 to 98); move them to section E with evidence.
+- `docs/DEVELOPMENT_STATUS.md`: the Phase 00 task log table ends before the heading `## Where to look`.
+  Columns: Task id, Date, What now exists, Exact verification commands, Result, Evidence path, Unverified
+  items. Add `## Phase 01 task log` between them, with a note that the head of the file still describes the
+  state at the Phase 00 gate until task `01-status-docs` rewrites it.
+- Running `interface_probe.gd` of task `00-technical-plan` writes into that task's evidence folder: **do not
+  run it** (scope violation).
+
+## Design (settled; implement as written)
+
+### `scripts/core` (layer S; one class per file; `class_name`)
+
+| File | Class | Content |
+|---|---|---|
+| `simulation_config.gd` | `SimulationConfig` (Resource) | `ticks_per_second = 60`, `max_ticks_per_frame = 4`, `max_replay_ticks = 30`; `seconds_to_ticks(s) = maxi(1, roundi(s * rate))`; added: `tick_seconds()`, `ticks_to_seconds(ticks)`, `problems() -> PackedStringArray` |
+| `input_frame.gd` | `InputFrame` | bits as ARCH 4.3 (`LANE_LEFT` 1<<0 ... `ACTIVE_CARD` 1<<7), `tick`, `pressed`, `held`; added `ALL_ACTIONS`, `has_pressed(bits)`, `is_held(bits)`, `static create(tick, pressed, held)` |
+| `race_event.gd` | `RaceEvent` | fields and enums of ARCH 4.5; added `write_to(writer)`, `read_from(reader) -> bool` (rejects an enum value out of range) |
+| `match_request.gd` | `MatchRequest` | fields of ARCH 4.8; added `write_to`, `read_from`, `targets(match_id, race_id, phase_epoch) -> bool` |
+| `skill_action_id.gd` | `SkillActionId` | `key()`: bit-packed, never negative: race_id 20 bits, racer_slot 2 bits, opportunity_id 32 bits, action 8 bits (62 bits); out of range gives `INVALID_KEY = -1`; `is_valid()`, `static from_key(key)`, `static create(...)` |
+| `sim_hash.gd` | `SimHash` | project-owned hash, static functions. FNV-1a 64 over bytes computed in two 32-bit limbs so that no intermediate value exceeds 63 bits (no reliance on integer overflow), then the splitmix64 finalizer in limb arithmetic; result truncated to 63 bits (never negative). `hash_bytes(bytes) -> int`, `fnv1a64_hex(bytes) -> String` (for the standard vectors), `to_hex(hash)` |
+| `random_streams.gd` | `RandomStreams` | `static derive_seed(match_seed, race_index, stream_name: StringName) -> int` = `SimHash.hash_bytes` of the canonical bytes of the three values; `static create_stream(...) -> RandomNumberGenerator` with `seed` set explicitly |
+| `canonical_writer.gd` | `CanonicalWriter` | little-endian fixed width: `write_bool`, `write_u8`, `write_s32`, `write_s64`, `write_f64`, `write_string` (u32 length + UTF-8), `write_bytes`, `to_bytes()`, `size()` |
+| `canonical_reader.gd` | `CanonicalReader` | mirror with bounds checks: a read past the end sets `has_error()` and returns zero, never an engine error; `is_at_end()` |
+
+FNV-1a 64 step in limbs (`hi`, `lo` below 2^32, prime 0x100000001B3 = 2^40 + 0x1B3):
+`lo ^= byte; t = lo * 0x1B3; hi = (hi * 0x1B3 + (t >> 32) + ((lo << 8) & MASK)) & MASK; lo = t & MASK`.
+Offset basis: hi 0xCBF29CE4, lo 0x84222325. Standard vectors to assert: `""` cbf29ce484222325, `"a"`
+af63dc4c8601ec8c, `"foobar"` 85944171f73967e8. If a vector fails, the implementation is wrong, not the vector.
+Cross-check the limb multiplication against the engine's native wrapping `int` multiply in a test.
+
+### `scripts/movement` (layer S; may use `scripts/core` only, rule R12)
+
+- `movement_config.gd`, `MovementConfig` (Resource), data `resources/movement/movement_config.tres`; the
+  `SimulationConfig` data file is `resources/movement/simulation_config.tres` (ARCH 1.3). Both `.tres` files
+  write every value explicitly. Two export groups.
+  - Pack values (01 "Baseline movement"; lanes MASTER 6): `base_speed_mps 12.0`, `speed_cap_mps 18.0`,
+    `lane_width_m 2.2`, `lane_change_seconds 0.16`, `jump_apex_m 1.5`, `slide_seconds 0.7`,
+    `jump_buffer_seconds 0.10`, `coyote_seconds 0.08`, `lane_count 5`, `max_queued_lane_shifts 1`
+    (01: "queued adjacent shifts with cap"; the cap value 1 is the task definition).
+  - Plan values, marked "not pack values": `jump_air_seconds 0.6`, `acceleration_ease_rate 4.0` (1/s),
+    `min_acceleration_mps2 3.0`, `slide_buffer_seconds 0.10`, `racer_width_m 0.6`, `racer_length_m 0.6`,
+    `standing_height_m 1.8`, `sliding_height_m 0.7`.
+  - `problems() -> PackedStringArray` (range validation; used by the data suite and later by race set-up).
+- `movement_params.gd`, `MovementParams` (RefCounted): built once from `MovementConfig` and `SimulationConfig`
+  (TD-007 "immutable copy of the values converted to ticks"): `tick_seconds`, `lane_change_ticks`,
+  `slide_ticks`, `jump_buffer_ticks`, `slide_buffer_ticks`, `coyote_ticks`, `jump_air_ticks`, `jump_speed`
+  (4H/T), `gravity` (8H/T^2, with T = `jump_air_ticks * dt`), the per-tick steps, `ease_fraction =
+  1 - exp(-rate * dt)`, `min_speed_step`, lane values, `lane_center(lane)` = `(lane - (count - 1) / 2) *
+  width` (positive lateral is to the right; `LANE_RIGHT` raises the lane index), `body_height(low_profile)`.
+- `motion_state.gd`, `MotionState` (RefCounted). Refinement of ARCH 4.4: the motion fields of `RacerState`
+  live here because `scripts/movement` may not refer to `scripts/race` (R12); `RacerState` of task
+  `01-race-simulation` owns one. Fields: `route_id`, `s`, `lateral`, `height`, `forward_speed`,
+  `vertical_speed`, `mode` (`enum Mode { GROUNDED, AIRBORNE, SLIDING }`; later tasks append values, never
+  renumber), `low_profile`, `lane_from`, `lane_to`, `lane_change_ticks_done`, `queued_shift_count`,
+  `queued_shift_bits` (bit i = direction of the i-th queued shift, 1 = right), `jump_buffer_ticks_left`,
+  `slide_buffer_ticks_left`, `coyote_ticks_left`, `slide_ticks_left`. Methods: `reset_to_lane(lane, lateral)`,
+  `copy_from(other)`, `write_to(writer)`, `read_from(reader) -> bool`, `to_bytes()`, `state_hash()`.
+- `ground_profile.gd`, `GroundProfile` (RefCounted): `has_ground(route_id, s, lateral) -> bool`, returns true
+  (an unbroken surface). Tests extend it with a gap (`tests/movement/gap_ground.gd`, bound by path).
+- `movement_integrator.gd`, `MovementIntegrator` (RefCounted): `_init(params)`,
+  `step(state, input, speed_multiplier, ground) -> int` returns a bit mask of what happened in the tick:
+  `JUMP_STARTED`, `LANDED`, `LEFT_GROUND`, `SLIDE_STARTED`, `SLIDE_ENDED`, `LANE_CHANGE_STARTED`,
+  `LANE_CHANGE_COMPLETED`.
+
+### One tick, in this order (inputs are applied before the racer moves)
+
+- **(A)** A slide whose `slide_ticks_left` is 0 ends (`GROUNDED`, low profile off).
+- **(B)** Presses are latched. `LANE_LEFT` and `LANE_RIGHT` in one tick cancel: both are used up, neither acts.
+  `JUMP` and `JUMP_CONTEXT` are one jump request in Phase 01 (both in one tick give one jump). A jump press
+  sets `jump_buffer_ticks_left = jump_buffer_ticks + 1`, a slide press `slide_buffer_ticks_left =
+  slide_buffer_ticks + 1` (the value counts the ticks, the current one included, in which the press can act).
+  `held` is not read by the movement of Phase 01.
+- **(C)** Actions. Lane press: no change running and the target lane exists, start (`lane_to`, ticks 0); a
+  change is running, queue it if the queue is below the cap and the final lane exists; otherwise the press is
+  dropped in its tick. Jump (before slide): possible when `GROUNDED`, when `SLIDING` (the slide ends), or when
+  `AIRBORNE` with `coyote_ticks_left > 0`; sets `vertical_speed = jump_speed`, clears buffer and coyote.
+  Slide: possible when `GROUNDED` only; `slide_ticks_left = slide_ticks`, low profile on. Then
+  `coyote_ticks_left` is aged by one.
+- **(D)** Movement. Speed: `target = min(base * max(multiplier, 0), cap)`; the speed closes
+  `max(ease_fraction * gap, min_speed_step)` of the gap, never past the target, then is clamped to the cap;
+  `s += 0.5 * (old + new) * dt`. Lane: `ticks_done += 1`, `lateral = from + (to - from) * done / ticks`
+  (computed from the lane centres, never accumulated); at `done == ticks` the lateral is the target centre.
+  Vertical when `AIRBORNE`: `height += vertical_speed * dt - 0.5 * g * dt^2; vertical_speed -= g * dt`
+  (exact samples of the parabola). Sliding: `slide_ticks_left -= 1`.
+- **(E)** Transitions. Lane change completed: `lane_from = lane_to`; a queued shift starts at once and moves
+  in the next tick. `AIRBORNE`: landing when descending, the previous height was at least 0, the new height
+  is at most `LANDING_TOLERANCE` (1e-9 m, a numerical tolerance, a commented constant) and there is ground:
+  height 0, `GROUNDED`, `LANDED`; **a kept jump press then starts a jump in the same tick** (`LANDED |
+  JUMP_STARTED`; acceptance "jumps on the landing tick"). A kept slide press starts with (C) of the next
+  tick, so every slide has exactly `slide_ticks` low states. `GROUNDED` or `SLIDING` without ground at the
+  new position: `AIRBORNE`, vertical speed 0, `coyote_ticks_left = coyote_ticks`, `LEFT_GROUND`. A racer
+  below the surface keeps falling (fall recovery is task `01-collision-recovery`).
+- **(F)** `jump_buffer_ticks_left` and `slide_buffer_ticks_left` are aged by one.
+
+Resulting windows, with B = `seconds_to_ticks(0.10)`, C = `seconds_to_ticks(0.08)`, S =
+`seconds_to_ticks(0.7)`, L = `seconds_to_ticks(0.16)`, N = `seconds_to_ticks(0.6)`:
+a grounded jump pressed in tick p moves in ticks p to p+N-1 and returns `LANDED` in tick p+N-1; a jump press
+in tick q while airborne jumps on landing tick T if and only if T - q <= B; ground lost at the end of tick G,
+a press in tick q jumps if and only if q - G <= C; a slide started in tick p is low in the states after ticks
+p to p+S-1; a lane change pressed in tick p completes in tick p+L-1 and a queued one in tick p+2L-1; the apex
+sample is exactly 1.5 m when N is even (36 at 60, 72 at 120) and `H * (1 - 1/N^2)` when N is odd.
+
+Which actions each motion state accepts (goes into ARCH section 4 and TD-028):
+
+| State | Lane press | Jump press | Slide press |
+|---|---|---|---|
+| `GROUNDED` | starts, or queues during a change | jumps at once | slides at once |
+| `AIRBORNE` | the same (airborne changes are permitted, 01) | within coyote time: jumps; otherwise kept for the jump buffer and used on the landing tick | kept for the slide buffer, starts in the first tick begun on the ground |
+| `SLIDING` | the same | ends the slide and jumps | kept for the slide buffer; chains if the slide ends in time |
+
+### Suites
+
+- `tests/core`: `test_simulation_config.gd`, `test_input_frame.gd`, `test_race_event.gd`,
+  `test_match_request.gd`, `test_skill_action_id.gd`, `test_sim_hash.gd` (standard vectors, limb multiply
+  against native, single-byte change), `test_canonical_bytes.gd` (pinned layout, round trip, bounds),
+  `test_random_streams.gd` (**golden values**: the four `randi` values and the state of the PROBE line for
+  seed 20261219; pinned `derive_seed` values and first draws of derived streams; different names, indices
+  and seeds give different seeds).
+- `tests/movement`: helpers `movement_fixture.gd` (configs for a rate, stepping with scripted presses in
+  seconds) and `gap_ground.gd`; `test_movement_params.gd`, `test_lane_change.gd`, `test_jump.gd`,
+  `test_slide.gd`, `test_speed.gd`, `test_press_semantics.gd`, `test_motion_state_bytes.gd` (every script
+  property must be in the mutation table; round trip; equal states equal bytes), `test_free_run.gd`
+  (60 s scripted run, twice, same hash, pinned per rate). Every kinematic test loops over 60 and 120 and
+  derives every count with `seconds_to_ticks`.
+- `tests/data`: `test_movement_defaults.gd`, `test_simulation_defaults.gd`: a table of property, value and
+  cited source; the script default and the `.tres` value are both compared; every exported property must
+  have a row; `problems()` is empty.
+- `tests/architecture`: `architecture_scan.gd` (helper: strips comments and string literals, whole-identifier
+  matching so that `InputFrame` is not `Input`; a method call after a dot such as `generator.randi()` is
+  allowed, the global call is not; any identifier that names an engine class derived from `Node`
+  (`ClassDB.is_parent_class`) fails), `test_layer_rules.gd` (R1, R2, R5 on the tree; the layer table as a
+  constant; every folder directly under `res://scripts` must be in it; the table equals the folder table
+  parsed from `docs/ARCHITECTURE.md` section 1.2), negative fixtures as text files under
+  `tests/architecture/fixtures/<case>/scripts/...` with one `.gdignore` in `fixtures/`;
+  `test_interface_document.gd` (each `gdscript` block of ARCH section 4 whose `class_name` is a registered
+  class: every `var`, `const` and `func` of the block exists in the script).
+
+### Documents
+
+- **ARCH**: section 0 gains a fourth state word, **built, gate pending** (code and tests exist with task id
+  and evidence path; the phase gate has not passed), because "partly implemented" is defined by passed gates.
+  KI-032: status line; section 1.1 state column (as listed under STATE); section 1.2 row `scripts/boot`
+  names `user_args.gd`; section 5 rows Test harness and Boot scene **implemented** (task
+  `00-executable-baseline`, `development/autonomy/evidence/00-executable-baseline/`), Benchmark harness
+  **partly implemented** (task `00-benchmark-harness`, its evidence folder), Core types and Movement **built,
+  gate pending** with this task's evidence path. Also correct "Every row is not implemented" in the intros of
+  2.2 and 2.3 and "No check exists yet" in 3.3. Section 4: mark the implemented blocks, add the blocks for
+  the new classes, the tick order, the action table; 4.10: in Phase 01 `JUMP` and `JUMP_CONTEXT` both start a
+  normal jump, the contextual priority list of 01 is Phase 02 work.
+- **TECHNICAL_PLAN** (additions only): A-046 supersedes A-021 and names the golden test; note on TD-018
+  (TD-023 supersedes one sentence, TD-025 one sentence for two files, TD-022 item 1 records an exception);
+  TD-028 (movement rules of free movement: tick order, press lifetimes, action table, plan values); TD-029
+  (hash, canonical bytes, stream derivation). Corrected rows: section 6 "Export templates ..." (A-042
+  supersedes A-012; an export and 36 starts on record; `tools/dev/export` not yet run by a worker, KI-030)
+  and section 4 "Project preservation" (TD-010, TD-012, TD-021).
+- **KNOWN_ISSUES**: KI-032 to KI-034 to section E; counts line; head note.
+- **TESTING_GUIDE**: section 3 area list; how to re-pin a hash; the architecture suite and its layer table.
+
+## Open problems
+
+The code of session 1 is untested (see STATE). Append the commands of the next session to `COMMANDS.md` as
+"Session 2"; its section 1 is the record of session 1. Risks to watch: the pinned hashes can only be written
+after a first run; the default test run must
+stay under 60 s (the free run is about 22,000 integrator steps); fixture scripts must sit behind `.gdignore`.

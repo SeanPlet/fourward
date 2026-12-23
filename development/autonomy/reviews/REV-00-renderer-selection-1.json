@@ -1,0 +1,238 @@
+{
+  "recorded_at": "2026-12-23T01:28:12Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-00-renderer-selection",
+    "reviewed_task_id": "00-renderer-selection",
+    "reviewed_sha": "197a8dfe63edca771e91528c26ea109988e27d42",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "For each of the four candidates and each of the three conditions there are one cold run and at least three warm runs at root viewport 1920x1080, VSync off and uncapped, whose recorded renderer and driver match the candidate (or the exact logged failure output); bench/INDEX.md lists every run file with candidate, condition, cold/warm, validity and headline numbers; failed, invalid and outlier runs are kept and labelled.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-renderer-selection/verify_runs.gd -> exit 0: FILES json_in_bench=48 expected_names_present=48; ITEM_3 files_passing_validity_conditions_and_consistency=48 of 48; LOG commands_exactly_as_expected=48 of 48 result_lines_equal_to_files=48 of 48; INDEX run_rows=48 rows_equal_to_their_files=48 of 48",
+          "development/autonomy/evidence/REV-00-renderer-selection/verify_runs_output.txt",
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-renderer-selection/timeline_runs.gd -> exit 0: TIMELINE_SUMMARY bench_files=48 holes_inside_blocks=0 overlaps_beyond_resolution=0",
+          "development/autonomy/evidence/REV-00-renderer-selection/timeline_runs_output.txt",
+          "development/autonomy/evidence/00-renderer-selection/bench/INDEX.md (written by the index tool: Renderer, Viewport, Preset, Render scale, Run kind, Validity and headline columns for all 48 files)",
+          "development/autonomy/evidence/00-renderer-selection/bench/RUN_NOTES.md (failed: none; invalid: none; repeated: none; the two slower warm runs named and kept inside the aggregates)",
+          "Reviewer reproduction: development/autonomy/evidence/REV-00-renderer-selection/rev_forward_plus_d3d12_c_heavy_scale2_warm1.json and rev_mobile_d3d12_c_heavy_scale2_warm1.json (both valid=true, same composition hash d3e12cf57f9d, 361 and 957 draw calls as in the builder's files)"
+        ],
+        "notes": "My own script (engine JSON parser only, no builder code) confirms exactly the 4 x 3 x (1 cold + 3 warm) expected files; every file records the candidate's method and driver, root viewport 1920x1080, vsync_mode disabled, max_fps 0, windowed, valid_render_measurement true, seed 20261222, profile high, 5 s + 20 s, 3D size 3840x2160 in the 16 files of condition C. --clear-shader-cache is in the logged command of exactly the 12 cold runs. No candidate failed a condition, so the failure-output branch does not apply. Inside every block runs follow each other at 26 to 28 s, so no repeated or discarded run hides inside a block; the two slower runs the builder labels (p99 2.315 and 2.611 ms) are the ones in the files. Limit of my check: pauses of 135 s, 81 s and 163 s lie before three blocks; what happened in them cannot be seen from the files (the log states that nothing was repeated). Two preflight runs and eight supplementary runs are kept in their own folders, labelled and disclosed in RUN_NOTES.md; they are not part of the required matrix."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Each candidate that starts has a capture of the same scenario moment under captures/, and the decision document describes the visible differences found by opening them.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/00-renderer-selection/captures/forward_plus_d3d12.png (opened)",
+          "development/autonomy/evidence/00-renderer-selection/captures/mobile_d3d12.png (opened)",
+          "development/autonomy/evidence/00-renderer-selection/captures/forward_plus_vulkan.png (opened)",
+          "development/autonomy/evidence/00-renderer-selection/captures/compatibility_opengl.png (opened)",
+          "docs/BENCHMARKING.md section 3.1: with --capture the scenario is set to scenario time 6.0 s and held after the measured interval",
+          "docs/RENDERER_DECISION.md section 7",
+          "scripts/benchmark/bench_actors.gd lines 182-211 (emitter 'streaks': the short pale strokes are particles, not lane markings)"
+        ],
+        "notes": "I opened all four captures in this session. Camera, the four racers, the yellow obstacle, the crowd stand, trees, facades, the overpass shadow and the far gantry are at the same places in all four, so they show the same scenario moment. Forward+ on D3D12, Mobile on D3D12 and Forward+ on Vulkan are indistinguishable to the eye. Compatibility on OpenGL is clearly lighter and less saturated: right-hand facades near white with window bands barely visible, lighter blue-grey track, salmon and light-pink racers, pale yellow obstacle, near-white particles with a wider halo, far end washed out; shadow shapes unchanged. Section 7 describes exactly this, including that GPU particles lie differently because they are simulated with the frame times of the run. The four crops in capture_crops/ were opened in session 1 of this review only."
+      },
+      {
+        "id": "AC3",
+        "requirement": "docs/RENDERER_DECISION.md contains: candidates and exact commands; reference PC and engine build; per-condition tables of warm-run medians with min-max spread (frame-time mean, p95, p99, 1% low FPS, render CPU ms, render GPU ms, draw calls, video memory); cold-run observations; the capability comparison with every claim marked verified (evidence cited) or unverified; the capture-wrapper D3D12 constraint; the decision, its justification and consequences; and the conditions for repeating the comparison in Phase 01.",
+        "status": "PASS",
+        "evidence": [
+          "docs/RENDERER_DECISION.md section 1 (four configurations, the four command forms, the argument templates, engine banners)",
+          "docs/RENDERER_DECISION.md section 2 (CPU, RAM, GPU and driver, OS, display, engine build v4.8.stable.steam.6b1d9928d, editor binary, no exported build)",
+          "docs/RENDERER_DECISION.md sections 4.1 to 4.3 (all eight required metrics as median (min-max), three warm runs each)",
+          "docs/RENDERER_DECISION.md section 5 (cold table and observations: start-up, first frames, pipeline compilations)",
+          "docs/RENDERER_DECISION.md section 8 (20 capability rows, each marked verified with its probe test or unverified)",
+          "docs/RENDERER_DECISION.md section 9 (capture wrapper), section 11 (decision, justification, six consequences), section 12 (Phase 01 repeat conditions)",
+          "development/autonomy/evidence/00-renderer-selection/probe/*.json and probe/*.png; COMMANDS.md sections 9.2 to 9.5",
+          "tools/dev/capture lines 7-8 (--path . --rendering-driver d3d12)"
+        ],
+        "notes": "Read in full (641 lines). Every element is present. The capability table covers every item of the task definition's list (anti-aliasing, directional shadows, glow, MultiMesh, visibility ranges and mesh LOD, occlusion culling, baked lightmaps, custom shaders, emissive signage, particles, 3D resolution scaling). I traced the decisive rows to raw records: fade_self in the four probe JSON files (Forward+ 0.95/0.75/0.57/0.31 at 7/9/10/11 m; Mobile and Compatibility 1.00 to 11 m, 0.00 at 13 m), the engine warnings for TAA, FSR1, FSR2, SSAO and screen-space AA, the SSAO figures (0.796 to 0.776; 0.800 to 0.792), CAP_BAKE verdict=unverified on all four, and LightmapGI.xml holding no method. The four contact sheets, opened by me, agree (fade tile grey on Forward+, opaque on Mobile and Compatibility). All quotations of 08, 09 and docs/BENCHMARKING.md were found as quoted. Not independently checked by me: that tools/dev/godot --help lists no bake option (rests on the builder's log)."
+      },
+      {
+        "id": "AC4",
+        "requirement": "The decision applies the protocol recorded in docs/TECHNICAL_PLAN.md step by step with the measured numbers and without changing it; the incumbent Forward+ on D3D12 is replaced only if the protocol's conditions are met.",
+        "status": "PASS",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md TD-017 (lines 488-545), unchanged: git diff HEAD --numstat -> '46 0 docs/TECHNICAL_PLAN.md'",
+          "docs/RENDERER_DECISION.md section 10 (items 1 to 11 in order)",
+          "verify_runs_output.txt ITEM_5 / ITEM_6 lines: mobile -0.138 (A, overlap), +0.189 (B, overlap), -1.246 (C, ranges apart, material, 1% low 343.36 vs 253.32); vulkan -0.413, -0.385, -0.040 (never material); compatibility +0.929, +1.539 (material for the incumbent), -0.578; ITEM_5_TABLE rows_equal_to_recomputed_values=9 of 9",
+          "development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md section 6 (lists 'baked lightmaps' among the capabilities to compare)",
+          "Reviewer reproduction of condition C: Forward+ on D3D12 p99 3.741 ms, Mobile on D3D12 p99 2.638 ms, gap 1.103 ms; 1% low 260.65 vs 327.81 FPS"
+        ],
+        "notes": "I recomputed items 5 and 6 from the files with the 0.83 ms threshold and the non-overlap rule; the document's nine rows and three item-6 rows equal my values. Only Mobile on D3D12 meets the four measured conditions. The incumbent stays because the fifth condition of item 6 is not shown to hold: the lightmap bake is marked unverified ('a capability marked unverified blocks replacement') and the fade of visibility ranges is shown absent on Mobile. This is the protocol as written, and the criterion permits replacement only if the conditions are met. The document states plainly that the measured numbers alone would have selected Mobile, and names the evidence that would lift the block. Items 7 and 8 are correctly not applicable; item 10 correctly lists all four configurations for the Phase 01 repeat. My own two runs reproduce the lead of Mobile above 0.83 ms in condition C. Observation, not a defect: my Forward+ value lies 0.08 ms below the builder's three-run range (3.822 to 3.853), so a range of three back-to-back runs is narrower than day-to-day spread; section 13 of the document names this limit."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Every number in the decision tables can be re-derived from the JSON files listed in bench/INDEX.md.",
+        "status": "PASS",
+        "evidence": [
+          "verify_runs_output.txt: WARM_TABLES cells_equal_to_recomputed_values=96 of 96; COLD_TABLE cells_equal_to_recomputed_values=96 of 96; NOT_AVAILABLE lines equal section 6.1; ITEM_5_TABLE rows_equal_to_recomputed_values=9 of 9; item 6 rows equal; SUPPLEMENTARY_D lead_of_mobile_ms=0.550 ranges_overlap=false",
+          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md lines 464-545 (raw --gpu-profile blocks) against section 6.2, checked by hand",
+          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md lines 580-604 and supplementary/INDEX.md against section 6.3"
+        ],
+        "notes": "Every cell of the tables of sections 4.1 to 4.3, 5, 6.1 and 10 was recomputed by my own script from the 48 files (median by nearest rank, min, max) and equals the document. Reading taken: 'the decision tables' are the tables the decision uses. The two tables of sections 6.2 and 6.3 are diagnostics that the document labels as outside the protocol and as having their own sources; they are not derived from the files of bench/INDEX.md but trace exactly to kept raw evidence (the logged GPU-profile output; eight result files with their own tool-written index), which I checked value by value. No number in the document lacks a kept source. I also checked every prose number of sections 4.4 and 5 against the tables by hand."
+      },
+      {
+        "id": "AC6",
+        "requirement": "If project.godot changed: a TD-nnn records the change, tests/project/ asserts the decided values, and import, tests and boot runs pass (logged). If it did not change: git diff HEAD -- project.godot is empty (logged).",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD -- docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md project.godot -> no hunk for project.godot",
+          "git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md project.godot tests scripts scenes resources docs/DEVELOPMENT_STATUS.md docs/BENCHMARKING.md tools Fourward_Development_Pack_V5_3 CLAUDE.md .gitignore .gitattributes -> only '5 2 docs/DEVELOPMENT_STATUS.md' and '46 0 docs/TECHNICAL_PLAN.md'",
+          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md lines 1116, 1326, 1464 ('$ git diff HEAD -- project.godot', exit status 0, no output)"
+        ],
+        "notes": "The second branch applies: project.godot is unchanged, the empty diff is reproduced by me and logged three times by the builder. tests/project/ is unchanged and its two suites pass."
+      },
+      {
+        "id": "AC7",
+        "requirement": "docs/TECHNICAL_PLAN.md has an appended renderer decision entry that links docs/RENDERER_DECISION.md; earlier register entries are not rewritten (git diff HEAD -- docs/TECHNICAL_PLAN.md shows additions only).",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD -- docs/TECHNICAL_PLAN.md -> one hunk at line 772: '### TD-026 Renderer decision of Phase 00: Forward+ on D3D12 stays (confirms TD-016)' inserted after TD-025, with [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md) in Context and Links",
+          "git diff HEAD --numstat -> '46 0 docs/TECHNICAL_PLAN.md'"
+        ],
+        "notes": "46 lines added, none removed. TD-016 and TD-017 read in the working tree are the unmodified entries. The numbers quoted in TD-026 equal the decision tables."
+      },
+      {
+        "id": "AC8",
+        "requirement": "No statement claims that the game meets its performance targets; conclusions are limited to the greybox corridor on the reference PC with the editor binary; tools/dev/import and tools/dev/run_tests exit 0 (logged); docs/DEVELOPMENT_STATUS.md has this task's row.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import -> exit 0, no ERROR / Parse Error: / SCRIPT ERROR: line (reproduced)",
+          "tools/dev/run_tests -> exit 0, TESTS_SUMMARY suites=13 tests=138 failed=0 (reproduced)",
+          "development/autonomy/evidence/00-renderer-selection/COMMANDS.md lines 1147, 1349, 1500 (import) and 1193, 1395, 1546, 1689 (TESTS_SUMMARY suites=13 tests=138 failed=0)",
+          "Grep for meet / target / 120 FPS / 8.33 in docs/RENDERER_DECISION.md: only lines 13-14, 25, 508, 594-595 (the protocol's own conditions and explicit denials)",
+          "git diff HEAD -- docs/DEVELOPMENT_STATUS.md: row `00-renderer-selection` added to the Phase 00 task log"
+        ],
+        "notes": "The scope sentence (greybox corridor, reference PC, editor binary) stands at the head of the document, in section 13, in TD-026 and in the status row; each denies that any target is shown to be met. Condition C is labelled a GPU-load proxy throughout, never a lower-spec result. No exported build was measured and the document says so."
+      },
+      {
+        "id": "SCOPE",
+        "requirement": "Changes stay inside the task's scope; protected paths, the design pack, tests and game code are untouched; no stray files.",
+        "status": "PASS",
+        "evidence": [
+          "git status --short (start and end): three supervisor ledgers, docs/DEVELOPMENT_STATUS.md, docs/TECHNICAL_PLAN.md, the builder's evidence folder and handover, docs/RENDERER_DECISION.md, and the reviewer's own folder and handover",
+          "git diff --stat 62e90d413a6949e6672d161f965d63cd31c46896 197a8dfe63edca771e91528c26ea109988e27d42 -> six files only (supervisor ledgers and the reviewer's own three files)",
+          "Glob development/autonomy/evidence/00-renderer-selection/**/*.{import,uid,tmp,log} -> no files"
+        ],
+        "notes": "No builder file differs between the snapshot session 1 reviewed and the current one. A byte comparison of the untracked files on disk with the snapshot could not be made: git hash-object is not an allowed command in this session and I did not pursue it by another route. The tracked files show no difference from the snapshot, and all substantive checks were re-run on the files on disk."
+      },
+      {
+        "id": "PRIVACY",
+        "requirement": "Plan section 7.7: no file contains user names, user-profile paths, machine names, e-mail addresses or environment variables (public remote).",
+        "status": "PASS",
+        "evidence": [
+          "Grep (case-insensitive) for the user name over development/autonomy/evidence/00-renderer-selection: no match",
+          "Grep for drive paths, Users/ and Documents/ folders, AppData, profile and machine environment variables, percent-quoted variables, DESKTOP-/LAPTOP- prefixes, user:// and file:// over the evidence folder, docs/RENDERER_DECISION.md and the builder's handover: one hit, COMMANDS.md line 1427, the builder's own note about a faulty search pattern",
+          "Grep for e-mail addresses over the evidence folder: no match"
+        ],
+        "notes": "The result files hold hardware model names and driver versions only. PNG files are not text-searched."
+      },
+      {
+        "id": "VM-13-3-VISUAL",
+        "requirement": "13 section 3 visual acceptance matrix: UI and HUD, athletes, Metro Madness, motion and VFX.",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/PLAN-00/TASK_DEFINITIONS.md section 6",
+          "docs/BENCHMARKING.md section 11 ('It is greybox')"
+        ],
+        "notes": "The task delivers a measurement and a decision record. It produces no UI, athlete, environment art or VFX; the corridor is a labelled greybox measuring instrument and is nowhere presented as a production visual. The decision keeps the configuration the project already has, so no approved look is affected."
+      },
+      {
+        "id": "VM-13-3-PERFORMANCE",
+        "requirement": "13 section 3 performance row: actual exported representative benchmarks and four-racer stress measurements at approved settings and hardware; no fake or assumed FPS; no weakening of budgets.",
+        "status": "N/A",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md TD-020 (exported builds first applied by task 00-performance-baseline)",
+          "Acceptance criterion AC8 (conclusions limited to the editor binary)"
+        ],
+        "notes": "This row is the check of a performance gate. This task is not one: its criteria limit it to the editor binary on the greybox corridor, and exported benchmarks and budgets are assigned to task 00-performance-baseline. The parts of the row that do apply here hold and are covered by AC1, AC5 and AC8: the numbers are real and reproducible (I re-ran two), no FPS is assumed, and no budget or target is weakened or claimed."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/00-renderer-selection/captures/forward_plus_d3d12.png",
+      "development/autonomy/evidence/00-renderer-selection/captures/mobile_d3d12.png",
+      "development/autonomy/evidence/00-renderer-selection/captures/forward_plus_vulkan.png",
+      "development/autonomy/evidence/00-renderer-selection/captures/compatibility_opengl.png",
+      "development/autonomy/evidence/00-renderer-selection/probe/forward_plus_d3d12.png",
+      "development/autonomy/evidence/00-renderer-selection/probe/mobile_d3d12.png",
+      "development/autonomy/evidence/00-renderer-selection/probe/forward_plus_vulkan.png",
+      "development/autonomy/evidence/00-renderer-selection/probe/compatibility_opengl.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "Exit 0. Three supervisor ledgers and the two documents modified; untracked: the builder's evidence folder and handover, docs/RENDERER_DECISION.md, the reviewer's folder and handover. Same ten entries at the end of the review."
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "Exit 0. dc2d171be4a5f9c5c238b65b701602e5b02c1030"
+      },
+      {
+        "command": "git cat-file -t 197a8dfe63edca771e91528c26ea109988e27d42 ; git cat-file -t 62e90d413a6949e6672d161f965d63cd31c46896 (two separate calls)",
+        "outcome": "Exit 0 each: commit."
+      },
+      {
+        "command": "git diff --stat 62e90d413a6949e6672d161f965d63cd31c46896 197a8dfe63edca771e91528c26ea109988e27d42",
+        "outcome": "Exit 0. Six files only: development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json and the reviewer's verify_runs.gd, verify_runs_output.txt and handover. No builder file differs between the two snapshots."
+      },
+      {
+        "command": "git diff --stat 197a8dfe63edca771e91528c26ea109988e27d42",
+        "outcome": "Exit 0. Among tracked files only RUN_LOG.jsonl and tasks.json differ from the snapshot; docs/TECHNICAL_PLAN.md, docs/DEVELOPMENT_STATUS.md and project.godot do not. Untracked files appear as deletions because git diff does not see them, so this says nothing about them."
+      },
+      {
+        "command": "git ls-tree -r 197a8dfe63edca771e91528c26ea109988e27d42 -- <builder paths>",
+        "outcome": "Exit 0. 91 blobs listed for the builder's files in the snapshot."
+      },
+      {
+        "command": "git hash-object <builder files> (four calls)",
+        "outcome": "DENIED by the session's permission rules; not performed and not retried or replaced by another route. The byte comparison of untracked files with the snapshot was therefore not made."
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0. No ERROR, Parse Error: or SCRIPT ERROR: line."
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0. TESTS_SUMMARY suites=13 tests=138 failed=0."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-renderer-selection/verify_runs.gd",
+        "outcome": "Exit 0. REVIEW_VERIFY checks=4227 problems=0; REVIEW_VERIFY_OK (48 of 48 files valid, 48 of 48 log commands and result lines, 48 of 48 index rows, 96 of 96 warm cells, 96 of 96 cold cells, 9 of 9 item-5 rows, item 6, section 6.3)."
+      },
+      {
+        "command": "git diff HEAD -- docs/TECHNICAL_PLAN.md docs/DEVELOPMENT_STATUS.md project.godot",
+        "outcome": "Exit 0. TD-026 appended after TD-025 with a link to docs/RENDERER_DECISION.md; the status document gains the task's row; no hunk for project.godot."
+      },
+      {
+        "command": "git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md project.godot tests scripts scenes resources docs/DEVELOPMENT_STATUS.md docs/BENCHMARKING.md tools Fourward_Development_Pack_V5_3 CLAUDE.md .gitignore .gitattributes",
+        "outcome": "Exit 0. Only '5 2 docs/DEVELOPMENT_STATUS.md' and '46 0 docs/TECHNICAL_PLAN.md'."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-renderer-selection/timeline_runs.gd",
+        "outcome": "Exit 0. TIMELINE_FILES total=58; TIMELINE_SUMMARY bench_files=48 holes_inside_blocks=0 overlaps_beyond_resolution=0."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=rev_forward_plus_d3d12_c_heavy_scale2_warm1 --out=res://development/autonomy/evidence/REV-00-renderer-selection/rev_forward_plus_d3d12_c_heavy_scale2_warm1.json",
+        "outcome": "Exit 0. BENCH_RESULT valid=true renderer=forward_plus/d3d12 viewport=1920x1080 mean_ms=3.0612 p99_ms=3.741 low1_fps=260.65 gpu_ms=2.6264 draw_calls=361.0 hash=d3e12cf57f9d (builder: median 3.833, range 3.822-3.853)."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --preset=heavy --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=rev_mobile_d3d12_c_heavy_scale2_warm1 --out=res://development/autonomy/evidence/REV-00-renderer-selection/rev_mobile_d3d12_c_heavy_scale2_warm1.json",
+        "outcome": "Exit 0. BENCH_RESULT valid=true renderer=mobile/d3d12 viewport=1920x1080 mean_ms=1.7492 p99_ms=2.638 low1_fps=327.81 gpu_ms=1.1119 draw_calls=957.0 hash=d3e12cf57f9d (builder: median 2.587, range 2.306-2.736). Gap to the Forward+ run: 1.103 ms."
+      }
+    ],
+    "reason": "Every criterion AC1 to AC8 passes on evidence I gathered or reproduced in this session, and I found no defect. No builder file changed between the snapshot reviewed in session 1 and this one. On the files now on disk: import exits 0; the tests pass (13 suites, 138 tests, 0 failed); my own re-derivation (4227 checks, 0 problems) confirms the 48 valid runs, the index, the logged commands and every cell of the decision tables; my timeline check finds no hidden or overlapping run inside any block. I read the decision document in full, opened the four captures and the four probe contact sheets, and traced the decisive capability rows to their raw records. TD-017 is unchanged and applied item by item: Forward+ on Vulkan is never material, Compatibility on OpenGL is materially behind in A and B, and Mobile on D3D12 meets the four measured conditions but not the capability condition (lightmap bake unverified, fade of visibility ranges shown absent), so the incumbent Forward+ on D3D12 correctly stays and project.godot is untouched. The document says plainly that the measured numbers alone would have selected Mobile. My two own runs of condition C reproduce that lead (3.741 against 2.638 ms p99). Three things I did not do: a byte comparison of the untracked files with the snapshot (git hash-object was denied), a read-through of the builder's last log section (I reproduced its checks instead), and an own run of tools/dev/godot --help for the claim that no command-line option bakes lightmaps.",
+    "next_action": "Accept task 00-renderer-selection at snapshot 197a8dfe63edca771e91528c26ea109988e27d42 and schedule the next eligible task, 00-performance-baseline, which measures on Forward+ on D3D12. No repair is needed."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

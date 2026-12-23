@@ -2870,7 +2870,7 @@
       "review_of": null,
       "root": "00-renderer-selection",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -2878,7 +2878,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "6642d28b538f9547ae8e7031bd4db47acf7cea5e",
       "snapshot": "fe99092cdb9053b2ae96fd5b7e16aeec5e4e2443",
       "verdicts": [],
       "history": [
@@ -2953,6 +2953,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-23T01:28:12Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -3227,8 +3233,8 @@
       "review_of": null,
       "root": "00-performance-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3238,7 +3244,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T01:28:17Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
@@ -3246,7 +3259,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "00-performance-baseline",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-23T01:28:17Z"
     },
     {
       "kind": "build",
@@ -3989,8 +4003,8 @@
       "review_of": "00-renderer-selection",
       "root": "00-renderer-selection",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3999,7 +4013,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T01:28:12Z",
+          "sha": "197a8dfe63edca771e91528c26ea109988e27d42",
+          "record": "development/autonomy/reviews/REV-00-renderer-selection-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-23T01:00:52Z",
@@ -4012,6 +4035,18 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh review session (read development/autonomy/handovers/REV-00-renderer-selection.md first): run tools/dev/import and tools/dev/run_tests, search the builder's evidence for personal data, optionally"
+        },
+        {
+          "at": "2026-12-23T01:13:27Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T01:28:12Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:00-renderer-selection",
@@ -4020,25 +4055,29 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-00-renderer-selection/rev_forward_plus_d3d12_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/REV-00-renderer-selection/rev_mobile_d3d12_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/REV-00-renderer-selection/timeline_runs.gd",
+        "development/autonomy/evidence/REV-00-renderer-selection/timeline_runs_output.txt",
         "development/autonomy/evidence/REV-00-renderer-selection/verify_runs.gd",
         "development/autonomy/evidence/REV-00-renderer-selection/verify_runs_output.txt",
         "development/autonomy/handovers/REV-00-renderer-selection.md"
       ],
       "id": "REV-00-renderer-selection",
       "phase": "00",
-      "under_review_sha": "62e90d413a6949e6672d161f965d63cd31c46896",
+      "under_review_sha": "197a8dfe63edca771e91528c26ea109988e27d42",
       "under_review_tree": "9533c61465eb2f529633d75140551aa49cb246f6",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh review session (read development/autonomy/handovers/REV-00-renderer-selection.md first): run tools/dev/import and tools/dev/run_tests, search the builder's evidence for personal data, optionally open the probe sheets, then return the final verdict. Do not repeat the checks listed as verified, and do not run the builder's check_runs.gd (it rewrites a builder file). If the open points are clean, the evidence supports PASS.",
+        "next_action": "Accept task 00-renderer-selection at snapshot 197a8dfe63edca771e91528c26ea109988e27d42 and schedule the next eligible task, 00-performance-baseline, which measures on Forward+ on D3D12. No repair is needed.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "PARTIAL REVIEW, status partial: returned on the supervisor's instruction at 78 % context so that a fresh session can continue. It is not a final verdict. No defect was found and no repair is needed; the verdict field holds the provisional result of the evidence gathered so far. Verified in this session: the diff and scope (project.godot unchanged, TD-026 appended with additions only, status row present); the decision document read in full against TD-017 and the task definition; all eight images of captures/ and capture_crops/ opened; and an independent re-derivation by the reviewer's own script (4227 checks, 0 problems) covering the validity of all 48 runs under TD-017 item 3, their internal consistency, the 48 logged commands and result lines, the index, every cell of the warm and cold tables, sections 6.1 and 6.3, and the tables of items 5 and 6. The recomputed protocol outcome equals the document: only Mobile on D3D12 meets the four measured conditions (C: 2.587 against 3.833 ms p99, ranges apart, 1 % low 343.36 against 253.32), it is stopped by the capability condition as TD-017 item 6 words it, and the incumbent Forward+ on D3D12 stays. Not done by the reviewer in this session: reproducing tools/dev/import and tools/dev/run_tests, a search of the builder's evidence for personal data, opening the probe contact sheets, and an optional repeat of one benchmark pair."
+        "reason": "Every criterion AC1 to AC8 passes on evidence I gathered or reproduced in this session, and I found no defect. No builder file changed between the snapshot reviewed in session 1 and this one. On the files now on disk: import exits 0; the tests pass (13 suites, 138 tests, 0 failed); my own re-derivation (4227 checks, 0 problems) confirms the 48 valid runs, the index, the logged commands and every cell of the decision tables; my timeline check finds no hidden or overlapping run inside any block. I read the decision document in full, opened the four captures and the four probe contact sheets, and traced the decisive capability rows to their raw records. TD-017 is unchanged and applied item by item: Forward+ on Vulkan is never material, Compatibility on OpenGL is materially behind in A and B, and Mobile on D3D12 meets the four measured conditions but not the capability condition (lightmap bake unverified, fade of visibility ranges shown absent), so the incumbent Forward+ on D3D12 correctly stays and project.godot is untouched. The document says plainly that the measured numbers alone would have selected Mobile. My two own runs of condition C reproduce that lead (3.741 against 2.638 ms p99). Three things I did not do: a byte comparison of the untracked files with the snapshot (git hash-object was denied), a read-through of the builder's last log section (I reproduced its checks instead), and an own run of tools/dev/godot --help for the claim that no command-line option bakes lightmaps."
       }
     }
   ],

@@ -6,7 +6,7 @@ extends "res://tests/harness/suite.gd"
 ## The script is generated once from a seeded stream and holds seconds, not ticks
 ## (docs/plans/PHASE_01.md section 3, item 2): the same script is converted for each rate.
 ##
-## Re-pinning (docs/TESTING_GUIDE.md section 3): a pinned hash changes only when the movement
+## Re-pinning (docs/TESTING_GUIDE.md section 9.3): a pinned hash changes only when the movement
 ## rules, a tunable of resources/movement, the byte layout of `MotionState` or the script below
 ## changes on purpose. The task that makes such a change replaces the values of `PINNED` with
 ## the ones that the failing check prints, and says so in its evidence. A hash that changes for

@@ -738,6 +738,8 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 | The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | Task `01-race-simulation` |
 | The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | Task `01-collision-recovery` |
 | The format of a network snapshot (the canonical bytes, or a reduced message built from them) | Phase 05 |
+| Range checks on a restored `MotionState`. Today `read_from` rejects bytes that end early and a mode that does not exist, and accepts every other value: a lane outside the track, a negative counter, a number that is not finite | Phase 05, with the snapshot format: a client restores only what its host sent; whether that is checked further is decided there |
+| What a racer below the surface does. Today it keeps falling, and it does not land on ground that it reaches from below | Task `01-collision-recovery` (fall recovery) |
 | The values of `RaceEvent.type` (the event catalogue of 07 as data) | Phase 01 (first events); Phase 09 (complete) |
 
 ### 4.11 Canonical bytes, hash and random streams
@@ -781,8 +783,9 @@ func to_bytes() -> PackedByteArray
 class_name CanonicalReader
 extends RefCounted
 ## Implemented by task `01-sim-core-movement`. Reads what `CanonicalWriter` wrote, with bounds checks. A read
-## past the end, a length that does not fit and a flag byte other than 0 or 1 set the error flag and give a
-## zero value, without an engine error; every later read fails too. The caller checks `has_error()` once.
+## past the end, a length that does not fit, a flag byte other than 0 or 1 and a text that the writer could not
+## have written set the error flag and give a zero value, without an engine error; every later read fails too.
+## The caller checks `has_error()` once.
 
 func _init(bytes: PackedByteArray) -> void
 
@@ -798,6 +801,7 @@ func read_f64() -> float
 
 func read_bytes() -> PackedByteArray
 
+## A text is read only from the one byte form that `write_string` gives it (`is_canonical_text`).
 func read_string() -> String
 
 ## True once any read has failed.
@@ -808,6 +812,10 @@ func remaining() -> int
 
 ## True if every byte has been read and no read has failed.
 func is_at_end() -> bool
+
+## True if the bytes are the byte form of a text: well-formed UTF-8 (shortest forms only, no surrogate, nothing
+## above U+10FFFF), without a NUL byte and without a byte order mark at the start.
+static func is_canonical_text(bytes: PackedByteArray) -> bool
 ```
 
 ```gdscript
@@ -1067,7 +1075,8 @@ func _init(params: MovementParams) -> void
 func get_params() -> MovementParams
 
 ## Advances `state` by exactly one tick. `speed_multiplier` is the strongest active speed multiplier (01):
-## 1.0 is the base speed; the effective speed never exceeds the speed cap. Returns the events of the tick.
+## 1.0 is the base speed; the effective speed never exceeds the speed cap, and a multiplier that is negative
+## or not a number counts as zero. Returns the events of the tick.
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile) -> int
 ```
@@ -1080,7 +1089,7 @@ moves, so an action starts in the tick whose `InputFrame` holds its press.
 | A | A slide whose `slide_ticks_left` is 0 ends: `GROUNDED`, low profile off, `SLIDE_ENDED` |
 | B | Presses are latched from `input.pressed`; `held` is not read. `LANE_LEFT` with `LANE_RIGHT` cancel. `JUMP` or `JUMP_CONTEXT` sets `jump_buffer_ticks_left` to the jump buffer plus one, `SLIDE` sets `slide_buffer_ticks_left` to the slide buffer plus one: the value counts the ticks, this one included, in which the press can act |
 | C | Actions start by the table below: lane press, then jump, then slide. Then `coyote_ticks_left` ages by one |
-| D | Movement. Speed: eased approach to the target, never past it, clamped to the cap; `s` grows by the mean of the old and new speed times the tick. Lane: `lane_change_ticks_done` grows by one and `lateral` is computed from the two lane centres. Air: `height` and `vertical_speed` take the exact sample of the parabola. Slide: `slide_ticks_left` falls by one |
+| D | Movement. Speed: the target is the base speed times the multiplier, at most the cap (a multiplier that is negative or not a number counts as zero); eased approach to the target, never past it, clamped to the cap; `s` grows by the mean of the old and new speed times the tick. Lane: `lane_change_ticks_done` grows by one and `lateral` is computed from the two lane centres. Air: `height` and `vertical_speed` take the exact sample of the parabola. Slide: `slide_ticks_left` falls by one |
 | E | Transitions. A lane change that has made its ticks completes (`LANE_CHANGE_COMPLETED`); a queued shift starts at once (`LANE_CHANGE_STARTED`) and moves from the next tick. An airborne racer that descends onto ground lands (`LANDED`), and a kept jump press jumps in that same tick (`LANDED` with `JUMP_STARTED`). A racer on the ground whose new position has no ground becomes `AIRBORNE` with `coyote_ticks_left` set (`LEFT_GROUND`); a slide ends there |
 | F | `jump_buffer_ticks_left` and `slide_buffer_ticks_left` age by one |
 
@@ -1117,10 +1126,12 @@ Each is recorded in the block it concerns; none touches a decision of the techni
 
 ## 5. Implementing phase of each module
 
-State on 2026-12-22: **every module is not implemented.** Phase 00 itself builds only the three engineering
-modules of the first rows, in tasks that have not started (`docs/DEVELOPMENT_ROADMAP.md` section 2). A phase
-number means "built in that phase and proven by its gate" (the gates are in `docs/DEVELOPMENT_ROADMAP.md`
-section 1).
+State on 2026-12-23 (task `01-sim-core-movement`; KI-032). Phase 00 built the three engineering modules of the
+first rows and its gate is accepted (commit `a731e76`). Phase 01 is running: its first task built the core
+types and the free movement of one racer, which stay **built, gate pending** until the Phase 01 gate passes.
+**Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
+path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
+`docs/DEVELOPMENT_ROADMAP.md` section 1).
 
 **This table decides the phases.** Sections 2.2 and 2.3 repeat them; a phase is changed here first, then there.
 The column "Systems" names the systems of section 2.2 and the modules of section 2.3 that the module covers. If
@@ -1130,11 +1141,11 @@ this table first builds what the folder holds.
 
 | Module | Systems (sections 2.2 and 2.3) | Folder | Built in phase | What each phase adds | State |
 |---|---|---|---|---|---|
-| Test harness | Test harness | `tests/harness` | 00 | Task `00-executable-baseline`: runner, suite discovery, preservation tests | not implemented |
-| Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | not implemented |
-| Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | not implemented |
-| Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | not implemented |
-| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | not implemented |
+| Test harness | Test harness | `tests/harness` | 00 | Task `00-executable-baseline`: runner, suite discovery, preservation tests | **implemented**: task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is accepted (commit `a731e76`) |
+| Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | **implemented**: task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is accepted (commit `a731e76`) |
+| Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes |
+| Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
+| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for the free movement only (lanes, jump, slide, buffers, speed; section 4.12): task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`. Swept collision and the three recoveries (task `01-collision-recovery`) and everything of Phase 03 are not implemented |
 | Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick, finish grace and hard limit; RaceEventBus: events received from the host | not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | not implemented |

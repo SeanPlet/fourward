@@ -183,6 +183,85 @@ func test_a_flag_byte_other_than_0_or_1_fails() -> void:
 	check(reader.has_error(), "the reader has failed")
 
 
+func test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error() -> void:
+	# Byte sequences that are not the UTF-8 form of any text (the Unicode Standard, table of
+	# well-formed UTF-8 byte sequences), and two that the engine would shorten: a NUL byte and
+	# a byte order mark at the start. The reader fails on each before the engine sees it.
+	var malformed: Dictionary[String, PackedByteArray] = {
+		"a continuation byte alone": PackedByteArray([0x80]),
+		"a two-byte form cut short": PackedByteArray([0xC3]),
+		"a two-byte form with a wrong second byte": PackedByteArray([0xC3, 0x28]),
+		"the long form of U+002F in two bytes": PackedByteArray([0xC0, 0xAF]),
+		"the long form of U+007F in two bytes": PackedByteArray([0xC1, 0xBF]),
+		"the long form of U+002F in three bytes": PackedByteArray([0xE0, 0x80, 0xAF]),
+		"the long form of U+07FF in three bytes": PackedByteArray([0xE0, 0x9F, 0xBF]),
+		"a three-byte form cut short": PackedByteArray([0xE2, 0x82]),
+		"a three-byte form with a wrong third byte": PackedByteArray([0xE2, 0x82, 0x28]),
+		"the surrogate U+D800": PackedByteArray([0xED, 0xA0, 0x80]),
+		"the surrogate U+DFFF": PackedByteArray([0xED, 0xBF, 0xBF]),
+		"the long form of U+002F in four bytes": PackedByteArray([0xF0, 0x80, 0x80, 0xAF]),
+		"the long form of U+FFFF in four bytes": PackedByteArray([0xF0, 0x8F, 0xBF, 0xBF]),
+		"a four-byte form cut short": PackedByteArray([0xF0, 0x9F, 0x98]),
+		"a code above U+10FFFF": PackedByteArray([0xF4, 0x90, 0x80, 0x80]),
+		"the lead byte F5": PackedByteArray([0xF5, 0x80, 0x80, 0x80]),
+		"the byte FE": PackedByteArray([0xFE]),
+		"the byte FF": PackedByteArray([0xFF]),
+		"a wrong byte after good text": PackedByteArray([0x61, 0x62, 0xFF]),
+		"a NUL byte": PackedByteArray([0x00]),
+		"a NUL byte inside a text": PackedByteArray([0x61, 0x00, 0x62]),
+		"a byte order mark at the start": PackedByteArray([0xEF, 0xBB, 0xBF, 0x61]),
+	}
+	for what: String in malformed:
+		check(not CanonicalReader.is_canonical_text(malformed[what]),
+				"%s is not the byte form of a text" % what)
+		var writer: CanonicalWriter = CanonicalWriter.new()
+		writer.write_bytes(malformed[what])
+		writer.write_u8(7)
+		var reader: CanonicalReader = CanonicalReader.new(writer.to_bytes())
+		check_eq(reader.read_string(), "", "the text read from %s" % what)
+		check(reader.has_error(), "the reader has failed on %s" % what)
+		check_eq(reader.read_u8(), 0, "a later read after %s" % what)
+		# The same bytes are a byte array like any other.
+		var plain: CanonicalReader = CanonicalReader.new(writer.to_bytes())
+		check_eq(plain.read_bytes(), malformed[what], "the byte array of %s" % what)
+		check_eq(plain.read_u8(), 7, "the byte after the array of %s" % what)
+		check(not plain.has_error(), "read_bytes does not judge %s" % what)
+	check_eq(take_engine_errors().size(), 0, "engine errors logged by the failed reads")
+
+
+func test_every_well_formed_text_is_read_and_keeps_its_bytes() -> void:
+	# The first and the last code of each row of the same table, a byte order mark that is not
+	# at the start, and a text that mixes the four lengths.
+	var well_formed: Array[PackedByteArray] = [
+		PackedByteArray([0x01]), PackedByteArray([0x7F]),
+		PackedByteArray([0xC2, 0x80]), PackedByteArray([0xDF, 0xBF]),
+		PackedByteArray([0xE0, 0xA0, 0x80]), PackedByteArray([0xE0, 0xBF, 0xBF]),
+		PackedByteArray([0xE1, 0x80, 0x80]), PackedByteArray([0xEC, 0xBF, 0xBF]),
+		PackedByteArray([0xED, 0x80, 0x80]), PackedByteArray([0xED, 0x9F, 0xBF]),
+		PackedByteArray([0xEE, 0x80, 0x80]), PackedByteArray([0xEF, 0xBF, 0xBF]),
+		PackedByteArray([0xF0, 0x90, 0x80, 0x80]), PackedByteArray([0xF0, 0xBF, 0xBF, 0xBF]),
+		PackedByteArray([0xF1, 0x80, 0x80, 0x80]), PackedByteArray([0xF3, 0xBF, 0xBF, 0xBF]),
+		PackedByteArray([0xF4, 0x80, 0x80, 0x80]), PackedByteArray([0xF4, 0x8F, 0xBF, 0xBF]),
+		PackedByteArray([0x61, 0xEF, 0xBB, 0xBF]),
+		PackedByteArray([0x61, 0xC3, 0xA9, 0xE8, 0xB5, 0xB0, 0xF0, 0x9F, 0x98, 0x80, 0x7A]),
+	]
+	check(CanonicalReader.is_canonical_text(PackedByteArray()), "no bytes: the empty text")
+	for bytes: PackedByteArray in well_formed:
+		var note: String = "the bytes %s" % bytes.hex_encode()
+		check(CanonicalReader.is_canonical_text(bytes), "%s are the byte form of a text" % note)
+		var writer: CanonicalWriter = CanonicalWriter.new()
+		writer.write_bytes(bytes)
+		var reader: CanonicalReader = CanonicalReader.new(writer.to_bytes())
+		var text: String = reader.read_string()
+		check(not reader.has_error(), "a text is read from %s" % note)
+		check(reader.is_at_end(), "to the end of %s" % note)
+		check(text.length() > 0, "the text of %s is not empty" % note)
+		var again: CanonicalWriter = CanonicalWriter.new()
+		again.write_string(text)
+		check_eq(again.to_bytes(), writer.to_bytes(), "written again, the text gives %s" % note)
+	check_eq(take_engine_errors().size(), 0, "engine errors logged by the reads")
+
+
 func test_every_shortened_input_fails_and_the_full_input_does_not() -> void:
 	var bytes: PackedByteArray = sample_bytes(-3, 0.16, "lane", true)
 	for length: int in bytes.size():

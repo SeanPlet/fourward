@@ -3,7 +3,110 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 3 END STATE (status partial at the supervisor's 76 % message; READ THIS FIRST, it overrides all below)
+## SESSION 4 END STATE (status partial at the supervisor's 75 % message; READ THIS FIRST)
+
+**Every step of the list is done on disk.** The session returned `partial` only because the supervisor asked
+for it at 75 % context, not because work is known to be missing.
+
+- Final verification of session 4, after the last edit of a script and of the documents that a suite reads:
+  `tools/dev/import` exit 0 without an error line; `tools/dev/run_tests` **exit 0,
+  `TESTS_SUMMARY suites=35 tests=321 failed=0`**, `TESTS_DURATION run_msec=5632`, `engine_warnings=0`.
+- Written in session 4 after the checkpoint below: `docs/TESTING_GUIDE.md` (head note, note under the table
+  of section 1, area list of section 3, new section 9 with 9.1 to 9.5); `docs/DEVELOPMENT_STATUS.md`
+  (`## Phase 01 task log` with this task's row, in front of `## Where to look`); `docs/KNOWN_ISSUES.md` head
+  note reworded; two rows added to `docs/ARCHITECTURE.md` section 4.10 (range checks on a restored
+  `MotionState`: Phase 05; a racer below the surface: task `01-collision-recovery`); one sentence in A-047;
+  `COMMANDS.md` sections "Sessions 2 and 3" (quoted from this handover, said so there) and "Session 4"
+  (4.1 to 4.8, real outputs, the three mutation checks included) and "Not verified by this task".
+- **EXACT NEXT ACTION for a fresh session (a closing pass, about ten tool calls):**
+  1. `tools/dev/import`, then `tools/dev/run_tests`: expect exit 0 and `suites=35 tests=321 failed=0`.
+  2. `git status --short` (expect the three supervisor ledgers, the five documents `docs/ARCHITECTURE.md`,
+     `DEVELOPMENT_STATUS.md`, `KNOWN_ISSUES.md`, `TECHNICAL_PLAN.md`, `TESTING_GUIDE.md`, and the new folders
+     only) and `git diff --numstat -- docs/TECHNICAL_PLAN.md` (expect 3 removed lines: the A-021 row and the
+     two summary rows; about 208 to 210 added).
+  3. Optional, only if context allows: read `docs/TESTING_GUIDE.md` section 9 and the new row of
+     `docs/DEVELOPMENT_STATUS.md` once for wording; `COMMANDS.md` section 4.7 says that its numstat was
+     taken before the last small edits: replace its block with the output of step 2 if they differ, and
+     add `docs/DEVELOPMENT_STATUS.md` to the list of 4.6.
+  4. Return the structured output with status `complete` if step 1 is green. Do not redo the mutation
+     checks, the review of the scripts or any document: they are done.
+- Not verified (say so in the output): feel and responsiveness (nothing is drawn); cost of step, bytes and
+  hash; other machines, engine versions, exported builds; sessions 2 and 3 have no stored log.
+
+## SESSION 4 LOG (superseded by the block above where they differ)
+
+- Start of session 4: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1,
+  `TESTS_SUMMARY suites=35 tests=318 failed=1` (5.5 s): the only failure was the hygiene suite on
+  `tests/architecture/test_architecture_scan.gd:51` (101 columns). **Fixed** (line wrapped), not yet re-run.
+- Done in session 4 (steps 1 and 2 of the session 3 list): `docs/ARCHITECTURE.md` section 5 (opening
+  paragraph; states of the five rows, with task id and evidence path); `docs/KNOWN_ISSUES.md` (second head
+  note, counts line 20 OPEN and 7 resolved, section D sentence, rows KI-032 to KI-034 moved to the end of
+  section E, the "Owning phase" cells of KI-036 and KI-037 name their Phase 01 task).
+- Review pass of the fourteen scripts done (no defect of the tick order or of the hash found). Two robustness
+  changes with tests, both green:
+  - `MovementIntegrator._move_forward`: a multiplier that is negative **or not a number** counts as zero
+    (explicit comparison instead of `maxf`); new test
+    `tests/movement/test_speed.gd::test_a_multiplier_that_is_not_a_number_counts_as_zero`. The free-run pins
+    are unchanged. `tools/dev/run_tests -- --filter=tests/movement`: `suites=8 tests=75 failed=0` (3.6 s).
+  - `CanonicalReader`: new public `static func is_canonical_text(bytes) -> bool` (well-formed UTF-8, no NUL
+    byte, no byte order mark at the start); `read_string` fails on any other bytes, and has a last guard
+    (the text must write back to the same bytes). Two new tests in `tests/core/test_canonical_bytes.gd`
+    (12 tests now). Documented in ARCH 4.11 (block of `CanonicalReader`), TD-029 item 1 and A-047.
+    `tools/dev/run_tests -- --filter=tests/core`: `suites=8 tests=67 failed=0` before the function became
+    public; the single suite is green after (`suites=1 tests=12 failed=0`).
+- Mutation proofs of session 4 (all reverted; outputs to be written into `COMMANDS.md`):
+  (1) `read_string` without the text check: the suite still passed (the last guard catches every case) but
+  the engine printed 44 lines "Unicode parsing error ..."; that is why the check is a public function with
+  its own assertions. (2) `is_canonical_text` with lead bytes from `0xC0`: exit 1,
+  `suites=1 tests=12 failed=1`, two failure lines (long forms of U+002F and U+007F). (3) integrator
+  `jump_buffer_ticks + 2`: exit 1, `suites=8 tests=75 failed=5` (free run pins at 60 and 120, `test_jump`,
+  two tests of `test_press_semantics`).
+- **CHECKPOINT at 66 % context (supervisor message, session 4).** Since the entries above: ARCH 4.12 (block
+  of `MovementIntegrator`, row D of the tick table) and TD-028 item 8 have the sentence on the multiplier;
+  the script comment of `step` too. All three mutations are reverted; the movement filter was green after
+  the revert (`suites=8 tests=75 failed=0`). **Not yet run since the last edits:** the full run and the
+  import (the reader gained the public `is_canonical_text`, so `test_interface_document.gd` must be
+  re-checked; ARCH 4.11 already holds the declaration).
+- **After the checkpoint:** `tools/dev/import` exit 0 (no error line); `tools/dev/run_tests` **exit 0,
+  `TESTS_SUMMARY suites=35 tests=321 failed=0`**, `TESTS_DURATION run_msec=5528`, `engine_warnings=0`.
+  By area: architecture 3 suites / 23 tests, benchmark 6 / 72, boot 2 / 21, core 8 / 67, data 2 / 14,
+  harness 3 / 34, hygiene 1 / 7, movement 8 / 75, project 2 / 8. New by this task: 21 suites, 179 tests.
+  The code is final; only documents and evidence remain (steps 1, 3, 4, 5 below; in step 2 only the three
+  git commands and one last import and run after the last document edit).
+- **EXACT NEXT ACTION (in this order; read nothing that a step does not need):**
+  1. `docs/TESTING_GUIDE.md`: (a) head note: updated by this task; (b) under the table of section 1 one
+     sentence with the counts of the final run of this task; (c) section 3 item 1: the areas are now
+     `architecture`, `benchmark`, `boot`, `core`, `data`, `harness`, `hygiene`, `movement`, `project`;
+     (d) new `## 9. Suites of the simulation layer (from Phase 01)`: the four areas with their helpers
+     (`tests/core/script_fields.gd`; `tests/movement/movement_fixture.gd` with `RATES` 60 and 120 and
+     `ticks(seconds)`, `gap_ground.gd`; `tests/data/default_table.gd` with the row keys property, value,
+     file, clause, fragment, group; `tests/architecture/architecture_scan.gd`, `interface_blocks.gd`,
+     `fixtures/` behind one `.gdignore`); the rule "every tick count from `seconds_to_ticks`, every test
+     at both rates"; pinned values and re-pinning (`PINNED` in `tests/movement/test_free_run.gd`: only
+     the task that changes the movement rules, a tunable, the byte layout or the script on purpose, with
+     the reason in its evidence, values from the failing check; golden values of
+     `tests/core/test_random_streams.gd` only with a new assumption entry, A-046; published vectors of
+     `test_sim_hash.gd` never); architecture suite (constant `LAYERS` of `test_layer_rules.gd` must equal
+     ARCH 1.2 and 2.1; allow-list `SIMULATION_ENGINE_CLASSES` of `architecture_scan.gd`; constant
+     `IMPLEMENTED` of `test_interface_document.gd`). Then change the comment of `test_free_run.gd` line 9
+     from "section 3" to "section 9".
+  2. `tools/dev/import`, `tools/dev/run_tests` (must be exit 0; fix what fails), then
+     `git status --short`, `git diff --stat`, `git diff --numstat -- docs/TECHNICAL_PLAN.md`.
+  3. `docs/DEVELOPMENT_STATUS.md`: `## Phase 01 task log` in front of `## Where to look` (columns: Task id,
+     Date, What now exists, Exact verification commands, Result, Evidence path, Unverified items), one row
+     for this task with the real counts of step 2, and a first paragraph saying that the head of the file
+     still describes the Phase 00 gate until task `01-status-docs` rewrites it (KI-032 to KI-034 are
+     resolved since; counts 20 OPEN, 7 resolved).
+  4. `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`: append "Session 2" and "Session 3"
+     (quoted from this handover, said so plainly) and "Session 4" (real outputs: start import exit 0;
+     start run `suites=35 tests=318 failed=1`, the hygiene line; core filter `suites=8 tests=67 failed=0`;
+     the three mutation runs above; movement filter `suites=8 tests=75 failed=0`; final import and run;
+     `git status --short`; `git diff --stat`; numstat of the technical plan with its three removed lines:
+     the A-021 row, the section 4 row "Project preservation", the section 6 row "Export templates").
+  5. `docs/KNOWN_ISSUES.md` head note (second italic paragraph): check its last sentence once more; then
+     this handover; then the structured output (complete only if step 2 is green and steps 1, 3, 4 done).
+
+## SESSION 3 END STATE (status partial at the supervisor's 76 % message)
 
 **Done and verified in session 3 (do not redo):**
 - All suites of the task exist. Last filter runs of session 3: `tools/dev/run_tests -- --filter=tests/architecture`

@@ -4936,7 +4936,7 @@
       "root": "01-sim-core-movement",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-23T13:45:00Z",
@@ -4976,6 +4976,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:08:09Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the block 'SESSION 3 END STATE' of development/autonomy/handovers/01-sim-core-movement.md and start at its step 1: edit section 5 of docs/ARCHITECTURE.md (state paragraph and the last cell of the"
+        },
+        {
+          "at": "2026-12-23T14:08:10Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -4986,6 +4998,8 @@
       "changed_files": [
         "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md",
         "development/autonomy/handovers/01-sim-core-movement.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/movement/movement_config.tres",
         "resources/movement/simulation_config.tres",
         "scripts/core/canonical_reader.gd",
@@ -5016,114 +5030,177 @@
         "scripts/movement/movement_integrator.gd.uid",
         "scripts/movement/movement_params.gd",
         "scripts/movement/movement_params.gd.uid",
+        "tests/architecture/architecture_scan.gd",
+        "tests/architecture/fixtures/.gdignore",
+        "tests/architecture/fixtures/clean/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/clean/scripts/core/clean_types.gd",
+        "tests/architecture/fixtures/clean/scripts/core/random_streams.gd",
+        "tests/architecture/fixtures/clean/scripts/movement/clean_motion.gd",
+        "tests/architecture/fixtures/clean/scripts/networking/clean_session.gd",
+        "tests/architecture/fixtures/clean/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/movement/names_other_layers.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/networking/net_session.gd",
+        "tests/architecture/fixtures/r1_other_layers/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/r2_engine_use/scripts/core/uses_engine.gd",
+        "tests/architecture/fixtures/r5_network/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/r5_network/scripts/networking/bad_session.gd",
+        "tests/architecture/fixtures/r5_network/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/core/fine.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/mystery/thing.gd",
+        "tests/architecture/fixtures/unlisted_folder/scripts/stray.gd",
+        "tests/architecture/interface_blocks.gd",
+        "tests/architecture/test_architecture_scan.gd",
+        "tests/architecture/test_interface_document.gd",
+        "tests/architecture/test_layer_rules.gd",
         "tests/core/script_fields.gd",
+        "tests/core/script_fields.gd.uid",
         "tests/core/test_canonical_bytes.gd",
+        "tests/core/test_canonical_bytes.gd.uid",
         "tests/core/test_input_frame.gd",
+        "tests/core/test_input_frame.gd.uid",
         "tests/core/test_match_request.gd",
+        "tests/core/test_match_request.gd.uid",
         "tests/core/test_race_event.gd",
+        "tests/core/test_race_event.gd.uid",
         "tests/core/test_random_streams.gd",
+        "tests/core/test_random_streams.gd.uid",
         "tests/core/test_sim_hash.gd",
+        "tests/core/test_sim_hash.gd.uid",
         "tests/core/test_simulation_config.gd",
+        "tests/core/test_simulation_config.gd.uid",
         "tests/core/test_skill_action_id.gd",
+        "tests/core/test_skill_action_id.gd.uid",
         "tests/data/default_table.gd",
+        "tests/data/default_table.gd.uid",
         "tests/data/test_movement_defaults.gd",
+        "tests/data/test_movement_defaults.gd.uid",
         "tests/data/test_simulation_defaults.gd",
+        "tests/data/test_simulation_defaults.gd.uid",
         "tests/movement/gap_ground.gd",
+        "tests/movement/gap_ground.gd.uid",
         "tests/movement/movement_fixture.gd",
+        "tests/movement/movement_fixture.gd.uid",
         "tests/movement/test_free_run.gd",
+        "tests/movement/test_free_run.gd.uid",
         "tests/movement/test_jump.gd",
+        "tests/movement/test_jump.gd.uid",
         "tests/movement/test_lane_change.gd",
+        "tests/movement/test_lane_change.gd.uid",
         "tests/movement/test_motion_state_bytes.gd",
+        "tests/movement/test_motion_state_bytes.gd.uid",
         "tests/movement/test_movement_params.gd",
+        "tests/movement/test_movement_params.gd.uid",
         "tests/movement/test_press_semantics.gd",
+        "tests/movement/test_press_semantics.gd.uid",
         "tests/movement/test_slide.gd",
-        "tests/movement/test_speed.gd"
+        "tests/movement/test_slide.gd.uid",
+        "tests/movement/test_speed.gd",
+        "tests/movement/test_speed.gd.uid"
       ],
       "id": "01-sim-core-movement",
       "phase": "01",
       "lineage_started_at": "2026-12-23T10:29:38Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1, stopped on the supervisor's context messages. The code of the task is written and compiles: nine scripts in scripts/core (SimulationConfig, InputFrame, RaceEvent, MatchRequest, SkillActionId, SimHash, RandomStreams, CanonicalWriter, CanonicalReader), five in scripts/movement (MovementConfig, MovementParams, MotionState, GroundProfile, MovementIntegrator) and two data files in resources/movement. tools/dev/import exits 0 with the 14 classes registered; tools/dev/run_tests exits 0 with suites=14 tests=142 failed=0 (the existing suites; the hygiene suite loaded the new scripts). NOT done: no suite of the task exists, so no behaviour of the new code is verified; no pinned hash or golden value; no document edited; KI-032 to KI-034 not repaired. No acceptance criterion is met yet. The handover is up to date with the state, the settled design and the exact next action; nothing changed after its last update.",
+        "summary": "Session 3 stopped at the supervisor's 76 % context message; the task is not complete. All suites of the task now exist, but no full `tools/dev/run_tests` and no `tools/dev/import` has been run since the new files were written, and four documents are still open.\n\nDone in session 3:\n- Verified the state at the start: import exit 0 (27 classes), full run exit 1 with `suites=32 tests=295 failed=4`. `tests/core` (65 tests) and `tests/movement` (74 tests, free-run pins included) passed in that fresh process. The four failures had three causes, all since addressed: the data-table helper treated a row with no export group as a mismatch (`\"\".contains(\"\")` is false in the engine); `test_movement_defaults.gd` cited TD-028 rows that did not exist yet; four test lines were over 100 columns.\n- Fixed `tests/data/default_table.gd` and wrapped the four long lines (no logic change). The data filter now passes: `suites=2 tests=14 failed=0`.\n- Wrote `tests/architecture`: a text scanner for R1, R2 and R5, a tree-level suite whose layer table must equal ARCHITECTURE sections 1.2 and 2.1, five fixture trees behind one `.gdignore` (clean, R2, R1, R5, unlisted folder), and a suite that compares each section 4 block of an existing class with its script. The architecture filter passes: `suites=3 tests=23 failed=0`.\n- `docs/TECHNICAL_PLAN.md` is finished: A-021 marked superseded, new rows A-046 (names the golden-value test) and A-047, the note under TD-018 (KI-033), new entries TD-028, TD-029 and TD-030, and the two corrected summary rows (KI-034).\n- `docs/ARCHITECTURE.md` is finished except section 5: status line, new state word \"built, gate pending\", section 1.1 state column, `scripts/boot` row, intros of 2.2 and 2.3, section 3.3, and section 4 with blocks for all 14 classes plus new sections 4.11 to 4.13.\n\nStill open:\n- ARCHITECTURE section 5 (the three Phase 00 rows and the two Phase 01 rows with task id and evidence path).\n- `docs/KNOWN_ISSUES.md` (KI-032 to KI-034 to resolved), `docs/DEVELOPMENT_STATUS.md` (Phase 01 task log), `docs/TESTING_GUIDE.md`.\n- Import, full test run, `git diff -- docs/TECHNICAL_PLAN.md`, and the sections for sessions 2 and 3 in `COMMANDS.md`.\n\n`changed_files` lists the files I read or wrote this session plus the two data files; the `.gd.uid` companions that the import writes beside scripts are not enumerated. Nothing of this task is committed yet.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit status 0; 14 global classes registered; no ERROR:, SCRIPT ERROR: or Parse Error: line. COMMANDS.md section 1.1"
+            "evidence": "Run once at the start of session 3, before the tests/architecture files existed: exit 0, 27 global classes registered, the three progress blocks ended with DONE, no ERROR, SCRIPT ERROR or Parse Error line. Not re-run after the new files were written."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Exit status 0; TESTS_SUMMARY suites=14 tests=142 failed=0, run_msec=2294. Existing suites only: no suite of this task exists yet. COMMANDS.md section 1.2"
+            "result": "fail",
+            "evidence": "Run once at the start of session 3: exit 1, TESTS_DURATION run_msec=5333, TESTS_SUMMARY suites=32 tests=295 failed=4 (2 tests of tests/data/test_simulation_defaults.gd, 1 of tests/data/test_movement_defaults.gd, 1 hygiene test for four lines over 100 columns). The causes were addressed afterwards; the full run has NOT been repeated, so the hygiene suite has not yet seen the new tests/architecture files."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/core (and tests/movement, tests/data, tests/architecture)",
+            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "result": "pass",
+            "evidence": "Last run of session 3: test_architecture_scan.gd tests=11 failed=0, test_interface_document.gd tests=6 failed=0, test_layer_rules.gd tests=6 failed=0; TESTS_DURATION run_msec=1319; TESTS_SUMMARY suites=3 tests=23 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data",
+            "result": "pass",
+            "evidence": "Run after TD-028 was written: test_movement_defaults.gd tests=7 failed=0, test_simulation_defaults.gd tests=7 failed=0; TESTS_DURATION run_msec=1097; TESTS_SUMMARY suites=2 tests=14 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement",
             "result": "not_run",
-            "evidence": "The suites of the task are not written yet"
+            "evidence": "Not run as a filter in session 3. The eight movement suites (74 tests) passed inside the full run at the start of the session; three lines in test_press_semantics.gd and test_slide.gd were wrapped afterwards and those suites were not re-run."
+          },
+          {
+            "command": "git diff -- docs/TECHNICAL_PLAN.md",
+            "result": "not_run",
+            "evidence": "Step 6 of the handover's next action."
           }
         ],
         "self_check": [
           {
-            "criterion": "Typed implementations of every named class, each with behaviour tests; ARCHITECTURE section 4 matches the code",
-            "status": "fail",
-            "evidence": "The 14 implementations exist and compile. No behaviour test; docs/ARCHITECTURE.md unedited."
+            "criterion": "scripts/core and scripts/movement hold typed implementations of every named class, each with behaviour tests; ARCHITECTURE section 4 matches the code",
+            "status": "unverified",
+            "evidence": "The 14 classes exist and tests/core (65 tests) and tests/movement (74 tests) passed in the full run at the start of session 3. test_interface_document.gd passes, so the 14 section 4 blocks equal the scripts. Unverified because no full run has been made since four test lines were wrapped and the new files were added."
           },
           {
-            "criterion": "tests/data compares each default with a cited table",
-            "status": "fail",
-            "evidence": "Not written."
+            "criterion": "tests/data compares each default of SimulationConfig and MovementConfig with a table that cites its source",
+            "status": "pass",
+            "evidence": "tools/dev/run_tests -- --filter=tests/data: suites=2 tests=14 failed=0; every fragment is found in its cited file, the TD-028 plan-value rows included."
           },
           {
-            "criterion": "Kinematic suites pass at 60 and 120 ticks per second",
-            "status": "fail",
-            "evidence": "Not written; the integrator was never executed."
+            "criterion": "Kinematic lane-change suites pass at 60 and 120 ticks per second with counts derived from SimulationConfig",
+            "status": "pass",
+            "evidence": "tests/movement/test_lane_change.gd tests=10 failed=0 in the full run at the start of session 3; the file was not edited afterwards."
           },
           {
-            "criterion": "Jump and slide criteria (apex, buffer, coyote, slide ticks)",
-            "status": "fail",
-            "evidence": "Not written; behaviour unverified."
+            "criterion": "Jump and slide: apex, jump buffer, coyote time, exact slide ticks",
+            "status": "unverified",
+            "evidence": "test_jump.gd tests=12 failed=0 and test_slide.gd tests=8 failed=0 in the start-of-session run; two lines of test_slide.gd were wrapped afterwards and the suite was not re-run."
           },
           {
-            "criterion": "Speed criteria (monotonic rise, cap under random multipliers, distance in 10 s)",
-            "status": "fail",
-            "evidence": "Not written; behaviour unverified."
+            "criterion": "Speed: monotonic rise to 12 m/s, never above 18 m/s, distance within 0.01 m at both rates",
+            "status": "pass",
+            "evidence": "tests/movement/test_speed.gd tests=9 failed=0 in the start-of-session run; not edited afterwards."
           },
           {
-            "criterion": "Press semantics documented and tested",
-            "status": "fail",
-            "evidence": "Implemented, neither tested nor documented."
+            "criterion": "Press semantics: edge without held acts, one edge one action, opposite lane presses documented and tested",
+            "status": "unverified",
+            "evidence": "test_press_semantics.gd tests=9 failed=0 in the start-of-session run; one line was wrapped afterwards and the suite was not re-run. The rule is documented in TD-028 item 3 and ARCHITECTURE section 4.12."
           },
           {
-            "criterion": "Canonical bytes and hash; 60-second free run pinned per rate",
-            "status": "fail",
-            "evidence": "Implemented; no test, no pinned hash."
+            "criterion": "Canonical bytes and hash; 60-second free run gives the same hash twice and equals a pin per tick rate",
+            "status": "pass",
+            "evidence": "test_motion_state_bytes.gd tests=12 failed=0 and test_free_run.gd tests=5 failed=0 in the start-of-session run, a new process after the pins were written; neither file was edited afterwards."
           },
           {
-            "criterion": "Golden values; assumption row superseding A-021",
-            "status": "fail",
-            "evidence": "Not written."
+            "criterion": "Golden values pinned; a new assumption row supersedes A-021 and names the test",
+            "status": "pass",
+            "evidence": "tests/core/test_random_streams.gd tests=8 failed=0 in the start-of-session run; A-046 is appended to docs/TECHNICAL_PLAN.md, names the test and its four functions, and A-021 carries 'Superseded by A-046'."
           },
           {
-            "criterion": "tests/architecture with negative fixtures",
-            "status": "fail",
-            "evidence": "Not written."
+            "criterion": "tests/architecture fails on an R2 identifier, on a simulation script naming a presentation or tools class, and on a scripts/ folder missing from the layer table; each proven by a negative fixture; passes on the tree",
+            "status": "pass",
+            "evidence": "tools/dev/run_tests -- --filter=tests/architecture: suites=3 tests=23 failed=0. Fixture trees r2_engine_use, r1_other_layers, r5_network and unlisted_folder give the listed findings with file and line; the clean tree and the project give none."
           },
           {
-            "criterion": "KI-032, KI-033, KI-034 repaired and marked resolved",
+            "criterion": "KI-032, KI-033 and KI-034 repaired and marked resolved in docs/KNOWN_ISSUES.md; git diff of TECHNICAL_PLAN shows added text and the two corrected rows only",
             "status": "fail",
-            "evidence": "No document edited."
+            "evidence": "Not finished. KI-033 and KI-034 are repaired in docs/TECHNICAL_PLAN.md; KI-032 is repaired in docs/ARCHITECTURE.md except the rows of section 5; docs/KNOWN_ISSUES.md is not edited yet; the git diff has not been run."
           },
           {
-            "criterion": "Import and tests exit 0, outputs in COMMANDS.md, Phase 01 task log row",
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without error lines, default run under 60 s, both outputs in COMMANDS.md, Phase 01 task log in docs/DEVELOPMENT_STATUS.md",
             "status": "fail",
-            "evidence": "Import and tests exit 0 and are recorded; the Phase 01 task log does not exist yet."
+            "evidence": "Not finished. The last full run (start of session 3) exited 1 with 4 failures in 5.3 s; its causes were addressed but the run was not repeated. COMMANDS.md lacks sessions 2 and 3, and docs/DEVELOPMENT_STATUS.md has no Phase 01 task log yet."
           }
         ],
-        "next_action": "Fresh session: read development/autonomy/handovers/01-sim-core-movement.md and the 14 scripts under scripts/core and scripts/movement only (do not re-read TECHNICAL_PLAN, DEVELOPMENT_STATUS, KNOWN_ISSUES or the pack in full). Continue at step 3 of the handover: write tests/core (first test_sim_hash.gd and test_canonical_bytes.gd), then tests/movement, tests/data and tests/architecture with its .gdignore fixtures; fix any defect the suites find in the session 1 code; pin the free-run hashes per tick rate; edit the five documents as listed in the handover; run tools/dev/import and tools/dev/run_tests and append every command with its output to COMMANDS.md as Session 2.",
-        "commit_message": "feat(movement): add simulation core types and free-movement integrator (suites pending)",
+        "next_action": "Read the block 'SESSION 3 END STATE' of development/autonomy/handovers/01-sim-core-movement.md and start at its step 1: edit section 5 of docs/ARCHITECTURE.md (state paragraph and the last cell of the rows Test harness, Boot scene, Benchmark harness, Core types, Movement and collision, each with task id and evidence path). Then docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, docs/TESTING_GUIDE.md, the mutation proof, tools/dev/import, tools/dev/run_tests, the git diff commands and the COMMANDS.md sections for sessions 2 and 3.",
+        "commit_message": "feat(sim): add core types, free movement and architecture suite",
         "evidence": [
-          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md (section 1: import, test run and git status of session 1, and what is not done)",
-          "development/autonomy/handovers/01-sim-core-movement.md (state, exact next action, settled design)"
+          "development/autonomy/handovers/01-sim-core-movement.md (block 'SESSION 3 END STATE': verified state and the exact next action in eight steps)",
+          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md (holds session 1 only; the sections for sessions 2 and 3 are NOT written yet - step 7 of the handover)",
+          "Session 3 start, tools/dev/run_tests: TESTS_SUMMARY suites=32 tests=295 failed=4, run_msec=5333; all 8 suites of tests/core and all 8 suites of tests/movement reported failed=0 in that run",
+          "tools/dev/run_tests -- --filter=tests/architecture: first run TESTS_SUMMARY suites=2 tests=17 failed=0 (run_msec=1243), last run TESTS_SUMMARY suites=3 tests=23 failed=0 (run_msec=1319)",
+          "tools/dev/run_tests -- --filter=tests/data: TESTS_SUMMARY suites=2 tests=14 failed=0 (run_msec=1097)"
         ],
         "blocker": null,
         "verdict": null,

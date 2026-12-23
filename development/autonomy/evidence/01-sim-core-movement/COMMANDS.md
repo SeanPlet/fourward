@@ -80,3 +80,259 @@ written after the command.)
 No suite under `tests/core`, `tests/movement`, `tests/data` or `tests/architecture`; no pinned hash; no
 document edited (`docs/ARCHITECTURE.md`, `docs/TECHNICAL_PLAN.md`, `docs/KNOWN_ISSUES.md`,
 `docs/DEVELOPMENT_STATUS.md`, `docs/TESTING_GUIDE.md`). No acceptance criterion of the task is met yet.
+
+## Sessions 2 and 3 (2026-12-23): status partial, twice
+
+**No output of these two sessions was stored as a log.** The lines below are quoted from the handover
+(`development/autonomy/handovers/01-sim-core-movement.md`), where each session wrote its results as it went.
+They are a record of what those sessions reported, not a stored output; the runs of session 4 below cover the
+same suites and are complete.
+
+| Session | Command | Reported result |
+|---|---|---|
+| 2 | `tools/dev/run_tests -- --filter=tests/core` | `TESTS_SUMMARY suites=8 tests=65 failed=0`. The vectors of FNV-1a 64, four outputs of splitmix64, the limb products and the golden values of the generator passed with the session 1 code unchanged |
+| 2 | `tools/dev/run_tests -- --filter=tests/movement` (first run with the free run) | `TESTS_SUMMARY suites=8 tests=74 failed=3`, run 3.3 s. The three failures were the two pin checks, whose `PINNED` values were still placeholders, and a script error of the test `test_another_script_gives_another_hash` itself (it read the key `pressed` of an entry that has none). The run printed the hashes: final `561dfafe82fa13c7` and trace `30befea423589cf7` at 60 ticks per second, final `10d5c091e793cfee` and trace `08678627d3b3a8c5` at 120. No integrator code was changed for them |
+| 2 | Code change after the first core run | Every `int` field of `RaceEvent`, `MatchRequest` and `MotionState` is written with `write_s64` (before: `write_s32` for slots, places, lanes and counters); `MotionState.BYTE_SIZE` became 122 |
+| 3 | `tools/dev/import` | Exit 0, 27 classes registered |
+| 3 | `tools/dev/run_tests` (start of the session, pins in place) | Exit 1, `TESTS_SUMMARY suites=32 tests=295 failed=4`, run 5.3 s. `tests/core` (65 tests) and `tests/movement` (74 tests, the pins included) passed in this fresh process. The four failures: two tests of `tests/data/test_simulation_defaults.gd` (the helper used `"".contains("")`, which is false in the engine), one test of `tests/data/test_movement_defaults.gd` (it cited rows of TD-028 that were not written yet), and the hygiene suite (four lines over 100 columns in three test files). All four were repaired in session 3 |
+| 3 | `tools/dev/run_tests -- --filter=tests/architecture` | First `TESTS_SUMMARY suites=2 tests=17 failed=0` (1.2 s), with the third suite `TESTS_SUMMARY suites=3 tests=23 failed=0` (1.3 s) |
+| 3 | `tools/dev/run_tests -- --filter=tests/data` | `TESTS_SUMMARY suites=2 tests=14 failed=0` (1.1 s) |
+
+## Session 4 (2026-12-23, HEAD `b71c817`)
+
+Every output below was printed in session 4. Suite lines with `failed=0` are left out where the text says so.
+
+### 4.1 Start: `tools/dev/import`, then `tools/dev/run_tests`
+
+Import: exit status 0; the three progress blocks ended with `[ DONE ]`; no `ERROR:`, `SCRIPT ERROR:` or
+`Parse Error:` line. Tests: **exit status 1**. All 35 suite lines had `failed=0` except the hygiene suite:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/architecture/test_architecture_scan.gd:51 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- findings (the first 30 are listed): expected <0> (int) but got <1> (int)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=5465 since_engine_start_msec=5647
+TESTS_INFO passed=317 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=35 tests=318 failed=1
+```
+
+Repair: line 51 of that test file was wrapped (no change of what it tests).
+
+### 4.2 Changes of session 4 to the code
+
+After a review of the fourteen scripts against the acceptance criteria (no defect of the tick order, the
+windows or the hash was found):
+
+1. `MovementIntegrator._move_forward`: a speed multiplier that is negative or not a number counts as zero,
+   by an explicit comparison. New test `test_a_multiplier_that_is_not_a_number_counts_as_zero` in
+   `tests/movement/test_speed.gd`. The pinned hashes of the free run did not change.
+2. `CanonicalReader`: new `static func is_canonical_text(bytes) -> bool`; `read_string` fails on bytes that
+   are not the one byte form of a text (well-formed UTF-8, no NUL byte, no byte order mark at the start).
+   Two new tests in `tests/core/test_canonical_bytes.gd` with 22 malformed and 20 well-formed sequences.
+
+### 4.3 `tools/dev/run_tests -- --filter=tests/core` (after change 2, first form)
+
+Exit status 0.
+
+```
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=1169 since_engine_start_msec=1349
+TESTS_INFO passed=67 skipped=0 engine_warnings=0 filter=tests/core
+TESTS_SUMMARY suites=8 tests=67 failed=0
+```
+
+### 4.4 Three checks that the suites bite (each change was reverted)
+
+**(a) `read_string` with the text check switched off**
+(`tools/dev/run_tests -- --filter=tests/core/test_canonical_bytes`). Exit status 0,
+`TESTS_SUMMARY suites=1 tests=12 failed=0`: the second guard of `read_string` (the text must write back to the
+same bytes) still failed every malformed text. But the engine's decoder printed **44 lines** before the suite
+line, for the 19 malformed sequences (nothing for the two NUL cases and the byte order mark). The first five
+and the last two, as printed:
+
+```
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (80)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Missing c3 UTF-8 continuation byte
+Unicode parsing error: Byte 28 is not a correct continuation byte after c3
+Unicode parsing error: Overlong encoding (c0 af)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (af)
+...
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (ff)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (ff)
+```
+
+The harness did not count these lines as engine errors (`engine_warnings=0`, no failure). Consequence: the
+check became the public function `is_canonical_text` with assertions of its own, so that a test fails without
+it. With the check in place the same command prints no such line and `TESTS_SUMMARY suites=1 tests=12 failed=0`.
+
+**(b) `is_canonical_text` accepting lead bytes from `0xC0` instead of `0xC2`** (same command). Exit status 1:
+
+```
+Unicode parsing error: Overlong encoding (c0 af)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (af)
+Unicode parsing error: Overlong encoding (c1 bf)
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid UTF-8 leading byte (bf)
+TEST_FAIL res://tests/core/test_canonical_bytes.gd::test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error -- the long form of U+002F in two bytes is not the byte form of a text
+TEST_FAIL_MORE res://tests/core/test_canonical_bytes.gd::test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error -- the long form of U+007F in two bytes is not the byte form of a text
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=1 skipped=0
+TESTS_SUMMARY suites=1 tests=12 failed=1
+```
+
+**(c) Integrator: jump press kept for `jump_buffer_ticks + 2` instead of `+ 1`**
+(`tools/dev/run_tests -- --filter=tests/movement`). Exit status 1, `TESTS_SUMMARY suites=8 tests=75 failed=5`.
+The failure lines (texts of two long lists shortened at "..."):
+
+```
+TEST_FAIL res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned trace hash, at 60 ticks per second: expected <30befea423589cf7> (String) but got <750e087a9ff71b75> (String)
+TEST_FAIL res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned trace hash, at 120 ticks per second: expected <08678627d3b3a8c5> (String) but got <297b5fd781adf522> (String)
+TEST_FAIL res://tests/movement/test_jump.gd::test_a_press_earlier_than_the_buffer_does_not_jump -- and stays down, press 7 ticks before the landing, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_earlier_than_the_buffer_does_not_jump -- mode after, press 7 ticks before the landing, at 60 ticks per second: expected <0> (int) but got <1> (int)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_earlier_than_the_buffer_does_not_jump -- and stays down, press 13 ticks before the landing, at 120 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_earlier_than_the_buffer_does_not_jump -- mode after, press 13 ticks before the landing, at 120 ticks per second: expected <0> (int) but got <1> (int)
+TEST_FAIL res://tests/movement/test_press_semantics.gd::test_each_motion_state_accepts_its_actions -- press kept, mode 1, at 60 ticks per second: expected <6> (int) but got <7> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_each_motion_state_accepts_its_actions -- press kept, mode 1, at 120 ticks per second: expected <12> (int) but got <13> (int)
+TEST_FAIL res://tests/movement/test_press_semantics.gd::test_a_kept_press_expires_after_its_buffer -- ticks of the two kept presses, at 60 ticks per second: expected <[]> (PackedStringArray) but got <["tick 0 jump press 7", "tick 1 jump press 6", ...> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_a_kept_press_expires_after_its_buffer -- ticks of the two kept presses, at 120 ticks per second: expected <[]> (PackedStringArray) but got <["tick 0 jump press 13", "tick 1 jump press 12", ...> (PackedStringArray)
+```
+
+After the revert, the same command: exit status 0.
+
+```
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TESTS_DURATION run_msec=3614 since_engine_start_msec=3801
+TESTS_INFO passed=75 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=8 tests=75 failed=0
+```
+
+### 4.5 Final verification: `tools/dev/import`, then `tools/dev/run_tests`
+
+Run after the last edit of a script and of the documents that a suite reads. Import: exit status 0; first line
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`; the progress blocks ended with
+`[ DONE ]`; no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` line. Tests: **exit status 0**, complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=5632 since_engine_start_msec=5818
+TESTS_INFO passed=321 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=35 tests=321 failed=0
+```
+
+The default run takes 5.6 s, under the limit of 60 s. An earlier full run of the session, before the last
+document edits, printed the same summary with `run_msec=5528`.
+
+### 4.6 `git status --short`
+
+Run before `docs/DEVELOPMENT_STATUS.md` was edited; that file is modified as well now.
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/ARCHITECTURE.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TECHNICAL_PLAN.md
+ M docs/TESTING_GUIDE.md
+?? development/autonomy/evidence/01-sim-core-movement/
+?? development/autonomy/handovers/01-sim-core-movement.md
+?? resources/movement/
+?? scripts/core/
+?? scripts/movement/
+?? tests/architecture/
+?? tests/core/
+?? tests/data/
+?? tests/movement/
+```
+
+The first three files are ledgers of the supervisor. Everything else lies in the write scope of the task.
+
+### 4.7 `git diff --numstat` of the documents (added, removed)
+
+Run at the same moment as 4.6. Small later edits (one sentence in the row A-047, two rows in section 4.10 of
+the architecture, the head note of the known issues) are not in these counts.
+
+```
+567	63	docs/ARCHITECTURE.md
+17	9	docs/KNOWN_ISSUES.md
+208	3	docs/TECHNICAL_PLAN.md
+102	3	docs/TESTING_GUIDE.md
+```
+
+### 4.8 `git diff -- docs/TECHNICAL_PLAN.md`: the three removed lines
+
+The command was run at the start of session 4 and its whole output was read: every hunk only adds lines, except
+three hunks that replace one line each. Those three, with the start of each line as printed (the rows are long;
+"..." marks text that is equal in both lines):
+
+```
+-| A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (... for seed 20261219) |
++| A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (... for seed 20261219). **Superseded by A-046** |
+
+-| Project preservation | The ten original settings, the decided additions (TD-010, TD-012) and the hashes of the original files | ...
++| Project preservation | The ten original settings, the decided additions (TD-010, TD-012, TD-021) and the hashes of the original files | ...
+
+-| Export templates and a way to start an exported build | Reported installed and usable through `tools/dev/export` and `tools/dev/run_build` by D-022; not yet exercised by a worker (A-012) | ... | D-022; KI-001, KI-002 |
++| Export templates and a way to start an exported build | Installed (D-022). Since 2026-12-23 one export with the engine export command and 36 starts of the exported build through `tools/dev/run_build` are on record (A-042, which supersedes A-012); the wrapper `tools/dev/export` has not yet been run by a worker (KI-030) | ... | D-022; A-042; TD-027; KI-001 and KI-002 (resolved); KI-026, KI-030 |
+```
+
+The added hunks: the rows A-046 and A-047; the note under the heading of TD-018; the entries TD-028, TD-029 and
+TD-030 in front of section 3. No line of an existing decision entry was changed or removed. The edits of
+session 4 after that reading only added text inside A-047, TD-028 item 8 and TD-029 item 1, which are entries
+of this task; the count of removed lines in 4.7 is still 3.
+
+## Not verified by this task
+
+- Nothing is drawn or played: feel and responsiveness need later tasks of Phase 01.
+- The cost of a step, of the canonical bytes and of the hash was not measured.
+- Another machine, another engine version and an exported build have not run these suites.
+- The outputs of sessions 2 and 3 are quoted from the handover, as said above.
+- No independent review has taken place.

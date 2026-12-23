@@ -36,7 +36,8 @@ func get_params() -> MovementParams:
 
 
 ## Advances `state` by exactly one tick. `speed_multiplier` is the strongest active speed
-## multiplier (01): 1.0 is the base speed; the effective speed never exceeds the speed cap.
+## multiplier (01): 1.0 is the base speed; the effective speed never exceeds the speed cap, and
+## a multiplier that is negative or not a number counts as zero.
 ## `LANE_LEFT` together with `LANE_RIGHT` in one tick cancel. `JUMP` and `JUMP_CONTEXT` are one
 ## jump request. `input.held` is not read by the movement of Phase 01.
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
@@ -163,7 +164,10 @@ func _leave_ground(state: MotionState) -> int:
 
 ## Eased approach to the target speed, without overshoot, and a hard cap on the result.
 func _move_forward(state: MotionState, speed_multiplier: float) -> void:
-	var target: float = minf(_params.base_speed * maxf(speed_multiplier, 0.0), _params.speed_cap)
+	# A multiplier that is negative or not a number counts as zero: the comparison is false for
+	# both, so neither can reach the position of the racer.
+	var multiplier: float = speed_multiplier if speed_multiplier > 0.0 else 0.0
+	var target: float = minf(_params.base_speed * multiplier, _params.speed_cap)
 	var old_speed: float = clampf(state.forward_speed, 0.0, _params.speed_cap)
 	var gap: float = target - old_speed
 	var change: float = maxf(absf(gap) * _params.ease_fraction, _params.min_speed_step)

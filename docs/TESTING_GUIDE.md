@@ -6,6 +6,11 @@ Every command in section 1 was run by that task; the outputs are in
 `development/autonomy/evidence/00-executable-baseline/` (`COMMANDS.md` and the log files), called **EB** below.
 Decisions behind this guide: `docs/TECHNICAL_PLAN.md` TD-012, TD-013, TD-014 and TD-021 to TD-024._
 
+_Updated by task `01-sim-core-movement` on 2026-12-23 (Phase 01): the list of areas in section 3, the note
+under the table of section 1, and the new section 9 on the suites of the simulation layer (decisions TD-028 to
+TD-030). Sections 1, 2 and 4 to 8 keep the record of 2026-12-22. The outputs of that task are in
+`development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -27,6 +32,11 @@ All commands run from the repository root, through the wrappers in `tools/dev/`.
 | Boot smoke check, rendered, main scene from the project setting | `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120` | Exit 0, `BOOT_OK ... root=1920x1080` (EB `boot_rendered.log`) |
 | Rendered boot run with a capture | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png` | Exit 0, `BOOT_OK ... capture_size=1920x1080`; the image shows the placeholder (EB `boot_rendered.log`, `boot_1080p.png`) |
 | A wrong boot argument | `tools/dev/godot --headless -- --bogus` | Exit 1, `BOOT_FAILED unknown argument: --bogus` |
+
+The last column is the record of the day the harness was written. On 2026-12-23, after task
+`01-sim-core-movement`, the default run prints `TESTS_SUMMARY suites=35 tests=321 failed=0` and takes about six
+seconds (`TESTS_DURATION run_msec=5528`); a folder is selected with a filter such as
+`tools/dev/run_tests -- --filter=tests/movement` (8 suites, 75 tests, under four seconds).
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -91,9 +101,10 @@ a non-zero exit code on failure.
 
 ## 3. How to add a suite
 
-1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: today `boot`, `harness`,
-   `hygiene` and `project`; later one folder per code folder under test (`core`, `movement`, `benchmark`, ...,
-   `docs/ARCHITECTURE.md` section 1.3). Discovery finds exactly the files `test_*.gd` one folder level below
+1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: on 2026-12-23
+   `architecture`, `benchmark`, `boot`, `core`, `data`, `harness`, `hygiene`, `movement` and `project`; later
+   one more folder per code folder under test (`docs/ARCHITECTURE.md` section 1.3). Section 9 describes the
+   four areas of the simulation layer. Discovery finds exactly the files `test_*.gd` one folder level below
    `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file. Nothing has to be
    registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
 2. The first line is `extends "res://tests/harness/suite.gd"`: the base class is bound by path, not by
@@ -304,3 +315,91 @@ Layout, look, motion and frame time need a rendered run: `tools/dev/capture` (it
 real window) or `tools/dev/godot` without `--headless`. Both need an unlocked desktop. If a rendered run cannot
 open a window, record the output and report a hardware blocker; a headless result is never a substitute. A
 capture is evidence only after someone has opened the image and described what it shows.
+
+## 9. Suites of the simulation layer (from Phase 01)
+
+_Added by task `01-sim-core-movement` on 2026-12-23. Decisions: `docs/TECHNICAL_PLAN.md` TD-028 (free
+movement), TD-029 (canonical bytes, hash, random streams) and TD-030 (architecture suite). The counts are those
+of the run of that day._
+
+### 9.1 The four areas
+
+| Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
+|---|---|---|---|
+| `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
+| `tests/movement` | 8, 75 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate; `gap_ground.gd`: a stub ground with one gap, for coyote time |
+| `tests/data` | 2, 14 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source | `default_table.gd`: the checks on such a table |
+| `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
+
+### 9.2 Rules for a simulation suite
+
+1. **Step the code directly.** A simulation class is a plain object: build it, call its step in a loop, compare
+   state. No node, no scene, no frame, no clock (rule 3 of section 5; layer rules R1 and R2).
+2. **Every tick rate, and no tick count in a suite.** A kinematic test loops over `Fixture.RATES` (60 and 120
+   ticks per second) and takes every count from the tunables: `fx.ticks(fx.config.lane_change_seconds)`, never
+   a literal 10 (`docs/plans/PHASE_01.md` section 3 item 2). A tick that depends on the course, such as the
+   tick in which a racer runs over an edge, is found by running, not written down.
+3. **Tolerances are named constants** with a comment that says whether the number is an acceptance tolerance
+   of a task or a numerical one.
+4. **A suite that must know every field checks that it does.** The suites of state and message types compare
+   their table of fields with `script_fields.gd`, and the data suites compare their rows with the exported
+   properties. A new field or tunable without its row fails.
+5. **Seeded randomness only**, as everywhere (rule 1 of section 5). A test may make its own
+   `RandomNumberGenerator` with an explicit `seed`; simulation code may not (it uses `RandomStreams`).
+6. **Show once that a new suite bites.** Change the rule under test by one step (the jump buffer by one tick, a
+   boundary byte of the text check), see the suite fail, put the code back, and record both runs in the
+   evidence of the task. Task `01-sim-core-movement` did so for the jump buffer and for the text check of
+   `CanonicalReader`.
+
+### 9.3 Pinned values, and when one may change
+
+A pinned value is a literal that a suite compares with what the code computes. A pin that fails is a finding:
+it is never changed just to make a run pass.
+
+| Pinned | Where | It may change |
+|---|---|---|
+| The published test vectors of FNV-1a 64 and the first outputs of splitmix64 | `tests/core/test_sim_hash.gd` | Never. If one fails, the implementation is wrong |
+| Three hashes of `SimHash.hash_bytes`; the derived seeds and first draws of `RandomStreams` | `tests/core/test_sim_hash.gd`, `tests/core/test_random_streams.gd` | Only with a new `TD` entry that changes the hash or the derivation (TD-029) |
+| The golden values of the engine's generator for seed 20261219 | `tests/core/test_random_streams.gd` | Only with a new assumption entry that supersedes A-046: a failure means that the engine's generator changed |
+| The bits of `InputFrame`, the values of the enums, the byte layouts of `RaceEvent`, `MatchRequest` and `MotionState` | The suites of `tests/core`; `tests/movement/test_motion_state_bytes.gd` | Values and fields are appended, never renumbered or reordered (TD-029 item 2); the task that appends extends the pin |
+| The two hashes of the scripted free run, for each tick rate | `PINNED` in `tests/movement/test_free_run.gd` | When a task changes the movement rules, a tunable of `resources/movement`, the byte layout of `MotionState` or the script of the run **on purpose** |
+
+**Re-pinning the free run.** (1) Every other suite of `tests/movement` passes, so the change does what was
+intended. (2) `tools/dev/run_tests -- --filter=tests/movement/test_free_run` fails and prints, for each rate,
+`expected <old> (String) but got <new> (String)`. (3) A second run prints the same new values: they must not
+differ between two processes. (4) The new values go into `PINNED`, the run is green, and the evidence of the
+task records the old values, the new values and the reason. If a tunable changed, the table of
+`tests/data/test_movement_defaults.gd` and the `TD` entry of the tunable change in the same task.
+
+### 9.4 The data suites
+
+`tests/data/test_movement_defaults.gd` and `tests/data/test_simulation_defaults.gd` each hold one table. A row
+has the keys `property`, `value`, `file`, `clause`, `fragment` and `group`. The suite fails if the script default
+or the value in the `.tres` file differs from `value` in type or value, if an exported property has no row, if
+the data file does not write a value explicitly, if a property stands in another export group than its row
+says, or if `fragment` does not stand word for word in `file` (runs of white space count as one space). A
+citation can therefore not go stale unnoticed: a pack value cites the design pack, a plan value cites its `TD`
+entry. To add a tunable: add the export, the line in the data file, the row, and the cited text in the same
+task.
+
+### 9.5 The architecture suite
+
+- **Layer table.** `LAYERS` in `tests/architecture/test_layer_rules.gd` gives every folder under `scripts/` its
+  layer. It must equal the table of `docs/ARCHITECTURE.md` section 1.2 and the folder lists of its section 2.1,
+  and every folder that exists under `scripts/` must be in it. A new folder needs all three entries in one task.
+- **What the scans find** is listed in `docs/ARCHITECTURE.md` section 3.3 and decided in TD-030. The engine
+  classes that simulation code may name are the allow-list `SIMULATION_ENGINE_CLASSES` in
+  `tests/architecture/architecture_scan.gd`; a task that needs another one adds it there and records the reason
+  in section 3.3 of the architecture.
+- **Fixtures.** Each check is tried on a small tree, `tests/architecture/fixtures/<case>/scripts/<folder>/`,
+  and `test_architecture_scan.gd` lists the expected findings with file and line. One `.gdignore` file in
+  `fixtures/` keeps the engine and the hygiene suite away from them: a fixture is read as text and never
+  compiled, so it may hold what no script of the project may. A new check gets a fixture that it must find and
+  stays silent on the tree `clean`.
+- **Interfaces.** `test_interface_document.gd` compares each `gdscript` block of `docs/ARCHITECTURE.md`
+  section 4 whose class exists with the script of that class: every declaration of the block must be in the
+  script, and every public declaration of the script and its constructor must be in the block, as the same
+  text (line breaks inside a declaration and comments are not compared). A task that adds a public function
+  to such a class copies its signature into the block. A task that implements a class that section 4 only
+  proposes replaces the block, marks it "Implemented by task ..." and adds the class to `IMPLEMENTED` in the
+  suite.

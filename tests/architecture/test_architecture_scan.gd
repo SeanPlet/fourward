@@ -48,7 +48,8 @@ func test_an_unclosed_string_ends_with_its_line() -> void:
 
 
 func test_identifiers_are_whole_words_with_their_line() -> void:
-	var code: String = "var frame: InputFrame = source.randi()\nx = 0x1F + input_count\n\ty .\n\t\tz"
+	var code: String = ("var frame: InputFrame = source.randi()\n"
+			+ "x = 0x1F + input_count\n\ty .\n\t\tz")
 	var names: PackedStringArray = PackedStringArray()
 	var lines: PackedInt32Array = PackedInt32Array()
 	var after_dot: PackedStringArray = PackedStringArray()

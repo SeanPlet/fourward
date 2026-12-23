@@ -205,6 +205,36 @@ func test_a_negative_multiplier_stops_the_racer_and_never_moves_it_back() -> voi
 		check_eq(fx.state.s, rest_s, "a racer at rest stays where it is, %s" % fx.label())
 
 
+func test_a_multiplier_that_is_not_a_number_counts_as_zero() -> void:
+	# A defect of a caller must not reach the position of the racer: NAN is treated like a
+	# negative value, and an infinite multiplier like any other value above the cap.
+	for rate: int in Fixture.RATES:
+		var broken: Fixture = Fixture.new(rate)
+		var stopping: Fixture = Fixture.new(rate)
+		broken.multiplier = NAN
+		stopping.multiplier = 0.0
+		var differences: int = 0
+		for index: int in broken.ticks(6.0):
+			broken.step()
+			stopping.step()
+			if broken.state.to_bytes() != stopping.state.to_bytes():
+				differences += 1
+		check_eq(differences, 0, "ticks in which NAN differs from 0.0, %s" % broken.label())
+		check_eq(broken.state.forward_speed, 0.0, "speed at the end, %s" % broken.label())
+		check(is_finite(broken.state.s), "the position stays a number, %s" % broken.label())
+		var endless: Fixture = Fixture.new(rate)
+		endless.multiplier = INF
+		endless.run(endless.ticks(4.0))
+		check_eq(endless.state.forward_speed, endless.config.speed_cap_mps,
+				"an infinite multiplier gives the speed cap, %s" % endless.label())
+		check(is_finite(endless.state.s), "and a position that is a number, %s" % endless.label())
+		var negative: Fixture = Fixture.new(rate)
+		negative.multiplier = -INF
+		negative.run(negative.ticks(6.0))
+		check_eq(negative.state.forward_speed, 0.0,
+				"minus infinity stops the racer, %s" % negative.label())
+
+
 func test_jump_slide_and_lane_change_do_not_change_the_forward_motion() -> void:
 	for rate: int in Fixture.RATES:
 		var acting: Fixture = Fixture.new(rate)

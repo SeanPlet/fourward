@@ -1,7 +1,62 @@
 # Handover: PLAN-01 (Plan phase 01: Runner fundamentals)
 
-_Session 1 ended on 2026-12-23 at the supervisor's 78 % context message with status **partial**.
-Repository HEAD `a731e76` on `dev/fourward-autonomy`._
+_Session 2 ended on 2026-12-23 at the supervisor's 78 % context message with status **partial** (session 1
+ended the same way). Repository HEAD `a731e76` on `dev/fourward-autonomy`._
+
+## START HERE (session 3). This section supersedes "State" and "Next action" further down
+
+**On disk and verified:**
+
+- `docs/plans/PHASE_01.md`: complete as written in session 1, but **not yet aligned** with six decisions of
+  session 2 (the edits are listed in step 2).
+- `development/autonomy/evidence/PLAN-01/proposed_tasks.json`: the 12 task objects, final.
+- `development/autonomy/evidence/PLAN-01/check_proposed_tasks.gd`: applies the rules of `apply_plan`. Run in
+  session 2: exit code 0, 12 `TASK` lines, `PLAN_CHECK_OK tasks=12 max=12 protected_globs=26 fable_globs=7`
+  (complete output in `development/autonomy/evidence/PLAN-01/COMMANDS.md` section 1).
+- **Not run in any session:** `tools/dev/import`, `tools/dev/run_tests`.
+- **No `proposed_tasks` have been returned to the supervisor yet.**
+
+**Keep the context small. Read only this section, then `proposed_tasks.json` in full (it must be copied into
+the structured output). Do not read the pack, other documents or the notes further down: sessions 1 and 2
+both ran out of context by reading.**
+
+1. Read `development/autonomy/evidence/PLAN-01/proposed_tasks.json` (it is long; nothing else is needed).
+2. Edit `docs/plans/PHASE_01.md` with `Edit` (find each place with `Grep`; do not read the whole file):
+   a. Section 2, last table row ("Stale state statements in five documents ..."): the owner cell `12` becomes
+      `1 (KI-032 to KI-034), 10 (KI-037), 11 (KI-036), 12 (KI-035, `docs/GAME_DESIGN.md`)`.
+   b. Section 4.3: after the `V6` bullet add: `- **V7.** Every point of the track surface from 10 m to 80 m
+      ahead of the racer, across all five lanes, projects inside the viewport, and each hazard of the greybox
+      course is inside the frame while it is between 27 m and 2 m ahead of the racer (1.5 s at 18 m/s; MASTER
+      6: "enough look-ahead to read obstacles").` Change "V1 to V6" to "V1 to V7" wherever it occurs
+      (sections 5 and 7).
+   c. Section 4.2, bullet L3: append "Where an injection cannot be spread over the frame phase, the full
+      frame interval of the condition is added to every sample as a labelled allowance, and the verdict is
+      taken on that value."
+   d. Section 4.4: in the bullet "Debug tools" add "The latency instrument of task 8 is not a debug tool: it
+      is an instrument of the tools layer beside the benchmark harness, because it must run in an exported
+      release build, where the debug module is not loaded (TD-014)." Add a bullet "**Fixed places.** The
+      script of the race screen lives in `scripts/app`; recorded input scripts are data beside the course
+      under `resources/maps/`; the ten-finish command is `tools/dev/godot --headless -s
+      res://tests/race/finish_runs.gd -- --out=<file>`."
+   e. Section 5 table: row 1 deliverable gains "; repair of KI-032 to KI-034"; in row 4 "read-only debug
+      overlay" becomes "debug module with a read-only collision display"; row 8 starts "Latency instrument in
+      the tools layer" and gains "; debug read-out of state and frame statistics"; row 9 prerequisites
+      `5, 6, 7` become `5, 6, 7, 8`; row 12 deliverable becomes "Gate-ready status document, consolidated
+      known issues, `README.md`, `docs/GAME_DESIGN.md`, roadmap state columns (KI-035)". The sentence before
+      the table that mentions the hand-off of KI-032 to KI-037 to task 12, if any, is aligned with (a).
+   f. Section 6: add under the graph "Task 9 also needs task 8: the tick rate and the hand-over in an exported
+      build are settled before the corridor is built." (or draw the edge).
+3. Run `tools/dev/import`, then `tools/dev/run_tests` (each as its own call); append both outputs (at least
+   the last lines with the exit code and `TESTS_SUMMARY`) to
+   `development/autonomy/evidence/PLAN-01/COMMANDS.md` as sections 2 and 3. Run the check script again only
+   if `proposed_tasks.json` was changed.
+4. Return the structured output: status complete; `proposed_tasks` = the twelve objects of
+   `proposed_tasks.json` copied unchanged (fields `id_suffix`, `title`, `description`, `class`, `major`,
+   `visual`, `prereqs`, `scope`, `spec_refs`, `acceptance`, `evidence`); changed files = the plan document,
+   this handover and the three files of the evidence folder; commit message
+   `docs(plan): plan phase 01 runner fundamentals`.
+
+Everything below is the history of sessions 1 and 2 and the reasons behind the task texts.
 
 ## Goal
 
@@ -23,20 +78,84 @@ Write `docs/plans/PHASE_01.md` and return `proposed_tasks` (12 tasks, dependency
 - Re-read (cheap, needed for self-contained task texts): pack 01, 05, 08, 09, MASTER; ARCH sections 1 to 5;
   `KNOWN_ISSUES.md` rows KI-032 to KI-041; `supervisor.py` `apply_plan` (rules below confirmed; evidence paths
   are repo-relative and checked with `os.path.exists` unless they contain `*`).
-- In progress: writing `development/autonomy/evidence/PLAN-01/proposed_tasks.json` (steps 3 to 5 below).
+- Also read for exact facts: TD-002, TD-004, TD-005, TD-009, TD-010, TD-014, TD-017, TD-019 to TD-021,
+  TD-024 to TD-027; `RENDERER_DECISION.md` section 12; `PERFORMANCE_BUDGETS.md` sections 4 to 7;
+  `BENCHMARKING.md` sections 2, 7, 12; `ART_ASSET_PLAN.md` sections 1.2 to 1.6, 3, 13; `VISUAL_REFERENCE_MAP.md`
+  sections 3.3, 3.4, 4; D-022, D-025, D-027; 03 "Progress and finish"; 04 (race end, 110 s hard limit).
+- **Checkpoint (supervisor message):** all twelve task texts are drafted in the session, **nothing of them is on
+  disk yet**. No file besides this handover has been written in session 2. Import and tests not run yet.
+
+### Decisions of session 2 that change the session 1 notes (apply them when writing the tasks)
+
+1. **Known issues:** KI-032, KI-033, KI-034 go to task 1 (first Phase 01 task that edits `ARCHITECTURE.md` and
+   `TECHNICAL_PLAN.md`, as the entries themselves say); KI-037 to task 10; KI-036 to task 11; KI-035 and the new
+   `docs/GAME_DESIGN.md` to task 12. Task 12 (class S) therefore has only `docs/DEVELOPMENT_STATUS.md`,
+   `docs/KNOWN_ISSUES.md`, `README.md`, `docs/GAME_DESIGN.md`, `docs/DEVELOPMENT_ROADMAP.md`,
+   `docs/TESTING_GUIDE.md` in scope; an error it finds elsewhere becomes a KI entry.
+2. **Latency instrument (task 8)** is a tools-layer instrument beside the benchmark harness
+   (`scripts/benchmark`, `scenes/benchmark`), registered as a `--run` target, **not** part of the debug module:
+   TD-014 loads the debug module only when `OS.is_debug_build()` is true, and L3 is measured on a release build.
+   Frame-phase coverage: injection from a thread if an experiment allows it, otherwise a full frame interval is
+   added to every sample as a labelled allowance and the verdict uses the larger value.
+3. **Debug tools split:** collision display in task 4; state read-out with effective ticks and frame
+   statistics in task 8.
+4. **Prerequisite added:** task 9 also needs task 8 (tick rate decided, first export and the hand-over in an
+   exported build verified before the corridor is built).
+5. **`export_presets.cfg` is in the scope of tasks 8 to 11** (an export may rewrite it; a dirty file outside
+   the scope is a `scope-violation` failure) with the acceptance point that its diff is empty at the end.
+   `builds/**` stays in those scopes (for `builds/.gdignore`).
+6. **Task 8 test scope** covers every test area (`tests/data`, `camera`, `racers`, `ui`, `environment`,
+   `benchmark`, `boot`, `architecture` as well), because a changed default tick rate can touch any of them;
+   it re-runs both ten-finish commands if the default changes.
+7. **New criterion V7 (look-ahead, MASTER 6)** for task 5: track surface 10 to 80 m ahead across five lanes
+   inside the viewport; every hazard in frame from 27 m to 2 m ahead (1.5 s at 18 m/s). Add it to plan
+   section 4.3.
+8. **Fixed places:** the script of the race screen lives in `scripts/app` (`scripts/race` is a simulation
+   folder); recorded input scripts are data beside the course under `resources/maps/`; the ten-finish command
+   is `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<jsonl>`.
+9. **`spec_refs`** are printed as "Required reading" (`prompts.py`), so each task lists
+   `docs/plans/PHASE_01.md` and the pack documents it needs; other documents are named in the description.
+10. **Evidence paths:** literal files only where they exist in every outcome (`COMMANDS.md`, logs); index files
+    of benchmark folders as `bench*/INDEX.md` (a `*` is not checked for existence).
+
+11. **Scopes widened where a later task must be able to repair what it integrates** (a dirty file outside the
+    scope fails the task): task 4 also has `scripts/core`, `movement`, `race`, `camera`, `benchmark` with their
+    tests, `scenes/obstacles`, `scenes/track_segments`, `resources/maps`, `tests/hygiene`, `tests/capture`;
+    tasks 5 to 7 have `scripts/capture`, `scenes/capture`, `tests/capture`, `tests/architecture`; task 7 has
+    `docs/VISUAL_REFERENCE_MAP.md` (the ultrawide note of its section 4.1 only); task 9 has `scripts/racers`,
+    `scenes/characters`, `scripts/app`, `scripts/boot`, `scenes/obstacles`, `resources/maps`,
+    `resources/obstacles`, `assets/effects`; task 11 has the environment folders so that a regression can be
+    fixed. Every F task has the five shared documents.
+12. **Rendered ten-finish run (task 4)** lasts about nine minutes at real time (ten races of about 54 s): the
+    task text tells the worker to give the command enough time or to run it in the background and never to
+    change the time scale.
+
+_Context checkpoint at 65 % (supervisor message, session 2). No more reading is needed._
+
+**State after the checkpoint:** `development/autonomy/evidence/PLAN-01/proposed_tasks.json` **is written** (12
+tasks, all fields, with the twelve decisions above applied). **Step 2 below is done.** Still open: steps 3 to 6
+(validator script and its run, the plan-document edits, import and tests with `COMMANDS.md`, the structured
+output with the twelve objects of that file copied unchanged).
 
 ## Next action (exact, for a fresh session)
 
-1. Read `docs/plans/PHASE_01.md` (sections 3, 4 and 5 are the source) and this handover. Do **not** re-read the
-   pack or the Phase 00 documents in full; the plan document already holds the decisions.
-2. One look-up: `docs/KNOWN_ISSUES.md` rows KI-032 to KI-037, to name the documents task 12 must repair
-   (KI-036 is in `docs/PERFORMANCE_REPORT.md` and goes to task 11, which edits that file anyway).
-3. Write `development/autonomy/evidence/PLAN-01/proposed_tasks.json`: the 12 tasks with the fields
+1. Read `docs/plans/PHASE_01.md` and this handover. Do **not** re-read the pack or the Phase 00 documents in
+   full; the facts are in the plan document and in the notes here.
+2. Write `development/autonomy/evidence/PLAN-01/proposed_tasks.json`: the 12 tasks with the fields
    `id_suffix`, `title`, `description`, `class`, `major`, `visual`, `prereqs`, `scope`, `spec_refs`,
-   `acceptance`, `evidence`, from the notes below.
-4. Run `tools/dev/import`, then `tools/dev/run_tests`; write both outputs to
+   `acceptance`, `evidence`, from the table below as changed by the ten decisions above.
+3. Write `development/autonomy/evidence/PLAN-01/check_proposed_tasks.gd` (a `SceneTree` script that parses the
+   file and applies the rules of `apply_plan`: 1 to 12 tasks, unique ids of at most 40 characters, valid class,
+   non-empty scope and acceptance, no scope under `development/autonomy`, `tools/` or a protected glob, F class
+   for the Fable scopes of `config.json`, known prereqs, no `10_FUTURE_BACKLOG` reference, evidence under
+   `development/autonomy/evidence/01-<suffix>/`) and run it with
+   `tools/dev/godot --headless -s res://development/autonomy/evidence/PLAN-01/check_proposed_tasks.gd`.
+4. Edit `docs/plans/PHASE_01.md` to match: hand-off row of KI-032 to KI-037 (section 2), V7 (section 4.3 and the
+   G3 row of section 7), the place of the latency instrument (section 4.4), rows 1, 4, 8, 9 and 12 of the table
+   in section 5, the edge 8 to 9 in the graph of section 6.
+5. Run `tools/dev/import`, then `tools/dev/run_tests`; write both outputs to
    `development/autonomy/evidence/PLAN-01/COMMANDS.md`.
-5. Return status complete with the same 12 tasks as `proposed_tasks`.
+6. Return status complete with the same 12 tasks as `proposed_tasks`.
 
 ## Notes for the task definitions (decided in session 1, not all in the plan document)
 

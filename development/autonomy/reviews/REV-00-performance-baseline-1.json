@@ -1,0 +1,180 @@
+{
+  "recorded_at": "2026-12-23T06:09:36Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-00-performance-baseline",
+    "reviewed_task_id": "00-performance-baseline",
+    "reviewed_sha": "7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "docs/PERFORMANCE_BUDGETS.md states the 09 targets unmodified, the exact reference-PC record matching the JSON context records, the metric definitions, the open midrange and lower-spec agreement, and the rule that budgets are never relaxed to pass a gate.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_BUDGETS.md section 1: verbatim quotation of 09 (120 FPS / 8.33 ms at 1080p, 1% low >= 90 FPS; 60 FPS / 16.67 ms, 1% low >= 50 FPS) compared by the reviewer with Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md: identical; lower-spec row marked 'Unverified, external' (KI-003)",
+          "docs/PERFORMANCE_BUDGETS.md section 2: CPU, cores, RAM, OS build, GPU, driver, display refresh, Godot version and build type for both builds, renderer and driver, resolution, VSync and cap, quality profile high, test method",
+          "development/autonomy/evidence/REV-00-performance-baseline/recomputed.md line MACHINE: one identical machine record in all 113 result files (i7-8700K, 12 cores, 34289475584 bytes, Windows 10.0.19045, RTX 3080 Ti, NVIDIA 32.0.16.2147, 2560x1440 at 165.08 Hz, forward_plus/d3d12 12_0, windowed, vsync disabled, max_fps 0); 78 files 4.8-stable (steam) debug, 35 files 4.8-stable (official) release",
+          "Raw files read directly: development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm1.json and bench_exported/exported_density_4_scale2_warm2.json (context blocks equal the document)",
+          "docs/PERFORMANCE_BUDGETS.md section 3 (metric definitions, link to docs/BENCHMARKING.md section 3), section 2 last two bullets (GPU far above midrange; agreement with the owner open, D-025 an assumption), section 7 (change control: never relaxed; fixed or gate recorded as blocked)"
+        ],
+        "notes": "Every item of the criterion is present and matches the raw context records. 1280x720 is recorded only in the three res_720p runs, as the document says (checked per file by the reviewer's script)."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Every scene budget is derived as prescribed, cites its result files, shows the representative composition beside it, states the reserved headroom as an A-nnn assumption in docs/TECHNICAL_PLAN.md, and is labelled provisional with the Phase 01 confirmation condition; nothing extrapolated.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_BUDGETS.md section 5.2: 16 rows covering draw calls, primitives, objects, materials, mesh surfaces, texture and video memory, lights, shadow-casting lights, particle emitters and particles, nodes, collision shapes and physics bodies, each with its result path, the density-1 value beside it and the six density_4 result files named",
+          "development/autonomy/evidence/REV-00-performance-baseline/recomputed.md section 'Budget values': all 16 count limits equal the largest value of the warm runs at density 4 (memory from render scale 1.0); frame-time limit 4.165 = one half of 8.33; representative composition inside each",
+          "recomputed.md sweep rows: render scale 1.0 inside up to density 16 (3.386 ms) and exceeding at 32 (5.028 ms); render scale 2.0 inside at 0.5, 1, 2, 4 (4.043 ms) and exceeding at 8 (4.253 ms): budget density 4 is the highest inside at both; no run exists at density 16 or 32 at render scale 2.0 and the document says 'not run'",
+          "git diff HEAD -- docs/TECHNICAL_PLAN.md: row A-041 (one half of 8.33 ms reserved, unverified planning assumption, fixed before the sweep with the renderer-selection results known)",
+          "docs/PERFORMANCE_BUDGETS.md sections 4, 6 (provisional; Phase 01 confirms or refines by the same method on an exported release build) and development/autonomy/evidence/00-performance-baseline/COMMANDS.md section 2 (rules written before the sweep, incl. safety stops)"
+        ],
+        "notes": "The derivation follows docs/plans/PHASE_00.md section 7.6. Quantities that --density does not vary (materials, texture memory, lights, particles, colliders) are honestly labelled 'no capacity established'. Observation, not a defect: the budget density is decided by a narrow margin under the proxy (0.122 ms; 0.092 ms on the exported build) and depends on the assumed share A-041; both are disclosed (KI-029, report sections 13 and 14)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "A machine-readable budget file exists in resources/benchmark/, and the comparison tool was run with a representative result against it (command and output logged).",
+        "status": "PASS",
+        "evidence": [
+          "resources/benchmark/budget_phase00_greybox_scene.json (schema fourward.benchmark.budget/1, provisional true, 17 limits)",
+          "Reproduced by the reviewer: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json -> exit 0, BENCH_BUDGET_OK limits=17 breaches=0, table identical to the one quoted in docs/PERFORMANCE_REPORT.md section 12",
+          "development/autonomy/evidence/00-performance-baseline/COMMANDS.md sections 10 and 11 (command and output logged by the builder)",
+          "tests/benchmark/test_bench_tools.gd: new test test_the_measured_scene_budget_is_provisional_and_holds_upper_limits_only passes in tools/dev/run_tests"
+        ],
+        "notes": "The reviewer's output is line-for-line the output quoted in the report."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/PERFORMANCE_REPORT.md has a first dated entry tied to a commit hash with all listed contents.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md 'Entry 1 (2026-12-23)', section 1: commit 6642d28b538f9547ae8e7031bd4db47acf7cea5e with the note that the working tree also held the task's uncommitted files",
+          "Section 2 hardware and configuration; section 3 method (link to docs/BENCHMARKING.md); sections 5 and 11.3 warm, sections 6 and 11.4 cold, in separate tables",
+          "Section 7 layer-by-layer table and per-layer differences; section 5 three quality profiles; section 8 1280x720 and 1920x1080 and the labelled four-times-pixel proxy ('GPU-load proxy ... not lower-spec hardware'); section 9 density sweep at both render scales",
+          "Section 10 CPU-versus-GPU analysis argued from render CPU ms, render GPU ms and the response to resolution and render scale; section 12 comparison against each budget; section 13 open issues (12 rows)",
+          "Section 14 explicit list: exported build (full protocol not measured; tools/dev/export not run), lower-spec hardware, midrange PC, platform profilers and the interactive Godot profiler, network rates, full race and championship, load stalls and memory growth",
+          "development/autonomy/evidence/REV-00-performance-baseline/recomputed.md: 213 recomputed cells of these tables found unchanged in the report"
+        ],
+        "notes": "All required parts are present; the special figures of section 10 (offsets 0.4524 to 0.4672 ms) and of the cold tables were recomputed and match."
+      },
+      {
+        "id": "AC5",
+        "requirement": "All reported numbers trace to JSON files listed in bench/INDEX.md: at least three warm runs per reported configuration, medians with min–max spread, cold runs reported separately, all raw runs kept.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-performance-baseline/verify_numbers.gd -> INDEX bench lists=78 of=78, bench_exported 29 of 29, bench_exported_setting_off 6 of 6; CELLS checked=215 found_in_documents=213",
+          "development/autonomy/evidence/00-performance-baseline/bench/INDEX.md read in full: 78 files, 23 warm configurations, aggregates equal the report tables",
+          "recomputed.md: every reported configuration has 3 or 9 warm runs; medians by nearest rank with min–max; the five cold runs stand in tables of their own and are never aggregated",
+          "git diff --name-status --diff-filter=D 812b0b8b59ca7a9c7ebebe85d263a2837f25a09b 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a -- development/autonomy/evidence/00-performance-baseline -> no output (no result file deleted between the first checkpoint and the snapshot)",
+          "recomputed.md OVERLAP: smallest distance between scene-ready stamps 26 s for runs of about 25 s (runs were sequential)"
+        ],
+        "notes": "The reviewer's script exited 1 because of two cells that are artefacts of the script itself: primitives cells of the two 'setting off' diagnostic rows, whose report table (section 11.5) has no primitives column; the five cells that table holds were found. Interpretation stated openly: editor-binary numbers (every sweep and every budget) trace to bench/INDEX.md; the additional exported-build numbers trace to bench_exported/INDEX.md and bench_exported_setting_off/INDEX.md, written by the same index tool and kept apart because the two builds never share a table (TD-020). Traceability, run counts, spreads and separation of cold runs hold for all of them. Three medians in section 4.3 are quoted from the reviewed task 00-renderer-selection and labelled as such."
+      },
+      {
+        "id": "AC6",
+        "requirement": "The exported-build status is a fact: Windows Desktop preset without credentials or absolute paths, export command run with real output in export_attempt.log, and the report states BLOCKED with prerequisites or gives results measured through an approved wrapper; no exported binary started by any other route.",
+        "status": "PASS",
+        "evidence": [
+          "export_presets.cfg read in full: one preset named 'Windows Desktop', export_path empty, no credential value, no absolute path; guarded by tests/benchmark/test_bench_export.gd (3 tests pass in the reviewer's tools/dev/run_tests)",
+          "development/autonomy/evidence/00-performance-baseline/export_attempt.log: full output of tools/dev/godot --headless --export-release \"Windows Desktop\" builds/fourward_bench.exe (savepack, 102 steps, DONE; exit 0), with the list of stored files",
+          "tools/dev/run_build and tools/dev/README.md plus development/autonomy/DECISIONS.md D-022: an owner-approved wrapper for exported builds exists and accepts builds/*.exe",
+          "development/autonomy/evidence/00-performance-baseline/COMMANDS.md sections 4.2, 4.3, 8, 14: every start of the exported program is a tools/dev/run_build command; section 14.2 records the denied tools/dev/export call, not worked around",
+          "recomputed.md: the 35 exported result files record 4.8-stable (official), build type release, is_debug_build false",
+          "ripgrep over all *.gd for OS.execute, create_process, create_instance, shell_open -> no match",
+          "docs/PERFORMANCE_REPORT.md section 11 (export, start procedure with override.cfg, warm and cold results, what was not run on the exported build)"
+        ],
+        "notes": "The second alternative of the criterion applies: results measured through the approved wrapper. The limits are reported honestly: only five configurations on the exported build, a scene path is refused by the release template (KI-026), static memory reads 0 (KI-027), tools/dev/export was denied to the builder (KI-030)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "No statement claims that the game meets its targets; conclusions are limited to the greybox corridor on the reference PC with the build type recorded; the lower-spec target is reported as unverified.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_BUDGETS.md status paragraph: 'Nothing here says that the game meets a target'; section 1 table: 120 FPS target 'Not claimed', lower-spec 'Unverified, external'",
+          "docs/PERFORMANCE_REPORT.md section 1: 'It does not say that the game meets a target of 09. There is no game yet. Every conclusion below is limited to the greybox corridor on the reference PC with the build that its table names.'; section 14 rows 'Not claimed' and 'Unverified, external. BLOCKED'",
+          "docs/DEVELOPMENT_STATUS.md summary and task-log row: 'nothing in them says that the game meets a target'; 'Measured on the greybox corridor and the reference PC only'",
+          "Build type recorded in every result (context.engine_build_type) and named in every table heading or section (editor binary debug; exported release in tables of their own)",
+          "docs/PERFORMANCE_REPORT.md sections 5 and 8: 'Running low on the reference PC is not a lower-spec result'; render scale 2.0 'is not lower-spec hardware'"
+        ],
+        "notes": "Both performance documents, the status document and the diffs of KNOWN_ISSUES and TECHNICAL_PLAN were read in full; no target claim found. The diff of docs/BENCHMARKING.md was checked by search only (status paragraph, test counts, section 12), not line by line."
+      },
+      {
+        "id": "AC8",
+        "requirement": "git diff HEAD -- project.godot is empty (logged); docs/KNOWN_ISSUES.md and docs/DEVELOPMENT_STATUS.md (task-log row) are updated; tools/dev/import and tools/dev/run_tests exit 0 (logged).",
+        "status": "PASS",
+        "evidence": [
+          "Reproduced: git diff HEAD -- project.godot -> no output; logged by the builder in COMMANDS.md sections 17.3 and 17.6",
+          "Reproduced: tools/dev/import -> exit 0, both blocks [ DONE ], no Parse Error or SCRIPT ERROR; logged in COMMANDS.md sections 17.2 and 17.6",
+          "Reproduced: tools/dev/run_tests -> exit 0, TESTS_SUMMARY suites=14 tests=142 failed=0; logged in COMMANDS.md section 17.6",
+          "git diff HEAD -- docs/KNOWN_ISSUES.md: KI-001 and KI-002 RESOLVED with evidence, KI-019 measured, KI-026 to KI-031 new",
+          "docs/DEVELOPMENT_STATUS.md line 74: task-log row of 00-performance-baseline with commands, results, evidence path and unverified items; summary and environment rows updated"
+        ],
+        "notes": "The working tree equals the reviewed snapshot for the tracked deliverables and both performance documents (git diff --stat against 7daf8f9 printed nothing)."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/00-performance-baseline/captures/quality_high.png",
+      "development/autonomy/evidence/00-performance-baseline/captures/quality_low.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "6642d28b538f9547ae8e7031bd4db47acf7cea5e"
+      },
+      {
+        "command": "git status --short",
+        "outcome": "Three supervisor ledgers, five modified in-scope files and the task's new files; project.godot not listed"
+      },
+      {
+        "command": "git diff HEAD -- project.godot",
+        "outcome": "No output: empty diff"
+      },
+      {
+        "command": "git diff HEAD -- docs/TECHNICAL_PLAN.md ; git diff HEAD -- docs/KNOWN_ISSUES.md ; git diff HEAD -- tests/benchmark/test_bench_tools.gd (three separate calls)",
+        "outcome": "A-041 to A-045 and TD-027 appended, old rows only gain 'superseded by'; KI rows updated and added; one new budget-file test"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; both blocks end with [ DONE ]; no Parse Error or SCRIPT ERROR; tree not dirtied"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_INFO passed=142 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=14 tests=142 failed=0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json",
+        "outcome": "Exit 0; BENCH_BUDGET_OK limits=17 breaches=0; identical to the output quoted in the report"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-00-performance-baseline/verify_numbers.gd",
+        "outcome": "Exit 1 with INTEGRITY files=113 editor=78 exported=35 cold=5 warm=108, no integrity or overlap problem, all files listed in their indexes, CELLS checked=215 found_in_documents=213, PROBLEMS 2; both problems are artefacts of the reviewer's script (primitives cells of the two setting-off rows, a column that the report's diagnostic table does not have); all 16 count limits of the budget file equal the runs"
+      },
+      {
+        "command": "git diff --stat 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a -- docs/TECHNICAL_PLAN.md docs/KNOWN_ISSUES.md docs/BENCHMARKING.md docs/DEVELOPMENT_STATUS.md tests/benchmark/test_bench_tools.gd project.godot",
+        "outcome": "No output: working tree equals the reviewed snapshot for these files"
+      },
+      {
+        "command": "git diff --stat 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a:docs/PERFORMANCE_REPORT.md docs/PERFORMANCE_REPORT.md (and the same for docs/PERFORMANCE_BUDGETS.md)",
+        "outcome": "No output: both documents equal their snapshot blobs"
+      },
+      {
+        "command": "git diff --name-status --diff-filter=D 812b0b8b59ca7a9c7ebebe85d263a2837f25a09b 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a -- development/autonomy/evidence/00-performance-baseline",
+        "outcome": "No output: no evidence file deleted since the first checkpoint of the task"
+      },
+      {
+        "command": "ripgrep searches for a user name, drive paths, user folders, e-mail addresses and environment-variable names in the builder's evidence folder, the changed documents, the new test, the preset, the budget file and the builder's handover; and for OS.execute, create_process, create_instance, shell_open in all *.gd",
+        "outcome": "No match"
+      }
+    ],
+    "reason": "All eight acceptance criteria pass on current evidence. The reviewer recomputed the reported numbers from all 113 raw result files with an own script: every file is a valid rendered measurement with one identical machine record, the runs do not overlap, each file is listed in the index of its folder, 213 recomputed median (min–max) cells stand unchanged in the documents (the 2 cells not found are an artefact of the reviewer's script, explained in REVIEW_NOTES.md), the sweep verdicts and the budget density 4 follow from the data by the prescribed rule, and the 16 count limits of the budget file equal the largest values of the density-4 runs. Import, tests (14 suites, 142 tests, 0 failed), the empty project.godot diff and the budget comparison (17 limits, 0 breaches) were reproduced. The export preset is clean, the export log is real output, and the exported build was started only through the owner-approved wrapper tools/dev/run_build (D-022). No document claims that the game meets a target; the lower-spec target is reported as unverified and external. The working tree equals the reviewed snapshot. Observations that are not defects: exported-build numbers have their own indexes beside bench/INDEX.md (builds are never mixed, TD-020); the margin deciding the budget density is narrow and depends on the assumed reserved share A-041, both disclosed (KI-029); tools/dev/export was denied to the builder (KI-030). Note on the supervisor's 77 % context message: the review was already complete when it arrived, the review schema has no partial status and neither NEEDS_FIX nor BLOCKED would be true, so the finished verdict is returned and the handover states that nothing is left for a fresh session. Not read line by line because of the context limit: the diff of docs/BENCHMARKING.md (checked by search) and tests/benchmark/test_bench_export.gd (executed, 3 tests pass); neither decides a criterion.",
+    "next_action": "Accept 00-performance-baseline at snapshot 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a, create the green checkpoint and schedule the next eligible task (00-status-docs). No fresh review session is needed. Worth scheduling before the Phase 01 gate: the builder's proposed follow-up for KI-026 (a recorded way to start the benchmark scene in an exported build without a hand-written override.cfg), and a look at why tools/dev/export was denied to a worker although D-022 lists it as allowed (KI-030)."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

@@ -11,6 +11,17 @@ const TOLERANCE: float = 0.0000001
 const TOOL_FOLDER: String = "res://scripts/benchmark/tools"
 const TOOL_SCRIPTS: PackedStringArray = ["compare_results.gd", "index_results.gd"]
 const SHIPPED_BUDGET: String = "res://resources/benchmark/budget_09_reference_targets.json"
+## The measured budgets of task 00-performance-baseline (docs/PERFORMANCE_BUDGETS.md section 5).
+const SCENE_BUDGET: String = "res://resources/benchmark/budget_phase00_greybox_scene.json"
+const SCENE_BUDGET_METRICS: PackedStringArray = [
+	"frame_time_ms.p99", "render_counts.draw_calls.mean", "render_counts.draw_calls.max",
+	"render_counts.primitives.mean", "render_counts.primitives.max",
+	"render_counts.objects.mean", "composition.distinct_materials", "composition.mesh_surfaces",
+	"memory.texture_bytes.max", "memory.video_bytes.max", "composition.lights",
+	"composition.shadow_casting_lights", "composition.particle_emitters",
+	"composition.particle_count", "nodes.count.max", "colliders.collision_shapes",
+	"colliders.physics_bodies",
+]
 const MAX_COLUMNS: int = 100
 const SNAKE_CASE_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 
@@ -141,6 +152,35 @@ func test_the_shipped_budget_holds_the_targets_of_09_unmodified() -> void:
 		"frame_time_ms.mean_fps": 119.99, "frame_time_ms.one_percent_low_fps": 90.0,
 	})
 	check_eq(BenchCompare.check_budget(below, budget)["breaches"], 1, "just below 120 FPS")
+
+
+func test_the_measured_scene_budget_is_provisional_and_holds_upper_limits_only() -> void:
+	var budget: Dictionary = BenchCompare.load_budget(SCENE_BUDGET)
+	if not check(not budget.has("load_error"), "it loads: %s" % str(budget.get("load_error", ""))):
+		return
+	check_eq(budget.get("provisional"), true, "marked provisional")
+	var limits: Array = budget["limits"]
+	var metrics: PackedStringArray = PackedStringArray()
+	for entry: Variant in limits:
+		var limit: Dictionary = entry
+		var metric: String = str(limit.get("metric"))
+		check(not metrics.has(metric), "%s is limited once" % metric)
+		metrics.append(metric)
+		check(limit.has("max") and not limit.has("min"), "%s has an upper limit only" % metric)
+	check_eq(metrics.size(), SCENE_BUDGET_METRICS.size(), "limits")
+	for metric: String in SCENE_BUDGET_METRICS:
+		check(metrics.has(metric), "it limits %s" % metric)
+	var frame: Dictionary = limits[0]
+	check_eq(frame.get("metric"), "frame_time_ms.p99", "first metric")
+	check_near(float(frame.get("max", NAN)), 8.33 / 2.0, TOLERANCE,
+			"one half of the 8.33 ms frame of 09 is unreserved (A-041)")
+	var rows: Array[Dictionary] = BenchCompare.check_budget(
+			Fixture.synthetic_result(), budget)["rows"]
+	check_eq(rows.size(), limits.size(), "one row per limit")
+	for row: Dictionary in rows:
+		check(str(row["status"]) != "MISSING", "a result holds %s" % row["metric"])
+	var outcome: Dictionary = BenchCompare.check_budget(Fixture.invalid_result(), budget)
+	check_eq(outcome["breaches"], limits.size(), "a headless result breaches every limit")
 
 
 func test_the_tool_compares_two_result_files_with_exit_code_0() -> void:

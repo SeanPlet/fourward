@@ -1,0 +1,164 @@
+# Export attempt of task 00-performance-baseline, 2026-12-23 (06:31 SAST by the file times below)
+# Command, run from the repository root with export_presets.cfg and builds/.gdignore in place:
+#   tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+# Exit status reported by the tool: 0.
+# The output below is the complete output of the command. Only the terminal colour codes of the progress
+# lines were left out; no line was added, removed or reordered.
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] savepack | Started Packing (102 steps)
+[   1% ] savepack | Storing File: res://resources/benchmark/budget_09_reference_targets.json
+[   2% ] savepack | Storing File: res://.godot/exported/133200997/export-e88bbba47635f48d01a87af4fc21bda4-preset_heavy.res
+[   4% ] savepack | Storing File: res://.godot/exported/133200997/export-ea7d5aee6df582570412f38aff256ad5-preset_representative.res
+[   5% ] savepack | Storing File: res://.godot/exported/133200997/export-f4ad3a1036a7c6d17dac592b4c438213-quality_high.res
+[   7% ] savepack | Storing File: res://.godot/exported/133200997/export-2a479f42bb93253cff9ac6763d57787a-quality_low.res
+[   8% ] savepack | Storing File: res://.godot/exported/133200997/export-639847be1b249e0ca3b371928d359abb-quality_medium.res
+[  10% ] savepack | Storing File: res://.godot/exported/133200997/export-fe1d1ac95f1312a42abba690af3fb460-benchmark.scn
+[  12% ] savepack | Storing File: res://.godot/exported/133200997/export-b9a7aa257e6e7f4363cf6ab9707171b0-boot.scn
+[  13% ] savepack | Storing File: res://scripts/benchmark/benchmark.gdc
+[  15% ] savepack | Storing File: res://scripts/benchmark/bench_actors.gdc
+[  16% ] savepack | Storing File: res://scripts/benchmark/bench_args.gdc
+[  18% ] savepack | Storing File: res://scripts/benchmark/bench_census.gdc
+[  20% ] savepack | Storing File: res://scripts/benchmark/bench_compare.gdc
+[  21% ] savepack | Storing File: res://scripts/benchmark/bench_context.gdc
+[  23% ] savepack | Storing File: res://scripts/benchmark/bench_corridor.gdc
+[  24% ] savepack | Storing File: res://scripts/benchmark/bench_index.gdc
+[  26% ] savepack | Storing File: res://scripts/benchmark/bench_kit.gdc
+[  27% ] savepack | Storing File: res://scripts/benchmark/bench_preset.gdc
+[  29% ] savepack | Storing File: res://scripts/benchmark/bench_quality_profile.gdc
+[  31% ] savepack | Storing File: res://scripts/benchmark/bench_recorder.gdc
+[  32% ] savepack | Storing File: res://scripts/benchmark/bench_result.gdc
+[  33% ] savepack | Storing File: res://scripts/benchmark/bench_stats.gdc
+[  34% ] savepack | Storing File: res://scripts/boot/boot.gdc
+[  36% ] savepack | Storing File: res://scripts/boot/user_args.gdc
+[  38% ] savepack | Storing File: res://tests/benchmark/bench_fixture.gdc
+[  39% ] savepack | Storing File: res://tests/benchmark/test_bench_args.gdc
+[  41% ] savepack | Storing File: res://tests/benchmark/test_bench_corridor.gdc
+[  42% ] savepack | Storing File: res://tests/benchmark/test_bench_result.gdc
+[  44% ] savepack | Storing File: res://tests/benchmark/test_bench_stats.gdc
+[  46% ] savepack | Storing File: res://tests/benchmark/test_bench_tools.gdc
+[  47% ] savepack | Storing File: res://tests/boot/test_boot_scene.gdc
+[  49% ] savepack | Storing File: res://tests/boot/test_user_args.gdc
+[  50% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_a/helper.gdc
+[  52% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_a/test_one.gdc
+[  53% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_b/deeper/test_too_deep.gdc
+[  55% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_b/test_two.gdc
+[  57% ] savepack | Storing File: res://tests/harness/fixtures/discovery/test_at_root.gdc
+[  58% ] savepack | Storing File: res://tests/harness/fixtures/fixture_async.gdc
+[  60% ] savepack | Storing File: res://tests/harness/fixtures/fixture_engine_error.gdc
+[  61% ] savepack | Storing File: res://tests/harness/fixtures/fixture_failing.gdc
+[  63% ] savepack | Storing File: res://tests/harness/fixtures/fixture_late_check.gdc
+[  65% ] savepack | Storing File: res://tests/harness/fixtures/fixture_not_a_suite.gdc
+[  66% ] savepack | Storing File: res://tests/harness/fixtures/fixture_no_check.gdc
+[  67% ] savepack | Storing File: res://tests/harness/fixtures/fixture_no_tests.gdc
+[  68% ] savepack | Storing File: res://tests/harness/fixtures/fixture_passing.gdc
+[  70% ] savepack | Storing File: res://tests/harness/fixtures/fixture_script_error.gdc
+[  72% ] savepack | Storing File: res://tests/harness/fixtures/fixture_skip.gdc
+[  73% ] savepack | Storing File: res://tests/harness/fixtures/fixture_slow_sync.gdc
+[  75% ] savepack | Storing File: res://tests/harness/fixtures/fixture_timeout.gdc
+[  76% ] savepack | Storing File: res://tests/harness/case_record.gdc
+[  78% ] savepack | Storing File: res://tests/harness/engine_error_capture.gdc
+[  79% ] savepack | Storing File: res://tests/harness/report.gdc
+[  81% ] savepack | Storing File: res://tests/harness/runner.gdc
+[  83% ] savepack | Storing File: res://tests/harness/suite.gdc
+[  84% ] savepack | Storing File: res://tests/harness/test_runner.gdc
+[  86% ] savepack | Storing File: res://tests/harness/test_suite_checks.gdc
+[  87% ] savepack | Storing File: res://tests/harness/test_template.gdc
+[  89% ] savepack | Storing File: res://tests/hygiene/test_scripts.gdc
+[  91% ] savepack | Storing File: res://tests/project/test_original_files.gdc
+[  92% ] savepack | Storing File: res://tests/project/test_project_settings.gdc
+[  94% ] savepack | Storing File: res://tests/run_all.gdc
+[  95% ] savepack | Storing File: res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex
+[  95% ] savepack | Storing File: res://icon.svg.import
+[  97% ] savepack | Storing File: res://new_script.gdc
+[  97% ] savepack | Storing File: res://resources/benchmark/preset_heavy.tres.remap
+[  97% ] savepack | Storing File: res://resources/benchmark/preset_representative.tres.remap
+[  97% ] savepack | Storing File: res://resources/benchmark/quality_high.tres.remap
+[  97% ] savepack | Storing File: res://resources/benchmark/quality_low.tres.remap
+[  97% ] savepack | Storing File: res://resources/benchmark/quality_medium.tres.remap
+[  97% ] savepack | Storing File: res://scenes/benchmark/benchmark.tscn.remap
+[  97% ] savepack | Storing File: res://scenes/boot/boot.tscn.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/benchmark.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_actors.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_args.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_census.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_compare.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_context.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_corridor.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_index.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_kit.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_preset.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_quality_profile.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_recorder.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_result.gd.remap
+[  97% ] savepack | Storing File: res://scripts/benchmark/bench_stats.gd.remap
+[  97% ] savepack | Storing File: res://scripts/boot/boot.gd.remap
+[  97% ] savepack | Storing File: res://scripts/boot/user_args.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/bench_fixture.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/test_bench_args.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/test_bench_corridor.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/test_bench_result.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/test_bench_stats.gd.remap
+[  97% ] savepack | Storing File: res://tests/benchmark/test_bench_tools.gd.remap
+[  97% ] savepack | Storing File: res://tests/boot/test_boot_scene.gd.remap
+[  97% ] savepack | Storing File: res://tests/boot/test_user_args.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_a/helper.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_a/test_one.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_b/deeper/test_too_deep.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/discovery/area_b/test_two.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/discovery/test_at_root.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_async.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_engine_error.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_failing.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_late_check.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_not_a_suite.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_no_check.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_no_tests.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_passing.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_script_error.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_skip.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_slow_sync.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/fixtures/fixture_timeout.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/case_record.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/engine_error_capture.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/report.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/runner.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/suite.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/test_runner.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/test_suite_checks.gd.remap
+[  97% ] savepack | Storing File: res://tests/harness/test_template.gd.remap
+[  97% ] savepack | Storing File: res://tests/hygiene/test_scripts.gd.remap
+[  97% ] savepack | Storing File: res://tests/project/test_original_files.gd.remap
+[  97% ] savepack | Storing File: res://tests/project/test_project_settings.gd.remap
+[  97% ] savepack | Storing File: res://tests/run_all.gd.remap
+[  97% ] savepack | Storing File: res://new_script.gd.remap
+[  97% ] savepack | Storing File: res://.godot/global_script_class_cache.cfg
+[  97% ] savepack | Storing File: res://icon.svg
+[  97% ] savepack | Storing File: res://.godot/uid_cache.bin
+[  97% ] savepack | Storing File: res://project.binary
+[ DONE ] savepack
+
+# --- What the export produced (command and output, same session) ---
+# $ ls -la builds
+# total 102360
+# -rw-r--r-- 1 <owner> <group>         0 Dec 23 06:31 .gdignore
+# -rwxr-xr-x 1 <owner> <group> 104544768 Dec 23 06:31 fourward_bench.exe
+# -rw-r--r-- 1 <owner> <group>    260988 Dec 23 06:31 fourward_bench.pck
+# (The two directory lines "." and ".." are left out, and the owner and group columns are replaced by
+# placeholders, because the remote repository is public.)
+#
+# Outcome: the export SUCCEEDED. Export templates are present (D-022). Nothing in the output is an error or a
+# warning. No file of development/, Fourward_Development_Pack_V5_3/, scripts/benchmark/tools/ or builds/ is
+# in the list of stored files: the four folders that carry a .gdignore were left out of the pack.
+# The exported program was not started by this command. Running it is the business of tools/dev/run_build
+# (D-022); see COMMANDS.md of this folder for what was run afterwards.

@@ -1426,4 +1426,282 @@ since_engine_start_msec=2384`, `TESTS_INFO passed=138 skipped=0 engine_warnings=
   variable. A first attempt of this search applied the drive-letter pattern without regard to case; it matched
   the `s:/` of every `res://` path, was a faulty pattern and was repeated as described.
 
+## 12. Confirmation of session 6 (2026-12-23)
+
+Session 6 made no benchmark run and no probe run and changed no number, no marking and no part of the
+decision. It checked the state that session 5 left, compared the document with the index and the log once
+more, opened the captures again, cropped them to look at the track surface at full size, and added one
+clarification to section 7 of the decision document (section 12.7).
+
+### 12.1 State at the start
+
+```
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/TECHNICAL_PLAN.md
+?? development/autonomy/evidence/00-renderer-selection/
+?? development/autonomy/handovers/00-renderer-selection.md
+?? docs/RENDERER_DECISION.md
+```
+
+Exit status 0: the eight entries of section 10.8.
+
+```
+$ git diff HEAD --numstat
+2	2	development/autonomy/HANDOVER.md
+41	0	development/autonomy/RUN_LOG.jsonl
+279	6	development/autonomy/tasks.json
+5	2	docs/DEVELOPMENT_STATUS.md
+46	0	docs/TECHNICAL_PLAN.md
+```
+
+Exit status 0. The first three files are the supervisor's own ledgers.
+
+```
+$ git diff HEAD -- project.godot
+```
+
+Exit status 0, no output: the diff is empty.
+
+```
+$ git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md project.godot tests scripts scenes resources docs/DEVELOPMENT_STATUS.md docs/BENCHMARKING.md
+5	2	docs/DEVELOPMENT_STATUS.md
+46	0	docs/TECHNICAL_PLAN.md
+```
+
+Exit status 0. `docs/TECHNICAL_PLAN.md` has additions only; `project.godot`, `tests`, `scripts`, `scenes`,
+`resources` and `docs/BENCHMARKING.md` do not appear. Also run and read: `git status`,
+`git diff HEAD -- docs/DEVELOPMENT_STATUS.md` (this task's row, the line "Last updated", the summary row of
+Phase 00 and two lines under "Where to look") and `ls tools/dev`.
+
+### 12.2 The tables of the decision document against the 48 files
+
+Run before any edit of this session:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+DOCUMENT_CHECK table_rows=48 found_unchanged=48
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51
+RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. Left out of the block: the two `HEADLINE_DIAGNOSIS` lines, the same as in section 4.2.
+
+### 12.3 `tools/dev/import`
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0. The terminal colour codes of the progress lines are left out; nothing else is changed. No
+`ERROR`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 12.4 `tools/dev/run_tests`
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2228 since_engine_start_msec=2408
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+Exit status 0.
+
+### 12.5 The document against the index and the log, read by eye
+
+`check_runs.gd` generates the tables and compares them with the document, so one piece of code stands on both
+sides of that comparison. As a second look, by other means:
+
+- The tables of sections 4.1 to 4.3 of the decision document were compared with the table "Warm runs per
+  configuration" of `bench/INDEX.md`, which the index tool of the harness writes: the same medians and ranges
+  in all twelve rows for mean, p95, p99, 1 % low FPS, render CPU, render GPU and draw calls (the index prints a
+  value without closing zeros, `1.99` for `1.990`; it has no column for video memory). The cold p99 and
+  maximum of section 5 were compared with the twelve `cold1` rows of the index: equal.
+- The nine differences of the table of item 5 were recomputed by hand from the medians, and the overlap of the
+  nine pairs of ranges was judged by hand: as in the document (material: Compatibility behind in A by 0.929 ms
+  and in B by 1.539 ms, Mobile ahead in C by 1.246 ms; the two overlaps are Mobile in A and in B).
+- The sentences of sections 4.4 and 5 that carry numbers were recomputed from the tables: no difference.
+- The table of section 6.2 was compared with the six `GPU PROFILE` blocks of section 7 of this log, and the
+  table of section 6.3 with the eight result lines of section 8: equal.
+- Rows 5, 8 and 19 of the capability table were compared with the `CAP` lines of sections 9.2 to 9.5 (halo
+  values of the glow, the fade values, the SSAO values) and row 12 with the four `CAP_BAKE` lines: equal.
+- `tools/dev/capture` was read: both of its branches start the engine with `--path . --rendering-driver
+  d3d12`, as section 9 of the document says.
+- The exact text `--clear-shader-cache -- ` stands 14 times in this log: in the twelve cold runs of section 3
+  and the two of section 8.
+
+### 12.6 The captures opened again, and crops of them
+
+The four files of `captures/` were opened with the Read tool; the descriptions of section 6 hold. At full
+view the short pale strokes on the track seemed to lie at other places in the Compatibility picture than in
+the other three, which raised the question whether that capture shows the same scenario moment. The code
+answers it: `scripts/benchmark/benchmark.gd` calls `advance_to(6.0)` once, awaits three frames and saves the
+viewport, and its phase `CAPTURE` has no branch in `step_frame`, so the scenario is held; in
+`scripts/benchmark/bench_actors.gd` the positions of camera, racers and train are functions of the scenario
+time alone; the lane lines are boxes of the length of a block (`bench_corridor.gd`, `lane_line`), so they are
+continuous; and the short strokes are the particles of the emitter `streaks` (`GPUParticles3D`, a plane of
+0.08 by 2.5 m, moving at 18 m/s), which `docs/BENCHMARKING.md` section 7 lists as "one emitter of ground
+streaks" and section 11 names among the things that differ between captures.
+
+To see it at full size, the lower right quarter of each capture was cut out, unscaled, into `capture_crops/`
+(a `README.md` was written there first, which created the folder):
+
+```
+$ tools/dev/ffmpeg -y -i development/autonomy/evidence/00-renderer-selection/captures/forward_plus_d3d12.png -vf crop=960:540:960:540 -frames:v 1 development/autonomy/evidence/00-renderer-selection/capture_crops/forward_plus_d3d12_lower_right.png
+Input #0, png_pipe, from 'development/autonomy/evidence/00-renderer-selection/captures/forward_plus_d3d12.png':
+  Duration: N/A, bitrate: N/A
+  Stream #0:0: Video: png, rgb24(pc, gbr/bt709/iec61966-2-1), 1920x1080, 25 fps, 25 tbr, 25 tbn
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> png (native))
+Press [q] to stop, [?] for help
+Output #0, image2, to 'development/autonomy/evidence/00-renderer-selection/capture_crops/forward_plus_d3d12_lower_right.png':
+  Metadata:
+    encoder         : Lavf63.1.100
+  Stream #0:0: Video: png, rgb24(pc, gbr/bt709/iec61966-2-1, progressive), 960x540, q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc63.1.100 png
+frame=    1 fps=0.0 q=-0.0 Lsize=N/A time=00:00:00.04 bitrate=N/A speed=0.623x elapsed=0:00:00.06
+```
+
+Exit status 0. Three lines are left out before the last one; each begins with a bracketed name and memory
+address of the process. Two of them are a warning that the file name holds no pattern for a sequence of
+pictures, with the advice to use `-update`; the third is the summary, which reports `video:362KiB`. The file
+was written. The three other commands therefore have `-update 1` and printed no warning:
+
+```
+$ tools/dev/ffmpeg -y -i development/autonomy/evidence/00-renderer-selection/captures/mobile_d3d12.png -vf crop=960:540:960:540 -frames:v 1 -update 1 development/autonomy/evidence/00-renderer-selection/capture_crops/mobile_d3d12_lower_right.png
+$ tools/dev/ffmpeg -y -i development/autonomy/evidence/00-renderer-selection/captures/forward_plus_vulkan.png -vf crop=960:540:960:540 -frames:v 1 -update 1 development/autonomy/evidence/00-renderer-selection/capture_crops/forward_plus_vulkan_lower_right.png
+$ tools/dev/ffmpeg -y -i development/autonomy/evidence/00-renderer-selection/captures/compatibility_opengl.png -vf crop=960:540:960:540 -frames:v 1 -update 1 development/autonomy/evidence/00-renderer-selection/capture_crops/compatibility_opengl_lower_right.png
+```
+
+Each: exit status 0 and the same lines as above with its own file names, an output stream of 960x540, and a
+summary of `video:375KiB` (Mobile), `video:362KiB` (Vulkan) and `video:132KiB` (Compatibility). The input
+stream of the first three captures is `rgb24`; that of the Compatibility capture is `rgba`, and so is its
+crop.
+
+The four crops were opened with the Read tool. What they show:
+
+- **In all four** the continuous lane lines, the barrier with its edges and the shadow band across the track
+  lie at the same places.
+- **Forward+ on D3D12, Mobile on D3D12, Forward+ on Vulkan:** the ground streaks lie at nearly the same
+  places, a few pixels apart from picture to picture (the long streak in the right lane ends at about y 484,
+  482 and 480 of the crop). The trail and spark particles at the left edge look the same.
+- **Compatibility on OpenGL:** the same streaks lie visibly further from the camera (the long one ends at
+  about y 430 of the crop, the one at the lower left begins at about y 313 instead of 350), and the sparks
+  lie at other places; two of them show as thin horizontal strokes. The barrier is nearly white on its top and
+  its lit side, the track a lighter blue-grey, the trail particles pink to white: the colour difference that
+  section 6 describes.
+
+So the four captures show the same scenario moment; what differs in position is particles only. Why the
+particles of Compatibility differ more than those of the three other configurations was not examined; nor
+was why the Compatibility capture is stored with an alpha channel and why its crop is the smaller file.
+
+### 12.7 What this session changed
+
+- `docs/RENDERER_DECISION.md`, section 7: the captures were opened in session 6 as well; the sentence about
+  the particles now says that the short pale streaks on the track are particles and not lane markings, that
+  they are a few pixels apart among the three pictures on D3D12 and Vulkan and visibly further from the
+  camera in the Compatibility picture, that lane lines, barrier and shadows are at the same places, and that
+  the cause was not examined. Section 14: this section and `capture_crops/` are named. No table row and no
+  other sentence was changed.
+- `docs/DEVELOPMENT_STATUS.md`: `capture_crops/` added to the evidence cell of this task's row.
+- New: `capture_crops/` with `README.md` and the four crops. This section. The handover.
+- Not changed: `docs/TECHNICAL_PLAN.md`, `docs/BENCHMARKING.md`, `project.godot`, everything under `tests`,
+  `scripts`, `scenes` and `resources`, the 48 result files, the indexes, the captures, the probe results.
+
+### 12.8 Nothing personal in the written files
+
+Searched with the Grep tool in every file of this evidence folder (result files included), in the handover of
+this task and in `docs/RENDERER_DECISION.md`: the user name and the family name without regard to case, a
+user-profile folder, an upper-case drive letter followed by a colon and a slash or backslash, an e-mail
+address, the names of the usual environment variables for user, profile and machine, a percent-quoted
+variable, the PowerShell form of an environment variable, and the usual prefixes of machine names. **No
+match.** A control search for the name of the GPU in the same folder found 85 lines in 65 files, among them
+all 48 result files, so the search does reach the files.
+
+### 12.9 Closing checks, after the edits of section 12.7
+
+Run after the edits of the decision document and of the status document, and after sections 12 to 12.8 of
+this log had been written:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+DOCUMENT_CHECK table_rows=48 found_unchanged=48
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-22T22:58:46 last_scene_ready_utc=2026-12-22T23:24:51
+RUN_INTEGRITY files=48 problems=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=-0.016 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0 (the two `HEADLINE_DIAGNOSIS` lines left out, as before).
+
+`tools/dev/import`: exit status 0, the same lines as in section 12.3, no `ERROR`, `Parse Error:` or
+`SCRIPT ERROR:` line.
+
+`tools/dev/run_tests`: exit status 0, the same 13 suite lines as in section 12.4, then:
+
+```
+TESTS_DURATION run_msec=2164 since_engine_start_msec=2367
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+```
+$ git diff HEAD --numstat -- docs/TECHNICAL_PLAN.md project.godot tests scripts scenes resources docs/DEVELOPMENT_STATUS.md docs/BENCHMARKING.md
+5	2	docs/DEVELOPMENT_STATUS.md
+46	0	docs/TECHNICAL_PLAN.md
+```
+
+Exit status 0: the same counts as at the start of the session (the edit of the status document lies inside a
+line that this task had added). `git status --short --untracked-files=all` (exit status 0) listed the three
+ledgers of the supervisor and the two documents as modified, and as untracked the handover,
+`docs/RENDERER_DECISION.md` and the files of this evidence folder, among them the five new files of
+`capture_crops/`; no `*.import` and no `*.uid` file: the importer left the crops alone.
+
+This subsection was written after those runs. Because the check script reads this log, it is run once more
+after this edit; that last result is reported in the handover of the task and not here.
+
 End of the log.

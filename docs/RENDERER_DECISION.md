@@ -289,9 +289,14 @@ protocol's test.
 
 Each configuration's capture was written by its third warm run of condition A, after the measured interval, at
 scenario time 6.0 s: `development/autonomy/evidence/00-renderer-selection/captures/<file prefix>.png`, each
-1920x1080. All four were opened (in sessions 2, 4 and 5 of the task). Camera, racers, train and scenery are
+1920x1080. All four were opened (in sessions 2, 4, 5 and 6 of the task). Camera, racers, train and scenery are
 at the same place in all four; the GPU particles are simulated with the frame times of the run and lie
-slightly differently.
+differently. That holds for the trails and sparks behind the racers and also for the short pale streaks on the
+track surface: they are particles of the layer `fx`, not lane markings (the lane lines are the continuous
+ones). In the three pictures on D3D12 and Vulkan the streaks are a few pixels apart; in the Compatibility
+picture they lie visibly further from the camera, while lane lines, barrier and shadows are at the same places
+as in the other three (unscaled crops of the lower right quarter of each capture: `capture_crops/` in the
+evidence folder). Why the particles of Compatibility differ more was not examined.
 
 - **Forward+ on D3D12 and Forward+ on Vulkan:** the same picture to the eye: composition, colours, shadow
   shapes, the soft glow round the particle trails.
@@ -620,9 +625,10 @@ All under `development/autonomy/evidence/00-renderer-selection/`:
 
 | File or folder | Content |
 |---|---|
-| `COMMANDS.md` | Every command with its output and exit status: baseline (1), preflight (2), the 48 runs (3), run integrity (4), index (5), captures (6), GPU profile (7), supplementary condition D (8), capability probe (9), closing checks (10), the read-through of session 5 with its checks (11) |
+| `COMMANDS.md` | Every command with its output and exit status: baseline (1), preflight (2), the 48 runs (3), run integrity (4), index (5), captures (6), GPU profile (7), supplementary condition D (8), capability probe (9), closing checks (10), the read-through of session 5 with its checks (11), the confirmation of session 6 with the crops of the captures (12) |
 | `bench/` | The 48 result files, `INDEX.md` (index tool), `RUN_NOTES.md` (labels) |
 | `captures/` | `forward_plus_d3d12.png`, `mobile_d3d12.png`, `forward_plus_vulkan.png`, `compatibility_opengl.png` |
+| `capture_crops/` | The lower right quarter of each capture, unscaled (made with `tools/dev/ffmpeg`; section 7) |
 | `check_runs.gd`, `decision_tables.md` | The check of the 48 files against TD-017 item 3 and against the log, and the tables of this document as generated from the files |
 | `capability_probe.gd`, `probe/` | The probe script; one result file and one contact sheet per configuration |
 | `supplementary/` | The eight runs of condition D with their own `INDEX.md` (outside TD-017) |

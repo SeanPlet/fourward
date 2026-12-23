@@ -26,6 +26,56 @@ func test_every_duration_is_converted_with_seconds_to_ticks() -> void:
 				"coyote ticks, %s" % note)
 		check_eq(fx.params.jump_air_ticks, fx.ticks(config.jump_air_seconds),
 				"jump air ticks, %s" % note)
+		check_eq(fx.params.minor_recovery_ticks, fx.ticks(config.minor_recovery_seconds),
+				"minor recovery ticks, %s" % note)
+		check_eq(fx.params.major_recovery_ticks, fx.ticks(config.major_recovery_seconds),
+				"major recovery ticks, %s" % note)
+		check_eq(fx.params.fall_recovery_ticks, fx.ticks(config.fall_recovery_seconds),
+				"fall recovery ticks, %s" % note)
+		check_eq(fx.params.protection_ticks, fx.ticks(config.recovery_protection_seconds),
+				"protection ticks, %s" % note)
+
+
+func test_the_share_of_speed_kept_after_a_minor_hit_is_taken_and_bounded() -> void:
+	for rate: int in Fixture.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var config: MovementConfig = Fixture.load_movement_config()
+		check_eq(Fixture.new(rate, null, config).params.minor_hit_speed_factor,
+				config.minor_hit_speed_factor, "the share of the data, %s" % note)
+		config.minor_hit_speed_factor = 1.5
+		check_eq(Fixture.new(rate, null, config).params.minor_hit_speed_factor, 1.0,
+				"a share above 1, %s" % note)
+		config.minor_hit_speed_factor = -0.5
+		check_eq(Fixture.new(rate, null, config).params.minor_hit_speed_factor, 0.0,
+				"a negative share, %s" % note)
+
+
+func test_the_nearest_lane_of_a_lateral_position() -> void:
+	for rate: int in Fixture.RATES:
+		var fx: Fixture = Fixture.new(rate)
+		var note: String = fx.label()
+		var count: int = fx.params.lane_count
+		var width: float = fx.params.lane_width
+		for lane: int in count:
+			var center: float = fx.lane_center(lane)
+			check_eq(fx.params.nearest_lane(center), lane, "the centre of lane %d, %s"
+					% [lane, note])
+			check_eq(fx.params.nearest_lane(center - 0.49 * width), lane,
+					"just right of the left edge of lane %d, %s" % [lane, note])
+			check_eq(fx.params.nearest_lane(center + 0.49 * width), lane,
+					"just left of the right edge of lane %d, %s" % [lane, note])
+		check_eq(fx.params.nearest_lane(fx.lane_center(0) - 10.0 * width), 0,
+				"far beyond the left edge of the route, %s" % note)
+		check_eq(fx.params.nearest_lane(fx.lane_center(count - 1) + 10.0 * width), count - 1,
+				"far beyond the right edge of the route, %s" % note)
+		# Halfway between two lanes: the one on the right. With a lane width of 2 m the halfway
+		# points are whole numbers, which a float holds exactly.
+		var config: MovementConfig = Fixture.load_movement_config()
+		config.lane_width_m = 2.0
+		var even: MovementParams = Fixture.new(rate, null, config).params
+		for lane: int in count - 1:
+			check_eq(even.nearest_lane(even.lane_center(lane) + 1.0), lane + 1,
+					"halfway between lane %d and the next, %s" % [lane, note])
 
 
 func test_jump_speed_and_gravity_follow_from_apex_and_air_time() -> void:

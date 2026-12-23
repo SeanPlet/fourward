@@ -28,7 +28,16 @@ const CHANGED: Dictionary[String, Variant] = {
 	"slide_buffer_ticks_left": 6,
 	"coyote_ticks_left": 2,
 	"slide_ticks_left": 17,
+	"recovery": MotionState.Recovery.MAJOR,
+	"recovery_ticks_left": 41,
+	"protection_ticks_left": 23,
+	"spent_proxy_id": 7,
+	"ground_lost_proxy_id": 12,
+	"ground_lost_s": 398.5,
 }
+## Where the two bytes that are not a number or a flag stand in the canonical bytes.
+const MODE_OFFSET: int = 48
+const RECOVERY_OFFSET: int = 122
 
 
 func test_the_table_of_this_suite_holds_every_field() -> void:
@@ -43,7 +52,7 @@ func test_the_table_of_this_suite_holds_every_field() -> void:
 
 func test_the_bytes_have_the_documented_size_and_layout() -> void:
 	check_eq(MotionState.new().to_bytes().size(), MotionState.BYTE_SIZE, "size of a new state")
-	check_eq(MotionState.BYTE_SIZE, 122, "BYTE_SIZE")
+	check_eq(MotionState.BYTE_SIZE, 163, "BYTE_SIZE")
 	var state: MotionState = MotionState.new()
 	state.route_id = 1
 	state.s = 1.0
@@ -62,12 +71,24 @@ func test_the_bytes_have_the_documented_size_and_layout() -> void:
 	state.slide_buffer_ticks_left = 8
 	state.coyote_ticks_left = 9
 	state.slide_ticks_left = -1
+	state.recovery = MotionState.Recovery.FALL
+	state.recovery_ticks_left = 10
+	state.protection_ticks_left = 11
+	state.spent_proxy_id = 12
+	state.ground_lost_proxy_id = MotionState.NO_PROXY
+	state.ground_lost_s = 2.0
 	var expected: String = ("0100000000000000" + "000000000000f03f" + "00000000000004c0"
 			+ "000000000000e03f" + "0000000000002840" + "000000000000f0bf" + "01" + "01"
 			+ "0200000000000000" + "0300000000000000" + "0400000000000000" + "0500000000000000"
 			+ "0600000000000000" + "0700000000000000" + "0800000000000000" + "0900000000000000"
-			+ "ffffffffffffffff")
+			+ "ffffffffffffffff" + "03" + "0a00000000000000" + "0b00000000000000"
+			+ "0c00000000000000" + "ffffffffffffffff" + "0000000000000040")
 	check_eq(state.to_bytes().hex_encode(), expected, "bytes of a state")
+	# The fields of task 01-sim-core-movement keep their places: the new ones are appended.
+	check_eq(expected.length(), 2 * MotionState.BYTE_SIZE, "bytes of the expected layout")
+	check_eq(state.to_bytes()[MODE_OFFSET], MotionState.Mode.AIRBORNE, "the mode at its offset")
+	check_eq(state.to_bytes()[RECOVERY_OFFSET], MotionState.Recovery.FALL,
+			"the recovery at its offset")
 
 
 func test_the_mode_values_are_pinned() -> void:
@@ -75,7 +96,32 @@ func test_the_mode_values_are_pinned() -> void:
 	check_eq(MotionState.Mode.GROUNDED, 0, "GROUNDED")
 	check_eq(MotionState.Mode.AIRBORNE, 1, "AIRBORNE")
 	check_eq(MotionState.Mode.SLIDING, 2, "SLIDING")
+	check_eq(MotionState.Mode.RECOVERING, 3, "RECOVERING")
 	check_eq(MotionState.MODE_COUNT, MotionState.Mode.size(), "MODE_COUNT")
+
+
+func test_the_recovery_values_are_pinned() -> void:
+	check_eq(MotionState.Recovery.NONE, 0, "NONE")
+	check_eq(MotionState.Recovery.MINOR, 1, "MINOR")
+	check_eq(MotionState.Recovery.MAJOR, 2, "MAJOR")
+	check_eq(MotionState.Recovery.FALL, 3, "FALL")
+	check_eq(MotionState.RECOVERY_COUNT, MotionState.Recovery.size(), "RECOVERY_COUNT")
+	check_eq(MotionState.NO_PROXY, -1, "NO_PROXY")
+	var state: MotionState = MotionState.new()
+	check_eq(state.spent_proxy_id, MotionState.NO_PROXY, "spent proxy of a new state")
+	check_eq(state.ground_lost_proxy_id, MotionState.NO_PROXY, "gap proxy of a new state")
+
+
+func test_is_protected_in_a_recovery_and_in_the_protection_after_it() -> void:
+	var state: MotionState = MotionState.new()
+	check(not state.is_protected(), "a new state")
+	state.recovery_ticks_left = 1
+	check(state.is_protected(), "in a recovery")
+	state.recovery_ticks_left = 0
+	state.protection_ticks_left = 1
+	check(state.is_protected(), "in the protection after it")
+	state.protection_ticks_left = 0
+	check(not state.is_protected(), "after both")
 
 
 func test_equal_states_give_equal_bytes_and_equal_hashes() -> void:
@@ -161,12 +207,29 @@ func test_bytes_that_are_too_short_or_hold_no_mode_are_rejected() -> void:
 	check_eq(accepted, 0, "shortened inputs that were accepted, of %d" % bytes.size())
 	var wrong_mode: PackedByteArray = bytes.duplicate()
 	# The mode follows the route id and five floats.
-	check_eq(wrong_mode[48], MotionState.Mode.SLIDING, "the mode is at its offset")
-	wrong_mode[48] = MotionState.MODE_COUNT
+	check_eq(wrong_mode[MODE_OFFSET], MotionState.Mode.SLIDING, "the mode is at its offset")
+	wrong_mode[MODE_OFFSET] = MotionState.MODE_COUNT
 	check(not target.read_from(CanonicalReader.new(wrong_mode)), "a mode beyond the last")
 	var wrong_flag: PackedByteArray = bytes.duplicate()
-	wrong_flag[49] = 2
+	wrong_flag[MODE_OFFSET + 1] = 2
 	check(not target.read_from(CanonicalReader.new(wrong_flag)), "a flag byte of 2")
+	var wrong_recovery: PackedByteArray = bytes.duplicate()
+	# The recovery follows the fields of the free movement.
+	check_eq(wrong_recovery[RECOVERY_OFFSET], MotionState.Recovery.MAJOR,
+			"the recovery is at its offset")
+	wrong_recovery[RECOVERY_OFFSET] = MotionState.RECOVERY_COUNT
+	check(not target.read_from(CanonicalReader.new(wrong_recovery)),
+			"a recovery beyond the last")
+	for value: int in MotionState.MODE_COUNT:
+		var with_mode: PackedByteArray = bytes.duplicate()
+		with_mode[MODE_OFFSET] = value
+		check(MotionState.new().read_from(CanonicalReader.new(with_mode)),
+				"the mode %d is read" % value)
+	for value: int in MotionState.RECOVERY_COUNT:
+		var with_recovery: PackedByteArray = bytes.duplicate()
+		with_recovery[RECOVERY_OFFSET] = value
+		check(MotionState.new().read_from(CanonicalReader.new(with_recovery)),
+				"the recovery %d is read" % value)
 	check_eq(target.to_bytes(), before, "the state after the rejected reads")
 	check_eq(take_engine_errors().size(), 0, "engine errors logged by the rejected reads")
 

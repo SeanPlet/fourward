@@ -23,6 +23,11 @@ const REJECTED: Array[Dictionary] = [
 	{"property": "coyote_seconds", "value": -0.01, "names": ["coyote_seconds"]},
 	{"property": "lane_count", "value": 0, "names": ["lane_count"]},
 	{"property": "lane_count", "value": -5, "names": ["lane_count"]},
+	{"property": "minor_recovery_seconds", "value": 0.0, "names": ["minor_recovery_seconds"]},
+	{"property": "major_recovery_seconds", "value": 0.0, "names": ["major_recovery_seconds"]},
+	{"property": "fall_recovery_seconds", "value": -1.5, "names": ["fall_recovery_seconds"]},
+	{"property": "recovery_protection_seconds", "value": 0.0,
+		"names": ["recovery_protection_seconds"]},
 	{"property": "max_queued_lane_shifts", "value": -1, "names": ["max_queued_lane_shifts"]},
 	{"property": "jump_air_seconds", "value": 0.0, "names": ["jump_air_seconds"]},
 	{"property": "acceleration_ease_rate", "value": -0.1, "names": ["acceleration_ease_rate"]},
@@ -32,6 +37,8 @@ const REJECTED: Array[Dictionary] = [
 	{"property": "racer_length_m", "value": 0.0, "names": ["racer_length_m"]},
 	{"property": "standing_height_m", "value": 0.0, "names": ["sliding_height_m"]},
 	{"property": "sliding_height_m", "value": 0.0, "names": ["sliding_height_m"]},
+	{"property": "minor_hit_speed_factor", "value": -0.1, "names": ["minor_hit_speed_factor"]},
+	{"property": "minor_hit_speed_factor", "value": 1.1, "names": ["minor_hit_speed_factor"]},
 ]
 
 
@@ -151,6 +158,11 @@ func test_values_on_the_edge_of_their_range_are_accepted_and_run() -> void:
 		config.max_queued_lane_shifts = cap
 		check_eq(config.problems(), PackedStringArray(),
 				"problems of the edge values with a queue cap of %d" % cap)
+	# A minor hit may take all of the speed, or none of it.
+	for kept: float in [1.0, 0.0]:
+		config.minor_hit_speed_factor = kept
+		check_eq(config.problems(), PackedStringArray(),
+				"problems of the edge values with %s of the speed kept after a minor hit" % kept)
 	for rate: int in Fixture.RATES:
 		var fx: Fixture = Fixture.new(rate, null, config)
 		fx.place(fx.params.middle_lane(), false)

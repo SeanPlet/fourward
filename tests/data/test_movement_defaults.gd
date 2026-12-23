@@ -6,7 +6,8 @@ extends "res://tests/harness/suite.gd"
 ##
 ## Pack values come from the approved design pack and are not changed without the owner. Plan
 ## values are tunables that the integrator needs and the pack does not give; they are recorded
-## in TD-028 and may be tuned by a later task, which then changes this table and TD-028 together.
+## in TD-028 and TD-031 and may be tuned by a later task, which then changes this table and
+## that entry together.
 
 const DefaultTable := preload("res://tests/data/default_table.gd")
 
@@ -37,6 +38,15 @@ const ROWS: Array[Dictionary] = [
 		"fragment": "| Jump buffer / coyote time | 0.10 / 0.08 s |", "group": PACK_GROUP},
 	{"property": "lane_count", "value": 5, "file": PACK_MASTER, "clause": "MASTER section 6",
 		"fragment": "Five lanes as default", "group": PACK_GROUP},
+	{"property": "minor_recovery_seconds", "value": 0.35, "file": PACK_01, "clause": BASELINE,
+		"fragment": "| Minor recovery | 0.35 s |", "group": PACK_GROUP},
+	{"property": "major_recovery_seconds", "value": 1.2, "file": PACK_01, "clause": BASELINE,
+		"fragment": "| Major recovery | 1.2 s |", "group": PACK_GROUP},
+	{"property": "fall_recovery_seconds", "value": 1.5, "file": PACK_01, "clause": BASELINE,
+		"fragment": "| Fall recovery | 1.5 s |", "group": PACK_GROUP},
+	{"property": "recovery_protection_seconds", "value": 0.75, "file": PACK_01,
+		"clause": BASELINE, "fragment": "| Recovery protection | 0.75 s, until safe if needed |",
+		"group": PACK_GROUP},
 	{"property": "max_queued_lane_shifts", "value": 1, "file": PLAN, "clause": "TD-028",
 		"fragment": "| `max_queued_lane_shifts` | 1 |", "group": PLAN_GROUP},
 	{"property": "jump_air_seconds", "value": 0.6, "file": PLAN, "clause": "TD-028",
@@ -55,12 +65,14 @@ const ROWS: Array[Dictionary] = [
 		"fragment": "| `standing_height_m` | 1.8 m |", "group": PLAN_GROUP},
 	{"property": "sliding_height_m", "value": 0.7, "file": PLAN, "clause": "TD-028",
 		"fragment": "| `sliding_height_m` | 0.7 m |", "group": PLAN_GROUP},
+	{"property": "minor_hit_speed_factor", "value": 0.5, "file": PLAN, "clause": "TD-031",
+		"fragment": "| `minor_hit_speed_factor` | 0.5 |", "group": PLAN_GROUP},
 ]
 
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 18, "rows")
+	check_eq(ROWS.size(), 23, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -88,7 +100,7 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 			"citations that were not found")
 
 
-func test_the_pack_values_are_the_eight_of_the_baseline_table_and_the_lane_count() -> void:
+func test_the_pack_values_are_the_twelve_of_the_baseline_table_and_the_lane_count() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -100,7 +112,8 @@ func test_the_pack_values_are_the_eight_of_the_baseline_table_and_the_lane_count
 					% row["property"])
 	check_eq(pack_rows, PackedStringArray(["base_speed_mps", "speed_cap_mps", "lane_width_m",
 			"lane_change_seconds", "jump_apex_m", "slide_seconds", "jump_buffer_seconds",
-			"coyote_seconds", "lane_count"]), "pack values")
+			"coyote_seconds", "lane_count", "minor_recovery_seconds", "major_recovery_seconds",
+			"fall_recovery_seconds", "recovery_protection_seconds"]), "pack values")
 
 
 func test_the_values_can_run_a_race() -> void:

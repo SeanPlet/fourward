@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollisionProxy" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="1_proxy"]
+
+[resource]
+script = ExtResource("1_proxy")
+id = 3
+route_id = 0
+s_min = -0.5
+s_max = 0.5
+lateral_min = -1.0
+lateral_max = 1.0
+height_min = 0.0
+height_max = 3.0
+tags = Array[StringName]([&"blocks"])

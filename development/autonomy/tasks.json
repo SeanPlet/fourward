@@ -4943,7 +4943,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "bbde8013160e68111fa1ebef306fb0ef8cd03edc",
       "snapshot": "d2516d62efdd6e0fd9f77e67e2f7e5c0a8cfd5b8",
       "verdicts": [],
       "history": [
@@ -5326,8 +5326,8 @@
       "review_of": null,
       "root": "01-collision-recovery",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -5335,17 +5335,251 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "be407790f2e408307c160f1b57e979eac988abc4",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T18:51:43Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T19:04:44Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start session 2 from development/autonomy/handovers/01-collision-recovery.md. Run tools/dev/import, then tools/dev/run_tests, and record both outputs in COMMANDS.md (expect the three failing suites na"
+        },
+        {
+          "at": "2026-12-23T19:04:45Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T19:36:41Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: read the block 'STATE AT THE END OF SESSION 2' of development/autonomy/handovers/01-collision-recovery.md and follow its numbered steps. Run tools/dev/import and tools/dev/run_tests first ("
+        },
+        {
+          "at": "2026-12-23T19:36:41Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T20:03:08Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow the handover block 'STATE AT THE END OF SESSION 3': (0) tools/dev/import and tools/dev/run_tests, expect exactly two failing tests (interface document, TD-031 citation); (1) write tests/movemen"
+        },
+        {
+          "at": "2026-12-23T20:03:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T20:25:34Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 5: (1) run tools/dev/import, then tools/dev/run_tests; expected exit 0 with 46 suites and 416 tests. If test_interface_document.gd fails, fix the named line in the block of docs/ARCHITECTURE.m"
+        },
+        {
+          "at": "2026-12-23T20:25:34Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T20:45:56Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6 (about five minutes, nothing is known to be open): read the block 'STATE AT THE END OF SESSION 5' of development/autonomy/handovers/01-collision-recovery.md; Grep MUTATION under scripts/, re"
+        },
+        {
+          "at": "2026-12-23T20:45:56Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T21:03:03Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-23T21:15:46Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-collision-recovery/COMMANDS.md",
+        "development/autonomy/handovers/01-collision-recovery.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "resources/movement/movement_config.tres",
+        "resources/obstacles/full_blocker.tres",
+        "resources/obstacles/gap.tres",
+        "resources/obstacles/low_barricade.tres",
+        "resources/obstacles/overhead_sign.tres",
+        "resources/obstacles/scheduled_blocker.tres",
+        "scripts/movement/collision_proxy.gd",
+        "scripts/movement/collision_proxy.gd.uid",
+        "scripts/movement/ground_profile.gd",
+        "scripts/movement/hazard_field.gd",
+        "scripts/movement/hazard_field.gd.uid",
+        "scripts/movement/motion_state.gd",
+        "scripts/movement/movement_config.gd",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/movement_params.gd",
+        "scripts/movement/proxy_schedule.gd",
+        "scripts/movement/proxy_schedule.gd.uid",
+        "scripts/movement/recovery_anchor.gd",
+        "scripts/movement/recovery_anchor.gd.uid",
+        "scripts/movement/step_report.gd",
+        "scripts/movement/step_report.gd.uid",
+        "tests/architecture/test_interface_document.gd",
+        "tests/architecture/test_layer_rules.gd",
+        "tests/data/test_movement_defaults.gd",
+        "tests/data/test_obstacle_data.gd",
+        "tests/data/test_obstacle_data.gd.uid",
+        "tests/movement/hazard_kit.gd",
+        "tests/movement/hazard_kit.gd.uid",
+        "tests/movement/movement_fixture.gd",
+        "tests/movement/test_collision_proxy.gd",
+        "tests/movement/test_collision_proxy.gd.uid",
+        "tests/movement/test_free_run.gd",
+        "tests/movement/test_hazard_field.gd",
+        "tests/movement/test_hazard_field.gd.uid",
+        "tests/movement/test_hazard_run.gd",
+        "tests/movement/test_hazard_run.gd.uid",
+        "tests/movement/test_lane_change_hits.gd",
+        "tests/movement/test_lane_change_hits.gd.uid",
+        "tests/movement/test_motion_state_bytes.gd",
+        "tests/movement/test_movement_config.gd",
+        "tests/movement/test_movement_params.gd",
+        "tests/movement/test_no_tunnelling.gd",
+        "tests/movement/test_no_tunnelling.gd.uid",
+        "tests/movement/test_recovery.gd",
+        "tests/movement/test_recovery.gd.uid",
+        "tests/movement/test_slide_volume.gd",
+        "tests/movement/test_slide_volume.gd.uid",
+        "tests/movement/test_sweep_cases.gd",
+        "tests/movement/test_sweep_cases.gd.uid"
+      ],
       "id": "01-collision-recovery",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-23T18:51:43Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Swept collision against proxies and the three recoveries are complete: the final `tools/dev/import` and `tools/dev/run_tests` both exit 0 with 46 suites, 417 tests, 0 failed, in 26.7 s.\n\nSession 6 first confirmed the state session 5 left (same counts, no `MUTATION` mark), then re-read the collision and recovery code and the recovery suite. That turned up two things, both now fixed:\n\n- **Safe placement was not mirror-symmetric.** After a major crash during a lane change, the racer always took the left of two equally near free lanes. A crash into a wall on the left therefore ended in the free lane beyond the wall, while the mirrored crash to the right ended in the lane the racer came from. `MovementIntegrator._free_lane` now tries the lane on the side where the racer lies first, and the left one only when it lies in the centre of its lane. New checks in the side cases of `test_recovery.gd` failed before the fix (lane 0 instead of 2, both rates) and pass after it. The pinned hashes of `test_hazard_run.gd` did not change.\n- **No test needed the spent-proxy rule for a solid proxy.** With the rule switched off, only one gap case failed. I added cases with a full-width train at 30 m/s that comes over the racer again after its protection has ended; without the rule it hits two and three times, with it once.\n\nThe three mutation runs that session 5 left untried are done and reverted: a protection one tick short, anchors ahead of the fall, and no spent proxy each fail the recovery suite.\n\nDocuments updated for the placement rule and the mutation runs: `docs/ARCHITECTURE.md` 4.14, `docs/TECHNICAL_PLAN.md` TD-031 item 4, `docs/TESTING_GUIDE.md` 9.2 and 9.3, and the task log row in `docs/DEVELOPMENT_STATUS.md`. `COMMANDS.md` has a new \"Session 6\" with every command and its output.\n\nNot re-read this session: `test_sweep_cases.gd`, `test_no_tunnelling.gd` and `test_hazard_run.gd`. Their criteria rest on the suites passing and on session 5's recorded mutation run. Recorded limits, not open work: one spent proxy per racer (KI-042), gaps are not swept, plan values are not tuned by play, and the step cost on a course is left to task `01-race-simulation`.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 at the start of the session and again after the last change of a script; no `SCRIPT ERROR:` or `Parse Error:` line. Output verbatim in COMMANDS.md 6.4."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0 three times this session: start `run_msec=26660`; after all code, suite and document changes `run_msec=27299` (COMMANDS.md 6.4, verbatim); after the last document edit `TESTS_SUMMARY suites=46 tests=417 failed=0`, `engine_warnings=0`, `run_msec=26694` (COMMANDS.md 6.5)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement",
+            "result": "pass",
+            "evidence": "After the safe-placement fix: exit 0, `suites=18 tests=163 failed=0`, `run_msec=24523`; `test_hazard_run.gd` passed with its pinned values unchanged (COMMANDS.md 6.2)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_recovery",
+            "result": "pass",
+            "evidence": "Final state: exit 0, 14 tests, 0 failed, `run_msec=6239`. Intended failures before that, each exit 1 and each reverted: new side checks on the old code (1 test failed: lane 0 instead of 2, both rates); protection one tick short (output cut at 20,000 characters); anchors ahead allowed (2 tests, 24 checks); no spent proxy (first 1 test, gap case only; with the new train cases 2 tests: 3 hits major, 2 hits minor, both rates). COMMANDS.md 6.2 and 6.3."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Proxy and schedule data are typed Resources with tests; the tags blocks, low, overhead, gap and major are implemented and documented in docs/ARCHITECTURE.md",
+            "status": "pass",
+            "evidence": "`collision_proxy.gd` and `proxy_schedule.gd` (both `extends Resource`, read this session) with the five tag constants; `test_collision_proxy.gd` 16 tests and `test_obstacle_data.gd` 8 tests pass; tag table in ARCHITECTURE 4.14 read this session."
+          },
+          {
+            "criterion": "Hand-computed cases pass at 12 and 18 m/s, at 60 and 120 ticks per second, for low barricade, overhead sign, full blocker and scheduled blocker, with the last safe tick derived by formula",
+            "status": "pass",
+            "evidence": "`test_sweep_cases.gd` 5 tests pass in the final run. The suite was not re-read this session; its formulas and case values are in COMMANDS.md 4.4 and TD-032, and session 5's end-position mutation failed it (COMMANDS.md 5.3)."
+          },
+          {
+            "criterion": "A lane change into or across a blocker is hit during the change at the swept position, never after a jump of position; both directions and with a queued second shift",
+            "status": "pass",
+            "evidence": "`test_lane_change_hits.gd` 6 tests pass (wall beside, major wall, thin plate, queued second shift, hit in the last tick; first 130 lines read this session). The side cases of `test_recovery.gd` check the hit tick during the change in both directions."
+          },
+          {
+            "criterion": "No tunnelling: at least 10,000 seeded random cases per tick rate against an independent interval-overlap reference, no missed hit and no false hit",
+            "status": "pass",
+            "evidence": "`test_no_tunnelling.gd` 5 tests pass in the final run. Not re-read this session; tallies in COMMANDS.md 3.2 (10,000 cases per rate, missed 0, false hits 0), and session 5's mutation made it report 360 and 131 missed cases (5.3)."
+          },
+          {
+            "criterion": "The sliding volume applies for exactly the slide ticks; the slide that ends under an overhead proxy is decided, documented and tested",
+            "status": "pass",
+            "evidence": "`test_slide_volume.gd` 5 tests pass. Decision: no hold rule, hit at share 0 of the first standing tick; documented in ARCHITECTURE 4.14 and TD-031 item 5 (both read this session). Session 5's one-tick-longer mutation failed 4 of the 5 tests."
+          },
+          {
+            "criterion": "Recovery durations equal seconds_to_ticks of 0.35 s, 1.2 s and 1.5 s; protection lasts seconds_to_ticks(0.75) ticks or longer while a proxy is overlapped; tests/data checks the MovementConfig defaults against 01",
+            "status": "pass",
+            "evidence": "`test_recovery.gd` (read in full): durations test, `check_recovery` counters, long wall and long gap extension; `tests/data/test_movement_defaults.gd` 7 tests pass. A protection one tick short fails the suite (COMMANDS.md 6.3)."
+          },
+          {
+            "criterion": "For each hazard type and each recovery, 10 s without input: the same proxy id hits at most once, no overlap when protection ends, forward progress resumes; includes the scheduled blocker returning to the recovery place",
+            "status": "pass",
+            "evidence": "`test_ten_quiet_seconds_after_every_hazard_and_recovery` (9 shapes plus 4 side cases per rate), the returning-blocker test, the head-on test and the train test all pass. The new 30 m/s train cases fail without the spent-proxy rule (3 and 2 hits) and pass with it (COMMANDS.md 6.3)."
+          },
+          {
+            "criterion": "A fall places the racer at a given recovery anchor at or behind the gap and never ahead of where it fell; two overlapping racers do not change each other's state",
+            "status": "pass",
+            "evidence": "Anchor table test, lane change into a gap, coyote fall and two-racers test (byte-identical to solo runs) pass. Allowing anchors ahead fails 2 tests with 24 checks (COMMANDS.md 6.3)."
+          },
+          {
+            "criterion": "Same inputs give the same state hash twice for a scripted run with every hit type, pinned per rate; canonical bytes round-trip a state inside each recovery",
+            "status": "pass",
+            "evidence": "`test_hazard_run.gd` 7 tests pass with unchanged pins in every run of this session; `test_motion_state_bytes.gd` 14 tests pass. The hazard-run suite was not re-read this session; its tallies are in COMMANDS.md 4.2."
+          },
+          {
+            "criterion": "tests/architecture passes; no script of scripts/movement or scripts/core refers to a physics server, a node or a clock",
+            "status": "pass",
+            "evidence": "`test_architecture_scan.gd` 11, `test_interface_document.gd` 6 and `test_layer_rules.gd` 6 tests pass in the final run."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR or Parse Error, default run under 60 s, both outputs in COMMANDS.md; ARCHITECTURE, the technical plan entry and the task log row are written",
+            "status": "pass",
+            "evidence": "Both exit 0; default run 26.7 to 27.3 s; outputs verbatim in COMMANDS.md 6.4 and 6.5. ARCHITECTURE 4.14, 4.15 and section 5, TD-031 and TD-032, and the task log row of `01-collision-recovery` exist and were updated this session."
+          }
+        ],
+        "next_action": "None for this task. The supervisor runs godot_import and godot_tests (expected: exit 0, 46 suites, 417 tests, about 27 s) and commits. Task 01-race-simulation then builds the course, validates it (unique proxy ids, anchors clear of proxies, no proxy between a gap and its anchor per KI-042), turns StepReport into race events and measures the step cost.",
+        "commit_message": "feat(movement): add swept collision against proxies and the three recoveries",
+        "evidence": [
+          "development/autonomy/evidence/01-collision-recovery/COMMANDS.md: Session 6, sections 6.1 (start state), 6.2 (safe-placement finding: failing run on the old code, fix, passing runs), 6.3 (three mutation runs and the new train cases), 6.4 (final import and run, both outputs verbatim), 6.5 (run after the last document edit, `git status --short`)",
+          "Final run: `TESTS_DURATION run_msec=26694`, `TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=46 tests=417 failed=0`",
+          "Search for `MUTATION` under scripts/, tests/ and resources/ after the last revert: no match",
+          "`git status --short` at the end lists only files inside the write scope plus the supervisor's own files (development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json)",
+          "Old-code failure of the new side check, verbatim: `lane at the end: the one that the racer came from, blocker beside the racer, major, to the left, at 60 ticks per second: expected <2> (int) but got <0> (int)`",
+          "Spent-proxy rule off, new train case, verbatim: `hits and falls in the run: each proxy at most once, major train at 30.0 m/s, at 60 ticks per second: expected <1> (int) but got <3> (int)`",
+          "development/autonomy/handovers/01-collision-recovery.md: block \"END OF SESSION 6: STATUS COMPLETE\""
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -6348,6 +6582,100 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Every criterion AC1 to AC11 passes with evidence produced in this session, and no defect was found. The snapshot a9959997 differs from the snapshot 016ea441, which reviewer session 2 read in full, only in three supervisor ledgers and the reviewer handover; the 14 simulation scripts and both data files in the working tree are byte-identical to the snapshot. Reproduced now: import exit 0 without an error line; the default run exit 0 with suites=37 tests=335 failed=0 and engine_warnings=0 in 6.2 s; the reviewer's own probe confirms every kinematic number of AC3 to AC6 at 60 and at 120 ticks per second and a repeatable scripted minute. Read again in this session as a sample: the integrator, its parameters, the motion state, both tunables classes and data files, both data suites with their sources in the pack and the plan, the lane, jump, speed, slide, press and free-run suites, the golden-value suite, the architecture suites, and the diffs of KNOWN_ISSUES, DEVELOPMENT_STATUS and the three changed lines of TECHNICAL_PLAN. The task draws nothing, so there is no capture or reference image to compare; the builder states this as unverified feel. Notes that are not defects: the value 30 is cited where it stands (TD-006 item 1) rather than in TD-002; row A-021 shows as changed only through its appended supersession note; the final import output in COMMANDS.md is abridged and equals my run; tick windows are whole ticks by TD-002 item 5; bit-identical results on other machines, engine versions and exported builds are declared unverified. Not repeated by this read-only review: the builder's six mutation checks. Session log: development/autonomy/evidence/REV-01-sim-core-movement/session3_checks.md."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-collision-recovery",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "acceptance": [
+        "Proxy and schedule data are typed Resources with tests; the tags blocks, low, overhead, gap and major are implemented and documented in docs/ARCHITECTURE.md.",
+        "Hand-computed cases pass at 12 and at 18 m/s, at 60 and at 120 ticks per second: for a low barricade, an overhead sign, a full blocker and a blocker on a linear schedule the test derives the last safe initiation tick from the tunables by formula; the action started on that tick clears, and the action started one tick later hits on the tick that the formula gives.",
+        "A lane change into or across a blocker is hit during the change at the swept position and never after a jump of position; tested in both directions and with a queued second shift.",
+        "No tunnelling: at least 10,000 seeded random cases per tick rate (racer speed up to 18 m/s, proxy thickness down to 0.05 m, proxy speed up to 30 m/s against the racer, lane change and jump in progress) are compared with an interval-overlap reference that the test computes independently; every case whose continuous paths intersect reports a hit and no case reports a hit without an intersection.",
+        "The sliding volume applies for exactly the slide ticks; what happens when a slide ends under an overhead proxy (a hit on the first standing tick, or a documented hold rule) is decided, documented and tested.",
+        "Recovery durations equal seconds_to_ticks of 0.35 s, 1.2 s and 1.5 s, and protection lasts seconds_to_ticks(0.75) ticks or longer while a proxy is overlapped; tests/data checks the MovementConfig defaults against 01.",
+        "For each hazard type and each recovery, with no further input for 10 s of simulation, the same proxy id hits at most once, the racer overlaps no proxy when protection ends, and forward progress resumes; this includes the scheduled blocker returning to the recovery place.",
+        "A fall into a gap places the racer at a given recovery anchor at or behind the gap and never ahead of the place where it fell; two racers that overlap do not change each other's state.",
+        "The same inputs give the same state hash twice for a scripted run that contains every hit type, at both rates (pinned per rate); canonical bytes round-trip a state that is inside each recovery.",
+        "tests/architecture passes; no script of scripts/movement or scripts/core refers to a physics server, a node or a clock.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s and both outputs are in COMMANDS.md; docs/ARCHITECTURE.md, the technical plan entry and the task log row are written."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-collision-recovery",
+      "root": "01-collision-recovery",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T21:15:46Z",
+          "sha": "09675829fcb014cc5582a799deda8f6cabc674c9",
+          "record": "development/autonomy/reviews/REV-01-collision-recovery-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T21:03:38Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T21:15:46Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-collision-recovery",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-collision-recovery/reviewer_probe.gd",
+        "development/autonomy/handovers/REV-01-collision-recovery.md"
+      ],
+      "id": "REV-01-collision-recovery",
+      "phase": "01",
+      "under_review_sha": "09675829fcb014cc5582a799deda8f6cabc674c9",
+      "under_review_tree": "5607c0ebeb61c28f16a27cf0ae3a04f924ec8414",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 01-collision-recovery against the reviewed snapshot, commit, and schedule 01-race-simulation. That task must validate its course for KI-042 (no solid proxy between a gap and the anchor that serves it), refuse gaps shorter than the largest closing way of one tick, and expect FELL while a MINOR recovery runs when it turns StepReport into race events. No fresh review session is needed; if one is started anyway, the handover gives a five-minute confirmation path.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eleven acceptance criteria pass on evidence from this session. I reproduced `tools/dev/import` (exit 0, no script or parse error) and `tools/dev/run_tests` (exit 0, 46 suites, 417 tests, 0 failed, 26.6 s). I read all movement scripts and the collision, recovery, slide, hazard-run and data suites in full, and confirmed that each suite asserts what its criterion asks.\n\nMy own probe checked the sweep by a third method (201 sampled moments per tick, 2,000 cases per rate): no missed hit, no false hit, no hit at another moment. It also matched the ticks of all three recoveries to values I derived by hand at 60 and 120 ticks per second. The documents and COMMANDS.md hold what AC1 and AC11 name; no mutation mark is left; no simulation script names a physics server, a node or a clock.\n\nThree recorded limits are not failures of this task's criteria:\n- **One spent proxy (KI-042):** a course with a solid proxy between a gap and its anchor can make a racer without input fall again and again.\n- **Gaps are not swept (TD-031 item 6):** a resting gap shorter than the way of one tick takes no ground; the data gap is 5 m.\n- **A fall inside a minor recovery:** a racer already sinking in a gap that is then hit by a minor proxy falls in the next tick; each proxy still harms once.\n\nOn the supervisor's 78 % message: I finished the unit in progress and updated the handover. The verdict schema has no partial status, and every criterion already had its evidence, so this is the final verdict.\n\nFiles I wrote: the handover `development/autonomy/handovers/REV-01-collision-recovery.md` (on the supervisor's instruction, outside my evidence folder) and `development/autonomy/evidence/REV-01-collision-recovery/reviewer_probe.gd` (the engine may have put a `.uid` file beside it). No project file was changed."
       }
     }
   ],

@@ -21,12 +21,18 @@ const LAYERS: Dictionary[String, String] = {
 	"environment": "P", "broadcast": "P",
 	"boot": "T", "benchmark": "T", "debug": "T", "capture": "T",
 }
-## Simulation scripts that task 01-sim-core-movement built: the scan must have read them.
+## Simulation scripts that the tasks 01-sim-core-movement and 01-collision-recovery built: the
+## scan must have read them.
 const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/core/random_streams.gd",
 	"res://scripts/core/sim_hash.gd",
 	"res://scripts/movement/movement_integrator.gd",
 	"res://scripts/movement/motion_state.gd",
+	"res://scripts/movement/proxy_schedule.gd",
+	"res://scripts/movement/collision_proxy.gd",
+	"res://scripts/movement/recovery_anchor.gd",
+	"res://scripts/movement/step_report.gd",
+	"res://scripts/movement/hazard_field.gd",
 ]
 
 
@@ -63,7 +69,7 @@ func test_every_folder_under_scripts_is_in_the_layer_table() -> void:
 
 func test_no_simulation_script_breaks_r1_or_r2() -> void:
 	var scripts: PackedStringArray = Scan.layer_scripts(ROOT, LAYERS, Scan.SIMULATION)
-	check(scripts.size() >= 14, "simulation scripts that were scanned: %d" % scripts.size())
+	check(scripts.size() >= 19, "simulation scripts that were scanned: %d" % scripts.size())
 	for path: String in KNOWN_SIMULATION_SCRIPTS:
 		check(scripts.has(path), "%s was scanned" % path)
 	var autoloads: PackedStringArray = Scan.autoload_names(

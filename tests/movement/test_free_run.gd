@@ -28,6 +28,16 @@ const MULTIPLIERS: PackedFloat64Array = [1.0, 1.5, 1.25, 0.5, 2.0, 1.0, 0.0, 1.1
 ## Per tick rate: the hash of the last state, and the hash of the bytes of the state and of
 ## the events of every tick.
 const PINNED: Dictionary[int, Dictionary] = {
+	60: {"final": "477bd7901aae55e3", "trace": "530a9920231b10be"},
+	120: {"final": "1d1b7fcefaba5b31", "trace": "415ae01b6d9b0f4d"},
+}
+## The bytes of a state as task 01-sim-core-movement wrote them: the fields of the free
+## movement. Task 01-collision-recovery appended the fields of the recoveries behind them, and
+## that changed `PINNED`. The same two hashes over these first bytes alone still have the
+## values that the earlier task pinned, which shows that the free movement itself is unchanged.
+## They change only for a reason of the list above that concerns the free movement.
+const FREE_MOVEMENT_BYTE_SIZE: int = 122
+const PINNED_FREE_MOVEMENT: Dictionary[int, Dictionary] = {
 	60: {"final": "561dfafe82fa13c7", "trace": "30befea423589cf7"},
 	120: {"final": "10d5c091e793cfee", "trace": "08678627d3b3a8c5"},
 }
@@ -41,6 +51,10 @@ func get_timeout_msec() -> int:
 func test_every_rate_of_the_suites_has_pinned_hashes() -> void:
 	var pinned_rates: PackedInt32Array = PackedInt32Array(PINNED.keys())
 	check_eq(pinned_rates, Fixture.RATES, "rates with pinned hashes")
+	check_eq(PackedInt32Array(PINNED_FREE_MOVEMENT.keys()), Fixture.RATES,
+			"rates with pinned hashes of the fields of the free movement")
+	check(FREE_MOVEMENT_BYTE_SIZE < MotionState.BYTE_SIZE,
+			"the fields of the free movement are a part of the state")
 
 
 func test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second() -> void:
@@ -89,6 +103,12 @@ func check_run(rate: int) -> void:
 	var pinned: Dictionary = PINNED.get(rate, {})
 	check_eq(first["final"], pinned.get("final", "<no pin>"), "pinned final hash, %s" % note)
 	check_eq(first["trace"], pinned.get("trace", "<no pin>"), "pinned trace hash, %s" % note)
+	var pinned_free: Dictionary = PINNED_FREE_MOVEMENT.get(rate, {})
+	check_eq(first["free_final"], pinned_free.get("final", "<no pin>"),
+			"pinned final hash of the fields of the free movement, %s" % note)
+	check_eq(first["free_trace"], pinned_free.get("trace", "<no pin>"),
+			"pinned trace hash of the fields of the free movement, %s" % note)
+	check_eq(first["recoveries"], 0, "ticks in a recovery or protected, %s" % note)
 	# The run must have exercised what it pins.
 	var counts: Dictionary = first["counts"]
 	check(int(counts[MovementIntegrator.JUMP_STARTED]) >= 40, "jumps: %d, %s"
@@ -158,8 +178,9 @@ func random_press(generator: RandomNumberGenerator) -> int:
 	return 0
 
 
-## One run from rest. Returns the two hashes as text, the number of ticks, how often each
-## event happened, the highest speed and the metres covered.
+## One run from rest. Returns the two hashes as text, the same two over the fields of the free
+## movement alone, the number of ticks, how often each event happened, the ticks in a recovery
+## or protected, the highest speed and the metres covered.
 func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 	var fx: Fixture = Fixture.new(rate)
 	fx.place(fx.params.middle_lane(), false)
@@ -175,7 +196,11 @@ func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 	var counts: Dictionary[int, int] = {}
 	for bit_index: int in 7:
 		counts[1 << bit_index] = 0
-	var trace: CanonicalWriter = CanonicalWriter.new()
+	# Per tick the bytes of the state and one byte of events: all of them, and the first
+	# `FREE_MOVEMENT_BYTE_SIZE` of them.
+	var trace: PackedByteArray = PackedByteArray()
+	var free_trace: PackedByteArray = PackedByteArray()
+	var recoveries: int = 0
 	var highest_speed: float = 0.0
 	var total: int = fx.ticks(RUN_SECONDS)
 	for index: int in total:
@@ -186,13 +211,22 @@ func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 			if (events & bit) != 0:
 				counts[bit] += 1
 		highest_speed = maxf(highest_speed, fx.state.forward_speed)
-		fx.state.write_to(trace)
-		trace.write_u8(events)
+		if fx.state.is_protected() or events > 0xFF:
+			recoveries += 1
+		var bytes: PackedByteArray = fx.state.to_bytes()
+		trace.append_array(bytes)
+		trace.append(events & 0xFF)
+		free_trace.append_array(bytes.slice(0, FREE_MOVEMENT_BYTE_SIZE))
+		free_trace.append(events & 0xFF)
+	var last: PackedByteArray = fx.state.to_bytes()
 	return {
 		"final": SimHash.to_hex(fx.state.state_hash()),
-		"trace": SimHash.to_hex(SimHash.hash_bytes(trace.to_bytes())),
+		"trace": SimHash.to_hex(SimHash.hash_bytes(trace)),
+		"free_final": SimHash.to_hex(SimHash.hash_bytes(last.slice(0, FREE_MOVEMENT_BYTE_SIZE))),
+		"free_trace": SimHash.to_hex(SimHash.hash_bytes(free_trace)),
 		"ticks": fx.tick,
 		"counts": counts,
+		"recoveries": recoveries,
 		"highest_speed": highest_speed,
 		"s": fx.state.s,
 	}

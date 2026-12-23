@@ -6258,8 +6258,8 @@
       "review_of": "01-sim-core-movement",
       "root": "01-sim-core-movement",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6281,6 +6281,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-sim-core-movement.md and do only its section 4. (1) Read `git diff HEAD -- docs/TESTING_GUIDE.md` and check section 9 against the sui"
+        },
+        {
+          "at": "2026-12-23T15:08:30Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:01-sim-core-movement",
@@ -6295,7 +6301,7 @@
       ],
       "id": "REV-01-sim-core-movement",
       "phase": "01",
-      "under_review_sha": "babefade5634c779d1576dc4dcfa51ca7a0c3efd",
+      "under_review_sha": "016ea441dda16db51b0af61022acd689a8b09637",
       "under_review_tree": "1738cd70bdfd752395924efefb43d4b2d37dc16d",
       "last_result": {
         "status": "partial",

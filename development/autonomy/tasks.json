@@ -3638,7 +3638,7 @@
       "root": "00-status-docs",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3666,6 +3666,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T06:32:11Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start a fresh session of 00-status-docs and follow \"Exact next action\" in development/autonomy/handovers/00-status-docs.md. Read only that handover, docs/KNOWN_ISSUES.md (for the ids), COMMANDS.md and"
+        },
+        {
+          "at": "2026-12-23T06:32:11Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -3681,76 +3693,67 @@
         "development/autonomy/evidence/00-status-docs/consistency_check.md",
         "development/autonomy/evidence/00-status-docs/consistency_probe.gd",
         "development/autonomy/evidence/00-status-docs/consistency_probe_output.txt",
-        "development/autonomy/handovers/00-status-docs.md"
+        "development/autonomy/handovers/00-status-docs.md",
+        "docs/KNOWN_ISSUES.md"
       ],
       "id": "00-status-docs",
       "phase": "00",
       "lineage_started_at": "2026-12-23T06:09:42Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 stopped at the supervisor's 75 % context message. The final verification (step 1) and the cross-document consistency check as of the unrewritten documents (step 5) are done and logged; the three documents of the scope (docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, README.md) are NOT yet rewritten, so no acceptance criterion about them is met.\n\nDone, all with exit status 0 on HEAD de0d621: tools/dev/import (no error line); tools/dev/run_tests (TESTS_SUMMARY suites=14 tests=142 failed=0, 2.2 s); headless boot run (BOOT_OK, display=headless); rendered boot run with boot_final_1080p.png (BOOT_OK, root=1920x1080, capture 1920x1080, opened: the engineering placeholder); one benchmark smoke run with the documented command (BENCH_RESULT valid=true, valid_render_measurement true, p99 1.909 ms, 1 % low 454.33 FPS, editor build, greybox corridor; capture opened, all seven layers); the smoke result against both budget files (17 limits and 2 limits, 0 breaches); git diff d8ccdcf for the six original files (only project.godot differs: seven added lines covered by TD-021, TD-012 and TD-010, none removed); git status and git log. A typed evidence script (consistency_probe.gd) checked the 16 Phase 00 documents: engine version, reference PC, renderer decision, frame targets, budget numbers, 565 path tokens, task ids against the ledger, wrapper names, document links, and the search for future-backlog scope, extra maps or modes (40 hits, all read; none presents backlog scope as planned work).\n\nContradictions or stale statements found in documents outside this task's scope (not edited; to be listed in docs/KNOWN_ISSUES.md by the next session): C-1 docs/ARCHITECTURE.md still describes the test harness and boot scene as not existing (reported by the review record of 00-executable-baseline; not re-read in this session); C-2 TD-018 in docs/TECHNICAL_PLAN.md has no superseded/exception note although TD-022, TD-023 and TD-025 change it; C-3 section 6 of that plan still says exported builds are not yet exercised by a worker (superseded by A-042); C-4 section 4 of that plan names TD-010 and TD-012 but not TD-021 for the preservation tests. Stale statements inside the scope files (to fix next session) are listed in consistency_check.md section 6. No engine, hardware, renderer, budget, task-id or link contradiction was found.\n\nNot verified in this session: the 55 path tokens in planned or git-ignored areas and the distinct command forms per document were written to the probe output but not read one by one; the probe has not been run on the final documents (they do not exist yet).",
+        "summary": "Session 2 stopped at the supervisor's 76 % context message. One of the three documents is done; two are untouched, so the task is not complete.\n\nDone in this session:\n- docs/KNOWN_ISSUES.md is consolidated (whole file rewritten). One entry per issue with description, impact, status, what unblocks it and owning phase. 6 BLOCKED (KI-003 to KI-008), 8 UNVERIFIED (KI-009 to KI-014, KI-028, KI-030), 22 OPEN (KI-017 to KI-027, KI-029, KI-031 and the new KI-032 to KI-040), and 4 resolved entries in a table of their own (KI-001, KI-002, KI-015, KI-016). No entry was removed. KI-004, KI-010, KI-013, KI-014, KI-022, KI-026 and KI-030 were brought up to date from D-024, D-025, the technical plan and the review records. It includes the exported-build (KI-026, KI-027, KI-030, KI-031), lower-spec (KI-003), midrange (KI-004), Steam (KI-005), profiler (KI-006) and human-playtest (KI-007) items.\n- After that rewrite: tools/dev/import exit 0 with no error line; tools/dev/run_tests exit 0 with TESTS_SUMMARY suites=14 tests=142 failed=0; git status logged. COMMANDS.md has new sections 12 to 14.\n- The handover holds every fact the remaining documents need (review rule for G5, the six verdict records, the confirmed findings with line numbers), so the next session need not re-read the pack or the review records.\n\nNot done:\n- docs/DEVELOPMENT_STATUS.md is unchanged: no gate-ready form, no gate-readiness matrix, no row for this task.\n- README.md is unchanged.\n- consistency_check.md still shows the state of session 1 (findings C-1 to C-4 only); the probe has not been re-run on the final documents.\n- docs/KNOWN_ISSUES.md already cites \"row G5 of the gate-readiness matrix\" in docs/DEVELOPMENT_STATUS.md and findings \"C-1 to C-7\" in consistency_check.md. Neither exists yet; the next session must write them.\n\nContradictions or stale statements in documents outside this task's scope (not edited; listed as KI-032 to KI-037, each confirmed by reading the lines):\n- C-1 docs/ARCHITECTURE.md still says scripts/, scenes/, resources/, tests/ and export_presets.cfg do not exist and gives the test harness, boot scene and benchmark harness the state \"not implemented\"; scripts/boot/user_args.gd is not listed.\n- C-2 TD-018 in docs/TECHNICAL_PLAN.md has no \"superseded by\" note although TD-022, TD-023 and TD-025 change it.\n- C-3 and C-4: section 6 of that plan says exported builds are not yet exercised by a worker (A-042 supersedes this); section 4 names TD-010 and TD-012 but not TD-021 for the preservation tests.\n- C-5 docs/DEVELOPMENT_ROADMAP.md state columns are dated 2026-12-22: tasks 3 to 8 shown as in progress or not started, five existing documents shown as not existing.\n- C-6 docs/PERFORMANCE_REPORT.md entry 1 section 14 says its independent review is not done; the PASS record exists.\n- C-7 docs/RENDERER_DECISION.md section 13 says the decision is not reviewed; the PASS record exists.\nNone of these changes a decision, budget or measured value. No engine, hardware, renderer, budget, task-id or link contradiction was found.\n\nAlso new from review records: KI-038 (the settings test accepts a key a decision merely mentions), KI-039 (nested probe projects keep an ignored engine cache with a user-profile path; git ls-files shows nothing under .godot/ is tracked), KI-040 (observations for the Phase 01 and Phase 07 plans). The review of 00-executable-baseline asked for a documentation task for docs/ARCHITECTURE.md before GATE-00; the ledger holds none.\n\nNot verified in this session: the rendered boot run and the benchmark smoke run were not repeated (their session-1 logs stand; no project file has changed since). KI-038 and the on-disk content of the nested .godot/ folders are taken from the review record, not re-examined.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0. Banner 'Godot Engine v4.8.stable.steam.6b1d9928d'; first_scan_filesystem DONE, loading_editor_layout DONE; no ERROR:, WARNING:, Parse Error: or SCRIPT ERROR: line. COMMANDS.md section 2. Run before the evidence script was added; not repeated afterwards (the evidence folder lies under development/.gdignore)."
+            "evidence": "Session 2, after the rewrite of docs/KNOWN_ISSUES.md: exit 0. Banner 'Godot Engine v4.8.stable.steam.6b1d9928d'; '[ DONE ] first_scan_filesystem' and '[ DONE ] loading_editor_layout'; no ERROR:, WARNING:, Parse Error: or SCRIPT ERROR: line. COMMANDS.md section 13.1."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Exit 0. 'TESTS_DURATION run_msec=2172', 'TESTS_INFO passed=142 skipped=0 engine_warnings=0', 'TESTS_SUMMARY suites=14 tests=142 failed=0'. COMMANDS.md section 3."
-          },
-          {
-            "command": "tools/dev/godot --headless -- --smoke-frames=120",
-            "result": "pass",
-            "evidence": "Exit 0. 'BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none'. COMMANDS.md section 4."
-          },
-          {
-            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-status-docs/boot_final_1080p.png",
-            "result": "pass",
-            "evidence": "Exit 0. 'BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=... capture_size=1920x1080'. PNG opened: title 'Fourward', 'ENGINEERING PLACEHOLDER', the placeholder sentence and three engine-fact lines on a dark background. COMMANDS.md section 5."
-          },
-          {
-            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=final-smoke --out=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.json --capture=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.png",
-            "result": "pass",
-            "evidence": "Exit 0. 'BENCH_RESULT valid=true ... viewport=1920x1080 frames=14241 mean_ms=1.4045 median_ms=1.377 p95_ms=1.667 p99_ms=1.909 max_ms=3.632 low1_fps=454.33 hitch33=0 hitch50=0 cpu_ms=0.4833 gpu_ms=0.8095 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165'. JSON read: valid_render_measurement true, vsync disabled, max_fps 0, build type debug. One smoke run on the editor binary, not a reported configuration. COMMANDS.md section 6."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json",
-            "result": "pass",
-            "evidence": "Exit 0. 'BENCH_BUDGET_OK limits=17 breaches=0'. The same tool against budget_09_reference_targets.json: 'BENCH_BUDGET_OK limits=2 breaches=0'. COMMANDS.md section 7."
-          },
-          {
-            "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
-            "result": "pass",
-            "evidence": "Exit 0. Only project.godot differs: 7 insertions, 0 deletions (run/main_scene, the [debug] section with untyped_declaration=2, viewport_width=1920, viewport_height=1080), covered by TD-021, TD-012 and TD-010, which were read in docs/TECHNICAL_PLAN.md. COMMANDS.md sections 8 and 10.2."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/consistency_probe.gd",
-            "result": "pass",
-            "evidence": "Exit 0. 'CONSISTENCY_PROBE_DONE documents=16 output_lines=496'; 'TASK_IDS distinct_used=12 not_in_ledger=0'; 'PATHS_TOTAL checked=565 missing_where_it_must_exist=9 not_present_in_planned_areas=55' (the 9 are seven future living documents, a placeholder name and a test id); 'DOCUMENT_LINKS checked=119 missing=9'. It saw the three scope documents before their rewrite."
+            "evidence": "Session 2, after the rewrite of docs/KNOWN_ISSUES.md: exit 0. 'TESTS_DURATION run_msec=2159', 'TESTS_INFO passed=142 skipped=0 engine_warnings=0 filter=<none>', 'TESTS_SUMMARY suites=14 tests=142 failed=0'. COMMANDS.md section 13.2."
           },
           {
             "command": "git status --short --untracked-files=all",
             "result": "pass",
-            "evidence": "End of session 1: modified are only the supervisor's ledgers (HANDOVER.md, RUN_LOG.jsonl, tasks.json); untracked are the seven files of development/autonomy/evidence/00-status-docs/ and development/autonomy/handovers/00-status-docs.md. No project file, no document and no *.import or *.uid file changed."
+            "evidence": "Session 2: modified are the supervisor's three ledgers and docs/KNOWN_ISSUES.md; untracked are the seven files of this task's evidence folder and its handover. No *.import or *.uid file; project.godot not listed. COMMANDS.md section 13.3."
           },
           {
-            "command": "tools/dev/import and tools/dev/run_tests after the last document edit",
+            "command": "git ls-files -- development/autonomy/evidence/00-executable-baseline/probe_project development/autonomy/evidence/00-executable-baseline/probe_project_broken",
+            "result": "pass",
+            "evidence": "Exit 0. 23 tracked files, none under a .godot/ folder. COMMANDS.md section 12."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
             "result": "not_run",
-            "evidence": "The three documents were not edited in this session, so the closing runs are owed to the next session."
+            "evidence": "Not repeated in session 2. Session 1: exit 0, 'BOOT_OK frames=120 drawn=0 display=headless ...' (COMMANDS.md section 4). No project file has changed since."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-status-docs/boot_final_1080p.png",
+            "result": "not_run",
+            "evidence": "Not repeated in session 2. Session 1: exit 0, 'BOOT_OK ... root=1920x1080 ... capture_size=1920x1080', PNG opened (COMMANDS.md section 5)."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=final-smoke --out=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.json --capture=res://development/autonomy/evidence/00-status-docs/bench_final_smoke.png",
+            "result": "not_run",
+            "evidence": "Not repeated in session 2. Session 1: exit 0, 'BENCH_RESULT valid=true ... p99_ms=1.909 ... low1_fps=454.33', valid_render_measurement true (COMMANDS.md section 6)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/consistency_probe.gd",
+            "result": "not_run",
+            "evidence": "Not re-run in session 2: two of the three documents are not rewritten yet. The session-1 run (exit 0, 'CONSISTENCY_PROBE_DONE documents=16 output_lines=496') saw the documents before any rewrite."
           }
         ],
         "self_check": [
           {
             "criterion": "docs/DEVELOPMENT_STATUS.md is in gate-ready form with the commands and real results of this task, links, known issues, external dependencies, next steps and the completed Phase 00 task log",
             "status": "fail",
-            "evidence": "Not started: the file is unchanged. The results it needs are logged in COMMANDS.md sections 2 to 9; the handover gives the outline."
+            "evidence": "Not started: the file is unchanged. The results it needs are in COMMANDS.md sections 2 to 9 and 13; the outline and the splice method are in the handover."
           },
           {
             "criterion": "Gate-readiness matrix with one row per criterion G1 to G8 and one for the external lower-spec criterion; the G5 row lists PLAN-00 and all eight 00-* tasks with status and verdict record or rule",
             "status": "fail",
-            "evidence": "Not written. The data of the G5 row (status, commit, verdict, reviewed snapshot and record path per task) is prepared in consistency_check.md section 3, printed by the probe from the ledger and the six review records."
+            "evidence": "Not written. The data of the G5 row is in consistency_check.md section 3; the rule (D-008, D-012, 13 section 2, 11 section F) and the six verdict records with dates and snapshots are in the handover."
           },
           {
             "criterion": "Every claim in docs/DEVELOPMENT_STATUS.md is backed by a logged command or a named evidence file; unverified items labelled; the lower-spec measurement is not claimed",
@@ -3760,40 +3763,39 @@
           {
             "criterion": "The final verification is logged with real output: import, tests, headless boot, rendered boot with boot_final_1080p.png, one benchmark smoke run, the diff against d8ccdcf and git status --short",
             "status": "pass",
-            "evidence": "COMMANDS.md sections 1 to 9: import exit 0; run_tests exit 0 with failed=0; BOOT_OK headless; BOOT_OK rendered with a 1920x1080 capture that was opened; bench_final_smoke.json with valid_render_measurement true; the diff shows only the seven added lines of TD-010, TD-012 and TD-021; git status logged. The status command must be logged once more after the documents are written."
+            "evidence": "COMMANDS.md sections 1 to 9 (session 1) and 13 (session 2: import exit 0, TESTS_SUMMARY suites=14 tests=142 failed=0, git status). The rendered runs and the diff are from session 1; no project file has changed since. Import, tests and git status must be logged once more after the last document edit."
           },
           {
-            "criterion": "docs/KNOWN_ISSUES.md is consolidated with description, impact, status, what unblocks it and owning phase for each issue, including the exported-build, lower-spec, midrange, Steam, profiler and human-playtest items",
-            "status": "fail",
-            "evidence": "Not started: the file is unchanged. The changes it needs are listed in consistency_check.md sections 5 and 6 and in the handover."
+            "criterion": "docs/KNOWN_ISSUES.md is consolidated with description, impact, status (BLOCKED, UNVERIFIED or OPEN), what unblocks it and owning phase for each issue, including the exported-build, lower-spec, midrange, Steam, profiler and human-playtest items",
+            "status": "pass",
+            "evidence": "docs/KNOWN_ISSUES.md: sections A to D hold 36 entries with the seven columns ID, Issue, Description, Impact, Status, What unblocks it, Owning phase; section E holds the four resolved entries apart. Exported build KI-026, KI-027, KI-030, KI-031; lower-spec KI-003; midrange KI-004; Steam KI-005; profilers KI-006; human playtests KI-007. Two of its cross-references point to parts the next session still has to write (the G5 matrix row and findings C-5 to C-7)."
           },
           {
             "criterion": "README.md keeps its content, documents import, run, test and benchmark with the exact wrapper commands and links every living document that exists",
             "status": "fail",
-            "evidence": "Not started: the file is unchanged. The nine living documents that exist are listed in consistency_check.md section 2."
+            "evidence": "Not started: the file is unchanged."
           },
           {
             "criterion": "consistency_check.md logs the cross-document check and the search for future-backlog scope, extra maps or modes; contradictions outside the scope are listed as issues, not edited",
             "status": "unverified",
-            "evidence": "The file exists with the patterns, results, the 40 scope hits and findings C-1 to C-4, for the documents as they were before the rewrite. Still owed: the re-run on the final documents, the comparison of command forms one by one, and the listing of C-1 to C-4 in docs/KNOWN_ISSUES.md."
+            "evidence": "The file holds the session-1 check (patterns, results, 40 scope hits, findings C-1 to C-4). Findings C-5 to C-7 were confirmed in session 2 and are listed in docs/KNOWN_ISSUES.md (KI-035 to KI-037) and in the handover, but are not yet in consistency_check.md; the probe has not been run on the final documents."
           },
           {
-            "criterion": "Only the three documents and this task's evidence changed; no decision, budget or measured value was altered",
+            "criterion": "Only docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, README.md and this task's evidence changed; no decision, budget or measured value was altered",
             "status": "pass",
-            "evidence": "git status --short --untracked-files=all at the end of session 1: only the supervisor's ledgers, this task's evidence folder and its handover. No document, decision, budget or measured value was touched."
+            "evidence": "git status --short --untracked-files=all in session 2 (COMMANDS.md section 13.3): beside the supervisor's three ledgers only docs/KNOWN_ISSUES.md, this task's evidence folder and its handover. The rewrite of docs/KNOWN_ISSUES.md quotes measured values unchanged and edits no decision or budget."
           }
         ],
-        "next_action": "Start a fresh session of 00-status-docs and follow \"Exact next action\" in development/autonomy/handovers/00-status-docs.md: read the handover, consistency_check.md and COMMANDS.md of the evidence folder and the three scope files (not the pack, not the other documents in full); (1) replace the head of docs/DEVELOPMENT_STATUS.md by the gate-ready form with the verification table, the gate-readiness matrix G1 to G8 plus the external criterion and this task's task-log row, keeping the existing rows; (2) rewrite docs/KNOWN_ISSUES.md as the consolidated list (resolved entries KI-001, KI-002, KI-015, KI-016 in a table of their own; KI-004 and KI-010 updated from D-025 and D-024; new entries for findings C-1 to C-4 after confirming C-1 with a search in docs/ARCHITECTURE.md); (3) extend README.md with the import, run, test and benchmark commands and the document links; (4) re-run the probe, finish consistency_check.md, run tools/dev/import, tools/dev/run_tests and git status --short, append them to COMMANDS.md as sections 12 onward, update the handover and return the structured output.",
-        "commit_message": "docs(status): log Phase 00 final verification and consistency check",
+        "next_action": "Start a fresh session of 00-status-docs and follow \"Exact next action\" in development/autonomy/handovers/00-status-docs.md. Read only that handover, docs/KNOWN_ISSUES.md (for the ids), COMMANDS.md and consistency_check.md of the evidence folder, and docs/DEVELOPMENT_STATUS.md; the facts from the pack and the review records are already in the handover. Then: (1) rewrite docs/DEVELOPMENT_STATUS.md: new head and closing section, task-log rows kept as written, the gate-readiness matrix G1 to G8 plus EXT1 with the G5 row, and this task's own row; splice the new parts with a small typed script in the evidence folder, because the Edit tool would need the whole old head as search text; (2) extend README.md with the import, run, test and benchmark wrapper commands and links to the living documents that exist; (3) add findings C-5 to C-7 to consistency_check.md, re-run the probe on the final documents and record the final state; (4) run tools/dev/import, tools/dev/run_tests and git status --short, append them to COMMANDS.md as sections 15 onward, update the handover and return the structured output, proposing one documentation follow-up task for KI-032 to KI-037.",
+        "commit_message": "docs(status): consolidate known issues for the Phase 00 gate",
         "evidence": [
-          "development/autonomy/evidence/00-status-docs/COMMANDS.md (sections 1 to 10: exact commands, real output, exit status; section 11: what is still owed)",
-          "development/autonomy/evidence/00-status-docs/consistency_check.md (state of session 1; final re-run owed)",
-          "development/autonomy/evidence/00-status-docs/consistency_probe.gd",
-          "development/autonomy/evidence/00-status-docs/consistency_probe_output.txt",
-          "development/autonomy/evidence/00-status-docs/boot_final_1080p.png (1920x1080, opened)",
-          "development/autonomy/evidence/00-status-docs/bench_final_smoke.json (valid_render_measurement true)",
-          "development/autonomy/evidence/00-status-docs/bench_final_smoke.png (1920x1080, opened)",
-          "development/autonomy/handovers/00-status-docs.md"
+          "development/autonomy/evidence/00-status-docs/COMMANDS.md (sections 1 to 11 from session 1; sections 12 to 14 from session 2: git ls-files of the nested probe projects, import, tests and git status after the rewrite of docs/KNOWN_ISSUES.md, and what is still owed)",
+          "development/autonomy/evidence/00-status-docs/consistency_check.md (state of session 1: findings C-1 to C-4; C-5 to C-7 and the final re-run are owed)",
+          "development/autonomy/evidence/00-status-docs/consistency_probe.gd and consistency_probe_output.txt (session 1 run)",
+          "development/autonomy/evidence/00-status-docs/boot_final_1080p.png (1920x1080, opened in session 1)",
+          "development/autonomy/evidence/00-status-docs/bench_final_smoke.json (valid_render_measurement true) and bench_final_smoke.png (opened in session 1)",
+          "docs/KNOWN_ISSUES.md (consolidated in session 2)",
+          "development/autonomy/handovers/00-status-docs.md (state, gathered facts and exact next action)"
         ],
         "blocker": null,
         "verdict": null,

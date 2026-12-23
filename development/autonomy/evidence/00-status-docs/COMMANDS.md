@@ -505,9 +505,293 @@ Exit status 0.
 Exit status 0. Beside the supervisor's three ledgers: `docs/KNOWN_ISSUES.md`, this task's evidence folder
 and its handover. No `*.import` or `*.uid` file appeared; `project.godot` is not listed.
 
-## 14. Still owed when session 2 ended
+## 14. Session 3 (2026-12-23): facts for the status document
 
-Session 2 ended at the supervisor's 76 % context message. Not yet done: the rewrite of
-`docs/DEVELOPMENT_STATUS.md`, the extension of `README.md`, the update of `consistency_check.md` (findings C-5
-to C-7 and the final state), the probe on the final documents, and the closing import, tests and
-`git status --short`. The next session appends them as sections 15 onward.
+Session 2 ended at the supervisor's 76 % context message with `docs/KNOWN_ISSUES.md` done and the two other
+documents untouched. Session 3 started at the same HEAD `de0d621d53fd`.
+
+### 14.1 `git status --short` at the start of session 3
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/00-status-docs/
+?? development/autonomy/handovers/00-status-docs.md
+```
+
+Exit status 0. The same state as section 13.3: nothing changed between the sessions.
+
+### 14.2 `ls development/autonomy/reviews`
+
+```
+REV-00-benchmark-harness-1.json
+REV-00-executable-baseline-1.json
+REV-00-performance-baseline-1.json
+REV-00-renderer-selection-1.json
+REV-00-technical-plan-1.json
+REV-00-technical-plan-2.json
+```
+
+Exit status 0. Six verdict records. Their verdicts, reviewed snapshots and issue counts were read in session 2
+and are printed by the probe (`REVIEW_RECORD` lines of `consistency_probe_output.txt`).
+
+### 14.3 `git ls-tree -r --name-only d8ccdcf`
+
+```
+.editorconfig
+.gitattributes
+.gitignore
+icon.svg
+icon.svg.import
+new_script.gd
+new_script.gd.uid
+project.godot
+```
+
+Exit status 0. The first commit holds these eight files. Six of them are the paths of the diff in section 8;
+the two others follow.
+
+### 14.4 `git diff --stat d8ccdcf -- .gitignore .gitattributes`
+
+```
+ .gitattributes | 25 +++++++++++++++++++++++++
+ .gitignore     | 12 ++++++++++++
+ 2 files changed, 37 insertions(+)
+```
+
+Exit status 0. Both files gained lines and lost none. They are not project content: the additions were made by
+the autonomy setup before Phase 00 and are described in `docs/REPOSITORY_AUDIT.md` sections 7.2 and 7.3;
+workers cannot change either file.
+
+### 14.5 `git ls-files -- README.md docs scenes scripts resources tests export_presets.cfg`
+
+Exit status 0. Excerpt: every printed line that does not end in `.uid` and does not lie under `tests/`. Left
+out (`[...]`): the `*.gd.uid` line that follows each script, and the lines under `tests/` (the suites are
+listed by the test run of section 3).
+
+```
+README.md
+docs/.gdignore
+docs/ARCHITECTURE.md
+docs/ART_ASSET_PLAN.md
+docs/ASSET_LICENSES.md
+docs/BENCHMARKING.md
+docs/DEVELOPMENT_ROADMAP.md
+docs/DEVELOPMENT_STATUS.md
+docs/KNOWN_ISSUES.md
+docs/PERFORMANCE_BUDGETS.md
+docs/PERFORMANCE_REPORT.md
+docs/RENDERER_DECISION.md
+docs/REPOSITORY_AUDIT.md
+docs/TECHNICAL_PLAN.md
+docs/TESTING_GUIDE.md
+docs/VISUAL_REFERENCE_MAP.md
+docs/plans/PHASE_00.md
+export_presets.cfg
+resources/benchmark/budget_09_reference_targets.json
+resources/benchmark/budget_phase00_greybox_scene.json
+resources/benchmark/preset_heavy.tres
+resources/benchmark/preset_representative.tres
+resources/benchmark/quality_high.tres
+resources/benchmark/quality_low.tres
+resources/benchmark/quality_medium.tres
+scenes/benchmark/benchmark.tscn
+scenes/boot/boot.tscn
+scripts/benchmark/bench_actors.gd
+scripts/benchmark/bench_args.gd
+scripts/benchmark/bench_census.gd
+scripts/benchmark/bench_compare.gd
+scripts/benchmark/bench_context.gd
+scripts/benchmark/bench_corridor.gd
+scripts/benchmark/bench_index.gd
+scripts/benchmark/bench_kit.gd
+scripts/benchmark/bench_preset.gd
+scripts/benchmark/bench_quality_profile.gd
+scripts/benchmark/bench_recorder.gd
+scripts/benchmark/bench_result.gd
+scripts/benchmark/bench_stats.gd
+scripts/benchmark/benchmark.gd
+scripts/benchmark/tools/.gdignore
+scripts/benchmark/tools/compare_results.gd
+scripts/benchmark/tools/index_results.gd
+scripts/boot/boot.gd
+scripts/boot/user_args.gd
+[...]
+```
+
+14 Markdown documents in `docs/` and the phase plan; two scenes; 14 scripts in `scripts/benchmark/`, two tool
+scripts and two boot scripts; seven benchmark resources; the export preset file.
+
+### 14.6 `ls tools/dev`
+
+```
+README.md
+blender
+capture
+export
+ffmpeg
+ffprobe
+godot
+godot_docs
+import
+paths.sh
+run_build
+run_tests
+```
+
+Exit status 0. Ten wrappers, their helper `paths.sh` and a `README.md`.
+
+### 14.7 History of the budget files
+
+Command:
+`git log --name-status --format="%h %s" -- docs/PERFORMANCE_BUDGETS.md resources/benchmark/budget_09_reference_targets.json resources/benchmark/budget_phase00_greybox_scene.json`
+
+```
+de0d621 feat(benchmark): add Phase 00 baseline, scene budgets and export preset
+
+A	docs/PERFORMANCE_BUDGETS.md
+A	resources/benchmark/budget_phase00_greybox_scene.json
+dc2d171 feat(benchmark): add benchmark harness, greybox stress corridor and result tools
+
+A	resources/benchmark/budget_09_reference_targets.json
+```
+
+Exit status 0. Each of the three budget files was added (`A`) by one commit and has no later commit: no budget
+was changed after it was written. The closing `git status --short` of this log shows that this task did not
+change them either.
+
+### 14.8 Tool versions
+
+`tools/dev/godot --version`
+
+```
+4.8.stable.steam.6b1d9928d
+```
+
+`tools/dev/blender --version` (the first two of 14 printed lines; the others are build details)
+
+```
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+Blender 5.3.0
+```
+
+`tools/dev/ffmpeg -version` (the first two printed lines; the third is the configuration line, which holds
+`--enable-gpl`; seven library version lines and the line `Exiting with exit code 0` follow)
+
+```
+ffmpeg version 9.0-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+built with gcc 16.1.0 (Rev2, Built by MSYS2 project)
+```
+
+All three: exit status 0.
+
+### 14.9 The preservation suites alone
+
+Command: `tools/dev/run_tests -- --filter=tests/project`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=536 since_engine_start_msec=714
+TESTS_INFO passed=8 skipped=0 engine_warnings=0 filter=tests/project
+TESTS_SUMMARY suites=2 tests=8 failed=0
+```
+
+Exit status 0.
+
+### 14.10 Read in session 3 (Read and Grep tools, no command)
+
+- `project.godot`, the whole file (44 lines): the sections `[application]`, `[debug]`, `[display]`, `[gui]`,
+  `[input_devices]`, `[physics]` and `[rendering]`. It has no `[input]` section, so the project defines no
+  input action. `3d/physics_engine="Jolt Physics"`; `rendering_device/driver.windows="d3d12"`;
+  `config/features=PackedStringArray("4.8", "Forward Plus")`; `run/main_scene="res://scenes/boot/boot.tscn"`.
+- `development/autonomy/BLOCKERS.md`: the heading "Blockers (append-only)" and no entry.
+- `development/autonomy/QUALITY_ISSUES.json`: two issues, `ISS-1` and `ISS-2`, both of phase `00`, both with
+  the severity `minor` and the status `CLOSED_BY_PASSING_REVIEW`.
+- `development/autonomy/tasks.json`, entry `GATE-00`: the eight acceptance criteria, the one external criterion
+  ("Lower-spec reference hardware measurement (no second machine available unattended)") and the nine
+  prerequisites (`PLAN-00` and the eight `00-*` tasks).
+- `docs/plans/PHASE_00.md` sections 1 and 6 (the rows G1 to G8 and EXT1).
+- `Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md` (the rows of Phase 00 and Phase 01).
+- `docs/PERFORMANCE_REPORT.md` entry 1 sections 12 to 14; `docs/TESTING_GUIDE.md` section 1; the section
+  headings of `docs/BENCHMARKING.md`, `docs/PERFORMANCE_BUDGETS.md`, `docs/RENDERER_DECISION.md`,
+  `docs/REPOSITORY_AUDIT.md` and `docs/TECHNICAL_PLAN.md`; `tools/dev/README.md`.
+- The quoted rules of row G5: D-008 in `development/autonomy/DECISIONS.md`, 13 section 2 and 11 section F.
+- `development/autonomy/evidence/00-performance-baseline/check_runs.gd` writes `tables.md` into its own
+  evidence folder (lines 160 and 161). That folder is outside this task's write scope, so **the script was not
+  run again by this task**; its recorded output is in `COMMANDS.md` of that folder.
+
+### 14.11 Rendered boot run, main scene from the project setting
+
+Command: `tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none
+```
+
+Exit status 0. No scene path on the command line: the engine starts the scene of `run/main_scene`. One
+`BOOT_OK` line; no `ERROR:`, `WARNING:`, `Parse Error:` or `SCRIPT ERROR:` line. The window opened.
+
+### 14.12 The benchmark suites alone
+
+Command: `tools/dev/run_tests -- --filter=tests/benchmark`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TESTS_DURATION run_msec=1825 since_engine_start_msec=2008
+TESTS_INFO passed=72 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=6 tests=72 failed=0
+```
+
+Exit status 0.
+
+### 14.13 A recorded baseline run against the budget file (the command of the report's section 12)
+
+Command:
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+budget: Phase 00 greybox corridor scene budgets (provisional)
+result: label=quality_high_warm3 renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=13978 hash=d95c160cd165
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165       2.11    +2.055      ok
+render_counts.draw_calls.mean            max 397        308       +89      ok
+render_counts.draw_calls.max             max 414        324       +90      ok
+render_counts.primitives.mean         max 209811      58868   +150943      ok
+render_counts.primitives.max          max 236420      64856   +171564      ok
+render_counts.objects.mean              max 1887        683     +1204      ok
+composition.distinct_materials            max 38         38         0      ok
+composition.mesh_surfaces               max 3020       1004     +2016      ok
+memory.texture_bytes.max           max 330371072  330371072         0      ok
+memory.video_bytes.max             max 377622528  377622528         0      ok
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters              max 9          9         0      ok
+composition.particle_count               max 352        352         0      ok
+nodes.count.max                         max 3241       1225     +2016      ok
+colliders.collision_shapes               max 159        159         0      ok
+colliders.physics_bodies                  max 13         13         0      ok
+BENCH_BUDGET_OK limits=17 breaches=0
+```
+
+Exit status 0. The 23 lines from `BENCH_BUDGET` to `BENCH_BUDGET_OK` equal, line for line, the block that
+`docs/PERFORMANCE_REPORT.md` entry 1 section 12 quotes for the same command. The tool reads the two files and
+prints; it writes nothing.

@@ -519,3 +519,6 @@
 {"at": "2026-12-23T11:17:06Z", "event": "usage_wait", "task": "01-sim-core-movement", "until": "2026-12-23T13:45:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-23T11:17:06Z", "event": "wip_commit", "sha": "dd9b93779c2335c908afa01832112927039cfa88", "reason": "usage wait during 01-sim-core-movement", "files": 57}
 {"at": "2026-12-23T11:17:09Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "dd9b93779c2335c908afa01832112927039cfa88"}
+{"at": "2026-12-23T11:17:10Z", "event": "wip_commit", "sha": "bd2e1d8a68c2ce5d9106341a33d2583358583a2f", "reason": "before waiting", "files": 57}
+{"at": "2026-12-23T11:17:13Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "bd2e1d8a68c2ce5d9106341a33d2583358583a2f"}
+{"at": "2026-12-23T11:17:13Z", "event": "wait", "until": "2026-12-23T13:45:00Z", "reason": "usage reset"}

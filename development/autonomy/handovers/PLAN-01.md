@@ -3,6 +3,28 @@
 _Session 2 ended on 2026-12-23 at the supervisor's 78 % context message with status **partial** (session 1
 ended the same way). Repository HEAD `a731e76` on `dev/fourward-autonomy`._
 
+## SESSION 3 PROGRESS (2026-12-23). Read this first; it supersedes the section "START HERE" below
+
+- **Step 1 done:** `proposed_tasks.json` read in full (unchanged).
+- **Step 2 done:** all six edits (a) to (f) are applied to `docs/plans/PHASE_01.md` (hand-off row of KI-032
+  to KI-037; V7 and "V1 to V7" in sections 4.3, 5 and 7; the L3 allowance; "Debug tools" and "Fixed places"
+  in section 4.4; table rows 1, 4, 8, 9 and 12 of section 5; the graph of section 6 with the edge 8 to 9).
+- **Step 3 done:** `tools/dev/import` exit 0 without error lines; `tools/dev/run_tests` exit 0 with
+  `TESTS_SUMMARY suites=14 tests=142 failed=0`. Both outputs are in `COMMANDS.md` sections 2 and 3.
+- **Spot-checks done, no change needed:** the export command of task 8 equals the text of A-042
+  (`docs/TECHNICAL_PLAN.md` line 77); `tools/dev/run_build` accepts `builds/*.exe`; `tools/dev/export` writes
+  `builds/<name>/<name>.exe`; `/builds/` is git-ignored; `apply_plan` (`supervisor.py` lines 904 to 963) was
+  read again and agrees with the check script (a task without prerequisites gets `PLAN-01` as its
+  prerequisite, as row 1 of the table in plan section 5 says). `proposed_tasks.json` is **unchanged**; the
+  check script was run again in session 3 and printed the same thirteen lines, ending with
+  `PLAN_CHECK_OK tasks=12 max=12 protected_globs=26 fable_globs=7` (`COMMANDS.md` section 4).
+- **`git status --short`** at the end: only the supervisor ledgers, this handover, the evidence folder
+  `PLAN-01` and `docs/plans/PHASE_01.md`.
+- **Step 4:** the structured output is returned with status complete and the twelve objects of
+  `proposed_tasks.json` copied unchanged. **If this session ended without it** (no `plan_applied` event, no
+  `01-*` task in the ledger): do nothing else, read `proposed_tasks.json` and return it; every other step is
+  finished.
+
 ## START HERE (session 3). This section supersedes "State" and "Next action" further down
 
 **On disk and verified:**

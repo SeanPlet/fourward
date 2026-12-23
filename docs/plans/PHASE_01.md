@@ -58,7 +58,7 @@ holds twelve proposed interfaces that only compile. Each hand-off has an owner h
 | Renderer comparison repeated for all four configurations | `docs/RENDERER_DECISION.md` section 12; TD-017 | 10 |
 | Budgets confirmed or refined on an exported release build; reserved share measured | `docs/PERFORMANCE_BUDGETS.md` section 6; A-041; KI-029 | 11 |
 | Full-race metrics that needed a race | KI-023 | 11 |
-| Stale state statements in five documents; `docs/GAME_DESIGN.md` (owned by Phase 01) | KI-032 to KI-037; `docs/DEVELOPMENT_ROADMAP.md` section 3 | 12 |
+| Stale state statements in five documents; `docs/GAME_DESIGN.md` (owned by Phase 01) | KI-032 to KI-037; `docs/DEVELOPMENT_ROADMAP.md` section 3 | 1 (KI-032 to KI-034), 10 (KI-037), 11 (KI-036), 12 (KI-035, `docs/GAME_DESIGN.md`) |
 
 ## 3. Conventions that bind every Phase 01 task
 
@@ -113,7 +113,9 @@ tightest timing window of 01 (0.15 s).
   lane change, jump or slide starts in that tick.
 - **L3.** On an exported release build on the reference PC, 1920x1080, VSync off, frame cap 120: the p99 of
   the time from `Input.parse_input_event` to the end of the first drawn frame in which the drawn racer has
-  moved is at most **33.3 ms**, over at least 300 seeded injections spread over tick and frame phase.
+  moved is at most **33.3 ms**, over at least 300 seeded injections spread over tick and frame phase. Where
+  an injection cannot be spread over the frame phase, the full frame interval of the condition is added to
+  every sample as a labelled allowance, and the verdict is taken on that value.
 - **Tick-rate rule (TD-002 item 7).** If 60 ticks per second meets L3 it is confirmed. If not, 120 is
   measured; the rate that meets L3 becomes the default through a new `TD` entry. If neither meets it, the
   input path has a defect that is fixed inside task 8; the target is never widened.
@@ -139,6 +141,9 @@ seeded irregular sequence, at 12 and 18 m/s:
 - **V5.** A minor recovery causes no discontinuity. At a respawn the camera either cuts in one frame or
   catches up within 0.5 s; in no frame is the racer outside the viewport.
 - **V6.** With collision avoidance on, the camera is never inside tier A geometry of the test fixtures.
+- **V7.** Every point of the track surface from 10 m to 80 m ahead of the racer, across all five lanes,
+  projects inside the viewport, and each hazard of the greybox course is inside the frame while it is between
+  27 m and 2 m ahead of the racer (1.5 s at 18 m/s; MASTER 6: "enough look-ahead to read obstacles").
 
 ### 4.4 Structural decisions of the plan
 
@@ -155,9 +160,16 @@ seeded irregular sequence, at 12 and 18 m/s:
 - **Racers.** The simulation handles one to four racers with independent speed and non-blocking bodies. The
   playable race has one racer; the other slots are driven by recorded input scripts where a test, the HUD or
   the stress scene needs rivals. No AI is built (Phase 04).
-- **Debug tools.** Phase 01 builds the read-only tools of its systems: collision display, state read-out
-  with the effective ticks of each tunable, frame statistics. Tools that change the simulation wait for the
-  host request interface of Phase 05 (layer rule R9); tests set state up directly.
+- **Debug tools.** Phase 01 builds the read-only tools of its systems: collision display (task 4), state
+  read-out with the effective ticks of each tunable and frame statistics (task 8). Tools that change the
+  simulation wait for the host request interface of Phase 05 (layer rule R9); tests set state up directly.
+  The latency instrument of task 8 is not a debug tool: it is an instrument of the tools layer beside the
+  benchmark harness, because it must run in an exported release build, where the debug module is not loaded
+  (TD-014).
+- **Fixed places.** The script of the race screen lives in `scripts/app` (`scripts/race` is a simulation
+  folder and holds no Node script); recorded input scripts are data beside the course under
+  `resources/maps/`; the ten-finish command is
+  `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<file>`.
 - **FLOW panel.** The bottom-left panel is anchored and themed, and bound to view-model fields that have no
   source until Phase 02. It shows its empty state and never an invented number.
 
@@ -170,18 +182,18 @@ is reviewed like every S build.
 
 | # | Task id | Class | Major | Visual | Prerequisites | Deliverable |
 |---|---|---|---|---|---|---|
-| 1 | `01-sim-core-movement` | F0 | yes | no | `PLAN-01` | Core types (`SimulationConfig`, `InputFrame`, `RaceEvent`, identifiers, seeded streams, hash, canonical bytes); `MovementConfig` with the pack defaults; the kinematic integrator without hazards: eased speed with cap, lane change with one queued shift, airborne change, jump with buffer and coyote time, slide; architecture, data and golden-value suites |
+| 1 | `01-sim-core-movement` | F0 | yes | no | `PLAN-01` | Core types (`SimulationConfig`, `InputFrame`, `RaceEvent`, identifiers, seeded streams, hash, canonical bytes); `MovementConfig` with the pack defaults; the kinematic integrator without hazards: eased speed with cap, lane change with one queued shift, airborne change, jump with buffer and coyote time, slide; architecture, data and golden-value suites; repair of KI-032 to KI-034 |
 | 2 | `01-collision-recovery` | F0 | yes | no | 1 | Collision proxies with tags and a linear tick schedule; swept test over one tick; shape change in a slide; minor, major and fall recovery with protection and no repeated hit at the recovery place; hand-computed cases at 12 and 18 m/s; seeded no-tunnelling tests |
 | 3 | `01-race-simulation` | F0 | yes | no | 2 | `RaceSimulation` with set-up, step, copy, snapshot, restore and hash; course resource and the greybox course; stages, checkpoints, finish gate with fraction; countdown and tick 0; ranking; first events and `RaceEventBus`; recorded input scripts; determinism suite; headless run log of ten consecutive clean finishes; headless step and replay cost |
-| 4 | `01-playable-race-loop` | F0 | yes | no | 3 | Input map in `project.godot`; sampler, input contexts; `SimulationDriver` with interpolation; application shell and boot hand-over; race screen with course visuals built from the course data, a stand-in racer and a simple chase camera; scripted-input mode; rendered ten-finish log; read-only debug overlay |
-| 5 | `01-follow-camera` | F0 | yes | no | 4 | Follow camera of MASTER 6 with the criteria V1 to V6, collision avoidance through Jolt queries, reduced-motion flag, captures and a framing comparison with `17_live_race.png` |
+| 4 | `01-playable-race-loop` | F0 | yes | no | 3 | Input map in `project.godot`; sampler, input contexts; `SimulationDriver` with interpolation; application shell and boot hand-over; race screen with course visuals built from the course data, a stand-in racer and a simple chase camera; scripted-input mode; rendered ten-finish log; debug module with a read-only collision display |
+| 5 | `01-follow-camera` | F0 | yes | no | 4 | Follow camera of MASTER 6 with the criteria V1 to V7, collision avoidance through Jolt queries, reduced-motion flag, captures and a framing comparison with `17_live_race.png` |
 | 6 | `01-placeholder-racer-rig` | F2 | yes | no | 4 | Temporary rigged racer through the pipeline of TD-019, animation set chosen by simulation state, four colour variants |
 | 7 | `01-hud-shell` | F2 | yes | yes | 5, 6 | Theme skeleton and the corner layout of 08 section 5 on real rank, time, progress and speed; countdown; captures at three sizes with comparison sheets |
-| 8 | `01-input-latency-tick-rate` | F0 | yes | no | 4 | Latency instrument, the measurements of section 4.2, the first export through `tools/dev/export`, step and replay cost inside the frame, the `TD` entry on the tick rate |
-| 9 | `01-stress-corridor` | F2 | yes | no | 5, 6, 7 | Representative corridor inside the benchmark harness: course kit (tier A), facades and crowd tiers (tier B), skyline layers (tier C), scheduled hazard, four rigged racers on the real simulation, HUD, capped effects; presets, tier test, release-build memory source |
+| 8 | `01-input-latency-tick-rate` | F0 | yes | no | 4 | Latency instrument in the tools layer, the measurements of section 4.2, the first export through `tools/dev/export`, the boot hand-over verified in the exported build, step and replay cost inside the frame, the `TD` entry on the tick rate; debug read-out of state and frame statistics |
+| 9 | `01-stress-corridor` | F2 | yes | no | 5, 6, 7, 8 | Representative corridor inside the benchmark harness: course kit (tier A), facades and crowd tiers (tier B), skyline layers (tier C), scheduled hazard, four rigged racers on the real simulation, HUD, capped effects; presets, tier test, release-build memory source |
 | 10 | `01-renderer-repeat` | F2 | yes | no | 9 | TD-017 applied unchanged to the four configurations on the new corridor; dated addendum to `docs/RENDERER_DECISION.md`; `TD` entry |
 | 11 | `01-performance-baseline` | F2 | yes | no | 8, 10 | `docs/PERFORMANCE_REPORT.md` entry 2 on an exported release build; budgets confirmed or refined; reserved share measured; full race and consecutive races |
-| 12 | `01-status-docs` | S | no | no | 11 | Gate-ready status document, consolidated known issues, `README.md`, `docs/GAME_DESIGN.md`, repaired state statements |
+| 12 | `01-status-docs` | S | no | no | 11 | Gate-ready status document, consolidated known issues, `README.md`, `docs/GAME_DESIGN.md`, roadmap state columns (KI-035) |
 
 Why these cuts:
 
@@ -209,16 +221,21 @@ Why these cuts:
 ```
 PLAN-01
   └─ 1 sim-core-movement ─ 2 collision-recovery ─ 3 race-simulation ─ 4 playable-race-loop
-        4 ─┬─ 5 follow-camera ───────┐
-           ├─ 6 placeholder-racer-rig ┼─ 7 hud-shell ─ 9 stress-corridor ─ 10 renderer-repeat ─┐
-           └─ 8 input-latency-tick-rate ───────────────────────────────────────────────────────┴─ 11 performance-baseline ─ 12 status-docs ─ GATE-01
+        4 ─┬─ 5 follow-camera ─────────┐
+           ├─ 6 placeholder-racer-rig ─┴─ 7 hud-shell ─┐
+           └─ 8 input-latency-tick-rate ───────────────┼─ 9 stress-corridor ─ 10 renderer-repeat ─┐
+                                                       └──────────────────────────────────────────┴─ 11 performance-baseline ─ 12 status-docs ─ GATE-01
 ```
+
+Read the graph as prerequisites: 7 needs 5 and 6; 9 needs 5, 6, 7 and 8; 11 needs 8 and 10. Task 9 also needs
+task 8, because the tick rate and the hand-over in an exported build are settled before the corridor is built
+on them.
 
 The supervisor runs one writer at a time, so the graph only states what must exist first. Rules behind it:
 simulation before presentation (every rule is testable without a scene, TD-013); the playable loop before
-anything that is measured on it; the tick rate confirmed (8) before the baseline (11) measures the cost of
-the simulation; the renderer confirmed (10) before budgets are set on it. Tasks 1 to 3 need no rendered run,
-so they proceed even if the desktop is locked.
+anything that is measured on it; the tick rate confirmed (8) before the corridor (9) runs the simulation and
+before the baseline (11) measures its cost; the renderer confirmed (10) before budgets are set on it. Tasks 1
+to 3 need no rendered run, so they proceed even if the desktop is locked.
 
 ## 7. How each gate criterion will be evidenced
 
@@ -226,7 +243,7 @@ so they proceed even if the desktop is locked.
 |---|---|---|
 | G1 | 3, 4 | `finish_runs.jsonl` of task 3 (ten scripts, clean by section 4.1, hashes equal on the repeat) with its one-line command; the rendered log of task 4; the recovery scenario tests |
 | G2 | 8 | `latency/INDEX.md` with the result files of every condition, the L1 to L3 verdicts, and the `TD` entry on the tick rate; the tests of L1 and L2 in the default run |
-| G3 | 5, 2, 3 | `tests/camera/` (V1 to V6) and `tests/movement/` recovery suites in the default run; camera captures and sequence sheets; recovery scenarios finishing |
+| G3 | 5, 2, 3 | `tests/camera/` (V1 to V7) and `tests/movement/` recovery suites in the default run; camera captures and sequence sheets; recovery scenarios finishing |
 | G4 | 9, 10, 11 | `docs/PERFORMANCE_REPORT.md` entry 2 traceable to indexed result files of the exported release build; the corridor capture; the renderer addendum |
 | G5 | supervisor; 12 | A review record for each of the eleven major builds and for the S build; `PLAN-01` is examined at the gate (rule of D-008 and D-012; KI-041) |
 | G6 | every task; 12 | `COMMANDS.md` of task 12 with the import and test output on the final tree; the supervisor's own checks |

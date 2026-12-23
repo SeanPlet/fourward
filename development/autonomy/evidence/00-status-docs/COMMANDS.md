@@ -407,3 +407,107 @@ the ten original ones is named by a `TD` entry (TD-024).
 Session 1 ended at the supervisor's context limit before the three documents were rewritten. Not yet run:
 the probe on the final documents; `tools/dev/import`, `tools/dev/run_tests` and `git status --short` after the
 last edit. The next session appends them here as sections 12 onward.
+
+## 12. Session 2 (2026-12-23): tracked files of the nested probe projects
+
+Session 2 started at the same HEAD `de0d621d53fd`; `git status --short` at its start printed the five lines
+of section 9, so nothing outside this task's evidence folder had changed since section 9.
+
+Command:
+`git ls-files -- development/autonomy/evidence/00-executable-baseline/probe_project development/autonomy/evidence/00-executable-baseline/probe_project_broken`
+
+```
+development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_autoload.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_autoload.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_class_name.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/entry_uses_class_name.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/late_named_thing.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/named_thing.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/named_thing.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/probe_autoload.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/probe_autoload.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/probe_dynamic.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/probe_dynamic.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/project.godot
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_autoload.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_autoload.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_class_name.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_class_name.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_late_by_path.gd
+development/autonomy/evidence/00-executable-baseline/probe_project/uses_late_class_name.gd
+development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_named.gd
+development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_named.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd
+development/autonomy/evidence/00-executable-baseline/probe_project_broken/broken_plain.gd.uid
+development/autonomy/evidence/00-executable-baseline/probe_project_broken/project.godot
+```
+
+Exit status 0. 23 tracked files, none under a `.godot/` folder (`docs/KNOWN_ISSUES.md` KI-039). Whether such
+folders exist on disk, and what they hold, was not examined by this task; that part comes from the review
+record `development/autonomy/reviews/REV-00-executable-baseline-1.json`.
+
+Other session-2 reading (Read and Grep tools, no command): the six review records, `DECISIONS.md` D-008,
+D-012, D-022, D-024 and D-025, 11 section F, 13 section 2, 05, and the lines of the findings C-1 to C-7.
+
+## 13. After `docs/KNOWN_ISSUES.md` was consolidated (session 2)
+
+At this point `docs/KNOWN_ISSUES.md` was rewritten; `docs/DEVELOPMENT_STATUS.md` and `README.md` were not yet.
+
+### 13.1 `tools/dev/import`
+
+The same 19 lines as in section 2: the banner `Godot Engine v4.8.stable.steam.6b1d9928d`, the seven progress
+lines and `[ DONE ] first_scan_filesystem`, the seven progress lines and `[ DONE ] loading_editor_layout`.
+Exit status 0. No `ERROR:`, `WARNING:`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+### 13.2 `tools/dev/run_tests`
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2159 since_engine_start_msec=2360
+TESTS_INFO passed=142 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=14 tests=142 failed=0
+```
+
+Exit status 0.
+
+### 13.3 `git status --short --untracked-files=all`
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/00-status-docs/COMMANDS.md
+?? development/autonomy/evidence/00-status-docs/bench_final_smoke.json
+?? development/autonomy/evidence/00-status-docs/bench_final_smoke.png
+?? development/autonomy/evidence/00-status-docs/boot_final_1080p.png
+?? development/autonomy/evidence/00-status-docs/consistency_check.md
+?? development/autonomy/evidence/00-status-docs/consistency_probe.gd
+?? development/autonomy/evidence/00-status-docs/consistency_probe_output.txt
+?? development/autonomy/handovers/00-status-docs.md
+```
+
+Exit status 0. Beside the supervisor's three ledgers: `docs/KNOWN_ISSUES.md`, this task's evidence folder
+and its handover. No `*.import` or `*.uid` file appeared; `project.godot` is not listed.
+
+## 14. Still owed when session 2 ended
+
+Session 2 ended at the supervisor's 76 % context message. Not yet done: the rewrite of
+`docs/DEVELOPMENT_STATUS.md`, the extension of `README.md`, the update of `consistency_check.md` (findings C-5
+to C-7 and the final state), the probe on the final documents, and the closing import, tests and
+`git status --short`. The next session appends them as sections 15 onward.

@@ -1,0 +1,39 @@
+Command (repository root, reviewer session 1, 2026-12-23, snapshot babefade5634c779d1576dc4dcfa51ca7a0c3efd):
+tools/dev/godot --headless -s res://development/autonomy/evidence/REV-01-sim-core-movement/review_probe.gd
+Exit status 0. Output, copied from the tool result:
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+--- rate=60 derived: lane=10 slide=42 buffer=6 coyote=5 lanes=5 mid=2
+lane_change ticks=10 expected=10 moved=2.200000000000 monotonic_no_overshoot=true
+three_presses final_lane=2 completion_ticks=[9, 19] expected=[9, 19] off_centre=0.000000000000
+outer_lane events=0 lane=4 lateral=4.400000000
+airborne_change completed_tick=11 expected=11 mode_then=1 (1 is AIRBORNE) lane=1
+jump apex=1.500000000000 error_to_1.5=0.000000000000 landing_tick=35 air_seconds=0.600000
+buffer presses_k_before_landing_that_jump=[0, 1, 2, 3, 4, 5, 6] expected 0..6
+coyote edge_tick=29 presses_j_after_edge_that_jump=[1, 2, 3, 4, 5] expected 1..5
+slide low_states=42 expected=42
+from_rest reached_12_at_tick=56 (0.9500 s) strictly_rising_until_then=true never_falls=true overshoot=false
+random_multipliers highest_speed=18.000000000000 ticks_above_18=0
+distance_10s base=120.000000000001 error=0.000000000001 cap=180.000000000001 error=0.000000000001
+opposite_presses events=0 lane=2 (start 2) lateral=0.000000000
+scripted_minute hash_1=0b1fdb730987d258 hash_2=0b1fdb730987d258 equal=true
+--- rate=120 derived: lane=19 slide=84 buffer=12 coyote=10 lanes=5 mid=2
+lane_change ticks=19 expected=19 moved=2.200000000000 monotonic_no_overshoot=true
+three_presses final_lane=2 completion_ticks=[18, 37] expected=[18, 37] off_centre=0.000000000000
+outer_lane events=0 lane=4 lateral=4.400000000
+airborne_change completed_tick=20 expected=20 mode_then=1 (1 is AIRBORNE) lane=1
+jump apex=1.500000000000 error_to_1.5=-0.000000000000 landing_tick=71 air_seconds=0.600000
+buffer presses_k_before_landing_that_jump=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] expected 0..12
+coyote edge_tick=60 presses_j_after_edge_that_jump=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] expected 1..10
+slide low_states=84 expected=84
+from_rest reached_12_at_tick=113 (0.9500 s) strictly_rising_until_then=true never_falls=true overshoot=false
+random_multipliers highest_speed=18.000000000000 ticks_above_18=0
+distance_10s base=119.999999999997 error=-0.000000000003 cap=180.000000000004 error=0.000000000004
+opposite_presses events=0 lane=2 (start 2) lateral=0.000000000
+scripted_minute hash_1=7e14ad5f7d71e640 hash_2=7e14ad5f7d71e640 equal=true
+REVIEW_PROBE_DONE
+
+Reading: the buffer loop tried k = 0 to buffer + 2 and the coyote loop j = 1 to coyote + 3, so the two
+values beyond each window were tried and did not jump. The scripted-minute hashes are of the probe's own
+script and are not the builder's pinned hashes.

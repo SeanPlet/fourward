@@ -6258,8 +6258,8 @@
       "review_of": "01-sim-core-movement",
       "root": "01-sim-core-movement",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6269,7 +6269,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T14:55:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:01-sim-core-movement",
       "priority": 8,
       "repair_cycle": 0,
@@ -6277,7 +6284,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-01-sim-core-movement",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "babefade5634c779d1576dc4dcfa51ca7a0c3efd",
+      "under_review_tree": "1738cd70bdfd752395924efefb43d4b2d37dc16d"
     }
   ],
   "phases": {

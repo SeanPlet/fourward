@@ -6258,7 +6258,7 @@
       "review_of": "01-sim-core-movement",
       "root": "01-sim-core-movement",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -6275,6 +6275,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T15:08:30Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-sim-core-movement.md and do only its section 4. (1) Read `git diff HEAD -- docs/TESTING_GUIDE.md` and check section 9 against the sui"
         }
       ],
       "created_by": "supervisor:01-sim-core-movement",
@@ -6282,11 +6288,27 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-sim-core-movement/probe_output.txt",
+        "development/autonomy/evidence/REV-01-sim-core-movement/review_probe.gd",
+        "development/autonomy/handovers/REV-01-sim-core-movement.md"
+      ],
       "id": "REV-01-sim-core-movement",
       "phase": "01",
       "under_review_sha": "babefade5634c779d1576dc4dcfa51ca7a0c3efd",
-      "under_review_tree": "1738cd70bdfd752395924efefb43d4b2d37dc16d"
+      "under_review_tree": "1738cd70bdfd752395924efefb43d4b2d37dc16d",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-01-sim-core-movement.md and do only its section 4. (1) Read `git diff HEAD -- docs/TESTING_GUIDE.md` and check section 9 against the suites. (2) Search `^func test_` in tests/core and in tests/movement/test_movement_config.gd and test_movement_params.gd to confirm behaviour tests for each class of AC1. (3) Return the final verdict for snapshot babefade5634c779d1576dc4dcfa51ca7a0c3efd: PASS unless step 1 or 2 finds a defect. Sections 1 and 2 of the handover need not be repeated.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "PARTIAL RETURN at the supervisor's 79 % context checkpoint, as instructed; this is not a final verdict. No defect has been found. All eleven criteria pass on evidence that this session produced or read itself: the snapshot was confirmed in the working tree, import and the full test run were reproduced green (37 suites, 335 tests, 6.3 s), all fourteen simulation scripts were read and checked by hand, and an independent probe written by the reviewer confirmed the pack numbers at both tick rates. The verdict field holds the provisional finding only because the schema requires a value. Still unread: the diff of docs/TESTING_GUIDE.md, the bodies of nine passing suites (seven of tests/core, test_movement_config.gd, test_movement_params.gd), three fixture trees and the builder's handover. No acceptance criterion rests on these alone, but they are part of the diff under review. The builder's reverted mutation checks cannot be repeated by a read-only reviewer."
+      }
     }
   ],
   "phases": {

@@ -136,7 +136,7 @@ $ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080
 BENCH_RESULT valid=true label=quality_low_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=low render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=16210 mean_ms=1.2338 median_ms=1.212 p95_ms=1.49 p99_ms=1.8 max_ms=2.796 low1_fps=504.52 hitch33=0 hitch50=0 cpu_ms=0.4833 gpu_ms=0.3293 draw_calls=232.0 primitives=40576.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-performance-baseline/bench/quality_low_warm3.json
 ```
 
-The 13 runs above were started by two tool blocks (the first cold run alone, then twelve commands in one
+The 12 runs above were started by two tool blocks (the first cold run alone, then eleven commands in one
 block). The tool ran the commands of a block one after the other: the result files give scene-ready times
 (`run.started_utc`) of 03:48:27 for the first run and 03:50:11 to 03:54:37 for the others, 26 to 27 s apart
 (section 5 checks every run of this log for an overlap).
@@ -247,5 +247,340 @@ BENCH_RESULT valid=true label=density_4_scale1_warm3 preset=representative layer
 
 Sweep at render scale 1.0 so far, warm p99 (median of three): density 0.5: 1.856 ms; density 2: 2.330 ms;
 density 4: 2.318 ms. All inside 4.165 ms, so the sweep continues with density 8.
+
+### 3.4 Density sweep: density 8 at render scale 1.0, and render scale 2.0 from density 0.5 to 4
+
+One tool block of 12 commands.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale1_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm1.json
+BENCH_RESULT valid=true label=density_8_scale1_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10062 mean_ms=1.9877 median_ms=1.97 p95_ms=2.287 p99_ms=2.507 max_ms=3.704 low1_fps=366.54 hitch33=0 hitch50=0 cpu_ms=0.9031 gpu_ms=1.0094 draw_calls=434.0 primitives=414850.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale1_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm2.json
+BENCH_RESULT valid=true label=density_8_scale1_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9878 mean_ms=2.0248 median_ms=1.98 p95_ms=2.349 p99_ms=2.848 max_ms=3.835 low1_fps=319.41 hitch33=0 hitch50=0 cpu_ms=0.9701 gpu_ms=1.0091 draw_calls=434.0 primitives=414803.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale1_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm3.json
+BENCH_RESULT valid=true label=density_8_scale1_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10191 mean_ms=1.9627 median_ms=1.942 p95_ms=2.256 p99_ms=2.551 max_ms=3.855 low1_fps=348.47 hitch33=0 hitch50=0 cpu_ms=0.9078 gpu_ms=1.0149 draw_calls=434.0 primitives=414803.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale1_warm3.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm1.json
+BENCH_RESULT valid=true label=density_0p5_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6470 mean_ms=3.0916 median_ms=3.039 p95_ms=3.588 p99_ms=3.785 max_ms=4.111 low1_fps=256.86 hitch33=0 hitch50=0 cpu_ms=0.4174 gpu_ms=2.6386 draw_calls=271.0 primitives=35003.0 hash=7e3707ee8747 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm2.json
+BENCH_RESULT valid=true label=density_0p5_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6462 mean_ms=3.0952 median_ms=3.041 p95_ms=3.592 p99_ms=3.813 max_ms=4.191 low1_fps=255.17 hitch33=0 hitch50=0 cpu_ms=0.4172 gpu_ms=2.6428 draw_calls=271.0 primitives=35003.0 hash=7e3707ee8747 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm3.json
+BENCH_RESULT valid=true label=density_0p5_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6449 mean_ms=3.1016 median_ms=3.043 p95_ms=3.606 p99_ms=3.831 max_ms=4.206 low1_fps=255.15 hitch33=0 hitch50=0 cpu_ms=0.4156 gpu_ms=2.6472 draw_calls=271.0 primitives=35002.0 hash=7e3707ee8747 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_0p5_scale2_warm3.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm1.json
+BENCH_RESULT valid=true label=density_2_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6255 mean_ms=3.1975 median_ms=3.144 p95_ms=3.701 p99_ms=3.924 max_ms=4.282 low1_fps=247.87 hitch33=0 hitch50=0 cpu_ms=0.6027 gpu_ms=2.7493 draw_calls=361.0 primitives=109287.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm2.json
+BENCH_RESULT valid=true label=density_2_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6267 mean_ms=3.1916 median_ms=3.136 p95_ms=3.694 p99_ms=3.915 max_ms=4.397 low1_fps=248.43 hitch33=0 hitch50=0 cpu_ms=0.6049 gpu_ms=2.749 draw_calls=361.0 primitives=109288.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm3.json
+BENCH_RESULT valid=true label=density_2_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6221 mean_ms=3.2153 median_ms=3.158 p95_ms=3.716 p99_ms=3.955 max_ms=4.605 low1_fps=245.61 hitch33=0 hitch50=0 cpu_ms=0.6183 gpu_ms=2.7598 draw_calls=361.0 primitives=109286.0 hash=d3e12cf57f9d out=res://development/autonomy/evidence/00-performance-baseline/bench/density_2_scale2_warm3.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm1.json
+BENCH_RESULT valid=true label=density_4_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6000 mean_ms=3.3335 median_ms=3.286 p95_ms=3.819 p99_ms=4.038 max_ms=4.478 low1_fps=241.21 hitch33=0 hitch50=0 cpu_ms=0.7397 gpu_ms=2.8762 draw_calls=397.0 primitives=209810.0 hash=6a7d6f8ffee9 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm2.json
+BENCH_RESULT valid=true label=density_4_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5971 mean_ms=3.3495 median_ms=3.293 p95_ms=3.841 p99_ms=4.064 max_ms=4.681 low1_fps=238.75 hitch33=0 hitch50=0 cpu_ms=0.7535 gpu_ms=2.8844 draw_calls=397.0 primitives=209809.0 hash=6a7d6f8ffee9 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm3.json
+BENCH_RESULT valid=true label=density_4_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5979 mean_ms=3.3451 median_ms=3.296 p95_ms=3.823 p99_ms=4.043 max_ms=4.442 low1_fps=239.72 hitch33=0 hitch50=0 cpu_ms=0.739 gpu_ms=2.8783 draw_calls=397.0 primitives=209809.0 hash=6a7d6f8ffee9 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_4_scale2_warm3.json
+```
+
+Warm p99 (median of three): density 8 at scale 1.0: 2.551 ms, inside, so density 16 follows. At scale 2.0:
+density 0.5: 3.813 ms; density 1 (section 3.3, `proxy_representative_scale2_*`): 3.839 ms; density 2:
+3.924 ms; density 4: 4.043 ms. All inside 4.165 ms, so density 8 follows at scale 2.0.
+
+### 3.5 Density sweep: the last points of both render scales
+
+One tool block of six commands, then one of three.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm1.json
+BENCH_RESULT valid=true label=density_8_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5750 mean_ms=3.4789 median_ms=3.43 p95_ms=3.961 p99_ms=4.169 max_ms=4.605 low1_fps=232.89 hitch33=0 hitch50=0 cpu_ms=0.9606 gpu_ms=3.0296 draw_calls=434.0 primitives=414803.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm2.json
+BENCH_RESULT valid=true label=density_8_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5689 mean_ms=3.516 median_ms=3.465 p95_ms=3.994 p99_ms=4.258 max_ms=5.351 low1_fps=229.47 hitch33=0 hitch50=0 cpu_ms=0.9921 gpu_ms=3.0488 draw_calls=434.0 primitives=414851.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm3.json
+BENCH_RESULT valid=true label=density_8_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5650 mean_ms=3.5399 median_ms=3.487 p95_ms=4.017 p99_ms=4.253 max_ms=5.019 low1_fps=229.22 hitch33=0 hitch50=0 cpu_ms=1.0023 gpu_ms=3.0606 draw_calls=433.0 primitives=414800.0 hash=9768a399be75 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_8_scale2_warm3.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=16 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_16_scale1_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm1.json
+BENCH_RESULT valid=true label=density_16_scale1_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=16.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=7504 mean_ms=2.6654 median_ms=2.617 p95_ms=3.064 p99_ms=3.615 max_ms=4.932 low1_fps=252.84 hitch33=0 hitch50=0 cpu_ms=1.5036 gpu_ms=1.2271 draw_calls=466.0 primitives=822309.0 hash=1f1b06a53602 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=16 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_16_scale1_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm2.json
+BENCH_RESULT valid=true label=density_16_scale1_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=16.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=7683 mean_ms=2.6033 median_ms=2.581 p95_ms=2.971 p99_ms=3.199 max_ms=4.875 low1_fps=285.89 hitch33=0 hitch50=0 cpu_ms=1.4194 gpu_ms=1.2239 draw_calls=466.0 primitives=822307.0 hash=1f1b06a53602 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=16 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_16_scale1_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm3.json
+BENCH_RESULT valid=true label=density_16_scale1_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=16.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=7623 mean_ms=2.6238 median_ms=2.595 p95_ms=2.963 p99_ms=3.386 max_ms=5.517 low1_fps=253.71 hitch33=0 hitch50=0 cpu_ms=1.4249 gpu_ms=1.2214 draw_calls=466.0 primitives=822734.0 hash=1f1b06a53602 out=res://development/autonomy/evidence/00-performance-baseline/bench/density_16_scale1_warm3.json
+```
+
+Density 8 at scale 2.0: 4.169, 4.258, 4.253 ms, median **4.253 ms, above 4.165 ms: the sweep at render
+scale 2.0 ends here** (rule 4). Density 16 at scale 1.0: median 3.386 ms, inside, so density 32 follows.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=32 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_32_scale1_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm1.json
+BENCH_RESULT valid=true label=density_32_scale1_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=32.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5048 mean_ms=3.962 median_ms=3.917 p95_ms=4.395 p99_ms=5.109 max_ms=8.933 low1_fps=167.14 hitch33=0 hitch50=0 cpu_ms=2.609 gpu_ms=1.588 draw_calls=505.0 primitives=1635195.0 hash=06de33e90c5a out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=32 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_32_scale1_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm2.json
+BENCH_RESULT valid=true label=density_32_scale1_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=32.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5074 mean_ms=3.9419 median_ms=3.906 p95_ms=4.32 p99_ms=5.028 max_ms=8.881 low1_fps=173.69 hitch33=0 hitch50=0 cpu_ms=2.5992 gpu_ms=1.5918 draw_calls=505.0 primitives=1635198.0 hash=06de33e90c5a out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --density=32 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_32_scale1_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm3.json
+BENCH_RESULT valid=true label=density_32_scale1_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=32.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5048 mean_ms=3.9624 median_ms=3.922 p95_ms=4.359 p99_ms=4.978 max_ms=8.926 low1_fps=177.35 hitch33=0 hitch50=0 cpu_ms=2.6182 gpu_ms=1.5918 draw_calls=505.0 primitives=1635572.0 hash=06de33e90c5a out=res://development/autonomy/evidence/00-performance-baseline/bench/density_32_scale1_warm3.json
+```
+
+Density 32 at scale 1.0: 5.109, 5.028, 4.978 ms, median **5.028 ms, above 4.165 ms: the sweep at render
+scale 1.0 ends here**. Density 64 was not run. No safety stop of rule 5 was reached: no run failed, the
+longest tool call of a run took under a minute, and the memory values are checked in section 5.
+
+**Rule 6 applied.** Inside the unreserved share at render scale 1.0: densities 0.5, 1, 2, 4, 8 and 16; at
+render scale 2.0: densities 0.5, 1, 2 and 4. The highest density inside at both is **4**. The limit was
+reached at both render scales, so the result is not "capacity not reached".
+
+### 3.6 Closing repeat of the baseline configuration
+
+One tool block of three commands, after every other run.
+
+```
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_repeat_warm1 --out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm1.json
+BENCH_RESULT valid=true label=baseline_repeat_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14416 mean_ms=1.3874 median_ms=1.367 p95_ms=1.637 p99_ms=1.836 max_ms=3.227 low1_fps=476.2 hitch33=0 hitch50=0 cpu_ms=0.4732 gpu_ms=0.8383 draw_calls=308.0 primitives=58872.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm1.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_repeat_warm2 --out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm2.json
+BENCH_RESULT valid=true label=baseline_repeat_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14263 mean_ms=1.4023 median_ms=1.369 p95_ms=1.674 p99_ms=2.006 max_ms=3.445 low1_fps=421.15 hitch33=0 hitch50=0 cpu_ms=0.4819 gpu_ms=0.853 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm2.json
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_repeat_warm3 --out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm3.json
+BENCH_RESULT valid=true label=baseline_repeat_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14044 mean_ms=1.4242 median_ms=1.383 p95_ms=1.69 p99_ms=1.979 max_ms=2.96 low1_fps=447.57 hitch33=0 hitch50=0 cpu_ms=0.5026 gpu_ms=0.8549 draw_calls=307.0 primitives=58866.0 hash=d95c160cd165 out=res://development/autonomy/evidence/00-performance-baseline/bench/baseline_repeat_warm3.json
+```
+
+Editor-binary runs in all: 78 (3 cold, 75 warm), each with exit status 0 and `valid=true` at its first
+attempt. No run was repeated, and none was dropped.
+
+## 4. Export
+
+### 4.1 The export command of the task definition
+
+Written before the command: an empty `builds/.gdignore` and `export_presets.cfg` with one preset named
+`Windows Desktop` (no credentials, no absolute path, `export_path=""`).
+
+```
+$ tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[...]
+[   0% ] savepack | Started Packing (102 steps)
+[   1% ] savepack | Storing File: res://resources/benchmark/budget_09_reference_targets.json
+[...]
+[  97% ] savepack | Storing File: res://project.binary
+[ DONE ] savepack
+```
+
+Exit status 0. The complete output (every line, without the terminal colour codes) is in
+`export_attempt.log` of this folder. It holds no error and no warning.
+
+```
+$ ls -la builds
+total 102360
+-rw-r--r-- 1 <owner> <group>         0 Dec 23 06:31 .gdignore
+-rwxr-xr-x 1 <owner> <group> 104544768 Dec 23 06:31 fourward_bench.exe
+-rw-r--r-- 1 <owner> <group>    260988 Dec 23 06:31 fourward_bench.pck
+```
+
+(The lines of `.` and `..` are left out; the owner and group columns are replaced by placeholders, because
+the remote repository is public.)
+
+```
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/TECHNICAL_PLAN.md
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? export_presets.cfg
+$ git diff HEAD --stat -- project.godot export_presets.cfg
+```
+
+The second command printed nothing: the export did not touch `project.godot`. `builds/` does not appear in
+the status because it is git-ignored.
+
+What the list of stored files shows: the pack holds the benchmark and boot scenes, the scripts of
+`scripts/benchmark/` and `scripts/boot/`, the five benchmark resources, `tests/**`, `new_script.gd`,
+`icon.svg` and `budget_09_reference_targets.json`. It holds **no** file of `development/`,
+`Fourward_Development_Pack_V5_3/`, `scripts/benchmark/tools/` or `builds/`, the four folders with a
+`.gdignore` (A-029).
+
+### 4.2 Starting the exported build through the approved wrapper (D-022)
+
+`tools/dev/run_build` is a wrapper of `tools/dev` and accepts `builds/*.exe`. The exported program was
+started through it and in no other way. Every run below prints the banner of the release template first,
+quoted once:
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+```
+
+**First attempt, with the command form of `docs/BENCHMARKING.md` section 12 (scene path on the command
+line): refused by the release template.**
+
+```
+$ tools/dev/run_build builds/fourward_bench.exe res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=exported_high_cold1 --out=builds/results/exported_high_cold1.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+ERROR: Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.
+To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.
+
+   at: start (main/main.cpp:4151)
+```
+
+Exit status 1. No result file was written. An exported build made with the official templates therefore
+starts the main scene of the project and nothing else.
+
+**The main scene of the exported build runs.** `scripts/boot/boot.gd` has the arguments `--smoke-frames` and
+`--capture` only (read with a search of the file); it cannot hand over to another scene, and it is outside
+the write scope of this task.
+
+```
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120
+BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 canvas=1920x1080 canvas_scale=1.0000 capture=none
+```
+
+Exit status 0.
+
+### 4.3 The benchmark scene in the exported build: `override.cfg` beside the executable
+
+The engine reads a file `override.cfg` from the folder of an exported executable and applies it over the
+packed project settings. `builds/override.cfg` was written with one setting,
+`application/run/main_scene="res://scenes/benchmark/benchmark.tscn"`. Neither `project.godot` nor the pack
+is changed by it; `builds/` is git-ignored, so the file is not committed (its content is quoted in
+`docs/BENCHMARKING.md` section 12). The command has no scene path; everything else is as in section 3.
+`--out` is a relative path; section 4.4 shows where the exported build resolved it.
+
+```
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=exported_high_cold1 --out=builds/results/exported_high_cold1.json
+BENCH_RESULT valid=true label=exported_high_cold1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=13694 mean_ms=1.4605 median_ms=1.405 p95_ms=1.841 p99_ms=2.337 max_ms=3.519 low1_fps=395.98 hitch33=0 hitch50=0 cpu_ms=0.4995 gpu_ms=0.812 draw_calls=308.0 primitives=58867.0 hash=d95c160cd165 out=<outside-res>/exported_high_cold1.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_high_warm1 --out=builds/results/exported_high_warm1.json
+BENCH_RESULT valid=true label=exported_high_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14375 mean_ms=1.3914 median_ms=1.369 p95_ms=1.639 p99_ms=1.84 max_ms=3.336 low1_fps=488.84 hitch33=0 hitch50=0 cpu_ms=0.4612 gpu_ms=0.8205 draw_calls=307.0 primitives=58872.0 hash=d95c160cd165 out=<outside-res>/exported_high_warm1.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_high_warm2 --out=builds/results/exported_high_warm2.json
+BENCH_RESULT valid=true label=exported_high_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14199 mean_ms=1.4086 median_ms=1.383 p95_ms=1.667 p99_ms=1.888 max_ms=3.07 low1_fps=474.48 hitch33=0 hitch50=0 cpu_ms=0.4645 gpu_ms=0.828 draw_calls=308.0 primitives=58874.0 hash=d95c160cd165 out=<outside-res>/exported_high_warm2.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_high_warm3 --out=builds/results/exported_high_warm3.json
+BENCH_RESULT valid=true label=exported_high_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=14591 mean_ms=1.3708 median_ms=1.345 p95_ms=1.643 p99_ms=1.874 max_ms=3.437 low1_fps=483.3 hitch33=0 hitch50=0 cpu_ms=0.4559 gpu_ms=0.8321 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165 out=<outside-res>/exported_high_warm3.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_proxy_scale2_warm1 --out=builds/results/exported_proxy_scale2_warm1.json
+BENCH_RESULT valid=true label=exported_proxy_scale2_warm1 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6394 mean_ms=3.1281 median_ms=3.063 p95_ms=3.647 p99_ms=3.903 max_ms=4.614 low1_fps=247.94 hitch33=0 hitch50=0 cpu_ms=0.5122 gpu_ms=2.6778 draw_calls=308.0 primitives=58851.0 hash=d95c160cd165 out=<outside-res>/exported_proxy_scale2_warm1.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_proxy_scale2_warm2 --out=builds/results/exported_proxy_scale2_warm2.json
+BENCH_RESULT valid=true label=exported_proxy_scale2_warm2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6389 mean_ms=3.1304 median_ms=3.063 p95_ms=3.634 p99_ms=3.903 max_ms=4.438 low1_fps=248.16 hitch33=0 hitch50=0 cpu_ms=0.5117 gpu_ms=2.6812 draw_calls=307.0 primitives=58872.0 hash=d95c160cd165 out=<outside-res>/exported_proxy_scale2_warm2.json
+$ tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --preset=representative --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=exported_proxy_scale2_warm3 --out=builds/results/exported_proxy_scale2_warm3.json
+BENCH_RESULT valid=true label=exported_proxy_scale2_warm3 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6359 mean_ms=3.1455 median_ms=3.078 p95_ms=3.66 p99_ms=3.916 max_ms=4.445 low1_fps=245.9 hitch33=0 hitch50=0 cpu_ms=0.5125 gpu_ms=2.6952 draw_calls=307.0 primitives=58868.0 hash=d95c160cd165 out=<outside-res>/exported_proxy_scale2_warm3.json
+```
+
+All seven with exit status 0 (the cold run in a tool block of its own, the six warm runs in one block). The
+result files are inside `builds/` (git-ignored) and are copied into `bench_exported/` of this folder
+(section 4.4). The exported build was not run at any other density, profile or resolution: its seven runs
+show the representative preset at the `high` profile, at render scale 1.0 and under the GPU-load proxy.
+
+### 4.4 Where the exported build wrote its results, and the copy into the evidence folder
+
+The first version of `copy_exported_results.gd` looked in `builds/results/` and found nothing:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+ERROR: Couldn't open directory at path "res://builds/results".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd:19)
+COPY_EXPORTED_RESULTS files=0 failed=0
+```
+
+Exit status 1.
+
+```
+$ ls builds builds/builds/results
+builds:
+builds
+fourward_bench.exe
+fourward_bench.pck
+override.cfg
+
+builds/builds/results:
+exported_high_cold1.json
+exported_high_warm1.json
+exported_high_warm2.json
+exported_high_warm3.json
+exported_proxy_scale2_warm1.json
+exported_proxy_scale2_warm2.json
+exported_proxy_scale2_warm3.json
+```
+
+**Finding:** an exported build resolves a relative `--out` path against the folder of its executable, not
+against the folder from which the wrapper started it. `--out=builds/results/<file>` therefore wrote to
+`builds/builds/results/`. The files are still inside the git-ignored `builds/` folder; nothing was written
+outside the repository. The form to use is `--out=results/<file>.json`. The source folder of the script was
+corrected, and the script was run again:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COPIED exported_high_cold1.json bytes=9125 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_cold1.json
+COPIED exported_high_warm1.json bytes=9122 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm1.json
+COPIED exported_high_warm2.json bytes=9122 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm2.json
+COPIED exported_high_warm3.json bytes=9123 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_high_warm3.json
+COPIED exported_proxy_scale2_warm1.json bytes=9182 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm1.json
+COPIED exported_proxy_scale2_warm2.json bytes=9181 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm2.json
+COPIED exported_proxy_scale2_warm3.json bytes=9184 identical=true engine_version=4.8-stable (official) engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 vsync_mode=disabled max_fps=0.0 out=<outside-res>/exported_proxy_scale2_warm3.json
+COPY_EXPORTED_RESULTS files=7 failed=0
+```
+
+Exit status 0. The seven files in `bench_exported/` are byte-identical copies. They record the build that
+wrote them: engine `4.8-stable (official)`, build type `release`, `is_debug_build` false (A-034),
+`is_editor_build` false.
+
+## 5. Indexes
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=78 valid=78 invalid=0 unreadable=0 warm_configurations=23 out=res://development/autonomy/evidence/00-performance-baseline/bench/INDEX.md
+```
+
+Exit status 0. 78 files, all valid; 23 configurations with warm runs (the nine warm runs of the baseline
+configuration are one of them).
+
+The index of the exported-build results was first asked for before the copy existed:
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench_exported
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_ERROR no result file (*.json) in res://development/autonomy/evidence/00-performance-baseline/bench_exported
+```
+
+Exit status 2. After the copy of section 4.4, the same command:
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench_exported
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=7 valid=7 invalid=0 unreadable=0 warm_configurations=2 out=res://development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md
+```
+
+Exit status 0. The exported-build results have an index of their own; editor-binary and exported-build
+numbers are never aggregated together (TD-020).
+
+## 6. Check at the end of session 2 (not the closing check of the task)
+
+With `export_presets.cfg`, `builds/` and the evidence of this task in the tree:
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2198 since_engine_start_msec=2376
+TESTS_INFO passed=138 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=13 tests=138 failed=0
+```
+
+Exit status 0. Session 2 ended here on a supervisor message (context limit). Still open: the check script
+and its tables, the budget file with the comparison tool, the two documents, the updates of the other
+documents, and the closing checks (`tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD -- project.godot`).
 
 <!-- LOG-CONTINUES -->

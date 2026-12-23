@@ -26,6 +26,14 @@ const QUEUED_LANE_SHIFTS_LIMIT: int = 8
 @export var coyote_seconds: float = 0.08
 ## MASTER 6: "Five lanes as default".
 @export var lane_count: int = 5
+## Minor hit: a short stumble in which no action starts.
+@export var minor_recovery_seconds: float = 0.35
+## Major hit: the crash before the safe placement.
+@export var major_recovery_seconds: float = 1.2
+## Fall: the wait at the recovery anchor.
+@export var fall_recovery_seconds: float = 1.5
+## Protection after a recovery; it lasts longer while the racer overlaps a proxy.
+@export var recovery_protection_seconds: float = 0.75
 
 @export_group("Plan values (docs/plans/PHASE_01.md), not pack values")
 ## 01 asks for "queued adjacent shifts with cap" and gives no number; the plan fixes one.
@@ -45,6 +53,8 @@ const QUEUED_LANE_SHIFTS_LIMIT: int = 8
 @export var standing_height_m: float = 1.8
 ## Height of the volume while the low profile of a slide is on.
 @export var sliding_height_m: float = 0.7
+## Momentum loss of a minor hit: the share of the forward speed that the racer keeps.
+@export var minor_hit_speed_factor: float = 0.5
 
 
 ## Reasons why these values cannot run a race. Empty when they can. A value that is not a
@@ -60,6 +70,10 @@ func problems() -> PackedStringArray:
 		"slide_seconds": slide_seconds,
 		"jump_buffer_seconds": jump_buffer_seconds,
 		"coyote_seconds": coyote_seconds,
+		"minor_recovery_seconds": minor_recovery_seconds,
+		"major_recovery_seconds": major_recovery_seconds,
+		"fall_recovery_seconds": fall_recovery_seconds,
+		"recovery_protection_seconds": recovery_protection_seconds,
 		"jump_air_seconds": jump_air_seconds,
 		"acceleration_ease_rate": acceleration_ease_rate,
 		"min_acceleration_mps2": min_acceleration_mps2,
@@ -68,6 +82,7 @@ func problems() -> PackedStringArray:
 		"racer_length_m": racer_length_m,
 		"standing_height_m": standing_height_m,
 		"sliding_height_m": sliding_height_m,
+		"minor_hit_speed_factor": minor_hit_speed_factor,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
@@ -92,6 +107,14 @@ func problems() -> PackedStringArray:
 		found.append("coyote_seconds must not be negative")
 	if lane_count < 1:
 		found.append("lane_count must be at least 1")
+	if minor_recovery_seconds <= 0.0:
+		found.append("minor_recovery_seconds must be positive")
+	if major_recovery_seconds <= 0.0:
+		found.append("major_recovery_seconds must be positive")
+	if fall_recovery_seconds <= 0.0:
+		found.append("fall_recovery_seconds must be positive")
+	if recovery_protection_seconds <= 0.0:
+		found.append("recovery_protection_seconds must be positive")
 	if max_queued_lane_shifts < 0 or max_queued_lane_shifts > QUEUED_LANE_SHIFTS_LIMIT:
 		found.append("max_queued_lane_shifts must be 0 to %d" % QUEUED_LANE_SHIFTS_LIMIT)
 	if jump_air_seconds <= 0.0:
@@ -108,4 +131,6 @@ func problems() -> PackedStringArray:
 		found.append("racer_length_m must be positive")
 	if sliding_height_m <= 0.0 or sliding_height_m >= standing_height_m:
 		found.append("sliding_height_m must be positive and below standing_height_m")
+	if minor_hit_speed_factor < 0.0 or minor_hit_speed_factor > 1.0:
+		found.append("minor_hit_speed_factor must be 0 to 1")
 	return found

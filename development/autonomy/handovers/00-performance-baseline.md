@@ -5,6 +5,21 @@ Measure the Phase 00 baseline on Forward+ on D3D12 (greybox corridor, reference 
 `docs/PERFORMANCE_BUDGETS.md`, the first entry of `docs/PERFORMANCE_REPORT.md`, the machine-readable budget
 file in `resources/benchmark/`, and make the exported-build status a fact.
 
+## Checkpoint 2 (session 2, after 55 runs) — read this first
+- COMMANDS.md now holds sections 1, 2, 3.1 (quality) and 3.2 (layers, 21 runs, quoted from the tool output).
+- Measured since, all exit 0 and `valid=true`, **not yet in COMMANDS.md** (section 3.3 is the next edit; if the
+  session ends first, a log entry made from the result files must say so):
+  `res_720p_warm1..3` (p99 1.866, 1.945, 1.949), `proxy_representative_scale2_warm1..3` (3.791, 3.839, 3.839),
+  `proxy_heavy_scale2_warm1..3` (3.936, 3.914, 3.936), `heavy_scale1_warm1..3` (1.999, 2.278, 2.281),
+  `density_0p5_scale1_warm1..3` (1.901, 1.770, 1.856), `density_2_scale1_warm1..3` (2.330, 1.984, 2.390),
+  `density_4_scale1_warm1..3` (2.318, 2.647, 2.255).
+- Observed: representative at `--density=2` has the composition hash of the heavy preset (`d3e12cf57f9d`);
+  the two are still two configurations for the index (the preset name differs).
+- Still to run: `density_{8,16,32,64}_scale1_warm1..3` until the warm median p99 is above 4.165 ms;
+  `density_{0p5,2,4,8,...}_scale2_warm1..3` (`--render-scale=2.0`) by the same rule (density 1 at scale 2.0 is
+  `proxy_representative_scale2_*`, median 3.839 ms, inside); then `baseline_repeat_warm1..3`.
+- Everything under "After the runs" below is still open.
+
 ## State (session 2, 2026-12-23, checkpoint after the layer block)
 Session 1 left nothing on disk. Everything below is from session 2. Repository HEAD `6642d28b538f9547ae8e7031bd4db47acf7cea5e`.
 

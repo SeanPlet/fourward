@@ -3,7 +3,38 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 2 PROGRESS (newest first; this block overrides the older text below where they differ)
+## SESSION 2 STATE AT 66 % CONTEXT (supervisor message; read this block first, it overrides all below)
+
+**Done and green (do not redo):**
+- `tests/core`: 8 suites, 65 tests, all pass (`tools/dev/run_tests -- --filter=tests/core`).
+- `tests/movement`: fixture `movement_fixture.gd`, stub `gap_ground.gd`, suites `test_lane_change.gd` (10),
+  `test_jump.gd` (12), `test_slide.gd` (8), `test_speed.gd` (9), `test_press_semantics.gd` (9),
+  `test_movement_params.gd` (9), `test_motion_state_bytes.gd` (12): all pass at 60 and 120. The session 1
+  integrator needed no fix. `test_free_run.gd` (5 tests) is written; 3 of its tests fail for the two reasons
+  below, nothing else fails (`TESTS_SUMMARY suites=8 tests=74 failed=3`, run 3.3 s).
+
+**EXACT NEXT ACTION (in this order):**
+1. In `tests/movement/test_free_run.gd` replace the four placeholders of `PINNED` with the values that the
+   first run printed: 60: final `561dfafe82fa13c7`, trace `30befea423589cf7`; 120: final `10d5c091e793cfee`,
+   trace `08678627d3b3a8c5`. Fix `test_another_script_gives_another_hash`: the last entry of the script is a
+   multiplier entry and has no key `pressed` (script error at line 68); change the last entry that HAS the key
+   `pressed`. Re-run `tools/dev/run_tests -- --filter=tests/movement`: the pins must hold in a second process.
+2. `tests/data/test_movement_defaults.gd`, `tests/data/test_simulation_defaults.gd` (table: property, value,
+   source file, verbatim fragment; script default and `.tres` value both compared; every exported property has
+   a row; `problems()` empty; the fragment is found in the cited file).
+3. `tests/architecture/architecture_scan.gd`, `test_layer_rules.gd`, `test_interface_document.gd`, fixtures
+   under `tests/architecture/fixtures/` with one `.gdignore` (negative cases: R2 identifier in an S folder, S
+   script names a P or T class, folder missing from the layer table, N script names a P class or extends Node).
+4. Documents (ARCHITECTURE sections 0, 1.1, 1.2, 2.2, 2.3, 3.3, 4, 5; TECHNICAL_PLAN additions A-046, TD-028,
+   TD-029, note on TD-018, two summary rows; KNOWN_ISSUES KI-032 to KI-034; DEVELOPMENT_STATUS task log;
+   TESTING_GUIDE). Use Grep for the exact lines; do not read the big documents in full again.
+5. Optional proof that the suites bite: change `jump_buffer_ticks + 1` to `+ 2` in the integrator, run the
+   movement filter, see failures, revert. Record it in `COMMANDS.md`.
+6. `tools/dev/import`, `tools/dev/run_tests`, `git status --short`, `git diff --stat`,
+   `git diff -- docs/TECHNICAL_PLAN.md`; write `COMMANDS.md` section "Session 2" with the real outputs
+   (the outputs of this session so far: core filter `suites=8 tests=65 failed=0`; movement filter as above).
+
+## SESSION 2 PROGRESS (newest first)
 
 - **Core suites done and green:** `tools/dev/run_tests -- --filter=tests/core` gives
   `TESTS_SUMMARY suites=8 tests=65 failed=0` (8 suites under `tests/core`, helper `script_fields.gd`).
@@ -14,8 +45,31 @@ _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Wr
   bits; `MotionState.BYTE_SIZE` is 122 (was 86). `write_s32` stays for lengths and counts.
 - **Engine fact found:** a literal `-0.0` beside `0.0` in one function is stored as `0.0` (the compiler keeps
   one constant); a test that needs negative zero computes it at run time.
-- **Open, in this order:** movement suites (`tests/movement`), data suites, architecture suites, pin the
-  free-run hashes, documents, final import and test run, `COMMANDS.md` section "Session 2".
+- **Checkpoint (supervisor message, session 2).** Written and NOT YET RUN: `tests/movement/movement_fixture.gd`
+  (one racer per rate; `RATES` 60 and 120; `ticks(seconds)`, `step(pressed, held)`, `run(count)`,
+  `run_to(tick)`, `happened(bit)`, `place(lane, at_base_speed)`), `tests/movement/gap_ground.gd` (stub ground
+  with one gap) and `tests/movement/test_lane_change.gd` (10 tests). The `.gd.uid` files of the new test
+  scripts appear with the next `tools/dev/import`.
+- **EXACT NEXT ACTION:** run `tools/dev/run_tests -- --filter=tests/movement`, fix what the lane suite finds
+  (fix the code, not the test, unless the test contradicts the tick order below). Then write, in this order:
+  `tests/movement/test_jump.gd`, `test_slide.gd`, `test_speed.gd`, `test_press_semantics.gd`,
+  `test_movement_params.gd`, `test_motion_state_bytes.gd`, `test_free_run.gd` (run once, read the printed
+  hashes, pin them per rate); `tests/data/test_movement_defaults.gd` and `test_simulation_defaults.gd` (each
+  row cites its source with a verbatim fragment: 01 lines 23 to 29 `| Base forward speed | 12 m/s |` and so
+  on, MASTER 6 `Five lanes as default`, TD-002 item 2 `Proposed rate: 60 ticks per second`, item 3
+  `capped (proposed 4)`, TD-006 item 1 `bounded replay window, proposed 30 ticks`);
+  `tests/architecture/architecture_scan.gd`, `test_layer_rules.gd`, `test_interface_document.gd` with
+  fixtures behind one `.gdignore`; then the documents; then `tools/dev/import`, `tools/dev/run_tests`,
+  `git status --short`, `git diff --stat`, `git diff -- docs/TECHNICAL_PLAN.md`, and `COMMANDS.md` section
+  "Session 2" with the real outputs.
+- **Decisions of session 2 that the documents must record** (ARCHITECTURE section 4, TD-028, TD-029):
+  every `int` field is `write_s64`, enums `write_u8`, flags `write_bool`, lengths `write_s32`; floats keep
+  their bit pattern (0.0 and -0.0 are different states); the R2 check is an allow-list (an engine class named
+  in an S folder must be `RefCounted`, `Resource` or `RandomNumberGenerator`); new ARCHITECTURE subsections
+  go after 4.10 (4.11 bytes, hash and streams; 4.12 movement) so that no existing number moves;
+  `test_interface_document.gd` compares the public declarations of each documented block with its script.
+- **Open after that:** nothing else; no acceptance criterion is fully met until the suites and documents
+  above exist.
 
 ## STATE at the end of session 1
 

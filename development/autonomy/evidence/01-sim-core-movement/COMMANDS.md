@@ -329,6 +329,251 @@ TD-030 in front of section 3. No line of an existing decision entry was changed 
 session 4 after that reading only added text inside A-047, TD-028 item 8 and TD-029 item 1, which are entries
 of this task; the count of removed lines in 4.7 is still 3.
 
+## Session 5 (2026-12-23, HEAD `b71c817`): closing pass
+
+Every output below was printed in session 5. Suite lines with `failed=0` are left out where the text says so.
+
+### 5.1 Start: `tools/dev/import`, then `tools/dev/run_tests`
+
+Import: exit status 0; first line `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`; the
+progress blocks `first_scan_filesystem` and `loading_editor_layout` ended with `[ DONE ]`; no `ERROR:`,
+`SCRIPT ERROR:` or `Parse Error:` line. Tests: exit status 0; the 35 suite lines were those of 4.5, each with
+`failed=0`; the last three lines:
+
+```
+TESTS_DURATION run_msec=5678 since_engine_start_msec=5857
+TESTS_INFO passed=321 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=35 tests=321 failed=0
+```
+
+### 5.2 The tree at the start of the session
+
+`git status --short` printed the list of 4.6 and, in addition, ` M docs/DEVELOPMENT_STATUS.md`.
+`git diff --numstat -- docs/TECHNICAL_PLAN.md docs/ARCHITECTURE.md docs/DEVELOPMENT_STATUS.md docs/KNOWN_ISSUES.md docs/TESTING_GUIDE.md`
+(added, removed; these counts replace those of 4.7, which were taken before the last edits of session 4):
+
+```
+569	63	docs/ARCHITECTURE.md
+14	0	docs/DEVELOPMENT_STATUS.md
+19	9	docs/KNOWN_ISSUES.md
+208	3	docs/TECHNICAL_PLAN.md
+102	3	docs/TESTING_GUIDE.md
+```
+
+`git diff -U0 -- docs/TECHNICAL_PLAN.md` was read in full once more: the three replaced lines are those of 4.8
+(the row A-021 with its added note, the row "Project preservation", the row "Export templates ..."), and every
+other hunk only adds lines (A-046, A-047, the note under TD-018, TD-028, TD-029, TD-030).
+
+### 5.3 What the closing audit found
+
+The fourteen scripts, the suites of `tests/movement`, `tests/data` and `tests/architecture` and the changed
+documents were read against the acceptance criteria. No defect of the tick order, the windows, the hash or the
+documents was found. **One gap was found and closed:**
+
+- `MovementConfig.problems()` had seventeen rejecting branches and only one test, which showed that the
+  starting values have no problem. The base class `GroundProfile` and `MovementIntegrator.get_params()` had no
+  direct test either.
+- `problems()` compared every value with a range. A value that is not a finite number passes most of those
+  comparisons (5.5 shows it for an infinite value).
+
+Changes of session 5:
+
+1. `scripts/movement/movement_config.gd`: `problems()` first reports every `float` tunable that is not a finite
+   number (`<name> must be a finite number`) and returns those alone; the range checks are unchanged. No
+   signature changed, so section 4.12 of the architecture still equals the script
+   (`tests/architecture/test_interface_document.gd` passes). The integrator was not touched: the pinned hashes
+   of the free run are the same.
+2. New suite `tests/movement/test_movement_config.gd` (9 tests): the class is a `Resource` and the data file
+   holds one with the script defaults; the starting values have no problem; a table of values outside their
+   range has a row for every tunable, and each is reported by name; values that contradict each other; a value
+   that is not finite (`NAN`, `INF`, `-INF` for each of the sixteen `float` tunables) is reported alone;
+   several problems together; values on the edge of their range are accepted and run at 60 and at 120 ticks per
+   second; a changed copy of the tunables leaves the objects of the data files as they are.
+3. New suite `tests/movement/test_ground_profile.gd` (4 tests) with the helper
+   `tests/movement/recording_ground.gd`: the base profile is an unbroken surface; a racer on it never leaves
+   the ground; the stub `gap_ground.gd` has no ground from the start of its gap (included) to its end
+   (excluded); the integrator asks the profile once per tick, with the position after the move.
+4. One new test in `tests/movement/test_movement_params.gd`:
+   `test_the_integrator_gives_back_the_values_it_was_built_with`.
+5. Documents: the counts in `docs/TESTING_GUIDE.md` (note under the table of section 1, table of 9.1, rule 6 of
+   9.2) and in the row of `docs/DEVELOPMENT_STATUS.md`; one sentence on `problems()` in the consequences of
+   TD-028; the outcome of KI-034 in `docs/KNOWN_ISSUES.md` now says exactly which lines of the technical plan
+   were rewritten and which only gained text.
+
+### 5.4 `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/movement` (after changes 1 to 4)
+
+Import: exit status 0, no error line; the block `update_scripts_classes` named `MovementConfig` and ended with
+`[ DONE ]`. Tests: exit status 0, complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TESTS_DURATION run_msec=3825 since_engine_start_msec=4005
+TESTS_INFO passed=89 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=10 tests=89 failed=0
+```
+
+### 5.5 A check that the new suite bites (the change was reverted)
+
+In `MovementConfig.problems()` the condition `not is_finite(...)` was replaced by `is_nan(...)`, so that an
+infinite value reaches the range checks again.
+`tools/dev/run_tests -- --filter=tests/movement/test_movement_config`: **exit status 1**,
+`TESTS_SUMMARY suites=1 tests=9 failed=1`. The failing test printed 33 lines, two for each of the sixteen
+`float` tunables (`inf` and `-inf`) and one for the combined case. The first six, one more and the last
+lines, as printed:
+
+```
+TEST_FAIL res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with base_speed_mps = inf: expected <["base_speed_mps must be a finite number"]> (PackedStringArray) but got <["speed_cap_mps must be at least base_speed_mps"]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with base_speed_mps = -inf: expected <["base_speed_mps must be a finite number"]> (PackedStringArray) but got <["base_speed_mps must be positive"]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with speed_cap_mps = inf: expected <["speed_cap_mps must be a finite number"]> (PackedStringArray) but got <[]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with speed_cap_mps = -inf: expected <["speed_cap_mps must be a finite number"]> (PackedStringArray) but got <["speed_cap_mps must be at least base_speed_mps"]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with lane_width_m = inf: expected <["lane_width_m must be a finite number"]> (PackedStringArray) but got <[]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with lane_width_m = -inf: expected <["lane_width_m must be a finite number"]> (PackedStringArray) but got <["lane_width_m must be positive", "racer_width_m must be positive and at most lane_width_m"]> (PackedStringArray)
+...
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- problems with standing_height_m = inf: expected <["standing_height_m must be a finite number"]> (PackedStringArray) but got <[]> (PackedStringArray)
+...
+TEST_FAIL_MORE res://tests/movement/test_movement_config.gd::test_a_value_that_is_not_a_finite_number_is_reported_alone -- two values that are not finite beside a lane count of 0: expected <["jump_apex_m", "slide_seconds"]> (PackedStringArray) but got <["jump_apex_m"]> (PackedStringArray)
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=1 skipped=0
+TESTS_DURATION run_msec=1162 since_engine_start_msec=1338
+TESTS_INFO passed=8 skipped=0 engine_warnings=0 filter=tests/movement/test_movement_config
+TESTS_SUMMARY suites=1 tests=9 failed=1
+```
+
+Of the sixteen lines for `inf`, thirteen ended with `but got <[]>`: without the finite check an infinite value
+of those thirteen tunables has no problem at all (the three others, `base_speed_mps`, `racer_width_m` and
+`sliding_height_m`, were reported by a range check under another reason). A value that is not a number was
+not tried without its check: the changed condition still found it.
+
+After the revert, the same command: exit status 0.
+
+```
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=1136 since_engine_start_msec=1315
+TESTS_INFO passed=9 skipped=0 engine_warnings=0 filter=tests/movement/test_movement_config
+TESTS_SUMMARY suites=1 tests=9 failed=0
+```
+
+### 5.6 `tools/dev/import`, then `tools/dev/run_tests` after the code was final
+
+Import: exit status 0, no error line. Tests: exit status 0; 37 suite lines, each with `failed=0` (those of 5.7);
+the last three lines:
+
+```
+TESTS_DURATION run_msec=5817 since_engine_start_msec=5996
+TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=37 tests=335 failed=0
+```
+
+`docs/TESTING_GUIDE.md` and the row of `docs/DEVELOPMENT_STATUS.md` cite this run.
+
+### 5.7 Final verification: `tools/dev/import`, then `tools/dev/run_tests`
+
+Run after the last edit of a script and of every document under `docs/`. Import: exit status 0; first line
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`; the progress blocks ended with
+`[ DONE ]`; no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` line. Tests: **exit status 0**, complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=5716 since_engine_start_msec=5901
+TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=37 tests=335 failed=0
+```
+
+The default run takes 5.7 s, under the limit of 60 s. By area: architecture 3 suites and 23 tests, benchmark 6
+and 72, boot 2 and 21, core 8 and 67, data 2 and 14, harness 3 and 34, hygiene 1 and 7, movement 10 and 89,
+project 2 and 8. New by this task: 23 suites and 193 tests.
+
+### 5.8 The tree at the end of the session
+
+`git status --short`:
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/ARCHITECTURE.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TECHNICAL_PLAN.md
+ M docs/TESTING_GUIDE.md
+?? development/autonomy/evidence/01-sim-core-movement/
+?? development/autonomy/handovers/01-sim-core-movement.md
+?? resources/movement/
+?? scripts/core/
+?? scripts/movement/
+?? tests/architecture/
+?? tests/core/
+?? tests/data/
+?? tests/movement/
+```
+
+The first three files are ledgers of the supervisor; everything else lies in the write scope of the task.
+`git status --short --untracked-files=all -- tests/movement scripts/movement resources/movement` listed the
+three new files of this session with the `.gd.uid` files that the import wrote
+(`tests/movement/recording_ground.gd`, `test_ground_profile.gd`, `test_movement_config.gd`).
+
+`git diff --numstat` of the five documents (added, removed), after the last edit:
+
+```
+569	63	docs/ARCHITECTURE.md
+14	0	docs/DEVELOPMENT_STATUS.md
+19	9	docs/KNOWN_ISSUES.md
+212	3	docs/TECHNICAL_PLAN.md
+102	3	docs/TESTING_GUIDE.md
+```
+
+The technical plan has four added lines more than in 5.2: the sentences on `MovementConfig.problems()` in the
+consequences of TD-028, an entry of this task. Its three removed lines are still the three of 4.8; no line of
+an earlier decision entry was changed.
+
 ## Not verified by this task
 
 - Nothing is drawn or played: feel and responsiveness need later tasks of Phase 01.

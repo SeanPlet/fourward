@@ -956,7 +956,11 @@ movement without hazards and changes none of them. Collision, recovery and the r
   unchanged at 60 and at 120 ticks per second. The rounding of TD-002 item 5 is visible in the windows: at 60
   ticks per second a lane change takes 10 ticks (0.167 s) and the coyote time is 5 ticks (0.083 s). The racer
   volume is data now and is first used by task `01-collision-recovery`. A racer below the surface keeps
-  falling: the fall recovery belongs to that task as well.
+  falling: the fall recovery belongs to that task as well. `MovementConfig.problems()` lists why a set of
+  tunables cannot run a race: a value outside its range, two values that contradict each other, or a value
+  that is not a finite number, which is reported alone (`tests/movement/test_movement_config.gd`). The
+  starting values have no problem. Nothing but the suites calls it yet: whether the set-up of a race refuses
+  such values is decided by task `01-race-simulation`.
 - **Status.** Decided; implemented by task `01-sim-core-movement`. The plan values are starting values.
 - **Links.** 01 "Inputs", "Baseline movement"; MASTER 6; TD-002, TD-004, TD-005, TD-007; `docs/ARCHITECTURE.md`
   sections 4.4 and 4.12; `tests/movement/`; `tests/data/test_movement_defaults.gd`;

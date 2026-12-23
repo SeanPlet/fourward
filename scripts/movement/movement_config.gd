@@ -47,9 +47,33 @@ const QUEUED_LANE_SHIFTS_LIMIT: int = 8
 @export var sliding_height_m: float = 0.7
 
 
-## Reasons why these values cannot run a race. Empty when they can.
+## Reasons why these values cannot run a race. Empty when they can. A value that is not a
+## finite number is reported alone: no comparison with such a value means anything.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
+	var numbers: Dictionary[String, float] = {
+		"base_speed_mps": base_speed_mps,
+		"speed_cap_mps": speed_cap_mps,
+		"lane_width_m": lane_width_m,
+		"lane_change_seconds": lane_change_seconds,
+		"jump_apex_m": jump_apex_m,
+		"slide_seconds": slide_seconds,
+		"jump_buffer_seconds": jump_buffer_seconds,
+		"coyote_seconds": coyote_seconds,
+		"jump_air_seconds": jump_air_seconds,
+		"acceleration_ease_rate": acceleration_ease_rate,
+		"min_acceleration_mps2": min_acceleration_mps2,
+		"slide_buffer_seconds": slide_buffer_seconds,
+		"racer_width_m": racer_width_m,
+		"racer_length_m": racer_length_m,
+		"standing_height_m": standing_height_m,
+		"sliding_height_m": sliding_height_m,
+	}
+	for value_name: String in numbers:
+		if not is_finite(numbers[value_name]):
+			found.append("%s must be a finite number" % value_name)
+	if not found.is_empty():
+		return found
 	if base_speed_mps <= 0.0:
 		found.append("base_speed_mps must be positive")
 	if speed_cap_mps < base_speed_mps:

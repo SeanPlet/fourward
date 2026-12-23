@@ -122,6 +122,17 @@ func test_a_later_change_of_the_data_does_not_reach_the_values_of_a_race() -> vo
 	check_eq(params.ticks_per_second * 2, simulation.ticks_per_second, "the rate it was built for")
 
 
+func test_the_integrator_gives_back_the_values_it_was_built_with() -> void:
+	for rate: int in Fixture.RATES:
+		var fx: Fixture = Fixture.new(rate)
+		check(fx.integrator.get_params() == fx.params,
+				"get_params is the object given to the constructor, %s" % fx.label())
+		check_eq(fx.integrator.get_params().ticks_per_second, rate,
+				"rate of the integrator, %s" % fx.label())
+		var other: MovementIntegrator = MovementIntegrator.new(Fixture.new(rate).params)
+		check(other.get_params() != fx.params, "each integrator keeps its own, %s" % fx.label())
+
+
 func test_the_cap_of_queued_shifts_is_bounded_by_what_the_state_can_hold() -> void:
 	var config: MovementConfig = Fixture.load_movement_config()
 	config.max_queued_lane_shifts = MovementConfig.QUEUED_LANE_SHIFTS_LIMIT + 5

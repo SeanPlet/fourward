@@ -34,9 +34,9 @@ All commands run from the repository root, through the wrappers in `tools/dev/`.
 | A wrong boot argument | `tools/dev/godot --headless -- --bogus` | Exit 1, `BOOT_FAILED unknown argument: --bogus` |
 
 The last column is the record of the day the harness was written. On 2026-12-23, after task
-`01-sim-core-movement`, the default run prints `TESTS_SUMMARY suites=35 tests=321 failed=0` and takes about six
-seconds (`TESTS_DURATION run_msec=5528`); a folder is selected with a filter such as
-`tools/dev/run_tests -- --filter=tests/movement` (8 suites, 75 tests, under four seconds).
+`01-sim-core-movement`, the default run prints `TESTS_SUMMARY suites=37 tests=335 failed=0` and takes about six
+seconds (`TESTS_DURATION run_msec=5817`); a folder is selected with a filter such as
+`tools/dev/run_tests -- --filter=tests/movement` (10 suites, 89 tests, under four seconds).
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -327,7 +327,7 @@ of the run of that day._
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
 | `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
-| `tests/movement` | 8, 75 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate; `gap_ground.gd`: a stub ground with one gap, for coyote time |
+| `tests/movement` | 10, 89 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks |
 | `tests/data` | 2, 14 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source | `default_table.gd`: the checks on such a table |
 | `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
@@ -348,8 +348,8 @@ of the run of that day._
    `RandomNumberGenerator` with an explicit `seed`; simulation code may not (it uses `RandomStreams`).
 6. **Show once that a new suite bites.** Change the rule under test by one step (the jump buffer by one tick, a
    boundary byte of the text check), see the suite fail, put the code back, and record both runs in the
-   evidence of the task. Task `01-sim-core-movement` did so for the jump buffer and for the text check of
-   `CanonicalReader`.
+   evidence of the task. Task `01-sim-core-movement` did so for the jump buffer, for the text check of
+   `CanonicalReader` and for the finite-number check of `MovementConfig.problems()`.
 
 ### 9.3 Pinned values, and when one may change
 

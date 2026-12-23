@@ -3,7 +3,92 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 4 END STATE (status partial at the supervisor's 75 % message; READ THIS FIRST)
+## SESSION 5 END STATE (status partial at the supervisor's 76 % message; READ THIS FIRST)
+
+**Every step of the checkpoint list below is done.** Nothing is known to be open in this task. The session
+returned `partial` only because the supervisor asked for it at 76 % context, after the final verification
+below had passed and the evidence and this handover were written.
+
+**EXACT NEXT ACTION for a fresh session (four tool calls, read nothing else):** `tools/dev/import`; then
+`tools/dev/run_tests` (expect exit 0 and `TESTS_SUMMARY suites=37 tests=335 failed=0`); then
+`git status --short` (expect the three supervisor ledgers, the five documents and the new folders only);
+then return the structured output with status `complete`. Only if the run is not green: fix what it names,
+add the output to `COMMANDS.md` as "Session 6", and update this block.
+
+- **Final verification of session 5, after the last edit of a script and of every document under `docs/`:**
+  `tools/dev/import` exit 0 without an error line; `tools/dev/run_tests` **exit 0,
+  `TESTS_SUMMARY suites=37 tests=335 failed=0`**, `TESTS_DURATION run_msec=5716`, `engine_warnings=0`.
+  By area: architecture 3 suites / 23 tests, benchmark 6 / 72, boot 2 / 21, core 8 / 67, data 2 / 14,
+  harness 3 / 34, hygiene 1 / 7, movement 10 / 89, project 2 / 8. New by this task: 23 suites, 193 tests.
+- **Done after the checkpoint:** movement filter green (`suites=10 tests=89 failed=0`, 3.8 s); mutation check
+  of the new suite (`is_nan` in place of `not is_finite` in `MovementConfig.problems()`: exit 1,
+  `suites=1 tests=9 failed=1`, 33 failure lines; reverted, green again); counts updated in
+  `docs/TESTING_GUIDE.md` (note under the table of section 1, table of 9.1, rule 6 of 9.2) and in the row of
+  `docs/DEVELOPMENT_STATUS.md` (37 suites, 335 tests, 23 and 193 new, movement 10 and 89, four mutation
+  checks, 212 added lines of the technical plan); one sentence on `problems()` in the consequences of TD-028;
+  the outcome of KI-034 says exactly which lines were rewritten; `COMMANDS.md` has "Session 5" (5.1 to 5.8,
+  real outputs).
+- `git diff --numstat` at the end: ARCHITECTURE 569/63, DEVELOPMENT_STATUS 14/0, KNOWN_ISSUES 19/9,
+  TECHNICAL_PLAN 212/3 (the three removed lines: the row A-021, which returned with its note, and the two
+  corrected summary rows), TESTING_GUIDE 102/3. `git status --short`: the three supervisor ledgers, the five
+  documents and the new folders only.
+- **If a later session is started all the same:** run `tools/dev/import` and `tools/dev/run_tests`, expect the
+  summary above, and return `complete`. Do not re-pin, re-review or rewrite anything.
+- Not verified (said in the output): feel and responsiveness (nothing is drawn); cost of step, bytes and
+  hash; other machines, engine versions, exported builds; sessions 2 and 3 have no stored log; no independent
+  review yet.
+
+## SESSION 5 CHECKPOINT (written at the supervisor's 65 % message; superseded by the block above)
+
+- **Start of session 5 (verified):** `tools/dev/import` exit 0, no error line; `tools/dev/run_tests` exit 0,
+  `TESTS_SUMMARY suites=35 tests=321 failed=0`, `TESTS_DURATION run_msec=5678`, `engine_warnings=0`.
+  `git status --short`: the three supervisor ledgers, the five documents and the new folders only.
+  `git diff --numstat`: ARCHITECTURE 569/63, DEVELOPMENT_STATUS 14/0, KNOWN_ISSUES 19/9, TECHNICAL_PLAN 208/3,
+  TESTING_GUIDE 102/3.
+- **Audit of session 5 (done, do not repeat):** the fourteen scripts, the suites of `tests/movement`,
+  `tests/data`, `tests/architecture`, the diff of the technical plan, the known issues, the status row, the
+  architecture (head, 1.1, 1.2, 2.x, 3.3, 4 intro, 4.10 to 4.13, 5) and section 9 of the testing guide were
+  read against the acceptance criteria. No defect of the tick order, the windows, the hash or the documents.
+  **One gap found:** `MovementConfig.problems()` (17 rejecting branches), the base class `GroundProfile` and
+  `MovementIntegrator.get_params()` had no direct behaviour test, and `problems()` let a value pass that is
+  not a finite number.
+- **Written in session 5 to close it (the import after them is exit 0; THE TESTS HAVE NOT RUN YET):**
+  - `scripts/movement/movement_config.gd`: `problems()` first reports every `float` tunable that is not a
+    finite number (`"<name> must be a finite number"`) and then returns those alone; the range checks are
+    unchanged. No signature changed (ARCH 4.12 block stays true); the pinned hashes cannot change.
+  - New `tests/movement/test_movement_config.gd` (9 tests: resource and data file, starting values, the table
+    `REJECTED` names every tunable, each value outside its range, contradicting values, values that are not
+    finite, several problems, edge values accepted and run at both rates, a changed copy leaves the data of
+    the files alone).
+  - New `tests/movement/test_ground_profile.gd` (4 tests) with the helper `tests/movement/recording_ground.gd`
+    (a ground that keeps every question): the base profile is unbroken, a racer on it never leaves the
+    ground, the edges of the stub `gap_ground.gd`, the integrator asks once per tick with the position after
+    the move.
+  - One new test in `tests/movement/test_movement_params.gd`:
+    `test_the_integrator_gives_back_the_values_it_was_built_with`.
+  - Expected after them: `tests/movement` 10 suites and 89 tests (was 8 and 75); the full run 37 suites and
+    335 tests (was 35 and 321); new by this task 23 suites and 193 tests (was 21 and 179).
+- **EXACT NEXT ACTION (in this order):**
+  1. `tools/dev/run_tests -- --filter=tests/movement`. Fix what fails (a test that contradicts the code's
+     documented behaviour is fixed in the test; the hygiene limit is 100 columns, a tab counts 4).
+  2. Counts in the documents, with the real numbers of the final run: `docs/TESTING_GUIDE.md` lines 37 and 39
+     (summary line; movement filter "8 suites, 75 tests") and line 330 (table of 9.1: `tests/movement` "8, 75";
+     add the helper `recording_ground.gd` to its last cell); `docs/DEVELOPMENT_STATUS.md` line 216 ("35 suites
+     and 321 tests") and the row of line 221 ("21 suites and 179 tests", "`tests/movement` (8, 75; ...",
+     "`TESTS_SUMMARY suites=35 tests=321 failed=0`", "5.5 s (`TESTS_DURATION run_msec=5528`)").
+  3. Two small wording edits: in TD-028 (consequences) one sentence that `MovementConfig.problems()` rejects
+     values that cannot run a race, a value that is not a finite number included, and names the suite
+     `tests/movement/test_movement_config.gd`; in `docs/KNOWN_ISSUES.md` row KI-034 the sentence "These are
+     the only two changed lines of the file apart from additions" should say that the row A-021 also gained
+     its note "Superseded by A-046" at its end (added text inside an existing line).
+  4. `tools/dev/import`, then `tools/dev/run_tests` (full): must be exit 0.
+  5. `COMMANDS.md`: append "## Session 5" with the real outputs (start import and run; the numstat above; the
+     audit and the gap; the movement filter run; the final import and run; `git status --short`).
+  6. This handover; then the structured output with status `complete` if step 4 is green.
+- Not verified (say so in the output): feel and responsiveness (nothing is drawn); cost of step, bytes and
+  hash; other machines, engine versions, exported builds; sessions 2 and 3 have no stored log.
+
+## SESSION 4 END STATE (superseded by the block above where they differ)
 
 **Every step of the list is done on disk.** The session returned `partial` only because the supervisor asked
 for it at 75 % context, not because work is known to be missing.

@@ -6,6 +6,20 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
+## SESSION 3 PROGRESS (newest first; supersedes the "exact next action" list of session 2 where done)
+
+- Start of session 3: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1 with exactly the two expected
+  failing tests (interface document, TD-031 citation); 41 suites, 378 tests, `run_msec=11223`.
+- **Done: `tests/movement/test_no_tunnelling.gd`** (5 tests). 10,000 seeded cases per rate, window 0.05 s,
+  one case in ten at the three limits at once (18 m/s, 0.05 m, 30 m/s). Last filtered run
+  (`tools/dev/run_tests -- --filter=test_no_tunnelling`, with a temporary line that printed the tallies):
+  60/s: hits 3055, misses 6945, missed 0, false hits 0, wrong moment 0, swept-only hits 165;
+  120/s: hits 3225, misses 6775, missed 0, false hits 0, wrong moment 0, swept-only hits 26; suite 7.3 s.
+  The temporary line is removed and the thresholds are set; **that final form has not been run yet.**
+- **Next, in this order:** `test_slide_volume.gd`, `test_recovery.gd`, `test_hazard_run.gd` (pins),
+  `tests/data/test_obstacle_data.gd`, architecture lists, documents (ARCH 4.12/4.14/5, TD-031, TD-032,
+  DEVELOPMENT_STATUS row, TESTING_GUIDE 9), final import and run into COMMANDS.md (session 3 section).
+
 ## STATE AT THE END OF SESSION 2 (status partial at the supervisor's 77 % message; READ THIS FIRST)
 
 _This block supersedes checkpoints 2.1 to 2.3 below where they differ. Trust the files on disk._

@@ -1,0 +1,336 @@
+{
+  "recorded_at": "2026-12-23T09:41:45Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "GATE-00",
+    "reviewed_task_id": "GATE-00",
+    "reviewed_sha": "40c291719f10eddd5bd9321422217e371616f2fd",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Existing project preserved (original project.godot settings, icon and files intact unless a recorded decision changes them)",
+        "status": "PASS",
+        "evidence": [
+          "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig : only project.godot differs, seven added lines, none removed or changed",
+          "git ls-tree -r --name-only d8ccdcf : the eight original files; git diff --stat d8ccdcf -- .gitignore .gitattributes : 37 insertions, 0 deletions",
+          "git diff --stat 4cb7009 -- Fourward_Development_Pack_V5_3 : no output, the design pack is unchanged",
+          "tools/dev/run_tests : the two suites of tests/project pass (3 + 5 tests)",
+          "project.godot",
+          "docs/TECHNICAL_PLAN.md",
+          "tests/project/test_project_settings.gd",
+          "tests/project/test_original_files.gd",
+          "development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md"
+        ],
+        "notes": "Reproduced in this session. The seven added lines are run/main_scene (TD-021), the [debug] section with gdscript/warnings/untyped_declaration=2 (TD-012) and window/size/viewport_width=1920 with viewport_height=1080 (TD-010); TD-024 requires a decision for every added setting and a test checks it. The ten original settings (Forward Plus feature, D3D12 driver, Jolt Physics, stretch settings, icon path) are untouched; icon.svg and the four other original files have no difference. Residual minor points, already recorded and not blocking: the settings test accepts a key that a decision merely mentions (KI-038, Phase 01); a save from the editor window is unverified (A-035)."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Executable baseline: the project imports and a minimal main scene runs headless and rendered without errors",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import : exit 0, no ERROR, WARNING, SCRIPT ERROR or Parse Error line",
+          "tools/dev/godot --headless -- --smoke-frames=120 : exit 0, BOOT_OK frames=120 drawn=0 display=headless",
+          "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/GATE-00/s3_boot_1080p.png : exit 0, BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080 capture_size=1920x1080",
+          "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120 : exit 0, BOOT_OK, 119 of 120 frames drawn, main scene taken from the project setting",
+          "development/autonomy/evidence/GATE-00/s3_boot_1080p.png",
+          "scenes/boot/boot.tscn",
+          "scripts/boot/boot.gd"
+        ],
+        "notes": "All four runs made by the reviewer in this session on the gate snapshot. The capture was opened: title, the line ENGINEERING PLACEHOLDER, one line saying it is not production UI, not the splash screen and has no gameplay, and three lines of engine facts on a dark background. It is a labelled engineering placeholder (TD-021) and was judged only as an executable baseline, never as production UI."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Assumptions and decisions recorded in docs (technical plan, architecture overview, renderer choice with justification)",
+        "status": "PASS",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md",
+          "docs/ARCHITECTURE.md",
+          "docs/RENDERER_DECISION.md",
+          "docs/REPOSITORY_AUDIT.md",
+          "docs/DEVELOPMENT_ROADMAP.md",
+          "docs/plans/PHASE_00.md",
+          "development/autonomy/DECISIONS.md",
+          "development/autonomy/reviews/REV-00-technical-plan-2.json",
+          "development/autonomy/reviews/REV-00-renderer-selection-1.json",
+          "development/autonomy/handovers/GATE-00.md"
+        ],
+        "notes": "docs/TECHNICAL_PLAN.md holds the assumptions register A-001 to A-045 (each verified with evidence, marked unverified, or superseded with the superseding row named) and the decision register TD-001 to TD-027 with context, decision, alternatives and consequences, plus the approach per phase against the gates of 05, the test strategy, risks and external prerequisites. docs/ARCHITECTURE.md is the architecture overview (design only: layout, four layers, systems of MASTER section 15, layer rules, twelve proposed typed interfaces, implementing phase per module). docs/RENDERER_DECISION.md section 11 records the choice with its justification: Forward+ on D3D12 stays because no candidate meets the five conditions of the pre-registered protocol TD-017, on 48 valid runs of four configurations and a capability comparison, with the repeat fixed for Phase 01; project.godot was not changed by it. Hardware classes are a delegated assumption (D-025) and labelled so. Minor, not blocking, open in docs/KNOWN_ISSUES.md as KI-032 to KI-035 and KI-037: state statements in the architecture (sections 1.1, 1.2, 5), the roadmap state columns, two summary rows and one missing note of the technical plan, and one sentence of the renderer decision are behind the present state. I read the architecture lines myself: each stands under an explicit date (State on 2026-12-22) or understates, none is an assumption or a decision, and none changes a rule, interface, budget or measured value."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Repeatable benchmark plan and profiling setup exist: a benchmark/stress scene plus script producing the 09 metrics, with docs/PERFORMANCE_BUDGETS.md and a first docs/PERFORMANCE_REPORT.md entry from real measurements on the reference PC",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=gate00-s3-repro-1 --out=... --capture=... : exit 0, BENCH_RESULT valid=true frames=14033 mean_ms=1.4253 p99_ms=2.171 low1_fps=388.8 hitch33=0 hitch50=0 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165",
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json",
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png",
+          "scenes/benchmark/benchmark.tscn",
+          "scripts/benchmark/benchmark.gd",
+          "scripts/benchmark/tools/compare_results.gd",
+          "docs/BENCHMARKING.md",
+          "docs/PERFORMANCE_BUDGETS.md",
+          "docs/PERFORMANCE_REPORT.md",
+          "development/autonomy/evidence/00-performance-baseline/bench/INDEX.md",
+          "development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md",
+          "development/autonomy/evidence/GATE-00/bench/INDEX.md",
+          "Field search of the 113 result files of task 00-performance-baseline : 113 of 113 hold valid_render_measurement true (78 editor binary, 29 + 6 exported release build)"
+        ],
+        "notes": "The documented command was repeated by the reviewer and gave a valid result with the recorded composition hash, draw calls and primitives; its p99 of 2.171 ms lies inside the recorded baseline range (median 2.006, 1.836 to 2.179 ms). I read the result file in full: it carries every metric of 09 (mean, median, p95, p99, max, documented 1 % low, hitches over 33 and 50 ms, histogram, render CPU and GPU time, physics and process monitors, draw calls, primitives, nodes, colliders, static and video memory, pipeline compilations, start-up record, seed and composition, the full reference-PC context, network rates as not applicable). The corridor is seeded and holds track, facades, crowd, skyline, a train, four placeholder racers and effects, as 09 step 1 lists. Cold runs stand apart, an exported release build was measured (35 runs), and the profiling setup is script instrumentation plus the engine's --gpu-profile output. Limits disclosed, not blocking: platform and interactive profilers cannot be used unattended (KI-006); the exported build needs a hand-written override.cfg (KI-026) and reports no static memory (KI-027). The exported build was not started by the reviewer because it writes into builds/, outside the reviewer's folder; its stored results were checked instead."
+      },
+      {
+        "id": "AC5",
+        "requirement": "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/tasks.json",
+          "development/autonomy/reviews/REV-00-technical-plan-1.json",
+          "development/autonomy/reviews/REV-00-technical-plan-2.json",
+          "development/autonomy/reviews/REV-00-executable-baseline-1.json",
+          "development/autonomy/reviews/REV-00-benchmark-harness-1.json",
+          "development/autonomy/reviews/REV-00-renderer-selection-1.json",
+          "development/autonomy/reviews/REV-00-performance-baseline-1.json",
+          "development/autonomy/QUALITY_ISSUES.json",
+          "development/autonomy/BLOCKERS.md",
+          "docs/KNOWN_ISSUES.md",
+          "development/autonomy/handovers/GATE-00.md",
+          "git diff --stat of each reviewed snapshot against its green commit (db960dd to 4738bc3, 297de51 to 7438bb0, e850566 to dc2d171, 197a8df to 6642d28, 7daf8f9 to de0d621) : only supervisor ledgers, the review record and reviewer evidence differ",
+          "git diff --stat de0d621 HEAD : only README.md, docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, the evidence of 00-status-docs and supervisor ledgers; no code, scene, resource or test changed after the last reviewed build"
+        ],
+        "notes": "Ledger: PLAN-00, the eight 00-* tasks, the repair task and the five review tasks are PASSED. The five major builds each hold a valid PASS record by claude-fable-5-2 at max effort, bound to a snapshot that equals the committed revision; the one NEEDS_FIX (two minor issues) was repaired and re-reviewed. PLAN-00 and the three builds not marked major (00-repo-audit, 00-visual-reference-map, 00-status-docs) have no review task by the routing rule D-008; their independent review is this gate, as docs/plans/PHASE_00.md section 6 planned. Their deliverables were read in full in sessions 1 and 2 (handover), and in this session I read docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md and README.md in full and sampled the reference map against four opened references, the audit (settings, input map, gate mapping), the plan and the structure of the licence register and asset plan: no critical or major defect. The issue ledger holds two issues, both minor and closed; BLOCKERS.md is empty; none of the 37 open, unverified or blocked known issues is critical or major for Phase 00. The wording difference between D-008 and D-027 about which tasks get a review (KI-041) is for the supervisor or owner to settle; it does not change what was reviewed here."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import : exit 0, banner Godot Engine v4.8.stable.steam.6b1d9928d, no ERROR, WARNING, SCRIPT ERROR or Parse Error line",
+          "tools/dev/run_tests : exit 0, TESTS_INFO passed=142 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=14 tests=142 failed=0, run_msec=2198",
+          "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail : exit 1 with TESTS_SUMMARY suites=15 tests=146 failed=3, the failures name the deliberate fixture",
+          "development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md",
+          "development/autonomy/evidence/00-status-docs/COMMANDS.md",
+          "tests/run_all.gd"
+        ],
+        "notes": "Both commands were run by the reviewer on HEAD 40c291719f10 with only supervisor ledgers and reviewer evidence differing from the commit. The failure-path run shows that the harness really exits non-zero on a failing test, so the green result is not vacuous. The builder's own record of the same commands with full output is in the evidence of 00-status-docs."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/PERFORMANCE_BUDGETS.md",
+          "resources/benchmark/budget_phase00_greybox_scene.json",
+          "resources/benchmark/budget_09_reference_targets.json",
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json",
+          "development/autonomy/evidence/GATE-00/bench/INDEX.md",
+          "compare_results.gd with the reviewer's result against budget_phase00_greybox_scene.json : exit 0, BENCH_BUDGET_OK limits=17 breaches=0; against budget_09_reference_targets.json : exit 0, BENCH_BUDGET_OK limits=2 breaches=0",
+          "git log --name-status for the three budget files : each added by one commit (dc2d171, de0d621), no later commit",
+          "Stored p99 values read from the result files : density 4 editor 2.318 / 2.647 / 2.255 and 4.038 / 4.064 / 4.043 ms, density 8 at render scale 2.0 4.169 / 4.258 / 4.253 ms, exported release build density 4 2.199 / 2.22 / 2.175 and 4.047 / 4.073 / 4.078 ms; medians and ranges equal the tables of the two documents"
+        ],
+        "notes": "Entry 1 of the report is the first entry, so there is no earlier gate to regress from; its section 4.3 compares three configurations with the measurement of the renderer task about five hours earlier and names the spread. Section 12 sets the representative composition beside each of the 16 provisional scene budgets and the p99 beside the unreserved share of 4.165 ms. The budget density 4 was derived by a rule written before the sweep and confirmed on the exported release build. The targets of 09 (120 FPS and 1 % low of at least 90 on the reference PC; 60 FPS lower-spec) are copied unmodified; section 7 of the budgets forbids any relaxation to pass a gate, and no budget file changed after it was set. The reviewer's own runs (seven in sessions 1 and 2, one in this session) are valid and inside both budget files. Everything is labelled as a greybox corridor on the reference PC; no document claims that the game meets a target. Open and disclosed, owned by Phase 01: the narrow margin that decides the budget density (KI-029), the assumed reserved share (A-041), sweeps on the editor binary only."
+      },
+      {
+        "id": "AC8",
+        "requirement": "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md",
+          "docs/KNOWN_ISSUES.md",
+          "README.md",
+          "development/autonomy/evidence/00-status-docs/COMMANDS.md",
+          "development/autonomy/evidence/00-status-docs/consistency_check.md",
+          "development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md",
+          "Scope search over docs, README.md, scripts, scenes, resources, tests and project.godot for campaign, extra circuit, extra mode, shop and ranked terms : one hit, an exclusion in docs/ART_ASSET_PLAN.md (No second circuit)"
+        ],
+        "notes": "Read in full in this session. Its results were reproduced: import clean, 14 suites and 142 tests with the per-area counts it states, the boot lines headless and rendered, a valid benchmark run with the same hash, both budget comparisons, the preservation diff. Its counts match the tree: 14 documents in docs plus the phase plan, 14 benchmark scripts and two tools, two presets, three quality profiles, two budget files, ten wrappers, 41 known issues (6 blocked, 8 unverified, 23 open, 4 resolved), the review snapshots and verdicts of row G5. Statements that it did not verify itself are labelled not re-run, inherited, unverified, blocked or external, and it states no gate verdict. Sentences about the ledger (00-status-docs RUNNING, GATE-00 PENDING, 16 commits) are worded as the state while the file was written and are true as such. It says plainly that no game exists, claims no target of 09, and plans nothing from 10_FUTURE_BACKLOG.md, no extra map and no extra mode."
+      },
+      {
+        "id": "EXT1",
+        "requirement": "Lower-spec reference hardware measurement (no second machine available unattended)",
+        "status": "EXTERNAL_UNVERIFIED",
+        "evidence": [
+          "docs/KNOWN_ISSUES.md",
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/PERFORMANCE_BUDGETS.md"
+        ],
+        "notes": "Not measured: the reference PC (i7-8700K, RTX 3080 Ti) is the only machine, so the 60 FPS lower-spec target of 09 cannot be verified here (KI-003, BLOCKED, external). The target itself is recorded unmodified, and D-025 names a lower-spec hardware class as a delegated assumption. No document presents a lower-spec result: the low profile and render scale 2.0 on the reference PC are labelled proxies. It needs a lower-spec machine and a person to run the documented benchmark."
+      },
+      {
+        "id": "VM-UI-HUD",
+        "requirement": "13 section 3, UI and HUD (pitch 2-6, 9-12): hierarchy, panel shapes, type, colours, anchors, state binding, no default widgets or placeholder final art",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/GATE-00/s3_boot_1080p.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+          "docs/VISUAL_REFERENCE_MAP.md"
+        ],
+        "notes": "Phase 00 produces no production-facing UI or HUD: the only screen is the boot scene, which labels itself an engineering placeholder and is not production UI (TD-021). Nothing was presented or accepted as final UI. The approved HUD of pages 2 and 6 was opened and is mapped for phases 01, 02 and 09 in the reference map; the visual gate applies there."
+      },
+      {
+        "id": "VM-ATHLETES",
+        "requirement": "13 section 3, Athletes (pitch 1, 4, 5, 6): four streetwear athletes in all views, boots, rig and poses",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png",
+          "docs/ART_ASSET_PLAN.md"
+        ],
+        "notes": "No athlete asset exists in Phase 00. The four coloured capsules of the benchmark corridor are load stand-ins of a measuring instrument and are documented as such; they count towards no visual gate. Athletes are owned by Phase 07."
+      },
+      {
+        "id": "VM-METRO-MADNESS",
+        "requirement": "13 section 3, Metro Madness (pitch 5-8): palette, silhouettes, depth, crowds, track readability, near/mid/far composition",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png",
+          "docs/PERFORMANCE_REPORT.md"
+        ],
+        "notes": "No Metro Madness environment exists in Phase 00. I opened the corridor capture beside the approved live-race scene: the corridor is flat-colour primitives (greybox) and every document labels it as greybox and not production art, so it is not judged against the pitch and is not accepted as environment art. The production environment is owned by Phase 08."
+      },
+      {
+        "id": "VM-MOTION-VFX",
+        "requirement": "13 section 3, Motion and VFX (pitch 5-8, 12): cadence, blending, camera stability, boost readability, no excessive bloom",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png"
+        ],
+        "notes": "No animation, gameplay camera or production effect exists in Phase 00. The particle trails of the corridor are a capped load layer of the benchmark, not approved effects. Motion review starts with the first gameplay in Phase 01 and 02."
+      },
+      {
+        "id": "VM-PERFORMANCE",
+        "requirement": "13 section 3, Performance (09): actual exported benchmarks and four-racer stress measurements at approved settings and hardware, frame-time distributions, loading and stutter checks, no fake or assumed FPS, no weakened budget",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/PERFORMANCE_BUDGETS.md",
+          "development/autonomy/evidence/00-performance-baseline/bench_exported/INDEX.md",
+          "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json",
+          "development/autonomy/reviews/REV-00-performance-baseline-1.json"
+        ],
+        "notes": "Pass at Phase 00 scope. Every number is measured: 113 valid runs with raw files kept, 35 of them on an exported release build, cold runs apart from warm ones, frame-time histograms, hitch counts (none over 33 ms) and pipeline compilations inside the measured interval (none) recorded; the corridor carries four placeholder racers. The reviewer reproduced runs inside the recorded ranges. No FPS is assumed and no budget was weakened. Limits stated by the report itself: greybox content, one machine, the full protocol on the exported build and the lower-spec target (EXT1) are still to come."
+      },
+      {
+        "id": "REF-MAP",
+        "requirement": "08 section 7, Phase 00 duty: review the complete PDF and scene crops; document a reference-to-scene mapping and art asset plan",
+        "status": "PASS",
+        "evidence": [
+          "docs/VISUAL_REFERENCE_MAP.md",
+          "docs/ART_ASSET_PLAN.md",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-12.png",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png"
+        ],
+        "notes": "The map has one entry per reference image, the 13 screens of 08 section 4 and the five areas of 13 section 3 with owning phases and required captures, capture conventions, and 21 illustrative elements with the clause that overrides each. I compared its entries for pages 2, 6 and 12 and the live-race scene with the opened images: titles, panel texts, key list, HUD example values (LAP 1/3, 3RD /4, 00:24.317, FLOW x2, 087 KM/H), the three-athlete podium and the vision line all match, and the map correctly rules that LAP labels, the closed-circuit minimap, example numbers and the vision line are not implemented literally. Sessions 1 and 2 checked six further references. Two minor stale notes for the documentation follow-up: the KI-015 reference in section 8.1 of the asset plan, and the capture inventory of docs/ASSET_LICENSES.md."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-12.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png",
+      "development/autonomy/evidence/GATE-00/s3_boot_1080p.png",
+      "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "40c291719f10eddd5bd9321422217e371616f2fd"
+      },
+      {
+        "command": "git status --porcelain=v1 -uall",
+        "outcome": "Before and after all runs: three supervisor ledgers modified; untracked only the GATE-00 evidence folder and handover. After the runs the only additions are this session's evidence files. No project file changed."
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "Three supervisor ledgers only (HANDOVER.md, RUN_LOG.jsonl, tasks.json)."
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0. No ERROR, WARNING, SCRIPT ERROR or Parse Error line."
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0. TESTS_INFO passed=142 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=14 tests=142 failed=0; run_msec=2198."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail",
+        "outcome": "Exit 1 as intended: TESTS_SUMMARY suites=15 tests=146 failed=3, failures name tests/harness/fixtures/fixture_failing.gd. The harness fails on a failing test."
+      },
+      {
+        "command": "git diff d8ccdcf -- project.godot icon.svg icon.svg.import new_script.gd new_script.gd.uid .editorconfig",
+        "outcome": "Only project.godot differs: seven added lines, none removed (run/main_scene; [debug] gdscript/warnings/untyped_declaration=2; window/size/viewport_width=1920 and viewport_height=1080)."
+      },
+      {
+        "command": "git ls-tree -r --name-only d8ccdcf",
+        "outcome": "Eight original files."
+      },
+      {
+        "command": "git diff --stat d8ccdcf -- .gitignore .gitattributes",
+        "outcome": "37 insertions, no deletion."
+      },
+      {
+        "command": "git diff --stat 4cb7009 -- Fourward_Development_Pack_V5_3",
+        "outcome": "No output: the design pack is unchanged. git status --porcelain=v1 --ignored for the same folder also prints nothing."
+      },
+      {
+        "command": "tools/dev/godot --headless -- --smoke-frames=120",
+        "outcome": "Exit 0. BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/GATE-00/s3_boot_1080p.png",
+        "outcome": "Exit 0. D3D12 12_0 - Forward+ on NVIDIA GeForce RTX 3080 Ti; BOOT_OK frames=120 drawn=119 display=Windows root=1920x1080 capture_size=1920x1080. Capture opened: labelled engineering placeholder only."
+      },
+      {
+        "command": "tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120",
+        "outcome": "Exit 0. BOOT_OK frames=120 drawn=119 display=Windows driver=d3d12 method=forward_plus root=1920x1080."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=gate00-s3-repro-1 --out=res://development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json --capture=res://development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png",
+        "outcome": "Exit 0. BENCH_RESULT valid=true frames=14033 mean_ms=1.4253 median_ms=1.395 p95_ms=1.696 p99_ms=2.171 max_ms=3.76 low1_fps=388.8 hitch33=0 hitch50=0 cpu_ms=0.4894 gpu_ms=0.8093 draw_calls=308.0 primitives=58873.0 hash=d95c160cd165. Inside the recorded baseline range; capture opened (greybox corridor)."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json",
+        "outcome": "Exit 0. BENCH_BUDGET_OK limits=17 breaches=0; the limits equal the table of docs/PERFORMANCE_BUDGETS.md section 5.2."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json --budget=res://resources/benchmark/budget_09_reference_targets.json",
+        "outcome": "Exit 0. BENCH_BUDGET_OK limits=2 breaches=0 (greybox corridor only; no statement about the game)."
+      },
+      {
+        "command": "git diff --stat de0d621 HEAD",
+        "outcome": "18 files: README.md, docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, evidence and handover of 00-status-docs, supervisor ledgers. No code, scene, resource or test."
+      },
+      {
+        "command": "git diff --stat 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a de0d621 (and the same form for 197a8df..6642d28, e850566..dc2d171, 297de51..7438bb0, db960dd..4738bc3)",
+        "outcome": "Each reviewed snapshot differs from its green commit only in supervisor ledgers, the review record and reviewer evidence."
+      },
+      {
+        "command": "git log --name-status --format=\"%h %s\" -- docs/PERFORMANCE_BUDGETS.md resources/benchmark/budget_09_reference_targets.json resources/benchmark/budget_phase00_greybox_scene.json",
+        "outcome": "Each file added by one commit (dc2d171, de0d621); no later commit."
+      },
+      {
+        "command": "git ls-files -- .godot builds \"*.exe\" \"*.pck\" \"*.zip\" (and for the two nested probe .godot folders)",
+        "outcome": "No output: no engine cache, build output or archive is tracked."
+      },
+      {
+        "command": "git log -2 --format=%h%x20%s%n%b",
+        "outcome": "Commit bodies record Model: claude-fable-5-2 effort max; the trailer reads Co-Authored-By: Claude Opus 5.5 (supervisor matter, reported in next_action)."
+      },
+      {
+        "command": "Field searches with the Grep tool: review records (verdict, reviewed_sha, model, effort, valid, criterion status); result files of 00-performance-baseline (valid_render_measurement, p99, engine_build_type); tasks.json (ids, status, major); scope terms; user-profile paths and e-mail addresses",
+        "outcome": "Six review records valid, claude-fable-5-2 / max, five PASS and one repaired NEEDS_FIX; 113 of 113 result files valid; stored p99 values equal the document tables; all Phase 00 tasks PASSED; one scope hit (an exclusion); privacy hits only in two ignored, untracked nested .godot folders (KI-039)."
+      }
+    ],
+    "reason": "Phase 00 passes its gate on snapshot 40c291719f10. This session re-ran the deciding checks rather than relying on the handover of sessions 1 and 2, and they agree with it.\n\n- **Preservation (AC1):** against the first commit, `project.godot` has seven added lines and none removed, each decided by TD-010, TD-012 or TD-021. The five other original files and the design pack are unchanged.\n- **Executable baseline (AC2, AC6):** import is clean; `tools/dev/run_tests` gives 14 suites, 142 tests, 0 failed; the harness exits 1 on a deliberately failing fixture. The main scene runs headless and rendered at 1920x1080 on Forward+ / D3D12 with `BOOT_OK`.\n- **Benchmark and performance (AC4, AC7):** my own run is valid, has the recorded composition hash, and its p99 of 2.171 ms is inside the recorded baseline range. It is inside both budget files (17 and 2 limits, no breach). The stored p99 values of the deciding density runs, on the editor binary and the exported release build, equal the tables in the budgets and the report. No budget file changed after it was set, and the 09 targets are copied unmodified. Nothing claims the game meets a target.\n- **Decisions (AC3):** assumptions A-001 to A-045, decisions TD-001 to TD-027, the architecture overview and the renderer choice with its justification are recorded.\n- **Reviews (AC5):** the five major builds each hold a valid Fable-max PASS bound to the committed revision, and no code changed after the last reviewed build. The plan task and the three non-major builds have no review task by the routing rule, so this gate is their review; I examined their deliverables and found no critical or major defect.\n- **Status document (AC8):** read in full; its counts and results match the tree and my runs, unverified items are labelled, and it plans no backlog scope, extra map or mode.\n- **EXT1** is external and unverified: there is no second machine.\n- **Visual matrix:** Phase 00 has no production-facing visual output. The boot scene and the corridor are labelled engineering placeholders, so the UI, athlete, environment and motion rows are not applicable and nothing was accepted as final art. The performance row passes at Phase 00 scope on measured data.\n\nMinor items remain open and do not fail a criterion: dated state statements in five documents (KI-032 to KI-037) and two stale notes in the asset plan and licence register. Each stands under its date or understates, and none changes a decision, budget or measured value. I did not list them as issues because the supervisor closes every listed issue of a passing review as fixed; they stay OPEN in `docs/KNOWN_ISSUES.md`.\n\nOne limit on my own checks: I did not start the exported build, because it writes into `builds/`, outside the reviewer's folder. I checked its stored result files instead.",
+    "next_action": "Accept the Phase 00 gate at 40c291719f10eddd5bd9321422217e371616f2fd and schedule PLAN-01. If the tree changes before acceptance, this verdict no longer applies.\n\nFollow-ups, none blocking:\n1. Early in Phase 01, schedule a small documentation task for KI-032 to KI-037: the state statements of docs/ARCHITECTURE.md (status line, sections 1.1, 1.2 and 5), the state columns of docs/DEVELOPMENT_ROADMAP.md, the two summary rows and the TD-018 note in docs/TECHNICAL_PLAN.md, and the \"not reviewed yet\" lines of docs/PERFORMANCE_REPORT.md section 14 and docs/RENDERER_DECISION.md section 13. Include the KI-015 reference in docs/ART_ASSET_PLAN.md section 8.1 and the capture inventory of docs/ASSET_LICENSES.md. After this gate the state columns take the passed gate with its evidence path. An earlier review record asked for the architecture update before GATE-00 and no task was scheduled, so this one needs an actual ledger task.\n2. Before the Phase 01 gate: KI-026 (a recorded way to reach the benchmark scene in an exported build), KI-027 (a memory source that works in a release build), KI-030 (first permitted run of tools/dev/export), KI-038 (tighter settings test), and the re-derivation of the provisional budgets on an exported release build (KI-029; never relaxed to pass).\n3. For the supervisor or owner: commit trailers name Claude Opus 5.5 while the commit bodies and the run log record claude-fable-5-2 at max effort; D-008 and D-027 word the review rule differently (KI-041). EXT1 stays external until a lower-spec machine is measured.\n\nThis session's commands and outputs are in development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md; sessions 1 and 2 are in development/autonomy/handovers/GATE-00.md."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

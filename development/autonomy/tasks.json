@@ -204,17 +204,26 @@
       "review_of": null,
       "root": "GATE-00",
       "issues": [],
-      "status": "RUNNING",
-      "sessions": 2,
+      "status": "PASSED",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "a731e761614c4af16dc112ed35fea0375e03b6e4",
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T09:41:45Z",
+          "sha": "40c291719f10eddd5bd9321422217e371616f2fd",
+          "record": "development/autonomy/reviews/GATE-00-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-23T09:01:46Z",
@@ -233,6 +242,24 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T09:31:22Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: If this output is taken as partial: start a fresh GATE-00 session that reads development/autonomy/handovers/GATE-00.md and does only its section 6 (confirm the tree, run tools/dev/import and tools/dev"
+        },
+        {
+          "at": "2026-12-23T09:31:22Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T09:41:45Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "phase gate PASS"
         }
       ],
       "created_by": "seed",
@@ -241,6 +268,7 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md",
         "development/autonomy/evidence/GATE-00/bench/INDEX.md",
         "development/autonomy/evidence/GATE-00/bench/gate_repro_density4_scale2_1.json",
         "development/autonomy/evidence/GATE-00/bench/gate_repro_density4_scale2_2.json",
@@ -249,23 +277,29 @@
         "development/autonomy/evidence/GATE-00/bench/gate_repro_representative_1.png",
         "development/autonomy/evidence/GATE-00/bench/gate_repro_representative_2.json",
         "development/autonomy/evidence/GATE-00/bench/gate_repro_representative_3.json",
+        "development/autonomy/evidence/GATE-00/bench_s2/gate_s2_representative_1.json",
+        "development/autonomy/evidence/GATE-00/bench_s2/gate_s2_representative_1.png",
+        "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.json",
+        "development/autonomy/evidence/GATE-00/bench_s3/gate_s3_representative_1.png",
         "development/autonomy/evidence/GATE-00/gate_boot_1080p.png",
+        "development/autonomy/evidence/GATE-00/s2_boot_1080p.png",
+        "development/autonomy/evidence/GATE-00/s3_boot_1080p.png",
         "development/autonomy/handovers/GATE-00.md"
       ],
       "lineage_started_at": "2026-12-23T09:01:46Z",
       "under_review_sha": "40c291719f10eddd5bd9321422217e371616f2fd",
       "under_review_tree": "d94f2f98872afa713f7adfe4cc65a775a57c5442",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh GATE-00 session: read development/autonomy/handovers/GATE-00.md and do its section 3, then return the verdict for snapshot 40c291719f10. Left to do: examine the four deliverables without a review of their own (docs/REPOSITORY_AUDIT.md, docs/ASSET_LICENSES.md, docs/VISUAL_REFERENCE_MAP.md, docs/ART_ASSET_PLAN.md) with a spot check against at least two approved reference images; finish AC3 (rows A-001 to A-045, TD-010, TD-012); a privacy spot check of tracked files; decide the weight of KI-032 to KI-037. Section 1 of the handover need not be repeated except one run each of tools/dev/import and tools/dev/run_tests. The reviewer's result files are in development/autonomy/evidence/GATE-00/.",
+        "next_action": "Accept the Phase 00 gate at 40c291719f10eddd5bd9321422217e371616f2fd and schedule PLAN-01. If the tree changes before acceptance, this verdict no longer applies.\n\nFollow-ups, none blocking:\n1. Early in Phase 01, schedule a small documentation task for KI-032 to KI-037: the state statements of docs/ARCHITECTURE.md (status line, sections 1.1, 1.2 and 5), the state columns of docs/DEVELOPMENT_ROADMAP.md, the two summary rows and the TD-018 note in docs/TECHNICAL_PLAN.md, and the \"not reviewed yet\" lines of docs/PERFORMANCE_REPORT.md section 14 and docs/RENDERER_DECISION.md section 13. Include the KI-015 reference in docs/ART_ASSET_PLAN.md section 8.1 and the capture inventory of docs/ASSET_LICENSES.md. After this gate the state columns take the passed gate with its evidence path. An earlier review record asked for the architecture update before GATE-00 and no task was scheduled, so this one needs an actual ledger task.\n2. Before the Phase 01 gate: KI-026 (a recorded way to reach the benchmark scene in an exported build), KI-027 (a memory source that works in a release build), KI-030 (first permitted run of tools/dev/export), KI-038 (tighter settings test), and the re-derivation of the provisional budgets on an exported release build (KI-029; never relaxed to pass).\n3. For the supervisor or owner: commit trailers name Claude Opus 5.5 while the commit bodies and the run log record claude-fable-5-2 at max effort; D-008 and D-027 word the review rule differently (KI-041). EXT1 stays external until a lower-spec machine is measured.\n\nThis session's commands and outputs are in development/autonomy/evidence/GATE-00/SESSION3_COMMANDS.md; sessions 1 and 2 are in development/autonomy/handovers/GATE-00.md.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "PARTIAL SESSION RESULT, NOT A VERDICT. The supervisor rotated this session at 77 % context and asked for status partial, so the review of GATE-00 is unfinished and nothing here accepts or rejects the phase. The verdict field holds NEEDS_FIX only because the output format requires one of three values; it was chosen because it can never advance the gate. No defect that needs a repair has been established, and the issue list is empty on purpose. The two criteria marked BLOCKED (AC3, AC5) are unfinished, not blocked by anything external.\n\nFinished and reproduced on the gate snapshot 40c2917:\n- **AC1:** against the first commit only project.godot differs, by seven added lines that TD-010, TD-012 and TD-021 decide. The design pack is unchanged.\n- **AC2 and AC6:** the import is clean, the tests give 14 suites, 142 tests, 0 failed, and the main scene runs headless and rendered with BOOT_OK. I opened my own 1920x1080 capture: only the labelled engineering placeholder.\n- **AC4 and AC7:** the documented benchmark command reproduced. Three warm runs of the representative preset gave a p99 of 2.116, 1.836 and 1.994 ms (recorded 2.006, range 1.836 to 2.179). Three runs of the budget density under the four-times-pixel proxy gave 3.943, 3.904 and 3.982 ms, inside the 4.165 ms share. Both budget files report no breach, and no budget file changed after it was added.\n- **AC8:** docs/DEVELOPMENT_STATUS.md was read in full; every repeated claim and every count held, unverified items are labelled, and the scope search found exclusions and deferrals only.\n- **EXT1:** external and unverified; no document claims a lower-spec result.\n\nNot finished:\n- **AC5:** four deliverables that never had a review of their own are not yet examined (docs/REPOSITORY_AUDIT.md, docs/ASSET_LICENSES.md, docs/VISUAL_REFERENCE_MAP.md, docs/ART_ASSET_PLAN.md), and no approved reference image has been opened.\n- **AC3:** the assumption rows and two decision bodies are unread, and the weight of KI-032 to KI-037 is undecided. Those are dated state statements and \"not reviewed yet\" sentences in five documents that are behind the present state; an earlier review asked for that follow-up before this gate and no task exists for it. My leaning, not final, is minor.\n\nPhase 00 has no production-facing visual output, so no visual matrix row was judged."
+        "verdict": "PASS",
+        "reason": "Phase 00 passes its gate on snapshot 40c291719f10. This session re-ran the deciding checks rather than relying on the handover of sessions 1 and 2, and they agree with it.\n\n- **Preservation (AC1):** against the first commit, `project.godot` has seven added lines and none removed, each decided by TD-010, TD-012 or TD-021. The five other original files and the design pack are unchanged.\n- **Executable baseline (AC2, AC6):** import is clean; `tools/dev/run_tests` gives 14 suites, 142 tests, 0 failed; the harness exits 1 on a deliberately failing fixture. The main scene runs headless and rendered at 1920x1080 on Forward+ / D3D12 with `BOOT_OK`.\n- **Benchmark and performance (AC4, AC7):** my own run is valid, has the recorded composition hash, and its p99 of 2.171 ms is inside the recorded baseline range. It is inside both budget files (17 and 2 limits, no breach). The stored p99 values of the deciding density runs, on the editor binary and the exported release build, equal the tables in the budgets and the report. No budget file changed after it was set, and the 09 targets are copied unmodified. Nothing claims the game meets a target.\n- **Decisions (AC3):** assumptions A-001 to A-045, decisions TD-001 to TD-027, the architecture overview and the renderer choice with its justification are recorded.\n- **Reviews (AC5):** the five major builds each hold a valid Fable-max PASS bound to the committed revision, and no code changed after the last reviewed build. The plan task and the three non-major builds have no review task by the routing rule, so this gate is their review; I examined their deliverables and found no critical or major defect.\n- **Status document (AC8):** read in full; its counts and results match the tree and my runs, unverified items are labelled, and it plans no backlog scope, extra map or mode.\n- **EXT1** is external and unverified: there is no second machine.\n- **Visual matrix:** Phase 00 has no production-facing visual output. The boot scene and the corridor are labelled engineering placeholders, so the UI, athlete, environment and motion rows are not applicable and nothing was accepted as final art. The performance row passes at Phase 00 scope on measured data.\n\nMinor items remain open and do not fail a criterion: dated state statements in five documents (KI-032 to KI-037) and two stale notes in the asset plan and licence register. Each stands under its date or understates, and none changes a decision, budget or measured value. I did not list them as issues because the supervisor closes every listed issue of a passing review as fixed; they stay OPEN in `docs/KNOWN_ISSUES.md`.\n\nOne limit on my own checks: I did not start the exported build, because it writes into `builds/`, outside the reviewer's folder. I checked its stored result files instead."
       }
     },
     {
@@ -302,8 +336,8 @@
       "review_of": null,
       "root": "PLAN-01",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -313,12 +347,20 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T09:41:51Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": []
+      "changed_files": [],
+      "lineage_started_at": "2026-12-23T09:41:51Z"
     },
     {
       "id": "GATE-01",
@@ -4740,10 +4782,16 @@
   ],
   "phases": {
     "00": {
+      "status": "ACCEPTED",
+      "accepted_at": "2026-12-23T09:41:45Z",
+      "gate_sha": "a731e761614c4af16dc112ed35fea0375e03b6e4",
+      "started_at": "2026-12-18T12:56:21Z"
+    },
+    "01": {
       "status": "OPEN",
       "accepted_at": null,
       "gate_sha": null,
-      "started_at": "2026-12-18T12:56:21Z"
+      "started_at": "2026-12-23T09:41:51Z"
     }
   }
 }

@@ -15,6 +15,11 @@ var jump_buffer_ticks: int = 0
 var slide_buffer_ticks: int = 0
 var coyote_ticks: int = 0
 var jump_air_ticks: int = 0
+## Ticks of the three recoveries, and of the protection after a recovery.
+var minor_recovery_ticks: int = 0
+var major_recovery_ticks: int = 0
+var fall_recovery_ticks: int = 0
+var protection_ticks: int = 0
 
 ## Metres per second.
 var base_speed: float = 0.0
@@ -42,6 +47,9 @@ var racer_length: float = 0.0
 var standing_height: float = 0.0
 var sliding_height: float = 0.0
 
+## Share of the forward speed that a racer keeps after a minor hit.
+var minor_hit_speed_factor: float = 0.0
+
 
 func _init(config: MovementConfig, simulation: SimulationConfig) -> void:
 	ticks_per_second = simulation.ticks_per_second
@@ -52,6 +60,10 @@ func _init(config: MovementConfig, simulation: SimulationConfig) -> void:
 	slide_buffer_ticks = simulation.seconds_to_ticks(config.slide_buffer_seconds)
 	coyote_ticks = simulation.seconds_to_ticks(config.coyote_seconds)
 	jump_air_ticks = simulation.seconds_to_ticks(config.jump_air_seconds)
+	minor_recovery_ticks = simulation.seconds_to_ticks(config.minor_recovery_seconds)
+	major_recovery_ticks = simulation.seconds_to_ticks(config.major_recovery_seconds)
+	fall_recovery_ticks = simulation.seconds_to_ticks(config.fall_recovery_seconds)
+	protection_ticks = simulation.seconds_to_ticks(config.recovery_protection_seconds)
 	base_speed = config.base_speed_mps
 	speed_cap = config.speed_cap_mps
 	ease_fraction = 1.0 - exp(-config.acceleration_ease_rate * tick_seconds)
@@ -69,6 +81,7 @@ func _init(config: MovementConfig, simulation: SimulationConfig) -> void:
 	racer_length = config.racer_length_m
 	standing_height = config.standing_height_m
 	sliding_height = config.sliding_height_m
+	minor_hit_speed_factor = clampf(config.minor_hit_speed_factor, 0.0, 1.0)
 
 
 ## True if the lane exists. Lanes are numbered from 0 on the left.
@@ -79,6 +92,13 @@ func is_lane(lane: int) -> bool:
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float:
 	return (float(lane) - 0.5 * float(lane_count - 1)) * lane_width
+
+
+## The lane whose centre is nearest to a lateral position; halfway between two lanes, the one
+## on the right.
+func nearest_lane(lateral: float) -> int:
+	var lane: int = roundi(lateral / lane_width + 0.5 * float(lane_count - 1))
+	return clampi(lane, 0, lane_count - 1)
 
 
 ## The middle lane; with an even number of lanes, the one left of the centreline.

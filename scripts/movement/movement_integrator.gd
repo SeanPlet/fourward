@@ -1,16 +1,19 @@
 class_name MovementIntegrator
 extends RefCounted
 ## Moves one racer by one tick in track-local coordinates (docs/TECHNICAL_PLAN.md TD-004,
-## TD-005): automatic forward motion, lane changes, jump and slide, on one route and without
-## hazards. No node, no clock and no random source: equal state, input, multiplier and ground
-## give equal results.
+## TD-005, TD-031): automatic forward motion, lane changes, jump and slide, and on a course the
+## swept collision against its proxies with the three recoveries. No node, no clock, no physics
+## engine and no random source: equal state, input, multiplier, tick and proxies give equal
+## results. A step reads the state of one racer only, so racers never block each other.
 ##
 ## One tick: (A) a slide that has made all its ticks ends; (B) presses are latched; (C) the
-## actions that the motion state accepts start; (D) the racer moves; (E) landing, loss of
-## ground and the end of a lane change are resolved; (F) kept presses age. The table of the
-## actions that each state accepts is in docs/ARCHITECTURE.md section 4.
+## actions that the motion state accepts start; (D) the racer moves, and on a course its
+## volume is swept against the solid proxies; (E) landing, loss of ground, the end of a lane
+## change and a fall are resolved; (F) kept presses age, and a recovery or the protection
+## after it runs down. The table of the actions that each state accepts and the rules of hits
+## and recoveries are in docs/ARCHITECTURE.md sections 4.12 and 4.14.
 
-## What happened in a tick. `step` returns a combination of these bits.
+## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
 const LANDED: int = 1 << 1
 const LEFT_GROUND: int = 1 << 2
@@ -18,6 +21,15 @@ const SLIDE_STARTED: int = 1 << 3
 const SLIDE_ENDED: int = 1 << 4
 const LANE_CHANGE_STARTED: int = 1 << 5
 const LANE_CHANGE_COMPLETED: int = 1 << 6
+## The racer volume met a solid proxy: a minor hit (stumble) or a major one (crash).
+const HIT_MINOR: int = 1 << 7
+const HIT_MAJOR: int = 1 << 8
+## The racer fell where the course has no ground, and was placed at a recovery anchor.
+const FELL: int = 1 << 9
+## The recovery ran out in this tick; the protection after it starts.
+const RECOVERY_ENDED: int = 1 << 10
+## The protection ended in this tick: the racer overlaps no proxy.
+const PROTECTION_ENDED: int = 1 << 11
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed. The samples of a jump carry rounding errors of about 1e-15 m, and without the
@@ -25,6 +37,7 @@ const LANE_CHANGE_COMPLETED: int = 1 << 6
 const LANDING_TOLERANCE: float = 0.000000001
 
 var _params: MovementParams = null
+var _no_anchors: Array[RecoveryAnchor] = []
 
 
 func _init(params: MovementParams) -> void:
@@ -35,13 +48,39 @@ func get_params() -> MovementParams:
 	return _params
 
 
-## Advances `state` by exactly one tick. `speed_multiplier` is the strongest active speed
-## multiplier (01): 1.0 is the base speed; the effective speed never exceeds the speed cap, and
-## a multiplier that is negative or not a number counts as zero.
+## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs
+## off the ground of `ground` falls without end. `speed_multiplier` is the strongest active
+## speed multiplier (01): 1.0 is the base speed; the effective speed never exceeds the speed
+## cap, and a multiplier that is negative or not a number counts as zero.
 ## `LANE_LEFT` together with `LANE_RIGHT` in one tick cancel. `JUMP` and `JUMP_CONTEXT` are one
 ## jump request. `input.held` is not read by the movement of Phase 01.
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile) -> int:
+	return _advance(state, input, speed_multiplier, ground, 0, null, _no_anchors, null)
+
+
+## Advances `state` by exactly one tick on a course: the movement of `step`, with the racer
+## volume swept against the proxies of `hazards` over the whole movement of tick `tick`. The
+## course has ground everywhere except inside its gap proxies. A hit starts a minor or a major
+## recovery; a racer that falls is placed at the last anchor of `anchors` that does not lie
+## ahead of the place where it lost the ground. `report`, if given, is cleared and then filled
+## with the proxy, the contact and the anchor of this tick.
+func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
+		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport) -> int:
+	if report != null:
+		report.clear()
+		report.tick = tick
+	var events: int = _advance(state, input, speed_multiplier, null, tick, hazards, anchors,
+			report)
+	if report != null:
+		report.events = events
+	return events
+
+
+## One tick. `ground` is null on a course and `hazards` is null in free movement.
+func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
+		ground: GroundProfile, tick: int, hazards: HazardField,
+		anchors: Array[RecoveryAnchor], report: StepReport) -> int:
 	var events: int = 0
 	# (A)
 	if state.mode == MotionState.Mode.SLIDING and state.slide_ticks_left <= 0:
@@ -56,42 +95,121 @@ func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		state.jump_buffer_ticks_left = _params.jump_buffer_ticks + 1
 	if input.has_pressed(InputFrame.SLIDE):
 		state.slide_buffer_ticks_left = _params.slide_buffer_ticks + 1
-	# (C)
-	if lane_direction != 0:
-		events |= _press_lane(state, lane_direction)
-	events |= _try_jump(state)
-	events |= _try_slide(state)
+	# (C) No action starts in a recovery: a lane press is dropped, the other two are kept.
+	if state.recovery_ticks_left <= 0:
+		if lane_direction != 0:
+			events |= _press_lane(state, lane_direction)
+		events |= _try_jump(state)
+		events |= _try_slide(state)
 	if state.coyote_ticks_left > 0:
 		state.coyote_ticks_left -= 1
-	# (D)
-	_move_forward(state, speed_multiplier)
-	events |= _move_lateral(state)
+	# (D) The volume of this tick is fixed here: low for exactly the ticks of a slide.
+	var start_s: float = state.s
+	var start_lateral: float = state.lateral
+	var start_height: float = state.height
+	var low_volume: bool = state.low_profile
+	var lane_before: int = state.lane_from
+	var was_changing: bool = state.is_changing_lane()
 	var was_airborne: bool = state.mode == MotionState.Mode.AIRBORNE
-	var previous_height: float = state.height
-	if was_airborne:
-		state.height += state.vertical_speed * _params.tick_seconds - _params.gravity_height_step
-		state.vertical_speed -= _params.gravity_speed_step
-	elif state.mode == MotionState.Mode.SLIDING:
-		state.slide_ticks_left -= 1
+	var lateral_events: int = 0
+	if state.mode != MotionState.Mode.RECOVERING:
+		_move_forward(state, speed_multiplier)
+		lateral_events = _move_lateral(state)
+		if was_airborne:
+			state.height += (state.vertical_speed * _params.tick_seconds
+					- _params.gravity_height_step)
+			state.vertical_speed -= _params.gravity_speed_step
+		elif state.mode == MotionState.Mode.SLIDING:
+			state.slide_ticks_left -= 1
+	# A hit or a fall of this tick: its recovery starts to run down in the next tick.
+	var recovery_started: bool = false
+	if hazards != null and not state.is_protected():
+		var half_length: float = 0.5 * _params.racer_length
+		var half_width: float = 0.5 * _params.racer_width
+		var body_height: float = _params.body_height(low_volume)
+		var hit: int = hazards.first_solid_hit(state.route_id, tick, start_s, start_lateral,
+				start_height, state.s, state.lateral, state.height, half_length, half_width,
+				body_height, state.spent_proxy_id)
+		if hit != HazardField.NONE:
+			var entry: float = hazards.sweep_entry(hit, tick, start_s, start_lateral,
+					start_height, state.s, state.lateral, state.height, half_length, half_width,
+					body_height)
+			var contact_s: float = start_s + (state.s - start_s) * entry
+			var contact_lateral: float = start_lateral + (state.lateral - start_lateral) * entry
+			if report != null:
+				report.proxy_id = hazards.id_at(hit)
+				report.contact_fraction = entry
+				report.contact_s = contact_s
+				report.contact_lateral = contact_lateral
+				report.contact_height = start_height + (state.height - start_height) * entry
+			if hazards.is_major(hit):
+				# The lane change of this tick was cut short: it neither completes nor goes on.
+				lateral_events = 0
+				events |= _crash(state, contact_s, contact_lateral)
+			else:
+				lateral_events = _stumble(state, hazards, hit, tick, lane_before, was_changing,
+						lateral_events)
+				events |= HIT_MINOR
+			state.spent_proxy_id = hazards.id_at(hit)
+			recovery_started = true
+	events |= lateral_events
 	# (E)
-	var on_ground: bool = ground.has_ground(state.route_id, state.s, state.lateral)
-	if was_airborne:
-		if (on_ground and state.vertical_speed <= 0.0 and previous_height >= 0.0
-				and state.height <= LANDING_TOLERANCE):
-			state.height = 0.0
-			state.vertical_speed = 0.0
-			state.mode = MotionState.Mode.GROUNDED
-			state.coyote_ticks_left = 0
-			events |= LANDED
-			# A kept jump press jumps on the landing tick.
-			events |= _try_jump(state)
-	elif not on_ground:
-		events |= _leave_ground(state)
+	if state.mode != MotionState.Mode.RECOVERING:
+		var gap: int = HazardField.NONE
+		var on_ground: bool = true
+		if ground != null:
+			on_ground = ground.has_ground(state.route_id, state.s, state.lateral)
+		if hazards != null and on_ground and not state.is_protected():
+			# The racer has moved: the gaps are where they are at the end of this tick.
+			gap = hazards.gap_at(state.route_id, tick + 1, state.s, state.lateral,
+					state.spent_proxy_id)
+			on_ground = gap == HazardField.NONE
+		if was_airborne:
+			if (state.vertical_speed <= 0.0 and start_height >= 0.0
+					and state.height <= LANDING_TOLERANCE):
+				if on_ground:
+					state.height = 0.0
+					state.vertical_speed = 0.0
+					state.mode = MotionState.Mode.GROUNDED
+					state.coyote_ticks_left = 0
+					events |= LANDED
+					# A kept jump press jumps on the landing tick.
+					if state.recovery_ticks_left <= 0:
+						events |= _try_jump(state)
+				else:
+					# It comes down where there is no ground, and goes on falling.
+					_note_ground_lost(state, hazards, gap, tick, start_s)
+		elif not on_ground:
+			events |= _leave_ground(state)
+			_note_ground_lost(state, hazards, gap, tick, start_s)
+		# A racer below the surface that can no longer jump has fallen. Free movement has no
+		# anchors: there it falls without end.
+		if (hazards != null and not recovery_started
+				and state.mode == MotionState.Mode.AIRBORNE and state.height < 0.0
+				and state.vertical_speed <= 0.0 and state.coyote_ticks_left <= 0):
+			events |= _fall(state, anchors, report)
+			recovery_started = true
 	# (F)
 	if state.jump_buffer_ticks_left > 0:
 		state.jump_buffer_ticks_left -= 1
 	if state.slide_buffer_ticks_left > 0:
 		state.slide_buffer_ticks_left -= 1
+	if recovery_started:
+		return events
+	if state.recovery_ticks_left > 0:
+		state.recovery_ticks_left -= 1
+		if state.recovery_ticks_left == 0:
+			events |= _end_recovery(state, hazards, tick)
+			if report != null:
+				report.proxy_id = state.spent_proxy_id
+	elif state.protection_ticks_left > 1:
+		state.protection_ticks_left -= 1
+	elif state.protection_ticks_left == 1 and not _overlaps_a_proxy(state, hazards, tick):
+		# The protection lasts on while the racer overlaps a proxy ("until safe", 01).
+		state.protection_ticks_left = 0
+		events |= PROTECTION_ENDED
+		if report != null:
+			report.proxy_id = state.spent_proxy_id
 	return events
 
 
@@ -204,3 +322,171 @@ func _move_lateral(state: MotionState) -> int:
 		state.lane_to = state.lane_from + direction
 		events |= LANE_CHANGE_STARTED
 	return events
+
+
+## Remembers where the racer lost the ground: the gap proxy, if one took the ground away, and
+## the position along the route that a recovery anchor must not lie ahead of. That is the
+## position of the racer before the move of this tick, or the near edge of the gap if the
+## racer is already past it.
+func _note_ground_lost(state: MotionState, hazards: HazardField, gap: int, tick: int,
+		start_s: float) -> void:
+	state.ground_lost_proxy_id = MotionState.NO_PROXY
+	state.ground_lost_s = start_s
+	if hazards != null and gap != HazardField.NONE:
+		state.ground_lost_proxy_id = hazards.id_at(gap)
+		state.ground_lost_s = minf(start_s, hazards.bound_at(gap, HazardField.S_MIN, tick + 1))
+
+
+## A minor hit: a stumble. The racer keeps its place and its motion, loses speed, and its kept
+## presses and queued lane shifts are dropped. A lane change that leads into the proxy turns
+## back. Returns the events of the lateral move of this tick, as they stand after that.
+func _stumble(state: MotionState, hazards: HazardField, hit: int, tick: int, lane_before: int,
+		was_changing: bool, lateral_events: int) -> int:
+	state.forward_speed *= _params.minor_hit_speed_factor
+	state.jump_buffer_ticks_left = 0
+	state.slide_buffer_ticks_left = 0
+	state.coyote_ticks_left = 0
+	state.queued_shift_count = 0
+	state.queued_shift_bits = 0
+	state.recovery = MotionState.Recovery.MINOR
+	state.recovery_ticks_left = _params.minor_recovery_ticks
+	state.protection_ticks_left = 0
+	if not was_changing:
+		return lateral_events
+	var completed: bool = (lateral_events & LANE_CHANGE_COMPLETED) != 0
+	var target: int = state.lane_from if completed else state.lane_to
+	var proxy_left: float = hazards.bound_at(hit, HazardField.LATERAL_MIN, tick + 1)
+	var proxy_right: float = hazards.bound_at(hit, HazardField.LATERAL_MAX, tick + 1)
+	# The change turns back if the proxy stands in the lane it leads to and not in the lane
+	# it came from. Otherwise it goes on: the racer passes the proxy in its stumble.
+	var turns_back: bool = (_lane_meets(target, proxy_left, proxy_right)
+			and not _lane_meets(lane_before, proxy_left, proxy_right))
+	var events: int = lateral_events
+	if completed:
+		# The change ended in this tick. A queued change that started with that is dropped.
+		events &= ~LANE_CHANGE_STARTED
+		state.lane_to = state.lane_from
+		state.lane_change_ticks_done = 0
+		if turns_back:
+			state.lane_to = lane_before
+			events |= LANE_CHANGE_STARTED
+	elif turns_back:
+		# The same place on the way back: the ticks that are done become the ticks to go.
+		state.lane_from = target
+		state.lane_to = lane_before
+		state.lane_change_ticks_done = (_params.lane_change_ticks
+				- state.lane_change_ticks_done)
+	return events
+
+
+## True if a racer in the centre of `lane` overlaps the lateral range.
+func _lane_meets(lane: int, range_left: float, range_right: float) -> bool:
+	var center: float = _params.lane_center(lane)
+	var half_width: float = 0.5 * _params.racer_width
+	return center + half_width > range_left and center - half_width < range_right
+
+
+## A major hit: a crash. The racer stops on the ground at the place of the contact and waits
+## there, in the lane nearest to it; every motion and every kept press ends.
+func _crash(state: MotionState, contact_s: float, contact_lateral: float) -> int:
+	var events: int = HIT_MAJOR
+	if state.mode == MotionState.Mode.SLIDING:
+		events |= _end_slide(state)
+	var lane: int = _params.nearest_lane(contact_lateral)
+	_stop_at(state, contact_s, contact_lateral, lane)
+	state.recovery = MotionState.Recovery.MAJOR
+	state.recovery_ticks_left = _params.major_recovery_ticks
+	return events
+
+
+## A fall: the racer is placed at rest at the anchor with the greatest position along the
+## route among those of its route that do not lie ahead of the place where it lost the ground
+## (the first of the list if several share that position), and waits there. Without such an
+## anchor it is placed at that place itself, in the lane it was moving to.
+func _fall(state: MotionState, anchors: Array[RecoveryAnchor], report: StepReport) -> int:
+	var chosen: int = StepReport.NONE
+	var place_s: float = state.ground_lost_s
+	var lane: int = state.lane_to
+	for index: int in anchors.size():
+		var anchor: RecoveryAnchor = anchors[index]
+		if (anchor == null or anchor.route_id != state.route_id
+				or anchor.s > state.ground_lost_s):
+			continue
+		if chosen == StepReport.NONE or anchor.s > place_s:
+			chosen = index
+			place_s = anchor.s
+			lane = clampi(anchor.lane, 0, _params.lane_count - 1)
+	_stop_at(state, place_s, _params.lane_center(lane), lane)
+	state.recovery = MotionState.Recovery.FALL
+	state.recovery_ticks_left = _params.fall_recovery_ticks
+	state.spent_proxy_id = state.ground_lost_proxy_id
+	if report != null:
+		report.proxy_id = state.ground_lost_proxy_id
+		report.anchor_index = chosen
+	return FELL
+
+
+## Puts the racer at rest on the ground, without a lane change, a slide or a kept press, in
+## the mode in which it waits for the end of a recovery.
+func _stop_at(state: MotionState, s: float, lateral: float, lane: int) -> void:
+	state.s = s
+	state.lateral = lateral
+	state.height = 0.0
+	state.forward_speed = 0.0
+	state.vertical_speed = 0.0
+	state.mode = MotionState.Mode.RECOVERING
+	state.low_profile = false
+	state.lane_from = lane
+	state.lane_to = lane
+	state.lane_change_ticks_done = 0
+	state.queued_shift_count = 0
+	state.queued_shift_bits = 0
+	state.jump_buffer_ticks_left = 0
+	state.slide_buffer_ticks_left = 0
+	state.coyote_ticks_left = 0
+	state.slide_ticks_left = 0
+	state.protection_ticks_left = 0
+
+
+## The end of a recovery: a racer that waited stands up, after a crash in a lane that is free
+## (safe placement), and the protection starts.
+func _end_recovery(state: MotionState, hazards: HazardField, tick: int) -> int:
+	if state.recovery == MotionState.Recovery.MAJOR:
+		var lane: int = _free_lane(state, hazards, tick)
+		state.lane_from = lane
+		state.lane_to = lane
+		state.lateral = _params.lane_center(lane)
+	if state.mode == MotionState.Mode.RECOVERING:
+		state.mode = MotionState.Mode.GROUNDED
+	state.recovery = MotionState.Recovery.NONE
+	state.protection_ticks_left = _params.protection_ticks
+	return RECOVERY_ENDED
+
+
+## Safe placement after a crash: the lane nearest to the racer's own in whose centre a standing
+## racer overlaps no proxy at the end of this tick; of two lanes at the same distance, the left
+## one. If no lane is free the racer keeps its own, and the protection lasts until it is clear.
+func _free_lane(state: MotionState, hazards: HazardField, tick: int) -> int:
+	var own: int = state.lane_to
+	if hazards == null:
+		return own
+	var half_length: float = 0.5 * _params.racer_length
+	var half_width: float = 0.5 * _params.racer_width
+	for distance: int in _params.lane_count:
+		for side: int in [-1, 1]:
+			var lane: int = own + side * distance
+			if not _params.is_lane(lane) or (distance == 0 and side > 0):
+				continue
+			if hazards.overlap_at(state.route_id, tick + 1, state.s, _params.lane_center(lane),
+					0.0, half_length, half_width, _params.standing_height) == HazardField.NONE:
+				return lane
+	return own
+
+
+## True if the racer, where it is at the end of tick `tick`, overlaps a proxy.
+func _overlaps_a_proxy(state: MotionState, hazards: HazardField, tick: int) -> bool:
+	if hazards == null:
+		return false
+	return hazards.overlap_at(state.route_id, tick + 1, state.s, state.lateral, state.height,
+			0.5 * _params.racer_length, 0.5 * _params.racer_width,
+			_params.body_height(state.low_profile)) != HazardField.NONE

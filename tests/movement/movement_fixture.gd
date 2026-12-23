@@ -5,6 +5,9 @@ extends RefCounted
 ## The suites run at every rate of `RATES` and take every tick count from `ticks(seconds)`
 ## (docs/plans/PHASE_01.md section 3, item 2): no suite holds a tick count of its own. A wait
 ## that has no duration of the tunables behind it is `moment()`.
+##
+## Without proxies the racer moves freely (`MovementIntegrator.step`). After `set_proxies` it
+## runs on a course (`step_on_course`): `report` then holds what the last step reported.
 
 ## The proposed rate and the recorded alternative (docs/TECHNICAL_PLAN.md TD-002 item 7).
 const RATES: PackedInt32Array = [60, 120]
@@ -21,6 +24,12 @@ var params: MovementParams = null
 var integrator: MovementIntegrator = null
 var state: MotionState = null
 var ground: GroundProfile = null
+## The proxies of the course; null while the racer moves freely.
+var hazards: HazardField = null
+## The recovery anchors that the next steps pass on.
+var anchors: Array[RecoveryAnchor] = []
+## What the last step on a course reported.
+var report: StepReport = StepReport.new()
 ## Number of ticks stepped so far. The next step is tick `tick`.
 var tick: int = 0
 ## What the last step returned (bits of `MovementIntegrator`).
@@ -59,6 +68,18 @@ func place(lane: int, at_base_speed: bool) -> void:
 		state.forward_speed = params.base_speed
 
 
+## Puts the racer on a course with these proxies, for the tick rate of this fixture.
+func set_proxies(proxies: Array[CollisionProxy]) -> void:
+	hazards = HazardField.new(proxies, simulation)
+
+
+## The racer moves at `speed` from now on, without easing: it has the speed already and the
+## multiplier holds it. `speed` is at most the speed cap.
+func hold_speed(speed: float) -> void:
+	state.forward_speed = speed
+	multiplier = speed / params.base_speed
+
+
 ## A duration of the data in whole ticks of this rate.
 func ticks(seconds: float) -> int:
 	return simulation.seconds_to_ticks(seconds)
@@ -71,7 +92,12 @@ func moment() -> int:
 
 ## One tick with the given presses. Returns the events of the tick.
 func step(pressed: int = 0, held: int = 0) -> int:
-	events = integrator.step(state, InputFrame.create(tick, pressed, held), multiplier, ground)
+	var input: InputFrame = InputFrame.create(tick, pressed, held)
+	if hazards != null:
+		events = integrator.step_on_course(state, input, multiplier, tick, hazards, anchors,
+				report)
+	else:
+		events = integrator.step(state, input, multiplier, ground)
 	tick += 1
 	return events
 

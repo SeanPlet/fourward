@@ -6,7 +6,96 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## STATE AT THE END OF SESSION 1 (status partial at the supervisor's 83 % message; READ THIS FIRST)
+## STATE IN SESSION 2 (newest first; READ THIS FIRST)
+
+- **Checkpoint 2.3 (supervisor: context at 68 %). Everything below was written after the last test run
+  and has NOT been compiled or run. The last run (checkpoint 2.1) had only the expected failures.**
+  - Done and not yet run: `tests/movement/test_free_run.gd` (new `PINNED`; `PINNED_FREE_MOVEMENT` = the old
+    values hashed over the first 122 bytes of each state; `run_once` builds both traces as byte arrays),
+    `tests/data/test_movement_defaults.gd` (23 rows; the plan row cites TD-031, which does not exist yet).
+  - New, not yet run: `resources/obstacles/{low_barricade,overhead_sign,full_blocker,gap,scheduled_blocker}.tres`
+    (ids 1 to 5; boxes: low s -0.2..0.2 lateral -1..1 height 0..0.6; overhead the same with height 1..3;
+    blocker s -0.5..0.5 lateral -1..1 height 0..3; gap s -2.5..2.5 lateral -1.1..1.1; scheduled blocker =
+    blocker box, tags blocks + major, schedule start 0.5 s, travel 2 s, delta_s -24, returns true);
+    `tests/movement/hazard_kit.gd` (helper: `box`, `shape`, `schedule`, `listed`, `own_share`, `own_box`,
+    `volume`, `boxes_overlap`, `footprint_holds`, `reference_entry` = independent midpoint method);
+    `tests/movement/test_collision_proxy.gd`; `tests/movement/test_hazard_field.gd`.
+  - **Exact next action:** `tools/dev/import`, then `tools/dev/run_tests`; fix what the two new suites and
+    the repaired ones report (expect still failing: interface document, movement defaults citation of
+    TD-031, layer rules unaffected). Then write, in this order, each followed by a run:
+    1. `tests/movement/test_sweep_cases.gd` (D9 formulas; shapes of `resources/obstacles` placed with
+       `placed`; speeds 12 and 18 via `fx.hold_speed`; choose the fraction of t_in from 0.25/0.5/0.75 so
+       that t_in and t_in minus the action lead are at least 0.15 from a whole tick).
+    2. `tests/movement/test_lane_change_hits.gd` (wall beside: hit tick p + floor(f' * C), f' = free
+       lateral way / lane width, contact lateral = wall face minus half racer width; both directions; a
+       queued second shift into a wall two lanes over hits at p + C + floor(f' * C); per-tick lateral steps
+       never exceed lane width / C).
+    3. `tests/movement/test_no_tunnelling.gd` (at least 10,000 seeded cases per rate; window
+       `fx.ticks(0.1)`; state set directly: mid lane change, mid jump (height = sample j of the parabola,
+       vertical speed = jump speed minus j gravity steps), or sliding; minor solid proxy, thickness from
+       0.05 m, schedule up to 30 m/s against the racer; compare the first hit tick with
+       `Kit.reference_entry` on the positions of a second fixture that runs `step()`; require zero
+       mismatches and count hits, misses and cases that meet with no overlap at either end of the tick).
+    4. `tests/movement/test_slide_volume.gd`, `test_recovery.gd`, `test_hazard_run.gd` (pins per rate),
+       `tests/data/test_obstacle_data.gd` (plans of each in the notes of D10 above and in this checkpoint's
+       design notes: recovery durations R, protection P counted from the hit tick t: RECOVERY_ENDED in
+       tick t + R, PROTECTION_ENDED in tick t + R + P when clear).
+    5. `tests/architecture/test_interface_document.gd` `IMPLEMENTED` and `test_layer_rules.gd` (19 scripts),
+       then the documents of D11 (ARCHITECTURE 1.1, 4.4 note, 4.10, 4.12 blocks and tick table, new 4.14,
+       4.13-style note, section 5 row; TECHNICAL_PLAN TD-031 with `` | `minor_hit_speed_factor` | 0.5 | ``
+       and the table of the five shapes, TD-032; DEVELOPMENT_STATUS task log row; TESTING_GUIDE section 9).
+    6. Final `tools/dev/import` and `tools/dev/run_tests`, both outputs into COMMANDS.md (section 2.x),
+       measure the run time (limit 60 s).
+  - COMMANDS.md holds section 2.1 only (start of session 2). The run of checkpoint 2.1 (7 expected failing
+    tests after the scripts were written) is described in this handover and must still be added there as a
+    short note; the final outputs go in verbatim.
+
+- **Checkpoint 2.2 (supervisor checkpoint; suite repairs in progress, NOT yet run).** Edited since 2.1,
+  none of it run yet:
+  - `tests/movement/test_movement_config.gd`: REJECTED rows for the five new tunables; edge values 1.0 and
+    0.0 of `minor_hit_speed_factor` in the edge test.
+  - `tests/movement/test_movement_params.gd`: the four new tick counts, the bounded share of speed, and
+    `nearest_lane` (halfway case with a lane width of 2 m so the floats are exact).
+  - `tests/movement/test_motion_state_bytes.gd`: CHANGED rows for the six new fields, `BYTE_SIZE` 163, the
+    hex layout with the appended fields, `MODE_OFFSET` 48 and `RECOVERY_OFFSET` 122, pins of `RECOVERING`
+    and of `Recovery`, `is_protected`, a rejected recovery byte.
+- **Still to repair before the old suites are green again** (in this order):
+  1. `tests/movement/test_free_run.gd`: replace `PINNED` with the values of checkpoint 2.1 below, and add
+     the check that the first 122 bytes of every state still give the old values (60 final
+     `561dfafe82fa13c7` trace `30befea423589cf7`; 120 final `10d5c091e793cfee` trace `08678627d3b3a8c5`):
+     that proves the free movement itself did not change. Record old and new values in COMMANDS.md.
+  2. `tests/data/test_movement_defaults.gd`: four pack rows and one plan row (fragments in "Facts needed"),
+     `ROWS.size()` 23, the list of pack rows; the plan row needs TD-031 in `docs/TECHNICAL_PLAN.md` with
+     the fragment `` | `minor_hit_speed_factor` | 0.5 | ``.
+  3. `tests/architecture/test_interface_document.gd` `IMPLEMENTED` (+ `CollisionProxy`, `ProxySchedule`,
+     `RecoveryAnchor`, `StepReport`, `HazardField`) and the `gdscript` blocks of ARCHITECTURE section 4
+     (changed: `MovementConfig`, `MovementParams`, `MotionState`, `MovementIntegrator`; new: the five).
+  4. `tests/architecture/test_layer_rules.gd`: the new scripts in `KNOWN_SIMULATION_SCRIPTS`, count 19.
+  Then `tools/dev/import`, `tools/dev/run_tests`, and the output into COMMANDS.md as section 2.2.
+- **After that:** the new suites of D10, the data files of D8 under `resources/obstacles/` with
+  `tests/data/test_obstacle_data.gd`, the documents of D11.
+
+- **Checkpoint 2.1 (scripts written, compiled, old suites green).** All eight scripts of the design exist
+  and load: `motion_state.gd` (163 bytes, `Mode.RECOVERING`, `Recovery`, six new fields),
+  `movement_params.gd` (four tick counts, `minor_hit_speed_factor`, `nearest_lane`), `proxy_schedule.gd`,
+  `collision_proxy.gd`, `recovery_anchor.gd`, `step_report.gd`, `hazard_field.gd`,
+  `movement_integrator.gd` (`step` and `step_on_course` share `_advance`). `tests/movement/movement_fixture.gd`
+  has `set_proxies`, `hold_speed`, `anchors`, `report`. `tools/dev/import` exit 0. `tools/dev/run_tests`:
+  7 failing tests, all expected (interface document, free-run pins, state bytes table, REJECTED table,
+  movement defaults rows); jump, lane change, slide, speed, press and ground suites pass unchanged.
+- New free-run values printed by the failing check (byte layout changed on purpose): 60 final
+  `477bd7901aae55e3` trace `530a9920231b10be`; 120 final `1d1b7fcefaba5b31` trace `415ae01b6d9b0f4d`.
+- Decisions that differ from the design below (the code is the truth):
+  - Gaps are tested with the racer's point at the end of the tick against the footprint at `tick + 1`
+    (not swept); a minor hit does **not** skip step (E) (landing still happens); the fall is not declared in
+    the tick of a hit; every loss of ground (free movement too) writes `ground_lost_*`.
+  - A lane change turns back on a minor hit only if the proxy stands in the target lane and not in the
+    lane the racer came from. A major hit drops the lateral events of its tick.
+  - Safe placement with no free lane keeps the racer's own (nearest) lane centre.
+  - `HazardField` has a broad phase (proxies sorted by reach along s, `bsearch` + prefix maximum).
+- **Next:** repair the five failing suites (D10), then the new suites, data files, documents.
+
+## STATE AT THE END OF SESSION 1 (status partial at the supervisor's 83 % message)
 
 - **Written in session 1 (not compiled, not run: no Bash command was run in this session):**
   - `scripts/movement/movement_config.gd`: four pack exports after `lane_count` (`minor_recovery_seconds`

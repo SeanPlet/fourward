@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CollisionProxy" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="1_proxy"]
+[ext_resource type="Script" path="res://scripts/movement/proxy_schedule.gd" id="2_schedule"]
+
+[sub_resource type="Resource" id="Resource_schedule"]
+script = ExtResource("2_schedule")
+start_seconds = 0.5
+travel_seconds = 2.0
+delta_s = -24.0
+delta_lateral = 0.0
+delta_height = 0.0
+returns = true
+
+[resource]
+script = ExtResource("1_proxy")
+id = 5
+route_id = 0
+s_min = -0.5
+s_max = 0.5
+lateral_min = -1.0
+lateral_max = 1.0
+height_min = 0.0
+height_max = 3.0
+tags = Array[StringName]([&"blocks", &"major"])
+schedule = SubResource("Resource_schedule")

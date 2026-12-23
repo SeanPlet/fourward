@@ -6,7 +6,90 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## STATE IN SESSION 2 (newest first; READ THIS FIRST)
+## STATE AT THE END OF SESSION 2 (status partial at the supervisor's 77 % message; READ THIS FIRST)
+
+_This block supersedes checkpoints 2.1 to 2.3 below where they differ. Trust the files on disk._
+
+**Verified by the last run of session 2** (`tools/dev/run_tests`, exit 1: 41 suites, 378 tests, 3 failed,
+`run_msec=11321`; `tools/dev/import` exit 0 before it):
+- Code complete and compiling: `scripts/movement/{motion_state,movement_params,movement_config,
+  proxy_schedule,collision_proxy,recovery_anchor,step_report,hazard_field,movement_integrator}.gd`.
+- New suites that **pass**: `test_collision_proxy.gd` (16), `test_hazard_field.gd` (12),
+  `test_sweep_cases.gd` (5: low, overhead, blocker, scheduled blocker at 12 and 18 m/s, both rates),
+  `test_lane_change_hits.gd` (6: wall beside, major wall, thin plate, queued shift, hit in the last tick).
+- Repaired suites that pass: `test_free_run.gd` (new pins **and** the old pins over the first 122 bytes of
+  every state: the free movement is byte-identical to task 01-sim-core-movement), `test_motion_state_bytes.gd`
+  (14), `test_movement_config.gd`, `test_movement_params.gd` (12); every older movement suite unchanged.
+- One defect found and fixed by the suites: `CollisionProxy.placed()` shared its `tags` array with the shape.
+- The 3 failing tests, all expected:
+  1. `tests/architecture/test_interface_document.gd`: the `gdscript` blocks of ARCHITECTURE 4.12 do not
+     know the new declarations yet (documents not written).
+  2. `tests/data/test_movement_defaults.gd`: the fragment `` | `minor_hit_speed_factor` | 0.5 | `` must
+     stand in `docs/TECHNICAL_PLAN.md` (TD-031 not written).
+  3. `tests/hygiene/test_scripts.gd`: three lines of `test_lane_change_hits.gd` over 100 columns. **Fixed
+     after the run (lines wrapped); not re-run.**
+
+**Acceptance criteria:** hand-computed cases (2) and lane-change hits (3) are met by passing suites. Proxy
+data and tags (1) are built and tested; their documentation is open. Everything else is open: no tunnelling
+(4), slide volume test (5; the rule "hit on the first standing tick" is implemented), recovery durations and
+`tests/data` for obstacles (6), 10 s runs per hazard and recovery (7), falls and anchors and two racers (8),
+pinned hazard run and byte round trips inside recoveries (9), architecture suite (10), documents and final
+outputs in COMMANDS.md (11).
+
+**EXACT NEXT ACTION (session 3):**
+0. `tools/dev/import`, `tools/dev/run_tests`: expect exactly failures 1 and 2 above.
+1. `tests/movement/test_no_tunnelling.gd`. Per case two fixtures with the same start state
+   (`MotionState.copy_from`): `course` (`set_proxies([proxy])`) and `free` (plain `step()`), no input,
+   window `fx.ticks(0.1)`. Start state set directly: lane change in progress (`lane_to`, `lane_change_ticks_done`,
+   `lateral` from the two centres), jump in progress (mode AIRBORNE, height = `4 * apex * (j/N) * (1 - j/N)`,
+   `vertical_speed = jump_speed - j * gravity_speed_step`), or slide in progress (`mode` SLIDING,
+   `low_profile`, `slide_ticks_left` r: the volume is low for the first r ticks of the window); speed and
+   multiplier up to the cap, a share of the cases exactly at 18 m/s. Proxy: tag blocks, thickness from
+   0.05 m (a share exactly 0.05), schedule in most cases, up to 30 m/s against the racer (a share exactly
+   30). Reference per tick: `Kit.reference_entry(Kit.volume(before), Kit.volume(after), Kit.own_box(proxy,
+   sim, tick), Kit.own_box(proxy, sim, tick + 1))` on the positions of `free`. Checks: zero cases whose
+   first hit tick differs; `course` equals `free` before the hit; at least 10,000 cases per rate; counts of
+   hits, misses, and hits with no overlap at either end of the tick (a non-swept test would miss them).
+   Give the suite `get_timeout_msec`; measure the run (default run limit 60 s; now 11.3 s, of which
+   `test_hazard_field.gd` is about 3 s and may be trimmed by fewer than 1500 queries).
+2. `tests/movement/test_slide_volume.gd`: a long overhead proxy over the whole slide: slide in tick p, no
+   hit in ticks p to p + S - 1, hit in tick p + S with `contact_fraction` 0; far face passed half a tick
+   before p + S: clear; half a tick after: hit; a second slide press inside the slide buffer keeps the
+   volume low in tick p + S (no hit); a jump out of the slide under the proxy is hit in that tick at 0.
+3. `tests/movement/test_recovery.gd`: hit in tick t leaves `recovery_ticks_left == R`; `RECOVERY_ENDED` in
+   tick t + R with `protection_ticks_left == P`; `PROTECTION_ENDED` in tick t + R + P when clear, later
+   while a long proxy is overlapped (compare with `Kit.boxes_overlap`); a lane press in a recovery is
+   dropped, jump and slide presses only live in their buffers; minor hit: speed times
+   `minor_hit_speed_factor`. For low, overhead, blocker (head-on and from the side), scheduled blocker
+   (minor and major) and gap: 10 s without input, each proxy id hits at most once, no overlap at
+   `PROTECTION_ENDED` (own check), s grows and the speed is back at the base speed. Returning blocker:
+   several start offsets of a ping-pong major blocker; require at least one in which it covers the crash
+   place when the recovery ends and the racer is then placed in another lane. Falls: run off the edge
+   (`LEFT_GROUND` in tick G, `FELL` in tick G + coyote ticks), a jump that is too short, entry from the
+   side; anchors: greatest s at or behind `ground_lost_s`, other routes ignored, first of equals, none:
+   placed at `ground_lost_s` in `lane_to` with `anchor_index` -1; the spent gap is crossed afterwards. Two
+   racers at one place that share integrator and field: each equals its solo run byte for byte.
+4. `tests/movement/test_hazard_run.gd`: seeded course with every kind (scheduled proxies, gaps, anchors)
+   and seeded presses given in seconds; trace = state bytes, events as s32, report proxy id and anchor index
+   per tick; two runs equal; pins per rate (the failing check prints them); at least one of each of
+   `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED`, `PROTECTION_ENDED`; bytes round trip inside each of
+   MINOR, MAJOR and FALL and the restored state goes on identically.
+5. `tests/data/test_obstacle_data.gd`: the five files load, `problems()` empty, ids 1 to 5, tags, values
+   against a table that cites TD-031; shapes against the tunables (low is cleared by a jump at 12 and
+   18 m/s; overhead underside between sliding and standing height and passed within one slide; blocker
+   taller than the apex and narrower than a lane leaves room; gap shorter than a jump at base speed;
+   scheduled speed at most 30 m/s).
+6. `tests/architecture/test_interface_document.gd` `IMPLEMENTED` += `CollisionProxy`, `ProxySchedule`,
+   `RecoveryAnchor`, `StepReport`, `HazardField`; `test_layer_rules.gd`: the five new scripts in
+   `KNOWN_SIMULATION_SCRIPTS`, `scripts.size() >= 19`.
+7. Documents (D11 below, with the decisions of checkpoint 2.1): every block of ARCHITECTURE section 4
+   must hold every public declaration and `_init` of its script as the same text. TECHNICAL_PLAN TD-031
+   (rules, the fragment `` | `minor_hit_speed_factor` | 0.5 | ``, the table of the five shapes) and TD-032
+   (the cross-check: formulas of the header of `test_sweep_cases.gd`, the cases and their result),
+   DEVELOPMENT_STATUS task log row, TESTING_GUIDE section 9, ARCHITECTURE section 5 row.
+8. Final `tools/dev/import` and `tools/dev/run_tests`, both outputs verbatim into COMMANDS.md.
+
+## CHECKPOINTS OF SESSION 2 (older; superseded by the block above where they differ)
 
 - **Checkpoint 2.3 (supervisor: context at 68 %). Everything below was written after the last test run
   and has NOT been compiled or run. The last run (checkpoint 2.1) had only the expected failures.**

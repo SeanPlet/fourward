@@ -951,4 +951,132 @@ Exit status 0. The 48 rows of tables T1, T11, T12 and T13 stand unchanged in the
 ended here on a supervisor message (context limit). Still open: `docs/PERFORMANCE_REPORT.md`, the updates of
 the four other documents and the closing checks.
 
+## 13. Session 4 (2026-12-23 SAST): starting state
+
+```
+$ git rev-parse HEAD
+6642d28b538f9547ae8e7031bd4db47acf7cea5e
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/TECHNICAL_PLAN.md
+ M tests/benchmark/test_bench_tools.gd
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? docs/PERFORMANCE_BUDGETS.md
+?? export_presets.cfg
+?? resources/benchmark/budget_phase00_greybox_scene.json
+```
+
+Everything of sessions 2 and 3 is on disk. The three captures of section 3.1 were opened in this session
+(`captures/quality_high.png`, `quality_medium.png`, `quality_low.png`): each is 1920x1080 and shows the same
+moment of the greybox corridor with all seven layers (track with lane lines and barriers, facade shells with
+window bands, trees, a spectator stand with instanced figures, the skyline in haze, the four capsule racers
+with their particle trails, a ramp block). `high` has smooth edges and a soft shadow of the overhead
+structure; in `medium` the edge of that shadow is stepped; in `low` edges are visibly rougher, the shadow is
+coarser and the glow around the particles is gone. No picture shows production art, UI or gameplay.
+
+## 14. Three diagnostics on the exported build, outside the protocol of section 2
+
+### 14.1 Purpose and rules, written before the first command of this section
+
+Open points that the runs so far leave, each of which a few runs can settle:
+
+- **(a) The procedure for exported builds has not been run as `docs/BENCHMARKING.md` section 12 words it.**
+  Section 4 exported with the engine command of the task definition into `builds/fourward_bench.exe`. The
+  wrapper `tools/dev/export`, which writes `builds/<name>/<name>.exe`, was never run by this task (A-012).
+- **(b) The cold run of the exported build had a first frame of 2110.9 ms** against 45.9 ms in the warm runs
+  (section 4.3). It was at once the run with `--clear-shader-cache` and the first start ever of the benchmark
+  scene in an exported build, so the two causes are not separated.
+- **(c) The cost of the project setting `rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true`**
+  (an original setting of `project.godot`, KI-019, A-032) has not been isolated: every run so far had it on,
+  the harness has no switch for it, and `project.godot` must not change. An exported build reads
+  `override.cfg` from its own folder (section 4.3), so the setting can be switched off for one build folder.
+
+Rules:
+
+1. `tools/dev/export release "Windows Desktop" bench_p00` makes a second exported build in
+   `builds/bench_p00/`. `builds/bench_p00/override.cfg` gets the one setting of section 4.3 (the benchmark
+   scene as main scene).
+2. **First start.** The first run of the new executable has no `--clear-shader-cache` and no `--run-kind`
+   (the result records `unspecified`, so no index aggregates it). Only its start-up record is read.
+3. **Setting on.** Three warm runs at render scale 1.0 and three at render scale 2.0 (representative preset,
+   `high`, density 1, `--seed=20261222 --warmup=5 --duration=20`, 1920x1080, VSync off,
+   `--out=results/<file>.json`).
+4. **Setting off.** `override.cfg` gains the section `[rendering]` with
+   `lights_and_shadows/multi_bounce_occlusion/enabled=false`; then the same six commands with other labels and
+   files. Afterwards the file is put back to the content of rule 1.
+5. **Reading of (c).** At each render scale: the setting has a measured cost when the min–max ranges of the
+   three warm runs with it and of the three without it do not overlap in the mean render GPU time or in the
+   mean frame time; the cost is then the difference of the nearest-rank medians. Otherwise the result is "no
+   difference outside the spread of three runs".
+6. **Whether the override acts** is judged from pictures, not assumed. Run 2 and run 3 with the setting on
+   and run 3 with the setting off (render scale 1.0) save a capture of scenario time 6.0 s. GPU particles
+   differ between any two runs (`docs/BENCHMARKING.md` section 11), so a script compares only the pixels that
+   are equal in the two captures with the setting on. If none of those pixels differs in the capture with the
+   setting off, the diagnostic cannot show that the setting acts on this scene, and says so.
+7. **Reading of (b).** After everything else, the first build runs once more with `--clear-shader-cache`
+   (label `exported_high_repeat_cold1`). A first frame near 2.1 s again: the flag reproduces the cost. A first
+   frame near the warm runs in both this run and the first start of rule 2: the 2.1 s were a one-time cost of
+   the first start of the scene in an exported build, which the flag does not bring back.
+8. The diagnostics change no budget, no table of the protocol, no recommended profile and no project file.
+   The runs of the second build are kept in folders of their own, apart from `bench_exported/`, because a
+   result file does not record a project setting: the index tool would otherwise aggregate runs with the
+   setting on and off as one configuration. Every result file is kept; a failed or invalid run is repeated
+   once and reported.
+
+### 14.2 The export wrapper is not permitted to this task; the rules as they apply now
+
+```
+$ tools/dev/export release "Windows Desktop" bench_p00
+Permission to use Bash with command tools/dev/export release "Windows Desktop" bench_p00 has been denied.
+```
+
+The call was refused by the permission rules of the session before anything ran. A denied call is final: it
+was not repeated and not replaced by another way of making a second build. **Point (a) of section 14.1 stays
+open:** this task has not run `tools/dev/export`; the only export of this task is the engine command of
+section 4.1. Rules 1 and 2 fall away (there is no second build and no "first start of a new executable").
+
+Written before any run of this section, in place of the rules that named the second build:
+
+- Rules 3 to 6 are applied to the **first build**, `builds/fourward_bench.exe`, with `builds/override.cfg`.
+  The six runs with the setting on are a second block of two configurations that the exported build has
+  already run (section 4.3: density 1 at render scale 1.0 and 2.0). By rule 7 of section 2 a configuration
+  that is run in more than one block is one configuration: the six files go to `bench_exported/` and are
+  aggregated with the first block; a table shows the blocks apart. Rule 5 compares the three runs of **this**
+  block with the three runs without the setting, which follow them directly.
+- The six runs with the setting off are kept in `bench_exported_setting_off/` with an index of their own
+  (rule 8).
+- Rule 7 is unchanged except for its last sentence: a first frame of the repeated cold run near the warm
+  runs means that `--clear-shader-cache` does not bring the 2.1 s back; the cause of the 2.1 s is then the
+  first start of the scene in the exported build or something else that happened once, and stays unseparated
+  beyond that.
+- Labels and files: `exported_setting_on_scale1_warm1` to `_warm3`, `exported_setting_on_scale2_warm1` to
+  `_warm3`, `exported_setting_off_scale1_warm1` to `_warm3`, `exported_setting_off_scale2_warm1` to `_warm3`,
+  `exported_high_repeat_cold1`; each capture has the name of its run.
+
+<!-- SECTION-14.3-RUNS -->
+
+### 14.4 A third block, decided after the two blocks of section 14.3 were seen; its rule, written before its first run
+
+What the twelve runs of section 14.3 showed when their lines were read: the mean render GPU time rises from
+each run to the next through **both** blocks (render scale 1.0: 0.8092, 0.8186, 0.8239 with the setting on,
+then 0.8255, 0.8374, 0.8412 with it off; render scale 2.0: 2.6331, 2.6518, 2.6660, then 2.6750, 2.6805,
+2.6831). The ranges of the two blocks do not overlap, so rule 5 would name a difference; but a value that
+climbs steadily inside each block points to a drift over time, which a comparison of two consecutive blocks
+cannot tell from the setting. The first block of the exported build (section 4.3, setting on, some hours
+earlier) had 2.6778 to 2.6952 ms at render scale 2.0, the level of the block with the setting **off**.
+
+Therefore, before any further run: `builds/override.cfg` is put back to the content of section 4.3 (setting
+on), and the six commands of the on-block are run a third time (labels `exported_setting_on_again_scale1_warm1`
+to `_warm3` and `exported_setting_on_again_scale2_warm1` to `_warm3`; files to `bench_exported/`, the same two
+configurations). Reading, fixed now:
+
+- A cost or a saving is attributed to the setting at a render scale only if the off-block lies outside the
+  ranges of **both** on-blocks around it (the block before and the block after) on the same side.
+- If the off-block lies between the two on-blocks, or overlaps either of them, the difference of section
+  14.3 is drift, and the result is "no cost of the setting outside the variation between blocks of the same
+  configuration"; the size of that variation is then the resolution of this diagnostic.
+
 <!-- LOG-CONTINUES -->

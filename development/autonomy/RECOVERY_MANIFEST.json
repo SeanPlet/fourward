@@ -1,15 +1,10 @@
 {
   "schema": 1,
-  "written_at": "2026-12-23T09:41:45Z",
+  "written_at": "2026-12-23T10:29:34Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
-    {
-      "id": "PLAN-01",
-      "status": "PENDING",
-      "wait_until": null
-    },
     {
       "id": "GATE-01",
       "status": "PENDING",
@@ -104,16 +99,76 @@
       "id": "GATE-10",
       "status": "PENDING",
       "wait_until": null
+    },
+    {
+      "id": "01-sim-core-movement",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-collision-recovery",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-race-simulation",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-playable-race-loop",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-follow-camera",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-placeholder-racer-rig",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-hud-shell",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-input-latency-tick-rate",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-stress-corridor",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-renderer-repeat",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-performance-baseline",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "01-status-docs",
+      "status": "PENDING",
+      "wait_until": null
     }
   ],
   "next_eligible": [
-    "PLAN-01"
+    "01-sim-core-movement"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "40c291719f10eddd5bd9321422217e371616f2fd",
+  "previous_green_commit": "a731e761614c4af16dc112ed35fea0375e03b6e4",
   "remote_verified": {
-    "green": "40c291719f10eddd5bd9321422217e371616f2fd",
-    "wip": "2dd8d5c61bb66dd2f3ff6599fe9fcee412100e6b"
+    "green": "a731e761614c4af16dc112ed35fea0375e03b6e4",
+    "wip": "bbe751e38253ebc3d6894a3e2059d09713ded833"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

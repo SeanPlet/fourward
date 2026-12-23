@@ -322,13 +322,18 @@ _Added by task `01-sim-core-movement` on 2026-12-23. Decisions: `docs/TECHNICAL_
 movement), TD-029 (canonical bytes, hash, random streams) and TD-030 (architecture suite). The counts are those
 of the run of that day._
 
+_Extended by task `01-collision-recovery` on 2026-12-23 (TD-031 collision and recovery, TD-032 cross-check of
+the sweep): the rows `tests/movement` and `tests/data` of section 9.1 with their counts of that day, the
+last sentences of rule 6 in section 9.2, the pins of the run on a course in section 9.3 and the suite of the
+shapes in section 9.4._
+
 ### 9.1 The four areas
 
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
 | `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
-| `tests/movement` | 10, 89 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks |
-| `tests/data` | 2, 14 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source | `default_table.gd`: the checks on such a table |
+| `tests/movement` | 18, 163 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes. Collision and recovery on a course (TD-031, TD-032), in eight suites: proxy and schedule data (`test_collision_proxy.gd`), the queries of `HazardField` (`test_hazard_field.gd`), the hand-computed cases of the sweep (`test_sweep_cases.gd`), hits during a lane change (`test_lane_change_hits.gd`), 10,000 seeded cases per tick rate against an independent reference (`test_no_tunnelling.gd`), the sliding volume (`test_slide_volume.gd`), the three recoveries, the protection, falls and anchors (`test_recovery.gd`), and a scripted run on a course with pinned hashes (`test_hazard_run.gd`) | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; after `set_proxies` it steps on a course and `report` holds what the last step reported; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks; `hazard_kit.gd`: builds proxies, loads the shapes of `resources/obstacles/`, and holds the geometry that the collision suites compute on their own (the box of a proxy at a tick, the overlap of resting boxes, and `reference_entry`, which decides by another method than the code under test whether two moving boxes meet) |
+| `tests/data` | 3, 22 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names) | `default_table.gd`: the checks on such a table |
 | `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
 ### 9.2 Rules for a simulation suite
@@ -356,7 +361,11 @@ of the run of that day._
    boundary byte of the text check), see the suite fail, put the code back, and record both runs in the
    evidence of the task. Task `01-sim-core-movement` did so for the jump buffer, for the text check of
    `CanonicalReader`, for the finite-number check of `MovementConfig.problems()`, for coyote time and for
-   opposite lane presses in one tick.
+   opposite lane presses in one tick. Task `01-collision-recovery` did so for the sweep (a test of the end
+   positions alone) and for the sliding volume (one tick longer), and two of its suites failed on a real
+   defect before the fix (the fall that hung on rounding, the safe placement after a head-on crash); its
+   evidence, sections 3.4, 5.2 and 5.3. A temporary change is marked with the word `MUTATION` in a comment,
+   and a search for that word after the revert must find nothing.
 
 ### 9.3 Pinned values, and when one may change
 
@@ -370,6 +379,8 @@ it is never changed just to make a run pass.
 | The golden values of the engine's generator for seed 20261219 | `tests/core/test_random_streams.gd` | Only with a new assumption entry that supersedes A-046: a failure means that the engine's generator changed |
 | The bits of `InputFrame`, the values of the enums, the byte layouts of `RaceEvent`, `MatchRequest` and `MotionState` | The suites of `tests/core`; `tests/movement/test_motion_state_bytes.gd` | Values and fields are appended, never renumbered or reordered (TD-029 item 2); the task that appends extends the pin |
 | The two hashes of the scripted free run, for each tick rate | `PINNED` in `tests/movement/test_free_run.gd` | When a task changes the movement rules, a tunable of `resources/movement`, the byte layout of `MotionState` or the script of the run **on purpose** |
+| The same two hashes over the first 122 bytes of every state, the layout of task `01-sim-core-movement` | `PINNED_FREE_MOVEMENT` in `tests/movement/test_free_run.gd` | When a task changes the rules of the free movement, one of its tunables or the script of the run on purpose. **Not** when fields are appended to `MotionState`: that these values stay is the proof that the free movement did not change |
+| The two hashes of the scripted run on a course, for each tick rate | `PINNED` in `tests/movement/test_hazard_run.gd` | When a task changes the rules of movement, collision or recovery, a tunable of `resources/movement`, a shape of `resources/obstacles`, the byte layout of `MotionState`, or the course or the script of the run **on purpose** |
 
 **Re-pinning the free run.** (1) Every other suite of `tests/movement` passes, so the change does what was
 intended. (2) `tools/dev/run_tests -- --filter=tests/movement/test_free_run` fails and prints, for each rate,
@@ -377,6 +388,14 @@ intended. (2) `tools/dev/run_tests -- --filter=tests/movement/test_free_run` fai
 differ between two processes. (4) The new values go into `PINNED`, the run is green, and the evidence of the
 task records the old values, the new values and the reason. If a tunable changed, the table of
 `tests/data/test_movement_defaults.gd` and the `TD` entry of the tunable change in the same task.
+
+**Re-pinning the run on a course** follows the same four steps with
+`tools/dev/run_tests -- --filter=tests/movement/test_hazard_run`. The suite also requires that the run still
+holds what it pins (minor hits, major hits and falls, a hit or fall of every hazard type, states inside each
+recovery): a change after which one of them is missing needs another course or script, not only new values.
+A change of a rule that leaves these pins as they are is no defect, but it shows that the pinned run does not
+reach the rule: the rule then needs a test of its own (the safe placement after a head-on crash has one in
+`tests/movement/test_recovery.gd`).
 
 ### 9.4 The data suites
 
@@ -388,6 +407,14 @@ says, or if `fragment` does not stand word for word in `file` (runs of white spa
 citation can therefore not go stale unnoticed: a pack value cites the design pack, a plan value cites its `TD`
 entry. To add a tunable: add the export, the line in the data file, the row, and the cited text in the same
 task.
+
+`tests/data/test_obstacle_data.gd` does the same for the five shapes of `resources/obstacles/`: each file
+loads, has no problem, and has the id, the tags, the box and the schedule of its row in the tables of TD-031,
+which the suite builds as text and looks for in `docs/TECHNICAL_PLAN.md`. It also checks each shape against
+the tunables of the movement: a jump clears the low barricade, a slide passes under the overhead sign and a
+standing racer does not, nothing but a lane change avoids the full blocker, and a jump at the base speed
+crosses the gap. A change of a shape therefore changes its row of TD-031 in the same task, and the pins of
+the run on a course (section 9.3).
 
 ### 9.5 The architecture suite
 

@@ -6,7 +6,54 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## SESSION 5 CHECKPOINT AT 65 % CONTEXT (supervisor message; READ THIS FIRST, it supersedes all below)
+## STATE AT THE END OF SESSION 5 (status partial ONLY because the supervisor's 76 % message orders it; READ THIS FIRST)
+
+_This block supersedes everything below it. Trust the files on disk._
+
+**Nothing of the task is known to be open. Every item of the lists below is done and verified:**
+- Final `tools/dev/import` **exit 0** and `tools/dev/run_tests` **exit 0: `TESTS_SUMMARY suites=46 tests=417
+  failed=0`, `engine_warnings=0`, `run_msec=26703`** (verbatim in COMMANDS.md 5.4), and the same result
+  again after the last edit of a document (`run_msec=26603`, COMMANDS.md 5.5). No `SCRIPT ERROR:` or
+  `Parse Error:` line. Default run 26.7 s (limit 60 s).
+- No `MUTATION` mark under `scripts/`, `resources/` or `tests/` (the two temporary changes M1 and M2 of the
+  "suite bites" runs are removed; the passing final run proves it: pins and `test_slide_volume.gd` pass).
+- Session 5 changed: `scripts/movement/movement_integrator.gd` (constant `PLACEMENT_TOLERANCE`, used in
+  `_free_lane`: after a head-on crash the racer stands up beside a blocker that still stands there),
+  `tests/movement/test_recovery.gd` (14 tests: the new head-on test; `pair_course`), `docs/ARCHITECTURE.md`
+  (4.12 block, 4.14 cell and bullet "Safe placement"), `docs/TECHNICAL_PLAN.md` (TD-031 item 4),
+  `docs/DEVELOPMENT_STATUS.md` (task log row of `01-collision-recovery`; 417 tests in the counts paragraph),
+  `docs/TESTING_GUIDE.md` (section 9: rows of 9.1, rule 6, pins of 9.3, obstacle suite in 9.4), COMMANDS.md
+  (sections 5.1 to 5.5).
+- Acceptance criteria 1 to 11: all met by suites of the final run or by written documents (list with
+  evidence in the structured output of session 5 and in the task log row).
+
+**EXACT NEXT ACTION (session 6), about five minutes:**
+1. Grep `MUTATION` under `scripts/`, `resources/`, `tests/`: no match. `git status --short`: only files of
+   the write scope and of the supervisor.
+2. `tools/dev/import`, then `tools/dev/run_tests`: expect exit 0, 46 suites, 417 tests, about 27 s. Append
+   both results to COMMANDS.md as "## Session 6".
+3. Return status **complete**. Do not rewrite documents or code: nothing is open.
+4. Only if wished (no acceptance criterion needs it; COMMANDS.md 5.3 lists them as not tried): bite runs
+   for the protection count (`_params.protection_ticks - 1` in `_end_recovery`), the spent proxy
+   (`MotionState.NO_PROXY` in place of `state.spent_proxy_id` in the two queries) and the anchor choice
+   (drop `or anchor.s > state.ground_lost_s` in `_fall`), each with
+   `tools/dev/run_tests -- --filter=tests/movement/test_recovery`, each reverted and marked `MUTATION`
+   while it is in, followed by a whole final run.
+
+## SESSION 5, PERIODIC CHECKPOINT (older than the block above)
+
+- **Done since the 65 % checkpoint below:** items 1 and 2 of its list. No `MUTATION` mark is left under
+  `scripts/`, `resources/` or `tests/` (searched after each revert). `tools/dev/run_tests --
+  --filter=tests/movement` **exit 0: 18 suites, 163 tests, `run_msec=24314`** (after M1 was removed). A
+  second mutation M2 (sliding volume one tick longer) failed 4 of the 5 tests of `test_slide_volume.gd` and
+  was removed; the suite was **not** run again after that revert (the final run does it). COMMANDS.md
+  section 5.3 holds both mutation runs.
+- **EXACT NEXT ACTION:** items 3, 4 and 5 of the list in the 65 % checkpoint below, unchanged:
+  `docs/DEVELOPMENT_STATUS.md` (row of the task; "416 tests" becomes 417 in the counts paragraph),
+  `docs/TESTING_GUIDE.md` section 9, then `tools/dev/import` and `tools/dev/run_tests` (expected 46 suites,
+  417 tests) with both outputs as COMMANDS.md section 5.4, then status complete.
+
+## SESSION 5 CHECKPOINT AT 65 % CONTEXT (supervisor message; older than the block above)
 
 **State of the files (all on disk):**
 - `scripts/movement/movement_integrator.gd`: new public constant `PLACEMENT_TOLERANCE` (1e-9 m) used in

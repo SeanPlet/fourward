@@ -654,3 +654,199 @@ TESTS_DURATION run_msec=6217 since_engine_start_msec=6399
 TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
 TESTS_SUMMARY suites=1 tests=14 failed=0
 ```
+
+### 5.3 The suites bite (`docs/TESTING_GUIDE.md` section 9.2, rule 6)
+
+Two rules were changed by one step each, the suites were run, and the code was put back. Each change was
+marked with the word `MUTATION` in a comment; after each revert a search for that word under `scripts/`,
+`resources/` and `tests/` found nothing. (Section 5.2 is a third such run: the new test of the safe
+placement failed on the code before the fix. Section 3.4 is a fourth: the recovery suite found the fall
+that hung on rounding.)
+
+**M1: only the end of a tick is tested.** At the start of `HazardField.sweep_entry` the start position of
+the racer was set to its end position and the start position of the proxy to its end position, so the test
+became one of resting volumes at the end of the tick. `tools/dev/run_tests -- --filter=tests/movement`
+**exit 1**, with failing tests in `test_hazard_field.gd` (4 of its 12 tests), `test_hazard_run.gd` (both
+pinned runs), `test_lane_change_hits.gd`, `test_no_tunnelling.gd` and `test_sweep_cases.gd`. The tool cut
+that output after 20,000 characters, so its last lines are not recorded; lines of it, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_hazard_field.gd::test_the_moment_at_which_a_racer_runs_into_a_resting_box -- head-on: expected <0.5> (float) but got <0.0> (float)
+TEST_FAIL_MORE res://tests/movement/test_hazard_field.gd::test_the_moment_at_which_a_racer_runs_into_a_resting_box -- the racer passes the whole box in one tick: expected 0.29166666666667 within 0.000000000001 but got -1.0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=4 skipped=0
+TEST_FAIL res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned final hash, at 60 ticks per second: expected <1883f842cd6b2891> (String) but got <260c38963adc001e> (String)
+TEST_FAIL res://tests/movement/test_hazard_run.gd::test_a_scripted_run_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned final hash, at 120 ticks per second: expected <0c0e0251c7a581f8> (String) but got <323e7a662abe06b1> (String)
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=2 skipped=0
+TEST_FAIL res://tests/movement/test_sweep_cases.gd::test_a_low_barricade_is_cleared_by_a_jump_that_starts_in_time -- share of the tick after which the volumes met, low barricade at 12.0 m/s and 60 ticks per second: expected 0.50000000000001 within 0.000001 but got 0.0
+TEST_FAIL_MORE res://tests/movement/test_sweep_cases.gd::test_a_low_barricade_is_cleared_by_a_jump_that_starts_in_time -- position of the racer at the contact, low barricade at 12.0 m/s and 60 ticks per second: expected 12.1 within 0.000001 but got 12.0
+TEST_FAIL res://tests/movement/test_sweep_cases.gd::test_a_full_blocker_is_cleared_by_a_lane_change_that_starts_in_time -- tick of the hit with the action in tick 55, full blocker at 12.0 m/s and 60 ticks per second: expected <60> (int) but got <-1> (int)
+```
+
+`tools/dev/run_tests -- --filter=tests/movement/test_no_tunnelling` with M1, **exit 1**. The tallies that the
+failing checks printed (each check repeats the whole tally; one copy per rate is quoted) and the last lines,
+verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_60_ticks_per_second -- cases whose paths intersect and that report no hit, at 60 ticks per second: { "hits": 2695, "misses": 6945, "missed": 360, "false_hits": 0, "wrong_moment": 1860, "wrong_report": 0, "diverged": 0, "swept_only": 0, "at_start": 815, "lane_changes": 5993, "jumps": 4041, "slides": 2073, "lane_change_hits": 1531, "jump_hits": 1109, "slide_hits": 524, "at_cap": 3287, "thin": 3297, "fastest": 2444, "all_limits": 1013, "all_limit_hits": 257, "scheduled": 7761, "major_hits": 554, "later_tick_hits": 1278, "asked": 9826 }: expected <0> (int) but got <360> (int)
+TEST_FAIL res://tests/movement/test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_120_ticks_per_second -- cases whose paths intersect and that report no hit, at 120 ticks per second: { "hits": 3094, "misses": 6775, "missed": 131, "false_hits": 0, "wrong_moment": 2080, "wrong_report": 0, "diverged": 0, "swept_only": 0, "at_start": 960, "lane_changes": 5996, "jumps": 4007, "slides": 2070, "lane_change_hits": 1823, "jump_hits": 1249, "slide_hits": 564, "at_cap": 3289, "thin": 3240, "fastest": 2407, "all_limits": 1012, "all_limit_hits": 361, "scheduled": 7730, "major_hits": 623, "later_tick_hits": 1830, "asked": 14695 }: expected <0> (int) but got <131> (int)
+TEST_FAIL res://tests/movement/test_no_tunnelling.gd::test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_formula -- cases without a hit in the tick of the formula, at 60 ticks per second: expected <0> (int) but got <122> (int)
+TEST_FAIL_MORE res://tests/movement/test_no_tunnelling.gd::test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_formula -- hits at another moment or place than the formula gives, at 60 ticks per second: expected <0> (int) but got <478> (int)
+TEST_FAIL_MORE res://tests/movement/test_no_tunnelling.gd::test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_formula -- hits at another moment or place than the formula gives, at 120 ticks per second: expected <0> (int) but got <600> (int)
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=3 skipped=0
+TESTS_DURATION run_msec=7271 since_engine_start_msec=7452
+TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=tests/movement/test_no_tunnelling
+TESTS_SUMMARY suites=1 tests=5 failed=3
+```
+
+So a test of the end positions alone misses 360 of the 3055 intersecting cases at 60 ticks per second and
+131 of the 3225 at 120, and the suite reports each of them.
+
+M1 was removed. `tools/dev/run_tests -- --filter=tests/movement`, **exit 0**, last lines verbatim (every one
+of the 18 suites with `failed=0`; the pins of `test_hazard_run.gd` pass again, which they do not with M1):
+
+```
+TESTS_DURATION run_msec=24314 since_engine_start_msec=24493
+TESTS_INFO passed=163 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=18 tests=163 failed=0
+```
+
+**M2: the sliding volume lasts one tick longer.** In `MovementIntegrator._advance` the volume of a tick was
+also low in the tick in which a slide ended (`state.low_profile or (events & SLIDE_ENDED) != 0`).
+`tools/dev/run_tests -- --filter=tests/movement/test_slide_volume` **exit 1**; 18 failing checks in four
+tests. Lines of the output and its end, verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_slide_volume.gd::test_the_volume_is_low_for_exactly_the_ticks_of_the_slide -- the sign hits in the first tick in which the racer stands again, at 60 ticks per second: expected <[102]> (PackedInt32Array) but got <[103]> (PackedInt32Array)
+TEST_FAIL res://tests/movement/test_slide_volume.gd::test_a_slide_that_ends_under_the_sign_is_hit_and_one_that_ends_beyond_it_is_clear -- tick of the hit under the longer sign, at 60 ticks per second: expected <[102]> (PackedInt32Array) but got <[]> (PackedInt32Array)
+TEST_FAIL res://tests/movement/test_slide_volume.gd::test_a_second_slide_press_inside_the_buffer_keeps_the_volume_low -- the sign hits when the racer stands up after the second slide, at 60 ticks per second: expected <[144]> (PackedInt32Array) but got <[145]> (PackedInt32Array)
+TEST_FAIL res://tests/movement/test_slide_volume.gd::test_a_jump_out_of_a_slide_under_the_sign_is_hit_in_its_first_tick -- tick of the hit, at 60 ticks per second: expected <[81]> (PackedInt32Array) but got <[82]> (PackedInt32Array)
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=4 skipped=0
+TESTS_DURATION run_msec=1749 since_engine_start_msec=1963
+TESTS_INFO passed=1 skipped=0 engine_warnings=0 filter=tests/movement/test_slide_volume
+TESTS_SUMMARY suites=1 tests=5 failed=4
+```
+
+M2 was removed; the final run of section 5.4 is the proof that the suite passes again.
+
+**Not tried:** a change of the protection count, of the spent proxy or of the choice of the anchor. The
+recovery suite was shown to bite by sections 3.4 and 5.2 only.
+
+### 5.4 Final verification
+
+Run after the last change of a script, a suite or a data file, and after the task log row of
+`docs/DEVELOPMENT_STATUS.md` and section 9 of `docs/TESTING_GUIDE.md` were written.
+
+`tools/dev/import` **exit 0**; no `SCRIPT ERROR:` and no `Parse Error:` line. Output, verbatim (colour codes
+of the terminal removed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (3 steps)
+[   0% ] update_scripts_classes | HazardField
+[  25% ] update_scripts_classes | MovementIntegrator
+[  50% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+`tools/dev/run_tests` **exit 0**, 26.7 s (limit of the default run: 60 s); no `SCRIPT ERROR:` and no
+`Parse Error:` line. Output, verbatim:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=26703 since_engine_start_msec=26885
+TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=0
+```
+
+This run verifies what the earlier sections of this session left open: `tests/architecture` passes with the
+constant `PLACEMENT_TOLERANCE` in the block of ARCHITECTURE 4.12, and `test_slide_volume.gd` passes after the
+mutation M2 was removed.
+
+### 5.5 The same run again, after the last edit of a document
+
+After the run of 5.4 one phrase of the task log row in `docs/DEVELOPMENT_STATUS.md` was changed (the
+duration of that run, 26.7 s, in place of "about 25 s"). No script, suite or data file changed.
+`tools/dev/run_tests` again, **exit 0**; the 46 `TEST_SUITE` lines are the ones of 5.4, each with
+`failed=0`; last lines, verbatim:
+
+```
+TESTS_DURATION run_msec=26603 since_engine_start_msec=26784
+TESTS_INFO passed=417 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=0
+```
+
+`git status --short` after it lists, beside the files of the supervisor (`development/autonomy/HANDOVER.md`,
+`RUN_LOG.jsonl`, `tasks.json`), only files inside the write scope of the task: `docs/ARCHITECTURE.md`,
+`docs/DEVELOPMENT_STATUS.md`, `docs/KNOWN_ISSUES.md`, `docs/TECHNICAL_PLAN.md`, `docs/TESTING_GUIDE.md`,
+`resources/movement/movement_config.tres`, `resources/obstacles/`, files of `scripts/movement`,
+`tests/architecture`, `tests/data` and `tests/movement`, this evidence folder and the handover of the task.
+
+The session ended here at the supervisor's 76 % context message with status partial, as that message
+orders. Nothing of the task is known to be open: every acceptance criterion is covered by a suite of the
+run above or by a document that was written.

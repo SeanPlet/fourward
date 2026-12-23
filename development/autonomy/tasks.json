@@ -5326,7 +5326,7 @@
       "review_of": null,
       "root": "01-collision-recovery",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -5334,7 +5334,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "d44dec722a959c79ef6aa4cbd10467c97d38fc8d",
       "snapshot": "be407790f2e408307c160f1b57e979eac988abc4",
       "verdicts": [],
       "history": [
@@ -5409,6 +5409,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-23T21:15:46Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -5635,8 +5641,8 @@
       "review_of": null,
       "root": "01-race-simulation",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -5646,7 +5652,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T21:15:50Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -5654,7 +5667,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-race-simulation",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-23T21:15:50Z"
     },
     {
       "kind": "build",
@@ -6612,8 +6626,8 @@
       "review_of": "01-collision-recovery",
       "root": "01-collision-recovery",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6622,16 +6636,55 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T21:15:46Z",
+          "sha": "09675829fcb014cc5582a799deda8f6cabc674c9",
+          "record": "development/autonomy/reviews/REV-01-collision-recovery-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T21:03:38Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T21:15:46Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-collision-recovery",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-collision-recovery/reviewer_probe.gd",
+        "development/autonomy/handovers/REV-01-collision-recovery.md"
+      ],
       "id": "REV-01-collision-recovery",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "09675829fcb014cc5582a799deda8f6cabc674c9",
+      "under_review_tree": "5607c0ebeb61c28f16a27cf0ae3a04f924ec8414",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 01-collision-recovery against the reviewed snapshot, commit, and schedule 01-race-simulation. That task must validate its course for KI-042 (no solid proxy between a gap and the anchor that serves it), refuse gaps shorter than the largest closing way of one tick, and expect FELL while a MINOR recovery runs when it turns StepReport into race events. No fresh review session is needed; if one is started anyway, the handover gives a five-minute confirmation path.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eleven acceptance criteria pass on evidence from this session. I reproduced `tools/dev/import` (exit 0, no script or parse error) and `tools/dev/run_tests` (exit 0, 46 suites, 417 tests, 0 failed, 26.6 s). I read all movement scripts and the collision, recovery, slide, hazard-run and data suites in full, and confirmed that each suite asserts what its criterion asks.\n\nMy own probe checked the sweep by a third method (201 sampled moments per tick, 2,000 cases per rate): no missed hit, no false hit, no hit at another moment. It also matched the ticks of all three recoveries to values I derived by hand at 60 and 120 ticks per second. The documents and COMMANDS.md hold what AC1 and AC11 name; no mutation mark is left; no simulation script names a physics server, a node or a clock.\n\nThree recorded limits are not failures of this task's criteria:\n- **One spent proxy (KI-042):** a course with a solid proxy between a gap and its anchor can make a racer without input fall again and again.\n- **Gaps are not swept (TD-031 item 6):** a resting gap shorter than the way of one tick takes no ground; the data gap is 5 m.\n- **A fall inside a minor recovery:** a racer already sinking in a gap that is then hit by a minor proxy falls in the next tick; each proxy still harms once.\n\nOn the supervisor's 78 % message: I finished the unit in progress and updated the handover. The verdict schema has no partial status, and every criterion already had its evidence, so this is the final verdict.\n\nFiles I wrote: the handover `development/autonomy/handovers/REV-01-collision-recovery.md` (on the supervisor's instruction, outside my evidence folder) and `development/autonomy/evidence/REV-01-collision-recovery/reviewer_probe.gd` (the engine may have put a `.uid` file beside it). No project file was changed."
+      }
     }
   ],
   "phases": {

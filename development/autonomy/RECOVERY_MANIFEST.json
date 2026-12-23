@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-23T18:51:39Z",
+  "written_at": "2026-12-23T21:15:46Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -101,11 +101,6 @@
       "wait_until": null
     },
     {
-      "id": "01-collision-recovery",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "01-race-simulation",
       "status": "PENDING",
       "wait_until": null
@@ -157,13 +152,13 @@
     }
   ],
   "next_eligible": [
-    "01-collision-recovery"
+    "01-race-simulation"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "b71c817dba5fc1d11f20c24f4091628d0669d9ef",
+  "previous_green_commit": "bbde8013160e68111fa1ebef306fb0ef8cd03edc",
   "remote_verified": {
-    "green": "b71c817dba5fc1d11f20c24f4091628d0669d9ef",
-    "wip": "a9959997beb011bfe2e545b385f049919a4f17f5"
+    "green": "bbde8013160e68111fa1ebef306fb0ef8cd03edc",
+    "wip": "09675829fcb014cc5582a799deda8f6cabc674c9"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

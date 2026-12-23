@@ -1,10 +1,11 @@
 # Architecture
 
-_Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` (`dev/fourward-autonomy`).
-**Status: design only.** On that date the repository holds no game code: the folders `scripts/`, `scenes/`,
-`resources/`, `assets/`, `tests/` and `addons/` do not exist (`docs/REPOSITORY_AUDIT.md` section 4; `ls -a` in
-`development/autonomy/evidence/00-technical-plan/COMMANDS.md`). Every module below is planned. Nothing in this
-document is implemented until the phase named for it has built it and has changed its state in section 5._
+_Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` (`dev/fourward-autonomy`), when
+the repository held no game code. Updated by task `01-sim-core-movement` on 2026-12-23 at HEAD `b71c817`
+(KI-032). **Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark
+harness), and so does the first simulation code: the core types in `scripts/core` and the free movement of one
+racer in `scripts/movement`. Every other module is planned.** Section 5 gives the state of each module with the
+task id and the evidence path. Nothing in this document is implemented unless section 5 says so._
 
 Related documents: `docs/TECHNICAL_PLAN.md` (assumptions `A-nnn`, decisions `TD-nnn`, test strategy, risks),
 `docs/DEVELOPMENT_ROADMAP.md` (phases, living documents, external prerequisites), `docs/REPOSITORY_AUDIT.md`
@@ -21,9 +22,12 @@ which lists every engine name used here with the place where it was found.
   this document is corrected.
 - The names of MASTER section 15 are "suggested boundaries". They are kept, so that specification and code can be
   matched. A boundary may be built as several small scripts; the name then is the name of the module.
-- The words used for the state of a module are: **not implemented** (no code exists), **partly implemented**
-  (some of its phases have passed their gate) and **implemented** (all of its phases have passed, with the
-  evidence path). Only the task that builds a module changes its state, in section 5.
+- The words used for the state of a module are: **not implemented** (no code exists), **built, gate pending**
+  (code and tests of a phase exist, with task id and evidence path, and the gate of that phase has not passed),
+  **partly implemented** (some of its phases have passed their gate) and **implemented** (all of its phases
+  have passed, with the evidence path). Only the task that builds a module changes its state, in section 5.
+  The second word was added by task `01-sim-core-movement`: the other three are defined by passed gates and
+  could not describe code that exists inside a running phase.
 - A new folder, a new module or a changed dependency rule is written into this document by the task that
   introduces it. A changed decision is a new `TD` entry in the technical plan first.
 
@@ -41,21 +45,21 @@ decisions of the technical plan need (TD-014, TD-018, TD-019). "Proposed" marks 
 
 ### 1.1 Top level
 
-| Path | Source | Content | State on 2026-12-22 |
+| Path | Source | Content | State on 2026-12-23 (task `01-sim-core-movement`) |
 |---|---|---|---|
-| `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist, unchanged |
-| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Does not exist |
-| `scenes/` | MASTER 15 | Scene files (section 1.3) | Does not exist |
-| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Does not exist |
+| `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021); the suite `tests/project` asserts both facts |
+| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `boot`, `benchmark`, `core`, `movement` |
+| `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `boot`, `benchmark` |
+| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `movement` |
 | `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Does not exist |
 | `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Does not exist |
 | `addons/` | MASTER 15 | Third-party add-ons. None is installed and none is planned. A Steam binding supplied by the owner would be placed here (KI-005) | Does not exist |
-| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Does not exist |
+| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `architecture`, `benchmark`, `boot`, `core`, `data`, `hygiene`, `movement`, `project` |
 | `docs/` | MASTER 15 | The living documents (`docs/DEVELOPMENT_ROADMAP.md` section 3). It has a `.gdignore`: nothing in it can be a game resource | Exists |
 | `development/` | 11 section D | Task ledger, decisions, handovers and evidence. It has a `.gdignore` | Exists |
 | `tools/` | Phase 00-A | The command wrappers and the supervisor. Protected | Exists |
-| `builds/` | Plan 7.1; D-022 | Output of `tools/dev/export`; git-ignored | Not in the working tree |
-| `export_presets.cfg` | Plan 7.1 | Export preset, created by task `00-performance-baseline` | Does not exist |
+| `builds/` | Plan 7.1; D-022 | Output of `tools/dev/export`; git-ignored | Exists on the reference PC with a `.gdignore` (TD-027); not in version control |
+| `export_presets.cfg` | Plan 7.1 | Export preset, created by task `00-performance-baseline` | Exists: one preset, `Windows Desktop` (TD-027) |
 | `Fourward_Development_Pack_V5_3/` | Owner | Specification and approved references. Immutable; it has a `.gdignore` | Exists |
 
 ### 1.2 `scripts/`, by layer
@@ -80,7 +84,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scripts/camera` | Proposed | P | Follow camera of MASTER 6, boost field of view, collision avoidance, reduced motion, presentation cameras | 01 |
 | `scripts/environment` | Proposed | P | Segment visuals built from the course, scenery tiers, instancing, visibility ranges, residency window and warm-up, quality profiles (TD-011) | 01 |
 | `scripts/broadcast` | Proposed | P | BroadcastDirector, CommentaryScheduler, `CommentaryRule` data classes, captions | 09 |
-| `scripts/boot` | Plan 7.1 | T | `boot.gd`, the script of the boot scene | 00 |
+| `scripts/boot` | Plan 7.1 | T | `boot.gd`, the script of the boot scene; `user_args.gd`, the parser of the user arguments (`UserArgs`) | 00 |
 | `scripts/benchmark` | Plan 7.1 | T | Benchmark corridor, metrics recorder, runner, comparison and index tools | 00 |
 | `scripts/debug` | Proposed (TD-014) | T | Developer-only tools | 01 |
 | `scripts/capture` | Proposed (TD-014) | T | Capture fixtures | 01 |
@@ -143,8 +147,11 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 
 ### 2.2 The systems of MASTER section 15
 
-Every row is **not implemented**. "Phase" repeats section 5, which decides the phases: it lists the phases in
-which the system is built or grows. A row that names two systems with different phases gives each its own list.
+The state of each system is in section 5. On 2026-12-23 one row has code: the movement half of
+"PlayerController / MovementComponent" and the speed half of "Momentum / FlowComponent" (free movement without
+hazards; **built, gate pending**). Every other row is **not implemented**. "Phase" repeats section 5, which
+decides the phases: it lists the phases in which the system is built or grows. A row that names two systems
+with different phases gives each its own list.
 
 | System (MASTER 15) | Layer and folder | It owns | It must not | Phase |
 |---|---|---|---|---|
@@ -172,7 +179,9 @@ which the system is built or grows. A row that names two systems with different 
 
 ### 2.3 Modules that the decisions of the technical plan add
 
-Every row is **not implemented**. "Phase" repeats section 5, as in section 2.2.
+The state of each module is in section 5. On 2026-12-23: Test harness and Boot are **implemented**, Benchmark
+harness is **partly implemented**, Core types are **built, gate pending**; every other row is **not
+implemented**. "Phase" repeats section 5, as in section 2.2.
 
 | Module | Layer and folder | Purpose | Decision | Phase |
 |---|---|---|---|---|
@@ -261,33 +270,68 @@ only (TD-011).
 
 ### 3.3 How the rules are checked
 
-No check exists yet. Planned, with the test strategy of the technical plan (section 4):
+With the test strategy of the technical plan (section 4). The first two checks exist since task
+`01-sim-core-movement` (TD-030); the rest is planned.
 
-- **Architecture suite, from Phase 01** (the first phase with simulation code): a text scan of the S folders for
-  the identifiers of R2; a scan of the S and N folders for the names of classes declared in P and T folders (R1,
-  R5); a scan of N for scripts that extend `Node` (R5); from the first segment scenes, the tier check of R11.
-- **Determinism suite, from Phase 01:** the same set-up and inputs give the same state hash (R3, R4). The
-  simulation tests run without any presentation, which shows R7 by construction.
+- **Architecture suite `tests/architecture` (built).** It scans text and loads no script: comments and the
+  content of string literals are taken out, and an identifier is compared as a whole word.
+  - *Layer table.* `test_layer_rules.gd` holds the layer of every folder under `scripts/`. It fails unless
+    that table equals the table of section 1.2 and the folder lists of section 2.1, and unless every folder
+    that exists under `scripts/` is in it. A task that adds a folder adds its row here and its entry there.
+  - *R2 as an allow-list.* A script of an S folder may name the engine classes `RefCounted`, `Resource` and
+    `RandomNumberGenerator` and no other. It also fails on the names that R2 lists, on `get_tree`, on a node
+    path (`$`), on a global random function (`randfn` included) unless the name follows a dot (so
+    `generator.randi()` passes), on `shuffle` and `pick_random` (they take no generator; TD-003 "and their
+    relatives"), on the name of an autoload (TD-008), and on `RandomNumberGenerator.new` outside
+    `scripts/core/random_streams.gd`. A task that needs another engine class in S adds it to the allow-list
+    of `tests/architecture/architecture_scan.gd` and records the class and the reason in this paragraph.
+  - *R1.* A script of an S folder fails if it names a `class_name` declared in an N, P or T folder, or holds a
+    string with a path under `res://scripts/<folder of another layer>`, `res://scenes` or `res://tests`, or
+    with a `uid://` path.
+  - *R5.* A script of an N folder fails if it names a class or a path of P or T, an engine class derived from
+    `Node`, `get_tree`, a node path or `Time`. No N folder exists before Phase 05, so this scan reads nothing
+    yet; its fixture shows that it works. Which script may name an engine networking class is decided with
+    the first transport.
+  - *Proof.* `test_architecture_scan.gd` runs each check on a small tree under
+    `tests/architecture/fixtures` and compares the findings with a list of file and line.
+  - *Section 4.* `test_interface_document.gd` compares each block of section 4 whose class exists with the
+    script of that class.
+  - Planned: from the first segment scenes, the tier check of R11.
+- **Determinism suite (begun).** `tests/movement/test_free_run.gd` runs a scripted minute of free movement
+  twice and compares the state hashes with values pinned for 60 and for 120 ticks per second. The same check
+  for a whole race (R3, R4) comes with `RaceSimulation` (task `01-race-simulation`). The simulation tests run
+  without any presentation, which shows R7 by construction.
 - **Independent review:** R6, R8 and R9 are read from the diff of each task.
 
-## 4. Proposed typed interfaces
+## 4. Typed interfaces: implemented and proposed
 
-**Everything in this section is proposed, implemented from Phase 01.** None of these classes exists. Phase 01
-implements the input, state and event interfaces together with the first movement code (05: "Define tick-based
-interfaces"; MASTER 16). It may refine names and fields; a change that touches a decision is a new `TD` entry,
-any other change is made in this section by the task that makes it. `NetTransport` (section 4.9) is proposed
-here and implemented in Phase 05 (TD-006).
+**State on 2026-12-23.** Task `01-sim-core-movement` implemented the classes of sections 4.2, 4.3, 4.5, 4.8,
+4.11 and 4.12. Their blocks begin with "Implemented by task ..." and show every public declaration of the
+script. The blocks of `RacerState`, `RaceState`, `RaceSetup`, `RaceSimulation`, `SimulationDriver`,
+`RaceEventBus` and `NetTransport` are still **proposed**: none of these classes exists. The later tasks of
+Phase 01 implement the state, simulation and driver interfaces (05: "Define tick-based interfaces"; MASTER 16);
+`NetTransport` (section 4.9) is implemented in Phase 05 (TD-006). A task may refine names and fields; a change
+that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
+it. The refinements of task `01-sim-core-movement` are listed in section 4.13.
 
-The blocks are GDScript as it would be written under TD-012. Each block is one script file. A function is shown
-by its signature only, without a body. `NetTransport` is the only class designed as abstract.
+The blocks are GDScript as it is written under TD-012. Each block is one script file. A function is shown by
+its signature only, without a body. `NetTransport` is the only class designed as abstract.
 
-**Syntax check, and its limit.** The twelve blocks were compiled once on the pinned engine by the evidence script
-`development/autonomy/evidence/00-technical-plan/interface_probe.gd`. It reads this document, turns every block
-into an inner class of one generated script (`interface_probe_generated.txt` in the same folder) and marks each
+**How the blocks are kept true.** For a class that exists, `tests/architecture/test_interface_document.gd`
+compares its block with its script: every declaration of the block must be in the script, and every public
+declaration of the script, and its constructor, must be in the block. Comments are not compared. The suite
+also fails if the block of an existing class still says "Proposed, implemented from", or if a block claims an
+implementation for a class that does not exist.
+
+**Syntax check of the proposed blocks, and its limit.** The twelve blocks of the document of 2026-12-22 were
+compiled once on the pinned engine by the evidence script
+`development/autonomy/evidence/00-technical-plan/interface_probe.gd`. It read this document, turned every block
+into an inner class of one generated script (`interface_probe_generated.txt` in the same folder) and marked each
 function that has no body with `@abstract`. The generated script compiled at the project's warning levels and
 with `debug/gdscript/warnings/untyped_declaration` at level 2; the control with one untyped member did not
-(output in `COMMANDS.md` of that folder, section 8). This shows that the signatures are valid typed GDScript and
-that their types resolve. It shows nothing about behaviour: no class of this section is implemented.
+(output in `COMMANDS.md` of that folder, section 8). This showed that the signatures were valid typed GDScript
+and that their types resolved. It shows nothing about behaviour, and it was not repeated for the blocks that
+were changed or added since: those are compared with compiled scripts by the suite named above.
 
 ### 4.1 Ticks and identifiers
 
@@ -309,9 +353,10 @@ on a clock of the host; that clock is a proposal for Phase 05.
 ```gdscript
 class_name SimulationConfig
 extends Resource
-## Proposed, implemented from Phase 01. Tick settings that host and clients share (TD-002).
+## Implemented by task `01-sim-core-movement`. Tick settings that host and clients share (TD-002).
+## Data: resources/movement/simulation_config.tres. The three values are still proposed values.
 
-## Proposed rate. Phase 01 confirms it by measurement.
+## Proposed rate. Phase 01 confirms it by measurement (TD-002 item 7).
 @export var ticks_per_second: int = 60
 ## Proposed cap of the ticks that the driver runs in one frame.
 @export var max_ticks_per_frame: int = 4
@@ -322,6 +367,14 @@ extends Resource
 ## Durations stay in seconds in the data; a race converts them once: nearest tick, at least one.
 func seconds_to_ticks(seconds: float) -> int:
 	return maxi(1, roundi(seconds * float(ticks_per_second)))
+
+## Length of one tick in seconds.
+func tick_seconds() -> float
+
+func ticks_to_seconds(ticks: int) -> float
+
+## Reasons why these values cannot run a simulation. Empty when they can.
+func problems() -> PackedStringArray
 ```
 
 ### 4.3 Input
@@ -329,14 +382,15 @@ func seconds_to_ticks(seconds: float) -> int:
 ```gdscript
 class_name InputFrame
 extends RefCounted
-## Proposed, implemented from Phase 01. The input of one racer for one tick.
+## Implemented by task `01-sim-core-movement`. The input of one racer for one tick.
 ## Human racers, AI racers, tests and client replay all drive the simulation with this type only.
 
 const LANE_LEFT: int = 1 << 0
 const LANE_RIGHT: int = 1 << 1
 ## Normal jump (01 "Inputs": W or up).
 const JUMP: int = 1 << 2
-## Space or controller A: jump, or the contextual action chosen by the priority list of 01.
+## Space or controller A. In Phase 01 it starts a normal jump, like `JUMP`; the contextual
+## priority list of 01 is Phase 02 work.
 const JUMP_CONTEXT: int = 1 << 3
 const SLIDE: int = 1 << 4
 ## Powerstep modifier; it matters in `held`.
@@ -344,6 +398,8 @@ const POWERSTEP: int = 1 << 5
 ## FLOW boost, or Overdrive at a full meter.
 const BOOST: int = 1 << 6
 const ACTIVE_CARD: int = 1 << 7
+## Every action bit that exists.
+const ALL_ACTIONS: int = (1 << 8) - 1
 
 ## Tick that this input belongs to.
 var tick: int = 0
@@ -351,6 +407,15 @@ var tick: int = 0
 var pressed: int = 0
 ## Actions that are down when the tick is sampled.
 var held: int = 0
+
+
+static func create(for_tick: int, pressed_bits: int = 0, held_bits: int = 0) -> InputFrame
+
+## True if at least one of the given action bits was pressed since the previous tick.
+func has_pressed(action_bits: int) -> bool
+
+## True if at least one of the given action bits is down.
+func is_held(action_bits: int) -> bool
 ```
 
 The standings key and the options key of 01 are interface inputs. They are not part of `InputFrame` and never
@@ -395,6 +460,13 @@ var finish_fraction: float = 0.0
 Phase 02 adds the FLOW fields, Phase 03 the rail fields and Phase 06 the module fields, in this class or in a
 component object that it owns.
 
+**Refinement by task `01-sim-core-movement` (TD-028 item 1).** The motion fields of this block, from `route_id`
+to `lane_change_ticks_done`, are implemented as the class `MotionState` in `scripts/movement` (section 4.12):
+the integrator may not refer to `scripts/race` (R12), so the state that it advances lives beside it. The enum
+is `MotionState.Mode` with the values `GROUNDED`, `AIRBORNE` and `SLIDING`; the tasks that build grinding,
+recovery and the finish append their values and never renumber one. `RacerState` itself does not exist yet:
+task `01-race-simulation` builds it with one `MotionState` and rewrites the block above.
+
 ```gdscript
 class_name RaceState
 extends RefCounted
@@ -413,10 +485,15 @@ var ranking: PackedInt32Array = PackedInt32Array()
 ```gdscript
 class_name RaceEvent
 extends RefCounted
-## Proposed, implemented from Phase 01. One fact about the race, published by the gameplay authority.
+## Implemented by task `01-sim-core-movement`. One fact about the race, published by the gameplay authority.
 
 enum Validity { CONFIRMED, PREDICTED }
 enum Visibility { ALL, ACTOR_ONLY, LOG_ONLY }
+
+const VALIDITY_COUNT: int = 2
+const VISIBILITY_COUNT: int = 3
+## Bound that `read_from` applies to the number of context tags.
+const MAX_CONTEXT_TAGS: int = 16
 
 var event_id: int = 0
 var match_id: int = 0
@@ -435,6 +512,14 @@ var magnitude: float = 0.0
 var context_tags: Array[StringName] = []
 var validity: Validity = Validity.CONFIRMED
 var visibility: Visibility = Visibility.ALL
+
+
+## Appends the event in the canonical byte layout (section 4.11): the fields in the order above.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false and changes nothing if the bytes end early
+## or hold a value that a field cannot have.
+func read_from(reader: CanonicalReader) -> bool
 ```
 
 | Field | 07 "`RaceEvent` fields" | 04 "race event stream" |
@@ -453,7 +538,8 @@ The pack names "validity" and "visibility" without defining their values. The pr
 fact from the host; `PREDICTED` is feedback that a client derived from its own prediction, which stays on that
 client, is never used by the commentary and gives way to the host's event. `visibility` says who presents the
 event: every client, only the client of the acting racer, or the debug log only. Phase 01 and Phase 05 confirm
-or change this reading.
+or change this reading. Task `01-sim-core-movement` implemented the type with this reading unchanged. No event
+is published yet: the first values of `RaceEvent.type` come with task `01-race-simulation`.
 
 ### 4.6 The simulation
 
@@ -539,30 +625,62 @@ func publish(event: RaceEvent) -> void
 ```gdscript
 class_name MatchRequest
 extends RefCounted
-## Proposed, implemented from Phase 01 with the other identifier types; first sent over a transport in
-## Phase 05. The envelope of everything a participant asks of the host that is not a per-tick input.
+## Implemented by task `01-sim-core-movement` with the other identifier types; first sent over a transport
+## in Phase 05. The envelope of everything a participant asks of the host that is not a per-tick input.
 
 var match_id: int = 0
 var race_id: int = 0
 var phase_epoch: int = 0
+## Chosen by the sender. The host answers a repeated id once.
 var request_id: int = 0
 var sender_slot: int = 0
 var type: StringName = &""
 var payload: PackedByteArray = PackedByteArray()
+
+
+## True if the request names the given match, race and phase. The host rejects every other
+## request as stale.
+func targets(current_match_id: int, current_race_id: int, current_phase_epoch: int) -> bool
+
+## Appends the request in the canonical byte layout (section 4.11): the fields in the order above.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false and changes nothing if the bytes end early.
+func read_from(reader: CanonicalReader) -> bool
 ```
 
 ```gdscript
 class_name SkillActionId
 extends RefCounted
-## Proposed, implemented from Phase 01; first used by the validator of Phase 02.
+## Implemented by task `01-sim-core-movement`; first used by the validator of Phase 02.
 ## The stable `(race, player, opportunity, action)` identity of 01. A reward is paid at most once per identity.
+
+## Width of each value inside `key()`: 62 bits in all, so a key is never negative.
+const RACE_ID_BITS: int = 20
+const RACER_SLOT_BITS: int = 2
+const OPPORTUNITY_ID_BITS: int = 32
+const ACTION_BITS: int = 8
+const KEY_BITS: int = RACE_ID_BITS + RACER_SLOT_BITS + OPPORTUNITY_ID_BITS + ACTION_BITS
+## The key of an identity with a value outside its range.
+const INVALID_KEY: int = -1
 
 var race_id: int = 0
 var racer_slot: int = 0
 var opportunity_id: int = 0
 var action: int = 0
 
-## One integer that identifies the four values; used as a key of the paid rewards.
+
+static func create(race: int, slot: int, opportunity: int, action_code: int) -> SkillActionId
+
+## The identity that has the given key, or null if no identity has it.
+static func from_key(packed: int) -> SkillActionId
+
+## True if every value is inside the range that its bit width allows, from 0 upward.
+func is_valid() -> bool
+
+## One integer that identifies the four values; used as a key of the paid rewards. Two valid
+## identities have the same key only if their four values are equal. `INVALID_KEY` if a value
+## is outside its range.
 func key() -> int
 ```
 
@@ -615,10 +733,387 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 |---|---|
 | The tick rate (60 proposed; 120 the alternative) | Phase 01, by measurement (TD-002) |
 | The moment of tick 0, and the host clock for phase deadlines | Phase 01; Phase 05 |
-| The semantics of `JUMP` and `JUMP_CONTEXT` under the priority list of 01 | Phase 01 and Phase 02 |
+| The semantics of `JUMP` and `JUMP_CONTEXT` under the priority list of 01 | **Phase 01: decided by task `01-sim-core-movement` (TD-028 item 3).** `JUMP` and `JUMP_CONTEXT` both start a normal jump, and both in one tick give one jump. **Open for Phase 02:** the contextual priority list of 01 "Inputs" for `JUMP_CONTEXT` (grind hop, pre-landing technique, trick window, card-based additional jump) |
 | The fields of FLOW, rails and modules in `RacerState` | Phases 02, 03, 06 |
+| The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | Task `01-race-simulation` |
+| The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | Task `01-collision-recovery` |
 | The format of a network snapshot (the canonical bytes, or a reduced message built from them) | Phase 05 |
 | The values of `RaceEvent.type` (the event catalogue of 07 as data) | Phase 01 (first events); Phase 09 (complete) |
+
+### 4.11 Canonical bytes, hash and random streams
+
+Decision: TD-029. All four classes live in `scripts/core`.
+
+```gdscript
+class_name CanonicalWriter
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Writes values in the canonical byte layout: fixed width,
+## little-endian, in the order of the calls. Equal sequences of values give equal bytes.
+
+## One byte: 0 or 1.
+func write_bool(value: bool) -> void
+
+## One byte, 0 to 255.
+func write_u8(value: int) -> void
+
+## Four bytes, two's complement, for lengths and counts. A field of type `int` is written with `write_s64`.
+func write_s32(value: int) -> void
+
+## Eight bytes, two's complement.
+func write_s64(value: int) -> void
+
+## Eight bytes, IEEE 754 binary64. The bit pattern is kept as it is.
+func write_f64(value: float) -> void
+
+## The number of bytes as `write_s32`, then the bytes.
+func write_bytes(value: PackedByteArray) -> void
+
+## UTF-8, written like `write_bytes`.
+func write_string(value: String) -> void
+
+func size() -> int
+
+## A copy of the bytes written so far.
+func to_bytes() -> PackedByteArray
+```
+
+```gdscript
+class_name CanonicalReader
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Reads what `CanonicalWriter` wrote, with bounds checks. A read
+## past the end, a length that does not fit and a flag byte other than 0 or 1 set the error flag and give a
+## zero value, without an engine error; every later read fails too. The caller checks `has_error()` once.
+
+func _init(bytes: PackedByteArray) -> void
+
+func read_bool() -> bool
+
+func read_u8() -> int
+
+func read_s32() -> int
+
+func read_s64() -> int
+
+func read_f64() -> float
+
+func read_bytes() -> PackedByteArray
+
+func read_string() -> String
+
+## True once any read has failed.
+func has_error() -> bool
+
+## Bytes that have not been read yet.
+func remaining() -> int
+
+## True if every byte has been read and no read has failed.
+func is_at_end() -> bool
+```
+
+```gdscript
+class_name SimHash
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. The project-owned integer hash (TD-003): FNV-1a 64 over the
+## bytes, then the finalizer of splitmix64, computed on 32-bit limbs. No engine hash function is used.
+
+const MASK_16: int = 0xFFFF
+const MASK_31: int = 0x7FFFFFFF
+const MASK_32: int = 0xFFFFFFFF
+## FNV-1a 64 offset basis 0xCBF29CE484222325, as two limbs.
+const FNV_OFFSET_HIGH: int = 0xCBF29CE4
+const FNV_OFFSET_LOW: int = 0x84222325
+## The FNV-1a 64 prime 0x100000001B3 is 2^40 plus this value.
+const FNV_PRIME_LOW: int = 0x1B3
+## The two multipliers of the splitmix64 finalizer, as limbs.
+const MIX_A_HIGH: int = 0xBF58476D
+const MIX_A_LOW: int = 0x1CE4E5B9
+const MIX_B_HIGH: int = 0x94D049BB
+const MIX_B_LOW: int = 0x133111EB
+
+
+## The hash of the bytes: 0 to 2^63 - 1. Equal bytes give equal hashes on every run.
+static func hash_bytes(bytes: PackedByteArray) -> int
+
+## Sixteen hexadecimal digits of a hash.
+static func to_hex(hash_value: int) -> String
+
+## The plain FNV-1a 64 of the bytes as sixteen hexadecimal digits, for the published test vectors.
+static func fnv1a64_hex(bytes: PackedByteArray) -> String
+
+## The splitmix64 finalizer of `high * 2^32 + low` as sixteen hexadecimal digits, for the same reason.
+static func mix64_hex(high: int, low: int) -> String
+
+## The low 32 bits of the product of two values below 2^32.
+static func mul32_low(a: int, b: int) -> int
+
+## The high 32 bits of the 64-bit product of two values below 2^32.
+static func mul32_high(a: int, b: int) -> int
+```
+
+```gdscript
+class_name RandomStreams
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Seeded random streams (TD-003). Simulation and generation code
+## makes its generators here and nowhere else; the architecture suite fails on any other.
+
+## The seed of one stream, 0 to 2^63 - 1: the hash of the canonical bytes of the three values.
+static func derive_seed(match_seed: int, race_index: int, stream_name: StringName) -> int
+
+## A generator whose `seed` is set explicitly. Its `state` can be stored and restored.
+static func create_stream(match_seed: int, race_index: int,
+		stream_name: StringName) -> RandomNumberGenerator
+```
+
+Every state and message type has `write_to(writer)` and `read_from(reader) -> bool` and follows the rules of
+TD-029 item 2: fields in the order of their declaration, every `int` as `write_s64`, every `float` as
+`write_f64`, an enum as `write_u8`, a flag as `write_bool`, a count as `write_s32`. `MotionState` adds
+`to_bytes()` and `state_hash()`; `RaceSimulation.snapshot()` and `state_hash()` (section 4.6) will be built from
+the same parts.
+
+### 4.12 Movement
+
+Decision: TD-028. All five classes live in `scripts/movement` and refer to `scripts/core` only (R12).
+
+```gdscript
+class_name MovementConfig
+extends Resource
+## Implemented by task `01-sim-core-movement`. Tunables of the movement of one racer (TD-007).
+## Data: resources/movement/movement_config.tres. Durations are in seconds and lengths in metres.
+
+## Largest cap of queued lane shifts that the motion state can hold.
+const QUEUED_LANE_SHIFTS_LIMIT: int = 8
+
+## Export group "Pack values": 01 "Baseline movement"; the lane count is MASTER 6.
+@export var base_speed_mps: float = 12.0
+@export var speed_cap_mps: float = 18.0
+@export var lane_width_m: float = 2.2
+@export var lane_change_seconds: float = 0.16
+@export var jump_apex_m: float = 1.5
+@export var slide_seconds: float = 0.7
+@export var jump_buffer_seconds: float = 0.10
+@export var coyote_seconds: float = 0.08
+@export var lane_count: int = 5
+
+## Export group "Plan values, not pack values": TD-028 item 9.
+@export var max_queued_lane_shifts: int = 1
+@export var jump_air_seconds: float = 0.6
+@export var acceleration_ease_rate: float = 4.0
+@export var min_acceleration_mps2: float = 3.0
+@export var slide_buffer_seconds: float = 0.10
+@export var racer_width_m: float = 0.6
+@export var racer_length_m: float = 0.6
+@export var standing_height_m: float = 1.8
+@export var sliding_height_m: float = 0.7
+
+
+## Reasons why these values cannot run a race. Empty when they can.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name MovementParams
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. The tunables of `MovementConfig` converted once for one tick
+## rate (TD-002 item 5, TD-007). A race builds one at set-up and nothing writes to it afterwards. Its tick
+## counts are the effective values that a debug read-out shows.
+
+var ticks_per_second: int = 0
+var tick_seconds: float = 0.0
+
+## Whole ticks: nearest tick, at least one (`SimulationConfig.seconds_to_ticks`).
+var lane_change_ticks: int = 0
+var slide_ticks: int = 0
+var jump_buffer_ticks: int = 0
+var slide_buffer_ticks: int = 0
+var coyote_ticks: int = 0
+var jump_air_ticks: int = 0
+
+## Metres per second.
+var base_speed: float = 0.0
+var speed_cap: float = 0.0
+## Share of the gap to the target speed that one tick closes.
+var ease_fraction: float = 0.0
+## Smallest change of the forward speed in one tick while a gap remains.
+var min_speed_step: float = 0.0
+
+## Vertical speed at the start of a jump, and gravity in metres per second squared.
+var jump_speed: float = 0.0
+var gravity: float = 0.0
+## What gravity takes from the vertical speed, and from the height, in one tick.
+var gravity_speed_step: float = 0.0
+var gravity_height_step: float = 0.0
+
+var lane_count: int = 0
+var lane_width: float = 0.0
+var max_queued_lane_shifts: int = 0
+
+var racer_width: float = 0.0
+var racer_length: float = 0.0
+var standing_height: float = 0.0
+var sliding_height: float = 0.0
+
+
+func _init(config: MovementConfig, simulation: SimulationConfig) -> void
+
+## True if the lane exists. Lanes are numbered from 0 on the left.
+func is_lane(lane: int) -> bool
+
+## Metres from the centreline to the centre of the lane; positive is to the right.
+func lane_center(lane: int) -> float
+
+## The middle lane; with an even number of lanes, the one left of the centreline.
+func middle_lane() -> int
+
+## Height of the racer volume above the track-local position of the racer.
+func body_height(low_profile: bool) -> float
+```
+
+```gdscript
+class_name MotionState
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Authoritative motion state of one racer after one tick: the
+## motion fields that section 4.4 proposed for `RacerState`. Every field is part of the canonical bytes.
+
+## Later tasks append values. A value is never renumbered: the canonical bytes hold it.
+enum Mode { GROUNDED, AIRBORNE, SLIDING }
+
+const MODE_COUNT: int = 3
+## Size of the canonical bytes of one state.
+const BYTE_SIZE: int = 122
+
+## Track-local position (TD-005): route, metres along its centreline, metres from it (positive
+## to the right), metres above its surface.
+var route_id: int = 0
+var s: float = 0.0
+var lateral: float = 0.0
+var height: float = 0.0
+## Metres per second along the route, and vertically.
+var forward_speed: float = 0.0
+var vertical_speed: float = 0.0
+var mode: Mode = Mode.GROUNDED
+## True while the racer volume has its sliding height.
+var low_profile: bool = false
+## A lane change has start, target and progress (01). `lane_to` equals `lane_from` when none is running.
+var lane_from: int = 0
+var lane_to: int = 0
+var lane_change_ticks_done: int = 0
+## Lane shifts that wait for the running change. Bit i of `queued_shift_bits` is the direction
+## of the i-th waiting shift: 1 is to the right.
+var queued_shift_count: int = 0
+var queued_shift_bits: int = 0
+## Ticks, the current one included, in which a kept jump press or slide press can still act.
+var jump_buffer_ticks_left: int = 0
+var slide_buffer_ticks_left: int = 0
+## Coming ticks in which a racer that has run off the ground can still jump.
+var coyote_ticks_left: int = 0
+## Ticks that the running slide still moves in low profile.
+var slide_ticks_left: int = 0
+
+
+## Puts the racer at rest on the ground at the start of its route, in the given lane.
+func reset_to_lane(lane: int, lane_lateral: float) -> void
+
+func is_changing_lane() -> bool
+
+func copy_from(other: MotionState) -> void
+
+## Appends the state in the canonical byte layout: the fields in the order above.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false and changes nothing if the bytes end early
+## or hold a mode that does not exist.
+func read_from(reader: CanonicalReader) -> bool
+
+## The canonical bytes of this state alone: equal states give equal bytes.
+func to_bytes() -> PackedByteArray
+
+## Project-owned hash of the canonical bytes (`SimHash`).
+func state_hash() -> int
+```
+
+```gdscript
+class_name GroundProfile
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Where a route has a surface to run on. This base class is an
+## unbroken surface; a course with gaps extends it. The integrator asks it once per racer and tick with a
+## track-local position, and it answers from that position alone.
+
+func has_ground(_route_id: int, _s: float, _lateral: float) -> bool
+```
+
+```gdscript
+class_name MovementIntegrator
+extends RefCounted
+## Implemented by task `01-sim-core-movement`. Moves one racer by one tick in track-local coordinates:
+## automatic forward motion, lane changes, jump and slide, on one route and without hazards. No node, no
+## clock and no random source: equal state, input, multiplier and ground give equal results.
+
+## What happened in a tick. `step` returns a combination of these bits.
+const JUMP_STARTED: int = 1 << 0
+const LANDED: int = 1 << 1
+const LEFT_GROUND: int = 1 << 2
+const SLIDE_STARTED: int = 1 << 3
+const SLIDE_ENDED: int = 1 << 4
+const LANE_CHANGE_STARTED: int = 1 << 5
+const LANE_CHANGE_COMPLETED: int = 1 << 6
+
+## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
+## has landed.
+const LANDING_TOLERANCE: float = 0.000000001
+
+
+func _init(params: MovementParams) -> void
+
+func get_params() -> MovementParams
+
+## Advances `state` by exactly one tick. `speed_multiplier` is the strongest active speed multiplier (01):
+## 1.0 is the base speed; the effective speed never exceeds the speed cap. Returns the events of the tick.
+func step(state: MotionState, input: InputFrame, speed_multiplier: float,
+		ground: GroundProfile) -> int
+```
+
+**One tick of `MovementIntegrator.step`,** in this order (TD-028 item 2). Presses are applied before the racer
+moves, so an action starts in the tick whose `InputFrame` holds its press.
+
+| Step | What happens |
+|---|---|
+| A | A slide whose `slide_ticks_left` is 0 ends: `GROUNDED`, low profile off, `SLIDE_ENDED` |
+| B | Presses are latched from `input.pressed`; `held` is not read. `LANE_LEFT` with `LANE_RIGHT` cancel. `JUMP` or `JUMP_CONTEXT` sets `jump_buffer_ticks_left` to the jump buffer plus one, `SLIDE` sets `slide_buffer_ticks_left` to the slide buffer plus one: the value counts the ticks, this one included, in which the press can act |
+| C | Actions start by the table below: lane press, then jump, then slide. Then `coyote_ticks_left` ages by one |
+| D | Movement. Speed: eased approach to the target, never past it, clamped to the cap; `s` grows by the mean of the old and new speed times the tick. Lane: `lane_change_ticks_done` grows by one and `lateral` is computed from the two lane centres. Air: `height` and `vertical_speed` take the exact sample of the parabola. Slide: `slide_ticks_left` falls by one |
+| E | Transitions. A lane change that has made its ticks completes (`LANE_CHANGE_COMPLETED`); a queued shift starts at once (`LANE_CHANGE_STARTED`) and moves from the next tick. An airborne racer that descends onto ground lands (`LANDED`), and a kept jump press jumps in that same tick (`LANDED` with `JUMP_STARTED`). A racer on the ground whose new position has no ground becomes `AIRBORNE` with `coyote_ticks_left` set (`LEFT_GROUND`); a slide ends there |
+| F | `jump_buffer_ticks_left` and `slide_buffer_ticks_left` age by one |
+
+**Which motion state accepts which action** (TD-028 item 4; tested by `tests/movement/test_press_semantics.gd`):
+
+| Motion state | Lane press | Jump press | Slide press |
+|---|---|---|---|
+| `GROUNDED` | Starts a change, or is queued behind the running one (one queued shift) | Jumps in this tick | Slides in this tick |
+| `AIRBORNE` | The same: airborne lane changes are permitted | Within coyote time: jumps in this tick. Otherwise kept for the jump buffer and used on the landing tick | Kept for the slide buffer; the slide starts in the first tick that begins on the ground |
+| `SLIDING` | The same | Ends the slide and jumps in this tick | Kept for the slide buffer; a new slide starts if the running one ends in time |
+
+A lane press is never kept: one that can neither start nor be queued (no such lane, queue at its cap) is
+dropped in its tick. With the tick counts B (jump buffer), C (coyote time), S (slide), L (lane change) and N
+(air time) of `MovementParams`: a jump pressed on the ground in tick p lands in tick p + N - 1; a press in tick
+q in the air jumps on the landing tick T if and only if T - q is at most B; after the ground ended in tick G a
+press in tick q jumps if and only if q - G is at most C; a slide started in tick p holds the low profile for
+the S states after ticks p to p + S - 1; a lane change pressed in tick p completes in tick p + L - 1 and a
+queued one in tick p + 2L - 1.
+
+### 4.13 Refinements of the proposed interfaces by task `01-sim-core-movement`
+
+Each is recorded in the block it concerns; none touches a decision of the technical plan.
+
+| Proposed on 2026-12-22 | Implemented | Why |
+|---|---|---|
+| `SimulationConfig` with `seconds_to_ticks` | Adds `tick_seconds()`, `ticks_to_seconds()`, `problems()` | The integrator needs the tick length; set-up code needs to reject values that cannot run |
+| `InputFrame` with eight bits and three fields | Adds `ALL_ACTIONS`, `create()`, `has_pressed()`, `is_held()`. `JUMP_CONTEXT` starts a normal jump in Phase 01 | Convenience for input code and tests; section 4.10 |
+| `RacerState` holds the motion fields and `enum Motion` | The motion fields are `MotionState` in `scripts/movement`, with `enum Mode` (three values so far) and with the fields `low_profile`, `queued_shift_count`, `queued_shift_bits`, `jump_buffer_ticks_left`, `slide_buffer_ticks_left`, `coyote_ticks_left`, `slide_ticks_left` | Layer rule R12; the queue, the buffers and the timers are state that a snapshot must hold |
+| `RaceEvent` with thirteen fields | Adds `VALIDITY_COUNT`, `VISIBILITY_COUNT`, `MAX_CONTEXT_TAGS`, `write_to()`, `read_from()` | Canonical bytes; a reader must reject a value that no field can have |
+| `MatchRequest` with seven fields | Adds `targets()`, `write_to()`, `read_from()` | The stale-request rule of 04; canonical bytes |
+| `SkillActionId.key() -> int` | `key()` packs the four values into 62 bits; adds the bit-width constants, `INVALID_KEY`, `create()`, `from_key()`, `is_valid()` | A key must be unique for valid values and never negative |
+| "canonical byte layout", "project-owned integer hash", "seeded random streams" (sections 1.2 and 4.6, TD-003) | `CanonicalWriter`, `CanonicalReader`, `SimHash`, `RandomStreams` (section 4.11) | TD-029 |
+| "the kinematic integrator" and `MovementConfig` (sections 1.2 and 2.2) | `MovementConfig`, `MovementParams`, `MotionState`, `GroundProfile`, `MovementIntegrator` (section 4.12) | TD-028 |
 
 ## 5. Implementing phase of each module
 

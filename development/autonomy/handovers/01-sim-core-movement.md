@@ -3,7 +3,62 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 3 STATE (read this block first; it overrides all below)
+## SESSION 3 END STATE (status partial at the supervisor's 76 % message; READ THIS FIRST, it overrides all below)
+
+**Done and verified in session 3 (do not redo):**
+- All suites of the task exist. Last filter runs of session 3: `tools/dev/run_tests -- --filter=tests/architecture`
+  gives `TESTS_SUMMARY suites=3 tests=23 failed=0` (1.3 s); `-- --filter=tests/data` gives
+  `TESTS_SUMMARY suites=2 tests=14 failed=0` (1.1 s). `tests/core` (65 tests) and `tests/movement` (74 tests)
+  passed in the full run at the start of the session; since then only four over-long lines in
+  `tests/core/test_sim_hash.gd`, `tests/movement/test_press_semantics.gd` and `tests/movement/test_slide.gd`
+  were wrapped. **No full run and no import since the new files were written:** the hygiene suite has not yet
+  seen the new files of `tests/architecture` (line length 100, tabs).
+- `docs/TECHNICAL_PLAN.md` is **complete**: A-021 note, A-046, A-047, note under TD-018, TD-028, TD-029, TD-030
+  (after TD-027), the two corrected summary rows (section 4 "Project preservation", section 6 "Export
+  templates ..."). Nothing else to add there.
+- `docs/ARCHITECTURE.md` is done **except section 5**: status line, section 0 (state word **built, gate
+  pending**), 1.1 state column, 1.2 row `scripts/boot`, intros of 2.2 and 2.3, 3.3, section 4 (intro; blocks
+  of the 14 existing classes marked "Implemented by task"; note under `RacerState`; 4.10; new 4.11, 4.12,
+  4.13). `test_interface_document.gd` passes, so the 14 blocks equal the scripts.
+
+**EXACT NEXT ACTION (in this order; small steps; read only what a step needs):**
+1. `docs/ARCHITECTURE.md` section 5 (Grep `^## 5\. ` and `^\| Test harness`). Replace the paragraph "State on
+   2026-12-22: **every module is not implemented.** Phase 00 itself builds only ... not started" by the state
+   of 2026-12-23, and change the last cell of five rows: Test harness and Boot scene to **implemented** (task
+   `00-executable-baseline`, `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is
+   accepted, commit `a731e76`); Benchmark harness to **partly implemented** (task `00-benchmark-harness`,
+   `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 passed, later phases add scenes); Core
+   types to **built, gate pending** (task `01-sim-core-movement`,
+   `development/autonomy/evidence/01-sim-core-movement/`); Movement and collision to **built, gate pending**
+   for the free movement only (same task and path; collision and recoveries: task `01-collision-recovery`,
+   not implemented). Do not touch the tables of 1.2 and 2.1 (parsed by `test_layer_rules.gd`).
+2. `docs/KNOWN_ISSUES.md`: move the rows KI-032, KI-033, KI-034 from section D to section E (columns of E:
+   ID, Issue, What it was, Outcome and evidence, What remains) as resolved on 2026-12-23 by this task; counts
+   line becomes "6 BLOCKED, 8 UNVERIFIED, 20 OPEN, 7 resolved: 41 entries"; add this task to the head note;
+   the sentence of section D "For KI-032 to KI-037 ..." becomes "KI-035 to KI-037".
+3. `docs/DEVELOPMENT_STATUS.md`: add `## Phase 01 task log` in front of `## Where to look` (columns as the
+   Phase 00 log: Task id, Date, What now exists, Exact verification commands, Result, Evidence path,
+   Unverified items) with this task's row, and a note that the head of the file still describes the Phase 00
+   gate until task `01-status-docs` rewrites it. Grep the mentions of KI-032 to KI-034 there; do not rewrite
+   the Phase 00 text.
+4. `docs/TESTING_GUIDE.md`: the new areas (`architecture`, `core`, `data`, `movement`), how to re-pin a hash
+   (free run: `PINNED` in `tests/movement/test_free_run.gd`; golden values of the generator only with a new
+   assumption entry), the layer table and allow-list of the architecture suite, the interface-document check.
+5. Mutation proof: in `scripts/movement/movement_integrator.gd` change `_params.jump_buffer_ticks + 1` to
+   `+ 2`, run `tools/dev/run_tests -- --filter=tests/movement`, see failures, revert, run again (green).
+6. `tools/dev/import`, `tools/dev/run_tests` (fix what the hygiene suite finds in the new test files),
+   `git status --short`, `git diff --stat`, `git diff -- docs/TECHNICAL_PLAN.md`.
+7. `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`: append "Session 2" (from this handover:
+   core filter `suites=8 tests=65 failed=0`; movement filter first `suites=8 tests=74 failed=3`, green after
+   the pins) and "Session 3" (start: import exit 0 with 27 classes, full run exit 1
+   `suites=32 tests=295 failed=4` with the four causes listed below; architecture filter
+   `suites=2 tests=17 failed=0`, later `suites=3 tests=23 failed=0`; data filter `suites=2 tests=14
+   failed=0`; then the real outputs of steps 5 and 6). State plainly that session 2's outputs are quoted from
+   the handover, not from a stored log.
+8. Update this handover; return the structured output (complete only if step 6 is green and every document
+   is done).
+
+## SESSION 3 STATE (start of session 3 and its log; superseded by the block above where they differ)
 
 Verified at the start of session 3 (`tools/dev/import` exit 0, 27 classes; `tools/dev/run_tests` exit 1,
 `TESTS_SUMMARY suites=32 tests=295 failed=4`, run 5.3 s):
@@ -35,10 +90,53 @@ Verified at the start of session 3 (`tools/dev/import` exit 0, 27 classes; `tool
   `RandomNumberGenerator`) plus the names of the rule, `get_tree`, `shuffle`, `pick_random`, the global random
   functions unless after a dot, `$`, autoload names, and `RandomNumberGenerator.new` outside
   `scripts/core/random_streams.gd`. Record this in ARCH 3.3 and TD-030.
-- NEXT: `tests/architecture/interface_blocks.gd` + `test_interface_document.gd` (ARCH section 4 blocks
-  against the scripts, both directions for public declarations), then the documents in the order
-  TECHNICAL_PLAN (A-046, A-047, note on TD-018, TD-028, TD-029, TD-030, two summary rows), ARCHITECTURE,
-  KNOWN_ISSUES, DEVELOPMENT_STATUS, TESTING_GUIDE; then import, full run, mutation proof, COMMANDS.md.
+- **CHECKPOINT at 66 % context (supervisor message).** Since the entry above:
+  - Written, **not yet run**: `tests/architecture/interface_blocks.gd` (helper: `gdscript_blocks`,
+    `declared_class`, `declarations`, `normalised`, `differences`) and `test_interface_document.gd` (6 tests).
+    It compares each `gdscript` block of ARCH section 4 whose class exists with its script: every declaration
+    of the block must be in the script, every public declaration of the script and `_init` must be in the
+    block (text equality after joining lines and dropping the final colon). A block of an existing class must
+    contain "Implemented by task" and must not contain "Proposed, implemented from" or "Proposed; implemented
+    in"; a block of a class that does not exist must contain "Proposed". Constant `IMPLEMENTED` lists the 14
+    classes. **It fails until ARCH section 4 is rewritten** (expected).
+  - `docs/TECHNICAL_PLAN.md` **done so far**: A-021 gained "**Superseded by A-046**"; rows A-046 (golden
+    values, names the test) and A-047 (byte order, bit pattern) appended after A-045; italic note under the
+    heading of TD-018 (KI-033); section 4 row "Project preservation" now names TD-021; section 6 row "Export
+    templates ..." corrected (KI-034). **Not yet written: TD-028, TD-029, TD-030** (append after TD-027, in
+    front of `## 3. Technical approach per phase`).
+  - Not edited yet: `docs/ARCHITECTURE.md`, `docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`,
+    `docs/TESTING_GUIDE.md`; `COMMANDS.md` has no section for sessions 2 and 3 yet.
+- **EXACT NEXT ACTION (in this order; read no more files than each step needs):**
+  1. Append TD-028 (free movement: tick order A to F, press rules, table of accepted actions, plan values).
+     Its table of plan values must hold these fragments verbatim, because `tests/data/test_movement_defaults.gd`
+     cites them: ``| `max_queued_lane_shifts` | 1 |``, ``| `jump_air_seconds` | 0.6 s |``,
+     ``| `acceleration_ease_rate` | 4.0 per second |``, ``| `min_acceleration_mps2` | 3.0 m/s² |``,
+     ``| `slide_buffer_seconds` | 0.10 s |``, ``| `racer_width_m` | 0.6 m |``, ``| `racer_length_m` | 0.6 m |``,
+     ``| `standing_height_m` | 1.8 m |``, ``| `sliding_height_m` | 0.7 m |``. Then TD-029 (canonical bytes:
+     little-endian fixed width, every `int` as s64, enum u8, flag byte, count s32; hash = FNV-1a 64 +
+     splitmix64 finalizer in 32-bit limbs, 63 bits; `derive_seed`; `SkillActionId.key()` 62 bits; pins) and
+     TD-030 (architecture suite: layer table constant equals ARCH 1.2 and 2.1; R2 allow-list; fixtures;
+     interface-document check).
+  2. `docs/ARCHITECTURE.md`: status line, section 0 (new state word **built, gate pending**), 1.1 state
+     column, 1.2 row `scripts/boot` (`boot.gd`, `user_args.gd`), intros of 2.2 and 2.3, 3.3 (the suite as
+     built), section 4 (mark the five existing blocks `SimulationConfig`, `InputFrame`, `RaceEvent`,
+     `MatchRequest`, `SkillActionId` "Implemented by task `01-sim-core-movement`" with **every public
+     declaration of the script, copied verbatim**; note under `RacerState` that its motion fields are
+     `MotionState`; 4.10 row on `JUMP`/`JUMP_CONTEXT`; new 4.11 with blocks `CanonicalWriter`,
+     `CanonicalReader`, `SimHash`, `RandomStreams`; new 4.12 with blocks `MovementConfig`, `MovementParams`,
+     `MotionState`, `GroundProfile`, `MovementIntegrator`, the tick order and the action table), section 5
+     (Test harness and Boot scene **implemented**, Benchmark harness **partly implemented**, each with task id
+     and evidence path; Core types and Movement **built, gate pending** with this task's evidence path).
+     Keep the tables of 1.2 and 2.1 as they are: `test_layer_rules.gd` parses them.
+  3. `tools/dev/run_tests -- --filter=tests/architecture` and `-- --filter=tests/data` until green.
+  4. `docs/KNOWN_ISSUES.md` (KI-032 to KI-034 into section E, counts 20 OPEN and 7 resolved, head note),
+     `docs/DEVELOPMENT_STATUS.md` (`## Phase 01 task log` in front of `## Where to look`),
+     `docs/TESTING_GUIDE.md` (areas, re-pinning, architecture suite).
+  5. Mutation proof (integrator `jump_buffer_ticks + 1` to `+ 2`, run movement filter, revert), then
+     `tools/dev/import`, `tools/dev/run_tests`, `git status --short`, `git diff --stat`,
+     `git diff -- docs/TECHNICAL_PLAN.md`; write `COMMANDS.md` sections "Session 2" and "Session 3" with the
+     real outputs (session 3 so far: start run `suites=32 tests=295 failed=4`; architecture filter
+     `suites=2 tests=17 failed=0`).
 
 ## SESSION 2 STATE AT 66 % CONTEXT (supervisor message; superseded by the block above)
 

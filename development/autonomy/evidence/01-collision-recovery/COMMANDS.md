@@ -476,3 +476,181 @@ and TD-032; `docs/KNOWN_ISSUES.md` KI-042; the counts paragraph of the Phase 01 
 is a sum of the suite counts above and not the output of a run), `docs/TESTING_GUIDE.md` section 9, and the
 final `tools/dev/import` and `tools/dev/run_tests` with both outputs in this file. Details: the handover,
 block "STATE AT THE END OF SESSION 4".
+
+## Session 5 (2026-12-23, repository HEAD `bbde801`)
+
+Every command was run from the repository root.
+
+### 5.1 Start of the session: the first whole run after the documents of session 4
+
+`tools/dev/import` **exit 0**. Output, verbatim (colour codes of the terminal removed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (2 steps)
+[   0% ] update_scripts_classes | GroundProfile
+[  33% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+`tools/dev/run_tests` **exit 0**: the first whole run in which every suite of the task and every document
+suite passes (the lists of `tests/architecture`, the blocks of ARCHITECTURE 4.12 and 4.14, and the rows of
+TD-031 that `tests/data` cites were written at the end of session 4 and had not been run). Output, verbatim:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=25042 since_engine_start_msec=25221
+TESTS_INFO passed=416 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=416 failed=0
+```
+
+This run also closes three notes of section 4: `tests/data/test_obstacle_data.gd` passes with its eight tests
+now that TD-031 holds the cited rows (4.3), `tests/movement/test_sweep_cases.gd` passes after the temporary
+line was removed (4.4), and the lists and documents of 4.5 are verified by `tests/architecture`,
+`tests/data`, `tests/hygiene` and `tests/project`.
+
+### 5.2 A finding of the review of this session: the safe placement after a head-on crash
+
+**Finding.** The code and the suites were read against the acceptance criteria and the pack before the
+last documents were written. One rule did not do what its name says. After a major hit the racer waits at
+the place of the contact; when the wait ends, `_free_lane` picks the nearest lane in which a standing racer
+overlaps no proxy. A racer that crashed head-on rests with its front on the face of the blocker, and volumes
+that only touch do not overlap, so its own lane counted as free: it stood up in front of the blocker that it
+had crashed into and ran through it under the protection. The place of the contact also carries a rounding
+error of about 10⁻¹⁵ m, which could in principle have tipped a case the other way; the run below shows
+that it did not in any of the cases tried.
+
+**Test first.** `tests/movement/test_recovery.gd` got the test
+`test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker`: 180 cases per tick rate (the middle lane
+with no other blocker, with one in the lane on its left, with one on each side, and with one in every
+other lane; the two outer lanes; base speed and speed cap; three times of approach; five shares of a tick).
+`tools/dev/run_tests -- --filter=tests/movement/test_recovery` on the code as session 4 left it, **exit 1**,
+verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker -- cases in which the racer did not stand up in the centre of the nearest free lane, of 180; 150 of them in front of the blocker; the first: lane 2 and not 1 in the case { "lane": 2, "taken": [], "speed": 12.0, "arrival": 18.2 }; at 60 ticks per second: expected <0> (int) but got <150> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker -- cases in which the racer did not stand up in the centre of the nearest free lane, of 180; 150 of them in front of the blocker; the first: lane 2 and not 1 in the case { "lane": 2, "taken": [], "speed": 12.0, "arrival": 36.2 }; at 120 ticks per second: expected <0> (int) but got <150> (int)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=1 skipped=0
+TESTS_DURATION run_msec=6171 since_engine_start_msec=6353
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=1
+```
+
+So in every one of the 150 cases per rate that have a free lane, the racer stood up in front of the blocker
+(the other 30 are the cases in which every lane is taken and it must keep its own).
+
+**Fix.** `scripts/movement/movement_integrator.gd`: the public constant `PLACEMENT_TOLERANCE` (10⁻⁹ m, a
+numerical tolerance like `LANDING_TOLERANCE`), added to the half length of the racer volume in `_free_lane`
+and nowhere else. A lane whose proxy the racer overlaps **or touches along the route** is not free, so the
+racer stands up beside a blocker that still stands there (TD-031 item 4; ARCHITECTURE 4.14 "Safe
+placement"). The sweep, the protection and the spent proxy are unchanged.
+
+`tools/dev/run_tests -- --filter=tests/movement` after the fix, **exit 1**: the new test passes, the pins of
+`test_hazard_run.gd` and of `test_free_run.gd` are unchanged (no crash of the pinned run is a head-on crash
+into a resting blocker with a free lane beside it), and one older test fails because its course assumed the
+old behaviour. Verbatim:
+
+```
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_FAIL res://tests/movement/test_recovery.gd::test_two_racers_at_one_place_do_not_change_each_other -- hits and falls of the two: 1 and 2, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_two_racers_at_one_place_do_not_change_each_other -- hits and falls of the two: 1 and 2, at 120 ticks per second
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=1 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=24278 since_engine_start_msec=24463
+TESTS_INFO passed=162 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=18 tests=163 failed=1
+```
+
+The course of that test (`pair_course`) had its gap and its blocker on a schedule in the lane of the crash;
+the two racers now stand up one lane to the left after the crash and passed both. The gap, the blocker on a
+schedule and the anchor were moved to that lane (a change of the test's course, not of a rule: the test
+compares two racers at one place with their runs alone and needs several hits and falls for that).
+`tools/dev/run_tests -- --filter=tests/movement/test_recovery`, **exit 0**, verbatim:
+
+```
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=6217 since_engine_start_msec=6399
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=14 failed=0
+```

@@ -1150,6 +1150,9 @@ const PROTECTION_ENDED: int = 1 << 11
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
 const LANDING_TOLERANCE: float = 0.000000001
+## A numerical tolerance in metres, not a tunable: for the safe placement after a crash, a proxy that is
+## nearer than this to the racer volume along the route touches it (section 4.14).
+const PLACEMENT_TOLERANCE: float = 0.000000001
 
 
 func _init(params: MovementParams) -> void
@@ -1481,7 +1484,7 @@ protection (`MovementParams`); t is the tick of the hit or fall.
 | In tick t | A stumble: the racer keeps its place, its mode and its motion and runs on through the proxy. Its forward speed is multiplied by `minor_hit_speed_factor`; kept presses, coyote time and queued lane shifts are dropped. A running lane change turns back if the proxy stands in the lane it leads to and not in the lane it came from; otherwise it goes on | A crash: the racer is put at the place of the contact (`contact_s`, `contact_lateral`), on the ground and at rest, in the mode `RECOVERING`, in the lane nearest to that place. The lane change, the slide and every kept press end | The racer is put at rest in the centre of the lane of a recovery anchor, in the mode `RECOVERING`: the anchor with the greatest `s` among those of its route with `s` at or behind `ground_lost_s`, the first of the list among equals. Without such an anchor: at `ground_lost_s` in the lane it was moving to, and `anchor_index` is `NONE` |
 | Duration R | `minor_recovery_ticks` (0.35 s) | `major_recovery_ticks` (1.2 s) | `fall_recovery_ticks` (1.5 s) |
 | While it runs | The racer moves, eases back towards its target speed, lands if it was in the air; no action starts | The racer does not move; no action starts | The same |
-| In tick t + R (`RECOVERY_ENDED`) | The protection starts | **Safe placement:** the racer stands up in the centre of the lane nearest to its own (the left one of two at the same distance) in which a standing racer overlaps no proxy at the end of that tick; if no lane is free it keeps its own. Then the protection starts | The racer stands up; the protection starts |
+| In tick t + R (`RECOVERY_ENDED`) | The protection starts | **Safe placement:** the racer stands up in the centre of the lane nearest to its own (the left one of two at the same distance) in which a standing racer neither overlaps a proxy at the end of that tick nor touches one along the route; if no lane is free it keeps its own. Then the protection starts | The racer stands up; the protection starts |
 
 - **Counters.** The state after tick t holds `recovery_ticks_left` = R. Each later tick takes one off in step F;
   tick t + R takes the last one, returns `RECOVERY_ENDED`, sets `recovery` to `NONE` and
@@ -1491,6 +1494,14 @@ protection (`MovementParams`); t is the tick of the hit or fall.
   Then it returns `PROTECTION_ENDED`; otherwise the counter stays at 1 and the next tick asks again (01:
   "0.75 s, until safe if needed"). So R states are inside the recovery and at least P states are protected
   after it.
+- **Safe placement** (TD-031 item 4). A lane is free if a standing racer in its centre, at the place along
+  the route where the racer waits, overlaps no solid proxy, has its point in no gap, and touches no solid
+  proxy along the route: one whose face is nearer than `PLACEMENT_TOLERANCE` (10⁻⁹ m, a numerical tolerance)
+  to the front or the back of the volume. A racer that crashed head-on rests with its front on the face of
+  the proxy, give or take a rounding error. So while that proxy stands there its lane is not free, and the
+  racer stands up beside it, on the left if that lane is free. A blocker that has moved away leaves the
+  lane free. If no lane is free (a wall across the track) the racer keeps its lane and runs through the
+  proxy under the protection, which then lasts until it is clear.
 - **Protected** (`MotionState.is_protected`): in a recovery or in the protection. No proxy affects a protected
   racer: it is not swept, and a gap counts as ground.
 - **The spent proxy.** `spent_proxy_id` is the proxy of the last hit or fall of the racer. It never affects

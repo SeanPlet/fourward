@@ -56,6 +56,13 @@ const SIDE_SHARE: float = 0.66
 ## Times of one way of the train that crosses the place of a crash again and again.
 const TRAIN_TRAVEL_SECONDS: PackedFloat64Array = [0.3, 0.45, 0.6, 0.75, 0.9, 1.2]
 const TRAIN_LENGTH: float = 6.0
+## The head-on cases: the times of the approach, and the shares of a tick at which the racer
+## reaches the blocker. They differ so that the rounding error of the place of the contact
+## falls differently from case to case.
+const HEAD_ON_APPROACH_SECONDS: PackedFloat64Array = [0.3, 0.6, 1.0]
+const HEAD_ON_SHARES: PackedFloat64Array = [0.2, 0.35, 0.5, 0.65, 0.8]
+## A head-on case runs on for this long after its recovery: longer than the protection.
+const HEAD_ON_AFTER_SECONDS: float = 1.5
 const EPSILON: float = 0.000001
 const FIRST_ID: int = 40
 
@@ -352,6 +359,65 @@ func test_a_blocker_that_is_back_at_the_crash_place_sends_the_racer_to_a_free_la
 		check_eq(again.state.lane_from, lane - 1, "lane at the end, %s" % note)
 
 
+func test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker() -> void:
+	# After a head-on crash the front of the racer rests on the face of the blocker, give or
+	# take a rounding error. Whichever way that error falls, the lane of a blocker that still
+	# stands there is not free: the racer stands up in the nearest lane that is, the left one of
+	# two at the same distance, and in its own lane only if no lane is free.
+	check(HEAD_ON_AFTER_SECONDS > PACK_PROTECTION_SECONDS,
+			"a head-on case runs on for longer than the protection")
+	for rate: int in Fixture.RATES:
+		var probe: Fixture = Fixture.new(rate)
+		var note: String = probe.label()
+		var cases: Array[Dictionary] = head_on_cases(probe)
+		var no_crash: int = 0
+		var off_the_face: int = 0
+		var wrong_lane: int = 0
+		var in_front: int = 0
+		var stays: int = 0
+		var harmed: int = 0
+		var not_clear: int = 0
+		var first_wrong: String = ""
+		for case: Dictionary in cases:
+			var fx: Fixture = Fixture.new(rate)
+			var result: Dictionary = head_on_crash(fx, case)
+			if not result["crashed"] or not result["ended"]:
+				no_crash += 1
+				continue
+			if absf(result["front_error"]) > EPSILON:
+				off_the_face += 1
+			var lane: int = case["lane"]
+			var wanted: int = expected_lane(fx.params.lane_count, lane, case["taken"])
+			if wanted == lane:
+				stays += 1
+			# Beside the blockers the racer overlaps none of them, however the error fell.
+			if (result["lane"] != wanted or not result["centred"]
+					or (wanted != lane and result["overlaps"] != 0)):
+				wrong_lane += 1
+				if result["lane"] == lane:
+					in_front += 1
+				if first_wrong.is_empty():
+					first_wrong = "lane %d and not %d in the case %s" % [result["lane"], wanted,
+							case]
+			if result["harms_after"] != 0:
+				harmed += 1
+			if not result["clear"]:
+				not_clear += 1
+		check_eq(no_crash, 0, "cases without the crash in the tick of the formula, of %d, %s"
+				% [cases.size(), note])
+		check_eq(off_the_face, 0, "crashes after which the front of the racer does not rest on "
+				+ "the face of the blocker, %s" % note)
+		check_eq(wrong_lane, 0, "cases in which the racer did not stand up in the centre of the "
+				+ "nearest free lane, of %d; %d of them in front of the blocker; the first: %s; %s"
+				% [cases.size(), in_front, first_wrong, note])
+		check(stays >= cases.size() / 8 and stays <= cases.size() / 2,
+				"cases in which no lane is free and the racer must keep its own: %d of %d, %s"
+				% [stays, cases.size(), note])
+		check_eq(harmed, 0, "cases with a hit or a fall after the recovery, %s" % note)
+		check_eq(not_clear, 0, "cases in which the racer is not beyond the blocker, unprotected "
+				+ "and clear of every proxy at the end, %s" % note)
+
+
 func test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once() -> void:
 	for rate: int in Fixture.RATES:
 		for major: bool in [true, false]:
@@ -585,7 +651,9 @@ func test_two_racers_at_one_place_do_not_change_each_other() -> void:
 		var pair: Fixture = Fixture.new(rate)
 		var note: String = pair.label()
 		var course: Array[CollisionProxy] = pair_course(pair)
-		var anchors: Array[RecoveryAnchor] = [RecoveryAnchor.create(0, 30.0, 1)]
+		# The anchor of the gap lies in the lane of the gap, behind the blocker of the crash.
+		var anchors: Array[RecoveryAnchor] = [RecoveryAnchor.create(0, 30.0,
+				pair.params.middle_lane() - 1)]
 		pair.set_proxies(course)
 		pair.anchors = anchors
 		# The second racer of the pair: its own state and report, everything else shared.
@@ -704,18 +772,105 @@ func returning_blocker(fx: Fixture, travel_seconds: float, length: float, latera
 	return {"proxy": proxy, "hit_tick": floori(wanted)}
 
 
-## A course for two racers: a low barricade, a major blocker, a gap and a blocker on a
-## schedule, all in the lane of the racers.
+## The head-on cases of one tick rate: every combination of the lane of the racer and the other
+## lanes that hold a blocker of their own (the middle lane with none, with the lane on its
+## left, with the lanes on both sides and with every other lane; the two outer lanes with
+## none), the speed (base speed, speed cap), the time of the approach and the share of a tick
+## at which the racer reaches the blocker.
+func head_on_cases(fx: Fixture) -> Array[Dictionary]:
+	var cases: Array[Dictionary] = []
+	var count: int = fx.params.lane_count
+	var middle: int = fx.params.middle_lane()
+	var every_other: PackedInt32Array = PackedInt32Array()
+	for other: int in count:
+		if other != middle:
+			every_other.append(other)
+	var settings: Array[Dictionary] = [
+		{"lane": middle, "taken": PackedInt32Array()},
+		{"lane": middle, "taken": PackedInt32Array([middle - 1])},
+		{"lane": middle, "taken": PackedInt32Array([middle - 1, middle + 1])},
+		{"lane": middle, "taken": every_other},
+		{"lane": 0, "taken": PackedInt32Array()},
+		{"lane": count - 1, "taken": PackedInt32Array()},
+	]
+	for setting: Dictionary in settings:
+		for speed: float in [fx.config.base_speed_mps, fx.config.speed_cap_mps]:
+			for seconds: float in HEAD_ON_APPROACH_SECONDS:
+				for share: float in HEAD_ON_SHARES:
+					cases.append({"lane": setting["lane"], "taken": setting["taken"],
+							"speed": speed, "arrival": float(fx.ticks(seconds)) + share})
+	return cases
+
+
+## Runs one head-on case on a new fixture: a full blocker that is a major impact in the lane of
+## the racer, and a full blocker of its own at the same place in each lane of `taken`. The
+## racer holds the speed of the case and reaches the blocker `arrival` ticks after the start.
+## The run ends `HEAD_ON_AFTER_SECONDS` after the recovery. Returns whether the crash came in
+## the tick of the formula, how far the front of the racer then rested from the face of the
+## blocker, where the racer stood when the recovery ended, and how the run went on.
+func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
+	var lane: int = case["lane"]
+	var speed: float = case["speed"]
+	var arrival: float = case["arrival"]
+	var taken: PackedInt32Array = case["taken"]
+	var half_length: float = 0.5 * fx.config.racer_length_m
+	var face: float = half_length + speed * fx.simulation.tick_seconds() * arrival
+	var shape: CollisionProxy = Kit.shape(Kit.FULL_BLOCKER)
+	var crash: CollisionProxy = shape.placed(FIRST_ID, face - shape.s_min, fx.lane_center(lane))
+	crash.tags.append(TAG_MAJOR)
+	var proxies: Array[CollisionProxy] = [crash]
+	for other: int in taken:
+		if fx.params.is_lane(other):
+			proxies.append(shape.placed(FIRST_ID + 1 + other, face - shape.s_min,
+					fx.lane_center(other)))
+	fx.place(lane, false)
+	fx.hold_speed(speed)
+	fx.set_proxies(proxies)
+	var result: Dictionary = {"crashed": false, "ended": false}
+	fx.run_to(floori(arrival))
+	fx.step()
+	if not fx.happened(MovementIntegrator.HIT_MAJOR) or fx.report.proxy_id != FIRST_ID:
+		return result
+	result["crashed"] = true
+	result["front_error"] = fx.state.s + half_length - face
+	fx.run(fx.ticks(PACK_SECONDS[MAJOR]) - 1)
+	fx.step()
+	result["ended"] = fx.happened(RECOVERY_ENDED)
+	result["lane"] = fx.state.lane_from
+	result["centred"] = (not fx.state.is_changing_lane()
+			and fx.state.lateral == fx.lane_center(fx.state.lane_from))
+	result["overlaps"] = overlapped(fx, proxies)
+	result["harms_after"] = fx.run(fx.ticks(HEAD_ON_AFTER_SECONDS)) & HARM
+	result["clear"] = (not fx.state.is_protected() and overlapped(fx, proxies) == 0
+			and fx.state.s - half_length > crash.s_max)
+	return result
+
+
+## The lane in which a racer of `lane` must stand up after a crash when its own lane and the
+## lanes of `taken` are not free: the nearest other lane, the left one of two at the same
+## distance; its own lane if there is none. This suite's own reading of TD-031 item 4.
+func expected_lane(lane_count: int, lane: int, taken: PackedInt32Array) -> int:
+	for distance: int in range(1, lane_count):
+		for candidate: int in [lane - distance, lane + distance]:
+			if candidate >= 0 and candidate < lane_count and not taken.has(candidate):
+				return candidate
+	return lane
+
+
+## A course for two racers: a low barricade and a major blocker in the lane of the racers, and
+## a gap and a blocker on a schedule in the lane on its left, in which the racers stand up
+## after their crash.
 func pair_course(fx: Fixture) -> Array[CollisionProxy]:
 	var lateral: float = lane_lateral(fx)
+	var beside: float = fx.lane_center(fx.params.middle_lane() - 1)
 	var start: float = front_place(fx, float(fx.ticks(APPROACH_SECONDS)) + 0.5)
 	var crash: CollisionProxy = Kit.shape(Kit.FULL_BLOCKER)
 	crash.tags.append(TAG_MAJOR)
 	return [
 		Kit.shape(Kit.LOW_BARRICADE).placed(FIRST_ID, start + 0.2, lateral),
 		crash.placed(FIRST_ID + 1, start + 25.0, lateral),
-		Kit.shape(Kit.GAP).placed(FIRST_ID + 2, start + 50.0, lateral),
-		Kit.shape(Kit.SCHEDULED_BLOCKER).placed(FIRST_ID + 3, start + 90.0, lateral),
+		Kit.shape(Kit.GAP).placed(FIRST_ID + 2, start + 50.0, beside),
+		Kit.shape(Kit.SCHEDULED_BLOCKER).placed(FIRST_ID + 3, start + 90.0, beside),
 	]
 
 

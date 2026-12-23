@@ -1114,7 +1114,10 @@ The course, its checkpoints, the finish and the race events are task `01-race-si
      hit is a crash: the racer is put at the place of the contact, on the ground and at rest, in the lane
      nearest to it, and waits (`Mode.RECOVERING`). When the wait ends it stands up in the lane nearest to its
      own in which a standing racer overlaps no proxy at that moment (of two at the same distance the left
-     one; its own lane if none is free): the safe placement of MASTER 9.
+     one; its own lane if none is free): the safe placement of MASTER 9. For this choice a solid proxy
+     that the volume only touches along the route counts as well (`PLACEMENT_TOLERANCE`, 10⁻⁹ m, a
+     numerical tolerance and not a tunable): a racer that crashed head-on rests with its front on the face
+     of the proxy, so it stands up beside a proxy that still stands there and not in front of it.
   5. **The sliding volume; no hold rule.** A slide pressed in tick p makes the volume low for exactly the
      ticks p to p + S - 1 (S = `seconds_to_ticks(slide_seconds)`). In tick p + S the racer stands for the
      whole tick, so a slide that ends under an overhead proxy is hit at share 0 of that tick. A second slide

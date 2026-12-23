@@ -35,6 +35,11 @@ const PROTECTION_ENDED: int = 1 << 11
 ## has landed. The samples of a jump carry rounding errors of about 1e-15 m, and without the
 ## tolerance such an error could move a landing by one tick.
 const LANDING_TOLERANCE: float = 0.000000001
+## A numerical tolerance in metres, not a tunable: for the safe placement after a crash, a
+## proxy that is nearer than this to the racer volume along the route touches it. A racer that
+## crashed head-on rests with its front on the face of the proxy, give or take a rounding
+## error of about 1e-15 m, and that error must not decide whether the lane counts as free.
+const PLACEMENT_TOLERANCE: float = 0.000000001
 
 var _params: MovementParams = null
 var _no_anchors: Array[RecoveryAnchor] = []
@@ -467,13 +472,15 @@ func _end_recovery(state: MotionState, hazards: HazardField, tick: int) -> int:
 
 
 ## Safe placement after a crash: the lane nearest to the racer's own in whose centre a standing
-## racer overlaps no proxy at the end of this tick; of two lanes at the same distance, the left
-## one. If no lane is free the racer keeps its own, and the protection lasts until it is clear.
+## racer neither overlaps a proxy at the end of this tick nor touches one along the route; of
+## two lanes at the same distance, the left one. So a racer that crashed head-on into a proxy
+## that still stands there stands up beside it and not in front of it. If no lane is free the
+## racer keeps its own, and the protection lasts until it is clear.
 func _free_lane(state: MotionState, hazards: HazardField, tick: int) -> int:
 	var own: int = state.lane_to
 	if hazards == null:
 		return own
-	var half_length: float = 0.5 * _params.racer_length
+	var half_length: float = 0.5 * _params.racer_length + PLACEMENT_TOLERANCE
 	var half_width: float = 0.5 * _params.racer_width
 	for distance: int in _params.lane_count:
 		for side: int in [-1, 1]:

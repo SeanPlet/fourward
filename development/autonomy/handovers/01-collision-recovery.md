@@ -6,7 +6,87 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## STATE AT THE END OF SESSION 4 (status partial at the supervisor's 78 % message; READ THIS FIRST)
+## SESSION 5 CHECKPOINT AT 65 % CONTEXT (supervisor message; READ THIS FIRST, it supersedes all below)
+
+**State of the files (all on disk):**
+- `scripts/movement/movement_integrator.gd`: new public constant `PLACEMENT_TOLERANCE` (1e-9 m) used in
+  `_free_lane` only (half length of the racer plus the tolerance). Nothing else of the scripts changed.
+- `scripts/movement/hazard_field.gd`: **must be exactly as session 4 left it.** A temporary mutation "M1"
+  (five lines after `shift1 = ...` in `sweep_entry`, marked `# MUTATION M1 (temporary)`) was applied for a
+  "suite bites" run and **removed again in the same step as this checkpoint**. First action of any
+  continuation: Grep `MUTATION` under `scripts/` and `resources/`: there must be no match.
+- `tests/movement/test_recovery.gd`: new test `test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker`
+  with the helpers `head_on_cases`, `head_on_crash`, `expected_lane` and three constants `HEAD_ON_*`;
+  `pair_course` puts its gap and its scheduled blocker in the lane left of the crash lane, and the anchor of
+  `test_two_racers_...` is `middle_lane() - 1`. Last run: `tools/dev/run_tests --
+  --filter=tests/movement/test_recovery` **exit 0, 14 tests, `run_msec=6217`**.
+- Documents changed for the fix and **not yet verified by a run**: `docs/ARCHITECTURE.md` (4.12 block of
+  `MovementIntegrator`: the constant; 4.14: table cell "Safe placement" and a new bullet "Safe placement"),
+  `docs/TECHNICAL_PLAN.md` TD-031 item 4 (three added lines).
+- `COMMANDS.md`: sections 5.1 (start: exit 0, 46 suites, 416 tests, `run_msec=25042`) and 5.2 (the finding,
+  the failing run on the old code, the run after the fix, the passing run) are written.
+
+**Result of the mutation M1, to be written into COMMANDS.md as section 5.3** (real outputs of this session;
+M1 = `sweep_entry` tests only the end of the tick: racer and proxy rest at their end positions):
+`tools/dev/run_tests -- --filter=tests/movement` exit 1 with failures in `test_hazard_field.gd` (4 of 12
+tests: e.g. "head-on: expected <0.5> (float) but got <0.0>", "the racer passes the whole box in one tick:
+expected 0.29166666666667 ... but got -1.0"), `test_hazard_run.gd` (both pinned tests: 60/s final
+`260c38963adc001e` trace `41f5c1e5ff31ea4e`, 120/s final `323e7a662abe06b1` trace `0d3b5502482cc94c` instead
+of the pins), `test_lane_change_hits.gd` and `test_sweep_cases.gd` (share 0.0 instead of 0.5, contact place
+12.0 instead of 12.1 m, and for the full blocker no hit at all: "expected <60> (int) but got <-1>"); the
+output was cut after 20,000 characters, so the last lines of that run are not known. Then
+`tools/dev/run_tests -- --filter=tests/movement/test_no_tunnelling` exit 1, `tests=5 failed=3`,
+`run_msec=7271`: at 60/s `"hits": 2695, "misses": 6945, "missed": 360, "false_hits": 0, "wrong_moment":
+1860, "swept_only": 0`; at 120/s `"hits": 3094, "misses": 6775, "missed": 131, "false_hits": 0,
+"wrong_moment": 2080, "swept_only": 0`; formula test: "cases without a hit in the tick of the formula, at 60
+ticks per second: expected <0> (int) but got <122>", "hits at another moment or place than the formula
+gives": 478 at 60/s and 600 at 120/s.
+
+**EXACT NEXT ACTION, in this order:**
+1. Grep `MUTATION` in `scripts/`: no match. `tools/dev/run_tests -- --filter=tests/movement`: must be exit 0
+   with 18 suites and 163 tests (this also proves that M1 is gone: `test_hazard_run.gd` passes its pins).
+2. COMMANDS.md: append "### 5.3 The suites bite" with the M1 result above and the passing run of item 1.
+   Optional further mutations (each: one Edit, `tools/dev/run_tests -- --filter=tests/movement/<suite>`, the
+   revert, a note in 5.3), only if context allows; none is required by an acceptance criterion:
+   M2 `var low_volume: bool = state.low_profile or (events & SLIDE_ENDED) != 0` (expect
+   `test_slide_volume` to fail); M3 `_params.protection_ticks - 1` in `_end_recovery` (expect
+   `test_recovery`); M4 `MotionState.NO_PROXY` instead of `state.spent_proxy_id` in the two queries (expect
+   `test_recovery`); M6 drop `or anchor.s > state.ground_lost_s` in `_fall` (expect `test_recovery`).
+3. `docs/DEVELOPMENT_STATUS.md`: the row of `01-collision-recovery` as the last row of the table under
+   "## Phase 01 task log" (anchor: the end of the row of `01-sim-core-movement`, `The task has not been
+   reviewed independently yet |`, directly before the blank line and `## Where to look`), and in the counts
+   paragraph above the table "46 suites and 416 tests" becomes **417 tests** (one test was added in session
+   5). Content of the row: see step 2 of the session 4 list below, plus the finding of COMMANDS.md 5.2.
+4. `docs/TESTING_GUIDE.md` section 9 (lines 319 to 380 were read in session 5): table 9.1 row
+   `tests/movement` becomes "18, 163" (collision suites, helper `hazard_kit.gd`), row `tests/data` "3, 22";
+   table 9.3 gets a row for `PINNED` of `tests/movement/test_hazard_run.gd`; one sentence on
+   `PINNED_FREE_MOVEMENT`; rule 6 of 9.2 may name the bite runs of this task (COMMANDS.md 5.2 and 5.3).
+5. `tools/dev/import`, `tools/dev/run_tests`: exit 0, expected 46 suites and 417 tests, under 60 s; both
+   outputs verbatim into COMMANDS.md as section 5.4; update this handover; return status complete.
+
+## SESSION 5 PROGRESS (older than the checkpoint above)
+
+- **Step 1 of the session 4 list DONE:** `tools/dev/import` exit 0; `tools/dev/run_tests` **exit 0, 46
+  suites, 416 tests, 0 failed, `run_msec=25042`** (verbatim in COMMANDS.md 5.1). The architecture lists, the
+  ARCH blocks and the TD-031 citations all pass: nothing had to be fixed.
+- **Review finding (session 5), being fixed now:** after a head-on crash (major hit) into a blocker that
+  stays, the racer stood up in its own lane, in front of the blocker, and ran through it under protection:
+  its front rests on the face, which the open-range test does not count as an overlap. New test
+  `test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker` in `tests/movement/test_recovery.gd`
+  (180 cases per rate) failed on the old code: 150 of 180 cases in front of the blocker (COMMANDS.md 5.2).
+  Fix in `scripts/movement/movement_integrator.gd`: new public constant `PLACEMENT_TOLERANCE` (1e-9 m),
+  added to the half length of the racer in `_free_lane` only, so a lane whose proxy the racer touches along
+  the route is not free. **Follow-ups of this fix, in this order:** (1) `tools/dev/run_tests --
+  --filter=tests/movement` (the pins of `test_hazard_run.gd` may change: re-pin by the four steps of
+  TESTING_GUIDE 9.3 and record old and new values); (2) ARCH 4.12 block of `MovementIntegrator` (add the
+  constant, same text as the script), ARCH 4.14 table cell "Safe placement", TD-031 item 4, TD-032 item 4 if
+  pins are quoted there; (3) the "suite bites" runs (TESTING_GUIDE 9.2 rule 6: none is recorded yet for the
+  new suites) into COMMANDS.md.
+- **Open after that, in this order:** step 2 (`docs/DEVELOPMENT_STATUS.md` task log row), step 3
+  (`docs/TESTING_GUIDE.md` section 9), then step 4 (final import and run, outputs into COMMANDS.md 5.x,
+  status complete).
+
+## STATE AT THE END OF SESSION 4 (status partial at the supervisor's 78 % message)
 
 _This block supersedes everything below it. Trust the files on disk. Do not re-read the big documents in
 full: `docs/DEVELOPMENT_STATUS.md` has rows of several thousand words (use Grep and anchors)._

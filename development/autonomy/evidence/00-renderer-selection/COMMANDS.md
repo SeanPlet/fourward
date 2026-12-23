@@ -621,4 +621,97 @@ BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=2 out=
 Exit status 0. These eight files are not in `bench/` and not in `bench/INDEX.md`, so that the index of the
 protocol's 48 runs holds the protocol's runs only.
 
+## 9. Capability probe
+
+`capability_probe.gd` (in this folder) builds one small scene per capability, draws it, reads the root
+viewport back and judges pixels or engine counters; every test has a control, and engine warnings and errors
+are collected per result. It writes `probe/<candidate>.json` and the contact sheet `probe/<candidate>.png`
+(tiles of 320x180, six per row, in the order of the `tile=` numbers). It is run rendered, once per candidate,
+in a 1280x720 window, and refuses a run whose rendering method or driver is not the named candidate. It
+measures no speed. It cannot bake a lightmap: the test `lightmap_display` shows data made by hand.
+
+### 9.1 First run on Forward+ on D3D12 (session 3), before two changes of the judging code
+
+```
+$ tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_d3d12
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAPABILITY_PROBE_BEGIN name=forward_plus_d3d12 method=forward_plus driver=d3d12 display=Windows window=1280x720
+CAP calibration/four_markers verdict=works markers_found=4 markers=4 centre_lum=0.000 beside_marker_lum=0.000 image=1280x720 window=1280x720 visible_rect=1920x1080 marker0_pixel=331,205 marker0_unproject_position=496.8,308.4 messages=0 tile=0
+CAP anti_aliasing/control_off verdict=works blended_pixels=0 grey_levels=0 read_back_msaa_ssaa_taa=0/0/false messages=0 tile=1
+CAP anti_aliasing/msaa_2x verdict=works blended_pixels=744 grey_levels=1 read_back_msaa_ssaa_taa=1/0/false messages=0 tile=2
+CAP anti_aliasing/msaa_4x verdict=works blended_pixels=1224 grey_levels=3 read_back_msaa_ssaa_taa=2/0/false messages=0 tile=3
+CAP anti_aliasing/msaa_8x verdict=works blended_pixels=1369 grey_levels=7 read_back_msaa_ssaa_taa=3/0/false messages=0 tile=4
+CAP anti_aliasing/fxaa verdict=works blended_pixels=1926 grey_levels=9 read_back_msaa_ssaa_taa=0/1/false messages=0 tile=5
+CAP anti_aliasing/smaa verdict=works blended_pixels=1152 grey_levels=7 read_back_msaa_ssaa_taa=0/2/false messages=0 tile=6
+CAP anti_aliasing/taa verdict=works blended_pixels=1273 grey_levels=12 read_back_msaa_ssaa_taa=0/0/true messages=0 tile=7
+CAP directional_shadow/control_shadow_off verdict=works open_ground_lum=1.000 ground_under_plate_lum=1.000 messages=0 tile=8
+CAP directional_shadow/orthogonal verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=9
+CAP directional_shadow/two_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=10
+CAP directional_shadow/four_splits verdict=works open_ground_lum=1.000 ground_under_plate_lum=0.000 messages=0 tile=11
+CAP glow/control_glow_off verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=12
+CAP glow/default_settings verdict=works halo_lum_beside_energy_4=0.468 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/1.00 messages=0 tile=13
+CAP glow/intensity_1.0 verdict=works halo_lum_beside_energy_4=0.810 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=1.00/1.00 messages=0 tile=14
+CAP glow/hdr_threshold_3.0 verdict=works halo_lum_beside_energy_4=0.265 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/3.00 messages=0 tile=15
+CAP glow/hdr_threshold_6.0 verdict=works halo_lum_beside_energy_4=0.000 halo_lum_beside_energy_0.5=0.000 emitter_4_lum=1.000 emitter_0.5_lum=0.737 top_centre_lum=0.000 read_back_intensity_threshold=0.30/6.00 messages=0 tile=16
+CAP multimesh/100_instances_with_colours verdict=works instances_with_their_colour=100 instances=100 dark_gaps_between_instances=90 gaps=90 draw_calls_in_frame=1 objects_in_frame=1 messages=0 tile=17
+CAP visibility_range/control_no_range verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1111 expected=1111 messages=0 tile=18
+CAP visibility_range/begin_and_end verdict=works visible_near_end15_near_begin15_far_end15_far_begin15=1001 expected=1001 messages=0 tile=19
+CAP visibility_range/fade_self verdict=works box_lum_by_camera_distance=5m:1.00,7m:0.95,9m:0.75,10m:0.57,11m:0.31,13m:0.00 distances_with_a_partly_transparent_box=3 messages=0 tile=20
+CAP visibility_range/visibility_parent verdict=works parent_child_visible_at_10m=01 parent_child_visible_at_20m=10 expected=01 then 10 messages=0 tile=21
+CAP mesh_lod/lod_of_2_triangles_for_2048 verdict=works primitives_with_lod_near=2048 primitives_with_lod_far=2 primitives_without_lod_near=2048 primitives_without_lod_far=2048 plane_visible_in_all_four=true messages=0 tile=22
+CAP occlusion_culling/60_boxes_behind_a_box_occluder verdict=works objects_in_frame_without=61 objects_in_frame_with=1 read_back_use_occlusion_culling=true messages=0 tile=23
+CAP lightmap_display/control_without_lightmap verdict=works left_rgb=0.00,0.00,0.00 right_rgb=0.00,0.00,0.00 messages=0 tile=24
+CAP lightmap_display/hand_made_lightmap_data verdict=works left_rgb=1.00,0.00,0.00 right_rgb=0.00,1.00,0.00 texture_create_error=0 messages=0 tile=25
+CAP custom_shader/banded_light_function verdict=works levels_on_banded_sphere=4 levels_on_standard_sphere=12 banded_bright_side_lum=1.000 banded_dark_side_lum=0.000 messages=0 tile=26
+CAP emissive_sign/emission_texture_without_light verdict=works left_rgb=1.00,0.00,1.00 right_rgb=0.00,1.00,1.00 unlit_neighbour_lum=0.000 messages=0 tile=27
+CAP particles/gpu_particles_3d verdict=works bright_pixels_in_emitter_box=7113 bright_pixels_between_emitters=0 messages=0 tile=28
+CAP particles/cpu_particles_3d verdict=works bright_pixels_in_emitter_box=7074 bright_pixels_between_emitters=0 messages=0 tile=29
+CAP resolution_scaling/control_scale_1.0 verdict=works blended_pixels=0 messages=0 tile=30
+CAP resolution_scaling/bilinear_0.5 verdict=works pixels_changed_against_scale_1.0=3168 pixels_different_from_bilinear_0.5=-1 blended_pixels=3616 image=1280x720 read_back_mode_scale=0/0.50 messages=0 tile=31
+CAP resolution_scaling/bilinear_2.0 verdict=works pixels_changed_against_scale_1.0=972 pixels_different_from_bilinear_0.5=-1 blended_pixels=972 image=1280x720 read_back_mode_scale=0/2.00 messages=0 tile=32
+CAP resolution_scaling/fsr1_0.5 verdict=works pixels_changed_against_scale_1.0=2936 pixels_different_from_bilinear_0.5=2372 blended_pixels=2932 image=1280x720 read_back_mode_scale=1/0.50 messages=0 tile=33
+CAP resolution_scaling/fsr2_0.5 verdict=works pixels_changed_against_scale_1.0=2670 pixels_different_from_bilinear_0.5=2643 blended_pixels=3057 image=1280x720 read_back_mode_scale=2/0.50 messages=0 tile=34
+CAP resolution_scaling/nearest_0.5 verdict=works pixels_changed_against_scale_1.0=740 pixels_different_from_bilinear_0.5=3168 blended_pixels=0 image=1280x720 read_back_mode_scale=5/0.50 messages=0 tile=35
+CAP ssao_informational/control_ssao_off verdict=works floor_at_box_lum=0.796 open_floor_lum=0.796 messages=0 tile=36
+CAP ssao_informational/ssao_on verdict=no_effect floor_at_box_lum=0.780 open_floor_lum=0.796 messages=0 tile=37
+CAP depth_fog_informational/control_fog_off verdict=works emitter_rgb=1.00,1.00,1.00 messages=0 tile=38
+CAP depth_fog_informational/fog_on verdict=works emitter_rgb=1.00,0.51,0.51 messages=0 tile=39
+CAP_BAKE verdict=unverified lightmap_gi_has_method_bake=false lightmap_gi_methods_with_bake_in_the_name=set_bake_quality,get_bake_quality lightmapper_rd_class_exists=true lightmapper_rd_can_instantiate=true lightmapper_rd_has_method_bake=false editor_hint=false
+CAPABILITY_PROBE_END name=forward_plus_d3d12 records=40 works=39 no_effect=1 inconclusive=0 records_with_engine_messages=0 tiles=40 calibrated=true sheet=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_d3d12.png json=res://development/autonomy/evidence/00-renderer-selection/probe/forward_plus_d3d12.json
+```
+
+Exit status 0. No `ERROR`, `WARNING` or `SCRIPT ERROR` line. The contact sheet of this run was opened. Seen,
+tile by tile: 0 four white markers; 1 to 7 the slanted white edge at 1:1, stepped in 1 and smoother in 2 to 7;
+8 lit ground with the plate and no shadow, 9 to 11 the same with a black shadow under the plate; 12 two
+emitters without a halo, 13 a soft halo round the bright one only, 14 a larger halo, 15 a smaller one, 16
+none; 17 the grid of 100 coloured squares; 18 four white boxes, 19 two of them; 20 a grey (half transparent)
+box; 21 the green parent alone; 22 the white plane; 23 the grey wall with nothing behind it showing; 24 black,
+25 the quad red on the left and green on the right; 26 a sphere in four flat bands beside a smoothly shaded
+one; 27 the sign magenta and cyan, the box beside it invisible; 28 and 29 two clouds of white particles; 30
+to 35 the edge again (31 soft steps, 33 and 34 sharper, 35 coarse steps without grey); 36 a flat grey floor
+on which the box cannot be told from the floor, 37 the same with a faint dark smudge on the floor in front of
+the box; 38 a white square on black, 39 a pink square on red.
+
+Reading of two results, and the two changes made to the script after this run (both change how a picture is
+judged, neither changes a scene):
+
+1. `custom_shader`: the count `levels_on_standard_sphere=12` merged neighbouring values, so a smooth gradient
+   counted as few levels, and it passed its limit of 12 by chance. The count is now the number of distinct
+   8-bit values on the row, without merging (`distinct_values_on_..._sphere`); limits: at least 30 on the
+   standard sphere, 2 to 8 on the banded one.
+2. `ssao_informational`: `ssao_on` read 0.780 against 0.796 at one point 12 cm in front of the box, below the
+   first limit of 0.03, while tile 37 shows the darkening. The verdict `no_effect` of this run is therefore a
+   limit set too high, not a missing effect. The test now takes the darkest pixel of the floor strip up to
+   0.5 m in front of the box (`darkest_floor_at_box_lum`) and asks for a darkening of more than 0.01 against
+   the control, whose two values must agree within 0.005.
+
+Also read from the first line: `Camera3D.unproject_position` gave 496.8,308.4 for the marker that lies at
+pixel 331,205 of the 1280x720 picture. It answers in the units of the stretched canvas (visible rectangle
+1920x1080), not in pixels of the picture: 496.8 x 1280 / 1920 = 331.2. The probe does not use it.
+
+The files `probe/forward_plus_d3d12.json` and `probe/forward_plus_d3d12.png` of this run are replaced by the
+next run of the same candidate; the complete output of this run is the block above.
+
 LOG-CONTINUES-HERE

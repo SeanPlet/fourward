@@ -1,0 +1,496 @@
+DOCUMENT README.md lines=12 characters=555
+DOCUMENT docs/ARCHITECTURE.md lines=669 characters=50025
+DOCUMENT docs/ART_ASSET_PLAN.md lines=496 characters=60689
+DOCUMENT docs/ASSET_LICENSES.md lines=375 characters=26667
+DOCUMENT docs/BENCHMARKING.md lines=789 characters=65470
+DOCUMENT docs/DEVELOPMENT_ROADMAP.md lines=166 characters=19782
+DOCUMENT docs/DEVELOPMENT_STATUS.md lines=90 characters=44740
+DOCUMENT docs/KNOWN_ISSUES.md lines=80 characters=19012
+DOCUMENT docs/PERFORMANCE_BUDGETS.md lines=259 characters=19610
+DOCUMENT docs/PERFORMANCE_REPORT.md lines=665 characters=65303
+DOCUMENT docs/RENDERER_DECISION.md lines=642 characters=54095
+DOCUMENT docs/REPOSITORY_AUDIT.md lines=351 characters=32745
+DOCUMENT docs/TECHNICAL_PLAN.md lines=949 characters=101612
+DOCUMENT docs/TESTING_GUIDE.md lines=307 characters=23501
+DOCUMENT docs/VISUAL_REFERENCE_MAP.md lines=623 characters=63883
+DOCUMENT docs/plans/PHASE_00.md lines=503 characters=40150
+DOCUMENTS count=16
+FACT ENGINE_VERSION distinct=4
+  [4.8-stable (official)] x3 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  [4.8-stable (steam)] x5 in ASSET_LICENSES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN
+  [4.8.stable] x6 in ART_ASSET_PLAN, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  [4.8.stable.steam.6b1d9928d] x8 in ASSET_LICENSES, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, PHASE_00
+FACT GODOT_NAMED distinct=1
+  [Godot 4.8] x6 in README, ART_ASSET_PLAN, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, PHASE_00
+FACT CPU distinct=3
+  [Ryzen 5 3600] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [i5-10400] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [i7-8700K] x7 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+FACT GPU distinct=5
+  [GTX 1060] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [GTX 1650] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [RTX 3060] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [RTX 3080 Ti] x14 in DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [RX 6600] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+FACT RAM distinct=5
+  [16 GB] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [32 GB] x2 in TECHNICAL_PLAN, PHASE_00
+  [34,289,475,584] x7 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [6 GB] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+  [8 GB] x2 in PERFORMANCE_BUDGETS, TECHNICAL_PLAN
+FACT OS distinct=2
+  [10.0.19045] x6 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, PHASE_00
+  [build 19045] x2 in REPOSITORY_AUDIT, TECHNICAL_PLAN
+FACT GPU_DRIVER distinct=2
+  [32.0.16.2147] x7 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, PHASE_00
+  [621.47] x3 in RENDERER_DECISION, PHASE_00
+FACT DISPLAY distinct=3
+  [165 Hz] x1 in TECHNICAL_PLAN
+  [165.08 Hz] x6 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, PHASE_00
+  [2560x1440] x7 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, TECHNICAL_PLAN, VISUAL_REFERENCE_MAP
+FACT CORES distinct=1
+  [12 logical cores] x8 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+FACT FRAME_TARGETS distinct=9
+  [120 FPS] x12 in KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [16.667 ms] x1 in BENCHMARKING
+  [16.67 ms] x4 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
+  [4.165 ms] x17 in DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN
+  [60 FPS] x9 in BENCHMARKING, DEVELOPMENT_ROADMAP, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN, PHASE_00
+  [8.33 ms] x16 in BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN, PHASE_00
+  [8.333 ms] x2 in BENCHMARKING
+  [at least 50 FPS] x3 in PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, PHASE_00
+  [at least 90 FPS] x3 in BENCHMARKING, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+FACT RENDERER_NAMES distinct=4
+  [Compatibility on OpenGL] x28 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [Forward+ on D3D12] x39 in BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [Forward+ on Vulkan] x29 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+  [Mobile on D3D12] x35 in BENCHMARKING, DEVELOPMENT_STATUS, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, PHASE_00
+FACT TEST_TOTALS distinct=8
+  [13 suites and 138 tests] x1 in DEVELOPMENT_STATUS
+  [14 suites and 142 tests] x1 in DEVELOPMENT_STATUS
+  [5 suites and 68 tests] x1 in DEVELOPMENT_STATUS
+  [suites=1 tests=11 failed=0] x1 in TESTING_GUIDE
+  [suites=13 tests=138 failed=0] x2 in DEVELOPMENT_STATUS
+  [suites=14 tests=142 failed=0] x1 in DEVELOPMENT_STATUS
+  [suites=8 tests=70 failed=0] x3 in DEVELOPMENT_STATUS, TESTING_GUIDE
+  [suites=9 tests=74 failed=3] x1 in DEVELOPMENT_STATUS
+RENDERER project.godot d3d12=true forward_plus_feature=true method_override=false
+  SWITCH_WORDING RENDERER_DECISION:484 ...would have selected Mobile on D3D12. What stops the switch is the capability condition, which TD-017 fixed...
+  SWITCH_WORDING RENDERER_DECISION:548 ...**The repeat is mandatory, and it covers all four configurations:** Forward+ on D3D12 (selected), Mobile on...
+  SWITCH_WORDING TECHNICAL_PLAN:806 ...- **Alternatives.** Selecting Mobile on D3D12 on the measured conditions alone: rejected, the capability...
+RENDERER switch_wording_hits=3 (each is listed in the output file)
+BUDGET_FILE budget_09_reference_targets.json provisional=true limits=2
+  frame_time_ms.mean_fps min 120 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  frame_time_ms.one_percent_low_fps min 90 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, VISUAL_REFERENCE_MAP, PHASE_00
+BUDGET_FILE budget_phase00_greybox_scene.json provisional=true limits=17
+  frame_time_ms.p99 max 4.165 quoted_in_budgets_document=true also=DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, TECHNICAL_PLAN
+  render_counts.draw_calls.mean max 397 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, VISUAL_REFERENCE_MAP
+  render_counts.draw_calls.max max 414 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  render_counts.primitives.mean max 209811 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  render_counts.primitives.max max 236420 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  render_counts.objects.mean max 1887 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  composition.distinct_materials max 38 quoted_in_budgets_document=true also=ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_STATUS, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP
+  composition.mesh_surfaces max 3020 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  memory.texture_bytes.max max 330371072 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  memory.video_bytes.max max 377622528 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  composition.lights max 1 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  composition.shadow_casting_lights max 1 quoted_in_budgets_document=true also=README, ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  composition.particle_emitters max 9 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+  composition.particle_count max 352 quoted_in_budgets_document=true also=ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, REPOSITORY_AUDIT
+  nodes.count.max max 3241 quoted_in_budgets_document=true also=PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION
+  colliders.collision_shapes max 159 quoted_in_budgets_document=true also=ASSET_LICENSES, BENCHMARKING, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT
+  colliders.physics_bodies max 13 quoted_in_budgets_document=true also=ARCHITECTURE, ART_ASSET_PLAN, ASSET_LICENSES, BENCHMARKING, DEVELOPMENT_ROADMAP, DEVELOPMENT_STATUS, KNOWN_ISSUES, PERFORMANCE_BUDGETS, PERFORMANCE_REPORT, RENDERER_DECISION, REPOSITORY_AUDIT, TECHNICAL_PLAN, TESTING_GUIDE, VISUAL_REFERENCE_MAP, PHASE_00
+PATHS README checked=5 existing=5 not_present_planned_or_ignored=0 patterns_skipped=0
+  PATH_NOT_PRESENT planned_or_ignored_area assets in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area addons in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area asset_sources in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/core in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/movement in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/flow in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/race in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/upgrades in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/track_generation in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/ai in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/networking in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/ui in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/audio in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/app in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/input in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/racers in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/camera in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/environment in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/broadcast in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/debug in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/capture in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/app in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/race in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/characters in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/track_segments in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/obstacles in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/pickups in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/maps in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/menus in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/lobby in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/results in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/ui in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/broadcast in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/debug in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/capture in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/movement in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/match_settings in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/characters in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/upgrades in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/obstacles in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/maps in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/ui in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area resources/broadcast in ARCHITECTURE
+  PATH_NOT_PRESENT planned_or_ignored_area assets/characters in ARCHITECTURE
+PATHS ARCHITECTURE checked=83 existing=39 not_present_planned_or_ignored=44 patterns_skipped=5
+PATHS ART_ASSET_PLAN checked=18 existing=18 not_present_planned_or_ignored=0 patterns_skipped=0
+  PATH_NOT_PRESENT planned_or_ignored_area addons in ASSET_LICENSES
+  PATH_NOT_PRESENT planned_or_ignored_area assets in ASSET_LICENSES
+PATHS ASSET_LICENSES checked=27 existing=25 not_present_planned_or_ignored=2 patterns_skipped=3
+PATHS BENCHMARKING checked=47 existing=47 not_present_planned_or_ignored=0 patterns_skipped=18
+PATHS DEVELOPMENT_ROADMAP checked=31 existing=23 not_present_planned_or_ignored=0 patterns_skipped=0
+PATHS DEVELOPMENT_STATUS checked=63 existing=63 not_present_planned_or_ignored=0 patterns_skipped=53
+PATHS KNOWN_ISSUES checked=25 existing=25 not_present_planned_or_ignored=0 patterns_skipped=5
+PATHS PERFORMANCE_BUDGETS checked=10 existing=10 not_present_planned_or_ignored=0 patterns_skipped=1
+PATHS PERFORMANCE_REPORT checked=27 existing=27 not_present_planned_or_ignored=0 patterns_skipped=7
+PATHS RENDERER_DECISION checked=15 existing=15 not_present_planned_or_ignored=0 patterns_skipped=4
+  PATH_NOT_PRESENT planned_or_ignored_area addons in REPOSITORY_AUDIT
+  PATH_NOT_PRESENT planned_or_ignored_area assets in REPOSITORY_AUDIT
+PATHS REPOSITORY_AUDIT checked=44 existing=42 not_present_planned_or_ignored=2 patterns_skipped=6
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/debug in TECHNICAL_PLAN
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/debug in TECHNICAL_PLAN
+  PATH_NOT_PRESENT planned_or_ignored_area scripts/capture in TECHNICAL_PLAN
+  PATH_NOT_PRESENT planned_or_ignored_area scenes/capture in TECHNICAL_PLAN
+  PATH_NOT_PRESENT planned_or_ignored_area asset_sources in TECHNICAL_PLAN
+PATHS TECHNICAL_PLAN checked=64 existing=58 not_present_planned_or_ignored=5 patterns_skipped=7
+PATHS TESTING_GUIDE checked=34 existing=33 not_present_planned_or_ignored=0 patterns_skipped=12
+PATHS VISUAL_REFERENCE_MAP checked=11 existing=11 not_present_planned_or_ignored=0 patterns_skipped=2
+  PATH_NOT_PRESENT planned_or_ignored_area assets in PHASE_00
+  PATH_NOT_PRESENT planned_or_ignored_area addons in PHASE_00
+PATHS PHASE_00 checked=61 existing=59 not_present_planned_or_ignored=2 patterns_skipped=18
+PATHS_TOTAL checked=565 missing_where_it_must_exist=9 not_present_in_planned_areas=55
+  PATH_MISSING docs/BALANCE_NOTES.md in DEVELOPMENT_ROADMAP, TECHNICAL_PLAN
+  PATH_MISSING docs/BROADCAST_AND_COMMENTARY.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/FLOW_SYSTEM.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/GAME_DESIGN.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/MULTIPLAYER_SETUP.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/TRACK_SEGMENT_GUIDE.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/UPGRADE_CATALOG.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING docs/plans/PHASE_nn.md in DEVELOPMENT_ROADMAP
+  PATH_MISSING tests/boot/test_user_args.gd::test_no_argument_gives_an_empty_result in TESTING_GUIDE
+LEDGER PLAN-00 kind=plan class=F0 major=false status=PASSED sessions=3 commit=324716b review_of=<null> verdicts=[]
+LEDGER GATE-00 kind=gate class=F2 major=false status=PENDING sessions=0 commit=<null> review_of=<null> verdicts=[]
+LEDGER 00-repo-audit kind=build class=F0 major=false status=PASSED sessions=3 commit=6aa656f review_of=<null> verdicts=[]
+LEDGER 00-visual-reference-map kind=build class=F2 major=false status=PASSED sessions=5 commit=3ab7e8a review_of=<null> verdicts=[]
+LEDGER 00-technical-plan kind=build class=F0 major=true status=PASSED sessions=4 commit=4738bc3 review_of=<null> verdicts=[]
+LEDGER 00-executable-baseline kind=build class=F0 major=true status=PASSED sessions=4 commit=7438bb0 review_of=<null> verdicts=[]
+LEDGER 00-benchmark-harness kind=build class=F2 major=true status=PASSED sessions=6 commit=dc2d171 review_of=<null> verdicts=[]
+LEDGER 00-renderer-selection kind=build class=F2 major=true status=PASSED sessions=6 commit=6642d28 review_of=<null> verdicts=[]
+LEDGER 00-performance-baseline kind=build class=F2 major=true status=PASSED sessions=6 commit=de0d621 review_of=<null> verdicts=[]
+LEDGER 00-status-docs kind=build class=F0 major=false status=RUNNING sessions=1 commit=<null> review_of=<null> verdicts=[]
+LEDGER REV-00-technical-plan kind=review class=F2 major=false status=PASSED sessions=5 commit=<null> review_of=00-technical-plan verdicts=[NEEDS_FIX@dfe532c valid=true development/autonomy/reviews/REV-00-technical-plan-1.json exists=true; PASS@db960dd valid=true development/autonomy/reviews/REV-00-technical-plan-2.json exists=true]
+LEDGER 00-technical-plan-fix1-1 kind=repair class=F2 major=false status=PASSED sessions=3 commit=<null> review_of=<null> verdicts=[]
+LEDGER REV-00-executable-baseline kind=review class=F2 major=false status=PASSED sessions=1 commit=<null> review_of=00-executable-baseline verdicts=[PASS@297de51 valid=true development/autonomy/reviews/REV-00-executable-baseline-1.json exists=true]
+LEDGER REV-00-benchmark-harness kind=review class=F2 major=false status=PASSED sessions=2 commit=<null> review_of=00-benchmark-harness verdicts=[PASS@e850566 valid=true development/autonomy/reviews/REV-00-benchmark-harness-1.json exists=true]
+LEDGER REV-00-renderer-selection kind=review class=F2 major=false status=PASSED sessions=2 commit=<null> review_of=00-renderer-selection verdicts=[PASS@197a8df valid=true development/autonomy/reviews/REV-00-renderer-selection-1.json exists=true]
+LEDGER REV-00-performance-baseline kind=review class=F2 major=false status=PASSED sessions=1 commit=<null> review_of=00-performance-baseline verdicts=[PASS@7daf8f9 valid=true development/autonomy/reviews/REV-00-performance-baseline-1.json exists=true]
+LEDGER phases={"00":{"accepted_at":null,"gate_sha":null,"started_at":"2026-12-18T12:56:21Z","status":"OPEN"}}
+REVIEW_RECORD REV-00-benchmark-harness-1.json valid=true task=REV-00-benchmark-harness reviewed=00-benchmark-harness sha=e850566 verdict=PASS criteria={"PASS":10} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+REVIEW_RECORD REV-00-executable-baseline-1.json valid=true task=REV-00-executable-baseline reviewed=00-executable-baseline sha=297de51 verdict=PASS criteria={"N/A":1,"PASS":11} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+REVIEW_RECORD REV-00-performance-baseline-1.json valid=true task=REV-00-performance-baseline reviewed=00-performance-baseline sha=7daf8f9 verdict=PASS criteria={"PASS":8} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+REVIEW_RECORD REV-00-renderer-selection-1.json valid=true task=REV-00-renderer-selection reviewed=00-renderer-selection sha=197a8df verdict=PASS criteria={"N/A":2,"PASS":10} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+REVIEW_RECORD REV-00-technical-plan-1.json valid=true task=REV-00-technical-plan reviewed=00-technical-plan sha=dfe532c verdict=NEEDS_FIX criteria={"FAIL":1,"PASS":7} issues=2 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+REVIEW_RECORD REV-00-technical-plan-2.json valid=true task=REV-00-technical-plan reviewed=00-technical-plan sha=db960dd verdict=PASS criteria={"PASS":8} issues=0 keys=task_id,reviewed_task_id,reviewed_sha,verdict,criteria,issues,images_inspected,commands_run,reason,next_action
+TASK_IDS distinct_used=12 not_in_ledger=0
+COMMAND_WRAPPER tools/dev/export x20 exists=true
+COMMAND_WRAPPER tools/dev/blender x7 exists=true
+COMMAND_WRAPPER tools/dev/ffmpeg x9 exists=true
+COMMAND_WRAPPER tools/dev/run_build x20 exists=true
+COMMAND_WRAPPER tools/dev/capture x40 exists=true
+COMMAND_WRAPPER tools/dev/import x30 exists=true
+COMMAND_WRAPPER tools/dev/paths x2 exists=false
+COMMAND_WRAPPER tools/dev/godot x75 exists=true
+COMMAND_WRAPPER tools/dev/ffprobe x2 exists=true
+COMMAND_WRAPPER tools/dev/run_tests x30 exists=true
+COMMAND_WRAPPER tools/dev/godot_docs x3 exists=true
+COMMAND_FORMS README distinct=0
+  COMMAND_FORM ARCHITECTURE: tools/dev/export
+COMMAND_FORMS ARCHITECTURE distinct=1
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/blender
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/ffmpeg
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/export
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/run_build
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/capture
+  COMMAND_FORM ART_ASSET_PLAN: tools/dev/import
+COMMAND_FORMS ART_ASSET_PLAN distinct=6
+  COMMAND_FORM ASSET_LICENSES: tools/dev/paths.sh
+  COMMAND_FORM ASSET_LICENSES: tools/dev/godot --version
+  COMMAND_FORM ASSET_LICENSES: tools/dev/blender
+  COMMAND_FORM ASSET_LICENSES: tools/dev/blender --version
+  COMMAND_FORM ASSET_LICENSES: tools/dev/ffmpeg
+  COMMAND_FORM ASSET_LICENSES: tools/dev/ffprobe
+  COMMAND_FORM ASSET_LICENSES: tools/dev/ffmpeg -L
+COMMAND_FORMS ASSET_LICENSES distinct=7
+  COMMAND_FORM BENCHMARKING: tools/dev/run_tests
+  COMMAND_FORM BENCHMARKING: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM BENCHMARKING: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --rendering-method mobile -- <args>
+  COMMAND_FORM BENCHMARKING: tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM BENCHMARKING: tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM BENCHMARKING: tools/dev/capture
+  COMMAND_FORM BENCHMARKING: tools/dev/godot
+  COMMAND_FORM BENCHMARKING: tools/dev/run_tests -- --filter=tests/benchmark
+  COMMAND_FORM BENCHMARKING: tools/dev/import
+  COMMAND_FORM BENCHMARKING: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+  COMMAND_FORM BENCHMARKING: tools/dev/export
+  COMMAND_FORM BENCHMARKING: tools/dev/run_build builds/<file>.exe [args]
+  COMMAND_FORM BENCHMARKING: tools/dev/export <release|debug> "<preset>" <name>
+  COMMAND_FORM BENCHMARKING: tools/dev/run_build builds/<name>/<name>.exe [args]
+  COMMAND_FORM BENCHMARKING: tools/dev/export release "Windows Desktop" <name>
+  COMMAND_FORM BENCHMARKING: tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe
+  COMMAND_FORM BENCHMARKING: tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120
+  COMMAND_FORM BENCHMARKING: tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<file>.json
+COMMAND_FORMS BENCHMARKING distinct=18
+  COMMAND_FORM DEVELOPMENT_ROADMAP: tools/dev/export
+  COMMAND_FORM DEVELOPMENT_ROADMAP: tools/dev/run_build
+COMMAND_FORMS DEVELOPMENT_ROADMAP distinct=2
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/import
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-repo-audit/engine_audit.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --version
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/blender --version
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/ffmpeg -version
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/reference_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/font_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/blender --python development/autonomy/evidence/00-visual-reference-map/blender_probe.py
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-visual-reference-map/glb_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/ffmpeg -hide_banner -h filter=flite
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/plan_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/interface_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/api_names_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan/own_scripts_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --help
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-technical-plan-fix1-1/phase_tables_probe.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=test_user_args
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -- --smoke-frames=120
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot -- --smoke-frames=120
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1280x720 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_720p.png
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/capture_check.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-executable-baseline/settings_order_check.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=tests/benchmark
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --capture=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.png
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --run-kind=warm --label=smoke-repeat --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative_repeat.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --layers=track --run-kind=warm --label=smoke-track --out=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=headless --out=res://development/autonomy/evidence/00-benchmark-harness/bench/headless_invalid.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --bogus
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --gpu-profile -- --warmup=1 --duration=3 --label=gpu-profile
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --b=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_track_only.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-benchmark-harness/bench/smoke_representative.json --budget=res://development/autonomy/evidence/00-benchmark-harness/demo_strict_budget.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-benchmark-harness/bench
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-benchmark-harness/evidence_check.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --rendering-method mobile --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --rendering-driver vulkan res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-renderer-selection/check_runs.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-renderer-selection/bench
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://development/autonomy/evidence/00-renderer-selection/capability_probe.gd --resolution 1280x720 -- --name=forward_plus_d3d12
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_build
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args>
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<name>.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/00-performance-baseline/bench
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm3.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/capture_diff.gd
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/run_tests -- --filter=test_bench_export
+  COMMAND_FORM DEVELOPMENT_STATUS: tools/dev/export
+COMMAND_FORMS DEVELOPMENT_STATUS distinct=55
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/export
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/run_build
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/export release "Windows Desktop" bench_p00
+  COMMAND_FORM KNOWN_ISSUES: tools/dev/run_tests
+COMMAND_FORMS KNOWN_ISSUES distinct=5
+  COMMAND_FORM PERFORMANCE_BUDGETS: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args>
+COMMAND_FORMS PERFORMANCE_BUDGETS distinct=1
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --preset=<preset> [--layers=<list>] [--density=<n>] [--render-scale=2.0] --quality=<profile> --seed=20261222 --warmup=5 --duration=20 --run-kind=<warm or cold> --label=<name> --out=res://development/autonomy/evidence/00-performance-baseline/bench/<name>.json
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/run_build
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/export
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/export release "Windows Desktop" bench_p00
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120
+  COMMAND_FORM PERFORMANCE_REPORT: tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <benchmark arguments> --out=results/<name>.json
+COMMAND_FORMS PERFORMANCE_REPORT distinct=7
+  COMMAND_FORM RENDERER_DECISION: tools/dev/godot --help
+  COMMAND_FORM RENDERER_DECISION: tools/dev/capture
+  COMMAND_FORM RENDERER_DECISION: tools/dev/godot --rendering-driver <driver>
+  COMMAND_FORM RENDERER_DECISION: tools/dev/godot --rendering-driver vulkan
+  COMMAND_FORM RENDERER_DECISION: tools/dev/ffmpeg
+COMMAND_FORMS RENDERER_DECISION distinct=5
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/godot --version
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/blender --version
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/ffmpeg -version
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/ffprobe -version
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/paths.sh
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/godot --help
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/run_tests
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/capture
+  COMMAND_FORM REPOSITORY_AUDIT: tools/dev/import
+COMMAND_FORMS REPOSITORY_AUDIT distinct=9
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/export
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/run_build
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/import
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/capture
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/godot --rendering-driver <driver>
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/godot --headless -- --smoke-frames=120
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/run_tests
+  COMMAND_FORM TECHNICAL_PLAN: tools/dev/godot --headless -s <script>
+COMMAND_FORMS TECHNICAL_PLAN distinct=9
+  COMMAND_FORM TESTING_GUIDE: tools/dev/import
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests -- --filter=test_user_args
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests -- --filter=no_test_has_this_name
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests -- --bogus
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-fail
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot --headless -s res://tests/run_all.gd -- --self-test-errors
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot --headless -- --smoke-frames=120
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot --resolution 1920x1080 -- --smoke-frames=120
+  COMMAND_FORM TESTING_GUIDE: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --smoke-frames=120 --capture=res://development/autonomy/evidence/00-executable-baseline/boot_1080p.png
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot --headless -- --bogus
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests -- --self-test-fail
+  COMMAND_FORM TESTING_GUIDE: tools/dev/run_tests -- --filter=test_<name>
+  COMMAND_FORM TESTING_GUIDE: tools/dev/capture
+  COMMAND_FORM TESTING_GUIDE: tools/dev/godot
+COMMAND_FORMS TESTING_GUIDE distinct=15
+  COMMAND_FORM VISUAL_REFERENCE_MAP: tools/dev/ffmpeg
+  COMMAND_FORM VISUAL_REFERENCE_MAP: tools/dev/capture res://<scene>.tscn --resolution 1920x1080 -- <arguments>
+  COMMAND_FORM VISUAL_REFERENCE_MAP: tools/dev/capture
+COMMAND_FORMS VISUAL_REFERENCE_MAP distinct=3
+  COMMAND_FORM PHASE_00: tools/dev/import
+  COMMAND_FORM PHASE_00: tools/dev/run_tests
+  COMMAND_FORM PHASE_00: tools/dev/godot --version
+  COMMAND_FORM PHASE_00: tools/dev/blender --version
+  COMMAND_FORM PHASE_00: tools/dev/ffmpeg -version
+  COMMAND_FORM PHASE_00: tools/dev/godot_docs
+  COMMAND_FORM PHASE_00: tools/dev/godot --help
+  COMMAND_FORM PHASE_00: tools/dev/godot --headless res://<scene>.tscn -- <user args>
+  COMMAND_FORM PHASE_00: tools/dev/capture res://<scene>.tscn --resolution 1920x1080 -- <user args>
+  COMMAND_FORM PHASE_00: tools/dev/capture <target> ...
+  COMMAND_FORM PHASE_00: tools/dev/capture <target> --rendering-method mobile ...
+  COMMAND_FORM PHASE_00: tools/dev/godot --rendering-driver vulkan <target> ...
+  COMMAND_FORM PHASE_00: tools/dev/godot --rendering-driver opengl3 --rendering-method gl_compatibility <target> ...
+  COMMAND_FORM PHASE_00: tools/dev/capture
+  COMMAND_FORM PHASE_00: tools/dev/*
+  COMMAND_FORM PHASE_00: tools/dev/godot --headless -s res://development/autonomy/evidence/<task-id>/<name>.gd
+  COMMAND_FORM PHASE_00: tools/dev/godot --rendering-driver ...
+COMMAND_FORMS PHASE_00 distinct=17
+LIVING_DOCUMENT README.md exists=true
+LIVING_DOCUMENT docs/GAME_DESIGN.md exists=false
+LIVING_DOCUMENT docs/ARCHITECTURE.md exists=true
+LIVING_DOCUMENT docs/DEVELOPMENT_ROADMAP.md exists=true
+LIVING_DOCUMENT docs/DEVELOPMENT_STATUS.md exists=true
+LIVING_DOCUMENT docs/MULTIPLAYER_SETUP.md exists=false
+LIVING_DOCUMENT docs/UPGRADE_CATALOG.md exists=false
+LIVING_DOCUMENT docs/TRACK_SEGMENT_GUIDE.md exists=false
+LIVING_DOCUMENT docs/FLOW_SYSTEM.md exists=false
+LIVING_DOCUMENT docs/BROADCAST_AND_COMMENTARY.md exists=false
+LIVING_DOCUMENT docs/BALANCE_NOTES.md exists=false
+LIVING_DOCUMENT docs/ASSET_LICENSES.md exists=true
+LIVING_DOCUMENT docs/TESTING_GUIDE.md exists=true
+LIVING_DOCUMENT docs/KNOWN_ISSUES.md exists=true
+LIVING_DOCUMENT docs/PERFORMANCE_REPORT.md exists=true
+LIVING_DOCUMENT docs/PERFORMANCE_BUDGETS.md exists=true
+  DOCUMENT_LINK_MISSING docs/GAME_DESIGN.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/MULTIPLAYER_SETUP.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/UPGRADE_CATALOG.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/TRACK_SEGMENT_GUIDE.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/FLOW_SYSTEM.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/BROADCAST_AND_COMMENTARY.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/BALANCE_NOTES.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/plans/PHASE_nn.md in DEVELOPMENT_ROADMAP
+  DOCUMENT_LINK_MISSING docs/BALANCE_NOTES.md in TECHNICAL_PLAN
+DOCUMENT_LINKS checked=119 missing=9
+SCOPE_SEARCH window=160 deferral_words=(?i)defer|out of scope|not part|exclud|parked|\bowner|never|\bno\b|\bnot\b|separate|future work|\buntil\b|without|forbid|prohibit|must not|do not|does not
+SCOPE_PATTERN backlog = (?i)10_FUTURE_BACKLOG|future[- ]backlog|\bbacklog\b
+  SCOPE_HIT backlog ARCHITECTURE:667 deferral_word_near=true [10_FUTURE_BACKLOG] ...- Nothing from `10_FUTURE_BACKLOG.md` is designed here. Its items are deferred and need separate owner...
+  SCOPE_HIT backlog ART_ASSET_PLAN:248 deferral_word_near=true [10_FUTURE_BACKLOG] ...| Not part of this slice | "Fictional team identities, sponsors and rivalries beyond the existing basic league set dressing" are parked in `10_FUTURE_BACKLOG.md` |...
+  SCOPE_HIT backlog ART_ASSET_PLAN:262 deferral_word_near=true [10_FUTURE_BACKLOG] ...| Not part of this slice | Module meshes that change the boots (section 2). A module is shown by its cue only: 09 parks "visual module meshes", and `10_FUTURE_BACKLOG.md` parks "visually changing equipment modules beyond core readable ability cues" |...
+  SCOPE_HIT backlog ART_ASSET_PLAN:347 deferral_word_near=true [10_FUTURE_BACKLOG] ...| Not part of this slice | "More elaborate adaptive sound layers ... beyond existing audio specification" are parked in `10_FUTURE_BACKLOG.md` |...
+  SCOPE_HIT backlog DEVELOPMENT_ROADMAP:151 deferral_word_near=false [Future backlog] ...## 5. Future backlog...
+  TO_READ DEVELOPMENT_ROADMAP:151 [Future backlog] ...## 5. Future backlog...
+  SCOPE_HIT backlog DEVELOPMENT_ROADMAP:153 deferral_word_near=true [10_FUTURE_BACKLOG] ...`10_FUTURE_BACKLOG.md` is not a requirement source of this roadmap. Everything in it is **deferred, needs...
+  SCOPE_HIT backlog VISUAL_REFERENCE_MAP:559 deferral_word_near=true [10_FUTURE_BACKLOG] ...| 17 | The line "Vision: more Grand Prix venues, more modules and deeper competition." | Page 12 | MASTER section 17; `10_FUTURE_BACKLOG.md` | Nothing. It is not part of this slice |...
+  SCOPE_HIT backlog PHASE_00:26 deferral_word_near=true [future-backlog] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes |...
+  SCOPE_HIT backlog PHASE_00:489 deferral_word_near=false [10_FUTURE_BACKLOG] ...- Everything in `10_FUTURE_BACKLOG.md`....
+  TO_READ PHASE_00:489 [10_FUTURE_BACKLOG] ...- Everything in `10_FUTURE_BACKLOG.md`....
+SCOPE_RESULT backlog hits=9 without_deferral_word=2 per_document={"ARCHITECTURE":1,"ART_ASSET_PLAN":3,"DEVELOPMENT_ROADMAP":2,"PHASE_00":2,"VISUAL_REFERENCE_MAP":1}
+SCOPE_PATTERN campaign = (?i)Road to Glory|\bcareer\b|\bcampaign\b|\bstory\b
+  SCOPE_HIT campaign PERFORMANCE_REPORT:3 deferral_word_near=false [campaign] ...Dated entries, one per measurement campaign, oldest first. Each entry is tied to a commit, names its hardware...
+  TO_READ PERFORMANCE_REPORT:3 [campaign] ...Dated entries, one per measurement campaign, oldest first. Each entry is tied to a commit, names its hardware...
+  SCOPE_HIT campaign PERFORMANCE_REPORT:5 deferral_word_near=false [campaign] ...campaign adds a new entry and compares with the earlier one. The budgets that the entries are compared against...
+  TO_READ PERFORMANCE_REPORT:5 [campaign] ...campaign adds a new entry and compares with the earlier one. The budgets that the entries are compared against...
+  SCOPE_HIT campaign VISUAL_REFERENCE_MAP:165 deferral_word_near=true [story] ...| Shows | Title "Every round changes the story.", sub-line "The first player to reach 10 points wins Grand Rush. Each new race keeps earned modules." No picture. Four rows, each a panel with the name in the...
+  SCOPE_HIT campaign VISUAL_REFERENCE_MAP:176 deferral_word_near=false [story] ...| Shows | Title "The commentators make every race a story.", sub-line "Original personalities react to confirmed gameplay events, like a live sports broadcast." A banner picture of the two commentators, both with head...
+  TO_READ VISUAL_REFERENCE_MAP:176 [story] ...| Shows | Title "The commentators make every race a story.", sub-line "Original personalities react to confirmed gameplay events, like a live sports broadcast." A banner picture of the two commentators, both with head...
+SCOPE_RESULT campaign hits=4 without_deferral_word=3 per_document={"PERFORMANCE_REPORT":2,"VISUAL_REFERENCE_MAP":2}
+SCOPE_PATTERN economy_and_services = (?i)\bendless\b|ranked|matchmaking|battle pass|microtransaction|cosmetic shop|persistent currenc|dedicated server|host migration|open[- ]world|\bhub\b
+  SCOPE_HIT economy_and_services ART_ASSET_PLAN:219 deferral_word_near=true [open-world] ...| Not part of this slice | No open-world systems, building interiors, simulated traffic or crowd agents (09, binding design decision). No second circuit (MASTER section 17) |...
+  SCOPE_HIT economy_and_services TECHNICAL_PLAN:101 deferral_word_near=true [dedicated server] ...many seeds headless. A separate process for the host: rejected, out of scope (no dedicated servers, MASTER 17)....
+SCOPE_RESULT economy_and_services hits=2 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"TECHNICAL_PLAN":1}
+SCOPE_PATTERN parked_features = (?i)\breplays?\b|highlight|Perfect Launch|boot customi[sz]ation|\bmastery\b|rivalr|team identit|long-term cosmetic
+  SCOPE_HIT parked_features ARCHITECTURE:74 deferral_word_near=false [replay] ...| `scripts/networking` | MASTER 15 | N | `NetTransport` and its implementations, message encoding, host session, client session (prediction, replay, interpolation buffers), SessionManager, LobbyManager, the SteamService boundary | 05 |...
+  TO_READ ARCHITECTURE:74 [replay] ...| `scripts/networking` | MASTER 15 | N | `NetTransport` and its implementations, message encoding, host session, client session (prediction, replay, interpolation buffers), SessionManager, LobbyManager, the SteamService boundary |...
+  SCOPE_HIT parked_features ARCHITECTURE:155 deferral_word_near=false [replay] ...three channels; versioned binary messages with bounds checks; the input stream with redundancy; snapshots; rate limits; clock alignment; prediction and bounded replay on a client; interpolation buffers for remote racers; network statistics | Use the engine's remote calls or replication nodes for gameplay state (TD-006) | 05...
+  TO_READ ARCHITECTURE:155 [replay] ...three channels; versioned binary messages with bounds checks; the input stream with redundancy; snapshots; rate limits; clock alignment; prediction and bounded replay on a client; interpolation buffers for remote racers; network s...
+  SCOPE_HIT parked_features ARCHITECTURE:208 deferral_word_near=false [replays] ...3. N  client session      on a snapshot: restores the confirmed tick and replays the stored inputs (bounded);...
+  TO_READ ARCHITECTURE:208 [replays] ...3. N  client session      on a snapshot: restores the confirmed tick and replays the stored inputs (bounded);...
+  SCOPE_HIT parked_features ARCHITECTURE:318 deferral_word_near=false [replay] ...## Proposed bound of the replay window of a client (TD-006)....
+  TO_READ ARCHITECTURE:318 [replay] ...## Proposed bound of the replay window of a client (TD-006)....
+  SCOPE_HIT parked_features ARCHITECTURE:333 deferral_word_near=false [replay] ...## Human racers, AI racers, tests and client replay all drive the simulation with this type only....
+  TO_READ ARCHITECTURE:333 [replay] ...## Human racers, AI racers, tests and client replay all drive the simulation with this type only....
+  SCOPE_HIT parked_features ARCHITECTURE:481 deferral_word_near=false [replay] ...## The host steps it once per tick. A client steps its own copy to predict and to replay after a correction....
+  TO_READ ARCHITECTURE:481 [replay] ...## The host steps it once per tick. A client steps its own copy to predict and to replay after a correction....
+  SCOPE_HIT parked_features ARCHITECTURE:656 deferral_word_near=true [replay] ...rkManager: 05; SteamService: 05, boundary only; LobbyManager: 05, 07, 09) | 05: transports (loopback, ENet), messages, host and client sessions, prediction and replay, lobby roster, the SteamService boundary. 07: LobbyManager: AI fill and AI difficulty. 09: LobbyManager: the host settings of the lobby screen | not implemente...
+  SCOPE_HIT parked_features ART_ASSET_PLAN:151 deferral_word_near=true [Boot customisation] ...| Not part of this slice | Boot customisation and module meshes on the boots are parked by 09 ("Foundation-first scope") and MASTER section 17. A selected module shows as an effect cue only (section 7) |...
+  SCOPE_HIT parked_features ART_ASSET_PLAN:248 deferral_word_near=true [team identit] ...| Not part of this slice | "Fictional team identities, sponsors and rivalries beyond the existing basic league set dressing" are parked in `10_FUTURE_BACKLOG.md` |...
+  SCOPE_HIT parked_features ART_ASSET_PLAN:248 deferral_word_near=true [rivalr] ...| Not part of this slice | "Fictional team identities, sponsors and rivalries beyond the existing basic league set dressing" are parked in `10_FUTURE_BACKLOG.md` |...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:142 deferral_word_near=false [replay] ...starting point and it doubles input and replay volume; it stays the alternative of item 7. 30 ticks per second:...
+  TO_READ TECHNICAL_PLAN:142 [replay] ...starting point and it doubles input and replay volume; it stays the alternative of item 7. 30 ticks per second:...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:146 deferral_word_near=true [replay] ...input scripts indexed by tick. This decision plans no replay feature for players....
+  SCOPE_HIT parked_features TECHNICAL_PLAN:190 deferral_word_near=false [replay] ...6. Phase 01 confirms the approach on the first greybox course: step cost, replay cost, and a cross-check of the...
+  TO_READ TECHNICAL_PLAN:190 [replay] ...6. Phase 01 confirms the approach on the first greybox course: step cost, replay cost, and a cross-check of the...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:197 deferral_word_near=true [replay] ...branches are data of the route, not physics shapes. AI look-ahead, client replay and the seed validation of...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:231 deferral_word_near=true [replay] ...inputs and requests, never positions or reward claims; they predict their own racer, replay from the last...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:232 deferral_word_near=false [replay] ...confirmed tick on a correction (bounded replay window, proposed 30 ticks) and interpolate remote racers....
+  TO_READ TECHNICAL_PLAN:232 [replay] ...confirmed tick on a correction (bounded replay window, proposed 30 ticks) and interpolate remote racers....
+  SCOPE_HIT parked_features TECHNICAL_PLAN:247 deferral_word_near=true [replay] ...they do not carry tick-indexed snapshots or support replay, and they would tie the simulation to nodes. Direct...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:874 deferral_word_near=false [replay] ...t-owned match state machine of 04 with ids, phase epoch and tick deadlines; versioned messages; input stream with redundancy; snapshots; prediction and bounded replay; remote interpolation; start on a shared future tick; roster and athlete reservation; disconnect handling in every phase. Tests on the loopback transport at 0,...
+  TO_READ TECHNICAL_PLAN:874 [replay] ...t-owned match state machine of 04 with ids, phase epoch and tick deadlines; versioned messages; input stream with redundancy; snapshots; prediction and bounded replay; remote interpolation; start on a shared future tick; roster an...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:917 deferral_word_near=true [replay] ...| TR-02 | Simulation runs are not reproducible on one machine (A-022) | Client replay after a correction, golden tests and reconciliation tests become unreliable | Scalar arithmetic only; fixed iteration order; no time, node or unseeded random a...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:918 deferral_word_near=false [replay] ...| TR-03 | GDScript is too slow for four racers plus AI look-ahead plus client replay inside the frame budget (A-024) | Frame-time spikes on the frames that carry ticks | Measure in Phase 01; cap ticks per frame and the replay window; spread AI...
+  TO_READ TECHNICAL_PLAN:918 [replay] ...| TR-03 | GDScript is too slow for four racers plus AI look-ahead plus client replay inside the frame budget (A-024) | Frame-time spikes on the frames that carry ticks | Measure in Phase 01; cap ticks per frame and the replay wind...
+  SCOPE_HIT parked_features TECHNICAL_PLAN:918 deferral_word_near=true [replay] ...-ahead plus client replay inside the frame budget (A-024) | Frame-time spikes on the frames that carry ticks | Measure in Phase 01; cap ticks per frame and the replay window; spread AI planning over ticks; simplify before content grows. No other language is available (A-002) | Phase 01, 05, 07 |...
+  SCOPE_HIT parked_features VISUAL_REFERENCE_MAP:77 deferral_word_near=false [rivalr] ...| Shows | Title "A sport built for speed, style and rivalries.", sub-line "Professional powered-foot racing, with a comeback mechanic that changes every round." The live-race picture (a smaller copy of `17_live_race.pn...
+  TO_READ VISUAL_REFERENCE_MAP:77 [rivalr] ...| Shows | Title "A sport built for speed, style and rivalries.", sub-line "Professional powered-foot racing, with a comeback mechanic that changes every round." The live-race picture (a smaller copy of `17_live_race.pn...
+SCOPE_RESULT parked_features hits=22 without_deferral_word=12 per_document={"ARCHITECTURE":7,"ART_ASSET_PLAN":3,"TECHNICAL_PLAN":11,"VISUAL_REFERENCE_MAP":1}
+SCOPE_PATTERN extra_maps = (?i)(?:second|third|additional|new|more|extra|other|multiple|further|future|next) (?:map|maps|circuit|circuits|venue|venues|track|tracks)\b|seven separate maps
+  SCOPE_HIT extra_maps ART_ASSET_PLAN:219 deferral_word_near=true [second circuit] ...| Not part of this slice | No open-world systems, building interiors, simulated traffic or crowd agents (09, binding design decision). No second circuit (MASTER section 17) |...
+  SCOPE_HIT extra_maps PHASE_00:26 deferral_word_near=true [extra maps] ...| G8 | `docs/DEVELOPMENT_STATUS.md` is accurate; no unverified claims; no future-backlog scope, extra maps or modes |...
+SCOPE_RESULT extra_maps hits=2 without_deferral_word=0 per_document={"ART_ASSET_PLAN":1,"PHASE_00":1}
+SCOPE_PATTERN extra_modes = (?i)(?:extra|additional|new|optional|other|more|further|future) (?:game )?modes?\b|time trial|battle mode|\bco-?op\b|split[- ]screen|team (?:mode|race)
+  SCOPE_HIT extra_modes VISUAL_REFERENCE_MAP:563 deferral_word_near=true [co-op] ...CES.md`: "Do not reuse old merge/rhythm UI or generic earlier HUD ... use C only; A/B not approved"; MASTER, opening paragraph: "Do not implement the discarded co-op merging premise"; MASTER section 1: "No compulsory cooperation, fusion, rhythm inputs"; MASTER section 6: "One active ability slot"; 08 §2: no "helmeted chibi...
+SCOPE_RESULT extra_modes hits=1 without_deferral_word=0 per_document={"VISUAL_REFERENCE_MAP":1}
+CAPTURE boot_final_1080p.png size=1920x1080
+CAPTURE bench_final_smoke.png size=1920x1080
+EVIDENCE_FILE COMMANDS.md exists=true
+EVIDENCE_FILE consistency_check.md exists=false
+EVIDENCE_FILE boot_final_1080p.png exists=true
+EVIDENCE_FILE bench_final_smoke.json exists=true

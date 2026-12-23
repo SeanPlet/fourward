@@ -3233,7 +3233,7 @@
       "review_of": null,
       "root": "00-performance-baseline",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -3241,7 +3241,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "de0d621d53fd4a4ba8b79689e0480fc1c15d7c43",
       "snapshot": "2de583d72dbfd8b3c0110b197cd2f247533e4d3b",
       "verdicts": [],
       "history": [
@@ -3316,6 +3316,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-23T06:09:36Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -3631,8 +3637,8 @@
       "review_of": null,
       "root": "00-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -3642,7 +3648,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T06:09:42Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-00",
       "priority": 0,
       "repair_cycle": 0,
@@ -3650,7 +3663,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "00-status-docs",
-      "phase": "00"
+      "phase": "00",
+      "lineage_started_at": "2026-12-23T06:09:42Z"
     },
     {
       "kind": "review",
@@ -4437,8 +4451,8 @@
       "review_of": "00-performance-baseline",
       "root": "00-performance-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -4447,16 +4461,57 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-23T06:09:36Z",
+          "sha": "7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a",
+          "record": "development/autonomy/reviews/REV-00-performance-baseline-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-23T05:59:04Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T06:09:36Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:00-performance-baseline",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-00-performance-baseline/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-00-performance-baseline/recomputed.md",
+        "development/autonomy/evidence/REV-00-performance-baseline/verify_numbers.gd",
+        "development/autonomy/handovers/REV-00-performance-baseline.md"
+      ],
       "id": "REV-00-performance-baseline",
-      "phase": "00"
+      "phase": "00",
+      "under_review_sha": "7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a",
+      "under_review_tree": "76a9670f415d2c07cafd2b3773abed2e74c4be65",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 00-performance-baseline at snapshot 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a, create the green checkpoint and schedule the next eligible task (00-status-docs). No fresh review session is needed. Worth scheduling before the Phase 01 gate: the builder's proposed follow-up for KI-026 (a recorded way to start the benchmark scene in an exported build without a hand-written override.cfg), and a look at why tools/dev/export was denied to a worker although D-022 lists it as allowed (KI-030).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eight acceptance criteria pass on current evidence. The reviewer recomputed the reported numbers from all 113 raw result files with an own script: every file is a valid rendered measurement with one identical machine record, the runs do not overlap, each file is listed in the index of its folder, 213 recomputed median (min–max) cells stand unchanged in the documents (the 2 cells not found are an artefact of the reviewer's script, explained in REVIEW_NOTES.md), the sweep verdicts and the budget density 4 follow from the data by the prescribed rule, and the 16 count limits of the budget file equal the largest values of the density-4 runs. Import, tests (14 suites, 142 tests, 0 failed), the empty project.godot diff and the budget comparison (17 limits, 0 breaches) were reproduced. The export preset is clean, the export log is real output, and the exported build was started only through the owner-approved wrapper tools/dev/run_build (D-022). No document claims that the game meets a target; the lower-spec target is reported as unverified and external. The working tree equals the reviewed snapshot. Observations that are not defects: exported-build numbers have their own indexes beside bench/INDEX.md (builds are never mixed, TD-020); the margin deciding the budget density is narrow and depends on the assumed reserved share A-041, both disclosed (KI-029); tools/dev/export was denied to the builder (KI-030). Note on the supervisor's 77 % context message: the review was already complete when it arrived, the review schema has no partial status and neither NEEDS_FIX nor BLOCKED would be true, so the finished verdict is returned and the handover states that nothing is left for a fresh session. Not read line by line because of the context limit: the diff of docs/BENCHMARKING.md (checked by search) and tests/benchmark/test_bench_export.gd (executed, 3 tests pass); neither decides a criterion."
+      }
     }
   ],
   "phases": {

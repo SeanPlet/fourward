@@ -446,3 +446,6 @@
 {"at": "2026-12-23T06:45:47Z", "event": "wip_commit", "sha": "c5c6825180af99dac9fa23f22be027942270431c", "reason": "before waiting", "files": 14}
 {"at": "2026-12-23T06:45:49Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "c5c6825180af99dac9fa23f22be027942270431c"}
 {"at": "2026-12-23T06:45:50Z", "event": "wait", "until": "2026-12-23T08:45:00Z", "reason": "usage reset"}
+{"at": "2026-12-23T07:00:50Z", "event": "wip_commit", "sha": "83b6acaf05da320b852b1975a6ac96a2fd1d8d8f", "reason": "periodic recovery checkpoint", "files": 14}
+{"at": "2026-12-23T07:00:53Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "83b6acaf05da320b852b1975a6ac96a2fd1d8d8f"}
+{"at": "2026-12-23T08:42:23Z", "event": "mission_end", "status": "STOPPED", "reason": "explicit stop requested"}

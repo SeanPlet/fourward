@@ -3637,11 +3637,11 @@
       "review_of": null,
       "root": "00-status-docs",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-23T08:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -3678,6 +3678,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T06:45:42Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-23T08:45:00Z"
         }
       ],
       "created_by": "plan:PLAN-00",
@@ -3693,7 +3699,9 @@
         "development/autonomy/evidence/00-status-docs/consistency_check.md",
         "development/autonomy/evidence/00-status-docs/consistency_probe.gd",
         "development/autonomy/evidence/00-status-docs/consistency_probe_output.txt",
+        "development/autonomy/evidence/00-status-docs/cut_old_head.gd",
         "development/autonomy/handovers/00-status-docs.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md"
       ],
       "id": "00-status-docs",

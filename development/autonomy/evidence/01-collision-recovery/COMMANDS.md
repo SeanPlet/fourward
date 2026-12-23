@@ -225,3 +225,129 @@ TESTS_SUMMARY suites=41 tests=378 failed=3
 After this run the three long lines of `tests/movement/test_lane_change_hits.gd` were wrapped. **That edit
 was not run.** The task is not complete: the state and the next action are in the handover
 (`development/autonomy/handovers/01-collision-recovery.md`, block "STATE AT THE END OF SESSION 2").
+
+## Session 3 (2026-12-23, repository HEAD `bbde801`)
+
+Every command was run from the repository root. The session ended at the supervisor's 75 % context message
+with status partial: the task is **not complete** (open work at the end of this section).
+
+### 3.1 Start of the session
+
+`tools/dev/import` **exit 0** (the three progress blocks `first_scan_filesystem`, `update_scripts_classes`,
+`loading_editor_layout`, each ending in `[ DONE ]`; no `SCRIPT ERROR:` and no `Parse Error:` line).
+
+`tools/dev/run_tests` **exit 1**, with exactly the two failing tests that session 2 left (the wrapped lines of
+`test_lane_change_hits.gd` now pass the hygiene suite). Last lines, verbatim:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=11223 since_engine_start_msec=11404
+TESTS_INFO passed=376 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=41 tests=378 failed=2
+```
+
+### 3.2 `tests/movement/test_no_tunnelling.gd` (new)
+
+`tools/dev/run_tests -- --filter=test_no_tunnelling`, run three times while the cases were shaped. In these
+runs the suite ended with a temporary line `fail("TALLY %s" % note)` so that the counts were printed; the
+line was removed afterwards. Counts of the third run, which has the generator that is committed (10,000
+cases per rate, window 0.05 s), verbatim:
+
+```
+TEST_FAIL res://tests/movement/test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_60_ticks_per_second -- TALLY at 60 ticks per second: { "hits": 3055, "misses": 6945, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 165, "at_start": 1002, "lane_changes": 5993, "jumps": 4041, "slides": 2073, "lane_change_hits": 1764, "jump_hits": 1255, "slide_hits": 592, "at_cap": 3287, "thin": 3297, "fastest": 2444, "all_limits": 1013, "all_limit_hits": 389, "scheduled": 7761, "major_hits": 631, "later_tick_hits": 1398, "asked": 9826 }
+TEST_FAIL_MORE res://tests/movement/test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_120_ticks_per_second -- TALLY at 120 ticks per second: { "hits": 3225, "misses": 6775, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 26, "at_start": 1065, "lane_changes": 5996, "jumps": 4007, "slides": 2070, "lane_change_hits": 1912, "jump_hits": 1304, "slide_hits": 591, "at_cap": 3289, "thin": 3240, "fastest": 2407, "all_limits": 1012, "all_limit_hits": 408, "scheduled": 7730, "major_hits": 642, "later_tick_hits": 1855, "asked": 14695 }
+TESTS_DURATION run_msec=7277 since_engine_start_msec=7459
+```
+
+`missed` is the number of cases whose paths intersect by the reference and that reported no hit;
+`false_hits` the number that reported a hit without an intersection; `swept_only` the hits in which the
+volumes overlap at neither end of the tick. In the same run the 120 ticks per second test also failed its
+first threshold for `swept_only` (100). That threshold was then set per rate (100 where racer and plate
+close more per tick than both are long, 10 elsewhere), because at 120 ticks per second no plate of 0.05 m
+can pass a racer of 0.6 m inside one tick at 48 m/s. The first two runs (window 0.1 s, other shares of the
+cases) also had `missed` 0 and `false_hits` 0 at both rates; their hit shares were 17.5 % and 32 %.
+
+### 3.3 `tests/movement/test_slide_volume.gd` (new)
+
+`tools/dev/run_tests -- --filter=tests/movement/test_slide_volume` **exit 0**:
+
+```
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=1633 since_engine_start_msec=1816
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/movement/test_slide_volume
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+### 3.4 `tests/movement/test_recovery.gd` (new), and a defect that it found
+
+First run, `tools/dev/run_tests -- --filter=tests/movement/test_recovery`, **exit 1**:
+
+```
+TEST_FAIL res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- minor trains at 60 ticks per second that covered the racer when its protection would have ended: 0
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once -- minor trains at 120 ticks per second that covered the racer when its protection would have ended: 0
+TEST_FAIL res://tests/movement/test_recovery.gd::test_a_jump_across_a_gap_clears_it_and_one_that_lands_in_it_falls -- falls after a jump one tick earlier, at 60 ticks per second: expected <1> (int) but got <0> (int)
+TEST_FAIL_MORE res://tests/movement/test_recovery.gd::test_a_jump_across_a_gap_clears_it_and_one_that_lands_in_it_falls -- landings of the short jump, at 60 ticks per second: expected <[]> (PackedInt32Array) but got <[85]> (PackedInt32Array)
+TEST_SUITE res://tests/movement/test_recovery.gd tests=13 failed=2 skipped=0
+TESTS_DURATION run_msec=4276 since_engine_start_msec=4463
+```
+
+- The jump failure was a **defect of `scripts/movement/movement_integrator.gd`**: a fall was declared only
+  for `height < 0.0`. The last sample of a jump is 0.0 or a rounding error beside it, so a jump that came
+  down inside a gap, less than one tick of travel before its far edge, fell at 120 ticks per second and
+  "landed" one tick later beyond the gap at 60. Fix: the fall condition is
+  `state.height <= LANDING_TOLERANCE`, the tolerance of a landing. The test now expects the fall exactly in
+  the tick in which the jump comes down.
+- The train failure was a wish of the test and no rule: the check "some train is over the racer when its
+  protection would end" is kept for the major trains only.
+
+Then `tools/dev/run_tests` (whole default run) **exit 1**, three failing tests: the two expected ones
+(interface document, TD-031 citation) and five lines of `test_recovery.gd` with 101 columns. Verbatim:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/movement/test_recovery.gd:126 has 101 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=20177 since_engine_start_msec=20360
+TESTS_INFO passed=398 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=44 tests=401 failed=3
+```
+
+The pins of `tests/movement/test_free_run.gd` did not change with the fix (free movement has no falls).
+The five lines were wrapped, and the two suites were run again:
+
+`tools/dev/run_tests -- --filter=tests/hygiene` **exit 0**:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=1937 since_engine_start_msec=2135
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/movement/test_recovery` **exit 0**:
+
+```
+TEST_SUITE res://tests/movement/test_recovery.gd tests=13 failed=0 skipped=0
+TESTS_DURATION run_msec=4259 since_engine_start_msec=4443
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/movement/test_recovery
+TESTS_SUMMARY suites=1 tests=13 failed=0
+```
+
+### 3.5 State at the end of session 3
+
+Last command of the session: `tools/dev/import` **exit 0** after the fix of the integrator and with the
+three new suites on disk (the blocks `first_scan_filesystem`, `update_scripts_classes` with
+`MovementIntegrator`, and `loading_editor_layout`, each ending in `[ DONE ]`; no `SCRIPT ERROR:` and no
+`Parse Error:` line). No test was run after it.
+
+**Not verified:** the whole default run was not repeated after the five lines were wrapped; the two
+filtered runs above are the last evidence. The default run is expected to fail in exactly two tests
+(`test_interface_document.gd`, `test_movement_defaults.gd`) until the documents are written.
+
+**Open** (the task is not complete): the pinned run with every hit type and the byte round trips inside
+each recovery (`test_hazard_run.gd`), `tests/data/test_obstacle_data.gd`, the two lists of
+`tests/architecture`, and every document (ARCHITECTURE sections 4 and 5, TD-031, TD-032, the task log row,
+TESTING_GUIDE section 9). Details: the handover, block "SESSION 3 PROGRESS".

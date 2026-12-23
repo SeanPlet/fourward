@@ -182,10 +182,13 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		elif not on_ground:
 			events |= _leave_ground(state)
 			_note_ground_lost(state, hazards, gap, tick, start_s)
-		# A racer below the surface that can no longer jump has fallen. Free movement has no
-		# anchors: there it falls without end.
+		# A racer that has come down to the surface where there is no ground, or is below it,
+		# and can no longer jump has fallen. The tolerance is the one of a landing: the last
+		# sample of a jump may lie a rounding error above the surface, and the fall must not
+		# wait a tick for that. Free movement has no anchors: there it falls without end.
 		if (hazards != null and not recovery_started
-				and state.mode == MotionState.Mode.AIRBORNE and state.height < 0.0
+				and state.mode == MotionState.Mode.AIRBORNE
+				and state.height <= LANDING_TOLERANCE
 				and state.vertical_speed <= 0.0 and state.coyote_ticks_left <= 0):
 			events |= _fall(state, anchors, report)
 			recovery_started = true

@@ -6,7 +6,87 @@ changed.** The session so far read the plan, the architecture, the technical pla
 030), 01, MASTER 9, 09 tier A, every script of `scripts/core` and `scripts/movement`, and the suites of
 `tests/movement`, `tests/data`, `tests/architecture`. The design below is settled: implement it as written._
 
-## SESSION 3 PROGRESS (newest first; supersedes the "exact next action" list of session 2 where done)
+## STATE AT THE END OF SESSION 3 (status partial at the supervisor's 75 % message; READ THIS FIRST)
+
+_This block supersedes everything below it where they differ. Trust the files on disk._
+
+**Verified by the last runs of session 3** (outputs verbatim in COMMANDS.md section 3):
+- `tools/dev/run_tests` (whole run, after the fix of the integrator): exit 1, 44 suites, 401 tests, 3
+  failed, `run_msec=20177`: the two expected ones (below) and five long lines of `test_recovery.gd`.
+  The lines were wrapped; then `--filter=tests/hygiene` exit 0 (7 tests) and
+  `--filter=tests/movement/test_recovery` exit 0 (13 tests). **The whole run was not repeated after that.**
+- New suites of session 3, all passing: `test_no_tunnelling.gd` (5), `test_slide_volume.gd` (5),
+  `test_recovery.gd` (13). Free-run pins unchanged by the fix of the integrator.
+- **Still failing, expected until the documents exist:** `tests/architecture/test_interface_document.gd`
+  (blocks of ARCHITECTURE section 4) and `tests/data/test_movement_defaults.gd` (the fragment
+  `` | `minor_hit_speed_factor` | 0.5 | `` in a TD-031 of `docs/TECHNICAL_PLAN.md`).
+
+**One change of the rules in session 3 (document it in TD-031 and ARCHITECTURE 4.14):** a fall is declared
+in the first tick that ends with the racer `AIRBORNE`, not rising, without coyote time, and at or below the
+surface within `LANDING_TOLERANCE` (was: strictly below 0). So a jump that comes down where there is no
+ground falls in that same tick, at every tick rate; before, rounding of the last jump sample decided
+whether it fell or got one more tick and could "land" beyond the far edge.
+
+**Acceptance criteria:** met by passing suites: 2 (hand-computed cases), 3 (lane-change hits), 4 (no
+tunnelling), 5 (slide volume; rule decided: no hold rule, hit at share 0 of the first standing tick; its
+documentation is open), 6 (durations; `tests/data/test_movement_defaults.gd` holds the rows, its citation
+of TD-031 is open), 7 (ten quiet seconds per hazard and recovery, returning blocker), 8 (falls, anchors,
+two racers). Open: 1 (documentation of the tags), 9 (pinned run with every hit type, byte round trips
+inside each recovery), 10 (architecture lists), 11 (documents, final outputs).
+
+**EXACT NEXT ACTION (session 4), in this order:**
+0. `tools/dev/import`, `tools/dev/run_tests`: expect exactly the two failures named above.
+1. `tests/movement/test_hazard_run.gd` (criterion 9). Plan: a course built in code from the shapes of
+   `resources/obstacles/` with `placed` (ids unique; low barricades, overhead signs, full blockers minor
+   and major, scheduled blockers, gaps with anchors; some as wide as the track so that no input avoids
+   them); presses from a seeded script in seconds (pattern of `test_free_run.gd`: `build_script`,
+   `run_once`); 40 to 60 s per run. Trace per tick: state bytes, events as s32, `report.proxy_id` and
+   `report.anchor_index` as s32; hash with `SimHash`. Checks: two runs equal; `PINNED` per rate (run once,
+   copy the values that the failing check prints, record them in COMMANDS.md); at least one of each of
+   `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED`, `PROTECTION_ENDED`; for the first state inside each of
+   `Recovery.MINOR`, `MAJOR` and `FALL`: `to_bytes` -> `read_from` on a new state -> equal bytes, and a second
+   fixture that continues from the restored state gives the same final hash and trace as the original.
+2. `tests/data/test_obstacle_data.gd`: the five files load, `problems()` empty, ids 1 to 5, tags, values
+   against a table that cites TD-031; shapes against the tunables (see item 5 of the session 2 list below).
+3. `tests/architecture/test_interface_document.gd` `IMPLEMENTED` += `CollisionProxy`, `ProxySchedule`,
+   `RecoveryAnchor`, `StepReport`, `HazardField`; `test_layer_rules.gd`: add the five new scripts to
+   `KNOWN_SIMULATION_SCRIPTS` and raise `scripts.size() >= 14` to 19.
+4. Documents. `docs/ARCHITECTURE.md`: section 4 state paragraph (line 308) and 4.10 rows (Mode values,
+   racer below the surface: both decided by this task); 4.12: replace the blocks of `MovementConfig`,
+   `MovementParams`, `MotionState`, `MovementIntegrator` with every public declaration and `_init` of the
+   scripts as the same text (the failing test prints each missing line), extend the tick table; new
+   section "4.14 Collision and recovery" with the blocks of the five new classes (each starting
+   "Implemented by task `01-collision-recovery`"), the tag table (blocks, low, overhead, gap, major) and
+   the rules of D6 as corrected by checkpoint 2.1 and by this block; a refinement note like 4.13; section 5
+   row "Movement and collision" and its state paragraph; section 1.1 if `resources/obstacles` is not
+   listed; section 3.3 determinism-suite sentence. `docs/TECHNICAL_PLAN.md`, appended after TD-030: TD-031
+   (collision and recovery rules; plan-value table with the row `` | `minor_hit_speed_factor` | 0.5 | ``;
+   table of the five shapes; the limit of one spent proxy, below) and TD-032 (cross-check of the sweep:
+   the formulas of the header of `test_sweep_cases.gd`, the cases, the no-tunnelling counts of COMMANDS.md
+   3.2; TD-004 item 6, first part). `docs/DEVELOPMENT_STATUS.md`: one row in "Phase 01 task log" and the
+   counts above it. `docs/TESTING_GUIDE.md` section 9: the new suites, the pins of `test_hazard_run.gd`.
+   `docs/KNOWN_ISSUES.md`: the limit of one spent proxy, owner task `01-race-simulation`.
+5. Final `tools/dev/import` and `tools/dev/run_tests`, both outputs verbatim into COMMANDS.md (section 4),
+   run under 60 s (now 20.2 s).
+
+## SESSION 3 PROGRESS (newest first; older than the block above)
+
+- **WRAP-UP at the supervisor's 75 % message (status partial).** `test_recovery.gd` compiled and ran
+  (`tools/dev/run_tests -- --filter=tests/movement/test_recovery`: 13 tests, 11 passed, 2 failed,
+  `run_msec=4276`). The two failures and what they mean:
+  1. `test_a_jump_across_a_gap_clears_it_and_one_that_lands_in_it_falls`, 60 ticks per second only:
+     a jump that comes down inside the gap, less than one tick of travel before its far edge, did not
+     fall: it "landed" one tick later beyond the gap (`LANDED` in tick 85). **This is a defect of
+     `MovementIntegrator._advance`, not of the test:** the fall was declared only for `height < 0.0`, and
+     the last sample of a jump is 0.0 or a rounding error above or below it, so the outcome depended on
+     rounding (120 ticks per second fell as expected). Fix: the fall condition uses
+     `state.height <= LANDING_TOLERANCE`, the same tolerance as a landing, so a racer that comes down
+     where there is no ground falls in that same tick. The test then expects the fall exactly in tick
+     p + N - 1.
+  2. `test_a_train_that_crosses_the_place_of_the_hit_again_and_again_hits_once`: no minor train of the
+     six variants was over the racer at the planned end of the protection. A wish of the test, not a
+     rule: the check "at least one extended protection" is kept for the major trains only.
+  **Both fixes were applied and re-run: `test_recovery.gd` passes with 13 tests** (see the block above).
 
 - Start of session 3: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1 with exactly the two expected
   failing tests (interface document, TD-031 citation); 41 suites, 378 tests, `run_msec=11223`.
@@ -16,9 +96,32 @@ changed.** The session so far read the plan, the architecture, the technical pla
   60/s: hits 3055, misses 6945, missed 0, false hits 0, wrong moment 0, swept-only hits 165;
   120/s: hits 3225, misses 6775, missed 0, false hits 0, wrong moment 0, swept-only hits 26; suite 7.3 s.
   The temporary line is removed and the thresholds are set; **that final form has not been run yet.**
-- **Next, in this order:** `test_slide_volume.gd`, `test_recovery.gd`, `test_hazard_run.gd` (pins),
-  `tests/data/test_obstacle_data.gd`, architecture lists, documents (ARCH 4.12/4.14/5, TD-031, TD-032,
-  DEVELOPMENT_STATUS row, TESTING_GUIDE 9), final import and run into COMMANDS.md (session 3 section).
+- **Done and passing: `tests/movement/test_slide_volume.gd`** (5 tests, 1.6 s;
+  `tools/dev/run_tests -- --filter=tests/movement/test_slide_volume` exit 0). Decided rule: no hold rule;
+  a slide that ends under an overhead proxy is hit at share 0 of the first standing tick.
+- Older checkpoint (supervisor, periodic), kept for its list of what `tests/movement/test_recovery.gd`
+  holds. It said "written but never run"; **that is outdated: the suite has run and passes** (13 tests).
+  Its tests: pack durations in ticks; each recovery lasts R ticks and the protection P
+  (generic `check_recovery`); protection extended under a long wall and a long gap; an overlapped second
+  proxy never hits; presses in a recovery; ten quiet seconds per hazard and recovery (low, overhead,
+  blocker, scheduled blocker, each minor and major, gap, blocker from the side); returning blocker with
+  ways of half a major recovery (racer placed one lane to the left); wide train sweep; fall after the
+  coyote time; anchor choice table; jump across a gap by formula; lane change into a gap; two racers.
+  **Exact next action:** `tools/dev/run_tests -- --filter=tests/movement/test_recovery`, fix what it
+  reports (parse errors first; then decide for each failing check whether the test or the integrator is
+  wrong: the rules are in D6 below and in the checkpoint 2.1 decisions).
+- **Then, in this order:** `test_hazard_run.gd` (pins per rate; write it last because a fix of the
+  integrator changes the pins), `tests/data/test_obstacle_data.gd`, architecture lists
+  (`IMPLEMENTED`, `KNOWN_SIMULATION_SCRIPTS`), documents (ARCH 4.12/4.14/5 and 4.10 rows, TD-031 with
+  `` | `minor_hit_speed_factor` | 0.5 | ``, TD-032, DEVELOPMENT_STATUS row, TESTING_GUIDE 9), final
+  `tools/dev/import` and `tools/dev/run_tests` with both outputs verbatim in COMMANDS.md (session 3).
+- Known limit to record in TD-031 and KNOWN_ISSUES (not a defect of the criteria): the state remembers
+  one spent proxy. A racer without input that falls into gap A, respawns behind another proxy B, is hit by
+  B (spent becomes B) and then reaches A again falls again: A and B can alternate. Solid proxies never move
+  a racer back, so only falls can loop. Owner: course validation of task `01-race-simulation` (no proxy
+  between a gap and the anchor that serves it).
+- COMMANDS.md has no section for session 3 yet: add the start-of-session outputs (import exit 0; run exit 1,
+  41 suites, 378 tests, 2 failed, `run_msec=11223`), the tallies above and the final outputs.
 
 ## STATE AT THE END OF SESSION 2 (status partial at the supervisor's 77 % message; READ THIS FIRST)
 

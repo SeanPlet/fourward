@@ -27,6 +27,11 @@ const RUN_BUILD: String = (
 const BASELINE: Array = ["quality_high", "layers_7_fx", "baseline_repeat"]
 const BUDGET_SCALE_1: Array = ["density_4_scale1"]
 const BUDGET_BOTH_SCALES: Array = ["density_4_scale1", "density_4_scale2"]
+## The exported build ran its two configurations at density 1 in three blocks (rule 7).
+const EXPORTED_SCALE_1: Array = [
+	"exported_high", "exported_setting_on_scale1", "exported_setting_on_again_scale1"]
+const EXPORTED_SCALE_2: Array = [
+	"exported_proxy_scale2", "exported_setting_on_scale2", "exported_setting_on_again_scale2"]
 const MACHINE: PackedStringArray = [
 	"context.cpu_name", "context.cpu_logical_cores", "context.ram_bytes", "context.os_name",
 	"context.os_version", "context.gpu_name", "context.gpu_vendor", "context.gpu_api_version",
@@ -135,6 +140,7 @@ func _initialize() -> void:
 		_log.append(line.strip_edges(false, true))
 	var editor: int = _read_folder(EV + "/bench", _editor_groups())
 	var exported: int = _read_folder(EV + "/bench_exported", _exported_groups())
+	exported += _read_folder(EV + "/bench_exported_setting_off", _setting_off_groups())
 	var min_gap: float = _check_timeline()
 	var sections: Array[Dictionary] = _sections()
 	var text: PackedStringArray = [
@@ -186,7 +192,8 @@ func _initialize() -> void:
 func _group(name: String, overrides: Dictionary = {}) -> Dictionary:
 	var group: Dictionary = {
 		"name": name, "preset": "representative", "layers": 7, "density": 1.0, "quality": "high",
-		"scale": 1.0, "width": 1920, "height": 1080, "cold": 0, "exported": false, "out": "",
+		"scale": 1.0, "width": 1920, "height": 1080, "cold": 0, "warm": 3, "exported": false,
+		"out": "",
 	}
 	group.merge(overrides, true)
 	return group
@@ -226,6 +233,23 @@ func _exported_groups() -> Array[Dictionary]:
 				{"density": 4.0, "scale": 2.0, "exported": true, "out": "results"}),
 		_group("exported_density_8_scale2",
 				{"density": 8.0, "scale": 2.0, "exported": true, "out": "results"}),
+		_group("exported_high_repeat",
+				{"cold": 1, "warm": 0, "exported": true, "out": "results"}),
+	]
+	for block: String in ["exported_setting_on", "exported_setting_on_again"]:
+		groups.append(_group(block + "_scale1", {"exported": true, "out": "results"}))
+		groups.append(_group(block + "_scale2",
+				{"scale": 2.0, "exported": true, "out": "results"}))
+	return groups
+
+
+## The runs of COMMANDS.md section 14 with one project setting switched off through
+## `builds/override.cfg`. A result does not record that setting: the folder keeps them apart.
+func _setting_off_groups() -> Array[Dictionary]:
+	var groups: Array[Dictionary] = [
+		_group("exported_setting_off_scale1", {"exported": true, "out": "results"}),
+		_group("exported_setting_off_scale2",
+				{"scale": 2.0, "exported": true, "out": "results"}),
 	]
 	return groups
 
@@ -237,7 +261,7 @@ func _read_folder(folder: String, groups: Array[Dictionary]) -> int:
 	for group: Dictionary in groups:
 		for index: int in int(group["cold"]):
 			expected["%s_cold%d" % [group["name"], index + 1]] = [group, "cold"]
-		for index: int in 3:
+		for index: int in int(group["warm"]):
 			expected["%s_warm%d" % [group["name"], index + 1]] = [group, "warm"]
 	var found: PackedStringArray = PackedStringArray()
 	var keys: Dictionary = {}
@@ -355,6 +379,8 @@ func _check_run(name: String, result: Dictionary, group: Dictionary, kind: Strin
 		var written: String = str(argument)
 		if exported and written.begins_with("--out="):
 			written = "--out=%s/%s.json" % [group["out"], name]
+		if exported and written.begins_with("--capture="):
+			written = "--capture=%s/%s.png" % [group["out"], name]
 		user_args.append(written)
 	var engine: String = (RUN_BUILD if exported else CAPTURE) % [width, height]
 	if kind == "cold":
@@ -556,8 +582,11 @@ func _sections() -> Array[Dictionary]:
 		_section("T15 The metric list of 09 for the baseline configuration (editor binary)",
 				report, _metric_table(BASELINE)),
 		_section("T16 Exported release build, warm runs", report, _exported_table()),
-		_section("T17 Exported release build, the cold run beside the warm median", report,
-				_cold_table(["exported_high"], [["exported_high"]], ["high"])),
+		_section("T17 Exported release build, the cold runs beside the warm median", report,
+				_cold_table(["exported_high", "exported_high_repeat"],
+				[EXPORTED_SCALE_1, EXPORTED_SCALE_1], ["high", "high"])),
+		_section("T18 Exported release build at density 1: the blocks in run order, one of"
+				+ " them with one project setting off", report, _exported_block_table()),
 	]
 	return sections
 
@@ -592,7 +621,7 @@ func _machine_table() -> PackedStringArray:
 		_fact("Godot version and build type, editor binary (78 files)",
 				_engine_text(any), "`context.engine_version`, `context.engine_build_type`,"
 				+ " `context.is_debug_build`, `context.is_editor_build`"),
-		_fact("Godot version and build type, exported build (16 files)",
+		_fact("Godot version and build type, exported build (%d files)" % _exported_count(),
 				_engine_text(exported), "the same four paths"),
 		_fact("Renderer and driver", "%s on %s, API %s" % [
 				BenchResult.text(any, "context.rendering_method"),
@@ -616,6 +645,37 @@ func _machine_table() -> PackedStringArray:
 				"`context.seed`, `run.warmup_seconds`, `run.duration_seconds`"),
 	]
 	return lines
+
+
+## The number of result files of the exported build, over both of its folders.
+func _exported_count() -> int:
+	var count: int = 0
+	for name: String in _runs:
+		if name.begins_with("exported_"):
+			count += 1
+	return count
+
+
+## The blocks of the exported build at density 1 in the order of their runs, with the block
+## that had one project setting switched off (COMMANDS.md section 14).
+func _exported_block_table() -> PackedStringArray:
+	var rows: Array[Array] = []
+	for scale: Array in [["1.0", "exported_high", "_scale1"],
+			["2.0 (GPU-load proxy)", "exported_proxy_scale2", "_scale2"]]:
+		var suffix: String = scale[2]
+		for block: Array in [[scale[1], "on (first block)"],
+				["exported_setting_on" + suffix, "on"],
+				["exported_setting_off" + suffix, "**off**"],
+				["exported_setting_on_again" + suffix, "on again"]]:
+			var group: String = block[0]
+			var first: Dictionary = _runs["%s_warm1" % group]
+			var last: Dictionary = _runs["%s_warm3" % group]
+			rows.append([[str(scale[0]), str(block[1]), "`%s_warm1` to `_warm3`" % group,
+					"%s to %s" % [
+					BenchResult.text(first, "run.started_utc").get_slice("T", 1),
+					BenchResult.text(last, "run.started_utc").get_slice("T", 1)]], [group]])
+	return _table(["Render scale", "`multi_bounce_occlusion`", "Runs", "Scene ready, UTC"],
+			rows, ["Frame mean ms", "p99 ms", "1 % low FPS", "Render CPU ms", "Render GPU ms"])
 
 
 func _engine_text(result: Dictionary) -> String:
@@ -915,8 +975,8 @@ func _metric_table(groups: Array) -> PackedStringArray:
 
 func _exported_table() -> PackedStringArray:
 	var rows: Array[Array] = [
-		[["1", "1.0"], ["exported_high"]],
-		[["1", "2.0 (GPU-load proxy)"], ["exported_proxy_scale2"]],
+		[["1", "1.0"], EXPORTED_SCALE_1],
+		[["1", "2.0 (GPU-load proxy)"], EXPORTED_SCALE_2],
 		[["4", "1.0"], ["exported_density_4_scale1"]],
 		[["4", "2.0 (GPU-load proxy)"], ["exported_density_4_scale2"]],
 		[["8", "2.0 (GPU-load proxy)"], ["exported_density_8_scale2"]],

@@ -19,7 +19,7 @@ Documents: budgets, report.
 | GPU driver | NVIDIA 32.0.16.2147 | `context.gpu_driver_name`, `context.gpu_driver_version` |
 | Display | 2560x1440 at 165.08 Hz | `context.screen_size`, `context.screen_refresh_hz` |
 | Godot version and build type, editor binary (78 files) | 4.8-stable (steam); build type `debug`; `OS.is_debug_build()` true; editor build true | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
-| Godot version and build type, exported build (16 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | the same four paths |
+| Godot version and build type, exported build (35 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | the same four paths |
 | Renderer and driver | forward_plus on d3d12, API 12_0 | `context.rendering_method`, `context.rendering_driver`, `context.gpu_api_version` |
 | Resolution | root viewport and window 1920x1080, windowed; 1280x720 in the three `res_720p` runs | `context.root_viewport_size`, `context.window_size`, `context.window_mode` |
 | VSync and frame cap | VSync disabled; `Engine.max_fps` 0 (no cap) | `context.vsync_mode`, `context.max_fps` |
@@ -238,16 +238,32 @@ Documents: report.
 
 | Density | Render scale | Warm runs | Frame mean ms | Median ms | p95 ms | p99 ms | Against 4.165 ms | Max ms | 1 % low FPS | Render CPU ms | Render GPU ms | Draw calls | Primitives | Video memory MiB | Static memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1.0 | 3 | 1.3914 (1.3708–1.4086) | 1.369 (1.345–1.383) | 1.643 (1.639–1.667) | 1.874 (1.840–1.888) | inside (2.291 ms to spare) | 3.336 (3.070–3.437) | 483.30 (474.48–488.84) | 0.4612 (0.4559–0.4645) | 0.8280 (0.8205–0.8321) | 308 (307–308) | 58873 (58872–58874) | 360.1 (360.1–360.1) | 0.0 (0.0–0.0) |
-| 1 | 2.0 (GPU-load proxy) | 3 | 3.1304 (3.1281–3.1455) | 3.063 (3.063–3.078) | 3.647 (3.634–3.660) | 3.903 (3.903–3.916) | inside (0.262 ms to spare) | 4.445 (4.438–4.614) | 247.94 (245.90–248.16) | 0.5122 (0.5117–0.5125) | 2.6812 (2.6778–2.6952) | 307 (307–308) | 58868 (58851–58872) | 1112.1 (1112.1–1112.1) | 0.0 (0.0–0.0) |
+| 1 | 1.0 | 9 | 1.3914 (1.3708–1.4086) | 1.366 (1.345–1.383) | 1.647 (1.629–1.667) | 1.888 (1.833–1.915) | inside (2.277 ms to spare) | 3.402 (3.013–3.638) | 468.43 (432.97–502.00) | 0.4624 (0.4559–0.4645) | 0.8265 (0.8092–0.8498) | 308 (307–308) | 58873 (58867–58874) | 360.1 (360.1–360.1) | 0.0 (0.0–0.0) |
+| 1 | 2.0 (GPU-load proxy) | 9 | 3.1281 (3.0767–3.1455) | 3.063 (3.008–3.078) | 3.639 (3.579–3.662) | 3.903 (3.843–3.946) | inside (0.262 ms to spare) | 4.445 (4.380–4.628) | 247.94 (245.36–249.64) | 0.5116 (0.5071–0.5157) | 2.6812 (2.6331–2.6952) | 307 (307–308) | 58872 (58851–58874) | 1112.1 (1112.1–1112.1) | 0.0 (0.0–0.0) |
 | 4 | 1.0 | 3 | 1.6852 (1.6789–1.6874) | 1.666 (1.657–1.667) | 1.964 (1.962–1.971) | 2.199 (2.175–2.220) | inside (1.966 ms to spare) | 4.108 (3.915–4.108) | 398.89 (390.41–402.15) | 0.6515 (0.6513–0.6515) | 0.9066 (0.8990–0.9128) | 397 (397–397) | 209809 (209808–209810) | 360.1 (360.1–360.1) | 0.0 (0.0–0.0) |
 | 4 | 2.0 (GPU-load proxy) | 3 | 3.3003 (3.2789–3.3213) | 3.239 (3.216–3.259) | 3.789 (3.781–3.826) | 4.073 (4.047–4.078) | inside (0.092 ms to spare) | 4.464 (4.463–4.634) | 237.87 (236.38–240.93) | 0.7300 (0.7250–0.7380) | 2.8446 (2.8268–2.8614) | 397 (397–397) | 209810 (209807–209811) | 1112.1 (1112.1–1112.1) | 0.0 (0.0–0.0) |
 | 8 | 2.0 (GPU-load proxy) | 3 | 3.5094 (3.4977–3.5410) | 3.447 (3.432–3.471) | 4.018 (4.008–4.068) | 4.300 (4.254–4.300) | **exceeds** (by 0.135 ms) | 4.925 (4.812–5.012) | 225.87 (222.10–225.91) | 0.9820 (0.9636–0.9946) | 3.0475 (3.0403–3.0571) | 434 (434–434) | 414803 (414800–414849) | 1113.1 (1113.1–1113.1) | 0.0 (0.0–0.0) |
 
-## T17 Exported release build, the cold run beside the warm median
+## T17 Exported release build, the cold runs beside the warm median
 
 Documents: report.
 
 | Profile | Cold run | Scene ready ms: cold / warm median | Composition build ms: cold / warm median | First frame ms: cold / warm median | Worst warm-up frame ms: cold / warm median | Pipeline compilations before the measured interval: cold / warm median | Compilations inside the measured interval: cold | Cold frame mean ms | Cold p95 ms | Cold p99 ms | Cold max ms | Cold 1 % low FPS | Cold hitches over 33 ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high` | `exported_high_cold1.json` | 741 / 741 | 48.0 / 43.3 | 2110.9 / 45.9 | 44.4 / 27.9 | 37 / 37 | 0 | 1.4605 | 1.841 | 2.337 | 3.519 | 395.98 | 0 |
+| `high` | `exported_high_cold1.json` | 741 / 732 | 48.0 / 43.4 | 2110.9 / 48.5 | 44.4 / 28.2 | 37 / 37 | 0 | 1.4605 | 1.841 | 2.337 | 3.519 | 395.98 | 0 |
+| `high` | `exported_high_repeat_cold1.json` | 717 / 732 | 42.9 / 43.4 | 49.4 / 48.5 | 22.3 / 28.2 | 37 / 37 | 0 | 1.3942 | 1.649 | 1.885 | 3.345 | 462.20 | 0 |
+
+## T18 Exported release build at density 1: the blocks in run order, one of them with one project setting off
+
+Documents: report.
+
+| Render scale | `multi_bounce_occlusion` | Runs | Scene ready, UTC | Warm runs | Frame mean ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.0 | on (first block) | `exported_high_warm1` to `_warm3` | 04:34:44 to 04:35:36 | 3 | 1.3914 (1.3708–1.4086) | 1.874 (1.840–1.888) | 483.30 (474.48–488.84) | 0.4612 (0.4559–0.4645) | 0.8280 (0.8205–0.8321) |
+| 1.0 | on | `exported_setting_on_scale1_warm1` to `_warm3` | 05:09:14 to 05:10:11 | 3 | 1.3998 (1.3898–1.4012) | 1.889 (1.874–1.915) | 449.53 (432.97–464.32) | 0.4632 (0.4605–0.4642) | 0.8186 (0.8092–0.8239) |
+| 1.0 | **off** | `exported_setting_off_scale1_warm1` to `_warm3` | 05:12:05 to 05:12:59 | 3 | 1.3907 (1.3891–1.4491) | 1.976 (1.916–2.477) | 432.25 (353.25–452.53) | 0.4653 (0.4616–0.4974) | 0.8374 (0.8255–0.8412) |
+| 1.0 | on again | `exported_setting_on_again_scale1_warm1` to `_warm3` | 05:15:15 to 05:16:08 | 3 | 1.3887 (1.3803–1.3956) | 1.895 (1.833–1.915) | 468.43 (445.21–502.00) | 0.4624 (0.4604–0.4634) | 0.8415 (0.8265–0.8498) |
+| 2.0 (GPU-load proxy) | on (first block) | `exported_proxy_scale2_warm1` to `_warm3` | 04:36:03 to 04:36:55 | 3 | 3.1304 (3.1281–3.1455) | 3.903 (3.903–3.916) | 247.94 (245.90–248.16) | 0.5122 (0.5117–0.5125) | 2.6812 (2.6778–2.6952) |
+| 2.0 (GPU-load proxy) | on | `exported_setting_on_scale2_warm1` to `_warm3` | 05:10:38 to 05:11:31 | 3 | 3.0962 (3.0767–3.1135) | 3.850 (3.843–3.871) | 249.47 (248.97–249.64) | 0.5096 (0.5071–0.5110) | 2.6518 (2.6331–2.6660) |
+| 2.0 (GPU-load proxy) | **off** | `exported_setting_off_scale2_warm1` to `_warm3` | 05:13:26 to 05:14:19 | 3 | 3.1299 (3.1221–3.1326) | 3.897 (3.887–3.911) | 246.48 (246.05–249.03) | 0.5108 (0.5092–0.5126) | 2.6805 (2.6750–2.6831) |
+| 2.0 (GPU-load proxy) | on again | `exported_setting_on_again_scale2_warm1` to `_warm3` | 05:16:34 to 05:17:27 | 3 | 3.1355 (3.1271–3.1388) | 3.915 (3.900–3.946) | 246.10 (245.36–247.64) | 0.5116 (0.5087–0.5157) | 2.6866 (2.6855–2.6901) |

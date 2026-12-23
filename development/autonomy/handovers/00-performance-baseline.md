@@ -219,6 +219,114 @@ EV = `development/autonomy/evidence/00-performance-baseline`.
 - Last test run on this tree: `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=13 tests=139 failed=0`.
   `tools/dev/import` was not run in session 3; `git diff HEAD -- project.godot` was not run in session 3.
 
+### Session 4, checkpoint 11 (supervisor checkpoint, 2026-12-23): 19 more exported-build runs made, NOT yet logged or copied
+- Read first: COMMANDS.md sections 13, 14.1, 14.2 and 14.4 (purpose and rules of three diagnostics, written
+  before the runs). The log holds the placeholder line `<!-- SECTION-14.3-RUNS -->` (between 14.2 and 14.4)
+  where the run log of the first twelve runs must go, and still ends with `<!-- LOG-CONTINUES -->`.
+- **`tools/dev/export release "Windows Desktop" bench_p00` was DENIED** by the permission rules (logged in
+  14.2; final, not worked around). So the wrapper `tools/dev/export` stays unverified by this task (A-012:
+  only `run_build` and the engine export command are verified); no second build exists.
+- 19 runs through `tools/dev/run_build builds/fourward_bench.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --preset=representative [--render-scale=2.0] --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=<warm|cold> --label=<name> --out=results/<name>.json [--capture=results/<name>.png]`,
+  all exit 0 and `valid=true`, files in `builds/results/` (git-ignored):
+  `exported_setting_on_scale1_warm1..3` (captures on warm2 and warm3), `exported_setting_on_scale2_warm1..3`,
+  then with `builds/override.cfg` holding `[rendering]` `lights_and_shadows/multi_bounce_occlusion/enabled=false`:
+  `exported_setting_off_scale1_warm1..3` (capture on warm3), `exported_setting_off_scale2_warm1..3`, then with
+  the override put back (it is back now: main scene only):
+  `exported_setting_on_again_scale1_warm1..3`, `exported_setting_on_again_scale2_warm1..3`, and last
+  `exported_high_repeat_cold1` (with `--clear-shader-cache`). The argument order is exactly as in the form
+  above (`--render-scale=2.0` stands between `--preset` and `--quality`); the `BENCH_RESULT` line of each run
+  can be regenerated from its JSON with `BenchResult.headline`.
+- Mean render GPU ms, in run order. Render scale 1.0: on 0.8092, 0.8186, 0.8239; off 0.8255, 0.8374, 0.8412;
+  on again 0.8265, 0.8415, 0.8498. Render scale 2.0: on 2.6331, 2.6518, 2.6660; off 2.6750, 2.6805, 2.6831;
+  on again 2.6866, 2.6855, 2.6901. **Reading by the rule of 14.4: the off-block lies between the two
+  on-blocks (drift over time), so no cost is attributed to the setting**; the variation between blocks of the
+  same configuration (about 0.02 to 0.05 ms of GPU time) is the resolution of the diagnostic. Whether the
+  override acts at all must still be shown from the three captures (rule 6 of 14.1).
+- Cold repeat: `exported_high_repeat_cold1` p99 1.885, mean 1.3942; its `startup.first_frame_ms` has not
+  been read yet (it decides point (b): 2.1 s again, or near the warm runs).
+- **Exact next actions:** (1) write the run log of 14.3 (twelve runs) at the placeholder and of 14.5 (six
+  runs "on again" and the cold repeat) at the end marker; (2) extend `copy_exported_results.gd`: JSON files
+  named `exported_setting_off_*` go to `EV/bench_exported_setting_off/`, every other JSON to
+  `EV/bench_exported/`, PNG files to `EV/captures/`; run it; run the index tool on both folders; (3) write and
+  run `EV/capture_diff.gd` (pixels equal in the two on-captures, compared with the off-capture); (4) extend
+  `check_runs.gd`: groups with a warm count, the third folder, the `--capture` argument of exported runs, T16
+  with nine warm runs at density 1 (three blocks), T17 with the second cold row, a block table and an on/off
+  table; run it; correct the file count in the T1 row of `docs/PERFORMANCE_BUDGETS.md`; (5) then the documents
+  as listed in step 0 below (a to f).
+
+### Session 4, checkpoint 12 (context 66 % message): the 19 runs are logged, copied and indexed
+- Steps (1) and (2) of checkpoint 11 are **DONE**: COMMANDS.md sections 14.3, 14.5 (all 19 commands with
+  their real `BENCH_RESULT` lines; readings of points (b) and (c)) and 14.6 (copy and indexes). The log ends
+  with `<!-- LOG-CONTINUES -->`.
+- Evidence folder now: `bench_exported/` 29 result files (2 cold, 27 warm; index: 5 warm configurations, the
+  two at density 1 with nine warm runs in three blocks: `exported_high`/`exported_proxy_scale2`,
+  `exported_setting_on_scale{1,2}`, `exported_setting_on_again_scale{1,2}`);
+  `bench_exported_setting_off/` 6 result files + `INDEX.md` (2 warm configurations); `captures/` three new
+  PNGs (`exported_setting_on_scale1_warm2.png`, `exported_setting_on_scale1_warm3.png`,
+  `exported_setting_off_scale1_warm3.png`), not compared and not opened yet.
+- **Point (b) is answered:** the repeated cold run (`exported_high_repeat_cold1`, with `--clear-shader-cache`)
+  had a first frame of 49.4 ms (first cold run 2110.9 ms, warm median 45.9 ms): the flag does not bring the
+  2.1 s back; they were a one-time cost of the first start of the scene in an exported build.
+- **Point (c):** by the rule of 14.4 no cost is attributed to `multi_bounce_occlusion` (the off-block lies
+  between the two on-blocks; drift of 0.04 to 0.06 ms of render GPU time over the 18 runs). Still open: show
+  from the captures whether the override acted at all.
+- **`check_runs.gd` FAILS at the moment** (not run since the new files exist): it expects 16 files in
+  `bench_exported/` and does not read `bench_exported_setting_off/`. `docs/PERFORMANCE_BUDGETS.md` still
+  says "exported build (16 files)" in its T1 row. Nothing else in the tree is inconsistent.
+- **Exact next actions:**
+  1. Extend `check_runs.gd`: `_group` gets `"warm": 3` (count of warm runs) and `_read_folder` uses it;
+     `_exported_groups()` gains `exported_setting_on_scale1`, `exported_setting_on_scale2`,
+     `exported_setting_on_again_scale1`, `exported_setting_on_again_scale2` (all `"out": "results"`, scale 2.0
+     where named) and `exported_high_repeat` (`"cold": 1, "warm": 0, "out": "results"`); a third
+     `_read_folder(EV + "/bench_exported_setting_off", ...)` with `exported_setting_off_scale1` and
+     `_scale2`; in the command check an exported `--capture=` argument is rebuilt as
+     `--capture=results/<name>.png` (the result stores `<outside-res>/<name>.png`); T1 counts the exported
+     files instead of the fixed "16"; T16 rows of density 1 aggregate the three blocks (9 warm runs each);
+     T17 gets the second cold row (`_cold_table(["exported_high", "exported_high_repeat"], ...)`); new
+     tables: the three blocks apart (like T3) and setting on / off / on again per render scale (frame mean,
+     p99, render CPU ms, render GPU ms). Run it, fix what it reports, log it (section 15).
+  2. `EV/capture_diff.gd` (headless script): load the three new captures; count the pixels that are equal in
+     the two on-captures and, of those, the pixels that differ in the off-capture (largest channel
+     difference, where they lie); open the three captures once. Log it; state the result of rule 6.
+  3. Correct the T1 row in `docs/PERFORMANCE_BUDGETS.md` (file count) and its section 5.4 if a number of T16
+     changed; then `check_runs.gd` must report `DOCUMENT_CHECK budgets` with every row found.
+  4. Then step 0 a to f below (report with the outline above plus one section for the three diagnostics of
+     COMMANDS.md section 14; `docs/KNOWN_ISSUES.md`: also KI-019 with the result of point (c);
+     `docs/BENCHMARKING.md` section 12: the wrapper `tools/dev/export` was denied to this task, the engine
+     export command and `run_build` are what was run, `--clear-shader-cache` does not reproduce a first
+     start; `docs/TECHNICAL_PLAN.md`: A-012 superseded as "verified for `run_build` and the engine export
+     command, `tools/dev/export` denied to this task", A-029, A-032 (cost part), A-034).
+
+### End of session 4 (returned status partial on the supervisor's 75 % context message)
+- **Next action 1 of checkpoint 12 is DONE:** `check_runs.gd` is extended and passes:
+  `RUN_INTEGRITY files=113 editor=78 exported=35 problems=0 log_result_lines=113/113 log_commands=113/113`,
+  `DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48`, `CHECK_RUNS_OK` (COMMANDS.md section 15, logged).
+  **Next action 3 is DONE too:** the T1 row and the file count of `docs/PERFORMANCE_BUDGETS.md` section 2
+  now say 35 exported files and 113 files in all. The tree is consistent again.
+- `EV/tables.md` was regenerated: T16 has nine warm runs in each density-1 row (three blocks), T17 has two
+  cold rows (`exported_high_cold1`, `exported_high_repeat_cold1`), **T18 is new** (the blocks of the exported
+  build at density 1 in run order, with the off-block; report only). Read `tables.md` again before writing
+  the report: the numbers of T16 rows 1 and 2 and of T17 changed against what this handover quotes above.
+- COMMANDS.md is complete up to section 15 and ends with `<!-- LOG-CONTINUES -->`.
+- Not run in session 4: `tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD -- project.godot` (no file
+  under test changed in this session: only evidence scripts, the log, the budgets document's two counts and
+  the git-ignored `builds/override.cfg`, which is back to its content of COMMANDS.md section 4.3).
+- **Remaining, in order (session 5):**
+  1. `EV/capture_diff.gd` (next action 2 of checkpoint 12): rule 6 of COMMANDS.md section 14.1; open the three
+     new captures once; log as section 16 with the stated result ("the override acted" or "cannot be shown").
+  2. `docs/PERFORMANCE_REPORT.md`: the outline of "End of session 3" (sections 1 to 14) with these changes:
+     section 6 and 11 use the new T16/T17; section 11 also holds T18 and the three diagnostics of COMMANDS.md
+     section 14 (wrapper `tools/dev/export` denied: not run; `--clear-shader-cache` does not reproduce the
+     2.1 s first frame; no cost of `multi_bounce_occlusion` outside the drift between blocks, with the
+     capture result); file counts 78 + 35 = 113; exported-build index paths `EV/bench_exported/INDEX.md` and
+     `EV/bench_exported_setting_off/INDEX.md`. Copy the rows of T1 to T18 verbatim, then run `check_runs.gd`:
+     `DOCUMENT_CHECK report` must find every row.
+  3. Step 0 b to f below, with the additions named in next action 4 of checkpoint 12 (KI-019, A-012 partly
+     verified and `tools/dev/export` denied, A-029, A-032, A-034; `docs/BENCHMARKING.md` section 12 and its
+     section 5.3 note on what the flag does; one row in `docs/DEVELOPMENT_STATUS.md`).
+  4. Closing checks, all logged: `tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD -- project.godot`
+     (must be empty), `git status --short`; remove the log marker.
+
 ## Next actions, in order (a fresh session can do all of them)
 0. **Start here (session 4):** read this handover and `EV/tables.md` only. Remaining work:
    a. `docs/PERFORMANCE_REPORT.md` with the outline above; copy the rows of T1 to T17 verbatim (header and

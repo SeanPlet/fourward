@@ -36,7 +36,7 @@ comparison; ship sensible user-configurable caps and display settings."
 
 ## 2. Reference PC and test configuration
 
-Copied from the result files (the same record in all 94 files of EV; `check_runs.gd` compares them):
+Copied from the result files (the same record in all 113 files of EV; `check_runs.gd` compares them):
 
 | Item | Recorded value | Path in the result file |
 |---|---|---|
@@ -47,7 +47,7 @@ Copied from the result files (the same record in all 94 files of EV; `check_runs
 | GPU driver | NVIDIA 32.0.16.2147 | `context.gpu_driver_name`, `context.gpu_driver_version` |
 | Display | 2560x1440 at 165.08 Hz | `context.screen_size`, `context.screen_refresh_hz` |
 | Godot version and build type, editor binary (78 files) | 4.8-stable (steam); build type `debug`; `OS.is_debug_build()` true; editor build true | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
-| Godot version and build type, exported build (16 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | the same four paths |
+| Godot version and build type, exported build (35 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | the same four paths |
 | Renderer and driver | forward_plus on d3d12, API 12_0 | `context.rendering_method`, `context.rendering_driver`, `context.gpu_api_version` |
 | Resolution | root viewport and window 1920x1080, windowed; 1280x720 in the three `res_720p` runs | `context.root_viewport_size`, `context.window_size`, `context.window_mode` |
 | VSync and frame cap | VSync disabled; `Engine.max_fps` 0 (no cap) | `context.vsync_mode`, `context.max_fps` |

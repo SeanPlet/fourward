@@ -3,10 +3,12 @@
 _Written by task `00-benchmark-harness` on 2026-12-22. It is the repeatable procedure for performance evidence:
 what the benchmark harness is, how a run is started, what every number means and where results are kept._
 
-**Status.** The instrument exists and is tested. **No baseline has been measured with it yet**: tasks
-`00-renderer-selection` and `00-performance-baseline` take the measurements. Every number quoted in this document
-comes from smoke runs of the instrument on the editor build (debug) and is named as such; none of them says
-that the game meets a target.
+**Status.** The instrument exists and is tested. Since this document was written it has been used for the
+renderer comparison (`docs/RENDERER_DECISION.md`) and for the Phase 00 baseline of the greybox corridor
+(`docs/PERFORMANCE_REPORT.md` entry 1 and `docs/PERFORMANCE_BUDGETS.md`, task `00-performance-baseline`,
+2026-12-23), which also exercised the procedure for exported builds and corrected section 12. Every number
+quoted in this document comes from smoke runs of the instrument on the editor build (debug) and is named as
+such, unless its sentence names another source; none of them says that the game meets a target.
 
 Short names: **MASTER** is `MASTER_PROMPT.md`; **01**, **05**, **09** and **13** are documents of
 `Fourward_Development_Pack_V5_3/`; **the plan** is `docs/plans/PHASE_00.md`; **TD-nnn** and **A-nnn** are
@@ -298,6 +300,11 @@ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 -
   only. The difference showed once: the first start ever of Vulkan and of OpenGL on this machine had first
   frames of 2.6 s and 2.9 s; later starts of the same commands had 43 ms and 60 ms. Whether the flag has an
   effect on the OpenGL driver was not examined.
+- **What the Phase 00 baseline showed** (`docs/PERFORMANCE_REPORT.md` entry 1 sections 6 and 11.4). On the
+  editor binary a run with the flag did not differ from a warm run: the same number of pipeline compilations
+  before the measured interval and the same start-up times. On the exported build the first start ever of the
+  benchmark scene had a first frame of 2110.9 ms, and a later run with the flag had 49.4 ms. The flag does
+  not reproduce a first start: a cold run by this procedure is not the first launch of a player (KI-028).
 - `--run-kind` is a label. The harness cannot verify that a run was cold; the command in the log is the proof.
 
 ### 5.4 Warm repeats
@@ -530,10 +537,11 @@ It prints `BENCH_BUDGET`, a table with limit, value, headroom and status per lim
 Each limit names a dotted path of the result and a `max` or a `min`. A value equal to its limit is inside the
 budget. Shipped: `resources/benchmark/budget_09_reference_targets.json`, the two frame-time targets of 09 for
 the reference PC copied unmodified (mean FPS at least 120, 1 % low at least 90 FPS). They are the targets of
-09, not measured scene budgets: task `00-performance-baseline` writes the measured budgets as a file of this
-format. The tool does not check that a result fits the conditions of a budget (machine, viewport, preset); it
-prints them. A greybox corridor that passes says nothing about the finished game. No budget is relaxed to pass
-a gate (09 step 4).
+09, not measured scene budgets. The measured scene budgets of Phase 00 are
+`resources/benchmark/budget_phase00_greybox_scene.json` (provisional; derived in `docs/PERFORMANCE_BUDGETS.md`
+section 5 from the greybox corridor). The tool does not check that a result fits the conditions of a budget
+(machine, viewport, preset); it prints them. A greybox corridor that passes says nothing about the finished
+game. No budget is relaxed to pass a gate (09 step 4).
 
 **Index of a folder of results:**
 
@@ -646,48 +654,92 @@ Of the instrument:
   not a test on a 3840x2160 display.
 - The capture is one still picture taken after the run. It documents the composition; it cannot show motion,
   popping or parallax (09 step 5 needs that judged in motion).
-- All runs so far were made on one machine with the editor build. Exported builds (section 12) and a
-  lower-spec configuration (09) are not measured.
+- All runs so far were made on one machine. The smoke runs of this document, the renderer comparison and every
+  sweep of the Phase 00 baseline used the editor build; an exported release build was measured at five
+  configurations (section 12). A lower-spec configuration (09) is not measured.
+- In an exported release build the static memory reads 0 (`memory.static_bytes`, `memory.static_peak_bytes`):
+  the harness has no RAM figure there (KI-027).
+- Two captures of the same configuration are not pixel-identical. Besides the particles, a few hundred pixels
+  away from the particle trails differed between two captures of the exported build although the scenario is
+  frozen for a capture; the cause was not examined
+  (`development/autonomy/evidence/00-performance-baseline/COMMANDS.md` section 16.2). A comparison of captures
+  therefore needs a second capture of the same configuration as its control.
+- A result file does not record project settings. Runs that differ in a project setting (for example through
+  an `override.cfg` beside an exported build) look like one configuration to the index tool and must be kept
+  in separate folders.
 
 ## 12. Exported builds
 
 09 step 1: "Benchmark actual exported builds, not solely the editor." TD-020 makes exported release builds the
 source of gate numbers from the first successful export on.
 
-**Status: not yet measured.** This task could not export: the project has no `export_presets.cfg`, the file
-lies outside this task's write scope, and task `00-performance-baseline` creates it. No exported build of the
-benchmark has run. The following is therefore **unverified**: that an export succeeds (A-012); that an
-exported build accepts the scene path and the engine flags of section 5.2 on its command line; what
-`OS.is_debug_build()` returns there (A-034); that the folder `scripts/benchmark/tools/`, which carries a
-`.gdignore`, is left out of the build (A-029; the tools are only ever run with the editor binary).
+**Status: exercised by task `00-performance-baseline` on 2026-12-23** (this section was rewritten by that
+task; TD-027). An export succeeded, the exported release build was started through the approved wrapper, and
+35 benchmark runs of it are stored (`docs/PERFORMANCE_REPORT.md` entry 1 section 11). "The baseline log" below
+is `development/autonomy/evidence/00-performance-baseline/COMMANDS.md`. What was verified and what was not:
+
+| Point | Result | Evidence |
+|---|---|---|
+| An export succeeds (A-012, A-042) | Verified for the engine command `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` (exit status 0). The wrapper `tools/dev/export` was denied to that task by the permission rules of its session and is **unverified** by a worker (KI-030) | The baseline log, sections 4.1 and 14.2; `export_attempt.log` in the same folder |
+| Starting the build | Verified through `tools/dev/run_build builds/<file>.exe [args]` (D-022), the only permitted way | The baseline log, section 4.2 |
+| A scene path on the command line | **Refused** by a release template: "Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting." (exit status 1). An exported build starts its main scene and nothing else (KI-026) | The baseline log, section 4.2 |
+| Engine flags before the `--` | `--resolution`, `--disable-vsync` and `--clear-shader-cache` are accepted; each result records the viewport size and the VSync mode | The 35 result files |
+| `OS.is_debug_build()` (A-034, A-045) | False in the release build; each result records the build type `release` and editor build false | The same files |
+| Folders with a `.gdignore` (A-029, A-043) | Left out of the pack: nothing of `development/`, the design pack, `scripts/benchmark/tools/` or `builds/` is stored. `tests/**` is stored (KI-031) | `export_attempt.log` |
+| Static memory | Reads 0 in the release build: no RAM figure (KI-027) | The same files |
 
 What is known and built in:
 
 - In an exported build `res://` is packed and cannot be written. **Results are then written to `user://` or
   to an absolute or relative path**; the harness accepts all of these for `--out` and `--capture` and creates
   missing folders. Such a path is recorded as `<outside-res>/<file name>` (section 4).
-- When this task was defined, a worker could not start an exported binary. D-022 has since added two wrappers:
-  `tools/dev/export <release|debug> "<preset>" <name>` writes `builds/<name>/<name>.exe` (git-ignored), and
-  `tools/dev/run_build builds/<name>/<name>.exe [args]` starts it from the repository root. A worker still may
-  not read outside the repository, so `user://` is of no use to a worker: TD-020 fixes that an exported build
-  writes its results into the git-ignored `builds/` folder.
+- When the harness task was defined, a worker could not start an exported binary. D-022 has since added two
+  wrappers: `tools/dev/export <release|debug> "<preset>" <name>` writes `builds/<name>/<name>.exe`
+  (git-ignored), and `tools/dev/run_build builds/<name>/<name>.exe [args]` starts it from the repository root.
+  A worker still may not read outside the repository, so `user://` is of no use to a worker: TD-020 fixes that
+  an exported build writes its results into the git-ignored `builds/` folder.
+- **A relative `--out` or `--capture` path of an exported build is resolved against the folder of its
+  executable**, not against the repository root. For `builds/fourward_bench.exe`, `--out=results/<file>.json`
+  writes `builds/results/<file>.json`; `--out=builds/results/<file>.json` wrote into `builds/builds/results/`
+  (the baseline log, section 4.4).
 - A result records its build type (`context.engine_build_type`, `context.is_editor_build`), and the comparison
   tool names a difference of build type. Numbers of the editor build and of an exported build never share a
   table (TD-020).
 
-Procedure, to be exercised first by task `00-performance-baseline`:
+Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of the executable inside `builds/`):
 
-1. Create the export preset (a recorded decision of that task) and export:
-   `tools/dev/export release "<preset>" <name>`.
-2. Run the benchmark from the repository root, with a relative result path inside `builds/`:
-   `tools/dev/run_build builds/<name>/<name>.exe res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- <args> --out=builds/<name>/results/<file>.json`.
-   A relative `--out` path was exercised on the editor build (the log, section 14.2); this command form on an
-   exported build is unverified.
-3. Check `context.engine_build_type`, the viewport size and `valid_render_measurement` in the result, then
-   follow sections 5.3 to 5.5 unchanged (one cold run, at least three warm runs).
-4. Index and compare with the editor binary as in section 9. The files in `builds/` are not committed: the
-   task copies the numbers it reports, with the index, into its evidence folder and says where they came from.
-5. If the export or the run fails, the output is logged and the exported-build evidence of that gate is
+1. **Export.** `export_presets.cfg` holds the preset `Windows Desktop` (TD-027). Either
+   `tools/dev/export release "Windows Desktop" <name>`, which writes `builds/<name>/<name>.exe` (D-022; not yet
+   run by a worker, KI-030), or the engine command
+   `tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe` (verified). `builds/`
+   holds an empty `.gdignore`. Store the complete output as evidence. Afterwards `git diff HEAD -- project.godot`
+   must print nothing.
+2. **Select the scene.** Write `<dir>/override.cfg`. The folder is git-ignored, so each task writes the file
+   again:
+
+   ```
+   [application]
+
+   run/main_scene="res://scenes/benchmark/benchmark.tscn"
+   ```
+
+   The engine reads this file from the folder of the executable and applies it over the packed project
+   settings; `project.godot` and the pack do not change. Without the file the build starts the boot scene
+   (`tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120` printed
+   `BOOT_OK`).
+3. **Run** from the repository root, without a scene path, with a result path relative to `<dir>`:
+   `tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<file>.json`.
+4. **Check** `context.engine_build_type` (`release`), the viewport size and `valid_render_measurement` in the
+   result, then follow sections 5.3 to 5.5 unchanged (one cold run, at least three warm runs). The flag
+   `--clear-shader-cache` does not reproduce a first start (section 5.3), and the static memory reads 0.
+5. **Copy and index.** The files in `builds/` are not committed. A script run with the editor binary copies
+   them byte for byte into a folder of their own in the evidence folder of the task (the pattern is
+   `development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd`); the index tool of
+   section 9 is run on that folder. Numbers of the editor build and of an exported build never share a table.
+6. **A project setting can be changed for one build folder** with a further section in the same `override.cfg`.
+   This was used once, as a diagnostic (the baseline log, section 14). A result file does not record project
+   settings, so such runs are kept in a folder of their own and never aggregated with other runs.
+7. If the export or a run fails, the output is logged and the exported-build evidence of that gate is
    reported as blocked, never as passed (TD-020).
 
 ## 13. The five steps of the 09 benchmark and gate process, mapped to phases
@@ -724,5 +776,7 @@ instrument is ready for both.
 | `resources/benchmark/preset_representative.tres`, `preset_heavy.tres` | The presets |
 | `resources/benchmark/quality_high.tres`, `quality_medium.tres`, `quality_low.tres` | The provisional quality profiles |
 | `resources/benchmark/budget_09_reference_targets.json` | The frame-time targets of 09 as a budget file |
+| `resources/benchmark/budget_phase00_greybox_scene.json` | The provisional scene budgets of Phase 00, measured on the greybox corridor (`docs/PERFORMANCE_BUDGETS.md` section 5; added by task `00-performance-baseline`) |
+| `export_presets.cfg` | The export preset `Windows Desktop` (section 12; added by task `00-performance-baseline`) |
 | `tests/benchmark/` | The five suites of section 8 and their fixture helper |
 | `development/autonomy/evidence/00-benchmark-harness/` | The log, `api_checks.md`, the smoke runs in `bench/` with their `INDEX.md`, the `--gpu-profile` excerpt, the probe and check scripts |

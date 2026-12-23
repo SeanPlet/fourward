@@ -1276,4 +1276,189 @@ density 1, T17 with both cold runs, the new T18). Session 4 ended here on a supe
 limit). Still open: the comparison of the three captures of section 14 (rule 6), `docs/PERFORMANCE_REPORT.md`,
 the updates of the four other documents and the closing checks.
 
+## 16. Session 5 (2026-12-23 SAST): starting state, and the comparison of the three captures
+
+```
+$ git rev-parse HEAD
+6642d28b538f9547ae8e7031bd4db47acf7cea5e
+$ git status --short
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/TECHNICAL_PLAN.md
+ M tests/benchmark/test_bench_tools.gd
+?? development/autonomy/evidence/00-performance-baseline/
+?? development/autonomy/handovers/00-performance-baseline.md
+?? docs/PERFORMANCE_BUDGETS.md
+?? export_presets.cfg
+?? resources/benchmark/budget_phase00_greybox_scene.json
+```
+
+Everything of sessions 2 to 4 is on disk. `builds/override.cfg` holds the one setting of section 4.3 (the
+benchmark scene as main scene; read back in this session).
+
+### 16.1 Rule 6 of section 14.1 made exact, written before the comparison script was run
+
+Rule 6 compares "only the pixels that are equal in the two captures with the setting on". Before any picture
+was opened or compared, one weakness of that rule is noted: GPU particles lie somewhere else in every run, so
+a pixel that is equal in the two on-captures can differ in the off-capture only because a particle of the
+off-run lies there. The count of rule 6 alone can therefore not tell the setting from the particles. Fixed now:
+
+- **Control.** The same count with the roles of the captures exchanged: pixels equal in the first on-capture
+  and the off-capture that differ in the second on-capture, and pixels equal in the second on-capture and the
+  off-capture that differ in the first. If the setting changes nothing, the three captures are three runs of
+  one configuration and the three counts are of one size.
+- **Reading.** "The override acted" only if the count of rule 6 is more than twice the larger of the two
+  control counts **and** the difference picture, opened once, shows the differing pixels on surfaces of the
+  scenery and not only around the particle trails. A count of zero, or a count of the size of the controls:
+  "the diagnostic cannot show that the setting acts on this scene".
+- A pixel differs when any of its three colour channels differs (8 bits per channel, no tolerance).
+- The script is `capture_diff.gd` in the evidence folder. It reads the three captures and writes one picture,
+  `captures/difference_setting_off_against_on.png` (red: equal in both on-captures and different in the
+  off-capture; blue: different between the two on-captures; everything else: the first on-capture, darkened).
+
+### 16.2 The comparison
+
+The script was run twice. After the first run one output line was added to it (`RULE6_DIRECTION`: of the
+differing pixels, how many are darker and how many brighter with the setting off); nothing else in it
+changed. The first run printed exactly the lines below without that one line, with exit status 0. Second run:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/capture_diff.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+CAPTURE exported_setting_on_scale1_warm2.png size=1920x1080 file_bytes=1602151
+CAPTURE exported_setting_on_scale1_warm3.png size=1920x1080 file_bytes=1602069
+CAPTURE exported_setting_off_scale1_warm3.png size=1920x1080 file_bytes=1615991
+PAIRWISE pixels=2073600 differing: on_a/on_b=16741 (0.807 %) on_a/off=311081 (15.002 %) on_b/off=312496 (15.070 %)
+PAIRWISE largest channel difference of 255: on_a/on_b=150 on_a/off=185 on_b/off=185
+RULE6 equal_in_both_on=2056859 of_those_differing_in_off=296555 (14.418 % of them) largest_channel_difference=185
+RULE6_SIZES 1:148312 2-3:52916 4-7:45491 8-15:31638 16-255:18198
+RULE6_DIRECTION off_darker_than_on=248774 off_brighter_than_on=47638 channel_sums_equal=143
+CONTROL_1 equal_in_on_a_and_off=1762519 of_those_differing_in_on_b=2215 largest_channel_difference=138 sizes: 1:1101 2-3:77 4-7:226 8-15:271 16-255:540
+CONTROL_2 equal_in_on_b_and_off=1761104 of_those_differing_in_on_a=800 largest_channel_difference=123 sizes: 1:509 2-3:64 4-7:33 8-15:103 16-255:91
+GRID_RULE6 y=0-119: 1123 50 12 275 497 256 1 0 0 37 347 496 358 541 119 0
+GRID_RULE6 y=120-239: 140 502 2986 406 455 848 639 4 2 386 316 248 144 41 101 1054
+GRID_RULE6 y=240-359: 286 0 2782 1644 3082 1456 1205 856 513 954 753 909 26 121 911 1245
+GRID_RULE6 y=360-479: 2758 3173 2637 3979 10644 4671 3079 216 5201 6642 2239 214 1451 2315 2661 2505
+GRID_RULE6 y=480-599: 844 0 0 1493 8358 9064 3574 1060 4103 2996 2359 5260 311 11 11 579
+GRID_RULE6 y=600-719: 0 0 2759 8899 8161 2201 291 3129 8579 2159 389 1613 8715 2235 25 122
+GRID_RULE6 y=720-839: 2784 7197 9254 1074 334 407 100 5386 6866 414 223 381 1537 8244 6108 2066
+GRID_RULE6 y=840-959: 9796 7617 645 145 563 123 266 3212 4613 497 19 800 242 524 7393 8734
+GRID_RULE6 y=960-1079: 5968 340 12 1017 16 1 474 6326 3656 421 5 47 1211 21 767 5897
+GRID_ON_PAIR y=0-119: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+GRID_ON_PAIR y=120-239: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+GRID_ON_PAIR y=240-359: 0 0 0 0 0 0 0 0 10 9 0 0 0 0 0 0
+GRID_ON_PAIR y=360-479: 0 0 0 0 0 6 20 27 461 431 0 0 0 0 0 0
+GRID_ON_PAIR y=480-599: 0 0 0 0 160 1780 45 6 191 164 13 1 0 0 0 0
+GRID_ON_PAIR y=600-719: 0 0 0 2 870 421 15 472 422 14 0 21 50 0 0 0
+GRID_ON_PAIR y=720-839: 0 0 0 0 0 50 1 1671 1753 2 16 0 54 19 0 0
+GRID_ON_PAIR y=840-959: 0 0 0 0 2 24 0 1193 2179 17 8 0 0 1 0 0
+GRID_ON_PAIR y=960-1079: 0 0 0 40 0 2 16 2784 1252 0 4 0 0 0 42 0
+PICTURE difference_setting_off_against_on.png saved=yes
+CAPTURE_DIFF rule6=296555 larger_control=2215 factor_required=2 count_condition=met (the picture decides where the pixels lie)
+```
+
+Exit status 0. Each `GRID` line is one row of cells of 120x120 pixels, top of the picture first, sixteen cells
+from left to right.
+
+The four pictures were then opened once each (the three captures and the difference picture):
+
+- The three captures are 1920x1080 and show the same moment of the corridor with all seven layers. The two
+  on-captures look alike down to the particle squares; the off-capture has some particle squares in other
+  places. No difference of the shading can be seen by eye at this size.
+- The difference picture shows the red pixels (equal in both on-captures, different with the setting off) as
+  bands **on the scenery**: along the inner faces of both lane barriers over their whole length, along the
+  foot of the facades where wall and ground meet, at the window bands and edges of the facade shells, on one
+  side of the tree crowns, on the spectator figures and under the ramp block. They also form a halo around
+  each particle trail. The blue pixels (different between the two on-captures) lie on the particle squares,
+  most of them in the middle of the picture, as the `GRID_ON_PAIR` lines say (zero in the two top rows, in the
+  three leftmost columns and in the rightmost column). A few hundred of the 16,741 lie in cells without a
+  particle trail (for example 40 and 42 pixels in two cells of the bottom row); the picture shows them as
+  small marks on the road away from the racers. The harness freezes the scenario at 6.0 s before a capture
+  (`scripts/benchmark/benchmark.gd`, `_capture`), so why two captures differ there is not known; it was not
+  examined further, and the control counts of section 16.1 include it.
+
+**Result of rule 6, by the reading of section 16.1: the override acted.** The count condition is met
+(296,555 pixels against a larger control of 2,215: a factor of 134, where 2 was required), and the picture
+shows the pixels on surfaces of the scenery, in the creases and contact areas where an occlusion term works,
+not only around the particles. In numbers: the two on-captures differ in 0.807 % of their pixels, the
+off-capture differs from either of them in 15.0 %; of the 296,555 pixels, 148,312 differ by one step of 255,
+98,407 by two to seven steps and 49,836 by eight or more (this class also holds the particles of the
+off-run); 248,774 are darker with the setting off and 47,638 brighter.
+
+**Point (c) of section 14.1 is therefore closed as far as this diagnostic reaches:** the project setting
+`rendering/lights_and_shadows/multi_bounce_occlusion/enabled=true` changes the picture of this scene (about
+one pixel in seven, most of them by one to seven steps of 255, mostly brighter with the setting on), and
+`override.cfg` beside the executable does switch it. Its cost in this scene on the `high` profile is not
+distinguishable from the variation between blocks of the same configuration (section 14.5: the off-block lies
+between the two on-blocks at both render scales; that variation is about 0.02 to 0.06 ms of mean render GPU
+time). What stays unverified: the cost on other profiles, in the editor binary and in a scene with production
+materials.
+
+## 17. The documents against the tables, and the closing checks
+
+After section 16 the remaining documents were written: `docs/PERFORMANCE_REPORT.md` (entry 1) and the updates
+of `docs/KNOWN_ISSUES.md`, `docs/BENCHMARKING.md`, `docs/TECHNICAL_PLAN.md` (A-042 to A-045, TD-027) and
+`docs/DEVELOPMENT_STATUS.md`.
+
+### 17.1 The check script directly after the report was written
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FOLDER bench files=78 expected=78 warm_configurations=23
+FOLDER bench_exported files=29 expected=29 warm_configurations=5
+FOLDER bench_exported_setting_off files=6 expected=6 warm_configurations=2
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 runs_inside=12/12 limits_breached_by_the_runs_at_render_scale_2=memory.texture_bytes.max,memory.video_bytes.max
+DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48
+DOCUMENT_CHECK report table_rows=172 found_unchanged=172
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:113,hitch50:113
+RUN_WINDOW first_scene_ready_utc=2026-12-23T03:48:27 last_scene_ready_utc=2026-12-23T05:17:53
+MACHINE cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz cpu_logical_cores=12.0 ram_bytes=34289475584.0 os_name=Windows os_version=10.0.19045 gpu_name=NVIDIA GeForce RTX 3080 Ti gpu_vendor=NVIDIA gpu_api_version=12_0 gpu_driver_name=NVIDIA gpu_driver_version=32.0.16.2147 screen_size=[2560.0, 1440.0] screen_refresh_hz=165.08 display_server=Windows physics_ticks_per_second=60.0
+SAFETY_STOP peak_static_bytes=262371944 peak_video_bytes=1167118336 limit_bytes=8589934592
+EXPORTED_STATIC_MEMORY highest_static_bytes_in_any_exported_run=0
+WORST_FRAME run=density_32_scale1_warm1 max_ms=8.933
+RUN_INTEGRITY files=113 editor=78 exported=35 problems=0 log_result_lines=113/113 log_commands=113/113 min_gap_between_runs_s=0.050 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0
+CHECK_RUNS_OK
+```
+
+Exit status 0. All 172 rows of tables T1 to T18 stand unchanged in the report at the first attempt, and the 48
+rows of the budgets document still do. After this run the prose of the report was corrected in a few places
+(no table row was touched) and the four other documents were updated; the final run of the script is one of
+the closing checks below.
+
+### 17.2 Closing checks
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0, with all documents of this task in place (the terminal colour codes are left out). No
+`Parse Error:` and no `SCRIPT ERROR:` line.
+
+Session 5 ended here on a supervisor message (context limit). **Not run yet; the next session runs them and
+appends them to this section:** `tools/dev/run_tests`, the final run of `check_runs.gd`,
+`git diff HEAD -- project.godot` and `git status --short`.
+
 <!-- LOG-CONTINUES -->

@@ -327,7 +327,137 @@ EV = `development/autonomy/evidence/00-performance-baseline`.
   4. Closing checks, all logged: `tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD -- project.godot`
      (must be empty), `git status --short`; remove the log marker.
 
+### Session 5, checkpoint 13 (2026-12-23): the capture comparison is done and logged
+- Remaining item 1 of "End of session 4" is **DONE**: `EV/capture_diff.gd` exists and ran (exit 0);
+  COMMANDS.md section 16 (starting state, 16.1 the reading fixed before the run, 16.2 output and result). New
+  file `EV/captures/difference_setting_off_against_on.png`. All four pictures were opened.
+- **Result of rule 6: the override acted.** The two on-captures differ in 0.807 % of the pixels (particles
+  only), the off-capture differs from either in 15.0 %; 296,555 of the 2,056,859 pixels equal in both
+  on-captures differ with the setting off (controls: 2,215 and 800); 148,312 by one step of 255, 98,407 by two
+  to seven, 49,836 by eight or more; 248,774 darker with the setting off, 47,638 brighter; they lie on the
+  scenery (barrier faces, foot of the facades, tree crowns, spectators), not only around the particles.
+  Point (c): the setting changes the picture, its cost is not distinguishable from the drift between blocks
+  (0.02 to 0.05 ms of render GPU time) on `high` in this scene.
+- COMMANDS.md is complete up to section 16.2 and ends with `<!-- LOG-CONTINUES -->`.
+- **Remaining, in order:** items 2, 3 and 4 of "End of session 4" (report; KNOWN_ISSUES, BENCHMARKING,
+  TECHNICAL_PLAN, DEVELOPMENT_STATUS; closing checks and removal of the log marker).
+
+### Session 5, checkpoint 14: `docs/PERFORMANCE_REPORT.md` is written and its tables are verified
+- The report exists (entry 1, sections 1 to 14 as outlined; 11.1 to 11.5 for the exported build; 4.3 compares
+  with the Forward+ on D3D12 runs of `00-renderer-selection`, made about five hours earlier).
+  `check_runs.gd` → exit 0, `DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48`,
+  `DOCUMENT_CHECK report table_rows=172 found_unchanged=172`, `CHECK_RUNS_OK`. **Not yet logged**: the report
+  cites "the log, section 17" for the last run of `check_runs.gd`, so the closing section of COMMANDS.md must
+  be section 17 and hold that run (run it again at the end and quote it).
+- New finding stated in the report (open issue 1): the margin of the budget density under the proxy
+  (0.122 ms; exported 0.092 ms) is of the size of the difference between two sessions for one configuration
+  (heavy at render scale 2.0: 3.833 ms in `00-renderer-selection`, 3.936 ms here). The rule was applied as
+  written; budget density 4 stands, provisional.
+- **Remaining, in order:** (1) `docs/KNOWN_ISSUES.md` (KI-001, KI-002 resolved with limits; KI-019 result;
+  new rows KI-026 onward for: no scene path in an exported build / `override.cfg`; static memory 0 in release;
+  first start 2.1 s not reproducible; narrow budget margin); (2) `docs/BENCHMARKING.md` (status at the top,
+  section 5.3 note, section 11 last bullet, section 12 rewritten); (3) `docs/TECHNICAL_PLAN.md` rows A-042 to
+  A-045 (supersede A-012, A-029, A-032 cost part, A-034); (4) `docs/DEVELOPMENT_STATUS.md` (one task-log row,
+  "Last updated", the stale Phase 00 summary cell, the export-template row, the editor-build risk bullet);
+  (5) closing checks logged as COMMANDS.md section 17: `tools/dev/import`, `tools/dev/run_tests`,
+  `check_runs.gd`, `git diff HEAD -- project.godot` (must be empty), `git status --short`; remove the marker
+  `<!-- LOG-CONTINUES -->`.
+
+### Session 5, checkpoint 15 (supervisor checkpoint): `docs/KNOWN_ISSUES.md` is done
+- **Done since checkpoint 14:** prose corrections in the report (no table row changed; the rows were verified
+  before them, and the closing run of `check_runs.gd` verifies them again); `docs/KNOWN_ISSUES.md`: a status
+  value RESOLVED, KI-001 and KI-002 RESOLVED with their evidence, KI-019 with the measured result (still
+  OPEN), new rows KI-026 (no scene path in an exported build; `override.cfg`), KI-027 (static memory 0 in the
+  release build), KI-028 (first start 2.1 s, not reproducible), KI-029 (narrow margin of the budget density),
+  KI-030 (`tools/dev/export` not run by a worker: denied), KI-031 (no export filters).
+- Correction to checkpoint 13 above: the drift between blocks is 0.02 to 0.06 ms of render GPU time (the log
+  and the documents say 0.06).
+- **Exact next actions, in order:**
+  1. `docs/BENCHMARKING.md`: the status paragraph at the top (a baseline now exists; link to the report and
+     the budgets); section 5.3 (what `--clear-shader-cache` showed: no difference on the editor binary; the
+     2.1 s first start of the exported build is not brought back by it); section 11, last bullet (exported
+     builds are measured at five configurations; lower-spec still not); section 12 rewritten to the verified
+     procedure (engine export command or `tools/dev/export`; no scene path; `override.cfg` content;
+     `--out=results/<file>.json` relative to the executable; copy script; static memory 0; A-029 and A-034
+     verified; KI-026, KI-027, KI-030); section 13 table cell of step 1 if it still says "first exported-build
+     runs: 00-performance-baseline" (true, leave); section 14: add the budget file row.
+  2. `docs/TECHNICAL_PLAN.md`: append rows A-042 (supersedes A-012: verified for `run_build` and the engine
+     export command; `tools/dev/export` denied, KI-030), A-043 (supersedes A-029: verified from the list of
+     stored files), A-044 (supersedes the cost part of A-032: result of report section 11.5; focus part
+     unverified), A-045 (supersedes A-034: `OS.is_debug_build()` false in the release build, 35 result files);
+     the old rows only gain "superseded by A-0nn".
+  3. `docs/DEVELOPMENT_STATUS.md`: one row in "Phase 00 task log"; "Last updated"; the Phase 00 summary cell
+     (task 7 done, baseline measured on greybox only); the "Export templates" environment row; the risk
+     bullet "Only an editor build can be run by workers".
+  4. Closing checks, logged as COMMANDS.md **section 17** (the report cites that number): `tools/dev/import`,
+     `tools/dev/run_tests`, `check_runs.gd` (expect `DOCUMENT_CHECK report table_rows=172 found_unchanged=172`),
+     `git diff HEAD -- project.godot` (must print nothing), `git status --short`; remove the marker
+     `<!-- LOG-CONTINUES -->`; final handover; structured output (status complete; propose the follow-up task
+     for KI-026).
+
+### Session 5, checkpoint 16 (supervisor message: context at 65 %)
+- State on disk is exactly that of checkpoint 15: nothing was edited since. No file is half-edited.
+- In progress: next action 1 of checkpoint 15 (`docs/BENCHMARKING.md`). Facts needed for it without reading
+  anything again: the status paragraph is lines 6 to 9 ("**Status.** The instrument exists and is tested.
+  **No baseline has been measured with it yet** ..."); section 5.3 ends with the bullet "`--run-kind` is a
+  label ..."; the last bullet of section 11 begins "All runs so far were made on one machine with the editor
+  build."; section 12 runs from "## 12. Exported builds" to just before "## 13. The five steps"; section 9
+  says "task `00-performance-baseline` writes the measured budgets as a file of this format" (add the file
+  name `resources/benchmark/budget_phase00_greybox_scene.json`); section 14 is the file table (add that file).
+- If this session ends before the closing checks: the task is **partial** only because of next actions 1 to
+  4 of checkpoint 15; every measurement, the budgets document, the budget file, the report and
+  `docs/KNOWN_ISSUES.md` are complete and verified.
+
+### Session 5, checkpoint 17: all documents are written; only the closing checks remain
+- **Done:** next actions 1 to 3 of checkpoint 15. `docs/BENCHMARKING.md` (status paragraph, section 5.3
+  bullet, three new limits in section 11, section 9 and 14 name the budget file, section 12 rewritten with a
+  table of what was verified and a seven-step procedure); `docs/TECHNICAL_PLAN.md` (A-012, A-029, A-032,
+  A-034 marked superseded; new rows A-042 to A-045; new entry TD-027 before section 3);
+  `docs/DEVELOPMENT_STATUS.md` (task-log row of this task, "Last updated", Phase 00 summary cell, export
+  templates row, risk bullet).
+- **Exact next action:** next action 4 of checkpoint 15 (closing checks, logged as COMMANDS.md section 17;
+  remove the marker `<!-- LOG-CONTINUES -->`). The task-log row of `docs/DEVELOPMENT_STATUS.md` already
+  states the expected results (`TESTS_SUMMARY suites=13 tests=139 failed=0`, `DOCUMENT_CHECK report
+  table_rows=172 found_unchanged=172`, empty diff of `project.godot`): correct the row if a closing check
+  says otherwise.
+
+### End of session 5 (returned status partial on the supervisor's 75 % context message)
+- **Every deliverable is written.** What is left is four commands and their log entries.
+- COMMANDS.md now has section 17: 17.1 (the run of `check_runs.gd` after the report was written: exit 0,
+  `DOCUMENT_CHECK report table_rows=172 found_unchanged=172`, `CHECK_RUNS_OK`) and 17.2 (closing checks:
+  `tools/dev/import` ran in session 5 with exit 0 and is logged). The file still ends with
+  `<!-- LOG-CONTINUES -->`, directly after the sentence "Not run yet; the next session runs them and appends
+  them to this section".
+- **Exact next actions for session 6 (small; read only this handover, nothing else is needed):**
+  1. Run, each as its own call: `tools/dev/run_tests` (expect exit 0, `TESTS_SUMMARY suites=13 tests=139
+     failed=0`); `tools/dev/godot --headless -s res://development/autonomy/evidence/00-performance-baseline/check_runs.gd`
+     (expect exit 0, `DOCUMENT_CHECK budgets table_rows=48 found_unchanged=48`, `DOCUMENT_CHECK report
+     table_rows=172 found_unchanged=172`, `RUN_INTEGRITY files=113 ... problems=0 log_result_lines=113/113
+     log_commands=113/113`, `CHECK_RUNS_OK`); `git diff HEAD -- project.godot` (must print nothing);
+     `git status --short`.
+  2. Append the four commands with their real output to COMMANDS.md section 17.2 by replacing the sentence
+     "Session 5 ended here ... `git status --short`." and the marker; **remove the marker**
+     `<!-- LOG-CONTINUES -->` (the log is then finished). Do not paste any `BENCH_RESULT` line or run command
+     into the log: `check_runs.gd` requires each to stand exactly once.
+  3. If a check differs from what the task-log row of `docs/DEVELOPMENT_STATUS.md` states (tests 139, report
+     rows 172, empty diff of `project.godot`), correct the row and say so in the log. If `check_runs.gd`
+     reports a missing row, a table row of a document was damaged: copy it again from `EV/tables.md`.
+  4. Return the structured output with status **complete**. Propose one follow-up task (KI-026): a boot
+     argument of the main scene, or another recorded way, that starts the benchmark scene in an exported
+     build without a hand-written `override.cfg` (scope `scripts/boot/**`, `tests/boot/**`,
+     `docs/BENCHMARKING.md`; acceptance: `tools/dev/run_build` starts the benchmark scene of a fresh export
+     with no file written into `builds/` by hand, a test covers the argument, section 12 is updated).
+- Not run in session 5: `tools/dev/run_tests` (no file under `tests/`, `scripts/`, `scenes/` or `resources/`
+  changed in sessions 4 and 5; last run in session 3: exit 0, 139 tests) and `git diff HEAD -- project.godot`
+  (`git status --short` at the start of session 5 listed no change of `project.godot`).
+- Files of session 5: `docs/PERFORMANCE_REPORT.md` (new), `docs/KNOWN_ISSUES.md`, `docs/BENCHMARKING.md`,
+  `docs/TECHNICAL_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, `EV/COMMANDS.md` (sections 16 and 17),
+  `EV/capture_diff.gd` (new), `EV/captures/difference_setting_off_against_on.png` (new), `EV/tables.md`
+  (rewritten by the check script with the same content), this handover.
+
 ## Next actions, in order (a fresh session can do all of them)
+**Superseded: every step of the list below is DONE. The only open work is "End of session 5" above (four
+closing commands, their log entries, removal of the log marker, then status complete).**
 0. **Start here (session 4):** read this handover and `EV/tables.md` only. Remaining work:
    a. `docs/PERFORMANCE_REPORT.md` with the outline above; copy the rows of T1 to T17 verbatim (header and
       rule rows too), then run `check_runs.gd`: `DOCUMENT_CHECK report` must show every row found.

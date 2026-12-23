@@ -66,13 +66,15 @@ func test_the_integrator_asks_once_per_tick_with_the_position_after_the_move() -
 		var count: int = fx.ticks(2.0)
 		var problems: PackedStringArray = PackedStringArray()
 		var seen: int = 0
+		# A lane change after a moment and a jump after another, so that the racer is asked for
+		# in the air as well and its lateral position changes.
+		var lane_press_tick: int = fx.moment()
+		var jump_press_tick: int = lane_press_tick * 2
 		for index: int in count:
-			# A lane change and a jump, so that the racer is asked for in the air as well and
-			# its lateral position changes.
 			var pressed: int = 0
-			if index == 2:
+			if index == lane_press_tick:
 				pressed = InputFrame.LANE_RIGHT
-			elif index == 5:
+			elif index == jump_press_tick:
 				pressed = InputFrame.JUMP
 			var s_before: float = fx.state.s
 			seen |= fx.step(pressed)

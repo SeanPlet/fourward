@@ -3,10 +3,15 @@ extends RefCounted
 ## for one tick rate. Bound by path: `preload("res://tests/movement/movement_fixture.gd")`.
 ##
 ## The suites run at every rate of `RATES` and take every tick count from `ticks(seconds)`
-## (docs/plans/PHASE_01.md section 3, item 2): no suite holds a tick count of its own.
+## (docs/plans/PHASE_01.md section 3, item 2): no suite holds a tick count of its own. A wait
+## that has no duration of the tunables behind it is `moment()`.
 
 ## The proposed rate and the recorded alternative (docs/TECHNICAL_PLAN.md TD-002 item 7).
 const RATES: PackedInt32Array = [60, 120]
+## A short time without a meaning of its own: a wait before a press, or the ticks that a test
+## steps on after the thing it looks at. It is not a tunable of the game. It is shorter than
+## every duration of the starting values, and a suite that needs that says so with a check.
+const MOMENT_SECONDS: float = 0.05
 const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.tres"
 const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
 
@@ -57,6 +62,11 @@ func place(lane: int, at_base_speed: bool) -> void:
 ## A duration of the data in whole ticks of this rate.
 func ticks(seconds: float) -> int:
 	return simulation.seconds_to_ticks(seconds)
+
+
+## `MOMENT_SECONDS` in whole ticks of this rate.
+func moment() -> int:
+	return ticks(MOMENT_SECONDS)
 
 
 ## One tick with the given presses. Returns the events of the tick.

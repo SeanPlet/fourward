@@ -87,39 +87,53 @@ func test_lane_centres_are_one_lane_width_apart_and_symmetric() -> void:
 
 func test_the_middle_lane_of_other_lane_counts() -> void:
 	var expected: Dictionary[int, int] = {1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3}
-	for count: int in expected:
-		var config: MovementConfig = Fixture.load_movement_config()
-		config.lane_count = count
-		var params: MovementParams = Fixture.new(60, null, config).params
-		check_eq(params.middle_lane(), expected[count], "middle lane of %d lanes" % count)
-		check_near(params.lane_center(0) + params.lane_center(count - 1), 0.0, EPSILON,
-				"the outer lanes of %d lanes are symmetric" % count)
+	for rate: int in Fixture.RATES:
+		for count: int in expected:
+			var config: MovementConfig = Fixture.load_movement_config()
+			config.lane_count = count
+			var params: MovementParams = Fixture.new(rate, null, config).params
+			var note: String = "%d lanes at %d ticks per second" % [count, rate]
+			check_eq(params.middle_lane(), expected[count], "middle lane of %s" % note)
+			check_near(params.lane_center(0) + params.lane_center(count - 1), 0.0, EPSILON,
+					"the outer lanes are symmetric, %s" % note)
 
 
 func test_the_racer_volume_is_taken_from_the_data() -> void:
-	var fx: Fixture = Fixture.new(60)
-	check_eq(fx.params.racer_width, fx.config.racer_width_m, "width")
-	check_eq(fx.params.racer_length, fx.config.racer_length_m, "length")
-	check_eq(fx.params.standing_height, fx.config.standing_height_m, "standing height")
-	check_eq(fx.params.sliding_height, fx.config.sliding_height_m, "sliding height")
-	check_eq(fx.params.body_height(false), fx.config.standing_height_m, "height while standing")
-	check_eq(fx.params.body_height(true), fx.config.sliding_height_m, "height in low profile")
+	for rate: int in Fixture.RATES:
+		var fx: Fixture = Fixture.new(rate)
+		var note: String = fx.label()
+		check_eq(fx.params.racer_width, fx.config.racer_width_m, "width, %s" % note)
+		check_eq(fx.params.racer_length, fx.config.racer_length_m, "length, %s" % note)
+		check_eq(fx.params.standing_height, fx.config.standing_height_m,
+				"standing height, %s" % note)
+		check_eq(fx.params.sliding_height, fx.config.sliding_height_m,
+				"sliding height, %s" % note)
+		check_eq(fx.params.body_height(false), fx.config.standing_height_m,
+				"height while standing, %s" % note)
+		check_eq(fx.params.body_height(true), fx.config.sliding_height_m,
+				"height in low profile, %s" % note)
 
 
 func test_a_later_change_of_the_data_does_not_reach_the_values_of_a_race() -> void:
-	var config: MovementConfig = Fixture.load_movement_config()
-	var simulation: SimulationConfig = Fixture.load_simulation_config()
-	var params: MovementParams = MovementParams.new(config, simulation)
-	var base_speed: float = params.base_speed
-	var change_ticks: int = params.lane_change_ticks
-	var tick_seconds: float = params.tick_seconds
-	config.base_speed_mps *= 2.0
-	config.lane_change_seconds *= 3.0
-	simulation.ticks_per_second *= 2
-	check_eq(params.base_speed, base_speed, "base speed after the data changed")
-	check_eq(params.lane_change_ticks, change_ticks, "lane change ticks after the data changed")
-	check_eq(params.tick_seconds, tick_seconds, "tick length after the rate changed")
-	check_eq(params.ticks_per_second * 2, simulation.ticks_per_second, "the rate it was built for")
+	for rate: int in Fixture.RATES:
+		var config: MovementConfig = Fixture.load_movement_config()
+		var simulation: SimulationConfig = Fixture.load_simulation_config()
+		simulation.ticks_per_second = rate
+		var note: String = "built at %d ticks per second" % rate
+		var params: MovementParams = MovementParams.new(config, simulation)
+		var base_speed: float = params.base_speed
+		var change_ticks: int = params.lane_change_ticks
+		var tick_seconds: float = params.tick_seconds
+		config.base_speed_mps *= 2.0
+		config.lane_change_seconds *= 3.0
+		simulation.ticks_per_second *= 2
+		check_eq(params.base_speed, base_speed, "base speed after the data changed, %s" % note)
+		check_eq(params.lane_change_ticks, change_ticks,
+				"lane change ticks after the data changed, %s" % note)
+		check_eq(params.tick_seconds, tick_seconds,
+				"tick length after the rate changed, %s" % note)
+		check_eq(params.ticks_per_second, rate, "the rate it was built for, %s" % note)
+		check_eq(simulation.ticks_per_second, rate * 2, "the rate of the data after, %s" % note)
 
 
 func test_the_integrator_gives_back_the_values_it_was_built_with() -> void:
@@ -134,17 +148,26 @@ func test_the_integrator_gives_back_the_values_it_was_built_with() -> void:
 
 
 func test_the_cap_of_queued_shifts_is_bounded_by_what_the_state_can_hold() -> void:
-	var config: MovementConfig = Fixture.load_movement_config()
-	config.max_queued_lane_shifts = MovementConfig.QUEUED_LANE_SHIFTS_LIMIT + 5
-	check_eq(Fixture.new(60, null, config).params.max_queued_lane_shifts,
-			MovementConfig.QUEUED_LANE_SHIFTS_LIMIT, "a cap above the limit")
-	config.max_queued_lane_shifts = -1
-	check_eq(Fixture.new(60, null, config).params.max_queued_lane_shifts, 0, "a negative cap")
-	config.max_queued_lane_shifts = 0
-	var fx: Fixture = Fixture.new(60, null, config)
-	fx.step(InputFrame.LANE_RIGHT)
-	fx.step(InputFrame.LANE_RIGHT)
-	check_eq(fx.state.queued_shift_count, 0, "with a cap of 0 nothing is queued")
+	for rate: int in Fixture.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var config: MovementConfig = Fixture.load_movement_config()
+		config.max_queued_lane_shifts = MovementConfig.QUEUED_LANE_SHIFTS_LIMIT + 5
+		check_eq(Fixture.new(rate, null, config).params.max_queued_lane_shifts,
+				MovementConfig.QUEUED_LANE_SHIFTS_LIMIT, "a cap above the limit, %s" % note)
+		config.max_queued_lane_shifts = -1
+		check_eq(Fixture.new(rate, null, config).params.max_queued_lane_shifts, 0,
+				"a negative cap, %s" % note)
+		config.max_queued_lane_shifts = 0
+		var fx: Fixture = Fixture.new(rate, null, config)
+		# Two presses in two ticks: the first starts a change, the second has no place to wait.
+		fx.step(InputFrame.LANE_RIGHT)
+		fx.step(InputFrame.LANE_RIGHT)
+		check(fx.state.is_changing_lane(), "the first press starts a change, %s" % note)
+		check_eq(fx.state.queued_shift_count, 0, "with a cap of 0 nothing is queued, %s" % note)
+		var change_ticks: int = fx.ticks(config.lane_change_seconds)
+		fx.run_to(change_ticks * 3)
+		check_eq(fx.state.lane_from, fx.params.middle_lane() + 1,
+				"the racer moves one lane and no further, %s" % note)
 
 
 func test_a_larger_cap_queues_that_many_shifts_in_their_order() -> void:

@@ -51,7 +51,7 @@ func test_a_slide_does_not_change_speed_position_or_height() -> void:
 		var sliding: Fixture = Fixture.new(rate)
 		var running: Fixture = Fixture.new(rate)
 		var differences: int = 0
-		for index: int in sliding.ticks(sliding.config.slide_seconds) + 3:
+		for index: int in sliding.ticks(sliding.config.slide_seconds) + sliding.moment():
 			sliding.step(InputFrame.SLIDE if index == 0 else 0)
 			running.step()
 			if (sliding.state.s != running.state.s or sliding.state.height != 0.0
@@ -170,12 +170,14 @@ func test_running_off_the_ground_ends_a_slide() -> void:
 			if probe.happened(MovementIntegrator.LEFT_GROUND):
 				edge_tick = index
 				break
-		if not check(edge_tick > 3, "the racer reaches the edge, %s" % probe.label()):
+		# The slide starts a moment before the edge.
+		var run_up: int = probe.moment()
+		if not check(edge_tick > run_up, "the racer reaches the edge, %s" % probe.label()):
 			continue
 		var fx: Fixture = Fixture.new(rate, GapGround.new(gap_start, 1000000.0))
-		check(fx.ticks(fx.config.slide_seconds) > 4,
+		check(fx.ticks(fx.config.slide_seconds) > run_up + 1,
 				"the slide outlasts the run-up, %s" % fx.label())
-		fx.run_to(edge_tick - 3)
+		fx.run_to(edge_tick - run_up)
 		fx.step(InputFrame.SLIDE)
 		fx.run_to(edge_tick)
 		check(fx.state.low_profile, "sliding before the edge, %s" % fx.label())

@@ -158,13 +158,13 @@ func test_values_on_the_edge_of_their_range_are_accepted_and_run() -> void:
 		var count: int = fx.ticks(config.base_speed_mps / config.min_acceleration_mps2) + 1
 		var seen: int = 0
 		var problems: PackedStringArray = PackedStringArray()
+		# A jump after a moment; in each of the other ticks a lane press, left and right in turn.
+		var jump_tick: int = fx.moment()
 		for index: int in count:
-			var pressed: int = 0
-			if index == 5:
+			var pressed: int = InputFrame.LANE_LEFT
+			if index == jump_tick:
 				pressed = InputFrame.JUMP
-			elif index % 7 == 0:
-				pressed = InputFrame.LANE_LEFT
-			elif index % 7 == 3:
+			elif index % 2 == 1:
 				pressed = InputFrame.LANE_RIGHT
 			seen |= fx.step(pressed)
 			if fx.state.forward_speed > config.speed_cap_mps:

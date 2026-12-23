@@ -201,7 +201,7 @@ func test_a_negative_multiplier_stops_the_racer_and_never_moves_it_back() -> voi
 		check_eq(fx.state.forward_speed, 0.0, "speed at the end, %s" % fx.label())
 		check_eq(backwards, 0, "ticks in which the racer moved back, %s" % fx.label())
 		var rest_s: float = fx.state.s
-		fx.run(10)
+		fx.run(fx.moment())
 		check_eq(fx.state.s, rest_s, "a racer at rest stays where it is, %s" % fx.label())
 
 

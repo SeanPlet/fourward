@@ -80,11 +80,14 @@ func test_opposite_lane_presses_in_one_tick_cancel() -> void:
 		# During a change: nothing is queued.
 		var changing: Fixture = Fixture.new(rate)
 		var plain: Fixture = Fixture.new(rate)
+		var both_tick: int = changing.moment()
+		check(both_tick > 0 and both_tick < changing.ticks(changing.config.lane_change_seconds),
+				"the two presses fall inside the change, %s" % idle.label())
 		differences = 0
 		for index: int in changing.ticks(1.0):
 			var pressed: int = InputFrame.LANE_RIGHT if index == 0 else 0
 			plain.step(pressed)
-			changing.step(both if index == 2 else pressed)
+			changing.step(both if index == both_tick else pressed)
 			if changing.state.to_bytes() != plain.state.to_bytes():
 				differences += 1
 		check_eq(differences, 0, "ticks in which the two presses changed a running change, %s"
@@ -170,10 +173,12 @@ func test_a_kept_press_expires_after_its_buffer() -> void:
 		var jump_buffer: int = fx.ticks(fx.config.jump_buffer_seconds)
 		var slide_buffer: int = fx.ticks(fx.config.slide_buffer_seconds)
 		var longest: int = maxi(jump_buffer, slide_buffer)
-		check(fx.ticks(fx.config.jump_air_seconds) > longest + 6,
+		# The ticks of the longer buffer, the tick in which it has run out, and the one after.
+		var watched: int = longest + 2
+		check(fx.tick + watched < fx.ticks(fx.config.jump_air_seconds),
 				"the racer stays in the air for the test, %s" % fx.label())
 		var problems: PackedStringArray = PackedStringArray()
-		for index: int in longest + 2:
+		for index: int in watched:
 			fx.step(InputFrame.JUMP | InputFrame.SLIDE if index == 0 else 0)
 			if fx.state.jump_buffer_ticks_left != maxi(0, jump_buffer - index):
 				problems.append("tick %d jump press %d" % [index, fx.state.jump_buffer_ticks_left])
@@ -207,15 +212,12 @@ func test_a_later_press_renews_a_kept_press_and_still_gives_one_jump() -> void:
 		check_eq(jumps, 0, "further jumps from the two presses, %s" % fx.label())
 
 
-## A racer that has been in the given mode for three ticks.
+## A racer that has been in the given mode for a moment (`Fixture.MOMENT_SECONDS`).
 func fixture_in_mode(rate: int, mode: MotionState.Mode) -> Fixture:
 	var fx: Fixture = Fixture.new(rate)
 	if mode == MotionState.Mode.AIRBORNE:
 		fx.step(InputFrame.JUMP)
-		fx.run(2)
 	elif mode == MotionState.Mode.SLIDING:
 		fx.step(InputFrame.SLIDE)
-		fx.run(2)
-	else:
-		fx.run(3)
+	fx.run_to(fx.moment())
 	return fx

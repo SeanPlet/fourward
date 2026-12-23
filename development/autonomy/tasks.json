@@ -4936,7 +4936,7 @@
       "root": "01-sim-core-movement",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-23T13:45:00Z",
@@ -5000,6 +5000,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T14:39:24Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session, four tool calls and nothing else to read: run tools/dev/import, then tools/dev/run_tests (expect exit 0 and 'TESTS_SUMMARY suites=37 tests=335 failed=0'), then git status --short (expec"
+        },
+        {
+          "at": "2026-12-23T14:39:24Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -5101,14 +5113,20 @@
         "tests/movement/gap_ground.gd.uid",
         "tests/movement/movement_fixture.gd",
         "tests/movement/movement_fixture.gd.uid",
+        "tests/movement/recording_ground.gd",
+        "tests/movement/recording_ground.gd.uid",
         "tests/movement/test_free_run.gd",
         "tests/movement/test_free_run.gd.uid",
+        "tests/movement/test_ground_profile.gd",
+        "tests/movement/test_ground_profile.gd.uid",
         "tests/movement/test_jump.gd",
         "tests/movement/test_jump.gd.uid",
         "tests/movement/test_lane_change.gd",
         "tests/movement/test_lane_change.gd.uid",
         "tests/movement/test_motion_state_bytes.gd",
         "tests/movement/test_motion_state_bytes.gd.uid",
+        "tests/movement/test_movement_config.gd",
+        "tests/movement/test_movement_config.gd.uid",
         "tests/movement/test_movement_params.gd",
         "tests/movement/test_movement_params.gd.uid",
         "tests/movement/test_press_semantics.gd",
@@ -5123,117 +5141,105 @@
       "lineage_started_at": "2026-12-23T10:29:38Z",
       "last_result": {
         "status": "partial",
-        "summary": "Returned as partial because the supervisor asked for it at 75 % context; no work is known to be missing. Every step of the task list is done on disk, and the last `tools/dev/import` and `tools/dev/run_tests` of this session exit 0 with `TESTS_SUMMARY suites=35 tests=321 failed=0` in 5.6 s.\n\nSession 4 did the following:\n- Fixed the one failure found at the start: a 101-column line in `tests/architecture/test_architecture_scan.gd` (hygiene suite).\n- Finished the documents: `docs/ARCHITECTURE.md` section 5 (the three Phase 00 rows with task id and evidence path; core types and free movement as built, gate pending), `docs/KNOWN_ISSUES.md` (KI-032 to KI-034 moved to the resolved section; 20 OPEN, 7 resolved), `docs/DEVELOPMENT_STATUS.md` (Phase 01 task log with this task's row), `docs/TESTING_GUIDE.md` (new section 9 on the simulation suites and re-pinning).\n- Reviewed the fourteen simulation scripts against the acceptance criteria; no defect in the tick order, the timing windows or the hash was found.\n- Added two robustness changes with tests. A speed multiplier that is negative or not a number now counts as zero. `CanonicalReader.read_string` now accepts only well-formed UTF-8 without a NUL byte or a leading byte order mark, through the new public `is_canonical_text`; without that check the engine printed 44 \"Unicode parsing error\" lines on malformed input. Both are recorded in ARCHITECTURE 4.11/4.12, TD-028, TD-029 and A-047; the pinned free-run hashes did not change.\n- Ran three mutation checks, each reverted: the jump buffer one tick longer fails five tests; a loosened text check fails its test; the text check switched off still passes its suite but produces the engine lines above.\n- Wrote `COMMANDS.md`: sessions 2 and 3 are quoted from the handover (no log was stored, and the file says so); session 4 holds the real outputs.\n\nSmall loose end: the `git status` and numstat blocks in `COMMANDS.md` (sections 4.6 and 4.7) were taken before the last small document edits and before `docs/DEVELOPMENT_STATUS.md` was modified; the file says so. The `git diff` of `docs/TECHNICAL_PLAN.md` showed 208 added and 3 removed lines at that point: the two corrected summary rows, and the A-021 row, which returned unchanged except for the added note \"Superseded by A-046\".\n\nNot verified: feel and responsiveness (nothing is drawn yet), the cost of a step and of hashing, other machines, engine versions or an exported build, and independent review.",
+        "summary": "Session 5 returned partial only because the supervisor asked for it at 76 % context; no work is known to be open. The final verification of this session passed after the last edit of a script and of every document under docs/: tools/dev/import exit 0 with no error line, tools/dev/run_tests exit 0 with TESTS_SUMMARY suites=37 tests=335 failed=0 (5.7 s, engine_warnings=0).\n\nWhat session 5 did:\n- Closing audit of the fourteen scripts, the suites of tests/movement, tests/data and tests/architecture, and the changed documents against the acceptance criteria. No defect of the tick order, the windows, the hash or the documents was found.\n- One gap found and closed: MovementConfig.problems() (seventeen rejecting branches), the base class GroundProfile and MovementIntegrator.get_params() had no direct behaviour test, and problems() let a value pass that is not a finite number.\n- Code: scripts/movement/movement_config.gd, problems() now reports every float tunable that is not a finite number and returns those alone. No signature changed; the integrator was not touched, and the pinned free-run hashes still pass.\n- Tests: new tests/movement/test_movement_config.gd (9 tests), new tests/movement/test_ground_profile.gd (4 tests) with the helper recording_ground.gd, and one new test in test_movement_params.gd. tests/movement now has 10 suites and 89 tests; this task adds 23 suites and 193 tests in all.\n- Mutation check of the new suite: with is_nan in place of not is_finite the suite fails (exit 1, 33 failure lines); reverted, green again.\n- Documents: counts updated in docs/TESTING_GUIDE.md and in the task row of docs/DEVELOPMENT_STATUS.md; one sentence on problems() in the consequences of TD-028; the outcome of KI-034 now says exactly which lines of the technical plan were rewritten. COMMANDS.md has a \"Session 5\" section (5.1 to 5.8) with the real outputs.\n\nNot verified: feel and responsiveness (nothing is drawn or played); the cost of a step, of the canonical bytes and of the hash; another machine, engine version or an exported build; the outputs of sessions 2 and 3 are quoted from the handover, not from a stored log; no independent review has taken place.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Final run of session 4: exit 0; the progress blocks ended with [ DONE ]; no ERROR:, SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 4.5)."
+            "evidence": "Final run of session 5, after the last edit of a script and of every document under docs/: exit 0; first line 'Godot Engine v4.8.stable.steam.6b1d9928d'; progress blocks ended with [ DONE ]; no ERROR:, SCRIPT ERROR: or Parse Error: line (COMMANDS.md 5.7)."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Final run of session 4, after the last edit of a script and of the documents that a suite reads: exit 0, TESTS_SUMMARY suites=35 tests=321 failed=0, TESTS_DURATION run_msec=5632, engine_warnings=0 (complete output in COMMANDS.md section 4.5). The first run of the session had exit 1 with suites=35 tests=318 failed=1 (one 101-column line found by the hygiene suite), repaired."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/core",
-            "result": "pass",
-            "evidence": "exit 0, TESTS_SUMMARY suites=8 tests=67 failed=0 (COMMANDS.md section 4.3)."
+            "evidence": "Final run of session 5: exit 0, 37 suite lines each failed=0, 'TESTS_DURATION run_msec=5716', 'TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>', 'TESTS_SUMMARY suites=37 tests=335 failed=0' (COMMANDS.md 5.7). Start of the session, before any change: exit 0, 'TESTS_SUMMARY suites=35 tests=321 failed=0', run_msec=5678 (5.1)."
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/movement",
             "result": "pass",
-            "evidence": "After reverting the jump-buffer mutation: exit 0, TESTS_SUMMARY suites=8 tests=75 failed=0, run_msec=3614; the free-run pins hold (COMMANDS.md section 4.4)."
+            "evidence": "Exit 0, 'TESTS_SUMMARY suites=10 tests=89 failed=0', run_msec=3825; includes test_free_run.gd with the pinned hashes at 60 and 120 ticks per second (COMMANDS.md 5.4)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/core/test_canonical_bytes",
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_movement_config (with the mutation is_nan in place of not is_finite)",
+            "result": "fail",
+            "evidence": "Expected failure of a deliberate mutation: exit 1, 'TESTS_SUMMARY suites=1 tests=9 failed=1', 33 failure lines; 13 of the 16 lines for inf ended with 'but got <[]>'. The mutation was reverted (COMMANDS.md 5.5)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_movement_config (after the revert)",
             "result": "pass",
-            "evidence": "With the text check in place: exit 0, TESTS_SUMMARY suites=1 tests=12 failed=0, no Unicode parsing line."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/data",
-            "result": "not_run",
-            "evidence": "Not run as its own command in session 4; its two suites (14 tests) pass inside the full run. Session 3 reported suites=2 tests=14 failed=0 (quoted from the handover, no stored log)."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/architecture",
-            "result": "not_run",
-            "evidence": "Not run as its own command in session 4; its three suites (23 tests) pass inside the full run. Session 3 reported suites=3 tests=23 failed=0 (quoted from the handover, no stored log)."
+            "evidence": "Exit 0, 'TESTS_SUMMARY suites=1 tests=9 failed=0', run_msec=1136 (COMMANDS.md 5.5)."
           }
         ],
         "self_check": [
           {
-            "criterion": "scripts/core and scripts/movement hold typed implementations of every named class, each with behaviour tests; ARCHITECTURE section 4 matches the code",
+            "criterion": "scripts/core and scripts/movement hold typed implementations of every class named; each has behaviour tests under tests/core or tests/movement; ARCHITECTURE section 4 matches the code",
             "status": "pass",
-            "evidence": "14 scripts; 16 suites under tests/core and tests/movement (142 tests) pass; tests/architecture/test_interface_document.gd compares each block of section 4 with its script and passes, including the new CanonicalReader.is_canonical_text; refinements are listed in section 4.13."
+            "evidence": "Fourteen classes; tests/core 8 suites / 67 tests, tests/movement 10 suites / 89 tests. Session 5 added the missing direct tests for MovementConfig.problems(), GroundProfile and MovementIntegrator.get_params(). tests/architecture/test_interface_document.gd passes in the final run, so the blocks of section 4 equal the scripts; refinements are listed in section 4.13."
           },
           {
             "criterion": "tests/data compares each default of SimulationConfig and MovementConfig with a table that cites its source",
             "status": "pass",
-            "evidence": "tests/data: 2 suites, 14 tests pass in the full run; script default and .tres value are both compared, and each cited fragment must stand in its source file."
+            "evidence": "tests/data/test_movement_defaults.gd (18 rows) and test_simulation_defaults.gd (3 rows) pass; each fragment is found in its cited file. The number 30 stands in TD-006 item 1, not in TD-002 itself; the row says so."
           },
           {
-            "criterion": "Kinematic suites pass at 60 and 120 ticks per second with every tick count derived from SimulationConfig (lane change duration, exact lane width, monotonic, queue of one, outer lanes, airborne change)",
+            "criterion": "Kinematic suites pass at 60 and 120 ticks per second with every tick count derived from SimulationConfig (lane change, queue, outer lane, airborne change)",
             "status": "pass",
-            "evidence": "tests/movement/test_lane_change.gd, 10 tests, pass; every test loops over both rates and takes counts from seconds_to_ticks."
+            "evidence": "tests/movement/test_lane_change.gd, 10 tests, read in session 5 and green in the final run."
           },
           {
-            "criterion": "Jump and slide: apex within 0.015 m of 1.5 m; jump buffer 0.10 s; coyote time 0.08 s with the stub ground; slide low for exactly seconds_to_ticks(0.7) ticks",
+            "criterion": "Jump and slide: apex within 0.015 m of 1.5 m; jump buffer and coyote windows; slide low profile for exactly seconds_to_ticks(0.7) ticks",
             "status": "pass",
-            "evidence": "tests/movement/test_jump.gd (12 tests) and test_slide.gd (8 tests) pass; read in session 4: both sides of each window are tested at both rates."
+            "evidence": "tests/movement/test_jump.gd (12 tests) and test_slide.gd (8 tests), read in session 5 and green in the final run."
           },
           {
-            "criterion": "Speed: monotonic rise to 12 m/s without overshoot; never above 18 m/s under seeded random multipliers; 10 s at constant speed within 0.01 m",
+            "criterion": "Speed: monotonic rise to 12 m/s without overshoot; never above 18 m/s under seeded random multipliers; 10 s at constant speed within 0.01 m at both rates",
             "status": "pass",
-            "evidence": "tests/movement/test_speed.gd, 10 tests, pass, including the new test for a multiplier that is not a number."
+            "evidence": "tests/movement/test_speed.gd, 10 tests, green in the final run."
           },
           {
-            "criterion": "Press semantics: an edge without held acts; one edge starts at most one action; opposite lane presses in one tick have a documented and tested result",
+            "criterion": "Press semantics: edge without held acts; one edge starts at most one action; opposite lane presses documented and tested",
             "status": "pass",
-            "evidence": "tests/movement/test_press_semantics.gd, 9 tests, pass; opposite presses cancel (TD-028 item 3, ARCHITECTURE 4.12)."
+            "evidence": "tests/movement/test_press_semantics.gd, 9 tests; opposite presses cancel (TD-028 item 3, ARCHITECTURE 4.12)."
           },
           {
-            "criterion": "Canonical bytes and hash: equal states equal bytes, any field change changes the hash, round trip restores every field; 60-second free run gives the same hash twice and equals a pin per tick rate",
+            "criterion": "Canonical bytes and hash: equal states equal bytes, any field changes the hash, round trip; 60-second scripted free run same hash twice and equal to a pin per tick rate",
             "status": "pass",
-            "evidence": "tests/movement/test_motion_state_bytes.gd (12 tests) and test_free_run.gd (5 tests) pass; the pins have held in every process since session 2."
+            "evidence": "tests/movement/test_motion_state_bytes.gd (12 tests) and test_free_run.gd (5 tests) green in the final run; the pins were not changed in session 5."
           },
           {
-            "criterion": "Golden values pin a seeded RandomNumberGenerator and the stream derivation; a new assumption row supersedes A-021 and names the test",
+            "criterion": "Golden values of a seeded RandomNumberGenerator and of the stream derivation; a new assumption row supersedes A-021 and names the test",
             "status": "pass",
-            "evidence": "tests/core/test_random_streams.gd, 8 tests, pass; A-046 in docs/TECHNICAL_PLAN.md supersedes A-021 and names the four tests."
+            "evidence": "tests/core/test_random_streams.gd (8 tests); row A-046 in docs/TECHNICAL_PLAN.md names the four tests; A-021 carries 'Superseded by A-046'."
           },
           {
-            "criterion": "tests/architecture fails on an R2 identifier, on a simulation script naming a presentation or tools class, and on a scripts/ folder missing from its layer table; each proven by a negative fixture; the suite passes on the tree",
+            "criterion": "tests/architecture fails on an R2 identifier, on a simulation script naming a presentation or tools class, and on a scripts/ folder missing from the layer table; each proven by a negative fixture; passes on the tree",
             "status": "pass",
-            "evidence": "tests/architecture: 3 suites, 23 tests pass; test_architecture_scan.gd lists the expected findings of each fixture tree by file and line."
+            "evidence": "test_architecture_scan.gd (11 tests on fixture trees), test_layer_rules.gd (6 tests on the project), green in the final run."
           },
           {
             "criterion": "KI-032, KI-033 and KI-034 repaired and marked resolved; git diff of docs/TECHNICAL_PLAN.md shows added text and the two corrected summary rows only, no changed decision",
             "status": "pass",
-            "evidence": "The three rows stand in section E of docs/KNOWN_ISSUES.md. numstat 208 added / 3 removed: the two summary rows and the A-021 row, which returned with only the note 'Superseded by A-046' added. The numstat predates three small additions inside this task's own entries; the next session re-runs it."
+            "evidence": "Rows KI-032 to KI-034 stand in section E of docs/KNOWN_ISSUES.md. Technical plan numstat 212 added / 3 removed; the third replaced line is the row A-021, which only gained its note at the end."
           },
           {
             "criterion": "tools/dev/import then tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:; default run under 60 s; both outputs in COMMANDS.md; DEVELOPMENT_STATUS holds the Phase 01 task log with this task's row",
             "status": "pass",
-            "evidence": "Final run exit 0, suites=35 tests=321 failed=0, 5.6 s; COMMANDS.md section 4.5; the task log stands in front of 'Where to look' in docs/DEVELOPMENT_STATUS.md."
+            "evidence": "Final run of session 5: exit 0 twice, suites=37 tests=335 failed=0, 5.7 s; COMMANDS.md 5.7; the row of docs/DEVELOPMENT_STATUS.md has the counts of this session."
           },
           {
-            "criterion": "Feel, responsiveness and cost of the simulation",
+            "criterion": "Feel, responsiveness, cost of step/bytes/hash, other machines, engine versions and exported builds",
             "status": "unverified",
-            "evidence": "Nothing is drawn or played yet; step, byte and hash cost are not measured (task 01-race-simulation); no other machine, engine version or exported build has run the suites."
+            "evidence": "Nothing is drawn or played; no cost was measured; only the reference PC with the pinned engine ran the suites."
           }
         ],
-        "next_action": "Closing pass in a fresh session (about ten tool calls), as written at the top of development/autonomy/handovers/01-sim-core-movement.md: (1) run tools/dev/import, then tools/dev/run_tests, expecting exit 0 and suites=35 tests=321 failed=0; (2) run git status --short and git diff --numstat -- docs/TECHNICAL_PLAN.md, expecting 3 removed lines; (3) if they differ from COMMANDS.md sections 4.6 and 4.7, replace those two blocks with the new output (docs/DEVELOPMENT_STATUS.md is now modified too); (4) return status complete if step 1 is green. Do not redo the script review, the mutation checks or the documents.",
+        "next_action": "Fresh session, four tool calls and nothing else to read: run tools/dev/import, then tools/dev/run_tests (expect exit 0 and 'TESTS_SUMMARY suites=37 tests=335 failed=0'), then git status --short (expect the three supervisor ledgers, the five documents under docs/ and the new folders only), then return the structured output with status complete. Only if the run is not green: fix what it names, add the output to COMMANDS.md as 'Session 6' and update the block 'SESSION 5 END STATE' of the handover.",
         "commit_message": "feat(sim): add simulation core types and free movement of one racer",
         "evidence": [
-          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md: session 1 (real outputs), sessions 2 and 3 (quoted from the handover; the file says no log was stored), session 4 sections 4.1 to 4.8 (real outputs).",
-          "Final full run: exit 0, TESTS_SUMMARY suites=35 tests=321 failed=0, run_msec=5632. By area: architecture 3 suites / 23 tests, benchmark 6 / 72, boot 2 / 21, core 8 / 67, data 2 / 14, harness 3 / 34, hygiene 1 / 7, movement 8 / 75, project 2 / 8.",
-          "Mutation check, jump buffer + 2 instead of + 1 (reverted): tools/dev/run_tests -- --filter=tests/movement gave exit 1, TESTS_SUMMARY suites=8 tests=75 failed=5 (trace pins of the free run at 60 and 120, test_jump, two tests of test_press_semantics).",
-          "Mutation check, is_canonical_text accepting lead bytes from 0xC0 (reverted): exit 1, TESTS_SUMMARY suites=1 tests=12 failed=1, two failure lines (long forms of U+002F and U+007F).",
-          "Mutation check, read_string without the text check (reverted): exit 0 and 12 tests passed because the second guard still rejects every malformed text, but the engine printed 44 'Unicode parsing error' lines; this is why the check is a public function with assertions of its own.",
-          "Pinned free-run hashes, unchanged since session 2: 60 ticks per second final 561dfafe82fa13c7, trace 30befea423589cf7; 120 ticks per second final 10d5c091e793cfee, trace 08678627d3b3a8c5.",
-          "git diff --numstat (before the last small document edits and before docs/DEVELOPMENT_STATUS.md was edited): docs/ARCHITECTURE.md 567 added / 63 removed, docs/KNOWN_ISSUES.md 17 / 9, docs/TECHNICAL_PLAN.md 208 / 3, docs/TESTING_GUIDE.md 102 / 3.",
-          "git status --short at that moment: the three supervisor ledgers, four modified documents, and the new folders of the task only (COMMANDS.md section 4.6)."
+          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md: sections 1 (session 1), 'Sessions 2 and 3' (quoted from the handover, said so there), 4.1 to 4.8 (session 4) and 5.1 to 5.8 (session 5, real outputs of this session)",
+          "development/autonomy/handovers/01-sim-core-movement.md: block 'SESSION 5 END STATE' with the exact next action",
+          "git diff --numstat at the end of session 5: docs/ARCHITECTURE.md 569 added / 63 removed; docs/DEVELOPMENT_STATUS.md 14 / 0; docs/KNOWN_ISSUES.md 19 / 9; docs/TECHNICAL_PLAN.md 212 / 3; docs/TESTING_GUIDE.md 102 / 3",
+          "git diff -U0 -- docs/TECHNICAL_PLAN.md was read in full at the start of session 5: three replaced lines (row A-021 with the added note 'Superseded by A-046', the section 4 row 'Project preservation', the section 6 row 'Export templates ...'); every other hunk only adds lines (A-046, A-047, note under TD-018, TD-028, TD-029, TD-030). The four lines added afterwards are inside TD-028, an entry of this task",
+          "git status --short at the end: the three supervisor ledgers, the five documents under docs/ and the new folders of the task only",
+          "Pinned free-run hashes unchanged and passing: final 561dfafe82fa13c7 and trace 30befea423589cf7 at 60 ticks per second; final 10d5c091e793cfee and trace 08678627d3b3a8c5 at 120"
         ],
         "blocker": null,
         "verdict": null,

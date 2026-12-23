@@ -62,7 +62,6 @@ func test_the_script_is_the_same_on_every_call() -> void:
 
 func test_another_script_gives_another_hash() -> void:
 	# The pinned hashes would be worthless if the run ignored its inputs.
-	var plain: Dictionary = run_once(60, build_script())
 	var changed_script: Array[Dictionary] = build_script()
 	var changed_entries: int = 0
 	for index: int in range(changed_script.size() - 1, -1, -1):
@@ -73,8 +72,11 @@ func test_another_script_gives_another_hash() -> void:
 			changed_entries += 1
 			break
 	check_eq(changed_entries, 1, "presses of the script that were changed")
-	var changed: Dictionary = run_once(60, changed_script)
-	check_ne(changed["trace"], plain["trace"], "trace hash after one press was changed")
+	for rate: int in Fixture.RATES:
+		var plain: Dictionary = run_once(rate, build_script())
+		var changed: Dictionary = run_once(rate, changed_script)
+		check_ne(changed["trace"], plain["trace"],
+				"trace hash after one press was changed, at %d ticks per second" % rate)
 
 
 func check_run(rate: int) -> void:

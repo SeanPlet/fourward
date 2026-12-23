@@ -108,16 +108,15 @@ func test_a_third_press_is_dropped() -> void:
 			fx.place(0, true)
 			var change_ticks: int = fx.ticks(fx.config.lane_change_seconds)
 			var note: String = "%s, third press %d" % [fx.label(), third]
+			# Three presses in three ticks that follow each other, all inside the first change.
+			var presses: PackedInt64Array = PackedInt64Array([InputFrame.LANE_RIGHT,
+					InputFrame.LANE_RIGHT, third])
+			check(presses.size() < change_ticks, "the presses fall inside one change, %s" % note)
 			var started: int = 0
 			var completed: int = 0
 			for index: int in change_ticks * 5:
-				var pressed: int = 0
-				if index == 0 or index == 1:
-					pressed = InputFrame.LANE_RIGHT
-				elif index == 2:
-					pressed = third
-				fx.step(pressed)
-				if index == 2:
+				fx.step(presses[index] if index < presses.size() else 0)
+				if index == presses.size() - 1:
 					check_eq(fx.state.queued_shift_count, 1, "queued after three, %s" % note)
 				started += 1 if fx.happened(MovementIntegrator.LANE_CHANGE_STARTED) else 0
 				completed += 1 if fx.happened(MovementIntegrator.LANE_CHANGE_COMPLETED) else 0
@@ -185,7 +184,7 @@ func test_a_lane_change_started_airborne_completes() -> void:
 		var fx: Fixture = Fixture.new(rate)
 		var change_ticks: int = fx.ticks(fx.config.lane_change_seconds)
 		var air_ticks: int = fx.ticks(fx.config.jump_air_seconds)
-		var press_tick: int = 3
+		var press_tick: int = fx.moment()
 		check(air_ticks > press_tick + change_ticks,
 				"the jump outlasts the change, so the whole change is airborne, %s" % fx.label())
 		var lane: int = fx.state.lane_from
@@ -216,12 +215,17 @@ func test_jump_slide_and_landing_do_not_disturb_a_running_change() -> void:
 			plain.step(InputFrame.LANE_RIGHT if index == 0 else 0)
 			path.append(plain.state.lateral)
 		# The same change with a jump after it has begun.
+		var other_after: int = plain.moment()
+		check(other_after > 0 and other_after < change_ticks,
+				"the other press falls inside the change, %s" % plain.label())
 		var jumping: Fixture = Fixture.new(rate)
-		check_eq(lateral_path(jumping, 0, change_ticks, 2, InputFrame.JUMP), path,
+		check_eq(lateral_path(jumping, 0, change_ticks, other_after, InputFrame.JUMP), path,
 				"a jump during the change, %s" % plain.label())
+		check_eq(jumping.state.mode, MotionState.Mode.AIRBORNE,
+				"the racer is in the air at its end, %s" % plain.label())
 		# With a slide after it has begun.
 		var sliding: Fixture = Fixture.new(rate)
-		check_eq(lateral_path(sliding, 0, change_ticks, 2, InputFrame.SLIDE), path,
+		check_eq(lateral_path(sliding, 0, change_ticks, other_after, InputFrame.SLIDE), path,
 				"a slide during the change, %s" % plain.label())
 		check(sliding.state.low_profile, "the slide is still on, %s" % plain.label())
 		# With the landing of a jump in the middle of it.

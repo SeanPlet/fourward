@@ -76,7 +76,7 @@ func test_jump_and_jump_context_start_the_same_normal_jump() -> void:
 		var context: Fixture = Fixture.new(rate)
 		var both: Fixture = Fixture.new(rate)
 		var differences: int = 0
-		for index: int in plain.ticks(plain.config.jump_air_seconds) + 5:
+		for index: int in plain.ticks(plain.config.jump_air_seconds) + plain.moment():
 			plain.step(InputFrame.JUMP if index == 0 else 0)
 			context.step(InputFrame.JUMP_CONTEXT if index == 0 else 0)
 			both.step(InputFrame.JUMP | InputFrame.JUMP_CONTEXT if index == 0 else 0)
@@ -222,11 +222,13 @@ func test_a_coyote_jump_carries_the_racer_over_a_gap() -> void:
 		var gap_end: float = GAP_START_M + 3.0
 		var fx: Fixture = Fixture.new(rate, GapGround.new(GAP_START_M, gap_end))
 		var air_ticks: int = fx.ticks(fx.config.jump_air_seconds)
-		fx.run_to(tick_of_leaving_the_ground(rate) + 2)
+		# The press comes in the last tick of coyote time, when the racer has fallen furthest.
+		fx.run_to(tick_of_leaving_the_ground(rate) + fx.ticks(fx.config.coyote_seconds))
+		check(fx.state.height < 0.0, "the racer has fallen below the edge, %s" % fx.label())
 		fx.step(InputFrame.JUMP)
 		check(fx.happened(MovementIntegrator.JUMP_STARTED), "the coyote jump, %s" % fx.label())
 		var landed_at: int = -1
-		for index: int in air_ticks + 2:
+		for index: int in air_ticks * 2:
 			fx.step()
 			if fx.happened(MovementIntegrator.LANDED):
 				landed_at = index
@@ -253,13 +255,14 @@ func test_there_is_no_second_jump_in_the_air() -> void:
 		var fx: Fixture = Fixture.new(rate)
 		var air_ticks: int = fx.ticks(fx.config.jump_air_seconds)
 		var jumps: int = 0
+		var with_coyote_time: int = 0
 		for index: int in air_ticks * 2:
 			# A press in every tick of the rise.
 			fx.step(InputFrame.JUMP if index < (air_ticks >> 1) else 0)
 			jumps += 1 if fx.happened(MovementIntegrator.JUMP_STARTED) else 0
-			if index == 1:
-				check_eq(fx.state.coyote_ticks_left, 0, "no coyote time, %s" % fx.label())
+			with_coyote_time += 1 if fx.state.coyote_ticks_left != 0 else 0
 		check_eq(jumps, 1, "jumps from presses during the rise, %s" % fx.label())
+		check_eq(with_coyote_time, 0, "ticks with coyote time after a jump, %s" % fx.label())
 
 
 func test_a_jump_lasts_the_same_time_at_both_rates() -> void:

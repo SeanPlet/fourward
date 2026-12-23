@@ -35,8 +35,8 @@ All commands run from the repository root, through the wrappers in `tools/dev/`.
 
 The last column is the record of the day the harness was written. On 2026-12-23, after task
 `01-sim-core-movement`, the default run prints `TESTS_SUMMARY suites=37 tests=335 failed=0` and takes about six
-seconds (`TESTS_DURATION run_msec=5817`); a folder is selected with a filter such as
-`tools/dev/run_tests -- --filter=tests/movement` (10 suites, 89 tests, under four seconds).
+seconds (`TESTS_DURATION run_msec=6253`); a folder is selected with a filter such as
+`tools/dev/run_tests -- --filter=tests/movement` (10 suites, 89 tests, about four seconds).
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -327,7 +327,7 @@ of the run of that day._
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
 | `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
-| `tests/movement` | 10, 89 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks |
+| `tests/movement` | 10, 89 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks |
 | `tests/data` | 2, 14 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source | `default_table.gd`: the checks on such a table |
 | `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
@@ -338,7 +338,13 @@ of the run of that day._
 2. **Every tick rate, and no tick count in a suite.** A kinematic test loops over `Fixture.RATES` (60 and 120
    ticks per second) and takes every count from the tunables: `fx.ticks(fx.config.lane_change_seconds)`, never
    a literal 10 (`docs/plans/PHASE_01.md` section 3 item 2). A tick that depends on the course, such as the
-   tick in which a racer runs over an edge, is found by running, not written down.
+   tick in which a racer runs over an edge, is found by running, not written down. A wait that has no tunable
+   behind it (some ticks before a press, some ticks after the thing under test) is `fx.moment()`:
+   `Fixture.MOMENT_SECONDS`, 0.05 s, in ticks of the rate. A test that needs the moment to be shorter than a
+   duration says so with a check. What a suite may still write as a number is a place beside a derived tick,
+   never a duration: the neighbours of that tick (`buffer_ticks + 1` is the first press that comes too early,
+   `air_ticks - 1` the landing tick), a multiple of a derived count as the length of a loop
+   (`change_ticks * 3`), and presses in ticks that follow each other.
 3. **Tolerances are named constants** with a comment that says whether the number is an acceptance tolerance
    of a task or a numerical one.
 4. **A suite that must know every field checks that it does.** The suites of state and message types compare
@@ -349,7 +355,8 @@ of the run of that day._
 6. **Show once that a new suite bites.** Change the rule under test by one step (the jump buffer by one tick, a
    boundary byte of the text check), see the suite fail, put the code back, and record both runs in the
    evidence of the task. Task `01-sim-core-movement` did so for the jump buffer, for the text check of
-   `CanonicalReader` and for the finite-number check of `MovementConfig.problems()`.
+   `CanonicalReader`, for the finite-number check of `MovementConfig.problems()`, for coyote time and for
+   opposite lane presses in one tick.
 
 ### 9.3 Pinned values, and when one may change
 

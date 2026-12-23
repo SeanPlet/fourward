@@ -3,7 +3,78 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## SESSION 5 END STATE (status partial at the supervisor's 76 % message; READ THIS FIRST)
+## SESSION 6 END STATE (status complete; READ THIS FIRST)
+
+**CHECKPOINT at the supervisor's 65 % context message (session 6).** Exact state: every edit of this session
+is on disk and verified; no edit is half done; no mutation is left in `scripts/` (the last movement filter run
+and the final full run were made after both were put back, and the pinned free-run hashes hold). The structured
+output of session 6 was already returned with status `complete` before this message; nothing was edited after
+the final verification except `COMMANDS.md` (section "Session 6") and this handover.
+**EXACT NEXT ACTION:** none inside this task. If a session is started all the same: `tools/dev/import`, then
+`tools/dev/run_tests` (expect exit 0 and `TESTS_SUMMARY suites=37 tests=335 failed=0`, about 6.2 s), then
+`git status --short` (expect the three supervisor ledgers, the five documents under `docs/`, this handover,
+the evidence folder and the seven new folders only), then return the structured output with status `complete`.
+Read nothing else unless a run fails or a review names a finding.
+
+**The task is complete. Nothing is known to be open.** Final verification of session 6, after the last edit of
+a test and of every document under `docs/`: `tools/dev/import` exit 0 without an error line;
+`tools/dev/run_tests` **exit 0, `TESTS_SUMMARY suites=37 tests=335 failed=0`**, `TESTS_DURATION run_msec=6247`,
+`engine_warnings=0`. `git status --short`: the three supervisor ledgers, the five documents and the new folders
+only. `git diff --numstat`: ARCHITECTURE 569/63, DEVELOPMENT_STATUS 14/0, KNOWN_ISSUES 19/9, TECHNICAL_PLAN
+212/3 (not edited in session 6), TESTING_GUIDE 109/3. `COMMANDS.md` has "Session 6" (6.1 to 6.8, real outputs).
+
+**If a later session is started all the same** (for example after a review): run `tools/dev/import` and
+`tools/dev/run_tests`, expect the summary above, and act only on what the review or the run names. Rules that
+a change must keep: no literal tick count in a movement suite (`docs/TESTING_GUIDE.md` section 9.2 rule 2:
+durations from `fx.ticks(seconds)`, waits from `fx.moment()`); the pins of `test_free_run.gd` change only by
+the steps of section 9.3; `docs/TECHNICAL_PLAN.md` gains text only.
+
+Not verified (said in the output): feel and responsiveness (nothing is drawn); cost of step, bytes and hash;
+other machines, engine versions, exported builds; sessions 2 and 3 have no stored log; no independent review
+yet.
+
+### Log of session 6
+
+- **Start of session 6 (verified, real runs):** `git status --short`: the three supervisor ledgers, the five
+  documents and the new folders only. `tools/dev/import`: exit 0, no error line. `tools/dev/run_tests`:
+  **exit 0, `TESTS_SUMMARY suites=37 tests=335 failed=0`**, `TESTS_DURATION run_msec=5710`,
+  `engine_warnings=0`. Nothing was edited before these runs.
+- **Spot check of session 6 (done):** the fourteen scripts and the suites of jump, lane change, speed, press
+  rules, slide, free run and the simulation defaults were read against the acceptance criteria. No defect of
+  the code. **One inconsistency found and repaired:** rule 2 of `docs/TESTING_GUIDE.md` section 9.2 says "no
+  tick count in a suite ... never a literal 10", but seven movement suites held small literal tick counts
+  (`fx.run(10)` in `test_speed.gd`, `press_tick = 3`, `fx.run(2)`, `index == 2`, `+ 5`, `edge_tick - 3`), and
+  five tests ran at 60 ticks per second only (`Fixture.new(60)`, `run_once(60, ...)`).
+- **Changed in session 6 (tests only; no script under `scripts/` changed; the pins are untouched):**
+  - `tests/movement/movement_fixture.gd`: `const MOMENT_SECONDS: float = 0.05` and `func moment() -> int`
+    (a short wait without a tunable behind it, in whole ticks of the rate: 3 at 60, 6 at 120).
+  - `test_speed.gd`, `test_lane_change.gd`, `test_press_semantics.gd` (also `fixture_in_mode`),
+    `test_jump.gd`, `test_slide.gd`, `test_ground_profile.gd`, `test_movement_config.gd`: every wait and
+    margin is `moment()` or a multiple of a derived count. What stays literal: the tick itself and its
+    neighbours beside a derived tick (`buffer_ticks + 1`, `change_ticks - 1`) and presses in consecutive ticks.
+    `test_a_coyote_jump_carries_the_racer_over_a_gap` now presses in the last tick of coyote time.
+  - `test_movement_params.gd` (four tests) and `test_free_run.gd::test_another_script_gives_another_hash`
+    loop over `Fixture.RATES`.
+  - `tools/dev/run_tests -- --filter=tests/movement` after these edits: **exit 0,
+    `TESTS_SUMMARY suites=10 tests=89 failed=0`**, `run_msec=4274`.
+  - `test_lane_change.gd::test_a_third_press_is_dropped` takes its three presses from a list (ticks that
+    follow each other) instead of tick numbers.
+- **Two checks that the edited tests bite (both reverted; outputs in `COMMANDS.md` 6.4):** (1) integrator
+  `_leave_ground` with `coyote_ticks - 1`: exit 1, `suites=10 tests=89 failed=3` (three tests of
+  `test_jump.gd`, the edited coyote jump over the gap among them); (2) step (B) with `if left or right:`:
+  exit 1, `suites=10 tests=89 failed=3` (the opposite-presses test and the two pinned free runs). After the
+  revert the movement filter is green (`suites=10 tests=89 failed=0`, `run_msec=4177`) and a search shows the
+  two original lines. `scripts/` is untracked, so `git diff` cannot show a forgotten mutation: the pinned
+  hashes of the free run do.
+- **Documents of session 6:** `docs/TESTING_GUIDE.md` (rule 2 of 9.2: `moment()` and which numbers a suite
+  may still write; rule 6: the two checks above; helper cell of 9.1; duration under the table of section 1:
+  `run_msec=6253`); `docs/DEVELOPMENT_STATUS.md` row of this task (6.3 s, `run_msec=6253`; six checks that
+  the suites bite; sessions 4, 5 and 6).
+- **Runs after the edits:** `tools/dev/import` exit 0, `tools/dev/run_tests` exit 0 `suites=37 tests=335
+  failed=0` `run_msec=6253` (cited by the two documents); then, after the last document edit, the final
+  verification named at the top of this block (`run_msec=6247`).
+
+## SESSION 5 END STATE (status partial at the supervisor's 76 % message; superseded by the block above)
 
 **Every step of the checkpoint list below is done.** Nothing is known to be open in this task. The session
 returned `partial` only because the supervisor asked for it at 76 % context, after the final verification

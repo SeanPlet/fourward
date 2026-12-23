@@ -574,6 +574,282 @@ The technical plan has four added lines more than in 5.2: the sentences on `Move
 consequences of TD-028, an entry of this task. Its three removed lines are still the three of 4.8; no line of
 an earlier decision entry was changed.
 
+## Session 6 (2026-12-23, HEAD `b71c817`): closing pass
+
+Every command was run from the repository root, each as one call. The outputs are copied from the tool results.
+
+### 6.1 Start: `git status --short`, `tools/dev/import`, then `tools/dev/run_tests`
+
+Before any edit. `git status --short`: the 17 lines of 5.8, unchanged. Import: exit status 0; first line
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`; two progress blocks
+(`first_scan_filesystem`, `loading_editor_layout`), each ended with `[ DONE ]`; no `ERROR:`, `SCRIPT ERROR:` or
+`Parse Error:` line. Tests: exit status 0; 37 suite lines, each with `failed=0` (the lines of 6.7); the last
+three lines:
+
+```
+TESTS_DURATION run_msec=5710 since_engine_start_msec=5891
+TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=37 tests=335 failed=0
+```
+
+`git diff --numstat` at the start (added, removed), the five documents as in 5.8:
+
+```
+1	1	development/autonomy/HANDOVER.md
+45	0	development/autonomy/RUN_LOG.jsonl
+297	7	development/autonomy/tasks.json
+569	63	docs/ARCHITECTURE.md
+14	0	docs/DEVELOPMENT_STATUS.md
+19	9	docs/KNOWN_ISSUES.md
+212	3	docs/TECHNICAL_PLAN.md
+102	3	docs/TESTING_GUIDE.md
+```
+
+### 6.2 What the spot check found
+
+Read against the acceptance criteria in this session: the fourteen scripts of `scripts/core` and
+`scripts/movement`; `tests/movement/movement_fixture.gd`, `test_jump.gd`, `test_lane_change.gd`,
+`test_speed.gd`, `test_press_semantics.gd`, `test_slide.gd`, `test_free_run.gd`, `test_ground_profile.gd`
+and parts of `test_movement_config.gd`, `test_movement_params.gd`, `test_motion_state_bytes.gd`;
+`tests/data/test_simulation_defaults.gd`; `docs/plans/PHASE_01.md` sections 3 and 4.4; TD-002; section 9 of
+`docs/TESTING_GUIDE.md`; the row of `docs/DEVELOPMENT_STATUS.md`. Searches: the names of all 193 tests of the
+four new areas; the rows A-021 and A-046 (the row A-046 names `tests/core/test_random_streams.gd`); the rows
+KI-032 to KI-034 (in section E of `docs/KNOWN_ISSUES.md`); the row on `JUMP` and `JUMP_CONTEXT` in section 4.10
+of `docs/ARCHITECTURE.md`.
+
+No defect of a script was found. **One inconsistency was found and repaired, in the tests only:**
+
+- Rule 2 of `docs/TESTING_GUIDE.md` section 9.2 says "no tick count in a suite ... never a literal 10", and
+  `docs/plans/PHASE_01.md` section 3 item 2 says "No test hard-codes a tick count". Every duration of a tunable
+  was derived, but seven suites held small literal tick counts as waits and margins: `fx.run(10)`
+  (`test_speed.gd`); `press_tick = 3`, an other press `2` ticks later, presses at `index == 0`, `1`, `2`
+  (`test_lane_change.gd`); `index == 2`, `fx.run(2)`, `fx.run(3)`, `longest + 6` (`test_press_semantics.gd`);
+  `+ 5`, `+ 2`, `index == 1` (`test_jump.gd`); `+ 3`, `edge_tick - 3` (`test_slide.gd`); `index == 2`,
+  `index == 5` (`test_ground_profile.gd`); `index == 5`, `index % 7` (`test_movement_config.gd`).
+- Five tests ran at 60 ticks per second only, although the head of their suite said "Every test runs at 60 and
+  at 120": four of `test_movement_params.gd` (`Fixture.new(60)`) and
+  `test_free_run.gd::test_another_script_gives_another_hash` (`run_once(60, ...)`).
+
+Changes (no file under `scripts/` or `resources/` changed; no pin changed; no test was added or removed):
+
+1. `tests/movement/movement_fixture.gd`: `const MOMENT_SECONDS: float = 0.05` and `func moment() -> int`
+   (`ticks(MOMENT_SECONDS)`: 3 ticks at 60 per second, 6 at 120): a short wait that has no tunable behind it.
+2. The seven suites above take every wait and margin from `moment()` or from a multiple of a derived count. A
+   test that needs the moment to be shorter than a duration checks it. What stays a number: the neighbours of a
+   derived tick (`buffer_ticks + 1`, `change_ticks - 1`), multiples of a derived count as loop lengths, and
+   presses in ticks that follow each other (now a list of presses, not tick numbers).
+3. `test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap` presses in the last tick of coyote time
+   (it pressed two ticks after the edge before) and checks that the racer has fallen below the edge by then;
+   `test_there_is_no_second_jump_in_the_air` counts the ticks with coyote time over the whole run instead of
+   looking at one tick; `test_lane_change.gd::test_jump_slide_and_landing_do_not_disturb_a_running_change`
+   also checks that the racer is in the air at the end of the change;
+   `test_movement_params.gd::test_the_cap_of_queued_shifts_is_bounded_by_what_the_state_can_hold` also checks
+   that the racer moves one lane and no further.
+4. The five tests of the second point loop over `Fixture.RATES`.
+5. `docs/TESTING_GUIDE.md`: rule 2 of section 9.2 says what `moment()` is and which numbers a suite may still
+   write; rule 6 names the two checks of 6.4; the helper cell of 9.1 names `ticks(seconds)` and `moment()`; the
+   duration under the table of section 1. `docs/DEVELOPMENT_STATUS.md`: the row of this task (duration, six
+   checks that the suites bite, sessions 4 to 6).
+
+A search after the edits
+(`(\b(run|run_to)\(\d)|(index == [1-9])|(_tick: int = \d)|(\) \+ \d+:)|(Fixture\.new\(\d)|(run_once\(\d)` over
+`tests/movement`) finds no line.
+
+### 6.3 `tools/dev/run_tests -- --filter=tests/movement` (after the changes 1 to 4)
+
+Exit status 0:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TESTS_DURATION run_msec=4274 since_engine_start_msec=4457
+TESTS_INFO passed=89 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=10 tests=89 failed=0
+```
+
+(The list of presses in `test_a_third_press_is_dropped` was written after this run; the runs of 6.4 to 6.7
+include it.)
+
+### 6.4 Two checks that the edited tests bite (each change was reverted)
+
+Both with `tools/dev/run_tests -- --filter=tests/movement`.
+
+**(1) Coyote time one tick shorter.** In `scripts/movement/movement_integrator.gd`, `_leave_ground`:
+`state.coyote_ticks_left = _params.coyote_ticks - 1`. Exit status 1, `TESTS_SUMMARY suites=10 tests=89 failed=3`;
+the lines of the failing suite (the other nine suites had `failed=0`):
+
+```
+TEST_FAIL res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- the racer jumps, press 5 ticks after the edge, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- and rises, press 5 ticks after the edge, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- with the speed of a normal jump, press 5 ticks after the edge, at 60 ticks per second: expected 9.44444444444444 within 0.000000001 but got -2.77777777777778
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- the racer jumps, press 10 ticks after the edge, at 120 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- and rises, press 10 ticks after the edge, at 120 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_press_within_coyote_time_after_the_ground_ends_jumps -- with the speed of a normal jump, press 10 ticks after the edge, at 120 ticks per second: expected 9.72222222222222 within 0.000000001 but got -2.77777777777778
+TEST_FAIL res://tests/movement/test_jump.gd::test_the_racer_falls_from_the_edge_and_coyote_time_counts_down -- coyote ticks, at 60 ticks per second: expected <5> (int) but got <4> (int)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_the_racer_falls_from_the_edge_and_coyote_time_counts_down -- ticks of the fall, at 60 ticks per second: expected <[]> (PackedStringArray) but got <["tick 0 coyote 3", "tick 1 coyote 2", "tick 2 coyote 1", "tick 3 coyote 0"]> (PackedStringArray)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_the_racer_falls_from_the_edge_and_coyote_time_counts_down -- coyote ticks, at 120 ticks per second: expected <10> (int) but got <9> (int)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_the_racer_falls_from_the_edge_and_coyote_time_counts_down -- ticks of the fall, at 120 ticks per second: expected <[]> (PackedStringArray) but got <["tick 0 coyote 8", "tick 1 coyote 7", "tick 2 coyote 6", "tick 3 coyote 5", "tick 4 coyote 4", "tick 5 coyote 3", "tick 6 coyote 2", "tick 7 coyote 1", "tick 8...> (PackedStringArray)
+TEST_FAIL res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- the coyote jump, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- the racer lands again, at 60 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- on the surface, at 60 ticks per second: expected <0.0> (float) but got <-27.4490740740741> (float)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- mode, at 60 ticks per second: expected <0> (int) but got <1> (int)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- the coyote jump, at 120 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- the racer lands again, at 120 ticks per second
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- on the surface, at 120 ticks per second: expected <0.0> (float) but got <-27.4490740740741> (float)
+TEST_FAIL_MORE res://tests/movement/test_jump.gd::test_a_coyote_jump_carries_the_racer_over_a_gap -- mode, at 120 ticks per second: expected <0> (int) but got <1> (int)
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=3 skipped=0
+TESTS_DURATION run_msec=4227 since_engine_start_msec=4410
+TESTS_INFO passed=86 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=10 tests=89 failed=3
+```
+
+The third failing test is the one that this session moved to the last tick of coyote time: with its earlier
+press, two ticks after the edge, it would have passed this change.
+
+**(2) Opposite lane presses act as a press to the right.** The first change was put back; in `step`, part (B):
+`if left or right:` in place of `if left != right:`. Exit status 1,
+`TESTS_SUMMARY suites=10 tests=89 failed=3`; the lines of the two failing suites (the other eight had
+`failed=0`):
+
+```
+TEST_FAIL res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned final hash, at 60 ticks per second: expected <561dfafe82fa13c7> (String) but got <4927b4c3fdeebfdd> (String)
+TEST_FAIL_MORE res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second -- pinned trace hash, at 60 ticks per second: expected <30befea423589cf7> (String) but got <2491ff744dcf1a0f> (String)
+TEST_FAIL res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned final hash, at 120 ticks per second: expected <10d5c091e793cfee> (String) but got <50ca4dd03d373bb1> (String)
+TEST_FAIL_MORE res://tests/movement/test_free_run.gd::test_a_scripted_minute_gives_the_pinned_hashes_at_120_ticks_per_second -- pinned trace hash, at 120 ticks per second: expected <08678627d3b3a8c5> (String) but got <2442e5ea4a8f0b29> (String)
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=2 skipped=0
+TEST_FAIL res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- ticks in which the two presses moved the racer, at 60 ticks per second: expected <0> (int) but got <60> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- ticks in which the two presses changed a running change, at 60 ticks per second: expected <0> (int) but got <57> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- the running change completes alone, at 60 ticks per second: expected <3> (int) but got <4> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- ticks in which the two presses moved the racer, at 120 ticks per second: expected <0> (int) but got <120> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- ticks in which the two presses changed a running change, at 120 ticks per second: expected <0> (int) but got <114> (int)
+TEST_FAIL_MORE res://tests/movement/test_press_semantics.gd::test_opposite_lane_presses_in_one_tick_cancel -- the running change completes alone, at 120 ticks per second: expected <3> (int) but got <4> (int)
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=1 skipped=0
+TESTS_DURATION run_msec=4066 since_engine_start_msec=4248
+TESTS_INFO passed=86 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=10 tests=89 failed=3
+```
+
+**After both changes were put back.** A search of `scripts/movement/movement_integrator.gd` shows the two
+original lines (`53:	if left != right:` and `161:	state.coyote_ticks_left = _params.coyote_ticks`), and the
+same command gives exit status 0: ten suite lines with `failed=0`, then
+
+```
+TESTS_DURATION run_msec=4177 since_engine_start_msec=4356
+TESTS_INFO passed=89 skipped=0 engine_warnings=0 filter=tests/movement
+TESTS_SUMMARY suites=10 tests=89 failed=0
+```
+
+The pinned hashes of the free run hold in this run and in 6.5 and 6.7, so the integrator behaves as it did
+before the two checks. (`scripts/` is not yet tracked by git, so `git diff` cannot show this.)
+
+### 6.5 `tools/dev/import`, then `tools/dev/run_tests` after the tests were final
+
+Import: exit status 0, no error line; besides the two blocks of 6.1 it printed a block
+`update_scripts_classes | Started Registering global classes... (11 steps)` that names `MovementIntegrator`
+(the file had been written four times by 6.4) and ends with `[ DONE ]`. Tests: exit status 0; 37 suite lines,
+each with `failed=0` (those of 6.7); the last three lines:
+
+```
+TESTS_DURATION run_msec=6253 since_engine_start_msec=6432
+TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=37 tests=335 failed=0
+```
+
+`docs/TESTING_GUIDE.md` and the row of `docs/DEVELOPMENT_STATUS.md` cite this run. It is half a second longer
+than 5.7 because five tests now run at both rates.
+
+### 6.6 Checks of the documents made in this session
+
+- `git diff --numstat -- docs/TECHNICAL_PLAN.md`: `212	3`, as in 5.8. The technical plan was not edited in
+  this session: added text and the three lines of 4.8 only, no changed decision.
+- The row A-046 holds "Supersedes A-021" and names `tests/core/test_random_streams.gd` (one line matches
+  `^\| A-046 \|.*tests/core/test_random_streams\.gd`); the row A-021 ends with "**Superseded by A-046**".
+- `docs/KNOWN_ISSUES.md`: the rows KI-032, KI-033 and KI-034 are lines 124 to 126, in section E (resolved).
+- `docs/ARCHITECTURE.md` line 736, section 4.10: "`JUMP` and `JUMP_CONTEXT` both start a normal jump ...
+  **Open for Phase 02:** the contextual priority list of 01".
+- `tests/data/test_simulation_defaults.gd` cites TD-002 item 2 for 60 and item 3 for 4. For 30 it names TD-002
+  and says that the number stands in TD-006 item 1 ("bounded replay window, proposed 30 ticks"): TD-002 itself
+  holds no number for the replay window.
+
+### 6.7 Final verification: `tools/dev/import`, then `tools/dev/run_tests`
+
+Run after the last edit of a test and of every document under `docs/`. Import: exit status 0; first line
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`; the two progress blocks ended with
+`[ DONE ]`; no `ERROR:`, `SCRIPT ERROR:` or `Parse Error:` line. Tests: **exit status 0**, complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=6247 since_engine_start_msec=6429
+TESTS_INFO passed=335 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=37 tests=335 failed=0
+```
+
+The default run takes 6.2 s, under the limit of 60 s. The counts by area are those of 5.7.
+
+### 6.8 The tree at the end of the session
+
+`git status --short`: the 17 lines of 5.8, unchanged (three ledgers of the supervisor, the five documents, the
+handover, the evidence folder and the seven new folders). `git diff --numstat` of the five documents (added,
+removed):
+
+```
+569	63	docs/ARCHITECTURE.md
+14	0	docs/DEVELOPMENT_STATUS.md
+19	9	docs/KNOWN_ISSUES.md
+212	3	docs/TECHNICAL_PLAN.md
+109	3	docs/TESTING_GUIDE.md
+```
+
+Only the testing guide differs from 5.8: seven added lines (rules 2 and 6 of section 9.2).
+
 ## Not verified by this task
 
 - Nothing is drawn or played: feel and responsiveness need later tasks of Phase 01.

@@ -3,6 +3,7 @@ extends RefCounted
 ## Reads what `CanonicalWriter` wrote, with bounds checks. A read past the end, a length that
 ## does not fit and a boolean byte other than 0 or 1 set the error flag and give a zero value;
 ## every later read fails too. The caller checks `has_error()` once, after its last read.
+## The reader does not copy the bytes: they must not change while it reads.
 
 var _bytes: PackedByteArray = PackedByteArray()
 var _offset: int = 0

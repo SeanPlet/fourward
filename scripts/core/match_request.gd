@@ -21,13 +21,14 @@ func targets(current_match_id: int, current_race_id: int, current_phase_epoch: i
 			and phase_epoch == current_phase_epoch)
 
 
-## Appends the request in the canonical byte layout: the fields in the order declared above.
+## Appends the request in the canonical byte layout: the fields in the order declared above;
+## every `int` as `write_s64`, `type` as `write_string`, `payload` as `write_bytes`.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(match_id)
 	writer.write_s64(race_id)
 	writer.write_s64(phase_epoch)
 	writer.write_s64(request_id)
-	writer.write_s32(sender_slot)
+	writer.write_s64(sender_slot)
 	writer.write_string(String(type))
 	writer.write_bytes(payload)
 
@@ -38,7 +39,7 @@ func read_from(reader: CanonicalReader) -> bool:
 	var new_race_id: int = reader.read_s64()
 	var new_phase_epoch: int = reader.read_s64()
 	var new_request_id: int = reader.read_s64()
-	var new_sender_slot: int = reader.read_s32()
+	var new_sender_slot: int = reader.read_s64()
 	var new_type: String = reader.read_string()
 	var new_payload: PackedByteArray = reader.read_bytes()
 	if reader.has_error():

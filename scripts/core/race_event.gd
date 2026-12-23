@@ -33,17 +33,20 @@ var validity: Validity = Validity.CONFIRMED
 var visibility: Visibility = Visibility.ALL
 
 
-## Appends the event in the canonical byte layout: the fields in the order declared above.
+## Appends the event in the canonical byte layout: the fields in the order declared above;
+## every `int` as `write_s64`, the two texts as `write_string`, `magnitude` as `write_f64`, the
+## number of tags as `write_s32`, the two enums as `write_u8`. An event with more than
+## `MAX_CONTEXT_TAGS` tags is written, but `read_from` rejects its bytes.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(event_id)
 	writer.write_s64(match_id)
 	writer.write_s64(race_id)
 	writer.write_s64(tick)
 	writer.write_string(String(type))
-	writer.write_s32(actor_slot)
-	writer.write_s32(target_slot)
-	writer.write_s32(place_before)
-	writer.write_s32(place_after)
+	writer.write_s64(actor_slot)
+	writer.write_s64(target_slot)
+	writer.write_s64(place_before)
+	writer.write_s64(place_after)
 	writer.write_f64(magnitude)
 	writer.write_s32(context_tags.size())
 	for tag: StringName in context_tags:
@@ -60,10 +63,10 @@ func read_from(reader: CanonicalReader) -> bool:
 	var new_race_id: int = reader.read_s64()
 	var new_tick: int = reader.read_s64()
 	var new_type: String = reader.read_string()
-	var new_actor_slot: int = reader.read_s32()
-	var new_target_slot: int = reader.read_s32()
-	var new_place_before: int = reader.read_s32()
-	var new_place_after: int = reader.read_s32()
+	var new_actor_slot: int = reader.read_s64()
+	var new_target_slot: int = reader.read_s64()
+	var new_place_before: int = reader.read_s64()
+	var new_place_after: int = reader.read_s64()
 	var new_magnitude: float = reader.read_f64()
 	var tag_count: int = reader.read_s32()
 	if reader.has_error() or tag_count < 0 or tag_count > MAX_CONTEXT_TAGS:

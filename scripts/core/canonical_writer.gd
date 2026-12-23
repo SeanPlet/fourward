@@ -18,7 +18,9 @@ func write_u8(value: int) -> void:
 	_bytes.encode_u8(offset, value & 0xFF)
 
 
-## Four bytes, two's complement. For values from -2147483648 to 2147483647.
+## Four bytes, two's complement, for lengths and counts: -2147483648 to 2147483647. A value
+## outside that range would lose its high bits, so a field of type `int` is written with
+## `write_s64`.
 func write_s32(value: int) -> void:
 	var offset: int = _grow(4)
 	_bytes.encode_s32(offset, value)

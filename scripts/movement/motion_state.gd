@@ -13,7 +13,7 @@ enum Mode { GROUNDED, AIRBORNE, SLIDING }
 
 const MODE_COUNT: int = 3
 ## Size of the canonical bytes of one state.
-const BYTE_SIZE: int = 86
+const BYTE_SIZE: int = 122
 
 ## Track-local position (TD-005): route, metres along its centreline, metres from it (positive
 ## to the right), metres above its surface.
@@ -92,8 +92,8 @@ func copy_from(other: MotionState) -> void:
 
 
 ## Appends the state in the canonical byte layout: the fields in the order declared above;
-## `route_id` as `write_s64`, metres and speeds as `write_f64`, `mode` as `write_u8`,
-## `low_profile` as `write_bool`, every other field as `write_s32`.
+## every `int` as `write_s64`, metres and speeds as `write_f64` (the bit pattern is kept, so 0.0
+## and -0.0 are different states), `mode` as `write_u8`, `low_profile` as `write_bool`.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(route_id)
 	writer.write_f64(s)
@@ -103,15 +103,15 @@ func write_to(writer: CanonicalWriter) -> void:
 	writer.write_f64(vertical_speed)
 	writer.write_u8(mode)
 	writer.write_bool(low_profile)
-	writer.write_s32(lane_from)
-	writer.write_s32(lane_to)
-	writer.write_s32(lane_change_ticks_done)
-	writer.write_s32(queued_shift_count)
-	writer.write_s32(queued_shift_bits)
-	writer.write_s32(jump_buffer_ticks_left)
-	writer.write_s32(slide_buffer_ticks_left)
-	writer.write_s32(coyote_ticks_left)
-	writer.write_s32(slide_ticks_left)
+	writer.write_s64(lane_from)
+	writer.write_s64(lane_to)
+	writer.write_s64(lane_change_ticks_done)
+	writer.write_s64(queued_shift_count)
+	writer.write_s64(queued_shift_bits)
+	writer.write_s64(jump_buffer_ticks_left)
+	writer.write_s64(slide_buffer_ticks_left)
+	writer.write_s64(coyote_ticks_left)
+	writer.write_s64(slide_ticks_left)
 
 
 ## Takes every field from the reader. Returns false and changes nothing if the bytes end early
@@ -125,15 +125,15 @@ func read_from(reader: CanonicalReader) -> bool:
 	var new_vertical_speed: float = reader.read_f64()
 	var new_mode: int = reader.read_u8()
 	var new_low_profile: bool = reader.read_bool()
-	var new_lane_from: int = reader.read_s32()
-	var new_lane_to: int = reader.read_s32()
-	var new_lane_change_ticks_done: int = reader.read_s32()
-	var new_queued_shift_count: int = reader.read_s32()
-	var new_queued_shift_bits: int = reader.read_s32()
-	var new_jump_buffer_ticks_left: int = reader.read_s32()
-	var new_slide_buffer_ticks_left: int = reader.read_s32()
-	var new_coyote_ticks_left: int = reader.read_s32()
-	var new_slide_ticks_left: int = reader.read_s32()
+	var new_lane_from: int = reader.read_s64()
+	var new_lane_to: int = reader.read_s64()
+	var new_lane_change_ticks_done: int = reader.read_s64()
+	var new_queued_shift_count: int = reader.read_s64()
+	var new_queued_shift_bits: int = reader.read_s64()
+	var new_jump_buffer_ticks_left: int = reader.read_s64()
+	var new_slide_buffer_ticks_left: int = reader.read_s64()
+	var new_coyote_ticks_left: int = reader.read_s64()
+	var new_slide_ticks_left: int = reader.read_s64()
 	if reader.has_error() or new_mode >= MODE_COUNT:
 		return false
 	route_id = new_route_id

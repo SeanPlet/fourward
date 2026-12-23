@@ -3,7 +3,21 @@
 _Session 1, 2026-12-23, repository HEAD `b71c817` on `dev/fourward-autonomy`. Written at the supervisor's
 71 % context message._
 
-## STATE: read this first
+## SESSION 2 PROGRESS (newest first; this block overrides the older text below where they differ)
+
+- **Core suites done and green:** `tools/dev/run_tests -- --filter=tests/core` gives
+  `TESTS_SUMMARY suites=8 tests=65 failed=0` (8 suites under `tests/core`, helper `script_fields.gd`).
+  FNV-1a vectors, four splitmix64 outputs, limb products, PROBE golden values of the RNG all pass with the
+  session 1 code unchanged. Pinned: hashes of `""`, `"a"`, `"fourward"`; five derived seeds; first draws.
+- **Code change of session 2:** every `int` field of `RaceEvent`, `MatchRequest` and `MotionState` is now
+  written with `write_s64` (was `write_s32` for slots, places, lanes and tick counters), so no value can lose
+  bits; `MotionState.BYTE_SIZE` is 122 (was 86). `write_s32` stays for lengths and counts.
+- **Engine fact found:** a literal `-0.0` beside `0.0` in one function is stored as `0.0` (the compiler keeps
+  one constant); a test that needs negative zero computes it at run time.
+- **Open, in this order:** movement suites (`tests/movement`), data suites, architecture suites, pin the
+  free-run hashes, documents, final import and test run, `COMMANDS.md` section "Session 2".
+
+## STATE at the end of session 1
 
 - **Session 1 ended with status partial** (supervisor message at 81 % context). **Step 1 of the next action
   is done; steps 2 to 7 are open.**

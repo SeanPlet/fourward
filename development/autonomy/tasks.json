@@ -4936,7 +4936,7 @@
       "root": "01-sim-core-movement",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -4952,6 +4952,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-23T10:52:28Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/01-sim-core-movement.md and the 14 scripts under scripts/core and scripts/movement only (do not re-read TECHNICAL_PLAN, DEVELOPMENT_STATUS, KNOWN_ISS"
+        },
+        {
+          "at": "2026-12-23T10:52:29Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -4959,10 +4971,130 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md",
+        "development/autonomy/handovers/01-sim-core-movement.md",
+        "resources/movement/movement_config.tres",
+        "resources/movement/simulation_config.tres",
+        "scripts/core/canonical_reader.gd",
+        "scripts/core/canonical_reader.gd.uid",
+        "scripts/core/canonical_writer.gd",
+        "scripts/core/canonical_writer.gd.uid",
+        "scripts/core/input_frame.gd",
+        "scripts/core/input_frame.gd.uid",
+        "scripts/core/match_request.gd",
+        "scripts/core/match_request.gd.uid",
+        "scripts/core/race_event.gd",
+        "scripts/core/race_event.gd.uid",
+        "scripts/core/random_streams.gd",
+        "scripts/core/random_streams.gd.uid",
+        "scripts/core/sim_hash.gd",
+        "scripts/core/sim_hash.gd.uid",
+        "scripts/core/simulation_config.gd",
+        "scripts/core/simulation_config.gd.uid",
+        "scripts/core/skill_action_id.gd",
+        "scripts/core/skill_action_id.gd.uid",
+        "scripts/movement/ground_profile.gd",
+        "scripts/movement/ground_profile.gd.uid",
+        "scripts/movement/motion_state.gd",
+        "scripts/movement/motion_state.gd.uid",
+        "scripts/movement/movement_config.gd",
+        "scripts/movement/movement_config.gd.uid",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/movement_integrator.gd.uid",
+        "scripts/movement/movement_params.gd",
+        "scripts/movement/movement_params.gd.uid"
+      ],
       "id": "01-sim-core-movement",
       "phase": "01",
-      "lineage_started_at": "2026-12-23T10:29:38Z"
+      "lineage_started_at": "2026-12-23T10:29:38Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1, stopped on the supervisor's context messages. The code of the task is written and compiles: nine scripts in scripts/core (SimulationConfig, InputFrame, RaceEvent, MatchRequest, SkillActionId, SimHash, RandomStreams, CanonicalWriter, CanonicalReader), five in scripts/movement (MovementConfig, MovementParams, MotionState, GroundProfile, MovementIntegrator) and two data files in resources/movement. tools/dev/import exits 0 with the 14 classes registered; tools/dev/run_tests exits 0 with suites=14 tests=142 failed=0 (the existing suites; the hygiene suite loaded the new scripts). NOT done: no suite of the task exists, so no behaviour of the new code is verified; no pinned hash or golden value; no document edited; KI-032 to KI-034 not repaired. No acceptance criterion is met yet. The handover is up to date with the state, the settled design and the exact next action; nothing changed after its last update.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit status 0; 14 global classes registered; no ERROR:, SCRIPT ERROR: or Parse Error: line. COMMANDS.md section 1.1"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit status 0; TESTS_SUMMARY suites=14 tests=142 failed=0, run_msec=2294. Existing suites only: no suite of this task exists yet. COMMANDS.md section 1.2"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/core (and tests/movement, tests/data, tests/architecture)",
+            "result": "not_run",
+            "evidence": "The suites of the task are not written yet"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Typed implementations of every named class, each with behaviour tests; ARCHITECTURE section 4 matches the code",
+            "status": "fail",
+            "evidence": "The 14 implementations exist and compile. No behaviour test; docs/ARCHITECTURE.md unedited."
+          },
+          {
+            "criterion": "tests/data compares each default with a cited table",
+            "status": "fail",
+            "evidence": "Not written."
+          },
+          {
+            "criterion": "Kinematic suites pass at 60 and 120 ticks per second",
+            "status": "fail",
+            "evidence": "Not written; the integrator was never executed."
+          },
+          {
+            "criterion": "Jump and slide criteria (apex, buffer, coyote, slide ticks)",
+            "status": "fail",
+            "evidence": "Not written; behaviour unverified."
+          },
+          {
+            "criterion": "Speed criteria (monotonic rise, cap under random multipliers, distance in 10 s)",
+            "status": "fail",
+            "evidence": "Not written; behaviour unverified."
+          },
+          {
+            "criterion": "Press semantics documented and tested",
+            "status": "fail",
+            "evidence": "Implemented, neither tested nor documented."
+          },
+          {
+            "criterion": "Canonical bytes and hash; 60-second free run pinned per rate",
+            "status": "fail",
+            "evidence": "Implemented; no test, no pinned hash."
+          },
+          {
+            "criterion": "Golden values; assumption row superseding A-021",
+            "status": "fail",
+            "evidence": "Not written."
+          },
+          {
+            "criterion": "tests/architecture with negative fixtures",
+            "status": "fail",
+            "evidence": "Not written."
+          },
+          {
+            "criterion": "KI-032, KI-033, KI-034 repaired and marked resolved",
+            "status": "fail",
+            "evidence": "No document edited."
+          },
+          {
+            "criterion": "Import and tests exit 0, outputs in COMMANDS.md, Phase 01 task log row",
+            "status": "fail",
+            "evidence": "Import and tests exit 0 and are recorded; the Phase 01 task log does not exist yet."
+          }
+        ],
+        "next_action": "Fresh session: read development/autonomy/handovers/01-sim-core-movement.md and the 14 scripts under scripts/core and scripts/movement only (do not re-read TECHNICAL_PLAN, DEVELOPMENT_STATUS, KNOWN_ISSUES or the pack in full). Continue at step 3 of the handover: write tests/core (first test_sim_hash.gd and test_canonical_bytes.gd), then tests/movement, tests/data and tests/architecture with its .gdignore fixtures; fix any defect the suites find in the session 1 code; pin the free-run hashes per tick rate; edit the five documents as listed in the handover; run tools/dev/import and tools/dev/run_tests and append every command with its output to COMMANDS.md as Session 2.",
+        "commit_message": "feat(movement): add simulation core types and free-movement integrator (suites pending)",
+        "evidence": [
+          "development/autonomy/evidence/01-sim-core-movement/COMMANDS.md (section 1: import, test run and git status of session 1, and what is not done)",
+          "development/autonomy/handovers/01-sim-core-movement.md (state, exact next action, settled design)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

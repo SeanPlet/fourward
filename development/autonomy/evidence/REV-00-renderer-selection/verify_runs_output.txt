@@ -1,0 +1,34 @@
+FILES json_in_bench=48 expected_names_present=48
+ITEM_3 files_passing_validity_conditions_and_consistency=48 of 48
+MACHINE cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz | cpu_logical_cores=12.0 | ram_bytes=34289475584.0 | os_version=10.0.19045 | gpu_name=NVIDIA GeForce RTX 3080 Ti | gpu_driver_version=32.0.16.2147 | engine_version=4.8-stable (steam) | engine_build_type=debug | is_editor_build=true | is_debug_build=true | screen_refresh_hz=165.08 | screen_size=[2560.0, 1440.0] | physics_ticks_per_second=60.0
+COMPOSITION condition=A hash=d95c160cd165
+COMPOSITION condition=B hash=d3e12cf57f9d
+COMPOSITION condition=C hash=d3e12cf57f9d
+TIMELINE first=2026-12-22T22:58:46 last=2026-12-22T23:24:51 smallest_distance_s=26 (forward_plus_d3d12_a_representative_warm1 -> forward_plus_d3d12_a_representative_warm2) largest_distance_s=163
+ORDER_OF_BLOCKS forward_plus_d3d12_a_representative > mobile_d3d12_a_representative > forward_plus_vulkan_a_representative > compatibility_opengl_a_representative > forward_plus_d3d12_b_heavy > mobile_d3d12_b_heavy > forward_plus_vulkan_b_heavy > compatibility_opengl_b_heavy > forward_plus_d3d12_c_heavy_scale2 > mobile_d3d12_c_heavy_scale2 > forward_plus_vulkan_c_heavy_scale2 > compatibility_opengl_c_heavy_scale2
+LOG commands_exactly_as_expected=48 of 48 result_lines_equal_to_files=48 of 48
+INDEX run_rows=48 rows_equal_to_their_files=48 of 48
+WARM_TABLES cells_equal_to_recomputed_values=96 of 96
+COLD_TABLE cells_equal_to_recomputed_values=96 of 96
+NOT_AVAILABLE forward_plus_d3d12 []
+NOT_AVAILABLE mobile_d3d12 ["ssao_enabled"]
+NOT_AVAILABLE forward_plus_vulkan []
+NOT_AVAILABLE compatibility_opengl []
+ITEM_5 A mobile_d3d12 p99=1.840 (1.779–1.959) incumbent=1.978 (1.953–1.998) difference=-0.138 apart=false overlap=true material=false low1=471.13/457.57
+ITEM_5 B mobile_d3d12 p99=2.179 (2.149–2.611) incumbent=1.990 (1.914–2.315) difference=+0.189 apart=false overlap=true material=false low1=416.37/413.97
+ITEM_5 C mobile_d3d12 p99=2.587 (2.306–2.736) incumbent=3.833 (3.822–3.853) difference=-1.246 apart=true overlap=false material=true low1=343.36/253.32
+ITEM_6 mobile_d3d12 material_advantage_in=C incumbent_material_advantage_in=none low1_not_lower=yes four_measured_conditions=true leads_in=A, C
+ITEM_5 A forward_plus_vulkan p99=1.565 (1.560–1.613) incumbent=1.978 (1.953–1.998) difference=-0.413 apart=false overlap=false material=false low1=598.27/457.57
+ITEM_5 B forward_plus_vulkan p99=1.605 (1.530–1.713) incumbent=1.990 (1.914–2.315) difference=-0.385 apart=false overlap=false material=false low1=571.50/413.97
+ITEM_5 C forward_plus_vulkan p99=3.793 (3.766–3.815) incumbent=3.833 (3.822–3.853) difference=-0.040 apart=false overlap=false material=false low1=236.93/253.32
+ITEM_6 forward_plus_vulkan material_advantage_in=none incumbent_material_advantage_in=none low1_not_lower=no material advantage four_measured_conditions=false leads_in=A, B, C
+ITEM_5 A compatibility_opengl p99=2.907 (2.723–2.947) incumbent=1.978 (1.953–1.998) difference=+0.929 apart=true overlap=false material=true low1=300.50/457.57
+ITEM_5 B compatibility_opengl p99=3.529 (3.474–3.582) incumbent=1.990 (1.914–2.315) difference=+1.539 apart=true overlap=false material=true low1=254.08/413.97
+ITEM_5 C compatibility_opengl p99=3.255 (3.166–3.585) incumbent=3.833 (3.822–3.853) difference=-0.578 apart=false overlap=false material=false low1=270.86/253.32
+ITEM_6 compatibility_opengl material_advantage_in=none incumbent_material_advantage_in=A, B low1_not_lower=no material advantage four_measured_conditions=false leads_in=C
+ITEM_5_TABLE rows_equal_to_recomputed_values=9 of 9
+SUPPLEMENTARY_D forward_plus_d3d12 p99=[2.746, 2.73, 2.758]
+SUPPLEMENTARY_D mobile_d3d12 p99=[2.196, 2.166, 2.511]
+SUPPLEMENTARY_D lead_of_mobile_ms=0.550 ranges_overlap=false
+REVIEW_VERIFY checks=4227 problems=0
+REVIEW_VERIFY_OK

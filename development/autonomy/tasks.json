@@ -3989,8 +3989,8 @@
       "review_of": "00-renderer-selection",
       "root": "00-renderer-selection",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -4000,7 +4000,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-23T01:00:52Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:00-renderer-selection",
       "priority": 8,
       "repair_cycle": 0,
@@ -4008,7 +4015,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-00-renderer-selection",
-      "phase": "00"
+      "phase": "00",
+      "under_review_sha": "62e90d413a6949e6672d161f965d63cd31c46896",
+      "under_review_tree": "9533c61465eb2f529633d75140551aa49cb246f6"
     }
   ],
   "phases": {

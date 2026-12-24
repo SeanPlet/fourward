@@ -57,3 +57,29 @@ failed=0`, run_msec=3820.
 run_msec=5580 (camera, race and racer capture fixtures; pinned ticks unchanged).
 
 The full default run (`tools/dev/run_tests`) has NOT been run yet in session 2.
+
+## Session 3 (2026-12-24)
+
+### 3.1 First full default run
+
+`tools/dev/import`: exit 0, no error line.
+`tools/dev/run_tests`: exit 1, `TESTS_SUMMARY suites=77 tests=658 failed=1`, `TESTS_DURATION
+run_msec=54475 since_engine_start_msec=54696`, engine_warnings=0. The one failure was hygiene
+(`test_scripts_are_indented_with_tabs_and_stay_inside_100_columns`): tests/ui/test_race_hud.gd:101 (102
+columns), :251 (101), tests/ui/test_ui_theme.gd:65 (102), :159 (101). The two test names were shortened
+and the two lines wrapped. The only `ERROR:` lines are the probes that tests/app/test_scripted_race_runs
+and tests/racers/test_racer_visual push on purpose (present before this task).
+`tools/dev/run_tests -- --filter=tests/hygiene`: exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+### 3.2 Capture fixture of the HUD
+
+Written: scripts/capture/hud_capture.gd, scenes/capture/hud_capture.tscn, tests/capture/test_hud_capture.gd.
+`tools/dev/import`: exit 0, no error line.
+`tools/dev/run_tests -- --filter=tests/capture/test_hud_capture`: exit 1, `suites=1 tests=3 failed=1`. Real
+findings: every shot was one tick late (`the countdown 3 is the first state of the race: expected <0> but got
+<1>`, `the race of two at 10 s: expected <600> but got <601>`, `time at 10 s: expected <00:10.000> but got
+<00:10.016>`) because `SimulationConfig.seconds_to_ticks(0.0)` gives at least one tick; and the smallest text
+on the 64x64 headless window was 0.9 px (`size=64x64 canvas=1920x1920`), which says nothing. Fixed: a shot
+moves by `after_seconds` only if it names one; the record keeps the font size on the canvas
+(`smallest_font_size`) beside the size on the window.
+Same command: exit 0, `TESTS_SUMMARY suites=1 tests=3 failed=0`, run_msec=3624.

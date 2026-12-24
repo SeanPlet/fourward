@@ -70,8 +70,11 @@ func test_the_corner_layout_holds_at_1920x1080_1280x720_and_ultrawide() -> void:
 			"stretch aspect")
 	var bus: RaceEventBus = RaceEventBus.new()
 	_hud.begin_race(bus, LOCAL_SLOT, 1)
+	var first_name: String = _roster.name_of(0)
 	_hud.set_roster(_roster.with_name(0, LONG_NAME))
 	check_eq(LONG_NAME.length(), 24, "the long name has 24 characters")
+	check_eq(_roster.name_of(0), first_name, "with_name leaves the roster that it copies")
+	check_ne(first_name, LONG_NAME, "the placeholder roster has its own name in slot 0")
 	var state: RaceState = _state(4, PackedInt32Array([0, 1, 2, 3]))
 	_hud.show_state(state)
 	_publish_end(bus, 1)
@@ -98,7 +101,7 @@ func test_the_corner_layout_holds_at_1920x1080_1280x720_and_ultrawide() -> void:
 	check(not _hud.get_end_panel().visible, "a new race hides the end panel")
 
 
-func test_the_rows_follow_the_ranking_for_one_to_four_racers_with_the_local_row_highlighted() -> void:
+func test_the_rows_follow_the_ranking_for_one_to_four_racers_and_the_local_row_is_lit() -> void:
 	var panel: HudRankPanel = _hud.get_rank_panel()
 	var heights: Array[float] = []
 	for count: int in range(1, 5):
@@ -248,7 +251,7 @@ func test_the_components_take_colours_fonts_and_panels_from_the_theme() -> void:
 	check(labels >= 12, "labels checked: %d" % labels)
 
 
-func test_over_600_frames_no_node_is_rebuilt_and_values_are_assigned_only_when_they_change() -> void:
+func test_over_600_frames_no_node_is_rebuilt_and_values_are_set_only_when_they_change() -> void:
 	var race_setup: RaceSetup = RaceSetup.new()
 	race_setup.match_id = 1
 	race_setup.race_id = 1

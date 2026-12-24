@@ -62,7 +62,8 @@ func test_the_theme_holds_the_palette_of_08_by_name_and_the_measures_at_1080p() 
 	for measure: StringName in MEASURES_08:
 		check_eq(UiTheme.measure(measure), MEASURES_08[measure], "measure %s" % measure)
 	var rank_share: float = float(UiTheme.measure(&"rank_panel_width")) / 1920.0
-	check(rank_share >= 0.15 and rank_share <= 0.20, "the rank panel takes %.4f of 1920" % rank_share)
+	check(rank_share >= 0.15 and rank_share <= 0.20, "the rank panel takes %.4f of 1920"
+			% rank_share)
 
 
 func test_the_type_scale_has_a_bold_italic_display_style_and_a_plain_style() -> void:
@@ -156,7 +157,8 @@ func test_no_hud_script_or_scene_holds_a_colour_literal() -> void:
 			for number: int in lines.size():
 				for expression: RegEx in expressions:
 					if expression.search(lines[number]) != null:
-						findings.append("%s:%d %s" % [path, number + 1, lines[number].strip_edges()])
+						findings.append("%s:%d %s" % [path, number + 1,
+								lines[number].strip_edges()])
 	check(scanned.has("res://scripts/ui/race_hud.gd") and scanned.has(
 			"res://scenes/ui/race_hud.tscn") and scanned.size() >= 15,
 			"HUD files scanned: %d" % scanned.size())

@@ -7247,7 +7247,7 @@
       "root": "01-hud-shell",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7275,6 +7275,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T18:21:30Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'SESSION 2 END STATE' block of development/autonomy/handovers/01-hud-shell.md. Then:\n1. Run the full tools/dev/run_tests: under 60 s, no hygiene or architecture failures.\n2. Write the capture"
+        },
+        {
+          "at": "2026-12-24T18:21:31Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -7289,72 +7301,150 @@
         "resources/ui/hud_config.tres",
         "resources/ui/hud_roster_placeholder.tres",
         "resources/ui/ui_text_en.tres",
+        "scenes/ui/race_hud.tscn",
+        "scripts/app/race_screen.gd",
+        "scripts/capture/camera_capture.gd",
+        "scripts/capture/racer_capture.gd",
+        "scripts/ui/flow_view_model.gd",
+        "scripts/ui/flow_view_model.gd.uid",
+        "scripts/ui/hud_assignment_log.gd",
+        "scripts/ui/hud_assignment_log.gd.uid",
         "scripts/ui/hud_config.gd",
+        "scripts/ui/hud_config.gd.uid",
+        "scripts/ui/hud_countdown.gd",
+        "scripts/ui/hud_countdown.gd.uid",
+        "scripts/ui/hud_end_panel.gd",
+        "scripts/ui/hud_end_panel.gd.uid",
+        "scripts/ui/hud_flow_panel.gd",
+        "scripts/ui/hud_flow_panel.gd.uid",
+        "scripts/ui/hud_format.gd",
+        "scripts/ui/hud_format.gd.uid",
+        "scripts/ui/hud_progress_bar.gd",
+        "scripts/ui/hud_progress_bar.gd.uid",
+        "scripts/ui/hud_race_panel.gd",
+        "scripts/ui/hud_race_panel.gd.uid",
+        "scripts/ui/hud_rank_panel.gd",
+        "scripts/ui/hud_rank_panel.gd.uid",
+        "scripts/ui/hud_rank_row.gd",
+        "scripts/ui/hud_rank_row.gd.uid",
         "scripts/ui/hud_roster.gd",
+        "scripts/ui/hud_roster.gd.uid",
+        "scripts/ui/hud_speed_panel.gd",
+        "scripts/ui/hud_speed_panel.gd.uid",
+        "scripts/ui/hud_view_model.gd",
+        "scripts/ui/hud_view_model.gd.uid",
+        "scripts/ui/race_hud.gd",
+        "scripts/ui/race_hud.gd.uid",
         "scripts/ui/ui_text.gd",
+        "scripts/ui/ui_text.gd.uid",
         "scripts/ui/ui_text_catalog.gd",
-        "scripts/ui/ui_theme.gd"
+        "scripts/ui/ui_text_catalog.gd.uid",
+        "scripts/ui/ui_theme.gd",
+        "scripts/ui/ui_theme.gd.uid",
+        "tests/app/test_race_screen.gd",
+        "tests/capture/test_camera_capture.gd",
+        "tests/ui/test_hud_view_model.gd",
+        "tests/ui/test_hud_view_model.gd.uid",
+        "tests/ui/test_race_hud.gd",
+        "tests/ui/test_race_hud.gd.uid",
+        "tests/ui/test_ui_theme.gd",
+        "tests/ui/test_ui_theme.gd.uid"
       ],
       "id": "01-hud-shell",
       "phase": "01",
       "lineage_started_at": "2026-12-24T17:46:02Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of the HUD shell task. Done: the required reading, a design for every acceptance criterion (recorded in the handover), the offline API dump (tools/dev/godot_docs, exit 0), and the first data and script layer of the theme skeleton. That layer is: a hand-written Theme resource holding the nine palette colours of 08 section 3 by name, the 32 px margin and 8/16/24 spacing constants, a bold italic display FontVariation and a plain one built on the engine font, a seven-step type scale as Label variations, and slanted StyleBoxFlat panels (skew plus negative expand margins) with thin accent edges; UiTheme with the names and helpers for reading the theme; a translation-key catalogue (UiTextCatalog plus ui_text_en.tres) and UiText, which registers it with the TranslationServer at run time so project.godot needs no change; HudConfig (GO 0.5 s, swap 0.18 s, 3 speed digits) with its .tres; HudRoster with a placeholder roster (BLAZE, VEX, BOLT, ECHO in the slot colours of the placeholder racer). Not yet built: the view models, the HUD components and scene, the race-screen wiring, the tests, the capture fixture, captures, comparison sheets, the TD-040 entry and the document updates. None of the new files has been imported or tested yet. project.godot is unchanged.",
+        "summary": "Session 2. Imported and fixed the session-1 files, then built the HUD:\n- HudFormat: rank/time/speed/countdown/progress from ticks and real values.\n- HudViewModel: takes RaceState copies plus the confirmed finished/race_ended events and emits a signal per group only on change.\n- FlowViewModel: no value until a source is set.\n- HudAssignmentLog: counts every assignment.\n- Components: rank panel with per-slot rows, fit-to-width names and a swap slide of at most 250 ms; race/time panel with a slim course-progress bar; empty-state FLOW panel; speed panel with a hidden module slot; end panel; countdown.\n- RaceHud plus scenes/ui/race_hud.tscn: corner anchors inside the theme's 32 px margin.\n\nRaceScreen now shows the HUD in place of the old overlay. start_race takes rival recordings, and the callers of the removed overlay API are fixed (camera/racer capture, two tests). HudConfig.go_seconds is 1.0, which keeps the pinned capture ticks.\n\nResults: three new tests/ui suites (19 tests) pass. Layout runs at 1920x1080, 1280x720 (canvas 1920x1080) and 2560x1080; the update test runs 600 frames of a real 4-racer race. tests/app/test_race_screen (11) and tests/capture (6) pass. The layout test found two real problems, both fixed in the theme: the rank plate's slant reached 0.4 px into the margin, and the 24-character name did not fit at the 18 px minimum. The rank panel is now 368 px (19.2 %).\n\nNot done: capture fixture, rendered captures and comparison sheets, CAPTURES.md, rendered ten-finish run, TD-040 and the other doc rows, and the full default test run.",
         "tests": [
           {
-            "command": "tools/dev/godot_docs",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; API dump written to .godot/engine_docs/doc/classes (signatures only). Recorded in development/autonomy/evidence/01-hud-shell/COMMANDS.md section 1.1"
+            "evidence": "Run 4 times in session 2, exit 0 each time, no SCRIPT ERROR / Parse Error line; registered FlowViewModel, HudAssignmentLog, HudConfig, HudCountdown, HudEndPanel, HudFlowPanel, HudFormat, HudProgressBar, HudRacePanel, HudRankPanel, HudRankRow, HudSpeedPanel, HudViewModel, RaceHud, UiTheme, RaceScreen"
           },
           {
-            "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Not run in session 1: the supervisor's wrap-up came before the first import. It is the first action of session 2."
+            "command": "tools/dev/run_tests -- --filter=tests/ui",
+            "result": "pass",
+            "evidence": "TEST_SUITE test_hud_view_model tests=8 failed=0; test_race_hud tests=6 failed=0; test_ui_theme tests=5 failed=0; TESTS_SUMMARY suites=3 tests=19 failed=0; run_msec=3486 (earlier runs of the same command failed 2/5 and then 1/19, on the test-design errors and the layout findings recorded in COMMANDS.md 2.3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/app/test_race_screen",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=1 tests=11 failed=0, run_msec=3820"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/capture",
+            "result": "pass",
+            "evidence": "camera/race/racer capture suites 2+2+2 tests, TESTS_SUMMARY suites=3 tests=6 failed=0, run_msec=5580"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run in session 1. No new test exists yet."
+            "evidence": "The full default run (60 s limit) was not run in session 2; it is the first next action"
           }
         ],
         "self_check": [
           {
-            "criterion": "One Theme resource holds the nine palette colours by name and the type scale",
-            "status": "unverified",
-            "evidence": "resources/ui/fourward_theme.tres written (FourwardPalette, type variations HudCountdown..HudPlainS); not loaded or tested yet"
-          },
-          {
-            "criterion": "Layout, view-model, update, rank-swap and long-name tests",
-            "status": "fail",
-            "evidence": "Not written yet"
-          },
-          {
-            "criterion": "Captures, comparison sheets, CAPTURES.md",
-            "status": "fail",
-            "evidence": "Not produced yet"
-          },
-          {
-            "criterion": "project.godot unchanged unless a key is added with its TD entry and test",
+            "criterion": "One Theme holds the nine palette colours by name and the type scale; HUD components read colours, fonts and panel styles from it; no colour literal in HUD scripts/scenes",
             "status": "pass",
-            "evidence": "project.godot not edited; design decision: no key added (TD-040 to record it)"
+            "evidence": "tests/ui/test_ui_theme.gd (palette vs 08 hex, type scale, slanted panels, regex scan of scripts/ui + scenes/ui) and test_race_hud.gd::test_the_components_take_colours_fonts_and_panels_from_the_theme pass"
           },
           {
-            "criterion": "Rendered ten clean finishes with unchanged hashes while the HUD is visible",
+            "criterion": "Layout test at 1920x1080, 1280x720 and ultrawide: corners, scaled 32 px margin, rank panel 15-20 %, no overlap, centre clear except countdown",
+            "status": "pass",
+            "evidence": "test_race_hud.gd::test_the_corner_layout_holds_at_1920x1080_1280x720_and_ultrawide passes (canvas from the project's stretch settings)"
+          },
+          {
+            "criterion": "View-model tests: rank texts 1-4 racers, rows in ranking order with local highlight, time at 60/120 tps, 12->43 and 18->65 km/h, progress = stage progress of the course, countdown from ticks",
+            "status": "pass",
+            "evidence": "tests/ui/test_hud_view_model.gd (8) and test_race_hud rows test pass"
+          },
+          {
+            "criterion": "RACE label, no LAP, module slot hidden, FLOW empty state and no value until a source is set",
+            "status": "pass",
+            "evidence": "test_race_hud.gd::test_the_texts_never_say_lap_the_module_slot_is_hidden_and_flow_is_empty and test_hud_view_model flow test pass"
+          },
+          {
+            "criterion": "Update test over 600 frames: stable instance ids, assignments only when the source changed",
+            "status": "pass",
+            "evidence": "test_race_hud.gd::test_over_600_frames_no_node_is_rebuilt_and_values_are_assigned_only_when_they_change passes"
+          },
+          {
+            "criterion": "Rank swap reorders on its tick with animation <= 250 ms; 24-char and four names fit at three sizes",
+            "status": "pass",
+            "evidence": "test_race_hud swap test and layout/name checks pass"
+          },
+          {
+            "criterion": "Captures at 1920x1080 and 1280x720 plus ultrawide, labelled in-engine/temporary",
             "status": "fail",
-            "evidence": "HUD not wired into the race screen yet; run not made"
+            "evidence": "Not done yet: no capture fixture or captures"
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 under 60 s; docs updated",
+            "criterion": "Comparison sheets and CAPTURES.md",
+            "status": "fail",
+            "evidence": "Not done yet"
+          },
+          {
+            "criterion": "project.godot unchanged (no key added)",
+            "status": "pass",
+            "evidence": "project.godot was not edited; the TD-040 entry recording this is still to be written"
+          },
+          {
+            "criterion": "Rendered scripted race: ten clean finishes, unchanged hashes, HUD visible; log in evidence",
             "status": "unverified",
-            "evidence": "Not run in session 1; docs not updated yet"
+            "evidence": "Not run yet"
+          },
+          {
+            "criterion": "import and full run_tests exit 0 under 60 s; docs (ARCHITECTURE 5, task log row, ASSET_LICENSES) updated",
+            "status": "unverified",
+            "evidence": "Import passes; full run not run; docs not yet updated"
           }
         ],
-        "next_action": "Session 2: run tools/dev/import and fix any error in the session 1 files. Then add tests/ui/test_ui_theme.gd: it checks the nine palette colours against UiTheme.PALETTE_HEX, the type scale, the styles and the text catalogue. Run it with tools/dev/run_tests -- --filter=tests/ui. Then follow items 4 to 7 of the handover design: hud_format.gd, the view models, the HUD components and scenes/ui/race_hud.tscn, the RaceScreen wiring with rival recordings, the tests/ui and tests/app updates (about 5 s of test budget is left), the hud_capture fixture, captures and comparison sheets, the rendered ten-finish run in the background, the TD-040 entry and the document updates. Finish with a final import and test run recorded in COMMANDS.md.",
-        "commit_message": "feat(ui): add theme skeleton, text catalogue and HUD data for the HUD shell",
+        "next_action": "Read the 'SESSION 2 END STATE' block of development/autonomy/handovers/01-hud-shell.md. Then:\n1. Run the full tools/dev/run_tests: under 60 s, no hygiene or architecture failures.\n2. Write the capture fixture scenes/capture/hud_capture.tscn + scripts/capture/hud_capture.gd and its cheap headless test.\n3. Take rendered captures at 1920x1080, 1280x720 and 2560x1080, plus comparison sheets against 17_live_race.png and pages 2/6.\n4. Run the rendered ten-finish run with the HUD visible.\n5. Write CAPTURES.md, the TD-040 entry and the ARCHITECTURE section 5 / DEVELOPMENT_STATUS / ASSET_LICENSES / VISUAL_REFERENCE_MAP 4.1 / TESTING_GUIDE rows.\n6. Finish with tools/dev/import and tools/dev/run_tests.",
+        "commit_message": "feat(ui): add HUD theme, view models and race HUD scene bound to race state",
         "evidence": [
-          "development/autonomy/evidence/01-hud-shell/COMMANDS.md",
-          "development/autonomy/handovers/01-hud-shell.md (design decisions, facts found, exact next action)"
+          "development/autonomy/evidence/01-hud-shell/COMMANDS.md sections 1.1 and 2.1-2.4: every command with its real outcome",
+          "development/autonomy/handovers/01-hud-shell.md 'SESSION 2 END STATE': exact state and ordered next actions"
         ],
         "blocker": null,
         "verdict": null,

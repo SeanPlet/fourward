@@ -4,7 +4,21 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
-## SESSION 2 END STATE (returned `partial` at the supervisor's 76 % stop) - READ THIS FIRST
+## SESSION 3 STATE (read first)
+- Step 1 below DONE: full run 77 suites / 658 tests, 54.5 s; the one failure (hygiene: 4 lines over
+  100 columns in tests/ui) fixed, `--filter=tests/hygiene` PASS. Recorded in COMMANDS.md 3.1.
+- Step 2 DONE: scripts/capture/hud_capture.gd + scenes/capture/hud_capture.tscn +
+  tests/capture/test_hud_capture.gd (3 tests PASS, headless runs 2 shots only: `--shots=`).
+  Passes: one-racer (clean_01), two-racers (local clean_05 slot 1 + clean_01), four-racers (local
+  ECHO clean_09 slot 3 + recovery_minor/clean_05/clean_07), four-racers-long-name, four-racers-
+  recovery (local recovery_major). Shots by state: countdown-3, go, one-racer, two-racers,
+  four-racers-before-swap, four-racers-after-swap (compared), long-name, recovery-major, finish.
+  Files `c04|c05_race-hud_<state>_<w>x<h>.png`, ultrawide `uw_c05_race-hud-<state>_<w>x<h>.png`,
+  sheets `cmp_c05_{17-live-race,page-02,page-06}_<w>x<h>.png` (pages cropped to the picture by
+  `picture_rect`).
+- NOW: step 3 rendered captures (commit label `f140348-dirty`: HUD files are uncommitted).
+
+## SESSION 2 END STATE (returned `partial` at the supervisor's 76 % stop)
 Done and verified (commands + outputs in evidence COMMANDS.md section 2):
 - HUD built: theme, texts, HudFormat, HudViewModel (state + confirmed `finished`/`race_ended`),
   FlowViewModel (no source), components, RaceHud + scenes/ui/race_hud.tscn. tests/ui: 3 suites,

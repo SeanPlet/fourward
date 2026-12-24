@@ -22,9 +22,14 @@ func color_of(slot: int) -> Color:
 	return colors[slot] if slot >= 0 and slot < colors.size() else UiTheme.color(&"secondary")
 
 
-## A copy with the name of one slot replaced (capture fixtures and tests of long names).
+## A copy with the name of one slot replaced (capture fixtures and tests of long names). The
+## roster that is copied stays as it is: a packed array is shared by `duplicate()` (packed
+## arrays are passed by reference), so the copy gets arrays of its own.
 func with_name(slot: int, display_name: String) -> HudRoster:
 	var copy: HudRoster = duplicate() as HudRoster
-	if slot >= 0 and slot < copy.names.size():
-		copy.names[slot] = display_name
+	var copied_names: PackedStringArray = names.duplicate()
+	if slot >= 0 and slot < copied_names.size():
+		copied_names[slot] = display_name
+	copy.names = copied_names
+	copy.colors = colors.duplicate()
 	return copy

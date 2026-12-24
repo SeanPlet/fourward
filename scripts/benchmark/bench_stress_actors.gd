@@ -140,6 +140,7 @@ func freeze_at(seconds: float) -> void:
 		_stand_in_at(float(target) * _config.tick_seconds())
 		camera.reset()
 		_show(_stand_in_previous, _stand_in_current, 1.0, 0.0)
+		_freeze_effects()
 		return
 	var frozen: RaceSimulation = RaceSimulation.new()
 	var frozen_setup: RaceSetup = _race.make_setup(0)
@@ -164,6 +165,17 @@ func freeze_at(seconds: float) -> void:
 			hud.advance(_config.tick_seconds())
 	camera.reset()
 	_show(previous, current, 1.0, 0.0)
+	_freeze_effects()
+
+
+## The effects of a frozen moment: every emitter starts again with its fixed seed, simulated for
+## one lifetime where it now stands, and then stands still, so that a capture shows the same
+## particles in every run. Called only for a capture, after the measured interval.
+func _freeze_effects() -> void:
+	for emitter: GPUParticles3D in emitters:
+		emitter.preprocess = emitter.lifetime
+		emitter.speed_scale = 0.0
+		emitter.restart(true)
 
 
 ## The race part of a result: tick rate, ticks, races, hits and the state hash.
@@ -384,11 +396,14 @@ func _build_fx(preset: BenchPreset) -> void:
 	var spark_amount: int = maxi(floori(float(preset.fx_spark_particles) * cap_factor), 1)
 	var streak_amount: int = maxi(floori(float(preset.fx_streak_particles) * cap_factor), 1)
 	var glow_amount: int = maxi(floori(float(preset.fx_token_glow_particles) * cap_factor), 1)
+	# A boot trail in the frame of its racer: puffs left behind at the race speed look as a trail
+	# in the world does on the straight course, and the picture of a frozen moment does not
+	# depend on where the racer was before (captures, `freeze_at`).
 	var trail_process: ParticleProcessMaterial = ParticleProcessMaterial.new()
-	trail_process.direction = Vector3(0.0, 1.0, 0.0)
-	trail_process.spread = 25.0
-	trail_process.initial_velocity_min = 0.2
-	trail_process.initial_velocity_max = 0.6
+	trail_process.direction = Vector3(0.0, 0.03, 1.0)
+	trail_process.spread = 3.0
+	trail_process.initial_velocity_min = _race.movement.base_speed_mps
+	trail_process.initial_velocity_max = _race.movement.base_speed_mps
 	trail_process.gravity = Vector3.ZERO
 	trail_process.scale_min = 0.6
 	trail_process.scale_max = 1.0
@@ -423,11 +438,10 @@ func _build_fx(preset: BenchPreset) -> void:
 	for index: int in count:
 		var trail_color: Color = RacerVisual.variant_color(_slots[index])
 		trail_color.a = 0.75
-		var trail: GPUParticles3D = _add_emitter(racers[index], "trail", trail_amount, 0.6,
-				trail_process, puff, _particle_material(trail_color, true),
+		_add_emitter(racers[index], "trail", trail_amount, 0.6, trail_process, puff,
+				_particle_material(trail_color, true),
 				AABB(Vector3(-2.0, -1.0, -2.0), Vector3(4.0, 3.0, 16.0)), Vector3(0.0, 0.15, 0.1),
 				index)
-		trail.local_coords = false
 		_add_emitter(racers[index], "sparks", spark_amount, 0.4, spark_process, puff,
 				spark_surface, AABB(Vector3(-2.0, -1.0, -2.0), Vector3(4.0, 4.0, 6.0)),
 				Vector3(0.2, 0.05, 0.1), count + index)

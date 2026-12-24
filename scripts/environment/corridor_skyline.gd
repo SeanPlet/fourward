@@ -10,30 +10,34 @@ extends RefCounted
 const COUNT_KEYS: PackedStringArray = ["skyline_towers", "skyline_depth_layers"]
 const KIND_TOWER_PREFIX: String = "skyline_tower_"
 const KIND_FAR_PLANE: String = "far_plane"
-## Distance of the first depth layer from the centreline, and how much farther each next one is.
-const LAYER_LATERAL_M: float = 95.0
-const LAYER_STEP_M: float = 150.0
-const LAYER_SPREAD_M: float = 70.0
+## Distance of the first depth layer from the centreline (just behind the facades and the
+## sidewalks of tier B), and how much farther each next one is. Seen along the straight
+## corridor, the towers rise above the facades towards the vanishing point.
+const LAYER_LATERAL_M: float = 42.0
+const LAYER_STEP_M: float = 90.0
+const LAYER_SPREAD_M: float = 60.0
 const TOWER_WIDTH_MIN_M: float = 16.0
 const TOWER_WIDTH_MAX_M: float = 34.0
-const TOWER_HEIGHT_M: float = 60.0
-const TOWER_HEIGHT_STEP_M: float = 45.0
-const TOWER_HEIGHT_SPREAD_M: float = 70.0
+const TOWER_HEIGHT_M: float = 42.0
+const TOWER_HEIGHT_STEP_M: float = 48.0
+const TOWER_HEIGHT_SPREAD_M: float = 60.0
 ## The far plane: a ground card this wide, and this far beyond both ends of the built segments.
 const FAR_PLANE_WIDTH_M: float = 2400.0
 const FAR_PLANE_HEIGHT_M: float = -0.4
-const FAR_PLANE_COLOR: Color = Color(0.55, 0.52, 0.6)
-## Haze: the colour of the horizon and of the fog; the share of it in each depth layer.
-const HAZE_COLOR: Color = Color(0.84, 0.82, 0.92)
-const LAYER_HAZE: PackedFloat32Array = [0.25, 0.55, 0.7]
-const FOG_DENSITY: float = 0.0022
+const FAR_PLANE_COLOR: Color = Color(0.5, 0.46, 0.54)
+## Haze: the colour of the horizon and of the fog; the share of it in each depth layer
+## (atmospheric perspective: the farther layer is lighter and bluer, the nearer one keeps its
+## colour).
+const HAZE_COLOR: Color = Color(0.86, 0.8, 0.9)
+const LAYER_HAZE: PackedFloat32Array = [0.15, 0.45, 0.6]
+const FOG_DENSITY: float = 0.0012
 const TOWER_TINTS: PackedColorArray = [
-	Color(0.93, 0.66, 0.78), Color(0.72, 0.64, 0.9), Color(0.6, 0.74, 0.95),
-	Color(0.95, 0.78, 0.66), Color(0.68, 0.84, 0.86),
+	Color(0.62, 0.42, 0.66), Color(0.44, 0.46, 0.74), Color(0.36, 0.56, 0.72),
+	Color(0.74, 0.5, 0.56), Color(0.5, 0.4, 0.62),
 ]
-const SKY_TOP: Color = Color(0.32, 0.56, 0.96)
-const SKY_HORIZON: Color = Color(0.8, 0.82, 0.95)
-const GROUND_BOTTOM: Color = Color(0.42, 0.4, 0.48)
+const SKY_TOP: Color = Color(0.3, 0.5, 0.92)
+const SKY_HORIZON: Color = Color(0.9, 0.84, 0.9)
+const GROUND_BOTTOM: Color = Color(0.42, 0.38, 0.46)
 
 var _kit: SceneryKit = null
 

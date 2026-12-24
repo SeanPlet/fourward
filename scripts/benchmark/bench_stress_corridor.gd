@@ -311,7 +311,9 @@ func _build_stress_base() -> void:
 	sun = DirectionalLight3D.new()
 	sun.name = "sun"
 	sun.rotation_degrees = Vector3(-46.0, -34.0, 0.0)
-	sun.light_energy = 1.15
+	# Warm daylight (docs/VISUAL_REFERENCE_MAP.md section 4.2: Metro Madness is warm daylight).
+	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	add_child(sun)
 

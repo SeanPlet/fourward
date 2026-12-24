@@ -8018,7 +8018,7 @@
       "root": "01-stress-corridor",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8058,6 +8058,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T23:19:43Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: read the handover. (a) Do a short headless run of `--preset=stress_representative` through the benchmark scene, using the headless command from docs/BENCHMARKING.md, and fix the runtime err"
+        },
+        {
+          "at": "2026-12-24T23:19:43Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8066,8 +8078,12 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "assets/environments/stress_corridor/crowd_figure.gdshader",
+        "assets/environments/stress_corridor/crowd_figure.gdshader.uid",
         "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
         "development/autonomy/handovers/01-stress-corridor.md",
+        "resources/benchmark/preset_stress_heavy.tres",
+        "resources/benchmark/preset_stress_representative.tres",
         "resources/benchmark/stress_movement_config.tres",
         "resources/benchmark/stress_race.tres",
         "resources/maps/stress_corridor_course.tres",
@@ -8075,8 +8091,31 @@
         "resources/maps/stress_scripts/stress_1.tres",
         "resources/maps/stress_scripts/stress_2.tres",
         "resources/maps/stress_scripts/stress_3.tres",
+        "scenes/track_segments/corridor_gantry.tscn",
+        "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_corridor.gd",
+        "scripts/benchmark/bench_memory_probe.gd",
+        "scripts/benchmark/bench_memory_probe.gd.uid",
+        "scripts/benchmark/bench_preset.gd",
+        "scripts/benchmark/bench_recorder.gd",
+        "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_actors.gd.uid",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "scripts/benchmark/bench_stress_corridor.gd.uid",
         "scripts/benchmark/bench_stress_race.gd",
         "scripts/benchmark/bench_stress_race.gd.uid",
+        "scripts/benchmark/benchmark.gd",
+        "scripts/environment/corridor_scenery.gd",
+        "scripts/environment/corridor_scenery.gd.uid",
+        "scripts/environment/corridor_skyline.gd",
+        "scripts/environment/corridor_skyline.gd.uid",
+        "scripts/environment/corridor_track.gd",
+        "scripts/environment/corridor_track.gd.uid",
+        "scripts/environment/course_visuals.gd",
+        "scripts/environment/scenery_kit.gd",
+        "scripts/environment/scenery_kit.gd.uid",
+        "scripts/environment/scenery_textures.gd",
+        "scripts/environment/scenery_textures.gd.uid",
         "tests/benchmark/record_stress_scripts.gd",
         "tests/benchmark/record_stress_scripts.gd.uid"
       ],
@@ -8085,56 +8124,30 @@
       "lineage_started_at": "2026-12-24T22:29:32Z",
       "last_result": {
         "status": "partial",
-        "summary": "This session finished the first unit of the corridor: its race data. Most of the task is still open.\n\nDone and verified:\n- The stress course `resources/maps/stress_corridor_course.tres` passes validation: 5 lanes, finish at 1080 m on a 1120 m route, checkpoints at 360 and 720 m, and all five hazard types of the greybox course. The scheduled train runs in lane 4: 3 cars of 18 m at 10 m/s in the racers' direction. Its car shape is embedded in the course file, because a data test outside my write scope pins the file list of `resources/obstacles/`.\n- The 18 m/s tunables `resources/benchmark/stress_movement_config.tres` hold the pack values with the base speed at the cap.\n- The race bundle class `BenchStressRace` (`scripts/benchmark/bench_stress_race.gd`) and its data file `resources/benchmark/stress_race.tres` are in place.\n- The recording tool `tests/benchmark/record_stress_scripts.gd` wrote four scripts, `resources/maps/stress_scripts/stress_0` to `stress_3`. Each finishes clean alone and in the race of four, at 60 and 120 ticks per second, with 0 hits and 0 falls. The race of four ends at tick 3794 (60/s) or 7589 (120/s); the end hashes of the race of four are 436114d41e67e9a7 and 0c73804cfec100c1.\n- `tools/dev/import` and `tools/dev/run_tests` exit 0: 82 suites, 679 tests, 0 failed, 55.2 s.\n\nNot started: the environment kit, the stress corridor class, presets and arguments, result additions, test suites, benchmark runs, the export, captures, the KI-027 memory experiment and the documents.\n\nThe main constraint for the next session: the default test run already takes 55.3 s of its 60 s limit, so the new suites must stay very small. The handover records the APIs, budget limits and constraints gathered this session, so the next session doesn't have to re-read the code.",
+        "summary": "Session 3 stopped at the supervisor's 75% context wrap-up. The stress corridor's code is written but has never been built or run. Its tests, smoke runs, budget compare, captures, KI-027 experiment and docs are still to do.\n\nWritten this session:\n- **Environment kit (presentation layer, no tool-layer names):**\n  - `SceneryKit`: shared meshes and materials, a manifest per layer and segment with hashes, chunk extents along s, tier marks via meta `scenery_tier`, seeded streams.\n  - `SceneryTextures`: facade window albedo and emission, banner and crowd-card textures, generated at run time with no files.\n  - `CorridorScenery` (tier B): facades with awnings and trims, overhead structures, banners, trees, stands, and the near crowd as one MultiMesh per group per segment using the new crowd shader `crowd_figure.gdshader`. The far crowd cards are tier C, switching at 130 m.\n  - `CorridorSkyline` (tier C): two tower layers with haze tints, a bounded far plane, and the sky and fog environment.\n  - `CorridorTrack` (tier A): railings, gantries from the new scene `scenes/track_segments/corridor_gantry.tscn` (camera-only collider on layer 2), hazard marks, one token per segment, and the train's rails and windows.\n  - `CourseVisuals` gained `build_static` / `build_moving` (both default true, so existing behaviour is unchanged).\n- **Benchmark harness:**\n  - `BenchStressActors`: the real `RaceSimulation` through `SimulationDriver` with the recorded scripts, restart in place, hits and falls counted, state hash at a target tick. Also four `RacerVisual`s, the `FollowCamera` (far 1000 m), the HUD, a kinematic stand-in when `--simulation=off`, capped effects, a fixed-tick fresh race for captures, and a hazard-error check.\n  - `BenchStressCorridor` extends `BenchCorridor`: segments of 160 m, per-view counts, composition hash, a PROTOTYPE capture label, and extra result records.\n  - `BenchMemoryProbe` for the KI-027 experiment.\n  - `BenchCorridor` got virtual hooks whose defaults leave the greybox unchanged.\n  - `BenchPreset` got `corridor` and `fx_token_glow_particles`.\n  - `BenchArgs` accepts `--simulation` and `--hud`. `KNOWN` is unchanged because a test pins it to the Phase 00 interface.\n  - `BenchRecorder.growth_record()` added; `benchmark.gd` picks the corridor class from the preset and calls the hooks.\n  - Two presets: `stress_representative` and `stress_heavy`.\n\nOne command was denied: an in-place `sed` on the gantry scene. I made the same change with the Edit tool.\n\n`tools/dev/import` and `tools/dev/run_tests` both exit 0: 82 suites, 679 tests, 0 failed, 56.0 s. The new code has no test suite yet. Exact state and next action are in the handover.",
         "tests": [
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Baseline before any change: TESTS_SUMMARY suites=82 tests=679 failed=0, run_msec=55314 (COMMANDS.md 2.1)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_scripts.gd",
-            "result": "pass",
-            "evidence": "RECORD_SUMMARY scripts=4 failed=0; every script clean alone and together at 60/s and 120/s; end_hash 436114d41e67e9a7 (60/s), 0c73804cfec100c1 (120/s) (COMMANDS.md 2.2)"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, registers BenchStressRace, no SCRIPT ERROR/Parse Error (COMMANDS.md 2.3)"
+            "evidence": "exit 0; registered 15 classes incl. BenchStressActors, BenchStressCorridor, BenchMemoryProbe, CorridorScenery, CorridorSkyline, CorridorTrack, SceneryKit, SceneryTextures; no SCRIPT ERROR or Parse Error line (COMMANDS.md 3.2)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "After the unit: TESTS_SUMMARY suites=82 tests=679 failed=0, run_msec=55157 (COMMANDS.md 2.3)"
+            "evidence": "exit 0; TESTS_SUMMARY suites=82 tests=679 failed=0; TESTS_DURATION run_msec=56003; only the three expected probe errors (COMMANDS.md 3.3)"
+          },
+          {
+            "command": "benchmark runs of preset stress_representative / stress_heavy (editor and exported)",
+            "result": "not_run",
+            "evidence": "the stress corridor has not been built or run yet"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "Course, 18 m/s tunables and four recorded scripts on the real RaceSimulation: 0 hits, clean at 60/120",
-            "status": "pass",
-            "evidence": "COMMANDS.md 2.2"
-          },
-          {
-            "criterion": "Import and tests exit 0 without SCRIPT ERROR / Parse Error; default run under 60 s",
-            "status": "pass",
-            "evidence": "COMMANDS.md 2.3: 55.157 s"
-          },
-          {
-            "criterion": "Greybox default hash d95c160cd165 unchanged",
-            "status": "unverified",
-            "evidence": "No greybox file changed; no benchmark run made this session"
-          },
-          {
-            "criterion": "Stress corridor presets, layer switches, tier test, captures, smoke runs, KI-027, docs",
-            "status": "fail",
-            "evidence": "Not implemented yet (more sessions needed)"
-          }
-        ],
-        "next_action": "Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md: build the environment kit in scripts/environment (CourseVisuals flags, CorridorTrack, CorridorScenery with per-segment MultiMesh crowd, CorridorSkyline, SceneryManifest, SceneryTiers checker and a negative fixture). Then BenchStressCorridor, presets and the --simulation/--hud arguments, the result additions and small fast suites. Then the smoke runs, the export, the budget comparison, the KI-027 experiment, captures and docs.",
-        "commit_message": "feat(benchmark): add stress corridor course, 18 m/s tunables and recorded scripts",
+        "self_check": null,
+        "next_action": "Session 4: read the handover. (a) Do a short headless run of `--preset=stress_representative` through the benchmark scene, using the headless command from docs/BENCHMARKING.md, and fix the runtime errors. (b) Check that the default greybox hash still starts with d95c160cd165. (c) Add tiny suites: tests/benchmark/test_bench_stress_corridor.gd (counts, heavy, density, seed, layer-off, switches, hazard tolerance, simulation hash) and tests/environment/test_corridor_tiers.gd (R11 scan plus negative fixture tests/environment/fixtures/tier_violation.tscn), keeping the default run under 60 s. (d) Then do the smoke runs on the editor and an exported release build, the layer-switch runs, a 60 s growth run, KI-027 on release and debug exports, the scenery-only budget compare, the captures with the composition sheet, CAPTURES.md and the INDEX.md files, and the docs (BENCHMARKING section 16, ARCHITECTURE 5, ASSET_LICENSES, KNOWN_ISSUES from KI-057, task log row).",
+        "commit_message": "feat(benchmark): add stress corridor kit, actors and harness hooks (untested)",
         "evidence": [
-          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md sections 2.1-2.3 (real outputs)",
-          "development/autonomy/handovers/01-stress-corridor.md (state, gathered API facts, budget limits, next action)"
+          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md sections 3.1 (denied sed), 3.2 (import), 3.3 (tests)",
+          "development/autonomy/handovers/01-stress-corridor.md (session 3 state, exact next actions a-d, open problems incl. texture-memory budget risk)"
         ],
         "blocker": null,
         "verdict": null,

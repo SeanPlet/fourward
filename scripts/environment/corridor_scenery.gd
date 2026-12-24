@@ -45,7 +45,7 @@ const STAND_ROW_RISE_M: float = 0.5
 const SEAT_SPACING_M: float = 0.7
 ## Where the stand of each group begins, as a share of the free length of the segment; the
 ## groups are spread evenly behind the first, each moved by a seeded jitter.
-const STAND_FIRST_ANCHOR: float = 0.8
+const STAND_FIRST_ANCHOR: float = 0.9
 const STAND_ANCHOR_JITTER: float = 0.03
 ## Overhead structures keep this distance from every gate of the course.
 const GATE_CLEARANCE_M: float = 14.0
@@ -58,8 +58,8 @@ const CROWD_SWITCH_M: float = 130.0
 const CARD_RANGE_M: float = 620.0
 
 const FACADE_TINTS: PackedColorArray = [
-	Color(0.96, 0.78, 0.84), Color(0.8, 0.74, 0.94), Color(0.98, 0.84, 0.7),
-	Color(0.74, 0.88, 0.86), Color(0.76, 0.84, 0.98), Color(0.95, 0.9, 0.8),
+	Color(0.9, 0.52, 0.64), Color(0.6, 0.5, 0.86), Color(0.95, 0.66, 0.44),
+	Color(0.42, 0.7, 0.7), Color(0.48, 0.58, 0.88), Color(0.86, 0.76, 0.58),
 ]
 const AWNING_TINTS: PackedColorArray = [
 	Color(0.9, 0.2, 0.55), Color(0.2, 0.7, 0.9), Color(0.98, 0.78, 0.2), Color(0.55, 0.3, 0.85),
@@ -166,12 +166,15 @@ func build_crowd(holder: Node3D, segment: int, s0: float, length: float, counts:
 		var figures: Array[Transform3D] = []
 		var shirts: PackedColorArray = PackedColorArray()
 		var custom: PackedColorArray = PackedColorArray()
+		# The seats are centred on the stand.
+		var first_seat_s: float = (start_s + 0.5 * (stand_length
+				- float(seats_per_row - 1) * SEAT_SPACING_M))
 		for index: int in in_group:
 			var row: int = index % rows
 			@warning_ignore("integer_division")
 			var seat: int = index / rows
 			var stature: float = generator.randf_range(0.92, 1.08)
-			var seat_s: float = (start_s + 0.5 + float(seat) * SEAT_SPACING_M
+			var seat_s: float = (first_seat_s + float(seat) * SEAT_SPACING_M
 					+ generator.randf_range(-0.1, 0.1))
 			var facing: float = -side * 0.5 * PI + generator.randf_range(-0.3, 0.3)
 			figures.append(_kit.place(seat_s,
@@ -288,10 +291,12 @@ func _facade() -> Material:
 	made.vertex_color_use_as_albedo = true
 	made.vertex_color_is_srgb = true
 	made.roughness = 0.8
+	# The operator ADD adds the emission colour to the texture: black leaves the lit panes alone.
 	made.emission_enabled = true
-	made.emission = Color.WHITE
+	made.emission = Color.BLACK
+	made.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 	made.emission_texture = _kit.textures.facade_emission()
-	made.emission_energy_multiplier = 0.9
+	made.emission_energy_multiplier = 0.8
 	made.uv1_triplanar = true
 	made.uv1_world_triplanar = true
 	var tile: float = 1.0 / SceneryTextures.FACADE_TILE_M

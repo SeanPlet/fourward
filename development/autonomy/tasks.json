@@ -7515,8 +7515,8 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T09:45:00Z",
@@ -7538,6 +7538,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-24T09:45:00Z"
+        },
+        {
+          "at": "2026-12-24T09:45:01Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:01-playable-race-loop",
@@ -7551,7 +7557,7 @@
       ],
       "id": "REV-01-playable-race-loop",
       "phase": "01",
-      "under_review_sha": "c0407610a00169c1df7f55c116ca5fcbcac1d901",
+      "under_review_sha": "5ecdc22ccc24c9badb0d4f93614988ae7ccc1286",
       "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8"
     }
   ],

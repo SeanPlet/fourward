@@ -482,3 +482,182 @@ TESTS_SUMMARY suites=4 tests=23 failed=0
 The `ERROR:` line is the intended one of the fallback test (a model path that does not exist); the test
 takes it with `take_engine_errors` and checks its text. **Not run in session 3:** the full default
 `tools/dev/run_tests` (so the 60 s budget is unverified), every rendered run, every capture.
+
+## 4. Session 4
+
+### 4.1 First import of the session
+
+```
+tools/dev/import
+```
+
+Exit code 0. Output (colour codes as printed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (7 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | RacerClipSelector[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[  33% ] [90m[1mloading_editor_layout[22m | Reopening scenes...[39m[0m
+[  50% ] [90m[1mloading_editor_layout[22m | Loading central editor layout...[39m[0m
+[  66% ] [90m[1mloading_editor_layout[22m | Loading plugin window layout...[39m[0m
+[  83% ] [90m[1mloading_editor_layout[22m | Editor layout ready.[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+```
+
+No error line. Nothing was re-imported (the asset and its `.import` file had not changed since 3.5).
+
+### 4.2 First full test run: one failure (line lengths)
+
+```
+tools/dev/run_tests
+```
+
+**Exit code 1.** 73 suites, 637 tests, 1 failed. The lines that matter, verbatim; every other `TEST_SUITE`
+line of the output ended `failed=0 skipped=0`:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://scripts/racers/racer_clip_selector.gd:101 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/architecture/architecture_scan.gd:429 has 102 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/racers/test_placeholder_racer_asset.gd:140 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/racers/test_racer_clip_selector.gd:41 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/racers/test_racer_visual.gd:97 has 105 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/racers/test_racer_visual.gd:170 has 103 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- findings (the first 30 are listed): expected <0> (int) but got <6> (int)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=53174 since_engine_start_msec=53362
+TESTS_INFO passed=636 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=73 tests=637 failed=1
+```
+
+The output also held three intended `ERROR:` blocks, each consumed by its test: `probe error of the error
+log test` and `probe error after the log was removed` (`tests/app/test_scripted_race_runs.gd`, older than
+this task) and `RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist; the
+stand-in box is drawn instead` (the fallback test of 3.6). No `SCRIPT ERROR:` and no `Parse Error:` line.
+The whole default run took **53.2 s** (budget 60 s).
+
+The six lines were split with the Edit tool (no behaviour changed). Then:
+
+```
+tools/dev/run_tests -- --filter=hygiene
+```
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=3831 since_engine_start_msec=4025
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 4.3 Capture fixture: import and headless test
+
+New: `scripts/capture/racer_capture.gd`, `scenes/capture/racer_capture.tscn`,
+`tests/capture/test_racer_capture.gd`. `tools/dev/import`: exit code 0, the same lines as 4.1 except that
+the step `update_scripts_classes` printed `RacerClipSelector` on its 12 % line instead of its 0 % line; no
+error line.
+
+```
+tools/dev/run_tests -- --filter=capture/
+```
+
+First run, **exit code 1**:
+
+```
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_FAIL res://tests/capture/test_racer_capture.gd::test_the_fixture_poses_every_shot_and_plays_the_race_to_the_rear_view -- exit code of: RACER_CAPTURE_RESULT shots=14 saved=0 failed_checks=2 size=64x64 display=headless driver=d3d12 method=forward_plus out_dir=res://tests/capture/never_written.tmp: expected <0> (int) but got <1> (int)
+TEST_FAIL_MORE res://tests/capture/test_racer_capture.gd::test_the_fixture_poses_every_shot_and_plays_the_race_to_the_rear_view -- report line: RACER_CAPTURE_RESULT shots=14 saved=0 failed_checks=2 size=64x64 display=headless driver=d3d12 method=forward_plus out_dir=res://tests/capture/never_written.tmp
+TEST_FAIL_MORE res://tests/capture/test_racer_capture.gd::test_the_fixture_poses_every_shot_and_plays_the_race_to_the_rear_view -- the checks of r06 held: view=three-quarter clip=jump time=0.3000 length=0.3000 colors=#EF4444 shared=true camera=perspective:fov32.0,from:3.830/1.600/-3.214,to:0.000/0.850/0.000
+TEST_FAIL_MORE res://tests/capture/test_racer_capture.gd::test_the_fixture_poses_every_shot_and_plays_the_race_to_the_rear_view -- the checks of r11 held: view=three-quarter clip=crash time=0.6000 length=0.6000 colors=#EF4444 shared=true camera=perspective:fov32.0,from:3.830/1.600/-3.214,to:0.000/0.850/0.000
+TEST_SUITE res://tests/capture/test_racer_capture.gd tests=2 failed=1 skipped=0
+TESTS_DURATION run_msec=5092 since_engine_start_msec=5277
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=capture/
+TESTS_SUMMARY suites=3 tests=6 failed=1
+```
+
+**What the failure showed (engine behaviour, now relied on):** the two shots that pose a clip that does not
+loop at its very end (`jump` at 0.300 s, `crash` at 0.600 s) failed the first check of the fixture, which
+read the player's `current_animation`. A clip that does not loop, sought to its end, **finishes**: the player
+then reports no current animation, while the skeleton keeps the end pose. The check was replaced by a
+stronger one: the skeleton holds the clip sampled at the time, track by track (`_pose_matches`: rotation dot
+product at least 0.99999, position within 0.1 mm). `RacerVisual.pose` is not affected: it calls `play` and
+`seek` every frame, so a finished clip is started and sought again. Second run, exit code 0:
+
+```
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_racer_capture.gd tests=2 failed=0 skipped=0
+TESTS_DURATION run_msec=5109 since_engine_start_msec=5295
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=capture/
+TESTS_SUMMARY suites=3 tests=6 failed=0
+```
+
+The headless test pins the counts that the studio reads from the imported resources (surfaces 4, triangles
+704, materials 4, bones 15, skin binds 15, clips 9) and the tick of the race shot at 60 Hz (240).
+
+### 4.4 Rendered captures at both sizes
+
+```
+tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log
+```
+
+Exit code 0. The first lines of the console and the last one (the 15 lines between them are in the log
+file `racer_capture_1920x1080.log`, written by the fixture with the same text as the console):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+RACER_CAPTURE_MODEL scene=res://scenes/characters/placeholder_racer.tscn surfaces=4 triangles=704 materials=4(accent,dark,skin,boot) bones=15 skin_binds=15 clips=9(crash,fall,idle,jump,land,recover,run,slide,stumble)
+...
+RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus out_dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures
+```
+
+```
+tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1280x720 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1280x720.log
+```
+
+Exit code 0; the same lines with `_1280x720.png` and `size=1280x720`:
+
+```
+RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0 size=1280x720 display=Windows driver=d3d12 method=forward_plus out_dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures
+```
+
+The race shot in both: `tick=240 race_seconds=1.000 s=9.093 lateral=0.000 speed=12.000 clip=run
+time=0.3577 slot=0 colors=#EF4444 camera=behind:7.2,above:4.5,fov:62.0,pitch:15.5 check=ok`. Every file was
+opened and is described in CAPTURES.md.
+
+### 4.5 Commit of the captures
+
+```
+git rev-parse HEAD
+```
+
+```
+9ca7e9ce8f4967e8c8841f1b219ed124b7819e86
+```

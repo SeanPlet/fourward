@@ -158,9 +158,52 @@ NOT RUN in session 3: the FULL `tools/dev/run_tests` (time budget under 60 s unv
   orange barricade ahead, blue/red blocks + cyan gate far, sky; racer small (as k01).
 - Session 4 at context 66 % (supervisor checkpoint). NOT YET WRITTEN: CAPTURES.md, COMMANDS.md section 4.
 
-## Exact next action (session 4, after the 66 % checkpoint)
-1. Write CAPTURES.md (fields of VISUAL_REFERENCE_MAP 4.6; commit HEAD 9ca7e9ce8f49 + uncommitted; seed
-   clean_01 20261201; D3D12 RTX 3080 Ti, Forward+, v4.8.stable.steam.6b1d9928d) from the notes above.
+- DONE: CAPTURES.md written (complete, 28 files described). `git rev-parse HEAD` =
+  9ca7e9ce8f4967e8c8841f1b219ed124b7819e86.
+- RUNNING (started session 4, background id bv21uwcer): the ten rendered finishes of step 3 below. If the
+  session ended before it finished, check whether `rendered_finish_runs.jsonl` holds 10 lines; if not,
+  run it again (it overwrites the file).
+
+## Session 4 END STATE (wrap-up at context 75 %, status partial) - READ THIS FIRST
+DONE and written in session 4 (files on disk):
+- Six long lines split (hygiene); `scripts/capture/racer_capture.gd`, `scenes/capture/racer_capture.tscn`,
+  `tests/capture/test_racer_capture.gd`; 28 captures + `racer_capture_1920x1080.log`,
+  `racer_capture_1280x720.log`; CAPTURES.md COMPLETE; COMMANDS.md sections 4.1 to 4.5 WRITTEN.
+- `docs/ASSET_LICENSES.md` 2.5: references corrected to RIG 3.1/3.2 and 3.4 (+ note). `docs/ART_ASSET_PLAN.md`
+  1.2: paragraph "Verified by task 01-placeholder-racer-rig" (counts 704 tri, 656 vert, 4 surfaces,
+  4 materials, 15 bones, 9 clips); section 11 row 13 now VERIFIED.
+RUNNING when the session ended (background id bv21uwcer, started after the 66 % checkpoint): `tools/dev/capture
+res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10
+--out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl`. Its console
+output was NOT captured by this session. NEXT SESSION: if the file lacks 10 lines, or to have the console output,
+RUN IT AGAIN in the background (it overwrites the file; ~11 min; no other engine command meanwhile) and record
+output + exit code in COMMANDS.md 4.6. Then compare: copy `development/autonomy/evidence/01-follow-camera/
+compare_finish_logs.gd` into this evidence folder, set RENDERED to this task's log and EARLIER to
+`01-follow-camera/rendered_finish_runs.jsonl` (header comments too), run `tools/dev/godot --headless -s
+res://development/autonomy/evidence/01-placeholder-racer-rig/compare_finish_logs.gd`, record as 4.7.
+NOT DONE (do next, in this order):
+1. `docs/KNOWN_ISSUES.md`: move the KI-014 row (section B, "Asset pipeline not exercised") to section E as
+   resolved (evidence RIG 3.3 to 3.5; remaining: LOD/shadow meshes/extracted materials unexercised; the
+   `opengl3_angle` driver still not started); add to section C after KI-052: KI-053 (the editor rewrites the
+   `.import` to 8 273 lines / 279 118 bytes once loop modes are set: every default of each animation
+   subresource incl. 256 slices; text, stable, kept) and KI-054 (`RacerVisual extends RacerStandIn` so that
+   `RaceScreen.get_racer()` keeps its type for `scripts/debug` and `tests/debug`, outside this task's scope;
+   a rename/flattening needs them in scope); add an "Updated by task" paragraph after line 54; counts after:
+   6 BLOCKED, 8 UNVERIFIED, 28 OPEN, 12 resolved = 54 entries.
+2. `docs/TECHNICAL_PLAN.md`: A-027 verified (editor import works; evidence RIG 3.3-3.5); TR-08 settled (the
+   editor path is used, no run-time load); a TD note if needed for the clip selector (check numbering first).
+3. `docs/ARCHITECTURE.md` section 5 (and 2.3 "Racer visual"): RacerVisual (extends RacerStandIn),
+   RacerClipSelector (pure RefCounted, rules in its header), scenes/characters/placeholder_racer.tscn, R6
+   scan `state_write_findings` in tests/architecture.
+4. `docs/DEVELOPMENT_STATUS.md`: task log row after `01-follow-camera`. `docs/TESTING_GUIDE.md`: section
+   "Captures of the placeholder racer" with the two capture commands (test_racer_capture.gd cites it).
+5. COMMANDS.md: header "State of this file" -> session 4; 4.6 ten finishes, 4.7 compare, 4.8 final
+   `tools/dev/import` + FULL `tools/dev/run_tests` (NOT run since the hygiene fixes; must be < 60 s; the
+   last full run was 53.2 s before test_racer_capture.gd was added, which took about 1-2 s in the filter run).
+6. Return complete only after all of the above pass.
+
+## Exact next action (session 4, after the 66 % checkpoint; superseded by the END STATE above)
+1. (done) CAPTURES.md.
 2. Write COMMANDS.md section 4 (import, full run 53174 ms with 1 hygiene failure, fixes, filtered runs,
    capture runs; logs are `racer_capture_<size>.log` in the evidence folder).
 3. Ten rendered finishes in the BACKGROUND (run_in_background, ~11 min): `tools/dev/capture

@@ -1,0 +1,55 @@
+# Captures of task 01-placeholder-racer-rig
+
+**State: complete.** All 28 files exist (14 per size) and the worker opened every one of them in session 4
+(2026-12-24) and describes it below. Every picture shows the **TEMPORARY** placeholder racer and says so in
+its label ("TEMPORARY ASSET: placeholder racer of task 01-placeholder-racer-rig | not production art, not an
+athlete of Phase 07"). Such captures are valid for mechanics gates only (13 section 3;
+docs/VISUAL_REFERENCE_MAP.md section 4.7). The model is not the art of Phase 07 and is **not compared with
+the pitch** (task scope): no comparison file and no reference belong to these captures.
+
+## What holds for every capture (fields of docs/VISUAL_REFERENCE_MAP.md section 4.6)
+
+| Field | Content |
+|---|---|
+| Reference | None. The placeholder is not judged against pitch pages 1 and 4 or any other reference (task: "Not in this task: ... anything judged against pitch pages 1 and 4") |
+| Scene | `res://scenes/capture/racer_capture.tscn` (`scripts/capture/racer_capture.gd`). Shots r01 to r13: a studio of the fixture (ground plane 30 x 30 m, colour (0.55, 0.56, 0.58); background colour (0.30, 0.32, 0.36)) with four real `RacerVisual` nodes, each of which instances `res://scenes/characters/placeholder_racer.tscn` (the imported `assets/characters/placeholder_racer.glb`). Shot r14: the studio is freed and the real shell `res://scenes/app/game_manager.tscn` with its real race screen is built, as in `scripts/capture/race_capture.gd` |
+| Commit | `git rev-parse HEAD` = `9ca7e9ce8f4967e8c8841f1b219ed124b7819e86`, with uncommitted changes in every file that affects these captures: the asset and its `.import`, `scenes/characters/placeholder_racer.tscn`, `scripts/racers/racer_visual.gd`, `scripts/racers/racer_clip_selector.gd`, `scripts/app/race_screen.gd`, `scripts/capture/racer_capture.gd`, `scenes/capture/racer_capture.tscn` (all new or changed by this task) |
+| Seed | r14: the race seed of the recorded script `clean_01`, 20261201. Phase 01 draws from no random stream. r01 to r13 use no random source |
+| Settings | Requested and reached root viewport 1920x1080 and 1280x720 (`size=` of the result lines), windowed, no quality preset or effects setting exists yet, renderer Forward+ (`method=forward_plus`), driver D3D12 (`driver=d3d12`, NVIDIA GeForce RTX 3080 Ti, D3D12 12_0), engine `v4.8.stable.steam.6b1d9928d`, display `Windows` (not headless). The label is a `Label` on a `CanvasLayer` (font 28 px of the 1920x1080 base; the project stretches canvas items, so it scales with the window) |
+| Camera and lighting | Studio: one `Camera3D` placed with `look_at_from_position`. Front, side, rear: orthographic, size 2.40 m, from (0, 2.2, -8), (8, 2.2, 0), (0, 2.2, 8) to (0, 0.95, 0) (8.9 degrees down). Key poses: perspective, vertical FOV 32 degrees, from (3.830, 1.6, -3.214) to (0, 0.85, 0) (5.0 m away, 50 degrees from the front of the figure towards +x). Variants: orthographic, size 2.60 m, from (0, 2.2, -8) to (0, 0.95, 0). Lights: key `DirectionalLight3D` at rotation (-50, 150, 0) degrees with shadows (max distance 30 m), fill light at (-35, 20, 0) degrees, energy 0.45, no shadow; ambient colour (0.75, 0.78, 0.85), energy 0.5. r14: the follow camera of the race screen with `resources/camera/follow_camera_config.tres` (7.2 m behind, 4.5 m above, FOV 62.0, pitch 15.5 degrees down) and the greybox set-up of `RaceScreen` (one directional light with shadows, flat sky colour), not the lighting of Metro Madness |
+| Game state | Fixture `racer_capture.gd`. Studio shots: the pose is set on the animation player of the visual (`play(clip)`, `seek(time, true)`) at `phase` x length of the clip; the fixture checks track by track that the skeleton holds the clip sampled at that time (`check=ok`). These poses are not chosen by `RacerClipSelector` (its choice is covered by `tests/racers/test_racer_clip_selector.gd` and shown in r14). r14: `clean_01` played tick by tick on the real race screen to the first tick at which the racer runs on the ground at 99 % of the base speed or more, out of any recovery and lane change, with the countdown text gone: tick 240 (1.00 s after the start), s 9.093 m, lateral 0.000 m, speed 12.000 m/s; there the selector chose `run` at 0.3577 s and the fixture checked the pose against that sample |
+| Commands | `tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log` and the same with `--resolution 1280x720` and the log `racer_capture_1280x720.log` (COMMANDS.md section 4.4). Both ended with `RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0` and exit code 0 |
+| Measurements | Both logs open with `RACER_CAPTURE_MODEL scene=res://scenes/characters/placeholder_racer.tscn surfaces=4 triangles=704 materials=4(accent,dark,skin,boot) bones=15 skin_binds=15 clips=9(crash,fall,idle,jump,land,recover,run,slide,stumble)`: the counts read from the imported resources that the captures draw |
+| Date | 2026-12-24 |
+
+File names: `captures/<id>_placeholder-racer_<state>_<width>x<height>.png`. The two sizes show the same
+picture: the cameras have the same values at 16:9, and the label scales with the window.
+
+## One row per capture (each opened at 1920x1080 and at 1280x720)
+
+| Id, state | Clip and time | What the worker saw |
+|---|---|---|
+| r01 front | `idle` 0.000 s of 2.000 s, variant 0 #EF4444 | A blocky humanoid of boxes and capsules faces the camera on a grey ground that fills the picture (the orthographic camera looks 8.9 degrees down). Red cap, a dark visor band over the eyes, skin-coloured face and neck, red torso and upper arms, skin forearms, dark wristbands, dark shorts and legs, **clearly visible white boots with red soles**. Arms hang a little away from the body. Soft shadow behind and to the right. The figure spans about y 160 to 975 of 1080 (1.8 m of the 2.4 m view). Label complete |
+| r02 side | the same | Profile from +x: the figure faces the right of the picture (its front, -z). The cap has a dark peak at the front and the visor shows as a thin dark edge; one arm hangs along the torso; the legs are slightly bent; the boots are long, white, with red soles and a toe that points forward. The shadow falls to the left (behind). Label complete |
+| r03 rear | the same | The back of the figure: red cap without visor, skin-coloured back of the head, red torso and upper arms, skin forearms, dark wrists, shorts and legs, white boots with red heels. Lit by the fill light, a little darker than the front. This is the side that the follow camera sees in the race. Label complete |
+| r04 pose-idle | `idle` 1.000 s (phase 0.5) | Three-quarter view; the perspective camera shows the far edge of the ground plane and the dark background above it. The figure stands relaxed, faces to the right front, one knee a little bent, elbows bent with the hands near the hips; shadow to the left behind |
+| r05 pose-run | `run` 0.140 s of 0.400 s (phase 0.35, toe-off of the left foot) | A clear running stride: one thigh driven forward with the knee bent and the boot under the body, the other leg stretched back with its foot toeing off; arms swing opposite to the legs (one forward at chest height, one back); the trunk leans a little forward |
+| r06 pose-jump | `jump` 0.300 s of 0.300 s (end, the key "over the obstacle") | The lead knee is high, the thigh nearly level; the trail leg is tucked behind with its sole facing back; arms in opposition, one forward and up. The shadow lies apart from the figure on the ground (the clip is lifted as one cycle) |
+| r07 pose-fall | `fall` 0.200 s of 0.400 s (phase 0.5) | Nearly upright, arms spread to the sides at about 60 degrees, legs close together and slightly bent, feet reaching down for the ground |
+| r08 pose-land | `land` 0.080 s of 0.200 s (phase 0.4, "the knees take the landing") | A deep crouch: knees strongly bent, trunk pitched forward, arms back and down, both boots flat on the ground |
+| r09 pose-slide | `slide` 0.000 s of 0.500 s | The figure lies back on its seat close to the ground with the head raised looking forward; one leg is stretched forward with the boot toe up (its red sole faces forward), the other knee is raised; the arms are out to the sides. The highest point is the raised knee and head, well below the standing height (the generator measured 0.691 m for the whole clip, under the sliding volume of 0.70 m) |
+| r10 pose-stumble | `stumble` 0.117 s of 0.333 s (phase 0.35, "pitched forward") | The trunk is pitched forward about 40 degrees; one leg catches the step with its boot on the ground, the other is kicked back with the sole up; both arms are thrown forward and down |
+| r11 pose-crash | `crash` 0.600 s of 0.600 s (end, "down, propped on the elbows") | Down on the seat, leaning back on the elbows (one forearm flat on the ground), knees bent up, boots on the ground, head raised. Low and lying back along the route |
+| r12 pose-recover | `recover` 0.175 s of 0.500 s (phase 0.35, "sitting up") | Sitting on the ground with the trunk upright, knees drawn up high, arms forward around the knees, boots flat in front |
+| r13 variants | `idle` 0.000 s for all four | Four identical figures side by side, front view, from the left: red #EF4444, purple #A855F7, yellow #FACC15, sky blue #38BDF8. **Only the accent parts change colour** (cap, torso, upper arms, boot soles); face, forearms, visor, wrists, shorts, legs and the white boots are the same in all four. Order and colours match the label. The fixture checked that the four share one mesh, one skin and one animation library (`shared=true`) |
+| r14 race-rear | `run` 0.358 s (chosen by the selector), slot 0 #EF4444 | The follow camera of the race: the rigged racer seen from behind in the middle lane of the grey five-lane greybox track, mid-stride, one white boot with its red sole raised behind, red cap and torso; its shadow to the right. Ahead in the middle lane an orange low barricade; far ahead blue and red blocks and the cyan gate frame; light blue sky above. The racer stands at the lower centre and is small in the picture, as the box was in k01 of task 01-follow-camera (finding 3 there, KI-049). No countdown text (it has gone at tick 240) |
+
+## Findings from opening the files
+
+1. Every clip reads as what it is named at its key pose, at placeholder quality (boxes and capsules, no
+   faces, no clothing detail). The boots are the clearest feature of the figure from every side.
+2. In r14 the figure is about as small as the box was before: the framing of the follow camera is unchanged
+   by this task (it was judged in task 01-follow-camera). From behind at that distance the stride is
+   readable mainly by the white boots and their red soles.
+3. The colour of a variant reaches the accent surface only; the shared boot surface stays white for all
+   four. That is the design of this task (one material parameter on one shared mesh) and not a defect.

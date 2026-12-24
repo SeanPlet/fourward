@@ -137,8 +137,10 @@ documents and art. Whether to add one is the owner's decision (`docs/KNOWN_ISSUE
 ### 2.5 Generated assets (rows added under the rule of section 5)
 
 _Added by task `01-placeholder-racer-rig` on 2026-12-24, before any scene, script or resource referred to the
-files. Evidence: `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (**RIG**), sections 2.1 to
-2.3: the generator runs with their whole output and the two equal SHA-256 values._
+files. Evidence: `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (**RIG**), sections 3.1 and
+3.2: the generator runs with their whole output and the two equal SHA-256 values; sections 3.3 to 3.5: the editor
+import. (Session 4 of the task corrected the section numbers of this paragraph and of the Status row: the rows were
+first written by session 2, whose record was lost, and every run was made again in session 3.)_
 
 The first game asset of the repository is the **temporary** placeholder racer of Phase 01 (08 section 7:
 "use temporary models"; MASTER 1A: "Temporary rigs are allowed for early gameplay validation only"). It is made
@@ -155,7 +157,7 @@ party goes into it, and nothing was downloaded. It is not the art of Phase 07.
 | Attribution | None needed | None needed | None needed |
 | Ships | Yes while it is in use: as an imported scene in a build exported during Phases 01 to 06. It must not ship in a release: the four athletes replace it | No: `asset_sources/` holds an empty `.gdignore`, so the engine never imports or exports it | No (same folder) |
 | Placeholder | **Yes, temporary.** Replaced in Phase 07 by the four athletes (`docs/ART_ASSET_PLAN.md` section 3). Every capture that shows it carries the label `TEMPORARY ASSET` | Stays as the worked example of the scripted pipeline until the athletes' generators exist; removed with the asset | Removed with the asset |
-| Status | verified: RIG sections 2.1 to 2.3 (the generator run with its output; two runs gave the same SHA-256); the content is checked by `tests/racers/test_placeholder_racer_asset.gd` in every test run | verified: the file is in the tree and RIG holds its runs | verified: written by the run of RIG section 2.2 |
+| Status | verified: RIG sections 3.1 and 3.2 (the generator run twice with its output; both gave SHA-256 `6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9`, 159 480 bytes) and 3.4 (the editor import); the content is checked by `tests/racers/test_placeholder_racer_asset.gd` in every test run | verified: the file is in the tree and RIG holds its runs | verified: written by the run of RIG section 3.2 |
 | Added | 2026-12-24, task `01-placeholder-racer-rig`, the commit of that task | the same | the same |
 
 The engine writes `assets/characters/placeholder_racer.glb.import` beside the asset (its import settings; rule 8

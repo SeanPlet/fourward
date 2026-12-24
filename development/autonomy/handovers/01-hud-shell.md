@@ -4,7 +4,18 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
-## SESSION 3 END STATE (returned `partial` at the supervisor's 75 % stop) - READ THIS FIRST
+## SESSION 4 STATE - READ THIS FIRST
+- Found: rendered_finish_runs.jsonl had only 4 clean lines (the session-3 run was stopped). Re-run
+  STARTED in background (id bin6oe24g, same command, file is truncated by FileAccess.WRITE).
+  git status as in session 3; project.godot unchanged.
+- Next: open unopened pictures, CAPTURES.md, docs, then compare script, import, full run_tests.
+- Opened in session 4 (all fine, HUD in corners, labels present): 1920 one-racer (1ST/1, BLAZE red
+  row, 00:10.000, red dot), before-swap (4TH/4, ECHO cyan row 4), sheets 17/page-02/page-06 (footer
+  complete, 6 lines); 1280 long-name (name fits, shrunk), countdown-3 (big 3 centre, 000), finish
+  (FINISH 01:00.242 + RESTART bottom centre, bar full, 027), sheet 17; uw after-swap (corners at the
+  2560 edges, 32 px margin).
+
+## SESSION 3 END STATE (returned `partial` at the supervisor's 75 % stop)
 - Ten-finish rendered run (background id bwd7sbfj7) was RUNNING when the session ended; race 1 was
   clean (`finish_tick 3794`, `final_hash 23abd347a94d1d27`, `samples_hash 0b6eb0e8f9e399b0`,
   `hashes_equal true`, `nodes_at_start/end 187`, `engine_errors 0`). The process may have been

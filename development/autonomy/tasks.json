@@ -5641,7 +5641,7 @@
       "review_of": null,
       "root": "01-race-simulation",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {},
@@ -5649,7 +5649,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "87a509fa8c405dea8e0ab46f7c4d5ac033a3bc3a",
       "snapshot": "9f4c8a26fbd284e6b8ad6b2a1911afe55279e62d",
       "verdicts": [],
       "history": [
@@ -5736,6 +5736,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T02:07:02Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6034,8 +6040,8 @@
       "review_of": null,
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6045,7 +6051,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T02:07:07Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -6053,7 +6066,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-playable-race-loop",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T02:07:07Z"
     },
     {
       "kind": "build",
@@ -6997,8 +7011,8 @@
       "review_of": "01-race-simulation",
       "root": "01-race-simulation",
       "issues": [],
-      "status": "READY",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 1,
       "fingerprints": {
         "invalid-verdict": 1
@@ -7017,6 +7031,14 @@
           "at": "2026-12-24T01:56:40Z",
           "sha": "a1f3249366f9339eed58c74122cec9d67ec2da82",
           "record": "development/autonomy/reviews/REV-01-race-simulation-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T02:07:02Z",
+          "sha": "5d808e12186986a2b29b09ebc30adf1cfeb1a678",
+          "record": "development/autonomy/reviews/REV-01-race-simulation-2.json"
         }
       ],
       "history": [
@@ -7031,6 +7053,18 @@
           "from": "RUNNING",
           "to": "READY",
           "note": "retry after failure invalid-verdict"
+        },
+        {
+          "at": "2026-12-24T01:56:41Z",
+          "from": "READY",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T02:07:02Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:01-race-simulation",
@@ -7044,23 +7078,24 @@
       },
       "changed_files": [
         "development/autonomy/evidence/REV-01-race-simulation/finish_runs_review.jsonl",
+        "development/autonomy/evidence/REV-01-race-simulation/finish_runs_review_s2.jsonl",
         "development/autonomy/handovers/REV-01-race-simulation.md"
       ],
       "id": "REV-01-race-simulation",
       "phase": "01",
-      "under_review_sha": "a1f3249366f9339eed58c74122cec9d67ec2da82",
+      "under_review_sha": "5d808e12186986a2b29b09ebc30adf1cfeb1a678",
       "under_review_tree": "f19b63d20557e768672c5e13f441cb95895289c6",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Supervisor: accept 01-race-simulation against snapshot a1f3249366f9339eed58c74122cec9d67ec2da82 and commit; no fresh review session is needed (state and commands are in development/autonomy/handovers/REV-01-race-simulation.md if one is started anyway). Next build task: 01-playable-race-loop. Carry forward, none blocking: that task should compare the checker's countdown_ticks with the start tick when it reuses CleanFinishChecker; the default test run uses about 48 s of its 60 s.",
+        "next_action": "Supervisor: accept 01-race-simulation against snapshot 5d808e12186986a2b29b09ebc30adf1cfeb1a678 and commit. Next build task: 01-playable-race-loop. Carry forward, none blocking: (1) that task should compare the checker's countdown_ticks with the start tick when it reuses CleanFinishChecker; (2) the default test run uses about 48 s of its 60 s; (3) a later documentation task should correct the quotation in TD-031 (line 1081) and TD-033 item 3 (line 1324) of docs/TECHNICAL_PLAN.md, which gives 'Racers do not hard-body block one another' as a text of 01 although 01 says 'Make player-body collisions nonblocking unless an explicit attack applies'.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "All twelve acceptance criteria pass with current evidence that the reviewer reproduced on the reviewed working tree: import exit 0; default test run exit 0 with 55 suites, 496 tests, 0 failed in 47.9 s; the ten-finish command exit 0 with ten clean lines that equal the builder's finish_runs.jsonl byte for byte; the pinned determinism hashes are met in a new process; the cost tool reports wrong_replays=0. The eleven scripts of scripts/race, the course data and all race suites were read in full and no defect was found. One judgement is stated openly under AC10: at base speed a race without input finishes the greybox course after 65.6 s, so the hard limit is shown by races without input in which nobody can reach the gate (slow racers on the unchanged data file, and a copy with a short limit); the limit, the ranking by progress, the DNF mark and the data fields are verified exactly and the builder discloses the fact, so no requirement is lowered. Not verified: nothing is rendered in this task; hashes and costs are editor-binary values on one machine; the builder's bite runs were read, not repeated. Note on the supervisor's message at 75 % context: it asked for a result with status partial, but the review verdict schema has no status field and the evidence was already complete, so the session stopped all further work, updated the handover and returned the verdict that the evidence supports rather than a false 'incomplete'."
+        "reason": "All twelve acceptance criteria pass with evidence that this session reproduced on the tree of the reviewed snapshot: tools/dev/import exit 0 without a script or parse error; tools/dev/run_tests exit 0 with 55 suites, 496 tests, 0 failed in 48.1 s; the ten-finish command exit 0 with ten clean lines that equal the builder's finish_runs.jsonl byte for byte; the pinned determinism hashes are met in a new process; the cost tool reports wrong_replays=0. The eleven scripts of scripts/race, the course data, the race kit, the ten-finish tool and all eight race suites plus the data suite of the course were read in full in this session and no defect was found; TD-033, TD-034, A-048 and A-049 of the technical plan, the KNOWN_ISSUES diff, the status row and the architecture-suite diff were checked. One judgement is stated under AC10: at base speed a race without input finishes the greybox course after 65.6 s, so the hard limit is shown by races without input in which nobody can reach the gate (slow racers on the unchanged data file, and a copy with a short limit); the pack's recovery values make any other reading incompatible with the 45 to 75 s course, and the builder discloses the fact. The verdict of session 1 was rejected only for the form of four evidence strings (a path and a test name without a space, which the supervisor's check reads as a file path); the four tests exist, and this verdict cites existing paths alone or sentences. Not verified: nothing is rendered in this task; hashes and costs are editor-binary values on one machine; the builder's thirteen bite runs and the 120-rate run of the ten-finish tool were not repeated (the 120-rate test of the default run passed)."
       }
     }
   ],

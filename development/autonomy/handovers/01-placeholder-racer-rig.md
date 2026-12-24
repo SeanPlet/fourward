@@ -6,10 +6,41 @@ The one placeholder racer of Phase 01 as a rigged, animated `.glb` made by a Ble
 clip from `RacerState`, in four colour variants, used by the race screen; captures labelled TEMPORARY ASSET;
 documents. Acceptance criteria: the task prompt.
 
-## State at the supervisor's checkpoint of session 1 (2026-12-24, context 65 %)
-**Nothing is written yet except this file. No command was run. Session 1 so far was reading only.**
+## Session 1 END STATE (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 81 %)
+**Read this block first.** Session 1 was reading, one Blender probe and the design. Nothing of the
+deliverable is built: no generator, no `.glb`, no game code, no test, no capture, no document.
+`tools/dev/import` and `tools/dev/run_tests` were NOT run in session 1 (nothing that the engine reads
+changed: only the empty `asset_sources/.gdignore` and files under `development/`).
+A fresh session starts at "Exact next action" below; the sections "Facts found by reading", "Design
+decided" and "Generator design details" hold everything needed, so the files they name need not be read
+again (read only: `scripts/racers/racer_stand_in.gd`, `scripts/app/race_screen.gd`,
+`scripts/capture/race_capture.gd` when the code that touches them is written).
+
 HEAD `a52db70`; `git status` at the start showed only the supervisor's three files as modified.
-No evidence folder exists yet (`development/autonomy/evidence/01-placeholder-racer-rig/`).
+**Written in session 1:** this file; `asset_sources/.gdignore` (empty, done); the probe
+`development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py`;
+`development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (section 1.1 holds the probe run
+with its whole output, section 1.2 what was not run; continue it with section 2 for session 2).
+**Run in session 1 (ONE command, recorded in COMMANDS.md section 1.1):**
+`tools/dev/blender --python development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py`
+-> exit 0, `PROBE_DONE`. Its facts (Blender 5.3.0, hash 02f0899d78e3):
+- glTF exporter has 116 options; `export_animation_mode` default `ACTIONS`, items
+  `ACTIONS,ACTIVE_ACTIONS,BROADCAST,NLA_TRACKS,SCENE`; `export_merge_animation` default `ACTION`
+  (items `NLA_TRACK,ACTION,NONE`); `export_nla_strips` default True; `export_force_sampling` True;
+  `export_anim_slide_to_zero` False; `export_optimize_animation_size` True;
+  `export_optimize_animation_keep_anim_armature` True; `export_rest_position_armature` True;
+  `export_reset_pose_bones` True; `export_materials` items `EXPORT,PLACEHOLDER,VIEWPORT,NONE`;
+  `export_vertex_color` items `MATERIAL,ACTIVE,NAME,NONE`; `export_format` must be passed (`"GLB"`).
+  Every option name of the probe's `WANTED` list exists.
+- Actions are slotted: `Action` has `slots` and `layers`, NO `fcurves`. `keyframe_insert` on a pose bone
+  with an action assigned works and creates and assigns a slot named after the object; an NLA strip made
+  with `track.strips.new(name, start, action)` takes that slot by itself.
+- A new material has a node tree with `ShaderNodeBsdfPrincipled` at once. Reading `material.use_nodes`
+  prints a DeprecationWarning WITH AN ABSOLUTE PATH (user name): never touch `use_nodes`, and redact
+  absolute paths (`<repo>`) wherever Blender output is copied into COMMANDS.md (public remote, D-003).
+- The first output line of that run is a harmless `bpy.rna WARNING ... 'export_format', 'default'` from
+  reading the operator properties (probe only).
+**The generator is NOT written yet.** No `.glb` exists. No Godot command was run.
 
 ## Facts found by reading (do not read these files again)
 - **`RacerStandIn` must survive as a type.** `scripts/debug/collision_display.gd` (lines 119 to 151) and
@@ -115,12 +146,40 @@ No evidence folder exists yet (`development/autonomy/evidence/01-placeholder-rac
    copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd` in this task's evidence
    folder (read its head for the usage).
 
+## Generator design details decided after the probe (write it this way)
+- Poses are computed in Python per frame (30 fps, frames 0..N, loop clips use phase = frame mod N) and
+  keyed on EVERY frame for all 15 bones (`rotation_quaternion`) plus `location` of `hips`.
+- A pose is given as angles in degrees about the armature axes in the parent's frame (`rx`, `ry`, `rz`;
+  `D = Rz @ Rx @ Ry`); the bone-local quaternion is `(R_rest^-1 @ D @ R_rest).to_quaternion()` with
+  `R_rest = armature.bones[name].matrix_local.to_3x3()`; hips offset `loc = R_rest^-1 @ v`.
+  Signs (model faces +Y, up +Z, right +X): hanging limbs `rx > 0` swing forward, `ry > 0` moves the end
+  toward -X; upright bones `rx > 0` lean back, `rx < 0` forward; knee bends with `rx < 0`, elbow with
+  `rx > 0`; foot `rx > 0` toes up; flat sole: `foot = -(hips_rx + thigh + knee)`.
+- Two passes: pass 1 without any animation data sets each pose, calls `view_layer.update()`, reads the
+  evaluated mesh (`body.evaluated_get(depsgraph).to_mesh()`) for the bounds and for grounding; pass 2
+  creates one action per clip, keys the stored values, stashes it on an NLA track of the same name
+  (`strips.new(name, 0, action)`), then sets `animation_data.action = None`.
+- Grounding per clip: `frame` (lowest vertex at z = 0 in every frame: idle, land, slide, stumble, crash,
+  recover) or `cycle` (one shift so that the lowest vertex of the whole clip is at 0: run, jump, fall).
+  Self-check: the `slide` clip must stay at or below 0.70 m, else exit code 1.
+- Clip lengths in frames: idle 60 (loop), run 12 (loop), jump 9, fall 12 (loop), land 6, slide 15 (loop),
+  stumble 10, crash 18, recover 15. Slide: butt on the ground, legs forward and slightly up, arms out.
+- Parts: capsules for the limbs (8 segments), boxes for the rest; arms at x = +-0.245 (width 0.59 m);
+  rest height exactly 1.80 m; bones as listed in "Design decided" item 1, vertical at rest.
+- Export: `export_format="GLB"`, `export_animation_mode="ACTIONS"`, `export_nla_strips=True`,
+  `export_anim_slide_to_zero=True`, `export_texcoords=False`, `export_vertex_color="NONE"`, no cameras,
+  lights or extras. Then read the GLB back (JSON chunk) for counts, clip names and durations, print
+  `RACER_GEN...` lines, SHA-256 and size, and write `placeholder_racer_report.json` beside the script
+  (no absolute path, no time stamp). Option `-- --out=<repo-relative .glb>` writes a second copy
+  elsewhere (only for a byte comparison if two runs differ).
+
 ## Exact next action
-1. Write `asset_sources/.gdignore` (empty) and the generator script (design item 1); run it with
+1. `asset_sources/.gdignore` exists. Write the generator script (design item 1 and the details above); run it with
    `tools/dev/blender --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`;
    fix until it prints its result line; run it a second time and compare the SHA-256.
-2. Start `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` with every command and its
-   real output from the first command on.
+2. Continue `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (it exists; section 1 is
+   session 1) with a section 2: every command of session 2 with its real output, absolute paths of
+   Blender output replaced by `<repo>`.
 3. `tools/dev/import`, read the generated `.import`, `git status --short`; then design items 2 to 7 in order.
 4. Update this file after each step.
 

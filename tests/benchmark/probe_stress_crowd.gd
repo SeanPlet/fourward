@@ -28,7 +28,8 @@ func _process(_delta: float) -> bool:
 		var multimesh: MultiMesh = node.multimesh
 		var first: Transform3D = multimesh.get_instance_transform(0) if (
 				multimesh.instance_count > 0) else Transform3D.IDENTITY
-		print("PROBE seg=%d kind=%s tier=%s n=%d s=[%.2f,%.2f] mm_aabb=%s node_aabb=%s first=%s vis_end=%.1f vis_begin=%.1f visible=%s in_tree=%s" % [
+		print(("PROBE seg=%d kind=%s tier=%s n=%d s=[%.2f,%.2f] mm_aabb=%s node_aabb=%s"
+				+ " first=%s vis_end=%.1f vis_begin=%.1f visible=%s in_tree=%s") % [
 				chunk["segment"], chunk["kind"], chunk["tier"], multimesh.instance_count,
 				chunk["s_min"], chunk["s_max"], multimesh.get_aabb(), node.get_aabb(),
 				first.origin, node.visibility_range_end, node.visibility_range_begin,

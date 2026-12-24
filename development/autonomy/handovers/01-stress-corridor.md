@@ -111,6 +111,86 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
   5. `tools/dev/import`, fix errors; fast tests tests/benchmark/test_bench_stress_corridor.gd +
      tests/environment/test_corridor_tiers.gd (+ fixture tests/environment/fixtures/tier_violation.tscn).
 
+## Session 4 (2026-12-25) — corridor RUNS (headless + rendered valid=true); visual fixes done
+- First headless + rendered runs work (no runtime error). Scratch outputs in evidence `dev/` (not cited).
+- Fixed: (1) racers overlapped (same s, same lane) -> new `tests/benchmark/lane_keeping_pilot.gd` (extends
+  tests/race/recording_pilot.gd; avoids lanes of earlier-recorded racers) used by record_stress_scripts.gd;
+  re-recorded: all clean 60/120; TOGETHER 60/s end_hash=1859eed5d756ba21 shared_lane_ticks=1380 (structural:
+  train blocks lane 4 over [100,756]) capture_tick_lanes=0:1,1:0,2:3,3:4 (four distinct lanes at tick 360).
+  (2) facade emission was WHITE with op ADD (adds to texture) -> BLACK. (3) skyline layers moved to lateral
+  42 m (+90 per layer), fog 0.0012, darker tower tints -> towers visible at vanishing point. (4) trails now
+  local coords with +Z velocity = race speed; `_freeze_effects()` in freeze_at (preprocess=lifetime,
+  speed_scale 0, restart(true)) -> deterministic captures. (5) crowd seats centred on stand, STAND_FIRST_ANCHOR
+  0.9 -> near crowd visible at capture. Sun warm (1,0.94,0.84) 1.1.
+- Probe tools (keep, documented as tools): tests/benchmark/probe_stress_race.gd (racer lanes at ticks),
+  tests/benchmark/probe_stress_crowd.gd (chunk AABBs in a rendered window).
+- Scenery-only census (headless): distinct_materials 28, mesh_surfaces 217, nodes 335, shapes 12, bodies 4.
+- Rendered full representative (dev): draw_calls 264, primitives 54266, p99 ~2.2-2.9 ms.
+- Greybox default headless run after all changes: hash=d95c160cd165 (guard holds).
+- NOT yet done in session 4: COMMANDS.md section 4 (write it: record tool output above, smoke outputs, greybox
+  hash), import + run_tests after the session-4 edits, tests (c), runs (d), docs.
+- `tools/dev/import` after session-4 edits: exit 0, no SCRIPT ERROR (not yet in COMMANDS.md).
+- Written (untested): `scripts/environment/scenery_tiers.gd` (SceneryTiers: static `violations(root)` ->
+  lines for tier B/C nodes that are CollisionObject3D/PhysicsBody3D/CollisionShape3D/CollisionPolygon3D or have a
+  script; `count(root, tier)`; `chunk_violations(chunks, layer, segment_length)` tolerance 0.001),
+  fixture `tests/environment/fixtures/tier_violation.tscn` (+ `tier_marker_script.gd`): expected 4 violation
+  lines: NearScenery/FacadeWithBody (collision object, physics body), NearScenery/FacadeWithBody/Shape
+  (collision shape), DistantScenery/ScriptedCard (script), DistantScenery/CrowdArea (collision object); not
+  reported: NearScenery/CleanFacade, SolidScenery/CameraCollider (tier A).
+- Test API facts: suites `extends "res://tests/harness/suite.gd"`, auto-found as tests/<area>/test_*.gd;
+  helpers check/check_eq/check_ne/check_near/check_not_null/fail/skip/scene_tree()/set_up()/tear_down();
+  no orphan/leak check in the harness. Whole embedded benchmark run: see tests/benchmark/test_bench_result.gd
+  lines 370-407 (instantiate scene, `user_args = UserArgs.new(args)`, `embedded = true`, connect
+  `run_finished`, add to root, `set_process(false)`, then `step_frame(usec)` repeatedly; `is_finished()`,
+  `get_result()`). Build directly: `BenchStressCorridor.new()`, set simulation_enabled/hud_enabled, add to
+  root, `build(preset, layers, density, seed)`; presets via `BenchPreset.load_named("stress_representative")`.
+## END OF SESSION 4 STATE (authoritative; read this first)
+- DONE + VERIFIED: tests/environment/test_corridor_tiers.gd (5 cases, incl. negative fixture) and
+  tests/benchmark/test_bench_stress_corridor.gd (11 cases: counts rep/heavy/density 0.4, seed hash, layer off,
+  race 360 ticks twice same hash + 18 m/s, hazard error <= 0.001 at 3.5/6/10 s, switches, effects fixed,
+  BenchArgs switches + greybox refusal, embedded stress run). Full `tools/dev/run_tests`: exit 0, 84 suites,
+  695 tests, 0 failed, run_msec=56966 (3 s headroom: add NO more default tests). COMMANDS.md section 4 written
+  (4.1-4.6) incl. record tool output, greybox hash d95c160cd165, import/tests.
+- Remaining work, in order (item d of the plan + docs):
+  1. Smoke runs into evidence `bench_editor/` and `bench_export/` (+ INDEX.md each via
+     `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=<folder> --out=<folder>/INDEX.md`):
+     editor: `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync --
+     --preset=stress_representative --label=smoke-representative --out=res://development/autonomy/evidence/01-stress-corridor/bench_editor/smoke_representative.json`
+     (default warmup 5/duration 20) and the same with `stress_heavy`; layer runs `--simulation=off`,
+     `--layers=track,facades,crowd,skyline,train,fx` (racers off), `--hud=off`, `--layers=...without fx`
+     (each valid=true; record layer set); growth run `--duration=60`; scenery-only
+     `--layers=track,facades,crowd,skyline --simulation=off --hud=off` then compare:
+     `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<json> --budget=res://resources/benchmark/budget_phase00_greybox_scene.json`
+     (record output + exit code; breach -> change construction, never counts/budget).
+     Export: `tools/dev/export release "Windows Desktop" stress_release` then `tools/dev/run_build
+     builds/stress_release/stress_release.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark
+     --preset=stress_representative --out=results/smoke_representative.json` (+ heavy); copy result JSONs into
+     evidence bench_export/ via Read/Write. KI-027: look at memory.process_probe in the release result
+     (os_static_memory_usage is 0 in release per meaning text); if no non-zero process RAM figure ->
+     `tools/dev/export debug "Windows Desktop" stress_debug` and run it to show memory reported; KI-027 stays open.
+  2. Captures (captures/): 1920x1080 and 1280x720, all layers + one per layer set
+     (`--capture=res://development/autonomy/evidence/01-stress-corridor/captures/<id>_stress-corridor_<state>_<w>x<h>.png`,
+     names per VISUAL_REFERENCE_MAP 4.3), composition sheet beside 17_live_race.png via tools/dev/ffmpeg
+     (cmp_..._17-live-race_<w>x<h>.png, panel labels per 4.5), CAPTURES.md rows per 4.6 (open + describe each).
+  3. Docs: BENCHMARKING (args table rows `--simulation`, `--hud`, presets stress_*; new section 16 on this
+     corridor incl. lane-keeping pilot, shared_lane_ticks 1380, result additions simulation/effects/growth/
+     memory.process_probe/composition.per_view; files section 14 additions; sections 2-4 additions only),
+     ARCHITECTURE section 5 rows (scripts/environment new files), ASSET_LICENSES rows (crowd_figure.gdshader,
+     corridor_gantry.tscn, stress_scripts/*.tres, stress course, presets, runtime textures, fixture),
+     KNOWN_ISSUES from KI-057 (shared lanes; KI-027 update), task log row in DEVELOPMENT_STATUS.
+  4. Final `tools/dev/import` + `tools/dev/run_tests`; `git diff HEAD -- project.godot export_presets.cfg`
+     must be empty (run `git diff --stat HEAD -- project.godot export_presets.cfg`).
+- Previous next-action list (done in session 4, kept for reference): write tests/environment/test_corridor_tiers.gd (static-cached full build; cases: no
+  B/C violations + counts B>0,C>0; every CollisionObject3D tier A, layer 2, mask 0; crowd chunks inside one
+  segment; negative fixture 4 lines + fake crossing chunk; scenes/track_segments/*.tscn clean) and
+  tests/benchmark/test_bench_stress_corridor.gd (per_view counts representative; heavy = 2x six counts;
+  density 0.4 -> 3,1,2,4,10,5; same seed same hash / other seed other hash equal counts; crowd layer off ->
+  other layer hashes equal; sim on: set_interval(1,1), advance_to in 1/60 steps to 2.0, finish_interval ->
+  ticks 120, hits 0, hash equal in two builds; hazard_error_m <= 0.001 at scenario 3.5/6/10 s with layers
+  ["train"]; simulation off kinematic + hud off -> hud null; effects amounts constant; one embedded run of
+  benchmark with stress preset + `--simulation=off --hud=off` valid result keys simulation/effects/growth/
+  memory.process_probe; greybox + `--hud=off` -> exit 1 BENCH_ERROR). Keep total test time < 60 s (was 56 s).
+
 ## Facts gathered (exact APIs and constraints)
 - **Hash guard**: greybox default hash `d95c160cd165` = BenchKit manifest over BenchArgs.LAYERS incl.
   train/racers/fx of BenchActors. Never touch bench_corridor/actors/kit or preset_representative/heavy.tres.
@@ -222,6 +302,8 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
   (330,371,072, render targets only); the runtime-generated textures (~76 KB + mips) may breach it. Measure
   first; if it breaches, change how the corridor is built (e.g. `Sky.radiance_size` smaller, or fewer/smaller
   textures), never the budget. Draw calls (max 414) and materials (<= 38) also to be checked.
-- Unverified API assumptions in new code: MultiMesh instance COLOR reaches the crowd shader's COLOR;
-  winding of the generated figure mesh (clockwise = front); `QuadMesh.center_offset`; FollowCamera far set
-  after configure.
+- Verified in session 4: MultiMesh instance COLOR reaches the crowd shader (coloured shirts in
+  dev/render_look4.png); the figure winding is right (figures drawn); FollowCamera far = 1000 after configure
+  (test). Still to look at in a capture: the far crowd cards (QuadMesh.center_offset) up close.
+- Budget risk for the scenery-only compare (texture_bytes.max, draw calls max 414, materials <= 38) is still
+  unmeasured on a rendered scenery-only run.

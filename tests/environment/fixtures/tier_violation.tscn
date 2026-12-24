@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/environment/fixtures/tier_marker_script.gd" id="1_marker"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fixture"]
+
+[node name="TierViolation" type="Node3D"]
+
+[node name="NearScenery" type="Node3D" parent="."]
+metadata/scenery_tier = "B"
+
+[node name="FacadeWithBody" type="StaticBody3D" parent="NearScenery"]
+
+[node name="Shape" type="CollisionShape3D" parent="NearScenery/FacadeWithBody"]
+shape = SubResource("BoxShape3D_fixture")
+
+[node name="CleanFacade" type="MeshInstance3D" parent="NearScenery"]
+
+[node name="DistantScenery" type="Node3D" parent="."]
+metadata/scenery_tier = "C"
+
+[node name="ScriptedCard" type="Node3D" parent="DistantScenery"]
+script = ExtResource("1_marker")
+
+[node name="CrowdArea" type="Area3D" parent="DistantScenery"]
+
+[node name="SolidScenery" type="Node3D" parent="."]
+metadata/scenery_tier = "A"
+
+[node name="CameraCollider" type="StaticBody3D" parent="SolidScenery"]
+collision_layer = 2
+collision_mask = 0

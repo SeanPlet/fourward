@@ -166,3 +166,92 @@ TESTS_SUMMARY suites=82 tests=679 failed=0
 ```
 
 No `SCRIPT ERROR:` or `Parse Error:` line. The stress corridor has not been built or run yet.
+
+## Session 4 (2026-12-25)
+
+Scratch results and pictures of this section are in `dev/` of this folder. They are development
+looks, not the smoke runs or captures of the task (those follow in a later section).
+
+### 4.1 First runs of the stress corridor
+
+`tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --warmup=1 --duration=2 --out=res://development/autonomy/evidence/01-stress-corridor/dev/headless_smoke.json`
+— exit 0:
+
+```
+BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=- preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=64x64 frames=290 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=- hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=- hash=a452a6cc2e3c out=res://development/autonomy/evidence/01-stress-corridor/dev/headless_smoke.json
+```
+
+The file had `simulation.ticks_stepped` 180, `hits` 0, `effects.particles_configured` 376 (cap 512).
+`--layers=track,facades,crowd,skyline --simulation=off --hud=off --warmup=1 --duration=1` (headless, exit
+0, hash d7f5adfebd6b): census `distinct_materials` 28, `mesh_surfaces` 217, `nodes` 335,
+`collision_shapes` 12, `physics_bodies` 4, `lights` 1.
+
+`tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --warmup=2 --duration=5 --label=dev-first-render --out=.../dev/render_first.json --capture=.../dev/render_first.png`
+— exit 0, `BENCH_RESULT valid=true ... frames=3067 mean_ms=1.6309 ... p99_ms=2.556 ... draw_calls=262.0 primitives=56694.0 hash=a452a6cc2e3c`.
+Opened: three racers only (Blaze hidden inside Echo), trails left ahead of the racers by the run,
+facades nearly white, no skyline visible.
+
+### 4.2 Causes found and fixed
+
+- `tools/dev/godot --headless -s res://tests/benchmark/probe_stress_race.gd -- --ticks=359,360` — exit 0;
+  at tick 360 slot 0 and slot 3 both had `lateral=-2.200 lane_to=1 s=49.592`: two racers in one place.
+  Fix: the lane-keeping pilot `tests/benchmark/lane_keeping_pilot.gd`; scripts recorded again (4.3).
+- Facade material: emission colour WHITE with the operator ADD lit every facade (the colour is added to
+  the texture). Fix: emission colour black. Proven by a capture with `--quality=low` (same whitening, so
+  not glow or SSAO) and the capture after the fix.
+- Skyline layers moved next to the corridor (42 m, +90 m per layer), haze 0.0012; boot trails in the
+  frame of their racer; `_freeze_effects()` for captures; crowd seats centred on their stand.
+- `tools/dev/godot -s res://tests/benchmark/probe_stress_crowd.gd` (rendered window) — exit 0: the near
+  stand's figures lay at s 44.42 to 47.14, beside the camera (out of view), not missing.
+
+### 4.3 Recording the scripts again (lane-keeping pilot)
+
+`tools/dev/godot --headless -s res://tests/benchmark/record_stress_scripts.gd` — exit 0 (last of three
+runs; complete output):
+
+```
+RECORDED stress_0 slot=0 entries=16 saved=OK | 60/s finish_tick=3794 hits=0 falls=0 verdict=clean | 120/s finish_tick=7589 hits=0 falls=0 verdict=clean
+RECORDED stress_1 slot=1 entries=29 saved=OK | 60/s finish_tick=3794 hits=0 falls=0 verdict=clean | 120/s finish_tick=7589 hits=0 falls=0 verdict=clean
+RECORDED stress_2 slot=2 entries=30 saved=OK | 60/s finish_tick=3794 hits=0 falls=0 verdict=clean | 120/s finish_tick=7589 hits=0 falls=0 verdict=clean
+RECORDED stress_3 slot=3 entries=26 saved=OK | 60/s finish_tick=3794 hits=0 falls=0 verdict=clean | 120/s finish_tick=7589 hits=0 falls=0 verdict=clean
+TOGETHER 60/s | slot 0 finish_tick=3794 hits=0 falls=0 verdict=clean | slot 1 finish_tick=3794 hits=0 falls=0 verdict=clean | slot 2 finish_tick=3794 hits=0 falls=0 verdict=clean | slot 3 finish_tick=3794 hits=0 falls=0 verdict=clean end_hash=1859eed5d756ba21 shared_lane_ticks=1380 capture_tick_lanes=0:1,1:0,2:3,3:4 shared_by_100m={ 0: 88, 1: 243, 2: 231, 3: 170, 4: 173, 5: 119, 6: 136, 7: 89, 8: 19, 9: 112 }
+TOGETHER 120/s | slot 0 finish_tick=7589 hits=0 falls=0 verdict=clean | slot 1 finish_tick=7589 hits=0 falls=0 verdict=clean | slot 2 finish_tick=7589 hits=0 falls=0 verdict=clean | slot 3 finish_tick=7589 hits=0 falls=0 verdict=clean end_hash=10b04e062b018e7a shared_lane_ticks=2751 capture_tick_lanes=0:1,1:0,2:3,3:4 shared_by_100m={ 0: 174, 1: 483, 2: 463, 3: 338, 4: 345, 5: 238, 6: 272, 7: 177, 8: 37, 9: 224 }
+RECORD_SUMMARY scripts=4 failed=0
+```
+
+At the tick of the captures the four racers are in four lanes. Lanes are still shared in 1380 of 3794
+ticks: the train holds lane 4 from 100 m to 756 m, so four racers have four lanes there and blockers
+force a shared lane (recorded as a known property, not hidden).
+
+### 4.4 Development looks after the fixes
+
+`tools/dev/capture ... -- --preset=stress_representative --warmup=1 --duration=1 --label=dev-look-4 --capture=.../dev/render_look4.png`
+— exit 0, `BENCH_RESULT valid=true ... mean_ms=1.6519 ... p99_ms=2.914 ... draw_calls=264.0 primitives=54266.0 hash=9ce9234277b4`.
+Opened: four racers in four lanes with trails behind them, coloured facades with windows, near crowd on
+its stand at the right, trees, gantry, hazards, hazy skyline towers at the vanishing point, HUD.
+
+### 4.5 The greybox corridor is unchanged
+
+`tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=1 --duration=1` — exit 0:
+`BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=- preset=representative ... hash=d95c160cd165 out=-`.
+
+### 4.6 Import and tests with the two new suites
+
+`tools/dev/import` — exit 0 (twice; registered `SceneryTiers`), no `SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests` — first full run exit 1: `test_corridor_tiers.gd` asked for more than 100 tier B
+nodes (there are 96: MultiMesh chunks are few nodes) and the hygiene suite found 10 lines over 100
+columns in new files. Both fixed (threshold > 0; lines wrapped).
+`tools/dev/run_tests -- --filter=tiers` and `-- --filter=hygiene` — exit 0.
+
+`tools/dev/run_tests` — exit 0. Every suite `failed=0` (including
+`res://tests/benchmark/test_bench_stress_corridor.gd tests=11` and
+`res://tests/environment/test_corridor_tiers.gd tests=5`), the same three expected probe errors, ending:
+
+```
+TESTS_DURATION run_msec=56966 since_engine_start_msec=57153
+TESTS_INFO passed=695 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=84 tests=695 failed=0
+```
+
+No `SCRIPT ERROR:` or `Parse Error:` line.

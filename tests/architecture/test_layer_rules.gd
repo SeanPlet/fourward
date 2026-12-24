@@ -1,7 +1,8 @@
 extends "res://tests/harness/suite.gd"
-## The layer rules R1, R2 and R5 of docs/ARCHITECTURE.md section 3, checked on the project by
-## text scans (docs/TECHNICAL_PLAN.md TD-001, TD-013, TD-018 and TD-030). What each scan finds
-## is shown on fixtures by tests/architecture/test_architecture_scan.gd.
+## The layer rules R1, R2, R5, R9 and R10 of docs/ARCHITECTURE.md section 3, and the scene
+## change that TD-008 forbids, checked on the project by text scans (docs/TECHNICAL_PLAN.md
+## TD-001, TD-008, TD-013, TD-014, TD-018 and TD-030). What each scan finds is shown on fixtures
+## by tests/architecture/test_architecture_scan.gd.
 ##
 ## `LAYERS` is the layer table of this suite: the layer of every folder under `scripts/`. It
 ## must equal the table of ARCHITECTURE section 1.2, and every folder that exists under
@@ -20,6 +21,11 @@ const LAYERS: Dictionary[String, String] = {
 	"ui": "P", "audio": "P", "app": "P", "input": "P", "racers": "P", "camera": "P",
 	"environment": "P", "broadcast": "P",
 	"boot": "T", "benchmark": "T", "debug": "T", "capture": "T",
+}
+## R9: the one path into the tools layer that a presentation script holds, and the one script
+## that may hold it: the application shell loads the debug module by this path (TD-014).
+const R9_ALLOWED_PATHS: Dictionary[String, String] = {
+	"res://scenes/debug/debug_tools.tscn": "scripts/app/game_manager.gd",
 }
 ## Simulation scripts that the tasks 01-sim-core-movement and 01-collision-recovery built: the
 ## scan must have read them.
@@ -99,6 +105,46 @@ func test_no_networking_script_breaks_r5() -> void:
 	for finding: String in findings:
 		fail(finding)
 	check_eq(findings.size(), 0, "findings of R5 in %d networking scripts" % scripts.size())
+
+
+func test_nothing_refers_to_the_tools_layer_and_nothing_outside_names_a_debug_class() -> void:
+	var findings: PackedStringArray = Scan.tools_findings(ROOT, LAYERS, R9_ALLOWED_PATHS)
+	for finding: String in findings:
+		fail(finding)
+	check_eq(findings.size(), 0, "findings of R9")
+	# The scan can only find a class whose declaration it has read.
+	var classes: Dictionary[String, String] = Scan.raw_declared_classes(ROOT, LAYERS,
+			[Scan.TOOLS])
+	check_eq(classes.get("DebugTools", ""), "scripts/debug/debug_tools.gd", "class DebugTools")
+	check_eq(classes.get("CollisionDisplay", ""), "scripts/debug/collision_display.gd",
+			"class CollisionDisplay")
+	check(classes.has("BenchStats"), "the classes of the other tools folders are read too")
+	check(Scan.script_paths(ROOT.path_join(Scan.TESTS_FOLDER), [Scan.FIXTURES_FOLDER]).has(
+			"res://tests/debug/test_collision_display.gd"), "the suites were read")
+	# The exception of TD-014 is used: without it the path in the shell is the one finding.
+	var without: PackedStringArray = Scan.tools_findings(ROOT, LAYERS)
+	if check_eq(without.size(), 1, "findings without the exception: %s" % str(without)):
+		check(without[0].begins_with("scripts/app/game_manager.gd:"), "script of that finding")
+		check(without[0].ends_with(" R9: names a path under scenes/debug (tools)"),
+				"that finding: %s" % without[0])
+
+
+func test_the_project_declares_no_autoload() -> void:
+	var names: PackedStringArray = Scan.autoload_names(
+			FileAccess.get_file_as_string(PROJECT_FILE))
+	check_eq(names, PackedStringArray(), "autoloads of project.godot (R10, TD-008)")
+
+
+func test_no_script_changes_the_scene_through_the_scene_tree() -> void:
+	var scripts: PackedStringArray = Scan.script_paths(ROOT.path_join("scripts"))
+	for path: String in ["res://scripts/app/scene_transition_manager.gd",
+			"res://scripts/app/game_manager.gd", "res://scripts/boot/boot.gd"]:
+		check(scripts.has(path), "%s was scanned" % path)
+	var findings: PackedStringArray = Scan.scene_change_findings(ROOT)
+	for finding: String in findings:
+		fail(finding)
+	check_eq(findings.size(), 0, "scene changes through the scene tree in %d scripts (TD-008)"
+			% scripts.size())
 
 
 func test_the_classes_of_the_tools_folders_are_known_to_the_scan() -> void:

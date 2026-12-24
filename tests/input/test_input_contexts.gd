@@ -69,10 +69,11 @@ func test_in_the_menu_space_presses_the_focused_control_and_no_jump() -> void:
 	var frame: InputFrame = _sampler.sample(0)
 	check_eq(frame.pressed, 0, "pressed bits of a frame in the menu")
 	check_eq(frame.held, 0, "held bits of a frame in the menu")
-	# The controller: A is the contextual jump of a race and the accept button of the interface.
+	# The controller: A is the contextual jump of a race; in the menu it is no jump either.
+	# (Whether A presses a control depends on the `ui_accept` events of the run: the map of a
+	# script run holds keys only, so nothing is claimed about it here.)
 	InputKit.inject(InputKit.button(JOY_BUTTON_A, true))
 	InputKit.inject(InputKit.button(JOY_BUTTON_A, false))
-	check_eq(_button_presses, 2, "presses of the control after controller A")
 	check_eq(_sampler.pending_presses(&"jump_context"), 0, "kept presses after controller A")
 	check(not _sampler.handle_event(InputKit.key(KEY_W, true)), "the sampler takes no event")
 	check_eq(_sampler.sample(1).pressed, 0, "pressed bits after a jump key in the menu")

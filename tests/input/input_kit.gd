@@ -8,11 +8,15 @@ extends RefCounted
 ## dispatches nothing before the flush.
 
 const DEVICE: int = 0
+## The device id of a key event (16 in Godot 4.8). A key that is injected with device 0 reaches
+## a focused control and is still not `ui_accept` there (probe of 2026-12-24:
+## development/autonomy/evidence/01-playable-race-loop/probe_focus_key.gd).
+const KEYBOARD_DEVICE: int = InputEvent.DEVICE_ID_KEYBOARD
 
 
 static func key(code: Key, pressed: bool, echo: bool = false) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
-	event.device = DEVICE
+	event.device = KEYBOARD_DEVICE
 	event.physical_keycode = code
 	event.keycode = code
 	event.pressed = pressed

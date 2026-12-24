@@ -184,8 +184,10 @@ func matches_race_shot(state: RaceState) -> bool:
 	if racer == null:
 		return false
 	var motion: MotionState = racer.motion
+	var go_ticks: int = _setup.config.seconds_to_ticks(HudConfig.load_default().go_seconds)
 	return (state.phase == RaceState.Phase.RACING
-			and RaceScreen.countdown_text(state, _setup.config) == ""
+			and HudFormat.countdown_value(state, _setup.config.ticks_per_second, go_ticks)
+					== HudFormat.NO_COUNTDOWN
 			and motion.mode == MotionState.Mode.GROUNDED
 			and motion.recovery == MotionState.Recovery.NONE
 			and not motion.is_changing_lane()

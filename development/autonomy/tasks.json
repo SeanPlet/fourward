@@ -6893,7 +6893,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "f1403486ad08d6407c2aa8860ef8715521a3b6be",
       "snapshot": "c70125c4387770527a8187c58c3d4bece52b70ff",
       "verdicts": [],
       "history": [
@@ -7246,26 +7246,321 @@
       "review_of": null,
       "root": "01-hud-shell",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-24T19:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "ba2713a0cdbbcec79e9f7a5e7f5368157b903eef",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T17:46:02Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T17:58:09Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: run tools/dev/import and fix any error in the session 1 files. Then add tests/ui/test_ui_theme.gd: it checks the nine palette colours against UiTheme.PALETTE_HEX, the type scale, the styles"
+        },
+        {
+          "at": "2026-12-24T17:58:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T18:21:30Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'SESSION 2 END STATE' block of development/autonomy/handovers/01-hud-shell.md. Then:\n1. Run the full tools/dev/run_tests: under 60 s, no hygiene or architecture failures.\n2. Write the capture"
+        },
+        {
+          "at": "2026-12-24T18:21:31Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T18:42:47Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-hud-shell.md, block \"SESSION 3 END STATE\". Then:\n1. Check that evidence rendered_finish_runs.jsonl has 10 lines. If not, re-run the ten-finish run with nothing e"
+        },
+        {
+          "at": "2026-12-24T18:42:47Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T18:45:41Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-24T19:45:00Z"
+        },
+        {
+          "at": "2026-12-24T19:45:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T20:02:33Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T20:11:17Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-hud-shell/CAPTURES.md",
+        "development/autonomy/evidence/01-hud-shell/COMMANDS.md",
+        "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_countdown-3_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_countdown-3_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_go_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_go_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_finish_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_finish_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-before-swap_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-before-swap_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_long-name_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_long-name_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_one-racer_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_one-racer_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_recovery-major_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_recovery-major_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_two-racers_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_two-racers_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c04_race-hud-countdown-3_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c04_race-hud-go_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-finish_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-four-racers-after-swap_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-four-racers-before-swap_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-long-name_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-one-racer_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-recovery-major_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-two-racers_2560x1080.png",
+        "development/autonomy/evidence/01-hud-shell/compare_finish_logs.gd",
+        "development/autonomy/evidence/01-hud-shell/compare_finish_logs_output.txt",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_17-live-race_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_17-live-race_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-02_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-02_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1280x720.png",
+        "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1920x1080.png",
+        "development/autonomy/evidence/01-hud-shell/font_probe.gd",
+        "development/autonomy/evidence/01-hud-shell/hud_capture_1280x720.log",
+        "development/autonomy/evidence/01-hud-shell/hud_capture_1920x1080.log",
+        "development/autonomy/evidence/01-hud-shell/hud_capture_2560x1080.log",
+        "development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl",
+        "development/autonomy/evidence/01-hud-shell/rendered_finish_runs_console.log",
+        "development/autonomy/evidence/01-hud-shell/run_tests_final.log",
+        "development/autonomy/handovers/01-hud-shell.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "docs/VISUAL_REFERENCE_MAP.md",
+        "resources/ui/fourward_theme.tres",
+        "resources/ui/hud_config.tres",
+        "resources/ui/hud_roster_placeholder.tres",
+        "resources/ui/ui_text_en.tres",
+        "scenes/capture/hud_capture.tscn",
+        "scenes/ui/race_hud.tscn",
+        "scripts/app/race_screen.gd",
+        "scripts/capture/camera_capture.gd",
+        "scripts/capture/hud_capture.gd",
+        "scripts/capture/hud_capture.gd.uid",
+        "scripts/capture/racer_capture.gd",
+        "scripts/ui/flow_view_model.gd",
+        "scripts/ui/flow_view_model.gd.uid",
+        "scripts/ui/hud_assignment_log.gd",
+        "scripts/ui/hud_assignment_log.gd.uid",
+        "scripts/ui/hud_config.gd",
+        "scripts/ui/hud_config.gd.uid",
+        "scripts/ui/hud_countdown.gd",
+        "scripts/ui/hud_countdown.gd.uid",
+        "scripts/ui/hud_end_panel.gd",
+        "scripts/ui/hud_end_panel.gd.uid",
+        "scripts/ui/hud_flow_panel.gd",
+        "scripts/ui/hud_flow_panel.gd.uid",
+        "scripts/ui/hud_format.gd",
+        "scripts/ui/hud_format.gd.uid",
+        "scripts/ui/hud_progress_bar.gd",
+        "scripts/ui/hud_progress_bar.gd.uid",
+        "scripts/ui/hud_race_panel.gd",
+        "scripts/ui/hud_race_panel.gd.uid",
+        "scripts/ui/hud_rank_panel.gd",
+        "scripts/ui/hud_rank_panel.gd.uid",
+        "scripts/ui/hud_rank_row.gd",
+        "scripts/ui/hud_rank_row.gd.uid",
+        "scripts/ui/hud_roster.gd",
+        "scripts/ui/hud_roster.gd.uid",
+        "scripts/ui/hud_speed_panel.gd",
+        "scripts/ui/hud_speed_panel.gd.uid",
+        "scripts/ui/hud_view_model.gd",
+        "scripts/ui/hud_view_model.gd.uid",
+        "scripts/ui/race_hud.gd",
+        "scripts/ui/race_hud.gd.uid",
+        "scripts/ui/ui_text.gd",
+        "scripts/ui/ui_text.gd.uid",
+        "scripts/ui/ui_text_catalog.gd",
+        "scripts/ui/ui_text_catalog.gd.uid",
+        "scripts/ui/ui_theme.gd",
+        "scripts/ui/ui_theme.gd.uid",
+        "tests/app/test_race_screen.gd",
+        "tests/capture/test_camera_capture.gd",
+        "tests/capture/test_hud_capture.gd",
+        "tests/capture/test_hud_capture.gd.uid",
+        "tests/ui/test_hud_view_model.gd",
+        "tests/ui/test_hud_view_model.gd.uid",
+        "tests/ui/test_race_hud.gd",
+        "tests/ui/test_race_hud.gd.uid",
+        "tests/ui/test_ui_theme.gd",
+        "tests/ui/test_ui_theme.gd.uid"
+      ],
       "id": "01-hud-shell",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T17:46:02Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "The pitch-style HUD shell of the live race is built, bound to real race state, tested, captured and documented. One Theme (resources/ui/fourward_theme.tres) holds the nine colours of 08 section 3 by name, the 32 px margin, the 8/16/24 spacing, a type scale (a bold italic display FontVariation and a plain one over the engine font) and slanted dark StyleBoxFlat panels. scripts/ui holds 18 scripts (theme helper, text catalogue through the TranslationServer, HudFormat, HudViewModel fed by RaceState copies and confirmed events, FlowViewModel with no source, the components and RaceHud); the scene is scenes/ui/race_hud.tscn. Layout: rank '3RD / 4' and ordered rows top left (19.2 % of the width), RACE n with the time from ticks and a progress bar of the real course top right, an empty FLOW panel bottom left, the speed in km/h (m/s x 3.6) bottom right with the module slot hidden, and the countdown in the centre before GO only. The race screen shows the HUD and races rivals on recorded scripts. Session 5 finished the remaining work. The ten rendered finishes with the HUD visible were re-run alone: 10/10 clean, and the hashes equal the headless log and the rendered log from before the HUD. Every capture has been opened and described in CAPTURES.md (the fields of VISUAL_REFERENCE_MAP 4.6, the smallest text at 1280x720, 12 differences with their owning phases). A font probe shows both HUD fonts draw the engine's Open Sans SemiBold. The docs rows are written (ASSET_LICENSES 2.6, the VISUAL_REFERENCE_MAP 4.1 ultrawide note, TESTING_GUIDE section 13 and rows, the DEVELOPMENT_STATUS paragraph and row). Final import exits 0; the full run gives 78 suites, 661 tests, 0 failed in 55.1 s. project.godot is unchanged (TD-040: no gui/theme/custom).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Session 5, exit 0; scan, class registration and editor layout end with [ DONE ]; no ERROR:, SCRIPT ERROR: or Parse Error: line (COMMANDS.md 5.4)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Session 5, exit 0: TESTS_SUMMARY suites=78 tests=661 failed=0, TESTS_DURATION run_msec=55114, engine_warnings=0; no SCRIPT ERROR:/Parse Error:; only the 3 intended probe ERROR blocks of earlier suites (run_tests_final.log, COMMANDS.md 5.5)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "Exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 nodes_first=187 nodes_most=187 node_growth=0 max_ticks_in_frame=4 dropped_ticks=0 (COMMANDS.md 5.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-hud-shell/compare_finish_logs.gd",
+            "result": "pass",
+            "evidence": "Exit 0; COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[187] earlier_node_counts=[131] (compare_finish_logs_output.txt)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-hud-shell/font_probe.gd",
+            "result": "pass",
+            "evidence": "Exit 0; HUD_FONT display/plain family=\"Open Sans SemiBold\"; HUD_FONT_PROBE_OK fonts=2 resolve_to_fallback=true (COMMANDS.md 5.3)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/hud_capture.tscn --resolution 1920x1080|1280x720|2560x1080 -- --out-dir=... --cmp-dir=... --commit=f140348-dirty --log=...",
+            "result": "pass",
+            "evidence": "Session 3, all exit 0, failed_checks=0: 1920x1080 saved 12/12, 1280x720 saved 12/12 (canvas 1920x1080), 2560x1080 saved 9/9 (root reached 2560x1080) (COMMANDS.md 3.3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/ui",
+            "result": "pass",
+            "evidence": "Session 3: suites=3 tests=19 failed=0, run_msec=3575 (COMMANDS.md 3.3)"
+          },
+          {
+            "command": "git diff --stat -- project.godot tests/project",
+            "result": "pass",
+            "evidence": "No output: project.godot and tests/project unchanged (COMMANDS.md 5.6)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "One Theme holds the nine palette colours by name and the type scale; HUD components read from it; no colour literal in HUD scripts/scenes (test)",
+            "status": "pass",
+            "evidence": "tests/ui/test_ui_theme.gd (5 tests incl. the colour-literal scan of scripts/ui and scenes/ui) and test_race_hud theme-use test pass in the final run"
+          },
+          {
+            "criterion": "Layout test at 1920x1080, 1280x720 and ultrawide: corners, scaled 32 px margin, rank panel 15-20 % of 16:9 width, no overlap, centre region clear except countdown",
+            "status": "pass",
+            "evidence": "tests/ui/test_race_hud.gd test_the_corner_layout_holds_at_1920x1080_1280x720_and_ultrawide passes; capture checks ok on all 27 shots; rank panel 368 px = 19.2 %"
+          },
+          {
+            "criterion": "View-model tests: 1ST..4TH with / count, rows by ranking with local highlight, mm:ss.mmm at 60 and 120 tps, 12 m/s=43 and 18 m/s=65, progress = stage progress, countdown follows ticks",
+            "status": "pass",
+            "evidence": "tests/ui/test_hud_view_model.gd 8 tests and test_race_hud rows test pass"
+          },
+          {
+            "criterion": "RACE label, no LAP, module slot hidden, FLOW empty state and no value until a source is set",
+            "status": "pass",
+            "evidence": "test_the_texts_never_say_lap_the_module_slot_is_hidden_and_flow_is_empty and test_the_flow_model_exposes_no_value_until_a_source_is_set pass; capture checks 'module slot hidden' and 'flow empty'"
+          },
+          {
+            "criterion": "Update test over 600 frames: instance ids stable, assignments only when the source changed",
+            "status": "pass",
+            "evidence": "test_over_600_frames_no_node_is_rebuilt_and_values_are_set_only_when_they_change passes"
+          },
+          {
+            "criterion": "Rank swap reorders rows on its tick with animation <= 250 ms; 24-char name and four names fit at all three sizes",
+            "status": "pass",
+            "evidence": "test_a_rank_swap_reorders_the_rows_on_its_tick_and_slides_them_in_at_most_250_ms and the layout test pass; long-name captures show the name whole"
+          },
+          {
+            "criterion": "Captures at 1920x1080 and 1280x720 (1, 2, 4 racers, before/after swap, long name, countdown 3 and GO, recovery, finish) and ultrawide with reached root size, labelled in-engine with temporary assets",
+            "status": "pass",
+            "evidence": "27 PNG files, all opened; root reached 2560x1080; every image labelled IN-ENGINE | TEMPORARY ASSETS"
+          },
+          {
+            "criterion": "Comparison sheets beside 17_live_race.png and pages 2 and 6 at equal aspect with 4.5 labels; CAPTURES.md by 4.6, smallest text at 1280x720, differences with owning phase",
+            "status": "pass",
+            "evidence": "6 sheets opened; CAPTURES.md sections 1-5 (smallest text 12.0 px / 17.3 px; 12 differences with owners). The visual verdict itself is the reviewer's"
+          },
+          {
+            "criterion": "project.godot unchanged unless a key with a TD entry and a tests/project assertion is added",
+            "status": "pass",
+            "evidence": "git diff --stat -- project.godot tests/project: no output; TD-040 decides no gui/theme/custom"
+          },
+          {
+            "criterion": "Rendered scripted race gives ten clean finishes with unchanged hashes while the HUD is visible; log in evidence",
+            "status": "pass",
+            "evidence": "races=10 clean=10; COMPARE_RESULT lines=10 equal_lines=10 problems=0; rendered_finish_runs.jsonl in evidence"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR:/Parse Error:, default run < 60 s, both outputs in COMMANDS.md; ARCHITECTURE section 5, task log row and ASSET_LICENSES updated",
+            "status": "pass",
+            "evidence": "Import exit 0; run_tests 78/661/0 in 55.1 s; COMMANDS.md 5.4/5.5; ARCHITECTURE section 5 rows (session 3); DEVELOPMENT_STATUS row; ASSET_LICENSES 2.6"
+          }
+        ],
+        "next_action": "Independent review of 01-hud-shell: judge the comparison sheets (four-racer after-swap capture beside 17_live_race.png and the HUD of pages 2 and 6) for anchors, hierarchy, panel shape, palette, real binding and clear centre, using CAPTURES.md section 5 for the listed differences and owners.",
+        "commit_message": "feat(ui): add pitch-style HUD shell and theme skeleton bound to race state",
+        "evidence": [
+          "development/autonomy/evidence/01-hud-shell/COMMANDS.md",
+          "development/autonomy/evidence/01-hud-shell/CAPTURES.md",
+          "development/autonomy/evidence/01-hud-shell/captures/ (27 PNG: 9 shots x 1920x1080, 1280x720, 2560x1080 uw_)",
+          "development/autonomy/evidence/01-hud-shell/comparisons/ (cmp_c05_17-live-race, page-02, page-06 at 1920x1080 and 1280x720)",
+          "development/autonomy/evidence/01-hud-shell/hud_capture_{1920x1080,1280x720,2560x1080}.log",
+          "development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl + rendered_finish_runs_console.log",
+          "development/autonomy/evidence/01-hud-shell/compare_finish_logs_output.txt",
+          "development/autonomy/evidence/01-hud-shell/run_tests_final.log"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -8367,6 +8662,101 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Every acceptance criterion AC1 to AC10 passes on current evidence, and the key checks were reproduced independently.\n\n- **Import:** `tools/dev/import` exits 0 with no error line.\n- **Tests:** the full run exits 0 with 74 suites, 639 tests and 0 failed, in 53.5 s of the 60 s budget. The only `ERROR:` blocks are the three deliberate ones.\n- **Generator:** a third run gives a byte-identical `.glb` (SHA-256 6d55a5f7…acc9).\n- **Rendered race:** ten rendered races with the rigged racer are all clean. Their hashes equal the headless log of `01-race-simulation`.\n- **Code:** the clip selector and visual read state copies only. The R6 scan with its fixture enforces this.\n- **Variants:** the four share mesh, skin and animation library, and differ only in the accent `albedo_color` (tested).\n- **Records:** the licence entries, the art plan section 1.2, the known-issue, assumption and decision entries, architecture section 5 and the task log row are all present.\n- **Captures:** 17 of 28 opened, all labelled TEMPORARY ASSET and matching CAPTURES.md.\n\nThe placeholder is not judged as athlete art, by the task definition and 13 section 3.\n\nThe supervisor asked for a partial return at 75 % context. The review was already complete then, so this is the final verdict. The handover records that."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-hud-shell",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "One Theme resource holds the nine palette colours of 08 section 3 by name and the type scale; the HUD components read colours, fonts and panel styles from it (a test finds no colour literal in the HUD scripts and scenes outside the theme and the athlete colours that are passed as data).",
+        "Layout test at 1920x1080, at 1280x720 and at the ultrawide size: the rank panel is anchored top left, race and time top right, the FLOW panel bottom left and the speed bottom right; each keeps the scaled 32 px margin; the rank panel takes 15 to 20 % of a 16:9 width; no HUD control overlaps another one or the centre region x 0.25 to 0.75, y 0.20 to 0.80, except the countdown before GO.",
+        "View-model tests (headless): the rank texts 1ST, 2ND, 3RD, 4TH with ' / <count>' for one to four racers; rows in the order of RaceState.ranking with the local row highlighted; the time from ticks as mm:ss.mmm at 60 and at 120 ticks per second; 12 m/s shows the value 43 and 18 m/s the value 65; the progress equals the stage progress of the course; the countdown values follow the countdown ticks.",
+        "The label of the race index reads RACE and no HUD text contains LAP; the module slot is not visible; the FLOW panel shows its empty state and its view model exposes no value until a source is set (test).",
+        "Update test: over 600 simulated frames of a race the HUD node instance ids stay the same, and a text or value is assigned only on frames where its source changed (assignment counts recorded).",
+        "A rank swap reorders the rows on the tick on which the ranking changes, with an animation of at most 250 ms; a name of 24 characters and the names of four racers do not clip or overflow their panel at any of the three sizes.",
+        "Captures at 1920x1080 and 1280x720 from capture fixtures with real state: one, two and four racers; before and after a rank swap; a long name; countdown 3 and GO; a hit or a recovery; the finish; and the ultrawide layout check with the root viewport size that was reached. Each is labelled as in-engine with temporary assets.",
+        "Comparison sheets place captures of the four-racer race beside 17_live_race.png and the HUD parts of pages 2 and 6 at equal aspect ratio with the labels of docs/VISUAL_REFERENCE_MAP.md section 4.5; CAPTURES.md records each capture by section 4.6, the smallest text size at 1280x720, and every difference from the reference with its owning phase.",
+        "If `gui/theme/custom` or any other key is added to project.godot, `git diff` shows added lines only, a new TD entry names the key and tests/project asserts it; otherwise project.godot is unchanged.",
+        "The rendered scripted race still gives ten clean finishes with unchanged hashes while the HUD is visible; its log is stored in this task's evidence folder.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s and both outputs are in COMMANDS.md; docs/ARCHITECTURE.md section 5, the task log row and, if a file was generated, docs/ASSET_LICENSES.md are updated."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": "01-hud-shell",
+      "root": "01-hud-shell",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T20:11:17Z",
+          "sha": "d958c8f63835693b8f4d6834de5d72518c4ab101",
+          "record": "development/autonomy/reviews/REV-01-hud-shell-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:03:36Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T20:11:17Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-hud-shell",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-hud-shell/REVIEW_NOTES.md",
+        "development/autonomy/handovers/REV-01-hud-shell.md"
+      ],
+      "id": "REV-01-hud-shell",
+      "phase": "01",
+      "under_review_sha": "d958c8f63835693b8f4d6834de5d72518c4ab101",
+      "under_review_tree": "ac56db725ce7160e8ef05ed01aadefa477b561c0",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 01-hud-shell at snapshot d958c8f63835693b8f4d6834de5d72518c4ab101 and schedule the next eligible Phase 01 task. Optionally track the rig rest pose seen mid-air (after-swap capture) under the athlete or animation owner; it is not a defect of this task.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eleven acceptance criteria pass with current evidence; there are no issues.\n\nI reproduced the import (exit 0, no error lines) and the full default test run on this snapshot: exit 0, 78 suites, 661 tests, 0 failed, 56.2 s, which is under the 60 s budget.\n\nI opened all 27 in-engine captures, all 6 comparison sheets and the approved references 17_live_race.png, page-02 and page-06. The HUD keeps the approved corner composition and hierarchy of 08 section 5:\n- top left: rank plate and ordered rows, with the local row filled in its athlete colour;\n- top right: RACE n, a mm:ss.mmm time from ticks and a slim point-to-point progress bar from the real course;\n- bottom left: the empty angled FLOW panel with no invented value;\n- bottom right: real km/h (m/s x 3.6), with the module slot hidden;\n- centre: a brief 3/GO countdown, and otherwise clear.\n\nThe theme holds the exact 08 palette by name, the type scale and the slanted panels. The tests cover layout at three sizes, the view models, the rank swap within 250 ms, the 24-character name and the 600-frame assignment test.\n\nThe rendered ten-finish run is 10/10 clean, with hashes equal to the headless log and to the rendered log from before the HUD. project.godot is unchanged.\n\nTwo observations are outside this task's scope and already listed in CAPTURES.md:\n- the placeholder rig is in its rest pose in the after-swap frame;\n- the racer is hidden inside the crash obstacle in the recovery-major frame.\n\nThe Phase 01 placeholders are labelled and valid for this shell only. They are not final visual acceptance."
       }
     }
   ],

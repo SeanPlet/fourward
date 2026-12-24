@@ -2070,6 +2070,76 @@ of the project file._
   `tests/racers/test_racer_visual.gd`, `tests/capture/test_racer_capture.gd`;
   `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` and `CAPTURES.md`.
 
+### TD-040 The theme skeleton and the HUD shell of the live race: a theme on the HUD root, texts registered at run time, view models fed by state copies and confirmed events
+
+_Appended by task `01-hud-shell` on 2026-12-24. It settles the question that TD-009 leaves open for Phase 01
+(whether the theme becomes the project default) and applies TD-009, TD-010 and TD-024 to the HUD shell of
+08 section 7 ("use temporary models but establish the target HUD anchors, theme skeleton, real rank/speed/FLOW
+binding and camera"). It changes no other entry and no setting of the project file._
+
+- **Context.** 08 sections 3 and 5 (starting palette, 32 px margin, 8/16/24 spacing, the corner layout of
+  pitch pages 2 and 6, the clear centre, "UI state is real"); MASTER 1B and section 10 (RACE, never LAP;
+  real speed in km/h); 09 (the HUD is updated "on relevant events, not by recreating nodes every frame");
+  `docs/plans/PHASE_01.md` sections 3 and 4.4; KI-008 (no licensed display font yet).
+- **Decision.**
+  1. **No project default theme in Phase 01.** `gui/theme/custom` is not set: the theme
+     `resources/ui/fourward_theme.tres` is assigned to the root of the HUD scene (`RaceHud._ready`) only, so
+     boot, benchmark, debug and capture labels keep the engine look and no other screen changes. Phase 09,
+     which builds the menus, decides the project default. project.godot is unchanged by this task.
+  2. **The theme holds the design tokens by name.** Colours of the theme type `FourwardPalette`: ink
+     `#111423`, panel `#1D2336`, white `#F5F7FF`, secondary `#B6C0D2`, pink `#F43B85`, cyan `#38BDF8`,
+     purple `#A855F7`, yellow `#FACC15`, red `#EF4444` (08 section 3). Constants of `FourwardLayout`:
+     margin 32, space_s/m/l 8/16/24 and the sizes of the HUD parts at 1080p (rank panel 368 px = 19.2 % of
+     1920, race panel 320, FLOW panel 480, speed panel 300, rows 44, smallest name size 18). Fonts of
+     `FourwardFonts`: `display`, a `FontVariation` without a base font (the engine font) with embolden 0.75
+     and a slant transform (bold italic), and `plain`. The type scale is a set of `Label` type variations
+     (HudCountdown 220, HudDisplayXL 96, HudRankOrdinal and HudDisplayL 76, HudDisplayM 44, HudDisplayS 30,
+     HudPlainM, HudRowName and HudRowNameLocal 26, HudPlainS 22). Panels are `StyleBoxFlat` plates of ink
+     or panel colour with a horizontal `skew` (0.16 for the plates, 0.25 to 0.5 for the small segments
+     and tracks), thin accent borders (6 px at most) and negative horizontal expand
+     margins, so that the slant stays inside the rect of the control (`UiTheme.overhang`). `UiTheme`
+     (scripts/ui) reads them by name; no HUD script or scene holds a colour literal (test). Athlete colours
+     are data (`HudRoster`; Phase 01 uses `resources/ui/hud_roster_placeholder.tres`, the variant colours of
+     the placeholder racer).
+  3. **Texts through translation keys, registered at run time.** `resources/ui/ui_text_en.tres`
+     (`UiTextCatalog`, keys and English texts) is turned into a `Translation` and added to the
+     `TranslationServer` once by `UiText.ensure_registered()`; texts are read with
+     `TranslationServer.translate`. No `internationalization/locale/translations` key is set in Phase 01;
+     the localisation work of Phase 09 moves the catalogue into the project's translation list. Labels of
+     the HUD do not translate again (`auto_translate_mode` disabled).
+  4. **View models between state and nodes.** `HudViewModel` (RefCounted) takes copies of `RaceState`
+     (rank, standings in `RaceState.ranking` order, race index, time from ticks, stage progress, forward
+     speed × 3.6, countdown from ticks) and the confirmed `finished` and `race_ended` events of
+     `RaceEventBus.event_confirmed` (finish time, end of race). It emits one signal per group only when a
+     value of the group changed; the components assign a text or value only then, through
+     `HudAssignmentLog`, which counts every assignment per key (the update test). `FlowViewModel` has no
+     source until Phase 02 and exposes no value (`has_value()` false); the FLOW panel shows its empty state.
+     The HUD reads and never writes state (R6).
+  5. **Nodes are made once.** Every component builds its children in `_init`; the rank panel holds one row
+     per slot and places the rows itself, so a rank swap moves rows (an ease of `HudConfig.swap_seconds`,
+     0.18 s, at most 0.25 s; at once with reduced motion) and never rebuilds them.
+  6. **Presentation tunables are data.** `resources/ui/hud_config.tres` (`HudConfig`): `go_seconds` 1.0
+     (how long GO stays after the start tick), `swap_seconds` 0.18, `speed_digits` 3 (the pitch shows
+     "087").
+  7. **The race screen owns one HUD.** `RaceScreen` puts the HUD scene on its canvas layer `Overlay`,
+     hands it a copy of the state of the last tick in every drawn frame (it is not interpolated) and the
+     bus of the race, and keeps the restart button inside the end panel at the bottom centre.
+     `RaceScreen.start_race` takes recorded scripts for rival slots (no AI) for capture fixtures.
+- **Alternatives.** Setting `gui/theme/custom` now: rejected for Phase 01, it would restyle the boot,
+  benchmark and debug texts that earlier tasks captured. Binding labels to state every frame: rejected by 09.
+  A translation file in the project settings: deferred to Phase 09 with the other languages. A
+  `VBoxContainer` that re-sorts rows: rejected, a re-sort moves rows without an animation and rebuilds the
+  layout.
+- **Consequences.** Measured: the default test run gains four suites (tests/ui three, tests/capture one).
+  The engine font stands in for the licensed display type (KI-008). The smallest HUD text at 1280x720 is
+  12.0 px (a 24-character name fitted to 18 px at 1080p) and 17.3 px otherwise (26 px at 1080p).
+- **Status.** Decided; implemented by task `01-hud-shell`. Phase 02 gives FLOW its source, Phase 06 the
+  module slot, Phase 07 portraits and athletes, Phase 09 the final HUD art and the project default theme.
+- **Links.** 08 sections 3, 5 and 7; 09; MASTER 1B and 10; TD-009, TD-010, TD-024; TR-14; KI-008;
+  `docs/ARCHITECTURE.md` section 5; `docs/VISUAL_REFERENCE_MAP.md` section 4; `tests/ui/test_ui_theme.gd`,
+  `tests/ui/test_hud_view_model.gd`, `tests/ui/test_race_hud.gd`, `tests/capture/test_hud_capture.gd`;
+  `development/autonomy/evidence/01-hud-shell/COMMANDS.md` and `CAPTURES.md`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

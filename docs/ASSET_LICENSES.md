@@ -164,6 +164,29 @@ The engine writes `assets/characters/placeholder_racer.glb.import` beside the as
 of section 5: no row). The scene `scenes/characters/placeholder_racer.tscn` and the four colour variants are
 text and code written for the project (section 2.4): the variants are one material parameter, not files.
 
+### 2.6 Generated evidence and the engine font of the HUD (task `01-hud-shell`)
+
+_Added by task `01-hud-shell` on 2026-12-24 (rules 2, 6 and 7 of section 5). Evidence:
+`development/autonomy/evidence/01-hud-shell/COMMANDS.md` (**HUD**) sections 3.3, 5.1 to 5.3, and `CAPTURES.md`._
+
+The task adds no asset file to the game. The theme `resources/ui/fourward_theme.tres`, the text catalogue
+`resources/ui/ui_text_en.tres`, the HUD configuration, the placeholder roster (names and athlete colours as data)
+and the HUD scene are text written for the project (section 2.4). It generated evidence files, and its HUD draws
+text with a font built into the engine, which rule 6 lists like any third-party asset.
+
+| Field | Captures and comparison sheets | Logs, records and probes | Engine font of the HUD |
+|---|---|---|---|
+| Path | `development/autonomy/evidence/01-hud-shell/captures/` (27 PNG files: nine shots at 1920x1080, 1280x720 and 2560x1080) and `.../comparisons/` (6 PNG files: three sheets at 1920x1080 and at 1280x720) | In the same folder: `hud_capture_1920x1080.log`, `hud_capture_1280x720.log`, `hud_capture_2560x1080.log`, `rendered_finish_runs.jsonl`, `rendered_finish_runs_console.log`, `compare_finish_logs_output.txt`, `COMMANDS.md`, `CAPTURES.md`, and the scripts `compare_finish_logs.gd` and `font_probe.gd` | No file in the repository: the FontVariations `display` and `plain` of `resources/ui/fourward_theme.tres` have no base font, so the engine draws them with its built-in default font, **Open Sans SemiBold** (entry 39 of section 3.2, "Open Sans font") |
+| What it is | In-engine captures of the HUD shell (C04 countdown states, C05 shell) and side-by-side comparison sheets | The record of the runs of the task and two evidence tools | The type of every HUD text in Phase 01, emboldened and slanted for the display style (TD-040) |
+| Origin | Written by the capture fixture `scripts/capture/hud_capture.gd`, run by the worker of task `01-hud-shell` with the editor binary 4.8.stable through `tools/dev/capture`. Each sheet holds a uniformly scaled copy of `17_live_race.png`, or of the live-race picture of `page-02.png` or `page-06.png` (section 2.2) | Written by the engine runs of HUD 3.3 and 5.1 to 5.3, and by the worker; `compare_finish_logs.gd` is a copy of the tool of task `01-follow-camera` with the paths of this task | Godot Engine 4.8.stable, which carries the font (sections 3.1 and 3.2) |
+| Source files | The fixture, the HUD and the race of the greybox course; for the sheets, the three reference images | None | None in the repository |
+| Licence | Project's own output (as section 2.3). The scaled reference copies inside the sheets keep the status of their originals in section 2.2: evidence, never a game asset (`docs/VISUAL_REFERENCE_MAP.md` section 4.4) | Project's own work | OFL-1.1 (section 3.2 entry 39); the engine carries the licence text (section 3.3), which was not copied into the repository |
+| Attribution | None needed | None needed | The credits and notices of Phase 10 (rule 9) if a shipped build still draws it |
+| Ships | No: evidence under `development/` (`.gdignore`) | No | Yes while the HUD uses it: every build that shows the HUD draws it from the engine |
+| Placeholder | Not an asset; labelled `IN-ENGINE \| TEMPORARY ASSETS` | Not an asset | **Yes, temporary**: replaced by the licensed display font (`docs/KNOWN_ISSUES.md` KI-008) or by the UI font chosen in Phase 09 |
+| Status | verified: every file opened and described by the worker (`CAPTURES.md`) | verified: the files are in the folder | verified: HUD 5.3 (`HUD_FONT_PROBE_OK fonts=2 resolve_to_fallback=true`, family `Open Sans SemiBold`); how it is drawn in an exported build is unverified |
+| Added | 2026-12-24, task `01-hud-shell`, the commit of that task | the same | the same |
+
 ## 3. The engine and what it bundles
 
 ### 3.1 Godot Engine

@@ -1,0 +1,253 @@
+{
+  "recorded_at": "2026-12-24T20:11:17Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-hud-shell",
+    "reviewed_task_id": "01-hud-shell",
+    "reviewed_sha": "d958c8f63835693b8f4d6834de5d72518c4ab101",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "One Theme resource holds the nine palette colours of 08 section 3 by name and the type scale; the HUD components read colours, fonts and panel styles from it (a test finds no colour literal in the HUD scripts and scenes outside the theme and the athlete colours that are passed as data).",
+        "status": "PASS",
+        "evidence": [
+          "resources/ui/fourward_theme.tres: FourwardPalette/colors ink, panel, white, secondary, pink, cyan, purple, yellow, red; I converted each value by hand and it matches the 08 hex (#111423 #1D2336 #F5F7FF #B6C0D2 #F43B85 #38BDF8 #A855F7 #FACC15 #EF4444)",
+          "Type scale: HudCountdown 220, HudDisplayXL 96, HudDisplayL/HudRankOrdinal 76, HudDisplayM 44, HudDisplayS 30, HudRowName 26, HudPlainM 26, HudPlainS 22; display FontVariation is bold (embolden 0.75) and italic (transform skew 0.2); plain is a second variation",
+          "Slanted StyleBoxFlat panels (skew 0.16) with thin accents: gold top edge on rank plate, cyan on FLOW and speed, pink on end panel",
+          "tests/ui/test_ui_theme.gd checks the palette by name against the 08 hex, the type scale, the panels, the catalogue and TranslationServer, and runs a regex scan of scripts/ui and scenes/ui that finds no Color(/Color8(/Color.X/hex literal: passed in my run",
+          "Athlete colours come as data from resources/ui/hud_roster_placeholder.tres (HudRoster)"
+        ],
+        "notes": "Components pick their theme types through UiTheme. HudRankRow copies the theme's local_row style and sets its fill to the athlete colour, which comes in as data. The progress bar draws with theme colours."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Layout test at 1920x1080, 1280x720 and ultrawide: corners anchored, scaled 32 px margin, rank panel 15-20 % of 16:9 width, no overlap and nothing in the centre region x 0.25-0.75, y 0.20-0.80 except the countdown before GO.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_race_hud.gd test_the_corner_layout_holds_at_1920x1080_1280x720_and_ultrawide: canvas sizes come from the project stretch rule (canvas_items, expand); it checks the four corner anchors at the margin, drawn slant inside the margin, no overlap and no centre intrusion, and rank share; passed in my run",
+          "Rendered logs hud_capture_1920x1080.log, hud_capture_1280x720.log, hud_capture_2560x1080.log: 27 shots, all check=ok, failed_checks=0",
+          "CAPTURES.md section 2: rank 32,32,368x313 (19.2 % of 1920), race 1568,32,320x146, flow 32,954,480x94, speed 1552,908,336x140, end 628,965,664x83; on the ultrawide canvas the right-hand panels sit at the 2560 edge",
+          "Seen in the captures: every panel sits in its corner at all three sizes, and the centre stays clear except the 3/GO countdown"
+        ],
+        "notes": "GO stays 1.0 s after the start tick (HudConfig.go_seconds). I accept this as part of the countdown: the task text says '3, 2, 1, GO ... cleared shortly after GO', and 08 s4 says it 'appears briefly then clears'. The value is unchanged from before the HUD. At 1280x720 the margin scales to 21.3 window px (32 canvas px)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "View-model tests (headless): rank texts 1ST-4TH with ' / <count>' for 1-4 racers; rows in RaceState.ranking order with local highlight; time mm:ss.mmm from ticks at 60 and 120 tps; 12 m/s -> 43, 18 m/s -> 65; progress equals stage progress of the course; countdown follows countdown ticks.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_hud_view_model.gd (8 tests): rank text for every place of 1-4 racers, ranking order, time at 60 and 120 tps (e.g. 2949 ticks at 120 = 00:24.575), kmh(12)=43, kmh(18)=65, course_progress against the greybox course checkpoints 190/370/550 and finish 720, countdown 3/2/1/GO/clear at both rates, FLOW model without a value",
+          "tests/ui/test_race_hud.gd test_the_rows_follow_the_ranking_for_one_to_four_racers_and_the_local_row_is_lit",
+          "scripts/ui/hud_format.gd: integer-tick time formula, roundi(speed*3.6), ceil-division countdown"
+        ],
+        "notes": "All passed in my full run."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Race index label reads RACE and no HUD text contains LAP; module slot not visible; FLOW panel shows its empty state and its view model exposes no value until a source is set (test).",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_race_hud.gd test_the_texts_never_say_lap_the_module_slot_is_hidden_and_flow_is_empty",
+          "tests/ui/test_ui_theme.gd checks that no catalogue text holds LAP; resources/ui/ui_text_en.tres HUD_RACE='RACE {index}'",
+          "tests/ui/test_hud_view_model.gd test_the_flow_model_exposes_no_value_until_a_source_is_set",
+          "Captures show RACE 1, a FLOW title with 10 unlit segments and no number, and no module slot"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC5",
+        "requirement": "Update test: over 600 simulated frames of a race the HUD node instance ids stay the same, and a text or value is assigned only on frames where its source changed (assignment counts recorded).",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_race_hud.gd test_over_600_frames_no_node_is_rebuilt_and_values_are_set_only_when_they_change: a real 4-racer RaceSimulation on recorded scripts, a tick pattern that includes idle frames, HudAssignmentLog counts per key compared against each source's change on every frame, instance ids and tree node count unchanged; passed in my run",
+          "Rendered ten-finish log: nodes_at_start = nodes_at_end = 187 in every race, node_growth=0"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC6",
+        "requirement": "Rank swap reorders rows on the tick the ranking changes, animation <= 250 ms; 24-character name and four names do not clip or overflow at any of the three sizes.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_race_hud.gd test_a_rank_swap_reorders_the_rows_on_its_tick_and_slides_them_in_at_most_250_ms (swap_seconds 0.18; reduced motion snaps)",
+          "_check_names in the layout test checks MAXIMILIANA-ALEXANDRA XV (24 chars) and every row fits at all three canvas sizes",
+          "Captures c05 long-name at 1920x1080, 1280x720 and 2560x1080: the long name is whole inside its cyan row, shrunk to 18 canvas px",
+          "Captures before-swap (tick 393, 4TH/4) and after-swap (tick 424, 3RD/4, BLAZE dropped to row 4)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC7",
+        "requirement": "Captures at 1920x1080 and 1280x720 from fixtures with real state: 1/2/4 racers, before/after swap, long name, countdown 3 and GO, hit/recovery, finish, ultrawide check with reached root size; each labelled in-engine with temporary assets.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-hud-shell/captures/: 9 states x (1920x1080, 1280x720) + 9 uw_ 2560x1080; I opened all 27",
+          "Each capture carries the drawn label 'IN-ENGINE | TEMPORARY ASSETS: placeholder racer and athletes, greybox course, engine font | not production art' plus the id, commit, size, seed, tick and scripts",
+          "CAPTURES.md section 2: requested 2560x1080, reached root 2560x1080, canvas 2560x1080",
+          "Fixture scripts/capture/hud_capture.gd + scenes/capture/hud_capture.tscn drive real RaceSimulation races on recorded scripts; tests/capture/test_hud_capture.gd passes"
+        ],
+        "notes": "Values seen match the log: 1ST/1, 2ND/2, 4TH/4 -> 3RD/4, 00:10.000, 043/027/000 KM/H, FINISH 01:00.242."
+      },
+      {
+        "id": "AC8",
+        "requirement": "Comparison sheets of the four-racer race beside 17_live_race.png and the HUD parts of pages 2 and 6 at equal aspect with VISUAL_REFERENCE_MAP 4.5 labels; CAPTURES.md records each capture by 4.6, smallest text size at 1280x720, and every difference with its owning phase.",
+        "status": "PASS",
+        "evidence": [
+          "comparisons/cmp_c05_17-live-race, cmp_c05_page-02 and cmp_c05_page-06 at 1920x1080 and 1280x720: I opened all six; panels are 960x540 at 16:9 with labels 'REFERENCE (concept art, not in-engine): <file>' and 'IN-ENGINE: 01-hud-shell c05 f140348-dirty <w>x<h> seed 20261209'",
+          "CAPTURES.md sections 1-5: the 4.6 fields, one row per capture with what was seen, smallest text 12.0 px (long name) else 17.3 px at 1280x720, and 12 differences each with an owner (P07 portraits/athletes, KI-008/P09 font, P09 panel art, P02 FLOW, P06 module, P08 scenery, camera P01/02)"
+        ],
+        "notes": "Page 2 and 6 crops are the live-race picture including its HUD. Using that as the 'HUD parts' is acceptable."
+      },
+      {
+        "id": "AC9",
+        "requirement": "If gui/theme/custom or any key is added to project.godot: added lines only, TD entry, tests/project assertion; otherwise project.godot unchanged.",
+        "status": "PASS",
+        "evidence": [
+          "git status --short -- project.godot tests/project: no output",
+          "docs/TECHNICAL_PLAN.md TD-040 records that gui/theme/custom is not set (theme on the HUD root; texts registered at run time)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC10",
+        "requirement": "Rendered scripted race still gives ten clean finishes with unchanged hashes while the HUD is visible; log stored in this task's evidence folder.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl: 10 lines with clean true",
+          "compare_finish_logs_output.txt: COMPARE_RESULT lines=10 equal_lines=10 problems=0; each line has unequal_keys=0 against the headless log of 01-race-simulation and unequal_to_earlier=0 against the rendered log of 01-placeholder-racer-rig; dropped_ticks=0",
+          "COMMANDS.md 5.1: RACE_RUNS_SUMMARY races=10 clean=10 node_growth=0"
+        ],
+        "notes": "I did not re-run the rendered 11-minute run; the stored log was produced from this snapshot."
+      },
+      {
+        "id": "AC11",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR/Parse Error, default run < 60 s, outputs in COMMANDS.md; ARCHITECTURE section 5, task log row and ASSET_LICENSES updated.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run: tools/dev/import exit 0, no error lines",
+          "Reviewer run: tools/dev/run_tests exit 0, TESTS_SUMMARY suites=78 tests=661 failed=0, run_msec=56200 (< 60000), engine_warnings=0, only the three pre-existing probe ERROR blocks",
+          "COMMANDS.md 5.4 and 5.5 hold the builder's outputs; run_tests_final.log has the full run",
+          "docs/ARCHITECTURE.md section 5 state line names 01-hud-shell; docs/DEVELOPMENT_STATUS.md has the paragraph (line 246) and log row (line 263); docs/ASSET_LICENSES.md section 2.6; docs/VISUAL_REFERENCE_MAP.md has only the 4.1 note (1 line)"
+        ],
+        "notes": "Headroom in the 60 s budget is about 3.8 s in my run."
+      },
+      {
+        "id": "VIS-HUD-13s3",
+        "requirement": "13 section 3 UI and HUD row, judged for the Phase 01 shell: hierarchy, angular panels, display type, athlete/accent colours, relative scale and anchors, spacing and contrast, real binding, focus state, responsive aspect, unobscured path, no default widgets.",
+        "status": "PASS",
+        "evidence": [
+          "Side-by-side sheets against 17_live_race.png, page-02 and page-06: same corner composition and hierarchy (big ordinal and speed, compact rows, small labels), slanted dark plates with thin accents, local row filled in its athlete colour, centre corridor clear",
+          "RESTART button themed (dark slanted plate, pink focus outline) in the finish captures; no default grey widget",
+          "Ink text on the coloured local rows has an estimated contrast of 4.7:1 (purple) to 4.9:1 (red) and higher on cyan and yellow"
+        ],
+        "notes": "Placeholders are labelled and accepted only for this Phase 01 shell; they are not final visual acceptance (13 s3). Open differences are owned by later phases: portraits and emblems P07, licensed display type KI-008/P09, final panel art P09, FLOW states P02, module icon P06, scenery P08."
+      },
+      {
+        "id": "VIS-PERF-13s3",
+        "requirement": "13 section 3 performance row: measured data for performance claims.",
+        "status": "N/A",
+        "evidence": [
+          "CAPTURES.md closing note; COMMANDS.md 5.1-5.2 (node count stable at 187, dropped_ticks=0)"
+        ],
+        "notes": "N/A for this task. It changes no rendering or effects and makes no frame-time claim. The exported benchmarks and the frame-time report paired with the final C05 comparison belong to tasks 01-stress-corridor and 01-performance-baseline and to Phase 09. No budget was changed."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_countdown-3_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_go_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_one-racer_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_two-racers_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-before-swap_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_long-name_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_recovery-major_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_finish_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_countdown-3_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c04_race-hud_go_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_one-racer_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_two-racers_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-before-swap_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_long-name_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_recovery-major_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_finish_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c04_race-hud-countdown-3_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c04_race-hud-go_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-one-racer_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-two-racers_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-four-racers-before-swap_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-four-racers-after-swap_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-long-name_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-recovery-major_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-finish_2560x1080.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-02_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_17-live-race_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-02_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1280x720.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "On dev/fourward-autonomy; 14 modified tracked files plus the untracked files of the task"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "f1403486ad08d6407c2aa8860ef8715521a3b6be"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "14 files changed, 722 insertions(+), 155 deletions(-)"
+      },
+      {
+        "command": "git diff HEAD -- scripts/app/race_screen.gd",
+        "outcome": "Old overlay labels and button with colour overrides removed; RaceHud instanced on the Overlay CanvasLayer; start_race takes rival recordings; HUD fed by show_state/advance in refresh_view"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; scan and editor layout [ DONE ]; no ERROR:, SCRIPT ERROR: or Parse Error: line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=78 tests=661 failed=0; TESTS_DURATION run_msec=56200; engine_warnings=0; only the 3 pre-existing probe ERROR blocks"
+      },
+      {
+        "command": "git status --short -- project.godot tests/project",
+        "outcome": "No output (unchanged)"
+      },
+      {
+        "command": "git diff HEAD -- docs/VISUAL_REFERENCE_MAP.md docs/ARCHITECTURE.md docs/DEVELOPMENT_STATUS.md",
+        "outcome": "ARCHITECTURE s5 state line updated for 01-hud-shell (output was large and saved by the tool)"
+      },
+      {
+        "command": "git diff HEAD --stat -- docs/VISUAL_REFERENCE_MAP.md",
+        "outcome": "1 file changed, 1 insertion(+), 1 deletion(-) (4.1 ultrawide note only)"
+      },
+      {
+        "command": "Grep '\"clean\": ?true' rendered_finish_runs.jsonl (count)",
+        "outcome": "10"
+      },
+      {
+        "command": "Grep 'check=' / 'check=[^o]|failed_checks=[1-9]' in hud_capture_*.log",
+        "outcome": "27 check entries (9 per size); no non-ok check and no failed checks"
+      },
+      {
+        "command": "Grep docs for TD-040, ASSET_LICENSES 2.6, DEVELOPMENT_STATUS 01-hud-shell",
+        "outcome": "TECHNICAL_PLAN.md:2073 TD-040; ASSET_LICENSES.md:167 section 2.6; DEVELOPMENT_STATUS.md:246 paragraph and :263 row"
+      }
+    ],
+    "reason": "All eleven acceptance criteria pass with current evidence; there are no issues.\n\nI reproduced the import (exit 0, no error lines) and the full default test run on this snapshot: exit 0, 78 suites, 661 tests, 0 failed, 56.2 s, which is under the 60 s budget.\n\nI opened all 27 in-engine captures, all 6 comparison sheets and the approved references 17_live_race.png, page-02 and page-06. The HUD keeps the approved corner composition and hierarchy of 08 section 5:\n- top left: rank plate and ordered rows, with the local row filled in its athlete colour;\n- top right: RACE n, a mm:ss.mmm time from ticks and a slim point-to-point progress bar from the real course;\n- bottom left: the empty angled FLOW panel with no invented value;\n- bottom right: real km/h (m/s x 3.6), with the module slot hidden;\n- centre: a brief 3/GO countdown, and otherwise clear.\n\nThe theme holds the exact 08 palette by name, the type scale and the slanted panels. The tests cover layout at three sizes, the view models, the rank swap within 250 ms, the 24-character name and the 600-frame assignment test.\n\nThe rendered ten-finish run is 10/10 clean, with hashes equal to the headless log and to the rendered log from before the HUD. project.godot is unchanged.\n\nTwo observations are outside this task's scope and already listed in CAPTURES.md:\n- the placeholder rig is in its rest pose in the after-swap frame;\n- the racer is hidden inside the crash obstacle in the recovery-major frame.\n\nThe Phase 01 placeholders are labelled and valid for this shell only. They are not final visual acceptance.",
+    "next_action": "Accept 01-hud-shell at snapshot d958c8f63835693b8f4d6834de5d72518c4ab101 and schedule the next eligible Phase 01 task. Optionally track the rig rest pose seen mid-air (after-swap capture) under the athlete or animation owner; it is not a defect of this task."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -245,7 +245,8 @@ func _check_lane_sheet(frames: Array, config: FollowCameraConfig) -> void:
 ## one would play every race again).
 func _check_rules(screen: RaceScreen) -> void:
 	var params: MovementParams = screen.get_simulation().get_params()
-	var go_ticks: int = screen.get_simulation_config().seconds_to_ticks(RaceScreen.GO_SECONDS)
+	var go_ticks: int = screen.get_simulation_config().seconds_to_ticks(
+			screen.get_hud().get_config().go_seconds)
 	var motion: MotionState = MotionState.new()
 	motion.reset_to_lane(2, 0.0)
 	motion.forward_speed = params.base_speed

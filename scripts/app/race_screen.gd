@@ -14,8 +14,12 @@ extends Node3D
 ##
 ## A race is restarted without a new process: `start_race` takes a new `RaceSimulation` and
 ## reuses every node, so the node count does not grow from race to race.
-## Temporary: the placeholder racer is replaced by the four athletes of Phase 07; the countdown
-## text and the restart button are replaced by task `01-hud-shell`.
+##
+## The HUD of the race (`RaceHud`, scenes/ui/race_hud.tscn; task `01-hud-shell`) lies on the
+## canvas layer "Overlay". It gets a copy of the state of the last tick and the confirmed events
+## of the race, and it holds the restart button of the end of the race.
+## Temporary: the placeholder racer is replaced by the four athletes of Phase 07; rivals are
+## driven by recorded scripts only (capture fixtures) and are not drawn in the world.
 
 ## Emitted when a race has started, and in the first `refresh_view` after its last tick.
 signal race_started(race_number: int)
@@ -28,12 +32,6 @@ const LOCAL_SLOT: int = 0
 const LOCAL_RACE_SEED: int = 20261224
 ## The driver processes before the screen and its other children.
 const DRIVER_PRIORITY: int = -10
-## How long "GO" stays after the countdown, in seconds of race time.
-const GO_SECONDS: float = 1.0
-const TEXT_GO: String = "GO"
-const TEXT_FINISH: String = "FINISH"
-const TEXT_TIME_LIMIT: String = "TIME LIMIT"
-const TEXT_RESTART: String = "RESTART"
 
 ## The typed context of the shell. Set before the screen enters the tree.
 var context: AppContext = null
@@ -46,13 +44,12 @@ var _racer: RacerVisual = null
 var _camera: FollowCamera = null
 var _sampler: RaceInputSampler = null
 var _driver: SimulationDriver = null
-var _countdown: Label = null
-var _result: Label = null
-var _restart: Button = null
+var _hud: RaceHud = null
 var _simulation: RaceSimulation = null
 var _setup: RaceSetup = null
 var _bus: RaceEventBus = RaceEventBus.new()
 var _player: InputScriptPlayer = null
+var _rival_players: Array[InputScriptPlayer] = []
 var _slot: int = LOCAL_SLOT
 var _race_number: int = 0
 var _race_over: bool = true
@@ -112,19 +109,33 @@ func start_local_race() -> Error:
 
 ## Starts a race from a set-up. With `recording` the racer of that script is shown and driven
 ## by the script, tick by tick; without it the first racer of the set-up is driven by the
-## input sampler. Returns the error of `RaceSimulation.setup`; the race before then stays.
-func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Error:
+## input sampler. Each script of `rivals` drives the racer of its slot (no AI: capture
+## fixtures race against recorded scripts). Returns the error of `RaceSimulation.setup`, or
+## `ERR_INVALID_PARAMETER` for a rival whose slot is not in the set-up or is the shown one;
+## the race before then stays.
+func start_race(race_setup: RaceSetup, recording: RaceInputScript = null,
+		rivals: Array[RaceInputScript] = []) -> Error:
 	var simulation: RaceSimulation = RaceSimulation.new()
 	var error: Error = simulation.setup(race_setup)
 	if error != OK:
 		return error
+	var shown_slot: int = recording.slot if recording != null else race_setup.racer_slots[0]
+	var rival_slots: PackedInt32Array = PackedInt32Array()
+	for rival: RaceInputScript in rivals:
+		if (rival == null or not race_setup.racer_slots.has(rival.slot)
+				or rival.slot == shown_slot or rival_slots.has(rival.slot)):
+			return ERR_INVALID_PARAMETER
+		rival_slots.append(rival.slot)
 	_simulation = simulation
 	_setup = race_setup
 	_player = null
-	_slot = race_setup.racer_slots[0]
+	_slot = shown_slot
 	if recording != null:
 		_player = InputScriptPlayer.new(recording, race_setup.config, simulation.get_start_tick())
-		_slot = recording.slot
+	_rival_players.clear()
+	for rival: RaceInputScript in rivals:
+		_rival_players.append(InputScriptPlayer.new(rival, race_setup.config,
+				simulation.get_start_tick()))
 	# One bus serves the races whose event ids go on; a set-up that starts again gets a new one.
 	if race_setup.first_event_id <= _bus.last_event_id():
 		_bus = RaceEventBus.new()
@@ -136,7 +147,7 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Err
 	_camera.reset()
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
-	_restart.visible = false
+	_hud.begin_race(_bus, _slot, race_setup.race_id)
 	context.input_contexts.set_context(InputContextState.Context.RACE)
 	refresh_view()
 	race_started.emit(_race_number)
@@ -144,7 +155,8 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Err
 
 
 ## Draws the frame: the racer between the states of the last two ticks, the camera behind it,
-## the moving proxies at the same moment, and the texts. `_process` calls it once per frame,
+## the moving proxies at the same moment, and the HUD of the last tick (it shows confirmed
+## state only and is not drawn between ticks). `_process` calls it once per frame,
 ## after the driver; an owner that advances the driver itself calls it after `advance`, with
 ## the interval that it advanced by. `frame_seconds` is the time since the frame before: the
 ## smoothing of the camera runs on it. Without it the camera keeps its place behind the racer
@@ -164,36 +176,12 @@ func refresh_view(frame_seconds: float = 0.0) -> void:
 				frame_seconds)
 	_visuals.set_race_tick(previous.tick - previous.start_tick,
 			current.tick - current.start_tick, fraction)
-	_show_text(_countdown, countdown_text(current, context.simulation_config))
-	_show_text(_result, result_text(current, _slot, context.simulation_config))
+	_hud.set_reduced_motion(context.reduced_motion)
+	_hud.show_state(current)
+	_hud.advance(frame_seconds)
 	if _end_pending:
 		_end_pending = false
 		_finish_race()
-
-
-## The text of the countdown for a state: the seconds that are left as a whole number, "GO"
-## for the first second of the race, nothing after it, and "FINISH" once the race has ended.
-static func countdown_text(state: RaceState, simulation: SimulationConfig) -> String:
-	if state.phase == RaceState.Phase.ENDED:
-		return TEXT_FINISH
-	var left: int = state.start_tick - state.tick
-	if left > 0:
-		return str(ceili(float(left) / float(simulation.ticks_per_second)))
-	if -left < simulation.seconds_to_ticks(GO_SECONDS):
-		return TEXT_GO
-	return ""
-
-
-## The text under "FINISH": the race time of the racer, or that the time limit ended the race.
-static func result_text(state: RaceState, slot: int, simulation: SimulationConfig) -> String:
-	if state.phase != RaceState.Phase.ENDED:
-		return ""
-	var racer: RacerState = state.racer_of_slot(slot)
-	if racer == null or not racer.finished:
-		return TEXT_TIME_LIMIT
-	var seconds: float = ((float(racer.finish_tick - state.start_tick) + racer.finish_fraction)
-			* simulation.tick_seconds())
-	return "%.2f s" % seconds
 
 
 func get_driver() -> SimulationDriver:
@@ -258,16 +246,28 @@ func is_race_over() -> bool:
 	return _race_over
 
 
+## The HUD of the race.
+func get_hud() -> RaceHud:
+	return _hud
+
+
+## The centred countdown text of the HUD: 3, 2, 1, GO, or empty.
 func get_countdown_text() -> String:
-	return _countdown.text
+	return _hud.get_countdown().text
 
 
+## The end of the race as the HUD shows it, "FINISH 01:03.250" or "TIME LIMIT"; empty while
+## the race runs.
 func get_result_text() -> String:
-	return _result.text
+	var end: HudEndPanel = _hud.get_end_panel()
+	if not end.visible:
+		return ""
+	return end.get_title_text() if end.get_time_text() == "" else "%s %s" % [
+			end.get_title_text(), end.get_time_text()]
 
 
 func get_restart_button() -> Button:
-	return _restart
+	return _hud.get_restart_button()
 
 
 func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
@@ -275,6 +275,8 @@ func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
 		_player.write_frame(tick, inputs)
 	else:
 		_sampler.write_frame(tick, _slot, inputs)
+	for rival: InputScriptPlayer in _rival_players:
+		rival.write_frame(tick, inputs)
 
 
 func _on_tick_completed(_tick: int) -> void:
@@ -286,18 +288,12 @@ func _on_tick_completed(_tick: int) -> void:
 func _finish_race() -> void:
 	context.input_contexts.set_context(InputContextState.Context.MENU)
 	if offer_restart:
-		_restart.visible = true
-		_restart.grab_focus()
+		_hud.show_restart(true)
 	race_ended.emit(_race_number)
 
 
 func _on_restart_pressed() -> void:
 	start_local_race()
-
-
-func _show_text(label: Label, text: String) -> void:
-	if label.text != text:
-		label.text = text
 
 
 func _add_light_and_sky() -> void:
@@ -319,47 +315,14 @@ func _add_light_and_sky() -> void:
 	add_child(world)
 
 
+## The HUD on the canvas layer "Overlay", with the placeholder athletes of Phase 01.
 func _add_overlay() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.name = "Overlay"
 	add_child(layer)
-	var frame: Control = Control.new()
-	frame.name = "Frame"
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(frame)
-	_countdown = _make_label("Countdown", 0.1, 150)
-	frame.add_child(_countdown)
-	_result = _make_label("Result", 0.28, 64)
-	frame.add_child(_result)
-	_restart = Button.new()
-	_restart.name = "Restart"
-	_restart.text = TEXT_RESTART
-	_restart.anchor_left = 0.5
-	_restart.anchor_right = 0.5
-	_restart.anchor_top = 0.4
-	_restart.anchor_bottom = 0.4
-	_restart.offset_left = -220.0
-	_restart.offset_right = 220.0
-	_restart.offset_bottom = 96.0
-	_restart.add_theme_font_size_override(&"font_size", 44)
-	_restart.visible = false
-	_restart.pressed.connect(_on_restart_pressed)
-	frame.add_child(_restart)
-
-
-## A line of text across the screen whose top lies at a share of the screen height.
-func _make_label(label_name: String, top_share: float, font_size: int) -> Label:
-	var label: Label = Label.new()
-	label.name = label_name
-	label.anchor_left = 0.0
-	label.anchor_right = 1.0
-	label.anchor_top = top_share
-	label.anchor_bottom = top_share
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override(&"font_size", font_size)
-	label.add_theme_color_override(&"font_color", Color(1.0, 1.0, 1.0))
-	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.06, 0.08))
-	label.add_theme_constant_override(&"outline_size", 14)
-	return label
+	_hud = (load(RaceHud.SCENE_PATH) as PackedScene).instantiate() as RaceHud
+	_hud.name = "Hud"
+	layer.add_child(_hud)
+	_hud.configure(context.course, context.simulation_config, HudConfig.load_default(),
+			load(HudRoster.PLACEHOLDER_PATH) as HudRoster)
+	_hud.restart_pressed.connect(_on_restart_pressed)

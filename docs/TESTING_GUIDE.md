@@ -39,6 +39,12 @@ on the placeholder racer: its generator, its import, its suites and its capture 
 assumption A-050). The outputs of that task are in
 `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md`, called **RIG** in section 12._
 
+_Updated by task `01-hud-shell` on 2026-12-24 (Phase 01): the last note under the table of section 1 (the
+count and the time of the default run), the rows `tests/app` and `tests/capture` and the new row `tests/ui`
+of section 10.4, and the new section 13 on the HUD shell: its suites and its capture fixture (decision
+TD-040). The outputs of that task are in `development/autonomy/evidence/01-hud-shell/COMMANDS.md`, called
+**HUD** in section 13._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -106,6 +112,15 @@ task `01-follow-camera`, so the task started from 70 suites and 617 tests and ad
 recorded before the task (52.6 s, which still held the chase camera suite); the run of 70 suites alone and
 the split of the second between the new suites were not measured. **About six seconds are left of the 60**:
 the next task that adds suites saves time by section 9.6 first.
+
+Still later on 2026-12-24, after task `01-hud-shell`, the default run prints `TESTS_SUMMARY suites=78
+tests=661 failed=0` and takes about 55 seconds (`TESTS_DURATION run_msec=55114`, run alone; HUD section
+5.5, file `run_tests_final.log`). The task added 4 suites and 22 tests: 5 in `tests/ui/test_ui_theme.gd`, 8
+in `test_hud_view_model.gd`, 6 in `test_race_hud.gd` and 3 in `tests/capture/test_hud_capture.gd`; in
+`tests/app/test_race_screen.gd` the test of the countdown text was replaced by a test of the HUD on the
+screen (11 tests as before). The run is about 1.5 seconds longer than the last one recorded before the task
+(53.6 s). **About five seconds are left of the 60**: the next task that adds suites saves time by section 9.6
+first.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -770,13 +785,14 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
-| `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text; a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
+| `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text (since task `01-hud-shell` the HUD of the screen instead: it is shown from the first tick of its race with the rank, race label, time and speed of that race, and after the race the end panel shows FINISH with the finish time, at which the time of the HUD stops; the texts themselves are tested in `tests/ui`, section 13.2); a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
 | `tests/input` | 2, 20 | `RaceInputSampler` with injected events (L1): a press shorter than one tick reaches exactly one `InputFrame`; two presses of one action inside one frame reach two consecutive ticks; a held key and a key echo double nothing; axis noise inside the dead zone presses nothing, and noise around it never repeats a lane press; dead zone and repeat are settings; every default binding of TD-035 sets the bit of its action and no other; standings and options leave as signals (`test_race_input_sampler.gd`). The two input contexts: in the menu Space presses the focused control and starts no jump, in the race it is a jump and presses no control (`test_input_contexts.gd`) | `input_kit.gd`: builds key, button and axis events, injects them, taps a key, and releases every binding of a list of actions |
 | `tests/camera` | 3, 26 since task `01-follow-camera` (before it 1, 4: the suite of the temporary chase camera, which that task handed to the supervisor for deletion with the camera; while the file exists the folder has 4 suites and 30 tests) | The follow camera of MASTER 6 and the stable-view criteria V1 to V7 of `docs/plans/PHASE_01.md` section 4.3: section 11.2 | `camera_kit.gd`; the tool `stable_view_report.gd` (section 11.2) |
 | `tests/racers` | 4, 23 since task `01-placeholder-racer-rig` (1, 5 before it) | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place (`test_racer_stand_in.gd`). Since task `01-placeholder-racer-rig`: the imported placeholder racer, the clip selector and the racer visual (section 12.2) | none |
 | `tests/environment` | 1, 8 (7 before task `01-follow-camera`) | **Proxy against mesh**: for each of the 70 proxies of the greybox course, at 60 and at 120 ticks per second, the bounds of the visual mesh equal the box of the proxy within `TOLERANCE_M` (0.002 m; the meshes hold 32-bit numbers), the blocker on a schedule at several ticks of its schedule and between two ticks; each kind of hazard has its own shape and colour; the ground, lane lines, edges, checkpoint gates and finish gate are built from the course data and lie where the course has them; a second build replaces the first. Since task `01-follow-camera`: the posts and beams of the gates have colliders for the camera on physics layer 2 (one static body, a box per post and beam, each equal to its mesh) and the hazards have none | none |
 | `tests/debug` | 1, 5 | The debug module, loaded by the real shell with the check injected: a hidden collision display for the course of the context; every line box is the box of its proxy; the moving box and the racer volume follow the race; F3 shows and hides it; **the race has the same state hashes with the display and without it** | none; the suite names no class of `scripts/debug` (rule R9) |
-| `tests/capture` | 3, 6 since task `01-placeholder-racer-rig` (2, 4 before it; 1, 2 before task `01-follow-camera`) | The capture fixture of the greybox race, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 (`test_race_capture.gd`). The capture fixture of the follow camera in the same way (`test_camera_capture.gd`, section 11.3), and that of the placeholder racer (`test_racer_capture.gd`, section 12.3) | none |
+| `tests/capture` | 4, 9 since task `01-hud-shell` (3, 6 before it; 2, 4 before task `01-placeholder-racer-rig`; 1, 2 before task `01-follow-camera`) | The capture fixture of the greybox race, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 (`test_race_capture.gd`). The capture fixture of the follow camera in the same way (`test_camera_capture.gd`, section 11.3), that of the placeholder racer (`test_racer_capture.gd`, section 12.3) and that of the HUD (`test_hud_capture.gd`, section 13.3) | none |
+| `tests/ui` | 3, 19 since task `01-hud-shell` (new) | The theme, the text catalogue, the view models and the HUD scene: section 13.2 | none |
 | `tests/boot` | 2, 16 | Section 7. `test_boot_scene.gd` has 15 tests; `test_user_args.gd` is the stub of the old path with one test, handed to the supervisor for deletion (1 suite and 15 tests after it) | none |
 
 ### 10.5 Rules for a presentation suite
@@ -1035,3 +1051,96 @@ the follow camera; there the clip is the one that the selector chooses from the 
 - The four variants in one race: the race of Phase 01 has one racer; the variants exist in `r13` and in
   `tests/racers/test_racer_visual.gd`.
 - The racer in an exported build.
+
+## 13. The HUD shell: theme, view models, layout and captures (from task `01-hud-shell`)
+
+_Added by task `01-hud-shell` on 2026-12-24. Decision: `docs/TECHNICAL_PLAN.md` TD-040. The outputs are in
+`development/autonomy/evidence/01-hud-shell/COMMANDS.md`, called **HUD** here, and the record of the captures
+in `CAPTURES.md` of the same folder. The HUD is the shell of capture C05 (08 sections 5 and 7): the engine
+font stands in for the licensed type (KI-008), there are no portraits (Phase 07), FLOW shows its empty state
+(Phase 02) and the module slot is hidden (Phase 06). It is not final HUD art (Phase 09)._
+
+### 13.1 Commands
+
+| Purpose | Command | Result |
+|---|---|---|
+| The suites of the HUD | `tools/dev/run_tests -- --filter=tests/ui` | 3 suites, 19 tests, about 3.5 seconds of which about 2.7 s are the fixed cost of a filtered run (HUD 2.3, 3.3) |
+| The capture fixture, headless | `tools/dev/run_tests -- --filter=tests/capture/test_hud_capture` | 1 suite, 3 tests, about 3.6 seconds (HUD 3.2) |
+| Captures of the HUD (section 13.3) | `tools/dev/capture res://scenes/capture/hud_capture.tscn --resolution <1920x1080\|1280x720\|2560x1080> -- --out-dir=res://development/autonomy/evidence/<task-id>/captures --cmp-dir=res://development/autonomy/evidence/<task-id>/comparisons --commit=<short commit> --log=res://development/autonomy/evidence/<task-id>/hud_capture_<width>x<height>.log` | Nine `HUD_CAPTURE_SHOT` lines, at a 16:9 size three `HUD_CAPTURE_COMPARISON` lines (none at an ultrawide size), and `HUD_CAPTURE_RESULT shots=9 comparisons=3 saved=12 of=12 failed_checks=0 size=<w>x<h> canvas=<w>x<h> ...`; exit code 0 only if every check held and every file was saved (HUD 3.3) |
+| The ten rendered finishes with the HUD visible | The command of section 10.1, then a copy of the comparison tool in the evidence folder of the task | Section 10.2. The HUD only reads the state, so finish tick, fraction and hashes must be those of the headless log (HUD 3.4) |
+
+### 13.2 The suites
+
+| Suite, tests | What it proves |
+|---|---|
+| `tests/ui/test_ui_theme.gd`, 5 | The one Theme `resources/ui/fourward_theme.tres`: the nine colours of 08 section 3 by name (ink, panel, white, secondary, pink, cyan, purple, yellow, red) with their hex values, the 32 px margin and the spacing 8 / 16 / 24 at 1080p; the type scale (a bold italic display font and a plain font from the engine font, the sizes of each Label variation); the slanted dark panels with thin accent edges, each slant kept inside its rect; the texts come from the catalogue `resources/ui/ui_text_en.tres` through the TranslationServer; **no script of `scripts/ui` and no scene of `scenes/ui` holds a colour literal** (a pattern scan; athlete colours come as data from the roster) |
+| `tests/ui/test_hud_view_model.gd`, 8 | `HudFormat` and the view models on hand-made `RaceState` copies: the rank text 1ST, 2ND, 3RD, 4TH with ` / <count>` for one to four racers; each group signals only when one of its values changed; the time `mm:ss.mmm` from ticks at 60 and at 120 ticks per second; 12 m/s gives 43 and 18 m/s gives 65; the progress is the stage progress of the real course; the countdown 3, 2, 1, GO follows the countdown ticks and clears after GO; the race label reads RACE and the end comes from confirmed events; the FLOW model exposes no value until a source is set |
+| `tests/ui/test_race_hud.gd`, 6 | The HUD scene on its own at the canvas sizes of 1920x1080, 1280x720 and 2560x1080 by the stretch rule: rank top left, race and time top right, FLOW bottom left, speed bottom right, each 32 px from its edges; the rank panel 15 to 20 % of a 16:9 width; no overlap and nothing in the centre region x 0.25 to 0.75, y 0.20 to 0.80 except the countdown; a 24-character name and four names fit. Rows in the order of `RaceState.ranking` with the local row lit, for one to four racers. A rank swap reorders the rows on its tick and slides them in at most 250 ms (at once with reduced motion). No text says LAP, the module slot is hidden, FLOW is empty. The components take colours, fonts and panels from the theme. **Over 600 frames of a real four-racer race the instance ids of every HUD node stay the same, and a text or value is assigned only in a frame in which its source changed** (assignment counts) |
+| `tests/capture/test_hud_capture.gd`, 3 | The capture fixture of section 13.3, embedded and headless with two shots (`--shots=`): each shot is reached at its tick and its checks hold; the live-race picture is found on pitch page 2; wrong arguments end the fixture with exit code 1 |
+| `tests/app/test_race_screen.gd` (`test_the_screen_shows_the_hud_of_its_race_from_its_first_tick`) | The race screen shows the HUD from the first tick of its race, bound to the state of the driver |
+
+Rules, beyond section 10.5:
+
+1. **The HUD is tested on its own scene** with hand-made states, or with a `RaceSimulation` stepped by the
+   recorded scripts, wherever it can be. Of the HUD tests, only the one of `tests/app/test_race_screen.gd`
+   and the capture suite build the full shell (which loads the racer `.glb`), to keep the default run under
+   60 s.
+2. **No colour literal in the HUD.** A colour comes from the theme by name or, for an athlete, from the
+   roster resource as data. The scan of `test_ui_theme.gd` reads every `.gd` and `.tscn` file of
+   `scripts/ui` and `scenes/ui` and fails on a colour constructor (`Color(`, `Color8(`), a named colour
+   (`Color.RED`), a conversion (`Color.html`, `Color.hex`, `Color.from_...`) or a quoted hex colour text;
+   it proves on five samples that it finds each form.
+3. **A value is set only when its source changed.** Every component counts its assignments; a new
+   component counts too, and the 600-frame test covers it.
+
+### 13.3 Captures of the HUD
+
+The capture fixture `scenes/capture/hud_capture.tscn` (`scripts/capture/hud_capture.gd`; TD-014, TD-040)
+starts the real shell, runs five races on the greybox course with the recorded scripts of their slots (no
+AI) and stops each at the tick that a rule finds in a first pass of the same race: countdown value, race
+time, first change of the local place, middle of the local major recovery, end of the race. The races
+(`PASSES`): one racer; two racers; four racers with ECHO as the local racer (as
+`docs/VISUAL_REFERENCE_MAP.md` section 4.2 asks for the comparison); the same with a 24-character name; four
+racers with a major recovery of the local racer.
+
+| Argument | Effect |
+|---|---|
+| `--out-dir=res://<folder>` | Required. Folder of the captures, inside the project, without `..`; created if missing |
+| `--cmp-dir=res://<folder>` | Required. Folder of the comparison sheets, the same rules |
+| `--commit=<text>` | The commit drawn in the labels (default `unknown`) |
+| `--log=res://<file>` | A text file that receives every line of the run |
+| `--shots=<state>,<state>` | Only these shots (the test uses it); an unknown state is refused |
+
+- **What it saves, per size:** `c04_race-hud_<state>_<w>x<h>.png` for `countdown-3` and `go`, and
+  `c05_race-hud_<state>_<w>x<h>.png` for `one-racer`, `two-racers`, `four-racers-before-swap`,
+  `four-racers-after-swap`, `long-name`, `recovery-major` and `finish`; at an ultrawide size the names start
+  with `uw_` (`docs/VISUAL_REFERENCE_MAP.md` section 4.3). At a 16:9 size the shot `four-racers-after-swap`
+  is also placed beside `17_live_race.png`, `page-02.png` and `page-06.png` (only the live-race picture of a
+  page, found by its border) in `cmp_c05_<reference>_<w>x<h>.png`, with the labels of section 4.5 and the
+  known differences with their owning phases.
+- **Every image carries a label** (`IN-ENGINE | TEMPORARY ASSETS: ... | not production art` and the task,
+  capture id, state, commit, size, seed, tick and scripts). Such captures are valid for the shell only.
+- **Checks of every shot:** the tick and its rule; rank text, row order, row places, the lit local row and
+  the row names against the HUD roster; race label, time (the local finish time once finished), progress,
+  speed and countdown against the state; the end panel only when the race ended; the module slot hidden and
+  FLOW empty; each panel in its corner with the 32 px margin, no overlap and nothing in the centre region
+  except the countdown. The record also holds the panel rects and the smallest text size on the window. A
+  failed check or a file that is not saved makes the exit code 1.
+- A headless run checks the shots and saves no image; `tests/capture/test_hud_capture.gd` uses that. It is
+  never a capture.
+- Run the command once per size, then **open every file and describe what it shows** in `CAPTURES.md` of
+  the evidence folder, by `docs/VISUAL_REFERENCE_MAP.md` section 4.6. The pattern is
+  `development/autonomy/evidence/01-hud-shell/CAPTURES.md`.
+- The rendered command needs an unlocked desktop (section 10.2 rule 3).
+
+### 13.4 What these suites and commands do not show
+
+- Whether the HUD reads well to a person at speed, and its final look: the captures are judged by a
+  reviewer, and the final HUD art is Phase 09.
+- FLOW values, the module icon and cooldown, callouts, captions, opponent markers and the standings on Tab:
+  they have no source before their phases.
+- The licensed display type (KI-008) and text in other languages: only the English catalogue exists.
+- Rivals drawn in the world: the race screen draws the shown racer only; the rivals are ranked from their
+  recorded scripts.
+- The HUD in an exported build, and its cost in a frame (the HUD changes no rendering budget measured so
+  far; Phase 09 pairs the final comparison with a frame-time report).

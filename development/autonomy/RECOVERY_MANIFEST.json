@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-24T17:45:51Z",
+  "written_at": "2026-12-24T20:11:17Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -101,11 +101,6 @@
       "wait_until": null
     },
     {
-      "id": "01-hud-shell",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "01-input-latency-tick-rate",
       "status": "PENDING",
       "wait_until": null
@@ -132,16 +127,15 @@
     }
   ],
   "next_eligible": [
-    "01-hud-shell",
     "01-input-latency-tick-rate"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "a52db7069f98ccdff4182ac0eb670ccfab567663",
+  "previous_green_commit": "f1403486ad08d6407c2aa8860ef8715521a3b6be",
   "remote_verified": {
-    "green": "9ca7e9ce8f4967e8c8841f1b219ed124b7819e86",
-    "wip": "3779332766322e9a0e2f0e3180d170012371ef50"
+    "green": "f1403486ad08d6407c2aa8860ef8715521a3b6be",
+    "wip": "d958c8f63835693b8f4d6834de5d72518c4ab101"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

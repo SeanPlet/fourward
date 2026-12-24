@@ -1,0 +1,12 @@
+Console output of (session 5, 2026-12-24, run alone, desktop unlocked):
+tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01
+[ten lines `RACE_RUN {...}` follow here in the console; each is, after the prefix `RACE_RUN `, the line
+ of the same race in rendered_finish_runs.jsonl of this folder, which the run wrote itself]
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=187 nodes_most=187 node_growth=0 max_ticks_in_frame=4 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl
+
+[exited with code 0]

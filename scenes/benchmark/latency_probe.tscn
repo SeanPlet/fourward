@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/latency_probe.gd" id="1_latency"]
+
+[node name="LatencyProbe" type="Node"]
+script = ExtResource("1_latency")

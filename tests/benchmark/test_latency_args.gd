@@ -18,12 +18,14 @@ func test_the_defaults_are_those_of_plan_section_4_2() -> void:
 	check_eq(args.inject_mode, LatencyArgs.INJECT_THREAD, "injected from a thread")
 	check_eq(args.out_path, "", "no result file unless asked for")
 	check_eq(args.cap_interval_usec(), 8333, "1 / 120 s in whole microseconds")
+	check_eq(args.mode, LatencyArgs.MODE_LATENCY, "the presses, not the cost mode")
+	check_eq(args.cost_frames, 1200, "frames of the cost mode")
 
 
 func test_every_argument_is_read() -> void:
 	var args: LatencyArgs = _args(["--tick-rate=120", "--fps-cap=0", "--injections=450",
 			"--seed=7", "--inject=main", "--warmup=0", "--max-seconds=10", "--label=a.b-c_1",
-			"--out=results/x.json"])
+			"--out=results/x.json", "--mode=cost", "--cost-frames=600"])
 	check(args.is_valid(), "valid: %s" % "; ".join(args.problems))
 	check_eq(args.tick_rate, 120, "tick rate")
 	check_eq(args.effective_tick_rate(60), 120, "the argument wins over the data")
@@ -38,14 +40,16 @@ func test_every_argument_is_read() -> void:
 	check_eq(args.out_path, "results/x.json", "the path as given")
 	check(args.recorded.has("--out=<outside-res>/x.json"), "a path outside res:// keeps its name")
 	check(args.recorded.has("--tick-rate=120"), "the arguments are recorded")
+	check_eq(args.mode, LatencyArgs.MODE_COST, "mode")
+	check_eq(args.cost_frames, 600, "frames of the cost mode")
 
 
 func test_the_limits_are_inclusive() -> void:
 	var low: LatencyArgs = _args(["--tick-rate=1", "--fps-cap=0", "--injections=1",
-			"--warmup=0", "--max-seconds=10"])
+			"--warmup=0", "--max-seconds=10", "--cost-frames=60"])
 	check(low.is_valid(), "lowest values: %s" % "; ".join(low.problems))
 	var high: LatencyArgs = _args(["--tick-rate=480", "--fps-cap=1000", "--injections=5000",
-			"--warmup=60", "--max-seconds=3600"])
+			"--warmup=60", "--max-seconds=3600", "--cost-frames=100000"])
 	check(high.is_valid(), "highest values: %s" % "; ".join(high.problems))
 
 
@@ -59,6 +63,8 @@ func test_each_refused_form_names_its_reason() -> void:
 		"--warmup=61": "--warmup needs a number from 0 to 60",
 		"--max-seconds=5": "--max-seconds needs a number from 10 to 3600",
 		"--inject=gpu": "--inject needs one of thread|main, got \"gpu\"",
+		"--mode=feel": "--mode needs one of latency|cost, got \"feel\"",
+		"--cost-frames=59": "--cost-frames needs a whole number from 60 to 100000, got 59",
 		"--label=a b": "--label needs 1 to 64 characters",
 		"--out=x.txt": "--out needs a path that ends with .json",
 		"--out=../x.json": "has no \"..\"",

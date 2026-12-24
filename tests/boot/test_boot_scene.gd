@@ -12,7 +12,9 @@ const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const RACE_SCREEN_PATH: String = "res://scenes/race/race_screen.tscn"
 const BENCHMARK_SCENE_PATH: String = "res://scenes/benchmark/benchmark.tscn"
 const MAIN_SCENE_SETTING: String = "application/run/main_scene"
-const KNOWN_TARGETS: String = "(--run=<target> knows: benchmark, race)"
+const KNOWN_TARGETS: String = "(--run=<target> knows: benchmark, latency, race)"
+const LATENCY_SCENE_PATH: String = "res://scenes/benchmark/latency_probe.tscn"
+const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
 ## The placeholder is seen with a smoke run: without any argument the scene hands over.
 const PLACEHOLDER_RUN: PackedStringArray = ["--smoke-frames=5"]
 const LINES: String = "Center/Lines/"
@@ -176,6 +178,40 @@ func test_an_argument_that_the_benchmark_refuses_comes_back_as_its_error() -> vo
 	check_eq(_finish_count, 1, "run_finished emissions")
 	check_eq(_exit_code, 1, "exit code")
 	check_eq(_report_line, "BENCH_ERROR unknown argument: --bogus", "report line")
+
+
+func test_run_latency_starts_the_race_at_the_rate_of_its_argument() -> void:
+	var data_rate: int = (load(SIMULATION_CONFIG_PATH) as SimulationConfig).ticks_per_second
+	var other_rate: int = 120 if data_rate != 120 else 60
+	var max_fps_before: int = Engine.max_fps
+	if not _start_boot(["--run=latency", "--tick-rate=%d" % other_rate, "--fps-cap=90"]):
+		return
+	check_eq(_boot.get_target_name(), "latency", "target")
+	var target: Node = _boot.get_target()
+	if not check_not_null(target, "the boot scene has a target"):
+		return
+	check_eq(target.scene_file_path, LATENCY_SCENE_PATH, "scene of the target")
+	check_eq(_finish_count, 0, "run_finished emissions: %s" % _report_line)
+	check_eq(Engine.max_fps, 90, "the frame cap of the argument")
+	var shell: GameManager = target.call(&"get_shell") as GameManager
+	if not check_not_null(shell, "the instrument runs the application shell"):
+		return
+	check_eq(shell.get_context().simulation_config.ticks_per_second, other_rate,
+			"tick rate of the race")
+	check_eq((load(SIMULATION_CONFIG_PATH) as SimulationConfig).ticks_per_second, data_rate,
+			"the data file keeps its rate")
+	check_null(shell.get_context().debug_tools, "no debug module in the instrument")
+	check(shell.get_race_screen().get_driver().is_running(), "the greybox race is running")
+	_free_boot()
+	check_eq(Engine.max_fps, max_fps_before, "an embedded instrument puts the frame cap back")
+
+
+func test_an_argument_that_the_latency_instrument_refuses_comes_back_as_its_error() -> void:
+	if not _start_boot(["--run=latency", "--bogus"]):
+		return
+	check_eq(_finish_count, 1, "run_finished emissions")
+	check_eq(_exit_code, 1, "exit code")
+	check_eq(_report_line, "LATENCY_ERROR unknown argument: --bogus", "report line")
 
 
 func test_an_unknown_target_finishes_at_once_with_exit_code_1() -> void:

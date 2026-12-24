@@ -16,14 +16,24 @@ extends RefCounted
 ##   --max-seconds=<s>      the run fails if it is not done by then, 10 to 3600; default 900
 ##   --label=<text>         1 to 64 characters of [A-Za-z0-9._-]
 ##   --out=<path>.json      the result file; missing folders are created
+##   --mode=<latency|cost>  latency (default): the injected presses. cost: no press; every
+##                          rendered frame times one step of a separate race of four racers
+##                          and a restore with a replay of `max_replay_ticks` ticks
+##   --cost-frames=<n>      frames that the cost mode times, 60 to 100000; default 1200
 
 const KNOWN: PackedStringArray = [
 	"tick-rate", "fps-cap", "injections", "seed", "inject", "warmup", "max-seconds", "label",
-	"out",
+	"out", "mode", "cost-frames",
 ]
 const INJECT_THREAD: String = "thread"
 const INJECT_MAIN: String = "main"
 const INJECT_MODES: PackedStringArray = [INJECT_THREAD, INJECT_MAIN]
+const MODE_LATENCY: String = "latency"
+const MODE_COST: String = "cost"
+const MODES: PackedStringArray = [MODE_LATENCY, MODE_COST]
+const DEFAULT_COST_FRAMES: int = 1200
+const MIN_COST_FRAMES: int = 60
+const MAX_COST_FRAMES: int = 100000
 ## Tick rate 0 means: the rate of the data file.
 const TICK_RATE_FROM_DATA: int = 0
 const MIN_TICK_RATE: int = 1
@@ -50,6 +60,8 @@ var warmup_seconds: float = DEFAULT_WARMUP_SECONDS
 var max_seconds: float = DEFAULT_MAX_SECONDS
 var label: String = ""
 var out_path: String = ""
+var mode: String = MODE_LATENCY
+var cost_frames: int = DEFAULT_COST_FRAMES
 ## Everything that is wrong with the arguments. A run starts only if this is empty.
 var problems: PackedStringArray = PackedStringArray()
 ## The arguments as a result stores them: a path outside `res://` keeps its file name only.
@@ -68,6 +80,14 @@ func _init(user_args: UserArgs) -> void:
 	warmup_seconds = _read_float(user_args, "warmup", warmup_seconds, 0.0, MAX_WARMUP_SECONDS)
 	max_seconds = _read_float(user_args, "max-seconds", max_seconds, MIN_MAX_SECONDS,
 			MAX_MAX_SECONDS)
+	cost_frames = _read_int(user_args, "cost-frames", cost_frames, MIN_COST_FRAMES,
+			MAX_COST_FRAMES)
+	if user_args.has("mode"):
+		var chosen: String = user_args.get_text("mode")
+		if not MODES.has(chosen):
+			problems.append("--mode needs one of %s, got \"%s\"" % ["|".join(MODES), chosen])
+		else:
+			mode = chosen
 	if user_args.has("inject"):
 		var mode: String = user_args.get_text("inject")
 		if not INJECT_MODES.has(mode):

@@ -9,120 +9,107 @@ target, `--run=benchmark`, no override.cfg; KI-026), tick-rate TD entry, A-rows 
 step cost and restore+replay cost inside rendered frames on the exported build, rounding table, debug
 read-out (tunables in seconds and effective ticks, frame statistics; debug builds only).
 
-## State (end of session 1, 2026-12-24; ended on the supervisor's wrap-up at 75 % context)
-- Built and tested (all suites green): `scripts/benchmark/latency_args.gd` (`LatencyArgs`: --tick-rate,
-  --fps-cap, --injections, --seed, --inject=thread|main, --warmup, --max-seconds, --label, --out;
-  `CONDITION_MINIMUM` 300, `effective_tick_rate(data)`, `cap_interval_usec()`),
-  `scripts/benchmark/latency_stats.gd` (`LatencyStats`: `summarize_usec`, `stage_usec`, `breakdown` over
-  STAGES inject_to_receive / receive_to_step / step_to_drawn / total / total_with_allowance, `l2_problem`,
-  `l2_exceptions`, `meets_l3` with `L3_TARGET_MS` 33.3), suites `tests/benchmark/test_latency_args.gd` (5)
-  and `test_latency_stats.gd` (7).
-- `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0: suites=80 tests=673 failed=0, **54.8 s of the 60 s
-  budget** (keep new suites tiny). Logged in `development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`
-  sections 1.1 to 1.3.
-- Written, NOT run: `development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd`
-  (A: 60 presses from a Thread at seeded delays; B: 10 from the main thread in `_process`; prints
-  `THREAD_INJECT_PROBE` and two `PART` lines: received, duplicates, on_main_thread, wait min/median/max,
-  frames later, phase_tenths). It may need a fix if it does not compile (e.g. integer division warning in
-  `waits.size() / 2`). COMMANDS.md section 2 is its placeholder.
-- No doc, register, boot target, probe scene, debug read-out, export or measurement exists yet.
-- Expected engine behaviour to confirm with the probe (from engine knowledge, unverified): with
-  `use_accumulated_input` on, `parse_input_event` only buffers (it holds a mutex); the Windows display server
-  flushes the buffer at the start of each main-loop iteration (before physics and `_process`), so a press
-  injected at any time reaches `_input` on the main thread at the start of the next frame. `_input` goes to
-  nodes in REVERSE tree order and the sampler marks its events handled: an arrival recorder must be the
-  LAST child (after the shell) to see the event first. `Engine.get_process_frames()` during the flush still
-  has the number of the frame before.
+## State (session 2, 2026-12-24, at the first supervisor checkpoint)
+- Session 1: `LatencyArgs`, `LatencyStats` + suites (see COMMANDS.md 1.x). Default run was 54.8 s of 60 s.
+- Session 2 done:
+  - Experiment run and logged (COMMANDS.md section 2): thread injection works (60/60 arrive on the main
+    thread in the next frame, phase spread over all tenths); main-thread injection always waits a whole
+    frame. Decision: inject from a thread, no allowance (main mode keeps the labelled allowance).
+  - `GameManager.simulation_config_override` (scripts/app/game_manager.gd), used by the instrument.
+  - `scripts/benchmark/latency_injector.gd` (`LatencyInjector`: thread + semaphore, `schedule(event,
+    at_usec)`, static `inject_now`, metas `latency_inject_usec` / `latency_sample`).
+  - `scripts/benchmark/latency_cost.gd` (`LatencyCost`: four-racer side race clean_01/05/07/09, timed step
+    + restore + replay of `max_replay_ticks`, hash check, shares of the 8333 us frame).
+  - `scripts/benchmark/latency_probe.gd` + `scenes/benchmark/latency_probe.tscn` (`LatencyProbe`,
+    priority -20, runs the shell embedded with debug off, ArrivalRecorder last in tree, post-draw
+    signature [lateral, height, clip, low], result schema `fourward.latency.result/1`,
+    `--mode=cost`). `LatencyArgs` gained `--mode=<latency|cost>` and `--cost-frames=<60..100000>`
+    (NOT yet covered by test_latency_args: add a check).
+  - Boot target `latency` in `RUN_TARGETS` (scripts/boot/boot.gd); tests/boot: KNOWN_TARGETS updated, two
+    new tests (rate of the argument + data unchanged + no debug module + max_fps restored; refused arg).
+    `tools/dev/run_tests -- --filter=tests/boot`: 17 tests, 0 failed. `tools/dev/import` clean.
+  - Trial (editor, 60 tps, cap 120, 20 presses): works; p50 7.2 ms, p99 17.6 ms, 0 L2 exceptions,
+    lost 0 doubled 0; file `evidence/.../latency/trials/trial_01.json` (keep as trial, not a condition).
+- After checkpoint 1 (written, NOT yet imported or tested):
+  - tests/benchmark/test_latency_args.gd: checks for `--mode`, `--cost-frames` (defaults, read, limits,
+    refused forms).
+  - `scripts/debug/state_readout.gd` (`StateReadout`, CanvasLayer 90, hidden; `attach(context)`,
+    `watch(screen)`, `refresh()`, `get_text()`, `compose_text()`, static `duration_rows(movement,
+    params)` and `frame_line(frame_usec)`; DURATIONS dict seconds-name -> ticks-name).
+  - `scripts/debug/debug_tools.gd`: creates the read-out in `attach`, F4 toggles it,
+    `set_state_readout_visible`, `is_state_readout_visible`, `get_state_readout`, `watch` on screen change.
+  - R9 (tests/architecture): tests may NOT name `StateReadout`/`DebugTools`; reach them with `call` only.
+- NOT done yet: read-out test (tests/debug/test_state_readout.gd, one shell with
+  `debug_build_check = func() -> bool: return true`, use `call`: rows at the active rate equal
+  `seconds_to_ticks`, text holds each tunable, a refresh leaves the state hash unchanged; shell with false
+  has no debug_tools); a tiny pure test of `LatencyProbe.action_started/is_calm/headline` and
+  `LatencyCost.summarize`; import + full default run with timing; 12 condition runs; export; cost runs;
+  INDEX.md; docs/registers; rounding table; COMMANDS.md sections for session 2 builds and runs.
 
 ## Facts gathered (do not re-read; use these)
 - Registers: last TD is **TD-040**, last A is **A-050**, last KI is **KI-055**. A-024 is already superseded by
   A-049 (headless editor numbers only); A-025 is not superseded. New entries planned: TD-041 (tick rate),
   TD-042 (exported-build hand-over replaces the override.cfg step of TD-027; note on TD-027 and TD-036),
   A-051 (supersedes A-024/A-049: cost inside rendered frames, exported build), A-052 (supersedes A-025).
-- `SimulationConfig` (`scripts/core/simulation_config.gd`, data `resources/movement/simulation_config.tres`:
-  60 / 4 / 30). `seconds_to_ticks = max(1, roundi(s * tps))`. `MovementParams` (scripts/movement) holds every
-  effective tick count (lane_change, slide, jump_buffer, slide_buffer, coyote, jump_air, minor/major/fall
-  recovery, protection) -> the debug read-out reads `RaceSimulation.get_params()`.
-- Boot (`scripts/boot/boot.gd`): `RUN_TARGETS` dict {benchmark, race}; a target gets `user_args`
-  (`UserArgs.without("run")`), `embedded`, and its signal `run_finished(exit_code, report_line)` is passed on.
-  Adding a target = a row there + `docs/TESTING_GUIDE.md` + a note to TD-036 list.
-- Shell `scripts/app/game_manager.gd`: builds `AppContext` (loads SIMULATION_CONFIG_PATH etc.), loads debug
-  module `res://scenes/debug/debug_tools.tscn` only if `debug_build_check` (default OS.is_debug_build), calls
-  `attach(context)`. Race screen `scripts/app/race_screen.gd`: sampler (`_input` -> `handle_event`, events
-  marked handled), driver child with process_priority -10 (`advance(delta)` in `_process`), then
-  `RaceScreen._process -> refresh_view(delta)` draws `RacerVisual` (`get_racer_visual()`, readers
-  `get_drawn_s/lateral/height` on `RacerStandIn`). Driver: `get_tick_inputs()`, `tick_completed(tick)`,
-  `get_last_frame_ticks()`. `RaceScreen.start_race(setup, recording, rivals)`.
-- R9: no script outside `scripts/debug` may name a debug class; presentation may not reference tools paths
-  (only `GameManager.DEBUG_TOOLS_PATH`). A latency instrument in `scripts/benchmark` (layer T) may use P classes.
-- Debug module `scripts/debug/debug_tools.gd` (`attach(context)`, F3 collision display,
-  `context.transitions.screen_changed`), suite `tests/debug/test_collision_display.gd` (uses call/has_method).
-- Benchmark: `BenchStats` (nearest rank by per mille; `summarize_values`; `summarize_frame_times` on usec),
-  `BenchContext.collect(root)` (build type, vsync, max_fps, sizes), `BenchArgs.recorded_path`,
-  `BenchResult.save/load_file`. Benchmark sets `Engine.max_fps = 0` and VSync off itself.
-- Exported builds: release template refuses a scene path; relative `--out` resolves against the exe folder
-  (`builds/<name>/<name>.exe` + `--out=results/x.json` -> `builds/<name>/results/x.json`); copy byte for byte
-  with an evidence script like `development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd`
-  (run `tools/dev/godot --headless -s res://development/autonomy/evidence/<task>/copy_....gd`).
+- `SimulationConfig` data `resources/movement/simulation_config.tres`: 60 / 4 / 30.
+  `seconds_to_ticks = max(1, roundi(s * tps))`. MovementConfig seconds: lane_change 0.16, slide 0.7,
+  jump_buffer 0.10, coyote 0.08, minor 0.35, major 1.2, fall 1.5, protection 0.75, jump_air 0.6,
+  slide_buffer 0.10 (MovementParams holds the effective ticks; debug read-out reads `get_params()`).
+- Screen 2560x1440 @165 Hz, window 1920x1080 windowed; i7-8700K, RTX 3080 Ti.
+- R9: no script outside `scripts/debug` may name a debug class. Debug module `scripts/debug/debug_tools.gd`
+  (`attach(context)`, F3 collision display), suite `tests/debug/test_collision_display.gd`.
+- Exported builds: relative `--out` resolves against the exe folder; copy byte for byte with an evidence
+  script like `development/autonomy/evidence/00-performance-baseline/copy_exported_results.gd`.
   `tools/dev/export` was denied to 00-performance-baseline (KI-030); fallback A-042:
   `tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe`.
-- Docs to update at the end: BENCHMARKING.md section 12 (+ status note), TECHNICAL_PLAN (entries above),
-  KNOWN_ISSUES (KI-026 resolve, KI-030 update/resolve, KI-043 note; header note + count), ARCHITECTURE (rows
-  Boot, Benchmark harness, Debug tools of section 5; section 2.3 Boot; 4.18-style table of new classes),
-  DEVELOPMENT_STATUS (Phase 01 task log row), TESTING_GUIDE (run target `latency`).
+- Docs to update at the end: BENCHMARKING.md section 12 (+ new section 15 "The latency instrument", section
+  14 files), TECHNICAL_PLAN (entries above), KNOWN_ISSUES (KI-026 resolve, KI-030 update/resolve, KI-043
+  note; header note + count), ARCHITECTURE (rows Boot, Benchmark harness, Debug tools of section 5; section
+  2.3 Boot; table of new classes), DEVELOPMENT_STATUS (Phase 01 task log row), TESTING_GUIDE (target
+  `latency`).
 
-## Design decided for the instrument (to build next)
-- `scripts/benchmark/latency_args.gd` (`LatencyArgs`, on `UserArgs`): `--tick-rate=<1..240>` (default: data),
-  `--fps-cap=<0..1000>` (0 = uncapped, default 120), `--injections=<300..>` (default 300; tests may allow
-  lower via a minimum constant? keep minimum 1, condition validity needs >= 300), `--seed=<int>`,
-  `--out=<path>.json`, `--label`, `--warmup-frames`, `--inject=<main|thread>`. Unknown/repeated -> error.
-- `scripts/benchmark/latency_stats.gd`: per-stage stats via BenchStats nearest rank (mean, median, p95, p99,
-  max) in ms; L2 check per sample; allowance = full frame interval of the condition when injection is on the
-  main thread.
-- `scripts/benchmark/latency_probe.gd` + `scenes/benchmark/latency_probe.tscn`: builds an AppContext like the
-  shell with a DUPLICATED SimulationConfig whose ticks_per_second is the argument (default data unchanged),
-  shows the race screen, waits for RACING, then per injection: seeded delay (frames + usec phase), inject
-  `InputEventKey` (physical keycode of lane_left/lane_right/jump/slide from InputMap) with
-  `Input.parse_input_event`, record usec of injection, tick whose `get_tick_inputs()[0].pressed` has the bit,
-  tick where motion starts (lane_to != lane_from / AIRBORNE / SLIDING), first frame whose drawn racer
-  transform differs from the frame before the press, usec at `RenderingServer.frame_post_draw` of that frame.
-  Release each key after one tick. Register `latency` in `RUN_TARGETS`.
-- Tests: `tests/benchmark/test_latency_args.gd`, `test_latency_stats.gd`; `tests/boot/` row for the target;
-  `tests/debug/` read-out test (writes no state; loaded only with debug check true).
-- Engine facts to confirm by logged experiment (KI-025): whether `Input.parse_input_event` from a Thread is
-  allowed in 4.8 (check `.godot/engine_docs` first via `tools/dev/godot_docs`), when a parsed event reaches
-  `_input` (with `Input.use_accumulated_input` / `flush_buffered_events`), and `frame_post_draw` timing.
-
-## Probe design notes (for session 2)
-- `GameManager` gets an optional member (e.g. `simulation_config_override: SimulationConfig`) set before it
-  enters the tree, so the probe can run the real shell at another rate with a DUPLICATED config (data file
-  unchanged); probe sets `embedded = true`, `user_args = UserArgs.new()`, `debug_build_check` to a lambda
-  returning false (same nodes in both builds; record it).
-- "Drawn racer differs": compare the action component only (lateral for lane change, height for jump, low
-  profile / slide for slide) of `RacerStandIn.get_drawn_lateral/height/is_drawn_low()` read in a
-  `RenderingServer.frame_post_draw` callback (time = end of drawing; GPU/display not measurable, KI-007).
-- Edge tick: on `driver.tick_completed`, read `driver.get_tick_inputs()[0].pressed`; start tick: motion of
-  `driver.get_current_state().racer_of_slot(0).motion` vs the tick before (Grep `^var ` in
-  scripts/movement/motion_state.gd for field names). Inject only when grounded, no lane change, not
-  recovering; restart with `RaceScreen.start_local_race()` after a race ends.
-- Cost on the exported build ("inside rendered frames", both rates): a mode of the instrument that, while
-  the race screen renders, times `RaceSimulation.step` of a four-racer race (set-up as
-  `tests/race/step_cost.gd`) and snapshot -> restore into a second simulation + 30-tick replay per frame.
-- Rounding table of the durations of 01 at 60 and 120 (compute from MovementConfig with seconds_to_ticks).
+## State at checkpoint 3 (session 2)
+- Read-out + both new suites written and passing; full default run 54.76 s, 82 suites, 679 tests; only
+  failure was 3 lines > 100 columns (fixed; hygiene suite re-run green). Logged in COMMANDS.md section 3.
+  The full default run must be repeated at the end (after the last code change).
+- Instrument change after the first runs: samples now also hold `scheduled_tick`, `mode_at_edge`,
+  `recovery_at_edge` and a note when the racer was not calm when the edge tick began.
+- Condition runs so far (editor binary, files in evidence latency/):
+  - `editor_60tps_cap120.json` (old instrument version): valid, 300, p50 9.722 p95 17.442 p99 18.021 max
+    18.511, 0 L2 exceptions. -> re-run as `_r2` with the new version, keep both.
+  - `editor_60tps_cap60.json` (old version): valid, p50 9.22 p95 17.017 p99 18.223 max 18.499, 2 L2
+    exceptions (idx 215 slide, 250 lane_right: edge in the right tick, action did not start, drawn racer
+    changed before: the racer fell/left the ground during the injection delay).
+  - `editor_60tps_cap60_r2.json` (new version): valid, p50 12.984 p95 29.979 p99 34.181 max 34.345, 3 L2
+    exceptions (not yet inspected). Cap 60 at 60 tps depends on how the frame clock and the tick clock
+    line up in a run (0/2 ticks per frame -> one more frame); recorded only, no target.
+- Remaining editor runs: 60 tps cap120 r2, 60 tps uncapped, 120 tps cap120, 120 cap60, 120 uncapped.
+- `_r2` exceptions inspected: all three `recovery MINOR` at the edge tick (hit during the injection delay;
+  01 starts no action in a recovery). Logged in COMMANDS.md section 4.
+- `development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd` (headless; one SUMMARY
+  line per result file + LAGS per action) gives the INDEX rows. Output logged in COMMANDS.md section 4.
+- OPEN FINDING (end of session 2): in `editor_60tps_cap60_r2` the lane changes alone are drawn one frame
+  after the start tick in 91 of 143 presses (jumps/slides: always the same frame; first cap-60 run and
+  cap-120 run: never). Hypothesis, unverified: with cap 60 (frame limiter 1000000/60 = 16666 us) and
+  60 tps (16666.67 us) the accumulator phase barely drifts during a run, so the interpolation fraction of
+  the start frame is the same all run long; a lane change shows only through
+  `lerpf(prev.lateral, cur.lateral, fraction)` (racer_stand_in.gd show_motion), so with fraction ~0 the
+  start frame draws (nearly) the old lateral. But an exact float compare should still see f > 0; so
+  either f is exactly 0 in those frames or something else holds. NEXT: record in each sample the
+  interpolation fraction of the start frame (`driver.get_interpolation_fraction()` in `_on_frame_post_draw`
+  when `start_frame == _frame_index`, e.g. `fraction_at_start`) and the drawn lateral before/after, run a
+  short trial at cap 60 (e.g. `--injections=60`) and decide. This is presentation (interpolation), not the
+  input path: edge and start ticks are right (L2 holds). Consider whether the binding condition (export,
+  cap 120) needs repeated runs to cover the run-to-run phase; report every run, never pick the best.
 
 ## Next action
-1. Run the experiment:
-   `tools/dev/godot -s res://development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd --resolution 1920x1080`
-   (rendered; a locked desktop is a hardware blocker). Log the output in COMMANDS.md section 2 and decide
-   thread injection (no allowance) vs main-thread injection (allowance = frame interval).
-2. Build `scripts/benchmark/latency_probe.gd` + `scenes/benchmark/latency_probe.tscn`, register target
-   `latency` in `RUN_TARGETS` of `scripts/boot/boot.gd` (+ a test in tests/boot), result schema
-   `fourward.latency.result/1` with build type, tick rate, frame cap, viewport, VSync, seed, injection count,
-   raw samples, breakdown (LatencyStats), L2 exceptions; small tests.
-3. Debug read-out in scripts/debug (tunables in seconds and effective ticks, frame statistics), test via
-   `call` only (R9).
-4. Editor runs (6 conditions), `tools/dev/export release "Windows Desktop" <name>` once (log outcome), else
-   A-042 command; exported runs (6 conditions) via `tools/dev/run_build builds/<name>/<name>.exe
-   --resolution 1920x1080 --disable-vsync -- --run=latency ... --out=results/<file>.json`; copy script;
-   `latency/INDEX.md`; registers and docs as listed above; `git diff HEAD -- project.godot export_presets.cfg`
-   must be empty at the end.
+1. (done in session 2: suites written and green; the "NOT done yet" list above is outdated for the two
+   suites.) Resolve the OPEN FINDING above (fraction at the start frame), then
+2. editor runs in this order, file names `latency/editor_<rate>tps_<cap120|cap60|uncapped>[_r2].json`:
+   60/cap120 `_r2`, 60/uncapped, 120/cap120, 120/cap60, 120/uncapped (each ~4 min; `--max-seconds=560`).
+3. Editor runs, 6 conditions, e.g.
+   `tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --label=editor_60tps_cap120 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap120.json`
+4. Export (try `tools/dev/export release "Windows Desktop" fourward_latency` once), exported runs with
+   `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 -- --run=latency ... --out=results/<file>.json`,
+   copy script, cost runs at 60 and 120 (`--mode=cost`), hand-over checks (race, latency, benchmark).
+5. INDEX.md, registers, docs; `git diff HEAD -- project.godot export_presets.cfg` must be empty.

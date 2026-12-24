@@ -1,6 +1,80 @@
 # Handover: 01-race-simulation
 
-## SESSION 6, CONTINUED AFTER THE PARTIAL RETURN (supervisor said "continue"). READ THIS FIRST
+## SESSION 7 (2026-12-24, HEAD `d44dec7`). READ THIS FIRST
+
+**Start state, verified:** `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, `TESTS_DURATION
+run_msec=48257 since_engine_start_msec=48440`, `TESTS_INFO passed=496 skipped=0 engine_warnings=0
+filter=<none>`, `TESTS_SUMMARY suites=55 tests=496 failed=0` (the 55 `TEST_SUITE` lines all `failed=0`;
+race suites 3, 13, 5, 8, 6, 12, 14, 9 tests).
+
+**Plan of session 7, in this order (tick when done):**
+
+- [x] Bite runs (TESTING_GUIDE 9.2 rule 6; none was recorded for the race suites before): **done, 13
+      mutations, each failed its suite with exit 1, all reverted** (Grep `MUTATION` in `scripts`,
+      `tests`, `resources`: no hit; the changed lines stand as before; `tools/dev/import` exit 0;
+      `tools/dev/run_tests -- --filter=tests/race` exit 0: 8 suites, **70 tests** (3, 13, 5, 8, 6, 12,
+      14, 9), 0 failed, `run_msec=22538`). The race suites have 70 tests, not 69 as older blocks say.
+      The mutations, in order (COMMANDS.md 7.2): gate crossed from beyond it (2 tests of
+      `test_race_progress` failed); fraction as the share behind the gate (5 failed); entry tick left
+      out of the ranking (3 failed, among them the new ranking test on the course); `fell` before
+      `hit` in a tick (1 of `test_race_events`); repeated id delivered (3 of `test_race_event_bus`);
+      shallow copy of the racers (the copy test); limit one tick late (both limit tests); restore
+      forgets `next_event_id` (the replay test of `test_race_determinism`); checker lets one hit
+      through (the recovery-script test); every anchor serves every stage (the fall test of
+      `test_race_events`); KI-042 check weakened (1 of `test_race_course`); a row of five blockers in
+      the course file (all 3 of `test_course_safe_options`); a frame of another tick taken as input
+      (the input test).
+- [x] COMMANDS.md `## Session 6` (6.1 to 6.6) and `## Session 7` (7.1 start state, 7.2 bite runs, 7.3
+      after the reverts) are written. **Open: 7.4 with the final three commands.**
+- [x] `docs/DEVELOPMENT_STATUS.md`: paragraph above the Phase 01 table and the row `01-race-simulation`
+      (third row of the Phase 01 task log) are written
+- [x] `docs/TESTING_GUIDE.md`: head note, note under the table of section 1, section 3, section 9 intro,
+      9.1 (five areas, rows `tests/data` 4/31 and `tests/race` 8/70), rule 6 of 9.2, two pin rows and
+      "Re-pinning the race" in 9.3, the course paragraph in 9.4, new 9.6 "The race tools"
+- [ ] Final: `tools/dev/import`, the ten-finish command, `tools/dev/run_tests`; record in COMMANDS.md
+      7.4; then `complete`
+
+### CHECKPOINT AT 65 % CONTEXT (supervisor message, session 7): exact state and next action
+
+**State of the tree.** No script, test or data file differs from the green start state of this session:
+the thirteen bite-run changes are all put back (verified by search, by `tools/dev/import` exit 0 and by
+`tools/dev/run_tests -- --filter=tests/race` exit 0, 70 tests, after the reverts). Since that run only
+three documents were edited, and no test reads any of them: `docs/DEVELOPMENT_STATUS.md` (paragraph
+and row), `docs/TESTING_GUIDE.md` (see the ticked line above), and COMMANDS.md (sections 6, 7.1, 7.2,
+7.3). `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md` and `docs/KNOWN_ISSUES.md` were not touched in
+session 7. **Every document of the task is written. Nothing is half-done.**
+
+**EXACT NEXT ACTION (three commands, then two small edits, then return `complete`):**
+
+1. `tools/dev/import` (expect exit 0, no `SCRIPT ERROR:` / `Parse Error:`).
+2. `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`
+   (expect exit 0, `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60`, every race
+   `finish_tick` 3794, the ten `final_hash` values of COMMANDS.md 5.2: `23abd347a94d1d27`,
+   `66782f5c00fb5108`, `66782f5c00fb5108`, `400ce517152ac8ad`, `772d7d0535dd12fb`, `6fc88bcfbbf6a706`,
+   `63771fbae7ed0387`, `1600036b8d4fce03`, `1752a8da8b33681f`, `1bae848fb88b7d61`).
+3. `tools/dev/run_tests` (expect exit 0, `TESTS_SUMMARY suites=55 tests=496 failed=0`, about 48 s,
+   under 60 s).
+4. Append `### 7.4 Final verification` to the end of COMMANDS.md (the file ends with "... The eight
+   race suites hold 70 tests.") with the three commands, their exit codes and their last lines.
+5. Tick the line "Final" above and return the structured output `complete`. If the default run
+   takes longer than the 47.1 to 48.3 s of the earlier runs, say so in 7.4 and in the output; the
+   status row of `docs/DEVELOPMENT_STATUS.md` says "about 48 s".
+
+**If a final command fails:** it is a finding, not a document problem. Record the output in 7.4,
+Grep `MUTATION` in `scripts/`, `tests/` and `resources/` first (must find nothing), and compare the
+lines listed in COMMANDS.md 7.3 with the files.
+
+**For the structured output (facts of session 7):** changed in session 7:
+`docs/DEVELOPMENT_STATUS.md`, `docs/TESTING_GUIDE.md`, COMMANDS.md, this handover; the six scripts
+and the course file that the bite runs touched hold their old text again. Unverified, to be named in
+the output: nothing is rendered; exported build and other machines; the cost inside a frame; a race
+of four without input finishes on the greybox course (65.6 s), so the 110 s limit is shown with
+slow racers and on a course copy; all ten clean runs take the same time; the stage rule of the
+anchors is reached only by a written state; bite run 3 lost its summary lines to the output limit
+of the tool; the split of the 22 s of the race suites between the suites is not measured; no
+independent review yet.
+
+## SESSION 6, CONTINUED AFTER THE PARTIAL RETURN (supervisor said "continue")
 
 **Final verification on the final tree, made after every script edit (2026-12-24):**
 `tools/dev/import` exit 0; the ten-finish command exit 0, `FINISH_RUNS_SUMMARY races=10 clean=10

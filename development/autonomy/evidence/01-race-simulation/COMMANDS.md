@@ -566,3 +566,415 @@ TESTS_SUMMARY suites=1 tests=14 failed=0
 The suite took 4123 ms with 13 tests (4.2), so the new test costs about 1.5 s of the default run. The
 hygiene suite has not run on the files of session 5 (`finish_runs.gd`, `test_course_data.gd`, the new
 test).
+
+## Session 6 (2026-12-24, HEAD `d44dec7`)
+
+_Written in session 7 from the notes that session 6 left in the handover file. Session 6 copied the
+lines below into those notes from its tool results and ended before it could write this section.
+Where the notes kept the counts of an output and not its full text, the section says so; nothing
+here was run again to fill a gap._
+
+### 6.1 `tools/dev/import` at the start
+
+Exit code 0, the progress lines of the editor only.
+
+### 6.2 The data suites after TD-033 was written: `tools/dev/run_tests -- --filter=tests/data`
+
+**Exit code 1.** The table of the course stood in `docs/TECHNICAL_PLAN.md`, and the suite built its
+line of the hazards with empty words:
+
+```text
+TEST_FAIL res://tests/data/test_course_data.gd::test_the_layout_lines_stand_in_the_technical_plan -- '| `row_s`, `row_cells` | 32 rows with 70 proxies: 0 , 0 , 0 , 0  and 0  |' stands in res://docs/TECHNICAL_PLAN.md
+TEST_FAIL res://tests/data/test_course_data.gd::test_the_layout_lines_are_written_from_the_data -- line of the hazards: expected <| `row_s`, `row_cells` | 32 rows with 70 proxies: 24 low barricades, 22 overhead signs, 22 full blockers, 1 gap and 1 scheduled blocker |> (String) but got <| `row_s`, `row_cells` | 32 rows with 70 proxies: 0 , 0 , 0 , 0  and 0  |> (String)
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=2 skipped=0
+TESTS_DURATION run_msec=2207 since_engine_start_msec=2394
+TESTS_SUMMARY suites=4 tests=31 failed=2
+```
+
+(One `TEST_FAIL_MORE` line of the same kind, for the line of two rows, and the three `TEST_SUITE` lines
+of the other data suites are not in the notes.) Cause: a constant `KINDS: Array[PackedStringArray]`
+of nested literals came out with empty texts. Fix in `tests/data/test_course_data.gd`: three
+`PackedStringArray` constants (`KIND_FILES`, `KIND_SINGULAR`, `KIND_PLURAL`). `tools/dev/import`: exit
+code 0. The same command again: **exit code 0**:
+
+```text
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=2194 since_engine_start_msec=2379
+TESTS_INFO passed=31 skipped=0 engine_warnings=0 filter=tests/data
+TESTS_SUMMARY suites=4 tests=31 failed=0
+```
+
+(`test_movement_defaults.gd` 7 tests, `test_obstacle_data.gd` 8, `test_simulation_defaults.gd` 7.)
+
+### 6.3 Script conventions: `tools/dev/run_tests -- --filter=tests/hygiene`
+
+**Exit code 1**:
+
+```text
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/data/test_course_data.gd:175 has 101 columns (limit 100, a tab counts as 4)
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+(`run_msec=2605`.) The line was broken into two; `tools/dev/import` exit code 0; the same command
+again: exit code 0, `TESTS_DURATION run_msec=2608 since_engine_start_msec=2790`, `TESTS_SUMMARY
+suites=1 tests=7 failed=0`.
+
+### 6.4 The first green default run of the task: `tools/dev/run_tests`
+
+**Exit code 0.** 55 `TEST_SUITE` lines, each with `failed=0` (architecture 3 suites, benchmark 6, boot
+2, core 8, data 4, harness 3, hygiene 1, movement 18, project 2, race 8 with 3, 13, 5, 8, 6, 11, 14
+and 9 tests); the notes hold these counts and the last three lines:
+
+```text
+TESTS_DURATION run_msec=47077 since_engine_start_msec=47254
+TESTS_INFO passed=495 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=55 tests=495 failed=0
+```
+
+The complete output of a default run is in 7.1.
+
+### 6.5 The ranking test on the greybox course: `tools/dev/run_tests -- --filter=tests/race/test_race_progress`
+
+`test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course` was added to
+`tests/race/test_race_progress.gd` after 6.4: four racers on the greybox course, slot 0 without input,
+the slots 1 to 3 driven by `clean_05`, `clean_07` and `clean_09` at 0.95, 1.0 and 1.05 of the base
+speed, 36 s of race time, the ranking compared with `Kit.expected_ranking` after every tick.
+
+First run: **exit code 1**. The ranking held at every tick; three counts that the test had guessed
+were wrong, at both rates:
+
+```text
+the racer that fell, at 60 ticks per second: expected <0> (int) but got <3> (int)
+falls into the gap, at 60 ticks per second: expected <1> (int) but got <2> (int)
+ticks that put a racer back, at 60 ticks per second: expected <1> (int) but got <2> (int)
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=1 skipped=0
+```
+
+(`run_msec=3736`; the same three at 120 ticks per second.) In that race slot 0 and slot 3 both fall
+into the gap. The checks were set to what the race does and what the test needs: at least one fall,
+slot 0 among the fallen, as many ticks that put a racer back as falls. `tools/dev/import` exit code 0;
+the same command again: **exit code 0**:
+
+```text
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TESTS_DURATION run_msec=3769 since_engine_start_msec=3950
+TESTS_SUMMARY suites=1 tests=12 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/hygiene` after it: exit code 0, 7 tests, `run_msec=2636`.
+
+### 6.6 Verification at the end of session 6
+
+After the last script edit of session 6: `tools/dev/import` exit code 0; the ten-finish command of 5.2
+exit code 0 with `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60` and ten lines equal
+to those of 5.2 in every hash; `tools/dev/run_tests` exit code 0:
+
+```text
+TESTS_DURATION run_msec=47737 since_engine_start_msec=47917
+TESTS_INFO passed=496 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=55 tests=496 failed=0
+```
+
+## Session 7 (2026-12-24, HEAD `d44dec7`)
+
+Every command was run from the repository root, each as one call. Outputs are copied from the tool
+results; the engine banner line (`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`)
+and the progress lines of the import are left out where a block says so.
+
+### 7.1 State at the start: `tools/dev/import`, then `tools/dev/run_tests`
+
+`tools/dev/import`: exit code 0, the progress lines of the editor only (no `SCRIPT ERROR:`, no
+`Parse Error:`). `tools/dev/run_tests`: **exit code 0**. Complete output after the engine banner:
+
+```text
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=48257 since_engine_start_msec=48440
+TESTS_INFO passed=496 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=55 tests=496 failed=0
+```
+
+### 7.2 Bite runs: thirteen rules changed by one step, one at a time (`docs/TESTING_GUIDE.md` section 9.2 rule 6)
+
+No bite run had been recorded for the race suites. Each run below changed one line (marked with the
+word `MUTATION` in a comment, except the one in the data file), ran the named command **without**
+`tools/dev/import` in between (the change touched a function body or a data line, no class name),
+and was put back before the next. **Every run ended with exit code 1.** The lines are copied from the
+tool results; further `TEST_FAIL_MORE` lines of a run are counted and left out.
+
+| # | File and rule | Changed to | Command (`tools/dev/run_tests -- --filter=...`) | Tests that failed |
+|---|---|---|---|---|
+| 1 | `race_progress_tracker.gd`, `crossing_fraction`: `if s0 < gate and s1 >= gate:` | `if s1 >= gate and s1 > s0:` (a racer that stands beyond a gate crosses it) | `tests/race/test_race_progress` | 2 of 12 |
+| 2 | the same function: `return (gate - s0) / (s1 - s0)` | `return (s1 - gate) / (s1 - s0)` (the share of the way behind the gate) | `tests/race/test_race_progress` | 5 of 12 |
+| 3 | `race_progress_tracker.gd`, `is_ahead`: the two lines that compare `stage_entry_tick` | removed (the slot alone breaks a tie) | `tests/race/test_race_progress` | 3 seen (the output was cut, see below) |
+| 4 | `race_simulation.gd`, `_add_harm`: `pending[3].append(fell)` | `pending[2].insert(0, fell)` (`fell` before the hits of the tick) | `tests/race/test_race_events` | 1 of 6 |
+| 5 | `race_event_bus.gd`, `publish`: `if event.event_id <= _last_event_id:` | `<` (a repeated id is delivered again) | `tests/race/test_race_event_bus` | 3 of 8 |
+| 6 | `race_state.gd`, `copy_from` | one line added: `racers = other.racers.duplicate()` (the copy holds the racers of the race) | `test_the_state_handed_to_a_caller_is_a_copy` | 1 of 1 |
+| 7 | `race_simulation.gd`, `step`: `racing_tick + 1 >= _limit_ticks` | `racing_tick >= _limit_ticks` (the limit one tick late) | `_without_input_` | 2 of 2 |
+| 8 | `race_state.gd`, `read_from`: `next_event_id = reader.read_s64()` | `var _dropped: int = reader.read_s64()` (a restore forgets the next event id) | `tests/race/test_race_determinism` | 1 of 5 |
+| 9 | `clean_finish_checker.gd`, `problems`: `if _hits > 0:` | `if _hits > 1:` (one hit is let through) | `test_the_three_recovery_scripts_reach_a_validated_finish` | 1 of 1 |
+| 10 | `race_simulation.gd`, `setup`: `if anchor.s <= _tracker.gate_s(stage):` | `if anchor.s <= course.finish_s:` (every anchor serves every stage) | `tests/race/test_race_events` | 1 of 6 |
+| 11 | `race_course.gd`, `_anchor_problems`: `and reach_start(proxy) < reach_end(gap)):` | `and reach_start(proxy) < serving.s):` (KI-042: only up to the anchor) | `tests/race/test_race_course` | 1 of 13 |
+| 12 | `resources/maps/greybox_course.tres`, the row at 180 m: `"..B.."` | `"BBBBB"` (a row without a free lane) | `tests/race/test_course_safe_options` | 3 of 3 |
+| 13 | `race_simulation.gd`, `step`: `if given != null and given.tick == tick:` | `if given != null:` (a frame of another tick is taken as input) | `test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input` | 1 of 1 |
+
+Run 1 (first lines and the end; 16 more `TEST_FAIL_MORE` lines of the second test):
+
+```text
+TEST_FAIL res://tests/race/test_race_progress.gd::test_a_gate_is_crossed_from_before_it_to_it_or_beyond -- a movement that starts on the gate crossed it in the tick before: expected <-1.0> (float) but got <0.0> (float)
+TEST_FAIL_MORE res://tests/race/test_race_progress.gd::test_a_gate_is_crossed_from_before_it_to_it_or_beyond -- beyond it: expected <-1.0> (float) but got <-0.5> (float)
+TEST_FAIL res://tests/race/test_race_progress.gd::test_a_racer_beyond_a_checkpoint_that_it_did_not_cross_cannot_finish -- beyond the finish gate and not finished, at 60 ticks per second
+TEST_FAIL_MORE res://tests/race/test_race_progress.gd::test_a_racer_beyond_a_checkpoint_that_it_did_not_cross_cannot_finish -- no checkpoint and no finish on the way, at 60 ticks per second: expected <["race_ended"]> (PackedStringArray) but got <["checkpoint_passed", "checkpoint_passed", "checkpoint_passed", "finished", "race_ended"]> (PackedStringArray)
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=2 skipped=0
+TESTS_DURATION run_msec=3834 since_engine_start_msec=4021
+TESTS_INFO passed=10 skipped=0 engine_warnings=0 filter=tests/race/test_race_progress
+TESTS_SUMMARY suites=1 tests=12 failed=2
+```
+
+Run 2 (the first line of each failing test and the end; 18 more `TEST_FAIL_MORE` lines):
+
+```text
+TEST_FAIL res://tests/race/test_race_progress.gd::test_a_gate_is_crossed_from_before_it_to_it_or_beyond -- a quarter in: expected <0.25> (float) but got <0.75> (float)
+TEST_FAIL res://tests/race/test_race_progress.gd::test_the_tracker_counts_every_gate_of_one_movement_in_order -- the finish gate after three quarters of the way: expected <0.75> (float) but got <0.25> (float)
+TEST_FAIL res://tests/race/test_race_progress.gd::test_the_finish_has_the_tick_and_the_fraction_of_the_hand_computed_crossing -- finish fraction, share 0.125 at 60 ticks per second: expected 0.125 within 0.000000001 but got 0.87500000000014
+TEST_FAIL res://tests/race/test_race_progress.gd::test_the_fraction_is_the_share_of_the_way_of_the_tick_while_the_speed_changes -- finish fraction, at 60 ticks per second: expected 0.15505555144076 within 0.000001 but got 0.84494444856166
+TEST_FAIL res://tests/race/test_race_progress.gd::test_racers_that_finish_in_one_tick_are_ordered_by_fraction_and_then_slot -- finish order: the smaller fraction, then the lower slot, at 60 ticks per second: expected <[1, 3, 0]> (PackedInt32Array) but got <[0, 1, 3]> (PackedInt32Array)
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=5 skipped=0
+TESTS_DURATION run_msec=3844 since_engine_start_msec=4035
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/race/test_race_progress
+TESTS_SUMMARY suites=1 tests=12 failed=5
+```
+
+Run 3. The test of two racers with equal progress prints one line per tick, and the tool cut the
+middle and the end of the output (about 20,000 characters), so **the summary lines of this run were
+not seen**; the exit code was 1. The first line of each of the three tests that the visible part
+names:
+
+```text
+TEST_FAIL res://tests/race/test_race_progress.gd::test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course -- tick 1722: [2, 0, 3, 1], expected [2, 3, 0, 1], at 60 ticks per second
+TEST_FAIL res://tests/race/test_race_progress.gd::test_ties_resolve_by_the_tick_of_entering_the_stage_and_then_by_the_slot -- equal progress: the racer that entered the stage earlier: expected <[3, 0]> (PackedInt32Array) but got <[0, 3]> (PackedInt32Array)
+TEST_FAIL res://tests/race/test_race_progress.gd::test_two_racers_with_equal_progress_rank_by_entry_tick_and_slot_in_a_race -- equal progress: the earlier entry tick ranks first, at 60 ticks per second: expected <[2, 1]> (PackedInt32Array) but got <[1, 2]> (PackedInt32Array)
+```
+
+The first of them is the ranking test of 6.5, which had no bite run: on the course it failed in 6
+ticks at 60 and in 11 ticks at 120 ticks per second (`ticks whose ranking is not the expected order,
+at 60 ticks per second: expected <0> (int) but got <6> (int)`). The two rankings differ in the
+order of slot 0 and slot 3, the two racers that fall into the gap in that race; that these are the
+ticks in which both stand on the same anchor with the same progress is concluded from that, and was
+not examined further.
+
+Run 4 (11 more `TEST_FAIL_MORE` lines):
+
+```text
+TEST_FAIL res://tests/race/test_race_events.gd::test_one_tick_publishes_all_seven_types_in_their_order -- the events of the tick: every type once, in the order of the catalogue, at 60 ticks per second: expected <["race_started", "checkpoint_passed", "hit", "fell", "recovered", "finished", "race_ended"]> (PackedStringArray) but got <["race_started", "checkpoint_passed", "fell", "hit", "recovered", "finished", "race_ended"]> (PackedStringArray)
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=1 skipped=0
+TESTS_DURATION run_msec=2738 since_engine_start_msec=2926
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/race/test_race_events
+TESTS_SUMMARY suites=1 tests=6 failed=1
+```
+
+Run 5 (complete):
+
+```text
+TEST_FAIL res://tests/race/test_race_event_bus.gd::test_a_repeated_id_is_dropped -- the id 5 is delivered once: expected <[5]> (PackedInt64Array) but got <[5, 5, 5]> (PackedInt64Array)
+TEST_FAIL_MORE res://tests/race/test_race_event_bus.gd::test_a_repeated_id_is_dropped -- repeats after a later event: expected <[5, 6]> (PackedInt64Array) but got <[5, 5, 5, 6, 6]> (PackedInt64Array)
+TEST_FAIL res://tests/race/test_race_event_bus.gd::test_the_events_of_a_tick_are_delivered_in_their_order -- the same tick published again: expected <[10, 11, 12]> (PackedInt64Array) but got <[10, 11, 12, 12]> (PackedInt64Array)
+TEST_FAIL_MORE res://tests/race/test_race_event_bus.gd::test_the_events_of_a_tick_are_delivered_in_their_order -- a list that starts with a repeat: expected <[10, 11, 12, 13]> (PackedInt64Array) but got <[10, 11, 12, 12, 12, 13]> (PackedInt64Array)
+TEST_FAIL res://tests/race/test_race_event_bus.gd::test_the_events_of_a_race_reach_a_subscriber_once_when_every_tick_is_sent_twice -- every event once and in id order, at 60 ticks per second: expected <[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]> (PackedInt64Array) but got <[1, 1, 1, 2, 3, 4, 5, 5, 5, 6, 7, 8, 9, 9, 9, 10, 11, 12, 13, 13, 13, 14, 14]> (PackedInt64Array)
+TEST_FAIL_MORE res://tests/race/test_race_event_bus.gd::test_the_events_of_a_race_reach_a_subscriber_once_when_every_tick_is_sent_twice -- every event once and in id order, at 120 ticks per second: expected <[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]> (PackedInt64Array) but got <[1, 1, 1, 2, 3, 4, 5, 5, 5, 6, 7, 8, 9, 9, 9, 10, 11, 12, 13, 13, 13, 14, 14]> (PackedInt64Array)
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=3 skipped=0
+TESTS_DURATION run_msec=2318 since_engine_start_msec=2513
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/race/test_race_event_bus
+TESTS_SUMMARY suites=1 tests=8 failed=3
+```
+
+Run 6 (11 more `TEST_FAIL_MORE` lines):
+
+```text
+TEST_FAIL res://tests/race/test_race_simulation.gd::test_the_state_handed_to_a_caller_is_a_copy -- the hash of the simulation after the copy was changed, at 60 ticks per second: expected <6919507914875666983> (int) but got <5660469036343687154> (int)
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=1 failed=1 skipped=0
+TESTS_DURATION run_msec=2387 since_engine_start_msec=2606
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=test_the_state_handed_to_a_caller_is_a_copy
+TESTS_SUMMARY suites=1 tests=1 failed=1
+```
+
+Run 7 (the first line of each test; 20 more `TEST_FAIL_MORE` lines):
+
+```text
+TEST_FAIL res://tests/race/test_race_simulation.gd::test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished -- the race ends in the last tick of the limit, at 60 ticks per second: expected <659> (int) but got <660> (int)
+TEST_FAIL res://tests/race/test_race_simulation.gd::test_slow_racers_without_input_meet_the_limit_of_the_data_file -- the last tick of the limit ends the race, at 60 ticks per second: expected <1> (int) but got <0> (int)
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=2 failed=2 skipped=0
+TESTS_DURATION run_msec=3698 since_engine_start_msec=3886
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=_without_input_
+TESTS_SUMMARY suites=1 tests=2 failed=2
+```
+
+Run 8 (three of its lines and the end; lines of these three kinds follow for the six snapshot
+windows of each rate, and the tool cut about 1,800 characters out of the middle):
+
+```text
+TEST_FAIL res://tests/race/test_race_determinism.gd::test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash -- its hash, from tick 0 at 60 ticks per second: expected <8573827640180052610> (int) but got <2425515918336585656> (int)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash -- replayed ticks with another hash, pass 0, from tick 0 at 60 ticks per second: expected <0> (int) but got <30> (int)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash -- replayed ticks with other events, pass 0, from tick 165 at 60 ticks per second: expected <0> (int) but got <1> (int)
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=1 skipped=0
+TESTS_DURATION run_msec=4779 since_engine_start_msec=4959
+TESTS_INFO passed=4 skipped=0 engine_warnings=0 filter=tests/race/test_race_determinism
+TESTS_SUMMARY suites=1 tests=5 failed=1
+```
+
+Run 9 (complete):
+
+```text
+TEST_FAIL res://tests/race/test_recorded_scripts.gd::test_the_three_recovery_scripts_reach_a_validated_finish -- what the checker says about recovery_minor at 60 ticks per second: ["recoveries: 1", "ticks that end inside a proxy: 7"]
+TEST_FAIL_MORE res://tests/race/test_recorded_scripts.gd::test_the_three_recovery_scripts_reach_a_validated_finish -- what the checker says about recovery_major at 60 ticks per second: ["recoveries: 1", "racing ticks without progress: 72", "ticks that end inside a proxy: 20"]
+TEST_FAIL_MORE res://tests/race/test_recorded_scripts.gd::test_the_three_recovery_scripts_reach_a_validated_finish -- what the checker says about recovery_minor at 120 ticks per second: ["recoveries: 1", "ticks that end inside a proxy: 15"]
+TEST_FAIL_MORE res://tests/race/test_recorded_scripts.gd::test_the_three_recovery_scripts_reach_a_validated_finish -- what the checker says about recovery_major at 120 ticks per second: ["recoveries: 1", "racing ticks without progress: 144", "ticks that end inside a proxy: 40"]
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=1 failed=1 skipped=0
+TESTS_DURATION run_msec=3552 since_engine_start_msec=3741
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=test_the_three_recovery_scripts_reach_a_validated_finish
+TESTS_SUMMARY suites=1 tests=1 failed=1
+```
+
+Run 10 (complete):
+
+```text
+TEST_FAIL res://tests/race/test_race_events.gd::test_a_fall_publishes_fell_and_then_recovered_and_respects_the_stage -- it is put where it lost the ground, at 290.0 m, at 60 ticks per second
+TEST_FAIL_MORE res://tests/race/test_race_events.gd::test_a_fall_publishes_fell_and_then_recovered_and_respects_the_stage -- exactly there, at 60 ticks per second: expected <297.5> (float) but got <290.0> (float)
+TEST_FAIL_MORE res://tests/race/test_race_events.gd::test_a_fall_publishes_fell_and_then_recovered_and_respects_the_stage -- it is put where it lost the ground, at 290.0 m, at 120 ticks per second
+TEST_FAIL_MORE res://tests/race/test_race_events.gd::test_a_fall_publishes_fell_and_then_recovered_and_respects_the_stage -- exactly there, at 120 ticks per second: expected <297.5> (float) but got <290.0> (float)
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=1 skipped=0
+TESTS_DURATION run_msec=2580 since_engine_start_msec=2761
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/race/test_race_events
+TESTS_SUMMARY suites=1 tests=6 failed=1
+```
+
+Run 11 (complete):
+
+```text
+TEST_FAIL res://tests/race/test_race_course.gd::test_a_gap_needs_an_anchor_with_nothing_between_the_two -- proxies between a gap and its anchor: []
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=1 skipped=0
+TESTS_DURATION run_msec=2293 since_engine_start_msec=2475
+TESTS_INFO passed=12 skipped=0 engine_warnings=0 filter=tests/race/test_race_course
+TESTS_SUMMARY suites=1 tests=13 failed=1
+```
+
+Run 12 (the first line of each test; 22 more `TEST_FAIL_MORE` lines: the five proxies of the row at
+each speed and rate, and the count `hazards without a safe option ... expected <0> (int) but got <5>
+(int)` four times):
+
+```text
+TEST_FAIL res://tests/race/test_course_safe_options.gd::test_every_hazard_can_be_passed_from_its_own_lane_at_the_base_speed -- proxy 80 (blocks) from tick 0: harmed by proxy 80 at 179.299999999999 m in tick 58, at 12.0 m/s and 60 ticks per second
+TEST_FAIL res://tests/race/test_course_safe_options.gd::test_every_hazard_can_be_passed_from_its_own_lane_at_the_speed_cap -- proxy 80 (blocks) from tick 0: harmed by proxy 80 at 179.200000000001 m in tick 58, at 18.0 m/s and 60 ticks per second
+TEST_FAIL res://tests/race/test_course_safe_options.gd::test_the_rows_leave_room_for_two_lane_changes_at_the_speed_cap -- row 7 leaves a lane free
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=3 skipped=0
+TESTS_DURATION run_msec=3873 since_engine_start_msec=4057
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=tests/race/test_course_safe_options
+TESTS_SUMMARY suites=1 tests=3 failed=3
+```
+
+Run 13 (7 more `TEST_FAIL_MORE` lines):
+
+```text
+TEST_FAIL res://tests/race/test_race_simulation.gd::test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input -- frames of other ticks and of slots without a racer change nothing, at 60 ticks per second: expected <4556432497121445485> (int) but got <1995882562127266730> (int)
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=1 failed=1 skipped=0
+TESTS_DURATION run_msec=2160 since_engine_start_msec=2344
+TESTS_INFO passed=0 skipped=0 engine_warnings=0 filter=test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input
+TESTS_SUMMARY suites=1 tests=1 failed=1
+```
+
+What the runs show, and what they do not:
+
+- Each of the eight race suites failed on at least one changed rule, and each failure names the rule
+  that was changed. The ranking test of 6.5 bites on the tie rule (run 3).
+- Run 10 shows the stage rule of the anchors on a state that no race reaches (a racer of stage 0
+  beyond the first checkpoint, written through `restore`). In a race from the start line the rule
+  cannot make a difference: the integrator takes an anchor at or behind the racer, and a racer stands
+  before the gate of its stage. So no recorded script could have failed on this change.
+- Run 7 was made with the two limit tests alone and run 6, 9 and 13 with one test each; what else of
+  their suites fails on these changes was not looked at.
+- Not tried: a change of the countdown (presses dropped), of the order of `finished` inside a tick
+  apart from run 2, of `RaceInputScript` and `InputScriptPlayer`, and of the tools `finish_runs.gd`
+  (its exit code 1 is shown in 5.4) and `step_cost.gd`.
+
+### 7.3 After the bite runs: everything put back
+
+A search for the word `MUTATION` in `scripts/`, `tests/` and `resources/`: no hit. A search for the
+thirteen original lines found each one at its place (`race_progress_tracker.gd` lines 47, 48 and 93;
+`race_simulation.gd` 59, 138, 176 and 259; `race_state.gd` 57 and 86; `race_event_bus.gd` 26;
+`clean_finish_checker.gd` 145; `race_course.gd` 236; the row `"..B.."` in `greybox_course.tres`).
+
+`tools/dev/import`: exit code 0. Beside the usual progress lines it registered the six scripts whose
+files had been written (`CleanFinishChecker`, `RaceCourse`, `RaceEventBus`, `RaceProgressTracker`,
+`RaceSimulation`, `RaceState`); no `SCRIPT ERROR:`, no `Parse Error:`.
+
+`tools/dev/run_tests -- --filter=tests/race`: **exit code 0**:
+
+```text
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=22538 since_engine_start_msec=22716
+TESTS_INFO passed=70 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=8 tests=70 failed=0
+```
+
+The pinned hashes of `test_race_determinism.gd` and `test_recorded_scripts.gd` pass in this run, so
+the code and the course are again what the pins were taken from. The eight race suites hold 70 tests.

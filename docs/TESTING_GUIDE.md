@@ -11,6 +11,11 @@ under the table of section 1, and the new section 9 on the suites of the simulat
 TD-030). Sections 1, 2 and 4 to 8 keep the record of 2026-12-22. The outputs of that task are in
 `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`._
 
+_Updated by task `01-race-simulation` on 2026-12-24 (Phase 01): the note under the table of section 1, the
+list of areas in section 3, and in section 9 the area `tests/race`, the pinned hashes of the race, the data
+suite of the course and the new section 9.6 on the race tools (decisions TD-033 and TD-034). The outputs of
+that task are in `development/autonomy/evidence/01-race-simulation/COMMANDS.md`, called **RS** in section 9._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -37,6 +42,13 @@ The last column is the record of the day the harness was written. On 2026-12-23,
 `01-sim-core-movement`, the default run prints `TESTS_SUMMARY suites=37 tests=335 failed=0` and takes about six
 seconds (`TESTS_DURATION run_msec=6253`); a folder is selected with a filter such as
 `tools/dev/run_tests -- --filter=tests/movement` (10 suites, 89 tests, about four seconds).
+
+On 2026-12-24, after task `01-race-simulation`, the default run prints `TESTS_SUMMARY suites=55 tests=496
+failed=0` and takes about 48 seconds (`TESTS_DURATION run_msec=48257`). The eight suites of `tests/race` take
+about 22 of them (`tools/dev/run_tests -- --filter=tests/race`: 70 tests, `run_msec=22538`). **The default run
+must stay under 60 seconds** (TD-022; `docs/plans/PHASE_01.md` section 3 item 6), so a task that adds suites
+has about 12 seconds left; section 9.6 says where time can be saved first, and a longer run goes behind an
+argument with its output stored as evidence.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -101,12 +113,12 @@ a non-zero exit code on failure.
 
 ## 3. How to add a suite
 
-1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: on 2026-12-23
-   `architecture`, `benchmark`, `boot`, `core`, `data`, `harness`, `hygiene`, `movement` and `project`; later
-   one more folder per code folder under test (`docs/ARCHITECTURE.md` section 1.3). Section 9 describes the
-   four areas of the simulation layer. Discovery finds exactly the files `test_*.gd` one folder level below
-   `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file. Nothing has to be
-   registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
+1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: on 2026-12-24
+   `architecture`, `benchmark`, `boot`, `core`, `data`, `harness`, `hygiene`, `movement`, `project` and
+   `race`; later one more folder per code folder under test (`docs/ARCHITECTURE.md` section 1.3). Section 9
+   describes the five areas of the simulation layer. Discovery finds exactly the files `test_*.gd` one
+   folder level below `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file.
+   Nothing has to be registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
 2. The first line is `extends "res://tests/harness/suite.gd"`: the base class is bound by path, not by
    `class_name` (TD-022).
 3. Every method whose name starts with `test_` is one test. It takes no argument, returns nothing and may use
@@ -327,13 +339,19 @@ the sweep): the rows `tests/movement` and `tests/data` of section 9.1 with their
 last sentences of rule 6 in section 9.2, the pins of the run on a course in section 9.3 and the suite of the
 shapes in section 9.4._
 
-### 9.1 The four areas
+_Extended by task `01-race-simulation` on 2026-12-24 (TD-033 the race, TD-034 its reproducibility and cost):
+the row `tests/race` and the counts of `tests/data` in section 9.1, the sentences on that task in rule 6 of
+section 9.2, the pins of the race in section 9.3, the suite of the course in section 9.4 and the new section
+9.6. The counts of the rows `tests/race` and `tests/data` are those of 2026-12-24._
+
+### 9.1 The five areas
 
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
 | `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
 | `tests/movement` | 18, 163 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes. Collision and recovery on a course (TD-031, TD-032), in eight suites: proxy and schedule data (`test_collision_proxy.gd`), the queries of `HazardField` (`test_hazard_field.gd`), the hand-computed cases of the sweep (`test_sweep_cases.gd`), hits during a lane change (`test_lane_change_hits.gd`), 10,000 seeded cases per tick rate against an independent reference (`test_no_tunnelling.gd`), the sliding volume (`test_slide_volume.gd`), the three recoveries, the protection, falls and anchors (`test_recovery.gd`), and a scripted run on a course with pinned hashes (`test_hazard_run.gd`) | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; after `set_proxies` it steps on a course and `report` holds what the last step reported; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks; `hazard_kit.gd`: builds proxies, loads the shapes of `resources/obstacles/`, and holds the geometry that the collision suites compute on their own (the box of a proxy at a tick, the overlap of resting boxes, and `reference_entry`, which decides by another method than the code under test whether two moving boxes meet) |
-| `tests/data` | 3, 22 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names) | `default_table.gd`: the checks on such a table |
+| `tests/data` | 4, 31 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names); the values of the greybox course `resources/maps/greybox_course.tres` against the pack and the table of TD-033 (`test_course_data.gd`, section 9.4) | `default_table.gd`: the checks on such a table |
+| `tests/race` | 8, 70 | The race (TD-033, TD-034); every test that steps a race does so at 60 and at 120 ticks per second: the greybox course as data, the ids of its proxies, its world mapping through the one centreline function and what `RaceCourse.problems()` refuses (`test_race_course.gd`); a safe option at every hazard at 12 and at 18 m/s (`test_course_safe_options.gd`); checkpoints in order, the finish with its hand-computed fraction, the ranking after every tick and its tie rule, the finish order (`test_race_progress.gd`); set-up, countdown, the copy of the state, inputs, the hard limit, racers that do not block each other, the snapshot and what `restore` refuses (`test_race_simulation.gd`); two runs with equal and pinned hashes and the replay of 30 ticks from a snapshot restored into a new race (`test_race_determinism.gd`); the seven event types with their ticks, ids and order (`test_race_events.gd`); `RaceEventBus` (`test_race_event_bus.gd`); the 14 recorded scripts, the ten clean finishes, the script at 18 m/s, the three recovery scenarios and what `CleanFinishChecker` refuses (`test_recorded_scripts.gd`) | `race_kit.gd`: loads the course, the tunables and the recorded scripts (the course as a copy that a test may change), builds a set-up and a race, reads the state and writes a changed one back through `restore` (`read_state`, `write_state`), steps without input (`step_idle`), plays a recorded script under a `CleanFinishChecker` (`play`), and computes the ranking that a state must have from positions and gates alone (`expected_ranking`); `recording_pilot.gd`: the pilot that pressed the recorded scripts and that drives a racer past every hazard in the safe-option suite. Three tools that are not suites: `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd` (section 9.6) |
 | `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
 ### 9.2 Rules for a simulation suite
@@ -368,8 +386,16 @@ shapes in section 9.4._
    after a head-on crash, the safe placement beside a proxy); its evidence, sections 3.4, 5.2, 5.3, 6.2 and
    6.3. The run without a spent proxy at first failed one case only, a gap: no test needed the rule for a
    solid proxy, and cases with a fast train that returns were added. So a bite run also shows a rule that
-   fewer tests reach than its text suggests. A temporary change is marked with the word `MUTATION` in a
-   comment, and a search for that word after the revert must find nothing.
+   fewer tests reach than its text suggests. Task `01-race-simulation` did so for thirteen rules of the
+   race, at least one for each suite of `tests/race`: a gate crossed from beyond it, the crossing fraction,
+   the tie rule of the ranking, the order of two event types inside a tick, a repeated event id, a shallow
+   copy of the state, the hard limit one tick late, a restore that forgets a field, a checker that lets one
+   hit through, anchors that ignore the stage, the validation between a gap and its anchor, a row of the
+   course without a free lane, and an input frame of another tick (RS section 7.2). One of them, the stage
+   rule of the anchors, fails only on a state that is written through `restore`: no race from the start
+   line reaches it, so no recorded script can guard it, and its test must stay. A temporary change is
+   marked with the word `MUTATION` in a comment, and a search for that word after the revert must find
+   nothing. A change in a data file cannot carry the word: note the original line before the change.
 
 ### 9.3 Pinned values, and when one may change
 
@@ -385,6 +411,8 @@ it is never changed just to make a run pass.
 | The two hashes of the scripted free run, for each tick rate | `PINNED` in `tests/movement/test_free_run.gd` | When a task changes the movement rules, a tunable of `resources/movement`, the byte layout of `MotionState` or the script of the run **on purpose** |
 | The same two hashes over the first 122 bytes of every state, the layout of task `01-sim-core-movement` | `PINNED_FREE_MOVEMENT` in `tests/movement/test_free_run.gd` | When a task changes the rules of the free movement, one of its tunables or the script of the run on purpose. **Not** when fields are appended to `MotionState`: that these values stay is the proof that the free movement did not change |
 | The two hashes of the scripted run on a course, for each tick rate | `PINNED` in `tests/movement/test_hazard_run.gd` | When a task changes the rules of movement, collision or recovery, a tunable of `resources/movement`, a shape of `resources/obstacles`, the byte layout of `MotionState`, or the course or the script of the run **on purpose** |
+| The hash of the last state, and the hash over the state hashes of every 60th tick, of one race of four racers on the greybox course, for each tick rate | `PINNED` in `tests/race/test_race_determinism.gd` | When a task changes a rule of the movement or of the race, a tunable of `resources/movement`, a shape of `resources/obstacles`, the greybox course, one of the four recorded scripts of that race, or the byte layout of the state **on purpose** |
+| The hash at the finish of each of the 14 recorded scripts, for each tick rate | `PINNED` in `tests/race/test_recorded_scripts.gd` | For the same reasons; a script that is recorded again changes its own two values |
 
 **Re-pinning the free run.** (1) Every other suite of `tests/movement` passes, so the change does what was
 intended. (2) `tools/dev/run_tests -- --filter=tests/movement/test_free_run` fails and prints, for each rate,
@@ -400,6 +428,19 @@ recovery): a change after which one of them is missing needs another course or s
 A change of a rule that leaves these pins as they are is no defect, but it shows that the pinned run does not
 reach the rule: the rule then needs a test of its own (the safe placement after a head-on crash and after a
 crash into a proxy beside the racer have theirs in `tests/movement/test_recovery.gd`).
+
+**Re-pinning the race** follows the same four steps with
+`tools/dev/run_tests -- --filter=tests/race/test_race_determinism` and
+`tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts`. A change of the course, of a tunable or
+of a rule can also leave a recorded script unfit: its presses then come at the wrong places, the suite
+reports hits, and no new pin repairs that. Such a script is recorded again with
+`tools/dev/godot --headless -s res://tests/race/record_scripts.gd`. The tool writes the 14 files of
+`resources/maps/greybox_scripts/` from its list of plans, plays each of them twice at both tick rates and
+exits non-zero if a clean script is not clean or a recovery script does not finish. After it the pins of
+both suites are taken anew, the ten-finish command of section 9.6 is run again, and the evidence of the task
+records the old values, the new values and the reason. The pilot that presses the scripts
+(`tests/race/recording_pilot.gd`) is a test tool: it knows every proxy of the course and reads the state of
+its racer directly. It is not the AI of Phase 04 and is never part of a race that a player runs.
 
 ### 9.4 The data suites
 
@@ -419,6 +460,16 @@ the tunables of the movement: a jump clears the low barricade, a slide passes un
 standing racer does not, nothing but a lane change avoids the full blocker, and a jump at the base speed
 crosses the gap. A change of a shape therefore changes its row of TD-031 in the same task, and the pins of
 the run on a course (section 9.3).
+
+`tests/data/test_course_data.gd` holds the table of the greybox course `resources/maps/greybox_course.tres`.
+The lanes and the hard limit of the race time cite the design pack (`lane_width_m` 2.2 m against 01, five
+lanes against MASTER, 110 s against 04); the id, the lengths, the gates, the start lanes and the countdown are
+plan values and cite their row in the table of TD-033. The rows of hazards and the anchors are lists without
+a row of their own: the suite writes them out as two lines (the number of rows and of proxies of each kind;
+the positions and the lane of the anchors) and looks for both in TD-033. A change of the course therefore
+changes TD-033 in the same task, and with it the pins of the race and, if a hazard moves, the recorded
+scripts (section 9.3). The structure of the course and the safe option at every hazard are not checked here
+but in `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options.gd`.
 
 ### 9.5 The architecture suite
 
@@ -441,3 +492,34 @@ the run on a course (section 9.3).
   to such a class copies its signature into the block. A task that implements a class that section 4 only
   proposes replaces the block, marks it "Implemented by task ..." and adds the class to `IMPLEMENTED` in the
   suite.
+
+### 9.6 The race tools
+
+Three scripts in `tests/race` are tools, not suites: each `extends SceneTree`, is started with
+`tools/dev/godot --headless -s <script>`, and is not part of the default run. The hygiene suite loads them
+like every script, so a tool that no longer compiles fails the default run; what a tool does is shown only
+by running it. Their outputs of 2026-12-24 are in RS sections 5.2 to 5.5.
+
+| Tool | Command | Result |
+|---|---|---|
+| The ten clean finishes, the headless half of gate criterion G1 (`docs/plans/PHASE_01.md` sections 4.1 and 4.4) | `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<file>`, for example `--out=res://development/autonomy/evidence/<task-id>/finish_runs.jsonl`; optional `--rate=<ticks per second>` (default: the rate of `resources/movement/simulation_config.tres`) and `--speed=<m/s>` (runs the scripts at another base speed than the recorded one, which shows the answer to races that are not clean) | The ten clean scripts one after another in one process, each race twice. One `FINISH_RUN <json>` line per race, also written to the file, then `FINISH_RUNS_SUMMARY races=10 clean=<n> not_clean=<n> ...`. **Exit code 0 only if all ten are clean**, 1 if one is not, 2 for wrong arguments or a file that cannot be written. `--out` is required, because every task that runs the tool keeps its own log |
+| Step and replay cost | `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=<file>`; optional `--runs=<n>` (default 5) | `STEP_COST` lines (microseconds per `RaceSimulation.step`, median of the runs, for one racer, four scripted racers and four racers without input at 60 and at 120 ticks per second), `REPLAY_COST` lines (a `restore` and a `restore` with a replay of `max_replay_ticks` ticks, over about 200 snapshots of a race) and how a race of four without input ends. Exit code 1 if a replay ends in another hash than the first run, 2 for wrong arguments. **The numbers are headless editor-binary numbers, not frame times**: nothing is drawn and no frame is made, and they are never compared with a frame budget |
+| Recording the input scripts | `tools/dev/godot --headless -s res://tests/race/record_scripts.gd` | Rewrites the 14 files of `resources/maps/greybox_scripts/` (section 9.3, "Re-pinning the race"). Run it only when the course, a tunable or a rule changes on purpose |
+
+A log line of the ten-finish command holds `script`, `course`, `seed`, `tick_rate`, `base_speed_mps`,
+`start_tick`, `finish_tick`, `finish_fraction`, `race_seconds`, `checkpoints`, `hits`, `falls`, `recoveries`,
+`stalled_ticks`, `overlap_ticks`, `engine_errors`, `hash_samples`, `final_hash`, `samples_hash`,
+`hashes_equal`, `problems` and `clean`. The verdict is the one of `CleanFinishChecker` (`scripts/race`),
+the class that the later tasks of Phase 01 are to reuse for the rendered race; a line is clean only if
+`problems` is empty. `finish_tick` counts from tick 0, the first tick of the countdown (TD-033).
+
+**The time of the default run.** The race suites take about 22 of its 48 seconds, most of it in the races
+over the whole course: `test_recorded_scripts.gd` runs each of the ten clean scripts twice at both rates,
+`test_race_determinism.gd` a race of four twice at both rates, and `test_course_safe_options.gd` about 420
+short runs. The split between the suites was not measured. If a later task needs the time, save it here
+first, in this order, and keep what each test proves: (1) the second run of a clean script needs its state
+hashes only, not a second checker; (2) `SHARED_SECONDS` of `test_race_simulation.gd`, the length of the race
+of four that is compared with four solo runs; (3) the test
+`test_slow_racers_without_input_meet_the_limit_of_the_data_file`, which steps 110 s of race time and costs
+about 1.5 s (RS section 5.6), can move behind an argument once the limit is shown elsewhere. Never shorten a
+run by pinning fewer rates: both rates stay until the tick rate is decided (TD-002).

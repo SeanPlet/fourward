@@ -164,6 +164,14 @@ func test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks() -> voi
 			racer.get_drawn_height())
 	check(racer.global_position.is_equal_approx(wanted), "the racer stands where the centreline"
 			+ " function puts it: %s, wanted %s" % [racer.global_position, wanted])
+	# The racer of the screen is the temporary rigged racer of task 01-placeholder-racer-rig:
+	# the model is drawn, in the colour of the slot, and it runs.
+	var visual: RacerVisual = _screen.get_racer_visual()
+	check(visual == racer, "get_racer and get_racer_visual give the one racer")
+	check(visual.is_model_shown(), "the model is drawn; problems: %s"
+			% ", ".join(visual.get_model_problems()))
+	check_eq(visual.get_variant(), _screen.get_racer_slot(), "colour variant of the slot")
+	check_eq(visual.get_drawn_clip(), RacerClipSelector.RUN, "clip of the running racer")
 	var camera: FollowCamera = _screen.get_camera()
 	check(camera.current, "the follow camera is the current camera")
 	check(camera.get_config() == _shell.get_context().camera_config,

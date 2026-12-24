@@ -1,10 +1,10 @@
 class_name RaceScreen
 extends Node3D
 ## The race screen of the greybox race (scenes/race/race_screen.tscn; docs/plans/PHASE_01.md
-## section 4.4). It draws the course and a stand-in racer from simulation state and sends
-## inputs; it never writes simulation state (R6). Its script lives in scripts/app because
-## scripts/race is a simulation folder and holds no node script (docs/ARCHITECTURE.md
-## section 1.4).
+## section 4.4). It draws the course and the temporary rigged racer (`RacerVisual`, task
+## `01-placeholder-racer-rig`) from simulation state and sends inputs; it never writes
+## simulation state (R6). Its script lives in scripts/app because scripts/race is a simulation
+## folder and holds no node script (docs/ARCHITECTURE.md section 1.4).
 ##
 ## The screen owns the input sampler and the simulation driver of its race. One rendered
 ## frame: the driver advances first (it has the lower process priority), then `refresh_view`
@@ -14,8 +14,8 @@ extends Node3D
 ##
 ## A race is restarted without a new process: `start_race` takes a new `RaceSimulation` and
 ## reuses every node, so the node count does not grow from race to race.
-## Temporary: the stand-in racer, the countdown text and the restart button are replaced by
-## the tasks `01-racer-placeholder` and `01-hud-shell`.
+## Temporary: the placeholder racer is replaced by the four athletes of Phase 07; the countdown
+## text and the restart button are replaced by task `01-hud-shell`.
 
 ## Emitted when a race has started, and in the first `refresh_view` after its last tick.
 signal race_started(race_number: int)
@@ -42,7 +42,7 @@ var context: AppContext = null
 var offer_restart: bool = true
 
 var _visuals: CourseVisuals = null
-var _racer: RacerStandIn = null
+var _racer: RacerVisual = null
 var _camera: FollowCamera = null
 var _sampler: RaceInputSampler = null
 var _driver: SimulationDriver = null
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_visuals.name = "CourseVisuals"
 	add_child(_visuals)
 	_visuals.build(context.course, context.simulation_config)
-	_racer = RacerStandIn.new()
+	_racer = RacerVisual.new()
 	_racer.name = "Racer"
 	add_child(_racer)
 	_camera = FollowCamera.new()
@@ -132,6 +132,7 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Err
 	_race_over = false
 	_end_pending = false
 	_racer.configure(simulation.get_params())
+	_racer.set_variant(_slot)
 	_camera.reset()
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
@@ -157,7 +158,7 @@ func refresh_view(frame_seconds: float = 0.0) -> void:
 	var before: RacerState = previous.racer_of_slot(_slot)
 	var now: RacerState = current.racer_of_slot(_slot)
 	if before != null and now != null:
-		_racer.show_motion(context.course, before.motion, now.motion, fraction)
+		_racer.show_racer(context.course, before, now, current.tick, fraction)
 		_camera.reduced_motion = context.reduced_motion
 		_camera.follow_states(before.motion, now.motion, fraction, _setup.config.tick_seconds(),
 				frame_seconds)
@@ -230,6 +231,11 @@ func get_visuals() -> CourseVisuals:
 
 
 func get_racer() -> RacerStandIn:
+	return _racer
+
+
+## The same racer with the type of what it draws: the placeholder racer on its rig.
+func get_racer_visual() -> RacerVisual:
 	return _racer
 
 

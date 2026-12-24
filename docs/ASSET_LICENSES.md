@@ -134,6 +134,36 @@ documents under `docs/`, `README.md`, `CLAUDE.md`, `project.godot`, `new_script.
 Consequence: the repository is public (D-003), and no licence has been stated for the project's own code,
 documents and art. Whether to add one is the owner's decision (`docs/KNOWN_ISSUES.md` KI-021).
 
+### 2.5 Generated assets (rows added under the rule of section 5)
+
+_Added by task `01-placeholder-racer-rig` on 2026-12-24, before any scene, script or resource referred to the
+files. Evidence: `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (**RIG**), sections 3.1 and
+3.2: the generator runs with their whole output and the two equal SHA-256 values; sections 3.3 to 3.5: the editor
+import. (Session 4 of the task corrected the section numbers of this paragraph and of the Status row: the rows were
+first written by session 2, whose record was lost, and every run was made again in session 3.)_
+
+The first game asset of the repository is the **temporary** placeholder racer of Phase 01 (08 section 7:
+"use temporary models"; MASTER 1A: "Temporary rigs are allowed for early gameplay validation only"). It is made
+from nothing but numbers in a script: no file, texture, preset or library content of Blender or of any third
+party goes into it, and nothing was downloaded. It is not the art of Phase 07.
+
+| Field | `assets/characters/placeholder_racer.glb` | `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` | `asset_sources/characters/placeholder_racer/placeholder_racer_report.json` |
+|---|---|---|---|
+| Path | `assets/characters/placeholder_racer.glb`: SHA-256 and size in the report file of the third column, which the generator rewrites on every run; the blob id exists once the supervisor has committed it | the script named in the heading | the report named in the heading |
+| What it is | One self-contained binary glTF 2.0 file: a figure of boxes and capsules with large boots (704 triangles, 4 surfaces, 4 materials), one skeleton of 15 bones, rigid skin weights, and the nine clips `idle`, `run`, `jump`, `fall`, `land`, `slide`, `stumble`, `crash`, `recover`. The racer visual of the greybox race draws it (`scenes/characters/placeholder_racer.tscn`) | The deterministic Blender Python script that builds the figure, the armature, the weights and the clips and exports the `.glb`. It is the source of the asset: no `.blend` file is stored (TD-019) | The counts and bounds that the generator measured on the file it wrote (triangles, surfaces, materials, bones, clips, lengths, size, SHA-256) |
+| Origin | Original work: written by the generator of the second column, run by the worker of task `01-placeholder-racer-rig` with Blender 5.3.0 (hash `02f0899d78e3`) through `tools/dev/blender` and its bundled glTF exporter (`Khronos glTF Blender I/O v5.3.43`, the generator string inside the file) | Original work: written by the worker of task `01-placeholder-racer-rig` | Original work: written by the generator on each run |
+| Source files | The generator script of the second column, and nothing else | None | The `.glb` of the first column |
+| Licence | Project's own work; no licence file exists for the project (section 2.4, KI-021). The file contains no part of Blender: an exporter's output is not covered by the licence of the tool | Project's own work (as the first column) | Project's own work (as the first column) |
+| Attribution | None needed | None needed | None needed |
+| Ships | Yes while it is in use: as an imported scene in a build exported during Phases 01 to 06. It must not ship in a release: the four athletes replace it | No: `asset_sources/` holds an empty `.gdignore`, so the engine never imports or exports it | No (same folder) |
+| Placeholder | **Yes, temporary.** Replaced in Phase 07 by the four athletes (`docs/ART_ASSET_PLAN.md` section 3). Every capture that shows it carries the label `TEMPORARY ASSET` | Stays as the worked example of the scripted pipeline until the athletes' generators exist; removed with the asset | Removed with the asset |
+| Status | verified: RIG sections 3.1 and 3.2 (the generator run twice with its output; both gave SHA-256 `6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9`, 159 480 bytes) and 3.4 (the editor import); the content is checked by `tests/racers/test_placeholder_racer_asset.gd` in every test run | verified: the file is in the tree and RIG holds its runs | verified: written by the run of RIG section 3.2 |
+| Added | 2026-12-24, task `01-placeholder-racer-rig`, the commit of that task | the same | the same |
+
+The engine writes `assets/characters/placeholder_racer.glb.import` beside the asset (its import settings; rule 8
+of section 5: no row). The scene `scenes/characters/placeholder_racer.tscn` and the four colour variants are
+text and code written for the project (section 2.4): the variants are one material parameter, not files.
+
 ## 3. The engine and what it bundles
 
 ### 3.1 Godot Engine

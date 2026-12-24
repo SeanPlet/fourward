@@ -1,6 +1,7 @@
 extends RefCounted
-## Text scans for the layer rules R1, R2, R5 and R9 of docs/ARCHITECTURE.md section 3 and for
-## the scene change that TD-008 forbids, and readers of the two layer tables of that document.
+## Text scans for the layer rules R1, R2, R5, R6 and R9 of docs/ARCHITECTURE.md section 3 and
+## for the scene change that TD-008 forbids, and readers of the two layer tables of that
+## document. R6 is scanned for the folders that a test names (`state_write_findings`).
 ## The suites of tests/architecture call them for the project (`root` is "res://") and for the
 ## small trees under tests/architecture/fixtures, which show that each check finds what it is
 ## there to find.
@@ -52,6 +53,20 @@ const FIXTURES_FOLDER: String = "fixtures"
 const PATH_MARKS: PackedStringArray = ["res://scripts/", "res://scenes/", "res://tests", "uid://"]
 ## TD-008: the methods of the scene tree that replace the current scene start like this.
 const SCENE_CHANGE_PREFIX: String = "change_scene_to_"
+## R6: the methods that write a simulation state as a whole, and the setters that write a member
+## by its name. Found after a dot.
+const STATE_WRITING_METHODS: PackedStringArray = [
+	"copy_from", "read_from", "reset_to_lane", "set", "set_indexed", "set_deferred",
+]
+## R6: an assignment, with its target: a name followed by members and indexes. `==`, `!=`, `<=`,
+## `>=` and `:=` are no assignment.
+const ASSIGNMENT_PATTERN: String = ("(?<![A-Za-z0-9_.])(?<target>[A-Za-z_][A-Za-z0-9_]*"
+		+ "(?:[ \\t]*\\.[ \\t]*[A-Za-z_][A-Za-z0-9_]*|[ \\t]*\\[[^\\]\\n]*\\])*)[ \\t]*"
+		+ "(?:\\*\\*=|<<=|>>=|[-+*/%&|^]=|=)(?!=)")
+const INDEX_PATTERN: String = "\\[[^\\]\\n]*\\]"
+## R6: a field of a state script is a `var` declared at the top level of the script.
+const FIELD_PATTERN: String = ("(?m)^(?:@[A-Za-z_]+(?:\\([^)\\n]*\\))?[ \\t]+)*"
+		+ "var[ \\t]+([A-Za-z_][A-Za-z0-9_]*)")
 
 const NEWLINE: int = 10
 const DOUBLE_QUOTE: int = 34
@@ -371,6 +386,53 @@ static func scene_change_findings(root: String) -> PackedStringArray:
 				findings.append("%s:%d TD-008: uses %s" % [relative_path(root, path),
 						token["line"], name])
 	return findings
+
+
+## R6 for every script of the given folders under `<root>/scripts`: presentation reads copies of
+## the simulation state and never writes it. Found are an assignment to a member whose name is a
+## field of the simulation state (`motion.s = 0.0`, `motion.height += 1.0`,
+## `state.racers[0] = racer`) and a call of a method that writes a state as a whole or a member
+## by its name (`STATE_WRITING_METHODS`). The fields are the top-level `var` declarations of
+## `state_scripts`, paths below `root`. A presentation object whose member has the name of a field
+## is a finding too: a scanned script names its own members differently. Writes without a dot
+## (`mode = 3`) are writes to the script's own members and are not found.
+static func state_write_findings(root: String, folders: PackedStringArray,
+		state_scripts: PackedStringArray) -> PackedStringArray:
+	var fields: PackedStringArray = state_fields(root, state_scripts)
+	var assignment: RegEx = RegEx.create_from_string(ASSIGNMENT_PATTERN)
+	var indexes: RegEx = RegEx.create_from_string(INDEX_PATTERN)
+	var findings: PackedStringArray = PackedStringArray()
+	for folder: String in folders:
+		for path: String in script_paths(root.path_join("scripts").path_join(folder)):
+			var relative: String = relative_path(root, path)
+			var code: String = split_source(FileAccess.get_file_as_string(path))["code"]
+			for hit: RegExMatch in assignment.search_all(code):
+				var chain: String = indexes.sub(hit.get_string("target"), "", true)
+				var members: PackedStringArray = chain.replace(" ", "").replace("\t", "").split(".")
+				var member: String = members[members.size() - 1]
+				if members.size() > 1 and fields.has(member):
+					findings.append("%s:%d R6: assigns to %s, a field of the simulation state" % [
+							relative, _line_at(code, hit.get_start("target")), member])
+			for token: Dictionary in identifiers(code):
+				if token["after_dot"] and STATE_WRITING_METHODS.has(token["name"]):
+					findings.append("%s:%d R6: calls %s, which writes state" % [relative,
+							token["line"], token["name"]])
+	return findings
+
+
+## The fields of the simulation state: the top-level `var` declarations of the scripts (paths
+## below `root`), sorted and without repeats.
+static func state_fields(root: String, state_scripts: PackedStringArray) -> PackedStringArray:
+	var pattern: RegEx = RegEx.create_from_string(FIELD_PATTERN)
+	var fields: PackedStringArray = PackedStringArray()
+	for script: String in state_scripts:
+		var source: String = FileAccess.get_file_as_string(root.path_join(script))
+		var code: String = split_source(source)["code"]
+		for hit: RegExMatch in pattern.search_all(code):
+			if not fields.has(hit.get_string(1)):
+				fields.append(hit.get_string(1))
+	fields.sort()
+	return fields
 
 
 ## What is wrong with the text of a string literal in a script that may refer to the layers

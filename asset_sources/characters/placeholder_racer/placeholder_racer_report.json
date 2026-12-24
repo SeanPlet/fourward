@@ -1,0 +1,283 @@
+{
+  "asset": "assets/characters/placeholder_racer.glb",
+  "blender": "5.3.0",
+  "bytes": 159480,
+  "clips": [
+    {
+      "frames": 60,
+      "grounding": "frame",
+      "high_m": [
+        0.3942,
+        0.2467,
+        1.7929
+      ],
+      "loop": true,
+      "low_m": [
+        -0.3942,
+        -0.1042,
+        -0.0
+      ],
+      "name": "idle"
+    },
+    {
+      "frames": 12,
+      "grounding": "cycle",
+      "high_m": [
+        0.3344,
+        0.608,
+        1.8687
+      ],
+      "loop": true,
+      "low_m": [
+        -0.3344,
+        -0.6298,
+        0.0
+      ],
+      "name": "run"
+    },
+    {
+      "frames": 9,
+      "grounding": "cycle",
+      "high_m": [
+        0.4507,
+        0.7954,
+        1.8343
+      ],
+      "loop": false,
+      "low_m": [
+        -0.4114,
+        -0.4681,
+        0.0
+      ],
+      "name": "jump"
+    },
+    {
+      "frames": 12,
+      "grounding": "cycle",
+      "high_m": [
+        0.8391,
+        0.3036,
+        1.851
+      ],
+      "loop": true,
+      "low_m": [
+        -0.8391,
+        -0.1373,
+        -0.0
+      ],
+      "name": "fall"
+    },
+    {
+      "frames": 6,
+      "grounding": "frame",
+      "high_m": [
+        0.7094,
+        0.5329,
+        1.7687
+      ],
+      "loop": false,
+      "low_m": [
+        -0.7094,
+        -0.6298,
+        -0.0
+      ],
+      "name": "land"
+    },
+    {
+      "frames": 15,
+      "grounding": "frame",
+      "high_m": [
+        0.6069,
+        0.9542,
+        0.6911
+      ],
+      "loop": true,
+      "low_m": [
+        -0.6561,
+        -0.8053,
+        -0.0
+      ],
+      "name": "slide"
+    },
+    {
+      "frames": 10,
+      "grounding": "frame",
+      "high_m": [
+        0.6177,
+        0.7636,
+        1.7556
+      ],
+      "loop": false,
+      "low_m": [
+        -0.5714,
+        -0.7646,
+        -0.0
+      ],
+      "name": "stumble"
+    },
+    {
+      "frames": 18,
+      "grounding": "frame",
+      "high_m": [
+        0.8163,
+        0.6422,
+        1.7815
+      ],
+      "loop": false,
+      "low_m": [
+        -0.8163,
+        -1.1198,
+        -0.0
+      ],
+      "name": "crash"
+    },
+    {
+      "frames": 15,
+      "grounding": "frame",
+      "high_m": [
+        0.4215,
+        0.6126,
+        1.7441
+      ],
+      "loop": false,
+      "low_m": [
+        -0.4206,
+        -1.1198,
+        -0.0
+      ],
+      "name": "recover"
+    }
+  ],
+  "frames_per_second": 30,
+  "generator": "asset_sources/characters/placeholder_racer/generate_placeholder_racer.py",
+  "sha256": "6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9",
+  "summary": {
+    "bones": [
+      "root",
+      "hips",
+      "spine",
+      "chest",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+    ],
+    "buffers": 1,
+    "clips": [
+      {
+        "channels": 45,
+        "name": "crash",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.6,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "fall",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.4,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "idle",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 2,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "jump",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.3,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "land",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.2,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "recover",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.5,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "run",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.4,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "slide",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.5,
+        "translation_channels": 15
+      },
+      {
+        "channels": 45,
+        "name": "stumble",
+        "rotation_channels": 15,
+        "scale_channels": 15,
+        "seconds": 0.333333,
+        "translation_channels": 15
+      }
+    ],
+    "external_uris": 0,
+    "generator_string": "Khronos glTF Blender I/O v5.3.43",
+    "images": 0,
+    "materials": [
+      "accent",
+      "dark",
+      "skin",
+      "boot"
+    ],
+    "meshes": 1,
+    "nodes": [
+      "head",
+      "lower_arm_l",
+      "upper_arm_l",
+      "lower_arm_r",
+      "upper_arm_r",
+      "chest",
+      "spine",
+      "foot_l",
+      "lower_leg_l",
+      "upper_leg_l",
+      "foot_r",
+      "lower_leg_r",
+      "upper_leg_r",
+      "hips",
+      "root",
+      "Body",
+      "Rig"
+    ],
+    "skins": 1,
+    "surfaces": 4,
+    "textures": 0,
+    "triangles": 704,
+    "vertices": 656
+  },
+  "temporary": true
+}

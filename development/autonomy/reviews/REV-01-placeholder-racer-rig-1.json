@@ -1,0 +1,244 @@
+{
+  "recorded_at": "2026-12-24T17:45:51Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-placeholder-racer-rig",
+    "reviewed_task_id": "01-placeholder-racer-rig",
+    "reviewed_sha": "3779332766322e9a0e2f0e3180d170012371ef50",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Generator under asset_sources/characters/placeholder_racer/; asset_sources/.gdignore exists and is empty; exact tools/dev/blender command and output in COMMANDS.md; no .blend in the tree; .glb under 25 MB with size recorded",
+        "status": "PASS",
+        "evidence": [
+          "asset_sources/characters/placeholder_racer/generate_placeholder_racer.py",
+          "reviewer: wc -c -> asset_sources/.gdignore 0 bytes, assets/characters/placeholder_racer.glb 159480 bytes",
+          "reviewer: Glob **/*.blend* -> no file; Glob asset_sources/**/* -> .gdignore, generator, report only",
+          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md sections 3.1, 3.2 (command and whole output), 6.3"
+        ],
+        "notes": "159 480 bytes (0.15 MB) is far under 25 MB and is recorded in COMMANDS.md, the report json and docs."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Running the generator twice gives the same SHA-256",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md 3.1 and 3.2: 6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9 twice",
+          "reviewer rerun with --out=development/autonomy/evidence/REV-01-placeholder-racer-rig/regen_run1.glb: exit 0, RACER_GEN_OK, same SHA-256 and 159480 bytes; sha256sum of rerun and asset identical"
+        ],
+        "notes": "Reproduced independently: a third run is byte-identical. The generator uses no clock or random source."
+      },
+      {
+        "id": "AC3",
+        "requirement": "tools/dev/import exits 0 without error lines; git status lists only expected files; import settings recorded; A-027 and KI-014 closed with this evidence (or failure recorded and run-time load used)",
+        "status": "PASS",
+        "evidence": [
+          "reviewer: tools/dev/import exit 0, only first_scan_filesystem and loading_editor_layout, no ERROR/WARNING/SCRIPT ERROR:/Parse Error: line",
+          "reviewer: git status -> only scope files and the five supervisor files",
+          "COMMANDS.md 3.3-3.5 (first import, settings change, re-import, probes), 6.1, 6.4",
+          "assets/characters/placeholder_racer.glb.import (generate_lods=false, loop_mode 1 for idle/run/fall/slide)",
+          "docs/TECHNICAL_PLAN.md A-027 'Superseded by A-050', A-050 verified, TD-039 item 2, TR-08 settled",
+          "docs/KNOWN_ISSUES.md KI-014 resolved in section E; KI-053, KI-055 record the remainder"
+        ],
+        "notes": "The editor import works, so the run-time glTF fallback was not needed. The 8 273-line .import file is an engine side effect, recorded as KI-053."
+      },
+      {
+        "id": "AC4",
+        "requirement": "A test loads the imported resource: one skeleton with the expected bone names, a skinned mesh, nine named clips each with length > 0",
+        "status": "PASS",
+        "evidence": [
+          "tests/racers/test_placeholder_racer_asset.gd (4 tests: SHA/size against report, one Skeleton3D with 15 bone names and parents, one skinned MeshInstance3D with bone indices/weights and counts, nine clips by name, length > 0, loop modes, tracks drive bones)",
+          "reviewer full run: TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0"
+        ],
+        "notes": "Loads res://assets/characters/placeholder_racer.glb through the editor-imported PackedScene."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Headless test feeds RacerState sequences (run, lane change, jump with fall and landing, slide, minor hit, major hit, fall and respawn) and asserts the chosen clip; no script under scripts/racers writes simulation state",
+        "status": "PASS",
+        "evidence": [
+          "tests/racers/test_racer_clip_selector.gd (8 tests): hand-made states plus real recorded races clean_01 (coverage of idle, run, lane-change, jump, fall, land, slide asserted per tick) and recovery_minor/major/fall (stumble; crash recover; fall recover; run before and after; recover ends with the recovery)",
+          "tests/architecture/test_layer_rules.gd test_no_script_of_the_racer_visuals_writes_simulation_state and test_architecture_scan.gd fixture r6_state_writes (8 expected findings)",
+          "reviewer full run: test_racer_clip_selector.gd tests=8, test_layer_rules.gd tests=10, test_architecture_scan.gd tests=13, all failed=0",
+          "reviewer code reading: scripts/racers/racer_clip_selector.gd and racer_visual.gd write only their own members and node properties; test_drawing_writes_no_state checks canonical bytes unchanged"
+        ],
+        "notes": "Sequences are the MotionState parts of RacerState copies, as the race screen feeds them. Lane changes expect the run clip; there is no lane-change clip among the nine named ones."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Rendered scripted race still gives ten clean finishes with unchanged hashes; its log stored in this task's evidence folder",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl, rendered_finish_console.log, compare_finish_logs.log (COMPARE_RESULT lines=10 equal_lines=10 problems=0)",
+          "reviewer reproduction: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-01-placeholder-racer-rig/rendered_finish_runs.jsonl -> exit 0, RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0",
+          "reviewer: all ten final_hash/samples_hash pairs equal to development/autonomy/evidence/01-race-simulation/finish_runs.jsonl and to the builder's log; finish_tick 3794 each"
+        ],
+        "notes": "Reproduced end to end on an unlocked desktop with the rigged racer drawn (131 nodes per race, constant)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Four colour variants share one mesh, one skeleton and one animation set (test compares resource identities) and differ in material colour only",
+        "status": "PASS",
+        "evidence": [
+          "tests/racers/test_racer_visual.gd test_four_variants_share_mesh_skin_and_animations_and_differ_in_colour_only: mesh ==, skin ==, AnimationLibrary ==, equal bone rests, no override on other surfaces, accent override differs from the imported material only in albedo_color",
+          "reviewer full run: test_racer_visual.gd tests=6 failed=0",
+          "captures r13_placeholder-racer_variants_1920x1080.png and _1280x720.png (only accent parts recoloured #EF4444 #A855F7 #FACC15 #38BDF8)"
+        ],
+        "notes": "In Godot each racer needs its own Skeleton3D node for its own pose. The shared skeleton definition is the shared Skin plus identical bone rests, and both are tested. This is accepted as the faithful reading of 'one skeleton' and of 09 'reuse rig/animation resources'."
+      },
+      {
+        "id": "AC8",
+        "requirement": "docs/ASSET_LICENSES.md row for each generated file before first use; ART_ASSET_PLAN 1.2 states what was verified; triangle, surface, material, bone and clip counts recorded in evidence",
+        "status": "PASS",
+        "evidence": [
+          "docs/ASSET_LICENSES.md section 2.5: entries for the .glb, the generator and the report (origin, source, licence, placeholder status, Phase 07 replacement); COMMANDS.md 3.3 git status shows the register modified before any scene/script referred to the asset",
+          "docs/ART_ASSET_PLAN.md section 1.2 'Verified by task 01-placeholder-racer-rig' and section 11 row 13",
+          "counts: COMMANDS.md 3.1 (file) and 3.4 (imported: 4 surfaces, 704 triangles, 4 materials, 15 bones, 9 clips); asset_sources/characters/placeholder_racer/placeholder_racer_report.json; racer_capture_*.log RACER_CAPTURE_MODEL line"
+        ],
+        "notes": "The licence table is transposed (one column per file), but every generated file has a complete entry, which meets rules 2, 7 and 8 of section 5."
+      },
+      {
+        "id": "AC9",
+        "requirement": "Captures exist as listed, each labelled TEMPORARY ASSET, recorded in CAPTURES.md by VISUAL_REFERENCE_MAP 4.6, opened and described by the worker",
+        "status": "PASS",
+        "evidence": [
+          "Glob: 28 PNGs r01-r14 at 1920x1080 and 1280x720 in development/autonomy/evidence/01-placeholder-racer-rig/captures/",
+          "reviewer opened 17 images: all 14 at 1920x1080 plus r02, r13, r14 at 1280x720; each shows the TEMPORARY ASSET label; scripts/capture/racer_capture.gd sets the label before every saved shot",
+          "development/autonomy/evidence/01-placeholder-racer-rig/CAPTURES.md: common 4.6 fields (reference none, scene, commit with dirty-tree note, seed, settings, camera and lighting, game state, commands, date) plus one described row per capture"
+        ],
+        "notes": "The descriptions match what the reviewer saw (front, side and rear; nine key poses; variants; race rear view at tick 240 with clip run)."
+      },
+      {
+        "id": "AC10",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR:/Parse Error:, default run under 60 s, both outputs in COMMANDS.md; ARCHITECTURE section 5 and task log row updated",
+        "status": "PASS",
+        "evidence": [
+          "reviewer: tools/dev/import exit 0 clean",
+          "reviewer: tools/dev/run_tests exit 0, TESTS_SUMMARY suites=74 tests=639 failed=0, run_msec=53455, engine_warnings=0, only three deliberate ERROR: blocks",
+          "COMMANDS.md 6.1 and 6.2; full_tests_session6_final.log (run_msec=53622)",
+          "docs/ARCHITECTURE.md section 5 row 'Racer visual' and 'Capture fixtures' name the task and evidence",
+          "docs/DEVELOPMENT_STATUS.md Phase 01 task log row 01-placeholder-racer-rig"
+        ],
+        "notes": "53.5 s of the 60 s budget, so the margin is small but within budget."
+      },
+      {
+        "id": "SCOPE",
+        "requirement": "Changes stay within the task's file scope; no simulation code, resources or project.godot changed; no future-backlog scope",
+        "status": "PASS",
+        "evidence": [
+          "reviewer: git status and git diff --stat HEAD: every changed file is in the task scope or is one of the five supervisor files",
+          "no file of scripts/core, scripts/movement, scripts/race, resources/ or project.godot changed"
+        ],
+        "notes": "KI-054 documents why RacerVisual extends RacerStandIn: scripts/debug and tests/debug are outside the write scope."
+      },
+      {
+        "id": "VIS-ATHLETES-13",
+        "requirement": "13 section 3 visual matrix, row Athletes (front/side/rear/action vs pitch pages 1,4,5,6)",
+        "status": "N/A",
+        "evidence": [
+          "task definition: 'It is not the art of Phase 07 and is not compared with the pitch'; visual=false",
+          "13 section 3: 'Phase 01 placeholders remain valid for mechanics gates only; they do not pass final visual acceptance'",
+          "PHASE_01.md section 5: task 7 is the only visual task of Phase 01"
+        ],
+        "notes": "Not applicable because this task delivers a labelled temporary placeholder and claims nothing as final athlete art. The athlete matrix applies in Phase 07."
+      },
+      {
+        "id": "TEMP-LABEL",
+        "requirement": "Placeholder is never presented as final production visuals",
+        "status": "PASS",
+        "evidence": [
+          "capture labels on all opened images",
+          "docs/ASSET_LICENSES.md 2.5 'Placeholder: Yes, temporary', DEVELOPMENT_STATUS row, TD-039 'Status' all state temporary and Phase 07 replacement",
+          "the labels of race_capture.gd and camera_capture.gd changed to 'TEMPORARY ASSET: placeholder racer and greybox course blocks'"
+        ],
+        "notes": ""
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r01_placeholder-racer_front_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r03_placeholder-racer_rear_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r04_placeholder-racer_pose-idle_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r05_placeholder-racer_pose-run_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r06_placeholder-racer_pose-jump_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r07_placeholder-racer_pose-fall_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r08_placeholder-racer_pose-land_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r09_placeholder-racer_pose-slide_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r10_placeholder-racer_pose-stumble_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r11_placeholder-racer_pose-crash_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r12_placeholder-racer_pose-recover_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1920x1080.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1280x720.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1280x720.png",
+      "development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1280x720.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Only task-scope files and the five supervisor files changed or untracked"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "9ca7e9ce8f4967e8c8841f1b219ed124b7819e86"
+      },
+      {
+        "command": "wc -c asset_sources/.gdignore assets/characters/placeholder_racer.glb assets/characters/placeholder_racer.glb.import",
+        "outcome": "0, 159480, 279118 bytes"
+      },
+      {
+        "command": "sha256sum assets/characters/placeholder_racer.glb",
+        "outcome": "6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; no ERROR/WARNING/SCRIPT ERROR:/Parse Error: line; nothing re-imported"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=74 tests=639 failed=0; run_msec=53455; engine_warnings=0; only the three deliberate ERROR: blocks"
+      },
+      {
+        "command": "tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py -- --out=development/autonomy/evidence/REV-01-placeholder-racer-rig/regen_run1.glb",
+        "outcome": "Exit 0, RACER_GEN_OK, 159480 bytes, SHA-256 6d55a5f7...acc9 (byte-identical to the asset)"
+      },
+      {
+        "command": "sha256sum development/autonomy/evidence/REV-01-placeholder-racer-rig/regen_run1.glb assets/characters/placeholder_racer.glb",
+        "outcome": "Identical hashes"
+      },
+      {
+        "command": "git diff --stat HEAD",
+        "outcome": "19 modified files (docs, race screen, capture labels, architecture tests, supervisor files)"
+      },
+      {
+        "command": "git diff HEAD -- scripts/app/race_screen.gd scripts/capture/*.gd tests/app/test_race_screen.gd tests/architecture/*.gd docs/ASSET_LICENSES.md docs/ART_ASSET_PLAN.md",
+        "outcome": "Inspected; race screen draws RacerVisual with the slot variant; R6 scan added; docs rows present"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-01-placeholder-racer-rig/rendered_finish_runs.jsonl",
+        "outcome": "Exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 nodes_first=131 nodes_most=131 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0; hashes equal to the headless log and to the builder's log"
+      },
+      {
+        "command": "Grep final_hash/samples_hash in development/autonomy/evidence/01-race-simulation/finish_runs.jsonl",
+        "outcome": "All ten pairs equal to the reviewer's rendered run"
+      },
+      {
+        "command": "grep (Bash) on docs/KNOWN_ISSUES.md",
+        "outcome": "Denied (no approval surface); the Grep tool was used instead"
+      },
+      {
+        "command": "rm development/autonomy/evidence/REV-01-placeholder-racer-rig/regen_run1.glb",
+        "outcome": "Denied; the file stays (byte-identical to the registered asset; the supervisor may drop it)"
+      }
+    ],
+    "reason": "Every acceptance criterion AC1 to AC10 passes on current evidence, and the key checks were reproduced independently.\n\n- **Import:** `tools/dev/import` exits 0 with no error line.\n- **Tests:** the full run exits 0 with 74 suites, 639 tests and 0 failed, in 53.5 s of the 60 s budget. The only `ERROR:` blocks are the three deliberate ones.\n- **Generator:** a third run gives a byte-identical `.glb` (SHA-256 6d55a5f7…acc9).\n- **Rendered race:** ten rendered races with the rigged racer are all clean. Their hashes equal the headless log of `01-race-simulation`.\n- **Code:** the clip selector and visual read state copies only. The R6 scan with its fixture enforces this.\n- **Variants:** the four share mesh, skin and animation library, and differ only in the accent `albedo_color` (tested).\n- **Records:** the licence entries, the art plan section 1.2, the known-issue, assumption and decision entries, architecture section 5 and the task log row are all present.\n- **Captures:** 17 of 28 opened, all labelled TEMPORARY ASSET and matching CAPTURES.md.\n\nThe placeholder is not judged as athlete art, by the task definition and 13 section 3.\n\nThe supervisor asked for a partial return at 75 % context. The review was already complete then, so this is the final verdict. The handover records that.",
+    "next_action": "Accept 01-placeholder-racer-rig against snapshot 3779332766322e9a0e2f0e3180d170012371ef50 and checkpoint it. Optionally drop the reviewer's byte-identical `regen_run1.glb` from `development/autonomy/evidence/REV-01-placeholder-racer-rig/` before committing (its rm was denied). The other reviewer evidence there is `REVIEW.md` and `rendered_finish_runs.jsonl`. Then schedule the next eligible task: 01-hud-shell, whose prerequisites are 01-follow-camera and this task, or 01-input-latency-tick-rate."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

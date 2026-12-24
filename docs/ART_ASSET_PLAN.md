@@ -71,6 +71,34 @@ script or written as a text file**; nothing is sculpted, painted or keyed by han
 Exported builds are possible since D-022 (`tools/dev/export`, `tools/dev/run_build`). No asset has been through an
 export yet, so what an exported build shows of any asset is unverified until the first task that exports one.
 
+**Verified by task `01-placeholder-racer-rig`** (2026-12-24; evidence
+`development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` sections 3.1 to 3.5 and 4), with the first
+game asset, the TEMPORARY placeholder racer `assets/characters/placeholder_racer.glb`:
+
+- Blender 5.3.0 in background mode builds a humanoid of 24 parts with an armature of 15 bones, rigid skin weights
+  and nine actions, and its exporter writes the nine as separate animations of one self-contained `.glb`
+  (`export_animation_mode="ACTIONS"`, each action stashed on an NLA track of its name). Two runs of the generator
+  gave the same bytes (SHA-256 `6d55a5f7...acc9`, 159 480 bytes): scripted assets can be reproducible.
+- **The editor import path works** for such a file (KI-014 and A-027 closed): `tools/dev/import` imported it
+  without an error line; the imported `PackedScene` holds one `Skeleton3D` with the 15 bones and their parents,
+  one skinned `MeshInstance3D` (`ArrayMesh`, `Skin` of 15 binds, the four `StandardMaterial3D` named as in
+  Blender) and an `AnimationPlayer` whose one library holds the nine clips at their lengths.
+- With the default `animation/remove_immutable_tracks=true` a clip keeps only the channels that change (here 15
+  tracks of 45: one position track of `hips`, 14 rotation tracks). glTF has no loop flag: loops are set per clip
+  in `_subresources` (`settings/loop_mode`). An edited `.import` file makes the next `tools/dev/import` re-import
+  the asset; the editor then rewrites the file with every default of each animation subresource (KI-053).
+- Settings chosen: `meshes/generate_lods=false` (a temporary figure of 704 triangles), loop mode 1 for `idle`,
+  `run`, `fall`, `slide`; every other option at its default (`animation/fps=30` equals the generator's rate;
+  `materials/extract=0`, the materials stay inside the imported scene).
+- Four racers share the imported mesh, skin and animation library; each has its own skeleton node and pose, and
+  its colour is a duplicate of the `accent` material set as a surface override (09: reuse rig and animation
+  resources for four racers). A clip that does not loop, sought to its end, finishes: the player then reports no
+  current animation while the skeleton keeps the end pose.
+- Measured counts of this asset, for the budget work of later tasks (not a budget): **704 triangles, 656
+  vertices, 4 surfaces, 4 materials, 15 bones, 9 clips** (0.2 s to 2.0 s), 159 480 bytes, no texture.
+- Still not checked: LOD generation, shadow meshes, extracted materials, textures inside a `.glb`, shape keys, a
+  rig with more bones, and what an exported build shows of an asset.
+
 ### 1.3 Production paths
 
 | Kind of asset | Path | What is stored |
@@ -390,7 +418,7 @@ owner; **UNVERIFIED** is unproven and nothing is built on it as if it were known
 | 10 | Trademark clearance of invented names (league dressing, sponsors, commentators) | UNVERIFIED | No network | Clearly invented names; the final check is the owner's | The owner checks before a public release |
 | 11 | Licence of the `flite` voices in the installed ffmpeg build | UNVERIFIED | It cannot be looked up offline | No clip is used until the licence is recorded; captions only (section 10.4) | The owner or a session with network access records it |
 | 12 | How audio sounds; how motion feels | UNVERIFIED | No listener and no player (KI-007) | Measurable checks only (section 10.5) | The owner's playtests |
-| 13 | Editor import of `.glb` files (settings, LOD, materials, animation libraries) | UNVERIFIED | Not exercised yet (KI-014); only the run-time glTF load is proven | None needed: the first imported asset settles it | The first asset task |
+| 13 | Editor import of `.glb` files (settings, LOD, materials, animation libraries) | VERIFIED for a skinned, animated `.glb` (task `01-placeholder-racer-rig`, section 1.2) | The import gives a usable skeleton, skinned mesh, materials and nine clips; LOD generation, shadow meshes and extracted materials are still unexercised | None needed | Closed by `01-placeholder-racer-rig` (KI-014) |
 | 14 | Files above 25 MB | BLOCKED by the supervisor | KI-020 | Smaller atlases, Ogg Vorbis for long audio, short sequences | Owner decisions O-1 to O-3 of the audit |
 | 15 | In-engine renders when the desktop is locked | EXTERNAL | A rendered run needs a window (KI-022). Portraits, card pictures and impostor cards are in-engine renders | The task reports a hardware blocker; a headless run renders nothing. Blender renders in background mode do not need the desktop (`blender_probe.json`) | The owner keeps the session unlocked |
 

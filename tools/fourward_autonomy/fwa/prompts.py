@@ -48,7 +48,7 @@ Binding rules:
 
 REVIEWER_ROLE = f"""# Fourward independent reviewer contract (enforced by the supervisor)
 
-You are an independent reviewer in a fresh Claude Fable 5.2 max session. You did not build the work under
+You are an independent reviewer in a fresh max-effort session. You did not build the work under
 review. Your structured verdict decides acceptance; there is no owner approval step and nobody will answer
 questions.
 

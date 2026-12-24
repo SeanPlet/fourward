@@ -71,6 +71,7 @@ class Supervisor:
         self.lock = SupervisorLock(paths.lock, clock)
         self._last_backup_tick = None
         self.launches: list[dict] = []  # invocation audit (tests)
+        self.session_routes: dict[str, tuple[str, str]] = {}  # task id -> (model, effort) of its latest launch
         self.ledger_globs = list(LEDGER_GLOBS)
         self._activity = 0          # meaningful events (not backup bookkeeping) since start
         self._activity_at_wip = -1  # activity count at the last periodic recovery checkpoint
@@ -278,9 +279,41 @@ class Supervisor:
         u = self.st["usage"]
         u["last_info"] = info
         u["observed_at"] = iso(self.clock.now())
-        claimed = (info.get("usageScopes") or {}).get("claimed") or {}
+        scopes = info.get("usageScopes") or {}
+        claimed = scopes.get("claimed") or {}
         if claimed.get("usage_scope"):
             u["model_scopes"][model] = "scope:" + str(claimed["usage_scope"])
+        # Per-scope readings (D-028): a session on another model still reports the Fable scope under "others", so
+        # the fallback decision stays current without spending a Fable request.
+        seen = u.setdefault("scope_usage", {})
+        entries = [(claimed.get("usage_scope"), claimed)] if claimed.get("usage_scope") else []
+        entries += [(k, v) for k, v in (scopes.get("others") or {}).items() if isinstance(v, dict)]
+        for sid, rec in entries:
+            try:
+                reset = dt.datetime.fromtimestamp(float(rec["resets_at"]), dt.timezone.utc)
+                util = float(rec.get("utilization") or 0)
+            except (KeyError, TypeError, ValueError, OverflowError, OSError):
+                continue
+            seen["scope:" + str(sid)] = {"utilization": util, "resets_at": iso(reset),
+                                         "at_limit": bool(rec.get("at_limit")), "observed_at": u["observed_at"]}
+
+    def scope_capped(self, model: str) -> bool:
+        """True while the model's own usage scope (e.g. the Fable weekly allowance) is exhausted, or was last observed
+        at or above usage.weekly_launch_cap_fraction (the owner reserve of D-021) and has not reset yet (D-028)."""
+        u = self.st["usage"]
+        scope = (u.get("model_scopes") or {}).get(model)
+        if not scope:
+            return False
+        now = self.clock.now()
+        until = parse_iso((u.get("exhausted") or {}).get(scope))
+        if until and until > now:
+            return True
+        obs = (u.get("scope_usage") or {}).get(scope) or {}
+        reset = parse_iso(obs.get("resets_at"))
+        if not reset or reset <= now:
+            return False
+        cap = float(self.cfg["usage"].get("weekly_launch_cap_fraction", 1.0))
+        return bool(obs.get("at_limit")) or float(obs.get("utilization") or 0) >= cap
 
     def usage_gate(self, task: dict) -> dt.datetime | None:
         now = self.clock.now()
@@ -288,7 +321,7 @@ class Supervisor:
         ex = u.get("exhausted", {})
         for k in [k for k, v in ex.items() if parse_iso(v) and parse_iso(v) <= now]:
             ex.pop(k, None)
-        model = self.cfg["models"][task["class"]]["model"]
+        model = self.route_for(task)[0]
         keys = set(k for k in ex if k in GLOBAL_LIMIT_KEYS or not k.startswith("scope:"))
         if u["model_scopes"].get(model) in ex:
             keys.add(u["model_scopes"][model])
@@ -347,9 +380,19 @@ class Supervisor:
         return None
 
     # ================================================================== execution
-    def model_for(self, task: dict) -> tuple[str, str]:
+    def route_for(self, task: dict) -> tuple[str, str]:
+        """Model and effort for the NEXT session of this task. A class runs on its pinned model; only while that
+        model's own usage scope is capped (scope_capped) and the class declares an owner-approved fallback that is
+        itself not capped does it run on the fallback (D-028). It returns to the pinned model after the reset."""
         m = self.cfg["models"][task["class"]]
+        fb = m.get("fallback")
+        if fb and self.scope_capped(m["model"]) and not self.scope_capped(fb["model"]):
+            return fb["model"], fb["effort"]
         return m["model"], m["effort"]
+
+    def model_for(self, task: dict) -> tuple[str, str]:
+        """Model and effort of the session launched (or last launched) for this task by this process."""
+        return self.session_routes.get(task["id"]) or self.route_for(task)
 
     def family(self, task: dict) -> str:
         return "F" if task["class"] in FABLE_CLASSES else task["class"]
@@ -379,7 +422,9 @@ class Supervisor:
 
     def execute(self, task: dict) -> None:
         now = self.clock.now()
-        model, effort = self.model_for(task)
+        model, effort = self.route_for(task)
+        self.session_routes[task["id"]] = (model, effort)
+        fallback = model != self.cfg["models"][task["class"]]["model"]
         task["sessions"] += 1
         session_id = str(uuid.uuid4())
         run_id = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{task['id']}-s{task['sessions']}"
@@ -424,8 +469,10 @@ class Supervisor:
                              "pid": None, "create_time": None, "claude_version": getattr(self, "claude_version", None)}
         self.save()
         self.event("launch", task=task["id"], run=run_id, model=model, effort=effort, session_id=session_id,
-                   kind=task["kind"], cls=task["class"], claude_version=getattr(self, "claude_version", None))
-        self.log(f"launch {task['id']} ({task['kind']}, {model}/{effort}) session {task['sessions']}")
+                   kind=task["kind"], cls=task["class"], claude_version=getattr(self, "claude_version", None),
+                   fallback=fallback)
+        self.log(f"launch {task['id']} ({task['kind']}, {model}/{effort}) session {task['sessions']}"
+                 + (f" [fallback for class {task['class']}: its own model's usage scope is capped]" if fallback else ""))
         w = self.worker_factory(inv, task, run_dir, model, effort)
         w.start(prompt)
         self.st["worker"]["pid"] = getattr(w, "pid", None)
@@ -706,12 +753,24 @@ class Supervisor:
         if outcome.reset_at:
             task["unknown_waits"] = 0
             entries = dict(outcome.scopes) if outcome.scopes else {"global": outcome.reset_at}
+            claimed = [k for k in entries if k.startswith("scope:")]
+            if len(claimed) == 1:
+                # The session's own model scope is at its limit: a model-specific limit type reported with it (e.g.
+                # the Fable weekly allowance) is that same scope, not a shared cap (D-028). Shared windows stay global.
+                for k in [k for k in entries if not k.startswith("scope:") and k not in GLOBAL_LIMIT_KEYS]:
+                    r = entries.pop(k)
+                    if r and (entries[claimed[0]] is None or r > entries[claimed[0]]):
+                        entries[claimed[0]] = r
             for key, r in entries.items():
                 val = (r or outcome.reset_at) + margin
                 prev = parse_iso(u["exhausted"].get(key))
                 if prev is None or val > prev:
                     u["exhausted"][key] = iso(val)
             until = max([parse_iso(u["exhausted"][k]) for k in entries] + [outcome.reset_at + margin])
+            if self.cfg["models"][task["class"]].get("fallback"):
+                # With an owner-approved fallback the task need not sit out its own model's scope reset.
+                gate = self.usage_gate(task)
+                until = gate if gate is not None and gate > now else now
         else:
             n = task.get("unknown_waits", 0)
             seq = self.cfg["usage"]["unknown_reset_backoff_s"]

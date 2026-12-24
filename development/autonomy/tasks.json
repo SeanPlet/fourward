@@ -6040,7 +6040,7 @@
       "review_of": null,
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {},
@@ -6049,7 +6049,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "608f2e04dd5d3138acfbd8463b5d59812e96063e",
       "verdicts": [],
       "history": [
         {
@@ -6141,6 +6141,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 8 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T07:02:20Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6175,6 +6181,7 @@
         "development/autonomy/evidence/01-playable-race-loop/captures/g11_greybox-race_finish_1920x1080.png",
         "development/autonomy/evidence/01-playable-race-loop/captures/g12_greybox-race_collision-display_1280x720.png",
         "development/autonomy/evidence/01-playable-race-loop/captures/g12_greybox-race_collision-display_1920x1080.png",
+        "development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd",
         "development/autonomy/evidence/01-playable-race-loop/input_map_generated.godot",
         "development/autonomy/evidence/01-playable-race-loop/input_section.txt",
         "development/autonomy/evidence/01-playable-race-loop/insert_input_map.gd",
@@ -6185,8 +6192,11 @@
         "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl",
         "development/autonomy/handovers/01-playable-race-loop.md",
         "docs/ARCHITECTURE.md",
+        "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "project.godot",
         "scenes/app/game_manager.tscn",
         "scenes/capture/race_capture.tscn",
@@ -6210,6 +6220,7 @@
         "scripts/app/user_args.gd.uid",
         "scripts/boot/boot.gd",
         "scripts/boot/user_args.gd",
+        "scripts/boot/user_args.gd.uid",
         "scripts/camera/chase_camera.gd",
         "scripts/camera/chase_camera.gd.uid",
         "scripts/capture/race_capture.gd",
@@ -6253,6 +6264,7 @@
         "tests/architecture/test_layer_rules.gd",
         "tests/boot/test_boot_scene.gd",
         "tests/boot/test_user_args.gd",
+        "tests/boot/test_user_args.gd.uid",
         "tests/camera/test_chase_camera.gd",
         "tests/camera/test_chase_camera.gd.uid",
         "tests/capture/test_race_capture.gd",
@@ -6278,116 +6290,161 @@
       "phase": "01",
       "lineage_started_at": "2026-12-24T02:07:07Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 7 (stopped by the supervisor at 77 % context). All code of the task was already done; this session produced the logged evidence of the rendered half of G1 and most of the owed documents. (1) The ten-race rendered run was run again as one background command with nothing beside it and read whole: ten RACE_RUN lines, all clean, RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0, exit code 0; finish tick 3794, fraction 0.537312303970785 and both hashes of every script equal the headless values; 111 nodes at the start and end of every race. It is logged in COMMANDS.md section 8.2 and rendered_finish_runs.jsonl is its file. (2) docs/TECHNICAL_PLAN.md: TD-036 (boot hand-over, application shell, scripted mode, debug module, place of UserArgs) and TD-037 (input sampler, contexts, simulation driver) appended; 'superseded by TD-036' notes under TD-021 and TD-027. (3) docs/ARCHITECTURE.md fully updated (status, 1.1 to 1.4 with the refinement that the race-screen script lives in scripts/app, 2.2 to 2.4, 3.3 with the R9/R10/scene-change scans, 4 intro, 4.7, new 4.18, section 5 rows). (4) docs/KNOWN_ISSUES.md KI-043 brought up to date. (5) One test added for EngineErrorLog (the log behind 'the engine logs no error'); it passes. After the document edits tests/architecture (27 tests) and tests/project (10 tests) pass. NOT done: docs/BENCHMARKING.md section 12, docs/TESTING_GUIDE.md, the task-log row in docs/DEVELOPMENT_STATUS.md, a rendered check of --run=benchmark, and the final tools/dev/import plus whole tools/dev/run_tests (last whole run green in session 6: 67 suites, 584 tests, 51.7 s; not repeated in session 7). The uncommitted working tree of sessions 2 to 6 (scripts, scenes, tests, project.godot input map, captures) is unchanged.",
+        "status": "complete",
+        "summary": "Session 8 closed the task: all code was already done; this session verified the tree, added the last evidence and wrote the three remaining documents.\n\nWhat exists (whole task): the ten input actions of 01 as 366 added lines of project.godot (engine-serialised, TD-035); scripts/input (RaceInputSampler, InputSettings, InputContextState); scripts/app (SimulationDriver, GameManager + AppContext + SceneTransitionManager, RaceScreen, ScriptedRaceRuns + EngineErrorLog, UserArgs moved from scripts/boot); CourseVisuals, RacerStandIn, ChaseCamera; boot hand-over (--run=race, --run=benchmark, no-argument start -> race, unknown target -> BOOT_FAILED exit 1; main_scene unchanged; TD-036); debug module loaded by path only in a debug build (read-only collision display, F3); capture fixture; 12 new suites in 7 new test areas; R9/R10/scene-change scans in tests/architecture. No script of scripts/core, scripts/movement, scripts/race or scripts/benchmark and no resources/ file was changed, so all pinned hashes hold.\n\nDone in session 8 (all logged in COMMANDS.md section 9): import exit 0; whole run exit 0 twice (67 suites, 585 tests, failed=0, 51.4 s and 51.3 s), the second after the last edit of any document a test reads; rendered `--run=benchmark` through the boot scene at 1920x1080 -> one `BENCH_RESULT valid=true`, exit 0 (a hand-over check, not a measurement); a new read-only tool compare_finish_logs.gd comparing rendered_finish_runs.jsonl with the headless log of 01-race-simulation -> 10 of 10 lines equal on all 22 headless keys, exit 0 (both files also read whole); the headless boot checks repeated (smoke exit 0, unknown target exit 1, wrong argument exit 1, benchmark target exit 0, shell refusal exit 1). Documents written: docs/BENCHMARKING.md (sections 2, 12, 14: the --run=benchmark way, verified on the editor binary only), docs/TESTING_GUIDE.md (sections 1, 2, 3, 6, 7, 9.1, 9.5 and the new section 10), docs/DEVELOPMENT_STATUS.md (task log row), small updates to KI-026, KI-043 and the TD-036 links.\n\nHonest limits: the ten-race rendered run was NOT repeated in session 8 (evidence is the session-7 run, COMMANDS 8.2); the 24 captures were opened and described by the session-6 worker and not reopened in session 8; nothing was run in an exported build (KI-026 stays open, task 01-input-latency-tick-rate); no person or worker pressed a key in a window and the playable race without a script was never started as a command (it has no end by itself); a physical controller is untested (KI-007).\n\nFinding recorded, not repaired: the EngineErrorLog test added in session 7 prints two deliberate `ERROR:` blocks (\"probe error\") in the default run, which docs/TESTING_GUIDE.md section 2 said never appear. The supervisor's markers (`SCRIPT ERROR:`, `Parse Error:`) do not occur and failure semantics are unchanged; the guide now names the exception and a quiet form is proposed as a follow-up. Also corrected in the documents: the log shows the first frame with the largest tick count per race, not that a 2-tick frame happened \"once\".",
         "tests": [
           {
-            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl",
-            "result": "pass",
-            "evidence": "Exit code 0. SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01; ten RACE_RUN lines with clean true and hashes_equal true; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0 time_scale=1.0 display=Windows (COMMANDS.md section 8.2)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/app/test_scripted_race_runs",
-            "result": "pass",
-            "evidence": "Exit code 0. TESTS_SUMMARY suites=1 tests=4 failed=0, run_msec=3022; two deliberate ERROR: probe blocks taken by the new test (COMMANDS.md section 8.3)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/architecture",
-            "result": "pass",
-            "evidence": "Exit code 0. TESTS_SUMMARY suites=3 tests=27 failed=0, run_msec=3320, after the edits of docs/ARCHITECTURE.md (COMMANDS.md section 8.4)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/project",
-            "result": "pass",
-            "evidence": "Exit code 0. TESTS_SUMMARY suites=2 tests=10 failed=0, run_msec=2629, after the edits of docs/TECHNICAL_PLAN.md (COMMANDS.md section 8.4)"
-          },
-          {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Not run in session 7 (no script with a class_name was added or changed). Last run in session 6: exit 0, no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 7.2)"
+            "result": "pass",
+            "evidence": "Session 8, twice (COMMANDS.md 9.1 and 9.6): exit 0, no SCRIPT ERROR:, Parse Error:, ERROR: or WARNING: line."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "The whole run was not repeated in session 7. Last whole run in session 6: exit 0, TESTS_SUMMARY suites=67 tests=584 failed=0, run_msec=51670 (COMMANDS.md section 7.2). Since then: one test added and three documents edited; the three affected filters pass"
+            "result": "pass",
+            "evidence": "Session 8, twice. Final run (COMMANDS.md 9.6): exit 0, TESTS_DURATION run_msec=51335, TESTS_INFO passed=585 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=67 tests=585 failed=0. No SCRIPT ERROR: or Parse Error: line. Two deliberate 'ERROR: probe error ...' blocks are printed by the EngineErrorLog test and taken with take_engine_errors(). One suite (tests/boot/test_user_args.gd, 1 test) is the stub listed in delete_files: 66 suites / 584 tests after its deletion."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "Run in session 7, NOT repeated in session 8 (COMMANDS.md 8.2): exit 0, RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0 time_scale=1.0 display=Windows. Session 8 read the resulting file whole."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.4): exit 0, ten COMPARE_LINE lines each 'headless_keys=22 unequal_keys=0 text_prefix_equal=true ... ok', COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[111] most_ticks_in_one_frame=2."
           },
           {
             "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark --warmup=1 --duration=3",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.3): exit 0, one line 'BENCH_RESULT valid=true ... renderer=forward_plus/d3d12 viewport=1920x1080 frames=1999 ...'. A check of the hand-over on the editor binary, not a measurement."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit 0, 'BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none'."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --run=bogus",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit code 1, 'BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)' (the expected refusal)."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --bogus",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit code 1, 'BOOT_FAILED unknown argument: --bogus' (the expected refusal; behaviour kept)."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --run=benchmark --warmup=0 --duration=1",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit 0, 'BENCH_RESULT valid=false reason=\"headless display server: nothing is rendered\" ...' (valid=false by design in a headless run)."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --run=race --script-runs=0 --out=res://x.jsonl",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit code 1, 'SHELL_FAILED --script-runs needs a whole number from 1 to 10, got 0'; a Glob found no x.jsonl afterwards (the expected refusal; arguments pass through to the target)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_user_args",
+            "result": "pass",
+            "evidence": "Session 8 (COMMANDS.md 9.5): exit 0, tests/app/test_user_args.gd tests=14, tests/boot/test_user_args.gd tests=1 (stub), TESTS_SUMMARY suites=2 tests=15 failed=0."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-playable-race-loop/captures (and --resolution 1280x720)",
+            "result": "pass",
+            "evidence": "Run in session 6, NOT repeated in session 8 (COMMANDS.md 7.3): both exit 0, 'RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0 size=1920x1080 ...' and '... size=1280x720 ...'. Session 8 confirmed the 24 PNG files by Glob and read CAPTURES.md; it did not reopen the images."
+          },
+          {
+            "command": "git diff --numstat HEAD -- project.godot",
+            "result": "pass",
+            "evidence": "Sessions 2 and 4 (COMMANDS.md 2.3 and 6.5): '366 0 project.godot'. Session 8 ran 'git diff HEAD --stat', which lists project.godot with 366 changed lines shown as insertions only."
+          },
+          {
+            "command": "tools/dev/godot (playable race without a script, rendered)",
             "result": "not_run",
-            "evidence": "Planned rendered check of the benchmark target; the headless hand-over to the benchmark is logged in COMMANDS.md section 6.5 (BENCH_RESULT valid=false by design, exit 0)"
+            "evidence": "Never started as a command: the playable race has no end by itself and a worker cannot end a process. Covered headless by tests/boot/test_boot_scene.gd and tests/app/test_race_screen.gd and rendered by the scripted runs."
+          },
+          {
+            "command": "tools/dev/run_build builds/<name>/<name>.exe -- --run=benchmark ... (exported build)",
+            "result": "not_run",
+            "evidence": "No export was made by this task; the exported-build check of the hand-over is assigned to task 01-input-latency-tick-rate (KI-026 stays open)."
           }
         ],
         "self_check": [
           {
-            "criterion": "project.godot diff shows added lines only: ten input/<action> keys with the defaults of 01; a new TD entry names each key; tests/project asserts the actions and rejects a merely mentioned key (KI-038)",
+            "criterion": "git diff HEAD -- project.godot shows added lines only: ten input/<action> keys with the defaults of 01; a new TD entry names each key; tests/project asserts the ten actions and events and rejects a key that an entry merely mentions (KI-038)",
             "status": "pass",
-            "evidence": "git diff --numstat: 366 0 (COMMANDS.md 2.3, 6.5); TD-035; tests/project 10 tests pass in session 7 (COMMANDS.md 8.4)"
+            "evidence": "git diff --numstat HEAD -- project.godot = '366 0' (COMMANDS.md 2.3, 6.5); session 8 'git diff HEAD --stat' shows project.godot with insertions only. TD-035 (read in session 8) names the ten keys and the defaults table. tests/project/test_project_settings.gd tests=7 failed=0 in the final run."
           },
           {
-            "criterion": "L1 as tests with injected events (short press, two presses in one frame, no doubling, axis noise)",
+            "criterion": "L1 as tests with injected events: a press shorter than one tick reaches exactly one InputFrame; two presses in one frame reach two consecutive ticks; no press is doubled; axis noise around the dead zone produces no lane press",
             "status": "pass",
-            "evidence": "tests/input/test_race_input_sampler.gd, 16 tests, passed in the whole run of session 6 (COMMANDS.md 7.2); not re-run in session 7"
+            "evidence": "tests/input/test_race_input_sampler.gd tests=16 failed=0 (final run): test_a_press_shorter_than_one_tick_reaches_exactly_one_frame, test_two_presses_inside_one_frame_reach_two_consecutive_ticks, test_no_press_is_doubled_by_a_held_key_or_a_key_echo, test_axis_noise_inside_the_dead_zone_presses_nothing, test_axis_noise_around_the_dead_zone_never_repeats_a_lane_press. Test bodies were written and bite-checked by earlier sessions; session 8 read the names and results only."
           },
           {
-            "criterion": "L2 as a test; menu context produces no action; standings and options never set a bit",
+            "criterion": "L2 as a test: a press is in the InputFrame of the first tick stepped after the frame that received it and the lane change, jump or slide starts in that tick; menu context produces no action; standings and options never set a bit",
             "status": "pass",
-            "evidence": "tests/app/test_race_screen.gd and tests/input/test_input_contexts.gd, passed in session 6 (COMMANDS.md 7.1, 7.2); not re-run in session 7"
+            "evidence": "tests/app/test_race_screen.gd tests=10 failed=0 (final run), on the real race screen with injected key events; tests/input/test_input_contexts.gd tests=4 failed=0."
           },
           {
-            "criterion": "SimulationDriver tests with synthetic frame intervals",
+            "criterion": "SimulationDriver tests with synthetic frame intervals and no wall clock (1/120 s frames at 60 ticks/s step one tick every second frame; a 1 s frame steps max_ticks_per_frame and drops the rest; fraction 0..1; previous/current are the last two ticks)",
             "status": "pass",
-            "evidence": "tests/app/test_simulation_driver.gd, 11 tests, passed in session 6 (COMMANDS.md 7.2); not re-run in session 7"
+            "evidence": "tests/app/test_simulation_driver.gd tests=11 failed=0 (final run): test_frames_of_half_a_tick_step_one_tick_every_second_frame, test_a_frame_of_one_second_steps_the_cap_and_drops_the_rest, test_the_fraction_stays_between_0_and_1_and_follows_the_accumulator, test_previous_and_current_state_are_the_last_two_ticks."
           },
           {
-            "criterion": "Smoke run prints BOOT_OK with exit 0; hand-over without arguments reaches the race screen; --run=race and --run=benchmark start their targets and the benchmark prints BENCH_RESULT; unknown target prints BOOT_FAILED with exit 1; main_scene unchanged",
+            "criterion": "--smoke-frames=120 headless still prints BOOT_OK with exit 0; a headless test shows the hand-over without arguments reaching the race screen; --run=race and --run=benchmark start their targets and the benchmark prints BENCH_RESULT; unknown target prints BOOT_FAILED exit 1; main_scene unchanged",
             "status": "pass",
-            "evidence": "COMMANDS.md 6.1, 6.2, 6.5 and 8.2; tests/boot/test_boot_scene.gd 15 tests (session 6). A rendered --run=benchmark check is still planned as extra evidence"
+            "evidence": "Session 8, COMMANDS.md 9.5: BOOT_OK exit 0; BOOT_FAILED unknown target exit 1; BENCH_RESULT headless exit 0; 9.3: BENCH_RESULT valid=true rendered exit 0. tests/boot/test_boot_scene.gd tests=15 failed=0 incl. test_without_arguments_the_scene_hands_over_to_the_race_screen (also asserts the main-scene setting). --run=race: scripted runs of COMMANDS.md 6.1, 6.2, 8.2. Editor binary only; exported build not verified."
           },
           {
-            "criterion": "No autoload, no change_scene_to_file, no Node script in a simulation folder; tests/architecture extended for R9 passes",
+            "criterion": "No autoload added, no script calls change_scene_to_file, no simulation folder gains a Node script, tests/architecture extended for R9 passes",
             "status": "pass",
-            "evidence": "tools/dev/run_tests -- --filter=tests/architecture: 3 suites, 27 tests, failed=0 in session 7 (COMMANDS.md 8.4)"
+            "evidence": "tests/architecture: 3 suites, 27 tests, failed=0 (final run); git status shows no change under scripts/core, scripts/movement, scripts/race."
           },
           {
-            "criterion": "Proxy against mesh test including the scheduled blocker at three ticks of its schedule",
+            "criterion": "Proxy against mesh: a test builds the course visuals and compares each proxy box with the bounds of its visual mesh within a stated tolerance, including the scheduled blocker at three ticks of its schedule",
             "status": "pass",
-            "evidence": "tests/environment/test_course_visuals.gd, 7 tests, passed in session 6 (COMMANDS.md 7.2); not re-run in session 7"
+            "evidence": "tests/environment/test_course_visuals.gd tests=7 failed=0 skipped=0 (final run); TOLERANCE_M = 0.002 m stated in the suite; test_every_proxy_has_a_visual_whose_mesh_bounds_are_its_box and test_the_scheduled_blocker_has_the_box_of_its_proxy_along_its_schedule (COMMANDS.md 6.4: 70 proxies at 60 and 120 Hz, the blocker at five ticks and between two ticks)."
           },
           {
-            "criterion": "rendered_finish_runs.jsonl from one logged tools/dev/capture command at 1920x1080 and time scale 1: ten consecutive clean races in one process with finish tick, fraction and hashes equal to the headless values, frame count and largest number of ticks in one frame",
+            "criterion": "rendered_finish_runs.jsonl exists from one logged tools/dev/capture command at 1920x1080 and time scale 1: ten consecutive clean races in one process with finish tick, fraction and hashes equal to the headless values, frame count and largest ticks per frame",
             "status": "pass",
-            "evidence": "COMMANDS.md section 8.2: exit code 0, clean=10, all hash pairs equal, frames 10431 to 10438, most ticks in one frame 2 (race 1) and 1 (races 2 to 10), no dropped tick"
+            "evidence": "COMMANDS.md 8.2 (run of session 7, exit 0, races=10 clean=10). Session 8 read both jsonl files whole and ran compare_finish_logs.gd: COMPARE_RESULT lines=10 equal_lines=10 problems=0 (COMMANDS.md 9.4). Each line holds frames and max_ticks_in_frame, viewport 1920x1080, time_scale 1.0. The run itself was not repeated in session 8."
           },
           {
-            "criterion": "The race restarts after a finish without a process restart and the node count does not grow across the ten races",
+            "criterion": "The race restarts after a finish without a process restart and the node count does not grow across the ten races (counts per race in the log)",
             "status": "pass",
-            "evidence": "nodes_at_start 111 and nodes_at_end 111 in each of the ten lines; node_growth=0 in the summary (COMMANDS.md 8.2); tests/app/test_race_screen.gd restart test (session 6)"
+            "evidence": "nodes_at_start=111 and nodes_at_end=111 in all ten lines, node_growth=0 in the summary; tests/app/test_race_screen.gd::test_a_finished_race_restarts_from_the_button_without_a_new_node passes."
           },
           {
-            "criterion": "Captures at 1920x1080 and 1280x720 at fixed ticks, labelled temporary greybox; CAPTURES.md records each; the worker opened and described each file",
+            "criterion": "Captures at 1920x1080 and 1280x720 at fixed ticks by capture fixtures, labelled temporary greybox: countdown, running, jump, slide, lane change, each hazard type, finish, collision display; CAPTURES.md records each by VISUAL_REFERENCE_MAP 4.6; the worker opened and described each file",
             "status": "pass",
-            "evidence": "Session 6: both capture runs exit 0 with shots=12 saved=12 failed_checks=0; 24 PNG files; CAPTURES.md written (COMMANDS.md 7.3). Not re-examined in session 7"
+            "evidence": "24 PNG files confirmed by Glob in session 8; CAPTURES.md (read in session 8) has one row per file with what was seen; COMMANDS.md 7.3 shows both runs with saved=12 failed_checks=0. The images were opened and described by the worker of session 6; session 8 did not reopen them."
           },
           {
-            "criterion": "Debug module loaded by path only when OS.is_debug_build() is true (tested with the check injected); UserArgs in scripts/app with its tests; boot and benchmark suites pass",
+            "criterion": "Debug module loaded by path only when OS.is_debug_build() is true (tested with the check injected); UserArgs lives in scripts/app with its tests; boot and benchmark suites still pass",
             "status": "pass",
-            "evidence": "tests/app/test_game_manager.gd, tests/app/test_user_args.gd (14 tests), tests/boot, tests/benchmark in the whole run of session 6 (COMMANDS.md 7.2)"
+            "evidence": "tests/app/test_game_manager.gd (6 tests incl. test_the_debug_module_is_loaded_only_where_the_check_says_debug_build), tests/app/test_user_args.gd (14), tests/boot (16), tests/benchmark (6 suites, 72 tests): all failed=0 in the final run. Not verified in a release build."
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR:/Parse Error: and under 60 s; KI-017, KI-038, KI-040 resolved with evidence and KI-026 names the mechanism; ARCHITECTURE, BENCHMARKING section 12, TESTING_GUIDE and the task log row updated",
-            "status": "fail",
-            "evidence": "Not yet met: docs/BENCHMARKING.md section 12, docs/TESTING_GUIDE.md and the row in docs/DEVELOPMENT_STATUS.md are not written, and the whole run plus import were not repeated in session 7 (last green in session 6: 67 suites, 584 tests, 51.7 s). Done: KNOWN_ISSUES (KI-017, KI-038, KI-040 resolved, KI-026 names TD-036), ARCHITECTURE"
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error: and the default run stays under 60 s; KI-017, KI-038, KI-040 resolved with evidence, KI-026 names the built mechanism; ARCHITECTURE, BENCHMARKING section 12, TESTING_GUIDE and the task log row updated",
+            "status": "pass",
+            "evidence": "Final import exit 0; final run exit 0, run_msec=51335, suites=67 tests=585 failed=0 (COMMANDS.md 9.6). KNOWN_ISSUES rows read in session 8. BENCHMARKING, TESTING_GUIDE and DEVELOPMENT_STATUS written in session 8; ARCHITECTURE written in session 7 and its suites pass. Note: the default run prints two deliberate 'ERROR: probe error' blocks (documented exception, follow-up proposed)."
           }
         ],
-        "next_action": "Read development/autonomy/handovers/01-playable-race-loop.md and follow 'Exact next action': (1) tools/dev/import and the whole tools/dev/run_tests (expect 67 suites, 585 tests, failed=0, under 60000 ms); (2) the rendered check `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark --warmup=1 --duration=3` and log it in COMMANDS.md; (3) write docs/BENCHMARKING.md section 12 (--run=benchmark; exported build unverified until task 01-input-latency-tick-rate), docs/TESTING_GUIDE.md (sections 1, 6, 7 and a new section 10 with a paragraph named 'Ten rendered finishes') and the row in the Phase 01 task log of docs/DEVELOPMENT_STATUS.md; (4) import and the whole test run again, log both in COMMANDS.md, final handover, status complete with the four old paths in delete_files. Do not run the ten-race command again.",
-        "commit_message": "feat(app): add playable greybox race with input sampler, driver, shell and race screen",
+        "next_action": "Supervisor: run godot_import and godot_tests (expect 67 suites / 585 tests, or 66 / 584 once the four stub files of delete_files are removed), delete the stub files, commit. Next task in the plan: 01-input-latency-tick-rate, which must verify the boot hand-over and `--run=benchmark` in an exported build (KI-026) before the override.cfg step of docs/BENCHMARKING.md section 12 is retired. Do not rerun the ten-race rendered command for this task.",
+        "commit_message": "feat(app): add playable greybox race with input, driver, shell and race screen",
         "evidence": [
-          "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md sections 8.1 to 8.4 (session 7): the ten-race run with its whole output, the line-by-line comparison with the headless hashes, the new test, the two document suites",
-          "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl: ten lines, clean_01 to clean_10, each finish_tick 3794, finish_fraction 0.537312303970785, hashes_equal true, clean true, dropped_ticks 0, nodes 111/111, viewport 1920x1080, time_scale 1.0; frames 10431 to 10438 per race, max_ticks_in_frame 2 in race 1 and 1 in races 2 to 10",
-          "Hash pairs rendered = headless: clean_01 23abd347a94d1d27/0b6eb0e8f9e399b0, clean_02 66782f5c00fb5108/28289a6bbee6d5a7, clean_03 66782f5c00fb5108/6b9e1217b5f0e421, clean_04 400ce517152ac8ad/43ee7d28faabbbda, clean_05 772d7d0535dd12fb/34c376f1302a571d, clean_06 6fc88bcfbbf6a706/45f01b7daf0a0040, clean_07 63771fbae7ed0387/183c91cc4786fec6, clean_08 1600036b8d4fce03/5a8306f68d99c6bf, clean_09 1752a8da8b33681f/1a140f633ab56b48, clean_10 1bae848fb88b7d61/0b0e419f369285fb (headless values as session 6 read them from evidence/01-race-simulation/finish_runs.jsonl; that file was not reopened in session 7)",
-          "development/autonomy/evidence/01-playable-race-loop/CAPTURES.md and captures/ (24 PNG files, session 6; unchanged)",
-          "docs/TECHNICAL_PLAN.md TD-036 and TD-037; docs/ARCHITECTURE.md sections 1.4, 2.4, 3.3, 4.7, 4.18 and 5; docs/KNOWN_ISSUES.md KI-017, KI-026, KI-038, KI-040, KI-043 to KI-046",
-          "Note on honesty of the record: COMMANDS.md section 7.4 (written late in session 6) shows a summary line and exit code that the session 6 handover said were not seen; section 8.1 records the disagreement and section 8.2 is the run that counts"
+          "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md (sections 1 to 9; results of the whole task: 8.2, 7.3 and 9)",
+          "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl (ten lines, the run of COMMANDS.md 8.2)",
+          "development/autonomy/evidence/01-playable-race-loop/CAPTURES.md",
+          "development/autonomy/evidence/01-playable-race-loop/captures/ (24 PNG files: g01 to g12 at 1920x1080 and 1280x720)",
+          "development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd (read-only comparison tool, COMMANDS.md 9.4)",
+          "development/autonomy/evidence/01-playable-race-loop/make_input_map.gd, insert_input_map.gd, input_section.txt, input_map_generated.godot (input map from the engine's serialiser, COMMANDS.md 2)",
+          "development/autonomy/evidence/01-playable-race-loop/probe_headless_one_race.jsonl, probe_rendered_one_race.jsonl, probe_focus_key.gd",
+          "development/autonomy/evidence/01-race-simulation/finish_runs.jsonl (the headless log that the rendered log was compared with; not changed)",
+          "docs/TECHNICAL_PLAN.md TD-035, TD-036, TD-037",
+          "docs/KNOWN_ISSUES.md KI-017, KI-038, KI-040 (resolved), KI-026 (mechanism named, open), KI-043 to KI-046 (new)",
+          "docs/BENCHMARKING.md sections 2 and 12; docs/TESTING_GUIDE.md sections 7 and 10; docs/DEVELOPMENT_STATUS.md row 01-playable-race-loop"
         ],
         "blocker": null,
         "verdict": null,
@@ -7422,6 +7479,62 @@
         "verdict": "PASS",
         "reason": "All twelve acceptance criteria pass with evidence that this session reproduced on the tree of the reviewed snapshot: tools/dev/import exit 0 without a script or parse error; tools/dev/run_tests exit 0 with 55 suites, 496 tests, 0 failed in 48.1 s; the ten-finish command exit 0 with ten clean lines that equal the builder's finish_runs.jsonl byte for byte; the pinned determinism hashes are met in a new process; the cost tool reports wrong_replays=0. The eleven scripts of scripts/race, the course data, the race kit, the ten-finish tool and all eight race suites plus the data suite of the course were read in full in this session and no defect was found; TD-033, TD-034, A-048 and A-049 of the technical plan, the KNOWN_ISSUES diff, the status row and the architecture-suite diff were checked. One judgement is stated under AC10: at base speed a race without input finishes the greybox course after 65.6 s, so the hard limit is shown by races without input in which nobody can reach the gate (slow racers on the unchanged data file, and a copy with a short limit); the pack's recovery values make any other reading incompatible with the 45 to 75 s course, and the builder discloses the fact. The verdict of session 1 was rejected only for the form of four evidence strings (a path and a test name without a space, which the supervisor's check reads as a file path); the four tests exist, and this verdict cites existing paths alone or sentences. Not verified: nothing is rendered in this task; hashes and costs are editor-binary values on one machine; the builder's thirteen bite runs and the 120-rate run of the ten-finish tool were not repeated (the 120-rate test of the default run passed)."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-playable-race-loop",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "acceptance": [
+        "`git diff HEAD -- project.godot` shows added lines only: ten `input/<action>` keys with the keyboard and controller defaults of 01; a new TD entry names each key; tests/project asserts the ten actions and their events and now rejects a key that an entry merely mentions (KI-038).",
+        "L1 of plan section 4.2 as tests with injected events: a press shorter than one tick reaches exactly one InputFrame; two presses of one action inside one frame reach the simulation as two edges in consecutive ticks; no press is doubled; axis noise around the dead zone produces no lane press.",
+        "L2 as a test: a press is in the InputFrame of the first tick stepped after the frame that received it, and the lane change, jump or slide starts in that tick; in the menu context no InputFrame action is produced; standings and options never set an InputFrame bit.",
+        "SimulationDriver tests with synthetic frame intervals and no wall clock: frames of 1/120 s at 60 ticks per second step one tick every second frame; a frame of 1 s steps max_ticks_per_frame ticks and drops the rest; the fraction stays between 0 and 1; previous and current state are the last two ticks.",
+        "`tools/dev/godot --headless -- --smoke-frames=120` still prints `BOOT_OK` with exit code 0; a headless test shows the hand-over without arguments reaching the race screen; `--run=race` and `--run=benchmark` start their targets and the benchmark prints a `BENCH_RESULT` line; an unknown target prints `BOOT_FAILED` with exit code 1; `application/run/main_scene` is unchanged.",
+        "No autoload is added, no script calls change_scene_to_file, no simulation folder gains a Node script, and tests/architecture, extended for rule R9 (nothing outside scripts/debug names a debug class), passes.",
+        "Proxy against mesh: a test builds the course visuals and compares each proxy box with the bounds of its visual mesh within a stated tolerance, including the scheduled blocker at three ticks of its schedule.",
+        "rendered_finish_runs.jsonl exists, produced by one logged `tools/dev/capture` command at 1920x1080 and time scale 1: ten consecutive races in one process, each clean by plan section 4.1, with finish tick, fraction and hashes equal to the headless values of task 01-race-simulation for the same script and tick rate, the frame count and the largest number of ticks stepped in one frame.",
+        "The race restarts after a finish without a process restart, and the node count does not grow across the ten races (counts per race are in the log).",
+        "Captures at 1920x1080 and 1280x720, taken at fixed ticks by capture fixtures and labelled as temporary greybox: countdown, running, jump, slide, lane change, each hazard type, finish, and one with the collision display; CAPTURES.md records each by docs/VISUAL_REFERENCE_MAP.md section 4.6, and the worker has opened and described each file.",
+        "The debug module is loaded by path only when OS.is_debug_build() is true (tested with the check injected); UserArgs lives in scripts/app with its tests, and the boot and benchmark suites still pass.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line and the default run stays under 60 s; KI-017, KI-038 and KI-040 are resolved with evidence and KI-026 names the built mechanism; docs/ARCHITECTURE.md, docs/BENCHMARKING.md section 12, docs/TESTING_GUIDE.md and the task log row are updated."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-playable-race-loop",
+      "root": "01-playable-race-loop",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:01-playable-race-loop",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-01-playable-race-loop",
+      "phase": "01"
     }
   ],
   "phases": {

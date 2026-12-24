@@ -1,5 +1,23 @@
 # Handover: 01-race-simulation
 
+## SESSION 4 PROGRESS (read before the session 3 text below; newest first)
+
+- Verified at the start: `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/race` 3 suites,
+  27 tests, 0 failed.
+- **Written and passing**: `tests/race/test_race_simulation.gd` (13 tests, first run green; includes the
+  `restore` refusals of step 1 and the hard limit on a course copy with an 8 s limit).
+- **Written and run**: `tests/race/step_cost.gd` (`--runs=<n>`, `--out=<file>`). First run (`--runs=1`):
+  about 21 µs per step for one racer, about 70 µs for four, at both rates; restore 53 / 160 µs; restore
+  plus replay of 30 ticks 0.7 / 2.3 ms (median); 0 wrong replays. **A race of four without input
+  finishes on the greybox course** (`all_finished` after 65.6 s of race time, 13 to 14 minor hits per
+  racer, one fall): the hard limit of 110 s is not reached, as session 3 predicted.
+- A filtered run has a base cost of about 1.95 s (`--filter=tests/core/test_input_frame`), so the three
+  early race suites cost about 2.6 s and `test_race_simulation.gd` about 2.2 s of the default run.
+- Still open, in this order: `test_race_determinism.gd`, `test_race_events.gd`, `test_race_event_bus.gd`,
+  `test_recorded_scripts.gd`, `tests/data/test_course_data.gd`, the two architecture suites,
+  `tests/race/finish_runs.gd` and its run, the final run of `step_cost.gd` with `--out`, the documents,
+  COMMANDS.md sections of session 4, the final import and default run.
+
 ## END OF SESSION 3: STATUS PARTIAL (supervisor's 75 % context message). READ THIS FIRST
 
 _Session 3 in one line: the code was reviewed, `restore` was tightened, the test kit was extended and three

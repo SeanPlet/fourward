@@ -5642,7 +5642,7 @@
       "root": "01-race-simulation",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-23T23:45:00Z",
@@ -5682,6 +5682,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T00:23:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start a fresh session and read development/autonomy/handovers/01-race-simulation.md first. Run tools/dev/import, then tools/dev/run_tests -- --filter=tests/race (expect 3 suites, 27 tests, 0 failed). "
+        },
+        {
+          "at": "2026-12-24T00:23:18Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -5730,106 +5742,120 @@
         "scripts/race/racer_state.gd",
         "scripts/race/racer_state.gd.uid",
         "tests/race/race_kit.gd",
+        "tests/race/race_kit.gd.uid",
         "tests/race/record_scripts.gd",
-        "tests/race/recording_pilot.gd"
+        "tests/race/record_scripts.gd.uid",
+        "tests/race/recording_pilot.gd",
+        "tests/race/recording_pilot.gd.uid",
+        "tests/race/test_course_safe_options.gd",
+        "tests/race/test_course_safe_options.gd.uid",
+        "tests/race/test_race_course.gd",
+        "tests/race/test_race_course.gd.uid",
+        "tests/race/test_race_progress.gd",
+        "tests/race/test_race_progress.gd.uid"
       ],
       "id": "01-race-simulation",
       "phase": "01",
       "lineage_started_at": "2026-12-23T21:15:50Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 stopped at the supervisor's 75 % context message. Session 1 had left nothing on disk, so the task started from zero in this session.\n\nBuilt and exercised: the simulation-layer race code in scripts/race (RaceSetup, RacerState, RaceState, RaceSimulation with setup/get_tick/step/copy_state_to/snapshot/restore/state_hash, RaceProgressTracker, RaceEvents catalogue, RaceEventBus, RaceCourse, RaceInputScript, InputScriptPlayer, CleanFinishChecker), the hand-authored greybox course (720 m to the finish, 5 lanes, 32 hazard rows, checkpoints at 190/370/550 m, one gap, one scheduled blocker, four anchors), a recording pilot tool, and 14 recorded input scripts (ten clean, one at 18 m/s, three recovery scenarios).\n\nVerified by real runs: `tools/dev/import` exit 0; the recording tool exit 0 with `RECORD_SUMMARY scripts=14 failed=0` - all ten clean scripts and the 18 m/s script are clean at 60 and 120 ticks per second with equal hashes on the repeat, and the three recovery scripts each finish with exactly one hit or fall.\n\nNOT done and not verified: `tools/dev/run_tests` was not run in this session. No test suite exists yet for the race code (tests/race, tests/data, architecture lists). finish_runs.gd and finish_runs.jsonl do not exist. Step and replay cost is not measured. No document is updated (ARCHITECTURE, TECHNICAL_PLAN, KNOWN_ISSUES, DEVELOPMENT_STATUS, TESTING_GUIDE). The default test run is expected to fail in tests/architecture/test_interface_document.gd until the ARCHITECTURE blocks of the five formerly proposed classes are rewritten (expectation, not observed). race_event_bus.gd has been registered by the import but not executed by any run.",
+        "summary": "Session 3 of 01-race-simulation, stopped on the supervisor's 75 % context message. Status partial: the task is NOT complete and the default test run still exits 1.\n\nDone in this session (all verified by the commands listed under tests):\n- Verified the on-disk state of session 2 (race code, greybox course, 14 recorded scripts) by reading all of it; it matches the handover's \"Design as built\".\n- Tightened RaceSimulation.restore: it now also refuses a ranking that is not every racer slot once, a COUNTDOWN phase that does not fit tick <= start_tick, and a negative next_event_id. These new refusals have no test yet.\n- Extended the test kit tests/race/race_kit.gd (load_open_course, read_state, snapshot_of, write_state, step_idle, skip_countdown, events_of, expected_ranking; load_course now duplicates every packed array) and gave the recording pilot a restart() method.\n- Wrote three race suites that pass (27 tests, 4.6 s): test_race_course.gd (structure of the greybox course, proxy ids, world mapping through the one centreline function, RaceCourse.problems on broken copies, copy isolation), test_course_safe_options.gd (a racer is driven past every one of the 70 proxies from its own lane at 12 and at 18 m/s, at 60 and 120 ticks/s, with 8 schedule phases near the scheduled blocker: no hit, no fall), test_race_progress.gd (checkpoints in order, a racer beyond an uncrossed checkpoint cannot finish, hand-computed finish tick and fraction, ranking equal to an independently computed order at every tick of a staggered four-racer race, tie rule, finish order inside one tick).\n\nStill open (exact plan in the handover): the suites test_race_simulation, test_race_determinism (pinned hashes, snapshot/restore/replay), test_race_events, test_race_event_bus, test_recorded_scripts and tests/data/test_course_data; the tools tests/race/finish_runs.gd and tests/race/step_cost.gd; finish_runs.jsonl (does not exist yet); every document (ARCHITECTURE sections 4/4.10/5, TD-033, TD-034, new A entries, KI-013, KI-042, status row, testing guide); the additions to the two architecture suites; the final import and full test run.\n\nKnown red check: tools/dev/run_tests exits 1 (2 failures in tests/architecture/test_interface_document.gd, because the five race blocks of ARCHITECTURE section 4 still say \"Proposed\"). It was measured at the start of the session and not re-run afterwards; it stays red until the documents are written.\n\nFinding to carry into the documents (not yet measured): a race without input on the real greybox course probably finishes before the 110 s limit, because only the scheduled blocker is a major hit and minor hits do not stop a racer; the hard-limit criterion is therefore to be shown on a course copy with a short limit, and the real behaviour is to be printed by the step-cost tool and stated plainly.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; 11 global classes of scripts/race registered; no SCRIPT ERROR or Parse Error line (COMMANDS.md 2.1). Run before tests/race/*.gd were written, so those three scripts have not been through an import yet."
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/race/record_scripts.gd",
-            "result": "pass",
-            "evidence": "Exit 0; RECORD_SUMMARY scripts=14 failed=0. clean_01..clean_10: finish_tick=3794 at 60/s and 7589 at 120/s, hits=0 falls=0 verdict=clean. clean_18: 2594 / 5189, clean. recovery_minor 3801/7603 (1 hit), recovery_major 3881/7762 (1 hit), recovery_fall 3942/7884 (1 fall). The tool passes 0 engine errors to the verdict; it does not count them (COMMANDS.md 2.2)."
+            "evidence": "Exit code 0, run three times in session 3 (start of session, after the course suites, after the restore change and the progress suite). No SCRIPT ERROR: or Parse Error: line. COMMANDS.md sections 3.1 to 3.3."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Not run in session 2. Expected (unverified) to fail in tests/architecture/test_interface_document.gd because ARCHITECTURE section 4 still marks RacerState, RaceState, RaceSetup, RaceSimulation and RaceEventBus as proposed."
+            "result": "fail",
+            "evidence": "Run once, at the start of session 3: exit code 1, TESTS_SUMMARY suites=46 tests=417 failed=2, run_msec=27204. Both failures are in tests/architecture/test_interface_document.gd (the blocks of RacerState, RaceState, RaceSetup, RaceSimulation, RaceEventBus in ARCHITECTURE section 4 still say Proposed and differ from the scripts). NOT re-run after the edits of this session; expected to fail the same way until the documents are written. COMMANDS.md section 3.1."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race",
+            "result": "pass",
+            "evidence": "Last run: exit code 0, TEST_SUITE test_course_safe_options.gd tests=3 failed=0, test_race_course.gd tests=13 failed=0, test_race_progress.gd tests=11 failed=0; TESTS_DURATION run_msec=4583; TESTS_SUMMARY suites=3 tests=27 failed=0. COMMANDS.md section 3.3 (first run with two suites: 16 tests, run_msec=4076, section 3.2)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "Exit code 0, TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0; TESTS_SUMMARY suites=1 tests=7 failed=0, run_msec=2274. COMMANDS.md section 3.4."
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl",
             "result": "not_run",
-            "evidence": "tests/race/finish_runs.gd is not written yet."
+            "evidence": "tests/race/finish_runs.gd does not exist yet; finish_runs.jsonl does not exist."
           }
         ],
         "self_check": [
           {
-            "criterion": "RaceSimulation implements setup, get_tick, step, copy_state_to, snapshot, restore and state_hash for one to four racers; the state handed to a caller is a copy (tested)",
+            "criterion": "RaceSimulation implements setup, get_tick, step, copy_state_to, snapshot, restore and state_hash for one to four racers; the state handed to a caller is a copy (test)",
             "status": "unverified",
-            "evidence": "Code exists in scripts/race/race_simulation.gd and ran 84 single-racer races in the recording tool. No test exists; restore, four racers and the copy property have not been exercised."
+            "evidence": "The code exists and is used by the passing progress suite with one, two and four racers; the suite test_race_simulation.gd with the copy test is not written."
           },
           {
-            "criterion": "Greybox course is a typed Resource under resources/maps/ with the listed content; structure test and tests/data lane-width check",
+            "criterion": "Greybox course is a typed Resource under resources/maps/ with the listed content; a test checks its structure; tests/data checks its lane width against 01",
             "status": "unverified",
-            "evidence": "resources/maps/greybox_course.tres loads and passes RaceCourse.problems() (the races set up on it). tests/race/test_race_course.gd and tests/data/test_course_data.gd are not written."
+            "evidence": "tests/race/test_race_course.gd (13 tests) and test_course_safe_options.gd (3 tests) pass, COMMANDS.md 3.3. tests/data/test_course_data.gd is not written, so the lane-width check against 01 is missing."
           },
           {
-            "criterion": "Checkpoints in order; a state placed beyond a checkpoint cannot finish; finish tick and fraction match the hand-computed crossing",
-            "status": "unverified",
-            "evidence": "Implemented in RaceProgressTracker.advance; no test yet."
+            "criterion": "Checkpoints in order; a state beyond an uncrossed checkpoint does not advance and cannot finish; finish tick and fraction match the hand-computed crossing",
+            "status": "pass",
+            "evidence": "tests/race/test_race_progress.gd: test_a_racer_beyond_a_checkpoint_that_it_did_not_cross_cannot_finish, test_checkpoints_passed_in_order_advance_the_stage_and_lead_to_the_finish, test_the_finish_has_the_tick_and_the_fraction_of_the_hand_computed_crossing pass at 60 and 120 ticks/s (COMMANDS.md 3.3)."
           },
           {
-            "criterion": "Ranking equals stage and progress order at every tick, documented ties, finish order by tick and fraction",
-            "status": "unverified",
-            "evidence": "Implemented in RaceProgressTracker.is_ahead/rank; no test yet."
+            "criterion": "Ranking equals the order by stage and progress at every tick, ties by the documented rule, finish order by finish tick and fraction",
+            "status": "pass",
+            "evidence": "tests/race/test_race_progress.gd: ranking test against Kit.expected_ranking at every tick, tie tests, finish order in one tick; all pass (COMMANDS.md 3.3). The rule is not yet written into TD-033."
           },
           {
-            "criterion": "Determinism at 60 and 120: equal hashes on two runs, pinned per rate; snapshot, restore into a fresh instance and replay of 30 ticks",
-            "status": "unverified",
-            "evidence": "The recording tool found equal hashes at every 60th tick and at the finish on the repeat of all 14 scripts at both rates. No pinned values, no restore/replay test."
-          },
-          {
-            "criterion": "Events: each type on its tick with increasing ids and a fixed order; RaceEventBus once, in order, repeated id dropped (tests)",
-            "status": "unverified",
-            "evidence": "Implemented; no test. race_event_bus.gd has not been executed."
-          },
-          {
-            "criterion": "Ten recorded scripts clean by plan 4.1 at 60 and 120, checked by a test of the default run; one script clean at 18 m/s through the tunables",
-            "status": "unverified",
-            "evidence": "Shown by the recording tool (COMMANDS.md 2.2) without an engine-error count; the suite of the default run is not written."
-          },
-          {
-            "criterion": "finish_runs.jsonl written by the one-line command, ten clean lines, exit code 0 in COMMANDS.md",
+            "criterion": "Determinism at 60 and 120 ticks/s with pinned hashes; snapshot, restore into a fresh instance and replay of 30 ticks",
             "status": "fail",
-            "evidence": "Neither tests/race/finish_runs.gd nor finish_runs.jsonl exists yet."
+            "evidence": "test_race_determinism.gd is not written; no hash is pinned."
           },
           {
-            "criterion": "Recovery scenarios each reach a validated finish; no proxy hits twice; no recovery beyond the next checkpoint or ahead of last valid progress",
-            "status": "unverified",
-            "evidence": "Recording tool: each recovery script finishes with exactly 1 hit or 1 fall at both rates. The misplaced-recovery counter and per-proxy counts are implemented but not asserted by a test."
-          },
-          {
-            "criterion": "A race without input ends at the hard tick limit with every racer ranked and marked not finished; limit and countdown are data",
-            "status": "unverified",
-            "evidence": "Implemented (course.time_limit_seconds, course.countdown_seconds, did_not_finish); no test."
-          },
-          {
-            "criterion": "Step and replay costs recorded and labelled; TECHNICAL_PLAN entries on tick 0, A-022 and TD-004 item 6",
+            "criterion": "Events: each type on its tick with increasing ids and fixed order; RaceEventBus once, in order, repeated id dropped (tests)",
             "status": "fail",
-            "evidence": "Not measured; no entry written."
+            "evidence": "test_race_events.gd and test_race_event_bus.gd are not written."
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, default run under 60 s, tests/architecture passes, outputs in COMMANDS.md; ARCHITECTURE, KNOWN_ISSUES and the task log row updated",
+            "criterion": "Ten recorded scripts clean at 60 and 120 ticks/s in a test of the default run; one clean at 18 m/s",
             "status": "fail",
-            "evidence": "Import exit 0 is recorded; run_tests was not run; no document is updated."
+            "evidence": "test_recorded_scripts.gd is not written. The recording tool of session 2 reported them clean without counting engine errors (COMMANDS.md 2.2), which is not this criterion."
+          },
+          {
+            "criterion": "finish_runs.jsonl written by the one-line command, ten clean lines, command and exit code 0 in COMMANDS.md",
+            "status": "fail",
+            "evidence": "tests/race/finish_runs.gd and finish_runs.jsonl do not exist."
+          },
+          {
+            "criterion": "Recovery scenarios reach a validated finish; no proxy hits twice; no recovery places a racer beyond the next checkpoint or ahead of its progress",
+            "status": "fail",
+            "evidence": "No suite yet; only the recording tool output of session 2 (each recovery script finishes with exactly one hit or fall)."
+          },
+          {
+            "criterion": "A race without input ends at the hard tick limit, racers ranked by progress and marked not finished; limit and countdown are data",
+            "status": "unverified",
+            "evidence": "The limit is exercised by the progress suite on a course copy with a 16 s limit (race_ended with time_limit, did_not_finish true). The dedicated test with ranking is not written; on the real greybox a race without input probably finishes before 110 s (not measured)."
+          },
+          {
+            "criterion": "Step and replay costs recorded; TECHNICAL_PLAN entries on tick 0, A-022 and TD-004 item 6",
+            "status": "fail",
+            "evidence": "tests/race/step_cost.gd is not written; no entry was added to docs/TECHNICAL_PLAN.md."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, default run under 60 s, tests/architecture passes, documents updated",
+            "status": "fail",
+            "evidence": "import exits 0; run_tests exited 1 at the start of the session (2 failures in tests/architecture/test_interface_document.gd) and was not re-run; no document of docs/ was changed."
           }
         ],
-        "next_action": "Session 3, following the handover list in order: (0) run `tools/dev/import` then `tools/dev/run_tests` and record which suites fail; (1) write the suites tests/race/test_race_course.gd, test_race_progress.gd, test_race_simulation.gd, test_race_determinism.gd (pins per rate, restore + 30-tick replay), test_race_events.gd, test_race_event_bus.gd, test_recorded_scripts.gd, tests/data/test_course_data.gd, and extend the two architecture lists; (2) write tests/race/finish_runs.gd and run the one-line command to produce finish_runs.jsonl; (3) write and run tests/race/step_cost.gd; (4) update ARCHITECTURE (blocks of sections 4.4/4.6/4.7 rewritten to equal the scripts, new race section, section 5 row), TECHNICAL_PLAN (TD-033 tick 0, TD-034 A-022 and TD-004 item 6, new A entries), KNOWN_ISSUES (KI-013, KI-042), DEVELOPMENT_STATUS row, TESTING_GUIDE section 9; (5) final import and test run with both outputs in COMMANDS.md.",
-        "commit_message": "feat(race): add race simulation core, greybox course and recorded input scripts",
+        "next_action": "Start a fresh session and read development/autonomy/handovers/01-race-simulation.md first. Run tools/dev/import, then tools/dev/run_tests -- --filter=tests/race (expect 3 suites, 27 tests, 0 failed). Then write tests/race/test_race_simulation.gd (including the new refusals of restore), test_race_determinism.gd, test_race_events.gd, test_race_event_bus.gd, test_recorded_scripts.gd and tests/data/test_course_data.gd; then tests/race/finish_runs.gd (run the one-line command to write finish_runs.jsonl) and tests/race/step_cost.gd; then the documents (ARCHITECTURE section 4 blocks first, because they turn the default run green), the additions to the two architecture suites, and the final tools/dev/import and tools/dev/run_tests with their outputs in COMMANDS.md.",
+        "commit_message": "test(race): add course, safe-option and progress suites and tighten restore",
         "evidence": [
-          "development/autonomy/evidence/01-race-simulation/COMMANDS.md (sections 2.1 and 2.2: the two commands of the session with their real output)",
-          "development/autonomy/handovers/01-race-simulation.md (state table, design as built, exact next action)",
-          "resources/maps/greybox_scripts/*.tres (14 files written by the recording tool)",
-          "Missing expected evidence: development/autonomy/evidence/01-race-simulation/finish_runs.jsonl does not exist yet"
+          "development/autonomy/evidence/01-race-simulation/COMMANDS.md sections 3.1 to 3.4 hold the real outputs of every command of session 3 (sections 2.1 and 2.2 those of session 2).",
+          "development/autonomy/handovers/01-race-simulation.md holds the exact state, the verified patterns and the ordered next actions.",
+          "Expected evidence finish_runs.jsonl is NOT present yet.",
+          "Not verified in this session: the whole default run after the edits (only the race and hygiene filters were run); the new refusals of RaceSimulation.restore (no test yet); how the 4.6 s of the race suites split between the three suites; how a race without input on the real greybox course ends."
         ],
         "blocker": null,
         "verdict": null,

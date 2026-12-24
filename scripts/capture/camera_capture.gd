@@ -204,11 +204,11 @@ func shows(shot: Dictionary, motion: MotionState, race_tick: int) -> bool:
 	var params: MovementParams = _params[pass_index]
 	match shot["rule"]:
 		RULE_RUNNING:
-			# After the text "GO" has gone: it would stand in the forward view.
+			# After the text "GO" of the HUD has gone: it would stand in the forward view.
 			var config: SimulationConfig = _setups[pass_index].config
 			return (motion.mode == MotionState.Mode.GROUNDED and not motion.is_changing_lane()
 					and motion.forward_speed >= RUNNING_SPEED_SHARE * params.base_speed
-					and race_tick >= config.seconds_to_ticks(RaceScreen.GO_SECONDS))
+					and race_tick >= config.seconds_to_ticks(HudConfig.load_default().go_seconds))
 		RULE_JUMP_APEX:
 			return motion.mode == MotionState.Mode.AIRBORNE and motion.vertical_speed <= 0.0
 		RULE_SLIDE:

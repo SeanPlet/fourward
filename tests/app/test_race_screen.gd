@@ -224,42 +224,26 @@ func test_the_camera_runs_on_the_interval_that_the_owner_of_the_driver_hands_ove
 	check_near(model.get_camera_lateral(), 0.0, 0.000001, "at rest behind the start lane")
 
 
-func test_the_countdown_text_counts_whole_seconds_and_ends_with_go() -> void:
-	var state: RaceState = RaceState.new()
-	state.start_tick = _config.seconds_to_ticks(3.0)
-	var second: int = _config.ticks_per_second
-	state.tick = 0
-	check_eq(RaceScreen.countdown_text(state, _config), "3", "at the first tick")
-	state.tick = second
-	check_eq(RaceScreen.countdown_text(state, _config), "2", "one second later")
-	state.tick = second + 1
-	check_eq(RaceScreen.countdown_text(state, _config), "2", "one tick after that")
-	state.tick = state.start_tick - 1
-	check_eq(RaceScreen.countdown_text(state, _config), "1", "the last tick of the countdown")
-	state.tick = state.start_tick
-	state.phase = RaceState.Phase.RACING
-	check_eq(RaceScreen.countdown_text(state, _config), "GO", "the first racing tick")
-	state.tick = state.start_tick + _config.seconds_to_ticks(RaceScreen.GO_SECONDS) - 1
-	check_eq(RaceScreen.countdown_text(state, _config), "GO", "the last tick of GO")
-	state.tick += 1
-	check_eq(RaceScreen.countdown_text(state, _config), "", "after GO")
-	check_eq(RaceScreen.result_text(state, 0, _config), "", "no result while racing")
-	state.phase = RaceState.Phase.ENDED
-	check_eq(RaceScreen.countdown_text(state, _config), "FINISH", "after the race")
-	check_eq(RaceScreen.result_text(state, 0, _config), "TIME LIMIT", "no racer in the slot")
-	var racer: RacerState = RacerState.new()
-	racer.slot = 0
-	state.racers.append(racer)
-	check_eq(RaceScreen.result_text(state, 0, _config), "TIME LIMIT", "a racer that did not finish")
-	racer.finished = true
-	racer.finish_tick = state.start_tick + 10 * second
-	racer.finish_fraction = 0.5
-	check_eq(RaceScreen.result_text(state, 0, _config),
-			"%.2f s" % (10.0 + 0.5 * _config.tick_seconds()), "race time of a finisher")
-	# The screen itself shows the countdown of its race.
+func test_the_screen_shows_the_hud_of_its_race_from_its_first_tick() -> void:
+	# Texts and values of the HUD are tested in tests/ui; here: the screen shows its race.
 	_screen.refresh_view()
+	var hud: RaceHud = _screen.get_hud()
+	if not check_not_null(hud, "the screen has a HUD"):
+		return
+	check(hud.is_visible_in_tree(), "the HUD is shown")
 	check_eq(_screen.get_countdown_text(), "3", "countdown text of the screen at its first tick")
-	check_eq(_screen.get_result_text(), "", "result text of the screen at its first tick")
+	check_eq(_screen.get_result_text(), "", "no result at its first tick")
+	check_eq(hud.get_rank_panel().get_rank_text(), "1ST / 1", "rank of the one racer")
+	check_eq(hud.get_race_panel().get_race_text(), "RACE 1", "race label of the first race")
+	check_eq(hud.get_race_panel().get_time_text(), "00:00.000", "time in the countdown")
+	check_eq(hud.get_speed_panel().get_speed_text(), "000", "speed in the countdown")
+	_run_up()
+	_screen.refresh_view()
+	check_eq(hud.get_speed_panel().get_speed_text(), HudFormat.speed_text(HudFormat.kmh(
+			_motion().forward_speed), hud.get_config().speed_digits), "speed of the racer")
+	check_eq(hud.get_race_panel().get_time_text(), HudFormat.time_text(
+			_driver.get_current_state().tick - _driver.get_current_state().start_tick,
+			_config.ticks_per_second), "time of the race")
 
 
 func test_a_finished_race_restarts_from_the_button_without_a_new_node() -> void:
@@ -282,9 +266,14 @@ func test_a_finished_race_restarts_from_the_button_without_a_new_node() -> void:
 	_screen.refresh_view()
 	check_eq(_ended, PackedInt32Array([2]), "race_ended, once")
 	check(_screen.is_race_over(), "the race is over")
-	check_eq(_screen.get_countdown_text(), "FINISH", "text after the race")
-	check(_screen.get_result_text().ends_with(" s"), "the race time is shown: %s"
-			% _screen.get_result_text())
+	check_eq(_screen.get_countdown_text(), "", "no countdown after the race")
+	var end: HudEndPanel = _screen.get_hud().get_end_panel()
+	check(end.visible, "the end of the race is shown")
+	check_eq(end.get_title_text(), "FINISH", "title after the race")
+	check(RegEx.create_from_string("^\\d\\d:\\d\\d\\.\\d\\d\\d$").search(end.get_time_text())
+			!= null, "the finish time is shown: %s" % end.get_time_text())
+	check_eq(_screen.get_hud().get_race_panel().get_time_text(), end.get_time_text(),
+			"the time of the HUD stopped at the finish time")
 	var contexts: InputContextState = _shell.get_context().input_contexts
 	check(not contexts.is_race(), "the menu context is active after the finish")
 	var button: Button = _screen.get_restart_button()

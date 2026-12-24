@@ -29,16 +29,16 @@ bg_color = Color(0.06666667, 0.078431375, 0.13725491, 0.9)
 skew = Vector2(0.16, 0)
 border_width_top = 3
 border_color = Color(0.98039216, 0.8, 0.08235294, 1)
-expand_margin_left = -8.0
-expand_margin_right = -8.0
+expand_margin_left = -10.0
+expand_margin_right = -10.0
 shadow_color = Color(0.06666667, 0.078431375, 0.13725491, 0.45)
 shadow_size = 6
 shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
-content_margin_left = 14.0
+content_margin_left = 12.0
 content_margin_top = 0.0
-content_margin_right = 14.0
+content_margin_right = 12.0
 content_margin_bottom = 0.0
 bg_color = Color(0.11372549, 0.13725491, 0.21176471, 0.82)
 skew = Vector2(0.16, 0)
@@ -46,9 +46,9 @@ expand_margin_left = -4.0
 expand_margin_right = -4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_local_row"]
-content_margin_left = 14.0
+content_margin_left = 12.0
 content_margin_top = 0.0
-content_margin_right = 14.0
+content_margin_right = 12.0
 content_margin_bottom = 0.0
 bg_color = Color(0.11372549, 0.13725491, 0.21176471, 0.95)
 skew = Vector2(0.16, 0)
@@ -183,10 +183,10 @@ FourwardLayout/constants/margin = 32
 FourwardLayout/constants/space_s = 8
 FourwardLayout/constants/space_m = 16
 FourwardLayout/constants/space_l = 24
-FourwardLayout/constants/rank_panel_width = 360
+FourwardLayout/constants/rank_panel_width = 368
 FourwardLayout/constants/rank_plate_height = 92
 FourwardLayout/constants/row_height = 44
-FourwardLayout/constants/row_number_width = 30
+FourwardLayout/constants/row_number_width = 24
 FourwardLayout/constants/row_accent_width = 6
 FourwardLayout/constants/race_panel_width = 320
 FourwardLayout/constants/pill_height = 52

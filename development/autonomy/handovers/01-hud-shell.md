@@ -4,6 +4,49 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
+## SESSION 2 END STATE (returned `partial` at the supervisor's 76 % stop) - READ THIS FIRST
+Done and verified (commands + outputs in evidence COMMANDS.md section 2):
+- HUD built: theme, texts, HudFormat, HudViewModel (state + confirmed `finished`/`race_ended`),
+  FlowViewModel (no source), components, RaceHud + scenes/ui/race_hud.tscn. tests/ui: 3 suites,
+  19 tests PASS (theme/palette/type scale/colour-literal scan; view models; layout at the 3 sizes,
+  rows 1-4 racers + local highlight, swap <= 250 ms + reduced motion, no LAP / module hidden / FLOW
+  empty, theme use, 600-frame update test with a real 4-racer race).
+- RaceScreen wired: overlay = CanvasLayer "Overlay" > RaceHud "Hud"; `start_race(setup, recording,
+  rivals: Array[RaceInputScript] = [])` (rival slots must be in the set-up and not the shown slot,
+  else ERR_INVALID_PARAMETER); `get_hud()`; get_countdown_text/get_result_text/get_restart_button
+  delegate to the HUD; GO_SECONDS, TEXT_*, static countdown_text/result_text REMOVED. Callers fixed:
+  camera_capture.gd, racer_capture.gd, tests/capture/test_camera_capture.gd,
+  tests/app/test_race_screen.gd (new test `test_the_screen_shows_the_hud_of_its_race_from_its_first_tick`).
+  tests/app/test_race_screen (11) and tests/capture (6) PASS.
+NOT done (exact next actions, in order):
+1. Full `tools/dev/run_tests` (must stay < 60 s; was ~53.6 s before; UI suites add ~0.5 s) and
+   check no other suite breaks (hygiene: tabs, <= 100 columns; architecture: interface document).
+   Record output in COMMANDS.md.
+2. Capture fixture `scenes/capture/hud_capture.tscn` + `scripts/capture/hud_capture.gd` (pattern:
+   camera_capture.gd; args --out-dir --cmp-dir --commit --log): real shell; races via
+   `ScriptedRaceRuns.setup_for(local_recording, context)` with `racer_slots` set to all slots and
+   `start_race(setup, local, rivals)`. Plan: 1 racer (clean_01); 2 racers (local slot 0 clean_01 +
+   clean_05); 4 racers local slot 2 clean_07 + rivals recovery_minor (slot 0), clean_05, clean_09:
+   countdown 3 (tick 0), GO (start tick + a few), 3RD/4 before the swap, 2ND/4 after the swap (slot 0
+   hit near s 40), finish (run to end; end panel); long name via
+   `screen.get_hud().set_roster(roster.with_name(0, "MAXIMILIANA-ALEXANDRA XV"))`; hit/recovery:
+   local slot 0 recovery_major + clean_05/07/09 rivals. Label each "IN-ENGINE ... TEMPORARY ASSET".
+   Comparison sheets: four-racer capture beside 17_live_race.png, page-02.png, page-06.png (labels of
+   VISUAL_REFERENCE_MAP 4.5). Headless test in tests/capture (cheap: plan + 1 race).
+3. Rendered captures: `tools/dev/capture res://scenes/capture/hud_capture.tscn --resolution
+   1920x1080 -- --out-dir=res://development/autonomy/evidence/01-hud-shell/captures
+   --cmp-dir=res://development/autonomy/evidence/01-hud-shell/comparisons --commit=<short HEAD>`,
+   same at 1280x720 and 2560x1080 (record root size reached). Open and describe each image.
+4. Rendered ten finishes with the HUD (handover facts below), log in evidence, compare hashes.
+5. Docs: TD-040 entry in docs/TECHNICAL_PLAN.md (theme on HUD root, no gui/theme/custom; texts
+   registered at run time; HudConfig; project.godot unchanged); ARCHITECTURE section 5 rows (table,
+   no gdscript block); DEVELOPMENT_STATUS log row; ASSET_LICENSES rows for generated PNGs;
+   VISUAL_REFERENCE_MAP 4.1 ultrawide note; TESTING_GUIDE rows; CAPTURES.md (4.6 fields, smallest
+   text at 1280x720 = 18 px x 0.667 = 12 px for the long name, differences + owning phases:
+   portraits/emblems P07, licensed font KI-008, FLOW values P02, module icon P06, scenery P08,
+   final HUD art P09, rivals not drawn in the world, no YOU chip).
+6. Final `tools/dev/import` + `tools/dev/run_tests` into COMMANDS.md.
+
 ## SESSION 2 STATE (read first; overrides the session 1 blocks below where they differ)
 - `tools/dev/import` run twice in session 2: exit 0, no errors (classes registered).
 - Changed from session 1: `HudConfig.go_seconds` = **1.0** (not 0.5: camera/racer capture tests pin
@@ -18,6 +61,27 @@ Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race
   (state + confirmed events `finished`/`race_ended`), flow_view_model.gd, hud_assignment_log.gd,
   hud_rank_row.gd, hud_rank_panel.gd, hud_progress_bar.gd, hud_race_panel.gd, hud_flow_panel.gd,
   hud_speed_panel.gd, hud_end_panel.gd, hud_countdown.gd, race_hud.gd; scenes/ui/race_hud.tscn.
+- **After 65 %:** tests/ui (3 suites, 19 tests: test_ui_theme, test_hud_view_model, test_race_hud)
+  ALL PASS (`tools/dev/run_tests -- --filter=tests/ui`, run_msec 3486). Theme fixes from the layout
+  test: rank_panel_width 368, row_number_width 24, row content margins 12, rank_plate expand -10.
+  NOW: wiring RaceScreen (scripts/app/race_screen.gd), then fix camera_capture.gd:211,
+  racer_capture.gd:188, tests/capture/test_camera_capture.gd:248, tests/app/test_race_screen.gd.
+- **65 % checkpoint state:** `tools/dev/run_tests -- --filter=tests/ui` ran once: theme suite 5 tests,
+  3 passed; the 2 failures were fixed in the test (overhang now checked at the style's own height;
+  regex `PackedColorArray(` removed) but NOT re-run. Engine font fallback of FontVariation works
+  (string size > 0). tests/ui/test_hud_view_model.gd written (8 tests), NOT run. In it, fix
+  `rate / 2` (integer division) -> `roundi(24.5 * rate)` before running.
+  **Exact next action:** run `tools/dev/run_tests -- --filter=tests/ui`, fix failures; then write
+  tests/ui/test_race_hud.gd (design below), then RaceScreen wiring, captures, docs.
+- Checkpoint (supervisor): tests/ui/test_ui_theme.gd written (palette by name vs 08 hex, measures,
+  type scale, slanted panels, catalogue + TranslationServer, colour-literal regex scan of scripts/ui
+  and scenes/ui), NOT yet run. Exact next action: run
+  `tools/dev/run_tests -- --filter=tests/ui` and fix; then write tests/ui/test_hud_view_model.gd
+  (HudFormat + HudViewModel + FlowViewModel with hand-made RaceState/RaceEvent) and
+  tests/ui/test_race_hud.gd (layout at canvas 1920x1080 / 1920x1080 (from 1280x720) / 2560x1080,
+  overlap + centre + margin, 24-char name fit, 600-frame update test with a 4-racer RaceSimulation
+  of recorded scripts (slot 0 recovery_minor, slots 1..3 clean_05/07/09; local slot 2), swap,
+  no LAP / module hidden / FLOW empty, theme use).
 - Next: tests/ui suites; RaceScreen wiring (replace overlay; keep getters get_countdown_text /
   get_result_text / get_restart_button delegating to the HUD; remove GO_SECONDS + static
   countdown_text/result_text and fix camera_capture.gd:211, racer_capture.gd:188,

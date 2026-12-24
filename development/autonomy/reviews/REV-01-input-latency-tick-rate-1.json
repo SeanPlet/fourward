@@ -1,0 +1,218 @@
+{
+  "recorded_at": "2026-12-24T22:29:24Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-input-latency-tick-rate",
+    "reviewed_task_id": "01-input-latency-tick-rate",
+    "reviewed_sha": "2cf2a79b0ba867c6096d47884c40ba17b4cf1e16",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "The instrument runs on the editor binary and on an exported release build through the boot hand-over; each result file records build type, tick rate, frame cap, viewport size, VSync mode, seed, injection count, raw samples and the breakdown per stage; tests cover its statistics and its argument checks.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/boot/boot.gd RUN_TARGETS has latency -> res://scenes/benchmark/latency_probe.tscn; editor runs in COMMANDS.md sections 4-6 use `tools/dev/godot ... -- --run=latency`",
+          "Reviewer reproduction on the exported build: `tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=rev_repro_60tps_cap120` printed `LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 ... p99_ms=17.715 ... l2_exceptions=0 l3=pass`",
+          "development/autonomy/evidence/REV-01-input-latency-tick-rate/verify_output.txt: every one of the 21 files has condition.build/mode/tick_rate/fps_cap/viewport=[1920,1080]/vsync=disabled/inject/seed/injections (missing=[]); the latency files hold `samples` and `breakdown_ms`; exported files say engine_build_type=release, is_debug=false",
+          "tests/benchmark/test_latency_stats.gd (7 tests, hand-computed nearest-rank fixtures, stages, incomplete samples, L2 reasons, L3 at exactly 33.3) and tests/benchmark/test_latency_args.gd (5 tests: defaults, every argument, inclusive limits, 15 refused forms, repeated argument) pass in my full run"
+        ],
+        "notes": "The two cost-mode files hold summaries (median/p95/p99/max/min) of the step and restore+replay timings, not raw per-frame values. They are cost results (AC6), not latency results, so the raw-sample and per-stage items of AC1 do not apply to them."
+      },
+      {
+        "id": "AC2",
+        "requirement": "latency/INDEX.md lists a result for each of the twelve conditions (two tick rates, three caps, two builds) with at least 300 injections each, its validity and its p50, p95, p99 and maximum; every result file is kept.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md: table of 16 latency files covering all 12 conditions (4 conditions run twice), each valid with 300 presses, with p50/p95/p99/max",
+          "verify_output.txt: RECOMPUTED values from the raw samples equal the STORED values and the INDEX rows for all 16 files (e.g. export_60tps_cap120 p50 11.672 p95 23.639 p99 25.573 max 25.726)",
+          "All files kept: 8 editor, 8 export latency, 2 export cost, 3 trials in latency/trials/; build-folder copies have identical sizes to builds/fourward_latency/results/ (ls --full-time)"
+        ],
+        "notes": "The first-version files editor_60tps_cap120.json and editor_60tps_cap60.json are kept and listed beside their _r2 re-runs."
+      },
+      {
+        "id": "AC3",
+        "requirement": "L2 is confirmed inside the rendered runs: for every injection the edge is in the InputFrame of the first tick stepped after the frame that received it and the action starts in that tick; every exception is listed and explained or fixed.",
+        "status": "PASS",
+        "evidence": [
+          "verify_output.txt: strict L2 (edge_tick == next_tick at arrival, start_tick == edge_tick) holds for all 300 complete presses of each of the 16 files; ALL_LATENCY_FILES attempted=4817 l2_exceptions=17",
+          "Every exception is `did not start` with edge_tick == next_tick and mode GROUNDED / recovery MINOR at the edge tick. The 2 first-version ones (editor_60tps_cap60 idx 215 tick 1426, idx 250 tick 2568) recur at the same sample and tick in export_60tps_cap60.json, recorded there as MINOR",
+          "scripts/movement/movement_integrator.gd step (C): 'No action starts in a recovery: a lane press is dropped, the other two are kept' (earlier reviewed design), so a press during a minor stumble cannot start its action",
+          "INDEX.md sections 'L2 exceptions of the exported runs' and 'of the editor runs' list each exception with its sample and explanation; RaceSimulation.get_tick() is 'the next step simulates the tick with this number', so next_tick is the right reference"
+        ],
+        "notes": "No exception of another kind occurred, so no input-path defect was found."
+      },
+      {
+        "id": "AC4",
+        "requirement": "The L3 verdict is stated for 60 and for 120 ticks per second on the exported release build at frame cap 120 against 33.3 ms (p99), on the values with the allowance where the allowance applies; the target is not changed.",
+        "status": "PASS",
+        "evidence": [
+          "INDEX.md binding table and TD-041: 60 tps p99 25.573 / 17.821 ms (pooled 25.342), 120 tps p99 17.659 / 15.887 ms (pooled 17.533), all met against 33.3 ms",
+          "verify_output.txt POOL lines recompute 25.342 (60) and 17.533 (120) from raw samples; allowance_usec is 0 in every sample",
+          "No allowance applies: thread-injection experiment in COMMANDS.md section 2 (60/60 received once, on the main thread, wait 0.14-8.27 ms, every frame-phase tenth hit), and per-file frame-phase tenths all populated (binding runs 15-47 per tenth)",
+          "LatencyStats.L3_TARGET_MS = 33.3 with test_l3_compares_the_p99_with_33_3_ms_inclusive",
+          "Reviewer reproduction of the 60 tps binding condition: p99 17.715 ms, l3=pass"
+        ],
+        "notes": "The end point is RenderingServer.frame_post_draw (end of CPU-side drawing), as the task definition specifies; GPU, present and display time are reported as unverified (KI-007). The 7.7 ms margin covers them anyway."
+      },
+      {
+        "id": "AC5",
+        "requirement": "A new TD entry confirms or changes the default tick rate by the rule of plan section 4.2 and names the result files; new assumption rows supersede A-024 and A-025; the SimulationConfig data, tests/data and every suite agree with the decided rate.",
+        "status": "PASS",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md TD-041 'Confirmed rate: 60 ticks per second' by the rule (60 meets L3), names export_<rate>tps_cap120[_r2].json, the cost files and INDEX.md",
+          "A-051 supersedes A-049 (which had superseded A-024); A-052 supersedes A-025; A-025 and A-049 rows carry 'Superseded by' marks",
+          "resources/movement/simulation_config.tres unchanged (not in git status); tests/data/test_simulation_defaults.gd cites 'TD-041 item 1' with the fragment '**Confirmed rate: 60 ticks per second**' and passes",
+          "Full default run: 82 suites / 679 tests / 0 failed"
+        ],
+        "notes": "A-024 had already been superseded by A-049 in task 01-race-simulation; superseding the chain through A-051 is a faithful reading."
+      },
+      {
+        "id": "AC6",
+        "requirement": "The step cost for four racers and the cost of restore plus replay at both rates on the exported build are recorded in microseconds and as a share of the 8.33 ms frame; the rounding table of the durations of 01 at 60 and at 120 ticks per second is recorded.",
+        "status": "PASS",
+        "evidence": [
+          "TD-041 item 3 and A-051: step 74/142/219 us at 60 and 72/131/261 us at 120 (share 0.44 %/0.85 %/1.31 % and 0.86 %/1.57 %/3.13 %); restore+replay 1558/2522/4375 us and 1529/2059/3738 us (18.7 %/30.3 %/52.5 % and 18.4 %/24.7 %/44.9 %); 0 wrong of 2971 per rate",
+          "verify_output.txt COST lines recompute the same shares from export_60tps_cost.json and export_120tps_cost.json (build export_release, cap 120)",
+          "scripts/benchmark/latency_cost.gd: the restore of the snapshot 30 steps back plus replay is checked by state hash; timed inside the probe's _process of every rendered frame",
+          "TD-041 item 4 rounding table (COMMANDS.md section 12, rounding_table.gd): lane change 10 ticks (0.1667 s) at 60 and 19 (0.1583 s) at 120; coyote 5/10 ticks (0.0833 s); all other durations exact. I checked the arithmetic by hand"
+        ],
+        "notes": "Durations of 01 that later phases own (windows 0.15/0.20/0.30 s, chain 1.8 s, boosts 0.8-1.8 s, cooldown 0.5 s, draft 0.5 s) are not in the data yet. All of them are whole ticks at both 60 and 120, so the conclusion holds."
+      },
+      {
+        "id": "AC7",
+        "requirement": "The outcome of `tools/dev/export` is recorded with its exact output and KI-030 is resolved or updated; the exported build starts the race, the latency instrument and the benchmark scene without override.cfg (commands and output logged); KI-026 is resolved, docs/BENCHMARKING.md section 12 describes the new way, and a TD entry replaces the override.cfg step of TD-027.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md 7.1: the exact denial text 'Permission to use Bash with command tools/dev/export release \"Windows Desktop\" fourward_latency has been denied.'; KI-030 row updated (still UNVERIFIED, cause = worker permission configuration)",
+          "COMMANDS.md sections 8-9: run_build with --run=latency (all runs), --run=race (SHELL_READY ... debug_tools=none, one clean race, finish_tick 3794 and hashes equal to the headless log), --run=benchmark (BENCH_RESULT valid=true), --run=bogus (exit 1)",
+          "Reviewer: `ls builds/fourward_latency` shows README.txt, .exe, .pck, results/ and no override.cfg; the only override.cfg is builds/override.cfg (parent folder, not read for this executable); reviewer runs of --run=bogus and --run=latency on the build reproduce",
+          "KI-026 resolved in section E of docs/KNOWN_ISSUES.md; docs/BENCHMARKING.md section 12 has the update note, the table row and the exported-build command; TD-042 replaces the override.cfg step of TD-027, and TD-027 gains a note"
+        ],
+        "notes": "The export went to builds/fourward_latency/fourward_latency.exe rather than builds/<name>.exe, so that the old builds/override.cfg could not apply. This is documented in TD-042 item 2 and is a necessary, faithful deviation."
+      },
+      {
+        "id": "AC8",
+        "requirement": "`git diff HEAD -- project.godot export_presets.cfg` is empty at the end of the task.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer command `git diff HEAD -- project.godot export_presets.cfg` printed nothing (exit 0)",
+          "COMMANDS.md section 13 shows the same"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC9",
+        "requirement": "The debug read-out shows each tunable in seconds and in effective ticks at the active rate and the frame statistics; it writes no simulation state and is loaded in debug builds only (test).",
+        "status": "PASS",
+        "evidence": [
+          "scripts/debug/state_readout.gd: tick settings, the 10 duration tunables of MovementConfig in seconds and in MovementParams ticks of the race's rate with their effective seconds, frame statistics over the last 240 frames, and driver tick counters; only accessors are read",
+          "scripts/debug/debug_tools.gd creates it in attach and toggles it with F4",
+          "tests/debug/test_state_readout.gd: rows at the active and the other rate equal seconds_to_ticks; the text lists each tunable and the frame statistics; the state hash and tick count are unchanged after refreshes; a shell with debug_build_check false has debug_tools null. Passes in my run",
+          "Exported race printed debug_tools=none"
+        ],
+        "notes": "The InputSettings lane-repeat preferences (local settings, repeat off by default) are not shown. They are not movement tunables, so I do not count this as a defect."
+      },
+      {
+        "id": "AC10",
+        "requirement": "If the default rate changed, the headless and the rendered ten-finish logs at the new default are in this task's evidence folder and are clean; if it did not change, the status says so.",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md paragraph (line 261): '60 ticks per second is confirmed and the data did not change'; task-log row: 'The rate did not change, so the ten-finish commands were not repeated'",
+          "TD-041 Consequences says the same"
+        ],
+        "notes": "The rate is unchanged, so no ten-finish re-runs are owed."
+      },
+      {
+        "id": "AC11",
+        "requirement": "The report states as unverified: device, operating system and display latency and the perceived feel (KI-007).",
+        "status": "PASS",
+        "evidence": [
+          "Builder summary (last_result) states it; TD-041 Consequences, A-052 status column, KI-007 row and the DEVELOPMENT_STATUS row and paragraph all say device, OS and display latency and feel stay unverified"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC12",
+        "requirement": "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s and both outputs are in COMMANDS.md; docs/ARCHITECTURE.md, docs/KNOWN_ISSUES.md and the task log row are updated.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer `tools/dev/import`: exit 0, only first_scan_filesystem / loading_editor_layout lines",
+          "Reviewer `tools/dev/run_tests`: exit 0, TESTS_SUMMARY suites=82 tests=679 failed=0, TESTS_INFO engine_warnings=0, TESTS_DURATION run_msec=55507; only the three intended probe ERROR blocks; no SCRIPT ERROR / Parse Error",
+          "COMMANDS.md section 13 holds both outputs (run_msec=55652)",
+          "docs/ARCHITECTURE.md rows in 2.3 and section 5, new section 4.21; docs/KNOWN_ISSUES.md header note, KI-007/013/030/043 updated, KI-026 resolved, KI-056 new; DEVELOPMENT_STATUS task-log row present"
+        ],
+        "notes": "The headroom under the 60 s limit is about 4.5 s; later tasks must keep their suites small (the builder notes this too)."
+      },
+      {
+        "id": "SCOPE",
+        "requirement": "Changes stay inside the task scope; no protected files, no future-backlog scope, no relaxed criteria.",
+        "status": "PASS",
+        "evidence": [
+          "Changed files under review are all in the scope list (scripts/benchmark, scenes/benchmark, scripts/app, scripts/boot, scripts/debug, tests/*, the listed docs) plus the task's evidence and handover",
+          "No change to project.godot, export_presets.cfg, tools/dev, the design pack, CLAUDE.md, resources/ data; the L3 target 33.3 ms is unchanged"
+        ],
+        "notes": ""
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status; git rev-parse HEAD; git diff HEAD --stat",
+        "outcome": "HEAD 3226a287a2167e01b67694072379e9d44b77a5ba; uncommitted changes as listed in the task; 14 tracked files modified plus the untracked new files"
+      },
+      {
+        "command": "git diff HEAD -- scripts/debug/debug_tools.gd scripts/boot/boot.gd scripts/app/game_manager.gd tests/boot/test_boot_scene.gd tests/data/test_simulation_defaults.gd docs/TECHNICAL_PLAN.md; git diff HEAD -U0 -- docs/ARCHITECTURE.md",
+        "outcome": "Read: latency target registered, simulation_config_override, F4 read-out, two boot tests, TD-041/TD-042/A-051/A-052, ARCHITECTURE 4.21 and section 5 rows"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; only progress lines; no SCRIPT ERROR / Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=82 tests=679 failed=0; engine_warnings=0; run_msec=55507; three intended probe ERROR blocks only"
+      },
+      {
+        "command": "git diff HEAD -- project.godot export_presets.cfg",
+        "outcome": "no output"
+      },
+      {
+        "command": "ls -la builds builds/fourward_latency builds/fourward_latency/results; ls -la --time-style=full-iso (results, latency, trials)",
+        "outcome": "No override.cfg in builds/fourward_latency; file sizes equal to the evidence copies; run timestamps consistent and non-overlapping"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-01-input-latency-tick-rate/verify_latency.gd (first version)",
+        "outcome": "exit 139 after printing (engine crash before the output file was written); the script was rewritten to write line by line"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-01-input-latency-tick-rate/verify_latency.gd",
+        "outcome": "exit 0; verify_output.txt written: all stored statistics reproduced from raw samples, L1 0/0, strict L2 for every complete press, 17 exceptions in 4817 attempts (all MINOR recovery), pools 25.342/17.533 ms, cost shares as stored"
+      },
+      {
+        "command": "grep -n -o -E ... docs/KNOWN_ISSUES.md",
+        "outcome": "denied by the permission system (needs approval); used the Read tool on the KI lines instead"
+      },
+      {
+        "command": "git diff HEAD -- docs/KNOWN_ISSUES.md; git diff HEAD --stat -- docs/DEVELOPMENT_STATUS.md docs/ARCHITECTURE.md docs/TESTING_GUIDE.md",
+        "outcome": "Read: KI-026 resolved, KI-030 / KI-007 updated, KI-056 new; status paragraph and task-log row present"
+      },
+      {
+        "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --headless -- --run=bogus",
+        "outcome": "exit 1; 'BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, latency, race)' from the official release template"
+      },
+      {
+        "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=rev_repro_60tps_cap120",
+        "outcome": "exit 0; LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=9.466 p95_ms=17.076 p99_ms=17.715 max_ms=17.78 l2_exceptions=0 l3=pass (no result file written)"
+      }
+    ],
+    "reason": "Every acceptance criterion passes on current evidence that I checked myself. Import and the full test run are clean (82/679/0 in 55.5 s), and the project files are unchanged. A reviewer script recomputed every latency statistic, L1, L2 and the cost shares from the raw samples of the 16 latency files and the 2 cost files, and all of them match INDEX.md, TD-041 and A-051. The 17 L2 exceptions are all presses during a minor recovery, where the integrator starts no action by design. My own run of the binding condition on the exported release build gave p99 17.715 ms, which meets 33.3 ms. The exported build starts through the boot hand-over without override.cfg and refuses an unknown target. The TD and A entries, the KI updates (KI-026 resolved, KI-030 updated), BENCHMARKING section 12, ARCHITECTURE and the status row are present and accurate. Minor observations, none of them defects: the read-out omits the InputSettings repeat preferences; the cost files keep summaries without raw step values; one narrative timing remark in COMMANDS 8.1 does not match the file time, which does not change any result.",
+    "next_action": "Supervisor: accept 01-input-latency-tick-rate and commit the reviewed snapshot. About the 75% context instruction to return as partial: the review had already finished every check, and the output schema has no partial status, so this is the final verdict. A fresh session has nothing to continue; the handover in development/autonomy/handovers/REV-01-input-latency-tick-rate.md records the same state. Carry forward: KI-056 (lane change drawn one frame late at fraction 0) to the Phase 02 feel work, and only about 4.5 s of headroom in the default test run (TD-022)."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -7646,7 +7646,7 @@
       "review_of": null,
       "root": "01-input-latency-tick-rate",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -7654,7 +7654,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "61f2372a06f2e1cca37d861bccdd69efa18db1e4",
       "snapshot": "2456a82104eeeeacaf338c27f438a0b831fd15f7",
       "verdicts": [],
       "history": [
@@ -7717,6 +7717,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T22:29:25Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -9057,8 +9063,8 @@
       "review_of": "01-input-latency-tick-rate",
       "root": "01-input-latency-tick-rate",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -9067,16 +9073,56 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T22:29:24Z",
+          "sha": "2cf2a79b0ba867c6096d47884c40ba17b4cf1e16",
+          "record": "development/autonomy/reviews/REV-01-input-latency-tick-rate-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T22:12:14Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T22:29:24Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-input-latency-tick-rate",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-input-latency-tick-rate/verify_latency.gd",
+        "development/autonomy/evidence/REV-01-input-latency-tick-rate/verify_output.txt",
+        "development/autonomy/handovers/REV-01-input-latency-tick-rate.md"
+      ],
       "id": "REV-01-input-latency-tick-rate",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "2cf2a79b0ba867c6096d47884c40ba17b4cf1e16",
+      "under_review_tree": "7a295c96c6c9593179006571d300462b306aa748",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 01-input-latency-tick-rate and commit the reviewed snapshot. About the 75% context instruction to return as partial: the review had already finished every check, and the output schema has no partial status, so this is the final verdict. A fresh session has nothing to continue; the handover in development/autonomy/handovers/REV-01-input-latency-tick-rate.md records the same state. Carry forward: KI-056 (lane change drawn one frame late at fraction 0) to the Phase 02 feel work, and only about 4.5 s of headroom in the default test run (TD-022).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion passes on current evidence that I checked myself. Import and the full test run are clean (82/679/0 in 55.5 s), and the project files are unchanged. A reviewer script recomputed every latency statistic, L1, L2 and the cost shares from the raw samples of the 16 latency files and the 2 cost files, and all of them match INDEX.md, TD-041 and A-051. The 17 L2 exceptions are all presses during a minor recovery, where the integrator starts no action by design. My own run of the binding condition on the exported release build gave p99 17.715 ms, which meets 33.3 ms. The exported build starts through the boot hand-over without override.cfg and refuses an unknown target. The TD and A entries, the KI updates (KI-026 resolved, KI-030 updated), BENCHMARKING section 12, ARCHITECTURE and the status row are present and accurate. Minor observations, none of them defects: the read-out omits the InputSettings repeat preferences; the cost files keep summaries without raw step values; one narrative timing remark in COMMANDS 8.1 does not match the file time, which does not change any result."
+      }
     }
   ],
   "phases": {

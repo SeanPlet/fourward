@@ -81,6 +81,72 @@ DONE, NOT YET WRITTEN INTO COMMANDS.md (write section 3.3 to 3.5 next):
   --script-runs=10 --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl`
   then compare with a copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd`.
 
-## Exact next action
-Write COMMANDS.md sections 3.3 (first import), 3.4 (probe), 3.5 (import settings, re-import, probe, .import
-size); then build design items 1 to 6.
+## Checkpoint (session 3, after the supervisor's periodic checkpoint)
+- COMMANDS.md sections 3.3 (first import + git status), 3.4 (probe 1), 3.5 (settings, re-import, probes 2
+  and 3: `.import` 8 273 lines / 279 118 bytes) are WRITTEN.
+- WRITTEN, NOT YET IMPORTED OR TESTED: `scripts/racers/racer_clip_selector.gd` (helper is `_pick`, not
+  `_set`: `_set` would override `Object._set`), `scenes/characters/placeholder_racer.tscn` (root
+  `PlaceholderRacer`, child `Model` = instance of the .glb), `scripts/racers/racer_visual.gd`
+  (`show_racer(course, previous: RacerState, current: RacerState, current_tick, fraction)`, `pose(...)`,
+  `set_variant`, `variant_color`, getters; `model_scene_path` var for the fallback test).
+- `sed` is denied in this session: use the Edit tool.
+
+## Checkpoint 2 (context 67 %)
+- DONE: race screen uses `RacerVisual` (`_racer: RacerVisual`, `set_variant(_slot)` in `start_race`,
+  `show_racer(context.course, before, now, current.tick, fraction)`, new `get_racer_visual()`); header
+  comments updated. `tools/dev/import` ran clean (registered RacerClipSelector, RacerVisual);
+  `tools/dev/run_tests -- --filter=race_screen` -> 14 tests, 0 failed (node count stable over races).
+- DONE: capture labels in `scripts/capture/race_capture.gd` and `camera_capture.gd` now
+  "TEMPORARY ASSET: placeholder racer and greybox course blocks".
+- DONE (untested): `tests/architecture/architecture_scan.gd` got `STATE_WRITING_METHODS`,
+  `ASSIGNMENT_PATTERN`, `INDEX_PATTERN`, `FIELD_PATTERN`, `state_write_findings(root, folders,
+  state_scripts)`, `state_fields(root, state_scripts)`. FIX FIRST: `FIELD_PATTERN` line is over 100 columns
+  (hygiene suite `tests/hygiene/test_scripts.gd` limit 100, tab = 4 columns).
+- NOT YET WRITTEN: fixture `tests/architecture/fixtures/r6_state_writes/scripts/race/fixture_state.gd`
+  (vars s, mode, racers, finished + an indented local) and `.../scripts/racers/writes_state.gd` (findings on
+  lines 9 s, 10 mode, 11 racers, 12 finished with spaces round the dot, 13 copy_from, 14 set, 24 s, 25
+  finished; none on comparisons, declarations, own fields, comment, string, position.x, local_only); test in
+  `test_architecture_scan.gd`; project test in `test_layer_rules.gd` (R6_FOLDERS ["racers"], STATE_SCRIPTS
+  motion_state, racer_state, race_state).
+- NOT YET WRITTEN: tests/racers/test_placeholder_racer_asset.gd (compare with the report json: counts,
+  bones, clips, sha256; loop modes; size < 25 MB; track paths resolve), test_racer_clip_selector.gd (unit
+  rules + recorded scripts clean_01 and recovery_minor/major/fall via tests/race/race_kit.gd `setup_for`,
+  `make_race`, InputScriptPlayer), test_racer_visual.gd (model shown, box hidden, pose == animation sample,
+  four variants share mesh/skin/library and differ only in albedo_color, fallback with bad
+  `model_scene_path` + take_engine_errors, second configure keeps one model, drawing writes no state).
+
+## Session 3 END STATE (wrap-up at context 75 %, status partial)
+DONE and PASSING (filtered runs, not yet recorded in COMMANDS.md):
+- R6 scan: FIELD_PATTERN split under 100 columns; fixture tree
+  `tests/architecture/fixtures/r6_state_writes/scripts/{race/fixture_state.gd,racers/writes_state.gd}`;
+  test `test_a_presentation_script_that_writes_simulation_state_is_found` in `test_architecture_scan.gd`;
+  constants `R6_FOLDERS`, `STATE_SCRIPTS` and test `test_no_script_of_the_racer_visuals_writes_simulation_state`
+  in `test_layer_rules.gd`. `tools/dev/run_tests -- --filter=architecture` -> 3 suites, 29 tests, 0 failed.
+- `tests/racers/test_placeholder_racer_asset.gd` (4 tests), `test_racer_clip_selector.gd` (8 tests, incl.
+  real races clean_01 and the three recovery scripts), `test_racer_visual.gd` (6 tests).
+  `tools/dev/run_tests -- --filter=racers/` -> 4 suites, 23 tests, 0 failed, run_msec=3466. One intended
+  `ERROR: RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist...` line from
+  the fallback test (consumed by `take_engine_errors`; no SCRIPT ERROR / Parse Error line).
+- Selector got `TIME_EPSILON` (land window: 12 ticks of 1/60 s may sum to just under 0.2 s).
+- Earlier: `tools/dev/run_tests -- --filter=race_screen` -> 14 tests, 0 failed.
+NOT RUN in session 3: the FULL `tools/dev/run_tests` (time budget under 60 s unverified), any rendered run.
+
+## Exact next action (session 4)
+1. `tools/dev/import`, then the full `tools/dev/run_tests`; check TESTS_DURATION < 60 000 ms; write both
+   outputs plus the filtered runs above into COMMANDS.md section 4 (session 4).
+2. Capture fixture: `scripts/capture/racer_capture.gd` + `scenes/capture/racer_capture.tscn` (copy the pattern
+   of `scripts/capture/race_capture.gd`: `_save_capture`, label layer, headless = skipped): r01 front, r02 side,
+   r03 rear of the model (own Camera3D + light, model posed `idle` at a fixed time), r04 to r12 one key pose
+   per clip (`RacerVisual.pose` with hand-made states or `AnimationPlayer.seek`), r13 the four variants side by
+   side, r14 rear view in the race (shell + race screen, like race_capture); label "TEMPORARY ASSET" on every
+   picture; `--out-dir`, `--resolution` via tools/dev/capture `--resolution 1920x1080` and `1280x720`.
+   `tests/capture/test_racer_capture.gd` (headless run: plan and checks, no image).
+3. Rendered: captures at both sizes (`tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution
+   1920x1080 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures`), open every
+   PNG with Read and describe it in CAPTURES.md (fields of VISUAL_REFERENCE_MAP 4.6); the ten rendered finishes
+   (command in "Facts kept") + a copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd`.
+4. Documents (design item 6). ASSET_LICENSES section 2.5 cites "RIG sections 2.1 to 2.3": change to 3.1/3.2
+   and add a row or note for `scenes/characters/placeholder_racer.tscn` + the `.import` file (rule 8: no row).
+   KNOWN_ISSUES: KI-014 closed (section E), KI-053 `.import` 279 118 bytes / 8 273 lines, KI-054
+   `RacerVisual extends RacerStandIn` (rename needs scripts/debug + tests/debug in scope) — check the last KI
+   number first. Propose follow-up task for the rename.

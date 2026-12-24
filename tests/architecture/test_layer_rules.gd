@@ -1,5 +1,6 @@
 extends "res://tests/harness/suite.gd"
-## The layer rules R1, R2, R5, R9 and R10 of docs/ARCHITECTURE.md section 3, and the scene
+## The layer rules R1, R2, R5, R6 (for scripts/racers), R9 and R10 of docs/ARCHITECTURE.md
+## section 3, and the scene
 ## change that TD-008 forbids, checked on the project by text scans (docs/TECHNICAL_PLAN.md
 ## TD-001, TD-008, TD-013, TD-014, TD-018 and TD-030). What each scan finds is shown on fixtures
 ## by tests/architecture/test_architecture_scan.gd.
@@ -27,6 +28,13 @@ const LAYERS: Dictionary[String, String] = {
 const R9_ALLOWED_PATHS: Dictionary[String, String] = {
 	"res://scenes/debug/debug_tools.tscn": "scripts/app/game_manager.gd",
 }
+## R6: the presentation folders whose scripts the state-write scan reads, and the scripts whose
+## top-level fields are the simulation state. `scripts/app` is not read: it fills the set-up of
+## a race (`RaceSetup.match_id`), whose names are those of state fields but which is no state.
+const R6_FOLDERS: PackedStringArray = ["racers"]
+const STATE_SCRIPTS: PackedStringArray = [
+	"scripts/movement/motion_state.gd", "scripts/race/racer_state.gd", "scripts/race/race_state.gd",
+]
 ## Simulation scripts that the tasks 01-sim-core-movement and 01-collision-recovery built: the
 ## scan must have read them.
 const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
@@ -96,6 +104,22 @@ func test_no_simulation_script_breaks_r1_or_r2() -> void:
 		fail(finding)
 	check_eq(findings.size(), 0, "findings of R1 and R2 in %d simulation scripts"
 			% scripts.size())
+
+
+func test_no_script_of_the_racer_visuals_writes_simulation_state() -> void:
+	# Task 01-placeholder-racer-rig: animation follows the simulation and never the reverse.
+	var fields: PackedStringArray = Scan.state_fields(ROOT, STATE_SCRIPTS)
+	for field: String in ["s", "mode", "recovery", "recovery_ticks_left", "motion", "finished",
+			"tick", "racers"]:
+		check(fields.has(field), "%s is a field of the simulation state" % field)
+	var scripts: PackedStringArray = Scan.script_paths(ROOT.path_join("scripts/racers"))
+	for path: String in ["res://scripts/racers/racer_stand_in.gd",
+			"res://scripts/racers/racer_visual.gd", "res://scripts/racers/racer_clip_selector.gd"]:
+		check(scripts.has(path), "%s was scanned" % path)
+	var findings: PackedStringArray = Scan.state_write_findings(ROOT, R6_FOLDERS, STATE_SCRIPTS)
+	for finding: String in findings:
+		fail(finding)
+	check_eq(findings.size(), 0, "findings of R6 in %d scripts of scripts/racers" % scripts.size())
 
 
 func test_no_networking_script_breaks_r5() -> void:

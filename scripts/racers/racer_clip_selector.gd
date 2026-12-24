@@ -37,6 +37,9 @@ const LOOPED_CLIPS: Array[StringName] = [IDLE, RUN, FALL, SLIDE]
 ## Below this forward speed a racer on the ground stands (the countdown, the first ticks).
 const IDLE_SPEED_MPS: float = 0.5
 const NO_TICK: int = -1
+## Seconds by which a time may miss the end of a clip and still count as at the end: a sum of
+## tick intervals is not exact (12 ticks of 1/60 s may come out just under 0.2 s).
+const TIME_EPSILON: float = 0.000001
 
 var _lengths: Dictionary[StringName, float] = {}
 var _tick_seconds: float = 1.0 / 60.0
@@ -125,7 +128,7 @@ func choose(previous: MotionState, current: MotionState, current_tick: int,
 	if _landed_tick != NO_TICK:
 		var since_landing: float = maxf(float(current_tick - _landed_tick) - behind,
 				0.0) * _tick_seconds
-		if since_landing < _lengths[LAND]:
+		if since_landing < _lengths[LAND] - TIME_EPSILON:
 			return _pick(LAND, since_landing)
 	var speed: float = lerpf(previous.forward_speed, current.forward_speed, weight)
 	if speed < IDLE_SPEED_MPS:

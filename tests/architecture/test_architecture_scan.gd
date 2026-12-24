@@ -155,6 +155,33 @@ func test_a_networking_script_that_breaks_r5_is_found() -> void:
 	check_eq(Scan.simulation_findings(root, LAYERS), PackedStringArray(), "R1 and R2")
 
 
+func test_a_presentation_script_that_writes_simulation_state_is_found() -> void:
+	var root: String = FIXTURES.path_join("r6_state_writes")
+	var state_scripts: PackedStringArray = ["scripts/race/fixture_state.gd"]
+	check_eq(Scan.state_fields(root, state_scripts),
+			PackedStringArray(["finished", "mode", "racers", "s"]),
+			"the fields are the top-level declarations; a local of a function is none")
+	var file: String = "scripts/racers/writes_state.gd"
+	var expected: PackedStringArray = PackedStringArray([
+		"%s:9 R6: assigns to s, a field of the simulation state" % file,
+		"%s:10 R6: assigns to mode, a field of the simulation state" % file,
+		"%s:11 R6: assigns to racers, a field of the simulation state" % file,
+		"%s:12 R6: assigns to finished, a field of the simulation state" % file,
+		"%s:13 R6: calls copy_from, which writes state" % file,
+		"%s:14 R6: calls set, which writes state" % file,
+		"%s:24 R6: assigns to s, a field of the simulation state" % file,
+		"%s:25 R6: assigns to finished, a field of the simulation state" % file,
+	])
+	# Lines 15 to 23 compare, declare, write the script's own members, read, or hold the text in
+	# a comment or a string: no finding.
+	check_eq(sorted(Scan.state_write_findings(root, ["racers"], state_scripts)), sorted(expected),
+			"findings")
+	check_eq(Scan.state_write_findings(root, ["ui"], state_scripts), PackedStringArray(),
+			"a folder that does not exist is read as empty")
+	check_eq(Scan.state_write_findings(FIXTURES.path_join("clean"), ["ui"],
+			["scripts/movement/clean_motion.gd"]), PackedStringArray(), "R6 in the clean tree")
+
+
 func test_a_folder_missing_from_the_layer_table_is_found() -> void:
 	var root: String = FIXTURES.path_join("unlisted_folder")
 	check_eq(Scan.unlisted_folders(root, LAYERS), PackedStringArray([

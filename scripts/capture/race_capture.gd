@@ -29,7 +29,8 @@ const ARG_SCRIPT: String = "script"
 const OUT_DIR_PREFIX: String = "res://"
 const HEADLESS_DISPLAY: String = "headless"
 const SUBJECT: String = "greybox-race"
-const LABEL_TEXT: String = "TEMPORARY GREYBOX: stand-in racer and course blocks"
+## Since task 01-placeholder-racer-rig the race screen draws the temporary rigged racer.
+const LABEL_TEXT: String = "TEMPORARY ASSET: placeholder racer and greybox course blocks"
 const LABEL_NOTE: String = "not production art"
 ## Frames that are drawn after the state was set and before the image is taken.
 const SETTLE_FRAMES: int = 2

@@ -1,8 +1,9 @@
 # Commands of task `01-placeholder-racer-rig`
 
-State of this file: session 1 (2026-12-24), task **not finished**. Session 1 read the plan and the code,
-made one probe run of Blender and wrote the design into the handover. No asset, no game code and no test
-exists yet. Every command that was run is below with its real output.
+State of this file: end of session 3 (2026-12-24), task **not finished**. Session 1 read the plan and the
+code and made one probe run of Blender. Session 2 left no record (section 2). Session 3 ran the generator
+twice, the editor import twice with probes, and filtered test runs (section 3). The full test run, the
+captures and the rendered runs are still to come. Every command that was run is below with its real output.
 
 Rule for this file: absolute paths that Blender prints are replaced by `<repo>` (the remote is public,
 D-003). Nothing else in an output is changed.
@@ -419,5 +420,65 @@ PROBE files glb_bytes=159480 glb_sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fc
 ```
 
 So the import file grew from 47 lines to **8 273 lines and 279 118 bytes** for four looped clips. It is text,
-far under 25 MB, and the same settings give the same text, so it is kept; recorded as `docs/KNOWN_ISSUES.md`
-KI-053. The `.glb` is unchanged by the import (same SHA-256 as the generator printed).
+far under 25 MB, and the same settings give the same text, so it is kept; to be recorded as
+`docs/KNOWN_ISSUES.md` KI-053. The `.glb` is unchanged by the import (same SHA-256 as the generator printed).
+
+### 3.6 Filtered test runs of session 3 (the full run was not made in session 3)
+
+After the race screen took `RacerVisual`, `tools/dev/import` (exit 0; it registered the classes
+`RaceScreen`, `RacerClipSelector`, `RacerVisual`; no error line), then:
+
+```
+tools/dev/run_tests -- --filter=race_screen
+```
+
+```
+TEST_SUITE res://tests/app/test_game_manager.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=1 failed=0 skipped=0
+TESTS_DURATION run_msec=3523 since_engine_start_msec=3707
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=race_screen
+TESTS_SUMMARY suites=4 tests=14 failed=0
+```
+
+```
+tools/dev/run_tests -- --filter=architecture
+```
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=10 failed=0 skipped=0
+TESTS_DURATION run_msec=3664 since_engine_start_msec=3856
+TESTS_INFO passed=29 skipped=0 engine_warnings=0 filter=architecture
+TESTS_SUMMARY suites=3 tests=29 failed=0
+```
+
+`tools/dev/run_tests -- --filter=racers/`, first run: exit code 1, the new visual suite did not parse
+(`Parse Error: Cannot find member "distance_to" in base "Color".` at `tests/racers/test_racer_visual.gd:118`);
+the other three suites passed. After the fix, second run, exit code 0:
+
+```
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+ERROR: RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] configure (res://scripts/racers/racer_visual.gd:58)
+       [1] test_without_a_model_the_box_is_drawn_and_the_reason_logged (res://tests/racers/test_racer_visual.gd:140)
+       [2] _drive_case (res://tests/harness/runner.gd:199)
+       [3] _run_case (res://tests/harness/runner.gd:168)
+       [4] _run_suite (res://tests/harness/runner.gd:101)
+       [5] run (res://tests/harness/runner.gd:59)
+       [6] _run_suite (res://tests/harness/runner.gd:116)
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=3466 since_engine_start_msec=3651
+TESTS_INFO passed=23 skipped=0 engine_warnings=0 filter=racers/
+TESTS_SUMMARY suites=4 tests=23 failed=0
+```
+
+The `ERROR:` line is the intended one of the fallback test (a model path that does not exist); the test
+takes it with `take_engine_errors` and checks its text. **Not run in session 3:** the full default
+`tools/dev/run_tests` (so the 60 s budget is unverified), every rendered run, every capture.

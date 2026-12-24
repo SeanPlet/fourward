@@ -4,16 +4,72 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
-## State at the end of session 2 (2026-12-24): status `partial` returned at the supervisor's wrap-up
-HEAD `a162213`; nothing committed. **The race screen uses the follow camera and the whole default run is
-green. No V criterion is proven yet: no camera suite for V1 to V7 exists, no capture was taken, no
-document was updated.**
+## State at the end of session 3 (2026-12-24): status `partial` returned at the supervisor's wrap-up
+HEAD `a162213`; nothing committed. The race screen uses the follow camera (session 2). **Session 3 wrote
+`tests/camera/test_stable_view.gd` (9 tests: recordings, frame sequences, V2, V3, V4, V5 twice, V7,
+reduced motion) and extended `tests/camera/camera_kit.gd` with the measurements: V2 to V5, V7 and
+reduced motion hold on the model with the unchanged values at 12 and 18 m/s with all four frame
+sequences (9 of 9 green). Every command of the session is in COMMANDS.md sections 6 and 7. No capture,
+no document, no V1/V6 suite yet.**
 
-Last commands (outputs in `development/autonomy/evidence/01-follow-camera/COMMANDS.md` section 4):
-`tools/dev/import` exit 0, no error line; `tools/dev/run_tests` exit 0,
-`suites=66 tests=585 failed=0 run_msec=51690` (51.1 s before the task: **about 8.3 s are left under the
-60 s limit**). The two `ERROR:` blocks "probe error ..." are the deliberate ones of
-`tests/app/test_scripted_race_runs.gd`.
+Last runs: `tools/dev/import` exit 0, no error line. `tools/dev/run_tests` (whole run) exit 1 with ONE
+failure, `suites=67 tests=594 failed=1 run_msec=51119`: five lines of the new suite were longer than 100
+columns (hygiene). They were shortened; then `--filter=tests/hygiene` (7 of 7) and `--filter=tests/camera`
+(13 of 13) passed. **The whole default run was not repeated after that fix: run it first in the next
+session** (expected `suites=67 tests=594 failed=0`, about 51 s: the new suite did not lengthen the run
+measurably, so the 60 s limit has about 8 s left).
+
+The first runs of the session, for the record:
+
+**Update after the checkpoint (same session): both defects are fixed and the suite is green.**
+`tools/dev/run_tests -- --filter=tests/camera/test_stable_view` -> `tests=9 failed=0`,
+`run_msec=3686`. A filtered run has a fixed overhead: `--filter=tests/camera/test_chase_camera` (4
+trivial tests) takes `run_msec=2731`. So the suite itself costs about 0.95 s (the report tool measures
+recordings 241 ms, replays 204 ms for 16774 frames, view facts 541 ms, other facts 23 ms). **About 7.3 s
+are left under the 60 s limit for the other new suites.** Do not read
+`development/autonomy/evidence/01-follow-camera/stable_view_report.txt` again (170 long lines, it costs
+context); its worst values over both speeds and all four sequences are:
+
+| Criterion | Measured (worst) | Limit |
+|---|---|---|
+| V2 band on the ground | x 0.3632 to 0.6371, y 0.5675 to 0.7787 | x 0.35 to 0.65, y 0.55 to 0.85 |
+| V2 margin in the air | 0.2040 of the height | at least 0.10 |
+| V3 camera rise in a jump of 1.5000 m | 0.4329 m | at most 0.75 m |
+| V3 overshoot after landing; rest 0.5 s after it | 0.0000 m; 0.0103 m | 0.05 m; settled = 0.02 m |
+| V3 slide changes the camera height | 0.0596 m | 0.1 m |
+| V3 overshoot after a lane change and after the sweep; rest | 0.0000 m; 0.00025 m | 0.11 m; 0.02 m |
+| V4 against 1/120 s | 0.00332 m (irregular), 0.00109 m (1/165 s), 0 (1/60 s); 0 degrees | 0.05 m, 0.5 degrees |
+| V5 moves, minor, major (greybox) | 0 cut frames, 0 step frames | continuous |
+| V5 fall, placement | 1 step frame = the first cut frame; rest error 0.000000 m | one cut |
+| V5 racer outside the viewport | 0 frames; smallest margin 0.2028 | none |
+| V7 surface 10 to 80 m; hazards 2 to 27 m | margins 0.2741 and 0.1491, 0 frames outside | inside |
+| Reduced motion | lift exactly 0; band y 0.5736 to 0.7466; air margin 0.2358; hazards 0.1497 | V2, V7 |
+
+Windows now: moves 6.45 s (12 m/s) and 4.52 s (18 m/s), minor 1.5 s, fall 2.5 s, major 2.7 s,
+placement 2.7 s. Marks at 12 / 18 m/s: minor at s 119.69 / 119.79, fall back to 290.0 (state 1695 /
+1199), major at s 413.65 / 411.48 (the racer stands up there 72 ticks later, lateral 0), placement
+course: crash at s 59.2, stands up at lateral -2.2.
+
+New files of session 3: `tests/camera/test_stable_view.gd`, `tests/camera/stable_view_report.gd` (tool:
+`tools/dev/godot --headless -s res://tests/camera/stable_view_report.gd -- --out=res://development/
+autonomy/evidence/01-follow-camera/stable_view_report.txt`, prints only its four time lines), and the
+report file itself. `scripts/camera/view_projection.gd` gained `place_bounds` and `edge_margins`.
+COMMANDS.md section 6 holds every session 3 command with its output.
+
+Fact found in session 3: **the major hit of the greybox course never moves the racer sideways.** Only the
+scheduled blocker (proxy 202) is `major`; it moves back and forth (24 m in 2 s each way) and has moved on
+when the racer stands up after 1.2 s, so `_free_lane` keeps the racer's own lane (distance 0 comes first).
+A sideways placement on the greybox course would need the crash inside a window of about 4 ticks of the
+4 s cycle. So the kit has a second recording, `Kit.placement_recording(speed)`: `RaceKit.load_open_course`
+with one standing copy of the scheduled blocker (schedule null) in the start lane at 60 m, no press; the
+racer crashes, waits, and is put into the lane beside it. Its window is `placement`. The recordings test
+asserts both facts (greybox: stands up where it crashed; placement: sideways within one tick). Say this
+in TD-038 and KNOWN_ISSUES.
+
+Last full runs (COMMANDS.md section 4, session 2): `tools/dev/import` exit 0; `tools/dev/run_tests` exit
+0, `suites=66 tests=585 failed=0 run_msec=51690` (51.1 s before the task: **about 8.3 s are left under
+the 60 s limit**). The two `ERROR:` blocks "probe error ..." are the deliberate ones of
+`tests/app/test_scripted_race_runs.gd`. Session 3 ran `tools/dev/import` once (exit 0, no error line).
 
 ### Code that exists and is used (all in the write scope)
 - `scripts/camera/follow_camera_config.gd` (`FollowCameraConfig`, 14 values, `problems()`) and
@@ -50,21 +106,29 @@ Last commands (outputs in `development/autonomy/evidence/01-follow-camera/COMMAN
   while `_driver.auto_advance`; `start_race` resets the camera), `scripts/capture/race_capture.gd`
   (`refresh_view(tick_seconds)` after every advance; result line from `get_camera().get_config()`; label
   no longer calls the camera a stand-in), `tests/app/test_race_screen.gd` (11 tests, green).
-- `tests/camera/camera_kit.gd` (helper, **compiles, never executed**): `Kit.recording(speed) -> Recording`
-  (`states[i]` = motion after `i` steps, `marks` by the `MARK_*` names, `windows` by `WINDOW_*` as
-  `Vector2i(first, last current state)`, `problems`, row boxes, `drawn_seconds(i) = (i + 1) * tick`),
-  `Kit.replay(speed, window, sequence, reduced_motion) -> Replay` (`source`, `times`, `ticks`,
-  `fractions`, `transforms`, `laterals`, `lifts`, `cuts`, `size()`; frame 0 is the reset cut at
-  `window.x * tick`), `drawn_racer(source, tick, fraction) -> [s, lateral, height, body height]` (mirror of
-  `RacerStandIn.show_motion`), `is_on_ground`, `is_in_air`, `box_corners`, `racer_corners`,
-  `surface_corners`, `hazard_corners(source, racer_s, tick, fraction)` (8 corners per row box and per
-  moving proxy whose near face is 2 to 27 m ahead), `first_outside(view, tan_half, points, margin_x,
-  margin_y) -> index or -1`, `next_interval`, constants `SPEEDS`, `SEQUENCES`, `SEQUENCE_120`, `ASPECT`,
-  `WINDOWS`, `RECOVERY_WINDOWS`. Both caches are static. The race of a recording: fixed plan (sweep
-  2 -> 0 -> 4 once at base speed, jump at s >= 46.5, lane change 4 -> 3 at s >= 70, slide at s >= 86,
-  minor hit at the low barricade of row 120 lane 3), then the recording pilot (`home_lane` 2, blind to
-  proxies 142 and 202) until 1.5 s after the placement of the major hit. **First thing to check when it
-  runs: `recording(speed).problems` is empty at 12 and at 18 m/s.**
+- `tests/camera/camera_kit.gd` (helper, **runs since session 3**): `Kit.recording(speed)` and
+  `Kit.placement_recording(speed) -> Recording` (`states[i]` = motion after `i` steps, `marks` by the
+  `MARK_*` names (`MARK_MAJOR_END` = first state after the crash without a recovery; there is no
+  `MARK_MAJOR_PLACED` any more), `windows` by `WINDOW_*` as `Vector2i(first, last current state)`,
+  `problems`, row boxes with `row_near_max` and `row_corners`, `drawn_seconds(i) = (i + 1) * tick`),
+  `Kit.recording_of(speed, window)`, `Kit.is_placed_sideways(source, index)`,
+  `Kit.replay(speed, window, sequence, reduced_motion) -> Replay` (`source`, `config`, `times`, `ticks`,
+  `fractions`, `transforms`, `fovs`, `route_s`, `laterals`, `lifts`, `cuts`; frame 0 is the reset cut at
+  `window.x * tick`), the measurements, each cached: `view_facts(speed, window, sequence, reduced) ->
+  ViewFacts` (V2 band and air margin, racer, surface and hazard margins and outside counts),
+  `motion_facts(speed, sequence) -> MotionFacts` (V3), `path_facts(speed, window, sequence) -> PathFacts`
+  (V4 against `SEQUENCE_120`; across the first cut frame of the reference the path before it is
+  continued), `step_facts(speed, window, sequence, mark) -> StepFacts` (V5: cut frames, step frames,
+  rest error at the first cut), `lane_change_speed`, `drawn_racer`, `is_on_ground` (both states
+  GROUNDED or SLIDING), `is_in_air`, `box_corners`, `racer_corners`, `surface_corners`,
+  `moving_corners`, `next_interval`; constants `SPEEDS`, `SEQUENCES`, `ASPECT`, `WINDOWS` (moves, minor,
+  fall, major, placement), `RECOVERY_WINDOWS`, `SETTLED_M` 0.02, `SETTLE_LIMIT_SECONDS` 0.5. The race of
+  a recording: fixed plan (sweep 2 -> 0 -> 4 once at base speed, jump, lane change 4 -> 3, slide, minor
+  hit at the low barricade of row 120 lane 3), then the recording pilot (`home_lane` 2, blind to
+  proxies 142 and 202) until `RECOVERY_TAIL_SECONDS` after the racer stood up from the major hit.
+- `tests/camera/test_stable_view.gd` (session 3; see the state above): limits as constants at its head;
+  `get_timeout_msec()` 30000; a model that cuts calls every frame of the placement tick a cut, so the
+  test demands ONE step frame (the first cut frame) and that all cut frames draw one tick.
 
 ### Still on disk, to be deleted by the supervisor (`delete_files` of the final structured output)
 `scripts/camera/chase_camera.gd`, `scripts/camera/chase_camera.gd.uid`,
@@ -171,8 +235,15 @@ any more; both files still compile and the old suite passes. Write no test that 
   before a physics frame; what `cast_motion` returns when the sphere starts inside a collider.
 
 ## Exact next action
-1. Write `tests/camera/test_stable_view.gd` (design item 1), run `tools/dev/import`, then
-   `tools/dev/run_tests -- --filter=tests/camera`; first make `recording(speed).problems` empty at both
-   speeds, then tune plan values only if a criterion fails.
-2. Design items 2 to 7 in that order; full `tools/dev/import` and `tools/dev/run_tests` (under 60 s) into
-   `COMMANDS.md`; update this file after each step.
+1. `tools/dev/import`, then the whole `tools/dev/run_tests`: it must be green (67 suites, 594 tests)
+   before anything else is written. Denied in session 3 and not to be tried again: `sed`, and reading
+   tool-result files outside the repository (use the Read tool with offset and limit; let tools write
+   long output into the evidence folder with `--out`).
+2. Design item 1 is done. Design items 2 to 7 in that order (item 2 also: a test that
+   `ViewProjection.place_bounds` agrees with `place` point by point, and V7 over EVERY pose: for each
+   proxy box and the surface corners, the 8 combinations of camera lateral -/+ share * outer lane
+   centre, lift -slide_drop / +jump_follow_share * apex, hazard near face 2 m / 27 m ahead; the camera
+   position is affine in these and the viewport is convex, so the corners prove all poses). Optional
+   evidence tool `tests/camera/stable_view_report.gd` (SceneTree script printing every fact).
+3. Full `tools/dev/import` and `tools/dev/run_tests` (under 60 s) into `COMMANDS.md`; update this file
+   after each step.

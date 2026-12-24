@@ -73,7 +73,8 @@ func test_the_recordings_show_every_move_and_every_recovery_at_both_speeds() -> 
 			slowest = minf(slowest, states[index].forward_speed)
 			if states[index].recovery != MotionState.Recovery.NONE:
 				recoveries += 1
-			if index <= marks[Kit.MARK_SWEEP_END] and not states[index].is_changing_lane():
+			if index <= marks[Kit.MARK_SWEEP_END]:
+				lanes[states[index].lane_from] = true
 				lanes[states[index].lane_to] = true
 		check_near(slowest, speed, TOLERANCE, "%s: slowest tick of the moves" % note)
 		check_eq(recoveries, 0, "%s: ticks of the moves in a recovery" % note)
@@ -83,7 +84,7 @@ func test_the_recordings_show_every_move_and_every_recovery_at_both_speeds() -> 
 		check(states[jump - 1].mode == MotionState.Mode.GROUNDED
 				and states[jump].mode == MotionState.Mode.AIRBORNE
 				and states[landing].mode == MotionState.Mode.GROUNDED
-				and states[landing].height == 0.0, "%s: a jump from the ground to the ground" % note)
+				and states[landing].height == 0.0, "%s: a jump from ground to ground" % note)
 		check_near(Kit.motion_facts(speed, Kit.SEQUENCE_120).apex, apex, 0.02,
 				"%s: apex of the normal jump" % note)
 		var lane_end: MotionState = states[marks[Kit.MARK_LANE_END]]
@@ -193,7 +194,7 @@ func test_v2_the_racer_keeps_its_band_on_the_ground_and_its_margin_in_the_air() 
 				air_frames += facts.air_frames
 				_check_band(facts, "%s m/s, %s, window %s" % [speed, sequence, window])
 			check(ground_frames > 0 and air_frames > 0, "%s m/s, %s: %d frames on the ground and"
-					% [speed, sequence, ground_frames] + " %d in the air were measured" % air_frames)
+					% [speed, sequence, ground_frames] + " %d in the air measured" % air_frames)
 
 
 func test_v3_the_camera_damps_the_jump_and_the_slide_and_settles_after_a_lane_change() -> void:
@@ -210,7 +211,7 @@ func test_v3_the_camera_damps_the_jump_and_the_slide_and_settles_after_a_lane_ch
 					"%s: %.4f m from the rest height 0.5 s after the landing (%d frames)"
 					% [note, facts.landing_rest, facts.landing_rest_frames])
 			check(facts.slide_frames > 0 and facts.slide_change <= SLIDE_CHANGE_M,
-					"%s: the slide changes the camera height by %.4f m" % [note, facts.slide_change])
+					"%s: the slide moves the camera height by %.4f m" % [note, facts.slide_change])
 			check(facts.lane_overshoot <= LANE_OVERSHOOT_M and facts.sweep_overshoot
 					<= LANE_OVERSHOOT_M, "%s: overshoot after a lane change %.4f m, after the sweep"
 					% [note, facts.lane_overshoot] + " %.4f m" % facts.sweep_overshoot)
@@ -247,7 +248,7 @@ func test_v5_a_minor_recovery_is_continuous_and_a_respawn_is_one_cut() -> void:
 			for window: String in [Kit.WINDOW_MOVES, Kit.WINDOW_MINOR, Kit.WINDOW_MAJOR]:
 				var smooth: Kit.StepFacts = Kit.step_facts(speed, window, sequence)
 				check(smooth.cut_frames == 0 and smooth.step_frames == 0,
-						"%s m/s, %s, window %s: %d cuts and %d steps of the camera (first at frame %d)"
+						"%s m/s, %s, window %s: %d cuts and %d steps of the camera (first: %d)"
 						% [speed, sequence, window, smooth.cut_frames, smooth.step_frames,
 						smooth.first_step])
 			for window: String in placements:
@@ -281,7 +282,7 @@ func test_v5_the_racer_stays_inside_the_viewport_in_every_frame() -> void:
 			for window: String in Kit.WINDOWS:
 				var facts: Kit.ViewFacts = Kit.view_facts(speed, window, sequence)
 				check(facts.frames > 0 and facts.racer_outside_frames == 0,
-						"%s m/s, %s, window %s: the racer is outside in %d of %d frames (margin %.3f)"
+						"%s m/s, %s, window %s: racer outside in %d of %d frames (margin %.3f)"
 						% [speed, sequence, window, facts.racer_outside_frames, facts.frames,
 						facts.racer_margin])
 

@@ -1,6 +1,6 @@
 # Commands of task 01-follow-camera
 
-State of this file: sessions 1 and 2 (2026-12-24), task not finished. Every command was run from the repository
+State of this file: sessions 1 to 3 (2026-12-24), task not finished. Every command was run from the repository
 root at HEAD `a162213` on the reference PC. Engine line of every run:
 `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`.
 
@@ -127,3 +127,113 @@ the suites of V1 to V7 are not written yet.
 No rendered run, no capture, no ten-finish run, no camera suite for V1 to V7 (none exists yet). No
 criterion of the task is claimed. `tests/camera/camera_kit.gd` is only known to compile (the hygiene suite
 loads every script); its recordings were never made.
+
+## 6. Session 3: the stable-view suite (V2 to V5, V7, reduced motion)
+
+Files written or changed before these runs: `tests/camera/test_stable_view.gd` (new),
+`tests/camera/camera_kit.gd` (measurements, second recording), `tests/camera/stable_view_report.gd` (new
+tool), `scripts/camera/view_projection.gd` (`place_bounds`, `edge_margins`). The camera model and its
+values were not changed in this session.
+
+### 6.1 `tools/dev/run_tests -- --filter=tests/camera/test_stable_view` (first run of the kit)
+Exit 1. The recordings never showed a sideways placement after the major hit
+(`the race at 12.0 m/s never shows the event major_placed`, the same at 18.0 m/s), so no window existed
+and every test failed for lack of frames. Cause: the only `major` proxy of the greybox course is the
+scheduled blocker, which has moved on when the racer stands up; the racer then keeps its lane. The kit
+got a second recording for the sideways placement (a blocker that stands still).
+
+### 6.2 The same command after that change
+Exit 1, one failure, in the test code (it counted only the states that were not changing lane):
+
+```text
+TEST_FAIL res://tests/camera/test_stable_view.gd::test_the_recordings_show_every_move_and_every_recovery_at_both_speeds -- 12.0 m/s: lanes of the sweep: expected <5> (int) but got <2> (int)
+TEST_FAIL_MORE res://tests/camera/test_stable_view.gd::test_the_recordings_show_every_move_and_every_recovery_at_both_speeds -- 18.0 m/s: lanes of the sweep: expected <5> (int) but got <2> (int)
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=1 skipped=0
+TESTS_DURATION run_msec=4472 since_engine_start_msec=4660
+TESTS_INFO passed=8 skipped=0 engine_warnings=0 filter=tests/camera/test_stable_view
+TESTS_SUMMARY suites=1 tests=9 failed=1
+```
+
+### 6.3 The same command after the fix, shorter windows and a cheaper measurement
+Exit 0.
+
+```text
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=3686 since_engine_start_msec=3871
+TESTS_INFO passed=9 skipped=0 engine_warnings=0 filter=tests/camera/test_stable_view
+TESTS_SUMMARY suites=1 tests=9 failed=0
+```
+
+### 6.4 `tools/dev/run_tests -- --filter=tests/camera/test_chase_camera` (fixed cost of a filtered run)
+Exit 0. `TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0`,
+`TESTS_DURATION run_msec=2731 since_engine_start_msec=2915`. Four trivial tests take 2.7 s, so about
+0.95 s of the 3.69 s of 6.3 are the stable-view suite itself.
+
+### 6.5 `tools/dev/godot --headless -s res://tests/camera/stable_view_report.gd -- --out=res://development/autonomy/evidence/01-follow-camera/stable_view_report.txt`
+Exit 0. The measured numbers of every speed, frame sequence and window are in `stable_view_report.txt`
+(170 lines) beside this file.
+
+```text
+STABLE_VIEW time recordings_msec=241
+STABLE_VIEW time replays_msec=204 frames=16774
+STABLE_VIEW time view_facts_msec=541
+STABLE_VIEW time other_facts_msec=23
+STABLE_VIEW lines=170 file=res://development/autonomy/evidence/01-follow-camera/stable_view_report.txt
+STABLE_VIEW_REPORT_DONE
+```
+
+Worst values of that file over 12 and 18 m/s and the four frame sequences (limits of
+docs/plans/PHASE_01.md section 4.3 in brackets): V2 on the ground x 0.3632 to 0.6371 and y 0.5675 to
+0.7787 (0.35 to 0.65, 0.55 to 0.85), in the air 0.2040 of the height from the nearest edge (0.10); V3
+camera rise 0.4329 m in a jump of 1.5000 m (0.75 m), overshoot after the landing 0.0000 m (0.05 m),
+0.0103 m from the rest height 0.5 s after the landing, slide 0.0596 m (0.1 m), overshoot after a lane
+change 0.0000 m (0.11 m), 0.00025 m from the final place 0.5 s after it; V4 0.00332 m with the irregular
+sequence, 0.00109 m at 1/165 s, 0 at 1/60 s, 0 degrees (0.05 m, 0.5 degrees); V5 no cut and no step in
+the windows `moves`, `minor` and `major`, one step frame (the first cut frame) in `fall` and
+`placement`, the racer outside the viewport in 0 frames (smallest margin 0.2028); V7 surface margin
+0.2741 and hazard margin 0.1491, 0 frames outside; reduced motion: lift exactly 0, y 0.5736 to 0.7466,
+air margin 0.2358, hazard margin 0.1497. "Settled" is taken as 0.02 m (`Kit.SETTLED_M`): the plan gives
+the time and no distance.
+
+### 6.6 `tools/dev/import`
+Exit 0. Three blocks ending with `[ DONE ]`; the middle one registers `ViewProjection` again
+(`update_scripts_classes | ViewProjection`). No line with `SCRIPT ERROR:`, `Parse Error:` or `ERROR:`.
+
+### 6.7 `tools/dev/run_tests` (whole default run)
+Exit 1: one failure, five lines of the new suite longer than 100 columns.
+
+```text
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/camera/test_stable_view.gd:87 has 101 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=51119 since_engine_start_msec=51304
+TESTS_INFO passed=593 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=67 tests=594 failed=1
+```
+
+(Four more `TEST_FAIL_MORE` lines of the same test name the lines 197, 214, 251 and 285.) Every other
+suite of the 67 reported `failed=0 skipped=0`; the two deliberate `ERROR:` blocks of section 1.2 are in
+the output; no `SCRIPT ERROR:` and no `Parse Error:` line. The run took 51.1 s with the new suite in it.
+
+### 6.8 After shortening the five lines
+`tools/dev/run_tests -- --filter=tests/hygiene`: exit 0,
+`TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0`, `run_msec=3431`.
+`tools/dev/run_tests -- --filter=tests/camera`: exit 0,
+
+```text
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=3732 since_engine_start_msec=3919
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/camera
+TESTS_SUMMARY suites=2 tests=13 failed=0
+```
+
+**The whole default run was not repeated after 6.8** (the session ended at the supervisor's wrap-up): a
+full green run with the final files of session 3 is not recorded here.
+
+## 7. What was not run in session 3
+No rendered run, no capture, no ten-finish run. No suite for V1 and V6 exists yet, and V7 over every
+pose is not written. Two commands were denied and not repeated: a `Grep` on the tool-result file of the
+first report run outside the repository, and a `sed -n` on the test file; the Read tool was used
+instead. The task is not finished and no acceptance criterion is claimed as complete.

@@ -85,18 +85,20 @@ const MOVING_PROXY_ID: int = 202
 ## The plan of the first part of a recording, in metres along the route. The stretches hold at
 ## 12 and at 18 m/s: every lane is free up to row 40 (lane 2 alone has a hazard there), lane 4
 ## up to row 80, lane 3 from row 60 to row 120, where its low barricade gives the minor hit.
-const JUMP_FROM_S: float = 46.5
-const LANE_CHANGE_FROM_S: float = 70.0
-const SLIDE_FROM_S: float = 86.0
+## The jump starts as soon as the sweep is over, the lane change behind the overhead sign that
+## row 60 has in lane 3.
+const JUMP_FROM_S: float = 30.0
+const LANE_CHANGE_FROM_S: float = 61.0
+const SLIDE_FROM_S: float = 66.0
 const LEFT_LANE: int = 0
 const RIGHT_LANE: int = 4
 const SLIDE_LANE: int = 3
 ## Time around the events of a window, in seconds.
-const LEAD_SECONDS: float = 0.5
+const LEAD_SECONDS: float = 0.25
 const SETTLE_SECONDS: float = 0.7
-const RECOVERY_LEAD_SECONDS: float = 1.0
-const RECOVERY_TAIL_SECONDS: float = 1.5
-const FALL_TAIL_SECONDS: float = 2.5
+const RECOVERY_LEAD_SECONDS: float = 0.5
+const RECOVERY_TAIL_SECONDS: float = 1.0
+const FALL_TAIL_SECONDS: float = 2.0
 ## A racer that moves this far sideways within one tick was placed.
 const PLACED_M: float = 1.0
 ## A racer this near to its base speed runs at it.
@@ -362,11 +364,12 @@ static func racer_corners(source: Recording, drawn: PackedFloat64Array) -> Packe
 ## at `racer_s`, across all lanes. The surface is flat, so every point of it lies between them.
 static func surface_corners(course: RaceCourse, racer_s: float) -> PackedVector3Array:
 	var half_width: float = 0.5 * float(course.lane_count) * course.lane_width_m
-	var corners: PackedVector3Array = PackedVector3Array()
-	for ahead: float in [SURFACE_NEAR_M, SURFACE_FAR_M]:
-		for lateral: float in [-half_width, half_width]:
-			corners.append(course.to_world(0, racer_s + ahead, lateral, 0.0))
-	return corners
+	return PackedVector3Array([
+		course.to_world(0, racer_s + SURFACE_NEAR_M, -half_width, 0.0),
+		course.to_world(0, racer_s + SURFACE_NEAR_M, half_width, 0.0),
+		course.to_world(0, racer_s + SURFACE_FAR_M, -half_width, 0.0),
+		course.to_world(0, racer_s + SURFACE_FAR_M, half_width, 0.0),
+	])
 
 
 ## The corners of the box of every moving proxy whose near face lies `HAZARD_NEAR_M` to
@@ -397,15 +400,27 @@ static func moving_corners(source: Recording, racer_s: float, tick: int,
 ## height). Below zero a point lies outside; (-INF, -INF) if one is not in front of the camera.
 static func edge_margins(view: Transform3D, tan_half_fov: float,
 		points: PackedVector3Array) -> Vector2:
-	var margin_x: float = INF
-	var margin_y: float = INF
-	for point: Vector3 in points:
-		var placed: Vector3 = ViewProjection.place(view, tan_half_fov, ASPECT, point)
-		if placed.z <= 0.0:
-			return Vector2(-INF, -INF)
-		margin_x = minf(margin_x, minf(placed.x, 1.0 - placed.x))
-		margin_y = minf(margin_y, minf(placed.y, 1.0 - placed.y))
-	return Vector2(margin_x, margin_y)
+	return ViewProjection.edge_margins(ViewProjection.place_bounds(view, tan_half_fov, ASPECT,
+			points))
+
+
+## The box of the racer and three points on its axis (feet, centre, top of the head), in the
+## coordinates of the racer as the stand-in draws it: x to the right, y up, z against the
+## direction of travel, the origin at its feet.
+static func racer_box(source: Recording, body_height: float) -> PackedVector3Array:
+	var half_width: float = 0.5 * source.params.racer_width
+	var half_length: float = 0.5 * source.params.racer_length
+	var corners: PackedVector3Array = PackedVector3Array()
+	for x: float in [-half_width, half_width]:
+		for z: float in [-half_length, half_length]:
+			corners.append(Vector3(x, 0.0, z))
+			corners.append(Vector3(x, body_height, z))
+	return corners
+
+
+static func racer_axis(body_height: float) -> PackedVector3Array:
+	return PackedVector3Array([Vector3.ZERO, Vector3(0.0, 0.5 * body_height, 0.0),
+			Vector3(0.0, body_height, 0.0)])
 
 
 ## What the replay of one window shows of the racer, the surface and the hazards.
@@ -455,12 +470,23 @@ static func _measure_view(frames: Replay) -> ViewFacts:
 	var source: Recording = frames.source
 	var course: RaceCourse = source.course
 	facts.frames = frames.size()
+	# The box and the axis of the racer in its own coordinates, per height of its body.
+	var boxes_by_height: Dictionary[float, PackedVector3Array] = {}
+	var axes_by_height: Dictionary[float, PackedVector3Array] = {}
+	for low: bool in [false, true]:
+		var body_height: float = source.params.body_height(low)
+		boxes_by_height[body_height] = racer_box(source, body_height)
+		axes_by_height[body_height] = racer_axis(body_height)
 	for index: int in frames.size():
 		var tick: int = frames.ticks[index]
 		var view: Transform3D = ViewProjection.view_of(frames.transforms[index])
 		var tan_half_fov: float = ViewProjection.tan_half(frames.fovs[index])
 		var drawn: PackedFloat64Array = drawn_racer(source, tick, frames.fractions[index])
-		var racer: Vector2 = edge_margins(view, tan_half_fov, racer_corners(source, drawn))
+		# The racer as the stand-in draws it: a box in the centreline frame at its place.
+		var racer_view: Transform3D = view * Transform3D(
+				course.centerline_transform(0, drawn[0]).basis,
+				course.to_world(0, drawn[0], drawn[1], drawn[2]))
+		var racer: Vector2 = edge_margins(racer_view, tan_half_fov, boxes_by_height[drawn[3]])
 		facts.racer_margin = minf(facts.racer_margin, minf(racer.x, racer.y))
 		var outside: bool = racer.x < 0.0 or racer.y < 0.0
 		if outside:
@@ -470,13 +496,12 @@ static func _measure_view(frames: Replay) -> ViewFacts:
 			facts.air_margin = minf(facts.air_margin, minf(racer.x * ASPECT, racer.y))
 		elif is_on_ground(source, tick):
 			facts.ground_frames += 1
-			for share: float in [0.0, 0.5, 1.0]:
-				var placed: Vector3 = ViewProjection.place(view, tan_half_fov, ASPECT,
-						course.to_world(0, drawn[0], drawn[1], drawn[2] + share * drawn[3]))
-				facts.ground_x_min = minf(facts.ground_x_min, placed.x)
-				facts.ground_x_max = maxf(facts.ground_x_max, placed.x)
-				facts.ground_y_min = minf(facts.ground_y_min, placed.y)
-				facts.ground_y_max = maxf(facts.ground_y_max, placed.y)
+			var axis: Rect2 = ViewProjection.place_bounds(racer_view, tan_half_fov, ASPECT,
+					axes_by_height[drawn[3]])
+			facts.ground_x_min = minf(facts.ground_x_min, axis.position.x)
+			facts.ground_x_max = maxf(facts.ground_x_max, axis.end.x)
+			facts.ground_y_min = minf(facts.ground_y_min, axis.position.y)
+			facts.ground_y_max = maxf(facts.ground_y_max, axis.end.y)
 		var surface: Vector2 = edge_margins(view, tan_half_fov,
 				surface_corners(course, drawn[0]))
 		facts.surface_margin = minf(facts.surface_margin, minf(surface.x, surface.y))

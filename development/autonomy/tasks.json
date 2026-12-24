@@ -7515,8 +7515,8 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7526,7 +7526,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T07:03:20Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:01-playable-race-loop",
       "priority": 8,
       "repair_cycle": 0,
@@ -7534,7 +7541,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-01-playable-race-loop",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "c0407610a00169c1df7f55c116ca5fcbcac1d901",
+      "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8"
     }
   ],
   "phases": {

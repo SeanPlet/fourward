@@ -83,3 +83,40 @@ on the 64x64 headless window was 0.9 px (`size=64x64 canvas=1920x1920`), which s
 moves by `after_seconds` only if it names one; the record keeps the font size on the canvas
 (`smallest_font_size`) beside the size on the window.
 Same command: exit 0, `TESTS_SUMMARY suites=1 tests=3 failed=0`, run_msec=3624.
+
+### 3.3 Rendered captures
+
+Base command (the `--resolution` and the log name change per size; the desktop was unlocked):
+
+```
+tools/dev/capture res://scenes/capture/hud_capture.tscn --resolution 1920x1080 --
+  --out-dir=res://development/autonomy/evidence/01-hud-shell/captures
+  --cmp-dir=res://development/autonomy/evidence/01-hud-shell/comparisons --commit=f140348-dirty
+  --log=res://development/autonomy/evidence/01-hud-shell/hud_capture_1920x1080.log
+```
+
+1. 1920x1080, run 1: exit 0, `HUD_CAPTURE_RESULT shots=9 comparisons=3 saved=12 of=12 failed_checks=0
+   size=1920x1080 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus
+   tick_rate=60`. Reading the log showed two faults that the checks had not caught: the shot
+   `recovery-major` (race five) still showed the long name of race four in the row of slot 3, and the
+   panel rects of the first shot of a race were measured before the containers laid out (rank panel
+   368x209 instead of 368x313). Causes and fixes: `HudRoster.with_name` changed the cached placeholder
+   roster, because `Resource.duplicate()` shares packed arrays (packed arrays are passed by reference); it
+   now gives the copy arrays of its own, and tests/ui/test_race_hud.gd asserts that the copied roster
+   keeps its name. The fixture measures the panels again after the frames of the picture
+   (`_measure_layout`) and checks each row name against the roster of the HUD.
+   `tools/dev/run_tests -- --filter=tests/ui`: exit 0, `suites=3 tests=19 failed=0`, run_msec=3575.
+   `tools/dev/run_tests -- --filter=tests/capture/test_hud_capture`: exit 0, `suites=1 tests=3 failed=0`.
+2. 1920x1080, run 2: exit 0, same result line. Names and rects correct in the log. The comparison
+   sheets cut off the last line of the differences: `CMP_FOOTER_LINE_PX` 26 -> 32, `CMP_HEADER_PX` 64 -> 72.
+3. 1920x1080, run 3 (final): exit 0, `shots=9 comparisons=3 saved=12 of=12 failed_checks=0
+   size=1920x1080 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus
+   tick_rate=60 commit=f140348-dirty`.
+4. `--resolution 1280x720`, log hud_capture_1280x720.log: exit 0, `shots=9 comparisons=3 saved=12 of=12
+   failed_checks=0 size=1280x720 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12`.
+5. `--resolution 2560x1080`, log hud_capture_2560x1080.log: exit 0, `shots=9 comparisons=0 saved=9 of=9
+   failed_checks=0 size=2560x1080 canvas=2560x1080 ultrawide=true display=Windows driver=d3d12`. The root
+   viewport reached the requested 2560x1080.
+
+Engine line of every rendered run: `Godot Engine v4.8.stable.steam.6b1d9928d`, `D3D12 12_0 - Forward+ -
+Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti`.

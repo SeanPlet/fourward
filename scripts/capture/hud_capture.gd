@@ -141,9 +141,9 @@ const DIFFERENCES: PackedStringArray = [
 
 ## The layout of a comparison sheet, in pixels: two panels of 960x540 side by side (4.5).
 const PANEL_SIZE: Vector2i = Vector2i(960, 540)
-const CMP_HEADER_PX: int = 64
+const CMP_HEADER_PX: int = 72
 const CMP_LABEL_PX: int = 64
-const CMP_FOOTER_LINE_PX: int = 26
+const CMP_FOOTER_LINE_PX: int = 32
 const CMP_FOOTER_TOP_PX: int = 12
 const BACKGROUND_COLOR: Color = Color(0.08, 0.08, 0.1)
 const TEXT_COLOR: Color = Color(1.0, 0.86, 0.2)

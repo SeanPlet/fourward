@@ -4,7 +4,37 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
-## SESSION 3 STATE (read first)
+## SESSION 3 END STATE (returned `partial` at the supervisor's 75 % stop) - READ THIS FIRST
+- Ten-finish rendered run (background id bwd7sbfj7) was RUNNING when the session ended; race 1 was
+  clean (`finish_tick 3794`, `final_hash 23abd347a94d1d27`, `samples_hash 0b6eb0e8f9e399b0`,
+  `hashes_equal true`, `nodes_at_start/end 187`, `engine_errors 0`). The process may have been
+  stopped with the session: check that evidence `rendered_finish_runs.jsonl` has 10 lines; if not,
+  RE-RUN it (command in the 66 % block below, nothing else beside it, ~11 min), then
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/01-hud-shell/compare_finish_logs.gd`
+  and record both in COMMANDS.md (new section 3.4).
+- Full `tools/dev/run_tests` NOT yet run after tests/capture/test_hud_capture.gd was added (+~0.9 s;
+  last full run 54.5 s) and after the docs edits (architecture suite reads ARCHITECTURE.md).
+- Remaining, in order: 1) ten-finish check above; 2) open the unopened pictures (1920: one-racer,
+  before-swap, the 3 sheets with the new footer; all 1280x720 files; all uw_ files) and note what
+  is seen; 3) evidence CAPTURES.md (4.6 fields per capture; see facts below); 4) docs:
+  DEVELOPMENT_STATUS log row, ASSET_LICENSES rows (generated PNGs + logs of this evidence folder),
+  VISUAL_REFERENCE_MAP 4.1 ultrawide note ("2560x1080 reached by task 01-hud-shell"), TESTING_GUIDE
+  rows (tests/ui, tests/capture/test_hud_capture, the capture command); 5) `tools/dev/import`, full
+  `tools/dev/run_tests` (< 60 s, no `SCRIPT ERROR:`/`Parse Error:`) into COMMANDS.md.
+- Facts for CAPTURES.md: scene res://scenes/capture/hud_capture.tscn; commit f140348 with the HUD
+  files uncommitted (label `f140348-dirty`); seeds: one-racer 20261201, two-racers 20261205, four
+  races 20261209, recovery 20261213; settings Windows, D3D12 12_0, Forward+, RTX 3080 Ti, engine
+  4.8.stable.steam.6b1d9928d, windowed, default quality; camera = follow camera of TD-038 (7.2 m
+  behind, 4.5 m above, FOV 62, pitch 15.5 down); environment = race screen sun + colour sky.
+  Ticks: countdown-3 0, go 195, before-swap 393 (4TH/4), after-swap 424 (3RD/4, rows VEX BOLT ECHO
+  BLAZE), finish 3802 (FINISH 01:00.242), one/two/long-name 780, recovery-major 2256 (BLAZE 4TH/4,
+  000, purple crash obstacle fills the foreground). Page crops: page-02 40,155,719x404; page-06
+  40,152,778x439. Smallest text 1280x720: 12.0 px (long name, 18 canvas px), else 17.3 px.
+  Differences + owning phase: as `DIFFERENCES` in scripts/capture/hud_capture.gd, plus: row order
+  differs from the art (only slot 0 has hit scripts), rivals not drawn in the world, racer pose is
+  the temporary rig's (after-swap frame: arms out, shadow apart = in the air).
+
+## SESSION 3 STATE
 - Step 1 below DONE: full run 77 suites / 658 tests, 54.5 s; the one failure (hygiene: 4 lines over
   100 columns in tests/ui) fixed, `--filter=tests/hygiene` PASS. Recorded in COMMANDS.md 3.1.
 - Step 2 DONE: scripts/capture/hud_capture.gd + scenes/capture/hud_capture.tscn +
@@ -16,7 +46,43 @@ Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race
   Files `c04|c05_race-hud_<state>_<w>x<h>.png`, ultrawide `uw_c05_race-hud-<state>_<w>x<h>.png`,
   sheets `cmp_c05_{17-live-race,page-02,page-06}_<w>x<h>.png` (pages cropped to the picture by
   `picture_rect`).
-- NOW: step 3 rendered captures (commit label `f140348-dirty`: HUD files are uncommitted).
+- Step 3 IN PROGRESS (checkpoint): rendered run at 1920x1080 done twice (command in COMMANDS.md
+  pattern: `tools/dev/capture res://scenes/capture/hud_capture.tscn --resolution 1920x1080 --
+  --out-dir=res://development/autonomy/evidence/01-hud-shell/captures
+  --cmp-dir=res://development/autonomy/evidence/01-hud-shell/comparisons --commit=f140348-dirty
+  --log=res://development/autonomy/evidence/01-hud-shell/hud_capture_1920x1080.log`): exit 0,
+  `shots=9 comparisons=3 saved=12 of=12 failed_checks=0`. Fixed after run 1: `HudRoster.with_name`
+  mutated the cached placeholder (packed arrays are shared by `duplicate()`; now copies the
+  arrays; test_race_hud asserts the original is unchanged); layout re-measured after the grab
+  (`_measure_layout`); rows' names checked against the HUD roster. tests/ui 19 PASS,
+  test_hud_capture 3 PASS after the fixes.
+  Seen: after-swap capture (3RD/4 ECHO cyan row; RACE 1; 043 KM/H; FLOW empty) and the sheets
+  17-live-race and page-02 (page crop 40,155,719x404 correct). Racer shows its rest pose (T) in
+  captures (temporary rig; note in CAPTURES.md).
+- 66 % CHECKPOINT: step 3 DONE. Footer fixed; final rendered runs (COMMANDS.md 3.3, all exit 0,
+  failed_checks=0): 1920x1080 saved 12/12, 1280x720 saved 12/12 (canvas 1920x1080), 2560x1080
+  saved 9/9 (root reached 2560x1080, canvas 2560x1080, `uw_` files, no sheets). Logs:
+  evidence hud_capture_{1920x1080,1280x720,2560x1080}.log. Smallest text at 1280x720: 12.0 px
+  (long name fitted to 18 canvas px); otherwise 17.3 px (26 canvas px). 08 sets no minimum px.
+  Opened at 1920: after-swap, countdown-3, finish, long-name, go, recovery-major (purple crash
+  obstacle fills the foreground, racer hidden; HUD 4TH/4, 000), two-racers, sheets 17/page-02
+  (old footer). NOT yet opened: 1920 one-racer + before-swap + 3 new sheets; all 1280 files; all
+  uw files. Racer shows a T/rest pose in some frames (temporary rig).
+- After 66 %: ten-finish run STARTED in background (task id bwd7sbfj7; writes evidence
+  rendered_finish_runs.jsonl); compare tool copied to evidence compare_finish_logs.gd (EARLIER =
+  01-placeholder-racer-rig log). Run after it ends: `tools/dev/godot --headless -s
+  res://development/autonomy/evidence/01-hud-shell/compare_finish_logs.gd`. DONE docs: TD-040 in
+  TECHNICAL_PLAN; ARCHITECTURE section 5 (state line, Interface row, shell row, capture row).
+  STILL TO DO docs: DEVELOPMENT_STATUS row, ASSET_LICENSES rows, VRM 4.1 note, TESTING_GUIDE.
+- NEXT (exact, in order): a) open the unopened pictures (at least one per size + the sheets)
+  and note what is seen; b) write evidence CAPTURES.md (4.6 fields, commit f140348 + uncommitted
+  HUD files, seeds 20261201/05/09/13, settings, camera = follow camera defaults, fixture states,
+  command, result, smallest text, differences + owning phases); c) ten-finish run in background
+  (`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race
+  --script-runs=10 --out=res://development/autonomy/evidence/01-hud-shell/rendered_finish_runs.jsonl`)
+  then compare hashes (copy compare_finish_logs.gd of 01-follow-camera evidence); d) docs (TD-040,
+  ARCH 5, DEVELOPMENT_STATUS, ASSET_LICENSES, VRM 4.1 note, TESTING_GUIDE); e) final import +
+  run_tests into COMMANDS.md.
 
 ## SESSION 2 END STATE (returned `partial` at the supervisor's 76 % stop)
 Done and verified (commands + outputs in evidence COMMANDS.md section 2):

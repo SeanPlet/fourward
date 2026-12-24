@@ -707,18 +707,21 @@ task; TD-027). An export succeeded, the exported release build was started throu
 35 benchmark runs of it are stored (`docs/PERFORMANCE_REPORT.md` entry 1 section 11). "The baseline log" below
 is `development/autonomy/evidence/00-performance-baseline/COMMANDS.md`. What was verified and what was not:
 
-_Being updated by task `01-input-latency-tick-rate` (2026-12-24, in progress; TD-042):_ that task exported
-with the engine command into `builds/fourward_latency/` (the wrapper `tools/dev/export` was denied to it as
-well, KI-030; its `COMMANDS.md` section 7) and has started the release build with `--run=latency` and no
-`override.cfg` in its folder. **The checks of `--run=race` and `--run=benchmark` in that build are not run
-yet**; until they are recorded, step 2 below stays as it is.
+**Updated by task `01-input-latency-tick-rate` on 2026-12-24 (TD-042; KI-026 resolved).** That task made
+the first export of Phase 01 with the engine command, into a folder of its own, `builds/fourward_latency/`
+(the wrapper `tools/dev/export` was denied to it as well, KI-030), and started the exported release build
+through the boot hand-over with `--run=latency`, `--run=race` and `--run=benchmark`, with no `override.cfg`
+in its folder ("the latency log" below is
+`development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`, sections 7 to 9). **Step 2 of the
+procedure below is replaced by the boot argument.** The rest of this section keeps what task
+`00-performance-baseline` did.
 
 | Point | Result | Evidence |
 |---|---|---|
-| An export succeeds (A-012, A-042) | Verified for the engine command `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` (exit status 0). The wrapper `tools/dev/export` was denied to that task by the permission rules of its session and is **unverified** by a worker (KI-030) | The baseline log, sections 4.1 and 14.2; `export_attempt.log` in the same folder |
+| An export succeeds (A-012, A-042) | Verified for the engine command `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` (exit status 0). The wrapper `tools/dev/export` was denied to that task by the permission rules of its session and is **unverified** by a worker (KI-030). Repeated by task `01-input-latency-tick-rate` on 2026-12-24 into a folder of its own: `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_latency/fourward_latency.exe` (exit status 0; afterwards `git diff HEAD -- project.godot export_presets.cfg` printed nothing); its one call of the wrapper was denied as well | The baseline log, sections 4.1 and 14.2; `export_attempt.log` in the same folder; `development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md` section 7 |
 | Starting the build | Verified through `tools/dev/run_build builds/<file>.exe [args]` (D-022), the only permitted way | The baseline log, section 4.2 |
 | A scene path on the command line | **Refused** by a release template: "Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting." (exit status 1). An exported build starts its main scene and nothing else (KI-026) | The baseline log, section 4.2 |
-| The boot argument `--run=benchmark` (TD-036; added by task `01-playable-race-loop` on 2026-12-24) | The main scene hands over to the benchmark scene and needs no file beside the executable. Verified on the editor binary by that task. **In an exported build: not verified yet** (task `01-input-latency-tick-rate`, in progress; KI-026 stays open until it is recorded). See "The boot argument" below | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.5 and 9.3; `tests/boot/test_boot_scene.gd` |
+| The boot argument `--run=benchmark` (TD-036; added by task `01-playable-race-loop` on 2026-12-24) | The main scene hands over to the benchmark scene and needs no file beside the executable. Verified on the editor binary by that task, and **in the exported release build by task `01-input-latency-tick-rate`** on 2026-12-24, together with `--run=race` and `--run=latency` (TD-042; KI-026 resolved). See "The boot argument" below | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.5 and 9.3; the latency log, sections 8 and 9; `tests/boot/test_boot_scene.gd` |
 | Engine flags before the `--` | `--resolution`, `--disable-vsync` and `--clear-shader-cache` are accepted; each result records the viewport size and the VSync mode | The 35 result files |
 | `OS.is_debug_build()` (A-034, A-045) | False in the release build; each result records the build type `release` and editor build false | The same files |
 | Folders with a `.gdignore` (A-029, A-043) | Left out of the pack: nothing of `development/`, the design pack, `scripts/benchmark/tools/` or `builds/` is stored. `tests/**` is stored (KI-031) | `export_attempt.log` |
@@ -745,12 +748,13 @@ What is known and built in:
 **The boot argument `--run=benchmark`** (TD-036; built by task `01-playable-race-loop` on 2026-12-24).
 `application/run/main_scene` is and stays the boot scene. Given the user argument `--run=benchmark`, the boot
 scene loads the benchmark scene as its child and passes every other user argument on untouched (section 2,
-"Two ways to start the scene"). This is the way that is to replace step 2 of the procedure below, because it
-needs no scene path and no file beside the executable:
+"Two ways to start the scene"). Since TD-042 this is the way that replaces step 2 of the procedure below,
+because it needs no scene path and no file beside the executable:
 
 - **Command for the editor binary** (verified):
   `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark <args>`.
-- **Command for an exported build** (written from the design; **not run yet**):
+- **Command for an exported build** (verified by task `01-input-latency-tick-rate`, the latency log
+  section 9):
   `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark <args> --out=results/<file>.json`,
   with no `override.cfg` in the folder of the executable.
 
@@ -759,31 +763,33 @@ needs no scene path and no file beside the executable:
 | The hand-over, headless, editor binary: the boot scene started with `-- --run=benchmark --warmup=0 --duration=1` prints the `BENCH_RESULT` line of the benchmark (`valid=false` by design: a headless run draws nothing), exit code 0 | Verified | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` section 6.5 |
 | The hand-over, rendered at 1920x1080, editor binary: `-- --run=benchmark --warmup=1 --duration=3` prints one `BENCH_RESULT valid=true ... viewport=1920x1080` line, exit code 0. A check of the hand-over of three seconds, **not a measurement**: its numbers are in no report | Verified | The same log, section 9.3 |
 | The arguments of the benchmark pass through untouched, `--run` is not among the arguments that a result records, and an argument that the benchmark refuses comes back as its `BENCH_ERROR` with exit code 1 | Verified by tests (headless, the run stepped by the test) | `tests/boot/test_boot_scene.gd` |
-| `--run=benchmark` in an exported build (release or debug template) | **Not verified.** Task `01-input-latency-tick-rate` runs it and records the result here; until then step 2 below (`override.cfg`) is the only verified way for an exported build, and KI-026 stays open | none yet |
-| A measurement of a report started this way | **None yet.** Every stored result was started by the scene path (editor binary) or by `override.cfg` (exported build) | `docs/PERFORMANCE_REPORT.md` entry 1 |
+| `--run=benchmark` in an exported release build | **Verified** by task `01-input-latency-tick-rate` on 2026-12-24: `tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --warmup=1 --duration=3 --out=results/handover_benchmark.json` printed `BENCH_RESULT valid=true ... viewport=1920x1080 ...` with exit code 0, with no `override.cfg` in the folder (a check of the hand-over of three seconds, not a measurement). The same build handed over to `race` (`SHELL_READY ... debug_tools=none ...`, one clean race) and to `latency` (every latency and cost run of that task), and refused `--run=bogus` with `BOOT_FAILED` and exit code 1. A debug template was not exported | The latency log, sections 8 and 9; `handover/` of its folder |
+| A measurement of a report started this way | **None yet.** Every stored result of `docs/PERFORMANCE_REPORT.md` was started by the scene path (editor binary) or by `override.cfg` (exported build). The latency results of TD-041 were all started through the hand-over | `docs/PERFORMANCE_REPORT.md` entry 1; `development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md` |
 
-What follows from the design and is not shown by a run of an exported build: the hand-over uses `load` and
-`add_child` only, and the benchmark scene is packed like every scene of the project (it was the main scene
-of the 35 exported runs through `override.cfg`). When the exported-build check has passed, step 2 below is
-replaced by the argument, and a task no longer writes `override.cfg` to select the scene; step 6 (a project
-setting for one build folder) keeps the file for that purpose alone.
+The hand-over uses `load` and `add_child` only, and the benchmark scene is packed like every scene of the
+project. Since TD-042 a task no longer writes `override.cfg` to select a scene; step 6 (a project setting
+for one build folder) keeps the file for that purpose alone. Each build gets a folder of its own:
+`builds/override.cfg` of task `00-performance-baseline` is still in `builds/` and would apply to an
+executable beside it.
 
-Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of the executable inside `builds/`):
+Procedure, as task `00-performance-baseline` ran it and with step 2 as TD-042 changed it (`<dir>` is the
+folder of the executable inside `builds/`, since TD-042 `builds/<name>/`):
 
 1. **Export.** `export_presets.cfg` holds the preset `Windows Desktop` (TD-027). Either
    `tools/dev/export release "Windows Desktop" <name>`, which writes `builds/<name>/<name>.exe` (D-022; not yet
-   run by a worker, KI-030), or the engine command
-   `tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>.exe` (verified). `builds/`
+   run by a worker: denied to two tasks, KI-030), or the engine command
+   `tools/dev/godot --headless --export-release "Windows Desktop" builds/<name>/<name>.exe` (verified; task
+   `00-performance-baseline` wrote `builds/<name>.exe`, which is no longer used, TD-042 item 2). `builds/`
    holds an empty `.gdignore`; the folder is git-ignored, so a fresh checkout has neither and the file is
    written again before the first export. Store the complete output as evidence. Afterwards
    `git diff HEAD -- project.godot` must print nothing, and `tools/dev/run_tests` must still pass: the suite
    `tests/benchmark/test_bench_export.gd` fails if the export left an absolute path, a user folder, an e-mail
    address or a credential in `export_presets.cfg` (the file is committed to a public repository).
-2. **Select the scene.** (Still the only way that is verified for an exported build. The boot argument
-   `--run=benchmark` above is to replace this step once task `01-input-latency-tick-rate` has run it in an
-   exported build; a task that uses the argument writes no `override.cfg` and adds `--run=benchmark` to the
-   user arguments of step 3.) Write `<dir>/override.cfg`. The folder is git-ignored, so each task writes the
-   file again:
+2. **Select the scene with the boot argument** (TD-042): add `--run=benchmark` (or `--run=latency`,
+   `--run=race`) to the user arguments of step 3 and write **no** `override.cfg`; the folder of the
+   executable must not hold one. _What task `00-performance-baseline` did instead, kept for the record and
+   no longer used to select a scene:_ it wrote `<dir>/override.cfg`. The folder is git-ignored, so each task
+   wrote the file again:
 
    ```
    [application]
@@ -795,10 +801,10 @@ Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of th
    settings; `project.godot` and the pack do not change. Without the file the build starts the boot scene
    (`tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120` printed
    `BOOT_OK`). Since TD-036 the boot scene hands over to the greybox race when it gets no user argument at
-   all, so a smoke check of a build always passes `--smoke-frames` (the hand-over itself is not verified in
-   an exported build).
+   all, so a smoke check of a build always passes `--smoke-frames` (the hand-over itself is verified in an
+   exported release build since TD-042).
 3. **Run** from the repository root, without a scene path, with a result path relative to `<dir>`:
-   `tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<file>.json`.
+   `tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --run=benchmark <args> --out=results/<file>.json`.
 4. **Check** `context.engine_build_type` (`release`), the viewport size and `valid_render_measurement` in the
    result, then follow sections 5.3 to 5.5 unchanged (one cold run, at least three warm runs). The flag
    `--clear-shader-cache` does not reproduce a first start (section 5.3), and the static memory reads 0.

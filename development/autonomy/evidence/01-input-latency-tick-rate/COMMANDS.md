@@ -434,3 +434,178 @@ $ git diff HEAD -- project.godot export_presets.cfg
 ```
 
 No output: the export changed neither file.
+
+## 8. Condition runs on the exported release build (sessions 3 and 4)
+
+Every run below starts `builds/fourward_latency/fourward_latency.exe` through the wrapper, with the boot
+hand-over `--run=latency` and **no `override.cfg`** in the folder of the executable (Glob of
+`builds/fourward_latency/`: `README.txt`, the `.exe`, the `.pck` and `results/`). The result path is
+relative, so the build writes `builds/fourward_latency/results/<file>.json`; the files are copied byte for
+byte into `latency/` by `copy_exported_results.gd` (section 10). Each run printed the two engine lines
+`Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org` and
+`D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti` (the official release
+template, not the editor binary of the earlier sections) before its result line. Exit status 0 unless
+stated. No other process of the task ran during a rendered run.
+
+### 8.1 The binding condition at 60 ticks per second (frame cap 120), run twice (rule of section 6)
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=export_60tps_cap120 --out=results/export_60tps_cap120.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=11.672 p95_ms=23.639 p99_ms=25.573 max_ms=25.726 l2_exceptions=0 l3=pass
+```
+
+This run was started in the background at the end of session 3 and finished after that session had
+returned its result; the line above was read from the output of the background command and copied into the
+handover of the task, from where it is quoted. Session 4 checked the file itself
+(`builds/fourward_latency/results/export_60tps_cap120.json`): `valid_measurement` true, `invalid_reasons`
+empty, build `export_release`, tick rate 60, frame cap 120, viewport 1920x1080, VSync `disabled`, 300
+presses, `focus_losses` 0, `l1.lost` 0, `l1.doubled` 0, `l2.exceptions` empty, `l3.p99_ms` 25.573,
+`l3.meets` true, `l3.binding` true. It was kept and not run again.
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=export_60tps_cap120_r2 --out=results/export_60tps_cap120_r2.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=9.784 p95_ms=17.335 p99_ms=17.821 max_ms=17.853 l2_exceptions=0 l3=pass
+```
+
+Both runs of the binding condition at 60 ticks per second meet L3 (25.573 and 17.821 ms, target 33.3 ms).
+The spread between the two runs is that of the editor runs of section 5.2 (the lane changes drawn one frame
+later in runs with many frames at interpolation fraction 0; KI-056); the FRACTION lines of section 11 show
+it per run.
+
+### 8.2 The binding condition at 120 ticks per second (frame cap 120), run twice
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=120 --max-seconds=560 --label=export_120tps_cap120 --out=results/export_120tps_cap120.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=120 presses=300 p50_ms=7.516 p95_ms=16.766 p99_ms=17.659 max_ms=19.049 l2_exceptions=1 l3=pass
+```
+
+The exception (sample 77): `the action did not start`, note `the racer was not calm when the edge tick began
+(GROUNDED, recovery MINOR)`: the case of the editor runs (section 6). In this run 14 163 of the race frames
+were drawn at interpolation fraction exactly 0 (`frames.race_frames_at_fraction_zero`), and the longest
+frame took 24.539 ms (no frame over 33 ms).
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=120 --max-seconds=560 --label=export_120tps_cap120_r2 --out=results/export_120tps_cap120_r2.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=120 presses=300 p50_ms=6.032 p95_ms=11.264 p99_ms=15.887 max_ms=17.213 l2_exceptions=1 l3=pass
+```
+
+Both runs of the binding condition at 120 ticks per second meet L3 as well (17.659 and 15.887 ms).
+
+### 8.3 Copy of the four binding results and the pooled values (between rendered runs, headless)
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/copy_exported_results.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/fourward_latency/results files=4
+COPIED export_120tps_cap120.json to=latency bytes=211919 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cap120.json
+COPIED export_120tps_cap120_r2.json to=latency bytes=216417 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cap120_r2.json
+COPIED export_60tps_cap120.json to=latency bytes=210864 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cap120.json
+COPIED export_60tps_cap120_r2.json to=latency bytes=216375 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cap120_r2.json
+COPY_EXPORTED_RESULTS files=4 failed=0
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd -- --pool=export_60tps_cap120.json,export_60tps_cap120_r2.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+POOL files=export_60tps_cap120.json,export_60tps_cap120_r2.json { "samples": 600, "mean": 11.0878, "median": 10.966, "p95": 21.07, "p99": 25.342, "max": 25.726, "min": 1.464 } l3_meets=true
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd -- --pool=export_120tps_cap120.json,export_120tps_cap120_r2.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+POOL files=export_120tps_cap120.json,export_120tps_cap120_r2.json { "samples": 600, "mean": 7.3524, "median": 6.702, "p95": 16.184, "p99": 17.533, "max": 19.049, "min": 1.455 } l3_meets=true
+```
+
+The pooled statistics are those of `LatencyStats` (nearest rank) over the 600 samples of the two files
+together, read back from the copied JSON (whole microseconds). **L3 verdict on the exported release build
+at frame cap 120: met at 60 ticks per second (25.573, 17.821, pooled 25.342 ms) and met at 120 ticks per
+second (17.659, 15.887, pooled 17.533 ms); target 33.3 ms, no allowance.** By the rule of plan section 4.2,
+60 ticks per second is confirmed (TD-041).
+
+### 8.4 The other conditions of the exported build (recorded without a target)
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=60 --max-seconds=560 --label=export_60tps_cap60 --out=results/export_60tps_cap60.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=60 presses=300 p50_ms=8.988 p95_ms=17.146 p99_ms=18.101 max_ms=18.505 l2_exceptions=2 l3=pass(recorded)
+```
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=0 --max-seconds=560 --label=export_60tps_uncapped --out=results/export_60tps_uncapped.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=0 presses=300 p50_ms=8.482 p95_ms=17.288 p99_ms=17.92 max_ms=18.436 l2_exceptions=0 l3=pass(recorded)
+```
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=60 --max-seconds=560 --label=export_120tps_cap60 --out=results/export_120tps_cap60.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=60 presses=300 p50_ms=9.219 p95_ms=17.271 p99_ms=17.983 max_ms=18.668 l2_exceptions=3 l3=pass(recorded)
+```
+
+(Session 4 made only file edits while this run was going; no other process of the task ran.)
+
+ONE_MORE_CONDITIONS
+
+## 9. The boot hand-over of the exported release build (KI-026, TD-042)
+
+Run between the condition runs, from the repository root, with no `override.cfg` in
+`builds/fourward_latency/`. The target `latency` is shown by every run of section 8.
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=race --script-runs=1 --out=results/handover_race.jsonl
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=none tick_rate=60 course=greybox_01
+RACE_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true,"race_index":1,"frames":10450,"ticks":3795,"max_ticks_in_frame":3,"max_ticks_frame_end_tick":3,"dropped_ticks":0,"frames_drawn":10450,"nodes_at_start":183,"nodes_at_end":183,"viewport":"1920x1080","time_scale":1.0,"display":"Windows","driver":"d3d12","wall_seconds":63.239597}
+RACE_RUNS_SUMMARY races=1 clean=1 not_clean=0 tick_rate=60 nodes_first=183 nodes_most=183 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=results/handover_race.jsonl
+```
+
+Exit status 0. Without a scene path and without `override.cfg` the main scene (the boot scene) handed over
+to the application shell, which ran one clean scripted race in the race screen. **`debug_tools=none`: the
+exported release build loaded no debug module** (TD-014; the suites show this with the check injected
+only). The race has the finish tick, the fraction and both hashes of the headless editor-binary log of
+task `01-race-simulation`, line 1 of `development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`:
+
+```
+{"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true}
+```
+
+(read with Grep; every key of the headless line has the same value in the exported line). One race of one
+script, so this shows the same result in the exported release build for this race only.
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --warmup=1 --duration=3 --out=results/handover_benchmark.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=- preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=1920x1080 frames=2056 mean_ms=1.4596 median_ms=1.418 p95_ms=1.798 p99_ms=2.082 max_ms=2.485 low1_fps=452.97 hitch33=0 hitch50=0 cpu_ms=0.4977 gpu_ms=0.8038 draw_calls=309.0 primitives=57932.0 hash=d95c160cd165 out=<outside-res>/handover_benchmark.json
+```
+
+Exit status 0. The boot scene handed over to the benchmark scene, which ran and wrote its result into
+`builds/fourward_latency/results/`. A check of the hand-over of three seconds, **not a measurement**: its
+numbers are in no report.
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --headless -- --run=bogus
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, latency, race)
+```
+
+Exit status 1, as designed: the release build refuses an unknown target with the line of the editor binary.

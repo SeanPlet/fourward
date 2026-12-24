@@ -83,6 +83,8 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-048 | Supersedes A-022. The same build, race set-up and tick-indexed inputs give the same race state on one machine. The state hash after every 60th tick and at the end of a race of four racers on the greybox course, and at the finish of each of the 14 recorded input scripts, equals a value pinned per tick rate; a snapshot restored into a fresh `RaceSimulation` and replayed for 30 ticks gives the hash and the events of every replayed tick | verified for the pinned engine `4.8.stable.steam.6b1d9928d` (editor binary, headless) on the reference PC, inside one process and from process to process (the pins were printed by one process and are met by every later run; the ten-finish command gave the same ten lines in two processes); **unverified** in an exported build, for another engine version or build, and on another machine or processor (no other machine exists, KI-003): equal results on two machines are a question of Phase 05 | `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`; `finish_runs.jsonl` and `step_cost.log` (814 replays, none wrong) in `development/autonomy/evidence/01-race-simulation/`, `COMMANDS.md` sections 4.5, 4.7, 5.2 and 5.5 there; TD-034. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
 | A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI. **Superseded by A-051** |
 | A-050 | Supersedes A-027. The editor import of a `.glb` file that a Blender script wrote gives what the game needs from a skinned, animated figure. `tools/dev/import` imports it as a `PackedScene` with exit code 0 and no error line: a `Skeleton3D` with the bones and parents of the file, a skinned `ArrayMesh` with one surface per material and the materials as embedded `StandardMaterial3D` resources with their names, and an `AnimationPlayer` with one library (`""`) that holds every clip of the file with its length. With `animation/remove_immutable_tracks=true` the tracks that never change are dropped. glTF has no loop flag: every clip comes in with `loop_mode` 0, and `settings/loop_mode` under `_subresources` of the `.import` file sets it. An edited `.import` file triggers a re-import of its source, and the editor then rewrites the file with every default of each animation subresource (KI-053). The import does not change the `.glb` | verified for the pinned engine on the reference PC, for one file without textures, with LODs switched off and with the materials kept in the scene; **unverified** for textures inside a `.glb`, for LODs and shadow meshes of a skinned mesh, for extracted materials and for the `opengl3_angle` driver (KI-055) | `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` sections 3.3 to 3.5 (two imports and three probe runs of `import_probe.gd`); `tests/racers/test_placeholder_racer_asset.gd`; TD-039; KI-014 (resolved) |
+| A-051 | Supersedes A-049 (which superseded A-024). Inside rendered frames of the exported release build (the greybox race drawn at 1920x1080, VSync off, frame cap 120), PENDING_A051_TEXT | measured on the exported release build on the reference PC for the simulation of Phase 01 (no FLOW, no AI look-ahead, one course); **unverified** on another machine (KI-003) and for the content of later phases. The headless editor numbers of A-049 stay as they were measured | TD-041 item 3; `export_60tps_cost.json` and `export_120tps_cost.json` in `development/autonomy/evidence/01-input-latency-tick-rate/latency/`, `COMMANDS.md` section 8.4 there. TR-03 stays open for the replay of a client and for the AI |
+| A-052 | Supersedes A-025. At 60 ticks per second the engine-internal delay from `Input.parse_input_event` to the end of drawing of the first frame that shows the response is within L3 of `docs/plans/PHASE_01.md` section 4.2 at 120 FPS: on the exported release build at 1920x1080, VSync off, frame cap 120, the p99 was 25.573 and 17.821 ms in two runs of 300 seeded presses each (both pooled: 25.342 ms over 600 presses; target 33.3 ms), with no allowance, because the presses were injected from a thread and spread over the frame phase | verified on the reference PC for the engine-internal path from the injected event to the end of drawing, with the greybox race and the placeholder racer; **unverified**: device, operating system and display latency and how the response feels to a person (KI-007), another machine (KI-003) and the content of later phases | TD-041; `development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md` with `export_60tps_cap120.json` and `export_60tps_cap120_r2.json`; `COMMANDS.md` sections 2, 6 and 8 there |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6). It is A-041.
@@ -2149,7 +2151,86 @@ binding and camera"). It changes no other entry and no setting of the project fi
   `tests/ui/test_hud_view_model.gd`, `tests/ui/test_race_hud.gd`, `tests/capture/test_hud_capture.gd`;
   `development/autonomy/evidence/01-hud-shell/COMMANDS.md` and `CAPTURES.md`.
 
-TD041_FOLLOWS
+### TD-041 The tick rate: 60 ticks per second is confirmed by the latency measurement of plan section 4.2
+
+_Appended by task `01-input-latency-tick-rate` on 2026-12-24. It takes the decision that TD-002 item 7 leaves
+to Phase 01. It changes no setting of the project file and no data file:
+`resources/movement/simulation_config.tres` keeps 60 ticks per second, at most 4 ticks per frame and a replay
+window of 30 ticks. TD-002 gains a note (section 0)._
+
+- **Context.** TD-002 item 7 (confirm 60 ticks per second or change to 120, by measurement).
+  `docs/plans/PHASE_01.md` section 4.2 fixes the criterion before the measurement: L1 (no press lost or
+  doubled), L2 (a press is in the `InputFrame` of the first tick stepped after the frame that received it,
+  and the action starts in that tick) and L3 (on an exported release build on the reference PC at
+  1920x1080, VSync off, frame cap 120, the p99 of the time from `Input.parse_input_event` to the end of the
+  first drawn frame in which the racer has moved is at most 33.3 ms, over at least 300 seeded injections
+  spread over tick and frame phase), and the tick-rate rule. A-024 (A-049) and A-025 left the cost and the
+  delay unverified; TD-004 item 6 asks for the cost of a replay.
+- **Method.** The latency instrument of `docs/BENCHMARKING.md` section 15 (layer T, boot target `latency`),
+  started through the boot hand-over in the editor binary and in the exported release build
+  `builds/fourward_latency/fourward_latency.exe` (TD-042). Each run plays the greybox race at the tick rate
+  of its argument (a copy of the data; the data file is not changed) and injects 300 complete presses of
+  lane left, lane right, jump and slide with seed 20261224 from a second thread at seeded times. A logged
+  experiment showed that the pinned engine delivers such a press once, on the main thread, in the next
+  main-loop iteration, and that the thread spreads the presses over the whole frame interval
+  (`development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md` section 2), so **no allowance is
+  added** (allowance 0 in every sample). Twelve conditions (60 and 120 ticks per second; frame cap 120, 60
+  and none; editor binary and exported release build), each valid with 300 presses. A rule fixed before the
+  first exported run (the same log, section 6): the binding condition is run twice per rate, and a rate
+  meets L3 only if every run of it does; the p99 of both runs pooled is reported as well.
+- **Results of the binding condition** (exported release build, frame cap 120; p99 of
+  `total_with_allowance` in milliseconds; the files lie in `latency/` of that evidence folder):
+
+  | Ticks per second | `export_<rate>tps_cap120.json` | `export_<rate>tps_cap120_r2.json` | Both runs pooled (600 presses) | L3 (at most 33.3 ms) |
+  |---|---|---|---|---|
+  | 60 | 25.573 | 17.821 | 25.342 | **met in both runs** |
+  | 120 | 17.659 | 15.887 | 17.533 | met in both runs |
+
+  L1: no press was lost or doubled in any of the runs. L2: in every press of every rendered run the edge was
+  in the `InputFrame` of the first tick stepped after the frame that received the press. PENDING_L2COUNT
+  `latency/INDEX.md` lists every exception with its sample.
+- **Decision.**
+  1. **Confirmed rate: 60 ticks per second**. By the tick-rate rule of plan section 4.2: 60 ticks per second
+     meets L3 on the binding condition in both runs, so it is confirmed and stays the default. It stays
+     data (`SimulationConfig.ticks_per_second` in `resources/movement/simulation_config.tres`); nothing is
+     added to `project.godot`. `tests/data/test_simulation_defaults.gd` cites this item.
+  2. 120 ticks per second was measured as well, because the task definition asks for the verdict at both
+     rates. It is not adopted: the rule confirms 60 when 60 meets L3, and 120 doubles the simulation work
+     per second (item 3). The simulation stays tested at both rates (`docs/TESTING_GUIDE.md` section 9.2).
+  3. **Cost inside rendered frames of the exported release build** (cost mode of the instrument, 3 000
+     rendered frames per rate, a separate race of four racers on the recorded scripts `clean_01`,
+     `clean_05`, `clean_07` and `clean_09`; files `export_60tps_cost.json` and `export_120tps_cost.json`).
+     A share is of the 8.33 ms frame of 120 FPS; the step is counted as often as it runs in such a frame
+     (0.5 times at 60 ticks per second, once at 120), the restore with its replay once:
+
+     PENDING_COST_TABLE
+
+  4. **Rounding of the durations of 01 to whole ticks** (`SimulationConfig.seconds_to_ticks`: the nearest
+     tick and at least one; TD-002 item 5), printed by `rounding_table.gd` of the evidence folder from the
+     data files:
+
+     PENDING_ROUNDING_TABLE
+
+  5. A lane change whose first tick is drawn in a frame at interpolation fraction exactly 0 is seen one
+     frame later than a jump or a slide (KI-056). It is part of every measured total above and is not
+     changed here: it is presentation, inside the visual delay of up to one tick that TD-002 item 4
+     accepts.
+- **Alternatives.** 120 ticks per second as the default: lower p99 in the binding condition, not needed for
+  L3, and twice the simulation work; the rule of the plan keeps 60. Injection from the main thread with the
+  frame interval as an allowance: not needed, the thread spreads the presses over the frame phase (the
+  main-thread mode stays in the instrument for comparison). One run of the binding condition per rate:
+  rejected after two editor runs of one condition gave a p99 of 18.0 and 24.9 ms.
+- **Consequences.** A-051 supersedes A-049 (and through it A-024) with the cost inside rendered frames of an
+  exported build; A-052 supersedes A-025 with the measured delay. The default did not change, so the
+  ten-finish commands of tasks `01-race-simulation` and `01-playable-race-loop` were not repeated (the task
+  definition asks for them after a change only), and every pinned hash stays. Gate G2: L1, L2 and L3 hold at
+  60 ticks per second on the reference PC. **Unverified:** device, operating system and display latency,
+  and how the response feels to a person (KI-007).
+- **Status.** Decided; measured by task `01-input-latency-tick-rate` on 2026-12-24.
+- **Links.** TD-002 items 4, 5 and 7; TD-004 item 6; TD-014; TD-020; TD-042; A-024, A-025, A-049, A-051,
+  A-052; `docs/plans/PHASE_01.md` section 4.2; KI-007, KI-056; `docs/BENCHMARKING.md` section 15;
+  `development/autonomy/evidence/01-input-latency-tick-rate/` (`COMMANDS.md`, `latency/INDEX.md` and every
+  result file listed there).
 
 ### TD-042 An exported build is started through the boot hand-over; this replaces the `override.cfg` step of TD-027
 
@@ -2160,7 +2241,26 @@ file and no earlier entry; TD-027 gains a note (section 0)._
   `override.cfg`, because a release template refuses a scene path on its command line (KI-026). TD-036 built
   the boot hand-over (`-- --run=<target>`), verified on the editor binary only. The task definition of
   `01-input-latency-tick-rate` asks for the check in an exported build, without any `override.cfg`.
-- **Verification.** TD042_VERIFICATION
+- **Verification.** On 2026-12-24 the task exported the release build
+  `builds/fourward_latency/fourward_latency.exe` with the engine command of A-042 (its one call of the
+  wrapper `tools/dev/export` was denied, KI-030) and started it through `tools/dev/run_build`, with no
+  `override.cfg` in the folder of the executable (`development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`
+  sections 7 to 9):
+  - `-- --run=latency <arguments>`: every latency and cost run of the exported build ended with a
+    `LATENCY_RESULT valid=true build=export_release ...` line and exit status 0;
+  - `-- --run=race --script-runs=1 --out=results/handover_race.jsonl`: `SHELL_READY screen=race
+    mode=scripted debug_tools=none tick_rate=60 course=greybox_01`, one clean race and `RACE_RUNS_SUMMARY
+    races=1 clean=1 not_clean=0 ...`, exit status 0. The release build loaded no debug module, and the race
+    had the finish tick (3794), the fraction and both hashes of the headless editor-binary log of task
+    `01-race-simulation`;
+  - `--disable-vsync -- --run=benchmark --warmup=1 --duration=3 --out=results/handover_benchmark.json`:
+    `BENCH_RESULT valid=true ... viewport=1920x1080 ...`, exit status 0 (a check of the hand-over, not a
+    measurement);
+  - `--headless -- --run=bogus`: `BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark,
+    latency, race)`, exit status 1.
+
+  The result files were written into `builds/fourward_latency/results/` and copied byte for byte into the
+  evidence folder of the task (`latency/`, `handover/`).
 - **Decision.**
   1. An exported build is started with `tools/dev/run_build builds/<name>/<name>.exe [engine flags] --
      --run=<target> <arguments of the target>`; the target (`race`, `benchmark`, `latency`) is chosen by the
@@ -2176,10 +2276,14 @@ file and no earlier entry; TD-027 gains a note (section 0)._
      stays, for diagnostics only.
 - **Alternatives.** Keeping `override.cfg`: rejected, the file lies outside version control and each task
   had to write it again (KI-026). A scene path: refused by the release template.
-- **Consequences.** `docs/BENCHMARKING.md` section 12 describes the way; KI-026 is resolved once the
-  verification above is recorded.
-- **Status.** Decided, subject to the verification above, which task `01-input-latency-tick-rate` is still
-  running (2026-12-24, in progress).
+- **Consequences.** `docs/BENCHMARKING.md` section 12 describes the way, and its procedure no longer writes
+  an `override.cfg`. KI-026 is resolved (section E of `docs/KNOWN_ISSUES.md`). A scene that is not a target
+  of `RUN_TARGETS` (`scripts/boot/boot.gd`) cannot be started in an exported build; a later tool scene that
+  must run there registers a target, as the latency instrument did. The file `builds/override.cfg` of task
+  `00-performance-baseline` is still in the git-ignored `builds/` folder (a worker cannot delete a file
+  there), which is why item 2 keeps every build in a folder of its own.
+- **Status.** Decided and verified by task `01-input-latency-tick-rate` on 2026-12-24 (the verification
+  above).
 - **Links.** TD-020, TD-027, TD-036; D-022; KI-026, KI-030; `docs/BENCHMARKING.md` sections 12 and 15;
   `development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`.
 

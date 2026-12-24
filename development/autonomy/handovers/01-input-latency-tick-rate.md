@@ -208,6 +208,130 @@ read-out (tunables in seconds and effective ticks, frame statistics; debug build
 - Final: `tools/dev/import`, `tools/dev/run_tests` (< 60 s; last full run 54.76 s in session 2), both in
   COMMANDS.md; `git diff HEAD -- project.godot export_presets.cfg` again (empty after the export).
 
+## Session 4 (2026-12-24)
+- `builds/fourward_latency/results/export_60tps_cap120.json` checked: valid, focus_losses 0, 300 presses,
+  0 L2 exc, p99 25.573 -> kept (NOT re-run). Its printed LATENCY_RESULT line is in this handover (above).
+- `export_60tps_cap120_r2` DONE: valid, p50 9.784 p95 17.335 p99 17.821 max 17.853, 0 L2 exc, l3=pass.
+  Both 60-tps binding runs meet L3 -> 60 confirmed (rule of COMMANDS.md 6), data stays 60.
+  Logged in COMMANDS.md section 8.1 (planned numbering: 8.2 binding 120, 8.3 other caps, 8.4 cost,
+  9 hand-over checks race/benchmark, 10 copy script, 11 summaries + pool, 12 rounding, 13 final checks).
+- `export_120tps_cap120` started in the background (session 4).
+- DONE (not yet tested): tests/data/test_simulation_defaults.gd row ticks_per_second cites TD-041 item 1
+  with fragment `**Confirmed rate: 60 ticks per second**` -> TD-041 item 1 MUST contain exactly that.
+- TD-041 WRITTEN in docs/TECHNICAL_PLAN.md (replaced TD041_FOLLOWS) with tokens to fill: PENDING_POOL60,
+  PENDING_120R2, PENDING_POOL120, PENDING_120VERDICT, PENDING_L2COUNT (sentence: N exceptions of M presses,
+  all minor recovery at edge), PENDING_COST_TABLE, PENDING_ROUNDING_TABLE. Grep `PENDING_` at the end.
+- export_120tps_cap120: valid p99 17.659, 1 exc (idx 77, minor recovery) -> COMMANDS 8.2.
+  export_120tps_cap120_r2: valid p99 15.887, 1 exc -> COMMANDS 8.2. Copy (4 files) + pools logged in
+  COMMANDS 8.3: pooled p99 60 = 25.342, 120 = 17.533. TD-041 table + A-052 filled (no PENDING_POOL*).
+  NUMBERING NOW: 8.4 other caps, 8.5 cost (A-051 text says "section 8.4" -> fix to 8.5), 9 hand-over,
+  10 final copy, 11 summaries, 12 rounding, 13 final checks.
+- export_60tps_cap60 DONE: valid p50 8.988 p95 17.146 p99 18.101 max 18.505, 2 L2 exc, pass(recorded).
+  NOT yet logged in COMMANDS (section 8.4).
+- HAND-OVER RACE CHECK DONE (exit 0), NOT yet logged (COMMANDS section 9): command
+  `tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=race --script-runs=1 --out=results/handover_race.jsonl`
+  printed `SHELL_READY screen=race mode=scripted debug_tools=none tick_rate=60 course=greybox_01`, one
+  RACE_RUN line (clean_01, finish_tick 3794, fraction 0.537312303970785, final_hash 23abd347a94d1d27,
+  samples_hash 0b6eb0e8f9e399b0, hashes_equal true, clean true, frames 10450, max_ticks_in_frame 3,
+  dropped 0, nodes 183/183, wall 63.24 s) and `RACE_RUNS_SUMMARY races=1 clean=1 not_clean=0 tick_rate=60
+  nodes_first=183 nodes_most=183 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0
+  display=Windows out=results/handover_race.jsonl`. TODO: compare hashes with the headless log of
+  01-race-simulation (`finish_runs.jsonl`, clean_01) by Grep.
+- NEXT (in order): benchmark hand-over check (`--disable-vsync -- --run=benchmark --warmup=1
+  --duration=3 --out=results/handover_benchmark.json`), `-- --run=bogus` (expect BOOT_FAILED exit 1),
+  then 60 uncapped, 120 cap60, 120 uncapped, cost 60, cost 120 (each background, one at a time), then
+  copy script, `latency_summary.gd` (+ `--markdown`), rounding_table.gd; then the docs (KI-026 -> E,
+  KNOWN_ISSUES header/count 6/9/28/13 = 56, BENCHMARKING 12, TD-042 verification, ARCH Boot row,
+  TESTING_GUIDE line ~417 + 10.7, DEVELOPMENT_STATUS, INDEX TABLES_FOLLOW, TD-041 PENDING_ tokens,
+  A-051 PENDING_A051_TEXT), final import + run_tests.
+- TESTING_GUIDE: new section 14 written (instrument + read-out suites). ARCH section 5 intro updated.
+  BENCHMARKING section 12 row "An export succeeds" updated (the rest of section 12 still to do).
+
+## STATE AT THE 65 % CHECKPOINT (session 4) -- exact
+- Hand-over checks ALL DONE and LOGGED (COMMANDS.md section 9): race exit 0 (debug_tools=none; hashes
+  equal to 01-race-simulation finish_runs.jsonl line 1), benchmark exit 0 (`BENCH_RESULT valid=true ...
+  viewport=1920x1080 ... out=<outside-res>/handover_benchmark.json`), `--headless -- --run=bogus` ->
+  BOOT_FAILED exit 1. export_60tps_cap60 logged in COMMANDS 8.4.
+- COMMANDS.md placeholder `ONE_MORE_CONDITIONS` (in 8.4): replace with the LATENCY_RESULT blocks of
+  60 uncapped / 120 cap60 / 120 uncapped and a new `### 8.5 Cost runs` with the two cost runs.
+- TD-042: Verification, Consequences, Status WRITTEN (done).
+- KNOWN_ISSUES: KI-026 row REMOVED from section C -> MUST ADD the resolved KI-026 row at the END of
+  section E (after KI-014) NOW (text: resolved 2026-12-24 by this task, TD-042; the exported build started
+  latency/race/benchmark via run_build + boot hand-over with no override.cfg; evidence COMMANDS 8 and 9,
+  latency/ and handover/; remains: no scene path; scene must be a RUN_TARGETS target; TD-027 item 6 for
+  diagnostics; builds/override.cfg still exists -> builds in own folder). Then header note + count
+  (6 BLOCKED, 9 UNVERIFIED, 28 OPEN, 13 resolved = 56); KI-013 one sentence (exported race same hashes);
+  KI-043 one sentence (FRAMES lines of the summary).
+- DONE after the checkpoint: KI-026 row in section E, KNOWN_ISSUES header note + count, KI-013 sentence;
+  BENCHMARKING section 12 complete; ARCH Boot row; TESTING_GUIDE ~417 and 10.7. Still: KI-043 sentence.
+  DEVELOPMENT_STATUS: "Since the eighth row" paragraph written with token PENDING_FINAL_TESTS_SENTENCE
+  ("The default test run has N suites and M tests and takes about S s of its 60 s."); task-log ROW still
+  to write (append after the 01-hud-shell row). ROW WRITTEN with tokens PENDING_COST_SUMMARY (one
+  sentence: step + restore/replay cost at both rates and shares; rounding: lane change 10/19 ticks, coyote
+  5/10) and PENDING_FINAL_TESTS_RESULT (import + default run result).
+- export_60tps_uncapped DONE (valid p99 17.92, 0 exc), logged in COMMANDS 8.4.
+- RUNNING: export_120tps_cap60 (background).
+- NEXT: 120 cap60, 120 uncapped, cost 60 (`--mode=cost --tick-rate=60 --fps-cap=120 --cost-frames=3000
+  --max-seconds=300 --label=export_60tps_cost --out=results/export_60tps_cost.json`), cost 120; copy
+  script; `latency_summary.gd` and `-- --markdown`; `rounding_table.gd`; fill TD-041 PENDING_ tokens
+  (PENDING_L2COUNT, PENDING_COST_TABLE, PENDING_ROUNDING_TABLE), A-051 PENDING_A051_TEXT (+ "section 8.4"
+  -> 8.5); INDEX TABLES_FOLLOW; BENCHMARKING 12 (note para ~710, row ~721, "not run yet" bullet ~753,
+  table rows ~762-763, para ~765, procedure steps 1-3); ARCH Boot row; TESTING_GUIDE ~417 and 10.7;
+  DEVELOPMENT_STATUS paragraph + row; final import + run_tests (log in COMMANDS 13).
+- latency_summary.gd: new EXC lines (each L2 exception with action/ticks/mode/recovery/notes) + L1 line;
+  `_pool` robust to missing keys. Not run yet (run only between rendered runs).
+- latency/INDEX.md rewritten: editor L2 exception table, KI-056 section, trials/old-version section;
+  `TABLES_FOLLOW` still to replace (markdown table + binding verdict table + pooled + export exceptions).
+
+## END OF SESSION 4 (supervisor wrap-up at 75 %) -- READ THIS FIRST IN SESSION 5
+Decision is made: **60 tps confirmed** (all four exported binding runs meet L3; pooled 25.342 / 17.533).
+Data unchanged (60/4/30), so item 7 (re-run ten-finish logs) does NOT apply; say so in the status.
+
+Exported runs (all `tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution
+1920x1080 -- --run=latency --tick-rate=<r> --fps-cap=<c> --max-seconds=560 --label=<l>
+--out=results/<l>.json`; files land in `builds/fourward_latency/results/`):
+- DONE + logged in COMMANDS 8.1-8.4: export_60tps_cap120 (25.573), _r2 (17.821), export_120tps_cap120
+  (17.659, 1 exc), _r2 (15.887, 1 exc), export_60tps_cap60 (18.101, 2 exc), export_60tps_uncapped (17.92).
+  The first four are already copied into latency/ (COMMANDS 8.3); the cap60/uncapped ones are NOT copied.
+- UPDATE: `export_120tps_cap60` FINISHED inside session 4 (exit 0) before any check ran: valid, p50
+  9.219 p95 17.271 p99 17.983 max 18.668, 3 L2 exc, pass(recorded); LOGGED in COMMANDS 8.4 (clean; NO
+  re-run needed). Not yet copied into latency/.
+- STILL TO RUN (one at a time, nothing else running): `export_120tps_uncapped` (`--tick-rate=120
+  --fps-cap=0`), cost 60: `... -- --run=latency --mode=cost --tick-rate=60 --fps-cap=120
+  --cost-frames=3000 --max-seconds=300 --label=export_60tps_cost --out=results/export_60tps_cost.json`,
+  cost 120 (same with 120 / `export_120tps_cost`).
+- Then headless: `tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/copy_exported_results.gd`
+  (copies export_* -> latency/, handover_* -> handover/; handover_race.jsonl + handover_benchmark.json
+  exist in builds/fourward_latency/results/), `latency_summary.gd` (SUMMARY/LAGS/EXC/FRAMES/PHASE/L1 lines;
+  the EXC/FRAMES/PHASE/L1 parts are new and untested), `latency_summary.gd -- --markdown`,
+  `rounding_table.gd`. Log each with output in COMMANDS (8.4 rest, 8.5 cost, 10 copy, 11 summaries,
+  12 rounding, 13 final checks).
+
+PLACEHOLDER TOKENS LEFT (grep each; ALL must be gone):
+- docs/TECHNICAL_PLAN.md: `PENDING_L2COUNT` (TD-041 results: "N exceptions of M attempted presses in
+  the 16 latency files, all `the action did not start` with a minor recovery at the edge tick (2 in the
+  old cap60 file: inferred)" from EXC lines), `PENDING_COST_TABLE` (TD-041 item 3: rate | step median/p99/
+  max us | share | restore+replay median/p99/max us | share | wrong replays), `PENDING_ROUNDING_TABLE`
+  (item 4, from rounding_table ROW lines), `PENDING_A051_TEXT` (row A-051: the cost numbers at both rates
+  + shares; also change "`COMMANDS.md` section 8.4 there" in that row to 8.5).
+- latency/INDEX.md: `TABLES_FOLLOW` (paste the --markdown table; add an "L2 exceptions of the exported
+  runs" table from the EXC lines like the editor table; FRACTION lines of the exported runs).
+- COMMANDS.md: `ONE_MORE_CONDITIONS` (inside 8.4: the remaining LATENCY_RESULT blocks, then `### 8.5`).
+- docs/DEVELOPMENT_STATUS.md: `PENDING_FINAL_TESTS_SENTENCE` (paragraph "Since the eighth row"),
+  `PENDING_COST_SUMMARY` and `PENDING_FINAL_TESTS_RESULT` (in the task-log row).
+- KNOWN_ISSUES KI-043: add one sentence from the FRAMES lines (e.g. export_60tps_cap120: 1 frame over
+  33 ms, max 1423.086 ms, 2 frames with 4 ticks; export_120tps_cap120: none over 33 ms, max 24.539 ms;
+  the instrument counts long frames, it does not place them). The header note already says KI-043 gains
+  one sentence.
+UNTESTED EDITS of session 4 (run `tools/dev/import` then `tools/dev/run_tests` at the end, < 60 s):
+tests/data/test_simulation_defaults.gd (row cites TD-041 item 1, fragment
+`**Confirmed rate: 60 ticks per second**`, which now stands verbatim in TD-041 item 1 -- the period was
+moved outside the bold at the end of session 4), docs only otherwise. No script under scripts/ changed in
+session 4, so the exported build still matches the code.
+Final: `git diff HEAD -- project.godot export_presets.cfg` (must be empty), full default run (< 60 s), both
+logged in COMMANDS 13; then status complete only if every token is gone and all 12 conditions + 2 cost
+files are in latency/INDEX.md.
+
 ## Next action (current, session 3)
 1. OPEN FINDING: resolved (COMMANDS.md 5.2 and 6). Editor runs left after `editor_120tps_cap120`:
    `editor_120tps_cap60`, `editor_120tps_uncapped` (`--max-seconds=560`, background, one at a time; run

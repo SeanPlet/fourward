@@ -92,7 +92,7 @@ func _pool(folder: String, names: PackedStringArray) -> void:
 			# JSON numbers come back as floats; the statistics take whole microseconds.
 			var typed: Dictionary = {}
 			for key: String in LatencyStats.REQUIRED_KEYS:
-				typed[key] = int(sample[key])
+				typed[key] = int(sample.get(key, LatencyStats.NOT_OBSERVED))
 			samples.append(typed)
 	var summary: Dictionary = LatencyStats.summarize_usec(LatencyStats.stage_values(samples,
 			"total_with_allowance"))
@@ -102,6 +102,36 @@ func _pool(folder: String, names: PackedStringArray) -> void:
 
 static func _cap_text(cap: int) -> String:
 	return "uncapped" if cap == 0 else str(cap)
+
+
+## One EXC line per L2 exception of a latency result: the sample's action, its ticks, the racer's
+## mode and recovery when the edge tick began (where the file records them) and the notes.
+func _print_exceptions(result: Dictionary) -> void:
+	var by_index: Dictionary = {}
+	for sample: Dictionary in result["samples"]:
+		by_index[int(sample["index"])] = sample
+	for exception: Dictionary in result["l2"]["exceptions"]:
+		var sample: Dictionary = by_index.get(int(exception["index"]), {})
+		print("  EXC index=%d action=%s race=%s next_tick=%s edge_tick=%s start_tick=%s"
+				% [int(exception["index"]), str(sample.get("action", "?")),
+				str(sample.get("race", "?")), str(sample.get("next_tick", "?")),
+				str(sample.get("edge_tick", "?")), str(sample.get("start_tick", "?"))]
+				+ " mode_at_edge=%s recovery_at_edge=%s reason=\"%s\" notes=%s"
+				% [str(sample.get("mode_at_edge", "<not recorded>")),
+				str(sample.get("recovery_at_edge", "<not recorded>")), str(exception["reason"]),
+				str(exception.get("notes", []))])
+	var times: Dictionary = result["frames"]["frame_times_ms"]
+	print("  FRAMES samples=%s max_ms=%s hitches_over_33_ms=%s hitches_over_50_ms=%s ticks_per_frame=%s"
+			% [str(times.get("samples")), str(times.get("max")), str(times.get("hitches_over_33_ms")),
+			str(times.get("hitches_over_50_ms")), str(result["frames"].get("ticks_per_frame"))])
+	var coverage: Dictionary = result.get("phase_coverage", {})
+	print("  PHASE frame_phase_tenths=%s tick_phase_tenths=%s" % [
+			str(coverage.get("frame_phase_tenths")), str(coverage.get("tick_phase_tenths"))])
+	var l1: Dictionary = result["l1"]
+	print("  L1 injected=%s lost=%s doubled=%s stray_arrivals=%s; L2 presses=%s kept=%s exceptions=%d"
+			% [str(l1.get("presses_injected")), str(l1.get("lost")), str(l1.get("doubled")),
+			str(l1.get("stray_arrivals")), str(result["l2"].get("presses")),
+			str(result["l2"].get("kept")), (result["l2"]["exceptions"] as Array).size()])
 
 
 func _summarize(folder: String, file_name: String) -> void:
@@ -152,6 +182,7 @@ func _summarize(folder: String, file_name: String) -> void:
 	for action: String in lags:
 		parts.append("%s=%s" % [action, str(lags[action])])
 	print("  LAGS(0,1,2+) %s" % " ".join(parts))
+	_print_exceptions(result)
 	if with_fraction:
 		var frames: Dictionary = result["frames"]
 		print("  FRACTION lane start_fraction==0 lags=%s start_fraction>0 lags=%s race_frames=%s at_zero=%s"

@@ -1,9 +1,10 @@
 extends "res://tests/harness/suite.gd"
 ## The starting values of `SimulationConfig`, each compared with the decision that gives it
-## (docs/TECHNICAL_PLAN.md TD-002 and TD-007). The script default and the value of the data file
-## resources/movement/simulation_config.tres are both compared, and every `fragment` must stand
-## in its `file`. All three values are proposed: task 01-input-latency-tick-rate confirms or
-## changes the rate by measurement, and then changes this table with its new decision entry.
+## (docs/TECHNICAL_PLAN.md TD-002, TD-007 and TD-041). The script default and the value of the
+## data file resources/movement/simulation_config.tres are both compared, and every `fragment`
+## must stand in its `file`. The rate of 60 ticks per second was proposed by TD-002 item 2 and is
+## confirmed by measurement in TD-041 (task 01-input-latency-tick-rate, plan section 4.2); the cap
+## of ticks per frame and the replay window stay proposed values of TD-002 and TD-006.
 
 const DefaultTable := preload("res://tests/data/default_table.gd")
 
@@ -11,8 +12,9 @@ const DATA_PATH: String = "res://resources/movement/simulation_config.tres"
 const PLAN: String = "res://docs/TECHNICAL_PLAN.md"
 
 const ROWS: Array[Dictionary] = [
-	{"property": "ticks_per_second", "value": 60, "file": PLAN, "clause": "TD-002 item 2",
-		"fragment": "**Proposed rate: 60 ticks per second**", "group": ""},
+	{"property": "ticks_per_second", "value": 60, "file": PLAN,
+		"clause": "TD-041 item 1 (confirms TD-002 item 2)",
+		"fragment": "**Confirmed rate: 60 ticks per second**", "group": ""},
 	{"property": "max_ticks_per_frame", "value": 4, "file": PLAN, "clause": "TD-002 item 3",
 		"fragment": "The number of ticks run in one frame is capped (proposed 4)", "group": ""},
 	{"property": "max_replay_ticks", "value": 30, "file": PLAN,

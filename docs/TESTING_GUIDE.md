@@ -413,9 +413,12 @@ A smoke check therefore always passes `--smoke-frames`: a start without argument
 Logged runs of the hand-over on the editor binary: PR sections 6.1, 6.2 and 8.2 (`--run=race` with the
 scripted mode, headless and rendered), 6.5 and 9.5 (the smoke check, an unknown target, a wrong argument,
 `--run=benchmark` headless, an argument that the shell refuses) and 9.3 (`--run=benchmark` rendered).
-`tests/boot/test_boot_scene.gd` (15 tests) shows the hand-over without arguments reaching the race screen,
-both targets, the arguments passing through untouched and every refusal. **Not verified: the hand-over in an
-exported build** (task `01-input-latency-tick-rate`; KI-026).
+`tests/boot/test_boot_scene.gd` (17 tests since task `01-input-latency-tick-rate`) shows the hand-over
+without arguments reaching the race screen, the three targets, the arguments passing through untouched and
+every refusal. **In an exported release build** the hand-over to `latency`, `race` and `benchmark` and the
+refusal of an unknown target were verified by task `01-input-latency-tick-rate` on 2026-12-24, through
+`tools/dev/run_build` and without `override.cfg` (TD-042; its `COMMANDS.md` sections 8 and 9; KI-026
+resolved).
 
 The result line of the rendered capture run of 2026-12-22:
 
@@ -845,9 +848,10 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 ### 10.7 What these suites and commands do not show
 
 - A physical controller (KI-007), and whether controller A activates a focused control in the menu (KI-044).
-- The hand-over, the race and the debug-module rule in an exported build (KI-026; task
-  `01-input-latency-tick-rate`). That a release build loads no debug module is tested with the check
-  injected, not in a release build.
+- The hand-over, the race and the debug-module rule in an exported build: the suites test the debug-module
+  rule with the check injected only. Task `01-input-latency-tick-rate` ran them in its exported release
+  build as commands, not as suites: one clean race with `SHELL_READY ... debug_tools=none` (no debug module)
+  and the finish tick and hashes of the headless log (its `COMMANDS.md` section 9; TD-042).
 - The delay from a device event to the drawn frame (L3 of the plan) and how the response feels to a person.
 - A race that a person plays: no worker has pressed a key in a window.
 - The warning count of `EngineErrorLog` has no test; its error collection has one.
@@ -1147,3 +1151,47 @@ racers with a major recovery of the local racer.
   recorded scripts.
 - The HUD in an exported build, and its cost in a frame (the HUD changes no rendering budget measured so
   far; Phase 09 pairs the final comparison with a frame-time report).
+
+## 14. The latency instrument and the state read-out (from task `01-input-latency-tick-rate`)
+
+_Added by task `01-input-latency-tick-rate` on 2026-12-24. Decisions: `docs/TECHNICAL_PLAN.md` TD-041 (the
+tick rate) and TD-042 (an exported build is started through the boot hand-over). The instrument and its
+arguments are `docs/BENCHMARKING.md` section 15. The outputs are in
+`development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`, called **LT** here, and the results
+in `latency/INDEX.md` of the same folder._
+
+### 14.1 Commands
+
+| Purpose | Command | Result |
+|---|---|---|
+| The suites of the benchmark folder, with the three of the instrument | `tools/dev/run_tests -- --filter=tests/benchmark` | 9 suites, 87 tests, about 5 seconds (LT 7) |
+| The boot targets | `tools/dev/run_tests -- --filter=tests/boot` | 1 suite, 17 tests (LT 3) |
+| A latency run on the editor binary | `tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=<60\|120> --fps-cap=<120\|60\|0> --max-seconds=560 --label=<label> --out=res://<folder>/<file>.json` | One `LATENCY_RESULT valid=<true\|false> build=editor ...` line, exit code 0 when the result is written; three to five minutes for 300 presses (LT 4 to 6) |
+| A latency run on an exported build | `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 -- --run=latency <the same arguments> --out=results/<file>.json` | The same line with `build=export_release`; the file lies in `builds/<name>/results/` and is copied byte for byte (LT 8) |
+| The cost mode | Either command with `--mode=cost --cost-frames=<n>` | One `LATENCY_RESULT ... mode=cost ...` line (LT 8.5) |
+
+Rendered runs only, on an unlocked desktop (section 10.2 rule 3); a headless run is never a measurement. No
+other process of the task runs during a rendered run, and nothing is started in the window meanwhile: a
+loss of the window focus makes the result invalid.
+
+### 14.2 The suites
+
+| Suite, tests | What it proves |
+|---|---|
+| `tests/benchmark/test_latency_args.gd`, 5 | Every argument of `LatencyArgs` (`docs/BENCHMARKING.md` section 15.2): the defaults, the values read, the limits, and each refused, repeated, unknown or malformed form with its reason |
+| `tests/benchmark/test_latency_stats.gd`, 7 | `LatencyStats`: nearest-rank statistics in milliseconds (`docs/BENCHMARKING.md` section 3.2), the five stages of a sample, completeness, the L2 reason of a sample and the L3 verdict at 33.3 ms |
+| `tests/benchmark/test_latency_probe.gd`, 3 | `LatencyProbe.action_started` for each action, the nearest rank of `LatencyCost.summarize`, and the result line |
+| `tests/boot/test_boot_scene.gd` (two of its 17 tests) | The target `latency`: the rate of the argument reaches the race, the data file keeps its rate, no debug module is loaded and the frame cap is put back; a refused argument comes back as `LATENCY_ERROR` with exit code 1 |
+| `tests/debug/test_state_readout.gd`, 1 | The read-out of the debug module, reached through the real shell with the debug-build check injected and through `call` only (rule R9): it starts hidden; it lists every duration tunable of 01 in seconds and in the effective ticks of the active rate, also at the other rate; it shows the frame statistics; three refreshes leave the state hash and the tick count unchanged; a shell that is not a debug build has no module and so no read-out |
+| `tests/data/test_simulation_defaults.gd` | The rate of the data file and of the script default is 60, and the row cites TD-041 item 1 |
+
+### 14.3 What these suites and commands do not show
+
+- **Device, operating system and display latency, and how the response feels to a person** (KI-007). The
+  end point of a measured sample is the end of drawing on the CPU side, not the picture on the screen.
+- That `Input.parse_input_event` may be called from a second thread is a logged experiment of the pinned
+  engine (LT section 2), not a suite; the instrument relies on it and the result files show it held in
+  every run (no press lost, doubled or stray).
+- The measured numbers themselves: every value comes from a rendered run, none from a suite.
+- The read-out in an exported build: a release build loads no debug module (TD-014), as the hand-over check
+  of the race in the exported build shows (LT 9).

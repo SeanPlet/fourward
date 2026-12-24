@@ -115,3 +115,16 @@ func test_the_tokens_without_one_option_keep_their_order_and_their_text() -> voi
 			"every token of --run is left out, the rest is untouched")
 	check_eq(arguments.without("runner"), given, "a name that is only similar removes nothing")
 	check_eq(arguments.without("raw-samples").size(), given.size() - 1, "a flag is left out")
+
+
+func test_the_tokens_are_the_arguments_as_they_were_given() -> void:
+	var given: PackedStringArray = ["--run=race", "stray", "--=5", "--run", "--out=a=b.jsonl"]
+	var arguments: UserArgs = UserArgs.new(given)
+	check_eq(arguments.tokens(), given, "every token, also a repeated and a malformed one")
+	arguments.tokens().append("changed")
+	check_eq(arguments.tokens().size(), given.size(), "the caller gets a copy")
+	given.append("later")
+	check_eq(arguments.tokens().size(), given.size() - 1, "the parser keeps a copy")
+	check_eq(UserArgs.new().tokens(), PackedStringArray(), "no arguments")
+	# The boot scene counts the tokens of --run with the two lists (TD-036).
+	check_eq(arguments.tokens().size() - arguments.without("run").size(), 2, "tokens of --run")

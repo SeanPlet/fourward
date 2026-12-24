@@ -89,6 +89,11 @@ func problems() -> PackedStringArray:
 	return _problems.duplicate()
 
 
+## The arguments as they were given, in their order.
+func tokens() -> PackedStringArray:
+	return _tokens.duplicate()
+
+
 ## The arguments as they were given, in their order, without every token of one option. The boot
 ## scene hands them to the target of `--run=<target>` this way: untouched but for `--run` itself.
 func without(option_name: String) -> PackedStringArray:

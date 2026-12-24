@@ -1,6 +1,7 @@
 # Commands of task 01-follow-camera
 
-State of this file: sessions 1 to 4 (2026-12-24), task not finished. Every command was run from the repository
+State of this file: sessions 1 to 7 (2026-12-24). The final checks of the task are in section 13; section
+14 lists what was not run. Every command was run from the repository
 root at HEAD `a162213` on the reference PC. Engine line of every run:
 `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`.
 
@@ -451,3 +452,272 @@ quoted here: it is not, because that import was not run in session 5.
 - No document was written: `docs/ARCHITECTURE.md`, `docs/TESTING_GUIDE.md`,
   `docs/DEVELOPMENT_STATUS.md` and `docs/KNOWN_ISSUES.md` are unchanged in this task.
 - No final `tools/dev/import`.
+
+## 12. Session 6: the eight files still to open, the known issues, a second unfinished run
+Session 6 (2026-12-24) ended without an end state and without writing this section; session 7 wrote it
+from the files on disk and from the running notes that session 6 left in the handover. What is known:
+
+- **One command is recorded:** the ten-finish command of 10.8, started again in the background at the
+  start of the session, alone (the handover says so; the file of session 5 had stopped at 7 lines and the
+  run rewrites the file from its first line). **It did not finish inside the session either:** at the
+  start of session 7 `rendered_finish_runs.jsonl` held 3 of 10 lines and did not grow between two reads
+  of that session (several other tool calls lay between them; the time was not measured). Its console
+  output, its summary line and its exit code were never seen. That file was **no evidence** and was
+  overwritten by the run of section 13.2.
+- Without a command, with the Read tool: the eight final files at 1920x1080 that session 5 had not opened
+  (k06, k07, k08, k09, k12, both contact sheets, the comparison). `CAPTURES.md` was finished (its last
+  section describes each of the eight) and `docs/KNOWN_ISSUES.md` gained KI-047 to KI-052.
+- **Not known:** whether session 6 ran any other command. No other output of it exists on disk, and
+  nothing in this document or in a document of the task relies on one.
+
+## 13. Session 7: the ten rendered finishes, the comparison, the final import and test run
+Session 7 (2026-12-24), HEAD `a162213` with the uncommitted files of this task. Session 7 changed no
+script of the game and no test, and the running notes of session 6 name no such change either: by them
+the files that ran in 10.7 and 10.9 are the files of this section. New in session 7: `compare_finish_logs.gd` beside this document (13.3) and the documents
+(`docs/ARCHITECTURE.md`, `docs/TESTING_GUIDE.md`, `docs/DEVELOPMENT_STATUS.md`).
+
+### 13.1 `tools/dev/import` (first command of the session, before the rendered run)
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (2 steps)
+[   0% ] update_scripts_classes |
+[  33% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+Exit code 0. The whole output is quoted (the colour codes of the console are left out). No `ERROR`,
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+### 13.2 `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl` (the ten rendered finishes, finished)
+Started directly after 13.1 as a background command of the harness, because ten races of 63.25 s do not
+fit into the ten minutes that a foreground command may take. **No engine command ran beside it**: until
+its end the session only read and wrote files (the documents, the comparison tool of 13.3, and reads of
+the growing log). The harness reported its end:
+```
+Background command "Run the ten rendered scripted races in the background" completed (exit code 0)
+```
+**Exit code 0.** The scripted mode ends with exit code 0 only if every race was clean and the node count
+did not grow (`docs/TESTING_GUIDE.md` section 10.1).
+
+**What was seen and what was not.** The console output of a background command goes to a file of the
+harness outside the repository. The worker did not read that file: reading tool-result files outside the
+repository was denied in session 3, and a denied call is not tried again. So the ten `RACE_RUN <json>`
+lines were read as the ten lines of `rendered_finish_runs.jsonl` (the scripted mode writes the same text
+to both), and **the `RACE_RUNS_SUMMARY` line itself was not seen**. Its values follow from the file and
+the exit code: ten races, ten clean, 124 nodes in every race, at most 3 ticks in one frame, no dropped
+tick. The file holds, read back with the search tool:
+
+| Race | Script | Frames | Ticks | Most ticks in one frame (first such frame ended at tick) | Dropped ticks | Nodes at start |
+|---|---|---|---|---|---|---|
+| 1 | `clean_01` | 10427 | 3795 | 3 (9) | 0 | 124 |
+| 2 | `clean_02` | 10436 | 3795 | 1 (1) | 0 | 124 |
+| 3 | `clean_03` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 4 | `clean_04` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 5 | `clean_05` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 6 | `clean_06` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 7 | `clean_07` | 10436 | 3795 | 1 (1) | 0 | 124 |
+| 8 | `clean_08` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 9 | `clean_09` | 10435 | 3795 | 1 (1) | 0 | 124 |
+| 10 | `clean_10` | 10436 | 3795 | 1 (1) | 0 | 124 |
+
+The first race had one frame in which three ticks were stepped; that frame ended at tick 9 of the
+countdown, in which nobody moves, and no tick was dropped. This is the behaviour that KI-043 records for
+the first frames of a rendered process (two or three ticks in the runs of task `01-playable-race-loop`).
+The screen has 124 nodes where it had 111 before this task: the body `TierAColliders` with one collision
+shape per post and beam of the four gates (13 nodes). The count is the same at the start and the end of
+every race.
+
+### 13.3 `tools/dev/godot --headless -s res://development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd` (the new log against the headless log and against the earlier rendered log)
+The tool is a copy of `development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd` with a
+third file: the rendered log of that task, made with the chase camera. It compares every key of the
+headless line (22) and every key of the earlier rendered line except the seven that describe one run
+(frames, drawn frames, most ticks in a frame and where, wall time, the two node counts): 29 keys.
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPARE_LOGS rendered=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl lines=10
+COMPARE_LOGS headless=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl lines=10
+COMPARE_LOGS earlier=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl lines=10
+COMPARE_LINE 1 script=clean_01 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=23abd347a94d1d27 samples_hash=0b6eb0e8f9e399b0 clean=true frames=10427 frames_drawn=10427 max_ticks_in_frame=3 dropped_ticks=0 nodes=124/124 earlier_frames=10431 earlier_max_ticks_in_frame=2 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 2 script=clean_02 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=66782f5c00fb5108 samples_hash=28289a6bbee6d5a7 clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 3 script=clean_03 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=66782f5c00fb5108 samples_hash=6b9e1217b5f0e421 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 4 script=clean_04 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=400ce517152ac8ad samples_hash=43ee7d28faabbbda clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 5 script=clean_05 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=772d7d0535dd12fb samples_hash=34c376f1302a571d clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 6 script=clean_06 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=6fc88bcfbbf6a706 samples_hash=45f01b7daf0a0040 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10436 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 7 script=clean_07 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=63771fbae7ed0387 samples_hash=183c91cc4786fec6 clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10438 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 8 script=clean_08 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1600036b8d4fce03 samples_hash=5a8306f68d99c6bf clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 9 script=clean_09 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1752a8da8b33681f samples_hash=1a140f633ab56b48 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10435 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_LINE 10 script=clean_10 headless_keys=22 unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1bae848fb88b7d61 samples_hash=0b0e419f369285fb clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=124/124 earlier_frames=10436 earlier_max_ticks_in_frame=1 earlier_nodes=111/111 added_problems=0 ok
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[124] earlier_node_counts=[111] most_ticks_in_one_frame=3 earlier_most_ticks_in_one_frame=2
+```
+Exit code 0 (first run of the tool). **Ten clean rendered finishes with unchanged finish tick, finish
+fraction and hashes**: each line begins with the whole text of its headless line, has an equal value for
+each of its 22 keys, and equals the earlier rendered line in all 29 compared keys. The tool prints the
+fraction with the digits that the engine gives a number in a text (`0.53731230397079`); the file holds
+`0.537312303970785` in every line, and the comparison is made on the text of the file and on the parsed
+values. The camera reads state and writes none: the race that the screen steps is the race of the
+headless tool.
+
+### 13.4 `tools/dev/import` (final, after every document edit that a test reads)
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+Exit code 0. The whole output is quoted (colour codes left out). No `ERROR`, `SCRIPT ERROR:` or
+`Parse Error:` line. It ran alone, after the rendered run had ended.
+
+### 13.5 `tools/dev/run_tests` (final whole default run, alone)
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+ERROR: probe error of the error log test
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:190)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+ERROR: probe error after the log was removed
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:198)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_input_contexts.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_race_input_sampler.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=52622 since_engine_start_msec=52810
+TESTS_INFO passed=621 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=71 tests=621 failed=0
+```
+**Exit code 0, 52.6 s (limit 60 s).** The whole output is quoted. The two `ERROR:` blocks are the
+deliberate probe errors of `tests/app/test_scripted_race_runs.gd` (its test of `EngineErrorLog` pushes
+them); there is no `SCRIPT ERROR:` and no `Parse Error:` line. The run includes the suite of the chase
+camera (`tests/camera/test_chase_camera.gd`, 4 tests), which this task hands to the supervisor for
+deletion with `scripts/camera/chase_camera.gd`: without it the run has 70 suites and 617 tests.
+The run covers the documents as they were at that moment: `docs/ARCHITECTURE.md` (its tables of sections
+1.2 and 2.1 and every `gdscript` block are read by `tests/architecture`) and `docs/TECHNICAL_PLAN.md`
+(its tables are read by `tests/data`) were final. Edited after this run, and read by no test:
+`docs/TESTING_GUIDE.md` (the counts and the time of this run), `docs/DEVELOPMENT_STATUS.md` (the task log
+row), one sentence in KI-043 of `docs/KNOWN_ISSUES.md`, this document and the handover.
+
+## 14. What was not run, not seen or not verified at the end of the task
+- **The `RACE_RUNS_SUMMARY` line of 13.2 was not seen** (console output of a background command, in a
+  file outside the repository). The exit code, the ten lines of the log and the comparison of 13.3 were.
+- The playable race without arguments (`tools/dev/godot`): it has no end by itself, so no worker starts
+  it. Nobody has watched the follow camera move; every picture of this task is a still.
+- No exported build: the camera, its captures and the ten finishes were run on the editor binary only.
+- `git rev-parse HEAD` was not run; the commit of the labels is the HEAD of the task header (`a162213`).
+- Whether the refused log path `C:/run.log` of 10.4 left a file could not be checked by listing `C:/`
+  (denied); the engine reported that it could not open the file.
+- The captures were not made again in sessions 6 and 7. By the running notes of session 6 and by this
+  session no script changed after the runs of 10.7, so the stored files are those of the final code.
+- After the last document edits no test run was repeated (see 13.5 for which documents a test reads).

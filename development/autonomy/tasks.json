@@ -6518,8 +6518,8 @@
       "review_of": null,
       "root": "01-follow-camera",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 6,
+      "status": "RUNNING",
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T14:45:00Z",
@@ -6601,6 +6601,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-24T14:45:00Z"
+        },
+        {
+          "at": "2026-12-24T14:45:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 7 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",

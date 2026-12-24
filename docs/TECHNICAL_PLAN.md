@@ -1977,12 +1977,16 @@ sentence of TD-037 (item 4 below) and changes no other entry and no setting of t
   5.33 m above the surface with its free sphere (4.5 m, 0.525 m of jump follow, 0.3 m), as the greybox gates
   do with a clearance of 6 m. The framing of the approved live-race picture cannot be reached inside the
   ranges of MASTER 6 (KI-049). The major hit of the greybox course never moves the racer sideways, so the
-  cut at a safe placement is measured on a second course of the test kit (KI-050). **Unverified:** how the
-  camera feels to a person; the camera on a curve or a branch (Phase 03); an exported build.
+  cut at a safe placement is measured on a second course of the test kit (KI-050). Opening the captures
+  added two findings that no criterion covers: the solid greybox overhead sign stands between camera and
+  racer during a slide (KI-051), and the blocker on a schedule passes under the camera during the major
+  recovery and hides the racer (KI-052); in both the racer is inside the picture, which is what V5 asks.
+  **Unverified:** how the camera feels to a person; the camera on a curve or a branch (Phase 03); an
+  exported build.
 - **Status.** Decided; implemented by task `01-follow-camera`. The four pack values are starting values
   inside the ranges of MASTER 6, judged on the captures of that task; the ten plan values are proposed.
 - **Links.** MASTER 6; 08 section 2; `docs/plans/PHASE_01.md` section 4.3; TD-001, TD-002, TD-004, TD-007,
-  TD-014, TD-036, TD-037; KI-047 to KI-050; `docs/ARCHITECTURE.md` sections 2.4, 4.19 and 5;
+  TD-014, TD-036, TD-037; KI-047 to KI-052; `docs/ARCHITECTURE.md` sections 2.4, 4.19 and 5;
   `tests/camera/test_stable_view.gd`, `tests/camera/test_follow_camera_model.gd`,
   `tests/camera/test_camera_avoidance.gd`, `tests/data/test_camera_defaults.gd`;
   `development/autonomy/evidence/01-follow-camera/COMMANDS.md` and `CAPTURES.md`.

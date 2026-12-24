@@ -24,6 +24,13 @@ the playable race, its rendered commands and the suites of the presentation laye
 TD-037). The outputs of that task are in `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md`,
 called **PR** in sections 7 and 10. Sections 2, 4, 5 and 8 keep their earlier record._
 
+_Updated by task `01-follow-camera` on 2026-12-24 (Phase 01): the last note under the table of section 1 (the
+count and the time of the default run), the row `tests/data` of section 9.1, the last sentence of rule 4 in
+section 10.2, the rows `tests/app`, `tests/camera`, `tests/environment` and `tests/capture` of section 10.4, and the new
+section 11 on the follow camera: its suites, its report tool and its capture fixture (decision TD-038). The
+outputs of that task are in `development/autonomy/evidence/01-follow-camera/COMMANDS.md`, called **FC** in
+section 11._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -71,6 +78,14 @@ table whose result has changed since 2026-12-22:
 - The two boot smoke checks and the capture run still print `BOOT_OK`, and `-- --bogus` still prints
   `BOOT_FAILED unknown argument: --bogus` with exit code 1 (PR section 9.5). What is new is the start
   **without any user argument**: it no longer stays on the placeholder but starts the greybox race (section 7).
+
+Still later on 2026-12-24, after task `01-follow-camera`, the default run prints `TESTS_SUMMARY suites=71
+tests=621 failed=0` and takes about 53 seconds (`TESTS_DURATION run_msec=52622`, run alone; FC section
+13.5). One of the 71 suites is `tests/camera/test_chase_camera.gd` with four tests, which that task handed
+to the supervisor for deletion together with the chase camera: without it the run has 70 suites and 617
+tests. The 37 tests that the task added (26 in `tests/camera`, 7 in `tests/data`, 2 in `tests/capture`, one
+each in `tests/environment` and `tests/app`) cost about 1.5 seconds (51.1 s before the task, FC section 1).
+**About seven seconds are left of the 60**: the next task that adds suites saves time by section 9.6 first.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -405,7 +420,7 @@ section 9.2, the pins of the race in section 9.3, the suite of the course in sec
 |---|---|---|---|
 | `tests/core` | 8, 67 | The types of `scripts/core`: seconds to ticks, the bits of `InputFrame`, canonical bytes and their reader, the project hash against published vectors, the seeds of the random streams and the golden values of the engine's generator, `RaceEvent`, `MatchRequest`, `SkillActionId` | `script_fields.gd`: lists the variables that a script declares, so that a field added later fails the suite that does not know it yet |
 | `tests/movement` | 18, 163 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes. Collision and recovery on a course (TD-031, TD-032), in eight suites: proxy and schedule data (`test_collision_proxy.gd`), the queries of `HazardField` (`test_hazard_field.gd`), the hand-computed cases of the sweep (`test_sweep_cases.gd`), hits during a lane change (`test_lane_change_hits.gd`), 10,000 seeded cases per tick rate against an independent reference (`test_no_tunnelling.gd`), the sliding volume (`test_slide_volume.gd`), the three recoveries, the protection, falls and anchors (`test_recovery.gd`), and a scripted run on a course with pinned hashes (`test_hazard_run.gd`) | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; after `set_proxies` it steps on a course and `report` holds what the last step reported; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks; `hazard_kit.gd`: builds proxies, loads the shapes of `resources/obstacles/`, and holds the geometry that the collision suites compute on their own (the box of a proxy at a tick, the overlap of resting boxes, and `reference_entry`, which decides by another method than the code under test whether two moving boxes meet) |
-| `tests/data` | 4, 31 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names); the values of the greybox course `resources/maps/greybox_course.tres` against the pack and the table of TD-033 (`test_course_data.gd`, section 9.4) | `default_table.gd`: the checks on such a table |
+| `tests/data` | 5, 38 (4, 31 before task `01-follow-camera`) | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names); the values of the greybox course `resources/maps/greybox_course.tres` against the pack and the table of TD-033 (`test_course_data.gd`, section 9.4); since task `01-follow-camera` the 14 starting values of `FollowCameraConfig`, in the script and in `resources/camera/follow_camera_config.tres`, against the ranges of MASTER 6 and the table of TD-038 (`test_camera_defaults.gd`, 7 tests; the camera belongs to the presentation layer, its values are data like the others) | `default_table.gd`: the checks on such a table |
 | `tests/race` | 8, 70 | The race (TD-033, TD-034); every test that steps a race does so at 60 and at 120 ticks per second: the greybox course as data, the ids of its proxies, its world mapping through the one centreline function and what `RaceCourse.problems()` refuses (`test_race_course.gd`); a safe option at every hazard at 12 and at 18 m/s (`test_course_safe_options.gd`); checkpoints in order, the finish with its hand-computed fraction, the ranking after every tick and its tie rule, the finish order (`test_race_progress.gd`); set-up, countdown, the copy of the state, inputs, the hard limit, racers that do not block each other, the snapshot and what `restore` refuses (`test_race_simulation.gd`); two runs with equal and pinned hashes and the replay of 30 ticks from a snapshot restored into a new race (`test_race_determinism.gd`); the seven event types with their ticks, ids and order (`test_race_events.gd`); `RaceEventBus` (`test_race_event_bus.gd`); the 14 recorded scripts, the ten clean finishes, the script at 18 m/s, the three recovery scenarios and what `CleanFinishChecker` refuses (`test_recorded_scripts.gd`) | `race_kit.gd`: loads the course, the tunables and the recorded scripts (the course as a copy that a test may change), builds a set-up and a race, reads the state and writes a changed one back through `restore` (`read_state`, `write_state`), steps without input (`step_idle`), plays a recorded script under a `CleanFinishChecker` (`play`), and computes the ranking that a state must have from positions and gates alone (`expected_ranking`); `recording_pilot.gd`: the pilot that pressed the recorded scripts and that drives a racer past every hazard in the safe-option suite. Three tools that are not suites: `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd` (section 9.6) |
 | `tests/architecture` | 3, 27 (23 before task `01-playable-race-loop`) | The layer rules R1, R2 and R5 on the project and, since task `01-playable-race-loop`, R9 (nothing outside `scripts/debug` names a debug class; the one path by which the shell loads the debug module), R10 (no autoload) and no scene change through the scene tree (section 9.5); the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
@@ -665,7 +680,14 @@ Rules for the run:
    nodes at the start and the end of every race, 10431 to 10438 frames per race, at most 2 ticks in one
    frame (in the first race only; the first such frame ended at tick 2 of its countdown) and no dropped
    tick (PR sections 8.2 and 9.4). The log keeps the first frame with the largest count of a race, not how
-   many such frames there were.
+   many such frames there were. The run of task `01-follow-camera` on the same day, with the follow camera
+   in the screen: ten clean races with the same `finish_tick`, `finish_fraction` and hashes, line for line
+   equal to the headless log and to the rendered log before it in every key that describes the race; 124
+   nodes at the start and the end of every race (13 more: the colliders of the gates), 10427 to 10436
+   frames per race, at most 3 ticks in one frame (in the first race only; that frame ended at tick 9 of its
+   countdown; KI-043) and no dropped tick (FC sections 13.2 and 13.3). That run was started as a background
+   command, so its `RACE_RUNS_SUMMARY` line went to a file that the worker could not read: the exit code,
+   the ten lines of the log and the comparison were read instead.
 5. **The log is no frame-time measurement** and no latency measurement: those are the benchmark
    (`docs/BENCHMARKING.md`) and task `01-input-latency-tick-rate`.
 6. After a change of the course, of a tunable, of a rule or of a recorded script the headless command of
@@ -709,13 +731,13 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
-| `tests/app` | 5, 45 | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text; a restart from the button without a new node (`test_race_screen.gd`). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
+| `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text; a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
 | `tests/input` | 2, 20 | `RaceInputSampler` with injected events (L1): a press shorter than one tick reaches exactly one `InputFrame`; two presses of one action inside one frame reach two consecutive ticks; a held key and a key echo double nothing; axis noise inside the dead zone presses nothing, and noise around it never repeats a lane press; dead zone and repeat are settings; every default binding of TD-035 sets the bit of its action and no other; standings and options leave as signals (`test_race_input_sampler.gd`). The two input contexts: in the menu Space presses the focused control and starts no jump, in the race it is a jump and presses no control (`test_input_contexts.gd`) | `input_kit.gd`: builds key, button and axis events, injects them, taps a key, and releases every binding of a list of actions |
-| `tests/camera` | 1, 4 | The temporary chase camera: its four values start inside the ranges of MASTER 6; it stands behind and above the drawn racer through the centreline function; racer and track ahead lie inside the vertical field of view; the view depends on the drawn position alone. The view measurements V1 to V7 of the plan belong to task `01-follow-camera` | none |
+| `tests/camera` | 3, 26 since task `01-follow-camera` (before it 1, 4: the suite of the temporary chase camera, which that task handed to the supervisor for deletion with the camera; while the file exists the folder has 4 suites and 30 tests) | The follow camera of MASTER 6 and the stable-view criteria V1 to V7 of `docs/plans/PHASE_01.md` section 4.3: section 11.2 | `camera_kit.gd`; the tool `stable_view_report.gd` (section 11.2) |
 | `tests/racers` | 1, 5 | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place | none |
-| `tests/environment` | 1, 7 | **Proxy against mesh**: for each of the 70 proxies of the greybox course, at 60 and at 120 ticks per second, the bounds of the visual mesh equal the box of the proxy within `TOLERANCE_M` (0.002 m; the meshes hold 32-bit numbers), the blocker on a schedule at several ticks of its schedule and between two ticks; each kind of hazard has its own shape and colour; the ground, lane lines, edges, checkpoint gates and finish gate are built from the course data and lie where the course has them; a second build replaces the first | none |
+| `tests/environment` | 1, 8 (7 before task `01-follow-camera`) | **Proxy against mesh**: for each of the 70 proxies of the greybox course, at 60 and at 120 ticks per second, the bounds of the visual mesh equal the box of the proxy within `TOLERANCE_M` (0.002 m; the meshes hold 32-bit numbers), the blocker on a schedule at several ticks of its schedule and between two ticks; each kind of hazard has its own shape and colour; the ground, lane lines, edges, checkpoint gates and finish gate are built from the course data and lie where the course has them; a second build replaces the first. Since task `01-follow-camera`: the posts and beams of the gates have colliders for the camera on physics layer 2 (one static body, a box per post and beam, each equal to its mesh) and the hazards have none | none |
 | `tests/debug` | 1, 5 | The debug module, loaded by the real shell with the check injected: a hidden collision display for the course of the context; every line box is the box of its proxy; the moving box and the racer volume follow the race; F3 shows and hides it; **the race has the same state hashes with the display and without it** | none; the suite names no class of `scripts/debug` (rule R9) |
-| `tests/capture` | 1, 2 | The capture fixture, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 | none |
+| `tests/capture` | 2, 4 (1, 2 before task `01-follow-camera`) | The capture fixture of the greybox race, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 (`test_race_capture.gd`). The capture fixture of the follow camera in the same way (`test_camera_capture.gd`, section 11.3) | none |
 | `tests/boot` | 2, 16 | Section 7. `test_boot_scene.gd` has 15 tests; `test_user_args.gd` is the stub of the old path with one test, handed to the supervisor for deletion (1 suite and 15 tests after it) | none |
 
 ### 10.5 Rules for a presentation suite
@@ -771,3 +793,120 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 - The delay from a device event to the drawn frame (L3 of the plan) and how the response feels to a person.
 - A race that a person plays: no worker has pressed a key in a window.
 - The warning count of `EngineErrorLog` has no test; its error collection has one.
+
+## 11. The follow camera: stable-view suites, report tool and captures (from task `01-follow-camera`)
+
+_Added by task `01-follow-camera` on 2026-12-24. Decision: `docs/TECHNICAL_PLAN.md` TD-038. The criteria V1
+to V7 are those of `docs/plans/PHASE_01.md` section 4.3; a builder may not change them. The counts are those
+of the runs of that day (FC sections 8, 10 and 13). Everything here was run on the editor binary; nothing of
+it is verified in an exported build._
+
+### 11.1 Commands
+
+| Purpose | Command | Result |
+|---|---|---|
+| The suites of the camera | `tools/dev/run_tests -- --filter=tests/camera` | 3 suites, 26 tests, about four seconds of which 2.7 s are the fixed cost of a filtered run (FC sections 6.4 and 8.4) |
+| Every measured value behind V2 to V5, V7 and reduced motion, as a file | `tools/dev/godot --headless -s res://tests/camera/stable_view_report.gd -- --out=res://development/autonomy/evidence/<task-id>/stable_view_report.txt` | About one second. Prints four `STABLE_VIEW time ...` lines, `STABLE_VIEW lines=<n> file=<path>` and `STABLE_VIEW_REPORT_DONE`; the file holds one line per speed, frame sequence and window (170 lines on 2026-12-24; FC section 6.5). It is evidence, not a suite: the suites assert the same values against the limits |
+| Captures of the follow camera (section 11.3) | `tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution <1920x1080\|1280x720> -- --out-dir=res://development/autonomy/evidence/<task-id>/captures --cmp-dir=res://development/autonomy/evidence/<task-id>/comparisons --commit=<text> --log=res://development/autonomy/evidence/<task-id>/camera_capture_<width>x<height>.log` | A few seconds. Two `CAMERA_CAPTURE_SHEET` lines, one `CAMERA_CAPTURE_COMPARISON` line and `CAMERA_CAPTURE_RESULT shots=10 sheets=2 comparisons=1 frames=34 saved=13 of=13 failed_checks=0 size=<w>x<h> ...`; exit code 0 only if every check held and every file was saved (FC section 10.7) |
+| The ten rendered finishes after a change of the camera or of the race screen | The command of section 10.1, then a copy of the comparison tool in the evidence folder of the task | Section 10.2. The camera writes no state, so finish tick, fraction and hashes must be the ones of the headless log (FC section 13) |
+
+### 11.2 The suites of `tests/camera`, and where each criterion is asserted
+
+| Suite, tests | What it proves |
+|---|---|
+| `test_follow_camera_model.gd`, 11 | **V1**: distance, height, field of view and pitch lie inside the ranges of MASTER 6, in the data file and in the script defaults. The rest pose behind a racer through the centreline function (position, pitch, no roll); the cut rules of `advance` and `follow_states`; a frame that crosses a tick boundary equals two frames; a frame without time; reduced motion. **V7 from every pose**: all 70 proxies of the greybox course and the surface from 10 m to 80 m ahead lie inside the picture from the corner poses that the two springs can reach (camera at either outer lane share, lift at the jump maximum and at the slide drop), with the hazard 2 m and 27 m ahead. `DampedSpring` against its closed form; two half frames equal one frame. `ViewProjection` against `Camera3D.unproject_position` of a real `FollowCamera` in a `SubViewport` of 1920x1080 |
+| `test_stable_view.gd`, 9 | **V2 to V5, V7 and reduced motion** on recorded state sequences of the greybox course, at 12 and at 18 m/s, each replayed through the model with the frame intervals 1/60, 1/120 and 1/165 s and one seeded irregular sequence. V2: the band of the racer on the ground and the margin in the air. V3: camera rise in a jump, overshoot and rest after landing, the slide, overshoot and rest after a lane change and after the sweep across all five lanes. V4: the path of each sequence against the path at 1/120 s at equal times. V5: no cut and no step at a minor hit and at the major hit of the greybox course, one cut at a fall and at a safe placement, the racer inside the picture in every frame of every recovery. V7: surface and hazards inside the picture in every frame. The limits are constants at the head of the suite, and the comment above them says how the suite reads each term that the plan leaves open ("projected position", "settles", "no discontinuity") |
+| `test_camera_avoidance.gd`, 6 | **V6**: a real `FollowCamera` in the tree with three static boxes on physics layer 2 (a wall flush with the track edge, a wall in the lane beside the racer, an overhead structure with its underside at 3.4 m). The racer runs from 0 to 150 m at 12 and at 18 m/s with the four frame sequences; in every frame the camera keeps at least 0.2 m from every box and a Jolt `intersect_shape` with a sphere of 0.2 m at the camera finds nothing. A control run with `avoidance_enabled = false` is inside the boxes, so the fixture can fail. `FollowCameraAvoidance.resolve` directly; the near plane inside the free sphere; a camera outside the tree; on the real race screen the gate beam has a collider and the camera share stays 1 under the first gate |
+
+The helper `tests/camera/camera_kit.gd` (not a suite) records the state sequences and measures them:
+
+- `recording(speed)` plays a fixed plan on the greybox course (a sweep across all five lanes, a jump, a lane
+  change, a slide, a minor hit) and then lets the recording pilot of `tests/race` run into the gap (a fall)
+  and into the blocker on a schedule (a major hit). `states[i]` is the motion after `i` steps; `marks` and
+  `windows` name the events.
+- `placement_recording(speed)` is a second course with one standing major blocker: the major hit of the
+  greybox course never moves the racer sideways (KI-050), so the cut at a safe placement is measured there.
+- `replay(speed, window, sequence, reduced_motion)` steps a `FollowCameraModel` through a window with one
+  frame sequence, as the driver would draw it (one tick late, with the fraction), and keeps every frame.
+- `view_facts`, `motion_facts`, `path_facts` and `step_facts` compute the values of V2 and V7, V3, V4 and V5
+  from a replay. Each is cached, and a test makes **one check per replay** with the worst value in its text:
+  a check per frame costs seconds in message formatting.
+
+Rules for a suite of the camera, beyond section 10.5:
+
+1. **The model is stepped directly.** No test waits for a rendered frame or reads a clock; a frame interval
+   is a number that the test chooses. The node is used only where the criterion needs the scene (V6, and
+   the comparison of `ViewProjection` with the engine).
+2. **Jolt sees a new static body only after physics frames have passed.** A suite that builds colliders
+   awaits `scene_tree().physics_frame` twice before its first query (`PHYSICS_FRAMES` of
+   `test_camera_avoidance.gd`; with that wait the suite passed in its first run).
+3. **A value of the camera has four places**: the script default, `resources/camera/follow_camera_config.tres`,
+   the table of `tests/data/test_camera_defaults.gd` and the table of TD-038 item 8. A change of one of the
+   four pack values that leaves a range of MASTER 6 needs a new entry in the technical plan with captures
+   (`docs/plans/PHASE_01.md` section 4.3).
+4. **The aspect ratio of the measurements is 16:9** (`Kit.ASPECT`). The field of view is the vertical one, so
+   a narrower window shows less to the sides (KI-047).
+
+### 11.3 Captures of the follow camera
+
+The capture fixture `scenes/capture/camera_capture.tscn` (`scripts/capture/camera_capture.gd`; TD-014,
+TD-038) builds the real shell with the real race screen and plays four recorded scripts in it (`clean_01`,
+`recovery_minor`, `recovery_major`, `recovery_fall`, and `clean_01` once more with the reduced-motion flag of
+the context). It works as the fixture of section 10.3 does: a first pass finds the tick of every shot by a
+fixed rule, then the fixture advances the driver of the screen one tick per call, hands the tick interval to
+`RaceScreen.refresh_view`, so that the camera lives through the same time as the race, checks the state that
+is drawn, measures where the racer and the horizon lie in the picture (`ViewProjection` on the real camera
+node), waits two frames and saves the image.
+
+| Argument | Effect |
+|---|---|
+| `--out-dir=res://<folder>` | Required. Folder of the single captures and the contact sheets, inside the project, without `..`; created if missing |
+| `--cmp-dir=res://<folder>` | Required. Folder of the comparison, by the same rules |
+| `--commit=<text>` | The commit that the label of the comparison names (`docs/VISUAL_REFERENCE_MAP.md` section 4.5); default `unknown`. A worker passes the HEAD of its session, with `+uncommitted` while its files are not committed |
+| `--log=res://<file>` | A text file that receives every line of the run. The 34 `CAMERA_CAPTURE_SHOT` lines then go to the file only. A path outside the project or with `..` is refused and never opened |
+
+- **What it saves, per size:** ten single captures (`k01` running, `k02` jump apex, `k03` slide, `k04`
+  middle of a lane change, `k05` minor recovery, `k12` the first tick of the major hit, `k06` the middle of
+  the major recovery, `k07` the last frame before a fall puts the racer back, `k08` the respawn, `k09` the
+  jump apex with reduced motion), two contact sheets of twelve frames (`k10` a jump, every 6 ticks; `k11` a
+  lane change, every 4 ticks) and one comparison. Files: `<id>_follow-camera_<state>_<width>x<height>.png`,
+  the sheets with `_sheet`, the comparison `cmp_k01_17-live-race_<width>x<height>.png`. A second run into
+  the same folders overwrites them.
+- **The comparison** puts `k01` beside `Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png`
+  with the labels of `docs/VISUAL_REFERENCE_MAP.md` section 4.5, and below them the same two pictures with
+  the horizon line and a box around the athlete. It compares **framing only** (where the racer stands, where
+  the horizon lies, how much of the way ahead is seen) and says so in its header; the in-engine content is
+  greybox. The marks of the reference are read by eye (constants `REFERENCE_ATHLETE` and
+  `REFERENCE_HORIZON_Y`); the marks of the capture are computed. The fixture only reads the reference file.
+- **Lines:** `CAMERA_CAPTURE_SHOT id=... state=... frame=... script=... tick=... cut=... camera_lateral=...
+  lift=... share=... racer_x=... racer_y=... feet_y=... horizon_y=... check=<ok|failed> file=...` per frame,
+  `CAMERA_CAPTURE_SHEET` per contact sheet, `CAMERA_CAPTURE_COMPARISON`, and `CAMERA_CAPTURE_RESULT ...` as
+  the last line. Wrong arguments: `CAMERA_CAPTURE_FAILED <reasons>`, exit code 1. A shot whose state the
+  race never shows, a state check that fails, a wrong number of cut frames on the way to a shot (one before
+  `k08`, none before any other) and a file that is not saved each make the exit code 1.
+- **Every image carries a label** that says that it shows temporary greybox stand-ins (`TEMPORARY GREYBOX:
+  stand-in racer and course blocks | not production art | ...`). Such captures are valid for mechanics gates
+  only (13 section 3; `docs/VISUAL_REFERENCE_MAP.md` section 4.7). Nothing of them is final art.
+- A headless run checks the states and saves no image (`file=skipped-headless`); its window is 64x64, so its
+  x shares are those of a square picture. The suite `tests/capture/test_camera_capture.gd` uses that: the
+  plan holds the states that the task asks for at the ticks that `CAPTURES.md` names, every state check
+  holds, and wrong arguments end the fixture with exit code 1. It is never a capture.
+- Run the command once per size, then **open every file and describe what it shows** in `CAPTURES.md` of
+  the evidence folder, by `docs/VISUAL_REFERENCE_MAP.md` section 4.6 with the camera values. The pattern is
+  `development/autonomy/evidence/01-follow-camera/CAPTURES.md`. Opening the files of that task found two
+  things that no test shows (KI-051, KI-052), two layout defects of the comparison and one label that was
+  cut off at the right edge.
+- The rendered command needs an unlocked desktop (section 10.2 rule 3).
+
+### 11.4 What these suites and commands do not show
+
+- How the camera feels to a person, at any frame rate: no worker has watched it move.
+- The camera on a curve or a branch (Phase 03), with a boost field of view or shake (Phase 02), and as a
+  presentation camera (Phase 09).
+- V2 and V7 at another aspect ratio than 16:9 (KI-047).
+- The avoidance on scenery of the real map: on the greybox course no collider ever reaches the line between
+  racer and camera, so the avoidance acts in the fixtures of its suite only. Its pull-in is a step (KI-048).
+- A safe placement after a major hit on the greybox course itself (KI-050), and whether something stands
+  between the camera and the racer: V5 asks that the racer is inside the viewport, not that it is visible
+  (KI-051, KI-052).
+- The camera in an exported build.

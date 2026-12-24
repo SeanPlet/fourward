@@ -4,8 +4,108 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
-## Session 6 (2026-12-24): running notes, newest state first
-**Read this block first; where it speaks it overrides the session 5 block below.**
+## Session 7 END STATE (2026-12-24): status `complete` returned
+**Read this block first; it overrides every block below.**
+- Every acceptance criterion is met as far as the worker's tools allow; nothing is left to do or to run.
+- Final checks (COMMANDS.md section 13): `tools/dev/import` exit 0 without an error line;
+  `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=71 tests=621 failed=0`, `run_msec=52622`; the ten
+  rendered finishes exit 0 and `compare_finish_logs.gd` exit 0 with `COMPARE_RESULT lines=10
+  equal_lines=10 problems=0` (tick, fraction, hashes equal to the headless log and to the rendered log
+  of task 01-playable-race-loop).
+- Documents written after that test run (no test reads them): TESTING_GUIDE (note under the table of
+  section 1, row `tests/app` 5/46, rule 4 of 10.2), KNOWN_ISSUES (one sentence in KI-043 + header note),
+  DEVELOPMENT_STATUS (paragraph + row `01-follow-camera`). All three items of "EXACT NEXT ACTION" below
+  are done.
+- Handed to the supervisor in `delete_files`: `scripts/camera/chase_camera.gd`,
+  `scripts/camera/chase_camera.gd.uid`, `tests/camera/test_chase_camera.gd`,
+  `tests/camera/test_chase_camera.gd.uid` (nothing uses `ChaseCamera`; after the deletion the run has
+  70 suites and 617 tests, and `tools/dev/import` must run before the tests).
+- Reported as not seen / not verified: the `RACE_RUNS_SUMMARY` line of the background run; how the
+  camera feels to a person; an exported build; whether the refused path `C:/run.log` (session 5) left a
+  file (listing `C:/` was denied; the engine said "Can't open file").
+- If the supervisor's checks fail and a session 8 starts: read COMMANDS.md sections 13 and 14 first.
+
+## Session 7 (2026-12-24): running notes (older than the block above)
+- Found at the start of session 7 (session 6 ended without an end state, probably the usage limit):
+  - CAPTURES.md is **complete** (all 26 files opened; findings entered). Do not open captures again.
+  - `docs/KNOWN_ISSUES.md` has KI-047 to KI-052 (header note line 48, rows in section C). Done.
+  - `rendered_finish_runs.jsonl` held 3 of 10 lines: the session 6 run was cut off again. **No evidence.**
+  - NOT done: COMMANDS.md sections 12+ (session 6 and 7), `docs/ARCHITECTURE.md`,
+    `docs/TESTING_GUIDE.md`, `docs/DEVELOPMENT_STATUS.md`, final import + whole run_tests, comparison of
+    the finish logs.
+- Order of work in session 7: (1) `tools/dev/import`; (2) start the ten-finish run in the background
+  (about 11 minutes: ten races of 63.25 s do not fit the 10 minute limit of a foreground command) and
+  run NO engine command beside it; (3) documents while it runs; (4) compare the finish logs
+  (`development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd`, read its head);
+  (5) import + whole run_tests into COMMANDS.md; (6) final output with `delete_files`.
+- Session 7 progress: `tools/dev/import` exit 0, no error line (first command). Then the ten-finish run
+  was **started in the background** (same command as in the session 6 block; the file is rewritten from
+  line 1). Until "FINISH RUN DONE" stands in this block with its exit code, the file is no evidence
+  and the run must be started again, alone. No engine command while it runs.
+- **FINISH RUN DONE (session 7): the background command completed with exit code 0** (completion notice
+  of the harness; its console output lies in a file outside the repository and was NOT read: the ten
+  `RACE_RUN` lines are the ten lines of the file, the `RACE_RUNS_SUMMARY` line was not seen).
+  `rendered_finish_runs.jsonl` holds ten lines and IS evidence now. Then
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd`
+  exit 0: `COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[124] earlier_node_counts=[111]
+  most_ticks_in_one_frame=3 earlier_most_ticks_in_one_frame=2`; every line `headless_keys=22
+  unequal_keys=0 text_prefix_equal=true earlier_keys_compared=29 unequal_to_earlier=0 finish_tick=3794
+  clean=true dropped_ticks=0 nodes=124/124`; frames per race 10427 to 10436; race 1 had one frame of 3
+  ticks (first such frame ended at tick 9 of the countdown: KI-043), races 2 to 10 at most 1.
+  **Do not run the ten-finish command again.**
+- **FINAL CHECKS DONE (session 7), after the last edit that a test reads:** `tools/dev/import` exit 0,
+  no error line; `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=71 tests=621 failed=0`,
+  `run_msec=52622` (alone; limit 60 s), only the two deliberate "probe error" `ERROR:` blocks. Per
+  folder: app 5 suites 46 tests, camera 4/30 (3/26 without the chase camera suite), capture 2/4, data
+  5/38, environment 1/8. COMMANDS.md sections 12, 13.1 to 13.5 and 14 are WRITTEN (complete).
+- **EXACT STATE at the supervisor's checkpoint (context 66 %, session 7):** every engine command of the
+  task is run and recorded; nothing is left to run. All code, tests, captures, CAPTURES.md, COMMANDS.md
+  (sections 1 to 14), TD-038, KNOWN_ISSUES (KI-047 to KI-052), ARCHITECTURE and TESTING_GUIDE section 11
+  + its header note + rows of 9.1/10.4 + the note under the table of section 1 (71 suites, 621 tests,
+  52.6 s) are DONE.
+- **EXACT NEXT ACTION (only documents that no test reads; do them in this order, then finish):**
+  1. `docs/TESTING_GUIDE.md` section 10.4: row `tests/app` "5, 45" -> "5, 46" (this task added
+     `test_the_camera_runs_on_the_interval_that_the_owner_of_the_driver_hands_over` to
+     `test_race_screen.gd`). Section 10.2 rule 4: append one sentence on the run of this task (ten clean
+     races, same tick/fraction/hashes, 124 nodes, 10427 to 10436 frames, at most 3 ticks in one frame in
+     race 1 ending at tick 9, no dropped tick; FC sections 13.2 and 13.3).
+  2. `docs/KNOWN_ISSUES.md`: KI-043 (line 121) gains one sentence with those numbers; the header note of
+     this task (line 48 to 53) says "No other entry was changed": change it to name KI-043.
+  3. `docs/DEVELOPMENT_STATUS.md`: a paragraph after the one that ends "takes about 51 s of its 60 s."
+     and one row after the row `01-playable-race-loop` (its last cell ends "The task has not been
+     reviewed independently yet |", then an empty line and "## Where to look"). Never Read those rows.
+  4. Final structured output: status complete, `delete_files` = `scripts/camera/chase_camera.gd`,
+     `scripts/camera/chase_camera.gd.uid`, `tests/camera/test_chase_camera.gd`,
+     `tests/camera/test_chase_camera.gd.uid`; report that the `RACE_RUNS_SUMMARY` line was not seen and
+     the `C:/run.log` note of session 5.
+  If a session ends before item 4: the task is complete except for the items above that are not ticked
+  here; no command has to be repeated.
+- `docs/ARCHITECTURE.md` is **DONE** (header note, 1.1, 1.3 rows `resources/camera` and capture scenes,
+  2.3 note + row, 2.4 paragraph, 4.18 rows `RaceScreen`/`ChaseCamera`, new 4.19 as tables, section 5
+  intro + rows Camera, Environment, Capture fixtures, Application shell). It says that the ten rendered
+  finishes keep tick, fraction and hashes (rows Camera of section 5, end of 4.19) and cites
+  `docs/TESTING_GUIDE.md` section 11.3: **correct both if the run or the guide turns out otherwise.**
+- `docs/TESTING_GUIDE.md`: DONE are the header note, 9.1 row `tests/data`, 10.4 rows `tests/camera`,
+  `tests/environment`, `tests/capture`, and the new section 11 (11.1 commands, 11.2 suites, 11.3
+  "Captures of the follow camera", 11.4 limits). It cites **FC section 13** = COMMANDS.md section 13
+  (session 7: ten finishes, comparison, final import and tests): keep that number. STILL OPEN in the
+  guide: the note under the table of section 1 (final count and time of the default run) and the last
+  sentence of rule 4 in section 10.2 (the ten-finish run of this task) - both need the final runs.
+- Written in session 7 while the run went on: `development/autonomy/evidence/01-follow-camera/
+  compare_finish_logs.gd` (compares the new log with the headless log of 01-race-simulation AND with the
+  rendered log of 01-playable-race-loop; run it with `tools/dev/godot --headless -s res://development/
+  autonomy/evidence/01-follow-camera/compare_finish_logs.gd`; **not run yet**); COMMANDS.md section 12
+  (session 6) and 13.1 (first import of session 7); TD-038 gained one sentence on KI-051/KI-052 and the
+  link "KI-047 to KI-052". Still to write in COMMANDS.md: 13.2 (the run), 13.3 (comparison), 13.4
+  (final import), 13.5 (whole run_tests), section 14 (what was not run), and its head line (line 3 says
+  "sessions 1 to 4 ... task not finished").
+- Then `docs/DEVELOPMENT_STATUS.md` (a paragraph before the Phase 01 table and one row appended after
+  the row `01-playable-race-loop`, whose last cell ends "The task has not been reviewed independently
+  yet |"; the rows are huge: never Read them, use Grep -o), then COMMANDS.md sections 12 (session 6)
+  and 13 (session 7).
+
+## Session 6 (2026-12-24): running notes (older than the block above)
+**Where it speaks it overrides the session 5 block below.**
 - Start of session 6: the old `rendered_finish_runs.jsonl` held 7 lines and did not grow (the old
   process is gone). The ten-finish run was started again in the background, alone
   (`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10

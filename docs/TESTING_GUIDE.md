@@ -16,6 +16,14 @@ list of areas in section 3, and in section 9 the area `tests/race`, the pinned h
 suite of the course and the new section 9.6 on the race tools (decisions TD-033 and TD-034). The outputs of
 that task are in `development/autonomy/evidence/01-race-simulation/COMMANDS.md`, called **RS** in section 9._
 
+_Updated by task `01-playable-race-loop` on 2026-12-24 (Phase 01): the notes under the table of section 1
+(the place of `UserArgs`, the count and the time of the default run), the list of areas in section 3, the
+two sentences on `UserArgs` in section 6, section 7 (the boot scene now hands over; `--run=<target>`), the
+row `tests/architecture` of section 9.1 and the scans of R9 and R10 in section 9.5, and the new section 10 on
+the playable race, its rendered commands and the suites of the presentation layer (decisions TD-035 to
+TD-037). The outputs of that task are in `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md`,
+called **PR** in sections 7 and 10. Sections 2, 4, 5 and 8 keep their earlier record._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -50,11 +58,26 @@ must stay under 60 seconds** (TD-022; `docs/plans/PHASE_01.md` section 3 item 6)
 has about 12 seconds left; section 9.6 says where time can be saved first, and a longer run goes behind an
 argument with its output stored as evidence.
 
+Later on 2026-12-24, after task `01-playable-race-loop`, the default run prints `TESTS_SUMMARY suites=67
+tests=585 failed=0` and takes about 51 seconds (`TESTS_DURATION run_msec=51446`; PR section 9.2). One of the
+67 suites is the stub `tests/boot/test_user_args.gd` with one test, which that task handed to the supervisor
+for deletion: without it the run has 66 suites and 584 tests. **About eight seconds are left of the 60.** The
+run is about three seconds longer than before that task (48.3 s then); how the three seconds divide between
+the new suites was not measured. A later task that adds suites saves time by section 9.6 first. Rows of the
+table whose result has changed since 2026-12-22:
+
+- `tools/dev/run_tests -- --filter=test_user_args` now selects `tests/app/test_user_args.gd` with 14 tests
+  (and the stub with one test while it exists): `TESTS_SUMMARY suites=2 tests=15 failed=0` (PR section 9.5).
+- The two boot smoke checks and the capture run still print `BOOT_OK`, and `-- --bogus` still prints
+  `BOOT_FAILED unknown argument: --bogus` with exit code 1 (PR section 9.5). What is new is the start
+  **without any user argument**: it no longer stays on the placeholder but starts the greybox race (section 7).
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`
-(`scripts/boot/user_args.gd`). An unknown, repeated or malformed argument fails the run at once, so a typing
-error cannot turn a filtered run into a full one or leave an unattended run waiting.
+(`scripts/app/user_args.gd` since task `01-playable-race-loop`; before it `scripts/boot/user_args.gd`, KI-040).
+An unknown, repeated or malformed argument fails the run at once, so a typing error cannot turn a filtered
+run into a full one or leave an unattended run waiting.
 
 **The supervisor's check** after every task session is `tools/dev/import`, then `tools/dev/run_tests` without
 arguments, with a limit of 30 minutes. It fails the task on a non-zero exit code and on any `SCRIPT ERROR:` or
@@ -111,12 +134,26 @@ fails the task on them) and `ERROR:` (the harness turns every logged engine erro
 A tool or scene added later follows the same pattern: one result line that starts with an upper-case marker, and
 a non-zero exit code on failure.
 
+**One deliberate exception since task `01-playable-race-loop`, and a follow-up it leaves.** The test
+`tests/app/test_scripted_race_runs.gd::test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal`
+provokes two real engine errors with `push_error` and takes them with `take_engine_errors()`, so the default
+run prints two `ERROR:` blocks whose text starts with "probe error" (PR section 9.2 shows them). It is the
+only way that shows, inside the default run, that the engine really hands an error to the registered
+`EngineErrorLog` and stops after its removal; "the engine logs no error" of a clean finish rests on that.
+The meaning of a failure is unchanged: every other `ERROR:` line still fails its test or the run. The cleaner
+form by the pattern of section 4 (a quiet test that calls the log directly, and the real engine path shown
+by a logged probe command) was not built by that task and is proposed as a follow-up in its result; until
+then, **an `ERROR:` block in the default run is expected only with the words "probe error" in its first
+line**.
+
 ## 3. How to add a suite
 
 1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: on 2026-12-24
    `architecture`, `benchmark`, `boot`, `core`, `data`, `harness`, `hygiene`, `movement`, `project` and
-   `race`; later one more folder per code folder under test (`docs/ARCHITECTURE.md` section 1.3). Section 9
-   describes the five areas of the simulation layer. Discovery finds exactly the files `test_*.gd` one
+   `race`, and since task `01-playable-race-loop` also `app`, `camera`, `capture`, `debug`, `environment`,
+   `input` and `racers`; later one more folder per code folder under test (`docs/ARCHITECTURE.md` section
+   1.3). Section 9 describes the five areas of the simulation layer, section 10 the seven areas of the
+   presentation and tools layers. Discovery finds exactly the files `test_*.gd` one
    folder level below `tests/`, in sorted order, and skips an area folder that holds a `.gdignore` file.
    Nothing has to be registered. Helper files and fixtures must not start with `test_`, or must lie deeper.
 2. The first line is `extends "res://tests/harness/suite.gd"`: the base class is bound by path, not by
@@ -285,8 +322,9 @@ What follows for everyday work:
   `.godot/` folder is not in the repository), run `tools/dev/import` first. If the cache is stale, the hygiene
   suite names the class: `class <Name> of <path> is not in the class cache: run tools/dev/import`.
 - The harness, `tests/run_all.gd` and every suite's `extends` line are bound **by path**, so the entry point
-  starts and reports even with a stale cache. `tests/run_all.gd` loads `UserArgs` by path for the same reason.
-- Suites use game classes by `class_name` (`UserArgs.new(...)` in `tests/boot/test_user_args.gd`).
+  starts and reports even with a stale cache. `tests/run_all.gd` loads `UserArgs` by path for the same reason
+  (`res://scripts/app/user_args.gd` since task `01-playable-race-loop`).
+- Suites use game classes by `class_name` (`UserArgs.new(...)` in `tests/app/test_user_args.gd`).
 - The project has no autoload (TD-008) and no test may refer to one. The entry script could not use one anyway.
 - A script that nothing loads is still compiled by the hygiene suite, so a parse error cannot stay hidden behind
   the import check.
@@ -302,12 +340,29 @@ coroutine never resumes and the engine logs nothing. Keep a reference to an obje
 project name, the words "ENGINEERING PLACEHOLDER", the engine version, the renderer and the display. It is not
 production UI, not the splash screen of the specification, and it contains no gameplay. `tests/boot/` pins that.
 
+**Since task `01-playable-race-loop` the boot scene is also the entry that hands over** (TD-036;
+`docs/plans/PHASE_01.md` section 4.4). `application/run/main_scene` is unchanged. A target is a scene that
+the boot node loads, names `Target` and adds as its own child; the placeholder hides its texts, and no scene
+is changed through the scene tree. The registered targets are the table `RUN_TARGETS` of `boot.gd`:
+`race` (the application shell `res://scenes/app/game_manager.tscn`, which shows the race screen; section 10)
+and `benchmark` (`res://scenes/benchmark/benchmark.tscn`; `docs/BENCHMARKING.md` sections 2 and 12).
+
 | Start | Behaviour |
 |---|---|
-| Without user arguments | The scene stays open: the project is launchable |
-| `-- --smoke-frames=<n>` (n at least 1) | Runs n process frames, prints one line that starts with `BOOT_OK`, quits with exit code 0 |
+| Without user arguments | **Hands over to the target `race`**: the application shell starts the playable greybox race (section 10.1). Before task `01-playable-race-loop` the scene stayed open as the placeholder |
+| `-- --run=<target>` and any further arguments | Hands over to the registered target. Every argument except `--run` goes to the target in the order and with the text in which it was given; **the target judges them** and reports with its own marker and exit code (`SHELL_FAILED`, `BENCH_ERROR`). The boot scene judges none of them |
+| `-- --run=<name>` with a name that is not registered, `--run` without a value, or `--run` given twice | One line that starts with `BOOT_FAILED`, exit code 1: `BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)`; `BOOT_FAILED argument given twice: --run`. Names are compared as written: `--run=Race` is unknown |
+| `-- --smoke-frames=<n>` (n at least 1) | Stays the placeholder: runs n process frames, prints one line that starts with `BOOT_OK`, quits with exit code 0 |
 | `-- --smoke-frames=<n> --capture=res://<path>.png` | Also saves the viewport to that file before quitting. Skipped in a headless run (`capture=skipped-headless`). If the window cannot draw or the file cannot be written: `BOOT_FAILED`, exit code 1 |
-| Any other, repeated or malformed argument | One line that starts with `BOOT_FAILED`, exit code 1 |
+| Any other, repeated or malformed argument without `--run` | Stays the placeholder and judges the arguments itself: one line that starts with `BOOT_FAILED`, exit code 1 |
+
+A smoke check therefore always passes `--smoke-frames`: a start without arguments has no end by itself.
+Logged runs of the hand-over on the editor binary: PR sections 6.1, 6.2 and 8.2 (`--run=race` with the
+scripted mode, headless and rendered), 6.5 and 9.5 (the smoke check, an unknown target, a wrong argument,
+`--run=benchmark` headless, an argument that the shell refuses) and 9.3 (`--run=benchmark` rendered).
+`tests/boot/test_boot_scene.gd` (15 tests) shows the hand-over without arguments reaching the race screen,
+both targets, the arguments passing through untouched and every refusal. **Not verified: the hand-over in an
+exported build** (task `01-input-latency-tick-rate`; KI-026).
 
 The result line of the rendered capture run of 2026-12-22:
 
@@ -352,7 +407,7 @@ section 9.2, the pins of the race in section 9.3, the suite of the course in sec
 | `tests/movement` | 18, 163 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes. Collision and recovery on a course (TD-031, TD-032), in eight suites: proxy and schedule data (`test_collision_proxy.gd`), the queries of `HazardField` (`test_hazard_field.gd`), the hand-computed cases of the sweep (`test_sweep_cases.gd`), hits during a lane change (`test_lane_change_hits.gd`), 10,000 seeded cases per tick rate against an independent reference (`test_no_tunnelling.gd`), the sliding volume (`test_slide_volume.gd`), the three recoveries, the protection, falls and anchors (`test_recovery.gd`), and a scripted run on a course with pinned hashes (`test_hazard_run.gd`) | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; after `set_proxies` it steps on a course and `report` holds what the last step reported; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks; `hazard_kit.gd`: builds proxies, loads the shapes of `resources/obstacles/`, and holds the geometry that the collision suites compute on their own (the box of a proxy at a tick, the overlap of resting boxes, and `reference_entry`, which decides by another method than the code under test whether two moving boxes meet) |
 | `tests/data` | 4, 31 | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names); the values of the greybox course `resources/maps/greybox_course.tres` against the pack and the table of TD-033 (`test_course_data.gd`, section 9.4) | `default_table.gd`: the checks on such a table |
 | `tests/race` | 8, 70 | The race (TD-033, TD-034); every test that steps a race does so at 60 and at 120 ticks per second: the greybox course as data, the ids of its proxies, its world mapping through the one centreline function and what `RaceCourse.problems()` refuses (`test_race_course.gd`); a safe option at every hazard at 12 and at 18 m/s (`test_course_safe_options.gd`); checkpoints in order, the finish with its hand-computed fraction, the ranking after every tick and its tie rule, the finish order (`test_race_progress.gd`); set-up, countdown, the copy of the state, inputs, the hard limit, racers that do not block each other, the snapshot and what `restore` refuses (`test_race_simulation.gd`); two runs with equal and pinned hashes and the replay of 30 ticks from a snapshot restored into a new race (`test_race_determinism.gd`); the seven event types with their ticks, ids and order (`test_race_events.gd`); `RaceEventBus` (`test_race_event_bus.gd`); the 14 recorded scripts, the ten clean finishes, the script at 18 m/s, the three recovery scenarios and what `CleanFinishChecker` refuses (`test_recorded_scripts.gd`) | `race_kit.gd`: loads the course, the tunables and the recorded scripts (the course as a copy that a test may change), builds a set-up and a race, reads the state and writes a changed one back through `restore` (`read_state`, `write_state`), steps without input (`step_idle`), plays a recorded script under a `CleanFinishChecker` (`play`), and computes the ranking that a state must have from positions and gates alone (`expected_ranking`); `recording_pilot.gd`: the pilot that pressed the recorded scripts and that drives a racer past every hazard in the safe-option suite. Three tools that are not suites: `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd` (section 9.6) |
-| `tests/architecture` | 3, 23 | The layer rules R1, R2 and R5 on the project, the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
+| `tests/architecture` | 3, 27 (23 before task `01-playable-race-loop`) | The layer rules R1, R2 and R5 on the project and, since task `01-playable-race-loop`, R9 (nothing outside `scripts/debug` names a debug class; the one path by which the shell loads the debug module), R10 (no autoload) and no scene change through the scene tree (section 9.5); the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
 ### 9.2 Rules for a simulation suite
 
@@ -480,6 +535,16 @@ but in `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options
   classes that simulation code may name are the allow-list `SIMULATION_ENGINE_CLASSES` in
   `tests/architecture/architecture_scan.gd`; a task that needs another one adds it there and records the reason
   in section 3.3 of the architecture.
+- **R9, R10 and the scene change** (added by task `01-playable-race-loop`; TD-036). A script of a simulation,
+  networking or presentation folder fails if it names a `class_name` of a tools folder or holds a path into
+  one (`res://scripts/<tools folder>`, `res://scenes/<tools folder>`, `res://tests`, `uid://`). The one
+  exception is the list `R9_ALLOWED_PATHS` of `test_layer_rules.gd`: the path of the debug module in
+  `scripts/app/game_manager.gd`. **No script outside `scripts/debug` and no suite under `tests/` may name a
+  class of `scripts/debug`**; a suite of the debug module therefore reaches it through `call` and
+  `has_method`, as `tests/debug/test_collision_display.gd` does (section 10.4). The suite also fails if
+  `project.godot` declares an autoload and if a script under `scripts/` uses a function whose name starts
+  with `change_scene_to_`. A task that adds a tools folder, or a second path into one, changes the tables of
+  `test_layer_rules.gd` and section 3.3 of the architecture in the same task.
 - **Fixtures.** Each check is tried on a small tree, `tests/architecture/fixtures/<case>/scripts/<folder>/`,
   and `test_architecture_scan.gd` lists the expected findings with file and line. One `.gdignore` file in
   `fixtures/` keeps the engine and the hygiene suite away from them: a fixture is read as text and never
@@ -523,3 +588,186 @@ of four that is compared with four solo runs; (3) the test
 `test_slow_racers_without_input_meet_the_limit_of_the_data_file`, which steps 110 s of race time and costs
 about 1.5 s (RS section 5.6), can move behind an argument once the limit is shown elsewhere. Never shorten a
 run by pinning fewer rates: both rates stay until the tick rate is decided (TD-002).
+
+## 10. The playable race and the suites of the presentation layer (from task `01-playable-race-loop`)
+
+_Added by task `01-playable-race-loop` on 2026-12-24. Decisions: `docs/TECHNICAL_PLAN.md` TD-035 (input
+map), TD-036 (boot hand-over, application shell, scripted mode, debug module) and TD-037 (sampler, input
+contexts, driver). The counts are those of the run of that day (PR section 9.2). Everything here was run on
+the editor binary; nothing of it is verified in an exported build._
+
+### 10.1 Commands
+
+| Purpose | Command | Result |
+|---|---|---|
+| The playable greybox race | `tools/dev/godot` (no user argument), or `tools/dev/godot -- --run=race` | A window with the race screen: a countdown of three seconds, one stand-in racer on the greybox course, "FINISH" with the race time and a RESTART button after the finish gate. Prints `SHELL_READY screen=race mode=local debug_tools=<loaded\|none> tick_rate=60 course=greybox_01`. **It has no end by itself**: a person closes the window. **A worker has not run it**, because a worker cannot end a process that does not end by itself; what is verified is the same screen in the scripted mode (next row) and with injected key events in `tests/app/test_race_screen.gd` (section 10.5) |
+| Ten rendered finishes, the rendered half of gate criterion G1 (section 10.2) | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/<task-id>/rendered_finish_runs.jsonl` | About eleven minutes. Ten `RACE_RUN <json>` lines, then `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 ... node_growth=0 ...`; exit code 0 only if every race was clean and the node count did not grow (PR section 8.2) |
+| One scripted race, as a quick check of the chain boot scene, shell, race screen | The same command with `--script-runs=1`, rendered, or `tools/dev/godot --headless -- --run=race --script-runs=1 --out=<file>.jsonl` | About 65 seconds, because a race lasts 63 seconds of real time in either case. A headless run draws nothing (`frames_drawn` 0, `viewport` 64x64): it shows the logic and is never rendered evidence (PR sections 6.1 and 6.2) |
+| Captures of the greybox race (section 10.3) | `tools/dev/capture res://scenes/capture/race_capture.tscn --resolution <1920x1080\|1280x720> -- --out-dir=res://development/autonomy/evidence/<task-id>/captures` | A few seconds. Twelve `RACE_CAPTURE_SHOT` lines, then `RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0 size=<w>x<h> ...`; exit code 0 only if every state check held and every image was saved (PR section 7.3) |
+| The rendered log against the headless log | An evidence tool of the pattern `development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd`, started with `tools/dev/godot --headless -s <script>` | One `COMPARE_LINE` per race and `COMPARE_RESULT lines=10 equal_lines=10 problems=0 ...`; exit code 0 only if every key of the headless line has the same value in the rendered line (PR section 9.4). The two paths are constants of the tool: a later task copies it into its own evidence folder |
+| The suites of this section | `tools/dev/run_tests -- --filter=tests/app` (and `tests/input`, `tests/camera`, `tests/racers`, `tests/environment`, `tests/debug`, `tests/capture`, `tests/boot`) | Section 10.4; each filter takes three to four seconds |
+
+The keys of the playable race are the defaults of 01 "Inputs" as TD-035 lists them: A and D or the left and
+right arrows change the lane, W or the up arrow jumps, Space is the contextual jump, S or the down arrow
+slides; the controller defaults are in the same table and are tested as injected events only (KI-007). In a
+debug build F3 shows and hides the collision display of the debug module. After the finish the screen is in
+the menu context and the RESTART button has the focus: Space or Enter starts the next race.
+
+Arguments of the application shell (`scripts/app/game_manager.gd`; they follow `--run=race`):
+
+| Argument | Effect |
+|---|---|
+| none | The playable race (`mode=local`) |
+| `--script-runs=<n>`, n from 1 to 10 | The scripted mode: the recorded clean scripts `clean_01` to `clean_<n>` of `resources/maps/greybox_scripts/`, one race after another in one process. Needs `--out` |
+| `--out=<path>.jsonl` | The log of the scripted mode, one JSON line per race. A path that ends with `.jsonl` and has no `..`; missing folders are created. Needs `--script-runs` |
+
+A wrong, unknown, repeated or stray argument, one of the two without the other, or data that does not load:
+`SHELL_FAILED <reasons>`, exit code 1, and no file is written.
+
+### 10.2 Ten rendered finishes
+
+`docs/plans/PHASE_01.md` section 4.1 defines a clean finish and asks for ten of them twice: headless, by
+task `01-race-simulation` (section 9.6), and in the race screen, by task `01-playable-race-loop`. The command
+of section 10.1 is the second half. What it does:
+
+- The boot scene hands over to the shell, the shell shows the real race screen, and `ScriptedRaceRuns`
+  (`scripts/app/scripted_race_runs.gd`) plays one recorded script per race **by tick**: the script gives the
+  `InputFrame` of every tick, and the `SimulationDriver` decides from the frame time of the engine how many
+  ticks a frame steps. Each race has the set-up of the headless tool (match 1, race 1, the seed, the slot
+  and the recorded base speed of the script), so its line can be compared with the headless line of the same
+  script.
+- Each race is judged by `CleanFinishChecker`, the class of the headless tool. The second run that the plan
+  asks for is a replay of the same set-up and inputs without the screen, stepped directly after the race;
+  `hashes_equal` compares the state hashes of the two.
+- A log line holds the 22 keys of the headless log (section 9.6) and fourteen more: `race_index`, `frames`
+  (frames in which the driver advanced the race), `ticks`, `max_ticks_in_frame`, `max_ticks_frame_end_tick`
+  (the ticks stepped when the first frame with that many ticks was over), `dropped_ticks` (whole ticks that
+  a long frame did not step, TD-037 item 9), `frames_drawn`, `nodes_at_start`, `nodes_at_end`, `viewport`,
+  `time_scale`, `display`, `driver` and `wall_seconds`.
+- A race is **not clean** if the checker has a problem, if the engine logged an error during the race (each
+  is printed as `RACE_RUNS_ENGINE_ERROR <script>: <text>`), if the time scale is not 1, if a rendered run
+  drew no frame (a locked desktop or a minimised window), or if its hashes equal those of an earlier race of
+  the run. A race that cannot be started ends the runs with `RACE_RUNS_FAILED <reason>` and exit code 1.
+
+Rules for the run:
+
+1. **Real time, never a changed time scale.** Ten races take about eleven minutes (ten times 63 seconds of
+   race and countdown, the replays and the start). Give the command 15 minutes or run it in the background.
+2. **Nothing beside it.** No other engine command runs while it runs: a second process can cause long
+   frames, and the log then shows more ticks in one frame or dropped ticks. Dropped ticks delay a race and do
+   not change its states, so the hashes would still be equal; the log is still not the one to keep.
+3. **An unlocked desktop.** The command opens a window. A rendered race in which no frame was drawn is not
+   clean ("no frame was drawn"); this path is written for a locked desktop and has not been seen on one.
+   Report a hardware blocker then, and never replace the run with a headless one (section 8).
+4. **Read the whole output**, all ten lines and the summary, and compare each line with the headless log of
+   the same tick rate (the tool of section 10.1). The run of 2026-12-24: ten clean races, `finish_tick` 3794
+   and `finish_fraction` 0.537312303970785 in every line, every hash pair equal to the headless one, 111
+   nodes at the start and the end of every race, 10431 to 10438 frames per race, at most 2 ticks in one
+   frame (in the first race only; the first such frame ended at tick 2 of its countdown) and no dropped
+   tick (PR sections 8.2 and 9.4). The log keeps the first frame with the largest count of a race, not how
+   many such frames there were.
+5. **The log is no frame-time measurement** and no latency measurement: those are the benchmark
+   (`docs/BENCHMARKING.md`) and task `01-input-latency-tick-rate`.
+6. After a change of the course, of a tunable, of a rule or of a recorded script the headless command of
+   section 9.6 and this command are both run again, and both logs are kept by the task that made the change.
+
+### 10.3 Captures of the greybox race
+
+The capture fixture `scenes/capture/race_capture.tscn` (`scripts/capture/race_capture.gd`; TD-014) builds the
+real shell with the real race screen, plays one recorded script in it and saves the viewport at **fixed
+ticks**. A first pass over a race of the same set-up and script finds, for each of twelve shots, the first
+tick whose state a fixed rule accepts (for example "airborne and no longer rising" for the jump, "a gap at
+most 12 m ahead" for the gap); the same script gives the same ticks in every run. The fixture then advances
+the driver of the screen itself, one tick per call and without a frame time of the engine, to each of those
+ticks, checks that the state it draws is the named one, waits two frames and saves the image.
+
+| Argument | Effect |
+|---|---|
+| `--out-dir=res://<folder>` | Required. Folder of the PNG files, inside the project, without `..`; it is created if it is missing |
+| `--script=<name>` | A recorded script of `resources/maps/greybox_scripts/`; default `clean_01` |
+
+- The twelve shots: `g01` countdown, `g02` running, `g03` jump, `g04` slide, `g05` lane change, `g06` to
+  `g10` the five kinds of hazard (low barricade, overhead sign, full blocker, gap, the blocker on a schedule),
+  `g11` finish, `g12` the jump again with the collision display of the debug module on. A file is named
+  `<id>_greybox-race_<state>_<width>x<height>.png`; a second run into the same folder overwrites it.
+- One `RACE_CAPTURE_SHOT id=... state=... tick=... check=<ok|failed> file=...` line per shot, then
+  `RACE_CAPTURE_RESULT shots=<n> saved=<n> failed_checks=<n> size=<w>x<h> ... camera=... out_dir=...`. Wrong
+  arguments: `RACE_CAPTURE_FAILED <reasons>`, exit code 1. A shot whose state the race of the script never
+  shows, a state check that fails and an image that is not saved each make the exit code 1.
+- **Every image carries a label** at its lower edge that says that it shows temporary greybox stand-ins
+  (`TEMPORARY GREYBOX: stand-in racer, course blocks and camera | not production art | <id> <state> tick <n>
+  | <script>`). Such captures are valid for mechanics gates only (13 section 3; `docs/VISUAL_REFERENCE_MAP.md`
+  section 4.7).
+- A headless run of the fixture checks the states and saves no image (`file=skipped-headless`); the suite
+  `tests/capture` uses that. It is never a capture.
+- Run the command once per size that the task asks for. Record every file by `docs/VISUAL_REFERENCE_MAP.md`
+  section 4.6 in `CAPTURES.md` of the evidence folder, and **open every file and describe what it shows**
+  (section 8). The pattern is `development/autonomy/evidence/01-playable-race-loop/CAPTURES.md`.
+- `g12` needs the debug module, which only a debug build loads: the editor binary is one.
+
+### 10.4 The areas
+
+| Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
+|---|---|---|---|
+| `tests/app` | 5, 45 | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text; a restart from the button without a new node (`test_race_screen.gd`). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
+| `tests/input` | 2, 20 | `RaceInputSampler` with injected events (L1): a press shorter than one tick reaches exactly one `InputFrame`; two presses of one action inside one frame reach two consecutive ticks; a held key and a key echo double nothing; axis noise inside the dead zone presses nothing, and noise around it never repeats a lane press; dead zone and repeat are settings; every default binding of TD-035 sets the bit of its action and no other; standings and options leave as signals (`test_race_input_sampler.gd`). The two input contexts: in the menu Space presses the focused control and starts no jump, in the race it is a jump and presses no control (`test_input_contexts.gd`) | `input_kit.gd`: builds key, button and axis events, injects them, taps a key, and releases every binding of a list of actions |
+| `tests/camera` | 1, 4 | The temporary chase camera: its four values start inside the ranges of MASTER 6; it stands behind and above the drawn racer through the centreline function; racer and track ahead lie inside the vertical field of view; the view depends on the drawn position alone. The view measurements V1 to V7 of the plan belong to task `01-follow-camera` | none |
+| `tests/racers` | 1, 5 | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place | none |
+| `tests/environment` | 1, 7 | **Proxy against mesh**: for each of the 70 proxies of the greybox course, at 60 and at 120 ticks per second, the bounds of the visual mesh equal the box of the proxy within `TOLERANCE_M` (0.002 m; the meshes hold 32-bit numbers), the blocker on a schedule at several ticks of its schedule and between two ticks; each kind of hazard has its own shape and colour; the ground, lane lines, edges, checkpoint gates and finish gate are built from the course data and lie where the course has them; a second build replaces the first | none |
+| `tests/debug` | 1, 5 | The debug module, loaded by the real shell with the check injected: a hidden collision display for the course of the context; every line box is the box of its proxy; the moving box and the racer volume follow the race; F3 shows and hides it; **the race has the same state hashes with the display and without it** | none; the suite names no class of `scripts/debug` (rule R9) |
+| `tests/capture` | 1, 2 | The capture fixture, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 | none |
+| `tests/boot` | 2, 16 | Section 7. `test_boot_scene.gd` has 15 tests; `test_user_args.gd` is the stub of the old path with one test, handed to the supervisor for deletion (1 suite and 15 tests after it) | none |
+
+### 10.5 Rules for a presentation suite
+
+1. **Real nodes, no waiting on frames.** A suite builds the real scene (`game_manager.tscn`, or a node of
+   the class under test), adds it to the tree and frees it in `tear_down()`. It switches
+   `SimulationDriver.auto_advance` off and calls `advance(seconds)` with frame times of its own, then
+   `RaceScreen.refresh_view()` and, for the scripted mode, `ScriptedRaceRuns.step_frame()`: the order of one
+   rendered frame. No test reads a clock, and no test changes `Engine.time_scale`.
+2. **A shell under test is embedded.** Set `user_args`, `embedded = true` and, where the debug module
+   matters, `debug_build_check` before the node enters the tree. An embedded shell prints nothing, never
+   quits the engine and reports through `run_finished`.
+3. **Input is injected the way a device sends it**, with the helper `tests/input/input_kit.gd`:
+   `Input.parse_input_event(event)`, then `Input.flush_buffered_events()`. A headless run hands no event to
+   the scene before the flush (PR section 2.1). Three facts that cost a session each:
+   - a key event that is to reach a focused control as `ui_accept` needs
+     `event.device = InputEvent.DEVICE_ID_KEYBOARD`; with device 0 it reaches the control and presses
+     nothing (PR section 7.1);
+   - **every injection needs an event object of its own**: the engine warns when one object is parsed twice
+     in a frame, and the harness counts the warning;
+   - a test lets go of what it pressed (`release_actions`), or the next test starts with a key down.
+4. **Tick counts come from the tunables**, as in section 9.2: a press "shorter than one tick" is a press and
+   a release before the next `advance`, never a number of milliseconds.
+5. **A suite of the debug module names no debug class.** It loads the shell with the check injected and uses
+   the module through `call` and `has_method`; rule R9 of `tests/architecture` fails the suite otherwise
+   (section 9.5).
+6. **What a headless run cannot give back is not asked of it.** The rendering server of a headless run
+   returned no multimesh transform (PR section 6.4), so `CourseVisuals` keeps the boxes of its batches and
+   the suite reads them from the script (`batch_boxes`). Frames drawn, images, the look and the frame time
+   belong to the rendered commands of section 10.1.
+7. **A suite that writes a file** writes into a folder whose name ends with `.tmp` inside its own area and
+   removes it in `tear_down()`.
+
+### 10.6 Output markers of the race
+
+| Line | Printed by | Meaning |
+|---|---|---|
+| `SHELL_READY screen=race mode=<local\|scripted> debug_tools=<loaded\|none> tick_rate=<n> course=<id>` | The shell | The race screen is shown. `debug_tools=loaded` only in a debug build |
+| `SHELL_FAILED <reasons>` | The shell | Wrong arguments, or data that does not load. Exit code 1 |
+| `RACE_RUN <json>` | The scripted mode | One race, judged; the same text is one line of the `--out` file |
+| `RACE_RUNS_ENGINE_ERROR <script>: <text>` | The scripted mode | An engine error that was logged during that race; the race is not clean |
+| `RACE_RUNS_SUMMARY races=<n> clean=<n> not_clean=<n> tick_rate=<n> nodes_first=<n> nodes_most=<n> node_growth=<n> max_ticks_in_frame=<n> dropped_ticks=<n> time_scale=<x> display=<name> out=<path>` | The scripted mode | **Always its last line.** Exit code 0 only with `not_clean=0` and `node_growth=0` |
+| `RACE_RUNS_FAILED <reason>` | The scripted mode | A race could not be started. Exit code 1 |
+| `RACE_CAPTURE_SHOT ...`, `RACE_CAPTURE_RESULT ...`, `RACE_CAPTURE_FAILED <reasons>` | The capture fixture | Section 10.3 |
+| `BOOT_FAILED unknown target: ...` | The boot scene | Section 7 |
+
+### 10.7 What these suites and commands do not show
+
+- A physical controller (KI-007), and whether controller A activates a focused control in the menu (KI-044).
+- The hand-over, the race and the debug-module rule in an exported build (KI-026; task
+  `01-input-latency-tick-rate`). That a release build loads no debug module is tested with the check
+  injected, not in a release build.
+- The delay from a device event to the drawn frame (L3 of the plan) and how the response feels to a person.
+- A race that a person plays: no worker has pressed a key in a window.
+- The warning count of `EngineErrorLog` has no test; its error collection has one.

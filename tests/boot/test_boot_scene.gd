@@ -1,13 +1,20 @@
 extends "res://tests/harness/suite.gd"
 ## Tests of the boot scene (scenes/boot/boot.tscn with scripts/boot/boot.gd), the engineering
-## placeholder that is the main scene of Phase 00. The scene is instantiated inside the test run
-## and its smoke run is stepped directly with `advance_one_frame()`: no test waits on frames.
+## placeholder that is the main scene since Phase 00 and hands over since Phase 01
+## (docs/TECHNICAL_PLAN.md TD-036). The scene is instantiated inside the test run and its smoke
+## run is stepped directly with `advance_one_frame()`: no test waits on frames.
 ## How the scene looks is not tested here; that is judged on a rendered capture.
 
 const BootScript := preload("res://scripts/boot/boot.gd")
 
 const BOOT_SCENE_PATH: String = "res://scenes/boot/boot.tscn"
+const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
+const RACE_SCREEN_PATH: String = "res://scenes/race/race_screen.tscn"
+const BENCHMARK_SCENE_PATH: String = "res://scenes/benchmark/benchmark.tscn"
 const MAIN_SCENE_SETTING: String = "application/run/main_scene"
+const KNOWN_TARGETS: String = "(--run=<target> knows: benchmark, race)"
+## The placeholder is seen with a smoke run: without any argument the scene hands over.
+const PLACEHOLDER_RUN: PackedStringArray = ["--smoke-frames=5"]
 const LINES: String = "Center/Lines/"
 ## A placeholder holds nothing but text on a background.
 const ALLOWED_NODE_CLASSES: PackedStringArray = [
@@ -35,8 +42,10 @@ func test_the_main_scene_setting_points_to_an_existing_scene() -> void:
 
 
 func test_the_scene_instantiates_and_shows_the_placeholder_texts() -> void:
-	if not _start_boot([]):
+	if not _start_boot(PLACEHOLDER_RUN):
 		return
+	check_null(_boot.get_target(), "a smoke run hands over to nothing")
+	check((_boot.get_node("Center") as Control).visible, "the texts are shown")
 	check(_boot.get_script() == BootScript, "the root node runs scripts/boot/boot.gd")
 	check(_boot.is_node_ready(), "the node is ready when add_child returns")
 	check_eq(_label_text("PlaceholderBadge"), "ENGINEERING PLACEHOLDER")
@@ -54,7 +63,7 @@ func test_the_scene_instantiates_and_shows_the_placeholder_texts() -> void:
 
 
 func test_the_scene_is_only_text_on_a_background() -> void:
-	if not _start_boot([]):
+	if not _start_boot(PLACEHOLDER_RUN):
 		return
 	var nodes: Array[Node] = [_boot]
 	var visited: int = 0
@@ -69,15 +78,114 @@ func test_the_scene_is_only_text_on_a_background() -> void:
 	check_eq(visited, 10, "nodes in the boot scene")
 
 
-func test_without_arguments_the_scene_stays_open() -> void:
+func test_without_arguments_the_scene_hands_over_to_the_race_screen() -> void:
 	if not _start_boot([]):
 		return
-	check(not _boot.is_processing(), "no frame is counted")
-	for index: int in 500:
+	check_eq(_boot.get_target_name(), "race", "target")
+	var shell: GameManager = _boot.get_target() as GameManager
+	if not check_not_null(shell, "the target is the application shell"):
+		return
+	check_eq(shell.scene_file_path, SHELL_SCENE_PATH, "scene of the shell")
+	check(shell.get_parent() == _boot, "the shell is a child of the boot node")
+	check(shell.embedded, "an embedded boot scene embeds its target")
+	check_eq(shell.user_args.tokens(), PackedStringArray(), "arguments of the shell")
+	var screen: RaceScreen = shell.get_race_screen()
+	if not check_not_null(screen, "the shell shows the race screen"):
+		return
+	check_eq(screen.scene_file_path, RACE_SCREEN_PATH, "scene of the screen")
+	check(screen.is_inside_tree(), "the race screen is in the tree")
+	check(screen.get_driver().is_running(), "the greybox race is running")
+	check_eq(screen.get_race_number(), 1, "races started")
+	check_eq(screen.get_course().course_id, &"greybox_01", "course")
+	check(not (_boot.get_node("Background") as Control).visible, "the background is hidden")
+	check(not (_boot.get_node("Center") as Control).visible, "the texts are hidden")
+	check(not _boot.is_processing(), "the placeholder counts no frame")
+	for index: int in 50:
 		_boot.advance_one_frame()
+	check_eq(_boot.get_frames_done(), 0, "frames counted")
 	check_eq(_finish_count, 0, "run_finished emissions")
 	check(not _boot.is_finished(), "the scene is not finished")
-	check_eq(_boot.get_frames_done(), 0, "frames counted")
+	check_eq(str(ProjectSettings.get_setting(MAIN_SCENE_SETTING, "")), BOOT_SCENE_PATH,
+			"the main scene is still the boot scene")
+	check(scene_tree().current_scene != shell, "no scene was changed through the scene tree")
+
+
+func test_run_race_hands_over_to_the_shell() -> void:
+	if not _start_boot(["--run=race"]):
+		return
+	check_eq(_boot.get_target_name(), "race", "target")
+	var shell: GameManager = _boot.get_target() as GameManager
+	if not check_not_null(shell, "the target is the application shell"):
+		return
+	check_eq(shell.user_args.tokens(), PackedStringArray(), "--run itself is not passed on")
+	check_not_null(shell.get_race_screen(), "the shell shows the race screen")
+	check_eq(_finish_count, 0, "run_finished emissions")
+
+
+func test_the_arguments_of_a_target_pass_through_untouched() -> void:
+	# The shell refuses this number: its own line and its exit code come back through the boot
+	# scene, which has judged nothing but --run.
+	if not _start_boot(["--run=race", "--script-runs=0", "--out=res://x.jsonl"]):
+		return
+	var shell: GameManager = _boot.get_target() as GameManager
+	if not check_not_null(shell, "the target is the application shell"):
+		return
+	check_eq(shell.user_args.tokens(), PackedStringArray(["--script-runs=0",
+			"--out=res://x.jsonl"]), "arguments of the shell, in their order")
+	check_eq(_finish_count, 1, "run_finished emissions")
+	check_eq(_exit_code, 1, "exit code")
+	check_eq(_report_line, "SHELL_FAILED --script-runs needs a whole number from 1 to 10, got 0",
+			"report line of the shell")
+	check(_boot.is_finished(), "the boot scene is finished with its target")
+	check_null(shell.get_race_screen(), "a refused shell shows no screen")
+
+
+func test_run_benchmark_hands_over_to_the_benchmark_scene() -> void:
+	if not _start_boot(["--run=benchmark", "--warmup=0.1", "--duration=0.5", "--label=handover"]):
+		return
+	check_eq(_boot.get_target_name(), "benchmark", "target")
+	var target: Node = _boot.get_target()
+	if not check_not_null(target, "the boot scene has a target"):
+		return
+	check_eq(target.scene_file_path, BENCHMARK_SCENE_PATH, "scene of the target")
+	check(target.get_parent() == _boot, "the benchmark is a child of the boot node")
+	check_eq(_finish_count, 0, "run_finished emissions before a frame")
+	# The run is stepped with times of the test, as the benchmark suites do.
+	target.set_process(false)
+	var now_usec: int = 5000000
+	target.call(&"step_frame", now_usec)
+	for frame: int in 400:
+		if _finish_count > 0:
+			break
+		now_usec += 4000
+		target.call(&"step_frame", now_usec)
+	check_eq(_finish_count, 1, "run_finished emissions, passed on by the boot scene")
+	check_eq(_exit_code, 0, "exit code of: %s" % _report_line)
+	check(_report_line.begins_with("BENCH_RESULT "), "report line: %s" % _report_line)
+	var result: Dictionary = target.call(&"get_result")
+	var context: Dictionary = result.get("context", {})
+	check_eq(context.get("label"), "handover", "the label reached the benchmark")
+	var recorded: String = str(context.get("user_args"))
+	check(not recorded.contains("run=benchmark"),
+			"--run is not among the arguments of the benchmark: %s" % recorded)
+
+
+func test_an_argument_that_the_benchmark_refuses_comes_back_as_its_error() -> void:
+	if not _start_boot(["--run=benchmark", "--bogus"]):
+		return
+	check_eq(_finish_count, 1, "run_finished emissions")
+	check_eq(_exit_code, 1, "exit code")
+	check_eq(_report_line, "BENCH_ERROR unknown argument: --bogus", "report line")
+
+
+func test_an_unknown_target_finishes_at_once_with_exit_code_1() -> void:
+	_check_refused(["--run=bogus"], "unknown target: bogus %s" % KNOWN_TARGETS)
+	check_null(_boot.get_target(), "no target after a refused hand-over")
+	check((_boot.get_node("Center") as Control).visible, "the placeholder stays")
+	_check_refused(["--run=bogus", "--smoke-frames=3"], "unknown target: bogus %s" % KNOWN_TARGETS)
+	_check_refused(["--run"], "unknown target:  %s" % KNOWN_TARGETS)
+	_check_refused(["--run=Race"], "unknown target: Race %s" % KNOWN_TARGETS)
+	_check_refused(["--run=race", "--run=benchmark"], "argument given twice: --run")
 
 
 func test_a_smoke_run_finishes_after_the_requested_frames_with_exit_code_0() -> void:

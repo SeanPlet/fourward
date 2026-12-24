@@ -1,6 +1,17 @@
 extends "res://tests/harness/suite.gd"
-## Tests of `UserArgs` (scripts/boot/user_args.gd), the shared parser of the command-line user
-## arguments (docs/TECHNICAL_PLAN.md TD-014 item 3).
+## Tests of `UserArgs` (scripts/app/user_args.gd), the shared parser of the command-line user
+## arguments (docs/TECHNICAL_PLAN.md TD-014 item 3). The class moved here from scripts/boot with
+## task `01-playable-race-loop` (KI-040), and so did this suite.
+
+const USER_ARGS_PATH: String = "res://scripts/app/user_args.gd"
+
+
+func test_the_class_is_registered_in_the_app_folder() -> void:
+	var registered: String = ""
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if str(entry["class"]) == "UserArgs":
+			registered = str(entry["path"])
+	check_eq(registered, USER_ARGS_PATH, "the path of the class UserArgs")
 
 
 func test_an_option_with_a_value_and_a_flag_are_read() -> void:
@@ -20,6 +31,7 @@ func test_no_argument_gives_an_empty_result() -> void:
 	check_eq(arguments.names().size(), 0, "names")
 	check_eq(arguments.positional().size(), 0, "positional arguments")
 	check_eq(arguments.problems().size(), 0, "problems")
+	check_eq(arguments.without("run").size(), 0, "tokens")
 
 
 func test_a_missing_option_gives_the_fallback() -> void:
@@ -66,6 +78,7 @@ func test_other_tokens_are_positional() -> void:
 func test_an_argument_without_a_name_is_a_problem() -> void:
 	var arguments: UserArgs = UserArgs.new(["--=5"])
 	check_eq(arguments.names().size(), 0, "names")
+	check_eq(arguments.positional().size(), 0, "positional arguments")
 	check_eq(arguments.problems(), PackedStringArray(["argument without a name: --=5"]))
 
 
@@ -86,5 +99,32 @@ func test_the_returned_lists_are_copies() -> void:
 	arguments.get_int("count")
 	arguments.positional().append("changed")
 	arguments.problems().append("changed")
+	arguments.without("count").append("changed")
 	check_eq(arguments.positional(), PackedStringArray(["stray"]))
 	check_eq(arguments.problems().size(), 1, "problems")
+	check_eq(arguments.without("none"), PackedStringArray(["stray", "--count=abc"]))
+
+
+func test_the_tokens_without_one_option_keep_their_order_and_their_text() -> void:
+	var given: PackedStringArray = [
+		"--run=benchmark", "--duration=2", "stray", "--raw-samples", "--out=a=b.json", "--run",
+	]
+	var arguments: UserArgs = UserArgs.new(given)
+	check_eq(arguments.without("run"), PackedStringArray(
+			["--duration=2", "stray", "--raw-samples", "--out=a=b.json"]),
+			"every token of --run is left out, the rest is untouched")
+	check_eq(arguments.without("runner"), given, "a name that is only similar removes nothing")
+	check_eq(arguments.without("raw-samples").size(), given.size() - 1, "a flag is left out")
+
+
+func test_the_tokens_are_the_arguments_as_they_were_given() -> void:
+	var given: PackedStringArray = ["--run=race", "stray", "--=5", "--run", "--out=a=b.jsonl"]
+	var arguments: UserArgs = UserArgs.new(given)
+	check_eq(arguments.tokens(), given, "every token, also a repeated and a malformed one")
+	arguments.tokens().append("changed")
+	check_eq(arguments.tokens().size(), given.size(), "the caller gets a copy")
+	given.append("later")
+	check_eq(arguments.tokens().size(), given.size() - 1, "the parser keeps a copy")
+	check_eq(UserArgs.new().tokens(), PackedStringArray(), "no arguments")
+	# The boot scene counts the tokens of --run with the two lists (TD-036).
+	check_eq(arguments.tokens().size() - arguments.without("run").size(), 2, "tokens of --run")

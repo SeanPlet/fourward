@@ -24,7 +24,7 @@ extends SceneTree
 ## the same samples), `problems` (why the race is not clean; empty if it is) and `clean`.
 
 const Kit := preload("res://tests/race/race_kit.gd")
-const UserArgsScript := preload("res://scripts/boot/user_args.gd")
+const UserArgsScript := preload("res://scripts/app/user_args.gd")
 const EngineErrorCapture := preload("res://tests/harness/engine_error_capture.gd")
 
 const ARG_OUT: String = "out"

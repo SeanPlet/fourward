@@ -2,11 +2,16 @@
 
 _Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` (`dev/fourward-autonomy`), when
 the repository held no game code. Updated by task `01-sim-core-movement` on 2026-12-23 at HEAD `b71c817`
-(KI-032), by task `01-collision-recovery`, and by task `01-race-simulation` on 2026-12-24 at HEAD `d44dec7`.
+(KI-032), by task `01-collision-recovery`, by task `01-race-simulation` on 2026-12-24 at HEAD `d44dec7`, and
+by task `01-playable-race-loop` on 2026-12-24 at HEAD `87a509f`.
 **Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark harness), and
 so does the simulation code of Phase 01: the core types in `scripts/core`, the movement of one racer with
 collision and recovery in `scripts/movement`, and the race in `scripts/race` (course, progress, events and
-the authoritative `RaceSimulation`). Nothing of it is drawn yet. Every other module is planned.** Section 5
+the authoritative `RaceSimulation`). Since task `01-playable-race-loop` the race is playable and drawn in
+greybox: the input sampler and the input contexts, the simulation driver, the application shell, the race
+screen with course visuals built from the course data, a stand-in racer and a simple chase camera, the debug
+collision display and the first capture fixture. The racer, the camera and the texts of that screen are
+temporary stand-ins that later tasks of Phase 01 replace. Every other module is planned.** Section 5
 gives the state of each module with the task id and the evidence path. Nothing in this document is
 implemented unless section 5 says so._
 
@@ -48,16 +53,16 @@ decisions of the technical plan need (TD-014, TD-018, TD-019). "Proposed" marks 
 
 ### 1.1 Top level
 
-| Path | Source | Content | State on 2026-12-24 (task `01-race-simulation`) |
+| Path | Source | Content | State on 2026-12-24 (task `01-playable-race-loop`) |
 |---|---|---|---|
-| `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021); the suite `tests/project` asserts both facts |
-| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `boot`, `benchmark`, `core`, `movement`, `race` |
-| `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `boot`, `benchmark` |
+| `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021, and the section `[input]` with the ten actions of TD-035); the suite `tests/project` asserts both facts |
+| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `app`, `benchmark`, `boot`, `camera`, `capture`, `core`, `debug`, `environment`, `input`, `movement`, `race`, `racers` |
+| `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `app`, `benchmark`, `boot`, `capture`, `debug`, `race` |
 | `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `maps`, `movement`, `obstacles` |
 | `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Does not exist |
 | `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Does not exist |
 | `addons/` | MASTER 15 | Third-party add-ons. None is installed and none is planned. A Steam binding supplied by the owner would be placed here (KI-005) | Does not exist |
-| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `architecture`, `benchmark`, `boot`, `core`, `data`, `hygiene`, `movement`, `project`, `race` |
+| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `app`, `architecture`, `benchmark`, `boot`, `camera`, `capture`, `core`, `data`, `debug`, `environment`, `hygiene`, `input`, `movement`, `project`, `race`, `racers` |
 | `docs/` | MASTER 15 | The living documents (`docs/DEVELOPMENT_ROADMAP.md` section 3). It has a `.gdignore`: nothing in it can be a game resource | Exists |
 | `development/` | 11 section D | Task ledger, decisions, handovers and evidence. It has a `.gdignore` | Exists |
 | `tools/` | Phase 00-A | The command wrappers and the supervisor. Protected | Exists |
@@ -81,13 +86,13 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scripts/networking` | MASTER 15 | N | `NetTransport` and its implementations, message encoding, host session, client session (prediction, replay, interpolation buffers), SessionManager, LobbyManager, the SteamService boundary | 05 |
 | `scripts/ui` | MASTER 15 | P | Theme code, custom `Control` components, view models, the HUD, the screens of 08 section 4 | 01 |
 | `scripts/audio` | MASTER 15 | P | AudioManager, buses, pooled sound playback, music cues | 02 |
-| `scripts/app` | Proposed | P | The application shell: GameManager, SceneTransitionManager, SettingsManager, the typed context, the simulation driver | 01 |
+| `scripts/app` | Proposed | P | The application shell: GameManager, SceneTransitionManager, SettingsManager, the typed context, the simulation driver. Since task `01-playable-race-loop` also: the script of the race screen (`race_screen.gd`; section 1.4), the scripted runs of that screen (`ScriptedRaceRuns`, with `EngineErrorLog`), and `user_args.gd`, the parser of the user arguments (`UserArgs`; TD-036) | 01 |
 | `scripts/input` | Proposed | P | Device input to `InputFrame`; input contexts (race, menu); rebinding | 01 |
 | `scripts/racers` | Proposed | P | The visual racer: world transform from track-local state, animation selection, trails | 01 |
 | `scripts/camera` | Proposed | P | Follow camera of MASTER 6, boost field of view, collision avoidance, reduced motion, presentation cameras | 01 |
 | `scripts/environment` | Proposed | P | Segment visuals built from the course, scenery tiers, instancing, visibility ranges, residency window and warm-up, quality profiles (TD-011) | 01 |
 | `scripts/broadcast` | Proposed | P | BroadcastDirector, CommentaryScheduler, `CommentaryRule` data classes, captions | 09 |
-| `scripts/boot` | Plan 7.1 | T | `boot.gd`, the script of the boot scene; `user_args.gd`, the parser of the user arguments (`UserArgs`) | 00 |
+| `scripts/boot` | Plan 7.1 | T | `boot.gd`, the script of the boot scene, which since Phase 01 hands over to a registered target (TD-036). The parser of the user arguments moved to `scripts/app` (KI-040) | 00 |
 | `scripts/benchmark` | Plan 7.1 | T | Benchmark corridor, metrics recorder, runner, comparison and index tools | 00 |
 | `scripts/debug` | Proposed (TD-014) | T | Developer-only tools | 01 |
 | `scripts/capture` | Proposed (TD-014) | T | Capture fixtures | 01 |
@@ -98,8 +103,8 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 |---|---|---|---|
 | `scenes/boot` | Plan 7.1 | `boot.tscn`: the main scene of Phase 00, an engineering placeholder | 00 |
 | `scenes/benchmark` | Plan 7.1 | `benchmark.tscn`: the benchmark entry scene | 00 |
-| `scenes/app` | Proposed | The application shell scene | 01 |
-| `scenes/race` | MASTER 15 | The race scene: racers, camera, HUD attachment | 01 |
+| `scenes/app` | Proposed | The application shell scene: `game_manager.tscn` | 01 |
+| `scenes/race` | MASTER 15 | The race scene: racers, camera, HUD attachment. Since task `01-playable-race-loop`: `race_screen.tscn`, whose script is `scripts/app/race_screen.gd` (section 1.4) | 01 |
 | `scenes/characters` | MASTER 15 | Racer visuals: the placeholder, later the four athletes | 01 |
 | `scenes/track_segments` | MASTER 15 | One scene per segment template, built from tier A, B and C parts | 01 |
 | `scenes/obstacles` | MASTER 15 | Visuals of hazards. Their collision proxies are data (TD-004) | 01 |
@@ -108,7 +113,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/menus`, `scenes/lobby`, `scenes/results` | MASTER 15 | The screens of 08 section 4 | 05 |
 | `scenes/ui` | Proposed | Shared interface components and the HUD | 01 |
 | `scenes/broadcast` | Proposed | Captions, commentator identities, broadcast graphics | 09 |
-| `scenes/debug`, `scenes/capture` | Proposed (TD-014) | Developer tools; capture scenes | 01 |
+| `scenes/debug`, `scenes/capture` | Proposed (TD-014) | Developer tools (`debug_tools.tscn`, loaded by path in a debug build alone); capture scenes (`race_capture.tscn`) | 01 |
 | `resources/movement` | MASTER 15 | The tunables of 01: `SimulationConfig`, `MovementConfig`, `FlowConfig` data | 01 |
 | `resources/match_settings` | MASTER 15 | Championship and match tunables: points, targets, timers, offer weights, network rates | 05 |
 | `resources/characters` | MASTER 15 | Athlete definitions: name, colour, emblem, visual. No gameplay value: all baselines are identical | 07 |
@@ -129,6 +134,12 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
   `PascalCase` for classes shared between scripts, one class per file.
 - A scene and its script share area and name: `scenes/<area>/<name>.tscn` with `scripts/<area>/<name>.gd`, as
   plan section 7.1 does for `scenes/boot/boot.tscn` and `scripts/boot/boot.gd`.
+  **Refinement by task `01-playable-race-loop` (`docs/plans/PHASE_01.md` section 3 item 1 and section 4.4):**
+  a script that extends `Node` never lives in a simulation folder. Where the area of a scene is the name of
+  a simulation folder, the script keeps the name of the scene and lives in the presentation folder of the
+  module that owns the scene. The one case so far: `scenes/race/race_screen.tscn` has the script
+  `scripts/app/race_screen.gd`, because `scripts/race` is a simulation folder (layer S; rule R2 allows it
+  no node). `tests/architecture` fails on a node script in a simulation folder (the allow-list of R2).
 - A folder is created by the first task that puts a file into it. No empty folder and no placeholder file is
   created ahead of need.
 - A `Resource` class is defined in the script folder of the module that owns it. Its data files are text
@@ -154,8 +165,14 @@ The state of each system is in section 5. On 2026-12-24 these rows have code, al
 movement half of "PlayerController / MovementComponent" and the speed half of "Momentum / FlowComponent"
 (movement, collision and recovery of one racer), RaceProgressTracker, RaceEventBus, and of RaceManager the
 part that sets a race up, steps it and derives its first events (`RaceSetup` and `RaceSimulation`, section
-4.6; no class has the name RaceManager, and gathering the inputs of human racers for each tick comes with the
-driver and input tasks of Phase 01). Every other row is **not implemented**. "Phase" repeats section 5, which
+4.6; no class has the name RaceManager). Since task `01-playable-race-loop` three more have code, also
+**built, gate pending**: GameManager and SceneTransitionManager as far as one race needs them (the shell
+builds the typed context, shows the race screen and loads the debug module; no background loading, warm-up,
+loading screen or back navigation yet; TD-036), and the controller half of "PlayerController /
+MovementComponent" (`RaceInputSampler` with the two input contexts; TD-037). The inputs of the local racer
+are gathered for each tick by the simulation driver through its input provider (section 2.4): this is the
+part of RaceManager's row that was open for solo play; AI racers and remote racers come with Phases 04 and
+05. Every other row is **not implemented**. "Phase" repeats section 5, which
 decides the phases: it lists the phases in which the system is built or grows. A row that names two systems
 with different phases gives each its own list.
 
@@ -187,7 +204,10 @@ with different phases gives each its own list.
 
 The state of each module is in section 5. On 2026-12-23: Test harness and Boot are **implemented**, Benchmark
 harness is **partly implemented**, Core types are **built, gate pending**; every other row is **not
-implemented**. "Phase" repeats section 5, as in section 2.2.
+implemented**. On 2026-12-24, after task `01-playable-race-loop`: Simulation driver, Racer visual, Camera,
+Environment, Debug tools and Capture fixtures are **built, gate pending** for what that task built of them
+(section 5 says what is temporary), and Boot hands over (TD-036); Interface is still **not implemented**.
+"Phase" repeats section 5, as in section 2.2.
 
 | Module | Layer and folder | Purpose | Decision | Phase |
 |---|---|---|---|---|
@@ -200,10 +220,22 @@ implemented**. "Phase" repeats section 5, as in section 2.2.
 | Debug tools | T, `scripts/debug` | The developer-only tools listed in MASTER 15; loaded only in debug builds | TD-014 | 01 onward |
 | Capture fixtures | T, `scripts/capture` | Named, seeded states of real scenes for labelled captures | TD-014 | 01 onward |
 | Benchmark harness | T, `scripts/benchmark` | The instrument of plan section 7.4 | TD-011, TD-020 | 00, then every phase |
-| Boot | T, `scripts/boot` | The main scene of Phase 00 (plan section 7.1). How the application shell is started once it exists (the boot scene hands over to it, or `application/run/main_scene` is pointed at it by a new `TD` entry) is decided by the Phase 01 plan | TD-008 | 00 |
+| Boot | T, `scripts/boot` | The main scene of Phase 00 (plan section 7.1). Since Phase 01 it stays the main scene and hands over: without arguments to the application shell, with `--run=<target>` to a registered target (`race`, `benchmark`); the target becomes its child, and no scene is changed through the scene tree (decided by `docs/plans/PHASE_01.md` section 4.4, recorded as TD-036) | TD-008, TD-021, TD-036 | 00, 01 |
 | Test harness | T, `tests/harness` | Suite discovery, timeouts, a non-zero exit on failure | TD-013 | 00 |
 
-### 2.4 How one tick and one frame pass through the modules (planned)
+### 2.4 How one tick and one frame pass through the modules (built for solo play; the rest planned)
+
+**Built by task `01-playable-race-loop` for solo play (TD-037):** steps 1, 2, 4, 7 and 8 of the first list.
+The input sampler takes device events as they arrive and gives one `InputFrame` for each tick that the driver
+steps (step 1). The simulation driver owns the accumulator and the cap (step 2). In place of step 4 the
+driver asks its input provider for the frames of the tick and calls `RaceSimulation.step(inputs)` itself:
+the provider of the race screen is the sampler for the local racer, or an `InputScriptPlayer` in the scripted
+mode; there is no AI racer before Phase 04. Step 5 is done inside `RaceSimulation.step` as far as Phase 01
+has events (section 4.6); MatchManager does not exist. The driver keeps the two states and the fraction (step
+7), and the race screen draws the stand-in racer, the chase camera and the moving proxies from them (step 8;
+no HUD and no view model yet). Of step 9 the bus exists and the driver publishes on it; nothing subscribes
+yet. Steps 3 and 6 and the whole client list are Phase 05 work. Inside one frame the driver advances before
+the screen draws, because it has the lower process priority (`RaceScreen.DRIVER_PRIORITY`, -10).
 
 ```text
 Host or solo play, one rendered frame
@@ -277,7 +309,8 @@ only (TD-011).
 ### 3.3 How the rules are checked
 
 With the test strategy of the technical plan (section 4). The first two checks exist since task
-`01-sim-core-movement` (TD-030); the rest is planned.
+`01-sim-core-movement` (TD-030); the checks of R9 and R10 and of the scene change were added by task
+`01-playable-race-loop`; the rest is planned.
 
 - **Architecture suite `tests/architecture` (built).** It scans text and loads no script: comments and the
   content of string literals are taken out, and an identifier is compared as a whole word.
@@ -298,6 +331,19 @@ With the test strategy of the technical plan (section 4). The first two checks e
     `Node`, `get_tree`, a node path or `Time`. No N folder exists before Phase 05, so this scan reads nothing
     yet; its fixture shows that it works. Which script may name an engine networking class is decided with
     the first transport.
+  - *R9 (built by task `01-playable-race-loop`).* A script of an S, N or P folder fails if it names a
+    `class_name` declared in a T folder, or holds a string with a path under `res://scripts/<T folder>`,
+    `res://scenes/<T folder>` or `res://tests`, or with a `uid://` path. One exception is listed in
+    `R9_ALLOWED_PATHS` of `test_layer_rules.gd`: the path `res://scenes/debug/debug_tools.tscn` in
+    `scripts/app/game_manager.gd`, by which the shell loads the debug module (TD-014, TD-036); the suite also
+    shows that without the exception this path is the one finding of the project. **Nothing outside
+    `scripts/debug` names a debug class:** a script of another T folder, and a suite under `tests/` (folders
+    named `fixtures` are not read), fails if it names a `class_name` declared in `scripts/debug`. Everything
+    outside that folder therefore reaches the module through `call` and `has_method`, and the suite of the
+    module itself (`tests/debug`) does the same.
+  - *R10 and the scene change (built by the same task).* The suite fails if `project.godot` declares an
+    autoload, and if a script under `scripts/` uses a function whose name starts with `change_scene_to_`
+    (`SceneTree.change_scene_to_file` and its relatives), which would discard the shell (TD-008).
   - *Proof.* `test_architecture_scan.gd` runs each check on a small tree under
     `tests/architecture/fixtures` and compares the findings with a list of file and line.
   - *Section 4.* `test_interface_document.gd` compares each block of section 4 whose class exists with the
@@ -318,7 +364,9 @@ With the test strategy of the technical plan (section 4). The first two checks e
   place of S that names `Transform3D`, `Basis` and `Vector3`: they map track-local coordinates to the world
   for the presentation, and no step calls them. `tests/race/test_race_course.gd` fails if another script of
   `scripts/core`, `scripts/movement` or `scripts/race` names the two functions, `Transform3D` or `Vector3`.
-- **Independent review:** R6, R8 and R9 are read from the diff of each task.
+- **Independent review:** R6 and R8 are read from the diff of each task, and so is the part of R9 that no
+  scan can see ("Debug tools change the simulation only through the request interface of the host": the
+  tools of Phase 01 are read-only).
 
 ## 4. Typed interfaces: implemented and proposed
 
@@ -330,12 +378,17 @@ implemented the classes of section 4.4 (`RacerState`, `RaceState`), of section 4
 `RaceSimulation`), `RaceEventBus` of section 4.7 and the six classes of section 4.16 (`RaceEvents`,
 `RaceCourse`, `RaceProgressTracker`, `RaceInputScript`, `InputScriptPlayer`, `CleanFinishChecker`). Their
 blocks begin with "Implemented by task ..." and show every public declaration of the
-script. The blocks of `SimulationDriver` and `NetTransport` are still **proposed**: neither class exists. A
-later task of Phase 01 implements the driver (05: "Define tick-based interfaces"; MASTER 16);
-`NetTransport` (section 4.9) is implemented in Phase 05 (TD-006). A task may refine names and fields; a change
+script. Task `01-playable-race-loop` implemented `SimulationDriver` of section 4.7 (05: "Define tick-based
+interfaces"; MASTER 16). The presentation and tool classes of that task (input sampler, application shell,
+race screen, course visuals, stand-in racer, chase camera, debug module, capture fixture) are no interfaces
+between layers and have no block here: section 4.18 lists them with their scripts, and the comment at the
+top of each script is their description. The
+block of `NetTransport` is still **proposed**: the class does not exist and is implemented in Phase 05
+(section 4.9; TD-006). A task may refine names and fields; a change
 that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
 it. The refinements of task `01-sim-core-movement` are listed in section 4.13, those of task
-`01-collision-recovery` in section 4.15, those of task `01-race-simulation` in section 4.17.
+`01-collision-recovery` in section 4.15, those of task `01-race-simulation` in section 4.17, those of task
+`01-playable-race-loop` in section 4.18.
 
 The blocks are GDScript as it is written under TD-012. Each block is one script file. A function is shown by
 its signature only, without a body. `NetTransport` is the only class designed as abstract.
@@ -752,10 +805,35 @@ simulation layer (`scripts/race`) to which the presentation subscribes (sections
 ```gdscript
 class_name SimulationDriver
 extends Node
-## Proposed, implemented from Phase 01. Owns the tick accumulator (TD-002). The frame time enters the game here
-## and nowhere else.
+## Implemented by task `01-playable-race-loop`. Owns the tick accumulator (TD-002). The frame time enters the
+## game here and nowhere else.
 
 signal tick_completed(tick: int)
+
+## What the division of the accumulator by the tick length may miss, in ticks: a frame time that is a whole
+## number of ticks stays one after it was added up in binary fractions.
+const TICK_EPSILON: float = 0.000000001
+
+## True: `_process` advances the driver with the frame time of the engine. False: the owner calls `advance`
+## itself (tests and capture fixtures, with frame times of their own).
+var auto_advance: bool = true
+
+## Takes a race that is set up and starts with it: both kept states are its present state and every counter is
+## zero. `input_provider` is called before each step as `provider(tick: int, inputs: Array[InputFrame])` and
+## puts the frame of each racer at the place of its slot. The events of each tick are published on `event_bus`
+## if one is given.
+func start(simulation: RaceSimulation, config: SimulationConfig, input_provider: Callable,
+		event_bus: RaceEventBus = null) -> void
+
+## Lets go of the race. The two kept states stay readable.
+func stop() -> void
+
+## True while the driver has a race that has not ended.
+func is_running() -> bool
+
+## One rendered frame of `delta_seconds`. Returns the number of ticks that it stepped: every whole tick that is
+## due, at most `SimulationConfig.max_ticks_per_frame`; the rest is dropped.
+func advance(delta_seconds: float) -> int
 
 ## State of the tick before the last one, and of the last one. Racers and camera are drawn between the two.
 func get_previous_state() -> RaceState
@@ -764,7 +842,54 @@ func get_current_state() -> RaceState
 
 ## 0.0 to 1.0: position of the frame being drawn between the two states.
 func get_interpolation_fraction() -> float
+
+## The race that the driver steps, or null.
+func get_simulation() -> RaceSimulation
+
+## The events of the tick that was stepped last.
+func get_tick_events() -> Array[RaceEvent]
+
+## The input frames that the provider gave for the tick that was stepped last, by slot. The list is used again
+## for the next tick: read it before that tick is stepped.
+func get_tick_inputs() -> Array[InputFrame]
+
+## Frames advanced and ticks stepped since `start`.
+func get_frame_count() -> int
+
+func get_tick_count() -> int
+
+## Ticks stepped by the last frame, and the most that one frame stepped since `start`.
+func get_last_frame_ticks() -> int
+
+func get_max_frame_ticks() -> int
+
+## Whole ticks that were due and not stepped because a frame was longer than the cap allows.
+func get_dropped_ticks() -> int
 ```
+
+**How a frame uses the driver (TD-037 items 9 and 10; task `01-playable-race-loop`).** `advance` adds the
+frame time to the accumulator and takes the whole ticks that are due from it:
+`floor(accumulator / tick_seconds + TICK_EPSILON)`. It steps at most `max_ticks_per_frame` of them and counts
+the rest as dropped: after a stall the race runs late, and its states are those of a race that was never
+stalled. What is left in the accumulator is less than one tick; its share of a tick is the interpolation
+fraction. For each tick the driver calls the input provider, steps the race, swaps the two kept states and
+copies the new state into the older one, publishes the events and emits `tick_completed`. A race that has
+ended is not stepped any more, and the fraction is then 1.
+
+The race screen (`RaceScreen`, `scripts/app/race_screen.gd`) owns one driver and one input sampler as child
+nodes. A race starts with `start(simulation, config, provider, bus)`; the provider puts the `InputFrame` of
+the shown racer at the place of its slot, from the sampler (`RaceInputSampler.write_frame`) in the playable
+race and from an `InputScriptPlayer` in the scripted mode. The driver has the process priority -10, so in one
+frame it advances first; then `RaceScreen.refresh_view` reads the two states and the fraction and draws the
+stand-in racer, the chase camera and the moving proxies between them. The world position of the racer and of
+the camera comes from the centreline function of the course (`RaceCourse.centerline_transform`), as the
+course visuals do through the world mapping of `RaceCourse`. The screen reads copies and never writes simulation state
+(R6): a restart builds a new `RaceSimulation` and calls `start` again, and every node is used again, so the
+node count does not grow from race to race. A test or a capture fixture sets `auto_advance` to false and
+calls `advance` and `refresh_view` itself, with frame times of its own or one tick per call.
+Tests: `tests/app/test_simulation_driver.gd` (synthetic frame intervals and no wall clock: frames of half a
+tick step one tick every second frame; a frame of one second steps the cap and drops the rest; the fraction
+stays between 0 and 1; the two states are the last two ticks), `tests/app/test_race_screen.gd`.
 
 ```gdscript
 class_name RaceEventBus
@@ -2057,13 +2182,54 @@ decision.
 | "the event catalogue, which is data" (section 4.5) | The constants of `RaceEvents` in `scripts/race` | The catalogue of Phase 01 is seven keys and five tags that the simulation itself names; a data file for it comes with the commentary rules of Phase 09 |
 | `resources/maps` first used in Phase 03 (section 1.3) | The greybox course and its recorded input scripts lie there from Phase 01 | Plan section 4.4 "Fixed places" |
 
+### 4.18 Refinements of the interfaces by task `01-playable-race-loop`, and the classes it added
+
+The decisions are TD-035 (input map), TD-036 (boot hand-over, application shell, `UserArgs`) and TD-037
+(sampler, contexts, driver); none changes a layer rule. Only `SimulationDriver` has a block in this section,
+because it is the seam that section 4.7 proposed.
+
+| Proposed on 2026-12-22 | Implemented | Why |
+|---|---|---|
+| `SimulationDriver` with `tick_completed` and three functions (section 4.7) | Adds `TICK_EPSILON`, `auto_advance`, `start()`, `stop()`, `is_running()`, `advance()`, `get_simulation()`, `get_tick_events()`, `get_tick_inputs()`, `get_frame_count()`, `get_tick_count()`, `get_last_frame_ticks()`, `get_max_frame_ticks()`, `get_dropped_ticks()` | A driver must be given a race and an input provider; tests and capture fixtures advance it with frame times of their own; the rendered run log needs the frame count, the most ticks of one frame and the dropped ticks (task definition); L2 is tested on the frames that reached the step |
+| "RaceManager: gathers the inputs of human and AI racers for each tick" (section 2.2) | For solo play the driver asks an input provider (`Callable`) before each step; the race screen provides the frame of the local racer | No class RaceManager exists (section 4.17); the provider keeps the driver free of devices and of recorded scripts alike, and Phases 04 and 05 add AI and remote frames at the same place |
+| "A scene and its script share area and name" (section 1.4) | `scenes/race/race_screen.tscn` with `scripts/app/race_screen.gd` | `scripts/race` is a simulation folder and holds no node script (`docs/plans/PHASE_01.md` section 3 item 1) |
+| `UserArgs` in `scripts/boot` (TD-021 item 4) | `scripts/app/user_args.gd`, with `tokens()` and `without()` added | Presentation code uses the parser, and the boot scene passes the arguments of a target on untouched (TD-036; KI-040) |
+| Boot: "How the application shell is started ... is decided by the Phase 01 plan" (section 2.3) | The boot scene stays the main scene and hands over to a registered target as its child | `docs/plans/PHASE_01.md` section 4.4; TD-036 |
+| Debug tools "loaded only in debug builds" (section 2.3) | The shell asks `GameManager.debug_build_check`, whose default is `Callable(OS, &"is_debug_build")`, and holds the module as a plain `Node` | The check can be injected by a test; no script outside `scripts/debug` may name a debug class (R9) |
+
+The classes that the task added, all with a `class_name` except the capture fixture. Each is described by the
+comment at the top of its script and by its suite:
+
+| Class | Script | Layer | What it is | Suite |
+|---|---|---|---|---|
+| `RaceInputSampler` | `scripts/input/race_input_sampler.gd` | P | Device events to one `InputFrame` per stepped tick; `standings_changed`, `options_requested` (TD-037) | `tests/input/test_race_input_sampler.gd` |
+| `InputSettings` | `scripts/input/input_settings.gd` | P | Dead zone, release ratio and the two repeat times: local preferences, proposed values | the same suite |
+| `InputContextState` | `scripts/input/input_context_state.gd` | P | Which input context is active: `MENU` or `RACE` | `tests/input/test_input_contexts.gd` |
+| `SimulationDriver` | `scripts/app/simulation_driver.gd` | P | Section 4.7 | `tests/app/test_simulation_driver.gd` |
+| `AppContext` | `scripts/app/app_context.gd` | P | The typed context that the shell hands to its screens (R10) | `tests/app/test_game_manager.gd` |
+| `GameManager` | `scripts/app/game_manager.gd` | P | The application shell as far as one race needs it (TD-036) | `tests/app/test_game_manager.gd` |
+| `SceneTransitionManager` | `scripts/app/scene_transition_manager.gd` | P | Swaps the screen under the shell: `show_scene`, `show_screen`, `clear`, `screen_changed` | `tests/app/test_game_manager.gd` |
+| `RaceScreen` | `scripts/app/race_screen.gd` | P | The race screen: course visuals, stand-in racer, chase camera, sampler, driver, countdown text, restart button | `tests/app/test_race_screen.gd` |
+| `ScriptedRaceRuns` | `scripts/app/scripted_race_runs.gd` | P | The scripted mode of the race screen and its run log (TD-036 item 7) | `tests/app/test_scripted_race_runs.gd` |
+| `EngineErrorLog` | `scripts/app/engine_error_log.gd` | P | Collects the engine errors that are logged while a scripted race runs, for the verdict of the race | `tests/app/test_scripted_race_runs.gd` |
+| `UserArgs` | `scripts/app/user_args.gd` | P | The parser of the user arguments (moved) | `tests/app/test_user_args.gd` |
+| `CourseVisuals` | `scripts/environment/course_visuals.gd` | P | Tier A greybox built from `RaceCourse` data: surface, lane lines, edges, start line, checkpoints, finish gate, one visual per proxy with a shape and colour per kind, the scheduled blocker moved by race tick | `tests/environment/test_course_visuals.gd` |
+| `RacerStandIn` | `scripts/racers/racer_stand_in.gd` | P | A box of the racer volume drawn between two motion states. Temporary: task `01-racer-placeholder` replaces it | `tests/racers/test_racer_stand_in.gd` |
+| `ChaseCamera` | `scripts/camera/chase_camera.gd` | P | A rigid camera inside the ranges of MASTER 6 (8.0 m behind, 4.5 m above, 62 degrees, 18 degrees down). Temporary: task `01-follow-camera` replaces it | `tests/camera/test_chase_camera.gd` |
+| `DebugTools` | `scripts/debug/debug_tools.gd` | T | The debug module; F3 toggles the collision display | `tests/debug/test_collision_display.gd` |
+| `CollisionDisplay` | `scripts/debug/collision_display.gd` | T | Read-only wire boxes of every collision proxy and of the racer volume, drawn from the proxy data | `tests/debug/test_collision_display.gd` |
+| (no class name) | `scripts/capture/race_capture.gd` | T | The capture fixture of the greybox race: the real shell and screen, one recorded script, shots at fixed ticks with a label | `tests/capture/test_race_capture.gd` |
+
 ## 5. Implementing phase of each module
 
-State on 2026-12-24 (tasks `01-sim-core-movement`, `01-collision-recovery` and `01-race-simulation`; KI-032).
+State on 2026-12-24 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation` and
+`01-playable-race-loop`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
-`RaceSimulation`, recorded input scripts), which all stay **built, gate pending** until the Phase 01 gate
+`RaceSimulation`, recorded input scripts), its fourth the playable greybox race (input, driver, application
+shell, race screen, debug collision display, capture fixture), which all stay **built, gate pending** until
+the Phase 01 gate
 passes. **Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
 path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
@@ -2077,19 +2243,19 @@ this table first builds what the folder holds.
 | Module | Systems (sections 2.2 and 2.3) | Folder | Built in phase | What each phase adds | State |
 |---|---|---|---|---|---|
 | Test harness | Test harness | `tests/harness` | 00 | Task `00-executable-baseline`: runner, suite discovery, preservation tests | **implemented**: task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is accepted (commit `a731e76`) |
-| Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00 | Task `00-executable-baseline`: main scene, boot arguments | **implemented**: task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; the Phase 00 gate is accepted (commit `a731e76`) |
+| Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00, 01 | 00: task `00-executable-baseline`: main scene, boot arguments. 01: task `01-playable-race-loop`: hand-over to a registered target (`race`, `benchmark`; TD-036) | **partly implemented**: Phase 00 has passed its gate (task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; commit `a731e76`). The hand-over of Phase 01 is **built, gate pending**: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`; verified on the editor binary only, the exported build is task `01-input-latency-tick-rate` (KI-026) |
 | Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes |
 | Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
 | Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. Everything of Phase 03 is not implemented |
-| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, gathering the inputs of human racers for each tick is not implemented: it comes with the driver and input tasks of Phase 01. Everything of Phases 03, 04 and 05 is not implemented |
-| Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
-| Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | not implemented |
-| Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | not implemented |
-| Camera | Camera | `scripts/camera` | 01, 03, 09 | 01: follow camera. 03: curves and branches. 09: flyover and presentation cameras | not implemented |
+| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. Everything of Phases 03, 04 and 05 is not implemented |
+| Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-035, TD-037; section 4.18): the ten actions of 01 in the input map with their keyboard and controller defaults; `RaceInputSampler`, which turns device events into one `InputFrame` per stepped tick, with dead zone, release level and an optional lane repeat as settings; the input contexts `MENU` and `RACE`. Controller events are tested as injected events only (KI-007, KI-044). Everything of Phase 10 is not implemented |
+| Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-036, TD-037; sections 4.7 and 4.18): `GameManager` with the typed context `AppContext` and no autoload; `SceneTransitionManager` as the swap of one child screen; `SimulationDriver`; the race screen `RaceScreen` (`scenes/race/race_screen.tscn`, script in `scripts/app`) with its countdown text and restart, both temporary until task `01-hud-shell`; its scripted mode `ScriptedRaceRuns` with ten consecutive clean rendered finishes whose finish tick, fraction and hashes equal the headless ones (`rendered_finish_runs.jsonl`). Not implemented: background loading, warm-up, the loading screen and back navigation of SceneTransitionManager (Phase 09); SettingsManager; everything of Phases 05, 09 and 10 |
+| Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | **built, gate pending** for a temporary stand-in only: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `RacerStandIn`, a box of the racer volume (lower while sliding) drawn between the states of the last two ticks through the centreline function of the course. The placeholder racer on a temporary rig is task `01-racer-placeholder` and is not implemented. Everything of Phase 07 is not implemented |
+| Camera | Camera | `scripts/camera` | 01, 03, 09 | 01: follow camera. 03: curves and branches. 09: flyover and presentation cameras | **built, gate pending** for a temporary chase camera only: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `ChaseCamera`, rigid behind and above the drawn racer, with its four values inside the ranges of MASTER 6 and no state of its own. The follow camera of Phase 01 (smoothing, look-ahead, collision avoidance; the stable-view criteria of `docs/plans/PHASE_01.md` section 4.3) is task `01-follow-camera` and is not implemented. Everything of Phases 03 and 09 is not implemented |
 | Interface | Interface | `scripts/ui`, `scenes/ui`, `resources/ui` | 01, 02, 05, 06, 09, 10 | 01: theme skeleton and HUD shell. 02: FLOW panel. 05: first working menu, lobby and results screens on the skeleton. 06: working draft and standings. 09: the final screens. 10: settings and tutorial prompts | not implemented |
-| Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | not implemented |
-| Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | not implemented |
-| Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | not implemented |
+| Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | **built, gate pending** for the greybox course only: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `CourseVisuals` builds tier A greybox from the `RaceCourse` data (surface with the gap cut out, lane lines, edges, start line, checkpoints, finish gate, one visual with its own shape and colour per kind of hazard, the scheduled blocker moved by race tick); `tests/environment/test_course_visuals.gd` compares the box of every proxy with the bounds of its visual mesh. No segment scene exists (`scenes/track_segments` and `scenes/maps` are not created). The representative stress corridor with fake skyline and crowd tiers is a later task of Phase 01 and is not implemented. Everything of Phase 08 is not implemented |
+| Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | **built, gate pending** for its first tool: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: the module `DebugTools` (`scenes/debug/debug_tools.tscn`), loaded by path where `OS.is_debug_build()` is true and nowhere else, with the read-only collision display `CollisionDisplay` drawn from the proxy data (key F3). The state read-out and the frame statistics of Phase 01 are task `01-input-latency-tick-rate` and are not implemented; a tool that changes a race waits for the request interface of the host (Phase 05) |
+| Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Later tasks add the fixtures of their captures |
 | FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | not implemented |
 | Audio | AudioManager | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
 | Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |

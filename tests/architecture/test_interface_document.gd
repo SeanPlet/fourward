@@ -18,7 +18,7 @@ const IMPLEMENTED: PackedStringArray = [
 	"ProxySchedule", "CollisionProxy", "RecoveryAnchor", "StepReport", "HazardField",
 	"RaceEvents", "RaceEventBus", "RaceCourse", "RacerState", "RaceState", "RaceSetup",
 	"RaceProgressTracker", "RaceSimulation", "RaceInputScript", "InputScriptPlayer",
-	"CleanFinishChecker",
+	"CleanFinishChecker", "SimulationDriver",
 ]
 ## How the document marks the block of a class that exists, and of one that does not yet.
 const IMPLEMENTED_MARK: String = "Implemented by task"

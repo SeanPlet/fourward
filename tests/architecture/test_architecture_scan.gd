@@ -172,6 +172,61 @@ func test_a_folder_missing_from_the_layer_table_is_found() -> void:
 			"findings of the rule scans in this tree")
 
 
+func test_a_script_that_refers_to_the_tools_layer_or_names_a_debug_class_is_found() -> void:
+	var root: String = FIXTURES.path_join("r9_tools")
+	var layers: Dictionary[String, String] = LAYERS.duplicate()
+	layers["debug"] = Scan.TOOLS
+	var hud: String = "scripts/ui/hud_panel.gd"
+	var panel: String = "declared in scripts/debug/debug_panel.gd"
+	var boot_tool: String = "declared in scripts/boot/boot_tool.gd"
+	var module_path: String = "res://scenes/debug/debug_tools.tscn"
+	var allowed: Dictionary[String, String] = {module_path: "scripts/ui/shell.gd"}
+	var expected: PackedStringArray = PackedStringArray([
+		"%s:5 R9: names a path under scenes/debug (tools)" % hud,
+		"%s:6 R9: names a path under scripts/boot (tools)" % hud,
+		"%s:7 R9: names a path under tests (tools)" % hud,
+		"%s:8 R9: a uid path hides the layer of its target" % hud,
+		"%s:12 R9: names BootTool, %s" % [hud, boot_tool],
+		"%s:13 R9: names DebugPanel, %s" % [hud, panel],
+		"scripts/networking/net_session.gd:5 R9: names BootTool, %s" % boot_tool,
+		"scripts/core/sim_thing.gd:5 R9: names DebugPanel, %s" % panel,
+		"scripts/boot/boot_tool.gd:6 R9: names the debug class DebugPanel, %s" % panel,
+		"tests/some/test_names_debug.gd:4 R9: names the debug class DebugPanel, %s" % panel,
+	])
+	check_eq(sorted(Scan.tools_findings(root, layers, allowed)), sorted(expected),
+			"findings; the script in tests/some/fixtures and the debug folder itself give none")
+	# The exception holds for one script: without it, and in another script, the path is found.
+	var shell_finding: String = "scripts/ui/shell.gd:5 R9: names a path under scenes/debug (tools)"
+	var without: PackedStringArray = Scan.tools_findings(root, layers)
+	check(without.has(shell_finding), "the path of the shell without the exception")
+	check_eq(without.size(), expected.size() + 1, "findings without the exception")
+	var elsewhere: Dictionary[String, String] = {module_path: hud}
+	check(Scan.tools_findings(root, layers, elsewhere).has(shell_finding),
+			"the path of the shell when another script has the exception")
+	check_eq(Scan.raw_declared_classes(root, layers, [Scan.TOOLS]).size(), 3,
+			"classes of the tools folders of this tree")
+	check_eq(Scan.tools_findings(FIXTURES.path_join("clean"), layers), PackedStringArray(),
+			"R9 in the clean tree")
+	# TD-008: a change of the scene through the scene tree.
+	check_eq(Scan.scene_change_findings(root), PackedStringArray([
+		"%s:19 TD-008: uses change_scene_to_file" % hud,
+	]), "scripts that change the scene")
+	check_eq(Scan.scene_change_findings(FIXTURES.path_join("clean")), PackedStringArray(),
+			"scene changes in the clean tree")
+	var tool_folders: PackedStringArray = ["boot", "debug"]
+	check_eq(Scan.tools_path_problem("res://scenes/ui/hud.tscn", tool_folders), "", "P to P")
+	check_eq(Scan.tools_path_problem("res://scripts/core/a.gd", tool_folders), "", "P to S")
+	check_eq(Scan.tools_path_problem("res://resources/maps/a.tres", tool_folders), "", "data")
+	check_ne(Scan.tools_path_problem("res://scenes/boot/boot.tscn", tool_folders), "",
+			"a scene of a tools folder")
+	check_ne(Scan.tools_path_problem("load res://tests/x.gd now", tool_folders), "",
+			"a test path inside a longer text")
+	check_eq(Scan.script_paths(root.path_join("tests"), ["fixtures"]), PackedStringArray([
+		root.path_join("tests/some/test_names_debug.gd"),
+	]), "a folder named fixtures is not entered")
+	check_eq(Scan.script_paths(root.path_join("tests")).size(), 2, "entered without the name")
+
+
 func test_a_path_in_a_string_is_judged_by_its_layer() -> void:
 	var simulation: PackedStringArray = [Scan.SIMULATION]
 	var both: PackedStringArray = [Scan.SIMULATION, Scan.NETWORK]

@@ -1,8 +1,9 @@
 extends RefCounted
-## Text scans for the layer rules R1, R2 and R5 of docs/ARCHITECTURE.md section 3, and readers
-## of the two layer tables of that document. The suites of tests/architecture call them for the
-## project (`root` is "res://") and for the small trees under tests/architecture/fixtures, which
-## show that each check finds what it is there to find.
+## Text scans for the layer rules R1, R2, R5 and R9 of docs/ARCHITECTURE.md section 3 and for
+## the scene change that TD-008 forbids, and readers of the two layer tables of that document.
+## The suites of tests/architecture call them for the project (`root` is "res://") and for the
+## small trees under tests/architecture/fixtures, which show that each check finds what it is
+## there to find.
 ## Bound by path: `preload("res://tests/architecture/architecture_scan.gd")`.
 ##
 ## A scan reads text and loads no script. Comments and the content of string literals are taken
@@ -42,6 +43,15 @@ const GLOBAL_RANDOM_FUNCTIONS: PackedStringArray = [
 const GENERATOR_FACTORY: String = "scripts/core/random_streams.gd"
 ## R5: "N never reads a clock: its caller passes the time".
 const NETWORK_FORBIDDEN_NAMES: PackedStringArray = ["Time"]
+## R9: the T folder whose classes no script outside it names (TD-014), the folder of the
+## suites, and the folders of fixture scripts, which break rules on purpose.
+const DEBUG_FOLDER: String = "debug"
+const TESTS_FOLDER: String = "tests"
+const FIXTURES_FOLDER: String = "fixtures"
+## A script without any of these texts holds no path that R9 could judge.
+const PATH_MARKS: PackedStringArray = ["res://scripts/", "res://scenes/", "res://tests", "uid://"]
+## TD-008: the methods of the scene tree that replace the current scene start like this.
+const SCENE_CHANGE_PREFIX: String = "change_scene_to_"
 
 const NEWLINE: int = 10
 const DOUBLE_QUOTE: int = 34
@@ -125,7 +135,9 @@ static func identifiers(code: String) -> Array[Dictionary]:
 
 ## Every `.gd` file below the folder, sorted. Unlike the hygiene suite it also enters folders
 ## with a `.gdignore` file: a rule of the layers holds for every script that lies in a folder.
-static func script_paths(folder: String) -> PackedStringArray:
+## A folder whose name is in `skipped_names` is not entered.
+static func script_paths(folder: String,
+		skipped_names: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
 	var folders: PackedStringArray = [folder]
 	while folders.size() > 0:
@@ -134,7 +146,8 @@ static func script_paths(folder: String) -> PackedStringArray:
 		if not DirAccess.dir_exists_absolute(current):
 			continue
 		for sub_folder: String in DirAccess.get_directories_at(current):
-			folders.append(current.path_join(sub_folder))
+			if not skipped_names.has(sub_folder):
+				folders.append(current.path_join(sub_folder))
 		for file: String in DirAccess.get_files_at(current):
 			if file.ends_with(".gd"):
 				found.append(current.path_join(file))
@@ -248,6 +261,115 @@ static func network_findings(root: String,
 			var path_note: String = path_problem(literal["text"], layers, [SIMULATION, NETWORK])
 			if path_note != "":
 				findings.append("%s:%d R5: %s" % [relative, literal["line"], path_note])
+	return findings
+
+
+## The `class_name` of every script in the folders of the given layers, each with the path of
+## its script below `root`, read from the raw text: faster than `declared_classes`, and wrong
+## only for a line of a multi-line string that starts with `class_name`.
+static func raw_declared_classes(root: String, layers: Dictionary[String, String],
+		wanted_layers: PackedStringArray) -> Dictionary[String, String]:
+	var classes: Dictionary[String, String] = {}
+	var pattern: RegEx = RegEx.create_from_string(CLASS_NAME_PATTERN)
+	for layer: String in wanted_layers:
+		for path: String in layer_scripts(root, layers, layer):
+			for hit: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+				classes[hit.get_string(1)] = relative_path(root, path)
+	return classes
+
+
+## R9 for a whole tree: T is a leaf, and the debug module is reached by path alone.
+## - A script of an S, N or P folder is a finding if it names a `class_name` declared in a T
+##   folder, or holds a string with a path under `res://scripts/<T folder>`,
+##   `res://scenes/<T folder>` or `res://tests`, or with a `uid://` path. `allowed_paths` maps
+##   a path that is an exception to the one script (below `root`) that may hold it: the
+##   application shell and the scene of the debug module (TD-014).
+## - A script of a T folder other than `scripts/debug`, and a script under `<root>/tests`
+##   (folders named `fixtures` are not read), is a finding if it names a `class_name` declared
+##   in `scripts/debug`: everything outside that folder reaches the module through `call`.
+static func tools_findings(root: String, layers: Dictionary[String, String],
+		allowed_paths: Dictionary[String, String] = {}) -> PackedStringArray:
+	var findings: PackedStringArray = PackedStringArray()
+	var tool_classes: Dictionary[String, String] = raw_declared_classes(root, layers, [TOOLS])
+	var debug_prefix: String = "scripts/%s/" % DEBUG_FOLDER
+	var debug_classes: Dictionary[String, String] = {}
+	for global_class: String in tool_classes:
+		if tool_classes[global_class].begins_with(debug_prefix):
+			debug_classes[global_class] = tool_classes[global_class]
+	var tool_names: PackedStringArray = PackedStringArray(tool_classes.keys())
+	var debug_names: PackedStringArray = PackedStringArray(debug_classes.keys())
+	var tool_folders: PackedStringArray = PackedStringArray()
+	for folder: String in layers:
+		if layers[folder] == TOOLS:
+			tool_folders.append(folder)
+	for layer: String in [SIMULATION, NETWORK, PRESENTATION]:
+		for path: String in layer_scripts(root, layers, layer):
+			var relative: String = relative_path(root, path)
+			var source: String = FileAccess.get_file_as_string(path)
+			if not (_holds_any(source, PATH_MARKS) or _holds_any(source, tool_names)):
+				continue
+			var parts: Dictionary = split_source(source)
+			for token: Dictionary in identifiers(parts["code"]):
+				var name: String = token["name"]
+				if not token["after_dot"] and tool_classes.has(name):
+					findings.append("%s:%d R9: names %s, declared in %s" % [relative,
+							token["line"], name, tool_classes[name]])
+			var strings: Array[Dictionary] = parts["strings"]
+			for literal: Dictionary in strings:
+				var text: String = literal["text"]
+				var path_note: String = tools_path_problem(text, tool_folders)
+				if path_note != "" and allowed_paths.get(text, "") != relative:
+					findings.append("%s:%d R9: %s" % [relative, literal["line"], path_note])
+	var outside_debug: PackedStringArray = PackedStringArray()
+	for path: String in layer_scripts(root, layers, TOOLS):
+		if not relative_path(root, path).begins_with(debug_prefix):
+			outside_debug.append(path)
+	outside_debug.append_array(script_paths(root.path_join(TESTS_FOLDER), [FIXTURES_FOLDER]))
+	for path: String in outside_debug:
+		var source: String = FileAccess.get_file_as_string(path)
+		if not _holds_any(source, debug_names):
+			continue
+		for token: Dictionary in identifiers(split_source(source)["code"]):
+			var name: String = token["name"]
+			if not token["after_dot"] and debug_classes.has(name):
+				findings.append("%s:%d R9: names the debug class %s, declared in %s" % [
+						relative_path(root, path), token["line"], name, debug_classes[name]])
+	return findings
+
+
+## What is wrong with the text of a string literal in a script that must not refer to the
+## tools layer, or "": a path into the scripts or the scenes of a T folder or into the tests,
+## or a `uid://` path, which hides where it leads.
+static func tools_path_problem(text: String, tool_folders: PackedStringArray) -> String:
+	if text.begins_with("uid://"):
+		return "a uid path hides the layer of its target"
+	var at: int = text.find("res://")
+	if at < 0:
+		return ""
+	var below_root: String = text.substr(at + 6)
+	var top: String = below_root.get_slice("/", 0)
+	if top == TESTS_FOLDER:
+		return "names a path under tests (tools)"
+	if top == "scripts" or top == "scenes":
+		var folder: String = below_root.get_slice("/", 1)
+		if tool_folders.has(folder):
+			return "names a path under %s/%s (tools)" % [top, folder]
+	return ""
+
+
+## TD-008 for every script under `<root>/scripts`: no script changes the scene through the
+## scene tree (`change_scene_to_file` and its relatives), which would discard the shell.
+static func scene_change_findings(root: String) -> PackedStringArray:
+	var findings: PackedStringArray = PackedStringArray()
+	for path: String in script_paths(root.path_join("scripts")):
+		var source: String = FileAccess.get_file_as_string(path)
+		if not source.contains(SCENE_CHANGE_PREFIX):
+			continue
+		for token: Dictionary in identifiers(split_source(source)["code"]):
+			var name: String = token["name"]
+			if name.begins_with(SCENE_CHANGE_PREFIX):
+				findings.append("%s:%d TD-008: uses %s" % [relative_path(root, path),
+						token["line"], name])
 	return findings
 
 
@@ -394,6 +516,14 @@ static func _network_problem(token: Dictionary, foreign: Dictionary[String, Stri
 	if name == "Node" or (ClassDB.class_exists(name) and ClassDB.is_parent_class(name, "Node")):
 		return "R5: names the node class %s" % name
 	return ""
+
+
+## True if the text holds at least one of the given words anywhere, also inside a comment.
+static func _holds_any(text: String, words: PackedStringArray) -> bool:
+	for word: String in words:
+		if text.contains(word):
+			return true
+	return false
 
 
 ## Index of the delimiter that closes a string literal whose content starts at `start`, or of

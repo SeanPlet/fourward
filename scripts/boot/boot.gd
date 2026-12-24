@@ -1,21 +1,43 @@
 extends Control
-## Engineering boot placeholder: the main scene of Phase 00 (docs/TECHNICAL_PLAN.md TD-021).
+## Engineering boot placeholder: the main scene since Phase 00 (docs/TECHNICAL_PLAN.md TD-021),
+## and since Phase 01 the entry that hands over (TD-036; docs/plans/PHASE_01.md section 4.4).
 ## It shows what the engine reports and proves that the project starts. It is NOT production UI and
 ## NOT the splash screen of the specification; it contains no gameplay.
 ##
 ## User arguments (after `--` on the engine command line; docs/TESTING_GUIDE.md):
-##   --smoke-frames=<n>         run n process frames, print one line that starts with BOOT_OK and
-##                              quit with exit code 0
+##   (none)                     hand over to the application shell, which starts the greybox race
+##   --run=<target>             hand over to a registered target (`RUN_TARGETS`: `race`, the
+##                              application shell; `benchmark`, the benchmark scene). Every other
+##                              argument goes to the target untouched and is judged by it
+##   --smoke-frames=<n>         stay the placeholder: run n process frames, print one line that
+##                              starts with BOOT_OK and quit with exit code 0
 ##   --capture=<res path>.png   with --smoke-frames: save the viewport to this file before quitting
 ##                              (skipped in a headless run, which draws nothing)
-## Without arguments the scene stays open. A wrong argument, or a capture that cannot be saved,
-## prints one line that starts with BOOT_FAILED and quits with exit code 1.
+## A wrong argument, an unknown target, or a capture that cannot be saved, prints one line that
+## starts with BOOT_FAILED and quits with exit code 1.
+##
+## A target is a scene whose root has the members `user_args` and `embedded` and the signal
+## `run_finished(exit_code, report_line)`. It becomes a child of this node, which hides its own
+## texts: the main scene stays this one, in the editor and in an exported build alike, and no
+## scene is changed through the scene tree (TD-008).
 
-## Emitted once when a smoke run is over or the arguments were wrong.
+## Emitted once when a smoke run is over or the arguments were wrong, and when a target that
+## this scene handed over to has finished.
 signal run_finished(exit_code: int, report_line: String)
 
 const ARG_SMOKE_FRAMES: String = "smoke-frames"
 const ARG_CAPTURE: String = "capture"
+const ARG_RUN: String = "run"
+const TARGET_RACE: String = "race"
+const TARGET_BENCHMARK: String = "benchmark"
+## The registered targets of `--run=<target>`, each with its scene. Without any argument the
+## scene hands over to `DEFAULT_TARGET`.
+const RUN_TARGETS: Dictionary[String, String] = {
+	TARGET_BENCHMARK: "res://scenes/benchmark/benchmark.tscn",
+	TARGET_RACE: "res://scenes/app/game_manager.tscn",
+}
+const DEFAULT_TARGET: String = TARGET_RACE
+const TARGET_NODE_NAME: String = "Target"
 const HEADLESS_DISPLAY: String = "headless"
 const CAPTURE_NONE: String = "none"
 const CAPTURE_SKIPPED_HEADLESS: String = "skipped-headless"
@@ -34,7 +56,12 @@ var _capture_path: String = ""
 var _capture_size: Vector2i = Vector2i.ZERO
 var _frames_done: int = 0
 var _finished: bool = false
+## The scene that this one handed over to, or null.
+var _target: Node = null
+var _target_name: String = ""
 
+@onready var _background: ColorRect = $Background
+@onready var _center: CenterContainer = $Center
 @onready var _project_name: Label = $Center/Lines/ProjectName
 @onready var _engine_version: Label = $Center/Lines/EngineVersion
 @onready var _renderer: Label = $Center/Lines/Renderer
@@ -46,6 +73,12 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_show_display_facts)
 	if user_args == null:
 		user_args = UserArgs.new(OS.get_cmdline_user_args())
+	if user_args.has(ARG_RUN) or user_args.tokens().is_empty():
+		set_process(false)
+		var problem: String = _hand_over()
+		if problem != "":
+			_finish(1, "BOOT_FAILED %s" % problem)
+		return
 	var problems: PackedStringArray = _read_arguments()
 	if problems.size() > 0:
 		_finish(1, "BOOT_FAILED %s" % "; ".join(problems))
@@ -75,11 +108,60 @@ func is_finished() -> bool:
 	return _finished
 
 
+## The scene that this one handed over to, or null: the placeholder is then what is shown.
+func get_target() -> Node:
+	return _target
+
+
+## The registered name of that scene ("race", "benchmark"), or "".
+func get_target_name() -> String:
+	return _target_name
+
+
 ## True for a path that `--capture` accepts: a PNG file inside the project.
 static func is_capture_path(path: String) -> bool:
 	return (path.begins_with(CAPTURE_PATH_PREFIX) and path.ends_with(CAPTURE_PATH_SUFFIX)
 			and path.length() > CAPTURE_PATH_PREFIX.length() + CAPTURE_PATH_SUFFIX.length()
 			and not path.contains(".."))
+
+
+## Hands over to the target of `--run=<target>`, or to the default target when no argument
+## was given at all. The target gets every other argument as it was given. Returns why the
+## hand-over is not possible, or "".
+func _hand_over() -> String:
+	var target_name: String = DEFAULT_TARGET
+	var passed_on: PackedStringArray = PackedStringArray()
+	if user_args.has(ARG_RUN):
+		passed_on = user_args.without(ARG_RUN)
+		if user_args.tokens().size() - passed_on.size() != 1:
+			return "argument given twice: --%s" % ARG_RUN
+		target_name = user_args.get_text(ARG_RUN)
+	if not RUN_TARGETS.has(target_name):
+		return "unknown target: %s (--%s=<target> knows: %s)" % [
+				target_name, ARG_RUN, ", ".join(PackedStringArray(RUN_TARGETS.keys()))]
+	var scene: PackedScene = load(RUN_TARGETS[target_name]) as PackedScene
+	if scene == null or not scene.can_instantiate():
+		return "the scene of the target %s does not load" % target_name
+	var target: Node = scene.instantiate()
+	target.name = TARGET_NODE_NAME
+	target.set(&"user_args", UserArgs.new(passed_on))
+	target.set(&"embedded", embedded)
+	if target.has_signal(&"run_finished"):
+		target.connect(&"run_finished", _on_target_finished)
+	# The placeholder makes room: its texts would lie over what the target draws.
+	_background.visible = false
+	_center.visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target = target
+	_target_name = target_name
+	add_child(target)
+	return ""
+
+
+## A target reports and quits by itself unless it is embedded; this scene passes the news on.
+func _on_target_finished(exit_code: int, report_line: String) -> void:
+	_finished = true
+	run_finished.emit(exit_code, report_line)
 
 
 func _read_arguments() -> PackedStringArray:

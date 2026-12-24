@@ -1,0 +1,265 @@
+extends "res://tests/harness/suite.gd"
+## Proxy against mesh (docs/TECHNICAL_PLAN.md TD-004; task `01-playable-race-loop`): the greybox
+## visuals of the course are built from the course data, and the bounds of the mesh of every
+## hazard are the box of its collision proxy, so what is seen is what is hit. The box comes
+## from a `HazardField` that the test builds itself from `RaceCourse.build_proxies`.
+##
+## Tolerance: `TOLERANCE_M`. The meshes hold 32-bit numbers; at 720 m along the course one step
+## of such a number is 0.00006 m.
+
+const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
+const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
+const TOLERANCE_M: float = 0.002
+## The proposed rate and the recorded alternative (docs/TECHNICAL_PLAN.md TD-002 item 7).
+const RATES: PackedInt32Array = [60, 120]
+const ALL_KINDS: Array[StringName] = [
+	CollisionProxy.TAG_LOW, CollisionProxy.TAG_OVERHEAD, CollisionProxy.TAG_BLOCKS,
+	CourseVisuals.KIND_GAP, CourseVisuals.KIND_MOVING,
+]
+
+var _course: RaceCourse = null
+var _config: SimulationConfig = null
+var _proxies: Array[CollisionProxy] = []
+var _field: HazardField = null
+var _visuals: CourseVisuals = null
+
+
+func tear_down() -> void:
+	if _visuals != null:
+		_visuals.free()
+		_visuals = null
+
+
+func test_the_straight_course_maps_track_local_to_world_as_the_comparison_assumes() -> void:
+	_build(RATES[0])
+	var world: Vector3 = _course.to_world(0, 10.0, 2.0, 3.0)
+	check(world.is_equal_approx(Vector3(2.0, 3.0, -10.0)),
+			"s 10, lateral 2, height 3 lies at x 2, y 3, z -10; got %s" % world)
+	var far: Vector3 = _course.to_world(0, 700.0, -4.4, 0.0)
+	check(far.is_equal_approx(Vector3(-4.4, 0.0, -700.0)), "the far end of the course: %s" % far)
+
+
+func test_every_proxy_has_a_visual_whose_mesh_bounds_are_its_box() -> void:
+	for rate: int in RATES:
+		_build(rate)
+		check_eq(_proxies.size(), 70, "proxies of the greybox course")
+		check_eq(_visuals.proxy_count(), _proxies.size(), "visuals at %d Hz" % rate)
+		var seen: Dictionary[StringName, int] = {}
+		for index: int in _proxies.size():
+			var proxy: CollisionProxy = _proxies[index]
+			var kind: StringName = CourseVisuals.kind_of(proxy)
+			seen[kind] = seen.get(kind, 0) + 1
+			_check_bounds(index, 0, "%d Hz, proxy %d (%s)" % [rate, proxy.id, kind])
+		for kind: StringName in ALL_KINDS:
+			check(seen.get(kind, 0) > 0, "the course has a hazard of the kind %s" % kind)
+		check_eq(seen.size(), ALL_KINDS.size(), "kinds of hazards")
+
+
+func test_the_scheduled_blocker_has_the_box_of_its_proxy_along_its_schedule() -> void:
+	for rate: int in RATES:
+		_build(rate)
+		var moving: int = 0
+		for index: int in _proxies.size():
+			var schedule: ProxySchedule = _proxies[index].schedule
+			if schedule == null:
+				continue
+			moving += 1
+			var start: int = schedule.start_tick(_config)
+			var travel: int = schedule.travel_ticks(_config)
+			check(travel >= 2, "the schedule lasts at least two ticks at %d Hz" % rate)
+			check_ne(_field.box_at(index, start), _field.box_at(index, start + travel),
+					"the box of proxy %d moves along its schedule" % _proxies[index].id)
+			var ticks: PackedInt32Array = [
+				0, start, start + travel / 2, start + travel, start + travel + travel / 2,
+			]
+			for tick: int in ticks:
+				_visuals.set_race_tick(tick, tick, 0.0)
+				_check_bounds(index, tick, "%d Hz, proxy %d at race tick %d"
+						% [rate, _proxies[index].id, tick])
+			# Between two ticks the visual lies between the two boxes.
+			var half_way: int = start + travel / 2
+			_visuals.set_race_tick(half_way, half_way + 1, 0.5)
+			var before: PackedFloat64Array = _field.box_at(index, half_way)
+			var after: PackedFloat64Array = _field.box_at(index, half_way + 1)
+			var between: PackedFloat64Array = PackedFloat64Array()
+			for bound: int in HazardField.BOUND_COUNT:
+				between.append(0.5 * (before[bound] + after[bound]))
+			_check_box(_visuals.proxy_node(_proxies[index].id), between, false,
+					"%d Hz, half-way between two ticks" % rate)
+		check(moving >= 1, "the course has a blocker on a schedule")
+
+
+func test_each_kind_of_hazard_has_its_own_shape_and_colour() -> void:
+	_build(RATES[0])
+	var bounds: Dictionary[StringName, AABB] = {}
+	var nodes: Dictionary[StringName, MeshInstance3D] = {}
+	for proxy: CollisionProxy in _proxies:
+		var kind: StringName = CourseVisuals.kind_of(proxy)
+		if not nodes.has(kind):
+			nodes[kind] = _visuals.proxy_node(proxy.id)
+			bounds[kind] = _world_bounds(nodes[kind])
+	if not check_eq(nodes.size(), ALL_KINDS.size(), "kinds with a visual"):
+		return
+	var colours: Dictionary[Color, StringName] = {}
+	for kind: StringName in ALL_KINDS:
+		var material: StandardMaterial3D = nodes[kind].mesh.surface_get_material(0)
+		if check_not_null(material, "the visual of %s has a material" % kind):
+			check(not colours.has(material.albedo_color), "%s has a colour of its own" % kind)
+			colours[material.albedo_color] = kind
+	var low: AABB = bounds[CollisionProxy.TAG_LOW]
+	var overhead: AABB = bounds[CollisionProxy.TAG_OVERHEAD]
+	var blocker: AABB = bounds[CollisionProxy.TAG_BLOCKS]
+	var gap: AABB = bounds[CourseVisuals.KIND_GAP]
+	check_near(low.position.y, 0.0, TOLERANCE_M, "a low barricade stands on the surface")
+	check_near(blocker.position.y, 0.0, TOLERANCE_M, "a full blocker stands on the surface")
+	check(low.end.y < 0.75 * blocker.end.y, "a low barricade is lower than a full blocker")
+	check(overhead.position.y > low.end.y, "an overhead sign hangs above what a slide passes")
+	check(gap.end.y <= TOLERANCE_M, "a gap is drawn below the surface")
+	check(gap.position.y < -1.0, "a gap is drawn as a pit")
+	check((nodes[CourseVisuals.KIND_GAP].mesh as BoxMesh).flip_faces, "a pit is seen from inside")
+	var roof: MeshInstance3D = (nodes[CourseVisuals.KIND_MOVING].get_node_or_null(
+			CourseVisuals.ROOF_NODE_NAME) as MeshInstance3D)
+	if check_not_null(roof, "the blocker on a schedule has a gable"):
+		check(roof.mesh is PrismMesh, "the gable is a prism")
+	for kind: StringName in [CollisionProxy.TAG_LOW, CollisionProxy.TAG_OVERHEAD,
+			CollisionProxy.TAG_BLOCKS, CourseVisuals.KIND_GAP]:
+		check_eq(nodes[kind].get_child_count(), 0, "%s is one box" % kind)
+
+
+func test_the_ground_and_the_gates_are_built_from_the_course_data() -> void:
+	_build(RATES[0])
+	check_eq(_visuals.get_course(), _course, "course of the visuals")
+	check(_visuals.batch_size(CourseVisuals.BATCH_SURFACE) > 0, "surface boxes")
+	check(_visuals.batch_size(CourseVisuals.BATCH_LINES) > 0, "lane line boxes")
+	check(_visuals.batch_size(CourseVisuals.BATCH_EDGES) > 0, "edge boxes")
+	check_eq(_visuals.batch_size(CourseVisuals.BATCH_START), 1, "start line")
+	check(_course.checkpoints.size() >= 2, "the course has checkpoints")
+	check_eq(_visuals.batch_size(CourseVisuals.BATCH_CHECKPOINTS), 4 * _course.checkpoints.size(),
+			"two posts, a beam and a stripe per checkpoint")
+	check_eq(_visuals.batch_size(CourseVisuals.BATCH_FINISH), 4, "boxes of the finish gate")
+	check_eq(_visuals.batch_size(CourseVisuals.BATCH_FINISH_DARK), 2 * _course.lane_count,
+			"dark squares of the finish stripe")
+
+
+func test_the_ground_and_the_gate_boxes_lie_where_the_course_has_them() -> void:
+	# The boxes are read from `CourseVisuals.batch_boxes`: the transforms that the visuals handed
+	# to each `MultiMesh`. A headless run keeps no instance buffer (every transform that
+	# `MultiMesh.get_instance_transform` gave back in the run of 2026-12-24 was the identity).
+	_build(RATES[0])
+	for batch: StringName in [CourseVisuals.BATCH_SURFACE, CourseVisuals.BATCH_LINES,
+			CourseVisuals.BATCH_EDGES, CourseVisuals.BATCH_START, CourseVisuals.BATCH_CHECKPOINTS,
+			CourseVisuals.BATCH_FINISH, CourseVisuals.BATCH_FINISH_DARK]:
+		check_eq(_visuals.batch_boxes(batch).size(), _visuals.batch_size(batch),
+				"boxes of the batch %s" % batch)
+	check_eq(_visuals.batch_boxes(&"no_such_batch").size(), 0, "boxes of an unknown batch")
+	# The stripes of the gates lie where the course has its gates.
+	var gate_boxes: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_CHECKPOINTS)
+	for gate_s: float in _course.checkpoints:
+		check(_count_holding(gate_boxes, Vector3(0.0, 0.01, -gate_s)) >= 1,
+				"a checkpoint stripe lies at s %s" % gate_s)
+	var finish_boxes: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_FINISH)
+	check(_count_holding(finish_boxes, Vector3(0.0, 0.01, -_course.finish_s)) >= 1,
+			"the finish stripe lies at s %s" % _course.finish_s)
+	check(_count_holding(finish_boxes, Vector3(0.0, CourseVisuals.GATE_CLEARANCE_M + 0.1,
+			-_course.finish_s)) >= 1, "the beam of the finish gate lies above the camera")
+	check_eq(_count_holding(_visuals.batch_boxes(CourseVisuals.BATCH_START),
+			Vector3(0.0, 0.01, 0.0)), 1, "the start line lies at s 0")
+	# Lane lines lie between the lanes and edges outside the outer lanes.
+	var half_width: float = 0.5 * float(_course.lane_count) * _course.lane_width_m
+	var lines: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_LINES)
+	for line: int in range(1, _course.lane_count):
+		var lateral: float = -half_width + float(line) * _course.lane_width_m
+		check_eq(_count_holding(lines, Vector3(lateral, 0.005, -1.0)), 1,
+				"a lane line lies %s m from the centreline" % lateral)
+	check_eq(_count_holding(lines, Vector3(0.5 * _course.lane_width_m - half_width, 0.005, -1.0)),
+			0, "no lane line in the middle of a lane")
+	var edges: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_EDGES)
+	for side: float in [-1.0, 1.0]:
+		check_eq(_count_holding(edges, Vector3(side * (half_width + 0.1), 0.1, -1.0)), 1,
+				"an edge lies outside the outer lane (side %s)" % side)
+	# The surface is cut out where a gap is, and nowhere else at that place.
+	var surface: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_SURFACE)
+	var gaps: int = 0
+	for proxy: CollisionProxy in _proxies:
+		if not proxy.is_gap() or proxy.schedule != null:
+			continue
+		gaps += 1
+		var s_mid: float = 0.5 * (proxy.s_min + proxy.s_max)
+		var lateral_mid: float = 0.5 * (proxy.lateral_min + proxy.lateral_max)
+		check_eq(_count_holding(surface, Vector3(lateral_mid, -0.1, -s_mid)), 0,
+				"no surface inside the gap of proxy %d" % proxy.id)
+		check_eq(_count_holding(surface, Vector3(lateral_mid, -0.1, -(proxy.s_min - 0.5))), 1,
+				"surface before the gap of proxy %d" % proxy.id)
+		check_eq(_count_holding(surface, Vector3(lateral_mid, -0.1, -(proxy.s_max + 0.5))), 1,
+				"surface after the gap of proxy %d" % proxy.id)
+	check(gaps >= 1, "the course has a gap")
+	check_eq(_count_holding(surface, Vector3(0.0, -0.1, -1.0)), 1, "surface at the start")
+
+
+func test_a_second_build_replaces_the_first() -> void:
+	_build(RATES[0])
+	var children: int = _visuals.get_child_count()
+	_visuals.build(_course, _config)
+	check_eq(_visuals.get_child_count(), children, "children after a second build")
+	check_eq(_visuals.proxy_count(), _proxies.size(), "visuals after a second build")
+	_check_bounds(0, 0, "the first proxy after a second build")
+
+
+## Builds the field of the test and the visuals, in the tree, for one tick rate.
+func _build(rate: int) -> void:
+	tear_down()
+	_course = load(COURSE_PATH) as RaceCourse
+	_config = (load(SIMULATION_CONFIG_PATH) as SimulationConfig).duplicate() as SimulationConfig
+	_config.ticks_per_second = rate
+	_proxies = _course.build_proxies()
+	_field = HazardField.new(_proxies, _config)
+	_visuals = CourseVisuals.new()
+	scene_tree().root.add_child(_visuals)
+	_visuals.build(_course, _config)
+
+
+## Compares the visual of a proxy with the box that the field gives the proxy at a race tick.
+func _check_bounds(index: int, race_tick: int, note: String) -> void:
+	var proxy: CollisionProxy = _proxies[index]
+	var node: MeshInstance3D = _visuals.proxy_node(proxy.id)
+	if not check_not_null(node, "%s: the proxy has a visual" % note):
+		return
+	_check_box(node, _field.box_at(index, race_tick), proxy.is_gap(), note)
+
+
+## A gap is a footprint: its visual is compared along and across the route only.
+func _check_box(node: MeshInstance3D, box: PackedFloat64Array, footprint_only: bool,
+		note: String) -> void:
+	var bounds: AABB = _world_bounds(node)
+	var problems: PackedStringArray = PackedStringArray()
+	_compare(problems, "s_min", -bounds.end.z, box[HazardField.S_MIN])
+	_compare(problems, "s_max", -bounds.position.z, box[HazardField.S_MAX])
+	_compare(problems, "lateral_min", bounds.position.x, box[HazardField.LATERAL_MIN])
+	_compare(problems, "lateral_max", bounds.end.x, box[HazardField.LATERAL_MAX])
+	if not footprint_only:
+		_compare(problems, "height_min", bounds.position.y, box[HazardField.HEIGHT_MIN])
+		_compare(problems, "height_max", bounds.end.y, box[HazardField.HEIGHT_MAX])
+	check(problems.is_empty(), "%s: %s" % [note, "; ".join(problems)])
+
+
+func _compare(problems: PackedStringArray, bound: String, drawn: float, wanted: float) -> void:
+	if absf(drawn - wanted) > TOLERANCE_M:
+		problems.append("%s is drawn at %s, the proxy has %s" % [bound, drawn, wanted])
+
+
+## The world bounds of the mesh of a visual and of the meshes of its children.
+func _world_bounds(node: MeshInstance3D) -> AABB:
+	var bounds: AABB = node.global_transform * node.mesh.get_aabb()
+	for child: Node in node.get_children():
+		var part: MeshInstance3D = child as MeshInstance3D
+		if part != null and part.mesh != null:
+			bounds = bounds.merge(part.global_transform * part.mesh.get_aabb())
+	return bounds
+
+
+func _count_holding(boxes: Array[AABB], point: Vector3) -> int:
+	var count: int = 0
+	for box: AABB in boxes:
+		if box.has_point(point):
+			count += 1
+	return count

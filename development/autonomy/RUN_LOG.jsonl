@@ -772,3 +772,6 @@
 {"at": "2026-12-24T07:07:45Z", "event": "usage_wait", "task": "REV-01-playable-race-loop", "until": "2026-12-24T09:45:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-24T07:07:46Z", "event": "wip_commit", "sha": "f4332dc700d248799d97bae5913c1c280d4d5a8c", "reason": "usage wait during REV-01-playable-race-loop", "files": 135}
 {"at": "2026-12-24T07:07:49Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "f4332dc700d248799d97bae5913c1c280d4d5a8c"}
+{"at": "2026-12-24T07:07:51Z", "event": "wip_commit", "sha": "cec578991e2e75ec3fc20be9ade3b59a5605b004", "reason": "before waiting", "files": 135}
+{"at": "2026-12-24T07:07:54Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "cec578991e2e75ec3fc20be9ade3b59a5605b004"}
+{"at": "2026-12-24T07:07:54Z", "event": "wait", "until": "2026-12-24T09:45:00Z", "reason": "usage reset"}

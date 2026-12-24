@@ -1,8 +1,9 @@
 extends "res://tests/harness/suite.gd"
 ## The debug module and its collision display (scenes/debug/debug_tools.tscn;
 ## docs/TECHNICAL_PLAN.md TD-014; docs/plans/PHASE_01.md section 4.4, "Debug tools"), loaded
-## by the real shell with the debug-build check injected. The display is read-only: it draws the boxes of the proxy
-## data and the racer volume, and the race is the same with it and without it.
+## by the real shell with the debug-build check injected. The display is read-only: it draws
+## the boxes of the proxy data and the racer volume, and the race is the same with it and
+## without it.
 ##
 ## This suite names no class of scripts/debug (layer rule R9): it reaches the module by the
 ## path that the shell holds and through `call`, as every script outside that folder must.
@@ -138,29 +139,17 @@ func test_the_moving_box_and_the_racer_volume_follow_the_race() -> void:
 func test_f3_shows_and_hides_the_display() -> void:
 	if not _has_display():
 		return
-	var key: InputEventKey = InputEventKey.new()
-	key.physical_keycode = KEY_F3
-	key.keycode = KEY_F3
-	key.pressed = true
-	Input.parse_input_event(key)
-	Input.flush_buffered_events()
+	_send_f3(true, false)
 	check(_display.visible, "F3 shows the display")
 	check_eq(_tools.call(&"is_collision_display_visible"), true, "the module says: shown")
-	var echo: InputEventKey = key.duplicate() as InputEventKey
-	echo.echo = true
-	Input.parse_input_event(echo)
-	Input.flush_buffered_events()
+	_send_f3(true, true)
 	check(_display.visible, "a key echo changes nothing")
-	var released: InputEventKey = key.duplicate() as InputEventKey
-	released.pressed = false
-	Input.parse_input_event(released)
-	Input.flush_buffered_events()
+	_send_f3(false, false)
 	check(_display.visible, "letting go of the key changes nothing")
-	Input.parse_input_event(key)
-	Input.flush_buffered_events()
+	_send_f3(true, false)
 	check(not _display.visible, "F3 again hides the display")
-	Input.parse_input_event(released)
-	Input.flush_buffered_events()
+	_send_f3(false, false)
+	check(not _display.visible, "letting go of the key changes nothing again")
 
 
 func test_the_race_is_the_same_with_the_display_and_without_it() -> void:
@@ -188,6 +177,19 @@ func _make_shell(is_debug_build: bool) -> GameManager:
 	shell.debug_build_check = func() -> bool: return is_debug_build
 	scene_tree().root.add_child(shell)
 	return shell
+
+
+## Hands one F3 key event to the scene. Every call makes an event of its own: the engine warns
+## where one event object is parsed twice in a frame.
+func _send_f3(pressed: bool, echo: bool) -> void:
+	var key: InputEventKey = InputEventKey.new()
+	key.device = InputEvent.DEVICE_ID_KEYBOARD
+	key.physical_keycode = KEY_F3
+	key.keycode = KEY_F3
+	key.pressed = pressed
+	key.echo = echo
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
 
 
 func _has_display() -> bool:

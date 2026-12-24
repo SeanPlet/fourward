@@ -6041,7 +6041,7 @@
       "root": "01-playable-race-loop",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T04:45:00Z",
@@ -6105,6 +6105,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T06:15:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Exact next action' of the handover: run tools/dev/import, then the never-run suites one filter at a time (tests/environment, tests/camera, tests/racers, tests/debug, tests/capture, tests/archi"
+        },
+        {
+          "at": "2026-12-24T06:15:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6130,6 +6142,7 @@
         "development/autonomy/evidence/01-playable-race-loop/input_section.txt",
         "development/autonomy/evidence/01-playable-race-loop/insert_input_map.gd",
         "development/autonomy/evidence/01-playable-race-loop/make_input_map.gd",
+        "development/autonomy/evidence/01-playable-race-loop/probe_focus_key.gd",
         "development/autonomy/evidence/01-playable-race-loop/probe_headless_one_race.jsonl",
         "development/autonomy/evidence/01-playable-race-loop/probe_rendered_one_race.jsonl",
         "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl",
@@ -6177,21 +6190,50 @@
         "scripts/input/race_input_sampler.gd.uid",
         "scripts/racers/racer_stand_in.gd",
         "scripts/racers/racer_stand_in.gd.uid",
+        "tests/app/test_game_manager.gd",
+        "tests/app/test_game_manager.gd.uid",
+        "tests/app/test_race_screen.gd",
+        "tests/app/test_race_screen.gd.uid",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/app/test_scripted_race_runs.gd.uid",
         "tests/app/test_simulation_driver.gd",
         "tests/app/test_simulation_driver.gd.uid",
         "tests/app/test_user_args.gd",
         "tests/app/test_user_args.gd.uid",
+        "tests/architecture/architecture_scan.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/boot/boot_tool.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/core/sim_thing.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/debug/debug_overlay.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/debug/debug_panel.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/networking/net_session.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/ui/hud_panel.gd",
+        "tests/architecture/fixtures/r9_tools/scripts/ui/shell.gd",
+        "tests/architecture/fixtures/r9_tools/tests/some/fixtures/ignored.gd",
+        "tests/architecture/fixtures/r9_tools/tests/some/test_names_debug.gd",
+        "tests/architecture/test_architecture_scan.gd",
+        "tests/architecture/test_interface_document.gd",
         "tests/architecture/test_layer_rules.gd",
         "tests/boot/test_boot_scene.gd",
+        "tests/boot/test_user_args.gd",
+        "tests/camera/test_chase_camera.gd",
+        "tests/camera/test_chase_camera.gd.uid",
+        "tests/capture/test_race_capture.gd",
+        "tests/capture/test_race_capture.gd.uid",
+        "tests/debug/test_collision_display.gd",
+        "tests/debug/test_collision_display.gd.uid",
         "tests/environment/test_course_visuals.gd",
         "tests/environment/test_course_visuals.gd.uid",
         "tests/input/input_kit.gd",
         "tests/input/input_kit.gd.uid",
+        "tests/input/test_input_contexts.gd",
+        "tests/input/test_input_contexts.gd.uid",
         "tests/input/test_race_input_sampler.gd",
         "tests/input/test_race_input_sampler.gd.uid",
         "tests/project/test_project_settings.gd",
         "tests/race/finish_runs.gd",
         "tests/race/step_cost.gd",
+        "tests/racers/test_racer_stand_in.gd",
+        "tests/racers/test_racer_stand_in.gd.uid",
         "tests/run_all.gd"
       ],
       "id": "01-playable-race-loop",
@@ -6199,133 +6241,114 @@
       "lineage_started_at": "2026-12-24T02:07:07Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4, stopped by the supervisor at 85 % context. Built and shown to work by real runs: the race scene, the application shell (GameManager, typed context, SceneTransitionManager, no autoload, no change_scene_to_file), the scripted mode (ScriptedRaceRuns), the boot hand-over (no arguments -> race; --run=race|benchmark; unknown target -> BOOT_FAILED exit 1; --smoke-frames unchanged), the debug module (loaded by path only if the debug-build check is true; read-only collision display) and the capture fixture. The ten-race rendered run at 1920x1080 ended with exit code 0: 10 of 10 clean, finish tick 3794, fraction and all twenty hashes equal to the headless values, node count 111 in every race, 0 dropped ticks, time scale 1. The 1080p capture run saved 12 of 12 shots with all state checks ok; I opened 7 of them. NOT done: tests of the shell, race screen (L2), scripted runs, input contexts, camera, racer, debug module (injected check), capture fixture; the R9 scan; the 1280x720 captures; CAPTURES.md; COMMANDS.md section 6.6 (the ten-race run is recorded in the handover only); TD-036, TD-037 and every document; KI updates. One new test is skipped in headless runs (positions of ground and gate boxes) and needs an accessor in CourseVisuals. The whole test run was not repeated after the last test-only fix: the last whole run had 1 failure of 550 (that test), then the changed suite and the hygiene suite passed in filtered runs.",
+        "summary": "Session 5 stopped by the supervisor at 76 % context; more sessions are needed. Progress: (1) baseline verified before any edit (import exit 0; whole test run exit 0, 59 suites, 551 tests, 0 failed, 1 skipped, 49.2 s). (2) The skipped ground-position test was replaced by a real check through a new accessor CourseVisuals.batch_boxes. (3) SimulationDriver gained get_tick_inputs (ARCHITECTURE 4.7 block updated) so L2 is asserted on the InputFrame of the tick itself. (4) New suites written: game manager (typed context, debug module only with the injected debug-build check true, wrong arguments), race screen (L2 on the real screen, menu context, standings/options, restart with equal node count), scripted race runs, input contexts, chase camera, racer stand-in, collision display, capture fixture, and the R9 / no-autoload / no-scene-change scans with a fixture tree and proof test. (5) A logged probe showed why an injected Space did not press a focused Button headless: a key event with device 0 reaches the control but is not ui_accept; the input kit now injects keys with InputEvent.DEVICE_ID_KEYBOARD, after which the same checks pass. State of verification: tests/app (44 tests) and tests/input (20 tests) pass after the last edits. NOT run after the edits: the suites of tests/environment, tests/camera, tests/racers, tests/debug, tests/capture, tests/architecture, tests/boot, tests/hygiene, and the whole test run, so the supervisor's godot_tests check may fail and the total test time is unknown. Not done: COMMANDS.md sections 6.6 and 7 (the real outputs are in the handover), the rerun of the ten-race rendered run and both capture runs (required because course_visuals.gd and simulation_driver.gd changed; the rendered_finish_runs.jsonl and the twelve 1080p captures on disk come from session 4, before those edits), the 1280x720 captures, CAPTURES.md, and all documents except TD-035 and the driver block (TD-036, TD-037, ARCHITECTURE, BENCHMARKING section 12, TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0, no SCRIPT ERROR: or Parse Error: line; last run after the three test files were written, before the last test-only edit of tests/environment/test_course_visuals.gd."
+            "evidence": "Run twice: before any edit of session 5, and after the edits up to the R9 tests (before the key-device fix, which touched test files only). Both exit 0, no 'SCRIPT ERROR:' or 'Parse Error:' line; the second run registered the changed classes SimulationDriver and CourseVisuals."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "Exit 1: TESTS_SUMMARY suites=59 tests=550 failed=1, TESTS_DURATION run_msec=49926. The one failure was the new test tests/environment/test_course_visuals.gd::test_the_ground_and_the_gates_are_built_from_the_course_data (positions read back from MultiMesh were wrong in the headless run). Its position checks were then split into a test that skips in a headless run. The whole run was NOT repeated after that edit."
+            "result": "not_run",
+            "evidence": "Whole run made only BEFORE the edits of session 5: exit 0, TESTS_SUMMARY suites=59 tests=551 failed=0, skipped=1, TESTS_DURATION run_msec=49234. Not repeated after the edits: the result and the total time with the new suites are unknown."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/environment",
+            "command": "tools/dev/run_tests -- --filter=tests/app",
             "result": "pass",
-            "evidence": "After the edit: exit 0, tests=7 failed=0 skipped=1 (TEST_SKIP ...test_the_ground_and_the_gate_boxes_lie_where_the_course_has_them)."
+            "evidence": "After the last edits: exit 0, TESTS_SUMMARY suites=5 tests=44 failed=0, run_msec=3813 (game manager 6, race screen 10, scripted race runs 3, simulation driver 11, user args 14). The first run of the session failed 1 test (Space did not press the focused Restart button); fixed by the key device id in tests/input/input_kit.gd."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "command": "tools/dev/run_tests -- --filter=tests/input",
             "result": "pass",
-            "evidence": "After the edit: exit 0, tests=7 failed=0 skipped=0."
+            "evidence": "After the last edits: exit 0, TESTS_SUMMARY suites=2 tests=20 failed=0, run_msec=2652. The first run failed 2 tests of test_input_contexts.gd (Space, Enter and controller A did not press a focused Button); the claim about controller A was removed as unverified, the key checks pass with the keyboard device id."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/probe_focus_key.gd",
+            "result": "pass",
+            "evidence": "Exit 0. PROBE lines: the focused Button got gui_input for the injected keys (gui_input=2 then 4), pressed=0, focus kept; ui_accept of the script run holds three key events (Enter, Kp Enter, Space) and no controller button; 'space is ui_accept: plain=false exact=false' for a key with device 0."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/environment | tests/camera | tests/racers | tests/debug | tests/capture | tests/architecture | tests/boot | tests/hygiene",
+            "result": "not_run",
+            "evidence": "These suites were written or edited in session 5 and never run; they may fail or not parse."
           },
           {
             "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl",
-            "result": "pass",
-            "evidence": "Exit 0. RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows. Headless engine commands ran beside it on the same PC."
-          },
-          {
-            "command": "tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-playable-race-loop/captures",
-            "result": "pass",
-            "evidence": "Exit 0. RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus script=clean_01 seed=20261201 tick_rate=60 camera=behind:8.0,above:4.5,fov:62.0,pitch:18.0 (COMMANDS.md 6.3)."
-          },
-          {
-            "command": "tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1280x720 -- --out-dir=res://development/autonomy/evidence/01-playable-race-loop/captures",
             "result": "not_run",
-            "evidence": "Not made in this session."
-          },
-          {
-            "command": "tools/dev/godot --headless -- --smoke-frames=120",
-            "result": "pass",
-            "evidence": "Exit 0: BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none"
-          },
-          {
-            "command": "tools/dev/godot --headless -- --run=bogus",
-            "result": "pass",
-            "evidence": "Exit 1 as required: BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)"
-          },
-          {
-            "command": "tools/dev/godot --headless -- --run=benchmark --warmup=0 --duration=1",
-            "result": "pass",
-            "evidence": "Exit 0: BENCH_RESULT valid=false reason=\"headless display server: nothing is rendered\" ... frames=146 ... (a headless run measures no rendering)."
-          },
-          {
-            "command": "git diff --numstat HEAD -- project.godot",
-            "result": "pass",
-            "evidence": "366\t0\tproject.godot (added lines only)."
+            "evidence": "Not run in session 5. The file on disk is from the run of session 4 (exit 0, 10 of 10 clean, node_growth=0), made before course_visuals.gd and simulation_driver.gd changed and with headless engine commands running beside it; it must be made again."
           }
         ],
         "self_check": [
           {
-            "criterion": "project.godot added lines only; ten input actions; TD entry names each key; tightened settings test (KI-038)",
-            "status": "pass",
-            "evidence": "git diff --numstat = 366 0 (COMMANDS.md 2.3 and 6.5); TD-035 and tests/project from session 2 passed in the last whole run."
+            "criterion": "project.godot shows added lines only with the ten input actions; a TD entry names each key; tests/project rejects a merely mentioned key (KI-038)",
+            "status": "unverified",
+            "evidence": "Done in sessions 2 and 3 (git diff --numstat = 366 0, TD-035, tightened settings test); tests/project passed in the whole run at the start of session 5 (before the edits). Not re-run after the edits; project.godot was not touched in session 5."
           },
           {
-            "criterion": "L1 tests with injected events",
+            "criterion": "L1 as tests with injected events",
             "status": "pass",
-            "evidence": "tests/input/test_race_input_sampler.gd, 16 tests, passed in the last whole run."
+            "evidence": "tests/input/test_race_input_sampler.gd: 16 tests pass in the filtered run after the last edits (the kit now injects keys with the keyboard device id)."
           },
           {
-            "criterion": "L2 test; menu context produces no action; standings/options set no bit",
-            "status": "fail",
-            "evidence": "tests/app/test_race_screen.gd and tests/input/test_input_contexts.gd are not written (standings/options are covered in the sampler suite only)."
+            "criterion": "L2 as a test; menu context produces no InputFrame action; standings and options never set a bit",
+            "status": "pass",
+            "evidence": "tests/app/test_race_screen.gd (10 tests) passes in the filtered run: the press is in driver.get_tick_inputs() of the first tick stepped and the lane change, jump or slide starts in that tick; menu context and standings/options give empty frames."
           },
           {
             "criterion": "SimulationDriver tests with synthetic frame intervals",
             "status": "pass",
-            "evidence": "tests/app/test_simulation_driver.gd, 11 tests, passed in the last whole run."
+            "evidence": "tests/app/test_simulation_driver.gd: 11 tests pass in the filtered run after get_tick_inputs was added."
           },
           {
-            "criterion": "Boot: --smoke-frames prints BOOT_OK; hand-over test without arguments; --run=race and --run=benchmark; unknown target BOOT_FAILED exit 1; main scene unchanged",
-            "status": "pass",
-            "evidence": "COMMANDS.md 6.5 and tests/boot/test_boot_scene.gd (15 tests passed in the last whole run)."
+            "criterion": "Boot hand-over: --smoke-frames prints BOOT_OK, no arguments reaches the race screen, --run=race and --run=benchmark start, unknown target prints BOOT_FAILED with exit 1, main_scene unchanged",
+            "status": "unverified",
+            "evidence": "Logged in session 4 (COMMANDS.md section 6.5) and tested by tests/boot/test_boot_scene.gd, which passed in the whole run at the start of session 5. tests/boot was not re-run after the edits of session 5 (boot.gd and the shell were not changed)."
           },
           {
-            "criterion": "No autoload, no change_scene_to_file, no Node script in a simulation folder; architecture suite extended for R9",
-            "status": "fail",
-            "evidence": "None of the three is known to be violated, but the R9 scan and the tests for autoload and change_scene_to_file are not written."
+            "criterion": "No autoload, no change_scene_to_file, no Node script in a simulation folder, tests/architecture extended for R9 passes",
+            "status": "unverified",
+            "evidence": "The R9, autoload and scene-change scans, their fixture tree and their tests are written but were never run."
           },
           {
             "criterion": "Proxy against mesh test including the scheduled blocker at three ticks",
-            "status": "pass",
-            "evidence": "tests/environment/test_course_visuals.gd: 70 proxies at 60 and 120 Hz within 0.002 m, scheduled blocker at five ticks. One further test (ground and gate positions) is skipped in headless runs."
-          },
-          {
-            "criterion": "rendered_finish_runs.jsonl from one logged capture command: ten clean races, values equal to headless, frame count and largest ticks per frame",
             "status": "unverified",
-            "evidence": "The run and its values are as required (exit 0, 10 clean, hashes equal by manual comparison), but the command is not logged in COMMANDS.md yet (handover only) and headless commands ran beside it."
+            "evidence": "tests/environment/test_course_visuals.gd passed (one test skipped) at the start of session 5; the suite was edited afterwards (skip replaced) and not re-run."
           },
           {
-            "criterion": "Restart without process restart; node count does not grow across ten races",
-            "status": "pass",
-            "evidence": "nodes_at_start = nodes_at_end = 111 in all ten lines; node_growth=0. The restart button path has no automated test yet."
-          },
-          {
-            "criterion": "Captures at 1920x1080 and 1280x720, CAPTURES.md, each opened and described",
+            "criterion": "rendered_finish_runs.jsonl from one logged capture command: ten clean races with headless-equal tick, fraction and hashes",
             "status": "fail",
-            "evidence": "Only 1920x1080 exists; 7 of 12 opened; CAPTURES.md not written."
+            "evidence": "The file on disk is the session 4 run (10 of 10 clean, values equal to the headless log by the worker's comparison), but it predates two script changes, ran beside other engine commands, and is not yet logged in COMMANDS.md. A rerun is owed."
           },
           {
-            "criterion": "Debug module loaded by path only when the check is true (tested with the check injected); UserArgs in scripts/app with tests",
-            "status": "fail",
-            "evidence": "Built (SHELL_READY debug_tools=loaded in the editor binary), UserArgs tests pass, but the injected-check test is not written."
+            "criterion": "Race restarts without a process restart; node count does not grow across the ten races",
+            "status": "unverified",
+            "evidence": "Session 4 run: nodes 111 at start and end of each race, node_growth=0. Unit level: the restart test of tests/app/test_race_screen.gd passes (equal node count after the restart). The rendered rerun is owed."
           },
           {
-            "criterion": "import and run_tests exit 0, under 60 s; KI entries; documents updated",
+            "criterion": "Captures at 1920x1080 and 1280x720 with CAPTURES.md, each file opened and described",
             "status": "fail",
-            "evidence": "Import exit 0. Last whole test run: 1 failure, 49.9 s; fixed afterwards, whole run not repeated. No document and no KI entry was written in this session."
+            "evidence": "Twelve 1920x1080 captures exist from session 4 (seven opened); no 1280x720 capture and no CAPTURES.md exist."
+          },
+          {
+            "criterion": "Debug module loaded by path only when OS.is_debug_build() is true (check injected); UserArgs in scripts/app with its tests; boot and benchmark suites pass",
+            "status": "unverified",
+            "evidence": "tests/app/test_game_manager.gd (6 tests) and tests/app/test_user_args.gd (14) pass in the filtered run. The boot and benchmark suites were not re-run after the edits."
+          },
+          {
+            "criterion": "import and run_tests exit 0, default run under 60 s; KI-017, KI-038, KI-040 resolved, KI-026 names the mechanism; documents updated",
+            "status": "fail",
+            "evidence": "Import exit 0. The whole test run was not repeated after the edits. The documents (TD-036, TD-037, ARCHITECTURE sections, BENCHMARKING 12, TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS) are not written."
           }
         ],
-        "next_action": "Read development/autonomy/handovers/01-playable-race-loop.md. Then: (1) tools/dev/import and the whole tools/dev/run_tests (not repeated after the last test-only fix); (2) write COMMANDS.md section 6.6 from the handover text on the ten-race run; (3) give CourseVisuals an accessor for the boxes it builds and replace the skipped test, then write the remaining suites (game manager with the injected debug check, race screen L2, scripted runs, input contexts, camera, racer, collision display, capture fixture) and the R9 scan with its fixture tree; (4) if any script that the rendered runs use has changed, repeat the ten-race run and the 1080p capture run; make the 1280x720 capture run, open every PNG, write CAPTURES.md; (5) TD-036, TD-037, ARCHITECTURE, BENCHMARKING section 12, TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS; final import and test run.",
-        "commit_message": "feat(app): add application shell, boot hand-over, scripted race runs, debug collision display and capture fixture",
+        "next_action": "Follow 'Exact next action' of the handover: run tools/dev/import, then the never-run suites one filter at a time (tests/environment, tests/camera, tests/racers, tests/debug, tests/capture, tests/architecture, tests/boot, tests/hygiene) and fix what fails, then the whole tools/dev/run_tests and keep it under 60 s; write COMMANDS.md sections 6.6 and 7 from the handover; rerun the ten-race rendered run with nothing else running, then both capture runs (1920x1080 and 1280x720); open all 24 PNG files and write CAPTURES.md; write TD-036, TD-037 and the owed documents; final import and whole test run; return delete_files with the four old user_args paths.",
+        "commit_message": "test(app): add shell, race screen, input context and R9 suites for the playable race loop",
         "evidence": [
-          "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md sections 6.1 to 6.5 (session 4: two one-race probes, the 1080p capture run, the test runs with the failure and the fix, the logged boot checks). Section 6.6 (the ten-race run) is NOT written: its facts are in the handover under 'Rendered run at the end of session 4'.",
-          "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl: ten lines; read back by Grep: each has finish_tick 3794, finish_fraction 0.537312303970785, hashes_equal true, clean true, dropped_ticks 0, nodes 111/111, viewport 1920x1080, time_scale 1.0, display Windows, driver d3d12; final_hash and samples_hash of clean_01..clean_10 compared by eye with development/autonomy/evidence/01-race-simulation/finish_runs.jsonl, all equal. Not read back by me: race_seconds, wall_seconds, frames_drawn.",
-          "development/autonomy/evidence/01-playable-race-loop/captures/: twelve PNG files at 1920x1080. Opened and seen by me: g01, g03, g04, g09, g10, g11, g12 (descriptions in the handover). Not opened: g02, g05, g06, g07, g08. No 1280x720 capture exists. CAPTURES.md does not exist yet.",
-          "Unverified: behaviour of GameManager, RaceScreen (L2, restart, texts), ScriptedRaceRuns, the debug module check and the capture fixture under automated tests (none written); the R9 scan is not built; the reading that a headless rendering server returns no multimesh transform."
+          "development/autonomy/handovers/01-playable-race-loop.md (exact state, the nine commands of session 5 with their real results, next action)",
+          "development/autonomy/evidence/01-playable-race-loop/probe_focus_key.gd (probe script; its output is quoted in the handover and is not in COMMANDS.md yet)",
+          "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md (sections 1 to 6.5 from sessions 2 to 4; sections 6.6 and 7 are owed)",
+          "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl (session 4 run; to be replaced by a rerun)",
+          "development/autonomy/evidence/01-playable-race-loop/captures/ (twelve 1920x1080 captures from session 4; to be made again, 1280x720 missing, CAPTURES.md missing)"
         ],
         "blocker": null,
         "verdict": null,

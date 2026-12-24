@@ -1,8 +1,9 @@
 extends RefCounted
 ## Text scans for the layer rules R1, R2, R5 and R9 of docs/ARCHITECTURE.md section 3 and for
-## the scene change that TD-008 forbids, and readers of the two layer tables of that document. The suites of tests/architecture call them for the
-## project (`root` is "res://") and for the small trees under tests/architecture/fixtures, which
-## show that each check finds what it is there to find.
+## the scene change that TD-008 forbids, and readers of the two layer tables of that document.
+## The suites of tests/architecture call them for the project (`root` is "res://") and for the
+## small trees under tests/architecture/fixtures, which show that each check finds what it is
+## there to find.
 ## Bound by path: `preload("res://tests/architecture/architecture_scan.gd")`.
 ##
 ## A scan reads text and loads no script. Comments and the content of string literals are taken

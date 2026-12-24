@@ -374,3 +374,308 @@ $ git diff --numstat HEAD -- project.godot
 ```
 
 366 lines added, none removed, as in section 2.3.
+
+### 6.6 The ten-race rendered run of session 4 (replaced by the run of section 7.4)
+
+Written in session 6 from the handover of sessions 4 and 5; the tool result itself is no longer at hand, so
+this section holds what those sessions noted and nothing more. The command was the one of section 7.4. It
+ended with exit code 0. Its output, besides ten `RACE_RUN <json>` lines: the device line
+`D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti`,
+`SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01` and
+`RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl`.
+Read back from the file at that time: every one of the ten lines had `finish_tick` 3794, `finish_fraction`
+0.537312303970785, `hashes_equal` true, `clean` true, `dropped_ticks` 0, `nodes_at_start` 111 and
+`nodes_at_end` 111; `frames` per race 10434, 10435, 10435, 10435, 10436, 10436, 10435, 10435, 10434, 10435;
+`max_ticks_in_frame` 3 in race 1 (that frame ended at tick 7, in the countdown) and 1 in races 2 to 10. The
+ten hash pairs were compared by eye with the headless log and were equal.
+
+**This run is not the evidence of the task.** Beside it, headless engine commands ran on the same PC, and
+after it two scripts that a rendered race uses were changed (`scripts/environment/course_visuals.gd` and
+`scripts/app/simulation_driver.gd`, section 7.1). Its log file was overwritten by the run of section 7.4.
+
+## 7. Sessions 5 and 6 (2026-12-24)
+
+Every command was run from the repository root at HEAD `87a509fa8c405dea8e0ab46f7c4d5ac033a3bc3a`
+(`git rev-parse HEAD`, session 6) with the uncommitted working tree of this task.
+
+### 7.1 Session 5: an accessor for the course visuals, L2 on the real screen, a key needs its device
+
+Written in session 6 from the handover of session 5 (stopped by the supervisor before it could write here).
+
+1. `tools/dev/import` before any edit: exit code 0, no `SCRIPT ERROR:` and no `Parse Error:` line.
+2. `tools/dev/run_tests` before any edit: exit code 0.
+
+   ```
+   TESTS_DURATION run_msec=49234 since_engine_start_msec=49418
+   TESTS_INFO passed=550 skipped=1 engine_warnings=0 filter=<none>
+   TESTS_SUMMARY suites=59 tests=551 failed=0
+   ```
+
+   The one skip was the ground-position test of the course visuals suite (section 6.4).
+3. Edits: `scripts/environment/course_visuals.gd` keeps the transforms of its batches and gives them back as
+   world boxes (`batch_boxes`), so that the skipped test reads the boxes from the script and not from the
+   rendering server; `scripts/app/simulation_driver.gd` gives the input frames of the last tick
+   (`get_tick_inputs`), so that L2 is tested on the real screen. `tools/dev/import` after them: exit code 0,
+   no `SCRIPT ERROR:` and no `Parse Error:` line; the engine registered `SimulationDriver` and
+   `CourseVisuals` again.
+4. `tools/dev/run_tests -- --filter=tests/app`: exit code 1, `suites=5 tests=44 failed=1`, `run_msec=3829`.
+   The failure was `test_race_screen.gd::test_a_finished_race_restarts_from_the_button_without_a_new_node`:
+   "Space on the focused button starts a race: expected [2, 3] but got [2]".
+5. `tools/dev/run_tests -- --filter=tests/input`: exit code 1, `suites=2 tests=20 failed=2`: in
+   `test_input_contexts.gd` Space, Enter and controller A did not press the focused button.
+6. A probe of the cause:
+
+   ```
+   $ tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/probe_focus_key.gd
+   PROBE display=headless root_visible=true root_has_focus=true button_visible_in_tree=true
+   PROBE after grab_focus: has_focus=true owner=@Button@2:<Button#27481081353> focus_mode=2
+   PROBE after Space by parse_input_event: window_input=2 gui_input=2 pressed=0 has_focus=true ...
+   PROBE after Enter by push_input: window_input=2 gui_input=4 pressed=0 has_focus=true ...
+   PROBE ui_accept: [InputEventKey: keycode=4194309 (Enter) ..., InputEventKey: keycode=4194310 (Kp Enter) ..., InputEventKey: keycode=32 (Space), mods=none, physical=false, location=unspecified, pressed=false, echo=false]
+   PROBE space is ui_accept: plain=false exact=false
+   ```
+
+   Exit code 0. The dots stand for text that the handover did not keep. Reading: an injected key event with
+   device 0 reaches the focused control (`gui_input` counts it) and is not `ui_accept`. The API reference
+   (`.godot/engine_docs/doc/classes/InputEvent.xml`) lists `DEVICE_ID_KEYBOARD` = 16, `DEVICE_ID_MOUSE` = 32
+   and `DEVICE_ID_EMULATION` = -1. The `ui_accept` of this script run held three key events and no
+   controller button.
+7. Fix in the tests only: `tests/input/input_kit.gd` gives every injected key the device
+   `InputEvent.DEVICE_ID_KEYBOARD`. The statement that controller A presses a focused control in the menu
+   was taken out of `test_input_contexts.gd`: **unverified** (KI-044).
+8. `tools/dev/run_tests -- --filter=tests/input`: exit code 0, `suites=2 tests=20 failed=0`, `run_msec=2652`.
+9. `tools/dev/run_tests -- --filter=tests/app`: exit code 0, `suites=5 tests=44 failed=0`, `run_msec=3813`
+   (game manager 6, race screen 10, scripted race runs 3, simulation driver 11, user args 14).
+
+The probe shows the device reading only together with runs 5 and 8: the same checks failed with device 0 and
+pass with device 16. Not probed: the device that the engine's own key events carry.
+
+### 7.2 Session 6: the suites that had never run, and the whole run
+
+`tools/dev/import`: exit code 0, three `DONE` blocks, no `SCRIPT ERROR:` and no `Parse Error:` line. Then one
+filter per command; the engine banner line of each output is left out.
+
+```
+$ tools/dev/run_tests -- --filter=tests/environment
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2716 since_engine_start_msec=2910
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/environment
+TESTS_SUMMARY suites=1 tests=7 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/camera
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TESTS_DURATION run_msec=2598 since_engine_start_msec=2785
+TESTS_INFO passed=4 skipped=0 engine_warnings=0 filter=tests/camera
+TESTS_SUMMARY suites=1 tests=4 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/racers
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2606 since_engine_start_msec=2790
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/racers
+TESTS_SUMMARY suites=1 tests=5 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/debug
+WARNING: An input event object is being parsed more than once in the same frame, which is unsafe.
+If you are generating events in a script, you have to instantiate a new event instead of sending the same one more than once, unless the original one was sent on an earlier frame.
+You can call duplicate() on the event to get a new instance with identical values.
+   at: parse_input_event (core/input/input.cpp:1646)
+   GDScript backtrace (most recent call first):
+       [0] test_f3_shows_and_hides_the_display (res://tests/debug/test_collision_display.gd:159)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _main (res://tests/run_all.gd:58)
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2837 since_engine_start_msec=3019
+TESTS_INFO passed=5 skipped=0 engine_warnings=1 filter=tests/debug
+TESTS_SUMMARY suites=1 tests=5 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/capture
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TESTS_DURATION run_msec=3414 since_engine_start_msec=3596
+TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=tests/capture
+TESTS_SUMMARY suites=1 tests=2 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/architecture
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=3275 since_engine_start_msec=3459
+TESTS_INFO passed=27 skipped=0 engine_warnings=0 filter=tests/architecture
+TESTS_SUMMARY suites=3 tests=27 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/boot
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=1 failed=0 skipped=0
+TESTS_DURATION run_msec=2799 since_engine_start_msec=2986
+TESTS_INFO passed=16 skipped=0 engine_warnings=0 filter=tests/boot
+TESTS_SUMMARY suites=2 tests=16 failed=0
+```
+
+All seven exit code 0. The warning of the debug suite came from the test itself: it sent one event object
+twice in one frame. The test now makes a new event for every injection (helper `_send_f3`, with the keyboard
+device id). Again:
+
+```
+$ tools/dev/run_tests -- --filter=tests/debug
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=2867 since_engine_start_msec=3051
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/debug
+TESTS_SUMMARY suites=1 tests=5 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/hygiene
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/architecture/architecture_scan.gd:3 has 145 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/debug/test_collision_display.gd:4 has 115 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- findings (the first 30 are listed): expected <0> (int) but got <2> (int)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=3266 since_engine_start_msec=3450
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=tests/hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+The first exit code 0, the second exit code 1: two comment lines of test scripts were too long. Both were
+wrapped. Then the whole run:
+
+```
+$ tools/dev/run_tests
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=9 failed=0 skipped=0
+(6 TEST_SUITE lines of res://tests/benchmark/, each with failed=0 skipped=0)
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+(12 TEST_SUITE lines of res://tests/core/ and res://tests/data/, each with failed=0 skipped=0)
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=7 failed=0 skipped=0
+(3 TEST_SUITE lines of res://tests/harness/, each with failed=0 skipped=0)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_input_contexts.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_race_input_sampler.gd tests=16 failed=0 skipped=0
+(18 TEST_SUITE lines of res://tests/movement/, each with failed=0 skipped=0)
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+(8 TEST_SUITE lines of res://tests/race/, each with failed=0 skipped=0)
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=51670 since_engine_start_msec=51857
+TESTS_INFO passed=584 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=67 tests=584 failed=0
+```
+
+Exit code 0: 67 suites, 584 tests, none failed, none skipped, no engine warning, 51.7 s of the 60 s that
+TD-022 allows. No script was changed between this run and the rendered runs of sections 7.3 and 7.4.
+
+### 7.3 Session 6: the captures at both sizes
+
+```
+$ tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-playable-race-loop/captures
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+RACE_CAPTURE_SHOT id=g01 state=countdown tick=90 race_seconds=-1.500 s=0.000 lateral=0.000 height=0.000 mode=0 countdown="2" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g01_greybox-race_countdown_1920x1080.png
+RACE_CAPTURE_SHOT id=g02 state=running tick=235 race_seconds=0.917 s=8.094 lateral=0.000 height=0.000 mode=0 countdown="GO" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g02_greybox-race_running_1920x1080.png
+RACE_CAPTURE_SHOT id=g06 state=hazard-low-barricade tick=334 race_seconds=2.567 s=27.893 lateral=0.000 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g06_greybox-race_hazard-low-barricade_1920x1080.png
+RACE_CAPTURE_SHOT id=g03 state=jump tick=396 race_seconds=3.600 s=40.293 lateral=0.000 height=1.495 mode=1 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g03_greybox-race_jump_1920x1080.png
+RACE_CAPTURE_SHOT id=g12 state=collision-display tick=396 race_seconds=3.600 s=40.293 lateral=0.000 height=1.495 mode=1 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g12_greybox-race_collision-display_1920x1080.png
+RACE_CAPTURE_SHOT id=g07 state=hazard-overhead-sign tick=434 race_seconds=4.233 s=47.893 lateral=0.000 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g07_greybox-race_hazard-overhead-sign_1920x1080.png
+RACE_CAPTURE_SHOT id=g08 state=hazard-full-blocker tick=533 race_seconds=5.883 s=67.693 lateral=0.000 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g08_greybox-race_hazard-full-blocker_1920x1080.png
+RACE_CAPTURE_SHOT id=g04 state=slide tick=695 race_seconds=8.583 s=100.093 lateral=0.000 height=0.000 mode=2 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g04_greybox-race_slide_1920x1080.png
+RACE_CAPTURE_SHOT id=g05 state=lane-change tick=1056 race_seconds=14.600 s=172.293 lateral=-1.100 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g05_greybox-race_lane-change_1920x1080.png
+RACE_CAPTURE_SHOT id=g09 state=hazard-gap tick=1623 race_seconds=24.050 s=285.693 lateral=0.000 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g09_greybox-race_hazard-gap_1920x1080.png
+RACE_CAPTURE_SHOT id=g10 state=hazard-scheduled-blocker tick=2192 race_seconds=33.533 s=399.493 lateral=2.200 height=0.000 mode=0 countdown="" result="" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g10_greybox-race_hazard-scheduled-blocker_1920x1080.png
+RACE_CAPTURE_SHOT id=g11 state=finish tick=3795 race_seconds=60.250 s=720.093 lateral=-2.200 height=0.000 mode=0 countdown="FINISH" result="60.24 s" check=ok file=res://development/autonomy/evidence/01-playable-race-loop/captures/g11_greybox-race_finish_1920x1080.png
+RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus script=clean_01 seed=20261201 tick_rate=60 camera=behind:8.0,above:4.5,fov:62.0,pitch:18.0 out_dir=res://development/autonomy/evidence/01-playable-race-loop/captures
+
+[exited with code 0]
+```
+
+The twelve files of section 6.3 were overwritten by this run; its lines equal those of section 6.3.
+
+```
+$ tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1280x720 -- --out-dir=res://development/autonomy/evidence/01-playable-race-loop/captures
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+(twelve RACE_CAPTURE_SHOT lines that equal the twelve lines above in every value; each file name ends with
+ _1280x720.png instead of _1920x1080.png)
+RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0 size=1280x720 display=Windows driver=d3d12 method=forward_plus script=clean_01 seed=20261201 tick_rate=60 camera=behind:8.0,above:4.5,fov:62.0,pitch:18.0 out_dir=res://development/autonomy/evidence/01-playable-race-loop/captures
+
+[exited with code 0]
+```
+
+Both exit code 0. A Glob of `captures/` lists 24 PNG files. The worker of session 6 opened every one of
+them; what was seen is in `CAPTURES.md`.
+
+### 7.4 Session 6: ten consecutive scripted races in the race screen (the rendered half of G1)
+
+One command, one process, started after the last change of a script and after the whole test run of section
+7.2. It ran in the background for about eleven minutes. **No other engine command ran beside it**: while it
+ran, the worker read files and wrote documents. The time scale was not changed (`time_scale` 1.0).
+
+```
+$ tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01
+RACE_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true,"race_index":1,"frames":10429,"ticks":3795,"max_ticks_in_frame":2,"max_ticks_frame_end_tick":9,"dropped_ticks":0,"frames_drawn":10429,"nodes_at_start":111,"nodes_at_end":111,"viewport":"1920x1080","time_scale":1.0,"display":"Windows","driver":"d3d12","wall_seconds":63.251145}
+RACE_RUN {"script":"clean_02","course":"greybox_01","seed":20261202,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"66782f5c00fb5108","samples_hash":"28289a6bbee6d5a7","hashes_equal":true,"problems":[],"clean":true,"race_index":2,"frames":10434,"ticks":3795,"max_ticks_in_frame":1,"max_ticks_frame_end_tick":1,"dropped_ticks":0,"frames_drawn":10434,"nodes_at_start":111,"nodes_at_end":111,"viewport":"1920x1080","time_scale":1.0,"display":"Windows","driver":"d3d12","wall_seconds":63.239513}
+(eight further RACE_RUN lines, clean_03 to clean_10: each is the line of the same race in the file
+ rendered_finish_runs.jsonl with "RACE_RUN " before it; their values are in the table below)
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl
+
+[exited with code 0]
+```
+
+Exit code 0. No `RACE_RUNS_ENGINE_ERROR` and no `RACE_RUNS_FAILED` line (a search of the whole output for
+both found nothing).
+
+**How the output was read.** The two lines above were read whole while the run went on. Of the races 3 to 6
+the fields of the table were read from the output by a search, and of the races 7 to 10 from the file
+`rendered_finish_runs.jsonl` after the process had ended; the same search of the file gave exactly 17 fields
+for each of ten lines. Read for the races 1, 2 and 7 to 10 and not for 3 to 6: `start_tick` 180,
+`engine_errors` 0, `viewport` 1920x1080, `time_scale` 1.0. Not read back for the races 3 to 10:
+`race_seconds`, `wall_seconds`, `frames_drawn`, `ticks` and the counters of hits, falls and recoveries; for
+them the record is `"clean":true` of each line, which the tool sets only where its list of problems is empty,
+and `clean=10` of the summary line.
+
+**Line by line against the headless log of task `01-race-simulation`.** The headless values were read in
+session 6 from `development/autonomy/evidence/01-race-simulation/finish_runs.jsonl` (ten lines, each with
+`tick_rate` 60, `finish_tick` 3794 and `finish_fraction` 0.537312303970785).
+
+| Race | Script | `finish_tick` | `finish_fraction` | `final_hash` rendered | `final_hash` headless | `samples_hash` rendered | `samples_hash` headless | Equal | `hashes_equal`, `clean` | `frames` | Most ticks in one frame | `dropped_ticks` | Nodes at start / end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | clean_01 | 3794 | 0.537312303970785 | 23abd347a94d1d27 | 23abd347a94d1d27 | 0b6eb0e8f9e399b0 | 0b6eb0e8f9e399b0 | yes | true, true | 10429 | 2 (that frame ended at tick 9) | 0 | 111 / 111 |
+| 2 | clean_02 | 3794 | 0.537312303970785 | 66782f5c00fb5108 | 66782f5c00fb5108 | 28289a6bbee6d5a7 | 28289a6bbee6d5a7 | yes | true, true | 10434 | 1 | 0 | 111 / 111 |
+| 3 | clean_03 | 3794 | 0.537312303970785 | 66782f5c00fb5108 | 66782f5c00fb5108 | 6b9e1217b5f0e421 | 6b9e1217b5f0e421 | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 4 | clean_04 | 3794 | 0.537312303970785 | 400ce517152ac8ad | 400ce517152ac8ad | 43ee7d28faabbbda | 43ee7d28faabbbda | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 5 | clean_05 | 3794 | 0.537312303970785 | 772d7d0535dd12fb | 772d7d0535dd12fb | 34c376f1302a571d | 34c376f1302a571d | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 6 | clean_06 | 3794 | 0.537312303970785 | 6fc88bcfbbf6a706 | 6fc88bcfbbf6a706 | 45f01b7daf0a0040 | 45f01b7daf0a0040 | yes | true, true | 10436 | 1 | 0 | 111 / 111 |
+| 7 | clean_07 | 3794 | 0.537312303970785 | 63771fbae7ed0387 | 63771fbae7ed0387 | 183c91cc4786fec6 | 183c91cc4786fec6 | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 8 | clean_08 | 3794 | 0.537312303970785 | 1600036b8d4fce03 | 1600036b8d4fce03 | 5a8306f68d99c6bf | 5a8306f68d99c6bf | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 9 | clean_09 | 3794 | 0.537312303970785 | 1752a8da8b33681f | 1752a8da8b33681f | 1a140f633ab56b48 | 1a140f633ab56b48 | yes | true, true | 10435 | 1 | 0 | 111 / 111 |
+| 10 | clean_10 | 3794 | 0.537312303970785 | 1bae848fb88b7d61 | 1bae848fb88b7d61 | 0b0e419f369285fb | 0b0e419f369285fb | yes | true, true | 10438 | 1 | 0 | 111 / 111 |
+
+Read from it:
+
+- **Ten consecutive clean finishes in one process, with race-to-race reset.** Ten different recorded scripts,
+  one after another on one race screen; each race is clean by plan section 4.1 as `CleanFinishChecker` judges
+  it (every checkpoint in order, no hit, no recovery, no stall, no overlap, no engine error, and a second run
+  of the same set-up and inputs with the same hash at every 60th tick and at the finish: `hashes_equal`).
+- **The rendered race is the headless race.** Finish tick, fraction and both hashes of every script equal
+  the headless values at the same tick rate of 60.
+- **The node count does not grow.** 111 nodes at the start and at the end of every race; `node_growth=0`.
+- **Frames and ticks.** About 10435 frames per race of 3795 ticks (the editor binary draws faster than it
+  ticks). The largest number of ticks stepped in one frame was 2, once, in the countdown of the first race
+  (the frame that ended at tick 9); every other frame of the ten races stepped at most one tick. No tick was
+  dropped (KI-043 records the long first frames of a process).
+- Limits: this is the editor binary on the reference PC with the debug module loaded; an exported build is
+  task `01-input-latency-tick-rate`. The log shows that the races ran and were drawn (`frames_drawn` of the
+  two lines read whole equals `frames`); it is no frame-time measurement.

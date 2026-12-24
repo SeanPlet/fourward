@@ -1,0 +1,170 @@
+STABLE_VIEW recording speed=12.0 states=2552 placement_states=625 problems=[][]
+STABLE_VIEW mark speed=12.0 course=greybox_01 sweep_start state=238 s=8.693 lateral=-0.220 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 sweep_end state=297 s=20.493 lateral=4.400 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 jump_start state=346 s=30.293 lateral=4.400 height=0.162
+STABLE_VIEW mark speed=12.0 course=greybox_01 jump_land state=381 s=37.293 lateral=4.400 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 lane_start state=501 s=61.293 lateral=4.180 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 lane_end state=510 s=63.093 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 slide_start state=526 s=66.293 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 slide_end state=568 s=74.693 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 minor state=793 s=119.693 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 fall state=1695 s=290.000 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 major state=2418 s=413.646 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=12.0 course=greybox_01 major_end state=2490 s=413.646 lateral=0.000 height=0.000
+STABLE_VIEW window speed=12.0 moves states=223..610 seconds=6.450
+STABLE_VIEW window speed=12.0 minor states=763..853 seconds=1.500
+STABLE_VIEW window speed=12.0 fall states=1665..1815 seconds=2.500
+STABLE_VIEW window speed=12.0 major states=2388..2550 seconds=2.700
+STABLE_VIEW mark speed=12.0 course=open_test_course major state=491 s=59.200 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=12.0 course=open_test_course major_end state=563 s=59.200 lateral=-2.200 height=0.000
+STABLE_VIEW window speed=12.0 placement states=461..623 seconds=2.700
+STABLE_VIEW recording speed=18.0 states=1843 placement_states=527 problems=[][]
+STABLE_VIEW mark speed=18.0 course=greybox_01 sweep_start state=244 s=14.792 lateral=-0.220 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 sweep_end state=303 s=32.492 lateral=4.400 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 jump_start state=304 s=32.792 lateral=4.400 height=0.162
+STABLE_VIEW mark speed=18.0 course=greybox_01 jump_land state=339 s=43.292 lateral=4.400 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 lane_start state=400 s=61.592 lateral=4.180 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 lane_end state=409 s=64.292 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 slide_start state=416 s=66.392 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 slide_end state=458 s=78.992 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 minor state=594 s=119.792 lateral=2.200 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 fall state=1199 s=290.000 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 major state=1709 s=411.477 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=18.0 course=greybox_01 major_end state=1781 s=411.477 lateral=0.000 height=0.000
+STABLE_VIEW window speed=18.0 moves states=229..500 seconds=4.517
+STABLE_VIEW window speed=18.0 minor states=564..654 seconds=1.500
+STABLE_VIEW window speed=18.0 fall states=1169..1319 seconds=2.500
+STABLE_VIEW window speed=18.0 major states=1679..1841 seconds=2.700
+STABLE_VIEW mark speed=18.0 course=open_test_course major state=393 s=59.200 lateral=0.000 height=0.000
+STABLE_VIEW mark speed=18.0 course=open_test_course major_end state=465 s=59.200 lateral=-2.200 height=0.000
+STABLE_VIEW window speed=18.0 placement states=363..525 seconds=2.700
+STABLE_VIEW time recordings_msec=241
+STABLE_VIEW time replays_msec=204 frames=16774
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=moves reduced=false frames=388 ground_frames=352 ground_x=0.3632..0.6371 ground_y=0.5676..0.7787 air_frames=36 air_margin=0.2158 racer_margin=0.2028 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=351 hazard_boxes=426 hazard_margin=0.1495 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=minor reduced=false frames=91 ground_frames=91 ground_x=0.4489..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=91 hazard_boxes=113 hazard_margin=0.1755 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=fall reduced=false frames=151 ground_frames=55 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=6 air_margin=0.2320 racer_margin=0.2320 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=151 hazard_boxes=168 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=major reduced=false frames=163 ground_frames=90 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=138 hazard_boxes=165 hazard_margin=0.3326 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=placement reduced=false frames=163 ground_frames=90 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=23 hazard_boxes=23 hazard_margin=0.3451 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/60 s" window=moves reduced=true frames=388 ground_frames=352 ground_x=0.3632..0.6371 ground_y=0.5736..0.7466 air_frames=36 air_margin=0.2358 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=351 hazard_boxes=426 hazard_margin=0.1497 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=moves reduced=false frames=775 ground_frames=703 ground_x=0.3632..0.6371 ground_y=0.5675..0.7787 air_frames=72 air_margin=0.2093 racer_margin=0.2028 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=701 hazard_boxes=851 hazard_margin=0.1495 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=minor reduced=false frames=181 ground_frames=181 ground_x=0.4489..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=181 hazard_boxes=225 hazard_margin=0.1724 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=fall reduced=false frames=301 ground_frames=109 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=12 air_margin=0.2305 racer_margin=0.2305 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=301 hazard_boxes=334 hazard_margin=0.3076 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=major reduced=false frames=325 ground_frames=179 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=275 hazard_boxes=329 hazard_margin=0.3326 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=placement reduced=false frames=325 ground_frames=179 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=45 hazard_boxes=45 hazard_margin=0.3451 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/120 s" window=moves reduced=true frames=775 ground_frames=703 ground_x=0.3632..0.6371 ground_y=0.5736..0.7466 air_frames=72 air_margin=0.2358 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=701 hazard_boxes=851 hazard_margin=0.1497 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=moves reduced=false frames=1065 ground_frames=966 ground_x=0.3636..0.6368 ground_y=0.5675..0.7782 air_frames=99 air_margin=0.2040 racer_margin=0.2033 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=964 hazard_boxes=1171 hazard_margin=0.1495 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=minor reduced=false frames=248 ground_frames=248 ground_x=0.4494..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=248 hazard_boxes=308 hazard_margin=0.1727 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=fall reduced=false frames=413 ground_frames=149 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=17 air_margin=0.2295 racer_margin=0.2295 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=413 hazard_boxes=457 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=major reduced=false frames=446 ground_frames=245 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=378 hazard_boxes=451 hazard_margin=0.3326 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=placement reduced=false frames=446 ground_frames=245 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=61 hazard_boxes=61 hazard_margin=0.3464 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="1/165 s" window=moves reduced=true frames=1065 ground_frames=966 ground_x=0.3636..0.6368 ground_y=0.5736..0.7466 air_frames=99 air_margin=0.2372 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=964 hazard_boxes=1171 hazard_margin=0.1497 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=moves reduced=false frames=426 ground_frames=389 ground_x=0.3633..0.6355 ground_y=0.5675..0.7762 air_frames=37 air_margin=0.2049 racer_margin=0.2049 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=389 hazard_boxes=471 hazard_margin=0.1581 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=minor reduced=false frames=99 ground_frames=99 ground_x=0.4497..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=99 hazard_boxes=120 hazard_margin=0.1787 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=fall reduced=false frames=165 ground_frames=55 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=6 air_margin=0.2309 racer_margin=0.2309 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=165 hazard_boxes=182 hazard_margin=0.3076 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=major reduced=false frames=177 ground_frames=92 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=152 hazard_boxes=178 hazard_margin=0.3326 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=placement reduced=false frames=177 ground_frames=92 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=22 hazard_boxes=22 hazard_margin=0.3470 hazard_outside=0
+STABLE_VIEW view speed=12.0 sequence="irregular" window=moves reduced=true frames=426 ground_frames=389 ground_x=0.3633..0.6355 ground_y=0.5736..0.7466 air_frames=37 air_margin=0.2384 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=389 hazard_boxes=471 hazard_margin=0.1583 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=moves reduced=false frames=272 ground_frames=236 ground_x=0.3632..0.6331 ground_y=0.5676..0.7787 air_frames=36 air_margin=0.2158 racer_margin=0.2028 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=262 hazard_boxes=312 hazard_margin=0.1491 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=minor reduced=false frames=91 ground_frames=91 ground_x=0.4489..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=91 hazard_boxes=118 hazard_margin=0.1755 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=fall reduced=false frames=151 ground_frames=55 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=6 air_margin=0.2320 racer_margin=0.2320 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=151 hazard_boxes=169 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=major reduced=false frames=163 ground_frames=90 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=138 hazard_boxes=166 hazard_margin=0.3219 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=placement reduced=false frames=163 ground_frames=90 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=25 hazard_boxes=25 hazard_margin=0.3442 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/60 s" window=moves reduced=true frames=272 ground_frames=236 ground_x=0.3632..0.6331 ground_y=0.5736..0.7466 air_frames=36 air_margin=0.2358 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=262 hazard_boxes=312 hazard_margin=0.1497 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=moves reduced=false frames=543 ground_frames=471 ground_x=0.3632..0.6351 ground_y=0.5675..0.7787 air_frames=72 air_margin=0.2093 racer_margin=0.2028 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=524 hazard_boxes=624 hazard_margin=0.1491 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=minor reduced=false frames=181 ground_frames=181 ground_x=0.4489..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=181 hazard_boxes=233 hazard_margin=0.1755 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=fall reduced=false frames=301 ground_frames=109 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=12 air_margin=0.2305 racer_margin=0.2305 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=301 hazard_boxes=336 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=major reduced=false frames=325 ground_frames=179 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=276 hazard_boxes=331 hazard_margin=0.3219 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=placement reduced=false frames=325 ground_frames=179 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=49 hazard_boxes=49 hazard_margin=0.3442 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/120 s" window=moves reduced=true frames=543 ground_frames=471 ground_x=0.3632..0.6351 ground_y=0.5736..0.7466 air_frames=72 air_margin=0.2358 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=524 hazard_boxes=624 hazard_margin=0.1497 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=moves reduced=false frames=746 ground_frames=647 ground_x=0.3636..0.6368 ground_y=0.5675..0.7782 air_frames=99 air_margin=0.2040 racer_margin=0.2033 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=720 hazard_boxes=857 hazard_margin=0.1521 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=minor reduced=false frames=248 ground_frames=248 ground_x=0.4494..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=248 hazard_boxes=319 hazard_margin=0.1755 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=fall reduced=false frames=413 ground_frames=149 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=17 air_margin=0.2295 racer_margin=0.2295 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=413 hazard_boxes=460 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=major reduced=false frames=446 ground_frames=245 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=379 hazard_boxes=454 hazard_margin=0.3219 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=placement reduced=false frames=446 ground_frames=245 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=67 hazard_boxes=67 hazard_margin=0.3442 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="1/165 s" window=moves reduced=true frames=746 ground_frames=647 ground_x=0.3636..0.6368 ground_y=0.5736..0.7466 air_frames=99 air_margin=0.2372 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=720 hazard_boxes=857 hazard_margin=0.1527 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=moves reduced=false frames=301 ground_frames=258 ground_x=0.3633..0.6355 ground_y=0.5675..0.7781 air_frames=43 air_margin=0.2085 racer_margin=0.2033 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=291 hazard_boxes=347 hazard_margin=0.1521 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=minor reduced=false frames=99 ground_frames=99 ground_x=0.4497..0.5403 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=99 hazard_boxes=126 hazard_margin=0.1759 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=fall reduced=false frames=165 ground_frames=55 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=6 air_margin=0.2309 racer_margin=0.2309 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=165 hazard_boxes=181 hazard_margin=0.3077 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=major reduced=false frames=177 ground_frames=92 ground_x=0.5000..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3148 surface_outside=0 hazard_frames=153 hazard_boxes=180 hazard_margin=0.3219 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=placement reduced=false frames=177 ground_frames=92 ground_x=0.4597..0.5000 ground_y=0.5736..0.7466 air_frames=0 air_margin=inf racer_margin=0.2358 racer_outside=0 surface_margin=0.3146 surface_outside=0 hazard_frames=24 hazard_boxes=24 hazard_margin=0.3442 hazard_outside=0
+STABLE_VIEW view speed=18.0 sequence="irregular" window=moves reduced=true frames=301 ground_frames=258 ground_x=0.3633..0.6355 ground_y=0.5736..0.7466 air_frames=43 air_margin=0.2425 racer_margin=0.2358 racer_outside=0 surface_margin=0.2741 surface_outside=0 hazard_frames=291 hazard_boxes=347 hazard_margin=0.1527 hazard_outside=0
+STABLE_VIEW time view_facts_msec=541
+STABLE_VIEW v3 speed=12.0 sequence="1/60 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0103 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00024 sweep_overshoot=0.0000 sweep_rest=0.00025
+STABLE_VIEW v4 speed=12.0 sequence="1/60 s" window=moves frames=388 position_m=0.00000 angle_degrees=0.00000 worst_seconds=3.717
+STABLE_VIEW v5 speed=12.0 sequence="1/60 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=9.239 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/60 s" window=minor frames=91 position_m=0.00000 angle_degrees=0.00000 worst_seconds=12.717
+STABLE_VIEW v5 speed=12.0 sequence="1/60 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=7.836 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/60 s" window=fall frames=151 position_m=0.00000 angle_degrees=0.00000 worst_seconds=27.750
+STABLE_VIEW v5 speed=12.0 sequence="1/60 s" window=fall cut_frames=1 first_cut=30 step_frames=1 first_step=30 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/60 s" window=major frames=163 position_m=0.00000 angle_degrees=0.00000 worst_seconds=39.800
+STABLE_VIEW v5 speed=12.0 sequence="1/60 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/60 s" window=placement frames=163 position_m=0.00000 angle_degrees=0.00000 worst_seconds=7.683
+STABLE_VIEW v5 speed=12.0 sequence="1/60 s" window=placement cut_frames=1 first_cut=102 step_frames=1 first_step=102 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=12.0 sequence="1/120 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0103 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00024 sweep_overshoot=0.0000 sweep_rest=0.00025
+STABLE_VIEW v5 speed=12.0 sequence="1/120 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=9.240 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=12.0 sequence="1/120 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=7.860 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=12.0 sequence="1/120 s" window=fall cut_frames=2 first_cut=60 step_frames=1 first_step=60 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=12.0 sequence="1/120 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=12.0 sequence="1/120 s" window=placement cut_frames=2 first_cut=204 step_frames=1 first_step=204 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=12.0 sequence="1/165 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0102 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00023 sweep_overshoot=0.0000 sweep_rest=0.00024
+STABLE_VIEW v4 speed=12.0 sequence="1/165 s" window=moves frames=1065 position_m=0.00109 angle_degrees=0.00000 worst_seconds=4.371
+STABLE_VIEW v5 speed=12.0 sequence="1/165 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=9.240 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/165 s" window=minor frames=248 position_m=0.00057 angle_degrees=0.00000 worst_seconds=13.662
+STABLE_VIEW v5 speed=12.0 sequence="1/165 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=7.869 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/165 s" window=fall frames=413 position_m=0.00003 angle_degrees=0.00000 worst_seconds=27.786
+STABLE_VIEW v5 speed=12.0 sequence="1/165 s" window=fall cut_frames=3 first_cut=83 step_frames=1 first_step=83 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/165 s" window=major frames=446 position_m=0.00003 angle_degrees=0.00000 worst_seconds=39.830
+STABLE_VIEW v5 speed=12.0 sequence="1/165 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="1/165 s" window=placement frames=446 position_m=0.00000 angle_degrees=0.00000 worst_seconds=7.708
+STABLE_VIEW v5 speed=12.0 sequence="1/165 s" window=placement cut_frames=3 first_cut=281 step_frames=1 first_step=281 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=12.0 sequence="irregular" apex=1.5000 jump_rise=0.4323 landing_overshoot=0.0000 landing_rest=0.0103 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00020 sweep_overshoot=0.0000 sweep_rest=0.00022
+STABLE_VIEW v4 speed=12.0 sequence="irregular" window=moves frames=426 position_m=0.00327 angle_degrees=0.00000 worst_seconds=5.035
+STABLE_VIEW v5 speed=12.0 sequence="irregular" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=9.239 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="irregular" window=minor frames=99 position_m=0.00057 angle_degrees=0.00000 worst_seconds=13.663
+STABLE_VIEW v5 speed=12.0 sequence="irregular" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=7.849 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="irregular" window=fall frames=165 position_m=0.00003 angle_degrees=0.00000 worst_seconds=27.803
+STABLE_VIEW v5 speed=12.0 sequence="irregular" window=fall cut_frames=1 first_cut=30 step_frames=1 first_step=30 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="irregular" window=major frames=177 position_m=0.00003 angle_degrees=0.00000 worst_seconds=39.935
+STABLE_VIEW v5 speed=12.0 sequence="irregular" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=12.0 sequence="irregular" window=placement frames=177 position_m=0.00000 angle_degrees=0.00000 worst_seconds=9.416
+STABLE_VIEW v5 speed=12.0 sequence="irregular" window=placement cut_frames=1 first_cut=114 step_frames=1 first_step=114 forward_mps=12.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=18.0 sequence="1/60 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0103 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00024 sweep_overshoot=0.0000 sweep_rest=0.00025
+STABLE_VIEW v4 speed=18.0 sequence="1/60 s" window=moves frames=272 position_m=0.00000 angle_degrees=0.00000 worst_seconds=3.817
+STABLE_VIEW v5 speed=18.0 sequence="1/60 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=9.239 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/60 s" window=minor frames=91 position_m=0.00000 angle_degrees=0.00000 worst_seconds=9.400
+STABLE_VIEW v5 speed=18.0 sequence="1/60 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=7.836 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/60 s" window=fall frames=151 position_m=0.00000 angle_degrees=0.00000 worst_seconds=19.483
+STABLE_VIEW v5 speed=18.0 sequence="1/60 s" window=fall cut_frames=1 first_cut=30 step_frames=1 first_step=30 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/60 s" window=major frames=163 position_m=0.00000 angle_degrees=0.00000 worst_seconds=27.983
+STABLE_VIEW v5 speed=18.0 sequence="1/60 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/60 s" window=placement frames=163 position_m=0.00000 angle_degrees=0.00000 worst_seconds=6.050
+STABLE_VIEW v5 speed=18.0 sequence="1/60 s" window=placement cut_frames=1 first_cut=102 step_frames=1 first_step=102 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=18.0 sequence="1/120 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0103 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00024 sweep_overshoot=0.0000 sweep_rest=0.00025
+STABLE_VIEW v5 speed=18.0 sequence="1/120 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=9.240 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=18.0 sequence="1/120 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=7.860 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=18.0 sequence="1/120 s" window=fall cut_frames=2 first_cut=60 step_frames=1 first_step=60 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=18.0 sequence="1/120 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v5 speed=18.0 sequence="1/120 s" window=placement cut_frames=2 first_cut=204 step_frames=1 first_step=204 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=18.0 sequence="1/165 s" apex=1.5000 jump_rise=0.4328 landing_overshoot=0.0000 landing_rest=0.0102 slide_change=0.0595 lane_overshoot=0.0000 lane_rest=0.00022 sweep_overshoot=0.0000 sweep_rest=0.00024
+STABLE_VIEW v4 speed=18.0 sequence="1/165 s" window=moves frames=746 position_m=0.00109 angle_degrees=0.00000 worst_seconds=4.471
+STABLE_VIEW v5 speed=18.0 sequence="1/165 s" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=9.240 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/165 s" window=minor frames=248 position_m=0.00057 angle_degrees=0.00000 worst_seconds=10.345
+STABLE_VIEW v5 speed=18.0 sequence="1/165 s" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=7.869 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/165 s" window=fall frames=413 position_m=0.00003 angle_degrees=0.00000 worst_seconds=19.514
+STABLE_VIEW v5 speed=18.0 sequence="1/165 s" window=fall cut_frames=3 first_cut=83 step_frames=1 first_step=83 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/165 s" window=major frames=446 position_m=0.00003 angle_degrees=0.00000 worst_seconds=28.002
+STABLE_VIEW v5 speed=18.0 sequence="1/165 s" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="1/165 s" window=placement frames=446 position_m=0.00000 angle_degrees=0.00000 worst_seconds=6.056
+STABLE_VIEW v5 speed=18.0 sequence="1/165 s" window=placement cut_frames=3 first_cut=281 step_frames=1 first_step=281 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v3 speed=18.0 sequence="irregular" apex=1.5000 jump_rise=0.4329 landing_overshoot=0.0000 landing_rest=0.0092 slide_change=0.0596 lane_overshoot=0.0000 lane_rest=0.00024 sweep_overshoot=0.0000 sweep_rest=0.00022
+STABLE_VIEW v4 speed=18.0 sequence="irregular" window=moves frames=301 position_m=0.00332 angle_degrees=0.00000 worst_seconds=5.135
+STABLE_VIEW v5 speed=18.0 sequence="irregular" window=moves cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=9.239 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="irregular" window=minor frames=99 position_m=0.00057 angle_degrees=0.00000 worst_seconds=10.346
+STABLE_VIEW v5 speed=18.0 sequence="irregular" window=minor cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=7.849 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="irregular" window=fall frames=165 position_m=0.00003 angle_degrees=0.00000 worst_seconds=19.530
+STABLE_VIEW v5 speed=18.0 sequence="irregular" window=fall cut_frames=1 first_cut=30 step_frames=1 first_step=30 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="irregular" window=major frames=177 position_m=0.00003 angle_degrees=0.00000 worst_seconds=28.030
+STABLE_VIEW v5 speed=18.0 sequence="irregular" window=major cut_frames=0 first_cut=-1 step_frames=0 first_step=-1 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW v4 speed=18.0 sequence="irregular" window=placement frames=177 position_m=0.00001 angle_degrees=0.00000 worst_seconds=8.683
+STABLE_VIEW v5 speed=18.0 sequence="irregular" window=placement cut_frames=1 first_cut=114 step_frames=1 first_step=114 forward_mps=18.000 side_mps=0.000 cut_rest_error_m=0.000000
+STABLE_VIEW time other_facts_msec=23

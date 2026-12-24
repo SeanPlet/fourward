@@ -16,6 +16,12 @@ extends Node3D
 ## Every world position comes from `RaceCourse.centerline_transform` and `RaceCourse.to_world`.
 ## The box of a moving proxy is read from a `HazardField` of the same proxies and tick rate,
 ## so the visual follows the schedule that the race uses.
+##
+## The posts and the beam of every gate also get a physics collider on the layer of solid
+## scenery (`COLLIDER_LAYERS`). These colliders serve the collision avoidance of the follow
+## camera and nothing else (layer rule R8): no race rule reads them. Hazards get none on
+## purpose: the camera stands above them and looks over them, and a blocker in the lane
+## beside the racer must not push the camera.
 
 ## The surface starts this far behind the start line, so that the camera has ground under it.
 const RUN_IN_M: float = 24.0
@@ -38,6 +44,10 @@ const PIT_DEPTH_M: float = 3.0
 const MOVING_BODY_SHARE: float = 2.0 / 3.0
 const PROXY_NODE_PREFIX: String = "proxy_"
 const ROOF_NODE_NAME: String = "roof"
+## The body that holds the colliders of the solid scenery, and its physics layers as bits:
+## layer 2, the layer that the follow camera avoids (`FollowCameraConfig.collision_mask`).
+const COLLIDER_NODE_NAME: String = "TierAColliders"
+const COLLIDER_LAYERS: int = 2
 
 const BATCH_SURFACE: StringName = &"surface"
 const BATCH_LINES: StringName = &"lane_lines"
@@ -81,6 +91,9 @@ var _meshes: Dictionary[String, Mesh] = {}
 var _moving_nodes: Array[MeshInstance3D] = []
 var _moving_indices: PackedInt32Array = PackedInt32Array()
 var _moving_lifts: PackedFloat64Array = PackedFloat64Array()
+## The body of the colliders of the solid scenery, and its boxes as scaled unit boxes.
+var _collider_body: StaticBody3D = null
+var _collider_boxes: Array[Transform3D] = []
 
 
 ## Builds the visuals of a course for one tick rate. What a call before it built is removed.
@@ -89,6 +102,11 @@ func build(course: RaceCourse, simulation: SimulationConfig) -> void:
 	_course = course
 	_proxies = course.build_proxies()
 	_field = HazardField.new(_proxies, simulation)
+	_collider_body = StaticBody3D.new()
+	_collider_body.name = COLLIDER_NODE_NAME
+	_collider_body.collision_layer = COLLIDER_LAYERS
+	_collider_body.collision_mask = 0
+	add_child(_collider_body)
 	var holes: Array[CollisionProxy] = []
 	for proxy: CollisionProxy in _proxies:
 		# A gap that moves cannot be cut out of a surface that stands still.
@@ -145,6 +163,21 @@ func batch_boxes(batch: StringName) -> Array[AABB]:
 	return boxes
 
 
+## The body that holds the colliders of the solid scenery; null before the first build.
+func collider_body() -> StaticBody3D:
+	return _collider_body
+
+
+## The world box of every collider of the solid scenery: the posts and the beam of each gate.
+func collider_boxes() -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	var unit: AABB = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+	var to_world: Transform3D = global_transform if is_inside_tree() else transform
+	for placed: Transform3D in _collider_boxes:
+		boxes.append(to_world * placed * unit)
+	return boxes
+
+
 ## Puts every moving proxy where its schedule has it between two race ticks: a race tick is
 ## `RaceState.tick - RaceState.start_tick` of the state before the last one and of the last
 ## one, and `fraction` is the interpolation fraction of the driver.
@@ -160,6 +193,8 @@ func _clear() -> void:
 		child.free()
 	_batches.clear()
 	_batch_nodes.clear()
+	_collider_body = null
+	_collider_boxes.clear()
 	_proxy_nodes.clear()
 	_moving_nodes.clear()
 	_moving_indices = PackedInt32Array()
@@ -251,25 +286,35 @@ func _add_gate(batch: StringName, gate_s: float) -> void:
 	var inner: float = half_width + EDGE_WIDTH_M + GATE_SIDE_GAP_M
 	var outer: float = inner + GATE_POST_M
 	var top: float = GATE_CLEARANCE_M + GATE_BEAM_M
-	_add_box(batch, s0, s1, -outer, -inner, 0.0, top)
-	_add_box(batch, s0, s1, inner, outer, 0.0, top)
-	_add_box(batch, s0, s1, -inner, inner, GATE_CLEARANCE_M, top)
+	_add_box(batch, s0, s1, -outer, -inner, 0.0, top, true)
+	_add_box(batch, s0, s1, inner, outer, 0.0, top, true)
+	_add_box(batch, s0, s1, -inner, inner, GATE_CLEARANCE_M, top, true)
 	_add_box(batch, gate_s - 0.5 * STRIPE_LENGTH_M, gate_s + 0.5 * STRIPE_LENGTH_M, -half_width,
 			half_width, 0.0, STRIPE_HEIGHT_M)
 
 
-## One box of static geometry, given in track-local metres of route 0.
+## One box of static geometry, given in track-local metres of route 0. A `solid` box also
+## gets a collider for the camera.
 func _add_box(batch: StringName, s0: float, s1: float, lateral0: float, lateral1: float,
-		height0: float, height1: float) -> void:
+		height0: float, height1: float, solid: bool = false) -> void:
 	var s_mid: float = 0.5 * (s0 + s1)
 	var frame: Transform3D = _course.centerline_transform(0, s_mid)
 	var origin: Vector3 = _course.to_world(0, s_mid, 0.5 * (lateral0 + lateral1),
 			0.5 * (height0 + height1))
-	var scaled: Basis = Basis(frame.basis.x * (lateral1 - lateral0),
-			frame.basis.y * (height1 - height0), frame.basis.z * (s1 - s0))
+	var size: Vector3 = Vector3(lateral1 - lateral0, height1 - height0, s1 - s0)
+	var scaled: Basis = Basis(frame.basis.x * size.x, frame.basis.y * size.y,
+			frame.basis.z * size.z)
 	if not _batches.has(batch):
 		_batches[batch] = []
 	_batches[batch].append(Transform3D(scaled, origin))
+	if solid:
+		var shape: BoxShape3D = BoxShape3D.new()
+		shape.size = size
+		var collider: CollisionShape3D = CollisionShape3D.new()
+		collider.shape = shape
+		collider.transform = Transform3D(frame.basis, origin)
+		_collider_body.add_child(collider)
+		_collider_boxes.append(Transform3D(scaled, origin))
 
 
 ## One `MultiMeshInstance3D` per batch: a unit box per entry, scaled by its transform.

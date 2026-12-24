@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FollowCameraConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/camera/follow_camera_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+distance_behind_m = 7.2
+height_above_m = 4.5
+vertical_fov_degrees = 62.0
+pitch_down_degrees = 15.5
+lateral_follow_share = 0.7
+lateral_rate = 20.0
+jump_follow_share = 0.35
+slide_drop_m = 0.06
+vertical_rate = 10.0
+placement_lateral_speed_mps = 40.0
+focus_height_m = 1.5
+avoidance_radius_m = 0.3
+avoidance_release_rate = 4.0
+collision_mask = 2

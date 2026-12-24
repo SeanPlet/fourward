@@ -164,14 +164,56 @@ func test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks() -> voi
 			racer.get_drawn_height())
 	check(racer.global_position.is_equal_approx(wanted), "the racer stands where the centreline"
 			+ " function puts it: %s, wanted %s" % [racer.global_position, wanted])
-	var camera: ChaseCamera = _screen.get_camera()
-	check(camera.current, "the chase camera is the current camera")
-	var behind: Vector3 = course.to_world(0, racer.get_drawn_s() - camera.distance_behind_m,
-			racer.get_drawn_lateral(), camera.height_above_m)
+	var camera: FollowCamera = _screen.get_camera()
+	check(camera.current, "the follow camera is the current camera")
+	check(camera.get_config() == _shell.get_context().camera_config,
+			"the camera has the tunables of the context")
+	# The racer runs straight in the middle lane: the camera is at rest behind and above it.
+	var config: FollowCameraConfig = camera.get_config()
+	var behind: Vector3 = course.to_world(0, racer.get_drawn_s() - config.distance_behind_m,
+			racer.get_drawn_lateral() * config.lateral_follow_share, config.height_above_m)
 	check(camera.global_position.is_equal_approx(behind), "the camera stands behind the racer:"
 			+ " %s, wanted %s" % [camera.global_position, behind])
+	check_near(camera.fov, config.vertical_fov_degrees, 0.000001, "field of view of the node")
 	# Drawing reads the state and writes none of it (layer rule R6).
 	check_eq(_driver.get_simulation().state_hash(), hash_stepped, "state hash after drawing")
+
+
+func test_the_camera_runs_on_the_interval_that_the_owner_of_the_driver_hands_over() -> void:
+	_run_up()
+	_screen.refresh_view(_config.tick_seconds())
+	var camera: FollowCamera = _screen.get_camera()
+	var model: FollowCameraModel = camera.get_model()
+	check_near(model.get_camera_lateral(), 0.0, 0.000001, "at rest behind the middle lane")
+	# A lane change: the racer moves at once, the camera follows smoothly and only with time.
+	InputKit.inject(InputKit.key(KEY_D, true))
+	var ticks: int = _screen.get_simulation().get_params().lane_change_ticks
+	for index: int in ticks:
+		_driver.advance(_config.tick_seconds())
+		_screen.refresh_view(_config.tick_seconds())
+		check(not model.was_cut(), "a lane change is no cut (tick %d)" % index)
+	var target: float = _motion().lateral * camera.get_config().lateral_follow_share
+	check(_motion().lateral > 2.0, "the racer is in the next lane: %s" % _motion().lateral)
+	check(model.get_camera_lateral() > 0.2 and model.get_camera_lateral() < target,
+			"the camera is on its way: %s of %s" % [model.get_camera_lateral(), target])
+	var on_the_way: Transform3D = camera.global_transform
+	# A frame without time, as `_process` gives it while the test owns the driver: nothing moves.
+	_screen.refresh_view()
+	_screen.refresh_view(0.0)
+	check(camera.global_transform.is_equal_approx(on_the_way), "a frame without time moves nothing")
+	for index: int in _config.seconds_to_ticks(0.5):
+		_driver.advance(_config.tick_seconds())
+		_screen.refresh_view(_config.tick_seconds())
+	check_near(model.get_camera_lateral(), target, 0.02, "settled half a second later")
+	# The preference of the context reaches the camera with the next frame.
+	check(not camera.reduced_motion, "reduced motion is off by default")
+	_shell.get_context().reduced_motion = true
+	_screen.refresh_view()
+	check(camera.reduced_motion and model.reduced_motion, "reduced motion reaches the model")
+	# A new race starts with a cut: the camera does not glide over from the race before.
+	check_eq(_screen.start_local_race(), OK, "start of the next race")
+	check(model.was_cut(), "the first frame of a race is a cut")
+	check_near(model.get_camera_lateral(), 0.0, 0.000001, "at rest behind the start lane")
 
 
 func test_the_countdown_text_counts_whole_seconds_and_ends_with_go() -> void:

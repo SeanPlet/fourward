@@ -12,6 +12,12 @@ var simulation_config: SimulationConfig = null
 var movement_config: MovementConfig = null
 ## The course of the race: in Phase 01 the hand-authored greybox course.
 var course: RaceCourse = null
+## The tunables of the follow camera, as the data file holds them (TD-038).
+var camera_config: FollowCameraConfig = null
+## Local preference (MASTER 6 and 14): the camera makes no motion that the view does not
+## need. It never reaches the simulation (layer rule R7). A field of the context until the
+## SettingsManager of Phase 09 owns the preferences.
+var reduced_motion: bool = false
 ## Local input preferences, and which input context is active (TD-037).
 var input_settings: InputSettings = null
 var input_contexts: InputContextState = null

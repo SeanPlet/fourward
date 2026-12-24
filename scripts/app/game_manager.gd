@@ -137,6 +137,7 @@ func _build_context() -> PackedStringArray:
 	context.simulation_config = load(SIMULATION_CONFIG_PATH) as SimulationConfig
 	context.movement_config = load(MOVEMENT_CONFIG_PATH) as MovementConfig
 	context.course = load(COURSE_PATH) as RaceCourse
+	context.camera_config = load(FollowCamera.CONFIG_PATH) as FollowCameraConfig
 	context.input_settings = InputSettings.new()
 	context.input_contexts = InputContextState.new()
 	if context.simulation_config == null:
@@ -145,6 +146,11 @@ func _build_context() -> PackedStringArray:
 		problems.append("%s does not load" % MOVEMENT_CONFIG_PATH)
 	if context.course == null:
 		problems.append("%s does not load" % COURSE_PATH)
+	if context.camera_config == null:
+		problems.append("%s does not load" % FollowCamera.CONFIG_PATH)
+	else:
+		for problem: String in context.camera_config.problems():
+			problems.append("%s: %s" % [FollowCamera.CONFIG_PATH, problem])
 	if problems.is_empty():
 		_context = context
 	return problems

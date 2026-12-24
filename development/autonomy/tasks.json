@@ -6518,11 +6518,11 @@
       "review_of": null,
       "root": "01-follow-camera",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-24T14:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -6595,6 +6595,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T12:24:40Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-24T14:45:00Z"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6636,6 +6642,7 @@
         "development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl",
         "development/autonomy/evidence/01-follow-camera/stable_view_report.txt",
         "development/autonomy/handovers/01-follow-camera.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "resources/camera/follow_camera_config.tres",
         "scenes/capture/camera_capture.tscn",

@@ -7246,11 +7246,11 @@
       "review_of": null,
       "root": "01-hud-shell",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-24T19:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -7299,6 +7299,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T18:45:41Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-24T19:45:00Z"
         }
       ],
       "created_by": "plan:PLAN-01",

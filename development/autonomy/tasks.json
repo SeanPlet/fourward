@@ -6885,7 +6885,7 @@
       "review_of": null,
       "root": "01-placeholder-racer-rig",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -6893,7 +6893,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "f1403486ad08d6407c2aa8860ef8715521a3b6be",
       "snapshot": "c70125c4387770527a8187c58c3d4bece52b70ff",
       "verdicts": [],
       "history": [
@@ -6974,6 +6974,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T17:45:51Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8301,8 +8307,8 @@
       "review_of": "01-placeholder-racer-rig",
       "root": "01-placeholder-racer-rig",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8311,16 +8317,57 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T17:45:51Z",
+          "sha": "3779332766322e9a0e2f0e3180d170012371ef50",
+          "record": "development/autonomy/reviews/REV-01-placeholder-racer-rig-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T17:28:04Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T17:45:51Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-placeholder-racer-rig",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-placeholder-racer-rig/REVIEW.md",
+        "development/autonomy/evidence/REV-01-placeholder-racer-rig/regen_run1.glb",
+        "development/autonomy/evidence/REV-01-placeholder-racer-rig/rendered_finish_runs.jsonl",
+        "development/autonomy/handovers/REV-01-placeholder-racer-rig.md"
+      ],
       "id": "REV-01-placeholder-racer-rig",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "3779332766322e9a0e2f0e3180d170012371ef50",
+      "under_review_tree": "e594d6f708d4ff3b2ce2a27ab815d0dc1a027bb2",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 01-placeholder-racer-rig against snapshot 3779332766322e9a0e2f0e3180d170012371ef50 and checkpoint it. Optionally drop the reviewer's byte-identical `regen_run1.glb` from `development/autonomy/evidence/REV-01-placeholder-racer-rig/` before committing (its rm was denied). The other reviewer evidence there is `REVIEW.md` and `rendered_finish_runs.jsonl`. Then schedule the next eligible task: 01-hud-shell, whose prerequisites are 01-follow-camera and this task, or 01-input-latency-tick-rate.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion AC1 to AC10 passes on current evidence, and the key checks were reproduced independently.\n\n- **Import:** `tools/dev/import` exits 0 with no error line.\n- **Tests:** the full run exits 0 with 74 suites, 639 tests and 0 failed, in 53.5 s of the 60 s budget. The only `ERROR:` blocks are the three deliberate ones.\n- **Generator:** a third run gives a byte-identical `.glb` (SHA-256 6d55a5f7…acc9).\n- **Rendered race:** ten rendered races with the rigged racer are all clean. Their hashes equal the headless log of `01-race-simulation`.\n- **Code:** the clip selector and visual read state copies only. The R6 scan with its fixture enforces this.\n- **Variants:** the four share mesh, skin and animation library, and differ only in the accent `albedo_color` (tested).\n- **Records:** the licence entries, the art plan section 1.2, the known-issue, assumption and decision entries, architecture section 5 and the task log row are all present.\n- **Captures:** 17 of 28 opened, all labelled TEMPORARY ASSET and matching CAPTURES.md.\n\nThe placeholder is not judged as athlete art, by the task definition and 13 section 3.\n\nThe supervisor asked for a partial return at 75 % context. The review was already complete then, so this is the final verdict. The handover records that."
+      }
     }
   ],
   "phases": {

@@ -8018,7 +8018,7 @@
       "root": "01-stress-corridor",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8046,6 +8046,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T22:51:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md: build the environment kit in scripts/environment (CourseVisuals flags, CorridorTrack, CorridorScenery with per-seg"
+        },
+        {
+          "at": "2026-12-24T22:51:38Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8055,53 +8067,74 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
-        "development/autonomy/handovers/01-stress-corridor.md"
+        "development/autonomy/handovers/01-stress-corridor.md",
+        "resources/benchmark/stress_movement_config.tres",
+        "resources/benchmark/stress_race.tres",
+        "resources/maps/stress_corridor_course.tres",
+        "resources/maps/stress_scripts/stress_0.tres",
+        "resources/maps/stress_scripts/stress_1.tres",
+        "resources/maps/stress_scripts/stress_2.tres",
+        "resources/maps/stress_scripts/stress_3.tres",
+        "scripts/benchmark/bench_stress_race.gd",
+        "scripts/benchmark/bench_stress_race.gd.uid",
+        "tests/benchmark/record_stress_scripts.gd",
+        "tests/benchmark/record_stress_scripts.gd.uid"
       ],
       "id": "01-stress-corridor",
       "phase": "01",
       "lineage_started_at": "2026-12-24T22:29:32Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 was spent reading and designing; no source file was changed yet. I read the required documents, the whole benchmark harness, and the race screen, driver, course and recording-tool code. I also dumped the offline Godot 4.8 API reference. With that I settled the design of the stress corridor:\n- it is selected by two new presets with a `corridor` field, so the greybox default and its hash stay as they are;\n- new `--simulation` and `--hud` switches;\n- tier A reuses `CourseVisuals` behind two default-on build flags, plus railing and silhouette dressing;\n- a new course whose fifth lane carries a 3-car train-like scheduled blocker;\n- the racers run at 18 m/s through a benchmark movement config, as script `clean_18` does;\n- the racers' input scripts are recorded with the existing recording pilot;\n- the state hash is taken at a fixed simulation tick, and the capture is made by re-simulating the race;\n- the result gets additive records for simulation, effects, growth and the KI-027 memory probe.\n\nChecking the API reference found no process-memory call. So KI-027 will likely stay open, with an exported debug build as the labelled memory source; this is still to be shown by the experiment. Everything is recorded in the handover file together with the exact next steps. The evidence file `COMMANDS.md` holds the two commands run so far: `tools/dev/godot_docs` and the baseline `tools/dev/import`, both exit 0. `tools/dev/run_tests` was not run in this session.",
+        "summary": "This session finished the first unit of the corridor: its race data. Most of the task is still open.\n\nDone and verified:\n- The stress course `resources/maps/stress_corridor_course.tres` passes validation: 5 lanes, finish at 1080 m on a 1120 m route, checkpoints at 360 and 720 m, and all five hazard types of the greybox course. The scheduled train runs in lane 4: 3 cars of 18 m at 10 m/s in the racers' direction. Its car shape is embedded in the course file, because a data test outside my write scope pins the file list of `resources/obstacles/`.\n- The 18 m/s tunables `resources/benchmark/stress_movement_config.tres` hold the pack values with the base speed at the cap.\n- The race bundle class `BenchStressRace` (`scripts/benchmark/bench_stress_race.gd`) and its data file `resources/benchmark/stress_race.tres` are in place.\n- The recording tool `tests/benchmark/record_stress_scripts.gd` wrote four scripts, `resources/maps/stress_scripts/stress_0` to `stress_3`. Each finishes clean alone and in the race of four, at 60 and 120 ticks per second, with 0 hits and 0 falls. The race of four ends at tick 3794 (60/s) or 7589 (120/s); the end hashes of the race of four are 436114d41e67e9a7 and 0c73804cfec100c1.\n- `tools/dev/import` and `tools/dev/run_tests` exit 0: 82 suites, 679 tests, 0 failed, 55.2 s.\n\nNot started: the environment kit, the stress corridor class, presets and arguments, result additions, test suites, benchmark runs, the export, captures, the KI-027 memory experiment and the documents.\n\nThe main constraint for the next session: the default test run already takes 55.3 s of its 60 s limit, so the new suites must stay very small. The handover records the APIs, budget limits and constraints gathered this session, so the next session doesn't have to re-read the code.",
         "tests": [
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Baseline before any change: TESTS_SUMMARY suites=82 tests=679 failed=0, run_msec=55314 (COMMANDS.md 2.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_scripts.gd",
+            "result": "pass",
+            "evidence": "RECORD_SUMMARY scripts=4 failed=0; every script clean alone and together at 60/s and 120/s; end_hash 436114d41e67e9a7 (60/s), 0c73804cfec100c1 (120/s) (COMMANDS.md 2.2)"
+          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0, no SCRIPT ERROR or Parse Error line; output in development/autonomy/evidence/01-stress-corridor/COMMANDS.md section 1.2 (baseline before any change)"
+            "evidence": "exit 0, registers BenchStressRace, no SCRIPT ERROR/Parse Error (COMMANDS.md 2.3)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Not run in session 1 (no code changed); first step of the next session"
+            "result": "pass",
+            "evidence": "After the unit: TESTS_SUMMARY suites=82 tests=679 failed=0, run_msec=55157 (COMMANDS.md 2.3)"
           }
         ],
         "self_check": [
           {
-            "criterion": "Representative and heavy BENCH_RESULT valid=true on editor and exported release builds",
-            "status": "unverified",
-            "evidence": "Not built yet"
-          },
-          {
-            "criterion": "Greybox default hash d95c160cd165 unchanged; BENCHMARKING sections 2-4 additions only",
+            "criterion": "Course, 18 m/s tunables and four recorded scripts on the real RaceSimulation: 0 hits, clean at 60/120",
             "status": "pass",
-            "evidence": "No source or document changed in session 1; the design keeps the greybox preset files and code untouched"
+            "evidence": "COMMANDS.md 2.2"
           },
           {
-            "criterion": "Composition, tier (R11 with negative fixture), simulation hash, layer switches, effects caps, KI-027, budget compare, captures, docs",
-            "status": "unverified",
-            "evidence": "Not built yet; design recorded in the handover"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
+            "criterion": "Import and tests exit 0 without SCRIPT ERROR / Parse Error; default run under 60 s",
             "status": "pass",
-            "evidence": "Neither file was touched"
+            "evidence": "COMMANDS.md 2.3: 55.157 s"
+          },
+          {
+            "criterion": "Greybox default hash d95c160cd165 unchanged",
+            "status": "unverified",
+            "evidence": "No greybox file changed; no benchmark run made this session"
+          },
+          {
+            "criterion": "Stress corridor presets, layer switches, tier test, captures, smoke runs, KI-027, docs",
+            "status": "fail",
+            "evidence": "Not implemented yet (more sessions needed)"
           }
         ],
-        "next_action": "Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md. Run tools/dev/run_tests as a baseline. Then write resources/obstacles/train_car.tres, resources/maps/stress_corridor_course.tres, resources/benchmark/stress_movement_config.tres and BenchStressRace with its data file, plus the recording tool tests/benchmark/record_stress_scripts.gd. Then record and verify the four scripts, and only then build the environment kit and BenchStressCorridor.",
-        "commit_message": "docs(benchmark): record design and handover for the stress corridor",
+        "next_action": "Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md: build the environment kit in scripts/environment (CourseVisuals flags, CorridorTrack, CorridorScenery with per-segment MultiMesh crowd, CorridorSkyline, SceneryManifest, SceneryTiers checker and a negative fixture). Then BenchStressCorridor, presets and the --simulation/--hud arguments, the result additions and small fast suites. Then the smoke runs, the export, the budget comparison, the KI-027 experiment, captures and docs.",
+        "commit_message": "feat(benchmark): add stress corridor course, 18 m/s tunables and recorded scripts",
         "evidence": [
-          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
-          "development/autonomy/handovers/01-stress-corridor.md"
+          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md sections 2.1-2.3 (real outputs)",
+          "development/autonomy/handovers/01-stress-corridor.md (state, gathered API facts, budget limits, next action)"
         ],
         "blocker": null,
         "verdict": null,

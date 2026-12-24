@@ -59,7 +59,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation. **Superseded by A-049** |
 | A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002) |
 | A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture). **Superseded by A-036** |
-| A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019) |
+| A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019). **Superseded by A-050** |
 | A-028 | Scripted authoring can reach the approved quality for athletes, animation and card art | **unverified** | `docs/ART_ASSET_PLAN.md` section 1.6; judged on captures in phases 07 to 09 |
 | A-029 | A folder with `.gdignore` is left out of an exported build | **unverified** | First export (task `00-performance-baseline`); Phase 10. **Superseded by A-043** |
 | A-030 | The owner supplies no Steam binding, licensed font, music or voice recording during the mission | **unverified** (a planning assumption; it cannot be checked in advance) | KI-005, KI-008. The slice is planned as local-playtest-ready; an item that the owner does supply is taken up through a new entry |
@@ -82,6 +82,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-047 | `PackedByteArray.encode_s32`, `encode_s64` and `encode_double` write little-endian, `decode_*` returns what was written, and a `float` keeps its exact bit pattern through both (1.0 is the bytes `000000000000f03f`; 0.0 and -0.0 differ). The canonical bytes of TD-029 rest on this. Found on the way: a literal `-0.0` beside `0.0` in one function is stored as `0.0` (a test that needs negative zero computes it at run time); `"".contains("")` is false; `PackedByteArray.get_string_from_utf8` prints lines "Unicode parsing error ..." for malformed bytes (44 lines for the 19 malformed sequences of the suite) and puts U+FFFD in their place, and the test harness does not count such a line as an engine error; for a NUL byte and for a byte order mark at the start it printed nothing (seen once, with the check of `CanonicalReader.read_string` switched off; the reader therefore checks the bytes itself, TD-029 item 1) | verified for the pinned engine on the reference PC; **unverified** on another platform (no other machine exists, KI-003). The offline API reference describes none of this (KI-025) | `tests/core/test_canonical_bytes.gd` (`test_the_layout_is_fixed_width_and_little_endian`, `test_the_bit_pattern_of_a_float_is_kept`, `test_every_value_comes_back_as_written`, `test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error`); `tests/data/default_table.gd` (`group_matches`); the run with the check switched off is in `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md` (session 4) |
 | A-048 | Supersedes A-022. The same build, race set-up and tick-indexed inputs give the same race state on one machine. The state hash after every 60th tick and at the end of a race of four racers on the greybox course, and at the finish of each of the 14 recorded input scripts, equals a value pinned per tick rate; a snapshot restored into a fresh `RaceSimulation` and replayed for 30 ticks gives the hash and the events of every replayed tick | verified for the pinned engine `4.8.stable.steam.6b1d9928d` (editor binary, headless) on the reference PC, inside one process and from process to process (the pins were printed by one process and are met by every later run; the ten-finish command gave the same ten lines in two processes); **unverified** in an exported build, for another engine version or build, and on another machine or processor (no other machine exists, KI-003): equal results on two machines are a question of Phase 05 | `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`; `finish_runs.jsonl` and `step_cost.log` (814 replays, none wrong) in `development/autonomy/evidence/01-race-simulation/`, `COMMANDS.md` sections 4.5, 4.7, 5.2 and 5.5 there; TD-034. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
 | A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI |
+| A-050 | Supersedes A-027. The editor import of a `.glb` file that a Blender script wrote gives what the game needs from a skinned, animated figure. `tools/dev/import` imports it as a `PackedScene` with exit code 0 and no error line: a `Skeleton3D` with the bones and parents of the file, a skinned `ArrayMesh` with one surface per material and the materials as embedded `StandardMaterial3D` resources with their names, and an `AnimationPlayer` with one library (`""`) that holds every clip of the file with its length. With `animation/remove_immutable_tracks=true` the tracks that never change are dropped. glTF has no loop flag: every clip comes in with `loop_mode` 0, and `settings/loop_mode` under `_subresources` of the `.import` file sets it. An edited `.import` file triggers a re-import of its source, and the editor then rewrites the file with every default of each animation subresource (KI-053). The import does not change the `.glb` | verified for the pinned engine on the reference PC, for one file without textures, with LODs switched off and with the materials kept in the scene; **unverified** for textures inside a `.glb`, for LODs and shadow meshes of a skinned mesh, for extracted materials and for the `opengl3_angle` driver (KI-055) | `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` sections 3.3 to 3.5 (two imports and three probe runs of `import_probe.gd`); `tests/racers/test_placeholder_racer_asset.gd`; TD-039; KI-014 (resolved) |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6). It is A-041.
@@ -1991,6 +1992,84 @@ sentence of TD-037 (item 4 below) and changes no other entry and no setting of t
   `tests/camera/test_camera_avoidance.gd`, `tests/data/test_camera_defaults.gd`;
   `development/autonomy/evidence/01-follow-camera/COMMANDS.md` and `CAPTURES.md`.
 
+### TD-039 The placeholder racer: a scripted rig, its import settings, the clip chosen from simulation state, four colour variants on one set of resources
+
+_Appended by task `01-placeholder-racer-rig` on 2026-12-24. It applies TD-001, TD-019 and R6 to the
+temporary racer of Phase 01 (08 section 7: "use temporary models"; MASTER 1A: "Temporary rigs are allowed for
+early gameplay validation only") and settles TR-08 through A-050. It changes no other entry and no setting
+of the project file._
+
+- **Context.** 01: animation follows the simulation, "without using visual animation as collision
+  authority". 09, last bullet of "Godot rendering approach": reuse rig and animation resources for four
+  racers. `docs/plans/PHASE_01.md` sections 3 and 4.4; TD-019 (scripted sources, self-contained `.glb`, the
+  verification of an import). The race screen of task `01-playable-race-loop` drew a box (`RacerStandIn`).
+- **Decision.**
+  1. **The generator is the source.** `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`
+     runs in Blender 5.3 in background mode (`tools/dev/blender --python-exit-code 1 --python <script>`) and
+     builds a figure of 24 boxes and capsules of the racer volume (1.80 m, 0.59 m wide), with large boots,
+     an armature of 15 bones, rigid skin weights (each vertex follows one bone) and nine keyed clips at
+     30 frames per second, each on an NLA track of its name. It exports one self-contained
+     `assets/characters/placeholder_racer.glb` (`export_animation_mode="ACTIONS"`, no texture, no image)
+     and writes its measured counts into `placeholder_racer_report.json` beside it. No `.blend` file is
+     saved. Nothing depends on a clock or a random number: two runs give the same SHA-256. Every clip stays
+     in place (the root bone never moves): the game moves the node, never the animation.
+  2. **Import settings.** The defaults of the scene importer, except two keys of
+     `assets/characters/placeholder_racer.glb.import`: `meshes/generate_lods=false` (a 704-triangle temporary
+     figure needs no LOD) and `settings/loop_mode` 1 for `idle`, `run`, `fall` and `slide` under
+     `_subresources` (glTF has no loop flag). The materials stay inside the imported scene
+     (`materials/extract=0`); `scenes/characters/placeholder_racer.tscn` instances the imported scene as its
+     child `Model`.
+  3. **The clip is a function of simulation state.** `RacerClipSelector` (`scripts/racers`, a `RefCounted`
+     without a node) takes the motion states of the two ticks that a frame is drawn between, the tick and the
+     interpolation fraction, and gives a clip and a time in it by the first rule that holds: a major
+     recovery shows `crash` from the hit and then `recover`, placed so that it ends with the recovery; the
+     wait after a fall shows `recover`, held at its first pose until it can end with the wait; a slide shows
+     `slide` (before a minor hit, because no other clip is as low as the sliding volume); a minor hit shows
+     `stumble` from the hit; in the air `jump` while rising, its time taken from the vertical speed so that
+     it ends at the apex, and `fall` while not rising; on the ground `land` for its length after a landing,
+     `idle` below 0.5 m/s and else `run`, whose cycle follows the distance run (one cycle is the distance that
+     the base speed covers in the length of `run`), so its cadence follows the speed. Every time is drawn
+     simulation time: nothing depends on the wall clock or on the frame rate. The only memory is the tick of
+     the last landing, which `MotionState` does not hold; `reset()` clears it for a new race.
+  4. **The animation player never advances by itself.** `RacerVisual` sets the player of the model to
+     `AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL` and, in every drawn frame, plays the chosen clip
+     and seeks it to the chosen time with an update. The pose is therefore the clip sampled at the time that
+     the state gives; no animation event, root motion or physics of the model reaches the simulation.
+     `RacerVisual` reads copies of state and writes none (R6); the architecture suite scans `scripts/racers`
+     for writes to the fields of `MotionState`, `RacerState` and `RaceState` (`docs/ARCHITECTURE.md` section
+     3.3).
+  5. **Four variants, one set of resources.** The four variants share the imported mesh, skin, skeleton and
+     animation library. A variant differs in one material: a copy of the imported `accent` material whose
+     albedo colour is the colour of the variant (`#EF4444`, `#A855F7`, `#FACC15`, `#38BDF8`: Blaze, Vex, Bolt
+     and Echo of MASTER section 5), set as the override of the accent surface. The race screen gives its racer
+     the variant of its slot.
+  6. **A model that cannot be used leaves the box.** `RacerVisual` extends `RacerStandIn` and hides its box
+     while the model is shown. If the model scene is missing, lacks a player, skeleton, mesh or accent surface,
+     or a clip is missing or has no length, the box stays and each reason is logged as an engine error.
+- **Alternatives.** The run-time glTF load of TR-08: not needed, the editor import works (A-050). An
+  `AnimationTree` state machine: rejected for Phase 01; it keeps its own playback state and blends on the
+  frame time, so the pose would no longer be a function of the drawn state, and the clips of a temporary
+  rig do not need blending. A copy of the mesh per variant: rejected by 09 (reuse the resources). Clips that
+  move the root (root motion): rejected, the simulation alone moves the racer (01). A `RacerVisual` that does
+  not extend `RacerStandIn`: not possible inside the write scope of the task, because the debug display and
+  its suite read `RaceScreen.get_racer()` with the type `RacerStandIn` (KI-054).
+- **Consequences.** Measured on the file and on the imported resources: 159 480 bytes; 1 mesh, 4 surfaces,
+  704 triangles, 656 vertices; 4 materials (`accent`, `dark`, `skin`, `boot`); 1 skin of 15 binds; 15 bones;
+  9 clips of 0.2 s to 2.0 s with 15 tracks each after the import. These counts are recorded for the budget
+  work of later tasks; no budget is set here. The `.import` file has 8 273 lines once the loop modes are set
+  (KI-053). The poses do not blend: a change of clip is a cut of the pose, acceptable for a temporary rig.
+  The four variants exist as data and in captures; the race of Phase 01 has one racer. **Unverified:** how
+  the clips look in motion to a person (KI-007), and the cost of the skinned figure in a frame (the
+  baseline tasks of Phase 01 measure it).
+- **Status.** Decided; implemented by task `01-placeholder-racer-rig`. The model is temporary and is replaced
+  by the athletes of Phase 07, which reuse items 2 to 5.
+- **Links.** 01 "Implementation contracts"; 08 section 7; 09 "Godot rendering approach"; MASTER 1A;
+  TD-001, TD-019; A-050; TR-08; KI-014 (resolved), KI-053, KI-054, KI-055; `docs/ARCHITECTURE.md` sections
+  3.3, 4.20 and 5; `docs/ART_ASSET_PLAN.md` section 1.2; `docs/ASSET_LICENSES.md` section 2.5;
+  `tests/racers/test_placeholder_racer_asset.gd`, `tests/racers/test_racer_clip_selector.gd`,
+  `tests/racers/test_racer_visual.gd`, `tests/capture/test_racer_capture.gd`;
+  `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` and `CAPTURES.md`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression
@@ -2053,7 +2132,7 @@ Risks of the autonomous set-up and of Phase 00 are in plan section 8 and audit s
 | TR-05 | The loopback transport hides problems of real sockets (A-007) | Late surprises in Phase 05 | One early real ENet loopback test in the Phase 05 plan; instance tests for the gate (KI-024) | Phase 05 |
 | TR-06 | No Steam binding (A-008) | The Steam adapter and lobby cannot be built or verified | Seam only (TD-006); the slice is labelled local-playtest-ready; nothing is claimed | Phase 05, 10 |
 | TR-07 | Scripted authoring does not reach the approved look (A-028) | Visual gates of phases 07 to 09 stay open | Small steps with captures and comparisons; placeholders stay and gates are not labelled passed (08 section 7); no criterion is lowered | Phases 07 to 09 |
-| TR-08 | The editor import path fails for scripted `.glb` files (A-027) | The athlete pipeline is blocked | Exercise it with the temporary rig of Phase 01 (TD-019); the run-time glTF load is the proven fallback path to investigate | Phase 01 |
+| TR-08 | The editor import path fails for scripted `.glb` files (A-027) | The athlete pipeline is blocked | Exercise it with the temporary rig of Phase 01 (TD-019); the run-time glTF load is the proven fallback path to investigate | Phase 01. **Settled by A-050 and TD-039** (task `01-placeholder-racer-rig`, 2026-12-24): the editor import works and the run-time load was not needed; what it did not exercise is KI-055 |
 | TR-09 | Performance numbers come from a GPU far above midrange (TD-015) | Budgets that are too generous for typical hardware | Density sweeps, stated reserve, render-scale proxy, conservative CPU; lower-spec stays unverified | Every performance gate |
 | TR-10 | Exported builds behave differently from the editor runtime, or cannot write results where workers can read them | Missing exported-build evidence | TD-020; first export in Phase 00 | Task `00-performance-baseline` |
 | TR-11 | Shader or pipeline compilation, or first-use loading, stalls a race | Hitches above 33 ms | Residency and warm-up (TD-011); cold runs measured separately; pipeline-compilation counts recorded | Phases 01, 08 |

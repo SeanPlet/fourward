@@ -202,6 +202,76 @@ NOT DONE (do next, in this order):
    last full run was 53.2 s before test_racer_capture.gd was added, which took about 1-2 s in the filter run).
 6. Return complete only after all of the above pass.
 
+## Session 5 (Opus 5.5) progress - READ THIS FIRST
+- Found: `rendered_finish_runs.jsonl` of session 4 had only 5 lines (run killed with the session).
+- `tools/dev/import`: exit 0, clean, nothing re-imported. FULL `tools/dev/run_tests`: exit 0, 74 suites,
+  639 tests, 0 failed, run_msec=53890 (< 60 s); saved verbatim as `full_tests_session5_first.log`.
+- STARTED (background id b6kg9b9lq): the ten rendered finishes (same command as below, overwrites the
+  jsonl). Next: documents meanwhile (no engine command), then compare script, final import + tests,
+  COMMANDS.md section 5.
+- DONE (docs): KNOWN_ISSUES (update paragraph; KI-014 removed from B -> must still be ADDED to section E;
+  KI-055 added end of B; KI-053, KI-054 added end of C). Count 6/9/28/12 = 55.
+- DONE (test, NOT YET RUN): `tests/app/test_race_screen.gd` test_the_racer_and_the_camera_... now checks
+  `get_racer_visual() == get_racer()`, model shown, variant == slot, clip run.
+
+## Session 5 END STATE (wrap-up at context 75 %, status partial) - READ THIS FIRST
+DONE and stored as evidence in session 5 (all real outputs, files in the evidence folder):
+- `full_tests_session5_first.log`: FULL `tools/dev/run_tests` exit 0, 74 suites, 639 tests, 0 failed,
+  run_msec=53890 (BEFORE the race-screen test edit and the docs; `tools/dev/import` before it: exit 0, clean,
+  nothing re-imported - write that into COMMANDS.md 5.1 from this note).
+- `rendered_finish_console.log` + `rendered_finish_runs.jsonl` (10 lines): exit 0, `RACE_RUNS_SUMMARY
+  races=10 clean=10 not_clean=0 ... nodes_first=131 nodes_most=131 node_growth=0 max_ticks_in_frame=2
+  dropped_ticks=0`; every race finish_tick 3794, fraction 0.537312303970785; first race max 2 ticks/frame
+  ending at tick 2 (KI-043 pattern), races 2-10 max 1.
+- `compare_finish_logs.gd` (copy; RENDERED = this task, EARLIER = 01-follow-camera) + `compare_finish_logs.log`:
+  exit 0, `COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[131] earlier_node_counts=[124]`
+  (7 more nodes than before: the model).
+- Docs written: KNOWN_ISSUES (complete: KI-014 to E, KI-053, KI-054, KI-055, counts 6/9/28/12 = 55);
+  TECHNICAL_PLAN (complete: A-027 note, A-050, TD-039, TR-08 note); ARCHITECTURE (complete incl. section 5
+  rows Racer visual + Capture fixtures, new 4.20); TESTING_GUIDE (section 12 + label notes + 10.4 rows).
+NOT DONE (next session, in this order):
+1. `tools/dev/import`, then FULL `tools/dev/run_tests` (first run since the edit of
+   `tests/app/test_race_screen.gd` - 4 new checks in test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks;
+   if it fails, fix the check, not the code, unless the code is wrong). Check < 60 s; save as
+   `full_tests_session5_final.log` (or session 6).
+2. TESTING_GUIDE: "_Updated by task `01-placeholder-racer-rig`..._" paragraph after the 01-follow-camera
+   paragraph (line ~32: sections 1 note, 10.3, 10.4 rows racers/capture, 11.3, new 12); note under the table
+   of section 1 with the final suites/tests/run_msec (pattern lines 82-88).
+3. DEVELOPMENT_STATUS: paragraph "Since the sixth row below..." after line 235 (KNOWN_ISSUES 55 entries:
+   6 BLOCKED, 9 UNVERIFIED, 28 OPEN, 12 resolved; test count/time) + task log row after `01-follow-camera`
+   (columns: Task id | Date | What now exists | Exact verification commands | Result | Evidence path |
+   Unverified items; pattern of the 01-follow-camera row).
+4. COMMANDS.md: header "State of this file" -> session 5; new section 5 (5.1 import + first full run;
+   5.2 rendered ten finishes = rendered_finish_console.log; 5.3 compare = compare_finish_logs.log; 5.4 the
+   race-screen test edit; 5.5 final import + full run; 5.6 `git status --short --untracked-files=all`).
+5. Return complete if all pass.
+
+## Session 5 CHECKPOINT (context 65 %) - superseded by the END STATE above
+DONE on disk (session 5):
+- KNOWN_ISSUES: update paragraph; KI-014 moved to section E; KI-055 (end of B); KI-053, KI-054 (end of C).
+- TECHNICAL_PLAN: A-027 "Superseded by A-050"; A-050 row; TD-039 entry (before section 3); TR-08 note.
+- ARCHITECTURE: header, status, 1.1 rows (scenes/assets/asset_sources), 1.3 rows, 2.3 intro + TD-039,
+  2.4 paragraph, 3.3 R6 bullet + review line, 4.18 RacerStandIn note, NEW 4.20. NOT YET: section 5 (intro
+  "State on" line + its sixth task; rows "Racer visual", "Capture fixtures", maybe "Application shell").
+- TESTING_GUIDE: NEW section 12 (12.1-12.4); labels notes in 10.3/11.3; 10.4 rows racers + capture.
+  NOT YET: top "_Updated by task 01-placeholder-racer-rig..._" paragraph after line 32; note under the
+  table of section 1 with the final count/time (from the final run); 10.4 row tests/app count (5, 46 stays:
+  one test was extended, none added).
+- Rendered ten finishes (b6kg9b9lq): 9 of 10 lines seen clean in the task output file
+  `C:\Users\Sean\AppData\Local\Temp\claude\...\tasks\b6kg9b9lq.output`; all finish_tick 3794, fraction
+  0.537312303970785, hashes_equal true, nodes 131/131, engine_errors 0.
+NEXT ACTIONS (in order):
+1. When b6kg9b9lq ends: check `rendered_finish_runs.jsonl` has 10 lines; save the console output as
+   `rendered_finish_console.log` (Write) with the exit code.
+2. Copy `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd` to this evidence folder
+   (RENDERED = this task's jsonl, EARLIER = 01-follow-camera/rendered_finish_runs.jsonl), run
+   `tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/compare_finish_logs.gd`.
+3. ARCHITECTURE section 5 rows; DEVELOPMENT_STATUS task log row after `01-follow-camera`.
+4. `tools/dev/import`, then FULL `tools/dev/run_tests` (< 60 s), save log; TESTING_GUIDE count note.
+5. COMMANDS.md section 5 (session 5: import, first full run 53890 ms, rendered run, compare, final runs,
+   git status); header "State of this file" -> session 5, task complete.
+6. Return complete.
+
 ## Exact next action (session 4, after the 66 % checkpoint; superseded by the END STATE above)
 1. (done) CAPTURES.md.
 2. Write COMMANDS.md section 4 (import, full run 53174 ms with 1 hygiene failure, fixes, filtered runs,

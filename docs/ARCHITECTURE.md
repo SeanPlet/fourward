@@ -3,8 +3,8 @@
 _Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` (`dev/fourward-autonomy`), when
 the repository held no game code. Updated by task `01-sim-core-movement` on 2026-12-23 at HEAD `b71c817`
 (KI-032), by task `01-collision-recovery`, by task `01-race-simulation` on 2026-12-24 at HEAD `d44dec7`, by
-task `01-playable-race-loop` on 2026-12-24 at HEAD `87a509f`, and by task `01-follow-camera` on 2026-12-24 at
-HEAD `a162213`.
+task `01-playable-race-loop` on 2026-12-24 at HEAD `87a509f`, by task `01-follow-camera` on 2026-12-24 at
+HEAD `a162213`, and by task `01-placeholder-racer-rig` on 2026-12-24 at HEAD `9ca7e9c`.
 **Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark harness), and
 so does the simulation code of Phase 01: the core types in `scripts/core`, the movement of one racer with
 collision and recovery in `scripts/movement`, and the race in `scripts/race` (course, progress, events and
@@ -12,9 +12,11 @@ the authoritative `RaceSimulation`). Since task `01-playable-race-loop` the race
 greybox: the input sampler and the input contexts, the simulation driver, the application shell, the race
 screen with course visuals built from the course data, a stand-in racer, the debug collision display and the
 first capture fixture. Since task `01-follow-camera` the camera of that screen is the follow camera of MASTER
-section 6 (section 4.19; TD-038); it replaced the simple chase camera of the task before it. The racer and
-the texts of that screen are temporary stand-ins that later tasks of Phase 01 replace. Every other module is
-planned.** Section 5
+section 6 (section 4.19; TD-038); it replaced the simple chase camera of the task before it. Since task
+`01-placeholder-racer-rig` the racer of that screen is a temporary rigged figure made by a Blender script and
+imported by the editor, posed by the clip that its simulation state chooses (section 4.20; TD-039); it
+replaced the box of the stand-in racer, and the athletes of Phase 07 replace it. The texts of that screen
+are temporary stand-ins that a later task of Phase 01 replaces. Every other module is planned.** Section 5
 gives the state of each module with the task id and the evidence path. Nothing in this document is
 implemented unless section 5 says so._
 
@@ -56,14 +58,14 @@ decisions of the technical plan need (TD-014, TD-018, TD-019). "Proposed" marks 
 
 ### 1.1 Top level
 
-| Path | Source | Content | State on 2026-12-24 (tasks `01-playable-race-loop` and `01-follow-camera`) |
+| Path | Source | Content | State on 2026-12-24 (tasks `01-playable-race-loop`, `01-follow-camera` and `01-placeholder-racer-rig`) |
 |---|---|---|---|
 | `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021, and the section `[input]` with the ten actions of TD-035); the suite `tests/project` asserts both facts |
 | `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `app`, `benchmark`, `boot`, `camera`, `capture`, `core`, `debug`, `environment`, `input`, `movement`, `race`, `racers` |
-| `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `app`, `benchmark`, `boot`, `capture`, `debug`, `race` |
+| `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `app`, `benchmark`, `boot`, `capture`, `characters`, `debug`, `race` |
 | `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `camera`, `maps`, `movement`, `obstacles` |
-| `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Does not exist |
-| `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Does not exist |
+| `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Exists: `characters`, with `placeholder_racer.glb` and its `.import` file (TD-039) |
+| `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Exists, with its empty `.gdignore`: `characters/placeholder_racer`, the generator of the placeholder racer and its report (TD-039) |
 | `addons/` | MASTER 15 | Third-party add-ons. None is installed and none is planned. A Steam binding supplied by the owner would be placed here (KI-005) | Does not exist |
 | `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `app`, `architecture`, `benchmark`, `boot`, `camera`, `capture`, `core`, `data`, `debug`, `environment`, `hygiene`, `input`, `movement`, `project`, `race`, `racers` |
 | `docs/` | MASTER 15 | The living documents (`docs/DEVELOPMENT_ROADMAP.md` section 3). It has a `.gdignore`: nothing in it can be a game resource | Exists |
@@ -108,7 +110,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/benchmark` | Plan 7.1 | `benchmark.tscn`: the benchmark entry scene | 00 |
 | `scenes/app` | Proposed | The application shell scene: `game_manager.tscn` | 01 |
 | `scenes/race` | MASTER 15 | The race scene: racers, camera, HUD attachment. Since task `01-playable-race-loop`: `race_screen.tscn`, whose script is `scripts/app/race_screen.gd` (section 1.4) | 01 |
-| `scenes/characters` | MASTER 15 | Racer visuals: the placeholder, later the four athletes | 01 |
+| `scenes/characters` | MASTER 15 | Racer visuals: the placeholder, later the four athletes. Since task `01-placeholder-racer-rig`: `placeholder_racer.tscn`, whose child `Model` is the imported `assets/characters/placeholder_racer.glb` (TD-039) | 01 |
 | `scenes/track_segments` | MASTER 15 | One scene per segment template, built from tier A, B and C parts | 01 |
 | `scenes/obstacles` | MASTER 15 | Visuals of hazards. Their collision proxies are data (TD-004) | 01 |
 | `scenes/pickups` | MASTER 15 | Visuals of pickups. The pickup rules are part of the simulation (section 5, Race) | 04 |
@@ -116,7 +118,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/menus`, `scenes/lobby`, `scenes/results` | MASTER 15 | The screens of 08 section 4 | 05 |
 | `scenes/ui` | Proposed | Shared interface components and the HUD | 01 |
 | `scenes/broadcast` | Proposed | Captions, commentator identities, broadcast graphics | 09 |
-| `scenes/debug`, `scenes/capture` | Proposed (TD-014) | Developer tools (`debug_tools.tscn`, loaded by path in a debug build alone); capture scenes (`race_capture.tscn`, and `camera_capture.tscn` since task `01-follow-camera`) | 01 |
+| `scenes/debug`, `scenes/capture` | Proposed (TD-014) | Developer tools (`debug_tools.tscn`, loaded by path in a debug build alone); capture scenes (`race_capture.tscn`, `camera_capture.tscn` since task `01-follow-camera`, and `racer_capture.tscn` since task `01-placeholder-racer-rig`) | 01 |
 | `resources/movement` | MASTER 15 | The tunables of 01: `SimulationConfig`, `MovementConfig`, `FlowConfig` data | 01 |
 | `resources/camera` | Proposed (task `01-follow-camera`; `docs/plans/PHASE_01.md` section 4.3: "Its parameters are a typed Resource") | The tunables of the follow camera: `FollowCameraConfig` data, `follow_camera_config.tres` (TD-038) | 01 |
 | `resources/match_settings` | MASTER 15 | Championship and match tunables: points, targets, timers, offer weights, network rates | 05 |
@@ -212,14 +214,16 @@ implemented**. On 2026-12-24, after task `01-playable-race-loop`: Simulation dri
 Environment, Debug tools and Capture fixtures are **built, gate pending** for what that task built of them
 (section 5 says what is temporary), and Boot hands over (TD-036); Interface is still **not implemented**.
 Later on 2026-12-24, after task `01-follow-camera`: Camera is **built, gate pending** for the follow camera of
-Phase 01 itself (section 4.19; TD-038) and no longer for a temporary chase camera.
+Phase 01 itself (section 4.19; TD-038) and no longer for a temporary chase camera. After task
+`01-placeholder-racer-rig`: Racer visual is **built, gate pending** for the temporary rigged racer that Phase
+01 asks for (section 4.20; TD-039) and no longer for a box.
 "Phase" repeats section 5, as in section 2.2.
 
 | Module | Layer and folder | Purpose | Decision | Phase |
 |---|---|---|---|---|
 | Core types | S, `scripts/core` | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | TD-002, TD-003 | 01 |
 | Simulation driver | P, `scripts/app` | Owns the accumulator, converts frame time into whole ticks, calls the step, keeps the states of the last two ticks, gives the interpolation fraction | TD-002 | 01 |
-| Racer visual | P, `scripts/racers` | Draws a racer at the interpolated position; animation follows simulation state, never the reverse (01) | TD-001 | 01, 07 |
+| Racer visual | P, `scripts/racers` | Draws a racer at the interpolated position; animation follows simulation state, never the reverse (01) | TD-001, TD-039 | 01, 07 |
 | Camera | P, `scripts/camera` | The follow camera of MASTER 6; collision avoidance through Jolt queries | TD-004, TD-038 | 01, 03, 09 |
 | Environment | P, `scripts/environment` | Scenery tiers, instancing, visibility ranges, residency window, warm-up, quality profiles | TD-011 | 01, 08 |
 | Interface | P, `scripts/ui` | One `Theme`, custom `Control` components, view models bound to confirmed state | TD-009, TD-010 | 01, 02, 05, 06, 09, 10 |
@@ -250,6 +254,12 @@ the engine while the driver advances itself, and an owner that advances the driv
 fixture) hands its own interval to `RaceScreen.refresh_view(frame_seconds)`. The camera reads copies of state
 and writes none (R6), nothing of it reaches the simulation (R7), and its one Jolt query per frame, a sphere
 cast against the colliders of solid scenery, moves the camera alone (R8).
+
+**Changed by task `01-placeholder-racer-rig` (TD-039):** the racer of step 8 is the temporary rigged figure
+(section 4.20). `RaceScreen.refresh_view` hands it the racer states of the two ticks, the tick of the later
+one and the fraction (`RacerVisual.show_racer`): it is placed as the box was, and `RacerClipSelector` chooses
+the clip and the time in it from the two motion states; the animation player, in manual process mode, is set
+to that clip and time. No clock, frame time or animation of the model reaches the simulation (R6, R7).
 
 ```text
 Host or solo play, one rendered frame
@@ -358,6 +368,18 @@ With the test strategy of the technical plan (section 4). The first two checks e
   - *R10 and the scene change (built by the same task).* The suite fails if `project.godot` declares an
     autoload, and if a script under `scripts/` uses a function whose name starts with `change_scene_to_`
     (`SceneTree.change_scene_to_file` and its relatives), which would discard the shell (TD-008).
+  - *R6 for the racer visuals (built by task `01-placeholder-racer-rig`, TD-039 item 4).* The fields of the
+    simulation state are the top-level `var` declarations of `scripts/movement/motion_state.gd`,
+    `scripts/race/racer_state.gd` and `scripts/race/race_state.gd` (`STATE_SCRIPTS` of
+    `test_layer_rules.gd`). A script of a folder in `R6_FOLDERS` (today `racers` alone) fails if it assigns
+    to a member that has the name of such a field through a dot (`motion.s = 0.0`, `motion.height += 1.0`,
+    `state.racers[0] = racer`), or calls a method that writes a state as a whole or a member by its name
+    (`copy_from`, `read_from`, `reset_to_lane`, `set`, `set_indexed`, `set_deferred`). An assignment without
+    a dot is a write to the script's own member and is not found; a comparison is not an assignment. The
+    scan reads text, so it cannot follow a state that is handed to another object that writes it: that part
+    of R6 stays with the review of the diff. `scripts/app` is not scanned: the race screen and the scripted
+    runs fill in the set-up of a race before it exists (`race_setup.match_id = ...`), and `match_id` is a
+    field of `RaceState` as well, so the text scan would count that legitimate write.
   - *Proof.* `test_architecture_scan.gd` runs each check on a small tree under
     `tests/architecture/fixtures` and compares the findings with a list of file and line.
   - *Section 4.* `test_interface_document.gd` compares each block of section 4 whose class exists with the
@@ -378,9 +400,10 @@ With the test strategy of the technical plan (section 4). The first two checks e
   place of S that names `Transform3D`, `Basis` and `Vector3`: they map track-local coordinates to the world
   for the presentation, and no step calls them. `tests/race/test_race_course.gd` fails if another script of
   `scripts/core`, `scripts/movement` or `scripts/race` names the two functions, `Transform3D` or `Vector3`.
-- **Independent review:** R6 and R8 are read from the diff of each task, and so is the part of R9 that no
-  scan can see ("Debug tools change the simulation only through the request interface of the host": the
-  tools of Phase 01 are read-only).
+- **Independent review:** R6 (outside the folders that its scan reads, and what that scan cannot follow) and
+  R8 are read from the diff of each task, and so is the part of R9 that no scan can see ("Debug tools
+  change the simulation only through the request interface of the host": the tools of Phase 01 are
+  read-only).
 
 ## 4. Typed interfaces: implemented and proposed
 
@@ -2230,7 +2253,7 @@ comment at the top of its script and by its suite:
 | `EngineErrorLog` | `scripts/app/engine_error_log.gd` | P | Collects the engine errors that are logged while a scripted race runs, for the verdict of the race | `tests/app/test_scripted_race_runs.gd` |
 | `UserArgs` | `scripts/app/user_args.gd` | P | The parser of the user arguments (moved) | `tests/app/test_user_args.gd` |
 | `CourseVisuals` | `scripts/environment/course_visuals.gd` | P | Tier A greybox built from `RaceCourse` data: surface, lane lines, edges, start line, checkpoints, finish gate, one visual per proxy with a shape and colour per kind, the scheduled blocker moved by race tick | `tests/environment/test_course_visuals.gd` |
-| `RacerStandIn` | `scripts/racers/racer_stand_in.gd` | P | A box of the racer volume drawn between two motion states. Temporary: task `01-racer-placeholder` replaces it | `tests/racers/test_racer_stand_in.gd` |
+| `RacerStandIn` | `scripts/racers/racer_stand_in.gd` | P | A box of the racer volume drawn between two motion states. Temporary: task `01-racer-placeholder` replaces it. **Extended by task `01-placeholder-racer-rig` (section 4.20):** the race screen draws a `RacerVisual`, which extends this class and hides its box while the model is shown (KI-054) | `tests/racers/test_racer_stand_in.gd` |
 | `ChaseCamera` | `scripts/camera/chase_camera.gd` | P | A rigid camera inside the ranges of MASTER 6 (8.0 m behind, 4.5 m above, 62 degrees, 18 degrees down). Temporary. **Replaced by task `01-follow-camera` (section 4.19):** nothing uses the class any more, and that task handed the script and its suite to the supervisor for deletion | `tests/camera/test_chase_camera.gd` (handed over for deletion with the script) |
 | `DebugTools` | `scripts/debug/debug_tools.gd` | T | The debug module; F3 toggles the collision display | `tests/debug/test_collision_display.gd` |
 | `CollisionDisplay` | `scripts/debug/collision_display.gd` | T | Read-only wire boxes of every collision proxy and of the racer volume, drawn from the proxy data | `tests/debug/test_collision_display.gd` |
@@ -2269,19 +2292,41 @@ transform; the avoidance shortens the line from the focus point to that place if
 the node takes the result. Nothing is written back: the ten rendered finishes of the scripted mode have the
 finish tick, the fraction and the hashes that they had before the task (section 5, row "Camera").
 
+### 4.20 The placeholder racer of task `01-placeholder-racer-rig`, and what that task changed in other classes
+
+The decision is TD-039; it changes no layer rule and adds the R6 scan of section 3.3. Section 4 proposed no
+interface for the racer visual on 2026-12-22, so this section has no `gdscript` block: the classes are
+described by the comment at the top of each script, by the tables below and by their suites. The model is
+temporary (08 section 7; MASTER 1A) and every capture of it is labelled TEMPORARY ASSET.
+
+| Class or file | Script or path | Layer | What it is | Suite |
+|---|---|---|---|---|
+| (generator) | `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`, run by `tools/dev/blender` | – | Builds the figure, its armature of 15 bones, rigid skin weights and the nine clips `idle`, `run`, `jump`, `fall`, `land`, `slide`, `stumble`, `crash`, `recover`, and exports `assets/characters/placeholder_racer.glb` and `placeholder_racer_report.json` (TD-039 item 1). Outside the project: `asset_sources/` has an empty `.gdignore` | `tests/racers/test_placeholder_racer_asset.gd` compares the imported resource with the report |
+| (scene) | `scenes/characters/placeholder_racer.tscn` | P | Root `PlaceholderRacer` with the imported scene as its child `Model`: `Model/Rig/Skeleton3D` with the mesh `Body`, and `Model/AnimationPlayer` with one library `""` of the nine clips (four of them looped by the import settings, TD-039 item 2) | `tests/racers/test_placeholder_racer_asset.gd` |
+| `RacerClipSelector` | `scripts/racers/racer_clip_selector.gd` | P | A `RefCounted` without a node. `configure(params, lengths)` takes the tunables of the race and the length of each clip and returns what is missing; `choose(previous, current, current_tick, fraction)` returns the clip for the moment that is drawn, `get_clip_time()` the time in it (rules: TD-039 item 3); `reset()` forgets the last landing; `CLIP_NAMES`, `LOOPED_CLIPS` and `IDLE_SPEED_MPS` (0.5 m/s) are its constants | `tests/racers/test_racer_clip_selector.gd`: hand-made states for every rule, and the states of real races (`clean_01` with lane changes, jumps and a slide; the recovery scripts of a minor hit, a major hit and a fall with its respawn) |
+| `RacerVisual` | `scripts/racers/racer_visual.gd` | P | Extends `RacerStandIn` (KI-054). `configure(params)` loads `MODEL_SCENE_PATH` once and adds it (a second race reuses it), hides the box while the model can be used and keeps it with an engine error per reason if not; `show_racer(course, previous, current, current_tick, fraction)` places the racer as the box was placed and poses the model; `pose(...)` poses it alone; `set_variant(index)` gives the accent surface a copy of the `accent` material in the colour of `VARIANT_COLORS[index]`; readers `is_model_shown`, `get_model_problems`, `get_drawn_clip`, `get_drawn_clip_time`, `get_selector`, `get_model`, `get_animation_player`, `get_skeleton`, `get_mesh_instance`, `get_accent_surface`, `get_variant_material`, `get_variant`, and the static `variant_color(index)` | `tests/racers/test_racer_visual.gd`: the model at the drawn state, the pose equal to the chosen clip at its time, four variants that share mesh, skin and animation library and differ in the albedo colour alone, one model after a second `configure`, the box and the logged reason without a model, no state written while drawing |
+| (no class name) | `scripts/capture/racer_capture.gd`, scene `scenes/capture/racer_capture.tscn` | T | The capture fixture of the placeholder racer: front, side and rear views, one key pose per clip, the four variants side by side, and the rear view in a real race on the shell and race screen; each image labelled TEMPORARY ASSET; every shot checks that the skeleton holds the clip sampled at its time (`docs/TESTING_GUIDE.md` section 12.3) | `tests/capture/test_racer_capture.gd` |
+
+What the task changed in classes of sections 4.18 and 4.19:
+
+| Class | Change | Why |
+|---|---|---|
+| `RaceScreen` | Its racer is a `RacerVisual`; `start_race` gives it the variant of the racer's slot; `refresh_view` calls `show_racer` with the racer states of the two ticks, the tick of the later one and the fraction; `get_racer_visual()` returns the racer with its own type, while `get_racer()` keeps the type `RacerStandIn` for its readers outside the task's scope (KI-054) | TD-039; the race screen uses the rigged racer |
+| `race_capture.gd`, `camera_capture.gd` | The label of every image reads "TEMPORARY ASSET: placeholder racer and greybox course blocks" | The screen draws the temporary rigged racer and no box any more |
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-24 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
-`01-playable-race-loop` and `01-follow-camera`; KI-032).
+`01-playable-race-loop`, `01-follow-camera` and `01-placeholder-racer-rig`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
 `RaceSimulation`, recorded input scripts), its fourth the playable greybox race (input, driver, application
 shell, race screen, debug collision display, capture fixture), its fifth the follow camera of MASTER 6 with
-its collision avoidance, the reduced-motion flag and its capture fixture, which all stay **built, gate
-pending** until the Phase 01 gate
-passes. **Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
-path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
+its collision avoidance, the reduced-motion flag and its capture fixture, its sixth the temporary rigged
+placeholder racer with its clip selector, four colour variants and capture fixture, which all stay **built,
+gate pending** until the Phase 01 gate passes. **Every other module is not implemented.** A state other
+than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
 **This table decides the phases.** Sections 2.2 and 2.3 repeat them; a phase is changed here first, then there.
@@ -2300,12 +2345,12 @@ this table first builds what the folder holds.
 | Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. Everything of Phases 03, 04 and 05 is not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-035, TD-037; section 4.18): the ten actions of 01 in the input map with their keyboard and controller defaults; `RaceInputSampler`, which turns device events into one `InputFrame` per stepped tick, with dead zone, release level and an optional lane repeat as settings; the input contexts `MENU` and `RACE`. Controller events are tested as injected events only (KI-007, KI-044). Everything of Phase 10 is not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-036, TD-037; sections 4.7 and 4.18): `GameManager` with the typed context `AppContext` and no autoload; `SceneTransitionManager` as the swap of one child screen; `SimulationDriver`; the race screen `RaceScreen` (`scenes/race/race_screen.tscn`, script in `scripts/app`) with its countdown text and restart, both temporary until task `01-hud-shell`; its scripted mode `ScriptedRaceRuns` with ten consecutive clean rendered finishes whose finish tick, fraction and hashes equal the headless ones (`rendered_finish_runs.jsonl`). Since task `01-follow-camera` (section 4.19) the context also carries the tunables of the camera and the reduced-motion flag, and the race screen holds the follow camera and hands it the frame interval. Not implemented: background loading, warm-up, the loading screen and back navigation of SceneTransitionManager (Phase 09); SettingsManager; everything of Phases 05, 09 and 10 |
-| Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | **built, gate pending** for a temporary stand-in only: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `RacerStandIn`, a box of the racer volume (lower while sliding) drawn between the states of the last two ticks through the centreline function of the course. The placeholder racer on a temporary rig is task `01-racer-placeholder` and is not implemented. Everything of Phase 07 is not implemented |
+| Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | **built, gate pending** for Phase 01: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (TD-039, A-050; section 4.20; `COMMANDS.md`, `CAPTURES.md`, `captures/`): the placeholder racer on a temporary rig, made by the Blender generator `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` (two runs, the same SHA-256) and imported by the editor (`assets/characters/placeholder_racer.glb`: 159 480 bytes, 1 mesh of 4 surfaces and 704 triangles, 4 materials, 15 bones, 9 clips); `RacerClipSelector` chooses the clip and its time from the simulation state; `RacerVisual` draws the model at the interpolated state with the animation player in manual mode, in four colour variants that share mesh, skin, skeleton and animation library; the race screen draws it; `tests/architecture` scans `scripts/racers` for writes of simulation state (R6). The ten rendered finishes keep their finish tick, fraction and hashes (`rendered_finish_runs.jsonl`). Before it, task `01-playable-race-loop` (evidence `development/autonomy/evidence/01-playable-race-loop/`) built `RacerStandIn`, the box of the racer volume, which `RacerVisual` extends (KI-054). The model is temporary and not compared with the pitch. Everything of Phase 07 is not implemented |
 | Camera | Camera | `scripts/camera`; data in `resources/camera` | 01, 03, 09 | 01: follow camera. 03: curves and branches. 09: flyover and presentation cameras | **built, gate pending** for Phase 01: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (TD-038; section 4.19): the follow camera of MASTER 6 as the model `FollowCameraModel`, which tests step directly, with its tunables as `FollowCameraConfig` data (7.2 m behind, 4.5 m above, 62 degrees, 15.5 degrees down: inside the starting ranges of MASTER 6); smoothing across and up by exact critically damped springs, so the path does not depend on the frame interval; a cut at a placement (fall, safe placement) and no discontinuity at a minor hit; collision avoidance by one Jolt sphere cast per frame against the colliders of solid scenery (`FollowCameraAvoidance`); the reduced-motion flag; the node `FollowCamera` in the race screen. The stable-view criteria V1 to V7 of `docs/plans/PHASE_01.md` section 4.3 hold in the suites of `tests/camera` at 12 and at 18 m/s with the four frame sequences (`stable_view_report.txt`); the captures at 1920x1080 and 1280x720, two contact sheets and the labelled framing comparison with `17_live_race.png` are recorded in `CAPTURES.md`; the ten rendered finishes of the scripted mode keep their finish tick, fraction and hashes (`rendered_finish_runs.jsonl`, `COMMANDS.md`). The temporary chase camera of task `01-playable-race-loop` is replaced. Limits: KI-047 to KI-052. Not implemented: the boost field of view, camera shake and offscreen indicators (Phase 02). Everything of Phases 03 and 09 is not implemented |
 | Interface | Interface | `scripts/ui`, `scenes/ui`, `resources/ui` | 01, 02, 05, 06, 09, 10 | 01: theme skeleton and HUD shell. 02: FLOW panel. 05: first working menu, lobby and results screens on the skeleton. 06: working draft and standings. 09: the final screens. 10: settings and tutorial prompts | not implemented |
 | Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | **built, gate pending** for the greybox course only: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `CourseVisuals` builds tier A greybox from the `RaceCourse` data (surface with the gap cut out, lane lines, edges, start line, checkpoints, finish gate, one visual with its own shape and colour per kind of hazard, the scheduled blocker moved by race tick); `tests/environment/test_course_visuals.gd` compares the box of every proxy with the bounds of its visual mesh. Since task `01-follow-camera` (evidence `development/autonomy/evidence/01-follow-camera/`; section 4.19) `CourseVisuals` also builds the colliders that the camera avoids: one static body `TierAColliders` on physics layer 2 with a box per gate post and gate beam; hazards have none on purpose (TD-038 item 6), and the same suite checks both facts. No segment scene exists (`scenes/track_segments` and `scenes/maps` are not created). The representative stress corridor with fake skyline and crowd tiers is a later task of Phase 01 and is not implemented. Everything of Phase 08 is not implemented |
 | Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | **built, gate pending** for its first tool: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: the module `DebugTools` (`scenes/debug/debug_tools.tscn`), loaded by path where `OS.is_debug_build()` is true and nowhere else, with the read-only collision display `CollisionDisplay` drawn from the proxy data (key F3). The state read-out and the frame statistics of Phase 01 are task `01-input-latency-tick-rate` and are not implemented; a tool that changes a race waits for the request interface of the host (Phase 05) |
-| Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Later tasks add the fixtures of their captures |
+| Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Its third fixture: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (`CAPTURES.md`, `captures/`): `scenes/capture/racer_capture.tscn` saves 14 captures of the placeholder racer (front, side, rear, one key pose per clip, the four colour variants, the rear view in a real race on the shell and race screen) at 1920x1080 and at 1280x720, each labelled TEMPORARY ASSET; since that task the labels of the two earlier fixtures read "TEMPORARY ASSET: placeholder racer and greybox course blocks". Later tasks add the fixtures of their captures |
 | FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | not implemented |
 | Audio | AudioManager | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
 | Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |

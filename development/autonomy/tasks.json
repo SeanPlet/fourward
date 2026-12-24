@@ -6886,7 +6886,7 @@
       "root": "01-placeholder-racer-rig",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T16:12:51Z",
@@ -6944,6 +6944,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T16:58:42Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'Session 4 END STATE' section of development/autonomy/handovers/01-placeholder-racer-rig.md. Step 1: check whether rendered_finish_runs.jsonl holds 10 lines. Either way, re-run the ten render"
+        },
+        {
+          "at": "2026-12-24T16:58:43Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6957,15 +6969,51 @@
         "asset_sources/characters/placeholder_racer/placeholder_racer_report.json",
         "assets/characters/placeholder_racer.glb",
         "assets/characters/placeholder_racer.glb.import",
+        "development/autonomy/evidence/01-placeholder-racer-rig/CAPTURES.md",
         "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md",
         "development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r01_placeholder-racer_front_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r01_placeholder-racer_front_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r03_placeholder-racer_rear_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r03_placeholder-racer_rear_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r04_placeholder-racer_pose-idle_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r04_placeholder-racer_pose-idle_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r05_placeholder-racer_pose-run_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r05_placeholder-racer_pose-run_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r06_placeholder-racer_pose-jump_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r06_placeholder-racer_pose-jump_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r07_placeholder-racer_pose-fall_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r07_placeholder-racer_pose-fall_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r08_placeholder-racer_pose-land_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r08_placeholder-racer_pose-land_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r09_placeholder-racer_pose-slide_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r09_placeholder-racer_pose-slide_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r10_placeholder-racer_pose-stumble_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r10_placeholder-racer_pose-stumble_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r11_placeholder-racer_pose-crash_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r11_placeholder-racer_pose-crash_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r12_placeholder-racer_pose-recover_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r12_placeholder-racer_pose-recover_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1920x1080.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1280x720.png",
+        "development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1920x1080.png",
         "development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
+        "development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1280x720.log",
+        "development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log",
+        "development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl",
         "development/autonomy/handovers/01-placeholder-racer-rig.md",
+        "docs/ART_ASSET_PLAN.md",
         "docs/ASSET_LICENSES.md",
+        "scenes/capture/racer_capture.tscn",
         "scenes/characters/placeholder_racer.tscn",
         "scripts/app/race_screen.gd",
         "scripts/capture/camera_capture.gd",
         "scripts/capture/race_capture.gd",
+        "scripts/capture/racer_capture.gd",
+        "scripts/capture/racer_capture.gd.uid",
         "scripts/racers/racer_clip_selector.gd",
         "scripts/racers/racer_clip_selector.gd.uid",
         "scripts/racers/racer_visual.gd",
@@ -6975,111 +7023,118 @@
         "tests/architecture/fixtures/r6_state_writes/scripts/racers/writes_state.gd",
         "tests/architecture/test_architecture_scan.gd",
         "tests/architecture/test_layer_rules.gd",
+        "tests/capture/test_racer_capture.gd",
+        "tests/capture/test_racer_capture.gd.uid",
         "tests/racers/test_placeholder_racer_asset.gd",
+        "tests/racers/test_placeholder_racer_asset.gd.uid",
         "tests/racers/test_racer_clip_selector.gd",
-        "tests/racers/test_racer_visual.gd"
+        "tests/racers/test_racer_clip_selector.gd.uid",
+        "tests/racers/test_racer_visual.gd",
+        "tests/racers/test_racer_visual.gd.uid"
       ],
       "id": "01-placeholder-racer-rig",
       "phase": "01",
       "lineage_started_at": "2026-12-24T15:17:09Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 (stopped at the supervisor's wrap-up, context 75 %). Session 2 had been killed by quota and left no record, so I re-checked its work and re-ran every step.\n\nAsset and import:\n- The generator was run twice. Both runs gave SHA-256 6d55a5f7…67acc9 and 159 480 bytes, so it is deterministic.\n- Measured counts: 4 surfaces, 704 triangles, 4 materials, 15 bones, 9 clips with the exact names.\n- The editor import works (KI-014 and A-027 are answered, but the documents are not updated yet). `tools/dev/import` exits 0 with no error lines and gives one Skeleton3D with 15 bones, a skinned ArrayMesh and an AnimationPlayer with the nine clips at the right lengths.\n- Import settings chosen: `meshes/generate_lods=false`, and loop mode 1 for idle, run, fall and slide through `_subresources`. An edited `.import` file does trigger a re-import, and the loop modes arrived.\n- The engine then rewrote the `.import` file to 8 273 lines (279 118 bytes). I kept it; it still has to be recorded as KI-053.\n\nGame code:\n- `RacerClipSelector` picks the clip and its time from MotionState only, using drawn simulation time.\n- `RacerVisual` extends `RacerStandIn`, because the debug collision display needs that type and its files are outside my scope. It loads `scenes/characters/placeholder_racer.tscn` once and drives the AnimationPlayer in manual mode with play and seek. Its four colour variants copy the accent material and change only `albedo_color`. If the model fails to load, the stand-in box is drawn and the reason is logged.\n- The race screen now uses `RacerVisual`.\n- The capture labels now read \"TEMPORARY ASSET\".\n- A new R6 scan checks that nothing under `scripts/racers` writes simulation state, with its own fixture tree.\n\nTests:\n- New suites: asset (4 tests), clip selector (8, including real states from clean_01 and the three recovery scripts), visual (6).\n- Filtered runs pass: racers 23 tests, architecture 29, race_screen 14.\n- The full `tools/dev/run_tests` was not run, so the 60 s budget is unverified.\n\nStill to do:\n- Capture fixture and the captures at 1920x1080 and 1280x720, plus CAPTURES.md.\n- Ten rendered finishes and their comparison log.\n- Documents: ASSET_LICENSES section 2.5 still cites COMMANDS sections that do not exist; ART_ASSET_PLAN 1.2; ARCHITECTURE; TECHNICAL_PLAN; KNOWN_ISSUES; DEVELOPMENT_STATUS; TESTING_GUIDE.",
+        "summary": "Session 4 (stopped at the supervisor's 75 % context wrap-up). Done this session: split six lines over 100 columns that failed the hygiene suite in the first full test run. Built the capture fixture scripts/capture/racer_capture.gd with scenes/capture/racer_capture.tscn: front, side and rear of the model, one key pose for each of the nine clips, the four colour variants, and the rear view in the race from the real shell and race screen at clean_01 tick 240. The fixture checks the drawn pose against each clip's sample, track by track. Added its headless test tests/capture/test_racer_capture.gd. Made all 28 rendered captures (14 at 1920x1080, 14 at 1280x720): every check passed and every file was saved. I opened and described every picture in a complete CAPTURES.md. Wrote COMMANDS.md sections 4.1 to 4.5. Corrected the evidence references in docs/ASSET_LICENSES.md 2.5. Recorded in docs/ART_ASSET_PLAN.md 1.2 what this task verified of the editor import path, with the measured counts (704 triangles, 656 vertices, 4 surfaces, 4 materials, 15 bones, 9 clips), and set section 11 row 13 to VERIFIED. Still open: the ten rendered finishes were started in the background (id bv21uwcer) and had not finished when the session ended, so their result and console output are not recorded. Not yet written: the KNOWN_ISSUES updates (KI-014 resolved, new KI-053 and KI-054), TECHNICAL_PLAN A-027, ARCHITECTURE section 5, the DEVELOPMENT_STATUS task-log row, and TESTING_GUIDE. The full test run has not been repeated since the line-length fixes.",
         "tests": [
-          {
-            "command": "tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py (run 1 and run 2)",
-            "result": "pass",
-            "evidence": "Both runs exit 0, RACER_GEN_OK, sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9, bytes=159480 (COMMANDS.md 3.1, 3.2)"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Three runs this session, each exit 0 with no error line: first import, re-import after the .import edit, class registration (COMMANDS.md 3.3, 3.5, 3.6)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
-            "result": "pass",
-            "evidence": "Skeleton3D with 15 bones, ArrayMesh with 4 surfaces and 704 triangles, skin with 15 binds, 9 clips; loop_mode 1 for fall, idle, run and slide after the settings change (COMMANDS.md 3.4, 3.5)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=race_screen",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=4 tests=14 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=architecture",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=29 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=racers/",
-            "result": "pass",
-            "evidence": "The first run failed on a parse error (Color.distance_to); after the fix: TESTS_SUMMARY suites=4 tests=23 failed=0, run_msec=3466"
+            "evidence": "Exit 0 twice in session 4 (start of session; after adding the capture fixture). No ERROR, SCRIPT ERROR or Parse Error line. Registered RacerClipSelector. COMMANDS.md 4.1 and 4.3."
           },
           {
             "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "First full run of session 4, before the fixes: exit 1, 73 suites, 637 tests, 1 failed (hygiene: 6 lines over 100 columns), run_msec=53174, engine_warnings=0, no SCRIPT ERROR or Parse Error line. The lines were split afterwards; the full run was NOT repeated (a rendered background run was still in progress)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "1 suite, 7 tests, 0 failed after the line splits (COMMANDS.md 4.2)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=capture/",
+            "result": "pass",
+            "evidence": "First run failed 1 test: r06 and r11 posed non-looped clips at their end, and the player then reports no current animation. The check was replaced by a track-by-track pose comparison. Second run: 3 suites, 6 tests, 0 failed, run_msec=5109 (COMMANDS.md 4.3)."
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log",
+            "result": "pass",
+            "evidence": "RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1280x720 -- --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1280x720.log",
+            "result": "pass",
+            "evidence": "RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0 size=1280x720 display=Windows driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl",
             "result": "not_run",
-            "evidence": "The full default run was not made in session 3, so the 60 s budget is unverified"
+            "evidence": "Started in the background (id bv21uwcer); it had not finished when the session wrapped up. Result, console output and exit code are unknown and not recorded."
           }
         ],
         "self_check": [
           {
-            "criterion": "Generator under asset_sources, empty .gdignore, Blender command and output in COMMANDS.md, no .blend file, .glb under 25 MB",
+            "criterion": "Generator under asset_sources, empty .gdignore, blender command+output in COMMANDS.md, no .blend, .glb < 25 MB",
             "status": "pass",
-            "evidence": "COMMANDS.md 3.1; 159 480 bytes; no .blend in git status"
+            "evidence": "COMMANDS.md 3.1; 159 480 bytes"
           },
           {
             "criterion": "Two generator runs give the same SHA-256",
             "status": "pass",
-            "evidence": "COMMANDS.md 3.2"
+            "evidence": "COMMANDS.md 3.2: 6d55a5f7...acc9 both runs"
           },
           {
-            "criterion": "Import exits 0 without error lines, git status shows only expected files, import settings recorded, A-027/KI-014 closed",
-            "status": "unverified",
-            "evidence": "Import and settings are recorded in COMMANDS.md 3.3 to 3.5; the A-027 and KI-014 documents are not updated yet"
+            "criterion": "tools/dev/import exits 0 without error lines, git status only expected files, import settings recorded, A-027 and KI-014 closed",
+            "status": "fail",
+            "evidence": "Import, git status and settings recorded in COMMANDS 3.3-3.5 and 4.1. The closure of KI-014 and A-027 is not yet written into KNOWN_ISSUES and TECHNICAL_PLAN."
           },
           {
-            "criterion": "Test loads the imported resource: skeleton, bone names, skinned mesh, nine clips with length > 0",
+            "criterion": "Test loads imported resource: one skeleton with expected bones, skinned mesh, nine clips with length > 0",
             "status": "pass",
-            "evidence": "tests/racers/test_placeholder_racer_asset.gd, 4 tests pass"
+            "evidence": "tests/racers/test_placeholder_racer_asset.gd passed in the full run of 4.2"
           },
           {
-            "criterion": "Headless RacerState sequences give the right clip; no racers script writes state",
+            "criterion": "Headless RacerState-sequence clip test; no script under scripts/racers writes simulation state",
             "status": "pass",
-            "evidence": "test_racer_clip_selector.gd (8 tests) and the R6 scan in test_layer_rules.gd pass"
+            "evidence": "test_racer_clip_selector.gd (8 tests) and the R6 architecture scan passed in the full run of 4.2"
           },
           {
-            "criterion": "Rendered scripted race: ten clean finishes, unchanged hashes, log stored",
+            "criterion": "Rendered scripted race gives ten clean finishes with unchanged hashes; log in evidence",
             "status": "unverified",
-            "evidence": "not run yet"
+            "evidence": "Background run started; not finished or compared in this session"
           },
           {
-            "criterion": "Four variants share mesh, skeleton and animation set and differ in colour only (test)",
+            "criterion": "Four variants share one mesh, skeleton and animation set and differ only in material colour",
             "status": "pass",
-            "evidence": "test_racer_visual.gd test_four_variants_share_mesh_skin_and_animations_and_differ_in_colour_only"
+            "evidence": "test_racer_visual.gd; capture r13 shared=true with colours #EF4444,#A855F7,#FACC15,#38BDF8"
           },
           {
-            "criterion": "ASSET_LICENSES rows, ART_ASSET_PLAN 1.2, counts recorded",
-            "status": "unverified",
-            "evidence": "Counts are in COMMANDS.md and the report; the ASSET_LICENSES rows exist from session 2 but cite wrong sections; ART_ASSET_PLAN not updated"
+            "criterion": "ASSET_LICENSES rows before first use; ART_ASSET_PLAN 1.2 states what was verified; counts recorded",
+            "status": "pass",
+            "evidence": "ASSET_LICENSES 2.5 (references corrected); ART_ASSET_PLAN 1.2 paragraph with the counts; RACER_CAPTURE_MODEL line"
           },
           {
-            "criterion": "Captures labelled TEMPORARY ASSET recorded in CAPTURES.md and opened",
-            "status": "unverified",
-            "evidence": "not made yet"
+            "criterion": "Captures exist, labelled TEMPORARY ASSET, recorded in CAPTURES.md by VRM 4.6, opened and described",
+            "status": "pass",
+            "evidence": "28 PNGs; CAPTURES.md complete"
           },
           {
-            "criterion": "Full import and run_tests clean, under 60 s; ARCHITECTURE section 5 and task log updated",
-            "status": "unverified",
-            "evidence": "Only filtered runs were made; documents not updated"
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR or Parse Error, under 60 s, outputs in COMMANDS.md; ARCHITECTURE section 5 and task log row updated",
+            "status": "fail",
+            "evidence": "The full run_tests has not been repeated since the hygiene fixes (the last full run was 53.2 s with 1 failure). ARCHITECTURE and DEVELOPMENT_STATUS are not yet updated."
           }
         ],
-        "next_action": "Session 4, following the handover's 'Exact next action':\n1. Run `tools/dev/import`, then the full `tools/dev/run_tests`; check it stays under 60 s and record both outputs in COMMANDS.md section 4.\n2. Build the capture fixture: scripts/capture/racer_capture.gd, scenes/capture/racer_capture.tscn and tests/capture/test_racer_capture.gd.\n3. Make the rendered captures at 1920x1080 and 1280x720, open each one and describe it in CAPTURES.md.\n4. Run the ten rendered finishes and compare their log.\n5. Update the documents: ASSET_LICENSES references, ART_ASSET_PLAN 1.2, ARCHITECTURE section 5, TECHNICAL_PLAN A-050/TD-039, KNOWN_ISSUES (close KI-014, add KI-053 for the .import size and KI-054 for RacerVisual extends RacerStandIn), DEVELOPMENT_STATUS log row, TESTING_GUIDE.",
-        "commit_message": "feat(racers): add rigged placeholder racer asset, clip selector and racer visual",
+        "next_action": "Read the 'Session 4 END STATE' section of development/autonomy/handovers/01-placeholder-racer-rig.md. Step 1: check whether rendered_finish_runs.jsonl holds 10 lines. Either way, re-run the ten rendered finishes in the background to record their console output and exit code, then copy and adapt compare_finish_logs.gd from 01-follow-camera and run it (COMMANDS 4.6/4.7). Step 2: update KNOWN_ISSUES (KI-014 resolved; new KI-053 and KI-054; counts become 6/8/28/12 = 54), TECHNICAL_PLAN A-027/TR-08, ARCHITECTURE section 5, the DEVELOPMENT_STATUS task-log row and TESTING_GUIDE. Step 3: run tools/dev/import, then the full tools/dev/run_tests (must stay under 60 s), and record both as COMMANDS 4.8.",
+        "commit_message": "feat(racers): add rigged placeholder racer with clip selector, colour variants and captures",
         "evidence": [
-          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md sections 2 and 3.1 to 3.6",
-          "development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
-          "asset_sources/characters/placeholder_racer/placeholder_racer_report.json (counts measured on the written .glb)"
+          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md sections 3.1-3.6 (session 3) and 4.1-4.5 (session 4)",
+          "development/autonomy/evidence/01-placeholder-racer-rig/CAPTURES.md (complete: 28 files, each opened and described)",
+          "development/autonomy/evidence/01-placeholder-racer-rig/captures/r01..r14_placeholder-racer_*_{1920x1080,1280x720}.png",
+          "development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log and racer_capture_1280x720.log (RACER_CAPTURE_MODEL surfaces=4 triangles=704 materials=4 bones=15 skin_binds=15 clips=9)",
+          "git rev-parse HEAD = 9ca7e9ce8f4967e8c8841f1b219ed124b7819e86 (captures taken on uncommitted changes)"
         ],
         "blocker": null,
         "verdict": null,

@@ -719,7 +719,9 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 - **Every image carries a label** at its lower edge that says that it shows temporary greybox stand-ins
   (`TEMPORARY GREYBOX: stand-in racer, course blocks and camera | not production art | <id> <state> tick <n>
   | <script>`). Such captures are valid for mechanics gates only (13 section 3; `docs/VISUAL_REFERENCE_MAP.md`
-  section 4.7).
+  section 4.7). Since task `01-placeholder-racer-rig` the label reads `TEMPORARY ASSET: placeholder racer
+  and greybox course blocks | not production art | ...`, because the screen draws the temporary rigged
+  racer (section 12).
 - A headless run of the fixture checks the states and saves no image (`file=skipped-headless`); the suite
   `tests/capture` uses that. It is never a capture.
 - Run the command once per size that the task asks for. Record every file by `docs/VISUAL_REFERENCE_MAP.md`
@@ -734,10 +736,10 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 | `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text; a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
 | `tests/input` | 2, 20 | `RaceInputSampler` with injected events (L1): a press shorter than one tick reaches exactly one `InputFrame`; two presses of one action inside one frame reach two consecutive ticks; a held key and a key echo double nothing; axis noise inside the dead zone presses nothing, and noise around it never repeats a lane press; dead zone and repeat are settings; every default binding of TD-035 sets the bit of its action and no other; standings and options leave as signals (`test_race_input_sampler.gd`). The two input contexts: in the menu Space presses the focused control and starts no jump, in the race it is a jump and presses no control (`test_input_contexts.gd`) | `input_kit.gd`: builds key, button and axis events, injects them, taps a key, and releases every binding of a list of actions |
 | `tests/camera` | 3, 26 since task `01-follow-camera` (before it 1, 4: the suite of the temporary chase camera, which that task handed to the supervisor for deletion with the camera; while the file exists the folder has 4 suites and 30 tests) | The follow camera of MASTER 6 and the stable-view criteria V1 to V7 of `docs/plans/PHASE_01.md` section 4.3: section 11.2 | `camera_kit.gd`; the tool `stable_view_report.gd` (section 11.2) |
-| `tests/racers` | 1, 5 | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place | none |
+| `tests/racers` | 4, 23 since task `01-placeholder-racer-rig` (1, 5 before it) | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place (`test_racer_stand_in.gd`). Since task `01-placeholder-racer-rig`: the imported placeholder racer, the clip selector and the racer visual (section 12.2) | none |
 | `tests/environment` | 1, 8 (7 before task `01-follow-camera`) | **Proxy against mesh**: for each of the 70 proxies of the greybox course, at 60 and at 120 ticks per second, the bounds of the visual mesh equal the box of the proxy within `TOLERANCE_M` (0.002 m; the meshes hold 32-bit numbers), the blocker on a schedule at several ticks of its schedule and between two ticks; each kind of hazard has its own shape and colour; the ground, lane lines, edges, checkpoint gates and finish gate are built from the course data and lie where the course has them; a second build replaces the first. Since task `01-follow-camera`: the posts and beams of the gates have colliders for the camera on physics layer 2 (one static body, a box per post and beam, each equal to its mesh) and the hazards have none | none |
 | `tests/debug` | 1, 5 | The debug module, loaded by the real shell with the check injected: a hidden collision display for the course of the context; every line box is the box of its proxy; the moving box and the racer volume follow the race; F3 shows and hides it; **the race has the same state hashes with the display and without it** | none; the suite names no class of `scripts/debug` (rule R9) |
-| `tests/capture` | 2, 4 (1, 2 before task `01-follow-camera`) | The capture fixture of the greybox race, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 (`test_race_capture.gd`). The capture fixture of the follow camera in the same way (`test_camera_capture.gd`, section 11.3) | none |
+| `tests/capture` | 3, 6 since task `01-placeholder-racer-rig` (2, 4 before it; 1, 2 before task `01-follow-camera`) | The capture fixture of the greybox race, embedded and headless: its plan holds the twelve states at the ticks that `CAPTURES.md` names, it drives the real screen to each and every state check holds; wrong arguments end it with exit code 1 (`test_race_capture.gd`). The capture fixture of the follow camera in the same way (`test_camera_capture.gd`, section 11.3), and that of the placeholder racer (`test_racer_capture.gd`, section 12.3) | none |
 | `tests/boot` | 2, 16 | Section 7. `test_boot_scene.gd` has 15 tests; `test_user_args.gd` is the stub of the old path with one test, handed to the supervisor for deletion (1 suite and 15 tests after it) | none |
 
 ### 10.5 Rules for a presentation suite
@@ -886,7 +888,9 @@ node), waits two frames and saves the image.
   `k08`, none before any other) and a file that is not saved each make the exit code 1.
 - **Every image carries a label** that says that it shows temporary greybox stand-ins (`TEMPORARY GREYBOX:
   stand-in racer and course blocks | not production art | ...`). Such captures are valid for mechanics gates
-  only (13 section 3; `docs/VISUAL_REFERENCE_MAP.md` section 4.7). Nothing of them is final art.
+  only (13 section 3; `docs/VISUAL_REFERENCE_MAP.md` section 4.7). Nothing of them is final art. Since task
+  `01-placeholder-racer-rig` the label begins `TEMPORARY ASSET: placeholder racer and greybox course blocks`
+  (section 12).
 - A headless run checks the states and saves no image (`file=skipped-headless`); its window is 64x64, so its
   x shares are those of a square picture. The suite `tests/capture/test_camera_capture.gd` uses that: the
   plan holds the states that the task asks for at the ticks that `CAPTURES.md` names, every state check
@@ -910,3 +914,87 @@ node), waits two frames and saves the image.
   between the camera and the racer: V5 asks that the racer is inside the viewport, not that it is visible
   (KI-051, KI-052).
 - The camera in an exported build.
+
+## 12. The placeholder racer: generator, import, clip choice and captures (from task `01-placeholder-racer-rig`)
+
+_Added by task `01-placeholder-racer-rig` on 2026-12-24. Decisions: `docs/TECHNICAL_PLAN.md` TD-039 and
+A-050. The outputs are in `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md`, called **RIG**
+here. Everything was run with Blender 5.3.0 and the editor binary; nothing of it is verified in an exported
+build. The model is temporary (08 section 7; MASTER 1A): it is not the art of Phase 07._
+
+### 12.1 Commands
+
+| Purpose | Command | Result |
+|---|---|---|
+| Build the asset again from its script | `tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` | Overwrites `assets/characters/placeholder_racer.glb` and `asset_sources/characters/placeholder_racer/placeholder_racer_report.json`. Prints `RACER_GEN` lines (the counts, every clip, the SHA-256 of the file) and `RACER_GEN_OK`; exit code 0. Two runs gave the same SHA-256 (RIG 3.1, 3.2). The wrapper adds `--background --factory-startup` |
+| Import after a change of the asset or of its `.import` file | `tools/dev/import` | Exit code 0 without an error line. An edited `.import` file triggers a re-import of the `.glb` (RIG 3.5); afterwards `git status` must list only the expected files |
+| The suites of the racer | `tools/dev/run_tests -- --filter=racers/` | 4 suites, 23 tests, about 3.5 seconds (RIG 3.6). One `ERROR:` block of the fallback test is intended and consumed (section 12.2) |
+| Captures of the placeholder racer (section 12.3) | `tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution <1920x1080\|1280x720> -- --out-dir=res://development/autonomy/evidence/<task-id>/captures --log=res://development/autonomy/evidence/<task-id>/racer_capture_<width>x<height>.log` | A few seconds. `RACER_CAPTURE_MODEL ...`, 14 `RACER_CAPTURE_SHOT` lines and `RACER_CAPTURE_RESULT shots=14 saved=14 failed_checks=0 size=<w>x<h> ...`; exit code 0 only if every check held and every file was saved (RIG 4.4) |
+| The ten rendered finishes after a change of the racer or of the race screen | The command of section 10.1, then a copy of the comparison tool in the evidence folder of the task | Section 10.2. The racer visual writes no state, so finish tick, fraction and hashes must be those of the headless log |
+
+### 12.2 The suites
+
+| Suite, tests | What it proves |
+|---|---|
+| `tests/racers/test_placeholder_racer_asset.gd`, 4 | The resource that the editor import made of the `.glb`: the file is under 25 MB and its size and SHA-256 equal the report of the generator (so the file in the tree is the generator's output); one `Skeleton3D` with the 15 bones in order and their parents; one skinned `MeshInstance3D` bound to that skeleton, a skin of 15 binds, bone indices and weights on every surface, the surface and triangle counts of the report, the materials `accent`, `dark`, `skin`, `boot`, and a rest pose on the ground, 1.8 m high and at most 0.6 m wide; one `AnimationPlayer` with the nine clips by name, each longer than zero and as long as the report says, looped exactly where the import settings loop it, and every track driving a bone of that skeleton |
+| `tests/racers/test_racer_clip_selector.gd`, 8 | `RacerClipSelector` on hand-made states, one rule after another (idle and run with the distance, jump and fall in the air, land for its length and `reset`, slide before a minor hit, crash then recover and the wait after a fall, a missing clip), and on the states of real races stepped with the recorded scripts: `clean_01` (lane changes, jumps, a slide) and the scripts of a minor hit, a major hit and a fall with its respawn. The clip of every tick is checked against the rules, every time lies inside its clip, `recover` ends with the recovery, and the order of the clips of each recovery is asserted (`stumble`; `crash` then `recover`; `fall` then `recover`; `run` before and after) |
+| `tests/racers/test_racer_visual.gd`, 6 | `RacerVisual`: the model is drawn and the box hidden, at the drawn state; the skeleton holds the chosen clip sampled at its time; four variants share one mesh, one skin and one animation library (resource identities) and differ in the albedo colour of the accent material alone; a second `configure` keeps one model; with a model path that does not exist the box stays and the reason is logged (the one intended `ERROR:` block, taken by `take_engine_errors`); drawing leaves the canonical bytes of both states unchanged |
+| `tests/capture/test_racer_capture.gd`, 2 | The capture fixture of section 12.3, embedded and headless: every shot is posed and checked, the race shot is reached at tick 240, and wrong arguments end the fixture with exit code 1 |
+| `tests/app/test_race_screen.gd` (in `test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks`) | The race screen draws the rigged racer: `get_racer()` and `get_racer_visual()` give one object, its model is shown, its variant is the slot of the racer and the clip of the running racer is `run` |
+| `tests/architecture`: `test_layer_rules.gd` and `test_architecture_scan.gd`, one test each | R6 for `scripts/racers`: no assignment to a field of the simulation state and no call of a state-writing method (`docs/ARCHITECTURE.md` section 3.3); the scan is proven on the fixture tree `tests/architecture/fixtures/r6_state_writes` |
+
+Rules, beyond section 10.5:
+
+1. **The pose is set, never played.** A test that checks a pose sets it through `RacerVisual.pose` or the
+   player in manual mode and compares the skeleton with the clip sampled at the time; no test waits for an
+   animation to advance.
+2. **A clip that does not loop finishes when it is sought to its end.** The player then reports no current
+   animation, while the skeleton keeps the end pose (RIG 4.3). A check therefore reads the skeleton, not
+   `current_animation`.
+3. **The counts have two places**: the report of the generator and the imported resource. A change of the
+   generator changes the report in the same run, and the asset suite compares the two; a count is never
+   typed into a test by hand.
+
+### 12.3 Captures of the placeholder racer
+
+The capture fixture `scenes/capture/racer_capture.tscn` (`scripts/capture/racer_capture.gd`; TD-014, TD-039)
+shows the model through the real component `RacerVisual`. The first thirteen shots stand in a studio of the
+fixture (a ground plane, two lights, a plain background, cameras with fixed values); the pose is a clip at a
+fixed share of its length, chosen at a key of the generator. The last shot replaces the studio by the real
+shell and race screen, plays the recorded script `clean_01` tick by tick to the first tick at which the
+racer runs on the ground at speed after the countdown (tick 240 at 60 ticks per second) and draws it with
+the follow camera; there the clip is the one that the selector chooses from the state.
+
+| Argument | Effect |
+|---|---|
+| `--out-dir=res://<folder>` | Required. Folder of the PNG files, inside the project, without `..`; created if missing |
+| `--log=res://<file>` | A text file that receives every line of the run |
+
+- **What it saves, per size:** `r01` front, `r02` side and `r03` rear (orthographic, `idle` at its start),
+  `r04` to `r12` one key pose of each clip (`idle`, `run`, `jump`, `fall`, `land`, `slide`, `stumble`,
+  `crash`, `recover`, three-quarter view), `r13` the four colour variants side by side and `r14` the rear
+  view in the race. Files: `<id>_placeholder-racer_<state>_<width>x<height>.png`; a second run into the
+  same folder overwrites them.
+- **Every image carries a label** (`TEMPORARY ASSET: placeholder racer of task 01-placeholder-racer-rig |
+  not production art, not an athlete of Phase 07 | ...`). Such captures are valid for mechanics gates only
+  (13 section 3; `docs/VISUAL_REFERENCE_MAP.md` section 4.7). The model is not compared with the pitch.
+- **Checks:** every shot checks that the skeleton holds the clip sampled at its time (rotations by a dot
+  product of at least 0.99999, the position of the hips within 0.1 mm), that the model is shown and that
+  the variants share their resources; the race shot also checks the state that it draws. A failed check or
+  a file that is not saved makes the exit code 1.
+- A headless run poses and checks every shot and saves no image; `tests/capture/test_racer_capture.gd`
+  uses that. It is never a capture.
+- Run the command once per size, then **open every file and describe what it shows** in `CAPTURES.md` of
+  the evidence folder, by `docs/VISUAL_REFERENCE_MAP.md` section 4.6. The pattern is
+  `development/autonomy/evidence/01-placeholder-racer-rig/CAPTURES.md`.
+- The rendered command needs an unlocked desktop (section 10.2 rule 3).
+
+### 12.4 What these suites and commands do not show
+
+- How the clips look in motion to a person: the captures are still poses, and the poses do not blend, so a
+  change of clip is a cut of the pose (TD-039, consequences).
+- The cost of the skinned figure in a frame: the benchmark tasks of Phase 01 measure it.
+- The import of textures, LODs and extracted materials (KI-055): the placeholder has none.
+- The four variants in one race: the race of Phase 01 has one racer; the variants exist in `r13` and in
+  `tests/racers/test_racer_visual.gd`.
+- The racer in an exported build.

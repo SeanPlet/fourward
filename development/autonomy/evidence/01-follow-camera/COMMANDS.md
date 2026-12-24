@@ -315,3 +315,139 @@ fixture of this task does not exist yet. The session ended at the supervisor's w
 is not finished: of the acceptance criteria, V1 to V7, the 12 and 18 m/s clause and the reduced-motion
 clause are covered by passing tests; the captures, the ten rendered finishes and the documents other than
 TD-038 are open.
+
+## 10. Session 5: the capture fixture, the captures, the ten rendered finishes
+Session 5 (2026-12-24), HEAD `a162213` with the uncommitted files of this task. New files:
+`scripts/capture/camera_capture.gd`, `scenes/capture/camera_capture.tscn`,
+`tests/capture/test_camera_capture.gd`. Every command of the session is listed in the order in which it
+ran. Before the last one of section 10.9, `tools/dev/import` ran four times in the session (at its
+start; after the fixture; after its test; after the `--log` and comparison edits); each exited 0 with
+the usual progress lines and no `ERROR`, `SCRIPT ERROR:` or `Parse Error:` line. Its output is quoted
+once, in section 10.9, for the last run.
+
+### 10.1 `tools/dev/godot --headless res://scenes/capture/camera_capture.tscn -- --out-dir=res://development/autonomy/evidence/01-follow-camera/captures --cmp-dir=res://development/autonomy/evidence/01-follow-camera/comparisons --commit=a162213+uncommitted` (first run of the fixture)
+Exit code 1. 33 `CAMERA_CAPTURE_SHOT` lines with `check=ok` except two:
+```
+CAMERA_CAPTURE_SHOT id=k07 state=recovery-fall-drop frame=0 script=recovery_fall seed=20261214 reduced=false tick=1687 race_seconds=25.117 s=298.493 lateral=0.000 height=-0.074 speed=12.00 mode=1 recovery=0 cut=true camera_lateral=0.000 lift=0.000 share=1.000 racer_x=0.466..0.534 racer_y=0.563..0.764 feet_y=0.747 horizon_y=0.269 check=failed file=skipped-headless
+CAMERA_CAPTURE_SHOT id=k08 state=recovery-fall-respawn frame=0 script=recovery_fall seed=20261214 reduced=false tick=1688 race_seconds=25.133 s=290.000 lateral=0.000 height=0.000 speed=0.00 mode=3 recovery=3 cut=false camera_lateral=0.000 lift=0.000 share=1.000 racer_x=0.466..0.534 racer_y=0.563..0.764 feet_y=0.747 horizon_y=0.269 check=failed file=skipped-headless
+CAMERA_CAPTURE_RESULT shots=9 sheets=2 comparisons=1 frames=33 saved=0 of=12 failed_checks=2 size=64x64 display=headless driver=d3d12 method=forward_plus tick_rate=60 camera=behind:7.2,above:4.5,fov:62.0,pitch:15.5 commit=a162213+uncommitted out_dir=res://development/autonomy/evidence/01-follow-camera/captures cmp_dir=res://development/autonomy/evidence/01-follow-camera/comparisons
+```
+Cause: the screen draws a racer that a fall has put back at its new place at once
+(`RacerStandIn.show_motion`), so the frame with the tick pair (1687, 1688) already shows tick 1688 and is
+the frame in which the camera cuts. The fixture was wrong, not the camera: the shot of the last frame
+before the cut now lies two ticks before the first tick of the recovery (`offset` -2), and the fixture
+counts the cut frames on the way to each shot instead of asking for a cut in the last frame. A headless
+window is 64x64, so the x shares of this run are those of a square picture; the rendered runs give 16:9.
+
+### 10.2 `tools/dev/run_tests -- --filter=tests/capture/test_camera_capture` (first run of the new suite)
+```
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TESTS_DURATION run_msec=3731 since_engine_start_msec=3918
+TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=tests/capture/test_camera_capture
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```
+Exit code 0. A filtered run has a fixed cost of about 2.7 s (section 6.4): the suite costs about 1.0 s.
+`tools/dev/run_tests -- --filter=tests/hygiene` after it: `tests=7 failed=0`, `run_msec=3682`, exit 0.
+
+### 10.3 `tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution 1920x1080 -- --out-dir=... --cmp-dir=... --commit=a162213+uncommitted` (first rendered run, superseded)
+Exit code 0, `saved=12 of=12 failed_checks=0 size=1920x1080 display=Windows driver=d3d12`. Its files
+were opened: the comparison had labels that ran into each other and a footer that was cut off, so its
+layout was changed (strips of text above the panels) and the argument `--log` was added. The files of
+this run were overwritten by the runs of 10.7.
+
+### 10.4 `tools/dev/run_tests -- --filter=tests/capture` (after `--log`): one failure, a defect of the fixture
+```
+TEST_FAIL res://tests/capture/test_camera_capture.gd::test_wrong_arguments_end_the_fixture_with_exit_code_1 -- arguments ["--out-dir=res://tests/capture/never_written_camera.tmp", "--cmp-dir=res://tests/capture/never_written_camera_cmp.tmp", "--log=C:/run.log"]: expected <CAMERA_CAPTURE_FAILED --log needs a file inside the project (res://...), got "C:/run.log"> (String) but got <CAMERA_CAPTURE_FAILED cannot write C:/run.log (Can't open file)> (String)
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=1 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TESTS_DURATION run_msec=4789 since_engine_start_msec=4976
+TESTS_INFO passed=3 skipped=0 engine_warnings=0 filter=tests/capture
+TESTS_SUMMARY suites=2 tests=4 failed=1
+```
+Exit code 1. The fixture refused the path and then still tried to open it for its log. The engine
+reported that the file could not be opened, so by that message nothing was written outside the
+repository. **Not verified by looking:** listing `C:/` to confirm that no `run.log` exists was denied
+by the permission rules of the session. Fix: a refused `--log` path is dropped before anything is
+written, and the test now uses two refused paths that would both end inside `tests/capture/` if a
+fixture opened them, and checks that this file does not exist.
+
+### 10.5 `tools/dev/run_tests -- --filter=tests/capture` (after the fix, and again with the shot k12)
+```
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TESTS_DURATION run_msec=4665 since_engine_start_msec=4854
+TESTS_INFO passed=4 skipped=0 engine_warnings=0 filter=tests/capture
+TESTS_SUMMARY suites=2 tests=4 failed=0
+```
+Exit code 0 (three runs: `run_msec` 4697 after the fix, 4661 with the two safer refused paths and,
+quoted here, 4665 with the shot k12). `tools/dev/run_tests -- --filter=tests/hygiene` ran four times
+in the session (`run_msec` 3682, 3672, 3723, 3699): each `tests=7 failed=0`, exit 0.
+
+### 10.6 Rendered runs that were superseded
+Two more pairs of rendered runs (1920x1080 and 1280x720, the commands of 10.7) ended with exit code 0
+and `failed_checks=0`: the first pair with 12 files per size, the second with 13 (the shot k12 added).
+Their files were opened and led to two more changes of the fixture: the strip of text above the marked
+panels of the comparison was too low for its third line, and the label at the bottom of k09 (the
+longest one) was cut off at the right edge at a font size of 28, so the label is now set in 24. All
+their files were overwritten by the runs of 10.7.
+
+### 10.7 The captures that are stored (final runs)
+`tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution 1280x720 -- --out-dir=res://development/autonomy/evidence/01-follow-camera/captures --cmp-dir=res://development/autonomy/evidence/01-follow-camera/comparisons --commit=a162213+uncommitted --log=res://development/autonomy/evidence/01-follow-camera/camera_capture_1280x720.log`
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAMERA_CAPTURE_SHEET id=k10 state=jump frames=12 step_ticks=6 first_tick=377 file=res://development/autonomy/evidence/01-follow-camera/captures/k10_follow-camera_jump_1280x720_sheet.png
+CAMERA_CAPTURE_SHEET id=k11 state=lane-change frames=12 step_ticks=4 first_tick=1051 file=res://development/autonomy/evidence/01-follow-camera/captures/k11_follow-camera_lane-change_1280x720_sheet.png
+CAMERA_CAPTURE_COMPARISON shot=k01 reference=17_live_race.png file=res://development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1280x720.png
+CAMERA_CAPTURE_RESULT shots=10 sheets=2 comparisons=1 frames=34 saved=13 of=13 failed_checks=0 size=1280x720 display=Windows driver=d3d12 method=forward_plus tick_rate=60 camera=behind:7.2,above:4.5,fov:62.0,pitch:15.5 commit=a162213+uncommitted out_dir=res://development/autonomy/evidence/01-follow-camera/captures cmp_dir=res://development/autonomy/evidence/01-follow-camera/comparisons
+```
+Exit code 0. Then the same command with `--resolution 1920x1080` and
+`--log=res://development/autonomy/evidence/01-follow-camera/camera_capture_1920x1080.log`:
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+CAMERA_CAPTURE_SHEET id=k10 state=jump frames=12 step_ticks=6 first_tick=377 file=res://development/autonomy/evidence/01-follow-camera/captures/k10_follow-camera_jump_1920x1080_sheet.png
+CAMERA_CAPTURE_SHEET id=k11 state=lane-change frames=12 step_ticks=4 first_tick=1051 file=res://development/autonomy/evidence/01-follow-camera/captures/k11_follow-camera_lane-change_1920x1080_sheet.png
+CAMERA_CAPTURE_COMPARISON shot=k01 reference=17_live_race.png file=res://development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1920x1080.png
+CAMERA_CAPTURE_RESULT shots=10 sheets=2 comparisons=1 frames=34 saved=13 of=13 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus tick_rate=60 camera=behind:7.2,above:4.5,fov:62.0,pitch:15.5 commit=a162213+uncommitted out_dir=res://development/autonomy/evidence/01-follow-camera/captures cmp_dir=res://development/autonomy/evidence/01-follow-camera/comparisons
+```
+Exit code 0. With `--log` the 34 `CAMERA_CAPTURE_SHOT` lines of each run are in its log file beside this
+document (the measured place of the racer and of the horizon in every frame), not on the console.
+The change of the label size (28 to 24) lies between the last test run of 10.5 and these two runs; it
+touches no test, and the whole test run of 10.9 covers the final file.
+
+### 10.8 `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl` (NOT finished: no evidence)
+Started in the background after the runs of 10.7. When the session had to end (supervisor's wrap-up,
+context) the file held 2 of 10 race lines and the process was still running; the worker had no
+permitted command to stop it or to wait for it. **Its console output, summary line and exit code were
+not seen. The file `rendered_finish_runs.jsonl` of this session is therefore no evidence** and the
+acceptance criterion "ten clean finishes with unchanged hashes" is **not verified**. The next session
+runs the command again, alone, and compares its file with
+`development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl`.
+
+### 10.9 `tools/dev/run_tests` (whole default run, every file of session 5)
+```
+TESTS_DURATION run_msec=53314 since_engine_start_msec=53498
+TESTS_INFO passed=621 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=71 tests=621 failed=0
+```
+Exit code 0. 71 `TEST_SUITE` lines, each with `failed=0 skipped=0` (among them
+`tests/capture/test_camera_capture.gd tests=2`, `tests/camera/test_camera_avoidance.gd tests=6`,
+`test_follow_camera_model.gd tests=11`, `test_stable_view.gd tests=9`, `test_chase_camera.gd tests=4`,
+`tests/data/test_camera_defaults.gd tests=7`, `tests/architecture` 12 + 6 + 9). The only `ERROR:` lines
+are the two deliberate "probe error ..." blocks of `tests/app/test_scripted_race_runs.gd`; no
+`SCRIPT ERROR:` and no `Parse Error:` line. The run took 53.3 s **while the rendered run of 10.8 was
+still running beside it**, so the time is an upper estimate; the limit is 60 s.
+No `tools/dev/import` ran after the last edits of the fixture (two constants, one more shot, the check
+of the log path, the label size) and of its test: they add no file and no class name, and the scripts
+ran in 10.7 and 10.9. The introduction of this section says that the output of the last import is
+quoted here: it is not, because that import was not run in session 5.
+
+## 11. What was not run or not finished in session 5
+- The ten rendered finishes (10.8): started, not finished, no evidence.
+- 8 of the 13 final files at 1920x1080 were not opened (CAPTURES.md names them).
+- No document was written: `docs/ARCHITECTURE.md`, `docs/TESTING_GUIDE.md`,
+  `docs/DEVELOPMENT_STATUS.md` and `docs/KNOWN_ISSUES.md` are unchanged in this task.
+- No final `tools/dev/import`.

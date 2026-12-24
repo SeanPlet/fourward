@@ -6519,7 +6519,7 @@
       "root": "01-follow-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6571,6 +6571,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T11:51:19Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-follow-camera.md first. Then: (1) tools/dev/import. (2) Write the capture fixture scenes/capture/camera_capture.tscn + scripts/capture/camera_capture.gd by hando"
+        },
+        {
+          "at": "2026-12-24T11:51:20Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6582,6 +6594,7 @@
         "development/autonomy/evidence/01-follow-camera/COMMANDS.md",
         "development/autonomy/evidence/01-follow-camera/stable_view_report.txt",
         "development/autonomy/handovers/01-follow-camera.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/camera/follow_camera_config.tres",
         "scripts/app/app_context.gd",
         "scripts/app/game_manager.gd",
@@ -6599,121 +6612,134 @@
         "scripts/camera/view_projection.gd",
         "scripts/camera/view_projection.gd.uid",
         "scripts/capture/race_capture.gd",
+        "scripts/environment/course_visuals.gd",
         "tests/app/test_race_screen.gd",
         "tests/camera/camera_kit.gd",
         "tests/camera/camera_kit.gd.uid",
         "tests/camera/stable_view_report.gd",
         "tests/camera/stable_view_report.gd.uid",
+        "tests/camera/test_camera_avoidance.gd",
+        "tests/camera/test_camera_avoidance.gd.uid",
+        "tests/camera/test_follow_camera_model.gd",
+        "tests/camera/test_follow_camera_model.gd.uid",
         "tests/camera/test_stable_view.gd",
-        "tests/camera/test_stable_view.gd.uid"
+        "tests/camera/test_stable_view.gd.uid",
+        "tests/data/test_camera_defaults.gd",
+        "tests/data/test_camera_defaults.gd.uid",
+        "tests/environment/test_course_visuals.gd"
       ],
       "id": "01-follow-camera",
       "phase": "01",
       "lineage_started_at": "2026-12-24T10:25:28Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 (stopped at the supervisor's wrap-up, context 76%). Written: tests/camera/test_stable_view.gd (9 tests: recordings, frame sequences, V2, V3, V4, V5 twice, V7, reduced motion), the measurements in tests/camera/camera_kit.gd, the report tool tests/camera/stable_view_report.gd, and ViewProjection.place_bounds / edge_margins. The suite is green (9 of 9) with the unchanged camera values at 12 and 18 m/s with the intervals 1/60, 1/120, 1/165 s and the seeded irregular sequence. Worst measured values: V2 band x 0.3632-0.6371, y 0.5675-0.7787, air margin 0.2040; V3 rise 0.4329 m of a 1.5 m jump, landing overshoot 0, 0.0103 m from rest 0.5 s after landing, slide 0.0596 m, lane overshoot 0; V4 0.00332 m and 0 degrees; V5 no cut/step in moves, minor and major, exactly one cut frame step in fall and placement, racer never outside; V7 surface margin 0.2741, hazard margin 0.1491. Fact found: the major hit of the greybox course never moves the racer sideways (the scheduled blocker has moved on when the racer stands up), so the kit has a second recording on a test course with a standing blocker for the safe placement; the suite asserts both facts. NOT done: suite for V1 and data defaults, V7 over every hazard and pose (the replays only meet the hazards inside their windows), V6 avoidance suite and tier A colliders in course_visuals, capture fixture and all captures, contact sheets, comparison with 17_live_race.png, rendered ten-finish run, all documents (ARCHITECTURE, TECHNICAL_PLAN TD-038, TESTING_GUIDE, DEVELOPMENT_STATUS, KNOWN_ISSUES), CAPTURES.md. The whole default run failed once on five over-long lines of the new suite (hygiene); they were fixed and the hygiene and camera suites pass, but the whole run was not repeated after the fix.",
+        "summary": "Session 4 stopped at the supervisor's wrap-up (context 76 %). The task is not finished: the test half of the acceptance criteria is done and green, the rendered half and most documents are open.\n\nDone this session, all passing in the whole default run (exit 0, suites=70 tests=619 failed=0, run_msec=51488, under 60 s; tools/dev/import exit 0 without an error line as the last command):\n- V1: tests/camera/test_follow_camera_model.gd (11 tests) asserts the four MASTER 6 ranges on the data file and on the script defaults; tests/data/test_camera_defaults.gd (7 tests) compares all 14 values with MASTER 6 and the rows of TD-038. The model suite also covers the rest pose, the cut rules, a frame that crosses a tick, a frame without time, reduced motion, DampedSpring against its closed form, and ViewProjection against Camera3D.unproject_position of the FollowCamera node in a 1920x1080 SubViewport.\n- V6: tests/camera/test_camera_avoidance.gd (6 tests) steps the FollowCamera node in the tree with Jolt queries past three fixture colliders (a wall flush with the track edge, a wall in the lane beside the racer, an overhead structure) at 12 and 18 m/s with the four frame sequences. Per frame the camera keeps at least 0.2 m from every fixture box and a Jolt sphere at the camera touches nothing; a control run without avoidance goes through two of the fixtures. It passed in its first run.\n- V7 from every pose: all 70 proxies of the greybox course, 2 m and 27 m ahead, from the four corner poses of the two springs, plus the surface 10 to 80 m ahead.\n- scripts/environment/course_visuals.gd: gate posts and beams now have BoxShape3D colliders on physics layer 2 in one StaticBody3D (TierAColliders); hazards get none on purpose. A test on the real race screen shows that Jolt finds the beam collider and that the screen camera passes under the gate with share 1.0.\n- docs/TECHNICAL_PLAN.md: TD-038 appended (model, values table, cut at a placement, avoidance, reduced motion, second reader of the frame interval).\n\nV2 to V5, the 12 and 18 m/s clause and the reduced-motion clause were already green from session 3 (tests/camera/test_stable_view.gd) and still pass.\n\nNot done: the camera capture fixture and its embedded test, every capture, both contact sheets, the comparison with 17_live_race.png, CAPTURES.md, the rendered ten-finish run and its log, and the documents ARCHITECTURE (section 5 and the new 4.19), TESTING_GUIDE, DEVELOPMENT_STATUS (task log row) and KNOWN_ISSUES. TD-038 already names KI-047 to KI-050 and ARCHITECTURE section 4.19, which do not exist yet. No rendered command was run this session, so whether the desktop is unlocked is not known. The four pack values (7.2 m, 4.5 m, 62 degrees, 15.5 degrees) have not been judged on captures. The four chase camera files are still on disk; they are listed in delete_files only when the task completes, because the documents still describe them.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; three blocks ending with [ DONE ], ViewProjection registered again; no SCRIPT ERROR:, Parse Error: or ERROR: line (COMMANDS.md 6.6)"
+            "evidence": "Run three times (start, after the new suites and colliders, last command of the session): exit code 0 each time, no SCRIPT ERROR: and no Parse Error: line. COMMANDS.md sections 8.1, 8.3, 8.7."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "Exit 1: TESTS_SUMMARY suites=67 tests=594 failed=1, run_msec=51119. The one failure was tests/hygiene/test_scripts.gd: five lines of tests/camera/test_stable_view.gd had 101 to 103 columns. The lines were shortened afterwards; the whole run was NOT repeated after the fix (COMMANDS.md 6.7, 6.8)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
             "result": "pass",
-            "evidence": "After the fix: TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0, run_msec=3431"
+            "evidence": "Whole default run on the final files of the session: exit 0, TESTS_DURATION run_msec=51488, TESTS_INFO passed=619 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=70 tests=619 failed=0. COMMANDS.md section 8.6. (Start of session, files of session 3: suites=67 tests=594 failed=0 run_msec=51053, section 8.2.)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/camera",
+            "result": "fail",
+            "evidence": "First run of the two new camera suites: exit 1, suites=4 tests=30 failed=1. The avoidance suite passed 6 of 6; one check of the new model suite was a wrong assumption of the test itself (test_place_bounds_edge_margins_and_the_horizon_agree_with_place). Corrected; the suite then passed 11 of 11 in the whole run. COMMANDS.md section 8.4."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data",
             "result": "pass",
-            "evidence": "After the fix: test_chase_camera.gd tests=4 failed=0, test_stable_view.gd tests=9 failed=0; TESTS_SUMMARY suites=2 tests=13 failed=0, run_msec=3732"
+            "evidence": "exit 0, suites=5 tests=38 failed=0, test_camera_defaults.gd tests=7 failed=0. COMMANDS.md section 8.5."
           },
           {
-            "command": "tools/dev/godot --headless -s res://tests/camera/stable_view_report.gd -- --out=res://development/autonomy/evidence/01-follow-camera/stable_view_report.txt",
-            "result": "pass",
-            "evidence": "Exit 0; recordings_msec=241, replays_msec=204 frames=16774, view_facts_msec=541, other_facts_msec=23; 170 lines written; STABLE_VIEW_REPORT_DONE"
-          },
-          {
-            "command": "tools/dev/capture (camera captures, contact sheets, framing comparison)",
+            "command": "tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution 1920x1080 -- ... (and 1280x720)",
             "result": "not_run",
-            "evidence": "The capture fixture does not exist yet"
+            "evidence": "The capture fixture does not exist yet."
           },
           {
-            "command": "rendered scripted ten-finish run of task 01-playable-race-loop",
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl",
             "result": "not_run",
-            "evidence": "Not run in this session"
+            "evidence": "Rendered ten-finish run not started this session."
           }
         ],
         "self_check": [
           {
-            "criterion": "V1: parameter Resource inside the ranges of MASTER 6, asserted by a test",
-            "status": "fail",
-            "evidence": "The data file holds 7.2 m, 4.5 m, 62 degrees and 15.5 degrees (inside the ranges), but the test that asserts the ranges is not written yet"
-          },
-          {
-            "criterion": "V2: racer inside x 0.35-0.65 and y 0.55-0.85 while grounded through lane changes across all five lanes; on screen with 10 % margin at the jump apex",
+            "criterion": "V1: the parameter Resource holds values inside the four MASTER 6 ranges; a test asserts the ranges",
             "status": "pass",
-            "evidence": "test_stable_view.gd green; worst x 0.3632-0.6371, y 0.5675-0.7787, air margin 0.2040 (every airborne frame, all eight corners); stable_view_report.txt"
+            "evidence": "tests/camera/test_follow_camera_model.gd::test_v1_... and tests/data/test_camera_defaults.gd pass in the whole run (suites=70 tests=619 failed=0)."
           },
           {
-            "criterion": "V3: camera moves at most half of the jump height, settles within 0.5 s with at most 0.05 m overshoot; slide at most 0.1 m; lane change settles within 0.5 s with at most 0.11 m overshoot",
+            "criterion": "V2: band on the ground through lane changes across all five lanes; 10 % margin at the jump apex",
             "status": "pass",
-            "evidence": "Rise 0.4329 m of 1.5000 m, landing overshoot 0.0000 m, 0.0103 m from rest 0.5 s after landing, slide 0.0596 m, lane overshoot 0.0000 m, 0.00025 m from the final place. 'Settled' is read as 0.02 m because the plan gives no distance; this reading still has to be recorded in TD-038"
+            "evidence": "tests/camera/test_stable_view.gd passes 9 of 9. Worst values measured in session 3: x 0.3632 to 0.6371, y 0.5675 to 0.7787, air margin 0.2040."
           },
           {
-            "criterion": "V4: paths at 1/60 s, 1/165 s and the irregular sequence differ from 1/120 s by at most 0.05 m and 0.5 degrees",
+            "criterion": "V3: jump damping, settle after landing, slide, lane-change settle and overshoot",
             "status": "pass",
-            "evidence": "Worst 0.00332 m (irregular), 0.00109 m (1/165 s), 0 m (1/60 s); 0 degrees; all five windows at both speeds"
+            "evidence": "test_stable_view.gd passes. Session 3 measurements: rise 0.4329 m in a 1.5 m jump, overshoot 0, slide 0.0596 m. 'Settled' is read as within 0.02 m (the plan gives no distance)."
           },
           {
-            "criterion": "V5: minor recovery without discontinuity; respawn cuts in one frame or catches up within 0.5 s; racer never outside the viewport in a recovery sequence",
+            "criterion": "V4: paths at 1/60 s, 1/165 s and the irregular sequence within 0.05 m and 0.5 degrees of the 1/120 s path",
             "status": "pass",
-            "evidence": "No cut and no step frame in moves, minor and major; exactly one step frame, the first cut frame, in fall and placement, rest error 0; racer outside in 0 frames (smallest margin 0.2028). The sideways safe placement is measured on a test course with a standing blocker, because the greybox major hit never moves the racer sideways"
+            "evidence": "test_stable_view.gd passes; worst 0.00332 m and 0 degrees (session 3)."
           },
           {
-            "criterion": "V6: with avoidance on, the camera is never inside tier A geometry of the test fixtures (Jolt queries stepped by frames)",
-            "status": "fail",
-            "evidence": "The avoidance suite and the fixtures are not written yet; FollowCameraAvoidance exists and is untested"
+            "criterion": "V5: minor recovery without discontinuity; respawn is one cut; racer never outside the viewport",
+            "status": "pass",
+            "evidence": "test_stable_view.gd passes. The safe placement after a major hit is measured on a second course of the test kit, because the greybox major hit never moves the racer sideways."
           },
           {
-            "criterion": "V7: surface 10 m to 80 m ahead across all five lanes inside the viewport; each hazard of the greybox course inside the frame between 27 m and 2 m ahead",
-            "status": "unverified",
-            "evidence": "Holds in every frame of every replay (surface margin 0.2741, hazard margin 0.1491, 0 frames outside), but the replays only meet the hazards inside their windows (rows 40 to 120, around 300 and around 424). The test over every hazard and every camera pose is not written yet"
+            "criterion": "V6: with avoidance on, the camera is never inside tier A geometry of the test fixtures, by a test that steps frames with Jolt queries",
+            "status": "pass",
+            "evidence": "tests/camera/test_camera_avoidance.gd passes 6 of 6: wall beside the track, wall in the lane beside the racer, overhead structure; 12 and 18 m/s; four frame sequences."
+          },
+          {
+            "criterion": "V7: surface 10 to 80 m ahead and every greybox hazard 27 m to 2 m ahead inside the viewport",
+            "status": "pass",
+            "evidence": "test_stable_view.gd on the recorded windows, and test_follow_camera_model.gd::test_v7_... for all 70 proxies from every pose. Measured at 16:9 only."
           },
           {
             "criterion": "V2 to V5 and V7 hold at 12 and 18 m/s; with reduced motion the non-essential motion is off and V2 and V7 still hold",
+            "status": "pass",
+            "evidence": "test_stable_view.gd (both speeds; reduced-motion test) and the reduced-motion test of test_follow_camera_model.gd pass."
+          },
+          {
+            "criterion": "Rendered scripted race still gives ten clean finishes with unchanged hashes; log stored in this task's evidence folder",
             "status": "unverified",
-            "evidence": "Measured at both speeds with all four sequences; reduced motion: lift exactly 0, band y 0.5736-0.7466, air margin 0.2358, hazard margin 0.1497. Open only for the V7 part named above"
+            "evidence": "Not run. The headless scripted-run suite (tests/app/test_scripted_race_runs.gd) still passes, which is not rendered evidence."
           },
           {
-            "criterion": "Rendered scripted race still gives ten clean finishes with unchanged hashes; log stored in the evidence folder",
+            "criterion": "Captures, two contact sheets and the labelled comparison exist at both sizes; CAPTURES.md records each; each file opened and described",
+            "status": "fail",
+            "evidence": "The capture fixture is not written; no capture, sheet, comparison or CAPTURES.md exists."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:, default run under 60 s, both outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests exit 0 in 51.488 s; COMMANDS.md sections 8.6 and 8.7."
+          },
+          {
+            "criterion": "docs/ARCHITECTURE.md and the task log row are updated",
+            "status": "fail",
+            "evidence": "Not written yet. Only TD-038 in docs/TECHNICAL_PLAN.md exists; it cites KI-047 to KI-050 and ARCHITECTURE section 4.19, which are still to be written."
+          },
+          {
+            "criterion": "The camera node of the race screen uses the model; the simple chase camera is removed",
             "status": "unverified",
-            "evidence": "Not run in this session"
-          },
-          {
-            "criterion": "Captures at both sizes, two contact sheets, labelled comparison, CAPTURES.md, each file opened and described",
-            "status": "fail",
-            "evidence": "No capture fixture and no capture exist yet"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR or Parse Error, default run under 60 s, outputs in COMMANDS.md; ARCHITECTURE and task log row updated",
-            "status": "fail",
-            "evidence": "Import exit 0. The whole test run exited 1 once (hygiene, five long lines, 51.1 s); fixed, hygiene and camera suites pass, whole run not repeated. No document is updated yet"
+            "evidence": "The race screen uses FollowCamera (session 2) and nothing references ChaseCamera. The four chase camera files are still on disk and their suite still runs; they go into delete_files when the task completes."
           }
         ],
-        "next_action": "Read development/autonomy/handovers/01-follow-camera.md. First run tools/dev/import and the whole tools/dev/run_tests: it must be green (67 suites, 594 tests, about 51 s) because the whole run was not repeated after the five over-long lines were shortened. Then, in this order: (1) tests/camera/test_follow_camera_model.gd with V1 ranges on the data file, rest pose, cut rules, zero-time frame, DampedSpring closed form, ViewProjection.place and place_bounds against Camera3D.unproject_position, and V7 over every hazard and every pose (8 corner combinations of camera lateral, lift and distance per proxy box and for the surface), plus tests/data/test_camera_defaults.gd; (2) tier A StaticBody3D colliders for gate posts and beams in scripts/environment/course_visuals.gd and tests/camera/test_camera_avoidance.gd for V6 (wall beside the track, overhead structure, Jolt queries stepped by frames); (3) scenes/capture/camera_capture.tscn with scripts/capture/camera_capture.gd, the captures at 1920x1080 and 1280x720, two contact sheets and the labelled framing comparison with 17_live_race.png (needs an unlocked desktop); (4) the rendered ten-finish run with unchanged hashes; (5) documents ARCHITECTURE, TECHNICAL_PLAN TD-038 (including the fact that the greybox major hit never places the racer sideways and that 'settled' is taken as 0.02 m), TESTING_GUIDE, DEVELOPMENT_STATUS, KNOWN_ISSUES, CAPTURES.md and COMMANDS.md; (6) only in the final session, after the documents no longer name ChaseCamera, list scripts/camera/chase_camera.gd, its .uid, tests/camera/test_chase_camera.gd and its .uid in delete_files. Do not use sed and do not read tool-result files outside the repository: both were denied.",
-        "commit_message": "feat(camera): add follow camera with stable-view suite for V2 to V5 and V7",
+        "next_action": "Read development/autonomy/handovers/01-follow-camera.md first. Then: (1) tools/dev/import. (2) Write the capture fixture scenes/capture/camera_capture.tscn + scripts/capture/camera_capture.gd by handover items 5a to 5d, and its embedded headless test tests/capture/test_camera_capture.gd. (3) Take the captures, the two contact sheets and the comparison at 1920x1080 and 1280x720, open every file, judge the four pack values, write CAPTURES.md; a locked desktop is a hardware blocker. (4) Run the rendered ten-finish command of docs/TESTING_GUIDE.md section 10.2 into development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl with nothing beside it, and compare with the log of 01-playable-race-loop. (5) Write the documents: ARCHITECTURE (section 5, new 4.19 as a table, 1.1, 2.3, 2.4), TESTING_GUIDE, DEVELOPMENT_STATUS task log row, KNOWN_ISSUES KI-047 to KI-050 (check the next free number first). (6) Final tools/dev/import and tools/dev/run_tests into COMMANDS.md; return complete with delete_files = scripts/camera/chase_camera.gd, scripts/camera/chase_camera.gd.uid, tests/camera/test_chase_camera.gd, tests/camera/test_chase_camera.gd.uid.",
+        "commit_message": "feat(camera): add follow camera model suites, Jolt avoidance tests and gate colliders",
         "evidence": [
-          "development/autonomy/evidence/01-follow-camera/COMMANDS.md (sections 6 and 7: every session 3 command with its real output, including the failed runs and the two denied commands)",
-          "development/autonomy/evidence/01-follow-camera/stable_view_report.txt (170 lines: every measured value per speed, frame sequence and window)",
-          "development/autonomy/handovers/01-follow-camera.md (state at the end of session 3, table of worst measured values against the limits, exact next action)",
-          "tests/camera/test_stable_view.gd, tests/camera/camera_kit.gd, tests/camera/stable_view_report.gd"
+          "development/autonomy/evidence/01-follow-camera/COMMANDS.md (sections 8 and 9: every command of session 4 with its output)",
+          "development/autonomy/evidence/01-follow-camera/stable_view_report.txt (session 3: measured V2 to V5 and V7 values)",
+          "development/autonomy/handovers/01-follow-camera.md (state, design items 5a to 5d for the capture fixture, exact next action)",
+          "docs/TECHNICAL_PLAN.md TD-038"
         ],
         "blocker": null,
         "verdict": null,

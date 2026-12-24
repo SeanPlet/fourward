@@ -4,6 +4,128 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
+## Session 5 END STATE (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 76 %)
+**Read this block first; it overrides everything below it.**
+- Green on disk: whole `tools/dev/run_tests` exit 0, `suites=71 tests=621 failed=0 run_msec=53314`
+  (measured while a rendered run was still running beside it, so an upper estimate; limit 60 s).
+  No `tools/dev/import` after the last small edits of the fixture (no new file, no class name).
+- Done in session 5: the capture fixture (`scripts/capture/camera_capture.gd`,
+  `scenes/capture/camera_capture.tscn`), its test (`tests/capture/test_camera_capture.gd`, 2 tests),
+  the final captures at both sizes (13 files each: 10 shots k01 to k09 and k12, sheets k10 and k11,
+  `comparisons/cmp_k01_17-live-race_<size>.png`; both runs `saved=13 of=13 failed_checks=0`; logs
+  `camera_capture_1920x1080.log` and `camera_capture_1280x720.log` with the 34 frame lines each),
+  **CAPTURES.md (written, marked incomplete)** and COMMANDS.md sections 10 and 11.
+- **Still open, in this order:**
+  1. Open the 8 final files at 1920x1080 that were not opened (k06, k07, k08, k09, k12, both `_sheet`
+     files, the comparison), then change their "Opened" cells and the state line at the head of
+     CAPTURES.md. All 13 files at 1280x720 and k01 to k05 at 1920x1080 are done; do not open them again.
+  2. The rendered ten-finish run was started in the background in session 5 and was NOT finished (2 of
+     10 lines) when the session ended; the worker could not stop it. **`rendered_finish_runs.jsonl` in
+     the evidence folder is no evidence. Run the command again, alone, with nothing beside it** (about
+     eleven minutes; first make sure no Godot window of the old run is still open):
+     `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race
+     --script-runs=10 --out=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl`
+     and compare finish tick, fraction and hashes of its ten lines with
+     `development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl` (that folder has
+     a `compare_finish_logs.gd`; read its head for the usage). Record it as COMMANDS.md section 12.
+  3. Documents (none written yet): `docs/ARCHITECTURE.md` (header note, 1.1 `resources` gains `camera`,
+     2.3 note, 2.4 text, 4.18 row `ChaseCamera`, new 4.19 as a TABLE of the camera classes (never a
+     gdscript block), section 5 rows Camera, Environment, Capture fixtures, Application shell);
+     `docs/TESTING_GUIDE.md` (rows `tests/camera` 3 suites once the chase camera suite is deleted,
+     `tests/capture` 2 suites, `tests/data`, `tests/environment` 8 tests; a section "Captures of the
+     follow camera" with the two capture commands and `--log`: `tests/capture/test_camera_capture.gd`
+     cites that heading); `docs/DEVELOPMENT_STATUS.md` (Phase 01 task log row);
+     `docs/KNOWN_ISSUES.md`: KI-047 to KI-050 as TD-038 names them (check that KI-046 is still the last
+     entry) plus two new entries from CAPTURES.md "Findings" 1 and 2 (the overhead sign box hides the
+     racer during a slide; the scheduled blocker passes under the camera in the major recovery).
+     CAPTURES.md ends with a sentence that these are "not done yet": remove it when they are entered.
+  4. `tools/dev/import`, whole `tools/dev/run_tests` (alone: expect about 52.5 s) into COMMANDS.md;
+     correct the sentence in the introduction of COMMANDS.md section 10 about "the last import" if a
+     final import is then quoted; final structured output with `delete_files`:
+     `scripts/camera/chase_camera.gd`, `scripts/camera/chase_camera.gd.uid`,
+     `tests/camera/test_chase_camera.gd`, `tests/camera/test_chase_camera.gd.uid`.
+- To report in the final output: a first version of `--log` tried to open the refused path
+  `C:/run.log` during a test run; the engine said "Can't open file"; listing `C:/` to confirm was denied.
+- Do not spend context on: re-deriving the capture design, re-opening the 18 files already recorded,
+  reading `stable_view_report.txt` or the two capture logs in full (Grep single ids instead).
+
+## Session 5 (2026-12-24): notes written during the session (older than the block above)
+- Written and green: `scripts/capture/camera_capture.gd`, `scenes/capture/camera_capture.tscn`,
+  `tests/capture/test_camera_capture.gd` (2 tests; `--filter=tests/capture/test_camera_capture` ->
+  `tests=2 failed=0 run_msec=3731`, about 1.0 s above the fixed overhead; hygiene 7 of 7).
+  Shots k01 running (tick 240), k02 jump apex (396), k03 slide (695), k04 lane change (1056), k05 minor
+  (recovery_minor 403), k06 major (recovery_major 2256), k07 last frame before the fall ends
+  (recovery_fall 1686), k08 respawn (1688, the one cut), k09 jump apex reduced motion (396), sheets k10
+  jump (377 + 6k, 12 frames) and k11 lane change (1051 + 4k, 12 frames), comparison `cmp_k01_...`.
+  Fact: the screen draws a put-back racer at its new place at once, so the frame with the tick pair
+  (1687, 1688) already shows tick 1688 and is the cut frame.
+- Commands: `tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution 1920x1080 --
+  --out-dir=res://development/autonomy/evidence/01-follow-camera/captures
+  --cmp-dir=res://development/autonomy/evidence/01-follow-camera/comparisons
+  --commit=a162213+uncommitted
+  --log=res://development/autonomy/evidence/01-follow-camera/camera_capture_1920x1080.log`, then the
+  same with 1280x720 (and `..._1280x720.log`). With `--log` the 33 frame lines go to the file only.
+- **STATE AT THE 65 % CONTEXT CHECKPOINT (session 5), newest first; this paragraph overrides the older
+  checkpoint text below it:**
+  - Fixture final: 10 single shots (k01 to k09 and **k12 recovery-major-hit, recovery_major tick 2221**),
+    2 sheets (k10, k11), 1 comparison = 13 files per size; report line `shots=10 sheets=2 comparisons=1
+    frames=34 saved=13 of=13`. `--log=<res path>` writes every line to a file and keeps the 34 frame
+    lines off the console; a refused `--log` path is never opened (bug found by the test and fixed: the
+    first version tried to open `C:/run.log`; the engine said "Can't open file", so nothing was written,
+    but listing `C:/` to confirm was denied by the permission rules: say so in the final report).
+    Comparison layout 1920x1350 (label strips above the panels, `CMP_MARKS_LABEL_PX` 100). Label font 24
+    (at 28 the label of k09 was cut off at the right edge).
+  - Tests after the last test-relevant edit: `--filter=tests/capture` 4 of 4 (`run_msec=4665`),
+    `--filter=tests/hygiene` 7 of 7. The label font change (28 -> 24, `_add_label`) came after them: it
+    touches no test, but run `--filter=tests/capture` and `tests/hygiene` once more.
+  - Rendered runs: **1280x720 is final** (run after the font change: `saved=13 of=13 failed_checks=0`,
+    log `camera_capture_1280x720.log`). **1920x1080 must be run once more** (its files on disk still have
+    the 28 px label and the comparison with the clipped third label line).
+  - Opened and judged so far (earlier renders, same content except label size): k01 racer at the lower
+    centre, horizon 26.9 %, hazards far ahead small; k02 racer above the orange low barricade, in frame;
+    k03 **the blue overhead sign box stands between camera and racer and hides the racer's upper part
+    and the centre of the view ahead** (inherent: camera 4.45 m up, sign 1 to 3 m; record as a known
+    issue for the hazard art, not a V1-V7 failure); k04 racer left of centre passing a red blocker, gate
+    ahead; k05 racer at an orange barricade at rest pose; k12 racer against the magenta scheduled
+    blocker, fully visible; k06 **the scheduled blocker has moved back under the camera and hides all
+    but the top of the racer** (greybox schedule artefact: it travels along the route through the
+    waiting racer; record as a known issue); k07 racer over the dark gap, 4 cm sunk; k08 racer back at
+    the anchor, gap about 8 m ahead, camera at rest pose (the one cut); k09 like k02 with the racer
+    higher in the picture (y 0.407..0.617 against 0.442..0.650); sheets k10 and k11 readable with
+    captions; comparison: reference athlete 13 % x 41 % of the frame and horizon 40 %, in-engine racer
+    3.8 % x 20.1 % and horizon 26.9 %: the reference framing is closer and flatter than the ranges of
+    MASTER 6 allow (KI-049). The four pack values stay.
+  - **Every final file must still be opened once (26 files) before CAPTURES.md is written.**
+  - Exact next action: (1) `tools/dev/capture ... --resolution 1920x1080 ... --log=...1920x1080.log`
+    (command above); (2) start the rendered ten-finish run (docs/TESTING_GUIDE.md 10.2) and, while it
+    runs, open the 26 files and write CAPTURES.md (fields of VISUAL_REFERENCE_MAP 4.6) and COMMANDS.md
+    sections 10+ (session 5 commands; nothing of session 5 is recorded yet); (3) compare the finish log
+    with `development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl`; (4) documents:
+    ARCHITECTURE (header note, 1.1, 2.3, 2.4, new 4.19 table, section 5 rows), TESTING_GUIDE (rows
+    `tests/camera`, `tests/capture` now 2 suites, `tests/data`, `tests/environment`; the capture
+    commands), DEVELOPMENT_STATUS task log row, KNOWN_ISSUES KI-047 to KI-050 plus two new ones (overhead
+    sign and scheduled blocker hide the racer); (5) whole `tools/dev/import` and `tools/dev/run_tests`
+    (expected about 52.5 s) into COMMANDS.md; (6) final output with `delete_files` (four chase camera
+    files).
+- Older checkpoint state (session 5): the first rendered run at 1920x1080 (without
+  `--log`) saved 12 of 12 files with `failed_checks=0` (desktop unlocked, D3D12, RTX 3080 Ti). Opened so
+  far: k01 (racer lower centre x 0.481..0.519, y 0.563..0.764, horizon 0.269, labelled greybox), both
+  sheets k10 and k11 (readable, captions per cell), and the comparison. The comparison had overlapping
+  labels and a cut-off footer, so its layout was changed AFTER that run (label strips above the panels,
+  1920x1338) and `--log` was added. **These two edits are NOT yet imported or run**: the files in
+  `captures/` and `comparisons/` at 1920x1080 are from before the edits and must be made again.
+  Judgement on the captures so far: the four pack values stay (7.2 m, 4.5 m, FOV 62, pitch 15.5).
+- Not yet recorded in COMMANDS.md: everything of session 5 (import x3 exit 0; the headless fixture run
+  with 2 failed checks at k07/k08 that led to `offset`/`cut` counting; `--filter=tests/capture/
+  test_camera_capture` 2 of 2 `run_msec=3731`; `--filter=tests/hygiene` 7 of 7 `run_msec=3682`; the
+  first rendered run).
+- Exact next action: `tools/dev/import`; `tools/dev/run_tests -- --filter=tests/capture` (add a refusal
+  check for `--log=C:/x.log` to `tests/capture/test_camera_capture.gd` first) and `--filter=tests/hygiene`;
+  the two capture commands above; open all 24 files; write CAPTURES.md; then the rendered ten-finish run
+  (TESTING_GUIDE 10.2) while writing the documents (ARCHITECTURE, TESTING_GUIDE, DEVELOPMENT_STATUS,
+  KNOWN_ISSUES KI-047 to KI-050), COMMANDS.md sections 10+, whole import + run_tests, final output with
+  `delete_files` (the four chase camera files).
+
 ## Session 4 (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 76 %)
 **State on disk: whole `tools/dev/run_tests` exit 0, `suites=70 tests=619 failed=0 run_msec=51488`
 (8.5 s left under the 60 s limit; the three new suites cost about 0.45 s together). `tools/dev/import`

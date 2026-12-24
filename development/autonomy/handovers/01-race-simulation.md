@@ -31,10 +31,23 @@ race suites 3, 13, 5, 8, 6, 12, 14, 9 tests).
 - [x] `docs/TESTING_GUIDE.md`: head note, note under the table of section 1, section 3, section 9 intro,
       9.1 (five areas, rows `tests/data` 4/31 and `tests/race` 8/70), rule 6 of 9.2, two pin rows and
       "Re-pinning the race" in 9.3, the course paragraph in 9.4, new 9.6 "The race tools"
-- [ ] Final: `tools/dev/import`, the ten-finish command, `tools/dev/run_tests`; record in COMMANDS.md
-      7.4; then `complete`
+- [x] Final, **all three green on the final tree (periodic checkpoint of the supervisor, session 7)**:
+      `tools/dev/import` exit 0 (progress lines only); the ten-finish command exit 0,
+      `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60`, every `final_hash` and
+      `samples_hash` equal to COMMANDS.md 5.2; `tools/dev/run_tests` exit 0, `TESTS_DURATION
+      run_msec=48306 since_engine_start_msec=48486`, `TESTS_INFO passed=496 skipped=0
+      engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=55 tests=496 failed=0`.
+- [x] COMMANDS.md `### 7.4 Final verification` is written (the three outputs above; `finish_runs.jsonl`
+      holds ten clean lines, written by that run). No file other than COMMANDS.md and this handover
+      was edited after the final run, and no test reads either.
 
-### CHECKPOINT AT 65 % CONTEXT (supervisor message, session 7): exact state and next action
+**TASK STATE AT THE END OF SESSION 7: COMPLETE. Returned `complete`.** Every acceptance criterion has
+its test, log or document; the supervisor's own `tools/dev/import` and `tools/dev/run_tests` are the
+authoritative check. If a later session is started for this task all the same: nothing is open; run
+the two checks and return `complete` again. What the task leaves unverified is in the status row of
+`docs/DEVELOPMENT_STATUS.md` and in the block "For the structured output" below.
+
+### CHECKPOINT AT 65 % CONTEXT (supervisor message, session 7): state before the final commands (the block above is newer)
 
 **State of the tree.** No script, test or data file differs from the green start state of this session:
 the thirteen bite-run changes are all put back (verified by search, by `tools/dev/import` exit 0 and by

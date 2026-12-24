@@ -978,3 +978,56 @@ TESTS_SUMMARY suites=8 tests=70 failed=0
 
 The pinned hashes of `test_race_determinism.gd` and `test_recorded_scripts.gd` pass in this run, so
 the code and the course are again what the pins were taken from. The eight race suites hold 70 tests.
+
+### 7.4 Final verification on the final tree
+
+Made after the last edit of a script, a data file or a document that a test reads. After these three
+commands only this file and the handover file were written; no test reads either.
+
+`tools/dev/import`: **exit code 0**, the progress lines of the editor only (`first_scan_filesystem`
+and `loading_editor_layout`, each ending with `[ DONE ]`); no `SCRIPT ERROR:`, no `Parse Error:`.
+
+The one-line command of the task:
+
+```text
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl
+```
+
+**Exit code 0.** Output after the engine banner; the ten lines without their prefix are the ten
+lines of `finish_runs.jsonl` as this run wrote it:
+
+```text
+FINISH_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_02","course":"greybox_01","seed":20261202,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"66782f5c00fb5108","samples_hash":"28289a6bbee6d5a7","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_03","course":"greybox_01","seed":20261203,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"66782f5c00fb5108","samples_hash":"6b9e1217b5f0e421","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_04","course":"greybox_01","seed":20261204,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"400ce517152ac8ad","samples_hash":"43ee7d28faabbbda","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_05","course":"greybox_01","seed":20261205,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"772d7d0535dd12fb","samples_hash":"34c376f1302a571d","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_06","course":"greybox_01","seed":20261206,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"6fc88bcfbbf6a706","samples_hash":"45f01b7daf0a0040","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_07","course":"greybox_01","seed":20261207,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"63771fbae7ed0387","samples_hash":"183c91cc4786fec6","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_08","course":"greybox_01","seed":20261208,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1600036b8d4fce03","samples_hash":"5a8306f68d99c6bf","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_09","course":"greybox_01","seed":20261209,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1752a8da8b33681f","samples_hash":"1a140f633ab56b48","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_10","course":"greybox_01","seed":20261210,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1bae848fb88b7d61","samples_hash":"0b0e419f369285fb","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl
+```
+
+Every `final_hash` and every `samples_hash` is the value of 5.2: the same ten races, in another
+process, after the bite runs of 7.2 and their reverts.
+
+`tools/dev/run_tests`: **exit code 0**. The 55 `TEST_SUITE` lines are those of 7.1, line for line
+(each with `failed=0 skipped=0`; the race suites with 3, 13, 5, 8, 6, 12, 14 and 9 tests). The last
+three lines:
+
+```text
+TESTS_DURATION run_msec=48306 since_engine_start_msec=48486
+TESTS_INFO passed=496 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=55 tests=496 failed=0
+```
+
+No `SCRIPT ERROR:`, `Parse Error:` or `ERROR:` line in the output. The four default runs of the task
+with all race suites took 47.1 s (6.4, with 495 tests), 47.7 s (6.6), 48.3 s (7.1) and 48.3 s (this
+one): under the 60 s of the plan, with about 12 s to spare on this machine. The supervisor's own run
+of the two checks is the authoritative one.
+
+What this task leaves unverified is listed in the row of the task in `docs/DEVELOPMENT_STATUS.md`
+and in TD-033 and TD-034: nothing is rendered; hashes and cost in an exported build and on another
+machine; the cost inside a frame.

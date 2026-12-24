@@ -7246,8 +7246,8 @@
       "review_of": null,
       "root": "01-hud-shell",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 4,
+      "status": "RUNNING",
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T19:45:00Z",
@@ -7305,6 +7305,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-24T19:45:00Z"
+        },
+        {
+          "at": "2026-12-24T19:45:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",

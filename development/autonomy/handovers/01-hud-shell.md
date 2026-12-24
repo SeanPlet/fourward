@@ -4,7 +4,39 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
-## SESSION 4 STATE - READ THIS FIRST
+## SESSION 5 FINAL STATE
+- DONE after the 66 % checkpoint: COMMANDS.md 5.4-5.6; TESTING_GUIDE section-1 paragraph;
+  DEVELOPMENT_STATUS paragraph + `01-hud-shell` row. All acceptance work is done; only check left:
+  whether a test reads the edited docs (res://docs/ paths in tests) -> if so, re-run run_tests.
+  Then return status complete.
+
+## SESSION 5 STATE (66 % checkpoint)
+- DONE: ten-finish run COMPLETE (10/10 clean, exit 0) + compare (equal_lines=10 problems=0) + font
+  probe (Open Sans SemiBold) -> COMMANDS.md 5.1-5.3, evidence logs written. Do NOT re-run them.
+- DONE: ASSET_LICENSES 2.6 written. `tools/dev/import` exit 0, no error line. `tools/dev/run_tests`
+  exit 0: `TESTS_SUMMARY suites=78 tests=661 failed=0`, `run_msec=55114`, engine_warnings=0, only the
+  3 intended probe ERROR blocks; full output saved in evidence run_tests_final.log.
+  `git diff --stat -- project.godot tests/project` = empty.
+- LEFT (exact, in order): 1) COMMANDS.md new sections 5.4 (import) + 5.5 (run_tests, numbers above)
+  + 5.6 (git diff empty); 2) TESTING_GUIDE: new paragraph after the 01-placeholder-racer-rig one in
+  section 1 (line ~114): 78 suites/661 tests, 55.1 s, +4 suites/+22 tests (tests/ui 3/19,
+  test_hud_capture 3; test_race_screen countdown test replaced), ~5 s left; 3) DEVELOPMENT_STATUS:
+  paragraph "Since the seventh row below (task 01-hud-shell)" before the table (line ~245) + row
+  after line 253 (KI unchanged: 55 entries); 4) return status complete.
+- Found: rendered_finish_runs.jsonl had only 2 lines (session-4 re-run was stopped). Re-run STARTED
+  again in background (id bjxarkl9b, same command). If this session also ends early: re-run it.
+- Next while it runs: CAPTURES.md, docs rows; after it ends: compare script, import, run_tests.
+- DONE session 5: opened ALL remaining pictures (1280: one, two, go, before, after, recovery, sheets
+  page-02/page-06; uw: all 8 others). All correct: HUD in the 4 corners, 32 px margin, centre clear,
+  labels present, values = log. Every capture is now opened (rule 4.7).
+- DONE session 5: evidence CAPTURES.md written (4.6 fields, 27 capture rows, 6 sheet rows, 12
+  differences with owners, smallest text 12.0/17.3 px). DONE: VRM 4.1 note; TESTING_GUIDE section 13
+  (appended at the end). STILL: TESTING_GUIDE head note + 10.4 rows (app, capture, new ui) + section-1
+  run note (needs final run numbers); font probe (after the run) + ASSET_LICENSES. NEXT was: docs DEVELOPMENT_STATUS row,
+  ASSET_LICENSES rows, VRM 4.1 note, TESTING_GUIDE rows; then (after bjxarkl9b ends) compare,
+  COMMANDS.md 3.4/5.x, import, run_tests.
+
+## SESSION 4 STATE
 - Found: rendered_finish_runs.jsonl had only 4 clean lines (the session-3 run was stopped). Re-run
   STARTED in background (id bin6oe24g, same command, file is truncated by FileAccess.WRITE).
   git status as in session 3; project.godot unchanged.

@@ -446,7 +446,7 @@ the details those leave open.
 |---|---|---|
 | Comparison capture | **1920x1080** | Every catalogue capture. This is the base layout of 08 §3 |
 | Comparison capture | **1280x720** | Every catalogue capture |
-| Ultrawide layout check | 2560x1080 (21:9 class) | Every screen once. It checks layout only: anchors stay in their corners, safe regions hold, nothing clips or overlaps, the centre corridor stays clear. There is no ultrawide reference, so it is not a side-by-side comparison. **Unverified:** whether a window of this size opens at its full size on the 2560x1440 reference display. The first task that uses it records the root viewport size; if 2560x1080 cannot be reached it uses another 21:9-class size, for example 1720x720, and records that |
+| Ultrawide layout check | 2560x1080 (21:9 class) | Every screen once. It checks layout only: anchors stay in their corners, safe regions hold, nothing clips or overlaps, the centre corridor stays clear. There is no ultrawide reference, so it is not a side-by-side comparison. **Reached: 2560x1080.** The first task that used it, `01-hud-shell` (2026-12-24), opened a window of 2560x1080 on the 2560x1440 reference display and recorded a root viewport of 2560x1080 with a canvas of 2560x1080 (`development/autonomy/evidence/01-hud-shell/CAPTURES.md` section 2). Each capture still records the size it reached; where 2560x1080 cannot be reached, another 21:9-class size is used, for example 1720x720, and recorded |
 | Quality | Normal-quality target, plus each supported reduced setting where the task changes rendering or effects | 13 §3: "retain normal-quality target and supported reduced settings" |
 
 The capture records the root viewport size that was actually reached, not only the size that was requested.

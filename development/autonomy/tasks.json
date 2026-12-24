@@ -7515,11 +7515,11 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-24T09:45:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -7532,6 +7532,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T07:07:45Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-24T09:45:00Z"
         }
       ],
       "created_by": "supervisor:01-playable-race-loop",
@@ -7539,7 +7545,10 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-playable-race-loop/probe_headless_one_race.jsonl",
+        "development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl"
+      ],
       "id": "REV-01-playable-race-loop",
       "phase": "01",
       "under_review_sha": "c0407610a00169c1df7f55c116ca5fcbcac1d901",

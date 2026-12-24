@@ -9,6 +9,8 @@ extends "res://tests/harness/suite.gd"
 
 const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
 const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
+const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.tres"
+const CAMERA_CONFIG_PATH: String = "res://resources/camera/follow_camera_config.tres"
 const TOLERANCE_M: float = 0.002
 ## The proposed rate and the recorded alternative (docs/TECHNICAL_PLAN.md TD-002 item 7).
 const RATES: PackedInt32Array = [60, 120]
@@ -194,6 +196,63 @@ func test_the_ground_and_the_gate_boxes_lie_where_the_course_has_them() -> void:
 				"surface after the gap of proxy %d" % proxy.id)
 	check(gaps >= 1, "the course has a gap")
 	check_eq(_count_holding(surface, Vector3(0.0, -0.1, -1.0)), 1, "surface at the start")
+
+
+func test_the_gates_have_colliders_for_the_camera_and_the_hazards_have_none() -> void:
+	# Solid scenery (09 tier A) has colliders on the physics layer that the follow camera
+	# avoids; they serve the camera alone (layer rule R8). Hazards have none.
+	_build(RATES[0])
+	var camera: FollowCameraConfig = load(CAMERA_CONFIG_PATH) as FollowCameraConfig
+	var movement: MovementConfig = load(MOVEMENT_CONFIG_PATH) as MovementConfig
+	var body: StaticBody3D = _visuals.collider_body()
+	if not check(camera != null and movement != null and body != null,
+			"the tunables load and the visuals have a collider body"):
+		return
+	check_eq(body.name, StringName(CourseVisuals.COLLIDER_NODE_NAME), "name of the body")
+	check_eq(body.collision_layer, CourseVisuals.COLLIDER_LAYERS, "layers of the body")
+	check_eq(body.collision_mask, 0, "the body looks for nothing itself")
+	check_eq(camera.collision_mask & body.collision_layer, CourseVisuals.COLLIDER_LAYERS,
+			"the camera avoids the layer of the body")
+	var gates: int = _course.checkpoints.size() + 1
+	var boxes: Array[AABB] = _visuals.collider_boxes()
+	check_eq(boxes.size(), 3 * gates, "two posts and a beam per gate")
+	check_eq(body.get_child_count(), boxes.size(), "collision shapes of the body")
+	var drawn: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_CHECKPOINTS)
+	drawn.append_array(_visuals.batch_boxes(CourseVisuals.BATCH_FINISH))
+	var half_width: float = 0.5 * float(_course.lane_count) * _course.lane_width_m
+	# The highest place of the camera and of the sphere that it keeps free around itself.
+	var camera_top: float = (camera.height_above_m + camera.jump_follow_share
+			* movement.jump_apex_m + camera.avoidance_radius_m)
+	var beams: int = 0
+	for index: int in boxes.size():
+		var box: AABB = boxes[index]
+		var shape: CollisionShape3D = body.get_child(index) as CollisionShape3D
+		var as_drawn: int = 0
+		for mesh_box: AABB in drawn:
+			if mesh_box.is_equal_approx(box):
+				as_drawn += 1
+		check_eq(as_drawn, 1, "collider %d is the box of one gate part that is drawn" % index)
+		if check(shape != null and shape.shape is BoxShape3D, "collider %d is a box" % index):
+			check((shape.global_transform * AABB(-0.5 * (shape.shape as BoxShape3D).size,
+					(shape.shape as BoxShape3D).size)).is_equal_approx(box),
+					"the shape of collider %d fills its box" % index)
+		if box.position.x < half_width and box.end.x > -half_width:
+			beams += 1
+			check(box.position.y > camera_top, ("the beam of collider %d starts %s m above the"
+					+ " surface, the camera reaches %s m") % [index, box.position.y, camera_top])
+		else:
+			check(absf(box.get_center().x) - 0.5 * box.size.x > half_width,
+					"the post of collider %d stands outside the track" % index)
+	check_eq(beams, gates, "beams across the track")
+	for proxy: CollisionProxy in _proxies:
+		var centre: Vector3 = _course.to_world(proxy.route_id, 0.5 * (proxy.s_min + proxy.s_max),
+				0.5 * (proxy.lateral_min + proxy.lateral_max),
+				0.5 * (proxy.height_min + proxy.height_max))
+		if _count_holding(boxes, centre) > 0:
+			fail("the hazard of proxy %d lies inside a collider of the camera" % proxy.id)
+	_visuals.build(_course, _config)
+	check_eq(_visuals.collider_boxes().size(), 3 * gates, "colliders after a second build")
+	check_eq(_visuals.collider_body().get_child_count(), 3 * gates, "shapes after it")
 
 
 func test_a_second_build_replaces_the_first() -> void:

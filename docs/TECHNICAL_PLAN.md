@@ -1583,6 +1583,67 @@ which measures the cost inside a rendered frame._
   `finish_runs_120.jsonl` in `development/autonomy/evidence/01-race-simulation/`; `COMMANDS.md` there,
   sections 4.5 and 4.7 (the pins), 5.2 and 5.3 (the ten finishes) and 5.5 (the cost).
 
+### TD-035 Input map: the ten actions of 01 with their defaults (addition to `project.godot`)
+
+_Appended by task `01-playable-race-loop` on 2026-12-24. It applies TD-024 and takes the input-map half of
+KI-017. It changes no earlier entry and no existing line of `project.godot`._
+
+- **Context.** 01 "Inputs" lists ten actions with a keyboard and a controller default each; MASTER 6 repeats
+  the keys. The project defined no input action (KI-017). TD-024: "An input map (Phase 01) names each of its
+  `input/<action>` keys in its entry." The review of task `00-executable-baseline` found that the settings
+  test accepted a key that an entry merely mentions (KI-038).
+- **Decision.**
+  1. Ten keys are **added** to `project.godot` by task `01-playable-race-loop`: `input/lane_left`,
+     `input/lane_right`, `input/jump`, `input/jump_context`, `input/slide`, `input/powerstep`, `input/boost`,
+     `input/active_card`, `input/standings` and `input/options`. In the file they are a new section `[input]`
+     of 366 lines (the section line, an empty line, 363 lines of values and an empty line), placed between
+     the sections `[gui]` and `[input_devices]`, where the engine's own save puts the section. No existing
+     line is changed: `git diff --numstat HEAD -- project.godot` prints `366 0`.
+  2. The defaults are those of 01 "Inputs":
+
+     | Action | Keyboard (physical key) | Controller (Xbox labels) | `InputFrame` bit |
+     |---|---|---|---|
+     | `lane_left` | A, left arrow | Left stick to the left (axis 0, value -1), D-pad left (button 13) | `LANE_LEFT` |
+     | `lane_right` | D, right arrow | Left stick to the right (axis 0, value 1), D-pad right (button 14) | `LANE_RIGHT` |
+     | `jump` | W, up arrow | none: 01 gives the controller one jump button | `JUMP` |
+     | `jump_context` | Space | A (button 0) | `JUMP_CONTEXT` |
+     | `slide` | S, down arrow | B (button 1) | `SLIDE` |
+     | `powerstep` | E | Left bumper (button 9) | `POWERSTEP` |
+     | `boost` | Shift | Right trigger (axis 5, value 1) | `BOOST` |
+     | `active_card` | Q | X (button 2) | `ACTIVE_CARD` |
+     | `standings` | Tab | Y (button 3) | none: an interface input |
+     | `options` | Esc | Menu (button 6, the start button of the engine) | none: an interface input |
+
+  3. Every event is stored for every device (`device` -1). A key is stored as a physical key code
+     (`physical_keycode`), so that A, D, W and S keep their places on a keyboard with another layout. The dead
+     zone of each action in the input map is 0.5, a **proposed** value: the engine uses it for its own action
+     state; the sampler reads the axis itself and applies the dead zone of its settings (TD-037), whose default
+     is the same 0.5.
+  4. **The value text is the engine's own.** The evidence tool `make_input_map.gd` gives the ten actions to
+     the engine as project settings and lets `ProjectSettings.save_custom` write them; the `[input]` section of
+     that file is `input_section.txt`. The tool `insert_input_map.gd` inserts those lines into `project.godot`
+     and adds nothing else. Engine 4.8 writes one property of an event per line, which is why ten actions are
+     363 lines. Both tools, their commands and their output are in
+     `development/autonomy/evidence/01-playable-race-loop/` (`COMMANDS.md` section 2).
+  5. The built-in `ui_*` actions are not changed. Space therefore stays bound to `ui_accept` and `ui_select`
+     as well; the input contexts keep race and menu input apart (TD-037; TR-15).
+  6. **The settings test is tightened (KI-038).** A key of `project.godot` beyond the ten original ones counts
+     as decided only if a `TD` entry adds it: the entry names the key in backticks, as `section/key` or as
+     `section/key=value`, inside the sentence that holds the words "**added** to" followed by the name of
+     the project file in backticks, as item 1 does and as TD-010, TD-012 and TD-021 do. A key that an entry
+     names anywhere else is not counted: the suite shows it on `physics/common/physics_ticks_per_second`
+     (TD-002) and on `debug/gdscript/warnings/unused_parameter` (TD-012). The suite also asserts the ten
+     actions with their events and dead zone.
+- **Alternatives.** Value text written by hand: rejected, its form belongs to the engine version. Logical key
+  codes: rejected, the lane keys would move on another layout. A stick or D-pad default for jump and slide:
+  not in 01. A list of allowed keys inside the suite: rejected by TD-024.
+- **Consequences.** A later task that adds a setting writes the same sentence in its entry. Rebinding (Phase
+  10) changes the input map at run time and saves it with the user settings, never in this file. **Unverified:**
+  a physical controller (KI-007); the events of a controller are tested as injected events only.
+- **Status.** Decided; applied by task `01-playable-race-loop`. The dead zone is proposed.
+- **Links.** 01 "Inputs"; MASTER 6; TD-024, TD-037; KI-017, KI-038; TR-15;
+  `tests/project/test_project_settings.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

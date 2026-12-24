@@ -15,7 +15,7 @@ extends SceneTree
 ## evidence for what docs/TECHNICAL_PLAN.md TD-033 says about the hard limit.
 
 const Kit := preload("res://tests/race/race_kit.gd")
-const UserArgsScript := preload("res://scripts/boot/user_args.gd")
+const UserArgsScript := preload("res://scripts/app/user_args.gd")
 
 const ARG_OUT: String = "out"
 const ARG_RUNS: String = "runs"

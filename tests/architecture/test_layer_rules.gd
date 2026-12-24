@@ -105,7 +105,7 @@ func test_the_classes_of_the_tools_folders_are_known_to_the_scan() -> void:
 	# R1 can only find a class of another layer if the scan has read its declaration.
 	var classes: Dictionary[String, String] = Scan.declared_classes(ROOT, LAYERS,
 			[Scan.NETWORK, Scan.PRESENTATION, Scan.TOOLS])
-	check_eq(classes.get("UserArgs", ""), "scripts/boot/user_args.gd", "class UserArgs")
+	check_eq(classes.get("UserArgs", ""), "scripts/app/user_args.gd", "class UserArgs (KI-040)")
 	check_eq(classes.get("BenchStats", ""), "scripts/benchmark/bench_stats.gd",
 			"class BenchStats")
 	for global_class: String in ["SimHash", "MotionState", "InputFrame"]:

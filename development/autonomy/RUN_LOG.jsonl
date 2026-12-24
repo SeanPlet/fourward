@@ -714,3 +714,8 @@
 {"at": "2026-12-24T02:08:08Z", "event": "wip_commit", "sha": "83cb2f1b09e1c16fe711067b4ad8a5b547596e38", "reason": "before waiting", "files": 3}
 {"at": "2026-12-24T02:08:11Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "83cb2f1b09e1c16fe711067b4ad8a5b547596e38"}
 {"at": "2026-12-24T02:08:11Z", "event": "wait", "until": "2026-12-24T04:45:00Z", "reason": "usage reset"}
+{"at": "2026-12-24T02:27:12Z", "event": "wip_commit", "sha": "d0bd47c80770c8d71321d9112f774d1a6dcdaccc", "reason": "periodic recovery checkpoint", "files": 3}
+{"at": "2026-12-24T02:27:15Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "d0bd47c80770c8d71321d9112f774d1a6dcdaccc"}
+{"at": "2026-12-24T04:45:00Z", "event": "launch", "task": "01-playable-race-loop", "run": "20261224T044500Z-01-playable-race-loop-s2", "model": "claude-fable-5-2", "effort": "max", "session_id": "078cf9ba-fa91-49b7-9550-3b71df8384bd", "kind": "build", "cls": "F0", "claude_version": "2.1.357"}
+{"at": "2026-12-24T04:53:43Z", "event": "context_signal", "task": "01-playable-race-loop", "level": "handover", "pct": 66.0}
+{"at": "2026-12-24T04:58:47Z", "event": "context_signal", "task": "01-playable-race-loop", "level": "rotate", "pct": 75.1}

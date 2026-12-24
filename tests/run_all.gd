@@ -12,7 +12,7 @@ extends SceneTree
 
 const Runner := preload("res://tests/harness/runner.gd")
 const Report := preload("res://tests/harness/report.gd")
-const UserArgsScript := preload("res://scripts/boot/user_args.gd")
+const UserArgsScript := preload("res://scripts/app/user_args.gd")
 
 const ARG_FILTER: String = "filter"
 const ARG_SELF_TEST_FAIL: String = "self-test-fail"

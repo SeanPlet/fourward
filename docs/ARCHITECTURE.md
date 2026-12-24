@@ -330,9 +330,10 @@ implemented the classes of section 4.4 (`RacerState`, `RaceState`), of section 4
 `RaceSimulation`), `RaceEventBus` of section 4.7 and the six classes of section 4.16 (`RaceEvents`,
 `RaceCourse`, `RaceProgressTracker`, `RaceInputScript`, `InputScriptPlayer`, `CleanFinishChecker`). Their
 blocks begin with "Implemented by task ..." and show every public declaration of the
-script. The blocks of `SimulationDriver` and `NetTransport` are still **proposed**: neither class exists. A
-later task of Phase 01 implements the driver (05: "Define tick-based interfaces"; MASTER 16);
-`NetTransport` (section 4.9) is implemented in Phase 05 (TD-006). A task may refine names and fields; a change
+script. Task `01-playable-race-loop` implemented `SimulationDriver` of section 4.7 (05: "Define tick-based
+interfaces"; MASTER 16); that task is still running, and its other modules are not described here yet. The
+block of `NetTransport` is still **proposed**: the class does not exist and is implemented in Phase 05
+(section 4.9; TD-006). A task may refine names and fields; a change
 that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
 it. The refinements of task `01-sim-core-movement` are listed in section 4.13, those of task
 `01-collision-recovery` in section 4.15, those of task `01-race-simulation` in section 4.17.
@@ -752,10 +753,35 @@ simulation layer (`scripts/race`) to which the presentation subscribes (sections
 ```gdscript
 class_name SimulationDriver
 extends Node
-## Proposed, implemented from Phase 01. Owns the tick accumulator (TD-002). The frame time enters the game here
-## and nowhere else.
+## Implemented by task `01-playable-race-loop`. Owns the tick accumulator (TD-002). The frame time enters the
+## game here and nowhere else.
 
 signal tick_completed(tick: int)
+
+## What the division of the accumulator by the tick length may miss, in ticks: a frame time that is a whole
+## number of ticks stays one after it was added up in binary fractions.
+const TICK_EPSILON: float = 0.000000001
+
+## True: `_process` advances the driver with the frame time of the engine. False: the owner calls `advance`
+## itself (tests and capture fixtures, with frame times of their own).
+var auto_advance: bool = true
+
+## Takes a race that is set up and starts with it: both kept states are its present state and every counter is
+## zero. `input_provider` is called before each step as `provider(tick: int, inputs: Array[InputFrame])` and
+## puts the frame of each racer at the place of its slot. The events of each tick are published on `event_bus`
+## if one is given.
+func start(simulation: RaceSimulation, config: SimulationConfig, input_provider: Callable,
+		event_bus: RaceEventBus = null) -> void
+
+## Lets go of the race. The two kept states stay readable.
+func stop() -> void
+
+## True while the driver has a race that has not ended.
+func is_running() -> bool
+
+## One rendered frame of `delta_seconds`. Returns the number of ticks that it stepped: every whole tick that is
+## due, at most `SimulationConfig.max_ticks_per_frame`; the rest is dropped.
+func advance(delta_seconds: float) -> int
 
 ## State of the tick before the last one, and of the last one. Racers and camera are drawn between the two.
 func get_previous_state() -> RaceState
@@ -764,6 +790,25 @@ func get_current_state() -> RaceState
 
 ## 0.0 to 1.0: position of the frame being drawn between the two states.
 func get_interpolation_fraction() -> float
+
+## The race that the driver steps, or null.
+func get_simulation() -> RaceSimulation
+
+## The events of the tick that was stepped last.
+func get_tick_events() -> Array[RaceEvent]
+
+## Frames advanced and ticks stepped since `start`.
+func get_frame_count() -> int
+
+func get_tick_count() -> int
+
+## Ticks stepped by the last frame, and the most that one frame stepped since `start`.
+func get_last_frame_ticks() -> int
+
+func get_max_frame_ticks() -> int
+
+## Whole ticks that were due and not stepped because a frame was longer than the cap allows.
+func get_dropped_ticks() -> int
 ```
 
 ```gdscript

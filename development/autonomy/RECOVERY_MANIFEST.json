@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-24T02:07:02Z",
+  "written_at": "2026-12-24T10:25:22Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -101,11 +101,6 @@
       "wait_until": null
     },
     {
-      "id": "01-playable-race-loop",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "01-follow-camera",
       "status": "PENDING",
       "wait_until": null
@@ -147,13 +142,15 @@
     }
   ],
   "next_eligible": [
-    "01-playable-race-loop"
+    "01-follow-camera",
+    "01-placeholder-racer-rig",
+    "01-input-latency-tick-rate"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "d44dec722a959c79ef6aa4cbd10467c97d38fc8d",
+  "previous_green_commit": "87a509fa8c405dea8e0ab46f7c4d5ac033a3bc3a",
   "remote_verified": {
-    "green": "d44dec722a959c79ef6aa4cbd10467c97d38fc8d",
-    "wip": "5d808e12186986a2b29b09ebc30adf1cfeb1a678"
+    "green": "87a509fa8c405dea8e0ab46f7c4d5ac033a3bc3a",
+    "wip": "3ea9bde359a00783a2c2ec472ab8f0a5568caec7"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

@@ -6040,7 +6040,7 @@
       "review_of": null,
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {},
@@ -6048,7 +6048,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "a162213bef5e0c951395069f363c854052320ea5",
       "snapshot": "608f2e04dd5d3138acfbd8463b5d59812e96063e",
       "verdicts": [],
       "history": [
@@ -6147,6 +6147,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T10:25:22Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6512,8 +6518,8 @@
       "review_of": null,
       "root": "01-follow-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6523,7 +6529,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T10:25:28Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -6531,7 +6544,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-follow-camera",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T10:25:28Z"
     },
     {
       "kind": "build",
@@ -7515,8 +7529,8 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 3,
+      "status": "PASSED",
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T09:45:00Z",
@@ -7525,7 +7539,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T10:25:22Z",
+          "sha": "3ea9bde359a00783a2c2ec472ab8f0a5568caec7",
+          "record": "development/autonomy/reviews/REV-01-playable-race-loop-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-24T07:03:20Z",
@@ -7562,6 +7585,18 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh session, about ten minutes, following development/autonomy/handovers/REV-01-playable-race-loop.md: (1) git status --short and one find -newer against the builder's handover to confirm nothing ch"
+        },
+        {
+          "at": "2026-12-24T10:15:26Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T10:25:22Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:01-playable-race-loop",
@@ -7571,27 +7606,32 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/REV-01-playable-race-loop/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-01-playable-race-loop/REVIEW_NOTES_S4.md",
         "development/autonomy/evidence/REV-01-playable-race-loop/probe_headless_one_race.jsonl",
         "development/autonomy/evidence/REV-01-playable-race-loop/probe_playable.gd",
+        "development/autonomy/evidence/REV-01-playable-race-loop/probe_playable_rendered.gd",
+        "development/autonomy/evidence/REV-01-playable-race-loop/probe_unscripted_countdown_1920x1080.png",
+        "development/autonomy/evidence/REV-01-playable-race-loop/probe_unscripted_jump_1920x1080.png",
+        "development/autonomy/evidence/REV-01-playable-race-loop/probe_unscripted_slide_1920x1080.png",
         "development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl",
         "development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review_s3.jsonl",
         "development/autonomy/handovers/REV-01-playable-race-loop.md"
       ],
       "id": "REV-01-playable-race-loop",
       "phase": "01",
-      "under_review_sha": "a6a7bea6cf0effa36cf0bdb0135729f0419d5028",
+      "under_review_sha": "3ea9bde359a00783a2c2ec472ab8f0a5568caec7",
       "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh session, about ten minutes, following development/autonomy/handovers/REV-01-playable-race-loop.md: (1) git status --short and one find -newer against the builder's handover to confirm nothing changed; (2) run, each alone, tools/dev/godot --headless -- --smoke-frames=120 (BOOT_OK, exit 0), -- --run=bogus (BOOT_FAILED, exit 1), -- --run=benchmark --warmup=0 --duration=1 (one BENCH_RESULT line, exit 0); (3) optionally run tools/dev/godot --headless -s res://development/autonomy/evidence/REV-01-playable-race-loop/probe_playable.gd (expected REV_PROBE_RESULT problems=0, exit 0; an error of the probe script itself is a probe defect, not a task defect); (4) do not repeat import, tests, the 24 captures, the ten-race run or the code reading; return the final structured verdict without a status field: PASS unless step 2 or 3 shows a real defect of the task.",
+        "next_action": "Accept task 01-playable-race-loop and commit the reviewed snapshot. Carry the non-blocking notes forward: the quiet form of the EngineErrorLog test, the test-time headroom (TD-022), and the exported-build check of `--run=benchmark` in task 01-input-latency-tick-rate (KI-026). Reviewer notes of this session are in development/autonomy/evidence/REV-01-playable-race-loop/REVIEW_NOTES_S4.md.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "PARTIAL RETURN on the supervisor's wrap-up message at 75 % context (status partial; the verdict field is the reviewer's present assessment, not yet the final verdict). No defect was found. All twelve criteria AC1 to AC12 pass on evidence that the reviewer read, opened or reproduced in sessions 2 and 3: import and the whole test run pass on the current tree (66 suites, 584 tests, 0 failed, 51.3 s); the project.godot diff adds only the ten input actions with the defaults of 01; all 24 captures were opened and match their record with the complete temporary-greybox label; the builder's rendered ten-race log equals the headless log of 01-race-simulation line by line, and the reviewer's own ten-race rendered repeat finished in session 3 with exit 0, 10 of 10 clean, equal hashes and 111 nodes throughout. Not done before the wrap-up: repeating the three headless boot commands in session 3 (session 2 ran them on the same unchanged tree) and one optional reviewer probe of the playable race that was written and never run. No issue is open."
+        "reason": "All twelve acceptance criteria pass on current evidence, and no defect was found. The tree under review is unchanged since the builder's handover (no project file is newer), so the session-3 ten-race repeat still applies; everything else was reproduced or re-read in this session.\n\nReproduced in session 4: import exit 0; the whole test run exit 0 (66 suites, 584 tests, 0 failed, 51.1 s, no `SCRIPT ERROR:` or `Parse Error:`); `BOOT_OK` exit 0; `BOOT_FAILED` exit 1 for an unknown target; one `BENCH_RESULT` line for `--run=benchmark`; `project.godot` diff 366 added, 0 removed, with all ten actions matching 01 \"Inputs\" key by key; the builder's rendered ten-race log equal to the headless log on all 22 keys in 10 of 10 lines, nodes 111/111 in every race.\n\nThe tests behind AC2, AC3, AC4, AC5, AC7, AC9 and AC11 were read and are substantive: events are injected through the engine, the driver gets synthetic frame times, and the checks run on the real shell and race screen. All 24 captures were opened; each shows its named state and the complete temporary-greybox label, and `CAPTURES.md` has every field of VISUAL_REFERENCE_MAP 4.6.\n\nOne gap the builder declared is now closed by the reviewer: the unscripted playable race was started in a rendered 1920x1080 window through the boot scene without arguments, and injected A, W and S presses changed lane, jumped and slid (three images saved and opened).\n\nNon-blocking notes:\n- The default run prints two deliberate `ERROR: probe error` blocks; this is declared and documented in TESTING_GUIDE section 2, with a quiet form proposed as a follow-up.\n- The default run uses about 51 s of its 60 s, leaving little room for the suites of the next tasks.\n- A long first frame can step the cap of 4 ticks and drop some (seen in the reviewer's probe, recorded as KI-043); it falls in the countdown and changes no state.\n- Still unverified and owned by later tasks: an exported build (KI-026), a physical controller (KI-007, KI-044), and a person playing."
       }
     }
   ],

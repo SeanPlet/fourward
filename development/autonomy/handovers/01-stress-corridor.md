@@ -8,76 +8,135 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
 `--simulation`/`--hud` switches, tier test (R11 + negative fixture), KI-027 memory experiment, smoke runs
 (editor + exported release), budget compare, captures 1920x1080 + 1280x720, docs. Acceptance: task prompt.
 
-## State after session 1 (2026-12-25) — design only
-- **No source file changed.** Files written: this handover and
-  `development/autonomy/evidence/01-stress-corridor/COMMANDS.md` (godot_docs + baseline import, both exit 0).
-- `tools/dev/run_tests` not run yet. Engine API dump exists in `.godot/engine_docs/doc/classes/`.
-- Reading done (do not re-read in full): PHASE_01 3/4.4, 09, BENCHMARKING (all), ART_ASSET_PLAN 1.3/1.5/4-7/13,
-  PERFORMANCE_BUDGETS 4-7, ARCHITECTURE 1-3 and 5, TD-011/014/019/020/025/041/042, KI-022/027/029, all of
-  scripts/benchmark/bench_*.gd and benchmark.gd, race_screen.gd, simulation_driver.gd, race_course.gd,
-  greybox_course.tres, proxy/schedule, recording pilot + record_scripts + race_kit (tests/race).
+## State after session 2 (2026-12-25) — first unit done (course, scripts, race bundle)
+- Written and verified in session 2 (COMMANDS.md sections 2.1 to 2.3):
+  - `resources/maps/stress_corridor_course.tres` (course_id `stress_corridor_01`; train car embedded as
+    sub_resource, proxy ids of the train rows: rows 2, 3, 4 -> ids 34, 44, 54; gap row 21 lane 2 -> id 222;
+    anchor 840 lane 2; 26 rows).
+  - `resources/benchmark/stress_movement_config.tres` (pack values, base 18 = cap).
+  - `scripts/benchmark/bench_stress_race.gd` (`BenchStressRace`: course, movement, simulation, scripts,
+    match_id, race_id, race_seed 20261225; `load_default()`, `slots()`, `make_setup(first_event_id)`,
+    `problems()`), data `resources/benchmark/stress_race.tres` (sim config = resources/movement/simulation_config.tres).
+  - `tests/benchmark/record_stress_scripts.gd` (tool) -> `resources/maps/stress_scripts/stress_0..3.tres`:
+    all clean alone and together at 60 and 120; race of four ends at tick 3794 (60/s) / 7589 (120/s);
+    end hash 436114d41e67e9a7 (60/s), 0c73804cfec100c1 (120/s) for the together run (race seed 20261225,
+    match 1, race 1 — the tool's own setup; the benchmark must use the same setup to reproduce it).
+  - Import + run_tests after it: exit 0, 82 suites / 679 tests / 0 failed, run_msec=55157.
+- No benchmark code, environment code, test suite or document changed yet.
+- Baseline `tools/dev/run_tests` (session 2): exit 0, `TESTS_SUMMARY suites=82 tests=679 failed=0`,
+  `TESTS_DURATION run_msec=55314`. **Only ~4.5 s headroom to the 60 s limit**: new default tests must be tiny
+  (build each corridor once per suite and reuse it; no long sim runs; long checks go into a tool script or
+  behind an argument, output stored as evidence).
+- Do NOT re-read: benchmark.gd, bench_corridor/actors/kit/preset/args/census/recorder/result.gd,
+  test_bench_corridor.gd, bench_fixture.gd, course_visuals.gd, race_course.gd, race_simulation.gd,
+  simulation_driver.gd, race_screen.gd, racer_visual.gd, follow_camera.gd, proxy_schedule.gd, hazard_field.gd,
+  clean_finish_checker.gd, race_events.gd, race_kit.gd, record_scripts.gd, recording_pilot.gd, 09, ART plan
+  1.3/1.5/4-7/13, BENCHMARKING 1-4/7/11/12/14, ARCH 1-3/5, PHASE_01 3/4. Facts needed are below.
 
-## Design decisions (follow these)
-1. **Selection by presets**: new `resources/benchmark/preset_stress_representative.tres` and
-   `preset_stress_heavy.tres`; new `BenchPreset` export `corridor: String = "greybox"` ("stress" for the new
-   ones) and `fx_token_glow_particles: int = 0` (stress: 16); both added to `describe()` (additive). Greybox
-   preset files are not edited -> default hash stays `d95c160cd165`. `run.scenario` = `stress_corridor`.
-2. **New args** in `BenchArgs.KNOWN`: `--simulation=<on|off>`, `--hud=<on|off>` (default on; BENCH_ERROR when
-   given with a greybox preset; checked in benchmark.gd after the preset loads). Seven layer names unchanged.
-   With simulation off the racers/camera/HUD get a kinematic stand-in state (copies of the initial RaceState,
-   s = 18 m/s * race time, start lanes), a pure function of scenario time.
-3. **Class layout**: `scripts/benchmark/bench_stress_corridor.gd` = `BenchStressCorridor extends BenchCorridor`,
-   overriding `build/advance_to/composition_record` (benchmark.gd keeps `_corridor: BenchCorridor`; picks the
-   class by `preset.corridor`). Must expose `environment`, `sun`. `composition.corridor.loop_length_m` is
-   REQUIRED -> set to the course route length (restart in place).
-   Environment code (layer P, `scripts/environment`) must not name any T class (R9): it gets plain values and
-   keeps its own manifest class (`SceneryManifest`: note/count/layer_hash) for the composition hash.
-4. **Tier A**: reuse `CourseVisuals` (surface with holes, lane lines, edges, gates with camera colliders on
-   layer 2, per-kind hazard visuals, moving proxies by `set_race_tick`). Add two vars to it (default true, so its
-   tests keep their meaning): `build_static` (layer `track`) and `build_moving` (layer `train`). New
-   `CorridorTrack` adds tier A dressing without colliders: railings per segment, gantry banners, hazard
-   silhouette details (barrier stripes, sign panels, train windows/front). Kit scenes in
-   `scenes/track_segments/` (+ `scenes/obstacles/` for the train car).
-5. **Course** `resources/maps/stress_corridor_course.tres`: 5 lanes; slots 0..3 start in lanes 2, 0, 3, 1
-   (local racer slot 0, lane 2); lane 4 = train lane only. finish ~1080 m, route ~1120 m, checkpoints ~360/720,
-   countdown 3 s, time limit 110 s. Rows every ~40 m in lanes 0-3 with L/O/B (resources/obstacles) and one gap
-   after the train reach (gap anchor rule in `RaceCourse._anchor_problems` is NOT lane-limited: no proxy reach
-   may lie between a gap and its anchor). Anchors clear of proxies by 1 m in their lane.
-   **Train**: new `resources/obstacles/train_car.tres` (blocks+major, 18 m x 2.0 m x 3.2 m, schedule start 0 s,
-   travel 60 s, delta_s +600, returns false); 3 rows in lane 4 (cars [100,118], [119,137], [138,156] at t=0) ->
-   same-direction train at 10 m/s; racers overtake it at t ~ 19.8..26.8 s; in view from 0 to ~27 s
-   (standard 5+20 s window) and ~115 m ahead at the capture time 6.0 s. One train of 3 cars per course.
-6. **Speed**: `resources/benchmark/stress_movement_config.tres` = pack MovementConfig with base_speed_mps 18
-   (= cap), like script clean_18. Bundle in a Resource `BenchStressRace` (scripts/benchmark; data
-   `resources/benchmark/stress_race.tres`): course, movement, simulation config, 4 scripts, race seed.
-7. **Scripts**: `resources/maps/stress_scripts/stress_0..3.tres`, recorded by new SceneTree tool
-   `tests/benchmark/record_stress_scripts.gd` (not named test_*), which preloads
-   `res://tests/race/recording_pilot.gd` (`Pilot.new(course, params, seed)`, `decide(motion)`, shares) and
-   follows `tests/race/record_scripts.gd` (record at 120 tps; verify clean at 60 and 120 with
-   `CleanFinishChecker.new(setup, slot)`, `.observe(sim, events)`, `.verdict(second, 0)`, `.summary()`).
-8. **Simulation in the run**: driver `auto_advance=false`, `advance(delta)` with scenario deltas; hits counted
-   from events `RaceEvents.HIT`/`FELL`; restart in place when phase ENDED (count + times in result). Hash
-   record: state hash at fixed sim tick `T_end = round((warmup+duration)*tps)`; if the live sim is behind (cap
-   drops), step on after the interval (record how many). Capture at 6.0 s: re-simulate a fresh race to the tick
-   of 6.0 s, camera `reset()` then `follow_states`, HUD `show_state`.
-9. **Result additions** (additive, document in BENCHMARKING): `simulation` {enabled, tick_rate, ticks_stepped,
-   dropped_ticks, hits, falls, restarts, end_tick, end_hash}, `effects` {emitters, configured_total, cap,
-   total_min, total_max over snapshots}, `growth` (first vs last 10 s means of node count, object count, static
-   memory; tolerance: nodes +0, static memory +2 MiB), `memory.process_probe` (KI-027 candidates: OS static
-   usage/peak, Performance MEMORY_STATIC/_MAX/MESSAGE_BUFFER_MAX, OS.get_memory_info keys (system-wide),
-   RenderingDevice.get_memory_usage(MEMORY_TOTAL), RENDER_STREAMING_TEXTURE_MEM_USED), `composition.per_view`.
-10. **Budget awareness** (scenery-only run vs `budget_phase00_greybox_scene.json`): materials <= 38, surfaces
-    <= 3020, nodes <= 3241, draw calls mean <= 397 / max <= 414, primitives mean <= 209811, objects mean <= 1887,
-    lights 1, colliders <= 159 shapes / 13 bodies, texture <= 330371072 B, p99 <= 4.165 ms. Forward+ merges
-    MeshInstance3D nodes sharing mesh+material into one draw; each MultiMesh chunk is its own draw: use
-    MultiMesh for crowd (required per segment), shared meshes/materials elsewhere; few small generated textures.
+## Facts gathered (exact APIs and constraints)
+- **Hash guard**: greybox default hash `d95c160cd165` = BenchKit manifest over BenchArgs.LAYERS incl.
+  train/racers/fx of BenchActors. Never touch bench_corridor/actors/kit or preset_representative/heavy.tres.
+- **tests/data/test_obstacle_data.gd pins the file list of resources/obstacles/** -> NO new file there. Embed
+  the train car CollisionProxy (+ProxySchedule) as `sub_resource` in `resources/maps/stress_corridor_course.tres`
+  (static shapes reuse `resources/obstacles/{low_barricade,overhead_sign,full_blocker,gap}.tres` via ext_resource).
+  Proxy boxes: low s±0.2 lat±1.0 h0-0.6 [low]; overhead s±0.2 lat±1.0 h1.0-3.0 [overhead]; blocker s±0.5
+  lat±1.0 h0-3.0 [blocks]; gap s±2.5 lat±1.1 h0 [gap]; greybox scheduled_blocker [blocks, major] with schedule.
+  CollisionProxy fields: id, route_id, s_min,s_max, lateral_min,max, height_min,max, tags (Array[StringName]),
+  schedule (ProxySchedule: start_seconds, travel_seconds, delta_s, delta_lateral, delta_height, returns).
+- RaceCourse (scripts/race/race_course.gd) exports: course_id, lane_count, lane_width_m, route_length_m,
+  finish_s, checkpoints (PackedFloat64Array), start_lanes (per slot), countdown_seconds, time_limit_seconds,
+  shape_keys, shapes, row_s (rising), row_cells (one char per lane, '.' free), anchors (RecoveryAnchor: route_id,
+  s, lane). proxy id = (row+1)*10+lane. problems(): proxies' reach must be in (0, finish_s); anchor clear of
+  proxies in its lane by 1 m; **gap rule not lane-limited**: no proxy reach in [anchor.s-1, gap reach_end).
+  centerline: straight along -Z, `to_world(route, s, lateral, height)` = (lateral, height, -s).
+- Racers do not interact (no racer-racer collision) -> record each script alone (one slot), as
+  tests/race/record_scripts.gd does: `Kit.make_setup(rate, slots, speed)`, `Pilot.new(course, params, seed)`
+  with dodge_share/wander_share/hop_share/home_lane/ignored, `pilot.decide(motion)`, step loop with
+  `InputFrame.create(tick, bits, 0)`, store `times_seconds` (race time) + `pressed`; verify with
+  `CleanFinishChecker.new(setup, slot)`, `.observe(sim, events)` per step, `.verdict(second, 0)`, `.summary()`.
+  Pilot avoids a moving proxy over its WHOLE reach -> train lane 4 is never entered within [100, 756].
+- RaceSimulation: setup(RaceSetup)->Error, step(inputs: Array[InputFrame]) -> events, copy_state_to(RaceState),
+  get_tick(), get_start_tick(), get_limit_ticks(), get_params(), state_hash() (int; SimHash.to_hex()).
+  RaceSetup: match_id, race_id, race_seed, first_event_id, config (SimulationConfig), movement, course,
+  racer_slots (PackedInt32Array rising). RaceState.Phase COUNTDOWN/RACING/ENDED; racer_of_slot(slot).
+  RaceEvents.HIT/FELL/RACE_ENDED. InputScriptPlayer.new(script, config, sim.get_start_tick()).write_frame(tick,
+  inputs). SimulationConfig.tick_seconds(), ticks_per_second, max_ticks_per_frame.
+- SimulationDriver: auto_advance=false; start(sim, config, provider(tick, inputs), bus); advance(delta)->ticks;
+  get_previous_state/get_current_state/get_interpolation_fraction/get_tick_count/get_dropped_ticks;
+  signal tick_completed(tick); is_running() false once ENDED.
+- RacerVisual (extends RacerStandIn): configure(params), set_variant(slot), show_racer(course, prev_racer,
+  cur_racer, current.tick, fraction). Model `scenes/characters/placeholder_racer.tscn`.
+- FollowCamera: configure(load(FollowCamera.CONFIG_PATH), course); reset(); follow_states(prev.motion,
+  cur.motion, fraction, tick_seconds, frame_seconds); avoidance on physics layer 2; FAR_M 1200 (benchmark may set
+  camera.far for the bounded far plane, record it).
+- RaceHud: `(load(RaceHud.SCENE_PATH) as PackedScene).instantiate()`, under a CanvasLayer;
+  configure(course, sim_config, HudConfig.load_default(), load(HudRoster.PLACEHOLDER_PATH)); begin_race(bus,
+  slot, race_id); show_state(state); advance(frame_seconds). Bus: RaceEventBus.new().
+- CourseVisuals.build(course, sim_config): surface/lanes/edges/gates MultiMesh batches, TierAColliders (layer 2,
+  boxes per gate post/beam), one MeshInstance3D per proxy (moving = box + gable `roof`), set_race_tick(prev_rt,
+  cur_rt, fraction) with race tick = tick - start_tick. proxy_node(id), batch_size(), collider_boxes().
+- Rules: R9 — scripts/environment, racers, app (P) must not name T classes (BenchKit, BenchPreset...) nor
+  res://scripts/benchmark|scenes/benchmark|tests paths. R11 tier B/C: no collider, script, AI, replication.
+  New scripts/ subfolders need a row in tests/architecture layer table -> do not add folders.
+- **Budget file** budget_phase00_greybox_scene.json (scenery-only run is compared, never edited): p99 <= 4.165;
+  draw_calls mean <= 397, max <= 414; primitives mean <= 209811, max <= 236420; objects mean <= 1887;
+  distinct_materials <= 38; mesh_surfaces <= 3020; texture_bytes.max <= 330371072; video_bytes.max <=
+  377622528; lights <= 1; shadow lights <= 1; particle_emitters <= 9; particle_count <= 352; nodes.count.max <=
+  3241; collision_shapes <= 159; physics_bodies <= 13.
+- 09: "bounded camera far ranges with intentional atmospheric haze"; crowd "simple instanced low-poly figures
+  with shader-driven variation"; MultiMesh spatially chunked (per segment); visibility ranges for clusters.
+- KNOWN_ISSUES: last id KI-056 -> new entries start at KI-057. KI-027 row text: "No RAM figure on an exported
+  release build ... read 0 in the exported release build, in all 35 result files; the editor binary reports them".
+- BENCHMARKING sections: 2 args (table lines 43-57), 3 formulas, 4 result file (table line 246+), 7 greybox
+  corridor (435), 8 tests (499), 9 tools (517), 11 limits (635), 12 exported builds (700; run_build command:
+  `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark <args>
+  --out=results/<file>.json`, relative out resolves against the exe folder), 14 files (837). ARCH section 5
+  Environment row is line ~2381.
+
+## Design decisions (unchanged from session 1, with corrections)
+1. Presets `preset_stress_representative.tres`, `preset_stress_heavy.tres`; BenchPreset gains
+   `corridor: String = "greybox"` and `fx_token_glow_particles: int = 0` (both in describe(), additive).
+2. New args `--simulation=<on|off>`, `--hud=<on|off>` (BENCH_ERROR with a greybox preset). With simulation off
+   racers/camera/HUD get a kinematic stand-in state (s = 18 m/s * race time).
+3. `BenchStressCorridor extends BenchCorridor` (scripts/benchmark/bench_stress_corridor.gd) overriding build /
+   advance_to / composition_record; benchmark.gd picks the class by preset.corridor; `run.scenario` =
+   `stress_corridor`; composition.corridor.loop_length_m = route length.
+4. Environment code in scripts/environment (P, no T names): CourseVisuals gets `build_static`/`build_moving`
+   (default true); new CorridorTrack (railings, gantry banners, hazard details, no colliders), CorridorScenery
+   (facades, trees, banners, stands + MultiMesh crowd per segment with shader variation, visibility ranges),
+   CorridorSkyline (2 layers, far crowd cards, sky, haze), own manifest class for hashes; SceneryTiers checker
+   (R11) + negative fixture under tests/environment/fixtures.
+5. Course `resources/maps/stress_corridor_course.tres` (course_id stress_corridor_01): 5 lanes, start lanes
+   per slot [2, 0, 3, 1], lane 4 = train lane; finish 1080, route 1120, checkpoints 360/720, countdown 3,
+   limit 110; train = 3 rows "....T" at s 109/128/147 (car 18 m x 2.0 m x 3.2 m, [blocks, major], schedule
+   start 0, travel 60, delta_s +600, returns false => 10 m/s same direction, reach [100, 756]); hazard rows in
+   lanes 0-3 every ~40 m; gap at ~880 in lane 2 with anchor 840 lane 2 and NO proxy in [839, 882.5]; one more
+   anchor (e.g. 380 lane 2) optional.
+6. Speed: `resources/benchmark/stress_movement_config.tres` (pack values, base_speed_mps 18 = cap); bundle
+   Resource class `BenchStressRace` (scripts/benchmark) + `resources/benchmark/stress_race.tres`.
+7. Scripts `resources/maps/stress_scripts/stress_0..3.tres`, recorded by `tests/benchmark/record_stress_scripts.gd`
+   (SceneTree tool, not test_*; preload tests/race/recording_pilot.gd and race_kit.gd patterns), record at 120,
+   verify clean at 60 and 120.
+8. Run: driver advanced with scenario deltas; hits from HIT/FELL; restart in place at ENDED (count recorded);
+   hash at global tick T_end = round((warmup+duration)*tps) taken in tick_completed; step on after the interval
+   if behind (record count). Capture at 6.0 s: re-simulate fresh race to tick round(6.0*tps).
+9. Result additions: `simulation`, `effects`, `growth`, `memory.process_probe`, `composition.per_view`.
+10. Keep scenery-only inside the budget numbers above: few materials (<= 38 incl. CourseVisuals' ~12),
+    MultiMesh/shared meshes, visibility ranges, small generated textures.
 
 ## Next action (exact)
-1. `tools/dev/run_tests` baseline -> COMMANDS.md.
-2. Write: obstacles/train_car.tres, stress course, stress movement config, BenchStressRace + data; recording
-   tool; run `tools/dev/godot --headless -s res://tests/benchmark/record_stress_scripts.gd`; log output.
-3. Then environment kit (CourseVisuals flags, CorridorTrack, CorridorScenery, SceneryManifest, SceneryTiers
-   checker), BenchStressCorridor, args/presets/result additions, tests, runs, captures, docs.
+1. Environment kit in scripts/environment (P; no T names): add `build_static`/`build_moving` vars to
+   CourseVisuals (default true, used in build()); `corridor_track.gd` (railings per segment, gantry banners,
+   hazard silhouette details, train windows/front; no colliders), `corridor_scenery.gd` (tier B per 160 m
+   segment: 8 facade fronts/side, 2 overhead structures, 6 banners, 10 tree crowns, stands + 25 spectators in 2
+   groups as MultiMesh chunks inside one segment, crowd ShaderMaterial with per-instance colour/phase; visibility
+   ranges), `corridor_skyline.gd` (tier C: 12 towers in 2 depth layers, far crowd cards, sky, fog haze),
+   `scenery_manifest.gd` (note/count/layer_hash), `scenery_tiers.gd` (R11 checker) + negative fixture
+   `tests/environment/fixtures/`.
+2. `scripts/benchmark/bench_stress_corridor.gd` (`BenchStressCorridor extends BenchCorridor`), BenchPreset
+   `corridor`/`fx_token_glow_particles`, two presets, BenchArgs `simulation`/`hud`, benchmark.gd class choice +
+   result additions; fast suites `tests/benchmark/test_bench_stress_corridor.gd`, `tests/environment/test_corridor_tiers.gd`.
+3. Then smoke runs (editor + export), budget compare, KI-027 experiment, captures, docs.
 
 ## Open problems
-- None beyond scope size; expect several more sessions.
+- Test time headroom (~4.5 s) is the main constraint for new default tests.

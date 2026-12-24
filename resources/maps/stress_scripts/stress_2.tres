@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_ugu5i"]
+
+[resource]
+script = ExtResource("1_ugu5i")
+script_id = &"stress_2"
+description = "Slot 2, start in lane 3. Wanders on free stretches."
+course_id = &"stress_corridor_01"
+slot = 2
+race_seed = 20261227
+recorded_speed_mps = 18.0
+times_seconds = PackedFloat64Array(3.7916666666666665, 9.95, 11.758333333333333, 13.583333333333334, 16.216666666666665, 18.025, 18.791666666666668, 26.566666666666666, 28.025, 28.441666666666666, 30.25, 35.09166666666667, 37.725, 40.65833333333333, 44.391666666666666, 46.916666666666664, 50.25, 52.88333333333333, 56.916666666666664, 57.725)
+pressed = PackedInt32Array(16, 4, 1, 2, 1, 2, 16, 16, 1, 1, 2, 1, 4, 2, 4, 1, 1, 2, 1, 4)

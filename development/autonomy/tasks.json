@@ -8018,7 +8018,7 @@
       "root": "01-stress-corridor",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8034,6 +8034,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T22:41:13Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md. Run tools/dev/run_tests as a baseline. Then write resources/obstacles/train_car.tres, resources/maps/stress_corrid"
+        },
+        {
+          "at": "2026-12-24T22:41:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8041,10 +8053,60 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
+        "development/autonomy/handovers/01-stress-corridor.md"
+      ],
       "id": "01-stress-corridor",
       "phase": "01",
-      "lineage_started_at": "2026-12-24T22:29:32Z"
+      "lineage_started_at": "2026-12-24T22:29:32Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was spent reading and designing; no source file was changed yet. I read the required documents, the whole benchmark harness, and the race screen, driver, course and recording-tool code. I also dumped the offline Godot 4.8 API reference. With that I settled the design of the stress corridor:\n- it is selected by two new presets with a `corridor` field, so the greybox default and its hash stay as they are;\n- new `--simulation` and `--hud` switches;\n- tier A reuses `CourseVisuals` behind two default-on build flags, plus railing and silhouette dressing;\n- a new course whose fifth lane carries a 3-car train-like scheduled blocker;\n- the racers run at 18 m/s through a benchmark movement config, as script `clean_18` does;\n- the racers' input scripts are recorded with the existing recording pilot;\n- the state hash is taken at a fixed simulation tick, and the capture is made by re-simulating the race;\n- the result gets additive records for simulation, effects, growth and the KI-027 memory probe.\n\nChecking the API reference found no process-memory call. So KI-027 will likely stay open, with an exported debug build as the labelled memory source; this is still to be shown by the experiment. Everything is recorded in the handover file together with the exact next steps. The evidence file `COMMANDS.md` holds the two commands run so far: `tools/dev/godot_docs` and the baseline `tools/dev/import`, both exit 0. `tools/dev/run_tests` was not run in this session.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no SCRIPT ERROR or Parse Error line; output in development/autonomy/evidence/01-stress-corridor/COMMANDS.md section 1.2 (baseline before any change)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1 (no code changed); first step of the next session"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Representative and heavy BENCH_RESULT valid=true on editor and exported release builds",
+            "status": "unverified",
+            "evidence": "Not built yet"
+          },
+          {
+            "criterion": "Greybox default hash d95c160cd165 unchanged; BENCHMARKING sections 2-4 additions only",
+            "status": "pass",
+            "evidence": "No source or document changed in session 1; the design keeps the greybox preset files and code untouched"
+          },
+          {
+            "criterion": "Composition, tier (R11 with negative fixture), simulation hash, layer switches, effects caps, KI-027, budget compare, captures, docs",
+            "status": "unverified",
+            "evidence": "Not built yet; design recorded in the handover"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
+            "status": "pass",
+            "evidence": "Neither file was touched"
+          }
+        ],
+        "next_action": "Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md. Run tools/dev/run_tests as a baseline. Then write resources/obstacles/train_car.tres, resources/maps/stress_corridor_course.tres, resources/benchmark/stress_movement_config.tres and BenchStressRace with its data file, plus the recording tool tests/benchmark/record_stress_scripts.gd. Then record and verify the four scripts, and only then build the environment kit and BenchStressCorridor.",
+        "commit_message": "docs(benchmark): record design and handover for the stress corridor",
+        "evidence": [
+          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
+          "development/autonomy/handovers/01-stress-corridor.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

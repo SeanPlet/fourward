@@ -853,6 +853,8 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
   build as commands, not as suites: one clean race with `SHELL_READY ... debug_tools=none` (no debug module)
   and the finish tick and hashes of the headless log (its `COMMANDS.md` section 9; TD-042).
 - The delay from a device event to the drawn frame (L3 of the plan) and how the response feels to a person.
+  The latency instrument of section 14 measures L3 from the injected event on; the device, operating
+  system and display part and the feel stay unverified (KI-007).
 - A race that a person plays: no worker has pressed a key in a window.
 - The warning count of `EngineErrorLog` has no test; its error collection has one.
 

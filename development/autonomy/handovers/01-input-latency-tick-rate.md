@@ -332,7 +332,57 @@ Final: `git diff HEAD -- project.godot export_presets.cfg` (must be empty), full
 logged in COMMANDS 13; then status complete only if every token is gone and all 12 conditions + 2 cost
 files are in latency/INDEX.md.
 
-## Next action (current, session 3)
+## Session 5 (2026-12-24)
+- Started in the background: `export_120tps_uncapped` (`--tick-rate=120 --fps-cap=0`). If the session ends
+  before it is logged: Glob `builds/fourward_latency/results/`; if the file exists and is valid with
+  focus_losses 0, keep it and log the line read from the file (say the printed line was not captured).
+- Then: cost 60, cost 120 (one at a time), then the headless scripts, then the placeholders, then final checks.
+- DONE + LOGGED (COMMANDS 8.4): export_120tps_uncapped valid p99 9.646, 1 exc (the accidental
+  `--version` call during it is recorded there). Editor cost trial `latency/trials/trial_03_cost_editor.json`
+  valid (logged 8.5). COMMANDS.md token `COST_RUNS_FOLLOW` (in 8.5): replace with the two cost blocks.
+- export_60tps_cost DONE + logged (valid, step median 74 p99 142 us, replay median 1558 p99 2522 us, 0 wrong).
+- ALL RENDERED RUNS DONE. export_120tps_cost: step 72/131/261 us, replay 1529/2059/3738 us, shares step
+  0.0086/0.0157/0.0313, replay 0.1835/0.2471/0.4486; 60: step 74/142/219, replay 1558/2522/4375, shares step
+  0.0044/0.0085/0.0131, replay 0.187/0.3026/0.525; wrong 0 both. Logged COMMANDS 8.5.
+- Headless done + logged: COMMANDS 10 (copy, 12 files identical), 11.1 (summary; full output in
+  `latency_summary_output.txt`), 11.2 (markdown), 11.3 (NEW `lane_lag_check.gd`), 11.4 (NEW
+  `long_frame_place.gd`), 12 (rounding). Facts: 17 L2 exc in 4817 presses (editor 9/2409, export 8/2408),
+  all minor recovery at edge (old cap60: not recorded; same samples/ticks in export_60tps_cap60 = minor).
+  KI-056 REFINE: rule holds for frames stepping ONE tick; editor_120tps_cap60 (2 ticks/frame) draws the
+  start tick at fraction 0 -> lag 0 (93 lanes); export_60tps_cap120 sample 263 = hit in start tick.
+  KI-043: export_60tps_cap120 1423 ms frame BEFORE the first press (first press 8.73 s vs 5.94/5.99 s in
+  later runs); 39.971 ms export_60 uncapped; 74.845 ms export_120 uncapped (the --version run); none in
+  any capped run between presses. editor_60tps_cap60_r2 p99 34.181 = only file over 33.3 (recorded, no
+  target; 91 of 143 lanes lag 1).
+- CHECKPOINT (session 5): DONE: TD-041 tokens + item 5 refined, A-051 text (TECHNICAL_PLAN has no
+  PENDING_ left); KNOWN_ISSUES KI-056 refined, KI-043 sentence + next step, header note; INDEX.md
+  TABLES_FOLLOW replaced (latency table, cost table, export exception table). FIX NOW: INDEX cost row of
+  `export_120tps_cost.json` says step max 219.0 us -> must be 261.0 us (printed value).
+- AT 65 % (session 5): INDEX.md COMPLETE (cost row fixed to 261.0; exception row, KI-056 section, trial_03).
+  FINAL CHECKS RUN: `tools/dev/import` exit 0, no error line (output: the scan/layout progress lines
+  only). `tools/dev/run_tests` exit 0: `TESTS_DURATION run_msec=55652 since_engine_start_msec=55844`,
+  `TESTS_INFO passed=679 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=82 tests=679
+  failed=0`; only ERROR blocks: 2 probe errors of tests/app/test_scripted_race_runs.gd + 1 of
+  tests/racers/test_racer_visual.gd (intended). Suites of this task: test_latency_args 5, test_latency_probe 3,
+  test_latency_stats 7, test_boot_scene 17, test_state_readout 1, test_simulation_defaults 7.
+- REMAINING (exact): (1) COMMANDS.md new `## 13. Final checks` at the end with both outputs above;
+  (2) DEVELOPMENT_STATUS tokens: PENDING_FINAL_TESTS_SENTENCE -> "The default test run has 82 suites and
+  679 tests and takes about 56 s of its 60 s."; PENDING_COST_SUMMARY -> one sentence (step 74/72 us median =
+  0.44 %/0.86 % of 8.33 ms; restore+replay 1.56/1.53 ms median = 18.7 %/18.4 %, max 52.5 %/44.9 %, 0 wrong;
+  rounding: lane 10/19 ticks, coyote 5/10, rest exact); PENDING_FINAL_TESTS_RESULT -> import exit 0 clean;
+  run_tests exit 0 82/679/0 in 55.7 s; (3) `git diff HEAD -- project.godot export_presets.cfg` (must be
+  empty) -> COMMANDS 13; (4) Grep tokens PENDING_|TABLES_FOLLOW|COST_RUNS_FOLLOW|COST_120_FOLLOWS|
+  ONE_MORE_CONDITIONS in docs/ and the evidence folder (must be none); (5) structured output complete.
+- TASK COMPLETE (session 5): COMMANDS 13 written (import, run_tests, git diff empty); DEVELOPMENT_STATUS
+  tokens filled (+ KI-043 unverified sentence updated); token grep over docs/ + evidence: none left.
+  Only the structured output remains. Data unchanged (60/4/30): item 7 (re-run ten-finish logs) not applicable.
+- OLD NEXT (done): INDEX: editor-exception row of editor_60tps_cap60 (+ same samples in export run), KI-056 section
+  (two-ticks case, hit-in-start-tick case, exported FRACTION lines), trials list + trial_03_cost_editor;
+  then final `tools/dev/import`, `tools/dev/run_tests` (< 60 s) -> COMMANDS 13; then DEVELOPMENT_STATUS
+  tokens PENDING_FINAL_TESTS_SENTENCE / PENDING_COST_SUMMARY / PENDING_FINAL_TESTS_RESULT; `git diff HEAD
+  -- project.godot export_presets.cfg`; grep every token (PENDING_, TABLES_FOLLOW, COST_*, ONE_MORE).
+
+## Next action (old, session 3)
 1. OPEN FINDING: resolved (COMMANDS.md 5.2 and 6). Editor runs left after `editor_120tps_cap120`:
    `editor_120tps_cap60`, `editor_120tps_uncapped` (`--max-seconds=560`, background, one at a time; run
    `latency_summary.gd` between runs, never during one). Log each LATENCY_RESULT line in COMMANDS.md 6.

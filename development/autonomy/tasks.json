@@ -7647,7 +7647,7 @@
       "root": "01-input-latency-tick-rate",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7699,6 +7699,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T21:50:45Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 5: read the handover section 'END OF SESSION 4' first. Run on the exported build, one at a time with nothing else running: export_120tps_uncapped (--tick-rate=120 --fps-cap=0), then the cost r"
+        },
+        {
+          "at": "2026-12-24T21:50:46Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -7718,6 +7730,10 @@
         "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60.json",
         "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60_r2.json",
         "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_uncapped.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/export_120tps_cap120.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/export_120tps_cap120_r2.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/export_60tps_cap120.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/export_60tps_cap120_r2.json",
         "development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_01.json",
         "development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_02_cap60_fraction.json",
         "development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd",
@@ -7726,6 +7742,7 @@
         "development/autonomy/handovers/01-input-latency-tick-rate.md",
         "docs/ARCHITECTURE.md",
         "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "docs/TESTING_GUIDE.md",
@@ -7752,6 +7769,7 @@
         "tests/benchmark/test_latency_stats.gd",
         "tests/benchmark/test_latency_stats.gd.uid",
         "tests/boot/test_boot_scene.gd",
+        "tests/data/test_simulation_defaults.gd",
         "tests/debug/test_state_readout.gd",
         "tests/debug/test_state_readout.gd.uid"
       ],
@@ -7760,63 +7778,110 @@
       "lineage_started_at": "2026-12-24T20:11:24Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3, stopped by the supervisor at 75 % context.\n\nDone:\n- Open finding of session 2 resolved with data. The instrument now records the interpolation fraction of the start and drawn frames, the frames drawn at fraction 0 and the exact _process frame times. In editor_60tps_cap120_r2, all 83 lane changes whose start frame was drawn at fraction exactly 0 were drawn one frame later; all 53 above 0 were drawn in the start frame. This is presentation (interpolation, TD-002 item 4), not the input path; recorded as the new KI-056.\n- All six editor conditions have valid 300-press results (p99):\n  - 60 tps cap 120: 18.021 / 24.929 ms (two runs).\n  - 60 tps cap 60: 18.223 / 34.181 ms (two runs).\n  - 60 tps uncapped: 17.729 ms.\n  - 120 tps: cap 120 9.797, cap 60 18.042, uncapped 9.932 ms.\n- No press was lost or doubled in any run. In every press, including the exceptions, the edge was in the first tick after arrival. The L2 exceptions of the newer runs are all minor hits during the seeded delay.\n- The rule for the binding condition was fixed in COMMANDS.md before any exported run: two runs per rate, L3 met only if every run meets it, pooled p99 also reported.\n- tools/dev/export was tried once and denied again (KI-030 updated). The engine-command fallback exported the release build into builds/fourward_latency/, a folder without override.cfg. git diff HEAD -- project.godot export_presets.cfg is empty.\n- The first exported binding run finished after the earlier status: LATENCY_RESULT valid=true build=export_release tick_rate=60 fps_cap=120 presses=300 p50 11.672, p95 23.639, p99 25.573, max 25.726 ms, 0 L2 exceptions, L3 met. That is run 1 of 2; the line is recorded in the handover.\n- Docs written:\n  - BENCHMARKING section 15 and the section 14 rows.\n  - ARCHITECTURE sections 2.3 and 4.21, and the section 5 rows for the benchmark harness and debug tools.\n  - KNOWN_ISSUES: KI-007 sentence, KI-030 update, new KI-056.\n  - TESTING_GUIDE boot section.\n  - TECHNICAL_PLAN: TD-042 body, and notes on TD-002, TD-027, A-025 and A-049.\n- Wording that would have claimed unverified exported-build checks now says the work is in progress.\n\nRemaining:\n- The second 60 tps binding run, the other six exported latency runs and the two cost runs.\n- The race and benchmark hand-over checks on the exported build.\n- The copy script and rounding_table.gd.\n- The INDEX tables, TD-041, A-051 and A-052, and KI-026.\n- The BENCHMARKING section 12 procedure, the DEVELOPMENT_STATUS row, and the final full test run.\n\nUnverified by construction: device, operating system and display latency, and how the response feels to a person (KI-007).",
+        "summary": "Session 4 settled the tick rate: 60 ticks per second is confirmed and the data does not change. On the exported release build at 1920x1080, VSync off and frame cap 120, the binding L3 condition was run twice per rate (rule fixed before the first exported run). p99 at 60 tps: 25.573 and 17.821 ms, pooled 25.342 ms over 600 presses. At 120 tps: 17.659 and 15.887 ms, pooled 17.533 ms. Target 33.3 ms, no allowance. L3 is met at both rates, so by the plan's rule (section 4.2) 60 stays. In every press of every run so far no press was lost or doubled, and the edge was in the first tick stepped after the receiving frame. The only L2 exceptions are presses where a minor hit landed during the seeded delay; 01 starts no action in a recovery. Four non-binding exported conditions are done: 60 tps cap 60 (p99 18.101), 60 tps uncapped (17.92), 120 tps cap 60 (17.983). The exported build passed every boot hand-over check without override.cfg. `--run=race` printed SHELL_READY with debug_tools=none and ran one clean race whose finish tick, fraction and both hashes equal the headless editor log. `--run=benchmark` printed BENCH_RESULT valid=true at viewport 1920x1080. `--run=bogus` failed with BOOT_FAILED and exit 1. Documents written: TD-041 (decision), TD-042 (verification, status), A-051/A-052 rows, BENCHMARKING section 12 rewritten, KNOWN_ISSUES (KI-026 resolved into section E, header note and count, KI-013 sentence), the ARCHITECTURE Boot row and section 5 intro, TESTING_GUIDE (new section 14, boot and 10.7 lines), the DEVELOPMENT_STATUS paragraph and task-log row. tests/data now cites TD-041. Still to do: 120 tps uncapped and the two cost runs on the exported build, the copy, summary and rounding scripts, filling the remaining placeholder tokens (all listed in the handover), and the final import and full test run. Not verifiable here by construction: device, operating system and display latency, and how the response feels to a person (KI-007).",
         "tests": [
           {
             "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "Run three times in session 3, after each instrument change and before the export; no SCRIPT ERROR or Parse Error line (COMMANDS.md sections 5.1, 5.2 and 7)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_latency_probe",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=3 failed=0 (COMMANDS.md section 5.2)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=9 tests=87 failed=0, run_msec=4838 (COMMANDS.md section 7)"
+            "result": "not_run",
+            "evidence": "Not run in session 4: rendered exported runs were in progress and the supervisor's 75 % wrap-up came before the final checks. Last logged run (session 3, COMMANDS.md section 7): clean, no error line."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "The full default run was not repeated in session 3. The last full run (session 2) took 54.76 s; its one hygiene failure was fixed and the hygiene suite re-run green. The hygiene suite scans only scripts/, scenes/ and tests/"
+            "evidence": "Not run in session 4 for the same reason. Last full default run (session 2, COMMANDS.md section 3): 82 suites, 679 tests, 54.76 s; three hygiene lines were fixed and tests/hygiene then passed. Session 3: tests/benchmark 9 suites, 87 tests, 0 failed. Session 4 changed no script under scripts/; it changed tests/data/test_simulation_defaults.gd, whose fragment now stands verbatim in TD-041 item 1 (untested)."
           },
           {
-            "command": "tools/dev/godot --resolution 1920x1080 -- --run=latency (five editor condition runs this session)",
+            "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=race --script-runs=1 --out=results/handover_race.jsonl",
             "result": "pass",
-            "evidence": "LATENCY_RESULT valid=true for editor_60tps_cap120_r2, editor_60tps_uncapped, editor_120tps_cap120, editor_120tps_cap60 and editor_120tps_uncapped (COMMANDS.md sections 5.2 and 6)"
+            "evidence": "Exit 0. SHELL_READY screen=race mode=scripted debug_tools=none tick_rate=60 course=greybox_01; RACE_RUN clean_01 finish_tick 3794, final_hash 23abd347a94d1d27, samples_hash 0b6eb0e8f9e399b0 (equal to the headless log); RACE_RUNS_SUMMARY races=1 clean=1 node_growth=0 dropped_ticks=0."
           },
           {
-            "command": "tools/dev/export release \"Windows Desktop\" fourward_latency",
-            "result": "fail",
-            "evidence": "Permission to use Bash with command ... has been denied. (COMMANDS.md section 7.1; KI-030)"
-          },
-          {
-            "command": "tools/dev/godot --headless --export-release \"Windows Desktop\" builds/fourward_latency/fourward_latency.exe",
+            "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --warmup=1 --duration=3 --out=results/handover_benchmark.json",
             "result": "pass",
-            "evidence": "Exit 0; fourward_latency.exe and fourward_latency.pck written. The full output was persisted outside the repository and reading it was denied, so only its first 2 KB are logged (COMMANDS.md section 7.2)"
+            "evidence": "Exit 0. BENCH_RESULT valid=true ... renderer=forward_plus/d3d12 viewport=1920x1080 frames=2056 ..."
           },
           {
-            "command": "git diff HEAD -- project.godot export_presets.cfg",
+            "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --headless -- --run=bogus",
             "result": "pass",
-            "evidence": "No output (COMMANDS.md section 7.2)"
-          },
-          {
-            "command": "tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=export_60tps_cap120 --out=results/export_60tps_cap120.json",
-            "result": "pass",
-            "evidence": "Exit 0: LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=11.672 p95_ms=23.639 p99_ms=25.573 max_ms=25.726 l2_exceptions=0 l3=pass. Recorded in the handover; still to be copied into the evidence and logged in COMMANDS.md section 8"
+            "evidence": "Exit 1 as designed: BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, latency, race)."
           }
         ],
-        "self_check": null,
-        "next_action": "Session 4: read the 'END OF SESSION 3' section of the handover first.\n1. Copy export_60tps_cap120.json (done; do not re-run it).\n2. Run export_60tps_cap120_r2, then export_120tps_cap120 and its _r2, then cap 60 and uncapped at both rates.\n3. Run the two cost runs (--mode=cost --cost-frames=3000).\n4. Run the hand-over checks: race (--run=race --script-runs=1) and benchmark (--run=benchmark --warmup=1 --duration=3).\n5. Run copy_exported_results.gd, latency_summary.gd --markdown and --pool, and rounding_table.gd.\n6. Replace the placeholders TD041_FOLLOWS, TD042_VERIFICATION and TABLES_FOLLOW. Write A-051 and A-052. Resolve KI-026 and update the header count.\n7. Finish BENCHMARKING section 12, the TESTING_GUIDE export line, the ARCHITECTURE Boot scene row and the DEVELOPMENT_STATUS row.\n8. Finish with the full tools/dev/import and tools/dev/run_tests.",
-        "commit_message": "feat(benchmark): measure input latency on the editor binary and make the first Phase 01 export",
+        "self_check": [
+          {
+            "criterion": "Instrument runs on editor binary and exported release build through the boot hand-over; result files record build type, tick rate, cap, viewport, VSync, seed, injections, raw samples, per-stage breakdown; tests cover statistics and argument checks",
+            "status": "pass",
+            "evidence": "8 editor files and 7 exported latency files are valid; tests/benchmark suites passed in session 3 (87 tests)"
+          },
+          {
+            "criterion": "latency/INDEX.md lists all twelve conditions with >= 300 injections, validity, p50/p95/p99/max; every file kept",
+            "status": "fail",
+            "evidence": "11 of 12 conditions measured (export_120tps_uncapped is left). The INDEX holds the binding verdict table and the editor exceptions; the full table (TABLES_FOLLOW) is still to paste"
+          },
+          {
+            "criterion": "L2 confirmed inside rendered runs; every exception listed and explained",
+            "status": "unverified",
+            "evidence": "Every exception seen is 'action did not start' with a minor recovery at the edge tick. The editor ones are listed; the exported EXC table is still to generate"
+          },
+          {
+            "criterion": "L3 verdict at 60 and 120 tps on the exported release build at cap 120 against 33.3 ms (p99)",
+            "status": "pass",
+            "evidence": "60: 25.573/17.821 (pooled 25.342); 120: 17.659/15.887 (pooled 17.533); met at both; COMMANDS 8.1-8.3"
+          },
+          {
+            "criterion": "New TD entry confirms/changes the rate by the plan's rule and names the files; new A-rows supersede A-024 and A-025; data, tests/data and every suite agree",
+            "status": "unverified",
+            "evidence": "TD-041 and A-052 written; A-051 text pending the cost runs; tests/data cites TD-041 (untested)"
+          },
+          {
+            "criterion": "Step cost and restore+replay cost at both rates on the exported build; rounding table recorded",
+            "status": "fail",
+            "evidence": "Cost runs and rounding_table.gd not run yet"
+          },
+          {
+            "criterion": "tools/dev/export outcome recorded, KI-030 updated; exported build starts race, latency instrument and benchmark without override.cfg; KI-026 resolved; BENCHMARKING 12 and a TD entry replace the override.cfg step",
+            "status": "pass",
+            "evidence": "COMMANDS 7.1 (denied), 8 and 9; KI-026 is in section E; BENCHMARKING section 12 rewritten; TD-042 verified"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty at the end",
+            "status": "unverified",
+            "evidence": "Empty after the export (COMMANDS 7.2); not re-checked at the end of session 4"
+          },
+          {
+            "criterion": "Debug read-out shows tunables in seconds and effective ticks plus frame statistics, writes no state, loaded in debug builds only (test)",
+            "status": "pass",
+            "evidence": "tests/debug/test_state_readout.gd passed in session 2; the exported release race reported debug_tools=none"
+          },
+          {
+            "criterion": "If the rate changed, ten-finish logs at the new default; if not, the status says so",
+            "status": "pass",
+            "evidence": "The rate did not change (60 confirmed), so no re-run is needed; TD-041 consequences and the task-log row say so"
+          },
+          {
+            "criterion": "Report states device/OS/display latency and feel as unverified (KI-007)",
+            "status": "pass",
+            "evidence": "KI-007, TD-041, A-052, TESTING_GUIDE 14.3, DEVELOPMENT_STATUS row"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR/Parse Error, default run < 60 s, both in COMMANDS.md; ARCHITECTURE, KNOWN_ISSUES and the task log row updated",
+            "status": "unverified",
+            "evidence": "Final import and test run not run in session 4; the docs are updated, but some placeholder tokens remain"
+          }
+        ],
+        "next_action": "Session 5: read the handover section 'END OF SESSION 4' first. Run on the exported build, one at a time with nothing else running: export_120tps_uncapped (--tick-rate=120 --fps-cap=0), then the cost runs export_60tps_cost and export_120tps_cost (--mode=cost --cost-frames=3000). Then run headless: copy_exported_results.gd, latency_summary.gd (plain and --markdown) and rounding_table.gd, logging each in COMMANDS.md. Replace every placeholder token the handover lists (PENDING_L2COUNT, PENDING_COST_TABLE, PENDING_ROUNDING_TABLE, PENDING_A051_TEXT, TABLES_FOLLOW, ONE_MORE_CONDITIONS, PENDING_FINAL_TESTS_SENTENCE, PENDING_COST_SUMMARY, PENDING_FINAL_TESTS_RESULT) and add the KI-043 sentence. Finish with tools/dev/import, tools/dev/run_tests (under 60 s) and git diff HEAD -- project.godot export_presets.cfg, all logged in COMMANDS.md section 13.",
+        "commit_message": "feat(benchmark): measure input latency and confirm 60 ticks per second",
         "evidence": [
-          "development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md sections 5 to 7: fraction finding, delta finding, editor runs, rule for the binding condition, export",
-          "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_*.json: nine files covering the six editor conditions, three of them older-version runs that are kept",
-          "development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_02_cap60_fraction.json",
-          "builds/fourward_latency/results/export_60tps_cap120.json: git-ignored, not yet copied",
-          "development/autonomy/handovers/01-input-latency-tick-rate.md, section 'END OF SESSION 3'"
+          "LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=11.672 p95_ms=23.639 p99_ms=25.573 max_ms=25.726 l2_exceptions=0 l3=pass (file checked in session 4: focus_losses 0)",
+          "LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=9.784 p95_ms=17.335 p99_ms=17.821 max_ms=17.853 l2_exceptions=0 l3=pass",
+          "LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=120 presses=300 p50_ms=7.516 p95_ms=16.766 p99_ms=17.659 max_ms=19.049 l2_exceptions=1 l3=pass",
+          "LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=120 presses=300 p50_ms=6.032 p95_ms=11.264 p99_ms=15.887 max_ms=17.213 l2_exceptions=1 l3=pass",
+          "POOL export_60tps_cap120 + _r2: samples 600, p99 25.342 l3_meets=true; POOL export_120tps_cap120 + _r2: samples 600, p99 17.533 l3_meets=true",
+          "LATENCY_RESULT valid=true build=export_release ... tick_rate=60 fps_cap=60 ... p99_ms=18.101 ... l2_exceptions=2 l3=pass(recorded)",
+          "LATENCY_RESULT valid=true build=export_release ... tick_rate=60 fps_cap=0 ... p99_ms=17.92 ... l2_exceptions=0 l3=pass(recorded)",
+          "LATENCY_RESULT valid=true build=export_release ... tick_rate=120 fps_cap=60 ... p99_ms=17.983 ... l2_exceptions=3 l3=pass(recorded)",
+          "COPY_EXPORTED_RESULTS files=4 failed=0 (all identical=true sha256_equal=true, engine_build_type=release, is_debug_build=false)",
+          "Exported race hand-over: same finish tick, fraction and hashes as development/autonomy/evidence/01-race-simulation/finish_runs.jsonl line 1",
+          "All commands with outputs: development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md sections 8.1 to 8.4 and 9"
         ],
         "blocker": null,
         "verdict": null,

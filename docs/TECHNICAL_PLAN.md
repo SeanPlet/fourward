@@ -83,7 +83,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-048 | Supersedes A-022. The same build, race set-up and tick-indexed inputs give the same race state on one machine. The state hash after every 60th tick and at the end of a race of four racers on the greybox course, and at the finish of each of the 14 recorded input scripts, equals a value pinned per tick rate; a snapshot restored into a fresh `RaceSimulation` and replayed for 30 ticks gives the hash and the events of every replayed tick | verified for the pinned engine `4.8.stable.steam.6b1d9928d` (editor binary, headless) on the reference PC, inside one process and from process to process (the pins were printed by one process and are met by every later run; the ten-finish command gave the same ten lines in two processes); **unverified** in an exported build, for another engine version or build, and on another machine or processor (no other machine exists, KI-003): equal results on two machines are a question of Phase 05 | `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`; `finish_runs.jsonl` and `step_cost.log` (814 replays, none wrong) in `development/autonomy/evidence/01-race-simulation/`, `COMMANDS.md` sections 4.5, 4.7, 5.2 and 5.5 there; TD-034. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
 | A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI. **Superseded by A-051** |
 | A-050 | Supersedes A-027. The editor import of a `.glb` file that a Blender script wrote gives what the game needs from a skinned, animated figure. `tools/dev/import` imports it as a `PackedScene` with exit code 0 and no error line: a `Skeleton3D` with the bones and parents of the file, a skinned `ArrayMesh` with one surface per material and the materials as embedded `StandardMaterial3D` resources with their names, and an `AnimationPlayer` with one library (`""`) that holds every clip of the file with its length. With `animation/remove_immutable_tracks=true` the tracks that never change are dropped. glTF has no loop flag: every clip comes in with `loop_mode` 0, and `settings/loop_mode` under `_subresources` of the `.import` file sets it. An edited `.import` file triggers a re-import of its source, and the editor then rewrites the file with every default of each animation subresource (KI-053). The import does not change the `.glb` | verified for the pinned engine on the reference PC, for one file without textures, with LODs switched off and with the materials kept in the scene; **unverified** for textures inside a `.glb`, for LODs and shadow meshes of a skinned mesh, for extracted materials and for the `opengl3_angle` driver (KI-055) | `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` sections 3.3 to 3.5 (two imports and three probe runs of `import_probe.gd`); `tests/racers/test_placeholder_racer_asset.gd`; TD-039; KI-014 (resolved) |
-| A-051 | Supersedes A-049 (which superseded A-024). Inside rendered frames of the exported release build (the greybox race drawn at 1920x1080, VSync off, frame cap 120), PENDING_A051_TEXT | measured on the exported release build on the reference PC for the simulation of Phase 01 (no FLOW, no AI look-ahead, one course); **unverified** on another machine (KI-003) and for the content of later phases. The headless editor numbers of A-049 stay as they were measured | TD-041 item 3; `export_60tps_cost.json` and `export_120tps_cost.json` in `development/autonomy/evidence/01-input-latency-tick-rate/latency/`, `COMMANDS.md` section 8.4 there. TR-03 stays open for the replay of a client and for the AI |
+| A-051 | Supersedes A-049 (which superseded A-024). Inside rendered frames of the exported release build (the greybox race drawn at 1920x1080, VSync off, frame cap 120), one step of `RaceSimulation` for four racers on the greybox course costs 74 µs in the median (p99 142 µs, max 219 µs) at 60 ticks per second and 72 µs (131 µs, 261 µs) at 120: 0.44 % and 0.86 % of an 8.33 ms frame in the median (0.5 and 1 step per frame), at most 1.3 % and 3.1 %. A `restore` followed by a replay of 30 ticks for four racers costs 1.56 ms and 1.53 ms in the median (p99 2.52 ms and 2.06 ms, max 4.38 ms and 3.74 ms): 18.7 % and 18.4 % of the frame in the median, at most 52.5 % and 44.9 %. All 2 971 replays per rate gave the hash of the original race (3 000 timed frames per rate) | measured on the exported release build on the reference PC for the simulation of Phase 01 (no FLOW, no AI look-ahead, one course); **unverified** on another machine (KI-003) and for the content of later phases. The headless editor numbers of A-049 stay as they were measured | TD-041 item 3; `export_60tps_cost.json` and `export_120tps_cost.json` in `development/autonomy/evidence/01-input-latency-tick-rate/latency/`, `COMMANDS.md` section 8.5 there. TR-03 stays open for the replay of a client and for the AI |
 | A-052 | Supersedes A-025. At 60 ticks per second the engine-internal delay from `Input.parse_input_event` to the end of drawing of the first frame that shows the response is within L3 of `docs/plans/PHASE_01.md` section 4.2 at 120 FPS: on the exported release build at 1920x1080, VSync off, frame cap 120, the p99 was 25.573 and 17.821 ms in two runs of 300 seeded presses each (both pooled: 25.342 ms over 600 presses; target 33.3 ms), with no allowance, because the presses were injected from a thread and spread over the frame phase | verified on the reference PC for the engine-internal path from the injected event to the end of drawing, with the greybox race and the placeholder racer; **unverified**: device, operating system and display latency and how the response feels to a person (KI-007), another machine (KI-003) and the content of later phases | TD-041; `development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md` with `export_60tps_cap120.json` and `export_60tps_cap120_r2.json`; `COMMANDS.md` sections 2, 6 and 8 there |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
@@ -2187,8 +2187,16 @@ window of 30 ticks. TD-002 gains a note (section 0)._
   | 120 | 17.659 | 15.887 | 17.533 | met in both runs |
 
   L1: no press was lost or doubled in any of the runs. L2: in every press of every rendered run the edge was
-  in the `InputFrame` of the first tick stepped after the frame that received the press. PENDING_L2COUNT
-  `latency/INDEX.md` lists every exception with its sample.
+  in the `InputFrame` of the first tick stepped after the frame that received the press, and the action
+  started in that tick wherever 01 lets it start. The 17 exceptions in the 4 817 attempted presses of the 16
+  latency files (9 of the editor binary, 8 of the exported build; none in the two binding runs at 60 ticks
+  per second, one in each at 120) are all of one kind: `the action did not start`, because a minor hit
+  landed during the seeded delay before the injection, so that the racer was in a minor recovery when the
+  edge tick began, and 01 starts no action in a recovery. The instrument recorded the recovery in 15 of
+  them; the 2 of its first version are inferred, and the exported run of the same condition and seed had
+  its exceptions at the same samples and ticks, recorded there as minor recoveries. No exception of another
+  kind occurred, so no defect of the input path was found. `latency/INDEX.md` lists every exception with its
+  sample.
 - **Decision.**
   1. **Confirmed rate: 60 ticks per second**. By the tick-rate rule of plan section 4.2: 60 ticks per second
      meets L3 on the binding condition in both runs, so it is confirmed and stays the default. It stays
@@ -2203,16 +2211,45 @@ window of 30 ticks. TD-002 gains a note (section 0)._
      A share is of the 8.33 ms frame of 120 FPS; the step is counted as often as it runs in such a frame
      (0.5 times at 60 ticks per second, once at 120), the restore with its replay once:
 
-     PENDING_COST_TABLE
+     | Ticks per second | Step of four racers, median / p99 / max | Its share of the frame, median / p99 / max | Restore + replay of 30 ticks, median / p99 / max | Its share of the frame, median / p99 / max | Replays with a wrong hash |
+     |---|---|---|---|---|---|
+     | 60 | 74 / 142 / 219 µs | 0.44 % / 0.85 % / 1.31 % | 1 558 / 2 522 / 4 375 µs | 18.7 % / 30.3 % / 52.5 % | 0 of 2 971 |
+     | 120 | 72 / 131 / 261 µs | 0.86 % / 1.57 % / 3.13 % | 1 529 / 2 059 / 3 738 µs | 18.4 % / 24.7 % / 44.9 % | 0 of 2 971 |
+
+     3 000 timed steps and 2 971 timed restores per rate, in one race each, while the race screen was
+     drawn. A step costs the same at both rates (one tick of work); at 120 ticks per second it runs twice as
+     often. The headless editor numbers of A-049 are of the same order (66 to 71 µs per step; 2.3 ms in the
+     median and 4.3 ms at most for the restore with its replay). The largest restore with its replay took
+     4.375 ms, 52.5 % of a frame of 120 FPS; the replay of a client and its budget are Phase 05 work (TR-03
+     stays open).
 
   4. **Rounding of the durations of 01 to whole ticks** (`SimulationConfig.seconds_to_ticks`: the nearest
      tick and at least one; TD-002 item 5), printed by `rounding_table.gd` of the evidence folder from the
      data files:
 
-     PENDING_ROUNDING_TABLE
+     | Duration (data) | Seconds | Ticks at 60 (exact) | Lasts at 60 | Error at 60 | Ticks at 120 (exact) | Lasts at 120 | Error at 120 |
+     |---|---|---|---|---|---|---|---|
+     | `lane_change_seconds` | 0.16 | 10 (9.6) | 0.16667 s | +6.667 ms (+4.17 %) | 19 (19.2) | 0.15833 s | -1.667 ms (-1.04 %) |
+     | `slide_seconds` | 0.7 | 42 | 0.7 s | 0 | 84 | 0.7 s | 0 |
+     | `jump_buffer_seconds` | 0.1 | 6 | 0.1 s | 0 | 12 | 0.1 s | 0 |
+     | `slide_buffer_seconds` | 0.1 | 6 | 0.1 s | 0 | 12 | 0.1 s | 0 |
+     | `coyote_seconds` | 0.08 | 5 (4.8) | 0.08333 s | +3.333 ms (+4.17 %) | 10 (9.6) | 0.08333 s | +3.333 ms (+4.17 %) |
+     | `jump_air_seconds` | 0.6 | 36 | 0.6 s | 0 | 72 | 0.6 s | 0 |
+     | `minor_recovery_seconds` | 0.35 | 21 | 0.35 s | 0 | 42 | 0.35 s | 0 |
+     | `major_recovery_seconds` | 1.2 | 72 | 1.2 s | 0 | 144 | 1.2 s | 0 |
+     | `fall_recovery_seconds` | 1.5 | 90 | 1.5 s | 0 | 180 | 1.5 s | 0 |
+     | `recovery_protection_seconds` | 0.75 | 45 | 0.75 s | 0 | 90 | 0.75 s | 0 |
+     | `InputSettings.lane_repeat_interval_seconds` (the repeat is off) | 0.2 | 12 | 0.2 s | 0 | 24 | 0.2 s | 0 |
 
-  5. A lane change whose first tick is drawn in a frame at interpolation fraction exactly 0 is seen one
-     frame later than a jump or a slide (KI-056). It is part of every measured total above and is not
+     Two durations are not whole ticks: the lane change lasts 6.7 ms longer than 01 states at 60 ticks per
+     second (1.7 ms shorter at 120), and the coyote time 3.3 ms longer at both rates. Every other duration
+     is exact at both rates. `InputSettings.lane_repeat_delay_seconds` is 0 (no repeat) and is not converted.
+     The output is in `COMMANDS.md` section 12 of the evidence folder.
+
+  5. A lane change whose first tick is drawn in a frame that steps one tick and is drawn at interpolation
+     fraction exactly 0 is seen one frame later than a jump or a slide (KI-056; in a frame that steps two
+     ticks, at 120 ticks per second and frame cap 60, the frame at fraction 0 draws the start tick itself and
+     the lane change is seen at once). It is part of every measured total above and is not
      changed here: it is presentation, inside the visual delay of up to one tick that TD-002 item 4
      accepts.
 - **Alternatives.** 120 ticks per second as the default: lower p99 in the binding condition, not needed for

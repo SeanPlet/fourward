@@ -559,7 +559,63 @@ LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_ca
 
 (Session 4 made only file edits while this run was going; no other process of the task ran.)
 
-ONE_MORE_CONDITIONS
+Session 5:
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=0 --max-seconds=560 --label=export_120tps_uncapped --out=results/export_120tps_uncapped.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=latency tick_rate=120 fps_cap=0 presses=300 p50_ms=4.894 p95_ms=8.897 p99_ms=9.646 max_ms=11.859 l2_exceptions=1 l3=pass(recorded)
+```
+
+Exit status 0. **A deviation from the rule of this section:** while this run was going, one short command
+of the engine was started by mistake (`tools/dev/godot --version`, which printed `4.8.stable.steam.6b1d9928d`
+and ended at once). It is a condition without a target; the run is kept as it is and its frame statistics
+are reported as measured (section 11). No other process of the task ran during it.
+
+All six conditions of the exported build are valid with 300 presses each (the summary of section 11 reads
+every file).
+
+### 8.5 Cost runs (cost mode, frame cap 120)
+
+Before the first cost run on the exported build the cost mode was tried once on the editor binary, because
+no earlier session had run it (a trial with 600 frames, kept in `latency/trials/`; not a result):
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --mode=cost --tick-rate=60 --fps-cap=120 --cost-frames=600 --max-seconds=120 --label=trial_03_cost_editor --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_03_cost_editor.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=cost tick_rate=60 fps_cap=120 frames=600 step_us_median=83 step_us_p99=151 replay_us_median=1964 replay_us_p99=2720 wrong_replays=0
+```
+
+Exit status 0.
+
+The two cost runs of the exported release build (3 000 timed frames each, nothing else of the task
+running):
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --mode=cost --tick-rate=60 --fps-cap=120 --cost-frames=3000 --max-seconds=300 --label=export_60tps_cost --out=results/export_60tps_cost.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=cost tick_rate=60 fps_cap=120 frames=3000 step_us_median=74 step_us_p99=142 replay_us_median=1558 replay_us_p99=2522 wrong_replays=0
+```
+
+Exit status 0.
+
+```
+$ tools/dev/run_build builds/fourward_latency/fourward_latency.exe --resolution 1920x1080 -- --run=latency --mode=cost --tick-rate=120 --fps-cap=120 --cost-frames=3000 --max-seconds=300 --label=export_120tps_cost --out=results/export_120tps_cost.json
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=export_release mode=cost tick_rate=120 fps_cap=120 frames=3000 step_us_median=72 step_us_p99=131 replay_us_median=1529 replay_us_p99=2059 wrong_replays=0
+```
+
+Exit status 0. The step of four racers costs the same at both rates (it is one tick of work either way); at
+120 ticks per second it runs twice as often. The shares of the frame and the maxima are read from the files
+by the summary of section 11 (TD-041 item 3, A-051). This was the last rendered run of the task.
 
 ## 9. The boot hand-over of the exported release build (KI-026, TD-042)
 
@@ -609,3 +665,385 @@ BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, latency, rac
 ```
 
 Exit status 1, as designed: the release build refuses an unknown target with the line of the editor binary.
+
+## 10. Copy of every result of the exported build (session 5, after the last rendered run, headless)
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/copy_exported_results.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/fourward_latency/results files=12
+COPIED export_120tps_cap120.json to=latency bytes=211919 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cap120.json
+COPIED export_120tps_cap120_r2.json to=latency bytes=216417 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cap120_r2.json
+COPIED export_120tps_cap60.json to=latency bytes=219495 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=60.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cap60.json
+COPIED export_120tps_cost.json to=latency bytes=3553 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=cost condition.tick_rate=120.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_cost.json
+COPIED export_120tps_uncapped.json to=latency bytes=219270 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=120.0 condition.fps_cap=0.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_120tps_uncapped.json
+COPIED export_60tps_cap120.json to=latency bytes=210864 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cap120.json
+COPIED export_60tps_cap120_r2.json to=latency bytes=216375 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cap120_r2.json
+COPIED export_60tps_cap60.json to=latency bytes=218177 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=60.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cap60.json
+COPIED export_60tps_cost.json to=latency bytes=3539 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=cost condition.tick_rate=60.0 condition.fps_cap=120.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_cost.json
+COPIED export_60tps_uncapped.json to=latency bytes=218183 identical=true sha256_equal=true schema=fourward.latency.result/1 condition.build=export_release condition.mode=latency condition.tick_rate=60.0 condition.fps_cap=0.0 condition.viewport=[1920.0, 1080.0] condition.vsync=disabled valid_measurement=true context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/export_60tps_uncapped.json
+COPIED handover_benchmark.json to=handover bytes=8971 identical=true sha256_equal=true schema=fourward.benchmark.result/1 condition.build=<missing> condition.mode=<missing> condition.tick_rate=<missing> condition.fps_cap=<missing> condition.viewport=<missing> condition.vsync=<missing> valid_measurement=<missing> context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false run.out=<outside-res>/handover_benchmark.json
+COPIED handover_race.jsonl to=handover bytes=714 identical=true sha256_equal=true lines=1
+COPY_EXPORTED_RESULTS files=12 failed=0
+```
+
+Exit status 0. Every file the exported build wrote is in the evidence folder, byte for byte (the four binding
+files of section 8.3 were copied again, with the same sizes). The `<missing>` facts of
+`handover_benchmark.json` are the latency keys, which a benchmark result does not have (its own schema is
+`fourward.benchmark.result/1`); its `context` says release build. `run.out` is `<outside-res>/...` because
+the build resolved the relative path against the folder of its executable (TD-027 item 3).
+
+## 11. Summaries of every result file (session 5, headless, nothing else running)
+
+### 11.1 `latency_summary.gd`
+
+The full output of `tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd`
+(exit status 0) is kept verbatim in `latency_summary_output.txt` of this folder; it has one SUMMARY line per
+file of `latency/` and, for each latency file, its LAGS, EXC (one per L2 exception), FRAMES, PHASE, L1 and,
+where recorded, FRACTION and DELTA lines. Its numbers are the rows of `latency/INDEX.md`. What it shows:
+
+- Every one of the 18 files is `valid=true`; each latency file has `n=300`; `lost=0.0 doubled=0.0` in all 16.
+- L1 lines: `stray_arrivals=0.0` in all 16; `injected` 300 to 303, `kept=300.0`, the difference being the L2
+  exceptions (each replaced by a new press).
+- EXC lines: every exception has `reason="the action did not start"` with `edge_tick` equal to `next_tick`;
+  every one of the later instrument version has `mode_at_edge=GROUNDED recovery_at_edge=MINOR` and the note
+  `the racer was not calm when the edge tick began (GROUNDED, recovery MINOR)`; the two of
+  `editor_60tps_cap60.json` (first version) have `<not recorded>` and the note `the drawn racer changed
+  before the action started`. With the same seed the exported run of the same condition
+  (`export_60tps_cap60.json`) had its two exceptions at the same samples and ticks (215, tick 1426; 250, tick
+  2568), and there the later version recorded a minor recovery at the edge tick in both; likewise
+  `editor_120tps_cap60.json` and `export_120tps_cap60.json` (samples 253, 255, 257; ticks 5096/5095,
+  5312/5311, 5526/5525).
+- FRAMES lines: frames over 33 ms only in `export_60tps_cap120.json` (1, `max_ms=1423.086`),
+  `export_60tps_uncapped.json` (1, `max_ms=39.971`) and `export_120tps_uncapped.json` (1, `max_ms=74.845`, the
+  run of section 8.4 during which a short engine command was started); the largest frame of every other run
+  is 22.711 to 30.572 ms (the largest in `editor_120tps_uncapped.json`).
+- PHASE lines: every tenth of the frame phase and of the tick phase holds presses in every run (smallest
+  count 8, in the last tenth of the frame phase of `export_60tps_uncapped.json`).
+- FRACTION lines of the exported binding runs: `export_60tps_cap120.json` lane lags at start fraction 0
+  `[1, 93, 0]`, above 0 `[42, 0, 0]`, 7494 of 23000 race frames at fraction 0; `_r2` `[0, 0, 0]` and
+  `[136, 0, 0]`, 12 frames at 0; `export_120tps_cap120.json` `[0, 101, 0]` and `[41, 0, 0]`, 14163 of 21959
+  frames at 0; `_r2` `[0, 16, 0]` and `[126, 0, 0]`, 3448 at 0.
+- DELTA lines: in `export_120tps_cap120.json` 21 939 of 21 960 `_process` deltas were exactly
+  `0.00833333333333333` (1/120 s), in `export_60tps_cap120.json` 22 909 of 23 001. A run whose deltas are all
+  exactly one tick interval (or half of one) keeps the accumulator at the same phase all run long, which is
+  how a run gets thousands of frames at fraction exactly 0 (section 5.2, KI-056).
+
+Counted from the EXC and L1 lines: **17 L2 exceptions in 4 817 attempted presses of the 16 latency files**
+(editor binary: 1 + 3 + 0 + 0 + 0 + 2 + 3 + 0 = 9 of 2 409; exported build: 1 + 1 + 3 + 1 + 0 + 0 + 2 + 0 = 8
+of 2 408; in the order of the files above; check: 16 x 300 kept + 17 = 4 817), all of the one kind above.
+
+### 11.2 `latency_summary.gd -- --markdown`
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd -- --markdown
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+| File | Build | Ticks/s | Cap | Valid | Presses | p50 ms | p95 ms | p99 ms | Max ms | L2 exceptions | Lost / doubled | L3 (p99 <= 33.3 ms) | Mean FPS |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `editor_120tps_cap120.json` | editor | 120 | 120 | yes | 300 | 5.903 | 9.387 | 9.797 | 10.002 | 1 | 0 / 0 | meets (recorded) | 120.0 |
+| `editor_120tps_cap60.json` | editor | 120 | 60 | yes | 300 | 9.235 | 17.287 | 18.042 | 18.292 | 3 | 0 / 0 | meets (recorded) | 60.01 |
+| `editor_120tps_uncapped.json` | editor | 120 | uncapped | yes | 300 | 4.982 | 9.249 | 9.932 | 11.719 | 0 | 0 / 0 | meets (recorded) | 1195.81 |
+| `editor_60tps_cap120.json` | editor | 60 | 120 | yes | 300 | 9.722 | 17.442 | 18.021 | 18.511 | 0 | 0 / 0 | meets (recorded) | 120.0 |
+| `editor_60tps_cap120_r2.json` | editor | 60 | 120 | yes | 300 | 11.721 | 22.789 | 24.929 | 26.024 | 0 | 0 / 0 | meets (recorded) | 120.0 |
+| `editor_60tps_cap60.json` | editor | 60 | 60 | yes | 300 | 9.22 | 17.017 | 18.223 | 18.499 | 2 | 0 / 0 | meets (recorded) | 60.0 |
+| `editor_60tps_cap60_r2.json` | editor | 60 | 60 | yes | 300 | 12.984 | 29.979 | 34.181 | 34.345 | 3 | 0 / 0 | does not meet (recorded) | 60.01 |
+| `editor_60tps_uncapped.json` | editor | 60 | uncapped | yes | 300 | 8.341 | 17.249 | 17.729 | 17.896 | 0 | 0 / 0 | meets (recorded) | 1241.82 |
+| `export_120tps_cap120.json` | export_release | 120 | 120 | yes | 300 | 7.516 | 16.766 | 17.659 | 19.049 | 1 | 0 / 0 | meets (binding) | 120.0 |
+| `export_120tps_cap120_r2.json` | export_release | 120 | 120 | yes | 300 | 6.032 | 11.264 | 15.887 | 17.213 | 1 | 0 / 0 | meets (binding) | 120.0 |
+| `export_120tps_cap60.json` | export_release | 120 | 60 | yes | 300 | 9.219 | 17.271 | 17.983 | 18.668 | 3 | 0 / 0 | meets (recorded) | 60.01 |
+| `export_120tps_cost.json` | export_release | 120 | 120 | yes | cost: 3000 frames | step median 72.0 us, p99 131.0 us, max 261.0 us | share median 0.0086, p99 0.0157 | restore+replay median 1529.0 us, p99 2059.0 us, max 3738.0 us | share median 0.1835, p99 0.2471 | wrong replays 0 | | | 119.43 |
+| `export_120tps_uncapped.json` | export_release | 120 | uncapped | yes | 300 | 4.894 | 8.897 | 9.646 | 11.859 | 1 | 0 / 0 | meets (recorded) | 1222.72 |
+| `export_60tps_cap120.json` | export_release | 60 | 120 | yes | 300 | 11.672 | 23.639 | 25.573 | 25.726 | 0 | 0 / 0 | meets (binding) | 119.13 |
+| `export_60tps_cap120_r2.json` | export_release | 60 | 120 | yes | 300 | 9.784 | 17.335 | 17.821 | 17.853 | 0 | 0 / 0 | meets (binding) | 120.0 |
+| `export_60tps_cap60.json` | export_release | 60 | 60 | yes | 300 | 8.988 | 17.146 | 18.101 | 18.505 | 2 | 0 / 0 | meets (recorded) | 60.0 |
+| `export_60tps_cost.json` | export_release | 60 | 120 | yes | cost: 3000 frames | step median 74.0 us, p99 142.0 us, max 219.0 us | share median 0.0044, p99 0.0085 | restore+replay median 1558.0 us, p99 2522.0 us, max 4375.0 us | share median 0.187, p99 0.3026 | wrong replays 0 | | | 119.72 |
+| `export_60tps_uncapped.json` | export_release | 60 | uncapped | yes | 300 | 8.482 | 17.288 | 17.92 | 18.436 | 0 | 0 / 0 | meets (recorded) | 1260.59 |
+```
+
+Exit status 0. `editor_60tps_cap60_r2.json` is the only file over 33.3 ms (p99 34.181 ms): the editor binary
+at frame cap 60, a condition that plan section 4.2 records without a target. In it 91 of the 143 lane
+changes were drawn one frame after the frame of their start tick (LAGS line: `lane_left=[27, 44, 0]`,
+`lane_right=[25, 47, 0]`), and at frame cap 60 that frame lasts 16.7 ms (section 4; KI-056).
+
+### 11.3 The lane changes that do not follow the rule of KI-056 (`lane_lag_check.gd`, new)
+
+The rule of section 5.2 ("a lane change is drawn one frame after its start frame exactly when the start
+frame was drawn at fraction exactly 0") was checked on every file that records the fractions. The script
+reads the kept files only and writes nothing, so its output can be produced again at any time.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/lane_lag_check.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+RULE editor_120tps_cap120.json lane_samples=142 breaking_the_rule=0
+RULE editor_120tps_cap60.json lane_samples=133 breaking_the_rule=93
+  ODD index=96.0 action=lane_right race=2.0 lane_before=2.0 receive_frame=4509.0 edge_frame=4509.0 start_frame=4509.0 drawn_frame=4509.0 next_tick=934.0 edge_tick=934.0 start_tick=934.0 start_fraction=0.0 drawn_fraction=0.0 mode_at_edge=GROUNDED recovery_at_edge=NONE notes=[]
+  [91 further ODD lines of this file, omitted here: each a lane change with receive, edge, start and
+  drawn frame equal, start_fraction=0.0 and drawn_fraction=0.0, mode GROUNDED, recovery NONE; 90 with
+  notes=[] and index 272 with notes=["a hit or a fall in tick 6352"]]
+  ODD index=291.0 action=lane_right race=4.0 lane_before=3.0 receive_frame=12282.0 edge_frame=12282.0 start_frame=12282.0 drawn_frame=12282.0 next_tick=936.0 edge_tick=936.0 start_tick=936.0 start_fraction=0.0 drawn_fraction=0.0 mode_at_edge=GROUNDED recovery_at_edge=NONE notes=[]
+RULE editor_120tps_uncapped.json lane_samples=135 breaking_the_rule=0
+RULE editor_60tps_cap120.json no fractions recorded
+RULE editor_60tps_cap120_r2.json lane_samples=136 breaking_the_rule=0
+RULE editor_60tps_cap60.json no fractions recorded
+RULE editor_60tps_cap60_r2.json no fractions recorded
+RULE editor_60tps_uncapped.json lane_samples=138 breaking_the_rule=0
+RULE export_120tps_cap120.json lane_samples=142 breaking_the_rule=0
+RULE export_120tps_cap120_r2.json lane_samples=142 breaking_the_rule=0
+RULE export_120tps_cap60.json lane_samples=134 breaking_the_rule=0
+RULE export_120tps_uncapped.json lane_samples=138 breaking_the_rule=0
+RULE export_60tps_cap120.json lane_samples=136 breaking_the_rule=1
+  ODD index=263.0 action=lane_left race=3.0 lane_before=4.0 receive_frame=20754.0 edge_frame=20755.0 start_frame=20755.0 drawn_frame=20755.0 next_tick=2619.0 edge_tick=2619.0 start_tick=2619.0 start_fraction=0.0 drawn_fraction=0.0 mode_at_edge=GROUNDED recovery_at_edge=NONE notes=["a hit or a fall in tick 2619"]
+RULE export_60tps_cap120_r2.json lane_samples=136 breaking_the_rule=0
+RULE export_60tps_cap60.json lane_samples=144 breaking_the_rule=0
+RULE export_60tps_uncapped.json lane_samples=135 breaking_the_rule=0
+```
+
+(The printed output is quoted line for line except where the bracket says that lines were left out. Exit
+status 0.) The two kinds of odd sample are explained:
+
+- `editor_120tps_cap60.json` (93 lane changes drawn at once at fraction 0): at 120 ticks per second and frame
+  cap 60 every frame steps **two** ticks (`ticks_per_frame` `"2": 12695` of 12 704 frames). The edge tick is
+  the first tick stepped after the arrival, so the start tick is the first of the two; a frame at fraction 0
+  draws the earlier of its two states, which is the start tick itself, and the lane change is seen at once.
+  The rule of section 5.2 holds for frames that step one tick; KI-056 is made exact accordingly.
+- `export_60tps_cap120.json` sample 263 (drawn at once at fraction 0): a hit in the start tick 2619 (its
+  note). The stumble changes the clip, which is part of the drawn signature, so the frame of the start tick
+  differs from the frame before the press although the lateral position does not yet. The total of this
+  sample (the time to the drawn hit) is therefore no lane-change time; it is one of 300 and is kept as
+  measured (it shortens, it does not lengthen, the sample).
+
+### 11.4 Where the long frames lie (`long_frame_place.gd`, new; KI-043)
+
+The result counts long frames but does not place them. Each sample records the frame and the time at which
+its press arrived, so the excess time between two consecutive samples (time passed minus frames passed
+times the mean frame time) places a long frame between them. Read-only, reproducible.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/long_frame_place.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PLACE editor_120tps_cap120.json frames=21973.0 mean_ms=8.3333 median_ms=8.331 max_ms=23.773 over_33=0.0 first_sample_frame=599.0 sum_above_median_ms=50.538 gaps_over_threshold=0 held_by_gaps_ms=-6.437 run_ms=183107.601
+PLACE editor_120tps_cap60.json frames=12704.0 mean_ms=16.6653 median_ms=16.666 max_ms=23.851 over_33=0.0 first_sample_frame=302.0 sum_above_median_ms=-8.893 gaps_over_threshold=0 held_by_gaps_ms=8.659 run_ms=211715.971
+PLACE editor_120tps_uncapped.json frames=210033.0 mean_ms=0.8363 median_ms=0.775 max_ms=30.572 over_33=0.0 first_sample_frame=6037.0 sum_above_median_ms=12875.023 gaps_over_threshold=39 held_by_gaps_ms=61.44 run_ms=175650.598
+  [39 GAP lines, omitted here]
+PLACE editor_60tps_cap120.json frames=23008.0 mean_ms=8.3333 median_ms=8.332 max_ms=22.711 over_33=0.0 first_sample_frame=594.0 sum_above_median_ms=29.91 gaps_over_threshold=0 held_by_gaps_ms=-6.74 run_ms=191732.566
+PLACE editor_60tps_cap120_r2.json frames=23005.0 mean_ms=8.3334 median_ms=8.333 max_ms=23.567 over_33=0.0 first_sample_frame=593.0 sum_above_median_ms=9.202 gaps_over_threshold=0 held_by_gaps_ms=-8.98 run_ms=191709.867
+PLACE editor_60tps_cap60.json frames=12539.0 mean_ms=16.6655 median_ms=16.666 max_ms=27.067 over_33=0.0 first_sample_frame=299.0 sum_above_median_ms=-6.269 gaps_over_threshold=0 held_by_gaps_ms=6.098 run_ms=208968.705
+PLACE editor_60tps_cap60_r2.json frames=12714.0 mean_ms=16.6652 median_ms=16.666 max_ms=22.899 over_33=0.0 first_sample_frame=300.0 sum_above_median_ms=-10.171 gaps_over_threshold=0 held_by_gaps_ms=9.907 run_ms=211881.353
+PLACE editor_60tps_uncapped.json frames=226806.0 mean_ms=0.8053 median_ms=0.769 max_ms=23.734 over_33=0.0 first_sample_frame=6005.0 sum_above_median_ms=8233.058 gaps_over_threshold=34 held_by_gaps_ms=-107.649 run_ms=182646.872
+  [34 GAP lines, omitted here]
+PLACE export_120tps_cap120.json frames=21959.0 mean_ms=8.3334 median_ms=8.331 max_ms=24.539 over_33=0.0 first_sample_frame=599.0 sum_above_median_ms=52.702 gaps_over_threshold=0 held_by_gaps_ms=-8.571 run_ms=182993.131
+PLACE export_120tps_cap120_r2.json frames=21973.0 mean_ms=8.3335 median_ms=8.332 max_ms=25.419 over_33=0.0 first_sample_frame=598.0 sum_above_median_ms=32.96 gaps_over_threshold=0 held_by_gaps_ms=-10.701 run_ms=183111.996
+PLACE export_120tps_cap60.json frames=12712.0 mean_ms=16.6652 median_ms=16.666 max_ms=23.496 over_33=0.0 first_sample_frame=301.0 sum_above_median_ms=-10.17 gaps_over_threshold=0 held_by_gaps_ms=9.9 run_ms=211848.022
+PLACE export_120tps_uncapped.json frames=215869.0 mean_ms=0.8178 median_ms=0.76 max_ms=74.845 over_33=1.0 first_sample_frame=6032.0 sum_above_median_ms=12477.228 gaps_over_threshold=45 held_by_gaps_ms=-74.194 run_ms=176537.668
+  [45 GAP lines, omitted here]
+PLACE export_60tps_cap120.json frames=23000.0 mean_ms=8.3945 median_ms=8.331 max_ms=1423.086 over_33=1.0 first_sample_frame=588.0 sum_above_median_ms=1460.5 gaps_over_threshold=0 held_by_gaps_ms=-1378.145 run_ms=193073.5
+PLACE export_60tps_cap120_r2.json frames=23007.0 mean_ms=8.3333 median_ms=8.332 max_ms=24.055 over_33=0.0 first_sample_frame=594.0 sum_above_median_ms=29.909 gaps_over_threshold=0 held_by_gaps_ms=-6.747 run_ms=191724.233
+PLACE export_60tps_cap60.json frames=12539.0 mean_ms=16.6653 median_ms=16.666 max_ms=24.326 over_33=0.0 first_sample_frame=299.0 sum_above_median_ms=-8.777 gaps_over_threshold=0 held_by_gaps_ms=8.525 run_ms=208966.197
+PLACE export_60tps_uncapped.json frames=230428.0 mean_ms=0.7933 median_ms=0.752 max_ms=39.971 over_33=1.0 first_sample_frame=5982.0 sum_above_median_ms=9516.676 gaps_over_threshold=39 held_by_gaps_ms=-199.365 run_ms=182798.532
+  [39 GAP lines, omitted here]
+```
+
+Exit status 0. The GAP lines left out are those of the three uncapped runs only, and they are no evidence:
+an uncapped frame lasts 0.75 to 1.4 ms depending on what is drawn, so the mean of the run does not describe
+a gap and the excess of a gap is noise (the largest is 364.837 ms over 9 148 frames across a race change,
+in `editor_120tps_uncapped.json`, which has no frame over 33 ms at all). Read for the capped runs only:
+
+- No capped run has a gap whose excess is over 20 ms: between two presses of a capped run no frame lasts
+  more than 20 ms longer than the frame interval of its cap (and the FRAMES lines show no frame over 33 ms in
+  any capped run except the one below).
+- `export_60tps_cap120.json`: the frame of 1423.086 ms lies outside every gap between presses
+  (`held_by_gaps_ms` is the mean's excess of 0.061 ms per frame times the frames between the presses, with
+  the sign of a gap that holds no long frame). By the arrival time of the first press it lies **before the
+  first press**: the first press of this run (the first run of the newly exported build) arrived at frame
+  588 and 8 729 638 µs after the start of the process, the first press of `_r2` at frame 594 and
+  5 942 506 µs, that of `export_120tps_cap120.json` at frame 599 and 5 985 794 µs (read with Grep from the
+  first sample of each file). So the run spent 2.8 s more before its first press, 1.42 s of it in one frame
+  during the start of the race, the countdown or the warm-up. Why the first start of the build had this
+  frame was not measured (a first build of pipelines or caches would fit, and is not shown).
+
+## 12. The rounding of the durations of 01 to ticks (TD-002 item 5; session 5, headless)
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/rounding_table.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+DATA ticks_per_second=60 (not changed: each rate below is a copy)
+ROW tps=60 movement.lane_change_seconds seconds=0.16 ticks_exact=9.6 ticks=10 effective_s=0.16667 error_ms=6.667 error_pct=4.17
+ROW tps=60 movement.slide_seconds seconds=0.7 ticks_exact=42.0 ticks=42 effective_s=0.7 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.jump_buffer_seconds seconds=0.1 ticks_exact=6.0 ticks=6 effective_s=0.1 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.slide_buffer_seconds seconds=0.1 ticks_exact=6.0 ticks=6 effective_s=0.1 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.coyote_seconds seconds=0.08 ticks_exact=4.8 ticks=5 effective_s=0.08333 error_ms=3.333 error_pct=4.17
+ROW tps=60 movement.jump_air_seconds seconds=0.6 ticks_exact=36.0 ticks=36 effective_s=0.6 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.minor_recovery_seconds seconds=0.35 ticks_exact=21.0 ticks=21 effective_s=0.35 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.major_recovery_seconds seconds=1.2 ticks_exact=72.0 ticks=72 effective_s=1.2 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.fall_recovery_seconds seconds=1.5 ticks_exact=90.0 ticks=90 effective_s=1.5 error_ms=0.0 error_pct=0.0
+ROW tps=60 movement.recovery_protection_seconds seconds=0.75 ticks_exact=45.0 ticks=45 effective_s=0.75 error_ms=0.0 error_pct=0.0
+ROW tps=60 input.lane_repeat_interval_seconds seconds=0.2 ticks_exact=12.0 ticks=12 effective_s=0.2 error_ms=0.0 error_pct=0.0
+ROW tps=60 input.lane_repeat_delay_seconds seconds=0.0 (0 = no repeat; not converted)
+ROW tps=120 movement.lane_change_seconds seconds=0.16 ticks_exact=19.2 ticks=19 effective_s=0.15833 error_ms=-1.667 error_pct=-1.04
+ROW tps=120 movement.slide_seconds seconds=0.7 ticks_exact=84.0 ticks=84 effective_s=0.7 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.jump_buffer_seconds seconds=0.1 ticks_exact=12.0 ticks=12 effective_s=0.1 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.slide_buffer_seconds seconds=0.1 ticks_exact=12.0 ticks=12 effective_s=0.1 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.coyote_seconds seconds=0.08 ticks_exact=9.6 ticks=10 effective_s=0.08333 error_ms=3.333 error_pct=4.17
+ROW tps=120 movement.jump_air_seconds seconds=0.6 ticks_exact=72.0 ticks=72 effective_s=0.6 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.minor_recovery_seconds seconds=0.35 ticks_exact=42.0 ticks=42 effective_s=0.35 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.major_recovery_seconds seconds=1.2 ticks_exact=144.0 ticks=144 effective_s=1.2 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.fall_recovery_seconds seconds=1.5 ticks_exact=180.0 ticks=180 effective_s=1.5 error_ms=0.0 error_pct=0.0
+ROW tps=120 movement.recovery_protection_seconds seconds=0.75 ticks_exact=90.0 ticks=90 effective_s=0.75 error_ms=0.0 error_pct=0.0
+ROW tps=120 input.lane_repeat_interval_seconds seconds=0.2 ticks_exact=24.0 ticks=24 effective_s=0.2 error_ms=0.0 error_pct=0.0
+ROW tps=120 input.lane_repeat_delay_seconds seconds=0.0 (0 = no repeat; not converted)
+```
+
+Exit status 0. Two of the durations of 01 are not whole ticks: the lane change (0.16 s: 10 ticks = 0.1667 s at
+60, 19 ticks = 0.1583 s at 120) and the coyote time (0.08 s: 5 ticks = 0.0833 s at 60, 10 ticks = 0.0833 s
+at 120). Every other duration is exact at both rates.
+
+## 13. Final checks (session 5, after the last change of code or data; nothing else running)
+
+No script under `scripts/`, `scenes/` or `tests/` and no data file changed in sessions 4 and 5 except
+`tests/data/test_simulation_defaults.gd` (session 4: its row cites TD-041 item 1); session 5 added the
+evidence scripts `lane_lag_check.gd` and `long_frame_place.gd` (outside the scanned roots), and both
+sessions changed documents. The exported build therefore holds the game code (`scripts/`, `scenes/`,
+`resources/`) that these checks test; its pack, which has no filters (KI-031), holds the earlier text of
+that one test file.
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0 (the terminal colour codes of the progress lines are left out above). No `SCRIPT ERROR:` and
+no `Parse Error:` line.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+ERROR: probe error of the error log test
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   [GDScript backtrace of 6 frames: test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:190) and the runner]
+ERROR: probe error after the log was removed
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   [GDScript backtrace of 6 frames: the same test (res://tests/app/test_scripted_race_runs.gd:198) and the runner]
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_hud_capture.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_racer_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_state_readout.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_input_contexts.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_race_input_sampler.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+ERROR: RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   [GDScript backtrace of 7 frames: configure (res://scripts/racers/racer_visual.gd:58), test_without_a_model_the_box_is_drawn_and_the_reason_logged (res://tests/racers/test_racer_visual.gd:141) and the runner]
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_hud_view_model.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_race_hud.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_ui_theme.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=55652 since_engine_start_msec=55844
+TESTS_INFO passed=679 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=82 tests=679 failed=0
+```
+
+Exit status 0, 55.7 s of the 60 s that the plan allows (the backtraces of the three `ERROR:` blocks are
+shortened in brackets above; every other line is as printed). The three `ERROR:` blocks are the intended
+probes of `tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one), as in
+every default run since those suites exist. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+$ git diff HEAD -- project.godot export_presets.cfg
+```
+
+No output: neither file differs from HEAD at the end of the task.

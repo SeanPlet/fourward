@@ -426,7 +426,8 @@ static func state_fields(root: String, state_scripts: PackedStringArray) -> Pack
 	var pattern: RegEx = RegEx.create_from_string(FIELD_PATTERN)
 	var fields: PackedStringArray = PackedStringArray()
 	for script: String in state_scripts:
-		var code: String = split_source(FileAccess.get_file_as_string(root.path_join(script)))["code"]
+		var source: String = FileAccess.get_file_as_string(root.path_join(script))
+		var code: String = split_source(source)["code"]
 		for hit: RegExMatch in pattern.search_all(code):
 			if not fields.has(hit.get_string(1)):
 				fields.append(hit.get_string(1))

@@ -38,8 +38,9 @@ func test_a_missing_clip_is_reported() -> void:
 func test_on_the_ground_the_racer_idles_when_still_and_runs_with_the_distance() -> void:
 	var still: MotionState = _motion(MotionState.Mode.GROUNDED, 0.0, 0.0)
 	check_eq(_selector.choose(still, still, 10, 1.0), Selector.IDLE, "a racer that stands")
-	check_near(_selector.get_clip_time(), fmod(10.0 * _params.tick_seconds, _lengths[Selector.IDLE]),
-			TOLERANCE, "idle runs on the drawn simulation time")
+	var idle_time: float = fmod(10.0 * _params.tick_seconds, _lengths[Selector.IDLE])
+	check_near(_selector.get_clip_time(), idle_time, TOLERANCE,
+			"idle runs on the drawn simulation time")
 	var stride: float = _params.base_speed * _lengths[Selector.RUN]
 	var before: MotionState = _motion(MotionState.Mode.GROUNDED, 3.0 * stride, _params.base_speed)
 	var now: MotionState = _motion(MotionState.Mode.GROUNDED, 3.5 * stride, _params.base_speed)

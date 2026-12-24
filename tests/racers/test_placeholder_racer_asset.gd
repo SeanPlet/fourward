@@ -136,8 +136,10 @@ func test_the_nine_clips_animate_the_skeleton() -> void:
 		check(animation.get_track_count() > 0, "clip %s has tracks" % clip)
 		for track: int in animation.get_track_count():
 			var path: NodePath = animation.track_get_path(track)
-			var target: Node = player_root.get_node_or_null(NodePath(path.get_concatenated_names()))
-			check(target == skeleton, "track %d of %s drives the skeleton: %s" % [track, clip, path])
+			var node_path: NodePath = NodePath(path.get_concatenated_names())
+			var target: Node = player_root.get_node_or_null(node_path)
+			check(target == skeleton,
+					"track %d of %s drives the skeleton: %s" % [track, clip, path])
 			check(skeleton.find_bone(path.get_concatenated_subnames()) >= 0,
 					"track %d of %s names a bone: %s" % [track, clip, path])
 

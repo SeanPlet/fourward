@@ -93,8 +93,9 @@ func test_four_variants_share_mesh_skin_and_animations_and_differ_in_colour_only
 		check_eq(racer.get_skeleton().get_bone_count(), first.get_skeleton().get_bone_count(),
 				"variant %d has the same bones" % index)
 		for bone: int in first.get_skeleton().get_bone_count():
-			check(racer.get_skeleton().get_bone_rest(bone).is_equal_approx(
-					first.get_skeleton().get_bone_rest(bone)), "variant %d bone %d rest" % [index, bone])
+			var rest: Transform3D = first.get_skeleton().get_bone_rest(bone)
+			check(racer.get_skeleton().get_bone_rest(bone).is_equal_approx(rest),
+					"variant %d bone %d rest" % [index, bone])
 		for other: int in mesh.get_surface_count():
 			if other != surface:
 				check_null(instance.get_surface_override_material(other),
@@ -167,7 +168,8 @@ func _check_pose(racer: RacerVisual, clip: StringName, time: float) -> void:
 	var animation: Animation = racer.get_animation_player().get_animation(clip)
 	var skeleton: Skeleton3D = racer.get_skeleton()
 	for track: int in animation.get_track_count():
-		var bone: int = skeleton.find_bone(animation.track_get_path(track).get_concatenated_subnames())
+		var bone_name: String = animation.track_get_path(track).get_concatenated_subnames()
+		var bone: int = skeleton.find_bone(bone_name)
 		match animation.track_get_type(track):
 			Animation.TYPE_ROTATION_3D:
 				var wanted: Quaternion = animation.rotation_track_interpolate(track, time)

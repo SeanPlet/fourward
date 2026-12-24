@@ -131,6 +131,48 @@ DONE and PASSING (filtered runs, not yet recorded in COMMANDS.md):
 - Earlier: `tools/dev/run_tests -- --filter=race_screen` -> 14 tests, 0 failed.
 NOT RUN in session 3: the FULL `tools/dev/run_tests` (time budget under 60 s unverified), any rendered run.
 
+## Session 4 (Opus 5.5) progress
+- `tools/dev/import`: exit 0, clean (registered RacerClipSelector). Full `tools/dev/run_tests`: exit 1,
+  636 passed, 1 failed (hygiene: 6 lines over 100 columns in racer_clip_selector.gd:101,
+  architecture_scan.gd:429, test_placeholder_racer_asset.gd:140, test_racer_clip_selector.gd:41,
+  test_racer_visual.gd:97 and :170), run_msec=53174. All six lines split (Edit);
+  `tools/dev/run_tests -- --filter=hygiene` -> 7 tests, 0 failed. NOT YET re-run: full suite.
+- DONE: capture fixture `scripts/capture/racer_capture.gd` + `scenes/capture/racer_capture.tscn` (14 shots
+  r01..r14: front/side/rear ortho, 9 key poses three-quarter, variants, race-rear at clean_01 tick 240;
+  `--out-dir`, `--log`; checks pose == clip sample track by track) + `tests/capture/test_racer_capture.gd`
+  (2 tests). Lesson: a non-looped clip seeked to its end FINISHES: `current_animation` is "" (pose stays).
+  `tools/dev/import` clean; `tools/dev/run_tests -- --filter=capture/` -> 3 suites, 6 tests, 0 failed.
+- DONE rendered: `tools/dev/capture res://scenes/capture/racer_capture.tscn --resolution 1920x1080 --
+  --out-dir=res://development/autonomy/evidence/01-placeholder-racer-rig/captures
+  --log=res://development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log` (and the
+  same with 1280x720 / `racer_capture_1280x720.log`): both `shots=14 saved=14 failed_checks=0`, race tick
+  240, clip run 0.3577 s. All 14 files at 1920x1080 OPENED and fine (descriptions go into CAPTURES.md).
+- DONE: all 28 PNGs OPENED (both sizes identical in content; labels complete, top-left, 2 lines). Seen:
+  r01 front ortho (red cap, dark visor, skin face, red torso/upper arms, skin forearms, dark wrists/shorts/
+  legs, white boots red soles; shadow behind); r02 side from +x, faces picture-right, cap peak front;
+  r03 back, no visor; r04 idle relaxed; r05 run stride, arms opposite; r06 jump end lead knee up, trail leg
+  tucked sole back, shadow apart; r07 fall arms abducted; r08 land deep crouch; r09 slide lying back,
+  one leg stretched toe-up, low; r10 stumble pitched forward, rear foot kicked up; r11 crash down on seat
+  propped on elbows; r12 recover sitting up knees high; r13 four variants L->R red/purple/yellow/blue,
+  colour only on accent parts (cap, torso, upper arms, soles); r14 racer from behind mid-stride middle lane,
+  orange barricade ahead, blue/red blocks + cyan gate far, sky; racer small (as k01).
+- Session 4 at context 66 % (supervisor checkpoint). NOT YET WRITTEN: CAPTURES.md, COMMANDS.md section 4.
+
+## Exact next action (session 4, after the 66 % checkpoint)
+1. Write CAPTURES.md (fields of VISUAL_REFERENCE_MAP 4.6; commit HEAD 9ca7e9ce8f49 + uncommitted; seed
+   clean_01 20261201; D3D12 RTX 3080 Ti, Forward+, v4.8.stable.steam.6b1d9928d) from the notes above.
+2. Write COMMANDS.md section 4 (import, full run 53174 ms with 1 hygiene failure, fixes, filtered runs,
+   capture runs; logs are `racer_capture_<size>.log` in the evidence folder).
+3. Ten rendered finishes in the BACKGROUND (run_in_background, ~11 min): `tools/dev/capture
+   res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10
+   --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl`; no other
+   engine command meanwhile. Then copy `01-follow-camera/compare_finish_logs.gd` to this evidence folder with
+   RENDERED = this task's log, EARLIER = `01-follow-camera/rendered_finish_runs.jsonl` (RUN_DEPENDENT keeps
+   nodes_at_start/end: the rigged racer adds nodes), run it with `tools/dev/godot --headless -s <path>`.
+4. Documents (old list below), then full `tools/dev/import` + `tools/dev/run_tests` (< 60 s).
+
+## Older plan (sessions 3/4)
+
 ## Exact next action (session 4)
 1. `tools/dev/import`, then the full `tools/dev/run_tests`; check TESTS_DURATION < 60 000 ms; write both
    outputs plus the filtered runs above into COMMANDS.md section 4 (session 4).

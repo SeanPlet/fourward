@@ -6886,7 +6886,7 @@
       "root": "01-placeholder-racer-rig",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T16:12:51Z",
@@ -6932,6 +6932,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T16:37:49Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4, following the handover's 'Exact next action':\n1. Run `tools/dev/import`, then the full `tools/dev/run_tests`; check it stays under 60 s and record both outputs in COMMANDS.md section 4.\n2. "
+        },
+        {
+          "at": "2026-12-24T16:37:49Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6944,93 +6956,130 @@
         "asset_sources/characters/placeholder_racer/generate_placeholder_racer.py",
         "asset_sources/characters/placeholder_racer/placeholder_racer_report.json",
         "assets/characters/placeholder_racer.glb",
+        "assets/characters/placeholder_racer.glb.import",
         "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md",
         "development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py",
+        "development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
         "development/autonomy/handovers/01-placeholder-racer-rig.md",
-        "docs/ASSET_LICENSES.md"
+        "docs/ASSET_LICENSES.md",
+        "scenes/characters/placeholder_racer.tscn",
+        "scripts/app/race_screen.gd",
+        "scripts/capture/camera_capture.gd",
+        "scripts/capture/race_capture.gd",
+        "scripts/racers/racer_clip_selector.gd",
+        "scripts/racers/racer_clip_selector.gd.uid",
+        "scripts/racers/racer_visual.gd",
+        "scripts/racers/racer_visual.gd.uid",
+        "tests/architecture/architecture_scan.gd",
+        "tests/architecture/fixtures/r6_state_writes/scripts/race/fixture_state.gd",
+        "tests/architecture/fixtures/r6_state_writes/scripts/racers/writes_state.gd",
+        "tests/architecture/test_architecture_scan.gd",
+        "tests/architecture/test_layer_rules.gd",
+        "tests/racers/test_placeholder_racer_asset.gd",
+        "tests/racers/test_racer_clip_selector.gd",
+        "tests/racers/test_racer_visual.gd"
       ],
       "id": "01-placeholder-racer-rig",
       "phase": "01",
       "lineage_started_at": "2026-12-24T15:17:09Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 ended at the supervisor's wrap-up (context 81 %) before anything of the deliverable was built. Done: the required reading; one logged Blender probe that settles the API the generator relies on (Blender 5.3.0: slotted actions without `fcurves`, `keyframe_insert` creates and assigns a slot, an NLA strip takes it, the glTF exporter's animation modes and option names, materials have a Principled node tree at once); the empty `asset_sources/.gdignore`; the complete design of generator, import, racer visual, clip selection, tests and captures, written into the handover so that a fresh session can start writing at once. Not done: the generator script, the `.glb`, the editor import, `RacerVisual` and the clip selector, the race-screen change, every test, every capture, the rendered ten-finish run and every document. A-027 and KI-014 are still open. One constraint found: `scripts/debug/collision_display.gd` and `tests/debug/test_collision_display.gd` (both outside the write scope) declare the racer of the race screen as `RacerStandIn`, so the rigged racer is planned as `RacerVisual extends RacerStandIn` and the stand-in class stays as its base; a rename needs a task with `scripts/debug` and `tests/debug` in scope. `tools/dev/import` and `tools/dev/run_tests` were not run in this session: nothing that the engine reads changed (an empty `.gdignore` in a new folder, and files under `development/`).",
+        "summary": "Session 3 (stopped at the supervisor's wrap-up, context 75 %). Session 2 had been killed by quota and left no record, so I re-checked its work and re-ran every step.\n\nAsset and import:\n- The generator was run twice. Both runs gave SHA-256 6d55a5f7…67acc9 and 159 480 bytes, so it is deterministic.\n- Measured counts: 4 surfaces, 704 triangles, 4 materials, 15 bones, 9 clips with the exact names.\n- The editor import works (KI-014 and A-027 are answered, but the documents are not updated yet). `tools/dev/import` exits 0 with no error lines and gives one Skeleton3D with 15 bones, a skinned ArrayMesh and an AnimationPlayer with the nine clips at the right lengths.\n- Import settings chosen: `meshes/generate_lods=false`, and loop mode 1 for idle, run, fall and slide through `_subresources`. An edited `.import` file does trigger a re-import, and the loop modes arrived.\n- The engine then rewrote the `.import` file to 8 273 lines (279 118 bytes). I kept it; it still has to be recorded as KI-053.\n\nGame code:\n- `RacerClipSelector` picks the clip and its time from MotionState only, using drawn simulation time.\n- `RacerVisual` extends `RacerStandIn`, because the debug collision display needs that type and its files are outside my scope. It loads `scenes/characters/placeholder_racer.tscn` once and drives the AnimationPlayer in manual mode with play and seek. Its four colour variants copy the accent material and change only `albedo_color`. If the model fails to load, the stand-in box is drawn and the reason is logged.\n- The race screen now uses `RacerVisual`.\n- The capture labels now read \"TEMPORARY ASSET\".\n- A new R6 scan checks that nothing under `scripts/racers` writes simulation state, with its own fixture tree.\n\nTests:\n- New suites: asset (4 tests), clip selector (8, including real states from clean_01 and the three recovery scripts), visual (6).\n- Filtered runs pass: racers 23 tests, architecture 29, race_screen 14.\n- The full `tools/dev/run_tests` was not run, so the 60 s budget is unverified.\n\nStill to do:\n- Capture fixture and the captures at 1920x1080 and 1280x720, plus CAPTURES.md.\n- Ten rendered finishes and their comparison log.\n- Documents: ASSET_LICENSES section 2.5 still cites COMMANDS sections that do not exist; ART_ASSET_PLAN 1.2; ARCHITECTURE; TECHNICAL_PLAN; KNOWN_ISSUES; DEVELOPMENT_STATUS; TESTING_GUIDE.",
         "tests": [
           {
-            "command": "tools/dev/blender --python development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py",
+            "command": "tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py (run 1 and run 2)",
             "result": "pass",
-            "evidence": "Exit code 0, last line PROBE_DONE; whole output in development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md section 1.1 (one absolute path replaced by <repo>). A probe of the tool, not a test of the deliverable."
+            "evidence": "Both runs exit 0, RACER_GEN_OK, sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9, bytes=159480 (COMMANDS.md 3.1, 3.2)"
           },
           {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Not run in session 1: no file that the engine reads was changed (only the empty asset_sources/.gdignore and files under development/)."
+            "result": "pass",
+            "evidence": "Three runs this session, each exit 0 with no error line: first import, re-import after the .import edit, class registration (COMMANDS.md 3.3, 3.5, 3.6)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
+            "result": "pass",
+            "evidence": "Skeleton3D with 15 bones, ArrayMesh with 4 surfaces and 704 triangles, skin with 15 binds, 9 clips; loop_mode 1 for fall, idle, run and slide after the settings change (COMMANDS.md 3.4, 3.5)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=race_screen",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=4 tests=14 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=architecture",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=3 tests=29 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=racers/",
+            "result": "pass",
+            "evidence": "The first run failed on a parse error (Color.distance_to); after the fix: TESTS_SUMMARY suites=4 tests=23 failed=0, run_msec=3466"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run in session 1 for the same reason; no script, scene, resource or test was added or changed."
+            "evidence": "The full default run was not made in session 3, so the 60 s budget is unverified"
           }
         ],
         "self_check": [
           {
-            "criterion": "Generator script under asset_sources/characters/placeholder_racer/; asset_sources/.gdignore exists and is empty; exact tools/dev/blender command and output in COMMANDS.md; no .blend file; .glb under 25 MB with its size recorded",
-            "status": "fail",
-            "evidence": "Only asset_sources/.gdignore exists (empty). The generator and the .glb are not written yet. No .blend file was created."
+            "criterion": "Generator under asset_sources, empty .gdignore, Blender command and output in COMMANDS.md, no .blend file, .glb under 25 MB",
+            "status": "pass",
+            "evidence": "COMMANDS.md 3.1; 159 480 bytes; no .blend in git status"
           },
           {
-            "criterion": "Running the generator twice gives the same SHA-256, or the differing bytes are identified and recorded",
-            "status": "fail",
-            "evidence": "Not started: no generator yet."
+            "criterion": "Two generator runs give the same SHA-256",
+            "status": "pass",
+            "evidence": "COMMANDS.md 3.2"
           },
           {
-            "criterion": "tools/dev/import exits 0 without error lines after the asset is added; git status lists only expected files; import settings recorded; A-027 and KI-014 closed, or the failure recorded and the run-time load used",
-            "status": "fail",
-            "evidence": "Not started: no asset yet. A-027 and KI-014 are unchanged."
-          },
-          {
-            "criterion": "A test loads the imported resource and checks one skeleton with the expected bone names, a skinned mesh and the nine named clips with a length above zero",
-            "status": "fail",
-            "evidence": "Not started."
-          },
-          {
-            "criterion": "A headless test feeds RacerState sequences and asserts the chosen clip; no script under scripts/racers writes simulation state (tests/architecture and the diff)",
-            "status": "fail",
-            "evidence": "Not started. Design in the handover: RacerClipSelector and an R6 scan with a fixture tree in tests/architecture."
-          },
-          {
-            "criterion": "The rendered scripted race still gives ten clean finishes with unchanged hashes; log in this task's evidence folder",
-            "status": "fail",
-            "evidence": "Not run in session 1; the race screen is unchanged so far."
-          },
-          {
-            "criterion": "The four colour variants share one mesh, one skeleton and one animation set and differ in the material colour only (test compares resource identities)",
-            "status": "fail",
-            "evidence": "Not started."
-          },
-          {
-            "criterion": "docs/ASSET_LICENSES.md rows before first use; docs/ART_ASSET_PLAN.md section 1.2 states what was verified; triangle, surface, material, bone and clip counts recorded",
-            "status": "fail",
-            "evidence": "Not started: no generated file exists yet, so no row is owed yet."
-          },
-          {
-            "criterion": "Captures as listed, each labelled TEMPORARY ASSET, recorded in CAPTURES.md and opened and described by the worker",
-            "status": "fail",
-            "evidence": "Not started."
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR or Parse Error lines, default run under 60 s, both outputs in COMMANDS.md; docs/ARCHITECTURE.md section 5 and the task log row updated",
+            "criterion": "Import exits 0 without error lines, git status shows only expected files, import settings recorded, A-027/KI-014 closed",
             "status": "unverified",
-            "evidence": "Neither command was run in session 1 and no document was edited. Nothing that the engine reads was changed, so the state of the last commit (a52db70) should hold; the supervisor's own run is authoritative."
+            "evidence": "Import and settings are recorded in COMMANDS.md 3.3 to 3.5; the A-027 and KI-014 documents are not updated yet"
+          },
+          {
+            "criterion": "Test loads the imported resource: skeleton, bone names, skinned mesh, nine clips with length > 0",
+            "status": "pass",
+            "evidence": "tests/racers/test_placeholder_racer_asset.gd, 4 tests pass"
+          },
+          {
+            "criterion": "Headless RacerState sequences give the right clip; no racers script writes state",
+            "status": "pass",
+            "evidence": "test_racer_clip_selector.gd (8 tests) and the R6 scan in test_layer_rules.gd pass"
+          },
+          {
+            "criterion": "Rendered scripted race: ten clean finishes, unchanged hashes, log stored",
+            "status": "unverified",
+            "evidence": "not run yet"
+          },
+          {
+            "criterion": "Four variants share mesh, skeleton and animation set and differ in colour only (test)",
+            "status": "pass",
+            "evidence": "test_racer_visual.gd test_four_variants_share_mesh_skin_and_animations_and_differ_in_colour_only"
+          },
+          {
+            "criterion": "ASSET_LICENSES rows, ART_ASSET_PLAN 1.2, counts recorded",
+            "status": "unverified",
+            "evidence": "Counts are in COMMANDS.md and the report; the ASSET_LICENSES rows exist from session 2 but cite wrong sections; ART_ASSET_PLAN not updated"
+          },
+          {
+            "criterion": "Captures labelled TEMPORARY ASSET recorded in CAPTURES.md and opened",
+            "status": "unverified",
+            "evidence": "not made yet"
+          },
+          {
+            "criterion": "Full import and run_tests clean, under 60 s; ARCHITECTURE section 5 and task log updated",
+            "status": "unverified",
+            "evidence": "Only filtered runs were made; documents not updated"
           }
         ],
-        "next_action": "Session 2: read development/autonomy/handovers/01-placeholder-racer-rig.md (block \"Session 1 END STATE\", then \"Generator design details\" and \"Exact next action\"). Write asset_sources/characters/placeholder_racer/generate_placeholder_racer.py as designed there, run it with `tools/dev/blender --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` until it prints its result line, run it a second time and compare the SHA-256; record both runs in COMMANDS.md section 2 (absolute paths replaced by <repo>). Then `tools/dev/import`, read the generated assets/characters/placeholder_racer.glb.import and `git status --short`; then the import settings (loop modes), RacerVisual and RacerClipSelector, the race screen, the tests, the capture fixture with its captures, the rendered ten-finish run and the documents, in the order of the handover.",
-        "commit_message": "chore(assets): add asset_sources marker and Blender API probe for the placeholder racer",
+        "next_action": "Session 4, following the handover's 'Exact next action':\n1. Run `tools/dev/import`, then the full `tools/dev/run_tests`; check it stays under 60 s and record both outputs in COMMANDS.md section 4.\n2. Build the capture fixture: scripts/capture/racer_capture.gd, scenes/capture/racer_capture.tscn and tests/capture/test_racer_capture.gd.\n3. Make the rendered captures at 1920x1080 and 1280x720, open each one and describe it in CAPTURES.md.\n4. Run the ten rendered finishes and compare their log.\n5. Update the documents: ASSET_LICENSES references, ART_ASSET_PLAN 1.2, ARCHITECTURE section 5, TECHNICAL_PLAN A-050/TD-039, KNOWN_ISSUES (close KI-014, add KI-053 for the .import size and KI-054 for RacerVisual extends RacerStandIn), DEVELOPMENT_STATUS log row, TESTING_GUIDE.",
+        "commit_message": "feat(racers): add rigged placeholder racer asset, clip selector and racer visual",
         "evidence": [
-          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md (section 1.1: the probe command with its real output; section 1.2: what was not run)",
-          "development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py (the probe; writes no file)",
-          "development/autonomy/handovers/01-placeholder-racer-rig.md (end state of session 1, facts found, design, exact next action)",
-          "git status --short at the end of the session: the supervisor's three modified files, and untracked asset_sources/, development/autonomy/evidence/01-placeholder-racer-rig/, development/autonomy/handovers/01-placeholder-racer-rig.md"
+          "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md sections 2 and 3.1 to 3.6",
+          "development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd",
+          "asset_sources/characters/placeholder_racer/placeholder_racer_report.json (counts measured on the written .glb)"
         ],
         "blocker": null,
         "verdict": null,

@@ -98,7 +98,8 @@ func choose(previous: MotionState, current: MotionState, current_tick: int,
 	# Ticks from the tick of `current` back to the moment that is drawn: 1 at fraction 0.
 	var behind: float = 1.0 - weight
 	if current.recovery == MotionState.Recovery.MAJOR:
-		var remaining: float = maxf(float(current.recovery_ticks_left) - weight, 0.0) * _tick_seconds
+		var remaining: float = maxf(float(current.recovery_ticks_left) - weight,
+				0.0) * _tick_seconds
 		if remaining > _lengths[RECOVER]:
 			var since_hit: float = maxf(float(_major_ticks - current.recovery_ticks_left) - behind,
 					0.0) * _tick_seconds

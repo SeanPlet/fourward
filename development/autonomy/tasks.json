@@ -7246,7 +7246,7 @@
       "review_of": null,
       "root": "01-hud-shell",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -7254,7 +7254,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "3226a287a2167e01b67694072379e9d44b77a5ba",
       "snapshot": "ba2713a0cdbbcec79e9f7a5e7f5368157b903eef",
       "verdicts": [],
       "history": [
@@ -7317,6 +7317,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T20:11:17Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -7640,8 +7646,8 @@
       "review_of": null,
       "root": "01-input-latency-tick-rate",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7651,7 +7657,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T20:11:24Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -7659,7 +7672,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-input-latency-tick-rate",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T20:11:24Z"
     },
     {
       "kind": "build",
@@ -8693,8 +8707,8 @@
       "review_of": "01-hud-shell",
       "root": "01-hud-shell",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8703,16 +8717,55 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T20:11:17Z",
+          "sha": "d958c8f63835693b8f4d6834de5d72518c4ab101",
+          "record": "development/autonomy/reviews/REV-01-hud-shell-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T20:03:36Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T20:11:17Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-hud-shell",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-hud-shell/REVIEW_NOTES.md",
+        "development/autonomy/handovers/REV-01-hud-shell.md"
+      ],
       "id": "REV-01-hud-shell",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "d958c8f63835693b8f4d6834de5d72518c4ab101",
+      "under_review_tree": "ac56db725ce7160e8ef05ed01aadefa477b561c0",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 01-hud-shell at snapshot d958c8f63835693b8f4d6834de5d72518c4ab101 and schedule the next eligible Phase 01 task. Optionally track the rig rest pose seen mid-air (after-swap capture) under the athlete or animation owner; it is not a defect of this task.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eleven acceptance criteria pass with current evidence; there are no issues.\n\nI reproduced the import (exit 0, no error lines) and the full default test run on this snapshot: exit 0, 78 suites, 661 tests, 0 failed, 56.2 s, which is under the 60 s budget.\n\nI opened all 27 in-engine captures, all 6 comparison sheets and the approved references 17_live_race.png, page-02 and page-06. The HUD keeps the approved corner composition and hierarchy of 08 section 5:\n- top left: rank plate and ordered rows, with the local row filled in its athlete colour;\n- top right: RACE n, a mm:ss.mmm time from ticks and a slim point-to-point progress bar from the real course;\n- bottom left: the empty angled FLOW panel with no invented value;\n- bottom right: real km/h (m/s x 3.6), with the module slot hidden;\n- centre: a brief 3/GO countdown, and otherwise clear.\n\nThe theme holds the exact 08 palette by name, the type scale and the slanted panels. The tests cover layout at three sizes, the view models, the rank swap within 250 ms, the 24-character name and the 600-frame assignment test.\n\nThe rendered ten-finish run is 10/10 clean, with hashes equal to the headless log and to the rendered log from before the HUD. project.godot is unchanged.\n\nTwo observations are outside this task's scope and already listed in CAPTURES.md:\n- the placeholder rig is in its rest pose in the after-swap frame;\n- the racer is hidden inside the crash obstacle in the recovery-major frame.\n\nThe Phase 01 placeholders are labelled and valid for this shell only. They are not final visual acceptance."
+      }
     }
   ],
   "phases": {

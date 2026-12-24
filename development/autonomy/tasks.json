@@ -7515,7 +7515,7 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -7544,6 +7544,12 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T09:57:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-playable-race-loop.md; check development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl (ten clean lin"
         }
       ],
       "created_by": "supervisor:01-playable-race-loop",
@@ -7552,13 +7558,27 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-01-playable-race-loop/REVIEW_NOTES.md",
         "development/autonomy/evidence/REV-01-playable-race-loop/probe_headless_one_race.jsonl",
-        "development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl"
+        "development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl",
+        "development/autonomy/handovers/REV-01-playable-race-loop.md"
       ],
       "id": "REV-01-playable-race-loop",
       "phase": "01",
       "under_review_sha": "5ecdc22ccc24c9badb0d4f93614988ae7ccc1286",
-      "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8"
+      "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-01-playable-race-loop.md; check development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl (ten clean lines with the headless hashes and nodes 111, or re-run the logged command in the background, about 11 minutes, or judge AC8/AC9 on the builder's current logged run and say so); do not repeat import, tests, boot commands or the 24 captures; then return the final verdict (PASS unless a race is not clean or a hash differs).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "PARTIAL, returned on the supervisor's wrap-up message at 75 % context. State of the review: all twelve criteria AC1 to AC12 were judged PASS on evidence the reviewer read, opened or reproduced (import and the whole test run reproduced green: 66 suites, 584 tests, 53.4 s; the three boot commands reproduced; project.godot diff 366 added and 0 removed with the defaults of 01; the builder's rendered ten-race log compared line by line with the headless log of 01-race-simulation and equal in finish tick, fraction and both hashes; all 24 captures opened and matching CAPTURES.md with the temporary-greybox label; no simulation script or data file changed; evidence is current because no script or scene changed after the captures and the logged run). No defect and no open issue. Not finished: the reviewer's own repeat of the rendered ten-race run was still running (4 of 10 races written, all clean and equal to the headless log), so no summary line or exit code of that repeat was seen. The verdict field states the reviewer's assessment on the evidence so far; a fresh session confirms the repeat and returns the final verdict."
+      }
     }
   ],
   "phases": {

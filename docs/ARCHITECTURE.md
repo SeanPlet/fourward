@@ -2,10 +2,13 @@
 
 _Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` (`dev/fourward-autonomy`), when
 the repository held no game code. Updated by task `01-sim-core-movement` on 2026-12-23 at HEAD `b71c817`
-(KI-032). **Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark
-harness), and so does the first simulation code: the core types in `scripts/core` and the free movement of one
-racer in `scripts/movement`. Every other module is planned.** Section 5 gives the state of each module with the
-task id and the evidence path. Nothing in this document is implemented unless section 5 says so._
+(KI-032), by task `01-collision-recovery`, and by task `01-race-simulation` on 2026-12-24 at HEAD `d44dec7`.
+**Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark harness), and
+so does the simulation code of Phase 01: the core types in `scripts/core`, the movement of one racer with
+collision and recovery in `scripts/movement`, and the race in `scripts/race` (course, progress, events and
+the authoritative `RaceSimulation`). Nothing of it is drawn yet. Every other module is planned.** Section 5
+gives the state of each module with the task id and the evidence path. Nothing in this document is
+implemented unless section 5 says so._
 
 Related documents: `docs/TECHNICAL_PLAN.md` (assumptions `A-nnn`, decisions `TD-nnn`, test strategy, risks),
 `docs/DEVELOPMENT_ROADMAP.md` (phases, living documents, external prerequisites), `docs/REPOSITORY_AUDIT.md`
@@ -45,16 +48,16 @@ decisions of the technical plan need (TD-014, TD-018, TD-019). "Proposed" marks 
 
 ### 1.1 Top level
 
-| Path | Source | Content | State on 2026-12-23 (task `01-sim-core-movement`) |
+| Path | Source | Content | State on 2026-12-24 (task `01-race-simulation`) |
 |---|---|---|---|
 | `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021); the suite `tests/project` asserts both facts |
-| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `boot`, `benchmark`, `core`, `movement` |
+| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `boot`, `benchmark`, `core`, `movement`, `race` |
 | `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `boot`, `benchmark` |
-| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `movement` |
+| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `maps`, `movement`, `obstacles` |
 | `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Does not exist |
 | `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Does not exist |
 | `addons/` | MASTER 15 | Third-party add-ons. None is installed and none is planned. A Steam binding supplied by the owner would be placed here (KI-005) | Does not exist |
-| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `architecture`, `benchmark`, `boot`, `core`, `data`, `hygiene`, `movement`, `project` |
+| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `architecture`, `benchmark`, `boot`, `core`, `data`, `hygiene`, `movement`, `project`, `race` |
 | `docs/` | MASTER 15 | The living documents (`docs/DEVELOPMENT_ROADMAP.md` section 3). It has a `.gdignore`: nothing in it can be a game resource | Exists |
 | `development/` | 11 section D | Task ledger, decisions, handovers and evidence. It has a `.gdignore` | Exists |
 | `tools/` | Phase 00-A | The command wrappers and the supervisor. Protected | Exists |
@@ -111,7 +114,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `resources/characters` | MASTER 15 | Athlete definitions: name, colour, emblem, visual. No gameplay value: all baselines are identical | 07 |
 | `resources/upgrades` | MASTER 15 | Card and effect resources (02 "Card data contract") | 06 |
 | `resources/obstacles` | MASTER 15 | Hazard definitions: proxy boxes, tags, motion schedules | 01 |
-| `resources/maps` | MASTER 15 | `TrackSegmentDefinition` data, the fallback course, district data | 03 |
+| `resources/maps` | MASTER 15 | 01: `RaceCourse` data, the hand-authored greybox course `greybox_course.tres`, and beside it its recorded input scripts (`greybox_scripts/`, `RaceInputScript` data). From 03: `TrackSegmentDefinition` data, the fallback course, district data | 01 |
 | `resources/benchmark` | Plan 7.1 | Benchmark presets, the provisional quality profiles, the budget file | 00 |
 | `resources/ui`, `resources/broadcast` | Proposed | The `Theme` resource; commentary rules and caption keys | 01; 09 |
 | `assets/characters`, `environments`, `animations`, `audio`, `effects`, `ui` | MASTER 15 | Files produced from `asset_sources/` by the pipeline of TD-019 | 01 for the characters folder (the temporary rig of TD-019); each other folder in the phase that makes its first file |
@@ -147,9 +150,12 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 
 ### 2.2 The systems of MASTER section 15
 
-The state of each system is in section 5. On 2026-12-23 one row has code: the movement half of
-"PlayerController / MovementComponent" and the speed half of "Momentum / FlowComponent" (free movement without
-hazards; **built, gate pending**). Every other row is **not implemented**. "Phase" repeats section 5, which
+The state of each system is in section 5. On 2026-12-24 these rows have code, all **built, gate pending**: the
+movement half of "PlayerController / MovementComponent" and the speed half of "Momentum / FlowComponent"
+(movement, collision and recovery of one racer), RaceProgressTracker, RaceEventBus, and of RaceManager the
+part that sets a race up, steps it and derives its first events (`RaceSetup` and `RaceSimulation`, section
+4.6; no class has the name RaceManager, and gathering the inputs of human racers for each tick comes with the
+driver and input tasks of Phase 01). Every other row is **not implemented**. "Phase" repeats section 5, which
 decides the phases: it lists the phases in which the system is built or grows. A row that names two systems
 with different phases gives each its own list.
 
@@ -301,25 +307,35 @@ With the test strategy of the technical plan (section 4). The first two checks e
   twice and compares the state hashes with values pinned for 60 and for 120 ticks per second.
   `tests/movement/test_hazard_run.gd` does the same for 45 seconds on a course that holds every kind of
   collision proxy, with every hit type and recovery in the run, and carries a run on from the canonical bytes
-  of a state inside each recovery (task `01-collision-recovery`). The same check for a whole race (R3, R4)
-  comes with `RaceSimulation` (task `01-race-simulation`). The simulation tests run without any presentation,
+  of a state inside each recovery (task `01-collision-recovery`). For a whole race (R3, R4)
+  `tests/race/test_race_determinism.gd` runs four racers on the greybox course twice per tick rate, pins the
+  hash at the end and the hash over the hashes of every 60th tick, and restores snapshots into a fresh
+  `RaceSimulation` whose replay of `max_replay_ticks` ticks must give the hash and the events of every
+  replayed tick; `tests/race/test_recorded_scripts.gd` pins the hash at the finish of each of the 14 recorded
+  input scripts per rate (task `01-race-simulation`). The simulation tests run without any presentation,
   which shows R7 by construction.
+- **World coordinates (R4, built).** `RaceCourse.centerline_transform` and `RaceCourse.to_world` are the one
+  place of S that names `Transform3D`, `Basis` and `Vector3`: they map track-local coordinates to the world
+  for the presentation, and no step calls them. `tests/race/test_race_course.gd` fails if another script of
+  `scripts/core`, `scripts/movement` or `scripts/race` names the two functions, `Transform3D` or `Vector3`.
 - **Independent review:** R6, R8 and R9 are read from the diff of each task.
 
 ## 4. Typed interfaces: implemented and proposed
 
-**State on 2026-12-23.** Task `01-sim-core-movement` implemented the classes of sections 4.2, 4.3, 4.5, 4.8,
+**State on 2026-12-24.** Task `01-sim-core-movement` implemented the classes of sections 4.2, 4.3, 4.5, 4.8,
 4.11 and 4.12. Task `01-collision-recovery` extended four classes of section 4.12 (`MovementConfig`,
 `MovementParams`, `MotionState`, `MovementIntegrator`) and implemented the five classes of section 4.14
-(`ProxySchedule`, `CollisionProxy`, `RecoveryAnchor`, `StepReport`, `HazardField`). Their blocks begin with
-"Implemented by task ..." and show every public declaration of the
-script. The blocks of `RacerState`, `RaceState`, `RaceSetup`, `RaceSimulation`, `SimulationDriver`,
-`RaceEventBus` and `NetTransport` are still **proposed**: none of these classes exists. The later tasks of
-Phase 01 implement the state, simulation and driver interfaces (05: "Define tick-based interfaces"; MASTER 16);
+(`ProxySchedule`, `CollisionProxy`, `RecoveryAnchor`, `StepReport`, `HazardField`). Task `01-race-simulation`
+implemented the classes of section 4.4 (`RacerState`, `RaceState`), of section 4.6 (`RaceSetup`,
+`RaceSimulation`), `RaceEventBus` of section 4.7 and the six classes of section 4.16 (`RaceEvents`,
+`RaceCourse`, `RaceProgressTracker`, `RaceInputScript`, `InputScriptPlayer`, `CleanFinishChecker`). Their
+blocks begin with "Implemented by task ..." and show every public declaration of the
+script. The blocks of `SimulationDriver` and `NetTransport` are still **proposed**: neither class exists. A
+later task of Phase 01 implements the driver (05: "Define tick-based interfaces"; MASTER 16);
 `NetTransport` (section 4.9) is implemented in Phase 05 (TD-006). A task may refine names and fields; a change
 that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
 it. The refinements of task `01-sim-core-movement` are listed in section 4.13, those of task
-`01-collision-recovery` in section 4.15.
+`01-collision-recovery` in section 4.15, those of task `01-race-simulation` in section 4.17.
 
 The blocks are GDScript as it is written under TD-012. Each block is one script file. A function is shown by
 its signature only, without a body. `NetTransport` is the only class designed as abstract.
@@ -344,16 +360,20 @@ were changed or added since: those are compared with compiled scripts by the sui
 
 | Name | Type | Meaning | Source |
 |---|---|---|---|
-| `tick` | `int` | Number of the simulation tick inside one race, counted from 0 (TD-002) | 01 "stable simulation ticks"; 04 |
+| `tick` | `int` | Number of the simulation tick inside one race, counted from 0 (TD-002). Tick 0 is the first tick of the countdown (TD-033) | 01 "stable simulation ticks"; 04 |
 | `racer_slot` | `int`, 0 to 3 | A racer of the match; stable from lobby to podium | 04 "stable entity IDs" |
 | `match_id`, `race_id`, `phase_epoch` | `int` | Identity of the match, of the race inside it and of the current phase. The host rejects a request whose three values are not the current ones | 04 "State machine" |
 | `request_id` | `int` | Chosen by the sender of a request. The host answers a repeated id once | 04 "idempotent requests" |
 | `opportunity_id`, `action` | `int` | With race and racer, the stable identity of one skill reward | 01 "FLOW economy" |
 | `event_id` | `int` | Assigned by the host to each confirmed event; unique and increasing inside a match | 07 "unique ID"; 04 |
 
-Which moment of the start sequence is tick 0 (the start of the countdown or GO) is fixed by Phase 01 together
-with the start sequence. Deadlines of phases outside a race (results, draft, loading) are counted in whole ticks
-on a clock of the host; that clock is a proposal for Phase 05.
+**Tick 0 (decided by TD-033, task `01-race-simulation`).** Tick 0 is the first tick of the countdown. The
+countdown lasts C = `seconds_to_ticks(countdown_seconds)` ticks (3.0 s in the data of the greybox course: 180
+ticks at 60 ticks per second, 360 at 120). In the ticks 0 to C - 1 nobody moves and every press is dropped.
+Tick C is the first racing tick (GO): its step publishes `race_started`. The race time of a tick is
+`tick - C`; proxies, their schedules and the hard limit are counted in race time. The start of the countdown
+on a shared future tick is Phase 05 work. Deadlines of phases outside a race (results, draft, loading) are
+counted in whole ticks on a clock of the host; that clock is a proposal for Phase 05.
 
 ### 4.2 Tick settings
 
@@ -434,34 +454,41 @@ zone and repeat are its settings, 01).
 ```gdscript
 class_name RacerState
 extends RefCounted
-## Proposed, implemented from Phase 01. Authoritative state of one racer after one tick.
-## Presentation reads a copy and never writes.
+## Implemented by task `01-race-simulation`. Authoritative state of one racer after one tick: its motion, and
+## its progress along the stages of the course (TD-005). Presentation reads a copy and never writes. Every
+## field is part of the canonical bytes.
 
-enum Motion { GROUNDED, AIRBORNE, SLIDING, GRINDING, RECOVERING, FINISHED }
+## The value of `finish_tick` while the racer has not finished.
+const NO_TICK: int = -1
 
 ## 0 to 3, stable for the match.
 var slot: int = 0
-## Track-local position (TD-005): route, metres along its centreline, metres from it, metres above its surface.
-var route_id: int = 0
-var s: float = 0.0
-var lateral: float = 0.0
-var height: float = 0.0
-## Metres per second along the route, and vertically.
-var forward_speed: float = 0.0
-var vertical_speed: float = 0.0
-var motion: Motion = Motion.GROUNDED
-## A lane change has start, target and progress (01). `lane_to` equals `lane_from` when none is running.
-var lane_from: int = 0
-var lane_to: int = 0
-var lane_change_ticks_done: int = 0
-## Progress along race stages (TD-005).
+## Track-local position, speed, lane change, jump, slide and recovery (section 4.12).
+var motion: MotionState = MotionState.new()
+## The stage that the racer is in: the number of checkpoints that it has crossed in order.
 var stage_index: int = 0
+## Mapped progress inside the stage, 0 to 1.
 var stage_progress: float = 0.0
+## The tick in which the racer entered its stage: the first tie-breaker of the ranking.
+var stage_entry_tick: int = 0
 var checkpoints_passed: int = 0
+## True once the racer has crossed the finish gate after every checkpoint.
 var finished: bool = false
-var finish_tick: int = -1
-## Where inside the finish tick the gate was crossed, 0.0 to 1.0.
+var finish_tick: int = NO_TICK
+## Where inside the finish tick the gate was crossed: above 0, at most 1.
 var finish_fraction: float = 0.0
+## True if the race ended before the racer finished (the hard limit of 04).
+var did_not_finish: bool = false
+
+func copy_from(other: RacerState) -> void
+
+## Appends the state in the canonical byte layout (section 4.11): the fields in the order above, the motion
+## as `MotionState.write_to` writes it.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a value that a field
+## cannot have; the state is then not to be used.
+func read_from(reader: CanonicalReader) -> bool
 ```
 
 Phase 02 adds the FLOW fields, Phase 03 the rail fields and Phase 06 the module fields, in this class or in a
@@ -471,8 +498,8 @@ component object that it owns.
 to `lane_change_ticks_done`, are implemented as the class `MotionState` in `scripts/movement` (section 4.12):
 the integrator may not refer to `scripts/race` (R12), so the state that it advances lives beside it. The enum
 is `MotionState.Mode` with the values `GROUNDED`, `AIRBORNE` and `SLIDING`; the tasks that build grinding,
-recovery and the finish append their values and never renumber one. `RacerState` itself does not exist yet:
-task `01-race-simulation` builds it with one `MotionState` and rewrites the block above.
+recovery and the finish append their values and never renumber one. `RacerState` itself did not exist then:
+task `01-race-simulation` built it with one `MotionState` and rewrote the block above.
 
 **Refinement by task `01-collision-recovery` (TD-031).** `MotionState.Mode` gained its fourth value,
 `RECOVERING`: the racer waits on the ground and does not move (a crash, or the wait at a recovery anchor after
@@ -481,18 +508,65 @@ because a minor hit is a stumble in which the racer keeps its mode. The state al
 recovery and the protection after it still last, the proxy that the racer has last been hit by, and where it
 lost the ground (sections 4.12 and 4.14).
 
+**Refinement by task `01-race-simulation` (TD-033).** `RacerState` holds its `MotionState` and the progress
+fields. No value `FINISHED` was appended to `MotionState.Mode`: that a racer has finished is the field
+`finished`, and a finished racer runs out with the speed multiplier 0 and takes no input. `stage_entry_tick`
+(the tie-breaker of the ranking, TD-005) and `did_not_finish` (the hard limit of 04) are new. The state of a
+racer is 221 bytes: 8 of the slot, 163 of the motion and 50 of the progress.
+
 ```gdscript
 class_name RaceState
 extends RefCounted
-## Proposed, implemented from Phase 01. What the presentation may read about a race after one tick.
+## Implemented by task `01-race-simulation`. What the presentation may read about a race after one tick, and
+## the whole state that a snapshot holds. Every field is part of the canonical bytes.
+
+## `COUNTDOWN`: the ticks before `start_tick`, in which nobody moves. `RACING`: from the first racing tick on.
+## `ENDED`: every racer has finished, or the hard limit was reached; a step changes nothing any more.
+## Appended to, never renumbered: the canonical bytes hold the value.
+enum Phase { COUNTDOWN, RACING, ENDED }
+
+const PHASE_COUNT: int = 3
+## The racers of a match (04).
+const MAX_RACERS: int = 4
 
 var match_id: int = 0
 var race_id: int = 0
+## The number of ticks stepped so far: the next step simulates the tick with this number. Tick 0 is the
+## first tick of the countdown (TD-033).
 var tick: int = 0
+var phase: Phase = Phase.COUNTDOWN
+## The first racing tick: the length of the countdown in ticks. The race time of a tick is `tick - start_tick`.
+var start_tick: int = 0
+## The id that the next confirmed event of the race gets.
+var next_event_id: int = 0
+## One entry per racer, in the order of `RaceSetup.racer_slots`.
 var racers: Array[RacerState] = []
-## Racer slots in live rank order. An estimate until the finish; the finish order is authoritative (03).
+## Racer slots in rank order. An estimate until the finish; the finish order is authoritative (03).
 var ranking: PackedInt32Array = PackedInt32Array()
+
+## The racer of a slot, or null if the race has none.
+func racer_of_slot(slot: int) -> RacerState
+
+## The place of a slot in the ranking, from 1; 0 if the race has no such racer.
+func place_of(slot: int) -> int
+
+func copy_from(other: RaceState) -> void
+
+## Appends the state in the canonical byte layout: the fields in the order above; the racers and the ranking
+## each after their count.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a value that a field
+## cannot have (a phase that does not exist, more than `MAX_RACERS` racers, a ranking of another length);
+## the state is then not to be used.
+func read_from(reader: CanonicalReader) -> bool
+
+## The canonical bytes of this state alone: equal states give equal bytes.
+func to_bytes() -> PackedByteArray
 ```
+
+A snapshot of a race (`RaceSimulation.snapshot`) is the four bytes of `SNAPSHOT_VERSION` and these bytes: 282
+bytes for one racer and 969 for four (measured, `step_cost.log` of the evidence of task `01-race-simulation`).
 
 ### 4.5 Events
 
@@ -552,53 +626,123 @@ The pack names "validity" and "visibility" without defining their values. The pr
 fact from the host; `PREDICTED` is feedback that a client derived from its own prediction, which stays on that
 client, is never used by the commentary and gives way to the host's event. `visibility` says who presents the
 event: every client, only the client of the acting racer, or the debug log only. Phase 01 and Phase 05 confirm
-or change this reading. Task `01-sim-core-movement` implemented the type with this reading unchanged. No event
-is published yet: the first values of `RaceEvent.type` come with task `01-race-simulation`.
+or change this reading. Task `01-sim-core-movement` implemented the type with this reading unchanged. Task
+`01-race-simulation` published the first events: the seven values of `RaceEvent.type` of Phase 01 are the
+constants of `RaceEvents` (section 4.16), every one `CONFIRMED` and visible to every client. Nothing in
+Phase 01 produces a `PREDICTED` event; the reading above stays to be confirmed in Phase 05.
 
 ### 4.6 The simulation
 
 ```gdscript
 class_name RaceSetup
 extends RefCounted
-## Proposed, implemented from Phase 01. Everything a race needs before its first tick.
-## Equal set-ups and equal inputs give equal races (TD-004).
+## Implemented by task `01-race-simulation`. Everything a race needs before its first tick.
+## Equal set-ups and equal inputs give equal races (TD-004). `RaceSimulation.setup` converts what it needs
+## once; a later change of these objects does not reach a race that is running.
 
 var match_id: int = 0
 var race_id: int = 0
-## Source of every random stream of the race (TD-003).
+## Source of every random stream of the race (TD-003). Phase 01 draws from none.
 var race_seed: int = 0
+## The id of the first event of the race. A match gives each race the id after the last event of the race
+## before it, so ids increase inside the match (07).
+var first_event_id: int = 1
 var config: SimulationConfig = null
+var movement: MovementConfig = null
+var course: RaceCourse = null
+## The slots of the racers, 0 to 3, in rising order: one to four.
 var racer_slots: PackedInt32Array = PackedInt32Array()
+## The strongest speed multiplier of each racer (01), in the order of `racer_slots`; empty means 1.0 for
+## everyone. Phase 02 replaces it by the FLOW state of the racer.
+var speed_multipliers: PackedFloat64Array = PackedFloat64Array()
+
+## Reasons why no race can be set up from these values. Empty when one can.
+func problems() -> PackedStringArray
 ```
 
-Phase 01 adds the typed tunables (`MovementConfig`) and the hand-authored course to `RaceSetup`; Phase 04
-replaces the course by the manifest; Phase 06 adds the validated card set of each racer.
+Phase 01 added the typed tunables (`MovementConfig`) and the hand-authored course (`RaceCourse`, section 4.16)
+to `RaceSetup`; Phase 04 replaces the course by the manifest; Phase 06 adds the validated card set of each
+racer. `problems()` reports a missing or unusable part, a number of racers other than one to four, slots that
+are not 0 to 3 in rising order, a slot without a start lane, multipliers that do not fit the racers, and a
+course whose lanes are not the lanes of the movement tunables.
 
 ```gdscript
 class_name RaceSimulation
 extends RefCounted
-## Proposed, implemented from Phase 01. The authoritative race: no node, no clock, no global random source.
-## The host steps it once per tick. A client steps its own copy to predict and to replay after a correction.
+## Implemented by task `01-race-simulation`. The authoritative race: no node, no clock, no global random
+## source. The host steps it once per tick. A client steps its own copy to predict and to replay after a
+## correction. A step reads the state, the data converted at set-up and the inputs it is given, and nothing
+## else (R3).
 
+## The first value of the bytes of `snapshot()`. It changes with the byte layout.
+const SNAPSHOT_VERSION: int = 1
+
+## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
+## (`get_setup_problems`).
 func setup(race_setup: RaceSetup) -> Error
 
+## Why the last `setup` failed. Empty after a set-up that worked.
+func get_setup_problems() -> PackedStringArray
+
+## The number of ticks stepped so far: the next step simulates the tick with this number.
 func get_tick() -> int
 
-## Advances exactly one tick. `inputs[slot]` is the input of that racer for the tick being simulated.
-## Returns the events of this tick in a fixed order.
+## The first racing tick: the length of the countdown in ticks.
+func get_start_tick() -> int
+
+## The hard limit of the race time in ticks, counted from the first racing tick.
+func get_limit_ticks() -> int
+
+## The tunables of the movement as this race converted them at set-up; null before it.
+func get_params() -> MovementParams
+
+## Advances exactly one tick. `inputs[slot]` is the input of that racer for the tick being simulated; a
+## missing entry, null, or a frame of another tick is no input. Returns the events of this tick in the order
+## of `RaceEvents.ORDER`.
 func step(inputs: Array[InputFrame]) -> Array[RaceEvent]
 
 ## Copies the state after the last step into an object that the caller owns.
 func copy_state_to(target: RaceState) -> void
 
-## The complete state in a canonical byte layout: equal states give equal bytes.
+## The complete state in a canonical byte layout: equal states give equal bytes. The bytes start with
+## `SNAPSHOT_VERSION`.
 func snapshot() -> PackedByteArray
 
+## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED` before a set-up,
+## and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race: another version, another match or
+## race, another countdown, other racers, a stage that the course does not have, a ranking that is not every
+## racer once, a phase that does not fit the tick, a negative tick or event id, or bytes that end early or go
+## on. The state is then unchanged. The motion of a racer is taken as it is (section 4.10).
 func restore(snapshot_bytes: PackedByteArray) -> Error
 
-## Project-owned integer hash of the canonical bytes; the determinism tests compare it.
+## Project-owned integer hash of the bytes of `snapshot()`; the determinism tests compare it.
 func state_hash() -> int
 ```
+
+**How a race runs (TD-033).** Set-up converts the tunables for the tick rate (`MovementParams`), builds the
+`HazardField` from the proxies of the course and the list of anchors that a racer of each stage may use, puts
+every racer at rest in the start lane of its slot and sets the phase `COUNTDOWN`. One call of `step` is one
+tick, in this order:
+
+1. In the countdown (ticks 0 to `get_start_tick()` - 1) nobody moves and every press is dropped; the step
+   returns no event.
+2. From the first racing tick on, each racer is moved by `MovementIntegrator.step_on_course` (section 4.14)
+   with its input, its speed multiplier, the race time `tick - get_start_tick()` and the anchors of its
+   stage. The racers are moved one after the other in the order of `racer_slots`, and each step reads the
+   state of its own racer only: racers do not block each other, and the order changes no result. A finished
+   racer gets no input and the multiplier 0, so it runs out behind the gate.
+3. `RaceProgressTracker.advance` applies the movement of the tick to the progress of the racer: gates in
+   order, stage, mapped progress, the finish with its fraction (section 4.16).
+4. The ranking is computed, then the events of the tick are numbered and returned in the order of
+   `RaceEvents.ORDER`.
+5. The race ends (`Phase.ENDED`, event `race_ended`) in the tick in which the last racer finishes, with the
+   tag `all_finished`, or in the last tick of the hard limit (the race has then run `get_limit_ticks()`
+   racing ticks), with the tag `time_limit`; racers that have not finished then get `did_not_finish` and
+   keep their place by progress. After the end `step` returns nothing and changes nothing.
+
+The state that `copy_state_to` fills is a copy: a caller that changes it does not change the race
+(`tests/race/test_race_simulation.gd` changes the copy and compares the state hash). The start of the
+countdown on a shared future tick and the finish grace of 04 are Phase 05 work.
 
 ### 4.7 The seam to the presentation: driver and event bus
 
@@ -625,14 +769,32 @@ func get_interpolation_fraction() -> float
 ```gdscript
 class_name RaceEventBus
 extends RefCounted
-## Proposed, implemented from Phase 01. Hands each confirmed event to the presentation once, in id order.
+## Implemented by task `01-race-simulation`. Hands each confirmed event to its subscribers once, in id order.
+## The local authority publishes the events that `RaceSimulation.step` returned; from Phase 05 a client
+## session publishes the events that its host sent.
 
 signal event_confirmed(event: RaceEvent)
+
+## The value of `last_event_id()` before the first delivery. Event ids are never negative.
+const NO_EVENT: int = -1
 
 ## Called by the local authority, or by the client session for an event received from the host.
 ## A repeated `event_id` is dropped.
 func publish(event: RaceEvent) -> void
+
+## The events of one tick, in the order in which the simulation returned them.
+func publish_all(events: Array[RaceEvent]) -> void
+
+## The id of the last event that was delivered, or `NO_EVENT`.
+func last_event_id() -> int
 ```
+
+An event is delivered only if its id is above the id of the last delivered event. So a repeated id is dropped,
+and so is an event that arrives after a later one: ids are handed out in increasing order (07), and nothing is
+delivered out of that order. An event that is not `CONFIRMED` is dropped too. One bus serves a whole match:
+the ids of the second race continue those of the first (`RaceSetup.first_event_id`). How a client session
+orders events that arrive out of order before it publishes them is Phase 05 work.
+Tests: `tests/race/test_race_event_bus.gd`.
 
 ### 4.8 Requests and the identity of a skill reward
 
@@ -746,17 +908,19 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 | Open point | Decided by |
 |---|---|
 | The tick rate (60 proposed; 120 the alternative) | Phase 01, by measurement (TD-002) |
-| The moment of tick 0, and the host clock for phase deadlines | Phase 01; Phase 05 |
+| The moment of tick 0, and the host clock for phase deadlines | **Tick 0: decided by task `01-race-simulation` (TD-033).** Tick 0 is the first tick of the countdown; the first racing tick has the number `seconds_to_ticks(countdown_seconds)` (section 4.1). **Open for Phase 05:** the start of the countdown on a shared future tick, the finish grace, and the host clock for phase deadlines |
 | The semantics of `JUMP` and `JUMP_CONTEXT` under the priority list of 01 | **Phase 01: decided by task `01-sim-core-movement` (TD-028 item 3).** `JUMP` and `JUMP_CONTEXT` both start a normal jump, and both in one tick give one jump. **Open for Phase 02:** the contextual priority list of 01 "Inputs" for `JUMP_CONTEXT` (grind hop, pre-landing technique, trick window, card-based additional jump) |
 | The fields of FLOW, rails and modules in `RacerState` | Phases 02, 03, 06 |
-| The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | Task `01-race-simulation` |
+| The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | **Decided by task `01-race-simulation` (TD-033):** sections 4.4, 4.6 and 4.17 |
 | The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | **Decided by task `01-collision-recovery` (TD-031).** `Mode.RECOVERING`; the enum `MotionState.Recovery`; the events `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED` and `PROTECTION_ENDED` (sections 4.12 and 4.14). **Open for later phases:** the values of rails, breakables and attacks |
 | The format of a network snapshot (the canonical bytes, or a reduced message built from them) | Phase 05 |
 | Range checks on a restored `MotionState`. Today `read_from` rejects bytes that end early, a mode that does not exist and a recovery that does not exist, and accepts every other value: a lane outside the track, a negative counter, a number that is not finite, a proxy id that no proxy has | Phase 05, with the snapshot format: a client restores only what its host sent; whether that is checked further is decided there |
 | What a racer below the surface does | **Decided by task `01-collision-recovery` (TD-031 item 6).** On a course (`step_on_course`) a racer in the air that has come down to the surface where there is no ground, or is below it, and has no coyote time left has fallen: it is placed at a recovery anchor in that tick (section 4.14). In free movement (`step`) there are no anchors: it keeps falling, and it does not land on ground that it reaches from below |
-| How a hit, a fall and the end of a recovery become race events, which anchors a racer may use (the checkpoint rule of TD-005), and the validation of a course (ids, anchors, no proxy between a gap and the anchor that serves it) | Task `01-race-simulation`; the integrator reports them as plain data (`StepReport`, section 4.14) |
-| A state remembers one spent proxy. A racer that falls into a gap, is then hit by another proxy between its anchor and that gap, and reaches the gap again falls again (KI-042) | Task `01-race-simulation`, by the validation of the course |
-| The values of `RaceEvent.type` (the event catalogue of 07 as data) | Phase 01 (first events); Phase 09 (complete) |
+| How a hit, a fall and the end of a recovery become race events, which anchors a racer may use (the checkpoint rule of TD-005), and the validation of a course (ids, anchors, no proxy between a gap and the anchor that serves it) | **Decided by task `01-race-simulation` (TD-033).** The events `hit`, `fell` and `recovered` (section 4.16); a racer may use the anchors that do not lie beyond the gate that ends its stage; `RaceCourse.problems()` and `HazardField.problems()` refuse a course at set-up |
+| A state remembers one spent proxy. A racer that falls into a gap, is then hit by another proxy between its anchor and that gap, and reaches the gap again falls again (KI-042) | **Decided by task `01-race-simulation`:** `RaceCourse.problems()` refuses a course with a proxy between a gap and the anchor that serves it, so no race is set up on one (section 4.16). The state still remembers one spent proxy |
+| The values of `RaceEvent.type` (the event catalogue of 07 as data) | **Phase 01: the seven types of `RaceEvents` (section 4.16), task `01-race-simulation`.** Phase 02 onward append theirs; Phase 09 completes the catalogue of 07 |
+| Range checks on a restored `RaceState`. `RaceSimulation.restore` checks the version, the match, the race, the countdown, the racers and their slots, the stage of each racer, the ranking, the phase against the tick, and the signs of the tick and of the event id. It accepts every other value: a progress outside 0 to 1, a finish tick in the future, a `MotionState` as the row above describes | Phase 05, with the snapshot format |
+| The finish order of racers whose crossing fractions differ only by rounding (racers at the same speed that took the same number of hits finish in one tick at positions that agree to many digits) | Open. The rule (tick, fraction, slot) is deterministic on one machine and is what TD-005 decides; whether fractions are compared with a tolerance is for Phase 05 or 06 to decide with the results screen |
 
 ### 4.11 Canonical bytes, hash and random streams
 
@@ -1552,13 +1716,355 @@ Each is recorded in the block it concerns. The rules are the decision TD-031; no
 | The tags of TD-004 item 2: "blocks, low, overhead, breakable, phase-compatible" | Phase 01 implements `blocks`, `low` and `overhead` and adds `gap` and `major`. `breakable` and `phase-compatible` belong to later phases | The task definition; 01 names minor and major hits and falls |
 | `MovementConfig` with 18 tunables, `MovementParams` | Four pack values (the three recoveries and the protection) and the plan value `minor_hit_speed_factor`; their tick counts and `nearest_lane()` in `MovementParams` | 01 "Baseline movement"; TD-031 item 9 |
 
+### 4.16 Race: course, progress, events, recorded input scripts
+
+Decisions: TD-005 (track-local progress along stages), TD-033 (tick 0, countdown, hard limit, events, the
+rules below) and TD-034 (determinism of a race and its cost). The six classes of this section and the five of
+sections 4.4, 4.6 and 4.7 live in `scripts/race` and refer to `scripts/core` and `scripts/movement` only
+(R12). No class is a node and none reads a clock. Data: `resources/maps/greybox_course.tres` and the 14
+recorded input scripts in `resources/maps/greybox_scripts/`.
+
+```gdscript
+class_name RaceEvents
+extends RefCounted
+## Implemented by task `01-race-simulation`. The event catalogue of Phase 01 (TD-033): the first values of
+## `RaceEvent.type` and the tags of their `context_tags`, as data of the simulation layer. A later phase
+## appends its types and never renames one, because logs and commentary rules hold these keys.
+
+const RACE_STARTED: StringName = &"race_started"
+const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
+const HIT: StringName = &"hit"
+const FELL: StringName = &"fell"
+const RECOVERED: StringName = &"recovered"
+const FINISHED: StringName = &"finished"
+const RACE_ENDED: StringName = &"race_ended"
+## Every type of Phase 01, in the order in which the events of one tick are published. Inside one type the
+## events follow the racer slot; `finished` follows the finish order.
+const ORDER: Array[StringName] = [
+	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
+]
+
+const TAG_MINOR: StringName = &"minor"
+const TAG_MAJOR: StringName = &"major"
+const TAG_FALL: StringName = &"fall"
+const TAG_ALL_FINISHED: StringName = &"all_finished"
+const TAG_TIME_LIMIT: StringName = &"time_limit"
+
+## The place of a type in `ORDER`, or -1 for a type that the catalogue does not hold.
+static func order_of(type: StringName) -> int
+```
+
+What each event carries. Every event has `event_id`, `match_id`, `race_id` and `tick`, is `CONFIRMED` and
+visible to all. Ids start at `RaceSetup.first_event_id` and rise by one per event.
+
+| Type | Published in the tick | Actor | `magnitude` | `place_after` | `context_tags` |
+|---|---|---|---|---|---|
+| `race_started` | The first racing tick, `start_tick` | none (-1) | 0 | 0 | none |
+| `checkpoint_passed` | That moves the racer to its checkpoint gate or beyond it | the racer | Number of the checkpoint, from 1 | Its live place after the tick | none |
+| `hit` | In which the racer volume met a solid proxy and the recovery started | the racer | Id of the proxy | 0 | `minor` or `major`, then the kind tag of the proxy (`low`, `overhead` or `blocks`) |
+| `fell` | In which the racer fell and was put at its recovery anchor | the racer | Id of the gap | 0 | none |
+| `recovered` | In which the recovery ended (minor 0.35 s, major 1.2 s, fall 1.5 s after it started, in ticks) | the racer | Id of the proxy that caused the recovery | 0 | one of `minor`, `major`, `fall` |
+| `finished` | That crossed the finish gate | the racer | Race time in seconds: (race tick + crossing fraction) times the tick length | Its finishing place | none |
+| `race_ended` | In which the last racer finished, or the last tick of the hard limit | none (-1) | 0 | 0 | `all_finished` or `time_limit` |
+
+```gdscript
+class_name RaceCourse
+extends Resource
+## Implemented by task `01-race-simulation`. A hand-authored course: one straight route with lanes, hazards
+## placed in rows, checkpoint gates that cut the route into stages, a finish gate, recovery anchors, and the
+## two durations that frame a race on it. Data: resources/maps/. Phase 03 adds curves and branches, Phase 04
+## replaces the hand-authored rows by a generated manifest.
+
+## The cell of a lane without a hazard.
+const FREE_CELL: String = "."
+## Two gates are at least this far apart, so that no tick crosses two of them.
+const MIN_GATE_SPACING_M: float = 1.0
+## No proxy reaches nearer than this to a recovery anchor along the route, in its lane.
+const ANCHOR_CLEARANCE_M: float = 1.0
+## The proxies of a row have the ids `(row + 1) * ROW_ID_STEP + lane`.
+const ROW_ID_STEP: int = 10
+
+@export var course_id: StringName = &""
+## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them equal to the
+## tunables of the movement.
+@export var lane_count: int = 5
+@export var lane_width_m: float = 2.2
+## Length of the surface, and the position of the finish gate on it, in metres.
+@export var route_length_m: float = 0.0
+@export var finish_s: float = 0.0
+## Positions of the checkpoint gates along the route, in order. Stage i ends at gate i; the last stage ends
+## at the finish gate.
+@export var checkpoints: PackedFloat64Array = PackedFloat64Array()
+## The lane in which the racer of each slot starts.
+@export var start_lanes: PackedInt32Array = PackedInt32Array()
+## Length of the countdown before the first racing tick (TD-033).
+@export var countdown_seconds: float = 3.0
+## Hard limit of the race time, counted from the first racing tick (04).
+@export var time_limit_seconds: float = 110.0
+## The characters of `row_cells`, and the shape that each of them places.
+@export var shape_keys: PackedStringArray = PackedStringArray()
+@export var shapes: Array[CollisionProxy] = []
+## `row_s[i]` is the position of row i along the route; `row_cells[i]` holds one character per lane, from
+## the left: `.` for a free lane, or a key of `shape_keys`.
+@export var row_s: PackedFloat64Array = PackedFloat64Array()
+@export var row_cells: PackedStringArray = PackedStringArray()
+@export var anchors: Array[RecoveryAnchor] = []
+
+## Metres from the centreline to the centre of the lane; positive is to the right.
+func lane_center(lane: int) -> float
+
+## The number of stages: one more than there are checkpoints.
+func stage_count() -> int
+
+## The position of the gate that ends a stage: a checkpoint, or the finish gate.
+func gate_s(stage: int) -> float
+
+## The id of the proxy that a row places in a lane.
+func proxy_id(row: int, lane: int) -> int
+
+## The proxies of the course: a placed copy of its shape for every cell that holds a key, in the order of
+## the rows and, inside a row, of the lanes.
+func build_proxies() -> Array[CollisionProxy]
+
+## Where the centreline of a route is in the world after `s` metres, and how it is turned: the basis points
+## to the right (x), up (y) and against the direction of travel (z). The one place where track-local
+## coordinates become world coordinates. This course is straight and runs along the negative z axis.
+func centerline_transform(_route_id: int, s: float) -> Transform3D
+
+## The world position of a track-local position (TD-005), for the presentation only.
+func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3
+
+## Where the reach of a proxy along the route starts and ends: its box, widened by its schedule.
+static func reach_start(proxy: CollisionProxy) -> float
+
+static func reach_end(proxy: CollisionProxy) -> float
+
+## Reasons why a race cannot run on this course. Empty when it can.
+func problems() -> PackedStringArray
+```
+
+**The greybox course** `resources/maps/greybox_course.tres` (`greybox_01`; values and reasons in TD-033): one
+straight route of 760 m with the finish gate at 720 m (60 s at the base speed of 12 m/s), five lanes of
+2.2 m, checkpoints at 190, 370 and 550 m (four stages), start lanes 2, 1, 3 and 0 for the slots 0 to 3, and
+32 rows of hazards between 40 and 700 m that place 70 proxies: 24 low barricades, 22 overhead signs, 22 full
+blockers, one gap (row at 300 m, lane 2, id 142) and one blocker on a linear schedule (row at 424 m, lane 2,
+id 202), with recovery anchors at 195, 290, 375 and 555 m in lane 2. Every row leaves at least one lane free.
+`tests/race/test_course_safe_options.gd` drives a racer past every proxy at 12 and at 18 m/s and at both tick
+rates.
+
+**What `RaceCourse.problems()` refuses:** values that are not finite; no lane; a width or a duration that is
+not positive; gates that are not in rising order at least 1 m apart; a finish gate beyond the surface; a
+missing or unknown start lane; rows that do not fit the lanes or name an unknown shape; a proxy that reaches
+behind the start or over the finish gate; an anchor that is off the course or nearer than 1 m to the reach of
+a proxy in its lane; a gap without an anchor at or behind it; and a proxy between a gap and the anchor that
+serves it (KI-042).
+
+**World mapping (TD-005).** `centerline_transform` is the one function that turns track-local coordinates
+into world coordinates; `to_world` uses it. A curved route of Phase 03 changes that function and nothing
+else. No step calls it (R4): the presentation does.
+
+```gdscript
+class_name RaceProgressTracker
+extends RefCounted
+## Implemented by task `01-race-simulation`. Progress along the stages of a course (TD-005; 03 "Progress and
+## finish"): which gate a racer has crossed, its mapped progress inside its stage, the live ranking and the
+## finish with its fraction inside the tick. Built once from a course; nothing writes to it afterwards. It
+## never uses a world position (MASTER 8).
+
+## What `crossing_fraction` returns when the movement does not cross the gate.
+const NO_CROSSING: float = -1.0
+
+## The positions of the gates: every checkpoint, then the finish gate.
+func _init(course: RaceCourse) -> void
+
+func stage_count() -> int
+
+## Where a stage starts and where it ends, in metres along the route.
+func stage_start_s(stage: int) -> float
+
+func gate_s(stage: int) -> float
+
+## The mapped progress inside a stage, 0 to 1: the position between the start of the stage and the gate that
+## ends it. A racer that a recovery put behind the start of its stage has 0.
+func stage_progress(stage: int, s: float) -> float
+
+## The share of a movement from `s0` to `s1` after which the gate is reached: above 0, at most 1.
+## `NO_CROSSING` unless the movement starts before the gate and ends at or beyond it.
+static func crossing_fraction(gate: float, s0: float, s1: float) -> float
+
+## Applies the movement of tick `tick` to the progress of a racer that was at `s0` before the tick and is at
+## `racer.motion.s` now. Returns the number of gates that it crossed: each one a checkpoint, except the last
+## one of a racer that is `finished` afterwards.
+func advance(racer: RacerState, s0: float, tick: int) -> int
+
+## True if `first` ranks before `second`. Finished racers come first, in the order of finish tick, then
+## crossing fraction, then slot. The others follow by stage, then mapped progress, then the earlier tick of
+## entering the stage, then slot.
+static func is_ahead(first: RacerState, second: RacerState) -> bool
+
+## The slots of the racers in rank order.
+static func rank(racers: Array[RacerState]) -> PackedInt32Array
+```
+
+**Progress rules (TD-005, TD-033).**
+
+- **Gates in order.** A racer crosses a gate in the tick that moves it from before the gate (`s0 < gate`) to
+  the gate or beyond it (`gate <= s1`), and only the gate that ends its own stage counts. A racer that stands
+  beyond a gate without having crossed it has not passed it: its stage does not advance and it cannot finish.
+- **Stage and mapped progress.** `stage_index` is the number of checkpoints crossed in order;
+  `stage_progress` is the position between the start of the stage and its gate, 0 to 1.
+- **Finish.** The crossing of the finish gate by a racer of the last stage. `finish_tick` is the tick of the
+  crossing and `finish_fraction` = (gate - s0) / (s1 - s0), above 0 and at most 1. The finish order is the
+  order of tick, then fraction, then slot, and it is authoritative (03).
+- **Live ranking.** Finished racers first, in finish order; the others by stage, then mapped progress, then
+  the earlier tick of entering the stage, then slot. It is an estimate until the finish.
+- **Recovery.** A racer that falls may use the anchors that do not lie beyond the gate that ends its stage,
+  and the integrator picks among them the last one that does not lie ahead of the place where it lost the
+  ground (section 4.14). So a recovery never puts a racer ahead of its last valid progress or beyond its next
+  checkpoint. A racer that is put behind the start of its stage keeps its stage, with progress 0.
+
+```gdscript
+class_name RaceInputScript
+extends Resource
+## Implemented by task `01-race-simulation`. A recorded input script: the presses of one racer for one race
+## on one course, as data beside that course under resources/maps/. Times are seconds of race time, counted
+## from the first racing tick, and become ticks when a race loads the script (`InputScriptPlayer`), so one
+## script serves every tick rate.
+
+@export var script_id: StringName = &""
+@export var description: String = ""
+## The course that the script was recorded on.
+@export var course_id: StringName = &""
+## The slot of the racer; its start lane follows from the course.
+@export var slot: int = 0
+## The seed of the race that the script was recorded in.
+@export var race_seed: int = 0
+## The base speed of the movement tunables that the script was recorded with.
+@export var recorded_speed_mps: float = 12.0
+## One entry per press: its race time in seconds, in rising order, and the action bits of `InputFrame` that
+## are pressed then.
+@export var times_seconds: PackedFloat64Array = PackedFloat64Array()
+@export var pressed: PackedInt32Array = PackedInt32Array()
+
+func entry_count() -> int
+
+## Reasons why a race cannot play this script. Empty when it can.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name InputScriptPlayer
+extends RefCounted
+## Implemented by task `01-race-simulation`. Plays a recorded input script in one race: the times of the
+## script, converted once to the ticks of that race. An entry at `t` seconds belongs to the tick
+## `start_tick + round(t * ticks per second)`; entries that fall into the same tick are pressed together.
+
+## `start_tick` is the first racing tick of the race (`RaceSimulation.get_start_tick`).
+func _init(recording: RaceInputScript, simulation: SimulationConfig, start_tick: int) -> void
+
+## The slot of the racer that the script drives.
+func get_slot() -> int
+
+## The action bits that the script presses in a tick; 0 in most ticks.
+func pressed_at(tick: int) -> int
+
+## The input of the racer for a tick.
+func frame_at(tick: int) -> InputFrame
+
+## Puts the input of the racer for a tick at the place of its slot in a list that `RaceSimulation.step`
+## takes; the list grows if it is too short.
+func write_frame(tick: int, inputs: Array[InputFrame]) -> void
+
+## The last tick in which the script presses something; -1 for an empty script.
+func last_tick() -> int
+```
+
+**The recorded scripts.** `resources/maps/greybox_scripts/` holds ten clean scripts (`clean_01` to
+`clean_10`, pairwise different races), one clean script recorded at the speed cap of 18 m/s (`clean_18`) and
+three recovery scenarios (`recovery_minor`, `recovery_major`, `recovery_fall`). They were written by the
+recording tool `tests/race/record_scripts.gd`, whose pilot (`tests/race/recording_pilot.gd`) looks ahead on
+the course and presses in time; the pilot is a test tool and not an AI of the game (Phase 04 builds the
+baseline bot). The files are committed data: a change of a tunable or of the course that breaks a script
+fails `tests/race/test_recorded_scripts.gd`, and the scripts are then recorded again by the tool.
+
+```gdscript
+class_name CleanFinishChecker
+extends RefCounted
+## Implemented by task `01-race-simulation`. Applies the definition of a clean finish
+## (docs/plans/PHASE_01.md section 4.1) to one racer of one race. The caller steps the race and calls
+## `observe` after every step, from the first countdown tick on. The checker reads copies of the state and
+## the events of the step; it never changes the race.
+
+## "Every 60th tick" of the definition, at every tick rate.
+const HASH_INTERVAL_TICKS: int = 60
+
+## `slot` is the racer that is judged. The set-up must be the one of the race.
+func _init(race_setup: RaceSetup, slot: int) -> void
+
+## Looks at the race after one step. `events` is what that step returned.
+func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void
+
+## True once the racer has finished or the race has ended: `observe` then changes nothing.
+func is_done() -> bool
+
+func has_finished() -> bool
+
+## The state hashes that were taken: after every `HASH_INTERVAL_TICKS`-th tick and at the end.
+func get_hashes() -> PackedInt64Array
+
+## How often each proxy hit the racer or made it fall, by proxy id.
+func get_hits_by_proxy() -> Dictionary[int, int]
+
+## Why this run alone is not a clean finish. Empty if it is one.
+func problems() -> PackedStringArray
+
+## Why the race is not a clean finish, with the second run of the same set-up and inputs and the number of
+## errors that the engine logged during both. Empty if it is one.
+func verdict(repeat: CleanFinishChecker, engine_errors: int) -> PackedStringArray
+
+## The measured values of the run, for a log line.
+func summary() -> Dictionary[String, Variant]
+```
+
+**What the checker counts.** A finish is clean if the racer crossed the finish gate after every checkpoint in
+order, took no hit, did not fall and entered no recovery, moved forward in every racing tick, overlapped no
+solid proxy at the end of any tick (a racer in the air above a gap overlaps nothing), the engine logged no
+error, and a second run of the same set-up and inputs gave the same state hashes. The engine errors and the
+second run are the caller's to supply (`verdict`): the simulation layer has no logger. The checker also keeps
+what the recovery scenarios are judged by: the hits of each proxy, and the falls that put the racer ahead of
+where it was or beyond the gate of its stage. The command of gate criterion G1 is
+`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<file>` (`docs/TESTING_GUIDE.md`
+section 9).
+
+Tests: `tests/race/test_race_course.gd`, `test_course_safe_options.gd`, `test_race_progress.gd`,
+`test_race_simulation.gd`, `test_race_determinism.gd`, `test_race_events.gd`, `test_race_event_bus.gd`,
+`test_recorded_scripts.gd`; `tests/data/test_course_data.gd`.
+
+### 4.17 Refinements of the interfaces by task `01-race-simulation`
+
+Each is recorded in the block it concerns. The rules are the decision TD-033; none changes an earlier
+decision.
+
+| Proposed on 2026-12-22 | Implemented | Why |
+|---|---|---|
+| `RacerState` with the motion fields, `enum Motion` with `FINISHED`, and six progress fields | One `MotionState` (section 4.12) and the progress fields; adds `stage_entry_tick`, `did_not_finish`, `NO_TICK`, `copy_from()`, `write_to()`, `read_from()`. No `FINISHED` mode | TD-028 item 1; the tie rule of TD-005 needs the tick of entering a stage; 04 ranks racers that did not finish; canonical bytes |
+| `RaceState` with five fields | Adds `enum Phase`, `PHASE_COUNT`, `MAX_RACERS`, `phase`, `start_tick`, `next_event_id`, `racer_of_slot()`, `place_of()`, `copy_from()`, `write_to()`, `read_from()`, `to_bytes()` | The countdown and the end are state that a snapshot must hold; a replay after a restore must give the events the ids of the first run |
+| `RaceSetup` with five fields | Adds `first_event_id`, `movement`, `course`, `speed_multipliers`, `problems()` | Section 4.6 announced the tunables and the course. Event ids increase inside a match (07), so a race is told where its ids start. `speed_multipliers` gives "independent speed" (task definition) a set-up value until FLOW exists; Phase 02 replaces it |
+| `RaceSimulation` with seven functions | Adds `SNAPSHOT_VERSION`, `get_setup_problems()`, `get_start_tick()`, `get_limit_ticks()`, `get_params()` | A caller must learn why a set-up was refused; drivers, players of input scripts and tests need the first racing tick and the limit; a snapshot of another layout must be refused |
+| `RaceEventBus` with `publish` | Adds `NO_EVENT`, `publish_all()`, `last_event_id()`; an event that is not `CONFIRMED` and an id at or below the last delivered one are dropped | "Once and in id order" (section 2.2) |
+| RaceProgressTracker "the last valid recovery anchor" (section 2.2) | The race passes to the integrator the anchors that do not lie beyond the gate of the racer's stage; the integrator picks the last one behind the place where the ground was lost | TD-031 item 6 left the choice of the usable anchors to the race |
+| "RaceManager: start tick, finish grace and hard limit" in Phase 05 (section 5) | The countdown in ticks and the hard limit are built in Phase 01, inside `RaceSimulation`; the shared future start tick and the finish grace stay in Phase 05 | The task definition; 04 "hard limit (e.g. 110 seconds)" |
+| "the event catalogue, which is data" (section 4.5) | The constants of `RaceEvents` in `scripts/race` | The catalogue of Phase 01 is seven keys and five tags that the simulation itself names; a data file for it comes with the commentary rules of Phase 09 |
+| `resources/maps` first used in Phase 03 (section 1.3) | The greybox course and its recorded input scripts lie there from Phase 01 | Plan section 4.4 "Fixed places" |
+
 ## 5. Implementing phase of each module
 
-State on 2026-12-23 (tasks `01-sim-core-movement` and `01-collision-recovery`; KI-032). Phase 00 built the
-three engineering modules of the first rows and its gate is accepted (commit `a731e76`). Phase 01 is running:
-its first task built the core types and the free movement of one racer, its second the swept collision
-against proxies and the three recoveries, which stay **built, gate pending** until the Phase 01 gate passes.
-**Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
+State on 2026-12-24 (tasks `01-sim-core-movement`, `01-collision-recovery` and `01-race-simulation`; KI-032).
+Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
+Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
+swept collision against proxies and the three recoveries, its third the race (course, progress, events,
+`RaceSimulation`, recorded input scripts), which all stay **built, gate pending** until the Phase 01 gate
+passes. **Every other module is not implemented.** A state other than "not implemented" names the task and its evidence
 path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
@@ -1575,7 +2081,7 @@ this table first builds what the folder holds.
 | Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes |
 | Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
 | Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. Everything of Phase 03 is not implemented |
-| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick, finish grace and hard limit; RaceEventBus: events received from the host | not implemented |
+| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, gathering the inputs of human racers for each tick is not implemented: it comes with the driver and input tasks of Phase 01. Everything of Phases 03, 04 and 05 is not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | not implemented |
 | Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | not implemented |

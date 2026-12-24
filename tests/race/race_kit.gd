@@ -1,0 +1,209 @@
+extends RefCounted
+## Helper of the race suites and of the race tools: the greybox course, the tunables and the
+## recorded input scripts of the data files, a set-up for one tick rate, and a loop that steps
+## a race to its end. Bound by path: `preload("res://tests/race/race_kit.gd")`.
+##
+## The suites run at every rate of `RATES` and take every tick count from the tunables
+## (docs/plans/PHASE_01.md section 3, item 2).
+
+## The proposed rate and the recorded alternative (docs/TECHNICAL_PLAN.md TD-002 item 7).
+const RATES: PackedInt32Array = [60, 120]
+const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
+const SCRIPT_FOLDER: String = "res://resources/maps/greybox_scripts/"
+const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.tres"
+const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
+## The ten clean scripts of gate criterion G1, the one that was recorded at the speed cap, and
+## the three recovery scenarios (docs/plans/PHASE_01.md section 4.1).
+const CLEAN_SCRIPTS: PackedStringArray = [
+	"clean_01", "clean_02", "clean_03", "clean_04", "clean_05",
+	"clean_06", "clean_07", "clean_08", "clean_09", "clean_10",
+]
+const FAST_SCRIPT: String = "clean_18"
+const RECOVERY_SCRIPTS: PackedStringArray = ["recovery_minor", "recovery_major", "recovery_fall"]
+const MATCH_ID: int = 1
+const RACE_ID: int = 1
+const RACE_SEED: int = 20261224
+
+
+## A copy of the greybox course that a test may change. The lists are the copy's own; the
+## shapes and the anchors in them are shared with the data file and are not to be changed.
+static func load_course() -> RaceCourse:
+	var course: RaceCourse = (load(COURSE_PATH) as RaceCourse).duplicate() as RaceCourse
+	course.checkpoints = course.checkpoints.duplicate()
+	course.start_lanes = course.start_lanes.duplicate()
+	course.shape_keys = course.shape_keys.duplicate()
+	course.row_s = course.row_s.duplicate()
+	course.row_cells = course.row_cells.duplicate()
+	course.shapes = course.shapes.duplicate()
+	course.anchors = course.anchors.duplicate()
+	return course
+
+
+## A copy of the greybox course without a hazard and without an anchor, cut to the given gates:
+## a course on which nothing but the speed of a racer decides its progress.
+static func load_open_course(checkpoints: PackedFloat64Array, finish_s: float) -> RaceCourse:
+	var course: RaceCourse = load_course()
+	course.course_id = &"open_test_course"
+	course.checkpoints = checkpoints
+	course.finish_s = finish_s
+	course.route_length_m = finish_s + 40.0
+	course.row_s = PackedFloat64Array()
+	course.row_cells = PackedStringArray()
+	course.anchors = []
+	return course
+
+
+## A copy of the movement tunables; with `base_speed` above 0 the racers run at that speed.
+static func load_movement(base_speed: float = 0.0) -> MovementConfig:
+	var movement: MovementConfig = ((load(MOVEMENT_CONFIG_PATH) as MovementConfig).duplicate()
+			as MovementConfig)
+	if base_speed > 0.0:
+		movement.base_speed_mps = base_speed
+	return movement
+
+
+## A copy of the tick settings; with `rate` above 0 at that tick rate.
+static func load_simulation(rate: int = 0) -> SimulationConfig:
+	var simulation: SimulationConfig = ((load(SIMULATION_CONFIG_PATH) as SimulationConfig)
+			.duplicate() as SimulationConfig)
+	if rate > 0:
+		simulation.ticks_per_second = rate
+	return simulation
+
+
+## The set-up of a race on the greybox course for the given slots.
+static func make_setup(rate: int, slots: PackedInt32Array, base_speed: float = 0.0) -> RaceSetup:
+	var race_setup: RaceSetup = RaceSetup.new()
+	race_setup.match_id = MATCH_ID
+	race_setup.race_id = RACE_ID
+	race_setup.race_seed = RACE_SEED
+	race_setup.config = load_simulation(rate)
+	race_setup.movement = load_movement(base_speed)
+	race_setup.course = load_course()
+	race_setup.racer_slots = slots
+	return race_setup
+
+
+## A race that is set up, or null if the set-up has a problem.
+static func make_race(race_setup: RaceSetup) -> RaceSimulation:
+	var simulation: RaceSimulation = RaceSimulation.new()
+	if simulation.setup(race_setup) != OK:
+		return null
+	return simulation
+
+
+## A copy of the state of a race, for a test to read or to change.
+static func read_state(simulation: RaceSimulation) -> RaceState:
+	var state: RaceState = RaceState.new()
+	simulation.copy_state_to(state)
+	return state
+
+
+## The bytes of a snapshot that holds the given state.
+static func snapshot_of(state: RaceState) -> PackedByteArray:
+	var writer: CanonicalWriter = CanonicalWriter.new()
+	writer.write_s32(RaceSimulation.SNAPSHOT_VERSION)
+	state.write_to(writer)
+	return writer.to_bytes()
+
+
+## Puts a state into a race through `restore`: how a test reaches a place that no input
+## reaches quickly, or one that no input reaches at all.
+static func write_state(simulation: RaceSimulation, state: RaceState) -> Error:
+	return simulation.restore(snapshot_of(state))
+
+
+## Steps a race `count` ticks without an input. Returns the events of those ticks.
+static func step_idle(simulation: RaceSimulation, count: int) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	var no_inputs: Array[InputFrame] = []
+	for index: int in count:
+		all_events.append_array(simulation.step(no_inputs))
+	return all_events
+
+
+## Steps a race without an input through its countdown: the next step is the first racing tick.
+static func skip_countdown(simulation: RaceSimulation) -> void:
+	step_idle(simulation, simulation.get_start_tick() - simulation.get_tick())
+
+
+## The events of one type among the given ones, in their order.
+static func events_of(events: Array[RaceEvent], type: StringName) -> Array[RaceEvent]:
+	var found: Array[RaceEvent] = []
+	for event: RaceEvent in events:
+		if event.type == type:
+			found.append(event)
+	return found
+
+
+## The slots in the order that TD-005 and 04 give, computed from the positions of a state and
+## the gates of its course alone, without the ranking code of the simulation: finished racers
+## by finish tick, crossing fraction and slot; the others by stage, by the share of their stage
+## that lies behind them, by the earlier tick of entering the stage, and by slot.
+static func expected_ranking(state: RaceState, course: RaceCourse) -> PackedInt32Array:
+	var keys: Array[Array] = []
+	for racer: RacerState in state.racers:
+		if racer.finished:
+			keys.append([0, racer.finish_tick, racer.finish_fraction, 0, racer.slot])
+			continue
+		var from: float = 0.0 if racer.stage_index == 0 else course.gate_s(racer.stage_index - 1)
+		var share: float = clampf((racer.motion.s - from)
+				/ (course.gate_s(racer.stage_index) - from), 0.0, 1.0)
+		keys.append([1, -racer.stage_index, -share, racer.stage_entry_tick, racer.slot])
+	keys.sort_custom(func(first: Array, second: Array) -> bool:
+		for index: int in first.size():
+			if first[index] != second[index]:
+				return first[index] < second[index]
+		return false)
+	var slots: PackedInt32Array = PackedInt32Array()
+	for key: Array in keys:
+		slots.append(key[key.size() - 1])
+	return slots
+
+
+static func load_recording(script_name: String) -> RaceInputScript:
+	return load(SCRIPT_FOLDER + script_name + ".tres") as RaceInputScript
+
+
+## The set-up of the race of one recorded script: its slot alone, its seed, and the base speed
+## that it was recorded with, set through the tunables.
+static func setup_for(recording: RaceInputScript, rate: int) -> RaceSetup:
+	var race_setup: RaceSetup = make_setup(rate, PackedInt32Array([recording.slot]),
+			recording.recorded_speed_mps)
+	race_setup.race_seed = recording.race_seed
+	return race_setup
+
+
+## Steps a race until it has ended, with the inputs of the players, and lets every checker
+## look at each step. Returns every event of the race in the order of its publication.
+static func run_race(simulation: RaceSimulation, players: Array[InputScriptPlayer],
+		checkers: Array[CleanFinishChecker]) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	var inputs: Array[InputFrame] = []
+	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+	var ended: bool = false
+	while not ended and simulation.get_tick() < last_tick:
+		var tick: int = simulation.get_tick()
+		for player: InputScriptPlayer in players:
+			player.write_frame(tick, inputs)
+		var events: Array[RaceEvent] = simulation.step(inputs)
+		for checker: CleanFinishChecker in checkers:
+			checker.observe(simulation, events)
+		for event: RaceEvent in events:
+			ended = ended or event.type == RaceEvents.RACE_ENDED
+		all_events.append_array(events)
+	return all_events
+
+
+## One race of one recorded script at one tick rate, with a checker on its racer. Returns
+## `setup`, `simulation`, `checker` and `events`.
+static func play(recording: RaceInputScript, rate: int) -> Dictionary[String, Variant]:
+	var race_setup: RaceSetup = setup_for(recording, rate)
+	var simulation: RaceSimulation = make_race(race_setup)
+	var checker: CleanFinishChecker = CleanFinishChecker.new(race_setup, recording.slot)
+	var players: Array[InputScriptPlayer] = [
+		InputScriptPlayer.new(recording, race_setup.config, simulation.get_start_tick()),
+	]
+	var checkers: Array[CleanFinishChecker] = [checker]
+	var events: Array[RaceEvent] = run_race(simulation, players, checkers)
+	return {"setup": race_setup, "simulation": simulation, "checker": checker, "events": events}

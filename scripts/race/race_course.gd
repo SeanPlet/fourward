@@ -1,0 +1,249 @@
+class_name RaceCourse
+extends Resource
+## A hand-authored course (docs/plans/PHASE_01.md section 4.4; docs/TECHNICAL_PLAN.md TD-005
+## and TD-033): one straight route with lanes, hazards placed in rows, checkpoint gates that
+## cut the route into stages, a finish gate, recovery anchors, and the two durations that
+## frame a race on it. Data: resources/maps/. Phase 03 adds curves and branches, Phase 04
+## replaces the hand-authored rows by a generated manifest.
+##
+## Hazards are written as rows: `row_s[i]` is the position of row i along the route and
+## `row_cells[i]` one character per lane, from the left. `.` is a free lane; any other
+## character is a key of `shape_keys` and places the shape with the same index of `shapes`
+## (resources/obstacles/) in that lane, with the id `proxy_id(row, lane)`.
+##
+## Track-local coordinates become world coordinates in `centerline_transform` and nowhere
+## else, so a curved route changes that one function. The simulation never calls it (R4).
+
+## The cell of a lane without a hazard.
+const FREE_CELL: String = "."
+## Two gates are at least this far apart, so that no tick crosses two of them.
+const MIN_GATE_SPACING_M: float = 1.0
+## No proxy reaches nearer than this to a recovery anchor along the route, in its lane.
+const ANCHOR_CLEARANCE_M: float = 1.0
+## The proxies of a row have the ids `(row + 1) * ROW_ID_STEP + lane`.
+const ROW_ID_STEP: int = 10
+
+@export var course_id: StringName = &""
+## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them
+## equal to the tunables of the movement.
+@export var lane_count: int = 5
+@export var lane_width_m: float = 2.2
+## Length of the surface, and the position of the finish gate on it, in metres.
+@export var route_length_m: float = 0.0
+@export var finish_s: float = 0.0
+## Positions of the checkpoint gates along the route, in order. Stage i ends at gate i; the
+## last stage ends at the finish gate.
+@export var checkpoints: PackedFloat64Array = PackedFloat64Array()
+## The lane in which the racer of each slot starts.
+@export var start_lanes: PackedInt32Array = PackedInt32Array()
+## Length of the countdown before the first racing tick (TD-033).
+@export var countdown_seconds: float = 3.0
+## Hard limit of the race time, counted from the first racing tick (04).
+@export var time_limit_seconds: float = 110.0
+## The characters of `row_cells`, and the shape that each of them places.
+@export var shape_keys: PackedStringArray = PackedStringArray()
+@export var shapes: Array[CollisionProxy] = []
+@export var row_s: PackedFloat64Array = PackedFloat64Array()
+@export var row_cells: PackedStringArray = PackedStringArray()
+@export var anchors: Array[RecoveryAnchor] = []
+
+
+## Metres from the centreline to the centre of the lane; positive is to the right.
+func lane_center(lane: int) -> float:
+	return (float(lane) - 0.5 * float(lane_count - 1)) * lane_width_m
+
+
+## The number of stages: one more than there are checkpoints.
+func stage_count() -> int:
+	return checkpoints.size() + 1
+
+
+## The position of the gate that ends a stage: a checkpoint, or the finish gate.
+func gate_s(stage: int) -> float:
+	return checkpoints[stage] if stage < checkpoints.size() else finish_s
+
+
+## The id of the proxy that a row places in a lane.
+func proxy_id(row: int, lane: int) -> int:
+	return (row + 1) * ROW_ID_STEP + lane
+
+
+## The proxies of the course: a placed copy of its shape for every cell that holds a key, in
+## the order of the rows and, inside a row, of the lanes.
+func build_proxies() -> Array[CollisionProxy]:
+	var proxies: Array[CollisionProxy] = []
+	var rows: int = mini(row_s.size(), row_cells.size())
+	for row: int in rows:
+		var cells: String = row_cells[row]
+		for lane: int in mini(cells.length(), lane_count):
+			var shape_index: int = shape_keys.find(cells[lane])
+			if shape_index < 0 or shape_index >= shapes.size() or shapes[shape_index] == null:
+				continue
+			proxies.append(shapes[shape_index].placed(proxy_id(row, lane), row_s[row],
+					lane_center(lane)))
+	return proxies
+
+
+## Where the centreline of a route is in the world after `s` metres, and how it is turned:
+## the basis points to the right (x), up (y) and against the direction of travel (z). The one
+## place where track-local coordinates become world coordinates. This course is straight and
+## runs along the negative z axis.
+func centerline_transform(_route_id: int, s: float) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -s))
+
+
+## The world position of a track-local position (TD-005), for the presentation only.
+func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3:
+	var frame: Transform3D = centerline_transform(route_id, s)
+	return frame.origin + frame.basis.x * lateral + frame.basis.y * height
+
+
+## Where the reach of a proxy along the route starts and ends: its box, widened by its schedule.
+static func reach_start(proxy: CollisionProxy) -> float:
+	var delta: float = proxy.schedule.delta_s if proxy.schedule != null else 0.0
+	return proxy.s_min + minf(delta, 0.0)
+
+
+static func reach_end(proxy: CollisionProxy) -> float:
+	var delta: float = proxy.schedule.delta_s if proxy.schedule != null else 0.0
+	return proxy.s_max + maxf(delta, 0.0)
+
+
+## Reasons why a race cannot run on this course. Empty when it can. A value that is not a
+## finite number is reported alone.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var numbers: Dictionary[String, float] = {
+		"lane_width_m": lane_width_m,
+		"route_length_m": route_length_m,
+		"finish_s": finish_s,
+		"countdown_seconds": countdown_seconds,
+		"time_limit_seconds": time_limit_seconds,
+	}
+	for value_name: String in numbers:
+		if not is_finite(numbers[value_name]):
+			found.append("%s must be a finite number" % value_name)
+	for value: float in checkpoints:
+		if not is_finite(value):
+			found.append("every checkpoint must be a finite number")
+	for value: float in row_s:
+		if not is_finite(value):
+			found.append("every row position must be a finite number")
+	if not found.is_empty():
+		return found
+	if lane_count < 1:
+		found.append("lane_count must be at least 1")
+		return found
+	if lane_width_m <= 0.0:
+		found.append("lane_width_m must be positive")
+	if countdown_seconds <= 0.0:
+		found.append("countdown_seconds must be positive")
+	if time_limit_seconds <= 0.0:
+		found.append("time_limit_seconds must be positive")
+	if finish_s < MIN_GATE_SPACING_M:
+		found.append("finish_s must be at least %s m" % MIN_GATE_SPACING_M)
+	if route_length_m < finish_s:
+		found.append("route_length_m must not be below finish_s")
+	var previous_gate: float = 0.0
+	for stage: int in stage_count():
+		if gate_s(stage) - previous_gate < MIN_GATE_SPACING_M:
+			found.append("gate %d must lie at least %s m beyond the gate before it"
+					% [stage, MIN_GATE_SPACING_M])
+		previous_gate = gate_s(stage)
+	if start_lanes.is_empty():
+		found.append("start_lanes must name a lane for at least one slot")
+	for lane: int in start_lanes:
+		if lane < 0 or lane >= lane_count:
+			found.append("the start lane %d does not exist" % lane)
+	found.append_array(_row_problems())
+	if not found.is_empty():
+		return found
+	var proxies: Array[CollisionProxy] = build_proxies()
+	for proxy: CollisionProxy in proxies:
+		for problem: String in proxy.problems():
+			found.append("proxy %d: %s" % [proxy.id, problem])
+		if reach_start(proxy) <= 0.0 or reach_end(proxy) >= finish_s:
+			found.append("proxy %d must lie between the start and the finish gate" % proxy.id)
+	found.append_array(_anchor_problems(proxies))
+	return found
+
+
+func _row_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if shape_keys.size() != shapes.size():
+		found.append("shape_keys and shapes must have the same number of entries")
+		return found
+	for index: int in shape_keys.size():
+		var key: String = shape_keys[index]
+		if key.length() != 1 or key == FREE_CELL or shape_keys.find(key) != index:
+			found.append("the shape key '%s' must be one character, not '%s', and stand once"
+					% [key, FREE_CELL])
+		if shapes[index] == null:
+			found.append("the shape of the key '%s' is missing" % key)
+	if row_s.size() != row_cells.size():
+		found.append("row_s and row_cells must have the same number of entries")
+		return found
+	for row: int in row_s.size():
+		if row > 0 and row_s[row] <= row_s[row - 1]:
+			found.append("row %d must lie beyond the row before it" % row)
+		var cells: String = row_cells[row]
+		if cells.length() != lane_count:
+			found.append("row %d must have one cell for each of the %d lanes" % [row, lane_count])
+			continue
+		for lane: int in lane_count:
+			if cells[lane] != FREE_CELL and not shape_keys.has(cells[lane]):
+				found.append("row %d names the unknown shape '%s'" % [row, cells[lane]])
+	return found
+
+
+## The anchors must exist, lie on the course and be clear of every proxy; every gap needs an
+## anchor at or behind it, and no other proxy may lie between the two (KI-042: a racer that is
+## hit there would meet the gap again).
+func _anchor_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for index: int in anchors.size():
+		var anchor: RecoveryAnchor = anchors[index]
+		if anchor == null:
+			found.append("anchor %d is missing" % index)
+			continue
+		for problem: String in anchor.problems(lane_count):
+			found.append("anchor %d: %s" % [index, problem])
+		if anchor.s < 0.0 or anchor.s >= finish_s:
+			found.append("anchor %d must lie between the start and the finish gate" % index)
+		if anchor.lane < 0 or anchor.lane >= lane_count:
+			continue
+		var center: float = lane_center(anchor.lane)
+		for proxy: CollisionProxy in proxies:
+			if (reach_end(proxy) > anchor.s - ANCHOR_CLEARANCE_M
+					and reach_start(proxy) < anchor.s + ANCHOR_CLEARANCE_M
+					and _lateral_reach_end(proxy) > center - 0.5 * lane_width_m
+					and _lateral_reach_start(proxy) < center + 0.5 * lane_width_m):
+				found.append("anchor %d is not clear of proxy %d" % [index, proxy.id])
+	for gap: CollisionProxy in proxies:
+		if not gap.is_gap():
+			continue
+		var serving: RecoveryAnchor = null
+		for anchor: RecoveryAnchor in anchors:
+			if (anchor != null and anchor.route_id == gap.route_id
+					and anchor.s <= reach_start(gap)
+					and (serving == null or anchor.s > serving.s)):
+				serving = anchor
+		if serving == null:
+			found.append("the gap %d has no recovery anchor at or behind it" % gap.id)
+			continue
+		for proxy: CollisionProxy in proxies:
+			if (proxy.id != gap.id and reach_end(proxy) > serving.s - ANCHOR_CLEARANCE_M
+					and reach_start(proxy) < reach_end(gap)):
+				found.append("proxy %d lies between the gap %d and its recovery anchor"
+						% [proxy.id, gap.id])
+	return found
+
+
+func _lateral_reach_start(proxy: CollisionProxy) -> float:
+	var delta: float = proxy.schedule.delta_lateral if proxy.schedule != null else 0.0
+	return proxy.lateral_min + minf(delta, 0.0)
+
+
+func _lateral_reach_end(proxy: CollisionProxy) -> float:
+	var delta: float = proxy.schedule.delta_lateral if proxy.schedule != null else 0.0
+	return proxy.lateral_max + maxf(delta, 0.0)

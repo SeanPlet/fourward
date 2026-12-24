@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_t6yov"]
+
+[resource]
+script = ExtResource("1_t6yov")
+script_id = &"recovery_major"
+description = "Stays in the lane of the scheduled blocker (proxy 202): a major hit."
+course_id = &"greybox_01"
+race_seed = 20261213
+times_seconds = PackedFloat64Array(3.283333333333333, 8.233333333333333, 13.283333333333333, 14.508333333333333, 15.375, 18.233333333333334, 24.95, 29.9, 39.291666666666664, 40.15, 44.291666666666664, 45.15, 49.725, 51.34166666666667, 54.725, 57.625, 58.483333333333334)
+pressed = PackedInt32Array(4, 16, 4, 2, 1, 16, 4, 16, 2, 1, 1, 2, 4, 16, 4, 2, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_ka56p"]
+
+[resource]
+script = ExtResource("1_ka56p")
+script_id = &"clean_18"
+description = "Middle start at the speed cap of 18 m/s, set through the base speed."
+course_id = &"greybox_01"
+race_seed = 20261211
+recorded_speed_mps = 18.0
+times_seconds = PackedFloat64Array(1.775, 3.2333333333333334, 6.216666666666667, 8.841666666666667, 9.533333333333333, 12.125, 12.866666666666667, 16.091666666666665, 16.916666666666668, 17.325, 18.425, 19.9, 21.758333333333333, 23.233333333333334, 26.216666666666665, 27.675, 29.95, 32.125, 33.975, 34.13333333333333, 35.50833333333333, 37.30833333333333, 38.84166666666667)
+pressed = PackedInt32Array(1, 16, 2, 4, 1, 16, 2, 2, 2, 1, 1, 16, 1, 16, 1, 16, 4, 16, 2, 2, 4, 2, 4)

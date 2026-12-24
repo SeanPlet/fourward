@@ -1,0 +1,274 @@
+extends "res://tests/harness/suite.gd"
+## Determinism of a race (docs/TECHNICAL_PLAN.md TD-004 item 5, TD-033 and TD-034): one race of
+## four racers, each driven by a recorded input script, is run twice in one process at each
+## tick rate. Both runs must give the same state hash after every 60th tick and at the end, and
+## the hashes are pinned per rate. A snapshot that is restored into a new `RaceSimulation` and
+## replayed for `SimulationConfig.max_replay_ticks` ticks must reproduce the hash and the
+## events of every replayed tick: what a client does after a correction (TD-006).
+##
+## Re-pinning (docs/TESTING_GUIDE.md section 9.3): a pinned hash changes only when the rules of
+## the movement or of the race, a tunable of resources/movement, a shape of
+## resources/obstacles, the greybox course, one of the four recorded scripts or the byte layout
+## of the state changes on purpose. The task that makes such a change replaces the values of
+## `PINNED` with the ones that the failing check prints, and says so in its evidence. A hash
+## that changes for any other reason is a defect.
+
+const Kit := preload("res://tests/race/race_kit.gd")
+
+const SLOTS: PackedInt32Array = [0, 1, 2, 3]
+## The recorded script of each slot.
+const SCRIPTS: PackedStringArray = ["clean_01", "clean_05", "clean_07", "clean_09"]
+## "Every 60th tick" of the definition of docs/plans/PHASE_01.md section 4.1.
+const HASH_INTERVAL_TICKS: int = CleanFinishChecker.HASH_INTERVAL_TICKS
+## How long the short races of the last test run: past the first rows of the course.
+const SHORT_RACE_SECONDS: float = 4.5
+
+## Per tick rate: the hash of the last state, and the hash over the hashes of every sample.
+const PINNED: Dictionary[int, Dictionary] = {
+	60: {"final": "6bc9e1efe0d7b5e4", "samples": "2714efda04ce03df"},
+	120: {"final": "5038ff0b10357d6d", "samples": "586762fff1c8f973"},
+}
+
+## The two runs of each rate, made once for the tests of this suite: every test runs on a new
+## instance of the suite, and a run of four racers takes about half a second.
+static var _runs: Dictionary[int, Array] = {}
+
+
+## Two races of four racers over the whole course at each rate.
+func get_timeout_msec() -> int:
+	return 60000
+
+
+func test_every_rate_of_the_suites_has_pinned_hashes() -> void:
+	check_eq(PackedInt32Array(PINNED.keys()), Kit.RATES, "rates with pinned hashes")
+
+
+func test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second() -> void:
+	check_runs(60)
+
+
+func test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second() -> void:
+	check_runs(120)
+
+
+func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash() -> void:
+	for rate: int in Kit.RATES:
+		var record: Dictionary = runs_of(rate)[1]
+		var snapshots: Dictionary = record["snapshots"]
+		var hashes_after: Dictionary = record["hashes_after"]
+		var event_texts: Dictionary = record["event_texts"]
+		var end_tick: int = record["end_tick"]
+		var windows: PackedInt32Array = record["windows"]
+		check_eq(snapshots.size(), windows.size(), "snapshots of the run at %d ticks per second"
+				% rate)
+		var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
+		var replay_ticks: int = race_setup.config.max_replay_ticks
+		var presses: int = 0
+		var events_replayed: int = 0
+		for from: int in windows:
+			var note: String = "from tick %d at %d ticks per second" % [from, rate]
+			var bytes: PackedByteArray = snapshots[from]
+			# A new race with the same set-up takes the state and goes on from it.
+			var fresh: RaceSimulation = Kit.make_race(Kit.make_setup(rate, SLOTS))
+			var players: Array[InputScriptPlayer] = players_for(race_setup, fresh.get_start_tick())
+			var inputs: Array[InputFrame] = []
+			check_eq(fresh.restore(bytes), OK, "the snapshot is taken, %s" % note)
+			check_eq(fresh.get_tick(), from, "the tick of the restored race, %s" % note)
+			check_eq(fresh.state_hash(), SimHash.hash_bytes(bytes), "its hash, %s" % note)
+			for pass_index: int in 2:
+				var wrong_hashes: int = 0
+				var wrong_events: int = 0
+				var replayed: int = 0
+				for index: int in replay_ticks:
+					var tick: int = fresh.get_tick()
+					if tick > end_tick:
+						break
+					for player: InputScriptPlayer in players:
+						player.write_frame(tick, inputs)
+						presses += 1 if player.pressed_at(tick) != 0 else 0
+					var events: Array[RaceEvent] = fresh.step(inputs)
+					events_replayed += events.size()
+					if fresh.state_hash() != int(hashes_after[tick]):
+						wrong_hashes += 1
+					if events_text(events) != str(event_texts[tick]):
+						wrong_events += 1
+					replayed += 1
+				check_eq(wrong_hashes, 0, "replayed ticks with another hash, pass %d, %s"
+						% [pass_index, note])
+				check_eq(wrong_events, 0, "replayed ticks with other events, pass %d, %s"
+						% [pass_index, note])
+				check(replayed == replay_ticks or fresh.get_tick() == end_tick + 1,
+						"ticks replayed: %d, %s" % [replayed, note])
+				# The same race takes the same snapshot again: a second correction.
+				check_eq(fresh.restore(bytes), OK, "the snapshot is taken again, %s" % note)
+		check(presses >= 4, "presses inside the replayed windows: %d, at %d ticks per second"
+				% [presses, rate])
+		check(events_replayed >= 12, "events inside the replayed windows: %d" % events_replayed)
+
+
+func test_other_inputs_or_another_course_give_another_state() -> void:
+	# The pinned hashes would be worthless if a race ignored its inputs or its course.
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var scripted: int = short_race_hash(rate, true, false)
+		var idle: int = short_race_hash(rate, false, false)
+		check_ne(idle, scripted, "the race without the presses of the scripts, %s" % note)
+		check_ne(short_race_hash(rate, false, true), idle,
+				"the race without input on a course without hazards, %s" % note)
+
+
+func check_runs(rate: int) -> void:
+	var note: String = "at %d ticks per second" % rate
+	var runs: Array = runs_of(rate)
+	var first: Dictionary = runs[0]
+	var second: Dictionary = runs[1]
+	var first_samples: PackedInt64Array = first["samples"]
+	var second_samples: PackedInt64Array = second["samples"]
+	check(first_samples.size() >= 2, "samples of a run: %d, %s" % [first_samples.size(), note])
+	check_eq(second_samples.size(), first_samples.size(), "samples of the second run, %s" % note)
+	var differing: int = 0
+	for index: int in mini(first_samples.size(), second_samples.size()):
+		if first_samples[index] != second_samples[index]:
+			differing += 1
+	check_eq(differing, 0, "samples of every 60th tick that differ in the second run, %s" % note)
+	check_eq(second["final"], first["final"], "hash at the end, second run, %s" % note)
+	check_eq(second["end_tick"], first["end_tick"], "last tick, second run, %s" % note)
+	# One sample after every 60th tick of the race, and one at its end.
+	var ticks: int = int(first["end_tick"]) + 1
+	var expected_samples: int = floori(float(ticks) / float(HASH_INTERVAL_TICKS))
+	if ticks % HASH_INTERVAL_TICKS != 0:
+		expected_samples += 1
+	check_eq(first_samples.size(), expected_samples, "samples of %d ticks, %s" % [ticks, note])
+	var pinned: Dictionary = PINNED.get(rate, {})
+	check_eq(first["final"], pinned.get("final", "<no pin>"), "pinned final hash, %s" % note)
+	check_eq(first["sample_hash"], pinned.get("samples", "<no pin>"),
+			"pinned hash of the samples, %s" % note)
+	# The race must have been what it pins: four clean finishes in one race.
+	check_eq(first["finished"], SLOTS.size(), "racers that finished, %s" % note)
+	check_eq(first["harm_events"], 0, "hits and falls of the race, %s" % note)
+	check(int(first["presses"]) >= 80, "presses of the four scripts: %d, %s"
+			% [first["presses"], note])
+
+
+## The two runs of a rate: the first one plain; the second one, made when the last tick of the
+## race is known, also keeps the snapshots and the hashes that the replay test needs.
+func runs_of(rate: int) -> Array:
+	if not _runs.has(rate):
+		var first: Dictionary = run_race(rate, PackedInt32Array())
+		var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
+		var start_tick: int = first["start_tick"]
+		var end_tick: int = first["end_tick"]
+		var half: int = race_setup.config.max_replay_ticks >> 1
+		var lead: InputScriptPlayer = players_for(race_setup, start_tick)[0]
+		var first_press: int = start_tick
+		while lead.pressed_at(first_press) == 0 and first_press < end_tick:
+			first_press += 1
+		# Snapshots: before the first tick; in the countdown, so that the replay crosses the
+		# start; just before the first press of slot 0; in the middle of the race; just before
+		# the last press of slot 0; and so that the replay crosses the finish and the end.
+		var windows: PackedInt32Array = PackedInt32Array([
+			0, start_tick - half, first_press - 2, start_tick + ((end_tick - start_tick) >> 1),
+			lead.last_tick() - 2, end_tick - half,
+		])
+		_runs[rate] = [first, run_race(rate, windows)]
+	return _runs[rate]
+
+
+func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPlayer]:
+	var players: Array[InputScriptPlayer] = []
+	for script_name: String in SCRIPTS:
+		players.append(InputScriptPlayer.new(Kit.load_recording(script_name), race_setup.config,
+				start_tick))
+	return players
+
+
+## One race of the four scripts from tick 0 to its end. Returns the hash after every 60th tick
+## and at the end (`samples`), the last of them as text (`final`), the hash over all of them
+## (`sample_hash`), the first racing tick and the last tick, the number of racers that finished,
+## of hits and falls, and of presses; and for every tick of `windows` the snapshot before that
+## tick, with the hash and the events of each of the `max_replay_ticks` ticks from it on.
+func run_race(rate: int, windows: PackedInt32Array) -> Dictionary:
+	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var start_tick: int = simulation.get_start_tick()
+	var players: Array[InputScriptPlayer] = players_for(race_setup, start_tick)
+	var replay_ticks: int = race_setup.config.max_replay_ticks
+	var samples: PackedInt64Array = PackedInt64Array()
+	var snapshots: Dictionary[int, PackedByteArray] = {}
+	var hashes_after: Dictionary[int, int] = {}
+	var event_texts: Dictionary[int, String] = {}
+	var inputs: Array[InputFrame] = []
+	var last_tick: int = start_tick + simulation.get_limit_ticks()
+	var end_tick: int = -1
+	var window_end: int = -1
+	var harm_events: int = 0
+	var presses: int = 0
+	while end_tick < 0 and simulation.get_tick() < last_tick:
+		var tick: int = simulation.get_tick()
+		if windows.has(tick):
+			snapshots[tick] = simulation.snapshot()
+			window_end = tick + replay_ticks
+		for player: InputScriptPlayer in players:
+			player.write_frame(tick, inputs)
+			presses += 1 if player.pressed_at(tick) != 0 else 0
+		var events: Array[RaceEvent] = simulation.step(inputs)
+		for event: RaceEvent in events:
+			if event.type == RaceEvents.RACE_ENDED:
+				end_tick = tick
+			elif event.type == RaceEvents.HIT or event.type == RaceEvents.FELL:
+				harm_events += 1
+		if tick < window_end:
+			hashes_after[tick] = simulation.state_hash()
+			event_texts[tick] = events_text(events)
+		if end_tick >= 0 or simulation.get_tick() % HASH_INTERVAL_TICKS == 0:
+			samples.append(simulation.state_hash())
+	var writer: CanonicalWriter = CanonicalWriter.new()
+	for sample: int in samples:
+		writer.write_s64(sample)
+	var finished: int = 0
+	for racer: RacerState in Kit.read_state(simulation).racers:
+		finished += 1 if racer.finished else 0
+	return {
+		"samples": samples,
+		"final": SimHash.to_hex(samples[samples.size() - 1]) if not samples.is_empty() else "",
+		"sample_hash": SimHash.to_hex(SimHash.hash_bytes(writer.to_bytes())),
+		"start_tick": start_tick,
+		"end_tick": end_tick,
+		"finished": finished,
+		"harm_events": harm_events,
+		"presses": presses,
+		"windows": windows,
+		"snapshots": snapshots,
+		"hashes_after": hashes_after,
+		"event_texts": event_texts,
+	}
+
+
+## The events of one tick as text: id, type, actor and place of each.
+func events_text(events: Array[RaceEvent]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for event: RaceEvent in events:
+		parts.append("%d %s %d %d %s" % [event.event_id, event.type, event.actor_slot,
+				event.place_after, event.magnitude])
+	return "; ".join(parts)
+
+
+## The state hash of a race of four after `SHORT_RACE_SECONDS` of race time: with the presses
+## of the scripts or without any, on the greybox course or on a copy without hazards.
+func short_race_hash(rate: int, with_scripts: bool, without_hazards: bool) -> int:
+	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
+	if without_hazards:
+		race_setup.course.row_s = PackedFloat64Array()
+		race_setup.course.row_cells = PackedStringArray()
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var players: Array[InputScriptPlayer] = []
+	if with_scripts:
+		players = players_for(race_setup, simulation.get_start_tick())
+	var inputs: Array[InputFrame] = []
+	var ticks: int = (simulation.get_start_tick()
+			+ race_setup.config.seconds_to_ticks(SHORT_RACE_SECONDS))
+	for index: int in ticks:
+		for player: InputScriptPlayer in players:
+			player.write_frame(simulation.get_tick(), inputs)
+		simulation.step(inputs)
+	return simulation.state_hash()

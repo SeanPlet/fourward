@@ -54,9 +54,9 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-019 | In this single-precision build a GDScript `float` and `int` are 64-bit, while `Vector3` components are 32-bit | verified | PROBE line `NUMBERS scalar_float_keeps_16777217=true vector3_component_keeps_16777217=false int_2pow53_plus_1=9007199254740993` |
 | A-020 | Two `RandomNumberGenerator` objects with the same `seed` give the same sequence in one process | verified | PROBE line `RNG seed=20261219 ... two_generators_equal=true` |
 | A-021 | The same seed gives the same sequence in every run of the pinned engine | **unverified** | Phase 01 pins golden values in a test (the PROBE line gives the first four `randi` values for seed 20261219). **Superseded by A-046** |
-| A-022 | The same build, seed and tick-indexed inputs give the same simulation state on one machine | **unverified** | Determinism tests from Phase 01 (TD-002, TD-004) |
+| A-022 | The same build, seed and tick-indexed inputs give the same simulation state on one machine | **unverified** | Determinism tests from Phase 01 (TD-002, TD-004). **Superseded by A-048** |
 | A-023 | Simulation results are bit-identical on different machines | **unverified and not required** | TD-004: the host is authoritative and clients reconcile |
-| A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation |
+| A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation. **Superseded by A-049** |
 | A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002) |
 | A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture). **Superseded by A-036** |
 | A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019) |
@@ -80,6 +80,8 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-045 | Supersedes A-034. `OS.is_debug_build()` returns false in an exported release build and true in the editor binary | verified | The 35 result files of the exported build record `context.is_debug_build` false and `context.engine_build_type` `release`; the 78 files of the editor binary record true and `debug` (table T1 of `tables.md` in the PB folder, written by `check_runs.gd` from the files) |
 | A-046 | Supersedes A-021. A `RandomNumberGenerator` whose `seed` is set explicitly gives the same sequence in every run of the pinned engine, and a stored `state` continues it. For seed 20261219 the first four `randi` values and the `state` after them equal the PROBE line, which another process printed on 2026-12-22; the values of `randf`, `randi_range` and `randf_range` that follow, the seeds that `RandomStreams.derive_seed` gives for fixed inputs and the first draws of a derived stream are pinned as well | verified for the pinned engine `4.8.stable.steam.6b1d9928d` on the reference PC, in separate processes on two days; **unverified** for any other engine version, build or machine: the test exists to detect such a change | The golden-value test `tests/core/test_random_streams.gd` (`test_a_seeded_generator_gives_the_pinned_values`, `test_a_stored_state_continues_the_sequence`, `test_the_stream_derivation_gives_the_pinned_seeds`, `test_a_derived_stream_gives_the_pinned_values`); `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
 | A-047 | `PackedByteArray.encode_s32`, `encode_s64` and `encode_double` write little-endian, `decode_*` returns what was written, and a `float` keeps its exact bit pattern through both (1.0 is the bytes `000000000000f03f`; 0.0 and -0.0 differ). The canonical bytes of TD-029 rest on this. Found on the way: a literal `-0.0` beside `0.0` in one function is stored as `0.0` (a test that needs negative zero computes it at run time); `"".contains("")` is false; `PackedByteArray.get_string_from_utf8` prints lines "Unicode parsing error ..." for malformed bytes (44 lines for the 19 malformed sequences of the suite) and puts U+FFFD in their place, and the test harness does not count such a line as an engine error; for a NUL byte and for a byte order mark at the start it printed nothing (seen once, with the check of `CanonicalReader.read_string` switched off; the reader therefore checks the bytes itself, TD-029 item 1) | verified for the pinned engine on the reference PC; **unverified** on another platform (no other machine exists, KI-003). The offline API reference describes none of this (KI-025) | `tests/core/test_canonical_bytes.gd` (`test_the_layout_is_fixed_width_and_little_endian`, `test_the_bit_pattern_of_a_float_is_kept`, `test_every_value_comes_back_as_written`, `test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error`); `tests/data/default_table.gd` (`group_matches`); the run with the check switched off is in `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md` (session 4) |
+| A-048 | Supersedes A-022. The same build, race set-up and tick-indexed inputs give the same race state on one machine. The state hash after every 60th tick and at the end of a race of four racers on the greybox course, and at the finish of each of the 14 recorded input scripts, equals a value pinned per tick rate; a snapshot restored into a fresh `RaceSimulation` and replayed for 30 ticks gives the hash and the events of every replayed tick | verified for the pinned engine `4.8.stable.steam.6b1d9928d` (editor binary, headless) on the reference PC, inside one process and from process to process (the pins were printed by one process and are met by every later run; the ten-finish command gave the same ten lines in two processes); **unverified** in an exported build, for another engine version or build, and on another machine or processor (no other machine exists, KI-003): equal results on two machines are a question of Phase 05 | `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`; `finish_runs.jsonl` and `step_cost.log` (814 replays, none wrong) in `development/autonomy/evidence/01-race-simulation/`, `COMMANDS.md` sections 4.5, 4.7, 5.2 and 5.5 there; TD-034. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
+| A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
 `00-performance-baseline` appends here (plan section 7.6). It is A-041.
@@ -1278,6 +1280,308 @@ Phase 01 for the sweep. Step cost and replay cost, the other parts of that item,
 - **Links.** TD-004 item 6, TD-028, TD-031; TR-01; 01 "Perfect actions"; `tests/movement/test_sweep_cases.gd`,
   `tests/movement/test_no_tunnelling.gd`, `tests/movement/hazard_kit.gd`;
   `development/autonomy/evidence/01-collision-recovery/COMMANDS.md` sections 3.2 and 4.4.
+
+### TD-033 The race: tick 0, countdown and hard limit in ticks, the first race events, the rules of a race and the greybox course
+
+_Appended by task `01-race-simulation` on 2026-12-24. It decides what `docs/ARCHITECTURE.md` section 4.10 left
+to Phase 01 (the moment of tick 0, the first values of `RaceEvent.type`, the fields of the race state) and what
+TD-031 left to the race (the events of a hit, of a fall and of the end of a recovery, the anchors that a racer
+may use, the validation of a course). It applies TD-002 to TD-005, TD-007, TD-029 and TD-031 and changes none
+of them. The start on a shared future tick and the finish grace of 04 stay Phase 05 work._
+
+- **Context.** TD-002 item 1 says that the tick number "starts at 0 in every race", and not which moment tick
+  0 is. 04 "State machine": "Start on shared future authoritative tick, not a local UI countdown callback" and
+  "Race ends when all racers finish or after a proposed 12-second grace following first finish, with a hard
+  limit (e.g. 110 seconds) if nobody finishes"; 08 section 4, row "Start grid": "Authoritative countdown; big
+  centred 3/2/1/GO appears briefly then clears"; 03 "Progress and finish" and MASTER 8 are quoted by TD-005;
+  04 "Authority and replication": "Add race event stream for announcers: event ID, type, tick, actor/target
+  IDs, place before/after, context, magnitude and visibility". Plan section 4.4 fixes the content of the one
+  greybox course and "one to four racers with independent speed and non-blocking bodies". The pack gives no
+  length of the countdown, no order of the events inside a tick and no layout of a greybox course.
+- **Decision.**
+  1. **Tick 0 and the countdown.** Tick 0 is the first tick of the countdown. The countdown lasts
+     C = `seconds_to_ticks(countdown_seconds)` ticks; the duration is data of the course (3.0 s: 180 ticks at
+     60 ticks per second, 360 at 120). In the ticks 0 to C − 1 nobody moves, every press is dropped (none is
+     kept for the start) and no event is published. Tick C is the first racing tick (GO): its step publishes
+     `race_started` and moves the racers for the first time. `RaceState.start_tick` holds C. The **race
+     time** of a tick is `tick − C`: proxies and their schedules (TD-031 item 1), the hard limit and the times
+     of the recorded input scripts are counted in race time, so a change of the countdown moves no hazard
+     against the racers. With the countdown inside the tick count a whole race is one sequence of steps,
+     which a test, a replay and a client run in the same way, and a snapshot taken in the countdown has a
+     tick.
+  2. **End and hard limit.** The limit is L = `seconds_to_ticks(time_limit_seconds)` racing ticks, data of
+     the course (110.0 s from 04: 6,600 ticks at 60 ticks per second, 13,200 at 120). The race ends in the
+     tick in which the last racer finishes (`race_ended` with the tag `all_finished`), or in the racing tick
+     L − 1, the last tick of the limit (`race_ended` with the tag `time_limit`). Racers that have not
+     finished by then are marked `did_not_finish` and keep their place by progress (item 4). After the end a
+     step returns no event and changes nothing. The finish grace of 04 ("a proposed 12-second grace following
+     first finish") and the start of the countdown on a shared future tick are not built: both belong to the
+     match state machine of Phase 05.
+  3. **Racers and inputs.** A race has one to four racers in the slots 0 to 3 (`RaceSetup.racer_slots`, in
+     rising order). Each starts at rest at the start of the route, in the start lane that the course gives
+     its slot. A step moves the racers one after the other in slot order, each by
+     `MovementIntegrator.step_on_course` with its own input; the step of a racer reads the state of that
+     racer only, so bodies do not block each other (01: "Racers do not hard-body block one another") and the
+     order changes no result. `inputs[slot]` is the input of a racer for the tick that is simulated; a
+     missing entry, null, or a frame whose `tick` is another tick is no input. Each racer has its own
+     forward speed: `RaceSetup.speed_multipliers` holds one multiplier per racer (empty means 1.0 for all).
+     It is a set-up value that stands in for "the strongest multiplier" of 01 until FLOW exists; Phase 02
+     replaces it. A racer that has finished takes no input and gets the multiplier 0: it runs out and stops
+     on the surface behind the gate.
+  4. **Progress, finish and ranking (TD-005 on one route).** The gates are the checkpoints in order and then
+     the finish gate; stage i ends at gate i. A racer crosses a gate in the tick that moves it from before
+     the gate to the gate or beyond it (`s0 < gate <= s1` for the positions before and after the tick), and
+     only the gate that ends its own stage counts: a racer that stands beyond a gate without having crossed
+     it has not passed it, its stage does not advance and it cannot finish. `stage_index` is the number of
+     checkpoints crossed in order; `stage_progress` is the position between the start of the stage and its
+     gate, mapped to 0 to 1; `stage_entry_tick` is the tick of entering the stage. The **finish** is the
+     crossing of the finish gate by a racer of the last stage: `finish_tick` is the tick of the crossing and
+     `finish_fraction` = (gate − s0) / (s1 − s0), above 0 and at most 1, the share of the way of that tick
+     after which the gate was reached. The **finish order** is the order of finish tick, then fraction, then
+     slot, and it is authoritative (03). The **live ranking**, computed after every racing tick: finished
+     racers first, in finish order; the others by stage, then mapped progress, then the earlier tick of
+     entering the stage, then slot. No rule uses a world position (MASTER 8).
+  5. **Recovery and the stages.** For each racer the race passes to the integrator the anchors whose
+     position is at most the gate that ends the stage of that racer; the integrator picks among them the
+     last one at or behind the place where the ground was lost (TD-031 item 6). So a fall never puts a racer
+     ahead of its last valid progress and never beyond its next checkpoint. A racer that is put behind the
+     start of its stage keeps its stage, with progress 0. A minor or a major hit never moves a racer beyond
+     the way of its tick (TD-031 item 4).
+  6. **Events.** The catalogue of Phase 01 holds seven types, listed here in the order in which the events
+     of one tick are published. Inside a type the events follow the racer slot; `finished` follows the
+     finish order (fraction, then slot). Ids start at `RaceSetup.first_event_id` and rise by one per event in
+     that order, so they increase inside a tick, inside a race and, with the first id of the next race set
+     by the match, inside a match (07). Every event carries match id, race id and tick, is `CONFIRMED` and
+     visible to all.
+
+     | Type | Published in the tick | Actor | `magnitude` | `place_after` | `context_tags` |
+     |---|---|---|---|---|---|
+     | `race_started` | The first racing tick, `start_tick` | none (-1) | 0 | 0 | none |
+     | `checkpoint_passed` | That moves the racer to its checkpoint gate or beyond it | the racer | Number of the checkpoint, from 1 | Its live place after the tick | none |
+     | `hit` | In which the racer volume met a solid proxy and the recovery started | the racer | Id of the proxy | 0 | `minor` or `major`, then the kind tag of the proxy (`low`, `overhead` or `blocks`) |
+     | `fell` | In which the racer fell and was put at its recovery anchor | the racer | Id of the gap | 0 | none |
+     | `recovered` | In which the recovery ended (the ticks of 0.35 s, 1.2 s or 1.5 s after it started) | the racer | Id of the proxy that caused the recovery | 0 | one of `minor`, `major`, `fall` |
+     | `finished` | That crossed the finish gate | the racer | Race time in seconds: (race tick + crossing fraction) times the tick length | Its finishing place | none |
+     | `race_ended` | In which the last racer finished, or the last tick of the hard limit | none (-1) | 0 | 0 | `all_finished` or `time_limit` |
+
+     The catalogue is a table of constants of the simulation layer (`RaceEvents` in `scripts/race`): seven
+     keys and five tags that the simulation itself names. A data file for it comes with the commentary
+     rules of Phase 09; later phases append their types and never rename one. `RaceEventBus` hands each
+     confirmed event to its subscribers once and in id order: an event whose id is not above the id of the
+     last delivered event is dropped (a repeated id, or an event that arrives after a later one), and so is
+     an event that is not `CONFIRMED`. One bus serves a whole match.
+  7. **State, copy, snapshot and restore.** `RaceState` holds the match id, the race id, the phase
+     (`COUNTDOWN`, `RACING`, `ENDED`), the tick, the start tick, the id of the next event, the racers and the
+     ranking; a `RacerState` holds the slot, the `MotionState` (TD-028, TD-031) and the progress fields of
+     item 4 with `finished` and `did_not_finish`. Every field is part of the canonical bytes (TD-029).
+     `copy_state_to` fills an object that the caller owns, so a caller that changes it does not change the
+     race. `snapshot()` is the version (`SNAPSHOT_VERSION` = 1, as s32) followed by the bytes of the
+     `RaceState`: 282 bytes for one racer, 969 for four. `state_hash()` is the project-owned hash of these
+     bytes. `restore` takes a snapshot of a race with the same set-up; it refuses another version, another
+     match or race, another start tick, another number of racers or other slots, a stage that the course
+     does not have, a ranking that is not every racer once, a phase that does not fit the tick, a negative
+     tick or event id, and bytes that end early or go on, and leaves the state unchanged then. The set-up
+     is not part of a snapshot: the tunables, the course and the multipliers are converted once at set-up
+     and must be equal on both sides. The id of the next event is state, so a replay after a restore gives
+     the events the ids of the first run. What `restore` does not check is listed in `docs/ARCHITECTURE.md`
+     section 4.10.
+  8. **Course data, world mapping and validation.** `RaceCourse` is a typed Resource under
+     `resources/maps/`: one straight route with lanes, hazards placed in rows, checkpoint gates, a finish
+     gate, recovery anchors and the two durations of items 1 and 2. A row is a position along the route
+     (`row_s`) and one character per lane (`row_cells`): `.` for a free lane, or a key of `shape_keys` that
+     places a copy of a shape of `resources/obstacles/` (TD-031 item 10) at that position in the centre of
+     that lane. The proxy of row r (counted from 0) in lane l has the id (r + 1) · 10 + l.
+     `centerline_transform` is the one function that turns track-local coordinates into world coordinates
+     (`to_world` uses it); no step calls it, and a curved route of Phase 03 changes that function and
+     nothing else. `problems()` refuses a course on which no race can run, and `RaceSimulation.setup`
+     refuses a set-up with such a course: values that are not finite; no lane; a width or a duration that
+     is not positive; gates that are not in rising order at least 1 m apart; a finish gate beyond the
+     surface; a missing or unknown start lane; rows that do not fit the lanes or name an unknown shape; a
+     proxy that reaches behind the start or over the finish gate; an anchor that is off the course or
+     nearer than 1 m to the reach of a proxy in its lane; a gap without an anchor at or behind it; and a
+     proxy between a gap and the anchor that serves it. The last rule is the validation that TD-031 asked
+     for: the repeated fall of KI-042 cannot happen on a course that a race accepts. A set-up is also
+     refused if two proxies share an id (`HazardField.problems()`) or if the lanes of the course are not
+     the lanes of the movement tunables.
+  9. **The greybox course** `resources/maps/greybox_course.tres`. The lanes and the hard limit are pack
+     values; every other value is a plan value of this entry, a starting value that is not tuned by play.
+     `tests/data/test_course_data.gd` compares the file with the pack and with this table.
+
+     | Value | In the data file | Reason |
+     |---|---|---|
+     | `course_id` | `greybox_01` | The name by which a recorded input script names its course |
+     | `lane_count` | 5 | MASTER 6: "Five lanes as default" |
+     | `lane_width_m` | 2.2 m | 01 "Baseline movement": lane width 2.2 m |
+     | `route_length_m` | 760.0 m | 40 m of surface behind the finish gate, on which a finished racer runs out |
+     | `finish_s` | 720.0 m | 60 s at the base speed of 12 m/s and 40 s at the cap of 18 m/s, before the eased start is added. Plan section 4.4 asks for at least 600 m, the task for a clean run of 45 to 75 s at 12 m/s |
+     | `checkpoints` | 190.0, 370.0 and 550.0 m | Four stages of 190, 180, 180 and 170 m. Each gate lies at least 10 m from the rows of hazards before and behind it |
+     | `start_lanes` | 2, 1, 3 and 0 | For the slots 0 to 3: slot 0 starts in the middle lane; lane 4 stays free at the start |
+     | `countdown_seconds` | 3.0 s | 08: "3/2/1/GO". One second per count is a plan value: the pack gives no duration |
+     | `time_limit_seconds` | 110.0 s | 04: "hard limit (e.g. 110 seconds)" |
+     | `anchors` | 195.0, 290.0, 375.0 and 555.0 m, each in lane 2 | One 5 m beyond each checkpoint gate, and one 7.5 m before the near edge of the gap (297.5 m). No proxy reaches nearer than 1 m to an anchor in its lane |
+     | `row_s`, `row_cells` | 32 rows with 70 proxies: 24 low barricades, 22 overhead signs, 22 full blockers, 1 gap and 1 scheduled blocker | A row every 20 m from 40 to 700 m, none at 380, 440 and 660 m, and the row of the scheduled blocker at 424 m. The gap is the row at 300 m in lane 2 (id 142); the scheduled blocker starts in lane 2 (id 202) and moves by the schedule of TD-031 item 10 |
+
+     Every row leaves at least one lane free. `tests/race/test_course_safe_options.gd` drives a racer past
+     every proxy, starting in the lane of that proxy, at 12 and at 18 m/s and at both tick rates, and past
+     the scheduled blocker in eight phases of its schedule: every hazard leaves a safe option at both
+     speeds. The pack asks for hazard readability and fairness on the production map (03); this greybox
+     course is a test course of Phase 01 and no part of Metro Madness.
+  10. **Recorded input scripts and the clean-finish checker.** A `RaceInputScript` is a typed Resource
+      beside the course (`resources/maps/greybox_scripts/`): the presses of one racer for one race, as
+      times in seconds of race time with the action bits pressed then, and the course id, the slot, the
+      race seed and the base speed that it was recorded with. `InputScriptPlayer` converts once per race:
+      an entry at t seconds belongs to the tick C + round(t · ticks per second), and entries of one tick
+      are pressed together. One script therefore serves both tick rates (plan section 3, convention 2).
+      The folder holds 14 scripts: `clean_01` to `clean_10` (ten different races with the seeds 20261201
+      to 20261210, every slot used), `clean_18` (recorded with the base speed set to the cap of 18 m/s
+      through the tunables), and the three recovery scenarios `recovery_minor` (it runs into the low
+      barricade 12), `recovery_major` (into the scheduled blocker 202) and `recovery_fall` (into the gap
+      142). The tool `tests/race/record_scripts.gd` wrote them; its pilot looks ahead on the course and
+      presses in time. The pilot is a test tool (plan risk P12) and not an AI of the game: the baseline
+      bot is Phase 04 work. The files are committed data. `CleanFinishChecker` applies the definition of
+      plan section 4.1 to one racer of one race: it is called after every step from the first countdown
+      tick on, and counts the checkpoints in order, hits, falls, recoveries, racing ticks without
+      progress and ticks that end inside a solid proxy, and takes the state hash after every 60th tick
+      and at the end. The engine errors and the second run are supplied by the caller (`verdict`),
+      because the simulation layer has no logger. The ten-finish command of plan section 4.4,
+      `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<file>`, runs the ten clean
+      scripts one after another in one process, each twice, writes one JSON line per race and exits with
+      0 only if all ten are clean (1 otherwise, 2 for wrong arguments).
+  11. **What a race without input does on this course.** Four racers without any input **finish**: at 60
+      ticks per second the race ends with `all_finished` after 65.583 s of race time (slot 0 took 13 hits
+      and one fall, the slots 1 to 3 took 14 hits each), at 120 after 65.558 s. A hit of a proxy of the
+      rows is a minor hit, which does not stop a racer (TD-031 item 4), and the gap is crossed like ground
+      after the one fall (TD-031 item 8). The hard limit is therefore not reached at the base speed
+      without input. Two tests show the limit: a copy of the course with a limit of 8 s, and the unchanged
+      course with its 110 s and four racers at 0.5, 0.4, 0.3 and 0.2 of the base speed.
+- **Alternatives.** Tick 0 as the first racing tick, with the countdown outside the simulation: rejected,
+  the countdown would need a second clock, a state in the countdown would have no tick to restore, and 04
+  wants the start on an authoritative tick and not from a UI callback. Tick 0 at the start of loading:
+  rejected, phases outside a race have deadlines on a host clock (Phase 05) and the tick starts at 0 in
+  every race (TD-002). Schedules counted from tick 0: rejected, a change of the countdown would move every
+  scheduled hazard against the racers. A gate that counts as passed once a racer is beyond it: rejected,
+  TD-005 asks for the crossing in order, and a state placed beyond a gate would pass it. One event per
+  count of the countdown: not built, the presentation derives the count from `tick` and `start_tick` of the
+  state it reads. A list of proxies instead of rows: not chosen for a hand-authored course, the rows can be
+  read and checked by eye, and Phase 04 replaces them by a generated manifest. Recorded scripts with tick
+  numbers: rejected by plan section 3 (a script would hold for one tick rate).
+- **Consequences.** A clean run at the base speed finishes in tick 3794 at 60 ticks per second and in tick
+  7589 at 120, after 60.24 s of race time; `clean_18` finishes in tick 2594 and 5189, after about 40.2 s.
+  All ten clean scripts finish in the same tick with the same fraction: a lane change, a jump and a slide do
+  not change the forward speed in Phase 01, so ten clean runs on one straight route take the same time; the
+  scripts differ in their lanes and actions (the state hashes of every 60th tick differ for every pair).
+  FLOW, boost and slipstream of Phases 02 and 03 end that. Racers at the same speed can finish in one tick
+  with fractions that differ only by rounding; the rule (tick, fraction, slot) decides them as it stands,
+  and whether fractions are compared with a tolerance is left open (`docs/ARCHITECTURE.md` section 4.10).
+  The pinned hashes of `tests/race/test_race_determinism.gd` and `tests/race/test_recorded_scripts.gd`
+  change whenever a rule, a tunable, a shape, the course, a script or the byte layout changes on purpose
+  (`docs/TESTING_GUIDE.md` section 9.3); a recorded script that such a change breaks is recorded again by
+  the tool. A course of a later phase must pass `problems()`, the generated ones of Phase 04 included. Of
+  RaceManager (`docs/ARCHITECTURE.md` section 2.2), gathering the inputs of human racers for each tick is
+  not built here: it comes with the driver and input tasks of Phase 01.
+- **Status.** Decided; implemented by task `01-race-simulation`. The countdown length, the layout of the
+  greybox course and its anchors are starting values. The start on a shared future tick and the finish
+  grace are pending for Phase 05.
+- **Links.** 03 "Progress and finish"; 04 "State machine", "Authority and replication"; 07 (event ids);
+  08 section 4; MASTER 6, 8 and 9; plan sections 3, 4.1 and 4.4; TD-002, TD-004, TD-005, TD-007, TD-029,
+  TD-031, TD-034; KI-042; `docs/ARCHITECTURE.md` sections 4.1, 4.4, 4.6, 4.7, 4.10, 4.16 and 4.17;
+  `tests/race/test_race_simulation.gd` (`test_the_countdown_moves_nobody_and_drops_every_press`,
+  `test_the_countdown_and_the_limit_follow_the_data_of_the_course`,
+  `test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished`,
+  `test_slow_racers_without_input_meet_the_limit_of_the_data_file`), `tests/race/test_race_progress.gd`,
+  `tests/race/test_race_events.gd`, `tests/race/test_race_event_bus.gd`, `tests/race/test_race_course.gd`,
+  `tests/race/test_course_safe_options.gd`, `tests/race/test_recorded_scripts.gd`,
+  `tests/data/test_course_data.gd`; `development/autonomy/evidence/01-race-simulation/COMMANDS.md`
+  (the race without input: section 5.5) and `finish_runs.jsonl` there.
+
+### TD-034 A race is reproducible on the reference PC (A-048); step cost and replay cost on the greybox course (TD-004 item 6, the rest)
+
+_Appended by task `01-race-simulation` on 2026-12-24. It records the evidence for A-048 (which supersedes
+A-022) and for A-049 (which supersedes A-024), and the two measurements that TD-004 item 6 and TD-032 left
+open. It changes no decision. The tick rate (TD-002 item 7) is decided by task `01-input-latency-tick-rate`,
+which measures the cost inside a rendered frame._
+
+- **Context.** TD-004 item 5: "The same build, seed and inputs give the same state hash on one machine; tests
+  assert it from Phase 01 (A-022)". TD-004 item 6: "Phase 01 confirms the approach on the first greybox
+  course: step cost, replay cost, and a cross-check of the sweep against hand-computed cases at base speed
+  and at the speed cap"; the cross-check is TD-032. TD-002 item 7 asks for the "step cost for four racers"
+  and the "cost of replaying a prediction window"; `SimulationConfig.max_replay_ticks` is 30 (proposed).
+  TR-02 and TR-03 are the risks behind both.
+- **Decision.**
+  1. **Determinism (A-048, TD-004 item 5).** Confirmed for the pinned engine on the reference PC, at 60 and
+     at 120 ticks per second:
+     - `tests/race/test_race_determinism.gd` runs one race of four racers on the greybox course twice in
+       one process (slots 0 to 3 driven by `clean_01`, `clean_05`, `clean_07` and `clean_09`). Both runs
+       give the same state hash after every 60th tick and at the end, and the values are pinned per rate:
+
+       | Ticks per second | Hash at the end | Hash over the hashes of every 60th tick and the end |
+       |---|---|---|
+       | 60 | `6bc9e1efe0d7b5e4` | `2714efda04ce03df` |
+       | 120 | `5038ff0b10357d6d` | `586762fff1c8f973` |
+
+     - In the same suite six snapshots of that race (before tick 0, in the countdown, before the first
+       and the last press, in the middle and before the end) are each restored into a new `RaceSimulation`
+       with the same set-up and replayed for `max_replay_ticks` = 30 ticks, twice: every replayed tick has
+       the state hash and the events, with their ids, of the first run.
+     - `tests/race/test_recorded_scripts.gd` pins the state hash at the finish of each of the 14 recorded
+       scripts per rate and runs each clean script twice with equal hashes.
+     - From process to process: the pins were printed by one process and are met by every later run, and
+       the ten-finish command gave the same ten lines, in every character, in two processes
+       (`COMMANDS.md` section 5.2).
+     - The cost tool restored and replayed 814 snapshots of whole races; none ended in another state hash
+       than the first run (`wrong_replays=0` in `step_cost.log`).
+     A hash that changes without a change on purpose is a defect, and a pinned value is never re-pinned
+     without saying why in the evidence of the task (TD-029 item 6).
+  2. **Step cost and replay cost (A-049; TD-004 item 6; TD-002 item 7).** Measured by
+     `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=<file>` on the greybox course,
+     five runs of a whole race per workload, the time of `step` alone. **These are headless editor-binary
+     numbers, not frame times:** the editor binary in its debug build ran the scripts, nothing was drawn
+     and no frame was made.
+
+     | Workload | Racers | Microseconds per step at 60 ticks per second (median; least to most of five runs) | At 120 ticks per second |
+     |---|---|---|---|
+     | One racer, `clean_01` | 1 | 20.97 (18.44 to 21.57) | 21.24 (20.56 to 21.68) |
+     | Four racers, four recorded scripts | 4 | 71.09 (67.84 to 73.24) | 68.54 (67.31 to 69.51) |
+     | Four racers without input (13 to 14 hits each) | 4 | 65.51 (61.05 to 73.11) | 69.12 (67.47 to 70.60) |
+
+     | `restore`, then a replay of 30 ticks | Racers | Snapshot | `restore` alone (median) | With the replay: median | 95th percentile | Most |
+     |---|---|---|---|---|---|---|
+     | 60 ticks per second, 207 snapshots | 1 | 282 bytes | 53 µs | 698 µs | 835 µs | 1039 µs |
+     | 60 ticks per second, 207 snapshots | 4 | 969 bytes | 160 µs | 2320 µs | 2845 µs | 4302 µs |
+     | 120 ticks per second, 200 snapshots | 1 | 282 bytes | 53 µs | 700 µs | 830 µs | 1073 µs |
+     | 120 ticks per second, 200 snapshots | 4 | 969 bytes | 160 µs | 2343 µs | 2755 µs | 4291 µs |
+
+  3. **Reading.** A step of four racers costs about 0.07 ms in this build: 0.4 % of the tick interval at
+     60 ticks per second (16.67 ms) and 0.8 % of the interval at 120 and of an 8.33 ms frame. The cost of
+     a step does not depend on the tick rate; a second of race time costs twice as much at 120 ticks per
+     second. A `restore` with a replay of 30 ticks of four racers costs 2.3 ms in the median and 4.3 ms at
+     most, which is 28 % and 52 % of an 8.33 ms frame. The window of 30 ticks is half a second at 60 ticks
+     per second and a quarter of a second at 120.
+  4. **What is confirmed.** TD-004 item 6 is complete with TD-032: the project-owned integrator and sweep
+     run a race of four on the first course at a cost that is small against the tick interval, and a
+     restored race replays exactly. The step cost gives no reason against either tick rate. The replay
+     cost does not settle TR-03: a client replays its own racer, and how many racers and ticks a
+     correction replays inside one frame is decided with the prediction of Phase 05, where the bound
+     `max_replay_ticks` is confirmed or lowered; the AI look-ahead of Phases 04 and 07 adds its own cost.
+- **Alternatives.** Timing the cost inside the default test run: rejected, tests are deterministic (TD-013)
+  and section 4 allows no benchmark duration inside `tests/run_all.gd`; the tool is run on demand and its
+  log is evidence. Timing single calls of `step`: not chosen, the clock has a resolution of one microsecond;
+  a whole race is timed and divided by its steps. Comparing hashes between the editor binary and an exported
+  build: not done here, see below.
+- **Consequences.** **Unverified:** the same hashes in an exported build, on another engine version or
+  build, and on another machine or processor (no other machine exists, KI-003; equality across machines is
+  neither assumed nor required, TD-004 item 5 and A-023); the cost in an exported release build and as a
+  share of a rendered frame, which task `01-input-latency-tick-rate` measures (plan section 5, task 8). The
+  simulation of Phase 01 has no FLOW, no pickups, no AI and one course: the cost is measured again when they
+  exist. KI-013 is updated: the determinism that the design needs is the one of the project's own
+  simulation, which is tested; that of Jolt stays unverified and nothing depends on it (TD-004 item 4).
+- **Status.** Decided; done by task `01-race-simulation`. A-022 and A-024 are superseded by A-048 and
+  A-049. TR-02 is handled for one machine by the suites named here; TR-03 stays open.
+- **Links.** TD-002 item 7, TD-004 items 5 and 6, TD-006, TD-029, TD-032, TD-033; A-048, A-049; TR-02,
+  TR-03; KI-003, KI-013; `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`,
+  `tests/race/step_cost.gd`, `tests/race/finish_runs.gd`; `step_cost.log`, `finish_runs.jsonl` and
+  `finish_runs_120.jsonl` in `development/autonomy/evidence/01-race-simulation/`; `COMMANDS.md` there,
+  sections 4.5 and 4.7 (the pins), 5.2 and 5.3 (the ten finishes) and 5.5 (the cost).
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

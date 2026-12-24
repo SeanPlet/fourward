@@ -1,0 +1,284 @@
+{
+  "recorded_at": "2026-12-24T02:07:02Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-race-simulation",
+    "reviewed_task_id": "01-race-simulation",
+    "reviewed_sha": "5d808e12186986a2b29b09ebc30adf1cfeb1a678",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "RaceSimulation implements setup, get_tick, step, copy_state_to, snapshot, restore and state_hash for one to four racers; the state handed to a caller is a copy (a test changes the copy and the hash of the simulation stays equal).",
+        "status": "PASS",
+        "evidence": [
+          "scripts/race/race_simulation.gd",
+          "scripts/race/race_state.gd",
+          "tests/race/test_race_simulation.gd",
+          "race_simulation.gd read in full: setup (line 38), get_tick (88), step (110), copy_state_to (194), snapshot (200), restore (213), state_hash (240)",
+          "race_state.gd copy_from (lines 45 to 58) copies racer by racer into the caller's own objects and duplicates the ranking",
+          "Test test_a_race_is_set_up_for_one_to_four_racers (line 48 of the simulation suite): slot sets of 1, 2, 3 and 4 racers at 60 and 120 ticks per second",
+          "Test test_the_state_handed_to_a_caller_is_a_copy (line 206): every part of the copy is changed, then state_hash and snapshot of the simulation are compared with the values before, and the race goes on like an untouched control race",
+          "Reviewer run of tools/dev/run_tests in this session: the suite test_race_simulation has tests=14 failed=0 skipped=0"
+        ],
+        "notes": "Code and suite read in full in this session. restore builds a new state from the bytes and refuses bytes of another race (16 broken states and 6 broken byte strings tested). The builder's bite run 6 (shallow copy) was read about in the builder's summary, not repeated."
+      },
+      {
+        "id": "AC2",
+        "requirement": "The greybox course is a typed Resource under resources/maps/ with the content listed in the description; a test checks its structure (lanes, length, each hazard type present, at least three stages, finish gate, anchors) and tests/data checks its lane width against 01.",
+        "status": "PASS",
+        "evidence": [
+          "resources/maps/greybox_course.tres",
+          "scripts/race/race_course.gd",
+          "tests/race/test_race_course.gd",
+          "tests/race/test_course_safe_options.gd",
+          "tests/data/test_course_data.gd",
+          "Data file read: script_class RaceCourse; lane_count 5, lane_width_m 2.2, route_length_m 760, finish_s 720, checkpoints 190/370/550 (four stages), 32 rows with the keys L, O, B, G and T, four anchors, countdown 3.0 s, limit 110.0 s; the reviewer counted 70 cells with a key by hand",
+          "Tests test_the_greybox_course_is_a_typed_resource_under_resources_maps, test_the_course_has_five_lanes_one_long_route_stages_a_finish_gate_and_anchors and test_the_course_holds_every_hazard_type_one_gap_and_one_scheduled_blocker of the course suite check the class, lanes, length (at least 600 m, 45 to 75 s at the base speed), stages, finish gate, anchors, every hazard kind, exactly one gap and one scheduled blocker",
+          "Tests test_every_hazard_can_be_passed_from_its_own_lane_at_the_base_speed and test_every_hazard_can_be_passed_from_its_own_lane_at_the_speed_cap drive a racer past every proxy at 12 and at 18 m/s at both tick rates",
+          "The data suite compares lane_width_m 2.2 with the fragment '| Lane width | 2.2 m |' of pack 01 (the fragment stands in line 25 of that file) and checks that every cited fragment stands in its source",
+          "race_course.gd centerline_transform is the one world mapping; test_no_other_simulation_script_names_the_world_mapping checks that no other simulation script names it",
+          "Reviewer run of tools/dev/run_tests: test_race_course tests=13 failed=0, test_course_safe_options tests=3 failed=0, test_course_data tests=9 failed=0"
+        ],
+        "notes": "720 m at 12 m/s gives a clean run of 60.24 s (finish tick 3794 at 60 ticks per second), inside 45 to 75 s. Every row leaves a lane free. The course validation also resolves KI-042 (no proxy between a gap and its anchor)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Checkpoints must be passed in order: a state placed beyond a checkpoint without crossing it does not advance the stage and cannot finish; the finish is recorded with its tick and a fraction between 0 and 1 that matches the hand-computed crossing.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/race/race_progress_tracker.gd",
+          "tests/race/test_race_progress.gd",
+          "race_progress_tracker.gd crossing_fraction (lines 46 to 49): a gate counts only for s0 < gate and s1 >= gate, and advance (lines 55 to 73) asks only the gate of the racer's own stage; the fraction is (gate - s0) / (s1 - s0), above 0 and at most 1",
+          "Test test_a_racer_beyond_a_checkpoint_that_it_did_not_cross_cannot_finish (line 143 of the progress suite): a racer written 5 m beyond the first checkpoint in stage 0 runs over every gate; no checkpoint_passed and no finished event, stage 0, did_not_finish, the race ends by the limit; both rates",
+          "Test test_the_finish_has_the_tick_and_the_fraction_of_the_hand_computed_crossing (line 195): shares 0.125, 0.5 and 0.875 of a step before the gate give that fraction within 1e-9, the finish tick and the race time (3 + share) / rate, at both rates",
+          "Test test_the_fraction_is_the_share_of_the_way_of_the_tick_while_the_speed_changes (line 240) and test test_a_gate_is_crossed_from_before_it_to_it_or_beyond (line 58)",
+          "Reviewer run of tools/dev/run_tests: test_race_progress tests=12 failed=0 skipped=0"
+        ],
+        "notes": "The four test names that the supervisor's check reported as missing after session 1 exist at the lines given; they were cited then in a form without a space, which the check reads as a file path."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Ranking: with scripted racers at different speeds the ranking equals the order by stage and progress at every tick, ties resolve by the documented rule, and the finish order equals the order of finish tick and fraction.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/race/race_progress_tracker.gd",
+          "tests/race/test_race_progress.gd",
+          "tests/race/race_kit.gd",
+          "docs/TECHNICAL_PLAN.md",
+          "race_progress_tracker.gd is_ahead and rank (lines 79 to 108): finished racers by finish tick, fraction, slot; the others by stage, mapped progress, earlier entry tick, slot",
+          "race_kit.gd expected_ranking (lines 143 to 161) computes the order from positions and gates without the ranking code",
+          "Test test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick (line 270): four racers at 0.7 to 1.5 of the base speed, ranking compared after every tick, finish order 3, 2, 1, 0 with rising finish ticks",
+          "Test test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course (line 350): slots 1 to 3 driven by recorded scripts at 0.95, 1.0 and 1.05 of the base speed, slot 0 without input, ranking compared after every tick",
+          "Tests test_ties_resolve_by_the_tick_of_entering_the_stage_and_then_by_the_slot (line 437), test_two_racers_with_equal_progress_rank_by_entry_tick_and_slot_in_a_race (line 473) and test_racers_that_finish_in_one_tick_are_ordered_by_fraction_and_then_slot (line 510)",
+          "TD-033 item 4 of the technical plan (line 1331) documents the tie rule",
+          "Reviewer run of tools/dev/run_tests: test_race_progress tests=12 failed=0 skipped=0"
+        ],
+        "notes": "Observation, no defect: racers at the same speed can finish in one tick with fractions that differ only by rounding (seen in the race without input: slots 1 to 3 finish in tick 3893 and rank 2, 3, 1). The rule decides them deterministically; TD-033 leaves a tolerance open and says so."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Determinism at 60 and at 120 ticks per second: the same set-up and inputs give the same state hash at every 60th tick and at the finish in two runs; the hashes are pinned per rate; snapshot, restore into a fresh instance and a replay of 30 ticks reproduce the hash of every replayed tick.",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_race_determinism.gd",
+          "tests/race/test_recorded_scripts.gd",
+          "resources/movement/simulation_config.tres",
+          "Determinism suite: PINNED holds 60 -> final 6bc9e1efe0d7b5e4, samples 2714efda04ce03df and 120 -> final 5038ff0b10357d6d, samples 586762fff1c8f973; check_runs compares the hash after every 60th tick and at the end of two separate races of four scripted racers, and both pins",
+          "Test test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash (line 54): six snapshots, each restored into a new RaceSimulation and replayed for max_replay_ticks ticks, twice; hash and events of every replayed tick are compared",
+          "simulation_config.tres line 9: max_replay_ticks = 30",
+          "The recorded-scripts suite pins the hash at the finish of 14 scripts per rate",
+          "Reviewer run of tools/dev/run_tests in a new process: test_race_determinism tests=5 failed=0, test_recorded_scripts tests=9 failed=0, so the pins are met",
+          "Reviewer run of the cost tool: wrong_replays=0 in all four REPLAY_COST lines",
+          "cmp of the builder's finish_runs.jsonl and the reviewer's reproduction of this session: no output, exit 0"
+        ],
+        "notes": "Verified in the editor binary on this one machine only; an exported build and another machine are not verified, as the builder states (A-048, KI-013)."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Events: each listed type is emitted on its tick with increasing ids and a fixed order inside a tick; RaceEventBus delivers each id once and in order and drops a repeated id (tests).",
+        "status": "PASS",
+        "evidence": [
+          "scripts/race/race_events.gd",
+          "scripts/race/race_event_bus.gd",
+          "scripts/race/race_simulation.gd",
+          "tests/race/test_race_events.gd",
+          "tests/race/test_race_event_bus.gd",
+          "race_simulation.gd step (lines 119 to 190): one pending list per type of RaceEvents.ORDER; ids are given when the tick is complete and rise by one",
+          "race_event_bus.gd publish (lines 23 to 29) drops an event whose id is not above the last delivered id and one that is not CONFIRMED",
+          "Events suite: test_one_tick_publishes_all_seven_types_in_their_order (line 260), test_a_clean_race_publishes_its_start_its_checkpoints_its_finish_and_its_end (line 83) and the minor, major and fall tests (lines 155, 181 and 210); sequence_problems checks ids rising by one from the first id, ticks, and the order inside a tick",
+          "Bus suite: test_every_event_is_delivered_once_and_in_id_order (line 27), test_a_repeated_id_is_dropped (line 45), test_an_event_that_arrives_after_a_later_one_is_dropped (line 64) and test_the_events_of_a_race_reach_a_subscriber_once_when_every_tick_is_sent_twice (line 105)",
+          "Reviewer run of tools/dev/run_tests: test_race_events tests=6 failed=0, test_race_event_bus tests=8 failed=0"
+        ],
+        "notes": "Seven types: race_started, checkpoint_passed, hit, fell, recovered, finished, race_ended. Each is checked against the tick that caused it (gate events against the positions before and after the tick, recovered exactly the recovery ticks after its hit or fall)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Ten different recorded scripts are clean by plan section 4.1 at 60 and at 120 ticks per second, checked by a test of the default run; at least one recorded script is clean at 18 m/s with the speed set through the tunables.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/race/clean_finish_checker.gd",
+          "scripts/race/input_script_player.gd",
+          "tests/race/test_recorded_scripts.gd",
+          "resources/maps/greybox_scripts/clean_01.tres",
+          "resources/maps/greybox_scripts/clean_10.tres",
+          "resources/maps/greybox_scripts/clean_18.tres",
+          "docs/plans/PHASE_01.md",
+          "clean_finish_checker.gd read in full against plan section 4.1: finish, checkpoints in order, hits, falls, recoveries, stalled racing ticks, ticks that end inside a solid proxy, engine errors and the hashes of the repeat (verdict)",
+          "Tests test_the_ten_clean_scripts_are_clean_at_60_ticks_per_second (line 110) and test_the_ten_clean_scripts_are_clean_at_120_ticks_per_second (line 114): each script is run twice, the verdict of the checker must be empty, countdown_ticks must equal the start tick and the events must be those of a clean race",
+          "Test test_the_ten_clean_scripts_differ_from_each_other (line 92): ten different press lists and ten seeds; check_clean_scripts also requires different hashes on the way for every pair",
+          "Test test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables (line 118): base_speed_mps of the MovementConfig copy is 18.0, clean at both rates",
+          "Reviewer run of tools/dev/run_tests (the default run): test_recorded_scripts tests=9 failed=0 skipped=0"
+        ],
+        "notes": "The script files were loaded and checked by the suite and by the reviewer's ten-finish run; their text was not read by the reviewer in this session. The scripts come from a seeded test pilot under tests/ and are committed data, which plan risk P12 allows. All ten finish in the same tick because no action changes speed in Phase 01; the presses and the hashes on the way differ. Observation: the checker reports a run that saw no countdown tick, not one that starts inside the countdown; the suite compares countdown_ticks with the start tick, and task 01-playable-race-loop should do the same when it reuses the checker."
+      },
+      {
+        "id": "AC8",
+        "requirement": "finish_runs.jsonl exists, written by the one-line command of the description: ten lines, one per race, each with script, seed, tick rate, finish tick and fraction, checkpoints, hits 0, recoveries 0, stalled ticks 0, overlap ticks 0, engine errors 0, equal hashes on the repeat and clean true; the command and its exit code 0 are in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-race-simulation/finish_runs.jsonl",
+          "development/autonomy/evidence/01-race-simulation/COMMANDS.md",
+          "development/autonomy/evidence/REV-01-race-simulation/finish_runs_review_s2.jsonl",
+          "tests/race/finish_runs.gd",
+          "Builder file read: 10 lines, clean_01 to clean_10; each has script, seed, tick_rate 60, finish_tick 3794, finish_fraction 0.537312303970785, checkpoints 3, hits 0, falls 0, recoveries 0, stalled_ticks 0, overlap_ticks 0, engine_errors 0, hashes_equal true, an empty problems list and clean true",
+          "COMMANDS.md sections 5.2 and 7.4 hold the one-line command with 'Exit code 0' and its output",
+          "Reviewer run of the one-line command in this session with the out file in the reviewer folder: exit 0 and FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60",
+          "Reviewer command cmp of the builder's file and the reviewer's file: no output and exit 0 (equal byte for byte)",
+          "Tool source read: one process, each race twice, one JSON line per race, exit 1 unless all ten are clean, exit 2 for wrong arguments"
+        ],
+        "notes": "Reproduced in another process with identical content."
+      },
+      {
+        "id": "AC9",
+        "requirement": "Recovery scenarios: the minor, major and fall scripts each reach a validated finish; no proxy hits twice at a recovery place; no recovery places a racer beyond the next checkpoint or ahead of its last valid progress.",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_recorded_scripts.gd",
+          "tests/race/test_race_events.gd",
+          "scripts/race/race_simulation.gd",
+          "resources/maps/greybox_scripts/recovery_minor.tres",
+          "resources/maps/greybox_scripts/recovery_major.tres",
+          "resources/maps/greybox_scripts/recovery_fall.tres",
+          "Test test_the_three_recovery_scripts_reach_a_validated_finish (line 137; check_recovery_script from line 308): at both rates each script finishes after three checkpoints in order with exactly one hit or fall by proxy 12, 202 or 142; the hits by proxy equal one entry with the count 1; misplaced_recoveries 0; no fall leaves the racer ahead or beyond the gate of its stage; no tick moves the racer further than one step",
+          "Test test_a_fall_publishes_fell_and_then_recovered_and_respects_the_stage (line 210 of the events suite): the racer is put at the anchor at 290 m, behind where it lost the ground and before the checkpoint at 370 m; anchors beyond the gate of the racer's stage are not used",
+          "race_simulation.gd lines 55 to 61: per stage only the anchors that do not lie beyond the gate that ends the stage",
+          "Reviewer run of tools/dev/run_tests: test_recorded_scripts tests=9 failed=0, test_race_events tests=6 failed=0"
+        ],
+        "notes": "The stage rule of the anchors can only be reached through a restored state, as the builder says; natural races keep it by construction, because a racer stands before the gate of its stage and the anchor lies at or behind the racer."
+      },
+      {
+        "id": "AC10",
+        "requirement": "A race without input ends at the hard tick limit with every racer ranked by progress and marked as not finished; the limit and the countdown length are data.",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_race_simulation.gd",
+          "scripts/race/race_simulation.gd",
+          "scripts/race/race_course.gd",
+          "resources/maps/greybox_course.tres",
+          "tests/data/test_course_data.gd",
+          "docs/TECHNICAL_PLAN.md",
+          "race_simulation.gd lines 62 and 67 convert time_limit_seconds and countdown_seconds of the course to ticks; lines 176 to 183 end the race in the last tick of the limit with the tag time_limit and mark did_not_finish",
+          "race_course.gd exports countdown_seconds and time_limit_seconds (lines 40 and 42); the data file writes 3.0 and 110.0",
+          "Test test_slow_racers_without_input_meet_the_limit_of_the_data_file (line 427): unchanged course with the 110 s of the data file, no input, multipliers 0.5 to 0.2; the race ends in the last tick of the limit with time_limit, all four are did_not_finish, the ranking equals the order computed without the ranking code; both rates",
+          "Test test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished (line 354): base speed, no input, a course copy with an 8 s limit; the ranking is checked after every tick and nothing changes after the end",
+          "Test test_the_countdown_and_the_limit_follow_the_data_of_the_course (line 486): other countdowns and limits give other start and end ticks",
+          "Data suite: the row time_limit_seconds cites 'hard limit (e.g. 110 seconds)' of pack 04, and test_the_durations_are_whole_ticks_at_both_rates",
+          "Reviewer run of the cost tool: NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 racing_seconds=65.583 with the end tag all_finished (the fact behind the judgement in the notes)",
+          "TD-033 items 2 and 11 of the technical plan (lines 1312 and 1450)"
+        ],
+        "notes": "Judgement call, stated openly. At base speed a race of four without input FINISHES the unchanged course after 65.6 s (reproduced). Pack 01 gives recoveries of 0.35, 1.2 and 1.5 s and MASTER 9 makes only train impacts major and forbids eliminating players, so a racer without input always runs on; a course with a 45 to 75 s clean run cannot hold such a racer for 110 s. The criterion is met by races without input in which nobody can reach the gate: one on the unchanged data file with slow racers (the multiplier is a set-up value, not an input), one on a copy with a short limit set as data. The hard limit, the ranking by progress, the mark and the data fields are shown exactly at both rates. The builder discloses the fact in TD-033 item 11, COMMANDS.md 5.5 and the status row. No requirement was lowered."
+      },
+      {
+        "id": "AC11",
+        "requirement": "Step and replay costs are recorded with their command and labelled as headless editor-binary numbers; docs/TECHNICAL_PLAN.md gains the entries on tick 0, on A-022 and on TD-004 item 6, each naming its test or log.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-race-simulation/step_cost.log",
+          "development/autonomy/evidence/01-race-simulation/COMMANDS.md",
+          "docs/TECHNICAL_PLAN.md",
+          "tests/race/step_cost.gd",
+          "Log read: its first line is 'STEP_COST_LABEL headless editor-binary numbers, not frame times'; one and four racers at 60 and 120 ticks per second; restore and replay of 30 ticks",
+          "COMMANDS.md section 5.5 holds the command of the cost tool with its out file, 'Exit code 0', the same label and the same lines as the log",
+          "Technical plan TD-033 item 1 (line 1302): tick 0 is the first tick of the countdown; the links of the entry name the tests of the simulation suite (lines 1488 to 1491)",
+          "Technical plan row A-048 (line 83) supersedes A-022 and names the determinism suite and the recorded-scripts suite; row A-022 (line 57) carries 'Superseded by A-048'; TD-034 item 1 (line 1511)",
+          "Technical plan TD-034 items 2 to 4 (from line 1535) and row A-049 (line 84): the rest of TD-004 item 6, naming the cost tool and its log; row A-024 carries 'Superseded by A-049'; the numbers of the two tables equal the log",
+          "Reviewer run of the cost tool with --runs=1: exit 0, 22.34 / 18.62 usec per step for one racer, 65.06 to 68.34 usec for four, replay medians 696 / 2315 / 696 / 2331 usec, wrong_replays=0"
+        ],
+        "notes": "The reviewer ran the tool; its source was not read in this session. The reviewer's own numbers have the same magnitudes as the builder's. Observation (documentation, fails no criterion): TD-033 item 3 (line 1324) puts 'Racers do not hard-body block one another' in quotation marks as a text of 01; 01 says 'Make player-body collisions nonblocking unless an explicit attack applies'. The meaning is the same, the wording is not in the pack; the same words stand in TD-031 (line 1081) of the task accepted before."
+      },
+      {
+        "id": "AC12",
+        "requirement": "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s, tests/architecture passes and both outputs are in COMMANDS.md; docs/ARCHITECTURE.md, docs/KNOWN_ISSUES.md and the task log row are updated.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-race-simulation/COMMANDS.md",
+          "docs/ARCHITECTURE.md",
+          "docs/KNOWN_ISSUES.md",
+          "docs/DEVELOPMENT_STATUS.md",
+          "tests/architecture/test_interface_document.gd",
+          "tests/architecture/test_layer_rules.gd",
+          "Reviewer run of tools/dev/import: exit 0, the progress lines of first_scan_filesystem and loading_editor_layout only, no 'SCRIPT ERROR:' and no 'Parse Error:' line",
+          "Reviewer run of tools/dev/run_tests: exit 0, 55 TEST_SUITE lines each with failed=0 skipped=0, TESTS_DURATION run_msec=48144, TESTS_INFO passed=496 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=55 tests=496 failed=0; the three architecture suites have 11, 6 and 6 tests with failed=0",
+          "COMMANDS.md section 2.1 holds a verbatim import output, section 7.1 the complete output of the default run, section 7.4 the final runs (import described, the last three lines of the test run quoted)",
+          "ARCHITECTURE.md holds eleven marks 'Implemented by task `01-race-simulation`' (counted by search); the interface-document suite, which now lists the eleven race classes, passes",
+          "git diff HEAD of KNOWN_ISSUES.md: head note of the task, KI-013 brought up to date, KI-042 resolved and moved to section E",
+          "DEVELOPMENT_STATUS.md line 225: the row of the task in the Phase 01 task log, read in full; its numbers agree with the reviewer's runs and it labels what is unverified",
+          "git diff HEAD of the two architecture suites: the eleven race classes and scripts are added and the floor of scanned simulation scripts rises from 19 to 30"
+        ],
+        "notes": "ARCHITECTURE.md was checked by search and by the passing suite that reads it, not read whole. The final import output in COMMANDS.md 7.4 is described, not quoted; a verbatim one is in 2.1 and the reviewer's own run shows the same lines. The default run uses 48.1 s of its 60 s, so about 12 s are left for the nine Phase 01 tasks that follow (TESTING_GUIDE 9.6 says where to trim)."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "Start and end: 10 modified and 11 untracked paths, the files of the task plus the ledger and review files. This session added only development/autonomy/evidence/REV-01-race-simulation/finish_runs_review_s2.jsonl and rewrote development/autonomy/handovers/REV-01-race-simulation.md (at the supervisor's request)."
+      },
+      {
+        "command": "git log --oneline -5",
+        "outcome": "HEAD d44dec7 feat(movement): add swept collision against proxies and the three recoveries; the work under review is uncommitted."
+      },
+      {
+        "command": "wc -l on twelve plan, pack, script and test paths (with globs)",
+        "outcome": "Denied by the permission rules of the session; not performed and not needed."
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0. Progress lines of first_scan_filesystem and loading_editor_layout only, each ending with DONE; no 'SCRIPT ERROR:' and no 'Parse Error:' line."
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0. 55 TEST_SUITE lines, all failed=0 skipped=0 (race suites 3, 13, 5, 8, 6, 12, 14 and 9 tests; architecture 11, 6, 6; test_course_data 9). TESTS_DURATION run_msec=48144 since_engine_start_msec=48329; TESTS_INFO passed=496 skipped=0 engine_warnings=0 filter=<none>; TESTS_SUMMARY suites=55 tests=496 failed=0."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-01-race-simulation/finish_runs_review_s2.jsonl",
+        "outcome": "Exit 0. Ten FINISH_RUN lines (clean_01 to clean_10), each tick_rate 60, start_tick 180, finish_tick 3794, checkpoints 3, hits 0, falls 0, recoveries 0, stalled_ticks 0, overlap_ticks 0, engine_errors 0, hashes_equal true, clean true. FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60."
+      },
+      {
+        "command": "cmp development/autonomy/evidence/01-race-simulation/finish_runs.jsonl development/autonomy/evidence/REV-01-race-simulation/finish_runs_review_s2.jsonl",
+        "outcome": "No output, exit 0: the builder's file and the reviewer's reproduction are equal byte for byte."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=1",
+        "outcome": "Exit 0. Label 'headless editor-binary numbers, not frame times'. One racer 22.34 / 18.62 usec per step at 60 / 120; four racers 65.06 to 68.34 usec; restore plus replay of 30 ticks median 696 / 2315 / 696 / 2331 usec; wrong_replays=0. NO_INPUT_RACE at 60: end_tick=4114 racing_seconds=65.583 with the tag all_finished, at 120: end_tick=8226, as in the builder's log."
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "10 tracked files changed, 1480 insertions, 102 deletions (docs/ARCHITECTURE.md, DEVELOPMENT_STATUS.md, KNOWN_ISSUES.md, TECHNICAL_PLAN.md, TESTING_GUIDE.md, the two architecture suites and three ledger files of the supervisor). No file of scripts/core or scripts/movement is changed."
+      },
+      {
+        "command": "git diff HEAD -- docs/KNOWN_ISSUES.md tests/architecture/test_interface_document.gd tests/architecture/test_layer_rules.gd",
+        "outcome": "KNOWN_ISSUES: dated head note, KI-013 brought up to date, KI-042 resolved and moved to section E. Architecture suites: eleven race classes and eleven race scripts added to the lists; floor of scanned simulation scripts raised from 19 to 30."
+      }
+    ],
+    "reason": "All twelve acceptance criteria pass with evidence that this session reproduced on the tree of the reviewed snapshot: tools/dev/import exit 0 without a script or parse error; tools/dev/run_tests exit 0 with 55 suites, 496 tests, 0 failed in 48.1 s; the ten-finish command exit 0 with ten clean lines that equal the builder's finish_runs.jsonl byte for byte; the pinned determinism hashes are met in a new process; the cost tool reports wrong_replays=0. The eleven scripts of scripts/race, the course data, the race kit, the ten-finish tool and all eight race suites plus the data suite of the course were read in full in this session and no defect was found; TD-033, TD-034, A-048 and A-049 of the technical plan, the KNOWN_ISSUES diff, the status row and the architecture-suite diff were checked. One judgement is stated under AC10: at base speed a race without input finishes the greybox course after 65.6 s, so the hard limit is shown by races without input in which nobody can reach the gate (slow racers on the unchanged data file, and a copy with a short limit); the pack's recovery values make any other reading incompatible with the 45 to 75 s course, and the builder discloses the fact. The verdict of session 1 was rejected only for the form of four evidence strings (a path and a test name without a space, which the supervisor's check reads as a file path); the four tests exist, and this verdict cites existing paths alone or sentences. Not verified: nothing is rendered in this task; hashes and costs are editor-binary values on one machine; the builder's thirteen bite runs and the 120-rate run of the ten-finish tool were not repeated (the 120-rate test of the default run passed).",
+    "next_action": "Supervisor: accept 01-race-simulation against snapshot 5d808e12186986a2b29b09ebc30adf1cfeb1a678 and commit. Next build task: 01-playable-race-loop. Carry forward, none blocking: (1) that task should compare the checker's countdown_ticks with the start tick when it reuses CleanFinishChecker; (2) the default test run uses about 48 s of its 60 s; (3) a later documentation task should correct the quotation in TD-031 (line 1081) and TD-033 item 3 (line 1324) of docs/TECHNICAL_PLAN.md, which gives 'Racers do not hard-body block one another' as a text of 01 although 01 says 'Make player-body collisions nonblocking unless an explicit attack applies'."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_qmacq"]
+
+[resource]
+script = ExtResource("1_qmacq")
+script_id = &"clean_03"
+description = "Middle start. Mixes dodges with jumps and slides, and wanders."
+course_id = &"greybox_01"
+race_seed = 20261203
+times_seconds = PackedFloat64Array(0, 4.533333333333333, 6.175, 9.533333333333333, 13.283333333333333, 14.508333333333333, 17.866666666666667, 19.508333333333333, 19.666666666666668, 21.916666666666668, 22.866666666666667, 24.95, 25.55, 27.841666666666665, 29.95, 30.55, 31.916666666666668, 32.84166666666667, 34.53333333333333, 37.84166666666667, 39.95, 41.2, 42.84166666666667, 43.583333333333336, 44.95, 48.233333333333334, 50.25, 51.175, 53.28333333333333, 55.25, 58.28333333333333, 58.88333333333333)
+pressed = PackedInt32Array(2, 2, 1, 1, 4, 1, 1, 2, 2, 1, 2, 4, 1, 1, 4, 2, 2, 2, 2, 1, 4, 1, 2, 2, 4, 16, 1, 1, 4, 1, 4, 1)

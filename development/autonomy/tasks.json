@@ -6885,11 +6885,11 @@
       "review_of": null,
       "root": "01-placeholder-racer-rig",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-30T07:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -6914,6 +6914,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T15:48:08Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (usage_scope); retry 2026-12-30T07:05:00Z"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6923,9 +6929,13 @@
       "last_failure": null,
       "changed_files": [
         "asset_sources/.gdignore",
+        "asset_sources/characters/placeholder_racer/generate_placeholder_racer.py",
+        "asset_sources/characters/placeholder_racer/placeholder_racer_report.json",
+        "assets/characters/placeholder_racer.glb",
         "development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md",
         "development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py",
-        "development/autonomy/handovers/01-placeholder-racer-rig.md"
+        "development/autonomy/handovers/01-placeholder-racer-rig.md",
+        "docs/ASSET_LICENSES.md"
       ],
       "id": "01-placeholder-racer-rig",
       "phase": "01",

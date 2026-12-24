@@ -1,6 +1,6 @@
 # Commands of task 01-follow-camera
 
-State of this file: sessions 1 to 3 (2026-12-24), task not finished. Every command was run from the repository
+State of this file: sessions 1 to 4 (2026-12-24), task not finished. Every command was run from the repository
 root at HEAD `a162213` on the reference PC. Engine line of every run:
 `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`.
 
@@ -237,3 +237,81 @@ No rendered run, no capture, no ten-finish run. No suite for V1 and V6 exists ye
 pose is not written. Two commands were denied and not repeated: a `Grep` on the tool-result file of the
 first report run outside the repository, and a `sed -n` on the test file; the Read tool was used
 instead. The task is not finished and no acceptance criterion is claimed as complete.
+
+## 8. Session 4: the suites for V1, V6 and V7 over every pose, gate colliders, TD-038
+
+Session 4 (2026-12-24, HEAD `a162213`, nothing committed). Every command of the session is here with the
+lines that it printed; the progress lines of `tools/dev/import` and the two deliberate `ERROR:` blocks of
+`tests/app/test_scripted_race_runs.gd` ("probe error ...") are left out of the copies.
+
+### 8.1 `tools/dev/import` (start of the session, files of session 3)
+Exit code 0. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 8.2 `tools/dev/run_tests` (whole default run, files of session 3)
+Exit code 0. This is the run that section 6.8 still owed.
+```
+TESTS_DURATION run_msec=51053 since_engine_start_msec=51241
+TESTS_INFO passed=594 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=67 tests=594 failed=0
+```
+
+### 8.3 `tools/dev/import` (after the new suites and the colliders of `CourseVisuals`)
+Exit code 0. It registered `CourseVisuals` again (`update_scripts_classes | CourseVisuals`). No
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 8.4 `tools/dev/run_tests -- --filter=tests/camera` (first run of the two new camera suites)
+Exit code 1: one check of the new model suite was wrong (the test assumed that one of its own points lay
+beside the picture; none did). The avoidance suite passed in its first run.
+```
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_FAIL res://tests/camera/test_follow_camera_model.gd::test_place_bounds_edge_margins_and_the_horizon_agree_with_place -- a point of the list lies outside to the side: 0.3439474105835
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=1 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=4212 since_engine_start_msec=4399
+TESTS_INFO passed=29 skipped=0 engine_warnings=0 filter=tests/camera
+TESTS_SUMMARY suites=4 tests=30 failed=1
+```
+The test was corrected (the list lies inside; a sixth point beside the picture gives the negative margin).
+
+### 8.5 `tools/dev/run_tests -- --filter=tests/data` (after `tests/data/test_camera_defaults.gd` and TD-038)
+Exit code 0.
+```
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=3074 since_engine_start_msec=3260
+TESTS_INFO passed=38 skipped=0 engine_warnings=0 filter=tests/data
+TESTS_SUMMARY suites=5 tests=38 failed=0
+```
+
+### 8.6 `tools/dev/run_tests` (whole default run with every file of session 4)
+Exit code 0, under 60 s. No `SCRIPT ERROR:` and no `Parse Error:` line. The lines of the suites that
+session 4 added or changed, and the end of the output:
+```
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=51488 since_engine_start_msec=51677
+TESTS_INFO passed=619 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=70 tests=619 failed=0
+```
+All 70 suites had `failed=0`.
+
+### 8.7 `tools/dev/import` (last command of the session, on the files that 8.6 tested)
+Exit code 0. No `SCRIPT ERROR:` and no `Parse Error:` line; it registered no new class and wrote
+`tests/data/test_camera_defaults.gd.uid`. The whole test run was not repeated after it: no script changed
+between 8.6 and 8.7.
+
+## 9. What was not run in session 4
+No rendered run: no capture, no contact sheet, no comparison, no rendered ten-finish run. The capture
+fixture of this task does not exist yet. The session ended at the supervisor's wrap-up (context). The task
+is not finished: of the acceptance criteria, V1 to V7, the 12 and 18 m/s clause and the reduced-motion
+clause are covered by passing tests; the captures, the ten rendered finishes and the documents other than
+TD-038 are open.

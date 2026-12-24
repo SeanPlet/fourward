@@ -147,15 +147,15 @@ func test_the_share_drops_at_once_returns_with_its_rate_and_a_cut_takes_the_free
 	# A line under the open sky, and a line that the overhead structure crosses.
 	var free_focus: Vector3 = _course.to_world(0, 90.0, lateral, 1.5)
 	var free_wanted: Vector3 = _course.to_world(0, 82.8, lateral, 4.5)
-	var focus: Vector3 = _course.to_world(0, 114.0, lateral, 1.5)
-	var wanted: Vector3 = _course.to_world(0, 106.8, lateral, 4.5)
+	var focus: Vector3 = _course.to_world(0, 111.0, lateral, 1.5)
+	var wanted: Vector3 = _course.to_world(0, 103.8, lateral, 4.5)
 	check_eq(avoidance.get_share(), 1.0, "share before the first query")
 	check(avoidance.resolve(space, free_focus, free_wanted, 0.1, false).is_equal_approx(
 			free_wanted), "nothing in the way: the camera stands where it wants to")
 	check_eq(avoidance.get_free_share(), 1.0, "free share of an open line")
 	var held: Vector3 = avoidance.resolve(space, focus, wanted, 0.0, false)
 	var blocked: float = avoidance.get_share()
-	check(blocked > 0.3 and blocked < 0.7, "the structure cuts the line at the share %.3f"
+	check(blocked > 0.4 and blocked < 0.6, "the structure cuts the line at the share %.3f"
 			% blocked)
 	check_eq(blocked, avoidance.get_free_share(), "the share drops to the free share at once")
 	check(held.is_equal_approx(focus + (wanted - focus) * blocked), "the place on the line")

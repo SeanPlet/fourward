@@ -1871,6 +1871,122 @@ no setting of the project file._
   `tests/app/test_simulation_driver.gd`, `tests/app/test_race_screen.gd`;
   `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 2.1, 5.2 and 7.1.
 
+### TD-038 Follow camera: a model stepped per frame, its values, the cut at a placement, collision avoidance and reduced motion
+
+_Appended by task `01-follow-camera` on 2026-12-24. It applies TD-001, TD-004 item 4, TD-007 and TD-014 to the
+camera of MASTER 6 and replaces the simple chase camera of task `01-playable-race-loop`. It qualifies one
+sentence of TD-037 (item 4 below) and changes no other entry and no setting of the project file._
+
+- **Context.** MASTER 6: "Camera: independent local third-person follow, local player lower centre, enough
+  look-ahead to read obstacles. Start 7–9m behind, 4–5m above, vertical FOV about 60–65°, downward pitch
+  15–22°; tune with in-engine screenshots. Stable during jumps/slides, smoothly follows curves and branches,
+  slight boost FOV, collision avoidance and reduced-motion settings." `docs/plans/PHASE_01.md` section 4.3
+  turns "stable view" into the criteria V1 to V7, measured "on a camera model that tests step directly, with
+  the frame intervals 1/60, 1/120 and 1/165 s and one seeded irregular sequence, at 12 and 18 m/s". TD-004
+  item 4 gives Jolt to the presentation for "camera collision avoidance". Curves and branches are Phase 03,
+  the boost field of view is Phase 02, presentation cameras are Phase 09.
+- **Decision.**
+  1. **A model without a node.** `FollowCameraModel` (`scripts/camera`, a `RefCounted`) takes the two motion
+     states that a frame is drawn between, the interpolation fraction, the length of a tick and the frame
+     interval (`follow_states`), and gives the camera transform and the vertical field of view. It has no
+     node, no physics and no clock, so a test steps it with any sequence of frame intervals. The node
+     `FollowCamera` (a `Camera3D` with `KEEP_HEIGHT`) owns one model and one `FollowCameraAvoidance` and only
+     carries their result into the scene. `ViewProjection` computes where a world point lies in the picture
+     from a transform, a field of view and an aspect ratio; a test compares it with
+     `Camera3D.unproject_position` of the node.
+  2. **Rigid along the route, smoothed across and up, never turning.** Along the route the camera stands
+     `distance_behind_m` behind the drawn racer with no smoothing: the racer keeps its height in the picture
+     at every speed, and a minor hit, which halves the speed and keeps the position, moves nothing in the
+     picture. Across the route the camera follows `lateral_follow_share` of the racer's distance from the
+     centreline through a critically damped spring. A jump lifts it by `jump_follow_share` of the racer's
+     height and a slide lowers it by `slide_drop_m`, through a second spring. The pitch is fixed and there is
+     no yaw and no roll: turning with the route is Phase 03 work, when routes curve.
+  3. **The smoothing does not depend on the frame interval.** `DampedSpring.follow` is the exact solution
+     of a critically damped spring for a target that moves evenly during the interval, and a frame that
+     crosses a tick boundary is advanced in two parts, to the state of that tick first. A critically damped
+     spring is a weighted mean of past targets, so it never overshoots.
+  4. **The camera is the second reader of the frame interval.** TD-037 item 9 calls the driver the one place
+     where the frame time enters the game. That stays true for everything that moves the race. The camera
+     reads the frame interval too, for its smoothing alone: it writes no state and the simulation cannot see
+     it (R6, R7). `RaceScreen._process` hands the frame time of the engine to the camera only while the
+     driver advances itself; an owner that advances the driver (a test, a capture fixture) hands its own
+     interval to `RaceScreen.refresh_view(frame_seconds)`.
+  5. **A placement is a cut.** A racer that was put somewhere is not followed on the way: the camera takes
+     its rest pose behind the new place in one frame (V5: "cuts in one frame"). A placement is a step to
+     another route, a step back along the route (the recovery anchor after a fall), or a sideways move
+     faster than `placement_lateral_speed_mps` (the safe placement after a major hit moves a whole lane in
+     one tick; a lane change moves 13.75 m/s). The first frame after `FollowCamera.reset()`, which the race
+     screen calls for every new race, is a cut as well. In a frame without time the camera keeps its place
+     behind the racer and its springs stand still.
+  6. **Collision avoidance by one sphere cast.** Each frame `FollowCameraAvoidance` casts a sphere of
+     `avoidance_radius_m` with Jolt (`PhysicsDirectSpaceState3D.cast_motion`) from the focus point,
+     `focus_height_m` above the feet of the drawn racer, to the place that the model wants, against the
+     physics layers of `collision_mask`: layer 2, the layer of solid scenery (09 tier A). The camera stands
+     at the share of that line that the cast found free and keeps its direction of view. The share drops at
+     once, so the camera is never inside geometry, and returns with `avoidance_release_rate`. On the greybox
+     course the posts and beams of the gates are such colliders (`CourseVisuals`, body `TierAColliders`).
+     Hazards get no collider on purpose: the camera stands above them and looks over them, and a blocker in
+     the lane beside the racer must not push the camera. No result of a query reaches the simulation (R8).
+  7. **Reduced motion.** With `AppContext.reduced_motion` (default false; the settings of Phase 09 and 10
+     will set it) the camera keeps its height in a jump and in a slide. It still follows across the route,
+     because without that the racer leaves the band of V2. Nothing else of this camera is non-essential
+     motion; shake and the boost field of view do not exist before Phase 02 and will obey the same flag.
+  8. **Values** (`FollowCameraConfig`, data file `resources/camera/follow_camera_config.tres`). The first
+     four are pack values and start inside the ranges of MASTER 6; a test asserts the ranges (V1). The other
+     ten are plan values.
+
+     | Value | Start | Meaning and reason |
+     |---|---|---|
+     | `distance_behind_m` | 7.2 m | Range 7 to 9 m. Near its lower end: the racer is as large in the picture as the range allows while the far outer lane 2 m ahead stays inside the frame (V7) |
+     | `height_above_m` | 4.5 m | Range 4 to 5 m, its middle |
+     | `vertical_fov_degrees` | 62 degrees | Range 60 to 65 degrees |
+     | `pitch_down_degrees` | 15.5 degrees | Range 15 to 22 degrees. Near its lower end: the horizon lies as low in the picture as the range allows, which is the direction of the approved live-race picture |
+     | `lateral_follow_share` | 0.7 | Share of the racer's distance from the centreline that the camera follows. 1 would keep the racer in the middle and swing the whole track at every lane change; with 0 a racer in an outer lane leaves the band of V2 |
+     | `lateral_rate` | 20 per second | Natural frequency of the lateral spring: 0.5 s after a lane change the camera is within 0.001 m of its place |
+     | `jump_follow_share` | 0.35 | Share of the racer's height that the camera follows in a jump (V3 allows half) |
+     | `slide_drop_m` | 0.06 m | How far the camera sinks in a slide (V3 allows 0.1 m) |
+     | `vertical_rate` | 10 per second | Natural frequency of the vertical spring |
+     | `placement_lateral_speed_mps` | 40 m/s | Sideways faster than this is a placement (item 5) |
+     | `focus_height_m` | 1.5 m | Height of the focus point above the racer's feet |
+     | `avoidance_radius_m` | 0.3 m | Sphere that the avoidance keeps free; the corners of the near plane (0.1 m) lie 0.16 m from the camera at 16:9 and 0.18 m at 21:9 |
+     | `avoidance_release_rate` | 4 per second | Rate at which the camera moves out again |
+     | `collision_mask` | 2 | Physics layers of the colliders that the camera avoids, as bits: layer 2 |
+  9. **The field of view is a data value** in Phase 01. The boost change of Phase 02 starts from it.
+- **Alternatives.** Smoothing by a share per frame (`lerp` with a factor times the frame time): rejected, the
+  path then depends on the frame interval (V4). Smoothing along the route: rejected, the racer would move up
+  and down the picture with every change of speed, and a minor hit would swing the camera. A catch-up within
+  0.5 s after a respawn instead of a cut: rejected, a fall puts the racer back by many metres and the camera
+  would sweep the track backwards. A ray instead of a sphere: rejected, the near plane could reach into a
+  wall beside the ray. Colliders on the hazards: rejected, see item 6. Values outside the ranges of MASTER 6
+  to match the framing of `17_live_race.png` (athlete 41 % of the picture height, vanishing point at 40 %):
+  not taken; V1 demands the ranges, and leaving them needs a new entry here with captures.
+- **Consequences.** Measured by `tests/camera` at 12 and 18 m/s with the four frame sequences (worst values
+  of `development/autonomy/evidence/01-follow-camera/stable_view_report.txt`): on the ground the racer lies
+  at x 0.363 to 0.637 and y 0.568 to 0.779 of the picture (V2: 0.35 to 0.65 and 0.55 to 0.85) and keeps
+  0.204 of the height from the nearest edge in a jump (V2: 0.10); the camera rises 0.433 m in a jump of
+  1.5 m (V3: at most half), does not overshoot after the landing or after a lane change, and a slide moves
+  it 0.060 m (V3: 0.1 m); the paths of the other frame sequences lie at most 0.0033 m and 0 degrees from the
+  path at 1/120 s (V4: 0.05 m and 0.5 degrees); a minor hit and a crash after which the racer keeps its lane
+  cause no cut and no step, a fall and a safe placement cause one cut, and the racer is inside the picture
+  in every frame (V5); the camera keeps at least 0.2 m from every fixture collider (V6); the surface 10 m to
+  80 m ahead and every hazard from 27 m to 2 m ahead lie inside the picture, from every pose that the two
+  springs can reach (V7). **Limits that are recorded as known issues:** V2 and V7 are measured at 16:9; the
+  field of view is the vertical one, so a narrower window shows less to the sides (KI-047). The pull-in of
+  the avoidance is a step of the camera, because an obstacle enters the line between racer and camera in
+  the middle of it (KI-048); scenery of later phases therefore keeps clear of the camera, which reaches
+  5.33 m above the surface with its free sphere (4.5 m, 0.525 m of jump follow, 0.3 m), as the greybox gates
+  do with a clearance of 6 m. The framing of the approved live-race picture cannot be reached inside the
+  ranges of MASTER 6 (KI-049). The major hit of the greybox course never moves the racer sideways, so the
+  cut at a safe placement is measured on a second course of the test kit (KI-050). **Unverified:** how the
+  camera feels to a person; the camera on a curve or a branch (Phase 03); an exported build.
+- **Status.** Decided; implemented by task `01-follow-camera`. The four pack values are starting values
+  inside the ranges of MASTER 6, judged on the captures of that task; the ten plan values are proposed.
+- **Links.** MASTER 6; 08 section 2; `docs/plans/PHASE_01.md` section 4.3; TD-001, TD-002, TD-004, TD-007,
+  TD-014, TD-036, TD-037; KI-047 to KI-050; `docs/ARCHITECTURE.md` sections 2.4, 4.19 and 5;
+  `tests/camera/test_stable_view.gd`, `tests/camera/test_follow_camera_model.gd`,
+  `tests/camera/test_camera_avoidance.gd`, `tests/data/test_camera_defaults.gd`;
+  `development/autonomy/evidence/01-follow-camera/COMMANDS.md` and `CAPTURES.md`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

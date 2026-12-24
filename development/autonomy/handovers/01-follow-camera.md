@@ -4,6 +4,53 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
+## Session 4 (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 76 %)
+**State on disk: whole `tools/dev/run_tests` exit 0, `suites=70 tests=619 failed=0 run_msec=51488`
+(8.5 s left under the 60 s limit; the three new suites cost about 0.45 s together). `tools/dev/import`
+exit 0 without an error line as the last command of the session, after that run; no script changed
+between the two.** COMMANDS.md sections 8 and 9 hold every command of the session.
+
+Done in session 4, all green: V1 (`test_follow_camera_model.gd`, `tests/data/test_camera_defaults.gd`),
+V6 (`test_camera_avoidance.gd`: passed in its first run; Jolt sees new static bodies after two
+`physics_frame`s, `cast_motion` gives exactly 1.0 for a free line, the share at the overhead fixture is
+about 0.53 and at the lane wall about 0.6), V7 from every pose, gate colliders in `CourseVisuals` with
+their test, and **TD-038 in `docs/TECHNICAL_PLAN.md`** (complete; it names KI-047 to KI-050, which do NOT
+exist yet in `docs/KNOWN_ISSUES.md`: KI-047 V2/V7 measured at 16:9, a narrower window shows less to the
+sides; KI-048 the pull-in of the avoidance is a step; KI-049 the framing of `17_live_race.png` is not
+reachable inside the ranges of MASTER 6; KI-050 the major hit of the greybox course never moves the racer
+sideways, the cut at a safe placement is measured on the second course of the kit. The last existing
+entry is KI-046: check the number before writing). TD-038 also cites `docs/ARCHITECTURE.md` section 4.19,
+which is not written yet, and CAPTURES.md, which does not exist yet.
+
+**The files of session 4 (all ran green):**
+- `tests/camera/test_follow_camera_model.gd` (new, 10 tests: V1 ranges on data file and script defaults,
+  rest pose, cut rules of `advance` and `follow_states`, a frame that crosses a tick = two frames, frame
+  without time, reduced motion, V7 for all 70 proxies from the 4 corner poses at 2 m and 27 m ahead,
+  `DampedSpring` closed form, `ViewProjection` against `FollowCamera.unproject_position` in a
+  `SubViewport` of 1920x1080, `place_bounds`/`edge_margins`/`horizon_y`).
+- `tests/camera/test_camera_avoidance.gd` (new, 6 tests, V6: three `StaticBody3D` boxes on layer 2 (wall
+  flush with the track edge s 10..30; wall in lane 3 s 50..65 lateral 1.1..3.3; overhead s 105..109
+  underside 3.4 m), racer in lane 4 from s 0 to 150 at 12 and 18 m/s with the four sequences; per frame
+  box distance >= 0.2 m and a Jolt `intersect_shape` sphere of 0.2 m finds nothing; control with
+  `avoidance_enabled = false`; direct `FollowCameraAvoidance.resolve` test; near plane inside the free
+  sphere; camera outside the tree; the real race screen: `intersect_point` finds the gate beam collider,
+  share 1.0 under the first gate, below 0.95 with a config duplicate at beam height). It awaits two
+  `physics_frame`s after building bodies.
+- `tests/data/test_camera_defaults.gd` (new, 7 tests): the 14 values against MASTER 6 (ranges) and the
+  rows of TD-038; a change of a value changes the script default, the `.tres`, this table and TD-038.
+- `scripts/environment/course_visuals.gd`: one `StaticBody3D` `TierAColliders` (`COLLIDER_LAYERS` 2, mask
+  0) with a `BoxShape3D` per gate post and beam (`_add_box(..., solid = true)`), `collider_body()`,
+  `collider_boxes()`. Hazards get none on purpose. `tests/environment/test_course_visuals.gd` gained
+  `test_the_gates_have_colliders_for_the_camera_and_the_hazards_have_none` (+ two path constants).
+
+**Not started:** the capture fixture (`scenes/capture/camera_capture.tscn`, `scripts/capture/
+camera_capture.gd`, `tests/capture/test_camera_capture.gd`), all captures, the two contact sheets, the
+comparison, the rendered ten-finish run, CAPTURES.md, and every document except TD-038: ARCHITECTURE
+(header note, 1.1, 2.3, 2.4, new 4.19 as a table, section 5 rows), TESTING_GUIDE (row `tests/camera`: 3
+suites after the chase camera suite is deleted, `tests/data`, `tests/environment` 8 tests, the capture
+commands), DEVELOPMENT_STATUS (Phase 01 task log row), KNOWN_ISSUES (KI-047 to KI-050). Design decisions
+of session 4 for the fixture are under "Design for what is left" items 5a to 5d below.
+
 ## State at the end of session 3 (2026-12-24): status `partial` returned at the supervisor's wrap-up
 HEAD `a162213`; nothing committed. The race screen uses the follow camera (session 2). **Session 3 wrote
 `tests/camera/test_stable_view.gd` (9 tests: recordings, frame sequences, V2, V3, V4, V5 twice, V7,
@@ -214,6 +261,29 @@ any more; both files still compile and the old suite passes. Write no test that 
    side-by-side with `17_live_race.png` (`Image.load_from_file` on the pack path, panels at least 960
    wide, labels of VISUAL_REFERENCE_MAP 4.5, "greybox, framing only"). Embedded headless test in
    `tests/capture/`. Then judge the four pack values on the captures.
+   Session 4 decisions for the fixture (not yet written):
+   5a. Passes, each `screen.start_race(ScriptedRaceRuns.setup_for(recording, context), recording)`:
+       `clean_01` (k01 running, k02 jump apex, k03 slide, k04 lane-change middle, with the rules of
+       `race_capture.gd.matches`; plus the frames of the two sheets), `recovery_minor` (k05, recovery MINOR
+       half over), `recovery_major` (k06, recovery MAJOR half over), `recovery_fall` (k07, first tick with
+       recovery FALL = the cut), `clean_01` with `context.reduced_motion = true` (k08 jump apex). Advance
+       one tick per call with `refresh_view(tick_seconds)`, as `race_capture.gd` does.
+   5b. Contact sheets k09 (jump: every 0.1 s from 0.1 s before take-off to 0.5 s after landing) and k10
+       (lane change: 12 frames to 0.5 s after it): frames scaled to 480x270, shown as `TextureRect` +
+       `Label` in a grid inside a `SubViewport` (1920 wide), rendered once, saved as
+       `<id>_follow-camera_<state>_<w>x<h>_sheet.png`.
+   5c. Comparison `comparisons/cmp_k01_17-live-race_<w>x<h>.png` from a `SubViewport` 1920 wide: row 1
+       reference (scaled uniformly to 960x540, `Image.load_from_file(ProjectSettings.globalize_path(...))`)
+       beside the capture scaled to 960x540; row 2 the same two with marks (horizon line, racer box).
+       Labels of VISUAL_REFERENCE_MAP 4.5: `REFERENCE (concept art, not in-engine): 17_live_race.png` and
+       `IN-ENGINE: 01-follow-camera k01 <commit> <w>x<h> seed <n>` + "GREYBOX, FRAMING ONLY"; pass the
+       commit as `--commit=a162213+uncommitted`. Reference numbers by eye (VISUAL_REFERENCE_MAP 2.2):
+       athlete 47 to 60 % of the width, 48 to 89 % of the height, vanishing point 52 % / 40 %.
+   5d. Arguments `--out-dir`, `--cmp-dir`, `--commit`; lines `CAMERA_CAPTURE_SHOT` with the measured
+       framing (feet y, head y, x, horizon y via `ViewProjection`) and `CAMERA_CAPTURE_RESULT`. Commands:
+       `tools/dev/capture res://scenes/capture/camera_capture.tscn --resolution 1920x1080 -- --out-dir=
+       res://development/autonomy/evidence/01-follow-camera/captures --cmp-dir=res://development/autonomy/
+       evidence/01-follow-camera/comparisons --commit=a162213+uncommitted`, then the same at 1280x720.
 6. Documents: ARCHITECTURE (header note, 1.1 `resources` gains `camera`, 2.3 note, 2.4 text, 4.18 row
    `ChaseCamera`, new 4.19 table of the camera classes, section 5 rows Camera, Environment, Capture
    fixtures, Application shell), TECHNICAL_PLAN new TD-038 (camera values as `| \`name\` | value |` rows;
@@ -234,9 +304,24 @@ any more; both files still compile and the old suite passes. Write no test that 
   reaches the fall and the major hit at 18 m/s without another hit; whether Jolt sees a new `StaticBody3D`
   before a physics frame; what `cast_motion` returns when the sphere starts inside a collider.
 
-## Exact next action
-1. `tools/dev/import`, then the whole `tools/dev/run_tests`: it must be green (67 suites, 594 tests)
-   before anything else is written. Denied in session 3 and not to be tried again: `sed`, and reading
+## Exact next action (written at the end of session 4)
+1. `tools/dev/import` (must exit 0 without an error line). The tests are green; do not re-run the whole
+   run before new code exists.
+2. Write the capture fixture (items 5a to 5d; pattern `scripts/capture/race_capture.gd`, which already
+   advances the camera with `refresh_view(tick_seconds)`), its embedded headless test
+   `tests/capture/test_camera_capture.gd` (keep it cheap: it plays `clean_01` to about tick 1100 twice and
+   three recovery scripts), then the captures at both sizes; open every file; judge the four pack values
+   (if one changes: script default, `.tres`, `tests/data/test_camera_defaults.gd`, TD-038 table, then all
+   camera suites again). A locked desktop is a hardware blocker, never a headless substitute.
+3. The rendered ten-finish run (TESTING_GUIDE 10.2, about eleven minutes, nothing beside it) into
+   `development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl`; compare with the log of
+   task 01-playable-race-loop by a copy of its `compare_finish_logs.gd` in this evidence folder. Write
+   the documents while it runs (no engine command meanwhile).
+4. Whole `tools/dev/import` and `tools/dev/run_tests` (under 60 s; 51.05 s before the new suites) into
+   COMMANDS.md; CAPTURES.md; final structured output with `delete_files` (the four chase camera files).
+
+## Earlier next-action list (session 3), kept for its notes
+1. Denied in session 3 and not to be tried again: `sed`, and reading
    tool-result files outside the repository (use the Read tool with offset and limit; let tools write
    long output into the evidence folder with `--out`).
 2. Design item 1 is done. Design items 2 to 7 in that order (item 2 also: a test that

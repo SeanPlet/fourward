@@ -472,7 +472,15 @@ func test_place_bounds_edge_margins_and_the_horizon_agree_with_place() -> void:
 	var margins: Vector2 = ViewProjection.edge_margins(bounds)
 	check_near(margins.x, minf(left, 1.0 - right), TOLERANCE, "margin from the left or right")
 	check_near(margins.y, minf(top, 1.0 - bottom), TOLERANCE, "margin from the top or bottom")
-	check(margins.x < 0.0, "a point of the list lies outside to the side: %s" % margins.x)
+	check(margins.x > 0.0 and margins.y > 0.0, "every point of the list lies inside: %s" % margins)
+	# One point beside the picture: the margin to the side says by how much.
+	points.append(Vector3(40.0, 0.0, -10.0))
+	var beside: Vector3 = ViewProjection.place(view, tan_half_fov, Kit.ASPECT, points[5])
+	var wide: Vector2 = ViewProjection.edge_margins(ViewProjection.place_bounds(view,
+			tan_half_fov, Kit.ASPECT, points))
+	check(beside.x > 1.0 and not ViewProjection.is_inside(beside), "a point beside the picture")
+	check_near(wide.x, 1.0 - beside.x, TOLERANCE, "the margin of a point outside is negative")
+	check_near(wide.y, margins.y, TOLERANCE, "its margin from the top and bottom is not")
 	# One point behind the camera: no rectangle, and a margin that no test can pass.
 	points.append(Vector3(0.0, 4.0, 10.0))
 	var none: Vector2 = ViewProjection.edge_margins(ViewProjection.place_bounds(view,

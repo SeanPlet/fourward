@@ -642,3 +642,7 @@
 {"at": "2026-12-23T21:16:23Z", "event": "wip_commit", "sha": "a6c6e7a85d02cbe1c2e6c5d23191aeaa4ee4807f", "reason": "before waiting", "files": 3}
 {"at": "2026-12-23T21:16:26Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "a6c6e7a85d02cbe1c2e6c5d23191aeaa4ee4807f"}
 {"at": "2026-12-23T21:16:26Z", "event": "wait", "until": "2026-12-23T23:45:00Z", "reason": "usage reset"}
+{"at": "2026-12-23T21:35:56Z", "event": "wip_commit", "sha": "91b6d42bd6d48c60a3bc72ca48b5137185e96504", "reason": "periodic recovery checkpoint", "files": 3}
+{"at": "2026-12-23T21:35:59Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "91b6d42bd6d48c60a3bc72ca48b5137185e96504"}
+{"at": "2026-12-23T23:45:01Z", "event": "launch", "task": "01-race-simulation", "run": "20261223T234501Z-01-race-simulation-s2", "model": "claude-fable-5-2", "effort": "max", "session_id": "bcfbb750-dd49-40a1-86fb-eed32416d1b5", "kind": "build", "cls": "F0", "claude_version": "2.1.357"}
+{"at": "2026-12-23T23:57:52Z", "event": "context_signal", "task": "01-race-simulation", "level": "handover", "pct": 66.7}

@@ -1,0 +1,71 @@
+class_name RacerState
+extends RefCounted
+## Authoritative state of one racer after one tick (docs/ARCHITECTURE.md section 4.4): its
+## motion, and its progress along the stages of the course (TD-005). Presentation reads a copy
+## and never writes. Every field is part of the canonical bytes.
+
+## The value of `finish_tick` while the racer has not finished.
+const NO_TICK: int = -1
+
+## 0 to 3, stable for the match.
+var slot: int = 0
+## Track-local position, speed, lane change, jump, slide and recovery (section 4.12).
+var motion: MotionState = MotionState.new()
+## The stage that the racer is in: the number of checkpoints that it has crossed in order.
+var stage_index: int = 0
+## Mapped progress inside the stage, 0 to 1.
+var stage_progress: float = 0.0
+## The tick in which the racer entered its stage: the first tie-breaker of the ranking.
+var stage_entry_tick: int = 0
+var checkpoints_passed: int = 0
+## True once the racer has crossed the finish gate after every checkpoint.
+var finished: bool = false
+var finish_tick: int = NO_TICK
+## Where inside the finish tick the gate was crossed: above 0, at most 1.
+var finish_fraction: float = 0.0
+## True if the race ended before the racer finished (the hard limit of 04).
+var did_not_finish: bool = false
+
+
+func copy_from(other: RacerState) -> void:
+	slot = other.slot
+	motion.copy_from(other.motion)
+	stage_index = other.stage_index
+	stage_progress = other.stage_progress
+	stage_entry_tick = other.stage_entry_tick
+	checkpoints_passed = other.checkpoints_passed
+	finished = other.finished
+	finish_tick = other.finish_tick
+	finish_fraction = other.finish_fraction
+	did_not_finish = other.did_not_finish
+
+
+## Appends the state in the canonical byte layout: the fields in the order above.
+func write_to(writer: CanonicalWriter) -> void:
+	writer.write_s64(slot)
+	motion.write_to(writer)
+	writer.write_s64(stage_index)
+	writer.write_f64(stage_progress)
+	writer.write_s64(stage_entry_tick)
+	writer.write_s64(checkpoints_passed)
+	writer.write_bool(finished)
+	writer.write_s64(finish_tick)
+	writer.write_f64(finish_fraction)
+	writer.write_bool(did_not_finish)
+
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a value
+## that a field cannot have; the state is then not to be used.
+func read_from(reader: CanonicalReader) -> bool:
+	slot = reader.read_s64()
+	if not motion.read_from(reader):
+		return false
+	stage_index = reader.read_s64()
+	stage_progress = reader.read_f64()
+	stage_entry_tick = reader.read_s64()
+	checkpoints_passed = reader.read_s64()
+	finished = reader.read_bool()
+	finish_tick = reader.read_s64()
+	finish_fraction = reader.read_f64()
+	did_not_finish = reader.read_bool()
+	return not reader.has_error()

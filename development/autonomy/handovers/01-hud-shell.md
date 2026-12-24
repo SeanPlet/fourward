@@ -4,6 +4,25 @@
 Theme skeleton + pitch-style HUD shell (08 section 5 corner layout) on real race state, captures at
 1920x1080 / 1280x720 / ultrawide, comparison sheets. Acceptance criteria: the task prompt (unchanged).
 
+## SESSION 2 STATE (read first; overrides the session 1 blocks below where they differ)
+- `tools/dev/import` run twice in session 2: exit 0, no errors (classes registered).
+- Changed from session 1: `HudConfig.go_seconds` = **1.0** (not 0.5: camera/racer capture tests pin
+  ticks that need GO for 1 s); `UiTheme.PALETTE_HEX` removed (now `PALETTE_NAMES`; the hex values
+  belong in the theme test, so no colour literal is in scripts/ui); text key HUD_YOU removed (no YOU
+  chip: the local row is filled with its athlete colour as in the pitch, so 24-char names fit);
+  theme: new constants row_number_width 30, row_accent_width 6, pill_height 52, module_slot_size 64,
+  flow_panel_width 480, name_size_min 18; new styles track (dark), track_fill (cyan); speed style
+  accent cyan; HudDisplayXL 96; new Label types HudRankOrdinal (yellow 76), HudRowName (26),
+  HudRowNameLocal (ink 26).
+- Written in session 2 (imported, NOT yet tested): scripts/ui/hud_format.gd, hud_view_model.gd
+  (state + confirmed events `finished`/`race_ended`), flow_view_model.gd, hud_assignment_log.gd,
+  hud_rank_row.gd, hud_rank_panel.gd, hud_progress_bar.gd, hud_race_panel.gd, hud_flow_panel.gd,
+  hud_speed_panel.gd, hud_end_panel.gd, hud_countdown.gd, race_hud.gd; scenes/ui/race_hud.tscn.
+- Next: tests/ui suites; RaceScreen wiring (replace overlay; keep getters get_countdown_text /
+  get_result_text / get_restart_button delegating to the HUD; remove GO_SECONDS + static
+  countdown_text/result_text and fix camera_capture.gd:211, racer_capture.gd:188,
+  tests/capture/test_camera_capture.gd:248, tests/app/test_race_screen.gd 227-262/285-287).
+
 ## SESSION 1 END STATE (status `partial` returned at the supervisor's 75 % wrap-up)
 **Read this block first; it overrides the older state block below.**
 - Files written in session 1, **never imported, compiled or tested** (run `tools/dev/import` first;

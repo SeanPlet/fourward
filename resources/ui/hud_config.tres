@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_config")
-go_seconds = 0.5
+go_seconds = 1.0
 swap_seconds = 0.18
 speed_digits = 3

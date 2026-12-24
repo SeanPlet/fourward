@@ -7247,7 +7247,7 @@
       "root": "01-hud-shell",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7263,6 +7263,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T17:58:09Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: run tools/dev/import and fix any error in the session 1 files. Then add tests/ui/test_ui_theme.gd: it checks the nine palette colours against UiTheme.PALETTE_HEX, the type scale, the styles"
+        },
+        {
+          "at": "2026-12-24T17:58:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -7270,10 +7282,84 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-hud-shell/COMMANDS.md",
+        "development/autonomy/handovers/01-hud-shell.md",
+        "resources/ui/fourward_theme.tres",
+        "resources/ui/hud_config.tres",
+        "resources/ui/hud_roster_placeholder.tres",
+        "resources/ui/ui_text_en.tres",
+        "scripts/ui/hud_config.gd",
+        "scripts/ui/hud_roster.gd",
+        "scripts/ui/ui_text.gd",
+        "scripts/ui/ui_text_catalog.gd",
+        "scripts/ui/ui_theme.gd"
+      ],
       "id": "01-hud-shell",
       "phase": "01",
-      "lineage_started_at": "2026-12-24T17:46:02Z"
+      "lineage_started_at": "2026-12-24T17:46:02Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of the HUD shell task. Done: the required reading, a design for every acceptance criterion (recorded in the handover), the offline API dump (tools/dev/godot_docs, exit 0), and the first data and script layer of the theme skeleton. That layer is: a hand-written Theme resource holding the nine palette colours of 08 section 3 by name, the 32 px margin and 8/16/24 spacing constants, a bold italic display FontVariation and a plain one built on the engine font, a seven-step type scale as Label variations, and slanted StyleBoxFlat panels (skew plus negative expand margins) with thin accent edges; UiTheme with the names and helpers for reading the theme; a translation-key catalogue (UiTextCatalog plus ui_text_en.tres) and UiText, which registers it with the TranslationServer at run time so project.godot needs no change; HudConfig (GO 0.5 s, swap 0.18 s, 3 speed digits) with its .tres; HudRoster with a placeholder roster (BLAZE, VEX, BOLT, ECHO in the slot colours of the placeholder racer). Not yet built: the view models, the HUD components and scene, the race-screen wiring, the tests, the capture fixture, captures, comparison sheets, the TD-040 entry and the document updates. None of the new files has been imported or tested yet. project.godot is unchanged.",
+        "tests": [
+          {
+            "command": "tools/dev/godot_docs",
+            "result": "pass",
+            "evidence": "Exit 0; API dump written to .godot/engine_docs/doc/classes (signatures only). Recorded in development/autonomy/evidence/01-hud-shell/COMMANDS.md section 1.1"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1: the supervisor's wrap-up came before the first import. It is the first action of session 2."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1. No new test exists yet."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "One Theme resource holds the nine palette colours by name and the type scale",
+            "status": "unverified",
+            "evidence": "resources/ui/fourward_theme.tres written (FourwardPalette, type variations HudCountdown..HudPlainS); not loaded or tested yet"
+          },
+          {
+            "criterion": "Layout, view-model, update, rank-swap and long-name tests",
+            "status": "fail",
+            "evidence": "Not written yet"
+          },
+          {
+            "criterion": "Captures, comparison sheets, CAPTURES.md",
+            "status": "fail",
+            "evidence": "Not produced yet"
+          },
+          {
+            "criterion": "project.godot unchanged unless a key is added with its TD entry and test",
+            "status": "pass",
+            "evidence": "project.godot not edited; design decision: no key added (TD-040 to record it)"
+          },
+          {
+            "criterion": "Rendered ten clean finishes with unchanged hashes while the HUD is visible",
+            "status": "fail",
+            "evidence": "HUD not wired into the race screen yet; run not made"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 under 60 s; docs updated",
+            "status": "unverified",
+            "evidence": "Not run in session 1; docs not updated yet"
+          }
+        ],
+        "next_action": "Session 2: run tools/dev/import and fix any error in the session 1 files. Then add tests/ui/test_ui_theme.gd: it checks the nine palette colours against UiTheme.PALETTE_HEX, the type scale, the styles and the text catalogue. Run it with tools/dev/run_tests -- --filter=tests/ui. Then follow items 4 to 7 of the handover design: hud_format.gd, the view models, the HUD components and scenes/ui/race_hud.tscn, the RaceScreen wiring with rival recordings, the tests/ui and tests/app updates (about 5 s of test budget is left), the hud_capture fixture, captures and comparison sheets, the rendered ten-finish run in the background, the TD-040 entry and the document updates. Finish with a final import and test run recorded in COMMANDS.md.",
+        "commit_message": "feat(ui): add theme skeleton, text catalogue and HUD data for the HUD shell",
+        "evidence": [
+          "development/autonomy/evidence/01-hud-shell/COMMANDS.md",
+          "development/autonomy/handovers/01-hud-shell.md (design decisions, facts found, exact next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

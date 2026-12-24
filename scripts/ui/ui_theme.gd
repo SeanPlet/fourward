@@ -14,21 +14,14 @@ const LAYOUT: StringName = &"FourwardLayout"
 const FONTS: StringName = &"FourwardFonts"
 const STYLES: StringName = &"FourwardStyles"
 
-## The nine colours of 08 section 3, by name, with the value that the pack suggests.
-const PALETTE_HEX: Dictionary[StringName, String] = {
-	&"ink": "111423",
-	&"panel": "1D2336",
-	&"white": "F5F7FF",
-	&"secondary": "B6C0D2",
-	&"pink": "F43B85",
-	&"cyan": "38BDF8",
-	&"purple": "A855F7",
-	&"yellow": "FACC15",
-	&"red": "EF4444",
-}
+## The names of the nine colours of 08 section 3 (their values are in the theme only).
+const PALETTE_NAMES: Array[StringName] = [
+	&"ink", &"panel", &"white", &"secondary", &"pink", &"cyan", &"purple", &"yellow", &"red",
+]
 
 ## The type scale: Label variations of the theme. Display is the bold italic style of rank,
-## speed and countdown; plain is the style of small text.
+## speed and countdown; plain is the style of small text. The rank ordinal, the row names and
+## the names of the local row are display types with a colour of their own.
 const TYPE_COUNTDOWN: StringName = &"HudCountdown"
 const TYPE_DISPLAY_XL: StringName = &"HudDisplayXL"
 const TYPE_DISPLAY_L: StringName = &"HudDisplayL"
@@ -36,9 +29,12 @@ const TYPE_DISPLAY_M: StringName = &"HudDisplayM"
 const TYPE_DISPLAY_S: StringName = &"HudDisplayS"
 const TYPE_PLAIN_M: StringName = &"HudPlainM"
 const TYPE_PLAIN_S: StringName = &"HudPlainS"
+const TYPE_RANK_ORDINAL: StringName = &"HudRankOrdinal"
+const TYPE_ROW_NAME: StringName = &"HudRowName"
+const TYPE_ROW_NAME_LOCAL: StringName = &"HudRowNameLocal"
 const TYPE_SCALE: Array[StringName] = [
 	TYPE_COUNTDOWN, TYPE_DISPLAY_XL, TYPE_DISPLAY_L, TYPE_DISPLAY_M, TYPE_DISPLAY_S,
-	TYPE_PLAIN_M, TYPE_PLAIN_S,
+	TYPE_PLAIN_M, TYPE_PLAIN_S, TYPE_RANK_ORDINAL, TYPE_ROW_NAME, TYPE_ROW_NAME_LOCAL,
 ]
 ## Panel variations of the theme.
 const PANEL: StringName = &"HudPanel"

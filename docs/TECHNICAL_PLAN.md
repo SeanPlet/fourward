@@ -633,6 +633,13 @@ the architecture suite reads the folder list._
 
 _Appended by task `00-executable-baseline` on 2026-12-22._
 
+_Note added by task `01-playable-race-loop` on 2026-12-24 (section 0: an entry that a later entry changes gains
+a note). The text of this entry is unchanged. **Superseded by TD-036** in item 4 (the class `UserArgs` is
+now `scripts/app/user_args.gd`) and in the words "without arguments the scene stays open" of item 3 (without
+arguments the scene now hands over to the application shell, and `--run=<target>` is a further argument).
+TD-036 also settles what the consequences left to the Phase 01 plan: the boot scene hands over, and the
+main-scene key keeps its value._
+
 - **Context.** The project had no main scene (A-003). Plan section 7.1 fixes `scenes/boot/boot.tscn` with
   `scripts/boot/boot.gd` as the engineering boot placeholder, and section 7.2 fixes where a hand edit puts the key.
   TD-014 item 3 asks for one shared parser of the user arguments.
@@ -839,6 +846,13 @@ changes no earlier entry and no setting of `project.godot`._
 
 _Appended by task `00-performance-baseline` on 2026-12-23. It applies TD-020. It changes no earlier entry and no
 setting of `project.godot`._
+
+_Note added by task `01-playable-race-loop` on 2026-12-24 (section 0). The text of this entry is unchanged.
+**The `override.cfg` step of item 2 is superseded by TD-036 once that way is verified in an exported build:**
+the boot scene hands over to the benchmark scene with `--run=benchmark`, and no file beside the executable is
+needed. On 2026-12-24 the hand-over is verified on the editor binary only, so for an exported build item 2
+stays in force until task `01-input-latency-tick-rate` has recorded the result (KI-026; the Status line below
+names this case)._
 
 - **Context.** TD-020 takes gate numbers from an exported release build once an export works. The task
   definition of `00-performance-baseline` prescribed one export preset and the export command. The first export
@@ -1643,6 +1657,218 @@ KI-017. It changes no earlier entry and no existing line of `project.godot`._
 - **Status.** Decided; applied by task `01-playable-race-loop`. The dead zone is proposed.
 - **Links.** 01 "Inputs"; MASTER 6; TD-024, TD-037; KI-017, KI-038; TR-15;
   `tests/project/test_project_settings.gd`.
+
+### TD-036 Boot hand-over to a registered target; the application shell of Phase 01; the place of `UserArgs`
+
+_Appended by task `01-playable-race-loop` on 2026-12-24. It applies TD-008 and TD-014 and records the
+mechanism that `docs/plans/PHASE_01.md` section 4.4 decided. It supersedes item 4 of TD-021 (the place of
+`UserArgs`) and, in item 3 of TD-021, the words "without arguments the scene stays open". It names the way
+that replaces the `override.cfg` step of TD-027 item 2 once it is verified in an exported build. It changes no
+setting of the project file._
+
+- **Context.** TD-021 made `scenes/boot/boot.tscn` the main scene and left open how the application shell is
+  started. Plan section 4.4 of Phase 01 decided it: "`application/run/main_scene` is not changed. The boot
+  scene stays the entry and hands over". TD-027 item 2 reaches the benchmark scene of an exported build
+  through an `override.cfg` file that lies outside version control (KI-026) and named a boot argument as the
+  better way. TD-008 asks for a shell without an autoload and without `SceneTree.change_scene_to_file`; TD-014
+  for a debug module that is loaded by path in a debug build alone. The shared parser `UserArgs` lay in
+  `scripts/boot`, a folder of the tools layer, to which presentation code may not refer (rule R9; KI-040).
+- **Decision.**
+  1. **The main scene stays the boot scene.** The value of `application/run/main_scene` is unchanged, in the
+     editor and in an exported build alike.
+  2. **When the boot scene hands over.** (a) Without any user argument: to the default target `race`.
+     (b) With `--run=<target>`: to the registered target of that name. The registered targets are the table
+     `RUN_TARGETS` of `scripts/boot/boot.gd`:
+
+     | Target | Scene | What it is |
+     |---|---|---|
+     | `race` | `res://scenes/app/game_manager.tscn` | The application shell, which shows the race screen (items 6 and 7) |
+     | `benchmark` | `res://scenes/benchmark/benchmark.tscn` | The benchmark scene with the arguments of `docs/BENCHMARKING.md` section 2 |
+
+     A task that needs another target adds a row to that table, to this list by a note, and to
+     `docs/TESTING_GUIDE.md`.
+  3. **How it hands over.** The scene of the target is loaded and instantiated, gets the name `Target`, gets
+     two members and is added as a child of the boot node: `user_args`, a new `UserArgs` of every argument
+     except `--run`, in the order and with the text in which they were given (`UserArgs.without`), and
+     `embedded`, the value of the boot scene itself. The signal `run_finished(exit_code, report_line)` of the
+     target is connected and passed on. The boot node hides its background and its texts and ignores the
+     mouse; its `_process` is off. **The boot scene judges none of the arguments that it passes on**: the
+     target judges them and reports with its own marker (`BENCH_ERROR`, `SHELL_FAILED`). No script changes
+     the scene through the scene tree (TD-008); `tests/architecture` scans for it.
+  4. **What ends with `BOOT_FAILED` and exit code 1:** `--run` given twice, a target that is not registered,
+     and a target whose scene does not load. The line names the known targets:
+     `BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)`.
+  5. **`--smoke-frames=<n>` and `--capture=<path>.png` keep their behaviour** (TD-021 item 3). With any
+     argument and without `--run` the scene stays the placeholder and judges its arguments as before, so an
+     unknown argument still ends with `BOOT_FAILED`. Only the start without arguments has changed: it no
+     longer leaves the placeholder open but starts the race.
+  6. **The application shell** is `GameManager` (`scripts/app/game_manager.gd`, `scenes/app/game_manager.tscn`)
+     as far as one race needs it. It builds the typed context `AppContext` (the user arguments, the
+     `SimulationConfig` and `MovementConfig` data, the greybox course, `InputSettings`, the
+     `InputContextState` of TD-037, the `SceneTransitionManager`, and the debug module or null), owns the
+     `SceneTransitionManager` as a child node and shows the race screen `res://scenes/race/race_screen.tscn`
+     through it. `SceneTransitionManager.show_scene(path, prepare)` instantiates a screen, lets the shell hand
+     it the context before it enters the tree, and removes the screen before it; the shell above stays. The
+     project has no autoload. The shell holds no race state and decides no gameplay result.
+     Its arguments: none starts the playable greybox race; `--script-runs=<1..10>` together with
+     `--out=<file>.jsonl` starts the scripted mode of item 7. It prints
+     `SHELL_READY screen=race mode=<local|scripted> debug_tools=<loaded|none> tick_rate=<n> course=<id>`. A
+     wrong argument, or data that does not load, prints `SHELL_FAILED <reasons>` and ends with exit code 1.
+  7. **The scripted mode** (`ScriptedRaceRuns`, `scripts/app/scripted_race_runs.gd`) plays the recorded clean
+     scripts `clean_01` to `clean_10` of `resources/maps/greybox_scripts/` in the race screen, one race after
+     another in one process, by tick: the script gives the `InputFrame` of every tick, and the driver decides
+     from the frame time how many ticks a frame steps. The set-up of each race is the one of the headless
+     tool `tests/race/finish_runs.gd` (match 1, race 1, the seed, the slot and the recorded base speed of the
+     script), so finish tick, fraction and hashes can be compared line by line. Each race is judged by
+     `CleanFinishChecker`; the second run that plan section 4.1 asks for is a replay of the same set-up and
+     inputs, stepped directly after the race has ended. One line `RACE_RUN <json>` per race is printed and
+     written to the `--out` file: the keys of the headless log and `race_index`, `frames`, `ticks`,
+     `max_ticks_in_frame`, `max_ticks_frame_end_tick`, `dropped_ticks`, `frames_drawn`, `nodes_at_start`,
+     `nodes_at_end`, `viewport`, `time_scale`, `display`, `driver`, `wall_seconds`. The last line is
+     `RACE_RUNS_SUMMARY races=<n> clean=<n> not_clean=<n> ... node_growth=<n> max_ticks_in_frame=<n>
+     dropped_ticks=<n> time_scale=<x> display=<name> out=<path>`. **The exit code is 0 only if every race was
+     clean and the node count did not grow.** A race that cannot be started ends the runs with
+     `RACE_RUNS_FAILED <reason>`; an engine error that was logged during a race is printed as
+     `RACE_RUNS_ENGINE_ERROR <script>: <text>` and makes that race not clean. The time scale is never
+     changed, and a time scale other than 1 makes a race not clean, as does a rendered run that drew no frame.
+  8. **The debug module** is `res://scenes/debug/debug_tools.tscn`. This path is the one reference into the
+     tools layer that a presentation script holds (`GameManager.DEBUG_TOOLS_PATH`; the R9 scan of
+     `tests/architecture` allows exactly this path in exactly this script, and no script outside
+     `scripts/debug` names a class of that folder). The module is loaded only where
+     `GameManager.debug_build_check` answers true. Its default is `Callable(OS, &"is_debug_build")`; a test
+     puts its own answer there before the shell enters the tree. The shell keeps the module as a plain `Node`
+     and uses it through `has_method` and `call` (`attach(context)`); the capture fixture switches the
+     collision display on through `call` (`set_collision_display_visible`), and the key F3 toggles it.
+     Phase 01 holds read-only tools only (plan section 4.4).
+  9. **`UserArgs` is `scripts/app/user_args.gd`**, with its suite `tests/app/test_user_args.gd`. The boot
+     scene, the benchmark, the shell, the capture fixture, `tests/run_all.gd` and the tools of `tests/race`
+     use this one class. It gained `tokens()` (the arguments as they were given) and `without(name)` for the
+     hand-over of item 3; nothing else of its behaviour changed.
+- **Alternatives.** Pointing `application/run/main_scene` at the shell: rejected by the plan; the smoke check
+  and the placeholder would need a second entry, and an exported build would still need a way to its
+  benchmark scene. A scene path as the value of the argument: rejected, a registered name cannot start an
+  arbitrary scene, and a typing error ends with `BOOT_FAILED` instead of a load error. Changing the scene
+  through the scene tree: excluded by TD-008. Keeping `override.cfg` as the only way to the benchmark of an
+  exported build: it depends on a file outside version control (KI-026). A static reference from the shell to
+  the debug classes behind a flag: excluded by TD-014.
+- **Consequences.** Starting the project without arguments, from the editor or by starting an exported
+  build, starts the greybox race; a smoke check needs `--smoke-frames`. The boot node stays in the tree above
+  the game for the life of the process. A target is a scene whose root has the members `user_args` and
+  `embedded` and the signal `run_finished`. An exported build is to reach its benchmark with
+  `tools/dev/run_build builds/<name>/<name>.exe [engine flags] -- --run=benchmark <arguments>` and no file
+  beside the executable. **Verified on the editor binary only** (headless and rendered; the log named below).
+  **Not verified in an exported build**: that is task `01-input-latency-tick-rate`, and until it has recorded
+  the result the `override.cfg` step of TD-027 stays the only verified way for an exported build
+  (`docs/BENCHMARKING.md` section 12; KI-026 stays open). That a release build loads no debug module rests on
+  `OS.is_debug_build()` being false there (A-034, A-045) and is tested with the check injected, not in an
+  exported build. A worker cannot move or delete a file: the old paths `scripts/boot/user_args.gd` and
+  `tests/boot/test_user_args.gd` were emptied and handed to the supervisor for deletion (KI-040).
+- **Status.** Decided; implemented by task `01-playable-race-loop`. The exported-build half is pending
+  (task `01-input-latency-tick-rate`).
+- **Links.** `docs/plans/PHASE_01.md` sections 4.1 and 4.4; TD-008, TD-014, TD-021, TD-027, TD-037; A-034,
+  A-045; KI-026, KI-040, KI-043; `docs/ARCHITECTURE.md` sections 1.4, 2.2 and 3.3; `tests/boot/`,
+  `tests/app/test_game_manager.gd`, `tests/app/test_scripted_race_runs.gd`, `tests/app/test_user_args.gd`,
+  `tests/architecture/test_layer_rules.gd`;
+  `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.1, 6.2, 6.5 and 8.
+
+### TD-037 Input sampler, input contexts and the simulation driver
+
+_Appended by task `01-playable-race-loop` on 2026-12-24. It applies TD-001, TD-002 and TD-028 to the path from
+a device to a tick, and takes the input-context half of KI-017 (risk TR-15). It changes no earlier entry and
+no setting of the project file._
+
+- **Context.** 01 "Inputs": "Digital lane changes are discrete with configurable repeat and dead zone; do not
+  let stick noise repeatedly trigger." TD-002 fixes an accumulator with a cap of ticks per frame and drawing
+  between the states of the last two ticks; TD-028 fixes what the simulation does with the `pressed` and
+  `held` bits of an `InputFrame`. Plan section 4.2 of Phase 01 defines L1 ("No press is lost or doubled,
+  including a press shorter than one tick and two presses in one frame") and L2 ("A press is in the
+  `InputFrame` of the first tick stepped after the frame that received it, and the lane change, jump or slide
+  starts in that tick"). Space is bound to the built-in actions `ui_accept` and `ui_select` and is the key of
+  the contextual jump (TR-15).
+- **Decision.**
+  1. **The sampler takes events, it does not poll.** `RaceInputSampler` (`scripts/input`) is a node that
+     takes every input event in `_input` as it arrives. For each of the ten actions of TD-035 it keeps the
+     sources that are down and the number of presses that no tick has used yet. A **source** is a key (the
+     physical key; the logical key where a binding has no physical one), a button of one controller, or one
+     direction of one axis of one controller. A **press** is one source going down; a key echo is none. Two
+     sources of one action are two presses and one hold.
+  2. **One frame per stepped tick.** `sample(tick)` is called exactly once for every tick that the driver
+     steps. It uses at most one kept press of each action and sets the bit of the action in `pressed`; `held`
+     has the bit while a source of the action is down. A press is kept until a tick uses it, however late
+     that tick is stepped. So a press shorter than a tick reaches exactly one `InputFrame`, two presses of
+     one action inside one rendered frame reach two consecutive ticks, and no press is doubled (L1).
+  3. **Axes have a dead zone and a release level.** One direction of an axis goes down when its deflection
+     reaches `stick_dead_zone` and goes up only below `stick_dead_zone` times `stick_release_ratio`. Noise
+     inside the dead zone presses nothing, and noise across it presses once.
+  4. **The repeat of a lane action is a setting and is off.** With `lane_repeat_delay_seconds` above 0 a lane
+     action that stays down presses again after that delay and then every `lane_repeat_interval_seconds`;
+     both are converted with `SimulationConfig.seconds_to_ticks`. No other action repeats.
+  5. **The four values of `InputSettings` are proposed values, not pack values:**
+
+     | Setting | Default | Meaning |
+     |---|---|---|
+     | `stick_dead_zone` | 0.5 | Share of the full deflection at which an axis presses its action |
+     | `stick_release_ratio` | 0.6 | An axis that is down releases below the dead zone times this ratio: 0.3 |
+     | `lane_repeat_delay_seconds` | 0.0 | 0 switches the repeat off: one press, one lane |
+     | `lane_repeat_interval_seconds` | 0.2 | Time between two repeated presses once the repeat has started |
+
+     They are local preferences and never reach the simulation; the settings screen of Phase 10 saves them.
+  6. **Eight actions have a bit; two never have one.** `lane_left`, `lane_right`, `jump`, `jump_context`,
+     `slide`, `powerstep`, `boost` and `active_card` set the bit of TD-035. `standings` and `options` are
+     interface inputs: they leave the sampler as the signals `standings_changed(shown)` (the first source
+     down, the last source up) and `options_requested` (every press) and never enter an `InputFrame`.
+  7. **Two input contexts.** `InputContextState` (`scripts/input`) holds `MENU` or `RACE` and starts in
+     `MENU`. The shell owns one and hands it to its screens in the typed context (TD-036). In `RACE` the
+     sampler takes the events of its actions and marks them as handled, so a jump never activates a control.
+     In `MENU` it takes no event and every frame is empty, so Space activates the focused control and starts
+     no jump. A change of the context, and a window that loses the focus, release every source and forget
+     every kept press. The race screen sets `RACE` when a race starts and `MENU` when it has ended, and then
+     gives the focus to its restart button.
+  8. **Bindings come from the input map of the engine** (`InputMap.action_get_events`), read when the sampler
+     is configured and again by `rebuild_bindings()` after a binding has changed (Phase 10). An event of any
+     device matches; sources are kept per device.
+  9. **The driver.** `SimulationDriver` (`scripts/app`; its block is in `docs/ARCHITECTURE.md` section 4.7) is
+     the one place where frame time enters the game. `advance(delta_seconds)` adds the frame time to the
+     accumulator; the whole ticks that are due are `floor(accumulator / tick_seconds + TICK_EPSILON)`; it
+     steps at most `SimulationConfig.max_ticks_per_frame` of them, **drops the rest and counts them**
+     (`get_dropped_ticks()`), and takes every due tick from the accumulator, so what is left is less than one
+     tick. `TICK_EPSILON` is 1e-9 of a tick: a frame time that is a whole number of ticks stays one after
+     it was added up in binary fractions. A frame time that is not a positive finite number adds nothing.
+     For every tick the driver asks the input provider for the frames (`provider(tick, inputs)`), calls
+     `RaceSimulation.step(inputs)`, keeps the states of the last two ticks as copies, publishes the events of
+     the tick on the `RaceEventBus` and emits `tick_completed(tick)`. The interpolation fraction is the rest
+     of the accumulator as a share of one tick, 0 to 1. With `auto_advance` (the default) `_process` calls
+     `advance` with the frame time of the engine; a test or a capture fixture switches it off and calls
+     `advance` with frame times of its own.
+  10. **Order inside one rendered frame.** The sampler has an event from the moment the engine hands it
+      over (`_input`). The driver advances in the process step of the frame, with the process priority -10
+      (`RaceScreen.DRIVER_PRIORITY`), so before the race screen draws; the provider of the playable race is
+      the sampler (`write_frame`), the provider of the scripted mode is `InputScriptPlayer`. Then
+      `RaceScreen.refresh_view` draws the racer, the camera and the moving proxies between the two kept
+      states. A press is therefore in the `InputFrame` of the first tick that is stepped after the sampler
+      received it, and the lane change, jump or slide starts in that tick (L2; tested on the real race
+      screen with injected events).
+- **Alternatives.** Asking the engine once per frame whether an action was just pressed: rejected, a yes or
+  no per action and frame cannot carry two presses of one frame (L1). Taking the events in `_unhandled_input`:
+  rejected, a focused control would see Space first, and in the race context the sampler must take it before
+  the interface. One input context with a check of the focus: rejected, the collision of jump and menu keys
+  (TR-15) then depends on which control happens to have the focus. Stepping every due tick without a cap:
+  excluded by TD-002. Repeat on by default: rejected, 01 calls lane changes discrete, and one press must be
+  one lane.
+- **Consequences.** A dropped tick delays the race and changes no state: a rendered race gives the hashes of
+  the headless race of the same script (KI-043 records where long frames were seen). The sampler does not
+  read the action state of the engine, so a test drives it with injected events
+  (`Input.parse_input_event`, then `Input.flush_buffered_events`); a key that is to reach a focused control
+  needs the device id `InputEvent.DEVICE_ID_KEYBOARD`, and every injection needs an event object of its own
+  (`docs/TESTING_GUIDE.md` section 10). **Unverified:** a physical controller (KI-007); whether controller A
+  activates a focused control (KI-044); the measured delay from a device event to the drawn frame, which is
+  L3 and task `01-input-latency-tick-rate`; how the response feels to a person.
+- **Status.** Decided; implemented by task `01-playable-race-loop`. The four values of item 5 are proposed.
+- **Links.** 01 "Inputs"; MASTER 6; `docs/plans/PHASE_01.md` section 4.2; TD-001, TD-002, TD-028, TD-035,
+  TD-036; TR-15; KI-007, KI-017, KI-043, KI-044; `docs/ARCHITECTURE.md` sections 2.4 and 4.7;
+  `tests/input/test_race_input_sampler.gd`, `tests/input/test_input_contexts.gd`,
+  `tests/app/test_simulation_driver.gd`, `tests/app/test_race_screen.gd`;
+  `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 2.1, 5.2 and 7.1.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

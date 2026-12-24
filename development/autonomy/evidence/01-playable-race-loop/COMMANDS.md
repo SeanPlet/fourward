@@ -679,3 +679,137 @@ Read from it:
 - Limits: this is the editor binary on the reference PC with the debug module loaded; an exported build is
   task `01-input-latency-tick-rate`. The log shows that the races ran and were drawn (`frames_drawn` of the
   two lines read whole equals `frames`); it is no frame-time measurement.
+
+## 8. Session 7 (2026-12-24): the ten-race run again, read whole; one more test; documents
+
+Every command was run from the repository root at HEAD `87a509f` with the uncommitted working tree of this
+task. Session 7 changed no script and no scene; it added one test (section 8.3) and wrote documents.
+
+### 8.1 State at the start, and why the ten-race command was run again
+
+`git status --short` listed the files of this task and nothing else. A Glob showed that
+`scripts/boot/user_args.gd`, `tests/boot/test_user_args.gd` and their `.uid` files still exist (section 1).
+`rendered_finish_runs.jsonl` held ten lines, read whole: they were the lines of the run of section 7.4, and
+every value of the table of section 7.4 equalled the file. The handover of session 6 said, however, that the
+summary line and the exit code of that run had not been seen before the session ended, while section 7.4
+shows both. The two records of session 6 disagree, so **the run of section 7.4 is not the evidence of the
+task either: the run of section 8.2 is**, whose whole output is in a tool result of session 7. The file
+`rendered_finish_runs.jsonl` was overwritten by it and now holds the ten lines of section 8.2.
+
+### 8.2 Ten consecutive scripted races in the race screen (the rendered half of G1): the logged run
+
+One command, one process, in the background for about eleven minutes. **No other engine command ran beside
+it**: while it ran, the worker read files and wrote documents. The time scale was not changed.
+
+```
+$ tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01
+RACE_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true,"race_index":1,"frames":10431,"ticks":3795,"max_ticks_in_frame":2,"max_ticks_frame_end_tick":2,"dropped_ticks":0,"frames_drawn":10431,"nodes_at_start":111,"nodes_at_end":111,"viewport":"1920x1080","time_scale":1.0,"display":"Windows","driver":"d3d12","wall_seconds":63.240443}
+(nine further RACE_RUN lines, clean_02 to clean_10: each is the line of the same race in the file
+ rendered_finish_runs.jsonl with "RACE_RUN " before it; the values that differ are in the table below)
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=111 nodes_most=111 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl
+
+[exited with code 0]
+```
+
+Exit code 0 (the tool result and the completion notice of the background command both say so). The output
+has 15 lines besides the exit line and holds no `RACE_RUNS_ENGINE_ERROR` and no `RACE_RUNS_FAILED` line.
+
+**How it was read.** All ten `RACE_RUN` lines were read whole in the tool result. Equal in all ten lines:
+`course` greybox_01, `tick_rate` 60, `base_speed_mps` 12.0, `start_tick` 180, `finish_tick` 3794,
+`finish_fraction` 0.537312303970785, `race_seconds` 60.242288538399514, `checkpoints` 3, `hits` 0, `falls` 0,
+`recoveries` 0, `stalled_ticks` 0, `overlap_ticks` 0, `engine_errors` 0, `hash_samples` 64, `hashes_equal`
+true, `problems` [], `clean` true, `ticks` 3795, `dropped_ticks` 0, `nodes_at_start` 111, `nodes_at_end` 111,
+`viewport` 1920x1080, `time_scale` 1.0, `display` Windows, `driver` d3d12; `frames_drawn` equals `frames` in
+every line; `seed` is 20261201 to 20261210 and `race_index` 1 to 10.
+
+**Line by line against the headless log of task `01-race-simulation`.** The headless values are those that
+session 6 read from `development/autonomy/evidence/01-race-simulation/finish_runs.jsonl` and wrote into the
+handover and into the table of section 7.4 (every line: `tick_rate` 60, `start_tick` 180, `finish_tick`
+3794, `finish_fraction` 0.537312303970785); session 7 did not open that file again.
+
+| Race | Script | `final_hash` rendered | `final_hash` headless | `samples_hash` rendered | `samples_hash` headless | Finish tick and fraction equal | `frames` | Most ticks in one frame | `wall_seconds` |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | clean_01 | 23abd347a94d1d27 | 23abd347a94d1d27 | 0b6eb0e8f9e399b0 | 0b6eb0e8f9e399b0 | yes | 10431 | 2 (that frame ended at tick 2) | 63.240443 |
+| 2 | clean_02 | 66782f5c00fb5108 | 66782f5c00fb5108 | 28289a6bbee6d5a7 | 28289a6bbee6d5a7 | yes | 10435 | 1 | 63.255814 |
+| 3 | clean_03 | 66782f5c00fb5108 | 66782f5c00fb5108 | 6b9e1217b5f0e421 | 6b9e1217b5f0e421 | yes | 10435 | 1 | 63.256161 |
+| 4 | clean_04 | 400ce517152ac8ad | 400ce517152ac8ad | 43ee7d28faabbbda | 43ee7d28faabbbda | yes | 10435 | 1 | 63.255972 |
+| 5 | clean_05 | 772d7d0535dd12fb | 772d7d0535dd12fb | 34c376f1302a571d | 34c376f1302a571d | yes | 10435 | 1 | 63.255121 |
+| 6 | clean_06 | 6fc88bcfbbf6a706 | 6fc88bcfbbf6a706 | 45f01b7daf0a0040 | 45f01b7daf0a0040 | yes | 10436 | 1 | 63.261739 |
+| 7 | clean_07 | 63771fbae7ed0387 | 63771fbae7ed0387 | 183c91cc4786fec6 | 183c91cc4786fec6 | yes | 10438 | 1 | 63.264507 |
+| 8 | clean_08 | 1600036b8d4fce03 | 1600036b8d4fce03 | 5a8306f68d99c6bf | 5a8306f68d99c6bf | yes | 10435 | 1 | 63.255507 |
+| 9 | clean_09 | 1752a8da8b33681f | 1752a8da8b33681f | 1a140f633ab56b48 | 1a140f633ab56b48 | yes | 10435 | 1 | 63.25417 |
+| 10 | clean_10 | 1bae848fb88b7d61 | 1bae848fb88b7d61 | 0b0e419f369285fb | 0b0e419f369285fb | yes | 10436 | 1 | 63.262424 |
+
+Read from it:
+
+- **Ten consecutive clean finishes in one process, with race-to-race reset**: ten different recorded scripts,
+  one after another on one race screen, each clean by plan section 4.1 as `CleanFinishChecker` judges it,
+  with the second run of the same set-up and inputs giving the same hashes (`hashes_equal`).
+- **The rendered race is the headless race**: finish tick 3794, fraction 0.537312303970785 and both hashes of
+  every script equal the headless values at the same tick rate of 60.
+- **The node count does not grow**: 111 nodes at the start and at the end of every race; `node_growth=0`.
+- **Frames and ticks**: 10431 to 10438 frames per race of 3795 ticks, each of them drawn. The largest number
+  of ticks stepped in one frame was 2, once, in the first frames of the first race (the frame that ended at
+  tick 2 of the countdown); every other frame of the ten races stepped at most one tick. No tick was dropped.
+- Limits: the editor binary on the reference PC with the debug module loaded; an exported build is task
+  `01-input-latency-tick-rate`. The log is no frame-time measurement. The three ten-race runs of this task
+  (sections 6.6, 7.4 and 8.2) differ only in frames per race and in the long first frame (3, 2 and 2 ticks).
+
+### 8.3 One more test: the error log behind "the engine logs no error"
+
+`EngineErrorLog` (`scripts/app/engine_error_log.gd`) had been exercised only by races without an error. A
+test was added to `tests/app/test_scripted_race_runs.gd`: a logged error is collected once with its text, a
+drained error is forgotten, and a log that was removed collects nothing. The two `ERROR:` blocks below are
+the probes of the test, taken with `take_engine_errors()`.
+
+```
+$ tools/dev/run_tests -- --filter=tests/app/test_scripted_race_runs
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+ERROR: probe error of the error log test
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:190)
+       (five further lines of the backtrace: runner.gd:199, 168, 101, 59 and run_all.gd:58)
+ERROR: probe error after the log was removed
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:198)
+       (the same five further lines)
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TESTS_DURATION run_msec=3022 since_engine_start_msec=3213
+TESTS_INFO passed=4 skipped=0 engine_warnings=0 filter=tests/app/test_scripted_race_runs
+TESTS_SUMMARY suites=1 tests=4 failed=0
+```
+
+Exit code 0. Run after the ten-race run had ended. **The whole `tools/dev/run_tests` and `tools/dev/import`
+were not run in session 7** (stopped by the supervisor at 77 % context): the next session runs both and
+appends them here. The warning count of `EngineErrorLog` has no test.
+
+### 8.4 The two suites that read the documents, after the document edits of session 7
+
+Run after `docs/ARCHITECTURE.md` (sections 1 to 5), `docs/TECHNICAL_PLAN.md` (TD-036, TD-037, two notes) and
+`docs/KNOWN_ISSUES.md` (KI-043) were edited; the engine banner line of each output is left out.
+
+```
+$ tools/dev/run_tests -- --filter=tests/architecture
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=3320 since_engine_start_msec=3504
+TESTS_INFO passed=27 skipped=0 engine_warnings=0 filter=tests/architecture
+TESTS_SUMMARY suites=3 tests=27 failed=0
+
+$ tools/dev/run_tests -- --filter=tests/project
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2629 since_engine_start_msec=2817
+TESTS_INFO passed=10 skipped=0 engine_warnings=0 filter=tests/project
+TESTS_SUMMARY suites=2 tests=10 failed=0
+```
+
+Both exit code 0. Not run in session 7: every other suite, and `tools/dev/import`.

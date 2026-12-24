@@ -182,6 +182,24 @@ func test_runs_that_cannot_start_say_why() -> void:
 	runs.free()
 
 
+func test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal() -> void:
+	# "The engine logs no error" of a clean finish rests on this log (plan section 4.1).
+	var error_log: EngineErrorLog = EngineErrorLog.new()
+	OS.add_logger(error_log)
+	check_eq(error_log.drain_errors(), PackedStringArray(), "nothing was logged yet")
+	push_error("probe error of the error log test")
+	OS.remove_logger(error_log)
+	var seen_by_harness: PackedStringArray = take_engine_errors()
+	check_eq(seen_by_harness.size(), 1, "the harness saw the probe error and nothing else")
+	var errors: PackedStringArray = error_log.drain_errors()
+	if check_eq(errors.size(), 1, "errors that the log collected"):
+		check_contains(errors[0], "probe error of the error log test", "the text of the error")
+	check_eq(error_log.drain_errors(), PackedStringArray(), "a drained error is forgotten")
+	push_error("probe error after the log was removed")
+	take_engine_errors()
+	check_eq(error_log.drain_errors(), PackedStringArray(), "a removed log collects nothing")
+
+
 func _start_shell(arguments: PackedStringArray) -> bool:
 	var scene: PackedScene = load(SHELL_SCENE_PATH) as PackedScene
 	if not check_not_null(scene, "%s loads as a PackedScene" % SHELL_SCENE_PATH):

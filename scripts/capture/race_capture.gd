@@ -29,7 +29,7 @@ const ARG_SCRIPT: String = "script"
 const OUT_DIR_PREFIX: String = "res://"
 const HEADLESS_DISPLAY: String = "headless"
 const SUBJECT: String = "greybox-race"
-const LABEL_TEXT: String = "TEMPORARY GREYBOX: stand-in racer, course blocks and camera"
+const LABEL_TEXT: String = "TEMPORARY GREYBOX: stand-in racer and course blocks"
 const LABEL_NOTE: String = "not production art"
 ## Frames that are drawn after the state was set and before the image is taken.
 const SETTLE_FRAMES: int = 2
@@ -255,6 +255,9 @@ func _run() -> void:
 		# last one. A race that has ended is drawn at its last state.
 		while driver.is_running() and driver.get_current_state().tick <= tick:
 			driver.advance(tick_seconds)
+			# The follow camera lives through the same time as the race: its smoothing gets
+			# the interval of every tick, not only the ticks that are captured.
+			_screen.refresh_view(tick_seconds)
 		var drawn: RaceState = (driver.get_previous_state() if driver.is_running()
 				else driver.get_current_state())
 		var shows_collision: bool = shot.get("collision", false)
@@ -289,7 +292,7 @@ func _run() -> void:
 				racer.motion.lateral, racer.motion.height, racer.motion.mode,
 				_screen.get_countdown_text(), _screen.get_result_text(),
 				"ok" if state_ok else "failed", file])
-	var camera: ChaseCamera = _screen.get_camera()
+	var camera: FollowCameraConfig = _screen.get_camera().get_config()
 	var all_saved: bool = headless or _saved == _plan.size()
 	var report: String = ("RACE_CAPTURE_RESULT shots=%d saved=%d failed_checks=%d size=%dx%d"
 			+ " display=%s driver=%s method=%s script=%s seed=%d tick_rate=%d"

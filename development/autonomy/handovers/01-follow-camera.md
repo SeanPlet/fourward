@@ -4,148 +4,146 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
-## State at the end of session 1 (2026-12-24): status `partial` returned at the supervisor's wrap-up
-HEAD `a162213`; nothing committed. Session 1 was reading and design; it wrote three small files that
-nothing uses yet. **The chase camera is still in the race screen; no criterion is met yet.**
+## State (session 2, 2026-12-24, updated at the supervisor's checkpoint at 66 % context)
+HEAD `a162213`; nothing committed. **The race screen now uses the follow camera. No V criterion is proven
+yet: no camera suite exists, nothing was run after the wiring except `tools/dev/import`.**
 
-Written and verified (import registers the two classes; whole run green after them):
-- `scripts/camera/follow_camera_config.gd` (`FollowCameraConfig`, 14 exported values in the groups
-  "Pack values" and "Plan values, not pack values", `problems()`).
-- `resources/camera/follow_camera_config.tres` (writes all 14 values).
-- `scripts/camera/damped_spring.gd` (`DampedSpring`: `position`, `speed`, `target`, `snap(to)`,
-  `follow(to, rate, seconds)`; exact critically damped step for a target that moves evenly in the frame).
-- `development/autonomy/evidence/01-follow-camera/COMMANDS.md` sections 1 and 2.
+### Written in session 2 (all compile: `tools/dev/import` exit 0, registers `FollowCamera`,
+### `FollowCameraAvoidance`, `FollowCameraConfig`, `FollowCameraModel`, `ViewProjection`, no error line)
+- `scripts/camera/follow_camera_model.gd` (`FollowCameraModel extends RefCounted`): `_init(config, course)`,
+  `reduced_motion`, `reset()`, `follow_states(previous, current, fraction, tick_seconds, frame_seconds)`,
+  `advance(route_id, s, lateral, height, low_share, placed, frame_seconds)`, `was_cut()`, `get_transform()`,
+  `get_fov()`, `get_focus_point()`, `get_route_id()`, `get_camera_s()`, `get_camera_lateral()`,
+  `get_camera_height()`, `get_lift()`, `get_config()`. Rigid along the route; lateral and lift through
+  `DampedSpring`. **Two things beyond the session 1 design:** (a) a frame that crossed a tick boundary is
+  advanced in two parts (to `previous` over `frame_seconds - fraction * tick_seconds`, then to the
+  interpolated state), so the path is exact for frames up to one tick long; (b) `advance` also cuts by a
+  frame rule (route changed, `s` lower than in the frame before, sideways faster than
+  `placement_lateral_speed_mps` since the frame before), which catches a placement tick that a long frame
+  skipped. A frame with `frame_seconds <= 0` keeps the rigid part and does not move the springs (a
+  sideways move without time is a cut).
+- `scripts/camera/view_projection.gd` (`ViewProjection`, static): `view_of`, `tan_half`, `place` (x share,
+  y share from the top, depth), `place_from`, `is_inside(placed, margin_x, margin_y)`, `horizon_y`.
+- `scripts/camera/follow_camera_avoidance.gd` (`FollowCameraAvoidance`): `resolve(space, focus, wanted,
+  frame_seconds, cut) -> Vector3` with one `cast_motion` of a sphere; share drops at once, returns with
+  `exp(-avoidance_release_rate * dt)`; `get_share()`, `get_free_share()`, `reset()`. No `intersect_shape`
+  check in the runtime path (the V6 test checks independently).
+- `scripts/camera/follow_camera.gd` (`FollowCamera extends Camera3D`): `CONFIG_PATH`, `NEAR_M` 0.1, `FAR_M`
+  1200, `avoidance_enabled`, `reduced_motion` (setter forwards to the model), `configure(config, course)`,
+  `get_config()`, `get_model()`, `get_avoidance()`, `reset()`, `follow_states(...)`.
+- `scripts/camera/follow_camera_config.gd` + `resources/camera/follow_camera_config.tres`: **the four pack
+  values are now 7.2 m behind, 4.5 m above, FOV 62, pitch 15.5** (were 7.5 / 4.2 / 63 / 16). Reason: racer
+  lower in the picture (feet y 0.747, centre 0.663, head 0.574; reference athlete centre about 0.685);
+  horizon 0.269. Computed margins with them: V2 x at most 0.633, V7 far-lane hazard corner 2 m ahead x
+  0.928, hazard bottom 2 m ahead y 0.655, track 10 m ahead y 0.488, 80 m ahead y 0.315. Other ten values
+  unchanged. **Still to be judged on captures** (MASTER 6: "tune with in-engine screenshots").
+- `scripts/app/app_context.gd`: `camera_config: FollowCameraConfig`, `reduced_motion: bool`.
+- `scripts/app/game_manager.gd`: loads `FollowCamera.CONFIG_PATH` into the context; a config that does not
+  load or has `problems()` is a `SHELL_FAILED` problem.
+- `scripts/app/race_screen.gd`: `_camera: FollowCamera` (configured from the context), `_process(delta)`
+  passes `delta` only while `_driver.auto_advance`, `refresh_view(frame_seconds: float = 0.0)` calls
+  `_camera.follow_states(before.motion, now.motion, fraction, _setup.config.tick_seconds(),
+  frame_seconds)` and copies `context.reduced_motion`; `start_race` calls `_camera.reset()`.
+- `scripts/capture/race_capture.gd`: calls `_screen.refresh_view(tick_seconds)` after every
+  `driver.advance(tick_seconds)`; result line reads the four values from `get_camera().get_config()`;
+  `LABEL_TEXT` no longer names the camera as a stand-in.
+- `tests/app/test_race_screen.gd`: camera part of the "drawn between the last two ticks" test rewritten for
+  `FollowCamera`; new test `test_the_camera_runs_on_the_interval_that_the_owner_of_the_driver_hands_over`.
+- Session 1 files still valid: `scripts/camera/damped_spring.gd`, evidence `COMMANDS.md` sections 1 to 3.
 
-Commands of session 1 (outputs in `COMMANDS.md`): baseline `tools/dev/import` exit 0 and
-`tools/dev/run_tests` exit 0 `suites=66 tests=584 failed=0 run_msec=51097`; after the three files
-`tools/dev/import` exit 0 (registers `DampedSpring`, `FollowCameraConfig`) and `tools/dev/run_tests` exit 0
-`suites=66 tests=584 failed=0 run_msec=51086`. No `SCRIPT ERROR:` / `Parse Error:` line. The two `ERROR:`
-blocks "probe error ..." are the deliberate ones of `tests/app/test_scripted_race_runs.gd`.
-**Only about 8.9 s are left under the 60 s limit of the default run: the camera suites must be cheap**
-(synchronous; no frame waits except a few physics frames in the avoidance suite; record the tick states
-once per speed and reuse them; measure with `tools/dev/run_tests -- --filter=tests/camera`).
+### Not done yet
+Everything below "Exact next action". `scripts/camera/chase_camera.gd(.uid)` and
+`tests/camera/test_chase_camera.gd(.uid)` still exist, compile and pass; nothing uses `ChaseCamera` any
+more: they go into `delete_files` of the structured output.
 
 ## Facts found (do not re-derive)
-- Racer motion: a lane change is linear, 10 ticks at 60 Hz (2.2 m in 0.167 s, 13.2 m/s); jump apex 1.5 m,
-  air 0.6 s; a slide keeps `height` 0 and sets `low_profile`; a minor hit halves the speed, position
-  continuous; a major hit stops the racer at the contact and after 1.2 s puts it into the centre of a free
-  lane WITHIN ONE TICK (lateral jump of 2.2 m or more, 132 m/s at 60 Hz; `s` unchanged); a fall puts it BACK
-  along the route to an anchor (gap row at 300 m lane 2, anchor at 290 m), height 0; before a fall the
-  height goes to about -0.12 m. `RacerStandIn.show_motion` snaps (weight 1) when `current.s < previous.s`
-  or the route changes, and draws low when `fraction >= 0.5` takes the current profile.
-- Hazards are at most 3.0 m high, gate beams lie at 6.0 to 6.5 m, gate posts outside lateral 6.4 m: on the
-  greybox course the avoidance never has to act. The scene has no physics collider today.
-- Projection (pitch p, T = tan(half vertical FOV), camera D behind and H above, point at height h, straight
-  course): depth = (H-h) sin p + D cos p; up = -(H-h) cos p + D sin p; y_from_top = 0.5 - up/(2 T depth);
-  horizon y = 0.5 - tan p/(2 T); horizontal: x = 0.5 + offset/(2 T (16/9) depth).
-- Chosen starting values (in the data file): 7.5 m behind, 4.2 m above, FOV 63, pitch 16. They give:
-  feet y 0.692, body centre 0.611, head 0.525, horizon 0.266; track 10 m ahead y about 0.46, 80 m ahead
-  about 0.31. Reference `17_live_race.png`: horizon at 0.40, athlete 0.48 to 0.89 (41 % of the height,
-  about 3.7 m camera distance): NOT reachable inside the ranges of MASTER 6 (lowest horizon 0.29 with 15
-  and 65 degrees; tallest racer 19 % with 7 m and 60 degrees). Stay inside the ranges (V1), record the
-  difference in the comparison and CAPTURES.md, call nothing final. Tune only after looking at captures.
-- Why `lateral_follow_share` 0.7 and not 1: V7 wants a hazard in the far outer lane 2 m ahead inside the
-  frame while the racer runs in the other outer lane (offset 5.4 + 4.4 * share against a half width of
-  about 10.3 m at that depth); V2 wants the racer inside x 0.35 to 0.65 (at most about 2.65 m beside the
-  view axis): static offset (1 - share) * 4.4 = 1.32 m plus the lag share * 13.2 * 2 / rate = 0.92 m in a
-  sweep over four lanes = 2.24 m. Lateral rate at least 12 for "settled inside 0.5 s"; 20 chosen.
-- Vertical: a critically damped spring is a weighted mean of past targets, so the camera never rises above
-  `jump_follow_share` * 1.5 m (0.525 m, V3 allows 0.75 m) and never dips below rest after landing.
-- `cast_motion(parameters: PhysicsShapeQueryParameters3D) -> PackedFloat32Array`,
-  `intersect_shape(parameters, max_results = 32)`, members `shape`, `transform`, `motion`,
-  `collision_mask`, `margin`, `exclude`, `collide_with_bodies` exist in `.godot/engine_docs` (signatures
-  only, no descriptions: KI-025). What `cast_motion` does when the shape overlaps at the start must be
-  tried in a test before it is relied on.
-- `tests/architecture/test_interface_document.gd` reads EVERY gdscript block of ARCHITECTURE.md: a block
-  must be a class block that equals its script. `scripts/camera` is already layer P in the layer table.
+- Racer motion at 60 Hz: lane change linear, 10 ticks (2.2 m, 13.2 m/s), `max_queued_lane_shifts` 1 (a
+  press during a change queues one more: a sweep is continuous if the next press comes while changing);
+  jump apex 1.5 m, air 0.6 s; slide 0.7 s, `height` 0, `low_profile`; acceleration reaches the base speed
+  exactly after about 1.05 s (about 10 m at 12 m/s, 15 m at 18 m/s). Minor hit halves the speed, position
+  continuous. Major hit (only proxy 202, the scheduled blocker of row 424, lane 2): stop, 1.2 s, then put
+  into a free lane within ONE tick (`s` unchanged). Fall (gap proxy 142, row 300 lane 2; anchor 290 m lane
+  2): put BACK along the route, then 1.5 s wait. A proxy id is `(row index + 1) * 10 + lane`.
+- The driver draws one tick late: state `i` (after `i` steps) is drawn exactly at `t = (i + 1) * tick`;
+  a frame at time `t` has `n = floor(t / tick + 1e-9)`, `previous = states[n - 1]`, `current = states[n]`,
+  `fraction = t / tick - n`.
+- Course rows (lane 0..4, `.` free): 40 `..L..`, 60 `.O.O.`, 80 `B...B`, 100 `..O..`, 120 `LL.LL`,
+  140 `.B.B.`, 160 `O.L.O`, 180 `..B..`, ... 300 `..G..`, ... 400 `L...L`, 420 `.O.O.`, 424 `..T..`.
+  L 0.6 m high, O 1.0 to 3.0 m, B and T 3.0 m high, boxes 2.0 m wide; gate beams 6.0 to 6.5 m, posts
+  outside lateral 6.4 m: on the greybox course the avoidance never has to act.
+- Projection (pitch p, T = tan(half FOV), D behind, H above, point `a` m ahead at height h, d = a + D):
+  depth = d cos p + (H-h) sin p; up = d sin p - (H-h) cos p; y = 0.5 - up/(2 T depth);
+  x = 0.5 + offset/(2 T (16/9) depth); horizon y = 0.5 - tan p/(2 T).
+- Reference `17_live_race.png`: horizon 0.40, athlete 0.48 to 0.89 of the height: NOT reachable inside the
+  ranges of MASTER 6 (horizon at most 0.29; racer at most about 19 % tall). Stay inside the ranges (V1),
+  record the difference in the comparison and in CAPTURES.md, call nothing final.
+- Critically damped spring = weighted mean of past targets: no overshoot after a lane change or a landing.
+  Expected: camera rise in a jump below 0.525 m (V3 allows 0.75); about 0.009 m left 0.5 s after landing
+  (rate 10); after a single lane change 0.0002 m left after 0.5 s (rate 20).
+- `tests/architecture/test_interface_document.gd` reads EVERY gdscript block of ARCHITECTURE.md: describe
+  the camera classes in a table, not in a gdscript block. `scripts/camera` is already layer P.
+- `tests/hygiene`: tabs, at most 100 columns (a tab counts 4), every `class_name` registered (run import).
 - `tests/data/default_table.gd` is the helper for the defaults table (see `test_movement_defaults.gd`).
+- Test time: the default run had 51.1 s of 60 s before this task. Camera suites must be cheap: record the
+  tick states once per speed (static cache in the kit), replay short windows only.
+- `tests/race/recording_pilot.gd` (`Pilot.new(course, params, seed)`, `decide(motion) -> bits`,
+  `ignored`, `home_lane`) drives a racer through the course; `tests/race/race_kit.gd` has `make_setup(rate,
+  slots, base_speed)`, `make_race`, `load_recording`.
 
-## Design decided (implement this; it supersedes nothing in the plan)
-1. `scripts/camera/follow_camera_model.gd` (`FollowCameraModel extends RefCounted`; no node, no physics):
-   - `_init(config, course)`; `var reduced_motion: bool`; `reset()` (the next frame is a cut).
-   - `advance(route_id, s, lateral, height, low_share, placed, frame_seconds)`: the interpolated racer
-     state and the frame interval. Along the route rigid: camera s = s - distance_behind. Lateral target =
-     lateral * lateral_follow_share, `DampedSpring` with `lateral_rate`. Lift target = height *
-     jump_follow_share - slide_drop_m * low_share (0 with `reduced_motion`), spring with `vertical_rate`.
-     Cut (both springs `snap`) if `placed`, first frame, route changed, or s < last s - 1e-6.
-     `frame_seconds <= 0`: nothing moves.
-   - `follow_states(previous: MotionState, current: MotionState, fraction, tick_seconds, frame_seconds)`:
-     builds the interpolated state like the stand-in (lerp of s, lateral, height; `low_share` = lerp of
-     the two profiles so the target has no step). **Placement rule on the tick pair** (independent of the
-     frame interval): `current.route_id != previous.route_id`, or `current.s < previous.s`, or
-     |lateral difference| > `placement_lateral_speed_mps` * tick_seconds. Then weight = 1 and `placed`:
-     the camera cuts to its rest pose at the DESTINATION (the current tick state), not to the drawn
-     in-between place. (A glide after the one-tick placement would depend on the frame phase by up to
-     0.13 m and break V4; V5 allows the cut.)
-   - Output: `get_transform()` (world, through `RaceCourse.centerline_transform`/`to_world` only; basis =
-     frame basis * Basis(Vector3.RIGHT, -pitch) as the chase camera did), `get_fov()` (the data value),
-     `get_focus_point()` (racer place + `focus_height_m`), track-local getters and `was_cut()` for tests,
-     and a static helper that projects a world point to viewport shares (x, y from the top, depth) for a
-     transform, FOV and aspect (tests, capture labels).
-2. `scripts/camera/follow_camera_avoidance.gd` (plain object, gets a `PhysicsDirectSpaceState3D`): sphere
-   (`avoidance_radius_m`) cast with `cast_motion` from the focus point to the wanted camera place on
-   `collision_mask`; the boom share drops at once to the safe share and returns with
-   exp(-avoidance_release_rate * dt); then verify the place with `intersect_shape` and back off towards
-   the focus if it is not free. The view direction is kept. Known limit to record in KNOWN_ISSUES: the
-   pull-in is a visible step (no anticipation).
-3. `scripts/camera/follow_camera.gd` (`FollowCamera extends Camera3D`, near 0.1, far 1200, KEEP_HEIGHT):
-   owns model and avoidance; a test asserts avoidance radius >= distance of the near-plane corner (0.16 m).
-4. `scripts/app/race_screen.gd`: `_camera: FollowCamera`; `refresh_view(frame_seconds: float = 0.0)`;
-   `_process(delta)` passes `delta` only while `_driver.auto_advance` is true (a fixture or test that
-   advances the driver itself passes its own interval, else the camera would run on wall time while the
-   race stands still); `start_race` calls `reset()` of the camera. Reduced motion: a field on `AppContext`
-   (local preference until SettingsManager exists) read by the screen. Update `tests/app/test_race_screen.gd`
-   (camera test) and `scripts/capture/race_capture.gd` (its result line reads the four camera values).
-   `scripts/camera/chase_camera.gd` and `tests/camera/test_chase_camera.gd` go into `delete_files`; until
-   the supervisor deletes them they must still compile and pass.
-5. Tier A colliders: `CourseVisuals` gets one `StaticBody3D` with a `BoxShape3D` per gate box (posts and
-   beam) on physics layer 2 (bit value 2 = `collision_mask` of the data); hazards get none on purpose.
-   Extend `tests/environment/test_course_visuals.gd`. No `project.godot` change (no layer name).
-6. `tests/camera/`: a helper that records the tick states once per speed (12 and 18 m/s; race on the greybox
-   course with scripted presses: sweep over all five lanes, jump, slide, and the recorded scripts
-   `recovery_minor`, `recovery_major`, `recovery_fall`, `clean_18`) and replays them with frame times
-   1/60, 1/120, 1/165 and a seeded irregular sequence (intervals 1/240 to 1/40 s, `RandomNumberGenerator`
-   with a fixed seed), fraction computed as the driver does.
-   - V1 ranges (+ `tests/data/test_camera_defaults.gd` with citations of MASTER 6 and of TD-038).
-   - V2: feet and centre of the standing volume inside the band while grounded; at the jump apex feet and
-     head at least 10 % of the height from every edge.
-   - V3: camera rise <= half the racer's; settled = within 0.02 m of rest from 0.5 s after landing / after
-     the lane change on; overshoot limits 0.05 m and 0.11 m; slide <= 0.1 m.
-   - V4: every other sequence against the 1/120 path, the reference interpolated linearly at the frame
-     time (exact for the rigid part because the 1/120 frames contain every tick boundary); samples inside
-     the tick of a cut are left out and the suite says so.
-   - V5: minor hit: no cut and bounded step per frame; fall and safe placement: `was_cut()` in one frame,
-     rest pose from that frame on; racer inside the viewport in every frame.
-   - V6: wall beside the track and overhead structure as `StaticBody3D` on layer 2 in the test, a few
-     awaited physics frames, then frames stepped with the queries; camera never inside the boxes.
-   - V7: the four corners of the surface 10 to 80 m ahead (enough on a plane: projection keeps convexity)
-     and all eight corners of every hazard box 27 to 2 m ahead, on the sequences and as a static sweep over
-     the five lanes; again with `reduced_motion`.
-   - `DampedSpring` alone: equals the closed form; two half steps equal one step.
-7. Capture fixture `scenes/capture/camera_capture.tscn` + `scripts/capture/camera_capture.gd` (pattern of
-   `race_capture.gd`, real shell and screen, driver advanced tick by tick with `refresh_view(tick_seconds)`):
-   running, jump apex, slide, middle of a lane change, minor, major, fall, jump apex with reduced motion,
-   at 1920x1080 and 1280x720; frames for the two contact sheets (jump, lane change); the labelled
-   side-by-side with `17_live_race.png` (`Image.load_from_file` on the pack path, each panel at least 960
-   wide, labels of VISUAL_REFERENCE_MAP 4.5, "greybox, framing only"). File names by section 4.3.
-8. Documents: ARCHITECTURE (header note, 1.1 `resources` list gains `camera`, 2.3 note, row `ChaseCamera`
-   of 4.18, new 4.19 for the camera classes, section 5 rows Camera, Environment, Capture fixtures),
-   TECHNICAL_PLAN (new TD-038 with a table of the plan values as `| \`name\` | value |` rows that the data
-   suite cites; never the words "**added** to `project.godot`"), TESTING_GUIDE, DEVELOPMENT_STATUS (Phase 01
-   task log row), KNOWN_ISSUES.
-9. Evidence: `COMMANDS.md` (every command with real output), `CAPTURES.md` (fields of section 4.6, each
-   file opened and described), `captures/`, `comparisons/`, and the rendered ten-finish log (form of the
-   command in `docs/TESTING_GUIDE.md` section 10.2; compare finish tick, fraction and hashes with
+## Design for what is left
+1. `tests/camera/camera_kit.gd` (helper, `extends RefCounted`, static cache per speed): one race per speed
+   (12 and 18 m/s, `RaceKit.make_setup(0, [0], speed)`, tick rate of the data): phase 1 by state-triggered
+   presses: once at base speed sweep lane 2 -> 0 -> 4 (press again while changing), wait 0.6 s, jump in
+   lane 4, wait, one lane change 4 -> 3, wait, slide in lane 3, then run into the low barricade of row 120
+   lane 3 (proxy 53, minor hit); phase 2: the recording pilot with `home_lane` 2 and `ignored` [142, 202]
+   until the fall and the major hit are over. Store `MotionState` copies per tick and the tick of each
+   event (found from state changes). Replay windows with the frame intervals 1/60, 1/120, 1/165 and a
+   seeded irregular sequence (1/240 to 1/40 s) using the driver arithmetic above.
+2. Suites in `tests/camera/`: V1 (+ `tests/data/test_camera_defaults.gd` citing MASTER 6 and TD-038);
+   V2 (feet and volume centre in the band while on the ground; while airborne all 8 volume corners at least
+   10 % of the height from every edge); V3 (rise at most half; settled = within 0.02 m from 0.5 s after
+   landing / lane change; overshoot 0.05 / 0.11; slide at most 0.1); V4 (each sequence against the 1/120
+   path, reference interpolated linearly, extrapolated before a cut frame; 0.05 m and 0.5 degrees);
+   V5 (minor: no cut, bounded step; fall and placement: `was_cut()` in one frame, rest pose after; all 8
+   corners of the drawn racer inside the viewport in every frame); V6 (`FollowCamera` in the tree,
+   `StaticBody3D` boxes on layer 2: a wall beside the racer's lane and an overhead structure, awaited
+   physics frames, frames stepped synchronously, camera sphere never in a box, control with
+   `avoidance_enabled = false`); V7 (four corners of the surface 10 to 80 m ahead; all 8 corners of each
+   hazard whose near face is 2 to 27 m ahead; on the sequences and as a static sweep over the five lanes;
+   again with `reduced_motion`); `DampedSpring` against its closed form; `ViewProjection` against
+   `Camera3D.unproject_position`.
+3. `scripts/environment/course_visuals.gd`: one `StaticBody3D` with a `BoxShape3D` per gate post and beam
+   on physics layer 2; hazards get none on purpose (the camera stands above them; a cast would hit a
+   blocker beside the racer). Extend `tests/environment/test_course_visuals.gd`.
+4. `scenes/capture/camera_capture.tscn` + `scripts/capture/camera_capture.gd` (pattern of
+   `race_capture.gd`): running, jump apex, slide, middle of a lane change, minor, major, fall, jump apex
+   with reduced motion, at 1920x1080 and 1280x720; frames for two contact sheets (jump, lane change); the
+   labelled side-by-side with `17_live_race.png` (`Image.load_from_file` on the pack path, panels at least
+   960 wide, labels of VISUAL_REFERENCE_MAP 4.5, "greybox, framing only"). Embedded headless test in
+   `tests/capture/`.
+5. Documents: ARCHITECTURE (header note, 1.1 `resources` gains `camera`, 2.3 note, 2.4 text, 4.18 row
+   `ChaseCamera`, new 4.19 table of the camera classes, section 5 rows Camera, Environment, Capture
+   fixtures, Application shell), TECHNICAL_PLAN new TD-038 (camera values as `| \`name\` | value |` rows;
+   the camera is the second reader of the frame interval, for smoothing only; cut at a placement; never
+   the words "**added** to `project.godot`"), TESTING_GUIDE (row `tests/camera`, capture commands),
+   DEVELOPMENT_STATUS (Phase 01 task log row), KNOWN_ISSUES (pull-in of the avoidance is a step; reference
+   framing not reachable inside the ranges; stand-in draws a placement tick in between).
+6. Evidence: `COMMANDS.md` (every command with real output), `CAPTURES.md` (fields of section 4.6, each
+   file opened and described), `captures/`, `comparisons/`, rendered ten-finish log (command form in
+   `docs/TESTING_GUIDE.md` section 10.2; compare finish tick, fraction and hashes with
    `development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl`).
 
 ## Open problems
-- Test time budget (see above).
+- Test time budget (about 8.9 s were free before this task; `race_capture.gd` now refreshes the view per
+  tick in its embedded headless test: measure, and refresh only near a shot if it costs too much).
 - A locked desktop blocks the captures and the rendered ten-finish run: hardware blocker, never headless.
-- Not verified yet: anything about the camera's behaviour; the three files are only known to compile.
+- Not verified yet: any behaviour of the camera; whether Jolt sees a new `StaticBody3D` before a physics
+  frame; what `cast_motion` returns when the sphere starts inside a collider.
 
 ## Exact next action
-1. Write `follow_camera_model.gd`, `follow_camera_avoidance.gd`, `follow_camera.gd` as in items 1 to 3.
-2. Wire `race_screen.gd` (item 4), run `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/app`
-   and `--filter=tests/capture`, repair what the swap breaks.
-3. Write `tests/camera` (item 6), tune the plan values until V1 to V7 hold at 12 and 18 m/s, then items 5,
-   7, 8, 9 in that order. Update this file after each step.
+1. `tools/dev/run_tests -- --filter=tests/app`, then `--filter=tests/capture`, `--filter=tests/hygiene`,
+   `--filter=tests/architecture`: repair what the swap broke.
+2. Write `tests/camera/camera_kit.gd` and the suites of item 2; run `tools/dev/import`, then
+   `tools/dev/run_tests -- --filter=tests/camera`; tune plan values only if a criterion fails.
+3. Items 3, 4, 5, 6 in that order; full `tools/dev/import` and `tools/dev/run_tests` (under 60 s) into
+   `COMMANDS.md`; update this file after each step.

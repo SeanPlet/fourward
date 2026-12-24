@@ -6519,7 +6519,7 @@
       "root": "01-follow-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6535,6 +6535,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T10:42:37Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow \"Exact next action\" in development/autonomy/handovers/01-follow-camera.md: write follow_camera_model.gd, follow_camera_avoidance.gd and follow_camera.gd as designed there, wire scripts/app/race"
+        },
+        {
+          "at": "2026-12-24T10:42:37Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6542,10 +6554,90 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-follow-camera/COMMANDS.md",
+        "development/autonomy/handovers/01-follow-camera.md",
+        "resources/camera/follow_camera_config.tres",
+        "scripts/camera/damped_spring.gd",
+        "scripts/camera/damped_spring.gd.uid",
+        "scripts/camera/follow_camera_config.gd",
+        "scripts/camera/follow_camera_config.gd.uid"
+      ],
       "id": "01-follow-camera",
       "phase": "01",
-      "lineage_started_at": "2026-12-24T10:25:28Z"
+      "lineage_started_at": "2026-12-24T10:25:28Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was reading and design; no acceptance criterion is met yet and the chase camera is still in the race screen. Three small files were written that nothing uses yet: the typed camera tunables (FollowCameraConfig with its data file, the four MASTER 6 values at 7.5 m behind, 4.2 m above, FOV 63, pitch 16) and DampedSpring, an exact critically damped smoothing step that does not depend on the frame interval. Import and the whole test run are green after them (66 suites, 584 tests, 51.1 s). The handover holds the complete design for the next session: camera model and its interface, the placement/cut rule, collision avoidance, the race screen wiring, the test plan for V1 to V7, the capture fixture and the documents. Two things the next session must respect: the default test run has only about 8.9 s left under its 60 s limit, and the framing of 17_live_race.png (horizon at 40 % of the height, athlete 41 % tall) cannot be reached inside the ranges of MASTER 6, so the comparison will record that difference instead of leaving a range.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 after the three new files; registers DampedSpring and FollowCameraConfig; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 2.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0 after the three new files: TESTS_SUMMARY suites=66 tests=584 failed=0, TESTS_DURATION run_msec=51086, skipped 0, engine_warnings 0 (COMMANDS.md section 2.2). Baseline before any edit: the same counts, run_msec=51097"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/camera (V1 to V7)",
+            "result": "not_run",
+            "evidence": "The camera suites do not exist yet"
+          },
+          {
+            "command": "rendered ten-finish run and capture fixture",
+            "result": "not_run",
+            "evidence": "Not reached in session 1"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "V1: parameter Resource inside the ranges of MASTER 6, asserted by a test",
+            "status": "unverified",
+            "evidence": "The Resource and its data file exist with 7.5 m, 4.2 m, 63 degrees, 16 degrees; no test asserts the ranges yet"
+          },
+          {
+            "criterion": "V2 to V7 at 12 and 18 m/s, and V2 and V7 with reduced motion",
+            "status": "fail",
+            "evidence": "Camera model, avoidance and tests/camera are not written"
+          },
+          {
+            "criterion": "Camera node of the race screen uses the model; chase camera removed",
+            "status": "fail",
+            "evidence": "Not started; scripts/app/race_screen.gd still uses ChaseCamera"
+          },
+          {
+            "criterion": "Rendered scripted race still gives ten clean finishes with unchanged hashes; log stored",
+            "status": "unverified",
+            "evidence": "Not run in session 1; no simulation file was touched"
+          },
+          {
+            "criterion": "Captures, two contact sheets and labelled comparison at both sizes; CAPTURES.md",
+            "status": "fail",
+            "evidence": "Not started"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:, default run under 60 s, outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 2.1 and 2.2: 66 suites, 584 tests, 0 failed, 51.1 s"
+          },
+          {
+            "criterion": "docs/ARCHITECTURE.md and the task log row updated",
+            "status": "fail",
+            "evidence": "Not started"
+          }
+        ],
+        "next_action": "Follow \"Exact next action\" in development/autonomy/handovers/01-follow-camera.md: write follow_camera_model.gd, follow_camera_avoidance.gd and follow_camera.gd as designed there, wire scripts/app/race_screen.gd, run tools/dev/import and the filtered tests for tests/app and tests/capture, then write tests/camera and tune the plan values until V1 to V7 hold; after that the gate colliders, the capture fixture, the documents and the evidence.",
+        "commit_message": "feat(camera): add follow camera tunables and frame-independent damped spring",
+        "evidence": [
+          "development/autonomy/evidence/01-follow-camera/COMMANDS.md",
+          "development/autonomy/handovers/01-follow-camera.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

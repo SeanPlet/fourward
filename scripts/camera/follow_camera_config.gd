@@ -8,13 +8,13 @@ extends Resource
 
 @export_group("Pack values")
 ## How far the camera stands behind the racer along the route.
-@export var distance_behind_m: float = 7.5
+@export var distance_behind_m: float = 7.2
 ## How far it stands above the surface of the route.
-@export var height_above_m: float = 4.2
+@export var height_above_m: float = 4.5
 ## The vertical field of view. A data value: the boost change of Phase 02 starts from it.
-@export var vertical_fov_degrees: float = 63.0
+@export var vertical_fov_degrees: float = 62.0
 ## How far the view axis points below the direction of the route.
-@export var pitch_down_degrees: float = 16.0
+@export var pitch_down_degrees: float = 15.5
 
 @export_group("Plan values, not pack values")
 ## The share of the racer's distance from the centreline that the camera follows: 1 keeps the

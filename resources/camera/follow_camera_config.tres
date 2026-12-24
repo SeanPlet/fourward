@@ -4,10 +4,10 @@
 
 [resource]
 script = ExtResource("1_config")
-distance_behind_m = 7.5
-height_above_m = 4.2
-vertical_fov_degrees = 63.0
-pitch_down_degrees = 16.0
+distance_behind_m = 7.2
+height_above_m = 4.5
+vertical_fov_degrees = 62.0
+pitch_down_degrees = 15.5
 lateral_follow_share = 0.7
 lateral_rate = 20.0
 jump_follow_share = 0.35

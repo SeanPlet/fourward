@@ -9,12 +9,13 @@ extends Node3D
 ## The screen owns the input sampler and the simulation driver of its race. One rendered
 ## frame: the driver advances first (it has the lower process priority), then `refresh_view`
 ## draws the racer, the camera and the moving proxies between the states of the last two
-## ticks. Nothing here reads the frame time: it enters the game in the driver alone.
+## ticks. The frame time moves the race in the driver alone; the screen hands the frame
+## interval to the follow camera, whose smoothing needs it and which writes no state (R6).
 ##
 ## A race is restarted without a new process: `start_race` takes a new `RaceSimulation` and
 ## reuses every node, so the node count does not grow from race to race.
-## Temporary: the chase camera, the stand-in racer, the countdown text and the restart button
-## are replaced by the tasks `01-follow-camera`, `01-racer-placeholder` and `01-hud-shell`.
+## Temporary: the stand-in racer, the countdown text and the restart button are replaced by
+## the tasks `01-racer-placeholder` and `01-hud-shell`.
 
 ## Emitted when a race has started, and in the first `refresh_view` after its last tick.
 signal race_started(race_number: int)
@@ -42,7 +43,7 @@ var offer_restart: bool = true
 
 var _visuals: CourseVisuals = null
 var _racer: RacerStandIn = null
-var _camera: ChaseCamera = null
+var _camera: FollowCamera = null
 var _sampler: RaceInputSampler = null
 var _driver: SimulationDriver = null
 var _countdown: Label = null
@@ -69,8 +70,9 @@ func _ready() -> void:
 	_racer = RacerStandIn.new()
 	_racer.name = "Racer"
 	add_child(_racer)
-	_camera = ChaseCamera.new()
+	_camera = FollowCamera.new()
 	_camera.name = "Camera"
+	_camera.configure(context.camera_config, context.course)
 	add_child(_camera)
 	_camera.current = true
 	_add_light_and_sky()
@@ -87,8 +89,10 @@ func _ready() -> void:
 	_add_overlay()
 
 
-func _process(_delta: float) -> void:
-	refresh_view()
+func _process(delta: float) -> void:
+	# While an owner advances the driver itself, the frame time of the engine moves nothing:
+	# that owner hands its own interval to `refresh_view`.
+	refresh_view(delta if _driver != null and _driver.auto_advance else 0.0)
 
 
 ## Starts the playable race: the local racer in slot 0, driven by the input sampler. The race
@@ -128,6 +132,7 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Err
 	_race_over = false
 	_end_pending = false
 	_racer.configure(simulation.get_params())
+	_camera.reset()
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
 	_restart.visible = false
@@ -139,8 +144,11 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null) -> Err
 
 ## Draws the frame: the racer between the states of the last two ticks, the camera behind it,
 ## the moving proxies at the same moment, and the texts. `_process` calls it once per frame,
-## after the driver; an owner that advances the driver itself calls it after `advance`.
-func refresh_view() -> void:
+## after the driver; an owner that advances the driver itself calls it after `advance`, with
+## the interval that it advanced by. `frame_seconds` is the time since the frame before: the
+## smoothing of the camera runs on it. Without it the camera keeps its place behind the racer
+## and its smoothing stands still.
+func refresh_view(frame_seconds: float = 0.0) -> void:
 	if _simulation == null:
 		return
 	var previous: RaceState = _driver.get_previous_state()
@@ -150,8 +158,9 @@ func refresh_view() -> void:
 	var now: RacerState = current.racer_of_slot(_slot)
 	if before != null and now != null:
 		_racer.show_motion(context.course, before.motion, now.motion, fraction)
-		_camera.follow(context.course, _racer.get_drawn_route(), _racer.get_drawn_s(),
-				_racer.get_drawn_lateral())
+		_camera.reduced_motion = context.reduced_motion
+		_camera.follow_states(before.motion, now.motion, fraction, _setup.config.tick_seconds(),
+				frame_seconds)
 	_visuals.set_race_tick(previous.tick - previous.start_tick,
 			current.tick - current.start_tick, fraction)
 	_show_text(_countdown, countdown_text(current, context.simulation_config))
@@ -224,7 +233,7 @@ func get_racer() -> RacerStandIn:
 	return _racer
 
 
-func get_camera() -> ChaseCamera:
+func get_camera() -> FollowCamera:
 	return _camera
 
 

@@ -6519,7 +6519,7 @@
       "root": "01-follow-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6547,6 +6547,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T11:06:08Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from development/autonomy/handovers/01-follow-camera.md, section \"Exact next action\": write tests/camera/test_stable_view.gd (design item 1), run tools/dev/import and tools/dev/run_tests -- -"
+        },
+        {
+          "at": "2026-12-24T11:06:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6558,81 +6570,131 @@
         "development/autonomy/evidence/01-follow-camera/COMMANDS.md",
         "development/autonomy/handovers/01-follow-camera.md",
         "resources/camera/follow_camera_config.tres",
+        "scripts/app/app_context.gd",
+        "scripts/app/game_manager.gd",
+        "scripts/app/race_screen.gd",
         "scripts/camera/damped_spring.gd",
         "scripts/camera/damped_spring.gd.uid",
+        "scripts/camera/follow_camera.gd",
+        "scripts/camera/follow_camera.gd.uid",
+        "scripts/camera/follow_camera_avoidance.gd",
+        "scripts/camera/follow_camera_avoidance.gd.uid",
         "scripts/camera/follow_camera_config.gd",
-        "scripts/camera/follow_camera_config.gd.uid"
+        "scripts/camera/follow_camera_config.gd.uid",
+        "scripts/camera/follow_camera_model.gd",
+        "scripts/camera/follow_camera_model.gd.uid",
+        "scripts/camera/view_projection.gd",
+        "scripts/camera/view_projection.gd.uid",
+        "scripts/capture/race_capture.gd",
+        "tests/app/test_race_screen.gd",
+        "tests/camera/camera_kit.gd",
+        "tests/camera/camera_kit.gd.uid"
       ],
       "id": "01-follow-camera",
       "phase": "01",
       "lineage_started_at": "2026-12-24T10:25:28Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 was reading and design; no acceptance criterion is met yet and the chase camera is still in the race screen. Three small files were written that nothing uses yet: the typed camera tunables (FollowCameraConfig with its data file, the four MASTER 6 values at 7.5 m behind, 4.2 m above, FOV 63, pitch 16) and DampedSpring, an exact critically damped smoothing step that does not depend on the frame interval. Import and the whole test run are green after them (66 suites, 584 tests, 51.1 s). The handover holds the complete design for the next session: camera model and its interface, the placement/cut rule, collision avoidance, the race screen wiring, the test plan for V1 to V7, the capture fixture and the documents. Two things the next session must respect: the default test run has only about 8.9 s left under its 60 s limit, and the framing of 17_live_race.png (horizon at 40 % of the height, athlete 41 % tall) cannot be reached inside the ranges of MASTER 6, so the comparison will record that difference instead of leaving a range.",
+        "summary": "Session 2 stopped at the supervisor's wrap-up (context 76 %). The race screen now uses the follow camera and the whole default run is green, but NO acceptance criterion V1 to V7 is proven yet: no camera suite for them exists, no capture was taken, no rendered ten-finish run was made and no document was updated.\n\nDone and verified by the commands below: (1) scripts/camera: FollowCameraModel (plain object: rigid along the route, critically damped springs across the route and for the jump lift / slide drop, exact spring steps split at tick boundaries, cut rules for placements, reduced_motion flag), ViewProjection (static projection helper), FollowCameraAvoidance (one Jolt cast_motion of a sphere from the focus point, presentation only), FollowCamera (Camera3D node that owns model and avoidance), FollowCameraConfig with the data file resources/camera/follow_camera_config.tres (7.2 m behind, 4.5 m above, FOV 62, pitch 15.5: inside the ranges of MASTER 6; still to be judged on captures). (2) Wiring: AppContext gained camera_config and reduced_motion; GameManager loads the camera data; RaceScreen uses FollowCamera with refresh_view(frame_seconds) and resets it at a race start; race_capture.gd hands the tick interval to the view and reads the camera values from the config. (3) tests/app/test_race_screen.gd updated (11 tests, one new for the camera interval, zero-time frames, reduced motion and the cut at a race start).\n\nWritten but only known to compile, never executed: tests/camera/camera_kit.gd (records one race per speed with sweep over five lanes, jump, lane change, slide, minor hit, fall and major hit, and replays windows with the four frame sequences).\n\nThe old ChaseCamera files are still on disk, unused, compiling and passing; they are to be deleted when the task completes (listed in the handover, not in delete_files of this partial result, so that the tree stays consistent for the next session). The handover holds the exact design of the remaining suites, fixtures, documents and evidence.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 after the three new files; registers DampedSpring and FollowCameraConfig; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 2.1)"
+            "evidence": "Exit 0 (run twice in session 2). First run registered AppContext, GameManager, RaceScreen, FollowCamera, FollowCameraAvoidance, FollowCameraConfig, FollowCameraModel, ViewProjection; second run (after tests/camera/camera_kit.gd) two blocks ending with [ DONE ]. No SCRIPT ERROR:, Parse Error: or ERROR: line. COMMANDS.md sections 4.1 and 4.3."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/app",
+            "result": "pass",
+            "evidence": "Exit 0. TESTS_SUMMARY suites=5 tests=46 failed=0, run_msec=3972; test_race_screen.gd tests=11 failed=0. The two ERROR: blocks are the deliberate probes of test_scripted_race_runs.gd. COMMANDS.md section 4.2."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Exit 0 after the three new files: TESTS_SUMMARY suites=66 tests=584 failed=0, TESTS_DURATION run_msec=51086, skipped 0, engine_warnings 0 (COMMANDS.md section 2.2). Baseline before any edit: the same counts, run_msec=51097"
+            "evidence": "Exit 0. TESTS_DURATION run_msec=51690; TESTS_INFO passed=585 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=66 tests=585 failed=0. Same two deliberate ERROR: blocks, no SCRIPT ERROR: and no Parse Error: line. tests/camera still holds only test_chase_camera.gd (4 tests): the V1 to V7 suites are not written. COMMANDS.md section 4.4."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/camera (V1 to V7)",
+            "command": "tools/dev/run_tests -- --filter=tests/camera (V1 to V7 suites)",
             "result": "not_run",
-            "evidence": "The camera suites do not exist yet"
+            "evidence": "The suites do not exist yet."
           },
           {
-            "command": "rendered ten-finish run and capture fixture",
+            "command": "rendered scripted race with ten finishes (form in docs/TESTING_GUIDE.md section 10.2)",
             "result": "not_run",
-            "evidence": "Not reached in session 1"
+            "evidence": "Not reached in this session."
+          },
+          {
+            "command": "tools/dev/capture for the camera captures, contact sheets and the comparison",
+            "result": "not_run",
+            "evidence": "The capture fixture does not exist yet."
           }
         ],
         "self_check": [
           {
-            "criterion": "V1: parameter Resource inside the ranges of MASTER 6, asserted by a test",
+            "criterion": "V1: parameter Resource inside the ranges of MASTER 6; a test asserts the ranges",
             "status": "unverified",
-            "evidence": "The Resource and its data file exist with 7.5 m, 4.2 m, 63 degrees, 16 degrees; no test asserts the ranges yet"
+            "evidence": "The data file holds 7.2 m, 4.5 m, 62 degrees, 15.5 degrees (inside the ranges), but the test that asserts the ranges is not written."
           },
           {
-            "criterion": "V2 to V7 at 12 and 18 m/s, and V2 and V7 with reduced motion",
-            "status": "fail",
-            "evidence": "Camera model, avoidance and tests/camera are not written"
+            "criterion": "V2: racer inside the band on the ground and through lane changes; on screen with 10 % margin at the jump apex",
+            "status": "unverified",
+            "evidence": "Only computed by hand (feet y 0.747, centre 0.663, x at most 0.633); no test yet."
           },
           {
-            "criterion": "Camera node of the race screen uses the model; chase camera removed",
-            "status": "fail",
-            "evidence": "Not started; scripts/app/race_screen.gd still uses ChaseCamera"
+            "criterion": "V3: jump, slide and lane change limits of the camera motion",
+            "status": "unverified",
+            "evidence": "No test yet."
+          },
+          {
+            "criterion": "V4: camera path independent of the frame interval within 0.05 m and 0.5 degrees",
+            "status": "unverified",
+            "evidence": "No test yet."
+          },
+          {
+            "criterion": "V5: minor recovery without discontinuity; respawn cut in one frame; racer never outside the viewport",
+            "status": "unverified",
+            "evidence": "No test yet."
+          },
+          {
+            "criterion": "V6: camera never inside tier A geometry of the test fixtures (Jolt queries)",
+            "status": "unverified",
+            "evidence": "The avoidance exists; no fixture and no test yet; no collider in the scene yet."
+          },
+          {
+            "criterion": "V7: track 10 to 80 m ahead and every hazard 27 to 2 m ahead inside the frame",
+            "status": "unverified",
+            "evidence": "Only computed by hand; no test yet."
+          },
+          {
+            "criterion": "V2 to V5 and V7 at 12 and 18 m/s; reduced motion keeps V2 and V7",
+            "status": "unverified",
+            "evidence": "The recording helper for both speeds is written but was never executed."
           },
           {
             "criterion": "Rendered scripted race still gives ten clean finishes with unchanged hashes; log stored",
             "status": "unverified",
-            "evidence": "Not run in session 1; no simulation file was touched"
+            "evidence": "Not run."
           },
           {
-            "criterion": "Captures, two contact sheets and labelled comparison at both sizes; CAPTURES.md",
+            "criterion": "Captures, two contact sheets and the labelled comparison at both sizes; CAPTURES.md",
             "status": "fail",
-            "evidence": "Not started"
+            "evidence": "Nothing captured yet; no capture fixture for the camera exists."
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:, default run under 60 s, outputs in COMMANDS.md",
-            "status": "pass",
-            "evidence": "COMMANDS.md sections 2.1 and 2.2: 66 suites, 584 tests, 0 failed, 51.1 s"
-          },
-          {
-            "criterion": "docs/ARCHITECTURE.md and the task log row updated",
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR: or Parse Error:, default run under 60 s, outputs in COMMANDS.md; ARCHITECTURE and task log row updated",
             "status": "fail",
-            "evidence": "Not started"
+            "evidence": "Import and the whole run exit 0 (51.7 s) and are in COMMANDS.md section 4, but docs/ARCHITECTURE.md and the task log row are not updated yet."
+          },
+          {
+            "criterion": "The camera node of the race screen uses the model; the simple chase camera is removed",
+            "status": "unverified",
+            "evidence": "RaceScreen uses FollowCamera (tests/app green). The ChaseCamera files are unused but still on disk; they are to be deleted when the task completes."
           }
         ],
-        "next_action": "Follow \"Exact next action\" in development/autonomy/handovers/01-follow-camera.md: write follow_camera_model.gd, follow_camera_avoidance.gd and follow_camera.gd as designed there, wire scripts/app/race_screen.gd, run tools/dev/import and the filtered tests for tests/app and tests/capture, then write tests/camera and tune the plan values until V1 to V7 hold; after that the gate colliders, the capture fixture, the documents and the evidence.",
-        "commit_message": "feat(camera): add follow camera tunables and frame-independent damped spring",
+        "next_action": "Continue from development/autonomy/handovers/01-follow-camera.md, section \"Exact next action\": write tests/camera/test_stable_view.gd (design item 1), run tools/dev/import and tools/dev/run_tests -- --filter=tests/camera, first make Kit.recording(speed).problems empty at 12 and 18 m/s; then the model, defaults and avoidance suites, the gate colliders in CourseVisuals, the camera capture fixture with captures, contact sheets and the comparison, the rendered ten-finish run, the documents (ARCHITECTURE, TD-038, TESTING_GUIDE, DEVELOPMENT_STATUS, KNOWN_ISSUES) and the evidence files; list the four ChaseCamera files in delete_files at completion.",
+        "commit_message": "feat(camera): add follow camera model, avoidance and node to the race screen",
         "evidence": [
-          "development/autonomy/evidence/01-follow-camera/COMMANDS.md",
-          "development/autonomy/handovers/01-follow-camera.md"
+          "development/autonomy/evidence/01-follow-camera/COMMANDS.md (sections 1 to 5: every command of sessions 1 and 2 with its real output)",
+          "development/autonomy/handovers/01-follow-camera.md (exact state, facts, design of what is left, next action)"
         ],
         "blocker": null,
         "verdict": null,

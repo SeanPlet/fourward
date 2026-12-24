@@ -34,8 +34,15 @@ const WINDOW_MOVES: String = "moves"
 const WINDOW_MINOR: String = "minor"
 const WINDOW_FALL: String = "fall"
 const WINDOW_MAJOR: String = "major"
-const WINDOWS: Array[String] = [WINDOW_MOVES, WINDOW_MINOR, WINDOW_FALL, WINDOW_MAJOR]
-const RECOVERY_WINDOWS: Array[String] = [WINDOW_MINOR, WINDOW_FALL, WINDOW_MAJOR]
+## The window of the second recording (`placement_recording`): a crash into a blocker that
+## stands still, after which the racer is put into the lane beside it.
+const WINDOW_PLACEMENT: String = "placement"
+const WINDOWS: Array[String] = [
+	WINDOW_MOVES, WINDOW_MINOR, WINDOW_FALL, WINDOW_MAJOR, WINDOW_PLACEMENT,
+]
+const RECOVERY_WINDOWS: Array[String] = [
+	WINDOW_MINOR, WINDOW_FALL, WINDOW_MAJOR, WINDOW_PLACEMENT,
+]
 ## The events of a recording: the index of the first state that shows each of them.
 const MARK_SWEEP_START: String = "sweep_start"
 const MARK_SWEEP_END: String = "sweep_end"
@@ -48,12 +55,20 @@ const MARK_SLIDE_END: String = "slide_end"
 const MARK_MINOR: String = "minor"
 const MARK_FALL: String = "fall"
 const MARK_MAJOR: String = "major"
-const MARK_MAJOR_PLACED: String = "major_placed"
+## The first state in which the racer has stood up after the crash.
+const MARK_MAJOR_END: String = "major_end"
 const MARKS: Array[String] = [
 	MARK_SWEEP_START, MARK_SWEEP_END, MARK_JUMP_START, MARK_JUMP_LAND, MARK_LANE_START,
 	MARK_LANE_END, MARK_SLIDE_START, MARK_SLIDE_END, MARK_MINOR, MARK_FALL, MARK_MAJOR,
-	MARK_MAJOR_PLACED,
+	MARK_MAJOR_END,
 ]
+const PLACEMENT_MARKS: Array[String] = [MARK_MAJOR, MARK_MAJOR_END]
+## The course of the second recording: the lanes and the tunables of the greybox course, no
+## hazard but one copy of its scheduled blocker that stands still, in the start lane.
+const PLACEMENT_BLOCKER_KEY: String = "T"
+const PLACEMENT_ROW_S: float = 60.0
+const PLACEMENT_CHECKPOINTS: PackedFloat64Array = [100.0]
+const PLACEMENT_FINISH_S: float = 160.0
 ## V7: a hazard counts while its near face is this far ahead of the racer, and the surface
 ## from here to there ahead of the racer.
 const HAZARD_NEAR_M: float = 2.0
@@ -95,8 +110,25 @@ const STAGE_SLIDE: int = 5
 const STAGE_MINOR: int = 6
 const STAGE_PILOT: int = 7
 
+## V3: the camera has settled when it is this near to its final place. The plan gives the time
+## (`SETTLE_LIMIT_SECONDS`) and no distance: 0.02 m is about two pixels of a picture of 1080
+## lines at the distance of the racer.
+const SETTLED_M: float = 0.02
+const SETTLE_LIMIT_SECONDS: float = 0.5
+## What the sum of the frame intervals may miss of a time, in seconds.
+const TIME_EPSILON: float = 0.000000001
+## A frame this near to a frame of the reference path (in its intervals) is compared with it.
+const PATH_EPSILON: float = 0.000001
+## What a step of the camera may exceed its limit by: rounding.
+const STEP_EPSILON_M: float = 0.000001
+
 static var _recordings: Dictionary[float, Recording] = {}
+static var _placements: Dictionary[float, Recording] = {}
 static var _replays: Dictionary[String, Replay] = {}
+static var _view_facts: Dictionary[String, ViewFacts] = {}
+static var _motion_facts: Dictionary[String, MotionFacts] = {}
+static var _path_facts: Dictionary[String, PathFacts] = {}
+static var _step_facts: Dictionary[String, StepFacts] = {}
 
 
 ## The motion states of one race, and where its events are.
@@ -114,12 +146,17 @@ class Recording extends RefCounted:
 	## Per window: the indices of its first and of its last current state.
 	var windows: Dictionary[String, Vector2i] = {}
 	var problems: PackedStringArray = PackedStringArray()
-	## The box around the standing proxies of each row, in the order of the rows.
+	## The box around the standing proxies of each row, in the order of the rows: it holds each
+	## of them, from the surface to the top of the highest one.
 	var row_s_min: PackedFloat64Array = PackedFloat64Array()
 	var row_s_max: PackedFloat64Array = PackedFloat64Array()
 	var row_lateral_min: PackedFloat64Array = PackedFloat64Array()
 	var row_lateral_max: PackedFloat64Array = PackedFloat64Array()
 	var row_top: PackedFloat64Array = PackedFloat64Array()
+	## The near face of the proxy of the row that lies furthest along the route.
+	var row_near_max: PackedFloat64Array = PackedFloat64Array()
+	## The eight corners of the box of each row in the world.
+	var row_corners: Array[PackedVector3Array] = []
 	## The places in the hazard field of the proxies that move.
 	var moving: PackedInt32Array = PackedInt32Array()
 
@@ -132,10 +169,15 @@ class Recording extends RefCounted:
 ## of the current state, the interpolation fraction, and what the camera model gave.
 class Replay extends RefCounted:
 	var source: Recording = null
+	var config: FollowCameraConfig = null
 	var times: PackedFloat64Array = PackedFloat64Array()
 	var ticks: PackedInt32Array = PackedInt32Array()
 	var fractions: PackedFloat64Array = PackedFloat64Array()
 	var transforms: Array[Transform3D] = []
+	var fovs: PackedFloat64Array = PackedFloat64Array()
+	## Where the camera stands in track-local metres: along the route, from its centreline, and
+	## above its rest height.
+	var route_s: PackedFloat64Array = PackedFloat64Array()
 	var laterals: PackedFloat64Array = PackedFloat64Array()
 	var lifts: PackedFloat64Array = PackedFloat64Array()
 	var cuts: PackedByteArray = PackedByteArray()
@@ -144,24 +186,131 @@ class Replay extends RefCounted:
 		return times.size()
 
 
+## What one replay shows of the racer, of the surface and of the hazards (V2, V5 and V7). A
+## margin is the distance of a point from the nearest edge of the viewport as a share of its
+## width or of its height; below zero the point lies outside, and a point that is not in front
+## of the camera has the margin -INF.
+class ViewFacts extends RefCounted:
+	var frames: int = 0
+	## Frames with the racer on the ground: the range of the places of its feet, of the centre
+	## of its volume and of the top of its head (x share, y share from the top).
+	var ground_frames: int = 0
+	var ground_x_min: float = INF
+	var ground_x_max: float = -INF
+	var ground_y_min: float = INF
+	var ground_y_max: float = -INF
+	## Frames with the racer in the air: the smallest distance of a corner of its box from an
+	## edge of the viewport, in heights of the viewport.
+	var air_frames: int = 0
+	var air_margin: float = INF
+	## Every frame: the smallest margin of the corners of the racer box, and the frames in
+	## which one of them lay outside.
+	var racer_margin: float = INF
+	var racer_outside_frames: int = 0
+	## The same for the surface from 10 m to 80 m ahead of the racer, across all lanes.
+	var surface_margin: float = INF
+	var surface_outside_frames: int = 0
+	## The same for the hazard boxes 2 m to 27 m ahead of the racer; `hazard_frames` had at
+	## least one, `hazard_boxes` counts every box in every frame.
+	var hazard_frames: int = 0
+	var hazard_boxes: int = 0
+	var hazard_margin: float = INF
+	var hazard_outside_frames: int = 0
+	## The time of the first frame in which something lay outside; -1 if there is none.
+	var first_outside_seconds: float = -1.0
+
+
+## How the camera of one replay of the window `moves` behaves in the jump, in the slide and
+## after the lane changes (V3). Lengths in metres.
+class MotionFacts extends RefCounted:
+	## The largest height of the racer in its jump.
+	var apex: float = 0.0
+	## The camera from the take-off to the slide: its largest distance from its rest height.
+	var jump_rise: float = 0.0
+	## After the landing: how far it sank below its rest height, and its largest distance from
+	## the rest height from `SETTLE_LIMIT_SECONDS` after the landing to the slide.
+	var landing_overshoot: float = 0.0
+	var landing_rest: float = 0.0
+	var landing_rest_frames: int = 0
+	## The largest change of the camera height from the start of the slide to the end.
+	var slide_change: float = 0.0
+	var slide_frames: int = 0
+	## After the single lane change and after the sweep over all lanes: how far the camera went
+	## past its final place, and its largest distance from it from `SETTLE_LIMIT_SECONDS` after
+	## the racer arrived to the next move.
+	var lane_overshoot: float = 0.0
+	var lane_rest: float = 0.0
+	var lane_rest_frames: int = 0
+	var sweep_overshoot: float = 0.0
+	var sweep_rest: float = 0.0
+	var sweep_rest_frames: int = 0
+
+
+## How far the camera path of one replay lies from the path of the replay at 1/120 s, sampled
+## at the times of its own frames (V4).
+class PathFacts extends RefCounted:
+	var frames: int = 0
+	var position_m: float = 0.0
+	var angle_degrees: float = 0.0
+	## The time of the frame with the largest distance.
+	var worst_seconds: float = -1.0
+
+
+## Where the camera path of one replay is not continuous (V5). A frame is a step frame if the
+## camera moved further since the frame before than a racer can move in that time: backwards,
+## forwards faster than the speed of the recording, or across and up faster than a lane change.
+class StepFacts extends RefCounted:
+	## Frames after the first that the model called a cut.
+	var cut_frames: int = 0
+	var first_cut: int = -1
+	var last_cut: int = -1
+	var step_frames: int = 0
+	var first_step: int = -1
+	## The fastest move of the camera in a frame that is no step frame, in metres per second.
+	var forward_mps: float = 0.0
+	var side_mps: float = 0.0
+	## In the first cut frame: how far the camera stands from its rest place behind the racer.
+	var cut_rest_error_m: float = 0.0
+
+
 static func load_config() -> FollowCameraConfig:
 	return load(CONFIG_PATH) as FollowCameraConfig
 
 
-## The recording of the race at one speed of `SPEEDS`.
+## The recording of the race on the greybox course at one speed of `SPEEDS`.
 static func recording(speed: float) -> Recording:
 	if not _recordings.has(speed):
 		_recordings[speed] = _record(speed)
 	return _recordings[speed]
 
 
-## The replay of one window of the recording at a speed with one frame sequence.
+## The second recording at one speed: a racer that runs without a press into a blocker that
+## stands still, waits, and is put into the lane beside it (the safe placement). The blocker
+## of the greybox course that causes a major hit moves, and has moved on when the racer stands
+## up: there the racer keeps its lane.
+static func placement_recording(speed: float) -> Recording:
+	if not _placements.has(speed):
+		_placements[speed] = _record_placement(speed)
+	return _placements[speed]
+
+
+## The recording that a window belongs to.
+static func recording_of(speed: float, window: String) -> Recording:
+	return placement_recording(speed) if window == WINDOW_PLACEMENT else recording(speed)
+
+
+## The replay of one window of a recording at a speed with one frame sequence.
 static func replay(speed: float, window: String, sequence: String,
 		reduced_motion: bool = false) -> Replay:
 	var key: String = "%s|%s|%s|%s" % [speed, window, sequence, reduced_motion]
 	if not _replays.has(key):
-		_replays[key] = _replay(recording(speed), window, sequence, reduced_motion)
+		_replays[key] = _replay(recording_of(speed, window), window, sequence, reduced_motion)
 	return _replays[key]
+
+
+## True if the step to the state with the given index put the racer into another lane.
+static func is_placed_sideways(source: Recording, index: int) -> bool:
+	return absf(source.states[index].lateral - source.states[index - 1].lateral) > PLACED_M
 
 
 ## Where the stand-in draws the racer in a frame: metres along the route, metres from the
@@ -220,43 +369,262 @@ static func surface_corners(course: RaceCourse, racer_s: float) -> PackedVector3
 	return corners
 
 
-## The corners of every hazard box whose near face lies `HAZARD_NEAR_M` to `HAZARD_FAR_M`
-## ahead of a racer at `racer_s`, at the moment of a frame: eight per row of standing proxies
-## (the box around the row, which holds each of its proxies) and eight per moving proxy.
-static func hazard_corners(source: Recording, racer_s: float, tick: int,
+## The corners of the box of every moving proxy whose near face lies `HAZARD_NEAR_M` to
+## `HAZARD_FAR_M` ahead of a racer at `racer_s`, at the moment of a frame: eight per proxy.
+static func moving_corners(source: Recording, racer_s: float, tick: int,
 		fraction: float) -> PackedVector3Array:
 	var corners: PackedVector3Array = PackedVector3Array()
-	var row: int = source.row_s_min.bsearch(racer_s + HAZARD_NEAR_M)
-	while row < source.row_s_min.size() and source.row_s_min[row] <= racer_s + HAZARD_FAR_M:
-		corners.append_array(box_corners(source.course, source.row_s_min[row],
-				source.row_s_max[row], source.row_lateral_min[row], source.row_lateral_max[row],
-				0.0, source.row_top[row]))
-		row += 1
 	var weight: float = clampf(fraction, 0.0, 1.0)
 	var race_tick: int = tick - source.start_tick
 	for index: int in source.moving:
+		var ahead: float = lerpf(source.field.bound_at(index, HazardField.S_MIN, race_tick - 1),
+				source.field.bound_at(index, HazardField.S_MIN, race_tick), weight) - racer_s
+		if ahead < HAZARD_NEAR_M or ahead > HAZARD_FAR_M:
+			continue
 		var box: PackedFloat64Array = PackedFloat64Array()
 		for bound: int in HazardField.BOUND_COUNT:
 			box.append(lerpf(source.field.bound_at(index, bound, race_tick - 1),
 					source.field.bound_at(index, bound, race_tick), weight))
-		var ahead: float = box[HazardField.S_MIN] - racer_s
-		if ahead >= HAZARD_NEAR_M and ahead <= HAZARD_FAR_M:
-			corners.append_array(box_corners(source.course, box[HazardField.S_MIN],
-					box[HazardField.S_MAX], box[HazardField.LATERAL_MIN],
-					box[HazardField.LATERAL_MAX], box[HazardField.HEIGHT_MIN],
-					box[HazardField.HEIGHT_MAX]))
+		corners.append_array(box_corners(source.course, box[HazardField.S_MIN],
+				box[HazardField.S_MAX], box[HazardField.LATERAL_MIN],
+				box[HazardField.LATERAL_MAX], box[HazardField.HEIGHT_MIN],
+				box[HazardField.HEIGHT_MAX]))
 	return corners
 
 
-## The index of the first point that does not lie inside the viewport with the given margins
-## (shares of the width and of the height), or -1 if every point does.
-static func first_outside(view: Transform3D, tan_half_fov: float, points: PackedVector3Array,
-		margin_x: float = 0.0, margin_y: float = 0.0) -> int:
-	for index: int in points.size():
-		if not ViewProjection.is_inside(ViewProjection.place(view, tan_half_fov, ASPECT,
-				points[index]), margin_x, margin_y):
-			return index
-	return -1
+## The smallest distances of the given points from the edges of the viewport: (from the left
+## or right edge as a share of the width, from the top or bottom edge as a share of the
+## height). Below zero a point lies outside; (-INF, -INF) if one is not in front of the camera.
+static func edge_margins(view: Transform3D, tan_half_fov: float,
+		points: PackedVector3Array) -> Vector2:
+	var margin_x: float = INF
+	var margin_y: float = INF
+	for point: Vector3 in points:
+		var placed: Vector3 = ViewProjection.place(view, tan_half_fov, ASPECT, point)
+		if placed.z <= 0.0:
+			return Vector2(-INF, -INF)
+		margin_x = minf(margin_x, minf(placed.x, 1.0 - placed.x))
+		margin_y = minf(margin_y, minf(placed.y, 1.0 - placed.y))
+	return Vector2(margin_x, margin_y)
+
+
+## What the replay of one window shows of the racer, the surface and the hazards.
+static func view_facts(speed: float, window: String, sequence: String,
+		reduced_motion: bool = false) -> ViewFacts:
+	var key: String = "%s|%s|%s|%s" % [speed, window, sequence, reduced_motion]
+	if not _view_facts.has(key):
+		_view_facts[key] = _measure_view(replay(speed, window, sequence, reduced_motion))
+	return _view_facts[key]
+
+
+## How the camera behaves in the jump, the slide and the lane changes of the window `moves`.
+static func motion_facts(speed: float, sequence: String) -> MotionFacts:
+	var key: String = "%s|%s" % [speed, sequence]
+	if not _motion_facts.has(key):
+		_motion_facts[key] = _measure_motion(replay(speed, WINDOW_MOVES, sequence))
+	return _motion_facts[key]
+
+
+## How far the camera path of a replay lies from the path at 1/120 s.
+static func path_facts(speed: float, window: String, sequence: String) -> PathFacts:
+	var key: String = "%s|%s|%s" % [speed, window, sequence]
+	if not _path_facts.has(key):
+		_path_facts[key] = _measure_path(replay(speed, window, sequence),
+				replay(speed, window, SEQUENCE_120))
+	return _path_facts[key]
+
+
+## Where the camera path of a replay is not continuous. `mark` names the state that shows the
+## placement of the window (`MARK_FALL`, `MARK_MAJOR_PLACED`); "" for a window without one.
+static func step_facts(speed: float, window: String, sequence: String,
+		mark: String = "") -> StepFacts:
+	var key: String = "%s|%s|%s" % [speed, window, sequence]
+	if not _step_facts.has(key):
+		_step_facts[key] = _measure_steps(replay(speed, window, sequence), mark)
+	return _step_facts[key]
+
+
+## The fastest sideways movement of a racer: one lane in the time of a lane change.
+static func lane_change_speed(source: Recording) -> float:
+	return (source.params.lane_width
+			/ (float(source.params.lane_change_ticks) * source.tick_seconds))
+
+
+static func _measure_view(frames: Replay) -> ViewFacts:
+	var facts: ViewFacts = ViewFacts.new()
+	var source: Recording = frames.source
+	var course: RaceCourse = source.course
+	facts.frames = frames.size()
+	for index: int in frames.size():
+		var tick: int = frames.ticks[index]
+		var view: Transform3D = ViewProjection.view_of(frames.transforms[index])
+		var tan_half_fov: float = ViewProjection.tan_half(frames.fovs[index])
+		var drawn: PackedFloat64Array = drawn_racer(source, tick, frames.fractions[index])
+		var racer: Vector2 = edge_margins(view, tan_half_fov, racer_corners(source, drawn))
+		facts.racer_margin = minf(facts.racer_margin, minf(racer.x, racer.y))
+		var outside: bool = racer.x < 0.0 or racer.y < 0.0
+		if outside:
+			facts.racer_outside_frames += 1
+		if is_in_air(source, tick):
+			facts.air_frames += 1
+			facts.air_margin = minf(facts.air_margin, minf(racer.x * ASPECT, racer.y))
+		elif is_on_ground(source, tick):
+			facts.ground_frames += 1
+			for share: float in [0.0, 0.5, 1.0]:
+				var placed: Vector3 = ViewProjection.place(view, tan_half_fov, ASPECT,
+						course.to_world(0, drawn[0], drawn[1], drawn[2] + share * drawn[3]))
+				facts.ground_x_min = minf(facts.ground_x_min, placed.x)
+				facts.ground_x_max = maxf(facts.ground_x_max, placed.x)
+				facts.ground_y_min = minf(facts.ground_y_min, placed.y)
+				facts.ground_y_max = maxf(facts.ground_y_max, placed.y)
+		var surface: Vector2 = edge_margins(view, tan_half_fov,
+				surface_corners(course, drawn[0]))
+		facts.surface_margin = minf(facts.surface_margin, minf(surface.x, surface.y))
+		if surface.x < 0.0 or surface.y < 0.0:
+			facts.surface_outside_frames += 1
+			outside = true
+		# A row counts while one of its proxies has its near face 2 m to 27 m ahead.
+		var boxes: int = 0
+		var hazard: float = INF
+		var row: int = source.row_near_max.bsearch(drawn[0] + HAZARD_NEAR_M)
+		while row < source.row_s_min.size() and source.row_s_min[row] <= drawn[0] + HAZARD_FAR_M:
+			var margins: Vector2 = edge_margins(view, tan_half_fov, source.row_corners[row])
+			hazard = minf(hazard, minf(margins.x, margins.y))
+			boxes += 1
+			row += 1
+		var moving: PackedVector3Array = moving_corners(source, drawn[0], tick,
+				frames.fractions[index])
+		if not moving.is_empty():
+			var margins: Vector2 = edge_margins(view, tan_half_fov, moving)
+			hazard = minf(hazard, minf(margins.x, margins.y))
+			boxes += moving.size() >> 3
+		if boxes > 0:
+			facts.hazard_frames += 1
+			facts.hazard_boxes += boxes
+			facts.hazard_margin = minf(facts.hazard_margin, hazard)
+			if hazard < 0.0:
+				facts.hazard_outside_frames += 1
+				outside = true
+		if outside and facts.first_outside_seconds < 0.0:
+			facts.first_outside_seconds = frames.times[index]
+	return facts
+
+
+static func _measure_motion(frames: Replay) -> MotionFacts:
+	var facts: MotionFacts = MotionFacts.new()
+	var source: Recording = frames.source
+	if frames.size() == 0:
+		return facts
+	var marks: Dictionary[String, int] = source.marks
+	var share: float = frames.config.lateral_follow_share
+	for index: int in range(marks[MARK_JUMP_START], marks[MARK_JUMP_LAND] + 1):
+		facts.apex = maxf(facts.apex, source.states[index].height)
+	# The camera target starts to move with the last state before an event, and the racer has
+	# arrived when the first state after it is drawn.
+	var takeoff: float = source.drawn_seconds(marks[MARK_JUMP_START] - 1) - TIME_EPSILON
+	var landing: float = source.drawn_seconds(marks[MARK_JUMP_LAND]) - TIME_EPSILON
+	var slide: float = source.drawn_seconds(marks[MARK_SLIDE_START] - 1) + TIME_EPSILON
+	var lane_start: float = source.drawn_seconds(marks[MARK_LANE_START] - 1) + TIME_EPSILON
+	var lane_end: float = source.drawn_seconds(marks[MARK_LANE_END]) - TIME_EPSILON
+	var sweep_end: float = source.drawn_seconds(marks[MARK_SWEEP_END]) - TIME_EPSILON
+	var lane_final: float = source.states[marks[MARK_LANE_END]].lateral * share
+	var lane_way: float = signf(source.states[marks[MARK_LANE_END]].lateral
+			- source.states[marks[MARK_LANE_START] - 1].lateral)
+	var sweep_final: float = source.states[marks[MARK_SWEEP_END]].lateral * share
+	var sweep_way: float = signf(source.states[marks[MARK_SWEEP_END]].lateral
+			- source.states[marks[MARK_SWEEP_END] - 1].lateral)
+	var lift_before_slide: float = 0.0
+	for index: int in frames.size():
+		var time: float = frames.times[index]
+		var lift: float = frames.lifts[index]
+		var lateral: float = frames.laterals[index]
+		if time <= slide:
+			lift_before_slide = lift
+			if time >= takeoff:
+				facts.jump_rise = maxf(facts.jump_rise, absf(lift))
+			if time >= landing:
+				facts.landing_overshoot = maxf(facts.landing_overshoot, -lift)
+			if time >= landing + SETTLE_LIMIT_SECONDS:
+				facts.landing_rest = maxf(facts.landing_rest, absf(lift))
+				facts.landing_rest_frames += 1
+		else:
+			facts.slide_change = maxf(facts.slide_change, absf(lift - lift_before_slide))
+			facts.slide_frames += 1
+		if time >= sweep_end and time <= lane_start:
+			facts.sweep_overshoot = maxf(facts.sweep_overshoot,
+					(lateral - sweep_final) * sweep_way)
+			if time >= sweep_end + SETTLE_LIMIT_SECONDS:
+				facts.sweep_rest = maxf(facts.sweep_rest, absf(lateral - sweep_final))
+				facts.sweep_rest_frames += 1
+		if time >= lane_end:
+			facts.lane_overshoot = maxf(facts.lane_overshoot, (lateral - lane_final) * lane_way)
+			if time >= lane_end + SETTLE_LIMIT_SECONDS:
+				facts.lane_rest = maxf(facts.lane_rest, absf(lateral - lane_final))
+				facts.lane_rest_frames += 1
+	return facts
+
+
+static func _measure_path(frames: Replay, reference: Replay) -> PathFacts:
+	var facts: PathFacts = PathFacts.new()
+	if frames.size() == 0 or reference.size() < 2:
+		return facts
+	var start: float = reference.times[0]
+	var rate: float = 1.0 / next_interval(SEQUENCE_120, null)
+	var last: int = reference.size() - 1
+	for index: int in frames.size():
+		var steps: float = (frames.times[index] - start) * rate
+		var before: int = clampi(floori(steps + PATH_EPSILON), 0, last)
+		var weight: float = steps - float(before)
+		var wanted: Transform3D = reference.transforms[before]
+		if weight > PATH_EPSILON:
+			# Between two frames of the reference. Across the frame in which the reference
+			# cut, the path before the cut is continued instead.
+			var cut_ahead: bool = (before == last
+					or (reference.cuts[before + 1] == 1 and reference.cuts[before] == 0))
+			if not cut_ahead:
+				wanted = wanted.interpolate_with(reference.transforms[before + 1], weight)
+			elif before > 0:
+				wanted.origin += (wanted.origin - reference.transforms[before - 1].origin) * weight
+		var found: Transform3D = frames.transforms[index]
+		var distance: float = found.origin.distance_to(wanted.origin)
+		var angle: float = rad_to_deg(found.basis.get_rotation_quaternion().angle_to(
+				wanted.basis.get_rotation_quaternion()))
+		facts.frames += 1
+		facts.angle_degrees = maxf(facts.angle_degrees, angle)
+		if distance > facts.position_m or facts.worst_seconds < 0.0:
+			facts.position_m = distance
+			facts.worst_seconds = frames.times[index]
+	return facts
+
+
+static func _measure_steps(frames: Replay, mark: String) -> StepFacts:
+	var facts: StepFacts = StepFacts.new()
+	var source: Recording = frames.source
+	var side_limit: float = lane_change_speed(source)
+	for index: int in range(1, frames.size()):
+		var seconds: float = frames.times[index] - frames.times[index - 1]
+		var forward: float = frames.route_s[index] - frames.route_s[index - 1]
+		var side: float = Vector2(frames.laterals[index] - frames.laterals[index - 1],
+				frames.lifts[index] - frames.lifts[index - 1]).length()
+		if frames.cuts[index] == 1:
+			facts.cut_frames += 1
+			facts.last_cut = index
+			if facts.first_cut < 0:
+				facts.first_cut = index
+				if source.marks.has(mark):
+					var placed: MotionState = source.states[source.marks[mark]]
+					facts.cut_rest_error_m = maxf(absf(frames.lifts[index]), absf(
+							frames.laterals[index]
+							- placed.lateral * frames.config.lateral_follow_share))
+		if (forward < -STEP_EPSILON_M or forward > source.speed * seconds + STEP_EPSILON_M
+				or side > side_limit * seconds + STEP_EPSILON_M):
+			facts.step_frames += 1
+			if facts.first_step < 0:
+				facts.first_step = index
+		else:
+			facts.forward_mps = maxf(facts.forward_mps, forward / seconds)
+			facts.side_mps = maxf(facts.side_mps, side / seconds)
+	return facts
 
 
 ## The interval of the next frame of a sequence.
@@ -284,12 +652,66 @@ static func _copy(motion: MotionState) -> MotionState:
 
 static func _record(speed: float) -> Recording:
 	var record: Recording = Recording.new()
-	record.speed = speed
 	var race_setup: RaceSetup = RaceKit.make_setup(0, PackedInt32Array([SLOT]), speed)
+	var simulation: RaceSimulation = _begin(record, race_setup, speed)
+	if simulation == null:
+		return record
+	var pilot: Pilot = Pilot.new(race_setup.course, record.params, PILOT_SEED)
+	pilot.home_lane = HOME_LANE
+	pilot.ignored = PackedInt32Array([GAP_PROXY_ID, MOVING_PROXY_ID])
+	_run(record, simulation, race_setup.config, pilot)
+	for mark: String in MARKS:
+		if not record.marks.has(mark):
+			record.problems.append("the race at %s m/s never shows the event %s" % [speed, mark])
+	if record.problems.is_empty():
+		_set_windows(record, race_setup.config)
+	return record
+
+
+static func _record_placement(speed: float) -> Recording:
+	var record: Recording = Recording.new()
+	var race_setup: RaceSetup = RaceKit.make_setup(0, PackedInt32Array([SLOT]), speed)
+	var course: RaceCourse = RaceKit.load_open_course(PLACEMENT_CHECKPOINTS, PLACEMENT_FINISH_S)
+	var key: int = course.shape_keys.find(PLACEMENT_BLOCKER_KEY)
+	if key < 0 or SLOT >= course.start_lanes.size():
+		record.problems.append("the greybox course has no shape %s" % PLACEMENT_BLOCKER_KEY)
+		return record
+	var blocker: CollisionProxy = course.shapes[key].duplicate() as CollisionProxy
+	blocker.schedule = null
+	course.shapes[key] = blocker
+	var cells: String = ""
+	for lane: int in course.lane_count:
+		cells += (PLACEMENT_BLOCKER_KEY if lane == course.start_lanes[SLOT]
+				else RaceCourse.FREE_CELL)
+	course.row_s = PackedFloat64Array([PLACEMENT_ROW_S])
+	course.row_cells = PackedStringArray([cells])
+	race_setup.course = course
+	var simulation: RaceSimulation = _begin(record, race_setup, speed)
+	if simulation == null:
+		return record
+	_run(record, simulation, race_setup.config, null)
+	for mark: String in PLACEMENT_MARKS:
+		if not record.marks.has(mark):
+			record.problems.append("the placement race at %s m/s never shows the event %s"
+					% [speed, mark])
+	if record.problems.is_empty():
+		if not is_placed_sideways(record, record.marks[MARK_MAJOR_END]):
+			record.problems.append("the placement race at %s m/s keeps the racer in its lane"
+					% speed)
+		_set_window(record, WINDOW_PLACEMENT, record.marks[MARK_MAJOR]
+				- race_setup.config.seconds_to_ticks(RECOVERY_LEAD_SECONDS),
+				record.marks[MARK_MAJOR_END]
+				+ race_setup.config.seconds_to_ticks(RECOVERY_TAIL_SECONDS))
+	return record
+
+
+## Sets a recording up for a race. Returns the race, or null with a problem in the recording.
+static func _begin(record: Recording, race_setup: RaceSetup, speed: float) -> RaceSimulation:
+	record.speed = speed
 	var simulation: RaceSimulation = RaceKit.make_race(race_setup)
 	if simulation == null:
 		record.problems.append("the race at %s m/s cannot be set up" % speed)
-		return record
+		return null
 	record.tick_seconds = race_setup.config.tick_seconds()
 	record.start_tick = simulation.get_start_tick()
 	record.course = race_setup.course
@@ -297,21 +719,26 @@ static func _record(speed: float) -> Recording:
 	var proxies: Array[CollisionProxy] = race_setup.course.build_proxies()
 	record.field = HazardField.new(proxies, race_setup.config)
 	_read_rows(record, proxies)
-	var pilot: Pilot = Pilot.new(race_setup.course, record.params, PILOT_SEED)
-	pilot.home_lane = HOME_LANE
-	pilot.ignored = PackedInt32Array([GAP_PROXY_ID, MOVING_PROXY_ID])
+	return simulation
+
+
+## Steps the race of a recording until `RECOVERY_TAIL_SECONDS` after the racer has stood up
+## from its crash, and keeps the motion after every step. With a pilot the presses are the
+## ones of the fixed plan and then of the pilot; without one nothing is pressed.
+static func _run(record: Recording, simulation: RaceSimulation, config: SimulationConfig,
+		pilot: Pilot) -> void:
 	var view: RaceState = RaceState.new()
 	var inputs: Array[InputFrame] = []
 	inputs.resize(SLOT + 1)
 	simulation.copy_state_to(view)
 	record.states.append(_copy(view.racer_of_slot(SLOT).motion))
 	var stage: Array[int] = [STAGE_WAIT_SPEED]
-	var tail: int = race_setup.config.seconds_to_ticks(RECOVERY_TAIL_SECONDS)
+	var tail: int = config.seconds_to_ticks(RECOVERY_TAIL_SECONDS)
 	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
 	while view.phase != RaceState.Phase.ENDED and view.tick < last_tick:
 		var motion: MotionState = view.racer_of_slot(SLOT).motion
 		var bits: int = 0
-		if view.tick >= view.start_tick:
+		if pilot != null and view.tick >= view.start_tick:
 			bits = (pilot.decide(motion) if stage[0] == STAGE_PILOT
 					else _plan_press(record, motion, stage))
 		inputs[SLOT] = InputFrame.create(view.tick, bits, 0)
@@ -319,15 +746,9 @@ static func _record(speed: float) -> Recording:
 		simulation.copy_state_to(view)
 		record.states.append(_copy(view.racer_of_slot(SLOT).motion))
 		_note_events(record)
-		if (record.marks.has(MARK_MAJOR_PLACED)
-				and record.states.size() - 1 >= record.marks[MARK_MAJOR_PLACED] + tail + 1):
+		if (record.marks.has(MARK_MAJOR_END)
+				and record.states.size() - 1 >= record.marks[MARK_MAJOR_END] + tail + 1):
 			break
-	for mark: String in MARKS:
-		if not record.marks.has(mark):
-			record.problems.append("the race at %s m/s never shows the event %s" % [speed, mark])
-	if record.problems.is_empty():
-		_set_windows(record, race_setup.config)
-	return record
 
 
 ## The press of the fixed plan for the tick that comes; `stage` is its one-element memory.
@@ -374,7 +795,6 @@ static func _plan_press(record: Recording, motion: MotionState, stage: Array[int
 static func _note_events(record: Recording) -> void:
 	var index: int = record.states.size() - 1
 	var now: MotionState = record.states[index]
-	var before: MotionState = record.states[index - 1]
 	if (record.marks.has(MARK_JUMP_START) and not record.marks.has(MARK_JUMP_LAND)
 			and index > record.marks[MARK_JUMP_START]
 			and now.mode != MotionState.Mode.AIRBORNE):
@@ -388,29 +808,31 @@ static func _note_events(record: Recording) -> void:
 		record.marks[MARK_FALL] = index
 	if not record.marks.has(MARK_MAJOR) and now.recovery == MotionState.Recovery.MAJOR:
 		record.marks[MARK_MAJOR] = index
-	if (record.marks.has(MARK_MAJOR) and not record.marks.has(MARK_MAJOR_PLACED)
+	if (record.marks.has(MARK_MAJOR) and not record.marks.has(MARK_MAJOR_END)
 			and index > record.marks[MARK_MAJOR]
-			and absf(now.lateral - before.lateral) > PLACED_M):
-		record.marks[MARK_MAJOR_PLACED] = index
+			and now.recovery == MotionState.Recovery.NONE):
+		record.marks[MARK_MAJOR_END] = index
 
 
 static func _set_windows(record: Recording, simulation: SimulationConfig) -> void:
 	var marks: Dictionary[String, int] = record.marks
-	record.windows[WINDOW_MOVES] = Vector2i(
+	_set_window(record, WINDOW_MOVES,
 			marks[MARK_SWEEP_START] - simulation.seconds_to_ticks(LEAD_SECONDS),
 			marks[MARK_SLIDE_END] + simulation.seconds_to_ticks(SETTLE_SECONDS))
 	var lead: int = simulation.seconds_to_ticks(RECOVERY_LEAD_SECONDS)
 	var tail: int = simulation.seconds_to_ticks(RECOVERY_TAIL_SECONDS)
-	record.windows[WINDOW_MINOR] = Vector2i(marks[MARK_MINOR] - lead, marks[MARK_MINOR] + tail)
-	record.windows[WINDOW_FALL] = Vector2i(marks[MARK_FALL] - lead,
+	_set_window(record, WINDOW_MINOR, marks[MARK_MINOR] - lead, marks[MARK_MINOR] + tail)
+	_set_window(record, WINDOW_FALL, marks[MARK_FALL] - lead,
 			marks[MARK_FALL] + simulation.seconds_to_ticks(FALL_TAIL_SECONDS))
-	record.windows[WINDOW_MAJOR] = Vector2i(marks[MARK_MAJOR] - lead,
-			marks[MARK_MAJOR_PLACED] + tail)
-	for window: String in record.windows:
-		var bounds: Vector2i = record.windows[window]
-		if bounds.x < 1 or bounds.y >= record.states.size() or bounds.x >= bounds.y:
-			record.problems.append("the window %s (%s) does not lie inside the %d states"
-					% [window, bounds, record.states.size()])
+	_set_window(record, WINDOW_MAJOR, marks[MARK_MAJOR] - lead, marks[MARK_MAJOR_END] + tail)
+
+
+## One window: the indices of its first and of its last current state.
+static func _set_window(record: Recording, window: String, first: int, last: int) -> void:
+	record.windows[window] = Vector2i(first, last)
+	if first < 1 or last >= record.states.size() or first >= last:
+		record.problems.append("the window %s (%d to %d) does not lie inside the %d states"
+				% [window, first, last, record.states.size()])
 
 
 ## The box around the standing proxies of each row, and the proxies that move.
@@ -429,6 +851,7 @@ static func _read_rows(record: Recording, proxies: Array[CollisionProxy]) -> voi
 			record.row_lateral_min.append(proxy.lateral_min)
 			record.row_lateral_max.append(proxy.lateral_max)
 			record.row_top.append(proxy.height_max)
+			record.row_near_max.append(proxy.s_min)
 			continue
 		var place: int = rows[row]
 		record.row_s_min[place] = minf(record.row_s_min[place], proxy.s_min)
@@ -436,6 +859,15 @@ static func _read_rows(record: Recording, proxies: Array[CollisionProxy]) -> voi
 		record.row_lateral_min[place] = minf(record.row_lateral_min[place], proxy.lateral_min)
 		record.row_lateral_max[place] = maxf(record.row_lateral_max[place], proxy.lateral_max)
 		record.row_top[place] = maxf(record.row_top[place], proxy.height_max)
+		record.row_near_max[place] = maxf(record.row_near_max[place], proxy.s_min)
+	for place: int in record.row_s_min.size():
+		record.row_corners.append(box_corners(record.course, record.row_s_min[place],
+				record.row_s_max[place], record.row_lateral_min[place],
+				record.row_lateral_max[place], 0.0, record.row_top[place]))
+		# The rows are searched by their near faces, which must therefore lie in order.
+		if place > 0 and (record.row_s_min[place] < record.row_s_min[place - 1]
+				or record.row_near_max[place] < record.row_near_max[place - 1]):
+			record.problems.append("the hazard rows do not lie in order at row %d" % place)
 
 
 ## The lane press that takes the racer towards a lane: one while it runs in its lane, and one
@@ -460,9 +892,10 @@ static func _replay(source: Recording, window: String, sequence: String,
 		reduced_motion: bool) -> Replay:
 	var frames: Replay = Replay.new()
 	frames.source = source
+	frames.config = load_config()
 	if not source.windows.has(window):
 		return frames
-	var model: FollowCameraModel = FollowCameraModel.new(load_config(), source.course)
+	var model: FollowCameraModel = FollowCameraModel.new(frames.config, source.course)
 	model.reduced_motion = reduced_motion
 	var bounds: Vector2i = source.windows[window]
 	var tick_seconds: float = source.tick_seconds
@@ -498,6 +931,8 @@ static func _take_frame(frames: Replay, model: FollowCameraModel, tick: int, fra
 	frames.ticks.append(tick)
 	frames.fractions.append(fraction)
 	frames.transforms.append(model.get_transform())
+	frames.fovs.append(model.get_fov())
+	frames.route_s.append(model.get_camera_s())
 	frames.laterals.append(model.get_camera_lateral())
 	frames.lifts.append(model.get_lift())
 	frames.cuts.append(1 if model.was_cut() else 0)

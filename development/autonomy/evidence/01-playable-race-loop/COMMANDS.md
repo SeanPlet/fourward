@@ -4,8 +4,12 @@ Every command was run from the repository root by the worker session named in th
 from the tool result; where lines are left out, the text says so. Engine banner of every engine run:
 `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`.
 
-**State of this file: session 2 (2026-12-24), task not finished.** Sections 1 to 4 cover what session 2 did.
-Later sessions append their sections; nothing here is a result of the whole task yet.
+**State of this file: session 8 (2026-12-24), the last session of the task; sections 1 to 9.** Each session
+appended its sections and rewrote none of the earlier ones (this status line is the one exception: until
+session 8 it said "session 2, task not finished"). An earlier section therefore shows the state of its
+session, failures and replaced runs included. **The results of the whole task are in sections 8.2 (the ten
+rendered finishes), 7.3 (the captures) and 9 (import, whole test run, the boot hand-over, the comparison of
+the rendered log with the headless log, and what was not run).**
 
 ## 1. Moving a file is denied to a worker (session 2)
 
@@ -1091,3 +1095,66 @@ TESTS_SUMMARY suites=2 tests=15 failed=0
 ```
 
 Exit code 0. The suite of `UserArgs` runs from `tests/app`; the second line is the stub of the old path.
+
+### 9.6 Final import and whole run after the last edit of a document that a test reads
+
+Between section 9.2 and this section, session 8 edited documents only: `docs/BENCHMARKING.md`,
+`docs/TESTING_GUIDE.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/KNOWN_ISSUES.md` (KI-026, KI-043) and one line
+of `docs/TECHNICAL_PLAN.md` (TD-036 "Links"), and wrote the tool of section 9.4. No script or scene under
+`scripts/`, `scenes/` or `tests/` was changed in session 8.
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+(the block first_scan_filesystem, seven progress lines and [ DONE ], as in section 9.1)
+(the block loading_editor_layout, seven progress lines and [ DONE ], as in section 9.1)
+```
+
+Exit code 0. This time the output had two blocks: no class was registered again, so there was no
+`update_scripts_classes` block. No `SCRIPT ERROR:`, `Parse Error:`, `ERROR:` or `WARNING:` line.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+(67 TEST_SUITE lines, each with failed=0 skipped=0: the same suites in the same order with the same test
+ counts as in section 9.2, compared by reading both outputs; between the second and the third of them the
+ same two "ERROR: probe error ..." blocks of the error-log test as in section 9.2)
+TESTS_DURATION run_msec=51335 since_engine_start_msec=51521
+TESTS_INFO passed=585 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=67 tests=585 failed=0
+```
+
+Exit code 0: 67 suites, 585 tests, none failed, none skipped, no engine warning, 51.3 s of the 60 s. No
+`SCRIPT ERROR:` and no `Parse Error:` line. After this run one more document was edited: a note in section 2
+of `docs/TESTING_GUIDE.md`, which no test reads (a search of `tests/` for the file name finds it in comments
+only).
+
+**A finding of this run, recorded and not repaired.** The two `ERROR:` blocks are printed on purpose by
+`tests/app/test_scripted_race_runs.gd::test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal`
+(added in session 7, section 8.3), which provokes two real engine errors and takes them with
+`take_engine_errors()`. Before that test the default run printed no `ERROR:` line, and section 2 of
+`docs/TESTING_GUIDE.md` said that the marker never appears there. The supervisor's check looks for
+`SCRIPT ERROR:` and `Parse Error:`, which do not occur, and the meaning of a failure is unchanged (an error
+that a test does not take still fails). The guide now names the exception. A quiet form (the test calls the
+log directly; the real engine path is shown by a logged probe command) is proposed as a follow-up task in
+the result of this task; it was not built in session 8, whose tree was already verified by this run.
+
+**Correction to section 8.2.** That section says that a frame of 2 ticks happened "once" in the first race.
+The log does not show "once": `max_ticks_frame_end_tick` is the tick at the end of the *first* frame with
+the largest count of a race, and nothing counts such frames. What the log shows: the largest count was 2 in
+race 1 and 1 in the races 2 to 10, the first frame with 2 ticks ended at tick 2 of the countdown of race 1,
+and no tick was dropped. The documents (`docs/KNOWN_ISSUES.md` KI-043, `docs/TESTING_GUIDE.md` section 10.2,
+`docs/DEVELOPMENT_STATUS.md`) say it this way.
+
+**What was not run by a worker.**
+
+- The playable race without a script (`tools/dev/godot` without arguments, or `-- --run=race` alone): it has
+  no end by itself, and a worker cannot end a process. The hand-over without arguments is shown headless by
+  `tests/boot/test_boot_scene.gd`, the race screen with injected key events by `tests/app/test_race_screen.gd`,
+  and the same screen rendered by the scripted runs of sections 6.2 and 8.2. **No person and no worker has
+  pressed a key in a window.**
+- Anything in an exported build: no export was made by this task (task `01-input-latency-tick-rate`).
+- The ten-race command in session 8: the evidence is the run of section 8.2 (session 7).
+- A physical controller: its events are injected in tests only (KI-007).

@@ -38,8 +38,34 @@ done. What is left is the closing run and the closing notes (see "Exact next act
 - `docs/KNOWN_ISSUES.md`: KI-026 (names the rendered check, COMMANDS 9.3 and 9.5); KI-043 (wording: the log
   keeps the first frame with the largest tick count, not how many such frames there were).
 
+## Update at the second checkpoint of session 8
+- Step 1 below is DONE: `tools/dev/import` exit 0 (two DONE blocks, no error line), then the whole
+  `tools/dev/run_tests`: exit 0, `TESTS_SUMMARY suites=67 tests=585 failed=0`, `TESTS_DURATION
+  run_msec=51335 since_engine_start_msec=51521`, skipped 0, engine_warnings 0. This run came AFTER every
+  edit of a document that a test reads (TECHNICAL_PLAN, ARCHITECTURE); the only edit after it is a note in
+  `docs/TESTING_GUIDE.md` section 2, a document that no test reads.
+- That note records a finding: the error-log test of session 7 prints two deliberate `ERROR:` blocks
+  ("probe error ...") in the default run, which section 2 of the guide said never appear. No code was
+  changed for it (the state is verified green; the supervisor's check looks for `SCRIPT ERROR:` and
+  `Parse Error:` only). A quiet form is proposed as a follow-up task in the structured output.
+- **Next: steps 2, 3 and 4 below, nothing else.**
+
+## FINAL state of session 8: the task is complete; status `complete` was returned
+- Steps 2 and 3 are DONE: `COMMANDS.md` holds section 9.6 (final import and whole run, the finding on the
+  two deliberate `ERROR:` blocks, the correction to section 8.2, "What was not run") and a current status
+  line at its top. `docs/DEVELOPMENT_STATUS.md` names the `ERROR:` exception in the row of this task.
+- `git status --short` at the end: only files of this task's scope and the supervisor's own three files.
+  The four stub files of the old `UserArgs` paths still exist and are in `delete_files`.
+- Nothing is left to do for this task. If a later session is started anyway: run `tools/dev/import` and
+  `tools/dev/run_tests` (expect 67 suites / 585 tests, or 66 / 584 after the stubs are deleted) and return
+  `complete`; do not run the ten-race command again.
+- Proposed follow-up (in the structured output): a quiet test of `EngineErrorLog` (direct calls of
+  `_log_error`, the warning count included) and a logged probe command for the real engine path, so that the
+  default run prints no `ERROR:` line again.
+
 ## Exact next action
-1. `tools/dev/import`, then the whole `tools/dev/run_tests` (each its own Bash call). Expect exit 0,
+1. (DONE, see above) `tools/dev/import`, then the whole `tools/dev/run_tests` (each its own Bash call).
+   Expect exit 0,
    `suites=67 tests=585 failed=0`, `run_msec` under 60000. If `tests/project` or `tests/data` fails, the
    cause is the one-line edit of TD-036 "Links" in `docs/TECHNICAL_PLAN.md`; if `tests/architecture` fails,
    look at `docs/ARCHITECTURE.md` (not edited in session 8). Repair the document, not the test.

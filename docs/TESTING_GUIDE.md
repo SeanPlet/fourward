@@ -134,6 +134,18 @@ fails the task on them) and `ERROR:` (the harness turns every logged engine erro
 A tool or scene added later follows the same pattern: one result line that starts with an upper-case marker, and
 a non-zero exit code on failure.
 
+**One deliberate exception since task `01-playable-race-loop`, and a follow-up it leaves.** The test
+`tests/app/test_scripted_race_runs.gd::test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal`
+provokes two real engine errors with `push_error` and takes them with `take_engine_errors()`, so the default
+run prints two `ERROR:` blocks whose text starts with "probe error" (PR section 9.2 shows them). It is the
+only way that shows, inside the default run, that the engine really hands an error to the registered
+`EngineErrorLog` and stops after its removal; "the engine logs no error" of a clean finish rests on that.
+The meaning of a failure is unchanged: every other `ERROR:` line still fails its test or the run. The cleaner
+form by the pattern of section 4 (a quiet test that calls the log directly, and the real engine path shown
+by a logged probe command) was not built by that task and is proposed as a follow-up in its result; until
+then, **an `ERROR:` block in the default run is expected only with the words "probe error" in its first
+line**.
+
 ## 3. How to add a suite
 
 1. Create `tests/<area>/test_<name>.gd`. `<area>` is one folder directly below `tests/`: on 2026-12-24

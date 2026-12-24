@@ -844,3 +844,6 @@
 {"at": "2026-12-24T12:24:40Z", "event": "usage_wait", "task": "01-follow-camera", "until": "2026-12-24T14:45:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-24T12:24:41Z", "event": "wip_commit", "sha": "a35c3aa4c4ed04861a8a11be8df7b373590903ac", "reason": "usage wait during 01-follow-camera", "files": 75}
 {"at": "2026-12-24T12:24:44Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "a35c3aa4c4ed04861a8a11be8df7b373590903ac"}
+{"at": "2026-12-24T12:24:45Z", "event": "wip_commit", "sha": "6c2a477ab84a0e65189406e68e793eb2baf2740c", "reason": "before waiting", "files": 75}
+{"at": "2026-12-24T12:24:48Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "6c2a477ab84a0e65189406e68e793eb2baf2740c"}
+{"at": "2026-12-24T12:24:48Z", "event": "wait", "until": "2026-12-24T14:45:00Z", "reason": "usage reset"}

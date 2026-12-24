@@ -13,6 +13,9 @@ const PATH: String = "res://resources/benchmark/stress_race.tres"
 @export var simulation: SimulationConfig = null
 ## One script per racer, in the order of the slots 0 to 3.
 @export var scripts: Array[RaceInputScript] = []
+## The slot that the camera follows and the HUD shows: Echo, the local athlete of
+## `17_live_race.png` (docs/VISUAL_REFERENCE_MAP.md).
+@export var local_slot: int = 3
 @export var match_id: int = 1
 @export var race_id: int = 1
 @export var race_seed: int = 20261225

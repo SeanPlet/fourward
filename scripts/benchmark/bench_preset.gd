@@ -8,6 +8,10 @@ extends Resource
 ## by `--density`; the other values are not.
 
 const FOLDER: String = "res://resources/benchmark"
+## The corridors that a preset can select (docs/BENCHMARKING.md sections 7 and 16).
+const CORRIDOR_GREYBOX: String = "greybox"
+const CORRIDOR_STRESS: String = "stress"
+const CORRIDORS: PackedStringArray = [CORRIDOR_GREYBOX, CORRIDOR_STRESS]
 ## The counts that `--density` multiplies, by property name.
 const SCENERY_COUNTS: PackedStringArray = [
 	"facade_fronts_per_side", "overhead_structures", "banner_surfaces", "tree_crowns",
@@ -16,6 +20,9 @@ const SCENERY_COUNTS: PackedStringArray = [
 
 @export var preset_name: String = ""
 @export_multiline var description: String = ""
+## The corridor that the preset builds: `greybox` (Phase 00, section 7) or `stress` (the
+## representative stress corridor of Phase 01, section 16).
+@export var corridor: String = CORRIDOR_GREYBOX
 ## Length of corridor that holds the counts of one view.
 @export var view_length_m: float = 160.0
 ## Number of blocks after which the corridor repeats. The camera loops over this length.
@@ -43,6 +50,8 @@ const SCENERY_COUNTS: PackedStringArray = [
 @export var fx_streak_particles: int = 64
 ## Upper limit of the particles of all emitters together; the emitters are scaled down to it.
 @export var fx_particle_cap: int = 512
+## Particles of the glow of the token ahead (stress corridor only; the greybox has none).
+@export var fx_token_glow_particles: int = 0
 
 
 static func path_of(name_of_preset: String) -> String:
@@ -76,4 +85,11 @@ func describe() -> Dictionary:
 		"fx_particle_cap",
 	]:
 		record[other] = get(other)
+	# Added by task 01-stress-corridor; the greybox presets keep the defaults.
+	record["corridor"] = corridor
+	record["fx_token_glow_particles"] = fx_token_glow_particles
 	return record
+
+
+func is_stress() -> bool:
+	return corridor == CORRIDOR_STRESS

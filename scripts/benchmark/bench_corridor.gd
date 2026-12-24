@@ -99,6 +99,33 @@ func advance_to(seconds: float) -> void:
 	actors.advance_to(seconds)
 
 
+## The name of the scenario in `run.scenario` of a result.
+func scenario_name() -> String:
+	return "greybox_corridor"
+
+
+## The warm-up and the duration of the run, before its first frame. Unused here.
+func set_interval(_warmup_seconds: float, _duration_seconds: float) -> void:
+	pass
+
+
+## Called once when the measured interval is over, at this scenario time. The greybox corridor
+## has nothing to finish.
+func on_measure_end(_seconds: float) -> void:
+	pass
+
+
+## Shows the scenario frozen at this time for the capture. The greybox corridor is a pure
+## function of time, so it is the same as `advance_to`.
+func freeze_at(seconds: float) -> void:
+	advance_to(seconds)
+
+
+## Records that a corridor adds to a result at the top level (key -> record); none here.
+func extra_record() -> Dictionary:
+	return {}
+
+
 ## The composition record of a result: what was asked for, what was placed (manifest, hash) and
 ## what the built tree contains (census).
 func composition_record() -> Dictionary:

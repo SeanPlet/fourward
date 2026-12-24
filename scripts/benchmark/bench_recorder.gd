@@ -35,6 +35,10 @@ const SNAPSHOT_MONITORS: Dictionary = {
 	"texture_memory_bytes": [Performance.RENDER_TEXTURE_MEM_USED, 1.0],
 	"buffer_memory_bytes": [Performance.RENDER_BUFFER_MEM_USED, 1.0],
 }
+## Growth check (task 01-stress-corridor): window length and the stated tolerances.
+const GROWTH_WINDOW_SECONDS: float = 10.0
+const GROWTH_NODE_TOLERANCE: int = 10
+const GROWTH_STATIC_TOLERANCE_BYTES: int = 4194304
 const MONITOR_NOTE: String = (
 		"Performance monitor: the maximum over the last second, sampled every 0.25 s."
 		+ " It is not a per-frame time.")
@@ -220,6 +224,44 @@ func metrics(raw_samples: bool) -> Dictionary:
 			"render_cpu_ms": _rounded(_render_cpu_ms),
 			"render_gpu_ms": _rounded(_render_gpu_ms),
 		}
+	return record
+
+
+## Growth of the node count and of the static memory between the first and the last
+## `GROWTH_WINDOW_SECONDS` of the measured interval: the largest snapshot of each window
+## (task 01-stress-corridor; docs/BENCHMARKING.md section 16.5). The tolerance is stated in the
+## record. A run shorter than two windows has overlapping windows and says so.
+func growth_record() -> Dictionary:
+	var window: int = roundi(GROWTH_WINDOW_SECONDS * 1000000.0 / float(SNAPSHOT_INTERVAL_USEC))
+	var record: Dictionary = {
+		"window_seconds": GROWTH_WINDOW_SECONDS,
+		"snapshots": _series["node_count"].size(),
+		"windows_overlap": _series["node_count"].size() < 2 * window,
+		"tolerance": {
+			"nodes": GROWTH_NODE_TOLERANCE,
+			"static_bytes": GROWTH_STATIC_TOLERANCE_BYTES,
+		},
+	}
+	for series: String in ["node_count", "static_memory_bytes"]:
+		var samples: Array = _series[series]
+		var size: int = mini(window, samples.size())
+		var first: float = -INF
+		var last: float = -INF
+		for index: int in size:
+			first = maxf(first, float(samples[index]))
+			last = maxf(last, float(samples[samples.size() - 1 - index]))
+		var growth: Variant = null if size == 0 else roundi(last - first)
+		record[series] = {
+			"first_window_max": null if size == 0 else roundi(first),
+			"last_window_max": null if size == 0 else roundi(last),
+			"growth": growth,
+		}
+	var node_growth: Variant = record["node_count"]["growth"]
+	var static_growth: Variant = record["static_memory_bytes"]["growth"]
+	record["nodes_within_tolerance"] = (node_growth != null
+			and int(node_growth) <= GROWTH_NODE_TOLERANCE)
+	record["static_within_tolerance"] = (static_growth != null
+			and int(static_growth) <= GROWTH_STATIC_TOLERANCE_BYTES)
 	return record
 
 

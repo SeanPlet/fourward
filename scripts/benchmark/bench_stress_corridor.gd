@@ -1,0 +1,326 @@
+class_name BenchStressCorridor
+extends BenchCorridor
+## The representative stress corridor of Phase 01 (docs/BENCHMARKING.md section 16; 05 "build
+## representative corridor stress scene with fake skyline and crowd tiers"; 09 gate process
+## step 1). A performance prototype built with the techniques of 09, not the art of Phase 08:
+## every capture of it is labelled PROTOTYPE with temporary assets.
+##
+## The course is `resources/maps/stress_corridor_course.tres`, cut into segments of one view
+## (`BenchPreset.view_length_m`); each segment holds the counts of one view
+## (docs/ART_ASSET_PLAN.md section 13.4). Layers, as on the greybox corridor: `track` (tier A:
+## `CourseVisuals` without the moving proxies, railings, gantries, hazard marks, tokens),
+## `facades` (tier B), `crowd` (tier B near crowd, tier C far crowd cards), `skyline` (tier C:
+## towers in two depth layers and the far plane), `train` (tier A: the moving proxies, rails,
+## windows), `racers` (four rigged racers) and `fx` (capped). The race, the follow camera and
+## the HUD are `BenchStressActors`; `--simulation` and `--hud` switch the race and the HUD off.
+## Each layer and each segment draws from its own random stream: switching a layer off never
+## changes another layer.
+
+const SCENARIO_NAME: String = "stress_corridor"
+const CAMERA_FAR_M: float = 1000.0
+const SEGMENTS_BEHIND: int = 1
+const LABEL_TEXT: String = ("PROTOTYPE | TEMPORARY ASSETS: stress corridor of task"
+		+ " 01-stress-corridor (performance prototype, placeholder racers, not production art)")
+const STRESS_TIERS: Dictionary = {
+	"track": "A", "facades": "B", "crowd": "B (near crowd), C (far crowd cards)",
+	"skyline": "C", "train": "A", "racers": "A", "fx": "A (cosmetic, capped)",
+}
+
+var simulation_enabled: bool = true
+var hud_enabled: bool = true
+var race: BenchStressRace = null
+var scenery: SceneryKit = null
+var track_visuals: CourseVisuals = null
+var train_visuals: CourseVisuals = null
+var track_kit: CorridorTrack = null
+var stress_actors: BenchStressActors = null
+var first_segment: int = 0
+var last_segment: int = 0
+var last_skyline_segment: int = 0
+
+var _counts: Dictionary = {}
+var _particles_at_build: int = 0
+var _particles_at_end: int = -1
+var _hazard_error_at_end: float = -1.0
+var _label: Label = null
+
+
+func build(
+		preset: BenchPreset, layers: PackedStringArray, density: float, composition_seed: int
+) -> void:
+	_preset = preset
+	_layers = layers
+	_density = density
+	_seed = composition_seed
+	race = BenchStressRace.load_default()
+	var course: RaceCourse = race.course
+	scenery = SceneryKit.new(course)
+	block_length = preset.view_length_m
+	loop_length = course.route_length_m
+	first_segment = -SEGMENTS_BEHIND
+	last_segment = ceili(course.route_length_m / block_length) - 1
+	last_skyline_segment = ceili((course.route_length_m + CAMERA_FAR_M) / block_length) - 1
+	blocks_built = last_segment - first_segment + 1
+	_counts = counts_of(preset, density)
+	_build_stress_base()
+	if layers.has("track"):
+		var root: Node3D = SceneryKit.add_holder(self, "track")
+		track_visuals = CourseVisuals.new()
+		track_visuals.name = "course"
+		track_visuals.build_moving = false
+		SceneryKit.mark_tier(track_visuals, "A")
+		root.add_child(track_visuals)
+		track_visuals.build(course, race.simulation)
+		track_kit = CorridorTrack.new(scenery)
+		track_kit.note_course(track_visuals, "track", block_length)
+		_each_segment(root, "track", first_segment, last_segment)
+		track_kit.build_gantries(root, block_length)
+	for layer: String in ["facades", "crowd"]:
+		if layers.has(layer):
+			_each_segment(SceneryKit.add_holder(self, layer), layer, first_segment, last_segment)
+	if layers.has("skyline"):
+		var sky_root: Node3D = SceneryKit.add_holder(self, "skyline")
+		_each_segment(sky_root, "skyline", first_segment, last_skyline_segment)
+		CorridorSkyline.new(scenery).build_far_plane(sky_root,
+				float(first_segment) * block_length - 200.0,
+				float(last_skyline_segment + 1) * block_length + 200.0)
+	if layers.has("train"):
+		var train_root: Node3D = SceneryKit.add_holder(self, "train")
+		train_visuals = CourseVisuals.new()
+		train_visuals.name = "course_moving"
+		train_visuals.build_static = false
+		SceneryKit.mark_tier(train_visuals, "A")
+		train_root.add_child(train_visuals)
+		train_visuals.build(course, race.simulation)
+		var train_kit: CorridorTrack = CorridorTrack.new(scenery) if track_kit == null else (
+				track_kit)
+		train_kit.note_course(train_visuals, "train", block_length)
+		train_kit.build_train(train_root, train_visuals, block_length)
+	stress_actors = BenchStressActors.new()
+	stress_actors.name = "actors"
+	SceneryKit.mark_tier(stress_actors, "A")
+	add_child(stress_actors)
+	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
+			track_kit, CAMERA_FAR_M)
+	_note_actors()
+	_particles_at_build = stress_actors.particle_total()
+	stress_actors.advance_to(0.0)
+
+
+## The counts of one view for the builders: the six scenery counts multiplied by the density,
+## and the fixed counts of the preset.
+static func counts_of(preset: BenchPreset, density: float) -> Dictionary:
+	var counts: Dictionary = {}
+	for count_name: String in BenchPreset.SCENERY_COUNTS:
+		counts[count_name] = preset.scaled(count_name, density)
+	counts["crowd_groups"] = preset.crowd_groups
+	counts["skyline_depth_layers"] = preset.skyline_depth_layers
+	return counts
+
+
+func advance_to(seconds: float) -> void:
+	stress_actors.advance_to(seconds)
+
+
+func scenario_name() -> String:
+	return SCENARIO_NAME
+
+
+## The tick at whose end the state hash is taken: warm-up and duration on the tick clock.
+func set_interval(warmup_seconds: float, duration_seconds: float) -> void:
+	stress_actors.set_hash_target(roundi((warmup_seconds + duration_seconds)
+			* float(race.simulation.ticks_per_second)))
+
+
+func on_measure_end(_seconds: float) -> void:
+	stress_actors.finish_interval()
+	_particles_at_end = stress_actors.particle_total()
+	_hazard_error_at_end = stress_actors.hazard_error_m()
+
+
+func freeze_at(seconds: float) -> void:
+	stress_actors.freeze_at(seconds)
+	if _label == null:
+		var layer: CanvasLayer = CanvasLayer.new()
+		layer.name = "capture_label"
+		layer.layer = 10
+		add_child(layer)
+		_label = Label.new()
+		_label.text = LABEL_TEXT
+		_label.position = Vector2(24.0, 4.0)
+		_label.add_theme_font_size_override(&"font_size", 22)
+		_label.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.2))
+		_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.05, 0.05))
+		_label.add_theme_constant_override(&"outline_size", 8)
+		layer.add_child(_label)
+
+
+func extra_record() -> Dictionary:
+	var effects: Dictionary = stress_actors.effects_record()
+	effects["particles_at_build"] = _particles_at_build
+	effects["particles_at_measure_end"] = _particles_at_end
+	effects["constant"] = _particles_at_end < 0 or _particles_at_end == _particles_at_build
+	var simulation: Dictionary = stress_actors.simulation_record()
+	simulation["hazard_visual_error_m"] = snappedf(_hazard_error_at_end, 0.000001)
+	simulation["hazard_tolerance_m"] = BenchStressActors.HAZARD_TOLERANCE_M
+	return {"simulation": simulation, "effects": effects}
+
+
+func composition_record() -> Dictionary:
+	var instances: Dictionary = {}
+	var hashes: Dictionary = {}
+	for layer: String in BenchArgs.LAYERS:
+		instances[layer] = scenery.instance_count(layer)
+		hashes[layer] = scenery.layer_hash(layer)
+	var lines: PackedStringArray = PackedStringArray()
+	for layer: String in BenchArgs.LAYERS:
+		lines.append("%s=%s" % [layer, hashes[layer]])
+	var record: Dictionary = {
+		"hash": "\n".join(lines).sha256_text(),
+		"seed": _seed,
+		"density": _density,
+		"layers": Array(_layers),
+		"preset": _preset.describe(),
+		"instances_per_layer": instances,
+		"layer_hashes": hashes,
+		"tiers": STRESS_TIERS,
+		"corridor": {
+			"name": SCENARIO_NAME,
+			"course_id": String(race.course.course_id),
+			"lane_count": race.course.lane_count,
+			"lane_width_m": race.course.lane_width_m,
+			"segment_length_m": block_length,
+			"first_segment": first_segment,
+			"last_segment": last_segment,
+			"last_skyline_segment": last_skyline_segment,
+			"loop_length_m": loop_length,
+			"route_length_m": race.course.route_length_m,
+			"finish_s_m": race.course.finish_s,
+			"camera_far_m": CAMERA_FAR_M,
+			"speed_m_per_s": race.movement.base_speed_mps,
+			"simulation": simulation_enabled,
+			"hud": hud_enabled,
+		},
+		"per_view": per_view(),
+		"generated_textures": Array(scenery.textures.generated_names()),
+		"generated_texture_bytes": scenery.textures.generated_bytes(),
+	}
+	record.merge(BenchCensus.count(self))
+	return record
+
+
+## What one view holds: the counts of segment 0, and whether every segment of the corridor
+## holds the same (`uniform`).
+func per_view() -> Dictionary:
+	var view: Dictionary = _segment_view(0)
+	var uniform: bool = true
+	for segment: int in range(first_segment, last_segment + 1):
+		var other: Dictionary = _segment_view(segment)
+		for key: String in ["facade_fronts_left", "facade_fronts_right", "overhead_structures",
+				"banner_surfaces", "tree_crowns", "spectators", "crowd_groups"]:
+			if other[key] != view[key]:
+				uniform = false
+		if other["skyline_towers"] != view["skyline_towers"]:
+			uniform = false
+	view["uniform"] = uniform
+	view["train_cars"] = _train_cars()
+	view["train_count"] = 1 if _train_cars() > 0 else 0
+	view["racers"] = stress_actors.racers.size() if stress_actors != null else 0
+	var effects: Dictionary = stress_actors.effects_record() if stress_actors != null else {}
+	view["boot_trails"] = int(effects.get("boot_trails", 0)) if _layers.has("fx") else 0
+	view["ground_streaks"] = int(effects.get("ground_streaks", 0)) if _layers.has("fx") else 0
+	view["token_glows"] = int(effects.get("token_glows", 0)) if _layers.has("fx") else 0
+	return view
+
+
+func _segment_view(segment: int) -> Dictionary:
+	var groups: int = 0
+	var cards: int = 0
+	for chunk: Dictionary in scenery.chunks():
+		if chunk["layer"] == "crowd" and int(chunk["segment"]) == segment:
+			if chunk["kind"] == CorridorScenery.KIND_SPECTATOR:
+				groups += 1
+			elif chunk["kind"] == CorridorScenery.KIND_CROWD_CARD:
+				cards += 1
+	var towers: Dictionary = {}
+	var total_towers: int = 0
+	for depth: int in maxi(int(_counts["skyline_depth_layers"]), 1):
+		var kind: String = CorridorSkyline.KIND_TOWER_PREFIX + str(depth)
+		var in_layer: int = scenery.count_of("skyline", segment, kind)
+		towers[kind] = in_layer
+		total_towers += in_layer
+	var depth_layers: int = 0
+	for kind: String in towers:
+		if int(towers[kind]) > 0:
+			depth_layers += 1
+	return {
+		"segment": segment,
+		"facade_fronts_left": scenery.count_of("facades", segment,
+				CorridorScenery.KIND_FACADE_LEFT),
+		"facade_fronts_right": scenery.count_of("facades", segment,
+				CorridorScenery.KIND_FACADE_RIGHT),
+		"overhead_structures": scenery.count_of("facades", segment,
+				CorridorScenery.KIND_OVERHEAD),
+		"banner_surfaces": scenery.count_of("facades", segment, CorridorScenery.KIND_BANNER),
+		"tree_crowns": scenery.count_of("facades", segment, CorridorScenery.KIND_TREE_CROWN),
+		"spectators": scenery.count_of("crowd", segment, CorridorScenery.KIND_SPECTATOR),
+		"crowd_groups": groups,
+		"far_crowd_cards": cards,
+		"skyline_towers": total_towers,
+		"skyline_towers_by_layer": towers,
+		"skyline_depth_layers": depth_layers,
+	}
+
+
+func _train_cars() -> int:
+	if train_visuals == null:
+		return 0
+	var cars: int = 0
+	for proxy: CollisionProxy in race.course.build_proxies():
+		if proxy.schedule != null and train_visuals.proxy_node(proxy.id) != null:
+			cars += 1
+	return cars
+
+
+func _each_segment(root: Node3D, layer: String, from_segment: int, to_segment: int) -> void:
+	var layer_index: int = BenchArgs.LAYERS.find(layer)
+	var scenery_b: CorridorScenery = CorridorScenery.new(scenery)
+	var skyline: CorridorSkyline = CorridorSkyline.new(scenery)
+	for segment: int in range(from_segment, to_segment + 1):
+		var holder: Node3D = SceneryKit.add_holder(root, "segment_%d" % (segment - from_segment))
+		var s0: float = float(segment) * block_length
+		var generator: RandomNumberGenerator = SceneryKit.stream(_seed, [layer_index, segment])
+		match layer:
+			"track":
+				track_kit.build_segment(holder, segment, s0, block_length, generator)
+			"facades":
+				scenery_b.build_facades(holder, segment, s0, block_length, _counts, generator)
+			"crowd":
+				scenery_b.build_crowd(holder, segment, s0, block_length, _counts, generator)
+			"skyline":
+				skyline.build_segment(holder, segment, s0, block_length, _counts, generator)
+
+
+## The sky, the haze and one directional light with shadows: the base of every run.
+func _build_stress_base() -> void:
+	environment = CorridorSkyline.make_environment()
+	var world: WorldEnvironment = WorldEnvironment.new()
+	world.name = "environment"
+	world.environment = environment
+	add_child(world)
+	sun = DirectionalLight3D.new()
+	sun.name = "sun"
+	sun.rotation_degrees = Vector3(-46.0, -34.0, 0.0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
+
+
+## The racers and the emitters in the manifest: what was placed, not where it moves.
+func _note_actors() -> void:
+	for visual: RacerVisual in stress_actors.racers:
+		scenery.note("racers", 0, "racer_%d" % visual.get_variant(), Transform3D.IDENTITY,
+				visual.get_variant())
+	for emitter: GPUParticles3D in stress_actors.emitters:
+		scenery.note("fx", 0, String(emitter.name), Transform3D(Basis.IDENTITY,
+				emitter.position), emitter.amount)

@@ -368,12 +368,13 @@ func _figure_mesh() -> Mesh:
 			var p01: Vector3 = Vector3(cos(a1) * lower.z, lower.y, sin(a1) * lower.z)
 			var p10: Vector3 = Vector3(cos(a0) * upper.z, upper.y, sin(a0) * upper.z)
 			var p11: Vector3 = Vector3(cos(a1) * upper.z, upper.y, sin(a1) * upper.z)
-			_add_triangle(tool, p00, p10, p11)
-			if lower.z > 0.0:
-				_add_triangle(tool, p00, p11, p01)
+			# Clockwise seen from outside: the front faces of Godot.
+			_add_triangle(tool, p00, p11, p10)
+			_add_triangle(tool, p00, p01, p11)
 	return _kit.keep_mesh("crowd_figure", tool.commit())
 
 
+## One flat triangle; a degenerate one (the tip of the head) is left out.
 func _add_triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	var normal: Vector3 = (c - a).cross(b - a).normalized()
 	if normal.is_zero_approx():

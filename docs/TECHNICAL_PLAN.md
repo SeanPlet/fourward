@@ -1769,7 +1769,8 @@ setting of the project file._
   A-045; KI-026, KI-040, KI-043; `docs/ARCHITECTURE.md` sections 1.4, 2.2 and 3.3; `tests/boot/`,
   `tests/app/test_game_manager.gd`, `tests/app/test_scripted_race_runs.gd`, `tests/app/test_user_args.gd`,
   `tests/architecture/test_layer_rules.gd`;
-  `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.1, 6.2, 6.5 and 8.
+  `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.1, 6.2, 6.5, 8 and 9 (9.3 is
+  the rendered run of the benchmark target).
 
 ### TD-037 Input sampler, input contexts and the simulation driver
 

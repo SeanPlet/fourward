@@ -10,6 +10,12 @@ renderer comparison (`docs/RENDERER_DECISION.md`) and for the Phase 00 baseline 
 quoted in this document comes from smoke runs of the instrument on the editor build (debug) and is named as
 such, unless its sentence names another source; none of them says that the game meets a target.
 
+_Updated by task `01-playable-race-loop` on 2026-12-24: the benchmark scene has a second way to start, through
+the boot scene with the user argument `--run=benchmark` (TD-036). Sections 2 and 12 describe it. It is verified
+on the editor binary only; in an exported build it is **not verified** and the `override.cfg` step of section
+12 stays the only verified way there until task `01-input-latency-tick-rate` has recorded the result (KI-026).
+The interface of section 2, the formulas, the result file and every stored result are unchanged._
+
 Short names: **MASTER** is `MASTER_PROMPT.md`; **01**, **05**, **09** and **13** are documents of
 `Fourward_Development_Pack_V5_3/`; **the plan** is `docs/plans/PHASE_00.md`; **TD-nnn** and **A-nnn** are
 entries of `docs/TECHNICAL_PLAN.md`; **D-nnn** is an entry of `development/autonomy/DECISIONS.md`; **the log** is
@@ -52,6 +58,26 @@ User arguments follow the `--` of the engine command line. The names are fixed (
 
 Number limits are inclusive. `--out` and `--capture` accept `res://`, `user://`, relative and absolute paths;
 a result stores a path outside `res://` without its folder (section 4).
+
+**Two ways to start the scene** (the second since task `01-playable-race-loop`, TD-036):
+
+1. **By its scene path**, as every command of section 5 does:
+   `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 -- <arguments>`. Only the
+   editor binary accepts a scene path (section 12).
+2. **Through the boot scene with `--run=benchmark`**:
+   `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark <arguments>`. The
+   boot scene is the main scene of the project; it loads the benchmark scene as its child and passes every
+   argument except `--run` on, in the order and with the text in which it was given. The benchmark judges
+   these arguments as above and prints the same `BENCH_RESULT` or `BENCH_ERROR` line with the same exit code.
+   The boot scene itself ends with `BOOT_FAILED` and exit code 1 only for `--run` given twice or a target
+   that is not registered (`docs/TESTING_GUIDE.md` section 7).
+
+The argument `--run=benchmark` is consumed by the boot scene and is **not** part of the recorded
+configuration: `context.user_args` of a result holds the arguments that the benchmark itself received, so a
+result does not say which of the two ways started its run. Both ways run the same scene with the same script.
+**Every stored result so far was started by its scene path, or by `override.cfg` in an exported build
+(section 12).** The second way is verified as a hand-over on the editor binary (headless and rendered,
+section 12); no measurement of a report has used it yet.
 
 **What the scene does by itself.** It sets `Engine.max_fps = 0` and switches VSync off with
 `DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)`, builds the corridor, applies the quality
@@ -686,6 +712,7 @@ is `development/autonomy/evidence/00-performance-baseline/COMMANDS.md`. What was
 | An export succeeds (A-012, A-042) | Verified for the engine command `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` (exit status 0). The wrapper `tools/dev/export` was denied to that task by the permission rules of its session and is **unverified** by a worker (KI-030) | The baseline log, sections 4.1 and 14.2; `export_attempt.log` in the same folder |
 | Starting the build | Verified through `tools/dev/run_build builds/<file>.exe [args]` (D-022), the only permitted way | The baseline log, section 4.2 |
 | A scene path on the command line | **Refused** by a release template: "Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting." (exit status 1). An exported build starts its main scene and nothing else (KI-026) | The baseline log, section 4.2 |
+| The boot argument `--run=benchmark` (TD-036; added by task `01-playable-race-loop` on 2026-12-24) | The main scene hands over to the benchmark scene and needs no file beside the executable. **Verified on the editor binary only**, headless and rendered. **Not verified in an exported build**: task `01-input-latency-tick-rate`; KI-026 stays open until then. See "The boot argument" below | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.5 and 9.3; `tests/boot/test_boot_scene.gd` |
 | Engine flags before the `--` | `--resolution`, `--disable-vsync` and `--clear-shader-cache` are accepted; each result records the viewport size and the VSync mode | The 35 result files |
 | `OS.is_debug_build()` (A-034, A-045) | False in the release build; each result records the build type `release` and editor build false | The same files |
 | Folders with a `.gdignore` (A-029, A-043) | Left out of the pack: nothing of `development/`, the design pack, `scripts/benchmark/tools/` or `builds/` is stored. `tests/**` is stored (KI-031) | `export_attempt.log` |
@@ -709,6 +736,32 @@ What is known and built in:
   tool names a difference of build type. Numbers of the editor build and of an exported build never share a
   table (TD-020).
 
+**The boot argument `--run=benchmark`** (TD-036; built by task `01-playable-race-loop` on 2026-12-24).
+`application/run/main_scene` is and stays the boot scene. Given the user argument `--run=benchmark`, the boot
+scene loads the benchmark scene as its child and passes every other user argument on untouched (section 2,
+"Two ways to start the scene"). This is the way that is to replace step 2 of the procedure below, because it
+needs no scene path and no file beside the executable:
+
+- **Command for the editor binary** (verified):
+  `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark <args>`.
+- **Command for an exported build** (written from the design; **not run yet**):
+  `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark <args> --out=results/<file>.json`,
+  with no `override.cfg` in the folder of the executable.
+
+| What | Status | Evidence |
+|---|---|---|
+| The hand-over, headless, editor binary: the boot scene started with `-- --run=benchmark --warmup=0 --duration=1` prints the `BENCH_RESULT` line of the benchmark (`valid=false` by design: a headless run draws nothing), exit code 0 | Verified | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` section 6.5 |
+| The hand-over, rendered at 1920x1080, editor binary: `-- --run=benchmark --warmup=1 --duration=3` prints one `BENCH_RESULT valid=true ... viewport=1920x1080` line, exit code 0. A check of the hand-over of three seconds, **not a measurement**: its numbers are in no report | Verified | The same log, section 9.3 |
+| The arguments of the benchmark pass through untouched, `--run` is not among the arguments that a result records, and an argument that the benchmark refuses comes back as its `BENCH_ERROR` with exit code 1 | Verified by tests (headless, the run stepped by the test) | `tests/boot/test_boot_scene.gd` |
+| `--run=benchmark` in an exported build (release or debug template) | **Not verified.** Task `01-input-latency-tick-rate` runs it and records the result here; until then step 2 below (`override.cfg`) is the only verified way for an exported build, and KI-026 stays open | none yet |
+| A measurement of a report started this way | **None yet.** Every stored result was started by the scene path (editor binary) or by `override.cfg` (exported build) | `docs/PERFORMANCE_REPORT.md` entry 1 |
+
+What follows from the design and is not shown by a run of an exported build: the hand-over uses `load` and
+`add_child` only, and the benchmark scene is packed like every scene of the project (it was the main scene
+of the 35 exported runs through `override.cfg`). When the exported-build check has passed, step 2 below is
+replaced by the argument, and a task no longer writes `override.cfg` to select the scene; step 6 (a project
+setting for one build folder) keeps the file for that purpose alone.
+
 Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of the executable inside `builds/`):
 
 1. **Export.** `export_presets.cfg` holds the preset `Windows Desktop` (TD-027). Either
@@ -720,8 +773,11 @@ Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of th
    `git diff HEAD -- project.godot` must print nothing, and `tools/dev/run_tests` must still pass: the suite
    `tests/benchmark/test_bench_export.gd` fails if the export left an absolute path, a user folder, an e-mail
    address or a credential in `export_presets.cfg` (the file is committed to a public repository).
-2. **Select the scene.** Write `<dir>/override.cfg`. The folder is git-ignored, so each task writes the file
-   again:
+2. **Select the scene.** (Still the only way that is verified for an exported build. The boot argument
+   `--run=benchmark` above is to replace this step once task `01-input-latency-tick-rate` has run it in an
+   exported build; a task that uses the argument writes no `override.cfg` and adds `--run=benchmark` to the
+   user arguments of step 3.) Write `<dir>/override.cfg`. The folder is git-ignored, so each task writes the
+   file again:
 
    ```
    [application]
@@ -732,7 +788,9 @@ Procedure, as task `00-performance-baseline` ran it (`<dir>` is the folder of th
    The engine reads this file from the folder of the executable and applies it over the packed project
    settings; `project.godot` and the pack do not change. Without the file the build starts the boot scene
    (`tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync -- --smoke-frames=120` printed
-   `BOOT_OK`).
+   `BOOT_OK`). Since TD-036 the boot scene hands over to the greybox race when it gets no user argument at
+   all, so a smoke check of a build always passes `--smoke-frames` (the hand-over itself is not verified in
+   an exported build).
 3. **Run** from the repository root, without a scene path, with a result path relative to `<dir>`:
    `tools/dev/run_build <dir>/<name>.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- <args> --out=results/<file>.json`.
 4. **Check** `context.engine_build_type` (`release`), the viewport size and `valid_render_measurement` in the
@@ -784,5 +842,6 @@ instrument is ready for both.
 | `resources/benchmark/budget_09_reference_targets.json` | The frame-time targets of 09 as a budget file |
 | `resources/benchmark/budget_phase00_greybox_scene.json` | The provisional scene budgets of Phase 00, measured on the greybox corridor (`docs/PERFORMANCE_BUDGETS.md` section 5; added by task `00-performance-baseline`) |
 | `export_presets.cfg` | The export preset `Windows Desktop` (section 12; added by task `00-performance-baseline`) |
+| `scenes/boot/boot.tscn`, `scripts/boot/boot.gd` | The main scene of the project. With `--run=benchmark` it hands over to the benchmark scene (`RUN_TARGETS`; sections 2 and 12; TD-036; added by task `01-playable-race-loop`). Its suite is `tests/boot/test_boot_scene.gd` |
 | `tests/benchmark/` | The six suites of section 8 and their fixture helper |
 | `development/autonomy/evidence/00-benchmark-harness/` | The log, `api_checks.md`, the smoke runs in `bench/` with their `INDEX.md`, the `--gpu-profile` excerpt, the probe and check scripts |

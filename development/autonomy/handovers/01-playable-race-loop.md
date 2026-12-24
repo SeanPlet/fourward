@@ -5,83 +5,63 @@ Playable greybox race: input map, sampler, SimulationDriver, application shell, 
 scripted mode with rendered ten-finish log, debug collision display, capture fixtures, documents.
 Acceptance criteria: the task prompt (supervisor).
 
-## State at the end of session 7 (2026-12-24; stopped by the supervisor at 77 % context, status partial)
-HEAD is still 87a509f; nothing of this task is committed. **All code is done. What is left is three
-documents, one short rendered check, and the final import and test run.**
+## State in session 8 (2026-12-24), written at the supervisor's checkpoint (66 % context)
+HEAD is still 87a509f; nothing of this task is committed. **All code, all evidence and all documents are
+done. What is left is the closing run and the closing notes (see "Exact next action").**
 
-### Done and verified in session 7
-- **The ten-race rendered run is finished and logged**: `COMMANDS.md` section 8.2 (whole output read in a
-  tool result: ten `RACE_RUN` lines, `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 ... node_growth=0
-  max_ticks_in_frame=2 dropped_ticks=0`, exit code 0; every hash pair, finish tick 3794 and fraction equal
-  the headless values; nodes 111 / 111 in every race). `rendered_finish_runs.jsonl` is the file of this
-  run. **Do not run it again.**
-- One test added: `tests/app/test_scripted_race_runs.gd`
-  `test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal`;
-  `tools/dev/run_tests -- --filter=tests/app/test_scripted_race_runs`: exit 0, `suites=1 tests=4 failed=0`
-  (COMMANDS.md section 8.3). No script or scene was changed in session 7.
-- `docs/TECHNICAL_PLAN.md`: TD-036 and TD-037 written; notes under the headings of TD-021 and TD-027.
-- `docs/KNOWN_ISSUES.md`: complete (KI-043 brought up to date). Next free id: KI-047.
-- `docs/ARCHITECTURE.md`: complete: status line, 1.1, 1.2 (rows app, boot), 1.3, 1.4 refinement, 2.2 and 2.3
-  intros and Boot row, 2.4, 3.3 (R9, R10, scene change), 4 intro, 4.7 text, new 4.18, section 5 intro and
-  the rows Boot scene ("00, 01", partly implemented), Race, Input, Application shell and driver, Racer
-  visual, Camera, Environment, Debug tools, Capture fixtures. No `gdscript` block was added.
-- `COMMANDS.md` holds sections 1 to 8.3. Append; never rewrite.
+### Done and logged in session 8 (`COMMANDS.md` section 9; no script or scene under `scripts/`, `scenes/` or
+`tests/` was changed in session 8)
+- 9.1 `tools/dev/import`: exit 0, no error line.
+- 9.2 whole `tools/dev/run_tests`: exit 0, `TESTS_SUMMARY suites=67 tests=585 failed=0`, `run_msec=51446`,
+  skipped 0, engine_warnings 0. **This run was made BEFORE the document edits of session 8.**
+- 9.3 rendered `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark
+  --warmup=1 --duration=3`: one `BENCH_RESULT valid=true ... viewport=1920x1080`, exit 0.
+- 9.4 new read-only evidence tool `compare_finish_logs.gd` (evidence folder):
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd`
+  -> `COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[111] most_ticks_in_one_frame=2`, exit 0.
+  Both jsonl files were also read whole by the worker: all 22 headless keys equal in all ten lines.
+- 9.5 headless boot checks again: `--smoke-frames=120` -> `BOOT_OK`, exit 0; `--run=bogus` -> `BOOT_FAILED
+  unknown target ...`, exit 1; `--bogus` -> `BOOT_FAILED unknown argument: --bogus`, exit 1;
+  `--run=benchmark --warmup=0 --duration=1` -> `BENCH_RESULT valid=false ...`, exit 0;
+  `--run=race --script-runs=0 --out=res://x.jsonl` -> `SHELL_FAILED ...`, exit 1, no file written;
+  `tools/dev/run_tests -- --filter=test_user_args` -> `suites=2 tests=15 failed=0`.
+- The ten-race rendered run was NOT run again (the evidence is the run of section 8.2). **Do not run it.**
 
-### NOT verified yet (the whole test run was last green in session 6, before the document edits)
-`tests/architecture` reads ARCHITECTURE sections 1.2, 2.1 and every `gdscript` block; `tests/project` reads
-TECHNICAL_PLAN; `tests/data` looks for table text in TD-031 and TD-033 (not touched). After the document
-edits session 7 ran `--filter=tests/architecture` (3 suites, 27 tests, failed=0) and `--filter=tests/project`
-(2 suites, 10 tests, failed=0): COMMANDS.md section 8.4. It did not run `tools/dev/import` or the whole
-`tools/dev/run_tests`. **The whole run is the first thing to do.** COMMANDS.md now holds sections 1 to 8.4;
-the sections that the steps below call 8.4 and 8.5 become 8.5 and 8.6.
+### Documents written in session 8 (all complete)
+- `docs/BENCHMARKING.md`: update note at the top; section 2 "Two ways to start the scene"; section 12 (table
+  row, block "The boot argument `--run=benchmark`", note in procedure step 2, smoke-check note); section 14 row.
+- `docs/TESTING_GUIDE.md`: top note; section 1 notes; section 3 areas; section 6; section 7 (hand-over
+  table); 9.1 architecture row; 9.5 bullet on R9/R10; new section 10 (10.1 commands, 10.2 "Ten rendered
+  finishes", 10.3 "Captures of the greybox race", 10.4 areas, 10.5 rules, 10.6 markers, 10.7 not shown).
+- `docs/DEVELOPMENT_STATUS.md`: paragraph under "Phase 01 task log" and the row `01-playable-race-loop`.
+- `docs/TECHNICAL_PLAN.md`: only the last line of TD-036 "Links" (now names section 9 of COMMANDS.md).
+- `docs/KNOWN_ISSUES.md`: KI-026 (names the rendered check, COMMANDS 9.3 and 9.5); KI-043 (wording: the log
+  keeps the first frame with the largest tick count, not how many such frames there were).
 
 ## Exact next action
-1. `tools/dev/import`, then the whole `tools/dev/run_tests`. Expect 67 suites and 585 tests (584 + the new
-   one), `failed=0`, `run_msec` under 60000 (51670 in session 6). If `tests/architecture` or
-   `tests/project` fails, the cause is a document edit of session 7: repair the document, not the test.
-2. Rendered check of `--run=benchmark` on the editor binary (alone, a few seconds):
-   `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark --warmup=1 --duration=3`
-   Expect one `BENCH_RESULT valid=true ...` line and exit code 0 -> COMMANDS.md section 8.4. TD-036
-   ("Consequences") says "Verified on the editor binary only (headless and rendered ...)" and links to
-   COMMANDS.md "sections 6.1, 6.2, 6.5 and 8": if this run fails, write "headless only" for the benchmark
-   target there and in BENCHMARKING section 12.
-3. `docs/BENCHMARKING.md` section 12: add the `--run=benchmark` way (the boot scene hands over; no scene path
-   and no `override.cfg`; command for an exported build:
-   `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark <args> --out=results/<file>.json`).
-   Status: verified on the editor binary only (COMMANDS.md 6.5 headless `valid=false` by design, and 8.4
-   rendered); **not verified in an exported build: task `01-input-latency-tick-rate`**; until then the
-   `override.cfg` step (procedure step 2 of that section) stays the only verified way for an exported
-   build. Also the status paragraph at the top of that document and row KI-026 of its table of points.
-4. `docs/TESTING_GUIDE.md`: an update note at the top; section 1 (`UserArgs` is `scripts/app/user_args.gd`;
-   count and time of the default run of step 1); section 6 (`tests/app/test_user_args.gd`); section 7
-   (without arguments the boot scene now hands over to the shell; `--run=<target>`; unknown target ->
-   `BOOT_FAILED`, exit 1); section 9.1/9.5 note that `tests/architecture` now has 27 tests with R9, R10 and
-   the scene-change check; a new section 10 "The playable race and the presentation suites": commands
-   (playable race: `tools/dev/godot`; `tools/dev/godot -- --run=race`; ten rendered finishes: the command
-   of COMMANDS.md 8.2, about 11 minutes, background, nothing beside it, never a changed time scale; capture
-   fixture: `tools/dev/capture res://scenes/capture/race_capture.tscn --resolution <1920x1080|1280x720> --
-   --out-dir=<res folder>` with optional `--script=<name>`); markers `SHELL_READY`, `SHELL_FAILED`,
-   `RACE_RUN`, `RACE_RUNS_SUMMARY`, `RACE_RUNS_FAILED`, `RACE_RUNS_ENGINE_ERROR`, `RACE_CAPTURE_SHOT`,
-   `RACE_CAPTURE_RESULT`, `RACE_CAPTURE_FAILED`; suites and tests: `tests/app` 5 / 45, `tests/input` 2 / 20,
-   `tests/camera` 1 / 4, `tests/racers` 1 / 5, `tests/environment` 1 / 7, `tests/debug` 1 / 5,
-   `tests/capture` 1 / 2, `tests/boot` 2 / 16; rules for injected input: `Input.parse_input_event` then
-   `Input.flush_buffered_events()`; a key that must reach a focused control needs
-   `event.device = InputEvent.DEVICE_ID_KEYBOARD`; one new event object per injection (helper
-   `tests/input/input_kit.gd`); a suite of the debug module reaches it through `call` (R9); the heading
-   that `tests/app/test_scripted_race_runs.gd` cites is "Ten rendered finishes": give the paragraph on the
-   ten-race command exactly that name.
-5. `docs/DEVELOPMENT_STATUS.md`: one row in the table "Phase 01 task log" (read the rows before it for the
-   columns), and nothing else unless a summary line there names the number of built tasks.
-6. `tools/dev/import` and the whole `tools/dev/run_tests` again after the last document edit -> COMMANDS.md
-   section 8.5 with both outputs; final handover; structured output `complete` with `delete_files`:
-   `scripts/boot/user_args.gd`, `scripts/boot/user_args.gd.uid`, `tests/boot/test_user_args.gd`,
-   `tests/boot/test_user_args.gd.uid` (all four still exist at the end of session 7; if they are gone,
-   expect one suite and one test fewer and do not list them).
+1. `tools/dev/import`, then the whole `tools/dev/run_tests` (each its own Bash call). Expect exit 0,
+   `suites=67 tests=585 failed=0`, `run_msec` under 60000. If `tests/project` or `tests/data` fails, the
+   cause is the one-line edit of TD-036 "Links" in `docs/TECHNICAL_PLAN.md`; if `tests/architecture` fails,
+   look at `docs/ARCHITECTURE.md` (not edited in session 8). Repair the document, not the test.
+2. Append to `COMMANDS.md` a section 9.6 "Final import and whole run after the last document edit" with both
+   outputs, a paragraph "What was not run" (the playable race without a script as a command: no end by
+   itself; nothing in an exported build; the ten-race command in session 8) and a correction note: section
+   8.2 says the frame of 2 ticks happened "once"; the log only keeps the FIRST frame with the largest count,
+   so "once" is not shown (the documents already say it correctly).
+3. Fix the stale status line at the top of `COMMANDS.md` ("State of this file: session 2 ... not finished"):
+   replace it with "State of this file: session 8, task finished; sections 1 to 9".
+4. Structured output `complete`, commit message `feat(app): add playable greybox race with input, driver,
+   shell and race screen`, `delete_files`: `scripts/boot/user_args.gd`, `scripts/boot/user_args.gd.uid`,
+   `tests/boot/test_user_args.gd`, `tests/boot/test_user_args.gd.uid` (all four existed at the start of
+   session 8; after their deletion the run has 66 suites and 584 tests).
 
-## Open problems
-- A worker cannot move or delete files: old paths are stubs listed in `delete_files`. The probe files
-  `probe_headless_one_race.jsonl`, `probe_rendered_one_race.jsonl` and `probe_focus_key.gd` stay as evidence.
+## Open problems (none blocks the task)
+- A worker cannot move or delete files: the old `UserArgs` paths are stubs listed in `delete_files`.
 - `tests/project` looks for the exact words "**added** to `project.godot`" in TECHNICAL_PLAN: never write
   them in an entry that adds no key.
-- Not tested: the warning count of `EngineErrorLog`; the hand-over in an exported build (KI-026).
-- Budget: about 11 of 60 USD used in session 7.
+- Not verified, and said so in the documents: anything in an exported build (KI-026; task
+  `01-input-latency-tick-rate`), a physical controller (KI-007), controller A on a focused control (KI-044),
+  a person playing the race (no worker pressed a key in a window; the playable race has no end by itself and
+  was never started as a command), the warning count of `EngineErrorLog`.
+- Optional, only if context allows: open a few of the 24 captures again as a spot check of `CAPTURES.md`
+  (session 6 opened and described all 24; nothing changed since).

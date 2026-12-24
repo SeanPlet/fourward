@@ -813,3 +813,281 @@ TESTS_SUMMARY suites=2 tests=10 failed=0
 ```
 
 Both exit code 0. Not run in session 7: every other suite, and `tools/dev/import`.
+
+## 9. Session 8 (2026-12-24): import and the whole run after the document edits; the benchmark target rendered
+
+Every command was run from the repository root at HEAD `87a509f` with the uncommitted working tree of this
+task. `git status --short` at the start listed the files of this task and nothing else (the same list as in
+section 8.1). Session 8 changed no script and no scene before the commands of sections 9.1 to 9.3.
+
+### 9.1 Import
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (3 steps)
+[   0% ] update_scripts_classes |
+[  25% ] update_scripts_classes |
+[  50% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit code 0. The colour codes of the terminal are left out; nothing else is. The output holds no
+`SCRIPT ERROR:`, no `Parse Error:`, no `ERROR:` and no `WARNING:` line.
+
+### 9.2 The whole default test run
+
+Run directly after the import, with no other engine command beside it.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=10 failed=0 skipped=0
+ERROR: probe error of the error log test
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:190)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+ERROR: probe error after the log was removed
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:198)
+       [1] _drive_case (res://tests/harness/runner.gd:199)
+       [2] _run_case (res://tests/harness/runner.gd:168)
+       [3] _run_suite (res://tests/harness/runner.gd:101)
+       [4] run (res://tests/harness/runner.gd:59)
+       [5] _run_suite (res://tests/harness/runner.gd:116)
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_chase_camera.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_runner.gd tests=23 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_input_contexts.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/input/test_race_input_sampler.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=51446 since_engine_start_msec=51628
+TESTS_INFO passed=585 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=67 tests=585 failed=0
+```
+
+Exit code 0. 67 suites, 585 tests, none failed, none skipped, `engine_warnings=0`; 51.4 s, under the 60 s of
+the plan. The two `ERROR:` blocks are the probes of the error-log test (section 8.3) and are printed by that
+test on purpose; the output holds no `SCRIPT ERROR:` and no `Parse Error:` line. The suite
+`tests/boot/test_user_args.gd` with its one test is the stub of the old path (section 1), which the
+supervisor is asked to delete: after the deletion the run has 66 suites and 584 tests.
+
+### 9.3 The benchmark target through the boot hand-over, rendered (editor binary)
+
+The headless run of section 6.5 showed that `--run=benchmark` starts the benchmark scene and passes its
+arguments through, with `valid=false` because a headless run draws nothing. This is the rendered run of the
+same hand-over: the scene that is started is the boot scene, and no scene path of the benchmark and no
+`override.cfg` is used.
+
+```
+$ tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=benchmark --warmup=1 --duration=3
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=- preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=1920x1080 frames=1999 mean_ms=1.5008 median_ms=1.447 p95_ms=1.927 p99_ms=2.334 max_ms=4.133 low1_fps=363.04 hitch33=0 hitch50=0 cpu_ms=0.4973 gpu_ms=0.8006 draw_calls=309.0 primitives=57932.0 hash=d95c160cd165 out=-
+```
+
+Exit code 0. One `BENCH_RESULT` line with `valid=true`, `viewport=1920x1080` and `renderer=forward_plus/d3d12`;
+the arguments `--warmup=1 --duration=3` reached the benchmark (1999 frames in three seconds). **This is a
+check of the hand-over, not a measurement**: three seconds, the editor binary, `run_kind=unspecified`, no
+`--out` file; the numbers are not comparable with any report and are entered in none. **Not verified: an
+exported build** (task `01-input-latency-tick-rate`; KI-026 stays open until then).
+
+### 9.4 The rendered log against the headless log, by a tool and by reading both files
+
+Section 8.2 compared the ten lines of the rendered run with headless values that an earlier session had
+copied into the handover. Session 8 opened both files, `rendered_finish_runs.jsonl` of this folder (the file
+of the run of section 8.2; the ten-race command was **not** run again) and
+`development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`, read all twenty lines, and compared
+them with the read-only tool `compare_finish_logs.gd` of this folder. For each line the tool checks that the
+rendered line starts with the whole text of the headless line (so each of its 22 keys has the same value text
+in the same order), that every headless key has an equal value after parsing, and what the rendered run
+adds (clean, two equal runs, viewport 1920x1080, time scale 1, a display that is not headless, drawn frames,
+a frame count, the largest number of ticks in one frame, no dropped tick, no engine error, the same node
+count at the start and the end).
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/compare_finish_logs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPARE_LOGS rendered=res://development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl lines=10
+COMPARE_LOGS headless=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl lines=10
+COMPARE_LINE 1 script=clean_01 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=23abd347a94d1d27 samples_hash=0b6eb0e8f9e399b0 clean=true frames=10431 frames_drawn=10431 max_ticks_in_frame=2 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 2 script=clean_02 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=66782f5c00fb5108 samples_hash=28289a6bbee6d5a7 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 3 script=clean_03 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=66782f5c00fb5108 samples_hash=6b9e1217b5f0e421 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 4 script=clean_04 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=400ce517152ac8ad samples_hash=43ee7d28faabbbda clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 5 script=clean_05 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=772d7d0535dd12fb samples_hash=34c376f1302a571d clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 6 script=clean_06 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=6fc88bcfbbf6a706 samples_hash=45f01b7daf0a0040 clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 7 script=clean_07 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=63771fbae7ed0387 samples_hash=183c91cc4786fec6 clean=true frames=10438 frames_drawn=10438 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 8 script=clean_08 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1600036b8d4fce03 samples_hash=5a8306f68d99c6bf clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 9 script=clean_09 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1752a8da8b33681f samples_hash=1a140f633ab56b48 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_LINE 10 script=clean_10 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1bae848fb88b7d61 samples_hash=0b0e419f369285fb clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=111/111 added_problems=0 ok
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[111] most_ticks_in_one_frame=2
+```
+
+Exit code 0. **Ten of ten lines are equal**: every one of the 22 keys of the headless log (`script`,
+`course`, `seed`, `tick_rate`, `base_speed_mps`, `start_tick`, `finish_tick`, `finish_fraction`,
+`race_seconds`, `checkpoints`, `hits`, `falls`, `recoveries`, `stalled_ticks`, `overlap_ticks`,
+`engine_errors`, `hash_samples`, `final_hash`, `samples_hash`, `hashes_equal`, `problems`, `clean`) has the
+same value text in the rendered line of the same script. The tool prints `finish_fraction` with fewer digits
+than the files hold (the formatting of the engine); the files hold `0.537312303970785` in all twenty lines,
+and the text comparison covers the whole value. `clean_02` and `clean_03` end in the same last state
+(`final_hash` 66782f5c00fb5108) and differ in their sampled hashes, in both logs alike. The table of section
+8.2 agrees with both files in every cell.
+
+### 9.5 The boot hand-over once more on the final scripts (editor binary, headless)
+
+The checks of section 6.5 were made in session 4. By this log the last change of a script under `scripts/`
+was made in session 5 (section 7.1: `course_visuals.gd` and `simulation_driver.gd`); sessions 6 to 8 changed
+test scripts and documents. These runs repeat the checks on the tree of session 8. Each command was run
+alone.
+
+```
+$ tools/dev/godot --headless -- --smoke-frames=120
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none
+```
+
+Exit code 0.
+
+```
+$ tools/dev/godot --headless -- --run=bogus
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)
+```
+
+Exit code 1 (the tool result reports "Exit code 1").
+
+```
+$ tools/dev/godot --headless -- --bogus
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BOOT_FAILED unknown argument: --bogus
+```
+
+Exit code 1: with an argument and without `--run` the scene stays the placeholder and judges its arguments
+as before this task.
+
+```
+$ tools/dev/godot --headless -- --run=benchmark --warmup=0 --duration=1
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=- preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=64x64 frames=146 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=- hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=- hash=d95c160cd165 out=-
+```
+
+Exit code 0: the benchmark target starts and prints its `BENCH_RESULT` line (`valid=false` because a headless
+run draws nothing; the rendered run is section 9.3).
+
+```
+$ tools/dev/godot --headless -- --run=race --script-runs=0 --out=res://x.jsonl
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SHELL_FAILED --script-runs needs a whole number from 1 to 10, got 0
+```
+
+Exit code 1: `--run=race` starts the shell, the shell gets the other arguments untouched and refuses them
+with its own marker. A Glob for `x.jsonl` afterwards found no file. That `--run=race` starts a race is shown
+by sections 6.1, 6.2 and 8.2 (the scripted mode) and by `tests/boot/test_boot_scene.gd`; the playable race
+without `--script-runs` has no end by itself and was not started as a command by a worker (see "What was
+not run" in the last section of this file).
+
+```
+$ tools/dev/run_tests -- --filter=test_user_args
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_user_args.gd tests=1 failed=0 skipped=0
+TESTS_DURATION run_msec=2653 since_engine_start_msec=2840
+TESTS_INFO passed=15 skipped=0 engine_warnings=0 filter=test_user_args
+TESTS_SUMMARY suites=2 tests=15 failed=0
+```
+
+Exit code 0. The suite of `UserArgs` runs from `tests/app`; the second line is the stub of the old path.

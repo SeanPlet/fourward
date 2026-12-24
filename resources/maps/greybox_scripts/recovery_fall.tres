@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_o83jh"]
+
+[resource]
+script = ExtResource("1_o83jh")
+script_id = &"recovery_fall"
+description = "Does not jump the gap (proxy 142): a fall and a respawn at the anchor."
+course_id = &"greybox_01"
+race_seed = 20261214
+times_seconds = PackedFloat64Array(3.283333333333333, 8.233333333333333, 13.283333333333333, 14.508333333333333, 15.375, 18.233333333333334, 32.358333333333334, 35.3, 37.358333333333334, 38.166666666666664, 40.3, 41.166666666666664, 45.3, 46.166666666666664, 50.74166666666667, 52.358333333333334, 55.74166666666667, 58.63333333333333, 59.5)
+pressed = PackedInt32Array(4, 16, 4, 2, 1, 16, 16, 2, 16, 1, 1, 2, 1, 2, 4, 16, 4, 2, 1)

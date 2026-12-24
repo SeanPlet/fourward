@@ -17,6 +17,9 @@ const SHARED_SECONDS: float = 9.0
 ## The racers of the speed test, slowest first; the last one would exceed the speed cap.
 const MULTIPLIERS: PackedFloat64Array = [0.5, 1.0, 1.25, 2.0]
 const SPEED_TEST_SECONDS: float = 6.0
+## Racers so slow that none of them reaches the finish gate of the greybox course within the
+## limit of the data file, fastest first: half the base speed covers 660 m in 110 s.
+const SLOW_MULTIPLIERS: PackedFloat64Array = [0.5, 0.4, 0.3, 0.2]
 ## How long a finished racer is given presses.
 const RUN_OUT_SECONDS: float = 4.0
 const PRESSES: PackedInt32Array = [
@@ -419,6 +422,65 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() 
 		check_eq(Kit.step_idle(simulation, 3).size(), 0, "nor of later ones, %s" % note)
 		check_eq(simulation.get_tick(), start_tick + limit, "the tick stays, %s" % note)
 		check_eq(simulation.state_hash(), hash_at_end, "the state stays, %s" % note)
+
+
+func test_slow_racers_without_input_meet_the_limit_of_the_data_file() -> void:
+	# The course of the data file with its own limit (04: 110 s). At the base speed a race
+	# without input finishes on it, because a minor hit does not stop a racer (the step-cost
+	# tool prints that race). Racers at half the base speed and less cannot reach the gate.
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
+		race_setup.speed_multipliers = SLOW_MULTIPLIERS
+		var course: RaceCourse = race_setup.course
+		var data: RaceCourse = load(Kit.COURSE_PATH) as RaceCourse
+		check_eq(course.time_limit_seconds, data.time_limit_seconds, "the limit of the data file")
+		check(race_setup.movement.base_speed_mps * SLOW_MULTIPLIERS[0] * course.time_limit_seconds
+				< course.finish_s, "the fastest racer cannot reach the finish gate, %s" % note)
+		var simulation: RaceSimulation = Kit.make_race(race_setup)
+		if not check_not_null(simulation, "the race is set up, %s" % note):
+			continue
+		var limit: int = race_setup.config.seconds_to_ticks(course.time_limit_seconds)
+		var start_tick: int = simulation.get_start_tick()
+		check_eq(simulation.get_limit_ticks(), limit, "the limit in ticks, %s" % note)
+		# Every tick but the last one of the limit.
+		var events: Array[RaceEvent] = Kit.step_idle(simulation, start_tick + limit - 1)
+		check_eq(simulation.get_tick(), start_tick + limit - 1, "ticks before the last, %s" % note)
+		check(Kit.events_of(events, RaceEvents.RACE_ENDED).is_empty()
+				and Kit.events_of(events, RaceEvents.FINISHED).is_empty(),
+				"nobody finishes and nothing ends before the last tick of the limit, %s" % note)
+		check(not Kit.events_of(events, RaceEvents.HIT).is_empty(),
+				"the racers ran into hazards on their way, %s" % note)
+		var before: RaceState = Kit.read_state(simulation)
+		check_eq(before.phase, RaceState.Phase.RACING, "phase before the last tick, %s" % note)
+		for racer: RacerState in before.racers:
+			check(not racer.did_not_finish, "slot %d is not marked yet, %s" % [racer.slot, note])
+		var last_events: Array[RaceEvent] = Kit.step_idle(simulation, 1)
+		var ended: Array[RaceEvent] = Kit.events_of(last_events, RaceEvents.RACE_ENDED)
+		if check_eq(ended.size(), 1, "the last tick of the limit ends the race, %s" % note):
+			check_eq(ended[0].tick, start_tick + limit - 1, "tick of the end, %s" % note)
+			check_eq(ended[0].context_tags, [RaceEvents.TAG_TIME_LIMIT] as Array[StringName],
+					"why the race ended, %s" % note)
+			check_eq(ended[0].event_id, last_events[last_events.size() - 1].event_id,
+					"race_ended is the last event of its tick, %s" % note)
+		var state: RaceState = Kit.read_state(simulation)
+		check_eq(state.phase, RaceState.Phase.ENDED, "phase after the limit, %s" % note)
+		check_eq(race_setup.config.ticks_to_seconds(state.tick - state.start_tick),
+				course.time_limit_seconds, "race time at the end in seconds, %s" % note)
+		var previous_s: float = course.finish_s
+		for racer: RacerState in state.racers:
+			check(not racer.finished and racer.did_not_finish
+					and racer.finish_tick == RacerState.NO_TICK,
+					"slot %d is marked as not finished, %s" % [racer.slot, note])
+			check(racer.motion.s > 0.0 and racer.motion.s < previous_s,
+					"slot %d stands at %s m, behind the faster racers and the gate, %s"
+					% [racer.slot, racer.motion.s, note])
+			previous_s = racer.motion.s
+		check_eq(state.ranking, Kit.expected_ranking(state, course),
+				"the ranking is the order of stage and progress, %s" % note)
+		check_eq(state.ranking, PackedInt32Array([0, 1, 2, 3]), "the faster racer is ahead, %s"
+				% note)
+		check_eq(Kit.step_idle(simulation, 2).size(), 0, "events after the end, %s" % note)
 
 
 func test_the_countdown_and_the_limit_follow_the_data_of_the_course() -> void:

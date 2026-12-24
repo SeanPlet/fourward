@@ -1,8 +1,17 @@
 # Handover: 01-race-simulation
 
-## SESSION 5 CHECKPOINT (supervisor's 67 % context message). READ THIS FIRST
+## END OF SESSION 5: STATUS PARTIAL (supervisor's 76 % context message). READ THIS FIRST
 
 _This block supersedes every block below wherever they differ. HEAD `d44dec7`, 2026-12-24._
+
+_Session 5 in one line: `finish_runs.jsonl` (ten clean, exit 0), `step_cost.log`, the architecture suites
+and all of `docs/ARCHITECTURE.md` are done; **the default run is still red** because
+`tests/data/test_course_data.gd` needs TD-033 in `docs/TECHNICAL_PLAN.md`, which is not written yet. Open:
+TD-033, TD-034, KNOWN_ISSUES, TESTING_GUIDE, DEVELOPMENT_STATUS, the final import and default run._
+
+_Do not re-read `docs/ARCHITECTURE.md`, the race code or the suites: they are done. The whole default run
+was **never made in sessions 4 and 5** (estimate: about 49 s; 27.2 s before the race suites, about 20.3 s
+for them with the new test, about 1.5 s more for the new test and the data suite)._
 
 ### Done and verified in session 5 (real outputs in COMMANDS.md sections 5.1 to 5.5)
 
@@ -20,8 +29,7 @@ _This block supersedes every block below wherever they differ. HEAD `d44dec7`, 2
   969 bytes; 0 wrong replays of 814. Race of four without input: `all_finished` after 65.583 s (60/s).
 - `tests/architecture/test_interface_document.gd` (`IMPLEMENTED` += 11 race classes) and
   `test_layer_rules.gd` (11 scripts, `>= 30`) edited. **`tools/dev/run_tests -- --filter=tests/architecture`
-  passes: 3 suites, 23 tests, 0 failed, `run_msec=2322`** (after the ARCHITECTURE edits; not yet in
-  COMMANDS.md).
+  passes: 3 suites, 23 tests, 0 failed, `run_msec=2322`** (after the ARCHITECTURE edits; COMMANDS.md 5.6).
 - `docs/ARCHITECTURE.md` is **done**: header, 1.1, 1.3 (`resources/maps`), 2.2 intro, 3.3, section 4 state
   paragraph, 4.1 (tick 0), 4.4, 4.5 last sentence, 4.6 (blocks and "How a race runs"), 4.7 (`RaceEventBus`),
   4.10 rows, new 4.16 (six blocks, event table, rules) and 4.17 (refinements), section 5 state paragraph
@@ -38,23 +46,74 @@ _This block supersedes every block below wherever they differ. HEAD `d44dec7`, 2
 
 ### EXACT NEXT ACTION, in this order
 
-1. `docs/TECHNICAL_PLAN.md`: insert after TD-032 (before `## 3. Technical approach per phase`):
-   **TD-033** (tick 0 = first countdown tick; countdown and hard limit in ticks, both data of the course;
-   events and their order; race rules; `speed_multipliers`; the table of the course values with the eight
-   fragments above; the fact that a race without input finishes, so the limit is shown on a course copy
-   with 8 s) and **TD-034** (A-022 confirmed on this machine: pinned hashes per rate, two processes gave
-   the same ten lines, 814 replays right; TD-004 item 6: step and replay cost of `step_cost.log`, labelled
-   "headless editor-binary numbers, not frame times"). New A entries after A-047 that supersede A-022 and
-   A-024 (find the rows with Grep `A-022|A-024|A-047`).
+0. **Done after the checkpoint (COMMANDS.md 5.6):** the test
+   `test_slow_racers_without_input_meet_the_limit_of_the_data_file` in `tests/race/test_race_simulation.gd`
+   (unchanged course, its 110 s limit, `speed_multipliers` [0.5, 0.4, 0.3, 0.2], no input -> `race_ended`
+   with `time_limit` in tick `start + limit - 1`, all `did_not_finish`, ranking by progress = [0, 1, 2, 3]).
+   `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/race/test_race_simulation`: **14 tests,
+   0 failed, `run_msec=5592`** (the new test costs about 1.5 s; drop it only if the default run comes near
+   58 s). **Done:** the rows **A-048** (supersedes A-022) and **A-049** (supersedes A-024) stand after
+   A-047 in `docs/TECHNICAL_PLAN.md`; both name TD-034, which does not exist yet.
+1. `docs/TECHNICAL_PLAN.md`: insert after TD-032 (before `## 3. Technical approach per phase`; format of
+   TD-031: Context, Decision with numbered items, Alternatives, Consequences, Status, Links):
+   **TD-033** "The race: tick 0, countdown and hard limit in ticks, the first race events, the rules of a
+   race and the greybox course". Items (all verified against the code in session 5; ARCHITECTURE 4.1, 4.6
+   and 4.16 already say the same and can be copied from): (1) tick 0 = first countdown tick, C =
+   `seconds_to_ticks(countdown_seconds)`, ticks 0 to C-1 move nobody and drop presses, tick C publishes
+   `race_started`, race time = tick - C for proxies, schedules, the limit and the script times; (2) hard
+   limit L = `seconds_to_ticks(time_limit_seconds)` racing ticks, end in the tick of the last finish
+   (`all_finished`) or in racing tick L-1 (`time_limit`), `did_not_finish`, nothing changes afterwards;
+   finish grace and shared future start tick are Phase 05; quote of 04: "Race ends when all racers finish
+   or after a proposed 12-second grace following first finish, with a hard limit (e.g. 110 seconds) if
+   nobody finishes"; (3) one to four racers, non-blocking, `speed_multipliers` as a refinement until
+   FLOW, inputs only of the simulated tick, a finished racer runs out with multiplier 0; (4) progress:
+   `s0 < gate <= s1`, own stage only, fraction (gate - s0) / (s1 - s0), finish order tick, fraction, slot,
+   ranking finished first then stage, progress, earlier entry tick, slot; (5) anchors with `s` at most the
+   gate of the racer's stage; (6) the seven events, their order in a tick, ids from `first_event_id`, the
+   catalogue as constants of `RaceEvents` (a data file comes with Phase 09), `RaceEventBus`; (7) snapshot
+   = s32 version 1 + `RaceState` bytes (282 / 969 bytes for 1 / 4 racers), what `restore` refuses;
+   (8) course validation incl. KI-042; (9) **the table of the course**, whose rows must hold the eight
+   fragments above exactly; reasons verified in session 5: `route_length_m` 760.0 m = 40 m of surface
+   behind the gate; `finish_s` 720.0 m = 60 s at 12 m/s and 40 s at 18 m/s; checkpoints = four stages of
+   190, 180, 180 and 170 m, each gate at least 10 m from the rows before and after it; start lanes: slot 0
+   in the middle lane, lane 4 free; `countdown_seconds` 3.0 s: 08 names "3/2/1/GO", one second per count is
+   the plan value; `time_limit_seconds` 110.0 s from 04; anchors 5 m behind each checkpoint and one 7.5 m
+   before the near edge of the gap (297.5 m); rows every 20 m from 40 to 700 m, none at 380, 440 and 660 m,
+   the scheduled blocker at 424 m; also rows `| `lane_count` | 5 |` and `| `lane_width_m` | 2.2 m |` for
+   completeness; (10) recorded scripts (seconds of race time, tick = start + round(t * rate)), the pilot
+   is a test tool, the checker; (11) **a race of four without input finishes** on the course after
+   65.583 s (60/s; slot 0: 13 hits and 1 fall, slots 1 to 3: 14 hits each), so the 110 s limit is shown
+   by the test of item 0 with slow racers and by the 8 s copy; never claim that a race at base speed
+   without input reaches the limit.
+   **TD-034** "A race is reproducible on the reference PC (A-048); step and replay cost on the greybox
+   course (TD-004 item 6, the rest)": pinned race of four (`clean_01`, `clean_05`, `clean_07`, `clean_09`):
+   60/s final `6bc9e1efe0d7b5e4`, samples `2714efda04ce03df`; 120/s final `5038ff0b10357d6d`, samples
+   `586762fff1c8f973`; six snapshot windows with replay of 30 ticks; 14 scripts pinned per rate; the
+   ten-finish command twice in two processes with identical lines; 814 replays, none wrong; the cost
+   numbers of the block above with the label "headless editor-binary numbers, not frame times"; reading:
+   a step of four racers is 0.4 % of a 16.67 ms tick interval and 0.8 % of 8.33 ms; a restore with a
+   replay of 30 ticks of four racers is 2.3 ms in the median and 4.3 ms at most, 28 % and 52 % of an
+   8.33 ms frame, so TR-03 stays open for the client replay of Phase 05; TD-004 item 6 is complete with
+   TD-032; unverified: exported build, other machines.
 2. `tools/dev/import`; `tools/dev/run_tests -- --filter=tests/data` (expect 4 suites, the new one with 9
    tests, 0 failed); `-- --filter=tests/hygiene`.
 3. `docs/KNOWN_ISSUES.md`: KI-013 updated, KI-042 (the course validation refuses a proxy between a gap and
    its anchor). `docs/TESTING_GUIDE.md` section 9 (race suites, the two tools, re-pinning names
    `test_race_determinism.gd` and `test_recorded_scripts.gd`, re-recording). `docs/DEVELOPMENT_STATUS.md`
    task log row (Grep `01-collision-recovery` for the table) and counts.
-4. `tools/dev/import`, then `tools/dev/run_tests` (exit 0, under 60 s); add COMMANDS.md sections 5.6
-   (data suite: the load failure and the fix; architecture suite output above) and 5.7 (final outputs).
+4. `tools/dev/import`, then `tools/dev/run_tests` (exit 0, under 60 s); add a COMMANDS.md section for
+   session 6 with the data suite after TD-033, the hygiene suite and the final outputs (5.6 already
+   holds the load failure of the data suite, the architecture suites and the new limit test).
 5. Structured output `complete` only when step 4 is green; else `partial`.
+
+### Known red state at the end of session 5
+
+- `tools/dev/run_tests` would exit 1: `tests/data/test_course_data.gd` fails until TD-033 holds its eight
+  fragments (two tests: the cited fragments, the layout lines). Nothing else is known to fail; the
+  hygiene suite has not run on `tests/race/finish_runs.gd`, `tests/data/test_course_data.gd` and the new
+  test (line length over 100 columns is the likely finding, if any).
+- `docs/KNOWN_ISSUES.md`, `docs/TESTING_GUIDE.md` and `docs/DEVELOPMENT_STATUS.md` were not touched in
+  session 5.
 
 ## END OF SESSION 4: STATUS PARTIAL (supervisor's 76 % context message). SUPERSEDED BY THE BLOCK ABOVE
 

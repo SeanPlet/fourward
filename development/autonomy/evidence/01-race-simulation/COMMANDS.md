@@ -516,3 +516,53 @@ decimals, after 14 hits each at different places. Their order in the ranking is 
 by the rule of the finish order (tick, then fraction, then slot; `tests/race/test_race_progress.gd`)
 their fractions differ by less than the printed digits show. The fractions themselves were not printed
 or examined further.
+
+### 5.6 The data suite of the course (first run), the architecture suites, and the limit of the data file
+
+`tools/dev/run_tests -- --filter=tests/data` after `tests/data/test_course_data.gd` was written:
+**exit code 1**, the new suite did not load (a packed array inside a `const`):
+
+```text
+SCRIPT ERROR: Parse Error: Assigned value for constant "ROWS" isn't a constant expression.
+   at: GDScript::reload (res://tests/data/test_course_data.gd:27)
+ERROR: Failed to load script "res://tests/data/test_course_data.gd" with error "Parse error".
+TEST_FAIL res://tests/data/test_course_data.gd::<load> -- suite failed to load: the engine reported 2 error(s), first: script error: Parse Error: Assigned value for constant "ROWS" isn't a constant expression. (res://tests/data/test_course_data.gd:27 in GDScript::reload)
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2160 since_engine_start_msec=2343
+TESTS_INFO passed=22 skipped=0 engine_warnings=0 filter=tests/data
+TESTS_SUMMARY suites=4 tests=22 failed=1
+```
+
+(The two backtraces of four lines each are left out.) The table became a function (`rows()`). **The suite
+has not run since that fix**, and it cannot pass before TD-033 stands in `docs/TECHNICAL_PLAN.md`: at the
+end of session 5 the default run is therefore still red.
+
+`tools/dev/run_tests -- --filter=tests/architecture` after the two architecture suites and section 4 of
+`docs/ARCHITECTURE.md` were updated for the eleven race classes: exit code 0:
+
+```text
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=2322 since_engine_start_msec=2507
+TESTS_INFO passed=23 skipped=0 engine_warnings=0 filter=tests/architecture
+TESTS_SUMMARY suites=3 tests=23 failed=0
+```
+
+`tools/dev/import` (exit code 0), then `tools/dev/run_tests -- --filter=tests/race/test_race_simulation`
+after the test `test_slow_racers_without_input_meet_the_limit_of_the_data_file` was added (the unchanged
+course with its limit of 110 s, four racers without input at 0.5, 0.4, 0.3 and 0.2 of the base speed):
+exit code 0:
+
+```text
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=5592 since_engine_start_msec=5768
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/race/test_race_simulation
+TESTS_SUMMARY suites=1 tests=14 failed=0
+```
+
+The suite took 4123 ms with 13 tests (4.2), so the new test costs about 1.5 s of the default run. The
+hygiene suite has not run on the files of session 5 (`finish_runs.gd`, `test_course_data.gd`, the new
+test).

@@ -6041,7 +6041,7 @@
       "root": "01-playable-race-loop",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T04:45:00Z",
@@ -6069,6 +6069,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T05:02:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from development/autonomy/handovers/01-playable-race-loop.md. First Glob scripts/boot/* and tests/boot/* to see whether the four old files were deleted (list them again in delete_files if not"
+        },
+        {
+          "at": "2026-12-24T05:02:38Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6076,10 +6088,159 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md",
+        "development/autonomy/evidence/01-playable-race-loop/input_map_generated.godot",
+        "development/autonomy/evidence/01-playable-race-loop/input_section.txt",
+        "development/autonomy/evidence/01-playable-race-loop/insert_input_map.gd",
+        "development/autonomy/evidence/01-playable-race-loop/make_input_map.gd",
+        "development/autonomy/handovers/01-playable-race-loop.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "project.godot",
+        "scripts/app/simulation_driver.gd",
+        "scripts/app/simulation_driver.gd.uid",
+        "scripts/app/user_args.gd",
+        "scripts/app/user_args.gd.uid",
+        "scripts/boot/user_args.gd",
+        "scripts/input/input_context_state.gd",
+        "scripts/input/input_context_state.gd.uid",
+        "scripts/input/input_settings.gd",
+        "scripts/input/input_settings.gd.uid",
+        "scripts/input/race_input_sampler.gd",
+        "scripts/input/race_input_sampler.gd.uid",
+        "tests/app/test_user_args.gd",
+        "tests/app/test_user_args.gd.uid",
+        "tests/architecture/test_layer_rules.gd",
+        "tests/project/test_project_settings.gd",
+        "tests/race/finish_runs.gd",
+        "tests/race/step_cost.gd",
+        "tests/run_all.gd"
+      ],
       "id": "01-playable-race-loop",
       "phase": "01",
-      "lineage_started_at": "2026-12-24T02:07:07Z"
+      "lineage_started_at": "2026-12-24T02:07:07Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 2, stopped by the supervisor's 75 % context wrap-up. Session 1 had left nothing on disk, so this session started from HEAD 87a509f. The tree is green at the stop: `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0 with 56 suites, 511 tests, 0 failed in 48.1 s.\n\nDone and verified:\n- Input map: ten `input/<action>` keys added to `project.godot` with the keyboard and controller defaults of 01. The value text was produced by the engine's serialiser in a logged tool run and inserted by a second tool; `git diff --numstat HEAD -- project.godot` prints `366 0` (added lines only). TD-035 names every key. `tests/project/test_project_settings.gd` asserts the ten actions with events and dead zone and now counts a key only where an entry adds it (KI-038), shown on two keys that the register merely mentions.\n- `UserArgs` moved to `scripts/app/user_args.gd` with its suite in `tests/app` (KI-040); all users updated. `mv` and `rm` are denied to a worker, so the old script is a comment-only stub and the old suite is left unchanged; both, with their uid files, are in `delete_files`.\n\nWritten and compiled, but NOT tested (behaviour unverified): the input module (`InputSettings`, `InputContextState`, `RaceInputSampler`) and `SimulationDriver`, whose block in ARCHITECTURE section 4.7 is updated so the interface-document suite passes.\n\nNot started: boot hand-over, application shell, race screen and course visuals, scripted mode, debug module, capture fixtures, the L1/L2/driver/hand-over/proxy-against-mesh tests, the R9 scan, all rendered runs and captures, TD-036 and TD-037, and the documents. No rendered run was attempted, so the desktop state is unknown. The handover holds the full design and the exact next action. Note for the next session: the default test run is already at 48.1 s of its 60 s budget.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Run twice, exit 0 both times, no SCRIPT ERROR or Parse Error line. Second run registered SimulationDriver, InputContextState, InputSettings, RaceInputSampler."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_DURATION run_msec=48136; TESTS_INFO passed=511 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=56 tests=511 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/project",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=2 tests=10 failed=0 (test_project_settings.gd tests=7 failed=0)"
+          },
+          {
+            "command": "git diff --numstat HEAD -- project.godot",
+            "result": "pass",
+            "evidence": "366\t0\tproject.godot"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/make_input_map.gd",
+            "result": "pass",
+            "evidence": "INPUT_MAP save_custom=OK; section_lines=365 actions=10; exit 0"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/insert_input_map.gd",
+            "result": "pass",
+            "evidence": "INSERT_OK line_ending=LF lines_before=45 lines_added=366 lines_after=411"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "not_run",
+            "evidence": "boot.gd is unchanged in this session; the hand-over is not built yet"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=...rendered_finish_runs.jsonl",
+            "result": "not_run",
+            "evidence": "The race screen and scripted mode do not exist yet"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "project.godot diff shows added lines only: ten input keys with the defaults of 01; a new TD entry names each key; tests/project asserts the actions and rejects a merely mentioned key (KI-038)",
+            "status": "pass",
+            "evidence": "git diff --numstat: 366 0; TD-035 appended; test_project_settings.gd 7 tests pass, including the two mentioned-but-not-added keys of TD-002 and TD-012"
+          },
+          {
+            "criterion": "L1 as tests with injected events",
+            "status": "fail",
+            "evidence": "Sampler written and compiled; no test exists yet"
+          },
+          {
+            "criterion": "L2 as a test; menu context produces no action; standings and options never set a bit",
+            "status": "fail",
+            "evidence": "Not written"
+          },
+          {
+            "criterion": "SimulationDriver tests with synthetic frame intervals",
+            "status": "fail",
+            "evidence": "Driver written and compiled; no test exists yet"
+          },
+          {
+            "criterion": "Smoke run still prints BOOT_OK; hand-over without arguments, --run=race, --run=benchmark with BENCH_RESULT, unknown target BOOT_FAILED exit 1; main_scene unchanged",
+            "status": "fail",
+            "evidence": "Hand-over not built. boot.gd and main_scene are unchanged; the smoke command was not re-run this session"
+          },
+          {
+            "criterion": "No autoload, no change_scene_to_file, no Node script in a simulation folder, architecture suite extended for R9",
+            "status": "fail",
+            "evidence": "Nothing violates the first three so far and the existing architecture suite passes; the R9 scan is not written"
+          },
+          {
+            "criterion": "Proxy against mesh test",
+            "status": "fail",
+            "evidence": "Course visuals not built"
+          },
+          {
+            "criterion": "rendered_finish_runs.jsonl from one tools/dev/capture command, ten clean races equal to the headless values",
+            "status": "fail",
+            "evidence": "Scripted mode not built; no rendered run attempted"
+          },
+          {
+            "criterion": "Restart without a process restart; node count does not grow",
+            "status": "fail",
+            "evidence": "Not built"
+          },
+          {
+            "criterion": "Captures at 1920x1080 and 1280x720 with CAPTURES.md, each opened and described",
+            "status": "fail",
+            "evidence": "Not built"
+          },
+          {
+            "criterion": "Debug module loaded by path only in a debug build; UserArgs in scripts/app with its tests; boot and benchmark suites still pass",
+            "status": "fail",
+            "evidence": "UserArgs part done: tests/app/test_user_args.gd 13 tests pass, boot and benchmark suites pass. Debug module not built"
+          },
+          {
+            "criterion": "import and run_tests exit 0, default run under 60 s; KI-017, KI-038, KI-040 resolved with evidence, KI-026 names the mechanism; documents updated",
+            "status": "fail",
+            "evidence": "Import and tests exit 0 at 48.1 s. Of the documents only TD-035 and the ARCHITECTURE 4.7 block are written; KNOWN_ISSUES, BENCHMARKING, TESTING_GUIDE and the task log row are not"
+          }
+        ],
+        "next_action": "Continue from development/autonomy/handovers/01-playable-race-loop.md. First Glob scripts/boot/* and tests/boot/* to see whether the four old files were deleted (list them again in delete_files if not). Then write tests/input/test_race_input_sampler.gd (L1, contexts, standings and options) and tests/app/test_simulation_driver.gd (synthetic intervals), run tools/dev/import and the two filtered test runs, and fix what they find. After that, in order: shell and boot hand-over with tests, race screen with the proxy-against-mesh test, the L2 test, scripted mode, debug module with the R9 scan, capture fixture, the rendered ten-race run and captures (needs an unlocked desktop), TD-036 and TD-037, and the documents. Keep new suites fast: the default run is at 48.1 s of 60 s.",
+        "commit_message": "feat(input): add input map, input sampler and simulation driver",
+        "evidence": [
+          "development/autonomy/evidence/01-playable-race-loop/COMMANDS.md (sections 1 to 4: denied mv/rm, input map generation and insertion, import, tests)",
+          "development/autonomy/evidence/01-playable-race-loop/input_section.txt (the 365 lines written by the engine's serialiser)",
+          "development/autonomy/evidence/01-playable-race-loop/input_map_generated.godot (full output of ProjectSettings.save_custom)",
+          "development/autonomy/evidence/01-playable-race-loop/make_input_map.gd and insert_input_map.gd (the two tools)",
+          "development/autonomy/handovers/01-playable-race-loop.md (state, decided design, documents owed, exact next action)",
+          "Missing so far: rendered_finish_runs.jsonl, CAPTURES.md, captures/*"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

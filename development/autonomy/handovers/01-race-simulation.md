@@ -1,8 +1,242 @@
 # Handover: 01-race-simulation
 
-## END OF SESSION 5: STATUS PARTIAL (supervisor's 76 % context message). READ THIS FIRST
+## SESSION 6, CONTINUED AFTER THE PARTIAL RETURN (supervisor said "continue"). READ THIS FIRST
+
+**Final verification on the final tree, made after every script edit (2026-12-24):**
+`tools/dev/import` exit 0; the ten-finish command exit 0, `FINISH_RUNS_SUMMARY races=10 clean=10
+not_clean=0 tick_rate=60`, the ten lines equal those of COMMANDS.md 5.2 in every hash;
+`tools/dev/run_tests` exit 0, `TESTS_DURATION run_msec=47737 since_engine_start_msec=47917`,
+`TESTS_INFO passed=496 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=55 tests=496
+failed=0` (race suites: 3, 13, 5, 8, 6, 12, 14 and 9 tests).
+
+**Open after this note, documents only (no script edit is planned; a document edit changes no test
+except `docs/TECHNICAL_PLAN.md` and `docs/ARCHITECTURE.md`, which are done):** the items are ticked
+below as they get done. If a line below is not ticked, it is still open; the content of each is
+specified in the block "END OF SESSION 6" that follows.
+
+- [ ] COMMANDS.md `## Session 6` (6.1 to 6.6)
+- [ ] `docs/DEVELOPMENT_STATUS.md` paragraph above the Phase 01 table, and the task row (anchor for
+      the row: the last row ends with "... has run the simulation (A-046, A-047). The task has not
+      been reviewed independently yet |")
+- [ ] `docs/TESTING_GUIDE.md`
+
+When all three are ticked: return `complete` (the final verification above already stands; a last
+`tools/dev/import` and `tools/dev/run_tests` are optional because no script changed).
+
+## END OF SESSION 6: STATUS PARTIAL (supervisor's 77 % context message)
 
 _This block supersedes every block below wherever they differ. HEAD `d44dec7`, 2026-12-24._
+
+_Session 6 in one line: TD-033 and TD-034 are written, the default run was green for the first time
+(55 suites, 495 tests, 47.1 s), one ranking test was added and passes, `docs/KNOWN_ISSUES.md` is done.
+**Only documents and the final verification are left:** `docs/DEVELOPMENT_STATUS.md`,
+`docs/TESTING_GUIDE.md`, COMMANDS.md section 6, then the final import, ten-finish command and default run._
+
+### State of the tree (verified in session 6)
+
+- All code, data and suites are done. Last runs after the last script edit: `tools/dev/import` exit 0;
+  `tools/dev/run_tests -- --filter=tests/race/test_race_progress` exit 0, 12 tests, 0 failed,
+  `run_msec=3769`; `tools/dev/run_tests -- --filter=tests/hygiene` exit 0, 7 tests, `run_msec=2636`.
+- The whole default run was made **before** the ranking test was added: exit 0, `TESTS_SUMMARY
+  suites=55 tests=495 failed=0`, `TESTS_DURATION run_msec=47077`. Expect 496 tests and about 49 s now.
+  **Not re-run since**; nothing is known to fail.
+- `docs/TECHNICAL_PLAN.md`: TD-033, TD-034, A-048, A-049 and the two "Superseded by" notes are done.
+  `docs/ARCHITECTURE.md` is done (session 5). `docs/KNOWN_ISSUES.md` is **done**: head note with the
+  count (6 BLOCKED, 8 UNVERIFIED, 20 OPEN, 8 resolved, 42 entries), KI-013 updated in place, KI-042
+  moved to section E as resolved.
+- The new test `test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course`
+  (`tests/race/test_race_progress.gd`): greybox course, slot 0 without input, slots 1 to 3 driven by
+  `clean_05`, `clean_07`, `clean_09` at 0.95, 1.0 and 1.05 of the base speed, 36 s of race time, the
+  ranking equals `Kit.expected_ranking` after every tick at both rates. In that race slot 0 **and
+  slot 3** fall into the gap (two falls, two ticks that put a racer back), slot 2 runs clean.
+  No bite run (mutation) was made for it.
+
+### Real outputs of session 6 that are NOT yet in COMMANDS.md (write them as `## Session 6`)
+
+- 6.1 `tools/dev/import` at the start: exit 0, progress lines only.
+- 6.2 `tools/dev/run_tests -- --filter=tests/data` after TD-033 was written: **exit 1**:
+  `TEST_FAIL res://tests/data/test_course_data.gd::test_the_layout_lines_stand_in_the_technical_plan
+  -- '| `row_s`, `row_cells` | 32 rows with 70 proxies: 0 , 0 , 0 , 0  and 0  |' stands in
+  res://docs/TECHNICAL_PLAN.md`; `TEST_FAIL ...::test_the_layout_lines_are_written_from_the_data --
+  line of the hazards: expected <| `row_s`, `row_cells` | 32 rows with 70 proxies: 24 low barricades,
+  22 overhead signs, 22 full blockers, 1 gap and 1 scheduled blocker |> (String) but got <| `row_s`,
+  `row_cells` | 32 rows with 70 proxies: 0 , 0 , 0 , 0  and 0  |> (String)` (and a `TEST_FAIL_MORE` of
+  the same kind for the line of two rows); `TEST_SUITE res://tests/data/test_course_data.gd tests=9
+  failed=2 skipped=0`; `TESTS_DURATION run_msec=2207 since_engine_start_msec=2394`; `TESTS_SUMMARY
+  suites=4 tests=31 failed=2`. Cause: the constant `KINDS: Array[PackedStringArray]` of nested
+  literals came out with empty texts. Fix: three `PackedStringArray` constants. Then import exit 0 and
+  the same command: exit 0, `TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0
+  skipped=0` (and 7, 8, 7 tests for movement_defaults, obstacle_data, simulation_defaults),
+  `TESTS_DURATION run_msec=2194 since_engine_start_msec=2379`, `TESTS_INFO passed=31 skipped=0
+  engine_warnings=0 filter=tests/data`, `TESTS_SUMMARY suites=4 tests=31 failed=0`.
+- 6.3 `tools/dev/run_tests -- --filter=tests/hygiene`: **exit 1**: `TEST_FAIL
+  res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns
+  -- res://tests/data/test_course_data.gd:175 has 101 columns (limit 100, a tab counts as 4)`,
+  `TESTS_SUMMARY suites=1 tests=7 failed=1` (`run_msec=2605`). The line was broken; import exit 0;
+  again: exit 0, `TESTS_DURATION run_msec=2608 since_engine_start_msec=2790`, `TESTS_SUMMARY suites=1
+  tests=7 failed=0`.
+- 6.4 `tools/dev/run_tests` (first green default run of the task): exit 0, 55 `TEST_SUITE` lines, all
+  `failed=0` (architecture 3 suites; benchmark 6; boot 2; core 8; data 4; harness 3; hygiene 1;
+  movement 18; project 2; race 8 with 3, 13, 5, 8, 6, 11, 14 and 9 tests), `TESTS_DURATION
+  run_msec=47077 since_engine_start_msec=47254`, `TESTS_INFO passed=495 skipped=0 engine_warnings=0
+  filter=<none>`, `TESTS_SUMMARY suites=55 tests=495 failed=0`.
+- 6.5 The ranking test, first run (`-- --filter=tests/race/test_race_progress`): **exit 1**, the
+  ranking held at every tick, three guessed counts were wrong at both rates: `the racer that fell, at
+  60 ticks per second: expected <0> (int) but got <3> (int)`, `falls into the gap, at 60 ticks per
+  second: expected <1> (int) but got <2> (int)`, `ticks that put a racer back, at 60 ticks per second:
+  expected <1> (int) but got <2> (int)` (the same three at 120), `TEST_SUITE ... tests=12 failed=1`,
+  `run_msec=3736`. The checks now say: at least one fall, slot 0 among the fallen, as many ticks that
+  put a racer back as falls. Import exit 0; again: exit 0, `TEST_SUITE
+  res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0`, `TESTS_DURATION run_msec=3769
+  since_engine_start_msec=3950`, `TESTS_SUMMARY suites=1 tests=12 failed=0`. Hygiene after it: exit 0,
+  7 tests, `run_msec=2636`.
+
+### EXACT NEXT ACTION (session 7), in this order
+
+0. `tools/dev/import`, then `tools/dev/run_tests` (expect exit 0, 55 suites, 496 tests, about 49 s).
+1. `docs/DEVELOPMENT_STATUS.md`. **Never Read the lines 199 to 207 and 222 to 223: each is a row of
+   thousands of words.** (a) Edit the paragraph above the Phase 01 table (lines 211 to 218), whose end
+   reads "... and the three recoveries exist (second row below); KI-032, KI-033 and KI-034 are
+   resolved and KI-042 is new, so `docs/KNOWN_ISSUES.md` counts 21 OPEN and 7 resolved entries; the
+   default test run has 46 suites and 417 tests.": add the race (third row below), KI-042 resolved,
+   20 OPEN and 8 resolved, 55 suites and 496 tests. (b) Append one row after the row of
+   `01-collision-recovery` (line 223, the last row of the table). To get an anchor for the Edit without
+   reading the row: Grep the file with pattern `.{90}\|$`, `output_mode` content, `-o` true, `offset`
+   76, `head_limit` 1 (the file has 77 such lines; the last one is line 223). Columns: `| Task id |
+   Date | What now exists | Exact verification commands | Result | Evidence path | Unverified items |`.
+   Content of the row: see "What the status row must say" below.
+2. `docs/TESTING_GUIDE.md` (its sections 1, 3 and 9 were read in session 6; lines about 9 to 12, 36
+   to 39, 104 to 109, 319 to 444): head note "_Updated by task `01-race-simulation` on 2026-12-24_";
+   the note under the table of section 1 (55 suites, 496 tests, about 49 s; `--filter=tests/race`: 8
+   suites, 69 tests, about 22 s); section 3 "the four areas" -> "the five areas"; section 9: an
+   "_Extended by task `01-race-simulation`_" note; heading 9.1 "The five areas" with a new row
+   `tests/race` (8 suites, 69 tests; helpers `race_kit.gd`, `recording_pilot.gd`; tools
+   `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd`) and the row `tests/data` now 4 suites and 31
+   tests (add `test_course_data.gd` to its text); 9.3: two rows for `PINNED` in
+   `tests/race/test_race_determinism.gd` (final and samples hash of the race of four, per rate) and in
+   `tests/race/test_recorded_scripts.gd` (hash at the finish of the 14 scripts, per rate), both "when
+   a rule, a tunable, a shape, the course, a recorded script or the byte layout changes on purpose",
+   and a paragraph "Re-pinning the race" (same four steps with `--filter=tests/race/test_race_determinism`
+   and `--filter=tests/race/test_recorded_scripts`; a script that no longer fits is recorded again
+   with `tools/dev/godot --headless -s res://tests/race/record_scripts.gd`, which rewrites the 14
+   files; the pilot is a test tool, not an AI); 9.4: a paragraph on `tests/data/test_course_data.gd`
+   (rows cite the pack or TD-033; the two layout lines are written from the data and must stand in
+   TD-033); new 9.6 "The race tools": the three commands (`finish_runs.gd -- --out=<file> [--rate=<n>]
+   [--speed=<m/s>]`, exit 0 all clean, 1 not clean, 2 usage; `step_cost.gd -- [--runs=<n>]
+   [--out=<file>]`, numbers are headless editor-binary numbers, not frame times; `record_scripts.gd`),
+   and the budget note: the race suites cost about 22 s of the default run (about 49 s of 60 s); trim
+   first as the session 4 block says.
+3. COMMANDS.md: append `## Session 6 (2026-12-24, HEAD `d44dec7`)` after the last line of the file
+   (it ends with "... `test_course_data.gd`, the new\ntest)."), with the sections 6.1 to 6.5 above and
+   6.6 for the final commands of step 4.
+4. Final: `tools/dev/import`; then
+   `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`
+   (expect exit 0, `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60`, the same ten lines
+   as COMMANDS.md 5.2); then `tools/dev/run_tests` (exit 0, under 60 s). Record all three in 6.6.
+5. Optional, if context allows (TESTING_GUIDE 9.2 rule 6): one bite run for the new ranking test, for
+   example a `MUTATION` in `RaceProgressTracker.advance` that skips the progress update of a racer that
+   moved back; see it fail, revert, record both runs.
+6. Structured output `complete` when step 4 is green.
+
+### What the status row must say (facts verified in sessions 5 and 6)
+
+- What exists: `scripts/race` (11 scripts): `RaceSetup`, `RacerState`, `RaceState`, `RaceSimulation`
+  (set-up, step, copy, snapshot, restore, hash; one to four racers, own speed, non-blocking),
+  `RaceProgressTracker`, `RaceEvents` (seven types), `RaceEventBus`, `RaceCourse`, `RaceInputScript`,
+  `InputScriptPlayer`, `CleanFinishChecker`; `resources/maps/greybox_course.tres` (760 m, finish at
+  720 m, five lanes, 32 rows, 70 proxies, three checkpoints, four anchors) and 14 recorded scripts;
+  9 suites (8 in `tests/race` with 69 tests, `tests/data/test_course_data.gd` with 9) and three tools;
+  TD-033, TD-034, A-048, A-049; ARCHITECTURE sections 4, 4.10, 4.16, 4.17 and 5; KI-013, KI-042.
+- Commands: `tools/dev/import`; `tools/dev/run_tests`; the ten-finish command; the same with
+  `--rate=120`; `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/01-race-simulation/step_cost.log`.
+- Result: ten clean finishes in one process (tick 3794, fraction 0.5373, 60.24 s, hashes equal on the
+  repeat, 0 hits, recoveries, stalled ticks, overlap ticks and engine errors; exit 0); the same at 120
+  ticks per second (tick 7589); step cost 21 µs for one racer and 66 to 71 µs for four, restore with a
+  replay of 30 ticks 0.70 ms and 2.3 ms in the median (**headless editor-binary numbers, not frame
+  times**); default run 55 suites, 496 tests, 0 failed, about 49 s.
+- Unverified: nothing is rendered (the rendered half of G1 is task `01-playable-race-loop`); hashes
+  and cost in an exported build and on another machine; the cost inside a frame (task
+  `01-input-latency-tick-rate`); a race of four without input finishes after 65.6 s, so the 110 s
+  limit is shown with slow racers and on a course copy; all ten clean runs take the same time (no
+  action changes the speed in Phase 01); the tick rate stays proposed; not reviewed yet.
+
+## SESSION 6 CHECKPOINT AT 66 % (superseded by the block above where they differ)
+
+_HEAD `d44dec7`, 2026-12-24._
+
+**Goal:** finish the documents and get the default run green (the code and the suites were done).
+
+**Done in session 6, in this order (real outputs go into COMMANDS.md section 6):**
+
+1. `tools/dev/import` exit 0 at the start.
+2. `docs/TECHNICAL_PLAN.md`: **TD-033** and **TD-034** inserted after TD-032; the rows A-022 and A-024
+   gained "**Superseded by A-048**" / "**Superseded by A-049**".
+3. `tools/dev/run_tests -- --filter=tests/data`: exit 1, 2 failed of 31 (`hazard_line` printed
+   `0 , 0 , 0 , 0  and 0`: the constant `KINDS: Array[PackedStringArray]` of nested literals came out
+   with empty texts). Fixed in `tests/data/test_course_data.gd` with three `PackedStringArray` constants
+   (`KIND_FILES`, `KIND_SINGULAR`, `KIND_PLURAL`). Import exit 0; the data suites then pass: 4 suites,
+   31 tests, 0 failed, `run_msec=2194`.
+4. `tools/dev/run_tests -- --filter=tests/hygiene`: exit 1, one line of 101 columns
+   (`tests/data/test_course_data.gd:175`); broken into two lines; import exit 0; hygiene passes (7 tests).
+5. **`tools/dev/run_tests` (whole default run): exit 0, `TESTS_SUMMARY suites=55 tests=495 failed=0`,
+   `run_msec=47077`.** First green default run of the task.
+
+6. **Checkpoint at 66 % context (supervisor message).** After step 5 one test was **added and has NOT
+   run yet**: `test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course` in
+   `tests/race/test_race_progress.gd` (constants `COURSE_SCRIPTS`, `COURSE_MULTIPLIERS`,
+   `COURSE_SECONDS` at the top of the file). Greybox course, four racers: slot 0 without input (falls
+   into the gap), slots 1 to 3 driven by `clean_05`, `clean_07`, `clean_09` at 0.95, 1.0 and 1.05 of
+   the base speed, 36 s of race time, ranking compared with `Kit.expected_ranking` after every tick.
+   Its thresholds are guesses until it has run once: `presses >= 20`, `hits >= 4`,
+   `harmed.size() >= 3`, slot 2 never hit, `falls == 1`, `put_back == 1`, the fall costs places,
+   `seen.size() >= 4`. **If a threshold fails, read the printed numbers and set the threshold to what
+   the race really does (the ranking equality itself must hold); if the test cannot be made green in
+   two tries, delete the test and its three constants: the default run was green without it.**
+
+### EXACT NEXT ACTION (session 6 from here, or session 7)
+
+1. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race/test_race_progress` (12 tests
+   expected; fix the thresholds of the new test as said above), then
+   `tools/dev/run_tests -- --filter=tests/hygiene` (line lengths of the new test).
+2. `docs/KNOWN_ISSUES.md`: a dated note under the head ("Updated by task `01-race-simulation` on
+   2026-12-24"); KI-013 row updated in place (the determinism that the design needs is tested for the
+   project's own simulation on one machine: A-048, TD-034; Jolt's own determinism stays UNVERIFIED and
+   nothing depends on it, TD-004 item 4); KI-042 moved to section E as resolved (the validation
+   `RaceCourse.problems()` refuses a proxy between a gap and its serving anchor; test
+   `test_a_gap_needs_an_anchor_with_nothing_between_the_two` in `tests/race/test_race_course.gd`; what
+   remains: the state still remembers one spent proxy; generated courses of Phase 04 must pass the
+   same validation); the count line updated (19 OPEN, 8 resolved, 42 entries).
+3. `docs/TESTING_GUIDE.md`: head note; the note under the table of section 1 (default run now 55
+   suites, 496 tests with the new test, about 48 s); section 3 "four areas" -> five; section 9: intro
+   note, new row `tests/race` in 9.1 (8 suites; helpers `race_kit.gd`, `recording_pilot.gd`; tools
+   `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd`), `tests/data` row now 4 suites and 31 tests,
+   `tests/architecture` unchanged (3, 23); 9.3: two new rows for `PINNED` in
+   `tests/race/test_race_determinism.gd` and `tests/race/test_recorded_scripts.gd` and a paragraph on
+   re-recording the scripts (`tools/dev/godot --headless -s res://tests/race/record_scripts.gd`); 9.4:
+   one paragraph on `tests/data/test_course_data.gd`; a new 9.6 "The race tools" with the three
+   commands, their exit codes and the label of the cost numbers. Budget note: the race suites cost
+   about 20 s of the default run (47.1 s of 60 s); where to trim first is in the session 4 block.
+4. `docs/DEVELOPMENT_STATUS.md`: one row in the "Phase 01 task log" table (Grep
+   `01-collision-recovery` for the table and copy the column layout) and any count line beside it.
+5. COMMANDS.md: append `## Session 6` with: 6.1 import at the start (exit 0); 6.2 the data suite
+   after TD-033 (exit 1, the two `TEST_FAIL` lines with `0 , 0 , 0 , 0  and 0`, then the fix and the
+   green run `suites=4 tests=31 failed=0 run_msec=2194`); 6.3 hygiene (exit 1, line 175 with 101
+   columns; then `tests=7 failed=0 run_msec=2608`); 6.4 the first green default run
+   (`TESTS_DURATION run_msec=47077`, `TESTS_INFO passed=495`, `TESTS_SUMMARY suites=55 tests=495
+   failed=0`, all 55 `TEST_SUITE` lines with `failed=0`); 6.5 the new ranking test (first run and
+   fixes); 6.6 the final `tools/dev/import`, the ten-finish command once more
+   (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`,
+   expect exit 0 and the same ten lines as section 5.2) and the final `tools/dev/run_tests`.
+6. Structured output `complete` when the final import and default run are green and under 60 s.
+
+**State of the tree at this checkpoint:** everything of steps 1 to 5 above is on disk and was green in
+the default run of step 5; only the new ranking test is unverified. `finish_runs.jsonl` (ten clean
+lines), `finish_runs_120.jsonl`, `finish_runs_wrong_speed.jsonl` and `step_cost.log` are in the
+evidence folder and unchanged since session 5; no simulation code changed in session 6.
+
+## END OF SESSION 5: STATUS PARTIAL (supervisor's 76 % context message). SUPERSEDED BY THE BLOCK ABOVE
+
+_HEAD `d44dec7`, 2026-12-24._
 
 _Session 5 in one line: `finish_runs.jsonl` (ten clean, exit 0), `step_cost.log`, the architecture suites
 and all of `docs/ARCHITECTURE.md` are done; **the default run is still red** because

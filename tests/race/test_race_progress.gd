@@ -22,6 +22,14 @@ const TOLERANCE: float = 0.000000001
 ## The racers of the ranking test: the slowest starts ahead, the fastest behind.
 const MULTIPLIERS: PackedFloat64Array = [0.7, 1.0, 1.2, 1.5]
 const STAGGER_M: PackedFloat64Array = [45.0, 30.0, 15.0, 0.0]
+## The racers of the ranking test on the greybox course. Slot 0 gets no input: it runs into the
+## hazards of its lane and falls into the gap. The slots 1 to 3 are driven by recorded input
+## scripts at three speeds; a script fits the speed it was recorded at, so the racers beside
+## the one at 1.0 press at the wrong places and take hits.
+const COURSE_SCRIPTS: PackedStringArray = ["clean_05", "clean_07", "clean_09"]
+const COURSE_MULTIPLIERS: PackedFloat64Array = [1.0, 0.95, 1.0, 1.05]
+## Race time of that test: past the gap and the recovery of the racer that falls into it.
+const COURSE_SECONDS: float = 36.0
 
 
 ## The ranking test compares the ranking after every tick of a race of four.
@@ -337,6 +345,93 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
 		check(state.racer_of_slot(0).motion.s > state.racer_of_slot(3).motion.s
 				or state.racer_of_slot(3).motion.forward_speed == 0.0,
 				"the winner has run out, %s" % note)
+
+
+func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course() -> void:
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
+		race_setup.speed_multipliers = COURSE_MULTIPLIERS
+		var simulation: RaceSimulation = Kit.make_race(race_setup)
+		if not check_not_null(simulation, "the race is set up, %s" % note):
+			continue
+		var course: RaceCourse = race_setup.course
+		var tracker: RaceProgressTracker = RaceProgressTracker.new(course)
+		var players: Array[InputScriptPlayer] = []
+		for script_name: String in COURSE_SCRIPTS:
+			players.append(InputScriptPlayer.new(Kit.load_recording(script_name),
+					race_setup.config, simulation.get_start_tick()))
+		var driven: PackedInt32Array = PackedInt32Array()
+		for player: InputScriptPlayer in players:
+			driven.append(player.get_slot())
+		check_eq(driven, PackedInt32Array([1, 2, 3]), "the slots that a script drives, %s" % note)
+		var inputs: Array[InputFrame] = []
+		var view: RaceState = RaceState.new()
+		var mismatches: PackedStringArray = PackedStringArray()
+		var seen: Dictionary[String, int] = {}
+		var harmed: Dictionary[int, bool] = {}
+		var fallen: Dictionary[int, bool] = {}
+		var presses: int = 0
+		var hits: int = 0
+		var falls: int = 0
+		var put_back: int = 0
+		var place_before_fall: int = 0
+		var worst_place_after_fall: int = 0
+		var previous_s: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
+		var last_tick: int = (simulation.get_start_tick()
+				+ race_setup.config.seconds_to_ticks(COURSE_SECONDS))
+		while simulation.get_tick() < last_tick:
+			var tick: int = simulation.get_tick()
+			for player: InputScriptPlayer in players:
+				player.write_frame(tick, inputs)
+				presses += 1 if player.pressed_at(tick) != 0 else 0
+			var place_before: int = view.place_of(0)
+			var events: Array[RaceEvent] = simulation.step(inputs)
+			simulation.copy_state_to(view)
+			var expected: PackedInt32Array = Kit.expected_ranking(view, course)
+			if view.ranking != expected:
+				mismatches.append("tick %d: %s, expected %s" % [tick, view.ranking, expected])
+			seen[str(view.ranking)] = int(seen.get(str(view.ranking), 0)) + 1
+			for index: int in view.racers.size():
+				var racer: RacerState = view.racers[index]
+				var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)
+				if racer.stage_progress != mapped:
+					mismatches.append("tick %d: progress of slot %d" % [tick, racer.slot])
+				# Only a fall puts a racer back: its place is the one of where it stands now.
+				put_back += 1 if racer.motion.s < previous_s[index] else 0
+				previous_s[index] = racer.motion.s
+			for event: RaceEvent in events:
+				if event.type == RaceEvents.HIT:
+					hits += 1
+					harmed[event.actor_slot] = true
+				elif event.type == RaceEvents.FELL:
+					falls += 1
+					harmed[event.actor_slot] = true
+					fallen[event.actor_slot] = true
+					if event.actor_slot == 0:
+						place_before_fall = place_before
+			if fallen.has(0):
+				worst_place_after_fall = maxi(worst_place_after_fall, view.place_of(0))
+		for mismatch: String in mismatches.slice(0, 5):
+			fail("%s, %s" % [mismatch, note])
+		check_eq(mismatches.size(), 0, "ticks whose ranking is not the expected order, %s" % note)
+		check_eq(view.phase, RaceState.Phase.RACING, "the race is still on, %s" % note)
+		check(presses >= 20, "presses of the three scripts: %d, %s" % [presses, note])
+		# The race was one in which the order had something to follow.
+		check(hits >= 4 and harmed.size() >= 3, "hits: %d, racers hit or fallen: %d, %s"
+				% [hits, harmed.size(), note])
+		check(not harmed.has(2), "the racer at the speed of its script ran clean, %s" % note)
+		# The racer without input falls into the gap of its lane; so may one whose script
+		# presses at the wrong places. Nothing but a fall moves a racer back.
+		check(falls >= 1 and fallen.has(0), "falls into the gap: %d, by the slots %s, %s"
+				% [falls, str(fallen.keys()), note])
+		check_eq(put_back, falls, "ticks that put a racer back are the ticks of the falls, %s"
+				% note)
+		check(worst_place_after_fall > place_before_fall and place_before_fall >= 1,
+				"the fall cost slot 0 places: from place %d to place %d, %s"
+				% [place_before_fall, worst_place_after_fall, note])
+		check(seen.size() >= 4, "different rankings in the race: %d (%s), %s"
+				% [seen.size(), str(seen.keys()), note])
 
 
 func test_ties_resolve_by_the_tick_of_entering_the_stage_and_then_by_the_slot() -> void:

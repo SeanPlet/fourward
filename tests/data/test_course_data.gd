@@ -50,13 +50,18 @@ const DEFAULT_PROPERTIES: PackedStringArray = [
 const LAYOUT_PROPERTIES: PackedStringArray = [
 	"shape_keys", "shapes", "row_s", "row_cells", "anchors",
 ]
-## The kinds of hazard in the order of the line of TD-033: file of the shape, singular, plural.
-const KINDS: Array[PackedStringArray] = [
-	["low_barricade.tres", "low barricade", "low barricades"],
-	["overhead_sign.tres", "overhead sign", "overhead signs"],
-	["full_blocker.tres", "full blocker", "full blockers"],
-	["gap.tres", "gap", "gaps"],
-	["scheduled_blocker.tres", "scheduled blocker", "scheduled blockers"],
+## The kinds of hazard in the order of the line of TD-033: the file of each shape, and its name
+## for one proxy and for several. (Three lists: a constant list of packed arrays written as
+## nested literals came out with empty texts on the pinned engine.)
+const KIND_FILES: PackedStringArray = [
+	"low_barricade.tres", "overhead_sign.tres", "full_blocker.tres", "gap.tres",
+	"scheduled_blocker.tres",
+]
+const KIND_SINGULAR: PackedStringArray = [
+	"low barricade", "overhead sign", "full blocker", "gap", "scheduled blocker",
+]
+const KIND_PLURAL: PackedStringArray = [
+	"low barricades", "overhead signs", "full blockers", "gaps", "scheduled blockers",
 ]
 
 
@@ -167,7 +172,8 @@ func test_the_layout_lines_are_written_from_the_data() -> void:
 	if not check_not_null(course, "%s is a RaceCourse" % DATA_PATH):
 		return
 	check_eq(anchor_line(course),
-			"| `anchors` | 195.0, 290.0, 375.0 and 555.0 m, each in lane 2 |", "line of the anchors")
+			"| `anchors` | 195.0, 290.0, 375.0 and 555.0 m, each in lane 2 |",
+			"line of the anchors")
 	check_eq(hazard_line(course), "| `row_s`, `row_cells` | 32 rows with 70 proxies: "
 			+ "24 low barricades, 22 overhead signs, 22 full blockers, 1 gap and "
 			+ "1 scheduled blocker |", "line of the hazards")
@@ -232,8 +238,13 @@ func hazard_line(course: RaceCourse) -> String:
 			per_file[file] = int(per_file.get(file, 0)) + 1
 			total += 1
 	var parts: PackedStringArray = PackedStringArray()
-	for kind: PackedStringArray in KINDS:
-		var count: int = int(per_file.get(kind[0], 0))
-		parts.append("%d %s" % [count, kind[1] if count == 1 else kind[2]])
+	var counted: int = 0
+	for kind: int in KIND_FILES.size():
+		var count: int = int(per_file.get(KIND_FILES[kind], 0))
+		counted += count
+		parts.append("%d %s" % [count, KIND_SINGULAR[kind] if count == 1 else KIND_PLURAL[kind]])
+	if counted != total:
+		# A shape that the list of kinds does not hold would be left out of the line.
+		parts.append("%d proxies of another kind" % (total - counted))
 	return "| `row_s`, `row_cells` | %d rows with %d proxies: %s |" % [course.row_cells.size(),
 			total, listed(parts)]

@@ -949,3 +949,6 @@
 {"at": "2026-12-24T18:45:41Z", "event": "usage_wait", "task": "01-hud-shell", "until": "2026-12-24T19:45:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-24T18:45:41Z", "event": "wip_commit", "sha": "6790e38861b4df83413d9a41c2b39a936d48e615", "reason": "usage wait during 01-hud-shell", "files": 102}
 {"at": "2026-12-24T18:45:44Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "6790e38861b4df83413d9a41c2b39a936d48e615"}
+{"at": "2026-12-24T18:45:46Z", "event": "wip_commit", "sha": "3bdf90215b8b6d1cdb741e3ad3bff53839a60b3d", "reason": "before waiting", "files": 102}
+{"at": "2026-12-24T18:45:49Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "3bdf90215b8b6d1cdb741e3ad3bff53839a60b3d"}
+{"at": "2026-12-24T18:45:49Z", "event": "wait", "until": "2026-12-24T19:45:00Z", "reason": "usage reset"}

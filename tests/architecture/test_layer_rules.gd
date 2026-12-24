@@ -33,6 +33,17 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/movement/recovery_anchor.gd",
 	"res://scripts/movement/step_report.gd",
 	"res://scripts/movement/hazard_field.gd",
+	"res://scripts/race/race_events.gd",
+	"res://scripts/race/race_event_bus.gd",
+	"res://scripts/race/race_course.gd",
+	"res://scripts/race/racer_state.gd",
+	"res://scripts/race/race_state.gd",
+	"res://scripts/race/race_setup.gd",
+	"res://scripts/race/race_progress_tracker.gd",
+	"res://scripts/race/race_simulation.gd",
+	"res://scripts/race/race_input_script.gd",
+	"res://scripts/race/input_script_player.gd",
+	"res://scripts/race/clean_finish_checker.gd",
 ]
 
 
@@ -69,7 +80,7 @@ func test_every_folder_under_scripts_is_in_the_layer_table() -> void:
 
 func test_no_simulation_script_breaks_r1_or_r2() -> void:
 	var scripts: PackedStringArray = Scan.layer_scripts(ROOT, LAYERS, Scan.SIMULATION)
-	check(scripts.size() >= 19, "simulation scripts that were scanned: %d" % scripts.size())
+	check(scripts.size() >= 30, "simulation scripts that were scanned: %d" % scripts.size())
 	for path: String in KNOWN_SIMULATION_SCRIPTS:
 		check(scripts.has(path), "%s was scanned" % path)
 	var autoloads: PackedStringArray = Scan.autoload_names(

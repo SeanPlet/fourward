@@ -362,3 +362,157 @@ TESTS_SUMMARY suites=1 tests=7 failed=0
 
 The seven other race suites were not run again after this edit of `test_race_events.gd`; the edit
 touched that file alone.
+
+## Session 5 (2026-12-24, HEAD `d44dec7`)
+
+Every command was run from the repository root, each as one call. Outputs are copied from the tool
+results; the engine banner line (`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`)
+and the progress lines of the import are left out where a block says so.
+
+### 5.1 State at the start: `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race`
+
+`tools/dev/import`: exit code 0, the progress lines of the editor only (no `SCRIPT ERROR:`, no
+`Parse Error:`). `tools/dev/run_tests -- --filter=tests/race`: exit code 0:
+
+```text
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=20353 since_engine_start_msec=20537
+TESTS_INFO passed=68 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=8 tests=68 failed=0
+```
+
+### 5.2 The ten clean finishes (headless half of G1): the one-line command of the task
+
+After `tests/race/finish_runs.gd` was written and `tools/dev/import` had run (exit code 0):
+
+```text
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl
+```
+
+**Exit code 0.** Output after the engine banner (the ten `FINISH_RUN` lines without their prefix are the
+ten lines of `finish_runs.jsonl`):
+
+```text
+FINISH_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"23abd347a94d1d27","samples_hash":"0b6eb0e8f9e399b0","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_02","course":"greybox_01","seed":20261202,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"66782f5c00fb5108","samples_hash":"28289a6bbee6d5a7","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_03","course":"greybox_01","seed":20261203,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"66782f5c00fb5108","samples_hash":"6b9e1217b5f0e421","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_04","course":"greybox_01","seed":20261204,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"400ce517152ac8ad","samples_hash":"43ee7d28faabbbda","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_05","course":"greybox_01","seed":20261205,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"772d7d0535dd12fb","samples_hash":"34c376f1302a571d","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_06","course":"greybox_01","seed":20261206,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"6fc88bcfbbf6a706","samples_hash":"45f01b7daf0a0040","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_07","course":"greybox_01","seed":20261207,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"63771fbae7ed0387","samples_hash":"183c91cc4786fec6","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_08","course":"greybox_01","seed":20261208,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1600036b8d4fce03","samples_hash":"5a8306f68d99c6bf","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_09","course":"greybox_01","seed":20261209,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1752a8da8b33681f","samples_hash":"1a140f633ab56b48","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_10","course":"greybox_01","seed":20261210,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1bae848fb88b7d61","samples_hash":"0b0e419f369285fb","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl
+```
+
+What the lines say, and what they do not:
+
+- Each race was run twice in the process; `hashes_equal` compares the 64 state hashes of the two runs
+  (after every 60th tick and at the finish). `engine_errors` counts what the engine logged during both.
+- The command was run **twice in this session, in two processes**: once with the first version of the
+  tool and once after the argument `--speed` of 5.4 was added. Both outputs are the same in every
+  character, so the hashes are also equal from process to process on this machine. The file is the one
+  of the second run.
+- The `final_hash` of each script is the value pinned in `tests/race/test_recorded_scripts.gd` (4.7).
+- All ten finish in tick 3794 with the same fraction: the scripts differ in lanes, jumps and slides
+  (`samples_hash` differs for every script; `clean_02` and `clean_03` end in the same state, see 4.7),
+  and none of these actions changes the forward speed, so ten clean runs at 12 m/s on one straight
+  route take the same time. FLOW, boost and slipstream of the later phases end that.
+- These are headless simulation runs. The rendered half of G1 (a race that a person can watch, with the
+  same scripts) belongs to the later tasks of Phase 01.
+
+### 5.3 The same ten scripts at 120 ticks per second
+
+```text
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs_120.jsonl --rate=120
+```
+
+Exit code 0. The ten lines are in `finish_runs_120.jsonl`; every line has `"tick_rate":120`,
+`"start_tick":360`, `"finish_tick":7589`, `"finish_fraction":0.0652886996249287`,
+`"race_seconds":60.24221073916354`, `"checkpoints":3`, 0 hits, falls, recoveries, stalled ticks,
+overlap ticks and engine errors, `"hash_samples":127`, `"hashes_equal":true` and `"clean":true`. Last
+line of the output:
+
+```text
+FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=120 out=res://development/autonomy/evidence/01-race-simulation/finish_runs_120.jsonl
+```
+
+### 5.4 The answer of the tool to races that are not clean, and to wrong arguments
+
+The scripts were recorded at 12 m/s. Run at 18 m/s their presses come at the wrong places:
+
+```text
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs_wrong_speed.jsonl --speed=18
+```
+
+**Exit code 1**, as intended. The ten lines are in `finish_runs_wrong_speed.jsonl` (a log of races
+that are not clean, kept as the evidence of this exit code only). First and last line of the output:
+
+```text
+FINISH_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":18.0,"start_tick":180,"finish_tick":2775,"finish_fraction":0.4463362442626546,"race_seconds":43.25743893740437,"checkpoints":3,"hits":14,"falls":0,"recoveries":14,"stalled_ticks":72,"overlap_ticks":96,"engine_errors":0,"hash_samples":47,"final_hash":"67c86a08b9de5d67","samples_hash":"0fafe0c440054611","hashes_equal":true,"problems":["hits: 14","recoveries: 14","racing ticks without progress: 72","ticks that end inside a proxy: 96","second run: hits: 14","second run: recoveries: 14","second run: racing ticks without progress: 72","second run: ticks that end inside a proxy: 96"],"clean":false}
+FINISH_RUNS_SUMMARY races=10 clean=0 not_clean=10 tick_rate=60 out=res://development/autonomy/evidence/01-race-simulation/finish_runs_wrong_speed.jsonl
+```
+
+Hits per script in that run: 14, 17, 18 (and 1 fall), 15, 14, 15, 14 (and 1 fall), 13, 13, 13. All ten
+still reach the finish (the recoveries work), and none is clean.
+
+Wrong arguments (`--out` missing, an unknown name):
+
+```text
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --rate=60 --sped=18
+```
+
+**Exit code 2**:
+
+```text
+FINISH_RUNS_ERROR unknown argument: --sped
+FINISH_RUNS_ERROR --out=<file> is required
+```
+
+### 5.5 Step cost and replay cost, five runs per workload
+
+```text
+tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/01-race-simulation/step_cost.log
+```
+
+Exit code 0. Output after the engine banner (also in `step_cost.log`). **These are headless
+editor-binary numbers, not frame times**: the editor binary in its debug build ran the scripts, nothing
+was drawn and no frame was made.
+
+```text
+STEP_COST_LABEL headless editor-binary numbers, not frame times (Godot 4.8-stable (steam), --headless, debug build true, runs per workload 5)
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=20.97 min=18.44 max=21.57 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=71.09 min=67.84 max=73.24 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=5 usec_per_step_median=65.51 min=61.05 max=73.11 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=21.24 min=20.56 max=21.68 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=68.54 min=67.31 max=69.51 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=5 usec_per_step_median=69.12 min=67.47 max=70.60 tick_interval_usec=8333
+REPLAY_COST racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=282 restore_usec_median=53 p95=55 max=109 restore_and_replay_usec_median=698 p95=835 max=1039 snapshot_usec_median=34 state_hash_usec_median=79 wrong_replays=0
+REPLAY_COST racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=969 restore_usec_median=160 p95=177 max=353 restore_and_replay_usec_median=2320 p95=2845 max=4302 snapshot_usec_median=65 state_hash_usec_median=129 wrong_replays=0
+REPLAY_COST racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=282 restore_usec_median=53 p95=55 max=120 restore_and_replay_usec_median=700 p95=830 max=1073 snapshot_usec_median=33 state_hash_usec_median=79 wrong_replays=0
+REPLAY_COST racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=969 restore_usec_median=160 p95=178 max=290 restore_and_replay_usec_median=2343 p95=2755 max=4291 snapshot_usec_median=104 state_hash_usec_median=247 wrong_replays=0
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 racing_seconds=65.583 end=[&"all_finished"] ranking=[2, 3, 1, 0] | slot=0 finished=true finish_tick=4114 did_not_finish=false s=720.19 hits=13 falls=1 | slot=1 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=2 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=3 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0
+NO_INPUT_RACE rate=120 limit_ticks=13200 end_tick=8226 racing_seconds=65.558 end=[&"all_finished"] ranking=[3, 1, 2, 0] | slot=0 finished=true finish_tick=8226 did_not_finish=false s=720.05 hits=13 falls=1 | slot=1 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=2 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=3 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+Reading: a step of four racers took about 0.07 ms in this build, which is 0.4 % of the tick interval at
+60 ticks per second (16.667 ms) and 0.8 % at 120 (8.333 ms). A `restore` followed by a replay of 30
+ticks of four racers took 2.3 ms in the median and 4.3 ms at most over 200 and 207 snapshots. All 814
+replays ended in the state hash of the first run. A race of four **without any input finishes** on the
+greybox course after about 65.6 s of race time (every hit there is a minor hit, which does not stop a
+racer, and the gap is crossed after the one fall): the hard limit of 110 s is not reached by it. The
+limit is shown by `tests/race/test_race_simulation.gd` on a copy of the course with a limit of 8 s.
+The racers of the slots 1 to 3 finish in the same tick at positions that agree in the printed two
+decimals, after 14 hits each at different places. Their order in the ranking is not the slot order, so
+by the rule of the finish order (tick, then fraction, then slot; `tests/race/test_race_progress.gd`)
+their fractions differ by less than the printed digits show. The fractions themselves were not printed
+or examined further.

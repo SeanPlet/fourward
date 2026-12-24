@@ -1,6 +1,62 @@
 # Handover: 01-race-simulation
 
-## END OF SESSION 4: STATUS PARTIAL (supervisor's 76 % context message). READ THIS FIRST
+## SESSION 5 CHECKPOINT (supervisor's 67 % context message). READ THIS FIRST
+
+_This block supersedes every block below wherever they differ. HEAD `d44dec7`, 2026-12-24._
+
+### Done and verified in session 5 (real outputs in COMMANDS.md sections 5.1 to 5.5)
+
+- Start state: `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/race` 8 suites, 68 tests,
+  0 failed, `run_msec=20353`.
+- `tests/race/finish_runs.gd` written (arguments `--out` required, `--rate`, `--speed`; exit 0 all clean,
+  1 not clean, 2 usage). The command of the task ran with **exit 0, ten clean lines**:
+  `development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`. Also `finish_runs_120.jsonl`
+  (`--rate=120`, exit 0), `finish_runs_wrong_speed.jsonl` (`--speed=18`, exit 1 as intended) and the usage
+  error (exit 2).
+- `step_cost.log` written by `step_cost.gd --out=...` (five runs): one racer 20.97 / 21.24 µs per step
+  (60 / 120 per second), four scripted 71.09 / 68.54 µs, four without input 65.51 / 69.12 µs; restore
+  53 µs (1 racer) and 160 µs (4); restore plus replay of 30 ticks median 698 / 700 µs (1 racer) and
+  2320 / 2343 µs (4), p95 835 / 830 and 2845 / 2755, max 1039 / 1073 and 4302 / 4291; snapshot 282 and
+  969 bytes; 0 wrong replays of 814. Race of four without input: `all_finished` after 65.583 s (60/s).
+- `tests/architecture/test_interface_document.gd` (`IMPLEMENTED` += 11 race classes) and
+  `test_layer_rules.gd` (11 scripts, `>= 30`) edited. **`tools/dev/run_tests -- --filter=tests/architecture`
+  passes: 3 suites, 23 tests, 0 failed, `run_msec=2322`** (after the ARCHITECTURE edits; not yet in
+  COMMANDS.md).
+- `docs/ARCHITECTURE.md` is **done**: header, 1.1, 1.3 (`resources/maps`), 2.2 intro, 3.3, section 4 state
+  paragraph, 4.1 (tick 0), 4.4, 4.5 last sentence, 4.6 (blocks and "How a race runs"), 4.7 (`RaceEventBus`),
+  4.10 rows, new 4.16 (six blocks, event table, rules) and 4.17 (refinements), section 5 state paragraph
+  and the Race row.
+- `tests/data/test_course_data.gd` written (9 tests). Its first run failed to load (a packed array in a
+  `const`: `SCRIPT ERROR: Parse Error: Assigned value for constant "ROWS" isn't a constant expression`,
+  exit 1, `suites=4 tests=22 failed=1`); fixed with a function `rows()`. **Not run since the fix.** It
+  needs these exact fragments in `docs/TECHNICAL_PLAN.md` (TD-033), each as a table row:
+  `| `course_id` | `greybox_01` |`, `| `route_length_m` | 760.0 m |`, `| `finish_s` | 720.0 m |`,
+  `| `checkpoints` | 190.0, 370.0 and 550.0 m |`, `| `start_lanes` | 2, 1, 3 and 0 |`,
+  `| `countdown_seconds` | 3.0 s |`,
+  `| `anchors` | 195.0, 290.0, 375.0 and 555.0 m, each in lane 2 |`,
+  `| `row_s`, `row_cells` | 32 rows with 70 proxies: 24 low barricades, 22 overhead signs, 22 full blockers, 1 gap and 1 scheduled blocker |`.
+
+### EXACT NEXT ACTION, in this order
+
+1. `docs/TECHNICAL_PLAN.md`: insert after TD-032 (before `## 3. Technical approach per phase`):
+   **TD-033** (tick 0 = first countdown tick; countdown and hard limit in ticks, both data of the course;
+   events and their order; race rules; `speed_multipliers`; the table of the course values with the eight
+   fragments above; the fact that a race without input finishes, so the limit is shown on a course copy
+   with 8 s) and **TD-034** (A-022 confirmed on this machine: pinned hashes per rate, two processes gave
+   the same ten lines, 814 replays right; TD-004 item 6: step and replay cost of `step_cost.log`, labelled
+   "headless editor-binary numbers, not frame times"). New A entries after A-047 that supersede A-022 and
+   A-024 (find the rows with Grep `A-022|A-024|A-047`).
+2. `tools/dev/import`; `tools/dev/run_tests -- --filter=tests/data` (expect 4 suites, the new one with 9
+   tests, 0 failed); `-- --filter=tests/hygiene`.
+3. `docs/KNOWN_ISSUES.md`: KI-013 updated, KI-042 (the course validation refuses a proxy between a gap and
+   its anchor). `docs/TESTING_GUIDE.md` section 9 (race suites, the two tools, re-pinning names
+   `test_race_determinism.gd` and `test_recorded_scripts.gd`, re-recording). `docs/DEVELOPMENT_STATUS.md`
+   task log row (Grep `01-collision-recovery` for the table) and counts.
+4. `tools/dev/import`, then `tools/dev/run_tests` (exit 0, under 60 s); add COMMANDS.md sections 5.6
+   (data suite: the load failure and the fix; architecture suite output above) and 5.7 (final outputs).
+5. Structured output `complete` only when step 4 is green; else `partial`.
+
+## END OF SESSION 4: STATUS PARTIAL (supervisor's 76 % context message). SUPERSEDED BY THE BLOCK ABOVE
 
 _Session 4 in one line: all eight race suites exist and pass (68 tests, COMMANDS.md 4.8) and the cost
 tool exists; `finish_runs.jsonl`, the data suite, the two architecture suites and every document are

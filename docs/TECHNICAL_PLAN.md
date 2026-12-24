@@ -57,7 +57,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-022 | The same build, seed and tick-indexed inputs give the same simulation state on one machine | **unverified** | Determinism tests from Phase 01 (TD-002, TD-004). **Superseded by A-048** |
 | A-023 | Simulation results are bit-identical on different machines | **unverified and not required** | TD-004: the host is authoritative and clients reconcile |
 | A-024 | The cost of one simulation tick for four racers in GDScript is small against the 8.33 ms frame | **unverified** | Indicative only: PROBE line `MICROBENCH ... usec_per_step=1.075185` (a toy loop in a headless editor build). Phase 01 measures the real simulation. **Superseded by A-049** |
-| A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002) |
+| A-025 | 60 ticks per second gives an acceptable delay between input and visible response at 120 FPS | **unverified** | Phase 01 measurement (TD-002). **Superseded by A-052** |
 | A-026 | With a 1920x1080 base and the existing stretch settings, a window opened without a size argument is 1920x1080, a 1920x1080 window shows a 1920x1080 canvas and a 1280x720 window shows it scaled by two thirds | **unverified** | Task `00-executable-baseline` (rendered boot run and capture). **Superseded by A-036** |
 | A-027 | The editor import path for `.glb` files (import settings, LOD, materials, animation libraries) works | **unverified** | KI-014; the temporary rig of Phase 01 (TD-019). **Superseded by A-050** |
 | A-028 | Scripted authoring can reach the approved quality for athletes, animation and card art | **unverified** | `docs/ART_ASSET_PLAN.md` section 1.6; judged on captures in phases 07 to 09 |
@@ -81,7 +81,7 @@ result file of an earlier task: this task read the file and did not repeat the m
 | A-046 | Supersedes A-021. A `RandomNumberGenerator` whose `seed` is set explicitly gives the same sequence in every run of the pinned engine, and a stored `state` continues it. For seed 20261219 the first four `randi` values and the `state` after them equal the PROBE line, which another process printed on 2026-12-22; the values of `randf`, `randi_range` and `randf_range` that follow, the seeds that `RandomStreams.derive_seed` gives for fixed inputs and the first draws of a derived stream are pinned as well | verified for the pinned engine `4.8.stable.steam.6b1d9928d` on the reference PC, in separate processes on two days; **unverified** for any other engine version, build or machine: the test exists to detect such a change | The golden-value test `tests/core/test_random_streams.gd` (`test_a_seeded_generator_gives_the_pinned_values`, `test_a_stored_state_continues_the_sequence`, `test_the_stream_derivation_gives_the_pinned_seeds`, `test_a_derived_stream_gives_the_pinned_values`); `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md`. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
 | A-047 | `PackedByteArray.encode_s32`, `encode_s64` and `encode_double` write little-endian, `decode_*` returns what was written, and a `float` keeps its exact bit pattern through both (1.0 is the bytes `000000000000f03f`; 0.0 and -0.0 differ). The canonical bytes of TD-029 rest on this. Found on the way: a literal `-0.0` beside `0.0` in one function is stored as `0.0` (a test that needs negative zero computes it at run time); `"".contains("")` is false; `PackedByteArray.get_string_from_utf8` prints lines "Unicode parsing error ..." for malformed bytes (44 lines for the 19 malformed sequences of the suite) and puts U+FFFD in their place, and the test harness does not count such a line as an engine error; for a NUL byte and for a byte order mark at the start it printed nothing (seen once, with the check of `CanonicalReader.read_string` switched off; the reader therefore checks the bytes itself, TD-029 item 1) | verified for the pinned engine on the reference PC; **unverified** on another platform (no other machine exists, KI-003). The offline API reference describes none of this (KI-025) | `tests/core/test_canonical_bytes.gd` (`test_the_layout_is_fixed_width_and_little_endian`, `test_the_bit_pattern_of_a_float_is_kept`, `test_every_value_comes_back_as_written`, `test_a_text_that_no_writer_could_have_written_fails_without_an_engine_error`); `tests/data/default_table.gd` (`group_matches`); the run with the check switched off is in `development/autonomy/evidence/01-sim-core-movement/COMMANDS.md` (session 4) |
 | A-048 | Supersedes A-022. The same build, race set-up and tick-indexed inputs give the same race state on one machine. The state hash after every 60th tick and at the end of a race of four racers on the greybox course, and at the finish of each of the 14 recorded input scripts, equals a value pinned per tick rate; a snapshot restored into a fresh `RaceSimulation` and replayed for 30 ticks gives the hash and the events of every replayed tick | verified for the pinned engine `4.8.stable.steam.6b1d9928d` (editor binary, headless) on the reference PC, inside one process and from process to process (the pins were printed by one process and are met by every later run; the ten-finish command gave the same ten lines in two processes); **unverified** in an exported build, for another engine version or build, and on another machine or processor (no other machine exists, KI-003): equal results on two machines are a question of Phase 05 | `tests/race/test_race_determinism.gd`, `tests/race/test_recorded_scripts.gd`; `finish_runs.jsonl` and `step_cost.log` (814 replays, none wrong) in `development/autonomy/evidence/01-race-simulation/`, `COMMANDS.md` sections 4.5, 4.7, 5.2 and 5.5 there; TD-034. A pinned value that fails is never re-pinned without a new entry here (TD-029 item 6) |
-| A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI |
+| A-049 | Supersedes A-024. One step of `RaceSimulation` for four racers on the greybox course costs about 0.07 ms (medians of five runs between 65.5 and 71.1 µs; one racer 21.0 and 21.2 µs), at 60 and at 120 ticks per second alike: 0.4 % of the tick interval at 60 ticks per second and 0.8 % of an 8.33 ms frame. A `restore` followed by a replay of 30 ticks costs 0.70 ms for one racer and 2.3 ms for four in the median, and at most 1.1 ms and 4.3 ms | measured as **headless editor-binary numbers, not frame times** (the editor binary in its debug build, nothing drawn, no frame made); **unverified** as a share of a rendered frame and in an exported build. The simulation of Phase 01 has no FLOW, no AI look-ahead and one course | `step_cost.log` in `development/autonomy/evidence/01-race-simulation/` (`COMMANDS.md` section 5.5 there), written by `tests/race/step_cost.gd`; TD-034. TR-03 stays open for the replay of a client and for the AI. **Superseded by A-051** |
 | A-050 | Supersedes A-027. The editor import of a `.glb` file that a Blender script wrote gives what the game needs from a skinned, animated figure. `tools/dev/import` imports it as a `PackedScene` with exit code 0 and no error line: a `Skeleton3D` with the bones and parents of the file, a skinned `ArrayMesh` with one surface per material and the materials as embedded `StandardMaterial3D` resources with their names, and an `AnimationPlayer` with one library (`""`) that holds every clip of the file with its length. With `animation/remove_immutable_tracks=true` the tracks that never change are dropped. glTF has no loop flag: every clip comes in with `loop_mode` 0, and `settings/loop_mode` under `_subresources` of the `.import` file sets it. An edited `.import` file triggers a re-import of its source, and the editor then rewrites the file with every default of each animation subresource (KI-053). The import does not change the `.glb` | verified for the pinned engine on the reference PC, for one file without textures, with LODs switched off and with the materials kept in the scene; **unverified** for textures inside a `.glb`, for LODs and shadow meshes of a skinned mesh, for extracted materials and for the `opengl3_angle` driver (KI-055) | `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` sections 3.3 to 3.5 (two imports and three probe runs of `import_probe.gd`); `tests/racers/test_placeholder_racer_asset.gd`; TD-039; KI-014 (resolved) |
 
 The share of the frame budget reserved for what the stress corridor does not contain is an assumption that task
@@ -112,6 +112,11 @@ Each entry has: context, decision, alternatives considered, consequences, status
   multiplayer".
 
 ### TD-002 Fixed-tick simulation, tick-indexed inputs and ids; proposed rate 60 ticks per second
+
+_Note added by task `01-input-latency-tick-rate` on 2026-12-24 (section 0). The text of this entry is
+unchanged. **Item 7 is done: TD-041 confirms or changes the rate by measurement**, with the delay from
+input to the first visible response, the step and replay cost inside rendered frames of an exported release
+build and the effect of the rounding of item 5._
 
 - **Context.** 04: "Begin with 60 Hz physics, 30–60 Hz input and 20–30 Hz snapshots, profile and adjust"; MASTER
   16: "define tick-based action IDs and input/state interfaces at movement stage"; the reference target is 120 FPS
@@ -854,6 +859,10 @@ the boot scene hands over to the benchmark scene with `--run=benchmark`, and no 
 needed. On 2026-12-24 the hand-over is verified on the editor binary only, so for an exported build item 2
 stays in force until task `01-input-latency-tick-rate` has recorded the result (KI-026; the Status line below
 names this case)._
+
+_Note added by task `01-input-latency-tick-rate` on 2026-12-24 (section 0). The text of this entry is
+unchanged. **The `override.cfg` step of item 2 is replaced by TD-042** (see there for what was verified in
+an exported release build); item 6 (a project setting for one build folder) stays._
 
 - **Context.** TD-020 takes gate numbers from an exported release build once an export works. The task
   definition of `00-performance-baseline` prescribed one export preset and the export command. The first export
@@ -2139,6 +2148,40 @@ binding and camera"). It changes no other entry and no setting of the project fi
   `docs/ARCHITECTURE.md` section 5; `docs/VISUAL_REFERENCE_MAP.md` section 4; `tests/ui/test_ui_theme.gd`,
   `tests/ui/test_hud_view_model.gd`, `tests/ui/test_race_hud.gd`, `tests/capture/test_hud_capture.gd`;
   `development/autonomy/evidence/01-hud-shell/COMMANDS.md` and `CAPTURES.md`.
+
+TD041_FOLLOWS
+
+### TD-042 An exported build is started through the boot hand-over; this replaces the `override.cfg` step of TD-027
+
+_Appended by task `01-input-latency-tick-rate` on 2026-12-24 (KI-026). It changes no setting of the project
+file and no earlier entry; TD-027 gains a note (section 0)._
+
+- **Context.** TD-027 item 2 made the benchmark scene the main scene of one build folder with a hand-written
+  `override.cfg`, because a release template refuses a scene path on its command line (KI-026). TD-036 built
+  the boot hand-over (`-- --run=<target>`), verified on the editor binary only. The task definition of
+  `01-input-latency-tick-rate` asks for the check in an exported build, without any `override.cfg`.
+- **Verification.** TD042_VERIFICATION
+- **Decision.**
+  1. An exported build is started with `tools/dev/run_build builds/<name>/<name>.exe [engine flags] --
+     --run=<target> <arguments of the target>`; the target (`race`, `benchmark`, `latency`) is chosen by the
+     boot argument. No `override.cfg` is written to choose a scene, and the main scene of the project stays
+     the boot scene.
+  2. Each build has a folder of its own, `builds/<name>/`, as `tools/dev/export` writes it. A folder that
+     holds an `override.cfg` is not used for a measurement: the file of task `00-performance-baseline` in
+     `builds/` itself would apply to an executable beside it (the engine reads the file from the folder of
+     the executable), so this task exported into `builds/fourward_latency/`.
+  3. Unchanged from TD-027: results are written with a relative `--out` into `builds/<name>/results/` and
+     copied byte for byte into the evidence folder; numbers of the editor binary and of an exported build
+     never share a table. TD-027 item 6 (a project setting for one build folder through `override.cfg`)
+     stays, for diagnostics only.
+- **Alternatives.** Keeping `override.cfg`: rejected, the file lies outside version control and each task
+  had to write it again (KI-026). A scene path: refused by the release template.
+- **Consequences.** `docs/BENCHMARKING.md` section 12 describes the way; KI-026 is resolved once the
+  verification above is recorded.
+- **Status.** Decided, subject to the verification above, which task `01-input-latency-tick-rate` is still
+  running (2026-12-24, in progress).
+- **Links.** TD-020, TD-027, TD-036; D-022; KI-026, KI-030; `docs/BENCHMARKING.md` sections 12 and 15;
+  `development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

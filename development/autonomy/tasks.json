@@ -7647,7 +7647,7 @@
       "root": "01-input-latency-tick-rate",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7675,6 +7675,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T20:57:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-input-latency-tick-rate.md. First run tools/dev/import and tools/dev/run_tests: the run after the last edits has not been repeated. Then resolve the OPEN FINDING"
+        },
+        {
+          "at": "2026-12-24T20:57:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -7684,113 +7696,133 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap120.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60_r2.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_01.json",
+        "development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd",
         "development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd",
         "development/autonomy/handovers/01-input-latency-tick-rate.md",
+        "scenes/benchmark/latency_probe.tscn",
+        "scripts/app/game_manager.gd",
         "scripts/benchmark/latency_args.gd",
         "scripts/benchmark/latency_args.gd.uid",
+        "scripts/benchmark/latency_cost.gd",
+        "scripts/benchmark/latency_cost.gd.uid",
+        "scripts/benchmark/latency_injector.gd",
+        "scripts/benchmark/latency_injector.gd.uid",
+        "scripts/benchmark/latency_probe.gd",
+        "scripts/benchmark/latency_probe.gd.uid",
         "scripts/benchmark/latency_stats.gd",
         "scripts/benchmark/latency_stats.gd.uid",
+        "scripts/boot/boot.gd",
+        "scripts/debug/debug_tools.gd",
+        "scripts/debug/state_readout.gd",
+        "scripts/debug/state_readout.gd.uid",
         "tests/benchmark/test_latency_args.gd",
         "tests/benchmark/test_latency_args.gd.uid",
+        "tests/benchmark/test_latency_probe.gd",
+        "tests/benchmark/test_latency_probe.gd.uid",
         "tests/benchmark/test_latency_stats.gd",
-        "tests/benchmark/test_latency_stats.gd.uid"
+        "tests/benchmark/test_latency_stats.gd.uid",
+        "tests/boot/test_boot_scene.gd",
+        "tests/debug/test_state_readout.gd",
+        "tests/debug/test_state_readout.gd.uid"
       ],
       "id": "01-input-latency-tick-rate",
       "phase": "01",
       "lineage_started_at": "2026-12-24T20:11:24Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of the latency and tick-rate task, ended on the supervisor's wrap-up at 75 % context. Read the binding plan, registers and code, and dumped the offline API reference. Built and tested the first two pure modules of the latency instrument in the tools layer: LatencyArgs (scripts/benchmark/latency_args.gd: tick rate as an argument without changing the data, frame cap, injections with the condition minimum of 300, seed, injection from a thread or the main thread, warm-up, time limit, label, result path) and LatencyStats (scripts/benchmark/latency_stats.gd: per-stage breakdown with mean, median, p95, p99 and max by the nearest rank of docs/BENCHMARKING.md section 3.2, the L2 check per sample, and the L3 verdict as a p99 of at most 33.3 ms with the allowance stage). Two new suites (12 tests). tools/dev/import and tools/dev/run_tests exit 0 (80 suites, 673 tests, 0 failed, 54.8 s). A rendered experiment script for thread injection is written but not run. No probe scene, boot target, debug read-out, export, measurement, TD/A entry or doc update exists yet.",
+        "summary": "Session 2. Ran and logged the thread-injection experiment: presses injected with Input.parse_input_event from a second thread arrive on the main thread in the next frame, spread over the whole frame interval, none lost or doubled. So the instrument injects from a thread and adds no allowance. Built the latency instrument (LatencyProbe, LatencyInjector, LatencyCost, plus --mode and --cost-frames in LatencyArgs) and registered it as the boot target `latency`. It runs the real shell at the argument's tick rate on a copy of the config through the new GameManager.simulation_config_override, so the data file is unchanged, with the debug module off in every build. Added the debug read-out StateReadout (F4): tunables in seconds and effective ticks at the active rate, plus frame statistics. Added suites for the read-out, the probe statics and the new arguments, and two boot tests. Measured three editor-binary results, 300 presses each, valid: 60tps/cap120 p99 18.0 ms with 0 L2 exceptions; 60tps/cap60 p99 18.2 ms with 2 exceptions; 60tps/cap60 re-run p99 34.2 ms with 3 exceptions. In every exception the edge was in the right tick but a hit or fall landed during the injection delay, and the movement rules start no action during a recovery. Open finding: in the cap-60 re-run, lane changes alone were drawn one frame after their start tick in 91 of 143 presses. Not done yet: the remaining 9 conditions, the export (tools/dev/export not tried yet), the exported hand-over checks, the cost runs, INDEX.md, the L3 verdict and tick-rate TD entry, the A-rows, the rounding table and all document updates. Device, OS and display latency and the perceived feel stay unverified (KI-007).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; registered LatencyArgs and LatencyStats (COMMANDS.md section 1.2)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
-            "result": "pass",
-            "evidence": "First run: 1 failure (message printed '0.0 to 60.0'; fixed with BenchResult.number_text). Repeat: TESTS_SUMMARY suites=8 tests=84 failed=0 (COMMANDS.md section 1.2)"
+            "evidence": "Two runs in session 2, both exit 0 with no SCRIPT ERROR or Parse Error line. They registered GameManager, LatencyArgs, LatencyCost, LatencyInjector, LatencyProbe, then DebugTools and StateReadout."
           },
           {
             "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "Full default run after all suites were written: suites=82 tests=679 failed=1, run_msec=54763, exit 1. The only failure was test_scripts.gd: three lines over 100 columns (latency_cost.gd:59, test_latency_probe.gd:27 and :67). They were wrapped and the hygiene suite then passed. A later small edit to latency_probe.gd (state record at the edge tick) came after this run. The full run was not repeated after the fix or that edit."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=80 tests=673 failed=0, TESTS_DURATION run_msec=54771, no SCRIPT ERROR or Parse Error line (COMMANDS.md section 1.3)"
+            "evidence": "TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0; TESTS_SUMMARY suites=1 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/boot",
+            "result": "pass",
+            "evidence": "TEST_SUITE res://tests/boot/test_boot_scene.gd tests=17 failed=0 (two new latency-target tests)"
           },
           {
             "command": "tools/dev/godot -s res://development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd --resolution 1920x1080",
-            "result": "not_run",
-            "evidence": "Written in session 1; first action of session 2"
+            "result": "pass",
+            "evidence": "PART thread injected=60 received=60 duplicates=0 on_main_thread=60 wait_us_min=140 median=3539 max=8270 frames_later 1..1 phase_tenths=[3, 5, 4, 3, 7, 10, 10, 9, 3, 6]; PART main wait 8084..8355 us, phase_tenths all in the first tenth"
+          },
+          {
+            "command": "tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=editor_60tps_cap120 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap120.json",
+            "result": "pass",
+            "evidence": "LATENCY_RESULT valid=true build=editor mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=9.722 p95_ms=17.442 p99_ms=18.021 max_ms=18.511 l2_exceptions=0 l3=pass(recorded)"
+          },
+          {
+            "command": "tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=60 --max-seconds=560 --label=editor_60tps_cap60_r2 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60_r2.json",
+            "result": "pass",
+            "evidence": "LATENCY_RESULT valid=true build=editor mode=latency tick_rate=60 fps_cap=60 presses=300 p50_ms=12.984 p95_ms=29.979 p99_ms=34.181 max_ms=34.345 l2_exceptions=3 l3=fail(recorded). Cap 60 is a recorded condition with no target. The earlier run of the same condition: p99 18.223, 2 exceptions."
           }
         ],
         "self_check": [
           {
-            "criterion": "Instrument runs on editor binary and exported release build through the boot hand-over; result records build type, tick rate, cap, viewport, VSync, seed, injections, raw samples, per-stage breakdown; tests cover statistics and argument checks",
-            "status": "fail",
-            "evidence": "Only the argument and statistics modules with their tests exist (tests pass); the probe scene and boot target are not built"
+            "criterion": "Instrument runs on editor and exported release build through the boot hand-over; result records build type, tick rate, cap, viewport, VSync, seed, injections, raw samples, per-stage breakdown; tests cover statistics and argument checks",
+            "status": "unverified",
+            "evidence": "Editor binary: works through --run=latency (3 valid condition files). The fields and tests exist. Exported build not yet made."
           },
           {
-            "criterion": "latency/INDEX.md lists twelve conditions with >= 300 injections each",
+            "criterion": "latency/INDEX.md with twelve conditions, >= 300 injections each",
             "status": "fail",
-            "evidence": "No measurement made yet"
+            "evidence": "3 of 12 measured (editor 60 tps); INDEX.md not written"
           },
           {
-            "criterion": "L2 confirmed inside rendered runs, exceptions listed",
-            "status": "fail",
-            "evidence": "LatencyStats.l2_problem/l2_exceptions exist and are tested; no rendered run yet"
+            "criterion": "L2 confirmed inside rendered runs, exceptions listed and explained",
+            "status": "unverified",
+            "evidence": "Editor runs: the edge was in the first tick after arrival in every press. The re-run's 3 exceptions are explained by a recovery at the edge tick (recorded state). The first cap-60 run's 2 are explained by inference only (older instrument version, no state record). Exported runs pending."
           },
           {
-            "criterion": "L3 verdict for 60 and 120 tps on the exported release build at cap 120 against 33.3 ms (p99)",
+            "criterion": "L3 verdict on the exported release build at cap 120 for 60 and 120 tps",
             "status": "fail",
-            "evidence": "LatencyStats.L3_TARGET_MS = 33.3 (test pins it); no measurement"
+            "evidence": "No exported build yet"
           },
           {
-            "criterion": "New TD entry on the tick rate; A-rows superseding A-024 and A-025; data, tests/data and suites agree",
+            "criterion": "TD entry on the tick rate, A-rows superseding A-024 and A-025",
             "status": "fail",
-            "evidence": "Not written yet; data unchanged at 60"
+            "evidence": "Not written yet"
           },
           {
-            "criterion": "Step cost and restore+replay cost at both rates on the exported build; rounding table",
-            "status": "fail",
-            "evidence": "Not measured yet"
-          },
-          {
-            "criterion": "tools/dev/export outcome recorded, KI-030 updated; exported build starts race, latency and benchmark without override.cfg; KI-026 resolved; BENCHMARKING section 12 and TD entry",
-            "status": "fail",
-            "evidence": "No export attempted yet"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
+            "criterion": "Debug read-out with tunables in seconds and effective ticks plus frame statistics, writes no state, debug builds only (test)",
             "status": "pass",
-            "evidence": "Neither file was touched in session 1 (not checked with git, which a worker cannot run in this setup)"
+            "evidence": "tests/debug/test_state_readout.gd passed in the full run (1 test, 0 failed)"
           },
           {
-            "criterion": "Debug read-out of tunables (seconds and effective ticks) and frame statistics, debug builds only (test)",
-            "status": "fail",
-            "evidence": "Not built yet"
-          },
-          {
-            "criterion": "Ten-finish logs at a new default if the rate changed",
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
             "status": "unverified",
-            "evidence": "No decision yet"
+            "evidence": "Neither file was edited this session; not checked with git diff"
           },
           {
-            "criterion": "Report states device, OS and display latency and perceived feel as unverified (KI-007)",
-            "status": "unverified",
-            "evidence": "To be written in the final report; noted in the handover"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR or Parse Error, default run under 60 s, outputs in COMMANDS.md; ARCHITECTURE, KNOWN_ISSUES and the task log row updated",
-            "status": "fail",
-            "evidence": "Import and tests pass (54.8 s, logged in COMMANDS.md sections 1.2 and 1.3); the document updates are not done yet"
+            "criterion": "Device, OS and display latency and perceived feel reported as unverified (KI-007)",
+            "status": "pass",
+            "evidence": "Stated in the summary and in the instrument documentation"
           }
         ],
-        "next_action": "Session 2: run the thread-injection experiment (tools/dev/godot -s res://development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd --resolution 1920x1080), log it in COMMANDS.md section 2 and choose thread injection or the allowance. Then build scripts/benchmark/latency_probe.gd with scenes/benchmark/latency_probe.tscn and register the 'latency' target in RUN_TARGETS of scripts/boot/boot.gd. The order after that is in the handover file.",
-        "commit_message": "feat(benchmark): add latency instrument arguments and statistics",
+        "next_action": "Read development/autonomy/handovers/01-input-latency-tick-rate.md. First run tools/dev/import and tools/dev/run_tests: the run after the last edits has not been repeated. Then resolve the OPEN FINDING: record the interpolation fraction of the start frame per sample and run a short cap-60 trial. Then run the remaining editor conditions (60/cap120 _r2, 60/uncapped, 120/cap120, 120/cap60, 120/uncapped). Then try tools/dev/export release \"Windows Desktop\" <name> once (KI-030), with the A-042 fallback; run the six exported conditions plus the cost runs at 60 and 120 and the hand-over checks; copy the results byte for byte. Then write INDEX.md, TD-041, TD-042, A-051, A-052, the rounding table and the docs.",
+        "commit_message": "feat(benchmark): add latency instrument, boot target and debug state read-out",
         "evidence": [
-          "development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md (sections 1.1 to 1.3 with real outputs; section 2 placeholder for the thread experiment)",
-          "development/autonomy/evidence/01-input-latency-tick-rate/thread_inject_probe.gd (experiment script, not yet run)",
-          "development/autonomy/handovers/01-input-latency-tick-rate.md (state, gathered facts, design notes, exact next commands)"
+          "development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md sections 2 to 4 (experiment, builds and suites, condition runs, per-action summary)",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap120.json",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60.json",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap60_r2.json",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_01.json (20-press trial, not a condition)",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd output: lane changes drawn one frame late in 91 of 143 presses in the cap-60 re-run only"
         ],
         "blocker": null,
         "verdict": null,

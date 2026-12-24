@@ -394,14 +394,17 @@ production UI, not the splash screen of the specification, and it contains no ga
 `docs/plans/PHASE_01.md` section 4.4). `application/run/main_scene` is unchanged. A target is a scene that
 the boot node loads, names `Target` and adds as its own child; the placeholder hides its texts, and no scene
 is changed through the scene tree. The registered targets are the table `RUN_TARGETS` of `boot.gd`:
-`race` (the application shell `res://scenes/app/game_manager.tscn`, which shows the race screen; section 10)
-and `benchmark` (`res://scenes/benchmark/benchmark.tscn`; `docs/BENCHMARKING.md` sections 2 and 12).
+`race` (the application shell `res://scenes/app/game_manager.tscn`, which shows the race screen; section 10),
+`benchmark` (`res://scenes/benchmark/benchmark.tscn`; `docs/BENCHMARKING.md` sections 2 and 12) and, since
+task `01-input-latency-tick-rate`, `latency` (the latency instrument `res://scenes/benchmark/latency_probe.tscn`;
+`docs/BENCHMARKING.md` section 15: `-- --run=latency --tick-rate=<n> --fps-cap=<n> --out=<file>.json`, about
+four to five minutes for 300 presses, rendered only).
 
 | Start | Behaviour |
 |---|---|
 | Without user arguments | **Hands over to the target `race`**: the application shell starts the playable greybox race (section 10.1). Before task `01-playable-race-loop` the scene stayed open as the placeholder |
-| `-- --run=<target>` and any further arguments | Hands over to the registered target. Every argument except `--run` goes to the target in the order and with the text in which it was given; **the target judges them** and reports with its own marker and exit code (`SHELL_FAILED`, `BENCH_ERROR`). The boot scene judges none of them |
-| `-- --run=<name>` with a name that is not registered, `--run` without a value, or `--run` given twice | One line that starts with `BOOT_FAILED`, exit code 1: `BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, race)`; `BOOT_FAILED argument given twice: --run`. Names are compared as written: `--run=Race` is unknown |
+| `-- --run=<target>` and any further arguments | Hands over to the registered target. Every argument except `--run` goes to the target in the order and with the text in which it was given; **the target judges them** and reports with its own marker and exit code (`SHELL_FAILED`, `BENCH_ERROR`, `LATENCY_ERROR`). The boot scene judges none of them |
+| `-- --run=<name>` with a name that is not registered, `--run` without a value, or `--run` given twice | One line that starts with `BOOT_FAILED`, exit code 1: `BOOT_FAILED unknown target: bogus (--run=<target> knows: benchmark, latency, race)`; `BOOT_FAILED argument given twice: --run`. Names are compared as written: `--run=Race` is unknown |
 | `-- --smoke-frames=<n>` (n at least 1) | Stays the placeholder: runs n process frames, prints one line that starts with `BOOT_OK`, quits with exit code 0 |
 | `-- --smoke-frames=<n> --capture=res://<path>.png` | Also saves the viewport to that file before quitting. Skipped in a headless run (`capture=skipped-headless`). If the window cannot draw or the file cannot be written: `BOOT_FAILED`, exit code 1 |
 | Any other, repeated or malformed argument without `--run` | Stays the placeholder and judges the arguments itself: one line that starts with `BOOT_FAILED`, exit code 1 |

@@ -218,3 +218,219 @@ Lag = drawn frame minus the frame of the start tick. In `_r2` the lane changes (
 frame late in 91 of 143 presses; in the first cap-60 run and at cap 120, never. Under investigation (see
 the handover): jumps and slides change the clip at once, while a lane change shows only through the
 interpolated lateral position, which depends on the interpolation fraction of the frame.
+
+## 5. Session 3 (2026-12-24): the lane changes drawn one frame late
+
+### 5.1 The interpolation fraction of the start frame
+
+The instrument now stores in each sample `start_fraction` and `drawn_fraction`, the interpolation fraction
+(`SimulationDriver.get_interpolation_fraction()`) with which the frame of the start tick and the drawn
+frame were drawn, and in `frames` the counts `race_frames_drawn` and `race_frames_at_fraction_zero`.
+`latency_summary.gd` prints a FRACTION line for files that hold them.
+
+```
+$ tools/dev/import
+[...]
+[   0% ] update_scripts_classes | LatencyCost
+[  25% ] update_scripts_classes | LatencyProbe
+[...]
+[ DONE ] loading_editor_layout
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=60 --injections=60 --label=trial_cap60_fraction --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/trials/trial_02_cap60_fraction.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=false build=editor mode=latency tick_rate=60 fps_cap=60 presses=60 p50_ms=7.557 p95_ms=16.806 p99_ms=17.922 max_ms=17.922 l2_exceptions=0 l3=pass(recorded) invalid="fewer than 300 presses: not a condition of plan section 4.2"
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd -- --folder=trials/
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SUMMARY trial_01.json build=editor mode=latency tps=60.0 cap=120.0 valid=false n=20.0 p50=7.205 p95=16.128 p99=17.618 max=17.618 l2_exc=0 lost=0.0 doubled=0.0 fps=119.95
+  LAGS(0,1,2+) slide=[6, 0, 0] jump=[6, 0, 0] lane_left=[4, 0, 0] lane_right=[4, 0, 0]
+SUMMARY trial_02_cap60_fraction.json build=editor mode=latency tps=60.0 cap=60.0 valid=false n=60.0 p50=7.557 p95=16.806 p99=17.922 max=17.922 l2_exc=0 lost=0.0 doubled=0.0 fps=60.02
+  LAGS(0,1,2+) slide=[19, 0, 0] jump=[18, 0, 0] lane_left=[12, 0, 0] lane_right=[11, 0, 0]
+  FRACTION lane start_fraction==0 lags=[0, 0, 0] start_fraction>0 lags=[23, 0, 0] race_frames=2622.0 at_zero=0.0
+```
+
+The trial did not show the late lane changes: no frame of it was drawn at fraction 0, and the start
+fraction of the 60 presses falls slowly from 0.2283 to 0.1354 in the order of the presses (the values in
+`trial_02_cap60_fraction.json`): at cap 60 a frame lasts a little less than a tick of 16 666.67 us, so the
+phase of the frame against the tick drifts slowly through a run.
+
+### 5.2 First condition run with the fractions
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=120 --max-seconds=560 --label=editor_60tps_cap120_r2 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_cap120_r2.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=latency tick_rate=60 fps_cap=120 presses=300 p50_ms=11.721 p95_ms=22.789 p99_ms=24.929 max_ms=26.024 l2_exceptions=0 l3=pass(recorded)
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-input-latency-tick-rate/latency_summary.gd
+[... the lines of section 4 for the three older files, unchanged ...]
+SUMMARY editor_60tps_cap120_r2.json build=editor mode=latency tps=60.0 cap=120.0 valid=true n=300.0 p50=11.721 p95=22.789 p99=24.929 max=26.024 l2_exc=0 lost=0.0 doubled=0.0 fps=120.0
+  LAGS(0,1,2+) slide=[81, 0, 0] jump=[83, 0, 0] lane_left=[26, 42, 0] lane_right=[27, 41, 0]
+  FRACTION lane start_fraction==0 lags=[0, 83, 0] start_fraction>0 lags=[53, 0, 0] race_frames=23005.0 at_zero=8615.0
+```
+
+**Finding (measured):** each of the 83 lane changes whose start frame was drawn at an interpolation
+fraction of exactly 0 was drawn one frame later; each of the 53 with a fraction above 0 was drawn in the
+start frame. 8 615 of the 23 005 frames of the race were drawn at fraction exactly 0. Jumps and slides
+were drawn in the start frame every time. Why: `RacerStandIn.show_motion` draws
+`lerpf(previous.lateral, current.lateral, fraction)`, which at fraction 0 is the lateral position of the
+tick before the start tick, while the clip of a jump or a slide follows the state of the start tick at
+once (`RacerClipSelector.choose`). This is the visual delay of up to one tick that TD-002 item 4 accepts for
+the interpolation; it is presentation, not the input path (the edge and the start tick are right in every
+press, L2). The delay is part of every measured total. The same condition gave p99 18.021 ms in the first
+run (no late lane change) and 24.929 ms here; both files are kept and reported.
+
+Why a frame is drawn at fraction exactly 0: the accumulator of `SimulationDriver` is then exactly 0 after
+the step, so the frame times that it added up since the last step sum to whole ticks. From this point
+the result records the frame times that the engine passed to `_process` (`frames.process_delta`: the
+most frequent values in full precision and how often they occurred), to see whether the engine passes
+the same exact value frame after frame.
+
+```
+$ tools/dev/import
+[... the same lines as in section 5.1 without update_scripts_classes; no error line ...]
+$ tools/dev/run_tests -- --filter=tests/benchmark/test_latency_probe
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TESTS_DURATION run_msec=3514 since_engine_start_msec=3702
+TESTS_INFO passed=3 skipped=0 engine_warnings=0 filter=tests/benchmark/test_latency_probe
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+## 6. Condition runs on the editor binary, continued (session 3)
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=60 --fps-cap=0 --max-seconds=560 --label=editor_60tps_uncapped --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_60tps_uncapped.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=latency tick_rate=60 fps_cap=0 presses=300 p50_ms=8.341 p95_ms=17.249 p99_ms=17.729 max_ms=17.896 l2_exceptions=0 l3=pass(recorded)
+```
+
+From `editor_60tps_uncapped.json` (`frames`): 226 806 frames, mean 1 241.82 FPS; 2 of them drawn at
+fraction 0. `process_delta`: 2 089 distinct frame times; the most frequent is `0.00138888888888889` s
+(1 388.889 us, exactly 1/720 s, a twelfth of the engine's physics step of 1/60 s) in 2 855 frames, the next
+ones are whole microseconds (778 us in 2 090 frames, 779 us in 2 073, 776 us in 2 057). **Observed:** the
+engine passes `_process` not only the measured time in whole microseconds but also, in some frames, an
+exact fraction of its physics step. That fits frames at cap 120 that last exactly 1/120 s in the engine's
+count, two of which make exactly one tick of 1/60 s, so the accumulator of the driver can land on exactly
+0 (section 5.2). Which rule of the engine chooses these values is not documented offline (KI-025); it is
+recorded, not relied on.
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=120 --max-seconds=560 --label=editor_120tps_cap120 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_120tps_cap120.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=latency tick_rate=120 fps_cap=120 presses=300 p50_ms=5.903 p95_ms=9.387 p99_ms=9.797 max_ms=10.002 l2_exceptions=1 l3=pass(recorded)
+```
+
+The one exception (sample 117): `the action did not start`, notes `the racer was not calm when the edge tick
+began (GROUNDED, recovery MINOR)`, `the drawn racer changed before the action started`, `given up after
+1500 ms: the action did not start`. The edge was in the first tick after the arrival; a minor hit landed
+during the seeded delay, and 01 starts no action in a recovery. It is the case of the three exceptions of
+`editor_60tps_cap60_r2.json` (section 4).
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=60 --max-seconds=560 --label=editor_120tps_cap60 --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_120tps_cap60.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=latency tick_rate=120 fps_cap=60 presses=300 p50_ms=9.235 p95_ms=17.287 p99_ms=18.042 max_ms=18.292 l2_exceptions=3 l3=pass(recorded)
+```
+
+Each of the three exceptions carries the note `the racer was not calm when the edge tick began (GROUNDED,
+recovery MINOR)` (lines 190 to 210 of the file): the case of sample 117 above.
+
+```
+$ tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=120 --fps-cap=0 --max-seconds=560 --label=editor_120tps_uncapped --out=res://development/autonomy/evidence/01-input-latency-tick-rate/latency/editor_120tps_uncapped.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+LATENCY_RESULT valid=true build=editor mode=latency tick_rate=120 fps_cap=0 presses=300 p50_ms=4.982 p95_ms=9.249 p99_ms=9.932 max_ms=11.719 l2_exceptions=0 l3=pass(recorded)
+```
+
+**Rule for the binding condition, fixed here before the first exported run** (written after the editor
+runs above and before any export of this task): because the same condition gave p99 18.021 and 24.929 ms
+in two editor runs (section 5.2), the binding condition (exported release build, frame cap 120) is run
+**twice** at each tick rate, as `export_<rate>tps_cap120.json` and `export_<rate>tps_cap120_r2.json`, both
+with the default seed. A rate meets L3 only if **every** run of its binding condition meets it; the
+p99 of the two runs pooled (600 presses) is reported as well. Every run is kept and reported; none is
+picked. This is stricter than one run and changes neither the target nor the statistic of plan
+section 4.2.
+
+## 7. The first export of Phase 01
+
+Before the export, after the last change of a script (a local variable renamed in `latency_args.gd`):
+
+```
+$ tools/dev/import
+[... the lines of section 5.1 without update_scripts_classes; no error line ...]
+$ tools/dev/run_tests -- --filter=tests/benchmark
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=4838 since_engine_start_msec=5024
+TESTS_INFO passed=87 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=9 tests=87 failed=0
+```
+
+### 7.1 The wrapper `tools/dev/export`, tried once (KI-030)
+
+```
+$ tools/dev/export release "Windows Desktop" fourward_latency
+Permission to use Bash with command tools/dev/export release "Windows Desktop" fourward_latency has been denied.
+```
+
+This is the whole answer of the session: the permission rules of this session denied the call, as they
+did for task `00-performance-baseline`; the wrapper did not run, so it wrote nothing. It was not tried a
+second time.
+
+### 7.2 The engine command (A-042)
+
+The build gets a folder of its own, `builds/fourward_latency/`: `builds/` itself holds the `override.cfg`
+of task `00-performance-baseline` (it makes the benchmark scene the main scene), and the engine reads that
+file from the folder of the executable, so an executable beside it would not show the boot hand-over
+without `override.cfg`. The folder was created by writing `builds/fourward_latency/README.txt` (no
+`mkdir`); it holds no `override.cfg`.
+
+```
+$ tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_latency/fourward_latency.exe
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[...]
+[ DONE ] first_scan_filesystem
+
+[   0% ] savepack | Started Packing (102 steps)
+[   1% ] savepack | Storing File: res://.godot/imported/placeholder_racer.glb-22919fcd79cb4d47cf7c6d7d96599d20.scn
+[   1% ] savepack | Storing File: res://assets/characters/placeholder_racer.glb.import
+[   1% ] savepack | Storing File: res://resources/benchmark/budget_09_reference_targets.json
+[   1% ] savepack | Storing File: res://resources/benchmark/budget_phase00_greybox_scene.json
+[   2% ] savepack | Storing File: res://.godot/exported/133200997/export-e88bbba47635f48d01a87af4fc21bda4-preset_heavy.res
+[...]
+```
+
+Exit status 0. The output was 56.2 KB; the tool stored it in a file outside the repository and showed the
+first 2 KB above. A read of that file was denied by the permission rules (a worker reads inside the
+repository only), so the rest of the output, including the full list of stored files, **is not in this
+log**. The files written: `builds/fourward_latency/fourward_latency.exe` and
+`builds/fourward_latency/fourward_latency.pck` (Glob of the folder: those two and `README.txt`). That the
+pack holds what the build needs is shown by the runs below, which start the boot scene and hand over to
+the race, the latency instrument and the benchmark scene.
+
+```
+$ git diff HEAD -- project.godot export_presets.cfg
+```
+
+No output: the export changed neither file.

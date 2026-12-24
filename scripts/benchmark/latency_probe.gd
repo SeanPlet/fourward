@@ -59,6 +59,10 @@ const BUILD_EDITOR: String = "editor"
 const BUILD_EXPORT_RELEASE: String = "export_release"
 const BUILD_EXPORT_DEBUG: String = "export_debug"
 const PHASE_BINS: int = 10
+## The frame times of `_process` that are counted one by one, and how many of the most frequent
+## the result keeps.
+const MAX_DELTA_VALUES: int = 4096
+const DELTA_TOP: int = 4
 
 ## The arguments to use instead of the command line. Tests set it before the node enters the tree.
 var user_args: UserArgs = null
@@ -86,6 +90,14 @@ var _frame_index: int = 0
 var _frames: Array[Dictionary] = []
 var _frame_times: PackedInt64Array = PackedInt64Array()
 var _ticks_per_frame: Dictionary[int, int] = {}
+## Frames drawn while the race ran, and those of them drawn at interpolation fraction 0: such a
+## frame shows the state of the tick before the last one (`RacerStandIn.show_motion`).
+var _running_frames: int = 0
+var _zero_fraction_frames: int = 0
+## How often each frame time that the engine passed to `_process` occurred: a value that
+## repeats exactly is a frame time that the engine set, not one that a clock measured.
+var _delta_counts: Dictionary[float, int] = {}
+var _other_deltas: int = 0
 var _last_process_usec: int = 0
 var _signature: Array = []
 var _stable_frames: int = 0
@@ -183,9 +195,10 @@ func _notification(what: int) -> void:
 		_focus_losses += 1
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	_frame_index += 1
+	_count_delta(delta)
 	if _last_process_usec > 0:
 		_frame_times.append(now - _last_process_usec)
 	_last_process_usec = now
@@ -492,6 +505,9 @@ func _on_frame_post_draw() -> void:
 			record["signature"] = signature
 			var ticks: int = driver.get_last_frame_ticks()
 			_ticks_per_frame[ticks] = _ticks_per_frame.get(ticks, 0) + 1
+			if driver.is_running():
+				_running_frames += 1
+				_zero_fraction_frames += 1 if float(record["fraction"]) == 0.0 else 0
 	if _phase != Phase.PENDING:
 		return
 	var before: Array = _active.get("before", [])
@@ -561,6 +577,10 @@ func _close_sample() -> void:
 		_injector.schedule(_key_event(action, false), 0)
 	elif _active.has("injected_main"):
 		LatencyInjector.inject_now(_key_event(action, false))
+	# A lane change shows only through the interpolated lateral position: drawn at fraction 0,
+	# the frame of its first tick still shows the lateral of the tick before.
+	_active["start_fraction"] = _fraction_of_frame(int(_active["start_frame"]))
+	_active["drawn_fraction"] = _fraction_of_frame(int(_active["drawn_frame"]))
 	_active.erase("event")
 	_active.erase("before")
 	_active.erase("changed_early")
@@ -571,6 +591,43 @@ func _close_sample() -> void:
 		_complete += 1
 	_active = {}
 	_phase = Phase.SETTLE
+
+
+func _count_delta(delta: float) -> void:
+	if _delta_counts.has(delta):
+		_delta_counts[delta] += 1
+	elif _delta_counts.size() < MAX_DELTA_VALUES:
+		_delta_counts[delta] = 1
+	else:
+		_other_deltas += 1
+
+
+## The `DELTA_TOP` most frequent frame times of `_process`, as [seconds (full precision text),
+## microseconds, frames], with the number of distinct values.
+func _delta_record() -> Dictionary:
+	var values: Array = _delta_counts.keys()
+	values.sort_custom(func(a: float, b: float) -> bool:
+			return _delta_counts[a] > _delta_counts[b])
+	var top: Array = []
+	for index: int in mini(DELTA_TOP, values.size()):
+		var value: float = values[index]
+		top.append(["%.17f" % value, snappedf(value * 1000000.0, 0.001), _delta_counts[value]])
+	var frames: int = _other_deltas
+	for count: int in _delta_counts.values():
+		frames += count
+	return {
+		"frames": frames, "distinct": _delta_counts.size(),
+		"beyond_distinct_limit": _other_deltas, "most_frequent": top,
+	}
+
+
+## The interpolation fraction with which a frame of the ring was drawn; -1 if it is not there.
+func _fraction_of_frame(frame: int) -> float:
+	for index: int in range(_frames.size() - 1, -1, -1):
+		var record: Dictionary = _frames[index]
+		if int(record["frame"]) == frame:
+			return float(record["fraction"]) if int(record["drawn_usec"]) != -1 else -1.0
+	return -1.0
 
 
 func _note(sample: Dictionary, text: String) -> void:
@@ -781,6 +838,9 @@ func _frame_record() -> Dictionary:
 		"frame_times_ms": BenchStats.summarize_frame_times(_frame_times),
 		"ticks_per_frame": ticks,
 		"dropped_ticks_last_race": driver.get_dropped_ticks() if driver != null else 0,
+		"race_frames_drawn": _running_frames,
+		"race_frames_at_fraction_zero": _zero_fraction_frames,
+		"process_delta": _delta_record(),
 	}
 
 

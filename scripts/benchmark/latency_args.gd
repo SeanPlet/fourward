@@ -89,11 +89,12 @@ func _init(user_args: UserArgs) -> void:
 		else:
 			mode = chosen
 	if user_args.has("inject"):
-		var mode: String = user_args.get_text("inject")
-		if not INJECT_MODES.has(mode):
-			problems.append("--inject needs one of %s, got \"%s\"" % ["|".join(INJECT_MODES), mode])
+		var chosen_inject: String = user_args.get_text("inject")
+		if not INJECT_MODES.has(chosen_inject):
+			problems.append("--inject needs one of %s, got \"%s\"" % ["|".join(INJECT_MODES),
+					chosen_inject])
 		else:
-			inject_mode = mode
+			inject_mode = chosen_inject
 	if user_args.has("label"):
 		label = user_args.get_text("label")
 		if not BenchArgs.is_name(label, BenchArgs.LABEL_CHARACTERS):

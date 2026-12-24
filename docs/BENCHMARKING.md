@@ -707,12 +707,18 @@ task; TD-027). An export succeeded, the exported release build was started throu
 35 benchmark runs of it are stored (`docs/PERFORMANCE_REPORT.md` entry 1 section 11). "The baseline log" below
 is `development/autonomy/evidence/00-performance-baseline/COMMANDS.md`. What was verified and what was not:
 
+_Being updated by task `01-input-latency-tick-rate` (2026-12-24, in progress; TD-042):_ that task exported
+with the engine command into `builds/fourward_latency/` (the wrapper `tools/dev/export` was denied to it as
+well, KI-030; its `COMMANDS.md` section 7) and has started the release build with `--run=latency` and no
+`override.cfg` in its folder. **The checks of `--run=race` and `--run=benchmark` in that build are not run
+yet**; until they are recorded, step 2 below stays as it is.
+
 | Point | Result | Evidence |
 |---|---|---|
 | An export succeeds (A-012, A-042) | Verified for the engine command `tools/dev/godot --headless --export-release "Windows Desktop" builds/fourward_bench.exe` (exit status 0). The wrapper `tools/dev/export` was denied to that task by the permission rules of its session and is **unverified** by a worker (KI-030) | The baseline log, sections 4.1 and 14.2; `export_attempt.log` in the same folder |
 | Starting the build | Verified through `tools/dev/run_build builds/<file>.exe [args]` (D-022), the only permitted way | The baseline log, section 4.2 |
 | A scene path on the command line | **Refused** by a release template: "Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting." (exit status 1). An exported build starts its main scene and nothing else (KI-026) | The baseline log, section 4.2 |
-| The boot argument `--run=benchmark` (TD-036; added by task `01-playable-race-loop` on 2026-12-24) | The main scene hands over to the benchmark scene and needs no file beside the executable. **Verified on the editor binary only**, headless and rendered. **Not verified in an exported build**: task `01-input-latency-tick-rate`; KI-026 stays open until then. See "The boot argument" below | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.5 and 9.3; `tests/boot/test_boot_scene.gd` |
+| The boot argument `--run=benchmark` (TD-036; added by task `01-playable-race-loop` on 2026-12-24) | The main scene hands over to the benchmark scene and needs no file beside the executable. Verified on the editor binary by that task. **In an exported build: not verified yet** (task `01-input-latency-tick-rate`, in progress; KI-026 stays open until it is recorded). See "The boot argument" below | `development/autonomy/evidence/01-playable-race-loop/COMMANDS.md` sections 6.5 and 9.3; `tests/boot/test_boot_scene.gd` |
 | Engine flags before the `--` | `--resolution`, `--disable-vsync` and `--clear-shader-cache` are accepted; each result records the viewport size and the VSync mode | The 35 result files |
 | `OS.is_debug_build()` (A-034, A-045) | False in the release build; each result records the build type `release` and editor build false | The same files |
 | Folders with a `.gdignore` (A-029, A-043) | Left out of the pack: nothing of `development/`, the design pack, `scripts/benchmark/tools/` or `builds/` is stored. `tests/**` is stored (KI-031) | `export_attempt.log` |
@@ -843,5 +849,140 @@ instrument is ready for both.
 | `resources/benchmark/budget_phase00_greybox_scene.json` | The provisional scene budgets of Phase 00, measured on the greybox corridor (`docs/PERFORMANCE_BUDGETS.md` section 5; added by task `00-performance-baseline`) |
 | `export_presets.cfg` | The export preset `Windows Desktop` (section 12; added by task `00-performance-baseline`) |
 | `scenes/boot/boot.tscn`, `scripts/boot/boot.gd` | The main scene of the project. With `--run=benchmark` it hands over to the benchmark scene (`RUN_TARGETS`; sections 2 and 12; TD-036; added by task `01-playable-race-loop`). Its suite is `tests/boot/test_boot_scene.gd` |
-| `tests/benchmark/` | The six suites of section 8 and their fixture helper |
+| `tests/benchmark/` | The six suites of section 8 and their fixture helper; since task `01-input-latency-tick-rate` also the three suites of the latency instrument (section 15.8) |
 | `development/autonomy/evidence/00-benchmark-harness/` | The log, `api_checks.md`, the smoke runs in `bench/` with their `INDEX.md`, the `--gpu-profile` excerpt, the probe and check scripts |
+| `scenes/benchmark/latency_probe.tscn`, `scripts/benchmark/latency_probe.gd` | The latency instrument (section 15; added by task `01-input-latency-tick-rate`): one `Node` with the `LatencyProbe` script, the target `latency` of the boot scene |
+| `scripts/benchmark/latency_args.gd`, `latency_stats.gd`, `latency_injector.gd`, `latency_cost.gd` | `LatencyArgs` (section 15.2), `LatencyStats` (section 15.4), `LatencyInjector` (the injection thread) and `LatencyCost` (section 15.5) |
+| `development/autonomy/evidence/01-input-latency-tick-rate/` | The log of the instrument and of the first export of Phase 01, the thread experiment, the twelve conditions and the cost runs in `latency/` with their `INDEX.md`, the hand-over checks of the exported build in `handover/` |
+
+## 15. The latency instrument
+
+_Added by task `01-input-latency-tick-rate` on 2026-12-24._ It measures gate criterion G2 by the definitions
+L1 to L3 of `docs/plans/PHASE_01.md` section 4.2, which this section repeats and never changes. It is a tool of
+layer T beside the benchmark harness and **not part of the debug module**: it has to run in an exported
+release build, where the debug module is not loaded (TD-014). The boot scene hands over to it with
+`--run=latency` (TD-036). The results of the task and the tick-rate decision: TD-041, A-051, A-052 and
+`development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md`.
+
+### 15.1 Commands
+
+- **Editor binary:** `tools/dev/godot --resolution 1920x1080 -- --run=latency --tick-rate=<60|120> --fps-cap=<120|60|0> --label=<label> --out=res://<folder>/<file>.json`.
+- **Exported build** (section 12): `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 -- --run=latency <the same arguments> --out=results/<file>.json`,
+  which writes `builds/<name>/results/<file>.json`; the file is copied byte for byte into the evidence folder.
+- **Cost mode:** the same commands with `--mode=cost [--cost-frames=<n>]`.
+
+The instrument sets the frame cap and switches VSync off by itself, so `--disable-vsync` is not needed. A run
+prints one line that starts with `LATENCY_RESULT` and quits with exit code 0 when the result is complete and
+written; a refused argument or a result that cannot be written prints `LATENCY_ERROR <reason>` and quits
+with exit code 1. Whether the run is a valid measurement of its condition is part of the result. A run of
+300 presses takes about four to five minutes, because each press waits for a calm racer and races restart.
+
+### 15.2 Arguments (`LatencyArgs`)
+
+| Argument | Values | Meaning |
+|---|---|---|
+| `--tick-rate=<n>` | 1 to 480; default: the data file | Ticks per second of this run, on a copy of `SimulationConfig`: the data file is never changed |
+| `--fps-cap=<n>` | 0 (uncapped) to 1000; default 120 | `Engine.max_fps` of the run |
+| `--injections=<n>` | 1 to 5000; default 300 | Complete presses wanted. A condition needs at least 300 (plan section 4.2); fewer makes the result invalid as a condition |
+| `--seed=<int>` | default 20261224 | Seed of the order of the actions and of the delays |
+| `--inject=<thread\|main>` | default `thread` | Where `Input.parse_input_event` is called from (section 15.3) |
+| `--warmup=<s>` | 0 to 60; default 2 | Race time after GO before the first press |
+| `--max-seconds=<s>` | 10 to 3600; default 900 | The run ends, invalid, if it is not done by then |
+| `--label=<text>` | 1 to 64 of `[A-Za-z0-9._-]` | Stored in the result |
+| `--out=<path>.json` | `res://`, absolute or relative | The result file; missing folders are created |
+| `--mode=<latency\|cost>` | default `latency` | `cost`: no press; section 15.5 |
+| `--cost-frames=<n>` | 60 to 100000; default 1200 | Frames that the cost mode times |
+
+A refused, unknown, repeated or malformed argument ends the run before anything is built
+(`tests/benchmark/test_latency_args.gd`).
+
+### 15.3 What a run does
+
+1. It loads `resources/movement/simulation_config.tres`, sets the rate of `--tick-rate` on a copy and hands
+   the copy to the application shell (`GameManager.simulation_config_override`). The shell starts the
+   playable greybox race with the debug module off in every build (`debug_build_check` false), so that the
+   editor binary and an exported build run the same nodes. Then it sets `Engine.max_fps` and
+   `DisplayServer.window_set_vsync_mode(VSYNC_DISABLED)`; an embedded run puts both back.
+2. It waits for a calm moment: the racer runs straight on the ground (no lane change, jump, slide,
+   recovery, buffered or queued press, coyote time), the drawn racer has not changed for 3 frames, the
+   warm-up is over, and the finish gate and the time limit are more than 2 s away.
+3. It picks a seeded action among `lane_left`, `lane_right` (only towards a lane that exists), `jump` and
+   `slide`, and a seeded delay from 0 to twice the longer of the tick and the frame interval. **The
+   injection thread** (`LatencyInjector`) calls `Input.parse_input_event` with the key press of the
+   action's physical key at that moment. The logged experiment of the task (its `COMMANDS.md` section 2)
+   showed that the pinned engine accepts this from a second thread, delivers each press once, on the main
+   thread, in the next main-loop iteration, and that thread injection spreads the presses over the whole
+   frame interval; so no allowance is added. With `--inject=main` the press is injected in `_process` of a
+   seeded frame; such presses all wait a whole frame and cannot be spread over the frame phase, so the
+   full frame interval of the condition (the cap interval, or the longest measured frame of an uncapped run)
+   is added to every sample as the labelled allowance.
+4. For each press it records, in whole microseconds of `Time.get_ticks_usec()`:
+   `inject_usec` (just before the call), `receive_usec` and `receive_frame` (a recorder node that is last in
+   the tree sees the press in `_input` before the input sampler), `next_tick` (the tick that the next step
+   simulates at that moment), `edge_tick` and `edge_step_usec` (the first tick whose `InputFrame` of the
+   racer carried the edge bit of the action, and the end of its step), `start_tick` and `start_frame` (the
+   tick in which the lane change, jump or slide started, `LatencyProbe.action_started`), `drawn_frame` and
+   `drawn_usec` (the end of drawing, `RenderingServer.frame_post_draw`, of the first frame whose drawn racer
+   differs from the frame before the injection in lateral position, height, clip or low profile), the
+   interpolation fractions of the start and the drawn frame, the frame and tick phase of the injection,
+   the racer's mode and recovery when the edge tick began, and notes. Then the key goes up.
+5. It ends when the requested number of presses is complete (presses that cannot complete are replaced, up
+   to 20 % or 20 more attempts) and writes the result.
+
+### 15.4 Statistics and verdicts (`LatencyStats`)
+
+- **Stages** of each complete sample: `inject_to_receive`, `receive_to_step` (to the end of the step of the
+  edge tick), `step_to_drawn`, `total` (injection to the end of drawing) and `total_with_allowance`. Each has
+  mean, median, p95, p99, max and min in milliseconds by the nearest rank of section 3.2.
+- **L1:** `lost` counts presses whose edge reached no `InputFrame`, `doubled` presses whose edge reached
+  more than one, `stray_arrivals` events that belong to no press. (The short press and two presses in one
+  frame are the suites of the input sampler, `tests/input`.)
+- **L2:** a sample keeps L2 if `edge_tick == next_tick` and `start_tick == edge_tick`. Every other sample is
+  listed in `l2.exceptions` with its reason and notes.
+- **L3:** p99 of `total_with_allowance` at most 33.3 ms. The verdict is **binding** only for a result of
+  build `export_release` at frame cap 120; every other condition is recorded without a target (plan section
+  4.2).
+- **Valid** is a run that drew (not headless) at a viewport of 1920x1080, with VSync disabled, the frame cap
+  of its argument, no loss of the window focus, at least 300 presses and the requested number complete.
+
+### 15.5 The cost mode (`LatencyCost`)
+
+`--mode=cost` injects nothing. In every rendered frame of the race it times, on a separate race of four
+racers driven by the recorded scripts `clean_01`, `clean_05`, `clean_07` and `clean_09`, one
+`RaceSimulation.step` and one `restore` of the snapshot of `max_replay_ticks` (30) ticks before followed by
+the replay of those ticks on a second race of the same set-up; the replay is checked against the state hash
+of the first race. Snapshots, countdowns and hashes are not timed. The result holds both in microseconds and
+as shares of the 8.33 ms frame of 120 FPS: the step times the ticks per frame at 120 FPS (0.5 at 60 ticks per
+second, 1 at 120), the restore and replay once.
+
+### 15.6 Result file
+
+Schema `fourward.latency.result/1`: `valid_measurement` and `invalid_reasons`; `condition` (build type,
+mode, tick rate, the rate of the data file, frame cap, viewport, VSync mode, injection mode, seed,
+injections, cost frames); `run` (start time in UTC, scene, seconds, races, the debug module, whether the
+racer model was shown, focus losses, the recorded `--out`); `frames` (frame-time statistics of section 3.2,
+ticks per frame, dropped ticks, frames drawn at interpolation fraction 0, the most frequent frame times
+that the engine passed to `_process`); `context` (section 4); and for a latency run `allowance`,
+`breakdown_ms`, `l1`, `l2`, `l3`, `presses`, `phase_coverage` (presses per tenth of the frame and of the tick
+phase) and `samples` (the raw samples); for a cost run `cost`.
+
+### 15.7 Limits
+
+- The end point is the end of drawing on the CPU side (`frame_post_draw`), not the moment the picture is on
+  the screen. **Device, operating system and display latency, and how the response feels to a person, are
+  not measured and are unverified** (KI-007).
+- A lane change shows only through the interpolated lateral position. A frame drawn at interpolation
+  fraction exactly 0 shows the lateral position of the tick before the last one, so the lane change appears
+  one frame later; a jump or a slide changes the clip at once. How often frames are drawn at fraction 0
+  depends on the run (the task log, section 5); every run is reported, none is picked.
+- A press is not injected while the racer is in a recovery, but a hit can land during the seeded delay.
+  01 starts no action in a recovery, so such a press is an L2 exception with the note of the recovery.
+
+### 15.8 Tests
+
+`tests/benchmark/test_latency_args.gd` (every argument: defaults, limits, refused forms),
+`tests/benchmark/test_latency_stats.gd` (nearest rank, the stages, completeness, L2 reasons, the L3
+verdict) and `tests/benchmark/test_latency_probe.gd` (`action_started`, the nearest rank of the cost
+statistics, the result line). The
+boot target `latency` is covered by `tests/boot/test_boot_scene.gd` (the rate of the argument reaches the
+race, the data file is unchanged, no debug module, the frame cap is put back; a refused argument).

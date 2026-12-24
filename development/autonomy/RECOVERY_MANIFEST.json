@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "written_at": "2026-12-24T15:17:03Z",
-  "mission_status": "RUNNING",
+  "written_at": "2026-12-24T15:58:46Z",
+  "mission_status": "STOPPED",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
@@ -102,8 +102,8 @@
     },
     {
       "id": "01-placeholder-racer-rig",
-      "status": "PENDING",
-      "wait_until": null
+      "status": "WAITING_USAGE",
+      "wait_until": "2026-12-30T07:05:00Z"
     },
     {
       "id": "01-hud-shell",
@@ -136,15 +136,14 @@
       "wait_until": null
     }
   ],
-  "next_eligible": [
-    "01-placeholder-racer-rig",
-    "01-input-latency-tick-rate"
-  ],
-  "usage_exhausted": {},
-  "previous_green_commit": "a162213bef5e0c951395069f363c854052320ea5",
+  "next_eligible": [],
+  "usage_exhausted": {
+    "scope:264d05e766ec": "2026-12-30T07:05:00Z"
+  },
+  "previous_green_commit": "a52db7069f98ccdff4182ac0eb670ccfab567663",
   "remote_verified": {
-    "green": "a162213bef5e0c951395069f363c854052320ea5",
-    "wip": "908276830cd1ad7127e81650617819b1dbb7a643"
+    "green": "a52db7069f98ccdff4182ac0eb670ccfab567663",
+    "wip": "ae2672fad674d83717f970de9e3878666d6925e9"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

@@ -877,3 +877,7 @@
 {"at": "2026-12-24T15:48:08Z", "event": "usage_wait", "task": "01-placeholder-racer-rig", "until": "2026-12-30T07:05:00Z", "source": "usage_scope", "reset_known": true}
 {"at": "2026-12-24T15:48:09Z", "event": "wip_commit", "sha": "7b96785dc5c07477a9d9b68ca07c4bb467305737", "reason": "usage wait during 01-placeholder-racer-rig", "files": 11}
 {"at": "2026-12-24T15:48:12Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "7b96785dc5c07477a9d9b68ca07c4bb467305737"}
+{"at": "2026-12-24T15:48:13Z", "event": "wip_commit", "sha": "ae2672fad674d83717f970de9e3878666d6925e9", "reason": "before waiting", "files": 11}
+{"at": "2026-12-24T15:48:16Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "ae2672fad674d83717f970de9e3878666d6925e9"}
+{"at": "2026-12-24T15:48:16Z", "event": "wait", "until": "2026-12-30T07:05:00Z", "reason": "usage reset"}
+{"at": "2026-12-24T15:58:46Z", "event": "mission_end", "status": "STOPPED", "reason": "explicit stop requested"}

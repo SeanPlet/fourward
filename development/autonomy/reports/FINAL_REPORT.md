@@ -1,28 +1,29 @@
 # Final mission report (STOPPED)
 
-Written: 2026-12-23 10:42:23 SAST
+Written: 2026-12-24 17:58:46 SAST
 Reason: explicit stop requested
 
 ```
-Fourward supervisor status @ 2026-12-23 10:42:23 SAST
-  mission: WAITING_USAGE  (usage limit: 00-status-docs resumes 2026-12-23 10:45:00 SAST)
+Fourward supervisor status @ 2026-12-24 17:58:46 SAST
+  mission: WAITING_USAGE  (usage limit: 01-placeholder-racer-rig resumes 2026-12-30 09:05:00 SAST)
   arm: stopped; expiry 2027-01-03 23:59:00 SAST
-  supervisor process: running (pid 26672)
-  tasks: {"PASSED": 14, "PENDING": 21, "WAITING_USAGE": 1}
-  waiting: 00-status-docs until 2026-12-23 10:45:00 SAST
-  last green commit: de0d621d53fd feat(benchmark): add Phase 00 baseline, scene budgets and export preset
-  remote green: de0d621d53fd at 2026-12-23 08:09:37 SAST; WIP: c5c6825180af at 2026-12-23 08:45:47 SAST; backup lag 0.0 min
-  usage (observed 2026-12-23 08:45:42 SAST): five_hour 100.0% (resets 2026-12-23 10:40:00 SAST), seven_day 38.0% (resets 2026-12-23 09:00:00 SAST), seven_day_overage_included 75.0% (resets 2026-12-23 09:00:00 SAST); overage=rejected using=False
-  usage waits: {'five_hour': '2026-12-23T08:45:00Z'}
-  check godot_import: pass (exit 0, 3.5s) [00-performance-baseline]
-  check godot_tests: pass (exit 0, 2.4s) [00-performance-baseline]
-  phase 00: OPEN accepted -
+  supervisor process: running (pid 31608)
+  tasks: {"PASSED": 27, "PENDING": 25, "WAITING_USAGE": 1}
+  waiting: 01-placeholder-racer-rig until 2026-12-30 09:05:00 SAST
+  last green commit: a52db7069f98 feat(camera): add follow camera of MASTER 6 with stable-view tests and captures
+  remote green: a52db7069f98 at 2026-12-24 17:17:03 SAST; WIP: ae2672fad674 at 2026-12-24 17:48:13 SAST; backup lag 0.0 min
+  usage (observed 2026-12-24 17:48:08 SAST): five_hour 58.0% (resets 2026-12-24 21:40:00 SAST), seven_day 50.0% (resets 2026-12-30 09:00:00 SAST), seven_day_overage_included 99.0% (resets 2026-12-30 09:00:00 SAST); overage=rejected using=False
+  usage waits: {'scope:264d05e766ec': '2026-12-30T07:05:00Z'}
+  check godot_import: pass (exit 0, 3.7s) [01-follow-camera]
+  check godot_tests: pass (exit 0, 52.8s) [01-follow-camera]
+  phase 00: ACCEPTED accepted 2026-12-23 11:41:45 SAST
+  phase 01: OPEN accepted -
 ```
 
 ## Tasks
 - PLAN-00 [PASSED] Plan phase 00: Repository audit | commit 324716bb2c | Phase 00 plan is final. docs/plans/PHASE_00.md explains the decomposition into eight tasks (section 4), the linear ordering and its reasons (5), how each gate criterion G1-G8 and the external lower-sp
-- GATE-00 [PENDING] Phase 00 acceptance gate: Repository audit | commit None | 
-- PLAN-01 [PENDING] Plan phase 01: Runner fundamentals | commit None | 
+- GATE-00 [PASSED] Phase 00 acceptance gate: Repository audit | commit a731e76161 | 
+- PLAN-01 [PASSED] Plan phase 01: Runner fundamentals | commit b71c817dba | Phase 01 (Runner fundamentals) is planned as twelve tasks in dependency order. docs/plans/PHASE_01.md gives the gate, the Phase 00 hand-offs with an owner each, the conventions binding every task, the
 - GATE-01 [PENDING] Phase 01 acceptance gate: Runner fundamentals | commit None | 
 - PLAN-02 [PENDING] Plan phase 02: Skill and FLOW | commit None | 
 - GATE-02 [PENDING] Phase 02 acceptance gate: Skill and FLOW | commit None | 
@@ -53,10 +54,7 @@ This session was
 - 00-performance-baseline [PASSED] Measure the Phase 00 baseline and write performance budgets and the first report | commit de0d621d53 | Phase 00 baseline is measured and written up; all closing checks pass on the final tree.
 
 Sessions 2 to 5 produced the measurements and documents. Session 6 ran the outstanding closing checks, re-read
-- 00-status-docs [WAITING_USAGE] Finalise Phase 00 status, known issues and README for the gate | commit None | Session 2 stopped at the supervisor's 76 % context message. One of the three documents is done; two are untouched, so the task is not complete.
-
-Done in this session:
-- docs/KNOWN_ISSUES.md is consoli
+- 00-status-docs [PASSED] Finalise Phase 00 status, known issues and README for the gate | commit 40c291719f | Session 4 finished the task. docs/DEVELOPMENT_STATUS.md is in its gate-ready form: summary, what exists, verified environment, final verification with the real results, captures and links, a gate-read
 - REV-00-technical-plan [PASSED] Independent review of 00-technical-plan | commit None | 
 - 00-technical-plan-fix1-1 [PASSED] Repair review findings for 00-technical-plan (cycle 1) | commit None | Both review findings of REV-00-technical-plan are fixed, and session 3 confirmed the state with a full re-run of every check (no document was edited in session 3).
 
@@ -65,6 +63,27 @@ ISS-1 (arch-module-phase-tables-dis
 - REV-00-benchmark-harness [PASSED] Independent review of 00-benchmark-harness | commit None | 
 - REV-00-renderer-selection [PASSED] Independent review of 00-renderer-selection | commit None | 
 - REV-00-performance-baseline [PASSED] Independent review of 00-performance-baseline | commit None | 
+- 01-sim-core-movement [PASSED] Simulation core types and free movement (lanes, jump, slide, speed) | commit bbde801316 | Session 6 (closing pass); handover updated at the supervisor's 65 % checkpoint with the exact state and next action. Start state verified green before any edit (import exit 0; run_tests exit 0, suites
+- 01-collision-recovery [PASSED] Swept collision against proxies and the three recoveries | commit d44dec722a | Swept collision against proxies and the three recoveries are complete: the final `tools/dev/import` and `tools/dev/run_tests` both exit 0 with 46 suites, 417 tests, 0 failed, in 26.7 s.
+
+Session 6 fir
+- 01-race-simulation [PASSED] RaceSimulation, greybox course, checkpoints, finish and ten headless clean finishes | commit 87a509fa8c | The authoritative race exists as a headless simulation in scripts/race (11 classes: RaceSetup, RacerState, RaceState, RaceSimulation, RaceProgressTracker, RaceEvents, RaceEventBus, RaceCourse, RaceInp
+- 01-playable-race-loop [PASSED] Playable greybox race: input map, sampler, driver, application shell and race screen | commit a162213bef | Session 8 closed the task: all code was already done; this session verified the tree, added the last evidence and wrote the three remaining documents.
+
+What exists (whole task): the ten input actions 
+- 01-follow-camera [PASSED] Follow camera of MASTER 6 with stable-view tests | commit a52db7069f | The race screen now uses the follow camera of MASTER 6 instead of the simple chase camera, and V1 to V7 hold in tests/camera at 12 and 18 m/s with the four frame sequences. Final checks in session 7: 
+- 01-placeholder-racer-rig [WAITING_USAGE] Temporary rigged racer through the scripted Blender pipeline | commit None | Session 1 ended at the supervisor's wrap-up (context 81 %) before anything of the deliverable was built. Done: the required reading; one logged Blender probe that settles the API the generator relies 
+- 01-hud-shell [PENDING] Pitch-style HUD shell and theme skeleton on real race state | commit None | 
+- 01-input-latency-tick-rate [PENDING] Input-to-motion latency instrument, measurement and the tick-rate decision | commit None | 
+- 01-stress-corridor [PENDING] Representative stress corridor with fake skyline and crowd tiers in the benchmark harness | commit None | 
+- 01-renderer-repeat [PENDING] Repeat the renderer comparison on the Phase 01 corridor (TD-017 unchanged) | commit None | 
+- 01-performance-baseline [PENDING] Phase 01 performance baseline, budgets and reserved share on the exported build | commit None | 
+- 01-status-docs [PENDING] Gate-ready status, known issues, README and GAME_DESIGN for Phase 01 | commit None | 
+- REV-01-sim-core-movement [PASSED] Independent review of 01-sim-core-movement | commit None | 
+- REV-01-collision-recovery [PASSED] Independent review of 01-collision-recovery | commit None | 
+- REV-01-race-simulation [PASSED] Independent review of 01-race-simulation | commit None | 
+- REV-01-playable-race-loop [PASSED] Independent review of 01-playable-race-loop | commit None | 
+- REV-01-follow-camera [PASSED] Independent review of 01-follow-camera | commit None | 
 
 ## Restore
 git clone --branch dev/fourward-autonomy https://github.com/SeanPlet/fourward.git

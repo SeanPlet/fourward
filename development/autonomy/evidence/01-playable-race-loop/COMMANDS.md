@@ -1,0 +1,116 @@
+# Commands of task 01-playable-race-loop
+
+Every command was run from the repository root by the worker session named in the heading. Output is copied
+from the tool result; where lines are left out, the text says so. Engine banner of every engine run:
+`Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`.
+
+**State of this file: session 2 (2026-12-24), task not finished.** Sections 1 to 4 cover what session 2 did.
+Later sessions append their sections; nothing here is a result of the whole task yet.
+
+## 1. Moving a file is denied to a worker (session 2)
+
+```
+$ mv scripts/boot/user_args.gd scripts/app/user_args.gd
+Permission to use Bash with command mv scripts/boot/user_args.gd scripts/app/user_args.gd has been denied.
+$ rm scripts/boot/user_args.gd.uid
+Permission to use Bash with command rm scripts/boot/user_args.gd.uid has been denied.
+```
+
+Consequence: `scripts/app/user_args.gd` was written new, `scripts/boot/user_args.gd` was overwritten with a
+comment-only script without a `class_name`, and the old paths are handed to the supervisor in `delete_files`.
+
+## 2. Input map: the value text comes from the engine's serialiser (session 2; TD-035)
+
+### 2.1 Generate
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/make_input_map.gd
+INPUT_MAP save_custom=OK file=res://development/autonomy/evidence/01-playable-race-loop/input_map_generated.godot
+INPUT_MAP section_lines=365 actions=10
+INPUT_SECTION_BEGIN
+[input]
+
+lane_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+... (357 further lines of the section: they are the file input_section.txt of this folder, line for line) ...
+)]
+}
+INPUT_SECTION_END
+DISPATCH_PROBE display=headless after_parse_input_event seen=0 unhandled=0
+DISPATCH_PROBE after_flush seen=1 unhandled=1
+DISPATCH_PROBE after_two_frames seen=1 unhandled=1
+DISPATCH_PROBE after_push_input seen=1 unhandled=2
+DISPATCH_PROBE is_using_accumulated_input=true
+```
+
+Exit code 0. Files written: `input_map_generated.godot` (the whole output of `ProjectSettings.save_custom`)
+and `input_section.txt` (its `[input]` section, 365 lines).
+
+What the probe shows (KI-025): in a headless run `Input.parse_input_event` does not hand the event to the
+scene at once; `Input.flush_buffered_events()` does (`_input` once, `_unhandled_input` once); nothing more
+arrives in the two frames after it; `Viewport.push_input` on the root hands an event over at once. On the
+fourth line `seen=1` counts from the line before it, and `unhandled=2` is the running total: one event from
+the flush and the pushed one.
+
+### 2.2 Insert
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-playable-race-loop/insert_input_map.gd
+INSERT_OK line_ending=LF lines_before=45 lines_added=366 lines_after=411
+```
+
+Exit code 0. The tool adds the 365 lines and one empty line before the line `[input_devices]`.
+
+### 2.3 Added lines only
+
+```
+$ git diff --numstat HEAD -- project.godot
+366	0	project.godot
+```
+
+366 lines added, 0 removed.
+
+## 3. Import (session 2)
+
+`tools/dev/import` was run twice, each time with exit code 0 and without a `SCRIPT ERROR:` or `Parse Error:`
+line. The first run (after the move of `UserArgs`) listed under "Registering global classes": `UserArgs`. The
+second run (after the input module and the driver were written) listed: `SimulationDriver`,
+`InputContextState`, `InputSettings`, `RaceInputSampler`. The progress lines of the editor are left out here.
+
+## 4. Tests (session 2)
+
+### 4.1 The project suite after TD-035 and the tightened settings test
+
+```
+$ tools/dev/run_tests -- --filter=tests/project
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2147 since_engine_start_msec=2331
+TESTS_INFO passed=10 skipped=0 engine_warnings=0 filter=tests/project
+TESTS_SUMMARY suites=2 tests=10 failed=0
+```
+
+### 4.2 The default run at the end of session 2
+
+```
+$ tools/dev/run_tests
+TEST_SUITE res://tests/app/test_user_args.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+... (52 further TEST_SUITE lines, each with failed=0 skipped=0; among them
+    res://tests/boot/test_boot_scene.gd tests=10, res://tests/boot/test_user_args.gd tests=11,
+    res://tests/hygiene/test_scripts.gd tests=7, res://tests/project/test_project_settings.gd tests=7) ...
+TESTS_DURATION run_msec=48136 since_engine_start_msec=48324
+TESTS_INFO passed=511 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=56 tests=511 failed=0
+```
+
+Exit code 0. The run took 48.1 s of the 60 s that TD-022 allows. `tests/boot/test_user_args.gd` is the old
+copy of the suite that moved to `tests/app/`; it runs until the supervisor deletes it.
+
+**Not covered by a test yet (written in session 2, compiled by the import and loaded by the hygiene suite
+only):** `scripts/input/race_input_sampler.gd`, `scripts/input/input_settings.gd`,
+`scripts/input/input_context_state.gd`, `scripts/app/simulation_driver.gd`. Their behaviour is unverified.

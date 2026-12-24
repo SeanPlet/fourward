@@ -70,6 +70,7 @@ const FLAT_BATCHES: Array[StringName] = [
 var _course: RaceCourse = null
 var _field: HazardField = null
 var _proxies: Array[CollisionProxy] = []
+## Per batch: the transform of each of its unit boxes. Kept after the build for `batch_boxes`.
 var _batches: Dictionary[StringName, Array] = {}
 var _batch_nodes: Dictionary[StringName, MultiMeshInstance3D] = {}
 var _proxy_nodes: Dictionary[int, MeshInstance3D] = {}
@@ -129,6 +130,19 @@ static func kind_of(proxy: CollisionProxy) -> StringName:
 func batch_size(batch: StringName) -> int:
 	var node: MultiMeshInstance3D = _batch_nodes.get(batch, null)
 	return node.multimesh.instance_count if node != null else 0
+
+
+## The world box of every instance of one batch of static geometry, from the transforms that
+## were handed to its `MultiMesh`; empty for a batch that the course does not have. A headless
+## run keeps no instance buffer, so a test reads the boxes here and not back from the engine.
+func batch_boxes(batch: StringName) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	var unit: AABB = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+	var to_world: Transform3D = global_transform if is_inside_tree() else transform
+	var placed_boxes: Array = _batches.get(batch, [])
+	for placed: Transform3D in placed_boxes:
+		boxes.append(to_world * placed * unit)
+	return boxes
 
 
 ## Puts every moving proxy where its schedule has it between two race ticks: a race tick is
@@ -279,7 +293,6 @@ func _commit_batches() -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 		_batch_nodes[batch] = node
-	_batches.clear()
 
 
 func _add_proxy(proxy: CollisionProxy, index: int) -> void:

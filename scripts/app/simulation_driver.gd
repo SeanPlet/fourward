@@ -122,6 +122,12 @@ func get_tick_events() -> Array[RaceEvent]:
 	return _tick_events
 
 
+## The input frames that the provider gave for the tick that was stepped last, by slot. The
+## list is used again for the next tick: read it before that tick is stepped.
+func get_tick_inputs() -> Array[InputFrame]:
+	return _inputs
+
+
 ## Frames advanced and ticks stepped since `start`.
 func get_frame_count() -> int:
 	return _frames

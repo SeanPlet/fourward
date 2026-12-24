@@ -1,0 +1,308 @@
+extends "res://tests/harness/suite.gd"
+## The race screen (scenes/race/race_screen.tscn with scripts/app/race_screen.gd) inside the
+## real application shell, and L2 of docs/plans/PHASE_01.md section 4.2 on it: a press is in
+## the `InputFrame` of the first tick stepped after the frame that received it, and the lane
+## change, jump or slide starts in that tick; the menu context produces no action; standings
+## and options never set a bit.
+##
+## Events are injected the way a device sends them (tests/input/input_kit.gd). The driver is
+## advanced by the test, one tick per call and with no wall clock: no test waits on a frame.
+## Tick counts come from `SimulationConfig` and from the state; none is written here.
+
+const InputKit := preload("res://tests/input/input_kit.gd")
+
+const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
+const SCRIPT_PATH: String = "res://resources/maps/greybox_scripts/clean_01.tres"
+## Race time before a press: the racer is on its way and far from the first hazard.
+const RUN_UP_SECONDS: float = 0.5
+const ALL_ACTIONS: Array[StringName] = [
+	&"lane_left", &"lane_right", &"jump", &"jump_context", &"slide", &"powerstep", &"boost",
+	&"active_card", &"standings", &"options",
+]
+
+var _shell: GameManager = null
+var _screen: RaceScreen = null
+var _driver: SimulationDriver = null
+var _config: SimulationConfig = null
+var _started: PackedInt32Array = PackedInt32Array()
+var _ended: PackedInt32Array = PackedInt32Array()
+
+
+func set_up() -> void:
+	var scene: PackedScene = load(SHELL_SCENE_PATH) as PackedScene
+	_shell = scene.instantiate() as GameManager
+	_shell.user_args = UserArgs.new()
+	_shell.embedded = true
+	_shell.debug_build_check = func() -> bool: return false
+	scene_tree().root.add_child(_shell)
+	_screen = _shell.get_race_screen()
+	_driver = _screen.get_driver()
+	_driver.auto_advance = false
+	_config = _screen.get_simulation_config()
+	_screen.race_started.connect(func(number: int) -> void: _started.append(number))
+	_screen.race_ended.connect(func(number: int) -> void: _ended.append(number))
+
+
+func tear_down() -> void:
+	InputKit.release_actions(ALL_ACTIONS)
+	if _shell != null:
+		_shell.free()
+		_shell = null
+
+
+func test_a_lane_press_is_in_the_frame_of_the_next_tick_and_the_change_starts_in_it() -> void:
+	_run_up()
+	var lane: int = _motion().lane_to
+	check(not _motion().is_changing_lane(), "the racer runs in its lane before the press")
+	var frame: InputFrame = _press_and_step(InputKit.key(KEY_A, true))
+	check_eq(frame.pressed, InputFrame.LANE_LEFT, "pressed bits of the frame")
+	check(_motion().is_changing_lane(), "the lane change has started in that tick")
+	check_eq(_motion().lane_from, lane, "lane that the racer leaves")
+	check_eq(_motion().lane_to, lane - 1, "lane to the left")
+	check_eq(_motion().lane_change_ticks_done, 1, "ticks of the lane change")
+	check_eq(_next_frame().pressed, 0, "the press is in one frame only")
+	# The other side, on the controller: the D-pad.
+	_step_ticks(_screen.get_simulation().get_params().lane_change_ticks)
+	check(not _motion().is_changing_lane(), "the lane change is over")
+	frame = _press_and_step(InputKit.button(JOY_BUTTON_DPAD_RIGHT, true))
+	check_eq(frame.pressed, InputFrame.LANE_RIGHT, "pressed bits of the frame (D-pad right)")
+	check_eq(_motion().lane_to, lane, "lane to the right")
+	check(_motion().is_changing_lane(), "the lane change to the right has started")
+
+
+func test_a_jump_press_is_in_the_frame_of_the_next_tick_and_the_jump_starts_in_it() -> void:
+	_run_up()
+	check_eq(_motion().mode, MotionState.Mode.GROUNDED, "mode before the press")
+	var frame: InputFrame = _press_and_step(InputKit.key(KEY_W, true))
+	check_eq(frame.pressed, InputFrame.JUMP, "pressed bits of the frame")
+	check_eq(_motion().mode, MotionState.Mode.AIRBORNE, "the jump has started in that tick")
+	check(_motion().height > 0.0, "the racer has left the ground")
+
+
+func test_the_contextual_jump_and_the_slide_start_in_the_tick_of_their_press() -> void:
+	_run_up()
+	var frame: InputFrame = _press_and_step(InputKit.key(KEY_S, true))
+	check_eq(frame.pressed, InputFrame.SLIDE, "pressed bits of the frame (S)")
+	check_eq(_motion().mode, MotionState.Mode.SLIDING, "the slide has started in that tick")
+	check(_motion().low_profile, "the racer is low")
+	InputKit.inject(InputKit.key(KEY_S, false))
+	_step_ticks(_screen.get_simulation().get_params().slide_ticks + 1)
+	check_eq(_motion().mode, MotionState.Mode.GROUNDED, "the slide is over")
+	frame = _press_and_step(InputKit.key(KEY_SPACE, true))
+	check_eq(frame.pressed, InputFrame.JUMP_CONTEXT, "pressed bits of the frame (Space)")
+	check_eq(_motion().mode, MotionState.Mode.AIRBORNE, "Space starts a jump in that tick")
+
+
+func test_a_press_between_two_frames_waits_for_the_next_tick_and_no_longer() -> void:
+	_run_up()
+	# A frame that is shorter than a tick steps nothing: the press is kept, not lost.
+	InputKit.tap(KEY_W)
+	check_eq(_driver.advance(0.25 * _config.tick_seconds()), 0, "ticks of a quarter-tick frame")
+	check_eq(_screen.get_sampler().pending_presses(&"jump"), 1, "the press is kept")
+	check_eq(_motion().mode, MotionState.Mode.GROUNDED, "nothing has moved yet")
+	var tick: int = _driver.get_simulation().get_tick()
+	check_eq(_driver.advance(0.75 * _config.tick_seconds()), 1, "ticks of the frame after it")
+	var frame: InputFrame = _driver.get_tick_inputs()[_screen.get_racer_slot()]
+	check_eq(frame.tick, tick, "the frame is the one of the first tick stepped")
+	check_eq(frame.pressed, InputFrame.JUMP, "pressed bits of that frame")
+	check_eq(frame.held, 0, "the key was up again when the tick was sampled")
+	check_eq(_motion().mode, MotionState.Mode.AIRBORNE, "the jump has started in that tick")
+
+
+func test_the_menu_context_produces_no_action() -> void:
+	_run_up()
+	_shell.get_context().input_contexts.set_context(InputContextState.Context.MENU)
+	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_SPACE, KEY_SHIFT, KEY_E, KEY_Q]:
+		InputKit.inject(InputKit.key(code, true))
+	InputKit.inject(InputKit.button(JOY_BUTTON_A, true))
+	var frame: InputFrame = _next_frame()
+	check_eq(frame.pressed, 0, "pressed bits in the menu context")
+	check_eq(frame.held, 0, "held bits in the menu context")
+	check_eq(_motion().mode, MotionState.Mode.GROUNDED, "no jump and no slide")
+	check(not _motion().is_changing_lane(), "no lane change")
+	# Back in the race the keys that went down in the menu still press nothing.
+	_shell.get_context().input_contexts.set_context(InputContextState.Context.RACE)
+	frame = _next_frame()
+	check_eq(frame.pressed, 0, "pressed bits after the menu")
+	check_eq(frame.held, 0, "held bits after the menu")
+
+
+func test_standings_and_options_never_set_a_bit_of_the_frame() -> void:
+	_run_up()
+	var shown: Array[bool] = []
+	var requests: Array[int] = []
+	_screen.get_sampler().standings_changed.connect(func(on: bool) -> void: shown.append(on))
+	_screen.get_sampler().options_requested.connect(func() -> void: requests.append(1))
+	InputKit.inject(InputKit.key(KEY_TAB, true))
+	InputKit.inject(InputKit.key(KEY_ESCAPE, true))
+	InputKit.inject(InputKit.button(JOY_BUTTON_Y, true))
+	InputKit.inject(InputKit.button(JOY_BUTTON_START, true))
+	var frame: InputFrame = _next_frame()
+	check_eq(frame.pressed, 0, "pressed bits")
+	check_eq(frame.held, 0, "held bits")
+	check_eq(shown.size(), 1, "standings_changed emissions: one for two sources")
+	check(shown.size() == 1 and shown[0], "the standings action left as a signal")
+	check_eq(requests.size(), 2, "the options action left as a signal, once per press")
+	check_eq(_motion().mode, MotionState.Mode.GROUNDED, "the racer runs on")
+
+
+func test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks() -> void:
+	_run_up()
+	var hash_before: int = _driver.get_simulation().state_hash()
+	check_eq(_driver.advance(1.5 * _config.tick_seconds()), 1, "ticks of a frame of 1.5 ticks")
+	check_near(_driver.get_interpolation_fraction(), 0.5, 0.000001, "fraction")
+	var hash_stepped: int = _driver.get_simulation().state_hash()
+	check_ne(hash_stepped, hash_before, "the tick changed the state")
+	_screen.refresh_view()
+	var before: MotionState = _driver.get_previous_state().racer_of_slot(0).motion
+	var now: MotionState = _driver.get_current_state().racer_of_slot(0).motion
+	check(now.s > before.s, "the racer moved in the tick")
+	var racer: RacerStandIn = _screen.get_racer()
+	check_near(racer.get_drawn_s(), 0.5 * (before.s + now.s), 0.000001, "drawn half-way (s)")
+	var course: RaceCourse = _screen.get_course()
+	var wanted: Vector3 = course.to_world(0, racer.get_drawn_s(), racer.get_drawn_lateral(),
+			racer.get_drawn_height())
+	check(racer.global_position.is_equal_approx(wanted), "the racer stands where the centreline"
+			+ " function puts it: %s, wanted %s" % [racer.global_position, wanted])
+	var camera: ChaseCamera = _screen.get_camera()
+	check(camera.current, "the chase camera is the current camera")
+	var behind: Vector3 = course.to_world(0, racer.get_drawn_s() - camera.distance_behind_m,
+			racer.get_drawn_lateral(), camera.height_above_m)
+	check(camera.global_position.is_equal_approx(behind), "the camera stands behind the racer:"
+			+ " %s, wanted %s" % [camera.global_position, behind])
+	# Drawing reads the state and writes none of it (layer rule R6).
+	check_eq(_driver.get_simulation().state_hash(), hash_stepped, "state hash after drawing")
+
+
+func test_the_countdown_text_counts_whole_seconds_and_ends_with_go() -> void:
+	var state: RaceState = RaceState.new()
+	state.start_tick = _config.seconds_to_ticks(3.0)
+	var second: int = _config.ticks_per_second
+	state.tick = 0
+	check_eq(RaceScreen.countdown_text(state, _config), "3", "at the first tick")
+	state.tick = second
+	check_eq(RaceScreen.countdown_text(state, _config), "2", "one second later")
+	state.tick = second + 1
+	check_eq(RaceScreen.countdown_text(state, _config), "2", "one tick after that")
+	state.tick = state.start_tick - 1
+	check_eq(RaceScreen.countdown_text(state, _config), "1", "the last tick of the countdown")
+	state.tick = state.start_tick
+	state.phase = RaceState.Phase.RACING
+	check_eq(RaceScreen.countdown_text(state, _config), "GO", "the first racing tick")
+	state.tick = state.start_tick + _config.seconds_to_ticks(RaceScreen.GO_SECONDS) - 1
+	check_eq(RaceScreen.countdown_text(state, _config), "GO", "the last tick of GO")
+	state.tick += 1
+	check_eq(RaceScreen.countdown_text(state, _config), "", "after GO")
+	check_eq(RaceScreen.result_text(state, 0, _config), "", "no result while racing")
+	state.phase = RaceState.Phase.ENDED
+	check_eq(RaceScreen.countdown_text(state, _config), "FINISH", "after the race")
+	check_eq(RaceScreen.result_text(state, 0, _config), "TIME LIMIT", "no racer in the slot")
+	var racer: RacerState = RacerState.new()
+	racer.slot = 0
+	state.racers.append(racer)
+	check_eq(RaceScreen.result_text(state, 0, _config), "TIME LIMIT", "a racer that did not finish")
+	racer.finished = true
+	racer.finish_tick = state.start_tick + 10 * second
+	racer.finish_fraction = 0.5
+	check_eq(RaceScreen.result_text(state, 0, _config),
+			"%.2f s" % (10.0 + 0.5 * _config.tick_seconds()), "race time of a finisher")
+	# The screen itself shows the countdown of its race.
+	_screen.refresh_view()
+	check_eq(_screen.get_countdown_text(), "3", "countdown text of the screen at its first tick")
+	check_eq(_screen.get_result_text(), "", "result text of the screen at its first tick")
+
+
+func test_a_finished_race_restarts_from_the_button_without_a_new_node() -> void:
+	# The race of a recorded script, so that the finish is reached in a known way.
+	var recording: RaceInputScript = load(SCRIPT_PATH) as RaceInputScript
+	if not check_not_null(recording, "the recorded script loads"):
+		return
+	var race_setup: RaceSetup = ScriptedRaceRuns.setup_for(recording, _shell.get_context())
+	check_eq(_screen.start_race(race_setup, recording), OK, "start of the scripted race")
+	check_eq(_started, PackedInt32Array([2]), "race_started since the test began")
+	var nodes_at_start: int = scene_tree().get_node_count()
+	var limit: int = (_driver.get_simulation().get_start_tick()
+			+ _driver.get_simulation().get_limit_ticks())
+	var stepped: int = 0
+	while _driver.is_running() and stepped < limit:
+		stepped += _driver.advance(_config.tick_seconds())
+	check(not _driver.is_running(), "the race has ended after %d ticks" % stepped)
+	check_eq(_ended, PackedInt32Array(), "race_ended waits for the frame that draws the end")
+	_screen.refresh_view()
+	_screen.refresh_view()
+	check_eq(_ended, PackedInt32Array([2]), "race_ended, once")
+	check(_screen.is_race_over(), "the race is over")
+	check_eq(_screen.get_countdown_text(), "FINISH", "text after the race")
+	check(_screen.get_result_text().ends_with(" s"), "the race time is shown: %s"
+			% _screen.get_result_text())
+	var contexts: InputContextState = _shell.get_context().input_contexts
+	check(not contexts.is_race(), "the menu context is active after the finish")
+	var button: Button = _screen.get_restart_button()
+	check(button.visible, "the restart button is shown")
+	check(button.has_focus(), "the restart button has the focus")
+	check_eq(scene_tree().get_node_count(), nodes_at_start, "nodes at the end of the race")
+	# Space is the contextual jump in a race. In the menu it presses the button and nothing else.
+	InputKit.tap(KEY_SPACE)
+	check_eq(_started, PackedInt32Array([2, 3]), "Space on the focused button starts a race")
+	check_eq(_screen.get_race_number(), 3, "races started on this screen")
+	check(contexts.is_race(), "the race context is active again")
+	check(not button.visible, "the restart button is hidden again")
+	check(_driver.is_running(), "the next race is running")
+	check_eq(_driver.get_current_state().tick, 0, "the next race starts at its first tick")
+	check_eq(_driver.get_current_state().race_id, 3, "race id of the next race")
+	check_eq(_screen.get_sampler().pending_presses(&"jump_context"), 0,
+			"the press of the button is no jump of the next race")
+	var frame: InputFrame = _next_frame()
+	check_eq(frame.pressed, 0, "pressed bits of the first tick of the next race")
+	check_eq(frame.held, 0, "held bits of the first tick of the next race")
+	check_eq(scene_tree().get_node_count(), nodes_at_start, "nodes after the restart")
+	check_eq(_ended, PackedInt32Array([2]), "race_ended is not repeated")
+
+
+func test_a_set_up_that_is_refused_leaves_the_race_as_it_was() -> void:
+	_step_ticks(3)
+	var broken: RaceSetup = RaceSetup.new()
+	check_ne(_screen.start_race(broken), OK, "a set-up without data is refused")
+	take_engine_errors()
+	check_eq(_screen.get_race_number(), 1, "races started")
+	check_eq(_started, PackedInt32Array(), "race_started since the test began")
+	check(_driver.is_running(), "the race before runs on")
+	check_eq(_driver.get_current_state().tick, 3, "tick of the race before")
+
+
+## Steps the countdown and `RUN_UP_SECONDS` of the race.
+func _run_up() -> void:
+	var ticks: int = (_driver.get_simulation().get_start_tick()
+			+ _config.seconds_to_ticks(RUN_UP_SECONDS))
+	check_eq(_step_ticks(ticks), ticks, "ticks of the countdown and the run-up")
+	check_eq(_driver.get_current_state().phase, RaceState.Phase.RACING, "phase after the run-up")
+
+
+## Advances the driver by frames of exactly one tick. Returns the ticks that were stepped.
+func _step_ticks(count: int) -> int:
+	var stepped: int = 0
+	for index: int in count:
+		stepped += _driver.advance(_config.tick_seconds())
+	return stepped
+
+
+## Steps one tick and returns the input frame that the tick got for the racer of the screen.
+func _next_frame() -> InputFrame:
+	var tick: int = _driver.get_simulation().get_tick()
+	check_eq(_driver.advance(_config.tick_seconds()), 1, "ticks of one frame")
+	var inputs: Array[InputFrame] = _driver.get_tick_inputs()
+	var slot: int = _screen.get_racer_slot()
+	if not check(slot < inputs.size() and inputs[slot] != null, "the tick got an input frame"):
+		return InputFrame.new()
+	check_eq(inputs[slot].tick, tick, "the frame belongs to the tick that was stepped")
+	return inputs[slot]
+
+
+## Injects an event and steps the first tick after it.
+func _press_and_step(event: InputEvent) -> InputFrame:
+	InputKit.inject(event)
+	return _next_frame()
+
+
+func _motion() -> MotionState:
+	return _driver.get_current_state().racer_of_slot(_screen.get_racer_slot()).motion

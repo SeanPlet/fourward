@@ -797,6 +797,10 @@ func get_simulation() -> RaceSimulation
 ## The events of the tick that was stepped last.
 func get_tick_events() -> Array[RaceEvent]
 
+## The input frames that the provider gave for the tick that was stepped last, by slot. The list is used again
+## for the next tick: read it before that tick is stepped.
+func get_tick_inputs() -> Array[InputFrame]
+
 ## Frames advanced and ticks stepped since `start`.
 func get_frame_count() -> int
 

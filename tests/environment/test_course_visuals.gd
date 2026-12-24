@@ -142,24 +142,43 @@ func test_the_ground_and_the_gates_are_built_from_the_course_data() -> void:
 
 
 func test_the_ground_and_the_gate_boxes_lie_where_the_course_has_them() -> void:
-	# In the headless run of session 4 every instance transform that this test read back from a
-	# `MultiMesh` was the identity, so every position check below failed while the rendered
-	# captures show ground, stripes and pit in their places. Until `CourseVisuals` gives the
-	# boxes that it built (an accessor of its own), the positions are checked in a rendered
-	# test run only.
-	if DisplayServer.get_name() == "headless":
-		skip("a headless run gives no multimesh transform back; needs an accessor (handover)")
-		return
+	# The boxes are read from `CourseVisuals.batch_boxes`: the transforms that the visuals handed
+	# to each `MultiMesh`. A headless run keeps no instance buffer (every transform that
+	# `MultiMesh.get_instance_transform` gave back in the run of 2026-12-24 was the identity).
 	_build(RATES[0])
+	for batch: StringName in [CourseVisuals.BATCH_SURFACE, CourseVisuals.BATCH_LINES,
+			CourseVisuals.BATCH_EDGES, CourseVisuals.BATCH_START, CourseVisuals.BATCH_CHECKPOINTS,
+			CourseVisuals.BATCH_FINISH, CourseVisuals.BATCH_FINISH_DARK]:
+		check_eq(_visuals.batch_boxes(batch).size(), _visuals.batch_size(batch),
+				"boxes of the batch %s" % batch)
+	check_eq(_visuals.batch_boxes(&"no_such_batch").size(), 0, "boxes of an unknown batch")
 	# The stripes of the gates lie where the course has its gates.
-	var gate_boxes: Array[AABB] = _batch_boxes(CourseVisuals.BATCH_CHECKPOINTS)
+	var gate_boxes: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_CHECKPOINTS)
 	for gate_s: float in _course.checkpoints:
 		check(_count_holding(gate_boxes, Vector3(0.0, 0.01, -gate_s)) >= 1,
 				"a checkpoint stripe lies at s %s" % gate_s)
-	check(_count_holding(_batch_boxes(CourseVisuals.BATCH_FINISH), Vector3(0.0, 0.01,
-			-_course.finish_s)) >= 1, "the finish stripe lies at s %s" % _course.finish_s)
+	var finish_boxes: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_FINISH)
+	check(_count_holding(finish_boxes, Vector3(0.0, 0.01, -_course.finish_s)) >= 1,
+			"the finish stripe lies at s %s" % _course.finish_s)
+	check(_count_holding(finish_boxes, Vector3(0.0, CourseVisuals.GATE_CLEARANCE_M + 0.1,
+			-_course.finish_s)) >= 1, "the beam of the finish gate lies above the camera")
+	check_eq(_count_holding(_visuals.batch_boxes(CourseVisuals.BATCH_START),
+			Vector3(0.0, 0.01, 0.0)), 1, "the start line lies at s 0")
+	# Lane lines lie between the lanes and edges outside the outer lanes.
+	var half_width: float = 0.5 * float(_course.lane_count) * _course.lane_width_m
+	var lines: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_LINES)
+	for line: int in range(1, _course.lane_count):
+		var lateral: float = -half_width + float(line) * _course.lane_width_m
+		check_eq(_count_holding(lines, Vector3(lateral, 0.005, -1.0)), 1,
+				"a lane line lies %s m from the centreline" % lateral)
+	check_eq(_count_holding(lines, Vector3(0.5 * _course.lane_width_m - half_width, 0.005, -1.0)),
+			0, "no lane line in the middle of a lane")
+	var edges: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_EDGES)
+	for side: float in [-1.0, 1.0]:
+		check_eq(_count_holding(edges, Vector3(side * (half_width + 0.1), 0.1, -1.0)), 1,
+				"an edge lies outside the outer lane (side %s)" % side)
 	# The surface is cut out where a gap is, and nowhere else at that place.
-	var surface: Array[AABB] = _batch_boxes(CourseVisuals.BATCH_SURFACE)
+	var surface: Array[AABB] = _visuals.batch_boxes(CourseVisuals.BATCH_SURFACE)
 	var gaps: int = 0
 	for proxy: CollisionProxy in _proxies:
 		if not proxy.is_gap() or proxy.schedule != null:
@@ -236,18 +255,6 @@ func _world_bounds(node: MeshInstance3D) -> AABB:
 		if part != null and part.mesh != null:
 			bounds = bounds.merge(part.global_transform * part.mesh.get_aabb())
 	return bounds
-
-
-## The world box of every instance of one batch of static geometry.
-func _batch_boxes(batch: StringName) -> Array[AABB]:
-	var boxes: Array[AABB] = []
-	var node: MultiMeshInstance3D = _visuals.get_node_or_null(String(batch)) as MultiMeshInstance3D
-	if not check_not_null(node, "the batch %s has a node" % batch):
-		return boxes
-	var unit: AABB = node.multimesh.mesh.get_aabb()
-	for index: int in node.multimesh.instance_count:
-		boxes.append(node.global_transform * node.multimesh.get_instance_transform(index) * unit)
-	return boxes
 
 
 func _count_holding(boxes: Array[AABB], point: Vector3) -> int:

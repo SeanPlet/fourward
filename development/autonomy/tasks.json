@@ -6518,7 +6518,7 @@
       "review_of": null,
       "root": "01-follow-camera",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {},
@@ -6526,7 +6526,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "a52db7069f98ccdff4182ac0eb670ccfab567663",
       "snapshot": "380aa93c5940ceeea57c9cb5ea455adf97151a82",
       "verdicts": [],
       "history": [
@@ -6613,6 +6613,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-24T15:17:03Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -6879,8 +6885,8 @@
       "review_of": null,
       "root": "01-placeholder-racer-rig",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -6890,7 +6896,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T15:17:09Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -6898,7 +6911,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-placeholder-racer-rig",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T15:17:09Z"
     },
     {
       "kind": "build",
@@ -7936,8 +7950,8 @@
       "review_of": "01-follow-camera",
       "root": "01-follow-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -7946,16 +7960,55 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-24T15:17:03Z",
+          "sha": "908276830cd1ad7127e81650617819b1dbb7a643",
+          "record": "development/autonomy/reviews/REV-01-follow-camera-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-24T15:04:12Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-24T15:17:03Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-follow-camera",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-follow-camera/rendered_finish_runs.jsonl",
+        "development/autonomy/handovers/REV-01-follow-camera.md"
+      ],
       "id": "REV-01-follow-camera",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "908276830cd1ad7127e81650617819b1dbb7a643",
+      "under_review_tree": "01cfa56267e3c4c545c0cb36d13949f417c86779",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: the verdict on the criteria is PASS with no open issue; the session ended as partial only because of the context checkpoint. If a fresh review session is started, it needs one step (development/autonomy/handovers/REV-01-follow-camera.md, 'Exact next action'): read development/autonomy/evidence/REV-01-follow-camera/rendered_finish_runs.jsonl; ten clean lines with the builder's hashes confirm AC9 a second time; fewer than ten lines means the reviewer's background run was cut off and that file is evidence only for the lines it holds (re-run the command alone, about 11 minutes, or rely on the builder's log). Run no engine command beside that rendered run while it is still going. For later tasks, not for this one: tune the framing against production art through a new TD entry (KI-049), and make overhead hazards see-through or faded when the hazard art is built (KI-051, KI-052).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "STATUS: PARTIAL SESSION, as the supervisor instructed at 75 % context. The judgement itself is complete: all eleven criteria were examined against the code, the tests, the stored evidence and the images, and each passes; no defect was found. One optional reproduction was still running when the session was closed: the reviewer's own repeat of the ten rendered races (2 of 10 lines read, both equal to the builder's log). No criterion depends on it; AC9 rests on the builder's stored ten-line log, which the reviewer read line by line and compared with the earlier rendered log and the headless log (10 of 10 equal in finish tick, fraction and both hashes).\n\nWhat was reproduced: tools/dev/import exit 0 with no error line; tools/dev/run_tests exit 0 with suites=70 tests=617 failed=0 in 52.4 s (the builder's 71 and 621 less the deleted chase camera suite); the log comparison tool exit 0 with problems=0. The reviewer recomputed several measured values from the four camera values and they agree with the builder's report (feet y 0.747, head y 0.574, horizon 0.269, head x 0.637 after the sweep, surface margin 0.274, avoidance shares 0.606 and 0.533), so the suites measure real geometry. The limits in the suites are the plan's V1 to V7 numbers unchanged.\n\nObservations that do not fail a criterion, all already recorded by the builder: (1) KI-049: the framing of 17_live_race.png (athlete 41 % of the height, horizon 40 %) cannot be reached inside the ranges of MASTER 6 that AC1 makes binding; in-engine the stand-in is 20 % tall with the horizon at 27 %, at the lower centre as in the reference. (2) KI-051 and KI-052: the solid overhead sign box hides the racer and the middle of the view for a moment after a slide, and the scheduled blocker hides the racer during the major recovery; V2, V5 and V7 ask for 'inside the viewport', which holds. (3) KI-047: V2 and V7 are measured at 16:9 only. (4) KI-048: the avoidance pulls in by a step. (5) 'Settles' in V3 is read as 0.02 m because the plan gives no distance. Nothing is called final art; every capture is labelled temporary greybox.\n\nNot verified by the reviewer: the RACE_RUNS_SUMMARY line and exit code of a ten-race rendered run (neither the builder nor the reviewer saw it); the captures were not re-rendered; the documents were checked for the required sections by search, not read in full; nobody has watched the camera move and nothing ran in an exported build."
+      }
     }
   ],
   "phases": {

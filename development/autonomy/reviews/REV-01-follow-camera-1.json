@@ -1,0 +1,225 @@
+{
+  "recorded_at": "2026-12-24T15:17:03Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-follow-camera",
+    "reviewed_task_id": "01-follow-camera",
+    "reviewed_sha": "908276830cd1ad7127e81650617819b1dbb7a643",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "V1: the parameter Resource holds a distance of 7 to 9 m behind, a height of 4 to 5 m, a vertical field of view of 60 to 65 degrees and a pitch of 15 to 22 degrees down; a test asserts the ranges.",
+        "status": "PASS",
+        "evidence": [
+          "resources/camera/follow_camera_config.tres: distance_behind_m 7.2, height_above_m 4.5, vertical_fov_degrees 62.0, pitch_down_degrees 15.5",
+          "scripts/camera/follow_camera_config.gd: typed Resource FollowCameraConfig with the same script defaults",
+          "tests/camera/test_follow_camera_model.gd test_v1_the_four_pack_values_start_inside_the_ranges_of_master_6_and_are_data (RANGES 7-9, 4-5, 60-65, 15-22 on the data file and on the script defaults)",
+          "tests/data/test_camera_defaults.gd (7 tests: values, ranges, citations into MASTER 6 and TD-038)",
+          "reviewer run: tools/dev/run_tests exit 0, test_follow_camera_model tests=11 failed=0, test_camera_defaults tests=7 failed=0"
+        ],
+        "notes": "All four values lie inside the ranges of MASTER 6 and are data. The model is shown to use exactly these values (distance, height, field of view checked on the model in the same test)."
+      },
+      {
+        "id": "AC2",
+        "requirement": "V2: while grounded and through lane changes across all five lanes the racer's projected position stays inside x 0.35 to 0.65 and y 0.55 to 0.85 of the viewport (y from the top); at the apex of a normal jump it stays on screen with a margin of at least 10 % of the height.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_stable_view.gd test_v2_the_racer_keeps_its_band_on_the_ground_and_its_margin_in_the_air: limits 0.35/0.65/0.55/0.85 and 0.1 as constants, every frame of every window at 12 and 18 m/s with the four frame sequences",
+          "tests/camera/camera_kit.gd: the recording sweeps lanes 2 -> 0 -> 4; the recordings test asserts that all five lanes are visited",
+          "development/autonomy/evidence/01-follow-camera/stable_view_report.txt (builder): worst x 0.3632 to 0.6371, y 0.5675 to 0.7787, air margin 0.2040",
+          "reviewer arithmetic from the four values: feet y 0.747, head y 0.574, head x 0.637 at the end of the sweep: agrees with the report",
+          "reviewer run: tools/dev/run_tests exit 0, test_stable_view tests=9 failed=0"
+        ],
+        "notes": "The suite reads 'projected position' strictly: feet, centre and top of the head must all lie in the band, and in the air all eight box corners keep the 10 % margin in every frame of the jump, not only at the apex. Measured at 16:9 only (builder's KI-047); 16:9 is the narrowest size the pack names. At 16:10 the head would reach about x 0.652 at the end of a five-lane sweep: not a failure of the criterion as written, noted for later."
+      },
+      {
+        "id": "AC3",
+        "requirement": "V3: in a normal jump the camera moves vertically by at most half of the racer's height change and settles within 0.5 s of landing with at most 0.05 m of overshoot; a slide changes the camera height by at most 0.1 m; after a lane change the camera settles within 0.5 s with at most 0.11 m of overshoot.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_stable_view.gd test_v3_the_camera_damps_the_jump_and_the_slide_and_settles_after_a_lane_change: limits 0.5 of the apex, 0.05 m, 0.1 m, 0.11 m, settle time 0.5 s, at both speeds and four sequences",
+          "scripts/camera/damped_spring.gd: critically damped spring advanced by its exact solution (no overshoot); closed form checked in test_follow_camera_model.gd test_the_damped_spring_is_the_closed_form_and_does_not_depend_on_the_frames",
+          "builder's report: rise 0.4329 m in a jump of 1.5 m (limit 0.75), overshoot 0.0000 m, 0.0103 m from rest 0.5 s after landing, slide 0.0596 m, 0.00025 m from the final place 0.5 s after a lane change",
+          "development/autonomy/evidence/01-follow-camera/captures/k10_follow-camera_jump_1920x1080_sheet.png (opened): lift 0.00, 0.03, 0.15, 0.30, 0.40, 0.43, 0.36, 0.22, 0.11, 0.05, 0.02, 0.01 m",
+          "development/autonomy/evidence/01-follow-camera/captures/k11_follow-camera_lane-change_1280x720_sheet.png (opened): camera 0.00 to -1.54 m without passing its final place"
+        ],
+        "notes": "The plan gives no distance for 'settles'; the suite uses 0.02 m (about two pixels of 1080 lines at the racer's distance, which the reviewer recomputed) and says so in its head. The measured rest of 0.0103 m after a landing passes that reading with a factor of two; a reading of 0.01 m would not. Accepted as a documented reading of an open term, not a changed limit."
+      },
+      {
+        "id": "AC4",
+        "requirement": "V4: sampled at equal times, the camera path at 1/60 s, at 1/165 s and with the seeded irregular sequence differs from the path at 1/120 s by at most 0.05 m and 0.5 degrees.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_stable_view.gd test_v4_the_camera_path_does_not_depend_on_the_frame_interval: limits 0.05 m and 0.5 degrees, all five windows, both speeds",
+          "tests/camera/test_stable_view.gd test_the_replays_run_on_the_four_frame_sequences_of_the_plan: intervals 1/60, 1/120, 1/165 s and a seeded irregular sequence (1/240 to 1/40 s, seed 20261224) with the arithmetic of SimulationDriver.advance",
+          "scripts/camera/follow_camera_model.gd: a frame that crosses a tick boundary is advanced in two parts; test_a_frame_that_crosses_a_tick_is_followed_as_two_frames_would_be",
+          "builder's report: 0.00332 m (irregular), 0.00109 m (1/165 s), 0 (1/60 s), 0 degrees",
+          "reviewer run: test_stable_view tests=9 failed=0"
+        ],
+        "notes": "The along-route part of the camera is rigid and linear between ticks, and tick boundaries are frames of the 1/120 s reference, so interpolating the reference between its frames is exact there; the comparison across the cut frame continues the path before the cut, which is correct because the compared frame has not cut yet."
+      },
+      {
+        "id": "AC5",
+        "requirement": "V5: a minor recovery causes no discontinuity; at a respawn the camera cuts in one frame or catches up within 0.5 s; in no frame of any recovery sequence is the racer outside the viewport.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_stable_view.gd test_v5_a_minor_recovery_is_continuous_and_a_respawn_is_one_cut: 0 cuts and 0 step frames in the windows moves, minor and major; exactly one step frame, the first cut frame, in the windows fall and placement; rest error at the cut at most 0.000001 m",
+          "tests/camera/test_stable_view.gd test_v5_the_racer_stays_inside_the_viewport_in_every_frame: all eight corners of the drawn racer box inside in every frame of every window",
+          "builder's report: 0 frames outside, smallest margin 0.2028",
+          "captures opened: k05 (minor), k12 and k06 (major), k07 and k08 (fall and respawn, camera at rest pose behind the anchor)",
+          "reviewer run: test_stable_view tests=9 failed=0"
+        ],
+        "notes": "The greybox course never moves the racer sideways after its major hit (the scheduled blocker has moved on), so the sideways placement is measured on a second course of the test kit with a standing blocker; the recordings test asserts both facts (builder's KI-050). The criterion asks for 'inside the viewport'; it does not ask that nothing stands in front of the racer. In k06 the scheduled blocker passes under the camera and hides all but the top of the racer (KI-052): observed, recorded, not a failure of V5 as written."
+      },
+      {
+        "id": "AC6",
+        "requirement": "V6: with collision avoidance on, the camera is never inside tier A geometry of the test fixtures (a wall beside the track and an overhead structure), checked by a test that steps frames with Jolt queries.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_camera_avoidance.gd test_v6_the_camera_is_never_inside_a_fixture_while_the_racer_runs_past: StaticBody3D boxes on layer 2 (wall flush with the track edge, wall in the lane beside the racer, overhead structure with underside 3.4 m), FollowCamera in the scene tree, frames stepped at 12 and 18 m/s with four sequences; per frame distance to every box at least 0.2 m and a Jolt intersect_shape sphere of 0.2 m finds nothing",
+          "tests/camera/test_camera_avoidance.gd test_without_the_avoidance_the_camera_goes_through_two_of_the_fixtures (control run: inside the lane wall and the overhead structure)",
+          "scripts/camera/follow_camera_avoidance.gd: PhysicsDirectSpaceState3D.cast_motion of a sphere from the focus point to the wanted place; collision_mask 2; no result reaches the simulation",
+          "scripts/environment/course_visuals.gd: gate posts and beams get colliders on layer 2, mask 0; tests/environment/test_course_visuals.gd test_the_gates_have_colliders_for_the_camera_and_the_hazards_have_none",
+          "reviewer arithmetic: share 0.606 at the lane wall and 0.533 at the overhead structure, as the suite expects",
+          "reviewer run: test_camera_avoidance tests=6 failed=0, test_course_visuals tests=8 failed=0"
+        ],
+        "notes": "The wall beside the track never comes near the camera (2.4 m away) and the suite asserts that it does not move the camera; the wall in the lane and the overhead structure do engage the avoidance, and the control run proves the fixtures test something. The pull-in is a step of the share from 1.0 to about 0.6 in one frame (KI-048); the criterion asks only that the camera is never inside."
+      },
+      {
+        "id": "AC7",
+        "requirement": "V7: every point of the track surface from 10 m to 80 m ahead of the racer, across all five lanes, projects inside the viewport, and each hazard of the greybox course is inside the frame while it is between 27 m and 2 m ahead of the racer (1.5 s at 18 m/s).",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_stable_view.gd test_v7_the_surface_and_the_hazards_ahead_stay_inside_the_viewport: every frame of every window at both speeds and four sequences; hazard frames must be above 0",
+          "tests/camera/test_follow_camera_model.gd test_v7_every_hazard_and_the_surface_ahead_lie_inside_the_frame_from_every_pose: all 70 proxies (the scheduled one along its way) 2 m and 27 m ahead from the four corner poses of the camera",
+          "tests/camera/test_follow_camera_model.gd test_the_view_projection_is_the_projection_of_the_camera_node: ViewProjection agrees with Camera3D.unproject_position in a 1920x1080 viewport within 0.05 px",
+          "builder's report: margins 0.2741 (surface) and 0.1491 (hazards), 0 frames outside",
+          "reviewer arithmetic: surface corner 10 m ahead at x 0.726 (margin 0.274) and y 0.488; far-lane blocker corner 2 m ahead at x 0.928 from the opposite outer lane"
+        ],
+        "notes": "The surface is flat and the viewport convex, so the four corners of the stretch carry every point of it; the pose argument (camera place enters linearly, springs never overshoot) is sound. Measured at 16:9 (KI-047). Captures k03 shows that the solid overhead sign box hides the middle of the view ahead for about 0.3 s after the racer has passed under it (KI-051): the hazards are inside the frame as V7 asks; occlusion by a greybox box is a matter for the hazard art."
+      },
+      {
+        "id": "AC8",
+        "requirement": "V2 to V5 and V7 hold at 12 and at 18 m/s; with the reduced-motion flag the non-essential motion is off and V2 and V7 still hold (tests).",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/camera_kit.gd SPEEDS [12.0, 18.0]; every V test of test_stable_view.gd loops over both speeds and the four sequences",
+          "tests/camera/test_stable_view.gd test_reduced_motion_keeps_the_camera_height_and_v2_and_v7_still_hold: lift exactly 0 in every frame, lateral and along-route path equal to the run without the flag, band, air margin, surface and hazards checked again",
+          "tests/camera/test_follow_camera_model.gd test_reduced_motion_takes_the_jump_follow_and_the_slide_drop_and_nothing_else",
+          "tests/app/test_race_screen.gd test_the_camera_runs_on_the_interval_that_the_owner_of_the_driver_hands_over: AppContext.reduced_motion reaches the camera and its model",
+          "capture k09_follow-camera_jump-apex-reduced-motion_1280x720.png (opened): racer top at about y 0.407 against 0.442 in k02, label names the flag",
+          "builder's report: band y 0.5736 to 0.7466, air margin 0.2358, hazards 0.1497 with the flag"
+        ],
+        "notes": "With the flag the jump follow and the slide drop are off; the camera still follows across the route, which V2 needs (a camera fixed on the centreline would put a racer in an outer lane at x 0.75). 18 m/s is reached by setting the base speed of the recording, the only way in Phase 01, which has no boost."
+      },
+      {
+        "id": "AC9",
+        "requirement": "The rendered scripted race of task 01-playable-race-loop still gives ten clean finishes with unchanged hashes (the camera reads state and writes none); its log is stored in this task's evidence folder.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl: ten lines, each clean=true, hashes_equal=true, problems [], finish_tick 3794, dropped_ticks 0, engine_errors 0, nodes 124/124, viewport 1920x1080, display Windows, driver d3d12",
+          "development/autonomy/evidence/01-playable-race-loop/rendered_finish_runs.jsonl: read line by line by the reviewer; finish tick, fraction, final_hash and samples_hash equal in all ten lines",
+          "reviewer run: tools/dev/godot --headless -s res://development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd exit 0, COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[124] earlier_node_counts=[111]",
+          "reviewer's own repeat of the rendered run (unfinished at the supervisor's wrap-up): RACE_RUN lines of clean_01 and clean_02 read, both clean=true with final_hash 23abd347a94d1d27 and 66782f5c00fb5108, samples_hash 0b6eb0e8f9e399b0 and 28289a6bbee6d5a7, nodes 124/124: equal to the builder's log",
+          "tests/app/test_race_screen.gd: state hash after drawing equals the hash after stepping (layer rule R6); tests/app/test_scripted_race_runs.gd tests=4 failed=0 in the reviewer's run"
+        ],
+        "notes": "Node count 111 -> 124 is the collider body of the gates and its twelve shapes. Race 1 of the builder's run had one frame of 3 ticks in the countdown and no dropped tick (KI-043); the reviewer's race 1 had at most 2. The builder did not see the RACE_RUNS_SUMMARY line of its run; the reviewer's repeat was meant to supply it and was at 2 of 10 races when the supervisor closed the session, so that line is still unseen. The criterion is carried by the stored ten-line log and its comparison."
+      },
+      {
+        "id": "AC10",
+        "requirement": "The captures, the two contact sheets and the labelled comparison exist at both sizes; CAPTURES.md records each by docs/VISUAL_REFERENCE_MAP.md section 4.6 with the camera parameters, and the worker has opened and described each file; nothing is called final art.",
+        "status": "PASS",
+        "evidence": [
+          "ls of development/autonomy/evidence/01-follow-camera/captures: 24 PNGs (k01 to k09 and k12 as single captures, k10 and k11 as sheets, each at 1920x1080 and 1280x720); comparisons: cmp_k01_17-live-race_1920x1080.png and cmp_k01_17-live-race_1280x720.png",
+          "development/autonomy/evidence/01-follow-camera/CAPTURES.md: common table with scene, commit, seed, settings, camera (7.2 m, 4.5 m, 62 degrees, 15.5 degrees, shares, avoidance), lighting, game state, commands, date; one row per capture with script, tick, measurements, what the worker saw and when it was opened; four findings",
+          "reviewer opened 15 of the 26 files and the reference (see images_inspected): each description in CAPTURES.md matches what is seen",
+          "every picture carries the label 'TEMPORARY GREYBOX: stand-in racer and course blocks | not production art' with the camera values; the comparison header says 'Nothing else is compared' and 'not production art, not final'",
+          "comparison panels labelled 'REFERENCE (concept art, not in-engine): 17_live_race.png' and 'IN-ENGINE: 01-follow-camera k01 a162213+uncommitted <size> seed 20261201', each 960 wide, reference scaled uniformly, marks for horizon and athlete box with the numbers"
+        ],
+        "notes": "Captures cover running, jump apex, slide, middle of a lane change and each recovery (minor, major hit and major wait, fall drop and respawn) plus the jump apex with reduced motion. The comparison is honest about the difference: reference athlete about 41 % of the height and horizon at 40 %, in-engine stand-in 20.1 % and horizon 26.9 %; the racer is at the lower centre in both. That framing cannot be reached inside the ranges that AC1 makes binding (KI-049); the task asks for the labelled framing comparison, not for a match, and content is greybox. CAPTURES.md says the commit value was taken from the task header and git rev-parse was not run in that session; the value agrees with the reviewer's git rev-parse HEAD."
+      },
+      {
+        "id": "AC11",
+        "requirement": "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s and both outputs are in COMMANDS.md; docs/ARCHITECTURE.md and the task log row are updated.",
+        "status": "PASS",
+        "evidence": [
+          "reviewer run: tools/dev/import exit 0, progress lines only",
+          "reviewer run: tools/dev/run_tests exit 0, TESTS_DURATION run_msec=52434, TESTS_INFO passed=617 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=70 tests=617 failed=0; no SCRIPT ERROR: or Parse Error: line; the two ERROR: blocks are the deliberate probe errors of tests/app/test_scripted_race_runs.gd",
+          "development/autonomy/evidence/01-follow-camera/COMMANDS.md sections 13.4 (final import) and 13.5 (final whole run: run_msec=52622, suites=71 tests=621 failed=0, before the four chase camera files were deleted)",
+          "docs/ARCHITECTURE.md: section 4.19 (line 2239) and the rows Camera, Environment, Capture fixtures of section 5 (lines 2304 to 2308)",
+          "docs/DEVELOPMENT_STATUS.md line 243: Phase 01 task log row `01-follow-camera`",
+          "docs/TECHNICAL_PLAN.md TD-038 (line 1874); docs/KNOWN_ISSUES.md KI-047 to KI-052 (lines 124 to 129)"
+        ],
+        "notes": "The reviewer's count (70 suites, 617 tests) is the builder's 71 and 621 less the chase camera suite of 4 tests, which the supervisor deleted as the builder asked; nothing references ChaseCamera and import and tests pass without it. The default run has about 7.5 s left under the 60 s limit. The documents were checked for the required sections and rows by search, not read in full; tests/architecture/test_interface_document.gd and the citation checks of tests/data/test_camera_defaults.gd read parts of them and pass."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png",
+      "development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k01_follow-camera_running_1920x1080.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k02_follow-camera_jump-apex_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k03_follow-camera_slide_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k04_follow-camera_lane-change_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k05_follow-camera_recovery-minor_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k06_follow-camera_recovery-major_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k07_follow-camera_recovery-fall-drop_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k08_follow-camera_recovery-fall-respawn_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k09_follow-camera_jump-apex-reduced-motion_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k12_follow-camera_recovery-major-hit_1280x720.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k10_follow-camera_jump_1920x1080_sheet.png",
+      "development/autonomy/evidence/01-follow-camera/captures/k11_follow-camera_lane-change_1280x720_sheet.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "Uncommitted work of the task in the tree; the four chase camera files show as deleted; every changed path lies inside the task scope or is a supervisor ledger"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "a162213bef5e0c951395069f363c854052320ea5"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "19 tracked files changed, 967 insertions, 203 deletions"
+      },
+      {
+        "command": "git diff HEAD -- scripts/app/app_context.gd scripts/app/game_manager.gd scripts/app/race_screen.gd scripts/capture/race_capture.gd scripts/environment/course_visuals.gd",
+        "outcome": "Read: FollowCamera replaces ChaseCamera in the race screen, frame interval handed to the camera, gate colliders on layer 2 with mask 0, camera config loaded and validated by the shell"
+      },
+      {
+        "command": "git diff HEAD -- tests/app/test_race_screen.gd tests/environment/test_course_visuals.gd",
+        "outcome": "Read: new tests for the camera interval, the reduced-motion flag reaching the model, the cut at a new race, and the gate colliders"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; progress lines only; no ERROR, SCRIPT ERROR: or Parse Error: line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_DURATION run_msec=52434; TESTS_INFO passed=617 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=70 tests=617 failed=0; camera suites 6 + 11 + 9 tests, all green; only ERROR: lines are the two deliberate probe errors"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd",
+        "outcome": "exit 0; ten COMPARE_LINE lines each unequal_keys=0 text_prefix_equal=true unequal_to_earlier=0 added_problems=0 ok; COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[124] earlier_node_counts=[111] most_ticks_in_one_frame=3 earlier_most_ticks_in_one_frame=2"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-01-follow-camera/rendered_finish_runs.jsonl",
+        "outcome": "NOT FINISHED: started in the background, 2 of 10 races printed when the supervisor closed the session at 75 % context. Both lines read: clean=true, finish_tick 3794, final_hash 23abd347a94d1d27 and 66782f5c00fb5108, samples_hash 0b6eb0e8f9e399b0 and 28289a6bbee6d5a7, dropped_ticks 0, nodes 124/124, equal to the builder's log. Exit code and RACE_RUNS_SUMMARY line not seen"
+      },
+      {
+        "command": "ls -la development/autonomy/evidence/01-follow-camera development/autonomy/evidence/01-follow-camera/captures development/autonomy/evidence/01-follow-camera/comparisons",
+        "outcome": "24 captures and 2 comparisons present at both sizes; CAPTURES.md, COMMANDS.md, two capture logs, compare_finish_logs.gd, rendered_finish_runs.jsonl, stable_view_report.txt present"
+      }
+    ],
+    "reason": "STATUS: PARTIAL SESSION, as the supervisor instructed at 75 % context. The judgement itself is complete: all eleven criteria were examined against the code, the tests, the stored evidence and the images, and each passes; no defect was found. One optional reproduction was still running when the session was closed: the reviewer's own repeat of the ten rendered races (2 of 10 lines read, both equal to the builder's log). No criterion depends on it; AC9 rests on the builder's stored ten-line log, which the reviewer read line by line and compared with the earlier rendered log and the headless log (10 of 10 equal in finish tick, fraction and both hashes).\n\nWhat was reproduced: tools/dev/import exit 0 with no error line; tools/dev/run_tests exit 0 with suites=70 tests=617 failed=0 in 52.4 s (the builder's 71 and 621 less the deleted chase camera suite); the log comparison tool exit 0 with problems=0. The reviewer recomputed several measured values from the four camera values and they agree with the builder's report (feet y 0.747, head y 0.574, horizon 0.269, head x 0.637 after the sweep, surface margin 0.274, avoidance shares 0.606 and 0.533), so the suites measure real geometry. The limits in the suites are the plan's V1 to V7 numbers unchanged.\n\nObservations that do not fail a criterion, all already recorded by the builder: (1) KI-049: the framing of 17_live_race.png (athlete 41 % of the height, horizon 40 %) cannot be reached inside the ranges of MASTER 6 that AC1 makes binding; in-engine the stand-in is 20 % tall with the horizon at 27 %, at the lower centre as in the reference. (2) KI-051 and KI-052: the solid overhead sign box hides the racer and the middle of the view for a moment after a slide, and the scheduled blocker hides the racer during the major recovery; V2, V5 and V7 ask for 'inside the viewport', which holds. (3) KI-047: V2 and V7 are measured at 16:9 only. (4) KI-048: the avoidance pulls in by a step. (5) 'Settles' in V3 is read as 0.02 m because the plan gives no distance. Nothing is called final art; every capture is labelled temporary greybox.\n\nNot verified by the reviewer: the RACE_RUNS_SUMMARY line and exit code of a ten-race rendered run (neither the builder nor the reviewer saw it); the captures were not re-rendered; the documents were checked for the required sections by search, not read in full; nobody has watched the camera move and nothing ran in an exported build.",
+    "next_action": "Supervisor: the verdict on the criteria is PASS with no open issue; the session ended as partial only because of the context checkpoint. If a fresh review session is started, it needs one step (development/autonomy/handovers/REV-01-follow-camera.md, 'Exact next action'): read development/autonomy/evidence/REV-01-follow-camera/rendered_finish_runs.jsonl; ten clean lines with the builder's hashes confirm AC9 a second time; fewer than ten lines means the reviewer's background run was cut off and that file is evidence only for the lines it holds (re-run the command alone, about 11 minutes, or rely on the builder's log). Run no engine command beside that rendered run while it is still going. For later tasks, not for this one: tune the framing against production art through a new TD entry (KI-049), and make overhead hazards see-through or faded when the hazard art is built (KI-051, KI-052)."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

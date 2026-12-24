@@ -114,3 +114,56 @@ So before the suites and documents of this session: 46 suites, 417 tests, 2 fail
 `tests/architecture/test_interface_document.gd`, both about the five race blocks of ARCHITECTURE
 section 4), 27.2 s. `tests/hygiene` and `tests/architecture/test_layer_rules.gd` passed with the eleven
 new scripts of `scripts/race`.
+
+### 3.2 First run of the two course suites: `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race`
+
+After `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options.gd` were written and
+`tests/race/race_kit.gd` was extended. Import: exit code 0. Tests: exit code 0, on the first run of both
+suites:
+
+```text
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TESTS_DURATION run_msec=4076 since_engine_start_msec=4260
+TESTS_INFO passed=16 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=2 tests=16 failed=0
+```
+
+### 3.3 After three edits and the progress suite: `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race`
+
+Edits since 3.2: `tests/race/recording_pilot.gd` gained `restart(pilot_seed)` and the safe-option suite
+uses one pilot per tick rate; `RaceSimulation.restore` also refuses a ranking that is not every racer
+slot once, a phase that does not fit the tick and a negative event id; `tests/race/test_race_progress.gd`
+is new. Import: exit code 0 (four class registration steps, `RaceSimulation` named). Tests: exit code 0:
+
+```text
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=4583 since_engine_start_msec=4760
+TESTS_INFO passed=27 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=3 tests=27 failed=0
+```
+
+The three suites together take 4.6 s; how the time is split between them was not measured.
+
+### 3.4 `tools/dev/run_tests -- --filter=tests/hygiene` (the new test files against the script conventions)
+
+Exit code 0:
+
+```text
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2274 since_engine_start_msec=2454
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+**The whole default run was not repeated in session 3 after 3.1.** Nothing since has touched
+`docs/ARCHITECTURE.md`, so `tools/dev/run_tests` is expected to exit 1 still, with the two failures of
+`tests/architecture/test_interface_document.gd` shown in 3.1 (not re-run, not verified).

@@ -1,6 +1,10 @@
 # Handover: 01-race-simulation
 
-## SESSION 3 IN PROGRESS (checkpoint at 65 % context). READ THIS FIRST
+## END OF SESSION 3: STATUS PARTIAL (supervisor's 75 % context message). READ THIS FIRST
+
+_Session 3 in one line: the code was reviewed, `restore` was tightened, the test kit was extended and three
+of the race suites exist and pass (27 tests, COMMANDS.md 3.3); six suites, the two tools, every document
+and `finish_runs.jsonl` are still open. The default run still exits 1 (interface document suite)._
 
 _2026-12-24, HEAD `d44dec7`. Trust the files on disk. Do not re-read the big documents in full
 (ARCHITECTURE is 1600 lines; rows of DEVELOPMENT_STATUS are thousands of words): use Grep and anchors.
@@ -14,8 +18,9 @@ The race code, the course and the recorded scripts were read in full in session 
 | Race code (S layer) | `scripts/race/`: `race_events.gd`, `race_event_bus.gd`, `race_course.gd`, `racer_state.gd`, `race_state.gd`, `race_setup.gd`, `race_progress_tracker.gd`, `race_simulation.gd`, `race_input_script.gd`, `input_script_player.gd`, `clean_finish_checker.gd` | `tools/dev/import` exit 0. `tests/hygiene` and `tests/architecture/test_layer_rules.gd` pass with them (COMMANDS.md 3.1). **No race suite has run yet** |
 | Greybox course | `resources/maps/greybox_course.tres` (32 rows, 70 proxies; gap id 142, scheduled blocker id 202, first low barricade id 12; row 280 m has proxies 131 and 133) | Loads; `problems()` empty in the recording tool |
 | Recorded scripts | `resources/maps/greybox_scripts/`: `clean_01` to `clean_10`, `clean_18`, `recovery_minor`, `recovery_major`, `recovery_fall` | Recording tool, COMMANDS.md 2.2 (engine errors not counted there) |
-| Test kit | `tests/race/race_kit.gd`: session 3 added `load_open_course`, `read_state`, `snapshot_of`, `write_state` (state -> bytes -> `restore`), `step_idle`, `skip_countdown`, `events_of`, `expected_ranking` (independent order by TD-005); `load_course` now duplicates every packed array | Imported? **Not yet**: no import since the edit |
-| Suites written in session 3, **never run** | `tests/race/test_race_course.gd` (structure, ids, world mapping, `problems()` on broken copies, copy isolation), `tests/race/test_course_safe_options.gd` (the pilot drives a racer past every proxy from 1 s before it, at 12 and 18 m/s, both rates; 8 schedule phases near the scheduled blocker) | Nothing yet. They may hold compile errors |
+| Test kit | `tests/race/race_kit.gd`: session 3 added `load_open_course`, `read_state`, `snapshot_of`, `write_state` (state -> bytes -> `restore`), `step_idle`, `skip_countdown`, `events_of`, `expected_ranking` (independent order by TD-005); `load_course` now duplicates every packed array | Used by the two suites below, which passed |
+| Suites that **ran and passed** | `tests/race/test_race_course.gd` (13 tests: structure, ids, world mapping, `problems()` on broken copies, copy isolation), `tests/race/test_course_safe_options.gd` (3 tests: the pilot drives a racer past every proxy from 1 s before it, at 12 and 18 m/s, both rates; 8 schedule phases near the scheduled blocker), `tests/race/test_race_progress.gd` (11 tests: tracker units, checkpoints in order and out of order, hand-computed finish fraction, ranking at every tick of a staggered race of four on an open course, tie rule, finish order in one tick) | `tools/dev/run_tests -- --filter=tests/race`: `TESTS_SUMMARY suites=3 tests=27 failed=0`, `run_msec=4583` (COMMANDS.md 3.3); `--filter=tests/hygiene` passes with the new files (3.4) |
+| Code changed in session 3 | `scripts/race/race_simulation.gd` `restore`: now also refuses a ranking that is not every racer slot once, `COUNTDOWN` that does not fit `tick <= start_tick`, a negative `next_event_id`. `tests/race/recording_pilot.gd`: new `restart(pilot_seed)` | Imported (exit 0); the three suites pass with it. **The new refusals have no test yet** |
 | Evidence | `development/autonomy/evidence/01-race-simulation/COMMANDS.md` sections 2.1, 2.2, 3.1 | Real outputs |
 
 State of the default run at the start of session 3 (COMMANDS.md 3.1): `tools/dev/import` exit 0;
@@ -25,16 +30,16 @@ State of the default run at the start of session 3 (COMMANDS.md 3.1): `tools/dev
 
 ### EXACT NEXT ACTION, in this order
 
-0. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race` (each alone). Fix what the two
-   new suites report. If the pilot cannot pass a hazard, look at the failure text first (it names proxy,
-   place and tick); the course or the pilot is changed only for a real defect.
-1. Small code change planned and **not yet made**: `RaceSimulation.restore` should also refuse a ranking
-   that is not every racer slot once, and a phase that does not fit the tick (`COUNTDOWN` exactly while
-   `tick <= start_tick`). Add both with tests.
+0. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race` (each alone): expect 3 suites,
+   27 tests, 0 failed, about 4.6 s. Nothing is known to be broken. The whole default run was last made
+   at the start of session 3 (exit 1, the two interface-document failures); it stays red until step 5.
+1. The `restore` change is **made** (see the table) and has no test yet: its refusals belong into
+   `test_race_simulation.gd` (below).
 2. Remaining suites in `tests/race/` (extend `res://tests/harness/suite.gd`;
    `const Kit := preload("res://tests/race/race_kit.gd")`; loop over `Kit.RATES`; no literal tick count;
-   long suites override `get_timeout_msec()`; lines at most 100 columns, tabs count 4):
-   - `test_race_progress.gd`: tracker units (`stage_progress`, `crossing_fraction`: `s0 < gate <= s1`);
+   long suites override `get_timeout_msec()`; lines at most 100 columns, tabs count 4). The first one,
+   `test_race_progress.gd`, is **written** as described here; start with `test_race_simulation.gd`:
+   - `test_race_progress.gd` (written): tracker units (`stage_progress`, `crossing_fraction`: `s0 < gate <= s1`);
      **checkpoints in order**: with `Kit.write_state` put a racer beyond checkpoint 0 without crossing
      it -> stage stays 0, no event, it crosses the finish gate without finishing, race ends by a short
      `time_limit_seconds` on a course copy with `did_not_finish`; control: placed half a step before
@@ -123,8 +128,16 @@ State of the default run at the start of session 3 (COMMANDS.md 3.1): `tools/dev
 - `Resource.duplicate()` may share packed arrays with the cached data file (the offline API reference
   has no text for it); `Kit.load_course` therefore duplicates each array, and
   `test_a_copy_of_the_course_for_a_test_leaves_the_data_file_as_it_is` guards it.
-- Budget: the default run was 27.2 s; the race suites should cost about 10 s together. Measure with
-  `tools/dev/run_tests -- --filter=tests/race` after each suite.
+- Budget: the default run was 27.2 s; the three race suites add 4.6 s (the split is not measured; the
+  safe-option suite with its about 420 pilot runs is the likely largest part, and `restart` did not make
+  it visibly cheaper). The six suites to come should stay near 8 s together so that the default run
+  stays well under 60 s: the 40 clean races of `test_recorded_scripts.gd` are the largest item. Measure
+  with `tools/dev/run_tests -- --filter=tests/race` after each suite.
+- Patterns that work in the written suites (copy them): `Kit.read_state` -> change -> `Kit.write_state`
+  returns `OK` at `tick == start_tick` with phase `COUNTDOWN` and at any later tick with `RACING`;
+  `Kit.step_idle(simulation, 1)` returns the events of one tick; a tag list is compared as
+  `[RaceEvents.TAG_TIME_LIMIT] as Array[StringName]`; with `forward_speed` = base speed a racer moves
+  exactly `base_speed * tick_seconds` per tick.
 
 ### Design as built (the code is the truth)
 
@@ -170,4 +183,7 @@ State of the default run at the start of session 3 (COMMANDS.md 3.1): `tools/dev
 Session 2: `tools/dev/import` exit 0 (COMMANDS.md 2.1);
 `tools/dev/godot --headless -s res://tests/race/record_scripts.gd` exit 0, `RECORD_SUMMARY scripts=14
 failed=0` (2.2).
-Session 3 so far: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1, 2 failed of 417 (3.1).
+Session 3: `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 1, 2 failed of 417 (3.1);
+`tools/dev/import` exit 0 and `tools/dev/run_tests -- --filter=tests/race` exit 0, 16 tests (3.2); the
+same two commands again, exit 0, 27 tests (3.3); `tools/dev/run_tests -- --filter=tests/hygiene` exit 0,
+7 tests (3.4).

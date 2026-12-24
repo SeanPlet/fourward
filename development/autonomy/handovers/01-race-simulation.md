@@ -1,101 +1,130 @@
 # Handover: 01-race-simulation
 
-## END OF SESSION 2: STATUS PARTIAL (supervisor's 75 % context message). READ THIS FIRST
+## SESSION 3 IN PROGRESS (checkpoint at 65 % context). READ THIS FIRST
 
-_2026-12-24, HEAD `d44dec7`. Session 1 left nothing on disk; all work below is from session 2. Trust the
-files on disk. Do not re-read the big documents in full (ARCHITECTURE is 1600 lines; rows of
-DEVELOPMENT_STATUS are thousands of words): use Grep and anchors._
+_2026-12-24, HEAD `d44dec7`. Trust the files on disk. Do not re-read the big documents in full
+(ARCHITECTURE is 1600 lines; rows of DEVELOPMENT_STATUS are thousands of words): use Grep and anchors.
+The race code, the course and the recorded scripts were read in full in session 3 and found to match
+"Design as built" below; they need no second reading before the suites are written._
 
 ### What exists and how far it is verified
 
 | Item | Files | Verified by |
 |---|---|---|
-| Race code (S layer) | `scripts/race/`: `race_events.gd`, `race_event_bus.gd`, `race_course.gd`, `racer_state.gd`, `race_state.gd`, `race_setup.gd`, `race_progress_tracker.gd`, `race_simulation.gd`, `race_input_script.gd`, `input_script_player.gd`, `clean_finish_checker.gd` | `tools/dev/import` exit 0 (11 classes registered). All but `race_event_bus.gd` were loaded and run by the recording tool. **No suite exists for any of it** |
-| Greybox course | `resources/maps/greybox_course.tres` | Loads and passes `RaceCourse.problems()` (the recording tool set up 84 races on it). No structure suite yet |
-| Recorded scripts | `resources/maps/greybox_scripts/`: `clean_01` to `clean_10`, `clean_18`, `recovery_minor`, `recovery_major`, `recovery_fall` (`.tres`) | Recording tool: ten clean at 60 and 120 ticks/s, `clean_18` clean at 18 m/s, the three recovery scripts finish with exactly 1 hit or 1 fall; hashes equal on the repeat; `RECORD_SUMMARY scripts=14 failed=0` (COMMANDS.md 2.2). Engine errors were **not** counted there |
-| Test helpers and tool | `tests/race/race_kit.gd`, `recording_pilot.gd`, `record_scripts.gd` | Ran once, exit 0 |
-| Evidence | `development/autonomy/evidence/01-race-simulation/COMMANDS.md` (sections 2.1, 2.2) | Real outputs |
+| Race code (S layer) | `scripts/race/`: `race_events.gd`, `race_event_bus.gd`, `race_course.gd`, `racer_state.gd`, `race_state.gd`, `race_setup.gd`, `race_progress_tracker.gd`, `race_simulation.gd`, `race_input_script.gd`, `input_script_player.gd`, `clean_finish_checker.gd` | `tools/dev/import` exit 0. `tests/hygiene` and `tests/architecture/test_layer_rules.gd` pass with them (COMMANDS.md 3.1). **No race suite has run yet** |
+| Greybox course | `resources/maps/greybox_course.tres` (32 rows, 70 proxies; gap id 142, scheduled blocker id 202, first low barricade id 12; row 280 m has proxies 131 and 133) | Loads; `problems()` empty in the recording tool |
+| Recorded scripts | `resources/maps/greybox_scripts/`: `clean_01` to `clean_10`, `clean_18`, `recovery_minor`, `recovery_major`, `recovery_fall` | Recording tool, COMMANDS.md 2.2 (engine errors not counted there) |
+| Test kit | `tests/race/race_kit.gd`: session 3 added `load_open_course`, `read_state`, `snapshot_of`, `write_state` (state -> bytes -> `restore`), `step_idle`, `skip_countdown`, `events_of`, `expected_ranking` (independent order by TD-005); `load_course` now duplicates every packed array | Imported? **Not yet**: no import since the edit |
+| Suites written in session 3, **never run** | `tests/race/test_race_course.gd` (structure, ids, world mapping, `problems()` on broken copies, copy isolation), `tests/race/test_course_safe_options.gd` (the pilot drives a racer past every proxy from 1 s before it, at 12 and 18 m/s, both rates; 8 schedule phases near the scheduled blocker) | Nothing yet. They may hold compile errors |
+| Evidence | `development/autonomy/evidence/01-race-simulation/COMMANDS.md` sections 2.1, 2.2, 3.1 | Real outputs |
 
-**`tools/dev/run_tests` was NOT run in session 2.** Expected to fail until the documents follow (not
-verified): `tests/architecture/test_interface_document.gd`, because the blocks of `RacerState`,
-`RaceState`, `RaceSetup`, `RaceSimulation` and `RaceEventBus` in ARCHITECTURE section 4 still say
-"Proposed" and differ from the scripts. `tests/hygiene` has not seen the new scripts (possible: a line
-over 100 columns, a missing `.uid` for `tests/race/*.gd` until the next import).
+State of the default run at the start of session 3 (COMMANDS.md 3.1): `tools/dev/import` exit 0;
+`tools/dev/run_tests` **exit 1**: 46 suites, 417 tests, 2 failed, 27.2 s. Both failures are in
+`tests/architecture/test_interface_document.gd`: the blocks of `RacerState`, `RaceState`, `RaceSetup`,
+`RaceSimulation`, `RaceEventBus` in ARCHITECTURE section 4 still say "Proposed" and differ from the scripts.
 
-Measured facts (COMMANDS.md 2.2): countdown 180 ticks at 60/s; clean finish in tick 3794 at 60/s and
-7589 at 120/s (about 60.2 s of race time); at 18 m/s tick 2594 / 5189; recovery finishes at 60/s: minor
-3801, major 3881, fall 3942.
+### EXACT NEXT ACTION, in this order
 
-### EXACT NEXT ACTION (session 3), in this order
-
-0. `tools/dev/import`, then `tools/dev/run_tests`: record both in COMMANDS.md as section 3.1; note which
-   suites fail (expected: interface document only).
-1. Suites in `tests/race/` (extend `res://tests/harness/suite.gd`; use
-   `const Kit := preload("res://tests/race/race_kit.gd")`; loop over `Kit.RATES`; no literal tick
-   count; give long suites `get_timeout_msec()`):
-   - `test_race_course.gd`: greybox structure (5 lanes, 2.2 m, finish at least 600 m, every kind tag
-     `low`/`overhead`/`blocks`/`gap` present, exactly one gap, exactly one proxy with a schedule, at
-     least three stages, finish gate, anchors, `problems()` empty), `to_world` through
-     `centerline_transform`, safe option per hazard (every `blocks` proxy has a free lane in its row;
-     rows at least 18 m apart except the scheduled blocker row), and `problems()` on broken copies
-     (gap without anchor, proxy between gap and anchor, anchor inside a proxy, unknown key, gates too
-     close).
-   - `test_race_progress.gd`: a state placed beyond a checkpoint without crossing it (snapshot ->
-     read into `RaceState` after the s32 version -> change `racers[0].motion.s` -> rebuild bytes ->
-     `restore`) keeps its stage and cannot finish; finish tick and fraction against a hand-computed
-     crossing ((gate - s0) / (s1 - s0) at constant speed); ranking with `RaceSetup.speed_multipliers`
-     equals the order by stage and progress at every tick; ties by stage entry tick, then slot; finish
-     order by tick and fraction.
-   - `test_race_simulation.gd`: `setup` errors and `get_setup_problems`; countdown (nobody moves,
-     presses dropped, `race_started` in tick `get_start_tick()`); `copy_state_to` gives a copy (change
-     it, `state_hash` unchanged); a frame of another tick is no input; hard limit with a short
-     `time_limit_seconds` on a course copy: `race_ended` with tag `time_limit`, every racer
-     `did_not_finish`, ranking by progress; limit and countdown come from the course data; a step after
-     the end changes nothing; four racers in one race each equal their solo run.
-   - `test_race_determinism.gd`: four recorded scripts in one race (slots 0 to 3: `clean_01`,
-     `clean_05`, `clean_07`, `clean_09`), hash at every 60th tick and at the end, two runs equal,
-     `PINNED` per rate (run once, copy the printed values, record them in COMMANDS.md); snapshot at
-     several ticks -> `restore` into a fresh `RaceSimulation` with the same set-up -> replay
-     `config.max_replay_ticks` (30) ticks -> the hash of every replayed tick equals the first run;
-     `restore` rejects bad bytes (`ERR_INVALID_DATA`) and `ERR_UNCONFIGURED` before a set-up.
-   - `test_race_events.gd`: every type on its tick, ids rising by one from `first_event_id`, order
-     inside a tick as `RaceEvents.ORDER` (use the recovery scripts for `hit`, `fell`, `recovered`);
-     `test_race_event_bus.gd`: once, in id order, repeated id dropped, predicted event dropped.
-   - `test_recorded_scripts.gd`: ten clean scripts by `CleanFinishChecker.verdict` at 60 and 120
-     (engine errors: `take_engine_errors()` of the suite must stay empty), scripts differ pairwise,
-     `clean_18` clean with `recorded_speed_mps` 18 and highest speed 18; recovery scripts: finish,
-     `get_hits_by_proxy()` values all 1, `summary()["misplaced_recoveries"]` 0. Budget: the default run
-     must stay under 60 s (it was 26.7 s before this task); one clean race costs roughly a second or
-     less per run (not measured), so measure after writing.
-   - `tests/data/test_course_data.gd` with `tests/data/default_table.gd`: lane width 2.2 against 01
-     (copy the fragment of the `lane_width_m` row of `tests/data/test_movement_defaults.gd`), lane
-     count, `time_limit_seconds` 110 against 04 ("hard limit (e.g. 110 seconds)"), `countdown_seconds`
-     3.0 as a plan value citing TD-033 (the fragment must stand in the new TD-033).
-   - `tests/architecture/test_interface_document.gd` `IMPLEMENTED` += `RacerState`, `RaceState`,
-     `RaceSetup`, `RaceSimulation`, `RaceEventBus`, `RaceCourse`, `RaceProgressTracker`, `RaceEvents`,
-     `RaceInputScript`, `InputScriptPlayer`, `CleanFinishChecker`; `test_layer_rules.gd`: the eleven
-     scripts in `KNOWN_SIMULATION_SCRIPTS`, `scripts.size() >= 30`.
-2. `tests/race/finish_runs.gd` (`extends SceneTree`; `--out=<file>` through
-   `res://scripts/boot/user_args.gd`; registers `tests/harness/engine_error_capture.gd` with
-   `OS.add_logger`; rate = the data file's `ticks_per_second`; for each of `Kit.CLEAN_SCRIPTS`:
-   `Kit.play` twice, `verdict(second, engine errors)`, one JSON line with script, seed, tick_rate,
-   finish_tick, finish_fraction, checkpoints, hits, recoveries, stalled_ticks, overlap_ticks,
-   engine_errors, hashes_equal, clean; exit 1 unless all ten are clean). Run exactly:
+0. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race` (each alone). Fix what the two
+   new suites report. If the pilot cannot pass a hazard, look at the failure text first (it names proxy,
+   place and tick); the course or the pilot is changed only for a real defect.
+1. Small code change planned and **not yet made**: `RaceSimulation.restore` should also refuse a ranking
+   that is not every racer slot once, and a phase that does not fit the tick (`COUNTDOWN` exactly while
+   `tick <= start_tick`). Add both with tests.
+2. Remaining suites in `tests/race/` (extend `res://tests/harness/suite.gd`;
+   `const Kit := preload("res://tests/race/race_kit.gd")`; loop over `Kit.RATES`; no literal tick count;
+   long suites override `get_timeout_msec()`; lines at most 100 columns, tabs count 4):
+   - `test_race_progress.gd`: tracker units (`stage_progress`, `crossing_fraction`: `s0 < gate <= s1`);
+     **checkpoints in order**: with `Kit.write_state` put a racer beyond checkpoint 0 without crossing
+     it -> stage stays 0, no event, it crosses the finish gate without finishing, race ends by a short
+     `time_limit_seconds` on a course copy with `did_not_finish`; control: placed half a step before
+     each gate in order it advances and finishes. **Finish fraction**: last stage, `forward_speed` =
+     base speed, `s0 = finish - share * step` (`step = base_speed * tick_seconds`, shares 0.125, 0.5,
+     0.875; not 1.0, rounding) -> `finished` in that tick with fraction = share within 1e-9 and
+     magnitude `(racing_tick + fraction) * tick_seconds`; also the natural finish of `clean_01` against
+     `(finish - s_before) / (s_after - s_before)`. **Ranking**: `Kit.load_open_course([60,120,180], 240)`,
+     four racers, `speed_multipliers` [0.7, 1.0, 1.2, 1.5], after the countdown staggered by an edit
+     (s = 45, 30, 15, 0) so that the fast ones overtake; at every tick `state.ranking ==
+     Kit.expected_ranking(state, course)`, at least 4 different rankings seen, `finished` events in
+     finish order with `place_after` 1 to 4. **Ties**: `RaceProgressTracker.rank` on built `RacerState`s
+     (entry tick before slot; finished by tick, fraction, slot; finished before unfinished) and two
+     racers with equal progress in a race. **Finish order in one tick**: fractions 0.75 (slot 0), 0.25
+     (slots 1 and 3), slot 2 one tick later -> order 1, 3, 0, then 2.
+   - `test_race_simulation.gd`: set-up for 1 to 4 racers (start lanes, tick 0, `COUNTDOWN`, start tick =
+     `seconds_to_ticks(3.0)`, limit = 110 s); refused set-ups (`get_setup_problems`, `step` and
+     `restore` of an unusable race); countdown moves nobody and drops presses, `race_started` in
+     `get_start_tick()`; **copy**: change the copy, `state_hash()` unchanged; inputs of another tick or
+     slot are no input; **hard limit**: course copy with `time_limit_seconds` 8 and no input ->
+     `race_ended` tag `time_limit` in tick `start + limit - 1`, nobody finished, all `did_not_finish`,
+     ranking = `Kit.expected_ranking`, a later step changes nothing; countdown and limit follow the
+     course data; four racers in one race each equal their solo run (first 20 s, sampled) although
+     their bodies overlap; independent speed with multipliers; a finished racer takes no input and
+     stops before `route_length_m`; `restore` refusals (version, short, long, match, race, start tick,
+     racer count, slot, stage, negative tick, and the two of step 1) leave the hash unchanged.
+   - `test_race_determinism.gd`: one race of slots 0 to 3 with `clean_01`, `clean_05`, `clean_07`,
+     `clean_09`; hash at every 60th tick and at the end; two runs equal; `PINNED` per rate (final hash
+     and hash over all samples, as in `tests/movement/test_hazard_run.gd`; run once, copy the values
+     that the failing check prints, record that run in COMMANDS.md); snapshot at about 40 ticks ->
+     `restore` into a fresh `RaceSimulation` with the same set-up -> replay `config.max_replay_ticks`
+     ticks -> every replayed tick has the hash of the first run. Also pin the final hashes of the three
+     recovery scripts if cheap.
+   - `test_race_events.gd`: natural races: `race_started` first with `first_event_id`, ids +1, order of
+     types inside a tick as `RaceEvents.ORDER`, slots rising inside a type, `checkpoint_passed` in the
+     tick that crosses the gate, `hit`/`fell` in the tick in which the recovery starts (proxy ids 12,
+     202, 142, tags), `recovered` exactly minor/major/fall recovery ticks later, `finished` in
+     `finish_tick`, `race_ended` last. **All seven types in one tick** on a built course (start lanes
+     0 to 3, one checkpoint at 40, finish 100, low barricade lane 1 at 60, gap lane 2 at 70 with anchor
+     at 64, `time_limit_seconds` of one tick), state written at `tick == start_tick`: slot 0 at 39.95
+     in a minor recovery with 1 tick left (checkpoint + recovered), slot 1 at 59.45 (hit), slot 2
+     airborne at s 70, height 0, coyote 0 (fell), slot 3 at 99.95 in the last stage (finished).
+     `test_race_event_bus.gd`: once, in id order, repeated id dropped, lower id dropped, predicted
+     event dropped, `publish_all`, `last_event_id`.
+   - `test_recorded_scripts.gd`: ten clean scripts by `CleanFinishChecker.verdict` at both rates with
+     `take_engine_errors()` empty; scripts differ pairwise; `clean_18` clean with base speed 18;
+     recovery scripts finish, `get_hits_by_proxy()` values all 1, `misplaced_recoveries` 0, s never
+     jumps forward; checker refuses: hits, falls, stalls, overlap, engine errors > 0, other hashes, not
+     observed from tick 0; `RaceInputScript.problems`; `InputScriptPlayer` tick conversion.
+   - `tests/data/test_course_data.gd` with `tests/data/default_table.gd`: `lane_width_m` 2.2 (fragment
+     `| Lane width | 2.2 m |` of 01), `lane_count` 5 (`Five lanes as default`, MASTER),
+     `time_limit_seconds` 110 (`hard limit (e.g. 110 seconds)` of 04), `countdown_seconds` 3.0 as a plan
+     value whose fragment must stand in the new TD-033; every exported value written in the file.
+   - `tests/architecture/test_interface_document.gd` `IMPLEMENTED` += the eleven race classes;
+     `test_layer_rules.gd`: the eleven scripts in `KNOWN_SIMULATION_SCRIPTS`, `scripts.size() >= 30`.
+3. `tests/race/finish_runs.gd` (`extends SceneTree`; `--out=<file>` through
+   `res://scripts/boot/user_args.gd`; `OS.add_logger` with `tests/harness/engine_error_capture.gd`;
+   rate = `ticks_per_second` of the data file; for each of `Kit.CLEAN_SCRIPTS`: `Kit.play` twice,
+   `verdict(second, engine errors)`; one JSON line with script, seed, tick_rate, finish_tick,
+   finish_fraction, checkpoints, hits, recoveries, stalled_ticks, overlap_ticks, engine_errors,
+   hashes_equal, clean; exit 1 unless all ten are clean). Run exactly
    `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`
-   and put the command, its output and exit code into COMMANDS.md.
-3. `tests/race/step_cost.gd` (`Time.get_ticks_usec`; microseconds per step for 1 and 4 racers at 60 and
-   120; `restore` plus replay of 30 ticks), labelled "headless editor-binary numbers, not frame times".
-4. Documents (append-only registers): `docs/ARCHITECTURE.md` (1.1 state column; 1.3 `resources/maps`
-   first phase 01; 2.2 state note; 3.3 determinism bullet; section 4 state paragraph; 4.1 tick 0; 4.4,
-   4.6, 4.7 blocks rewritten to every public declaration and `_init` of the scripts, marked
-   "Implemented by task `01-race-simulation`"; 4.5 last sentence; 4.10 rows; new 4.16 "Race" with the
-   blocks of the six other classes and the rules; 4.17 refinements; section 5 row "Race").
-   `docs/TECHNICAL_PLAN.md` after TD-032: **TD-033** (tick 0, countdown in ticks, hard limit, events
-   and their order, race rules, plan values), **TD-034** (A-022 evidence; TD-004 item 6 step and replay
-   cost with the log), new A entries after A-047 that supersede A-022 and A-024. `docs/KNOWN_ISSUES.md`
-   KI-013 and KI-042 (course validation now exists: `RaceCourse.problems`).
-   `docs/DEVELOPMENT_STATUS.md` task log row and counts. `docs/TESTING_GUIDE.md` section 9.
-5. Final `tools/dev/import` and `tools/dev/run_tests` (exit 0, under 60 s), outputs into COMMANDS.md.
+   and record command, output and exit code in COMMANDS.md.
+4. `tests/race/step_cost.gd` (`Time.get_ticks_usec`; microseconds per step for 1 and 4 racers at 60 and
+   120; `restore` plus replay of 30 ticks; workloads: solo `clean_01`, four scripted, four without
+   input, and print how the race without input ended). Label: "headless editor-binary numbers, not
+   frame times".
+5. Documents (append-only registers): `docs/ARCHITECTURE.md` (1.1 state column; 1.3 `resources/maps`;
+   2.2 state note; 3.3 determinism bullet; section 4 state paragraph; 4.1 tick 0; 4.4, 4.6, 4.7 blocks
+   rewritten to every public declaration and `_init` of the scripts and marked "Implemented by task
+   `01-race-simulation`"; 4.5 last sentence; 4.10 rows; new 4.16 "Race" with the blocks of the six other
+   classes and the rules; 4.17 refinements; section 5 row). `docs/TECHNICAL_PLAN.md` after TD-032:
+   **TD-033** (tick 0, countdown in ticks, hard limit, events and order, race rules, plan values with
+   the row for `countdown_seconds`), **TD-034** (A-022 evidence; TD-004 item 6 step and replay cost with
+   the log), new A entries after A-047 that supersede A-022 and A-024. `docs/KNOWN_ISSUES.md` KI-013 and
+   KI-042. `docs/DEVELOPMENT_STATUS.md` task log row and counts. `docs/TESTING_GUIDE.md` section 9.
+6. Final `tools/dev/import` and `tools/dev/run_tests` (exit 0, under 60 s), outputs into COMMANDS.md.
+
+### Findings of session 3 that the documents must state
+
+- **A race without input on the greybox probably finishes** (not yet run): a hit of a low barricade, an
+  overhead sign or a full blocker is a minor hit (only the scheduled blocker has the tag `major`), a
+  minor hit does not stop a racer, and after its fall the gap is the spent proxy. So the hard limit is
+  shown on a course copy with a short `time_limit_seconds`; the step-cost tool prints how the real
+  race without input ends. Say this plainly in TD-033 and in the status row; never claim the opposite.
+- `Resource.duplicate()` may share packed arrays with the cached data file (the offline API reference
+  has no text for it); `Kit.load_course` therefore duplicates each array, and
+  `test_a_copy_of_the_course_for_a_test_leaves_the_data_file_as_it_is` guards it.
+- Budget: the default run was 27.2 s; the race suites should cost about 10 s together. Measure with
+  `tools/dev/run_tests -- --filter=tests/race` after each suite.
 
 ### Design as built (the code is the truth)
 
@@ -107,8 +136,7 @@ Measured facts (COMMANDS.md 2.2): countdown 180 ticks at 60/s; clean finish in t
   `time_limit`; unfinished racers get `did_not_finish`). After the end `step` returns nothing and
   changes nothing. A finished racer takes no input and runs out with multiplier 0.
 - **Course**: rows of cells (`row_s`, `row_cells`, `shape_keys`, `shapes`); proxy id = (row + 1) * 10 +
-  lane (row 300 m lane 2 = gap 142; scheduled blocker = 202; first low barricade = 12).
-  `problems()` holds the KI-042 rule (no proxy between a gap and its anchor).
+  lane. `problems()` holds the KI-042 rule (no proxy between a gap and its anchor).
 - **Progress**: a gate is crossed when `s0 < gate <= s1`, only the gate of the racer's stage; fraction
   = (gate - s0) / (s1 - s0). Ranking: finished first (tick, fraction, slot), then stage, progress,
   earlier stage entry tick, slot. Anchors passed to the integrator: those with `s` at most the gate
@@ -123,7 +151,8 @@ Measured facts (COMMANDS.md 2.2): countdown 180 ticks at 60/s; clean finish in t
   `start_tick + round(t * rate)`. `CleanFinishChecker.observe(simulation, events)` after every step;
   overlap is tested against a field of the solid proxies only; hashes after every 60th tick and at
   the end; `verdict(repeat, engine_errors)`.
-- S scripts may name only the engine classes `RefCounted`, `Resource`, `RandomNumberGenerator`.
+- S scripts may name only the engine classes `RefCounted`, `Resource`, `RandomNumberGenerator`
+  (`RaceCourse` also uses the value types `Transform3D`, `Basis`, `Vector3`; the layer suite passes).
 
 ### Open questions and risks
 
@@ -132,10 +161,13 @@ Measured facts (COMMANDS.md 2.2): countdown 180 ticks at 60/s; clean finish in t
 - The event catalogue is a table of constants in `scripts/race/race_events.gd` (no data folder for it
   is in the write scope); say so in TD-033.
 - The recording pilot is a test tool (plan risk P12), not an AI; say so in TESTING_GUIDE.
-- Default-run time after the new suites is not measured.
+- Measured facts (COMMANDS.md 2.2): countdown 180 ticks at 60/s; clean finish in tick 3794 at 60/s and
+  7589 at 120/s (about 60.2 s of race time); at 18 m/s tick 2594 / 5189; recovery finishes at 60/s:
+  minor 3801, major 3881, fall 3942.
 
-## Commands run in session 2
+## Commands run
 
-1. `tools/dev/import`: exit 0 (COMMANDS.md 2.1).
-2. `tools/dev/godot --headless -s res://tests/race/record_scripts.gd`: exit 0,
-   `RECORD_SUMMARY scripts=14 failed=0` (COMMANDS.md 2.2).
+Session 2: `tools/dev/import` exit 0 (COMMANDS.md 2.1);
+`tools/dev/godot --headless -s res://tests/race/record_scripts.gd` exit 0, `RECORD_SUMMARY scripts=14
+failed=0` (2.2).
+Session 3 so far: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1, 2 failed of 417 (3.1).

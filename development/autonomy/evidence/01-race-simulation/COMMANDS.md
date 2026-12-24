@@ -83,3 +83,34 @@ What the numbers say (read from the lines above, nothing else measured): the cou
 time at 12 m/s, inside the 45 to 75 s of the task. At 18 m/s the finish is in tick 2594, about 40.2 s.
 Every clean script finishes in the same tick because nothing slows a clean run; the scripts differ in
 their presses (19 to 47 entries), not in their time.
+
+## Session 3 (2026-12-24, HEAD `d44dec7`)
+
+### 3.1 State at the start of the session: `tools/dev/import`, then `tools/dev/run_tests`
+
+`tools/dev/import`: exit code 0, no `SCRIPT ERROR:` and no `Parse Error:` line (three class
+registration steps with empty names, then the editor layout; the same shape as 2.1).
+
+`tools/dev/run_tests`: **exit code 1**, as the handover of session 2 expected: the race classes existed,
+their blocks in `docs/ARCHITECTURE.md` section 4 still said "Proposed" and no race suite existed yet.
+The tool output was cut in the middle by the tool that ran the command ("7228 characters truncated");
+the first failure lines and the complete tail were:
+
+```text
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=11 failed=0 skipped=0
+TEST_FAIL res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script -- RacerState (res://scripts/race/racer_state.gd): only in the document: enum Motion {GROUNDED, AIRBORNE, SLIDING, GRINDING, RECOVERING, FINISHED}
+TEST_FAIL_MORE res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script -- RacerState (res://scripts/race/racer_state.gd): only in the document: var route_id: int = 0
+[... further lines of the same two tests, cut by the tool ...]
+TEST_FAIL_MORE res://tests/architecture/test_interface_document.gd::test_a_block_says_whether_its_class_exists -- the block of RaceEventBus no longer says 'Proposed, implemented from'
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=2 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=6 failed=0 skipped=0
+[... 43 further TEST_SUITE lines, every one with failed=0 ...]
+TESTS_DURATION run_msec=27204 since_engine_start_msec=27385
+TESTS_INFO passed=415 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=46 tests=417 failed=2
+```
+
+So before the suites and documents of this session: 46 suites, 417 tests, 2 failed (both in
+`tests/architecture/test_interface_document.gd`, both about the five race blocks of ARCHITECTURE
+section 4), 27.2 s. `tests/hygiene` and `tests/architecture/test_layer_rules.gd` passed with the eleven
+new scripts of `scripts/race`.

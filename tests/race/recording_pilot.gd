@@ -64,6 +64,15 @@ func _init(course: RaceCourse, params: MovementParams, pilot_seed: int) -> void:
 		return int(first["id"]) < int(second["id"]))
 
 
+## Forgets every answer of an earlier run and starts the random stream again: the pilot then
+## drives another run on the same course exactly as a new pilot with that seed would.
+func restart(pilot_seed: int) -> void:
+	_generator.seed = pilot_seed
+	_answers.clear()
+	_cleared.clear()
+	_segment = -1
+
+
 ## The action bits that the pilot presses in the tick that comes, from the state of its racer
 ## after the tick before.
 func decide(motion: MotionState) -> int:

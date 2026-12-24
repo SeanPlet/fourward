@@ -29,8 +29,27 @@ const RACE_SEED: int = 20261224
 ## shapes and the anchors in them are shared with the data file and are not to be changed.
 static func load_course() -> RaceCourse:
 	var course: RaceCourse = (load(COURSE_PATH) as RaceCourse).duplicate() as RaceCourse
+	course.checkpoints = course.checkpoints.duplicate()
+	course.start_lanes = course.start_lanes.duplicate()
+	course.shape_keys = course.shape_keys.duplicate()
+	course.row_s = course.row_s.duplicate()
+	course.row_cells = course.row_cells.duplicate()
 	course.shapes = course.shapes.duplicate()
 	course.anchors = course.anchors.duplicate()
+	return course
+
+
+## A copy of the greybox course without a hazard and without an anchor, cut to the given gates:
+## a course on which nothing but the speed of a racer decides its progress.
+static func load_open_course(checkpoints: PackedFloat64Array, finish_s: float) -> RaceCourse:
+	var course: RaceCourse = load_course()
+	course.course_id = &"open_test_course"
+	course.checkpoints = checkpoints
+	course.finish_s = finish_s
+	course.route_length_m = finish_s + 40.0
+	course.row_s = PackedFloat64Array()
+	course.row_cells = PackedStringArray()
+	course.anchors = []
 	return course
 
 
@@ -71,6 +90,75 @@ static func make_race(race_setup: RaceSetup) -> RaceSimulation:
 	if simulation.setup(race_setup) != OK:
 		return null
 	return simulation
+
+
+## A copy of the state of a race, for a test to read or to change.
+static func read_state(simulation: RaceSimulation) -> RaceState:
+	var state: RaceState = RaceState.new()
+	simulation.copy_state_to(state)
+	return state
+
+
+## The bytes of a snapshot that holds the given state.
+static func snapshot_of(state: RaceState) -> PackedByteArray:
+	var writer: CanonicalWriter = CanonicalWriter.new()
+	writer.write_s32(RaceSimulation.SNAPSHOT_VERSION)
+	state.write_to(writer)
+	return writer.to_bytes()
+
+
+## Puts a state into a race through `restore`: how a test reaches a place that no input
+## reaches quickly, or one that no input reaches at all.
+static func write_state(simulation: RaceSimulation, state: RaceState) -> Error:
+	return simulation.restore(snapshot_of(state))
+
+
+## Steps a race `count` ticks without an input. Returns the events of those ticks.
+static func step_idle(simulation: RaceSimulation, count: int) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	var no_inputs: Array[InputFrame] = []
+	for index: int in count:
+		all_events.append_array(simulation.step(no_inputs))
+	return all_events
+
+
+## Steps a race without an input through its countdown: the next step is the first racing tick.
+static func skip_countdown(simulation: RaceSimulation) -> void:
+	step_idle(simulation, simulation.get_start_tick() - simulation.get_tick())
+
+
+## The events of one type among the given ones, in their order.
+static func events_of(events: Array[RaceEvent], type: StringName) -> Array[RaceEvent]:
+	var found: Array[RaceEvent] = []
+	for event: RaceEvent in events:
+		if event.type == type:
+			found.append(event)
+	return found
+
+
+## The slots in the order that TD-005 and 04 give, computed from the positions of a state and
+## the gates of its course alone, without the ranking code of the simulation: finished racers
+## by finish tick, crossing fraction and slot; the others by stage, by the share of their stage
+## that lies behind them, by the earlier tick of entering the stage, and by slot.
+static func expected_ranking(state: RaceState, course: RaceCourse) -> PackedInt32Array:
+	var keys: Array[Array] = []
+	for racer: RacerState in state.racers:
+		if racer.finished:
+			keys.append([0, racer.finish_tick, racer.finish_fraction, 0, racer.slot])
+			continue
+		var from: float = 0.0 if racer.stage_index == 0 else course.gate_s(racer.stage_index - 1)
+		var share: float = clampf((racer.motion.s - from)
+				/ (course.gate_s(racer.stage_index) - from), 0.0, 1.0)
+		keys.append([1, -racer.stage_index, -share, racer.stage_entry_tick, racer.slot])
+	keys.sort_custom(func(first: Array, second: Array) -> bool:
+		for index: int in first.size():
+			if first[index] != second[index]:
+				return first[index] < second[index]
+		return false)
+	var slots: PackedInt32Array = PackedInt32Array()
+	for key: Array in keys:
+		slots.append(key[key.size() - 1])
+	return slots
 
 
 static func load_recording(script_name: String) -> RaceInputScript:

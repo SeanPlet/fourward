@@ -206,8 +206,10 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version, another match or race, other racers, a value that no state can have, or
-## bytes that end early or go on. The state is then unchanged.
+## another version, another match or race, another countdown, other racers, a stage that the
+## course does not have, a ranking that is not every racer once, a phase that does not fit the
+## tick, a negative tick or event id, or bytes that end early or go on. The state is then
+## unchanged. The motion of a racer is taken as it is (section 4.10 of the architecture).
 func restore(snapshot_bytes: PackedByteArray) -> Error:
 	if not _is_set_up:
 		return ERR_UNCONFIGURED
@@ -217,12 +219,18 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		return ERR_INVALID_DATA
 	if (not reader.is_at_end() or restored.match_id != _state.match_id
 			or restored.race_id != _state.race_id or restored.start_tick != _state.start_tick
-			or restored.tick < 0 or restored.racers.size() != _state.racers.size()):
+			or restored.tick < 0 or restored.next_event_id < 0
+			or restored.racers.size() != _state.racers.size()):
+		return ERR_INVALID_DATA
+	# The countdown is over once the first racing tick, the one numbered `start_tick`, is done.
+	var in_countdown: bool = restored.tick <= restored.start_tick
+	if (restored.phase == RaceState.Phase.COUNTDOWN) != in_countdown:
 		return ERR_INVALID_DATA
 	for index: int in restored.racers.size():
 		var racer: RacerState = restored.racers[index]
 		if (racer.slot != _state.racers[index].slot or racer.stage_index < 0
-				or racer.stage_index >= _tracker.stage_count()):
+				or racer.stage_index >= _tracker.stage_count()
+				or restored.ranking.count(racer.slot) != 1):
 			return ERR_INVALID_DATA
 	_state = restored
 	return OK

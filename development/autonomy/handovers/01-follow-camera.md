@@ -4,8 +4,19 @@
 Replace the chase camera of the race screen by the follow camera of MASTER 6 and prove V1 to V7 of
 `docs/plans/PHASE_01.md` section 4.3 (a builder may not change them). Acceptance criteria: the task prompt.
 
+## Session 6 (2026-12-24): running notes, newest state first
+**Read this block first; where it speaks it overrides the session 5 block below.**
+- Start of session 6: the old `rendered_finish_runs.jsonl` held 7 lines and did not grow (the old
+  process is gone). The ten-finish run was started again in the background, alone
+  (`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10
+  --out=res://development/autonomy/evidence/01-follow-camera/rendered_finish_runs.jsonl`). **Until its
+  result (ten `RACE_RUN` lines + `RACE_RUNS_SUMMARY`, exit code) is written below, the file is no
+  evidence.** No engine command may run beside it.
+- Order of work in session 6: (1) open the 8 files at 1920x1080 and finish CAPTURES.md; (2) documents
+  (KNOWN_ISSUES, ARCHITECTURE, TESTING_GUIDE, DEVELOPMENT_STATUS); (3) compare the finish logs;
+  (4) import + whole run_tests into COMMANDS.md sections 12+; (5) final output with `delete_files`.
+
 ## Session 5 END STATE (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 76 %)
-**Read this block first; it overrides everything below it.**
 - Green on disk: whole `tools/dev/run_tests` exit 0, `suites=71 tests=621 failed=0 run_msec=53314`
   (measured while a rendered run was still running beside it, so an upper estimate; limit 60 s).
   No `tools/dev/import` after the last small edits of the fixture (no new file, no class name).

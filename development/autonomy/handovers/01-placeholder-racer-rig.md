@@ -202,7 +202,26 @@ NOT DONE (do next, in this order):
    last full run was 53.2 s before test_racer_capture.gd was added, which took about 1-2 s in the filter run).
 6. Return complete only after all of the above pass.
 
-## Session 5 (Opus 5.5) progress - READ THIS FIRST
+## Session 6 (Opus 5.5) progress - READ THIS FIRST
+- `git status --short --untracked-files=all`: as expected (state of session 5 END STATE).
+- `tools/dev/import`: exit 0, clean, nothing re-imported (only first_scan_filesystem + loading_editor_layout).
+- FULL `tools/dev/run_tests`: exit 0, 74 suites, 639 tests, 0 failed, run_msec=53622
+  (since_engine_start 53809); saved verbatim as `full_tests_session6_final.log`. Includes the edited
+  race-screen test (11 tests passed).
+- DONE TESTING_GUIDE: "Updated by" paragraph (after the 01-follow-camera one), section 1 note (74/639,
+  53622 ms, cites "RIG section 6.2"), 9.1 row tests/architecture 3, 29, 9.5 bullet R6, 10.2 rule 4 run
+  of this task (cites "RIG sections 5.2 and 5.3").
+- DONE DEVELOPMENT_STATUS: paragraph "Since the sixth row below" + task log row (after 01-follow-camera).
+- Checked this session: no `*.blend*` file (Glob); `wc -c`: .gdignore 0, .glb 159480, .import 279118;
+  `sha256sum` .glb = 6d55a5f7...acc9 (same as generator). `grep` with `{0,90}` via Bash was DENIED: use Grep.
+- DONE COMMANDS.md: header (end of session 6, task finished), 4.6 (first ten-race try, no evidence),
+  section 5 (5.1-5.4), section 6 (6.1 import verbatim, 6.2 full run, 6.3 wc/sha256/no .blend, 6.4 git
+  status, 6.5 acceptance criteria -> sections). Re-opened r14 1280x720: matches CAPTURES.md, label ok.
+- `git status --short --untracked-files=all` (6.4): only expected files.
+- TASK COMPLETE (session 6). Nothing left to do in scope. Possible follow-up (not in scope): rename or
+  flatten RacerVisual/RacerStandIn with scripts/debug + tests/debug in scope (KI-054).
+
+## Session 5 (Opus 5.5) progress
 - Found: `rendered_finish_runs.jsonl` of session 4 had only 5 lines (run killed with the session).
 - `tools/dev/import`: exit 0, clean, nothing re-imported. FULL `tools/dev/run_tests`: exit 0, 74 suites,
   639 tests, 0 failed, run_msec=53890 (< 60 s); saved verbatim as `full_tests_session5_first.log`.

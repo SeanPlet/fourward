@@ -31,6 +31,14 @@ section 11 on the follow camera: its suites, its report tool and its capture fix
 outputs of that task are in `development/autonomy/evidence/01-follow-camera/COMMANDS.md`, called **FC** in
 section 11._
 
+_Updated by task `01-placeholder-racer-rig` on 2026-12-24 (Phase 01): the last note under the table of
+section 1 (the count and the time of the default run), the row `tests/architecture` of section 9.1 and the
+scan of R6 in section 9.5, the run of that task in rule 4 of section 10.2, the notes on the labels in
+sections 10.3 and 11.3, the rows `tests/racers` and `tests/capture` of section 10.4, and the new section 12
+on the placeholder racer: its generator, its import, its suites and its capture fixture (decision TD-039,
+assumption A-050). The outputs of that task are in
+`development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md`, called **RIG** in section 12._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -86,6 +94,18 @@ to the supervisor for deletion together with the chase camera: without it the ru
 tests. The 37 tests that the task added (26 in `tests/camera`, 7 in `tests/data`, 2 in `tests/capture`, one
 each in `tests/environment` and `tests/app`) cost about 1.5 seconds (51.1 s before the task, FC section 1).
 **About seven seconds are left of the 60**: the next task that adds suites saves time by section 9.6 first.
+
+Still later on 2026-12-24, after task `01-placeholder-racer-rig`, the default run prints `TESTS_SUMMARY
+suites=74 tests=639 failed=0` and takes about 54 seconds (`TESTS_DURATION run_msec=53622`, run alone; RIG
+section 6.2, file `full_tests_session6_final.log`). The chase camera suite was deleted with the commit of
+task `01-follow-camera`, so the task started from 70 suites and 617 tests and added 4 suites and 22 tests:
+4 in `tests/racers/test_placeholder_racer_asset.gd`, 8 in `test_racer_clip_selector.gd`, 6 in
+`test_racer_visual.gd`, 2 in `tests/capture/test_racer_capture.gd`, and one each in
+`tests/architecture/test_layer_rules.gd` and `test_architecture_scan.gd`; one test of
+`tests/app/test_race_screen.gd` got four more checks. The run is about one second longer than the last one
+recorded before the task (52.6 s, which still held the chase camera suite); the run of 70 suites alone and
+the split of the second between the new suites were not measured. **About six seconds are left of the 60**:
+the next task that adds suites saves time by section 9.6 first.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -422,7 +442,7 @@ section 9.2, the pins of the race in section 9.3, the suite of the course in sec
 | `tests/movement` | 18, 163 | The free movement of one racer (TD-028): lane change, jump, slide, speed, the rules of a press, `MovementParams`, the validation of `MovementConfig`, `GroundProfile`, the bytes of `MotionState`, and a scripted minute with pinned hashes. Collision and recovery on a course (TD-031, TD-032), in eight suites: proxy and schedule data (`test_collision_proxy.gd`), the queries of `HazardField` (`test_hazard_field.gd`), the hand-computed cases of the sweep (`test_sweep_cases.gd`), hits during a lane change (`test_lane_change_hits.gd`), 10,000 seeded cases per tick rate against an independent reference (`test_no_tunnelling.gd`), the sliding volume (`test_slide_volume.gd`), the three recoveries, the protection, falls and anchors (`test_recovery.gd`), and a scripted run on a course with pinned hashes (`test_hazard_run.gd`) | `movement_fixture.gd`: one racer with its integrator for one tick rate, `ticks(seconds)` for a duration and `moment()` for a short wait; after `set_proxies` it steps on a course and `report` holds what the last step reported; `gap_ground.gd`: a stub ground with one gap, for coyote time; `recording_ground.gd`: a stub ground that keeps every question the integrator asks; `hazard_kit.gd`: builds proxies, loads the shapes of `resources/obstacles/`, and holds the geometry that the collision suites compute on their own (the box of a proxy at a tick, the overlap of resting boxes, and `reference_entry`, which decides by another method than the code under test whether two moving boxes meet) |
 | `tests/data` | 5, 38 (4, 31 before task `01-follow-camera`) | Every starting value of `SimulationConfig` and `MovementConfig`, in the script and in the data file, against a table that cites its source; the five shapes of `resources/obstacles/` against the table of TD-031, and against the tunables (each shape is the hazard that its tag names); the values of the greybox course `resources/maps/greybox_course.tres` against the pack and the table of TD-033 (`test_course_data.gd`, section 9.4); since task `01-follow-camera` the 14 starting values of `FollowCameraConfig`, in the script and in `resources/camera/follow_camera_config.tres`, against the ranges of MASTER 6 and the table of TD-038 (`test_camera_defaults.gd`, 7 tests; the camera belongs to the presentation layer, its values are data like the others) | `default_table.gd`: the checks on such a table |
 | `tests/race` | 8, 70 | The race (TD-033, TD-034); every test that steps a race does so at 60 and at 120 ticks per second: the greybox course as data, the ids of its proxies, its world mapping through the one centreline function and what `RaceCourse.problems()` refuses (`test_race_course.gd`); a safe option at every hazard at 12 and at 18 m/s (`test_course_safe_options.gd`); checkpoints in order, the finish with its hand-computed fraction, the ranking after every tick and its tie rule, the finish order (`test_race_progress.gd`); set-up, countdown, the copy of the state, inputs, the hard limit, racers that do not block each other, the snapshot and what `restore` refuses (`test_race_simulation.gd`); two runs with equal and pinned hashes and the replay of 30 ticks from a snapshot restored into a new race (`test_race_determinism.gd`); the seven event types with their ticks, ids and order (`test_race_events.gd`); `RaceEventBus` (`test_race_event_bus.gd`); the 14 recorded scripts, the ten clean finishes, the script at 18 m/s, the three recovery scenarios and what `CleanFinishChecker` refuses (`test_recorded_scripts.gd`) | `race_kit.gd`: loads the course, the tunables and the recorded scripts (the course as a copy that a test may change), builds a set-up and a race, reads the state and writes a changed one back through `restore` (`read_state`, `write_state`), steps without input (`step_idle`), plays a recorded script under a `CleanFinishChecker` (`play`), and computes the ranking that a state must have from positions and gates alone (`expected_ranking`); `recording_pilot.gd`: the pilot that pressed the recorded scripts and that drives a racer past every hazard in the safe-option suite. Three tools that are not suites: `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd` (section 9.6) |
-| `tests/architecture` | 3, 27 (23 before task `01-playable-race-loop`) | The layer rules R1, R2 and R5 on the project and, since task `01-playable-race-loop`, R9 (nothing outside `scripts/debug` names a debug class; the one path by which the shell loads the debug module), R10 (no autoload) and no scene change through the scene tree (section 9.5); the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
+| `tests/architecture` | 3, 29 since task `01-placeholder-racer-rig` (27 before it; 23 before task `01-playable-race-loop`) | The layer rules R1, R2 and R5 on the project and, since task `01-playable-race-loop`, R9 (nothing outside `scripts/debug` names a debug class; the one path by which the shell loads the debug module), R10 (no autoload) and no scene change through the scene tree (section 9.5); since task `01-placeholder-racer-rig` R6 for `scripts/racers` (no script of the racer visuals writes simulation state; section 9.5); the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
 
 ### 9.2 Rules for a simulation suite
 
@@ -560,6 +580,16 @@ but in `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options
   `project.godot` declares an autoload and if a script under `scripts/` uses a function whose name starts
   with `change_scene_to_`. A task that adds a tools folder, or a second path into one, changes the tables of
   `test_layer_rules.gd` and section 3.3 of the architecture in the same task.
+- **R6 for the racer visuals** (added by task `01-placeholder-racer-rig`; TD-039 item 4). The fields of the
+  simulation state are read from the top-level `var` lines of the scripts in `STATE_SCRIPTS` of
+  `test_layer_rules.gd` (`MotionState`, `RacerState`, `RaceState`). A script of a folder in `R6_FOLDERS`
+  (today `racers` alone) fails if it assigns to a member of such a name after a dot (also with an index
+  behind it: `state.racers[0] = racer`), or calls a method that writes a state (`copy_from`, `read_from`,
+  `reset_to_lane`, `set`, `set_indexed`, `set_deferred`); a write without a dot is one to the script's own
+  member and is not found. The function is `state_write_findings` of `architecture_scan.gd`, and its fixture is
+  `fixtures/r6_state_writes`. The scan reads text: a state handed to another object that writes it is left
+  to the review of the diff (`docs/ARCHITECTURE.md` section 3.3). A folder joins `R6_FOLDERS` only if no
+  script of it writes a field of the same name on purpose (`scripts/app` fills in `RaceSetup.match_id`).
 - **Fixtures.** Each check is tried on a small tree, `tests/architecture/fixtures/<case>/scripts/<folder>/`,
   and `test_architecture_scan.gd` lists the expected findings with file and line. One `.gdignore` file in
   `fixtures/` keeps the engine and the hygiene suite away from them: a fixture is read as text and never
@@ -687,7 +717,14 @@ Rules for the run:
    frames per race, at most 3 ticks in one frame (in the first race only; that frame ended at tick 9 of its
    countdown; KI-043) and no dropped tick (FC sections 13.2 and 13.3). That run was started as a background
    command, so its `RACE_RUNS_SUMMARY` line went to a file that the worker could not read: the exit code,
-   the ten lines of the log and the comparison were read instead.
+   the ten lines of the log and the comparison were read instead. The run of task `01-placeholder-racer-rig`
+   on the same day, with the rigged placeholder racer in the screen: ten clean races with the same
+   `finish_tick`, `finish_fraction` and hashes, line for line equal to the headless log and to the rendered
+   log of `01-follow-camera` in every key that describes the race; 131 nodes at the start and the end of
+   every race (7 more: the nodes of the model), 10427 to 10438 frames per race, at most 2 ticks in one frame
+   (in the first race only; that frame ended at tick 2 of its countdown) and no dropped tick (RIG sections
+   5.2 and 5.3, with the whole console output). A run that a session does not see to its end is no evidence:
+   the first try of that task was stopped with its session after five races and was run again.
 5. **The log is no frame-time measurement** and no latency measurement: those are the benchmark
    (`docs/BENCHMARKING.md`) and task `01-input-latency-tick-rate`.
 6. After a change of the course, of a tunable, of a rule or of a recorded script the headless command of

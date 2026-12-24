@@ -1,9 +1,12 @@
 # Commands of task `01-placeholder-racer-rig`
 
-State of this file: end of session 3 (2026-12-24), task **not finished**. Session 1 read the plan and the
-code and made one probe run of Blender. Session 2 left no record (section 2). Session 3 ran the generator
-twice, the editor import twice with probes, and filtered test runs (section 3). The full test run, the
-captures and the rendered runs are still to come. Every command that was run is below with its real output.
+State of this file: end of session 6 (2026-12-24), task **finished** (section 6.5 lists the acceptance
+criteria with the sections that show them). Session 1 read the plan and the code and made one probe run of
+Blender. Session 2 left no record (section 2). Session 3 ran the generator twice, the editor import twice
+with probes, and filtered test runs (section 3). Session 4 made the first full test run, the capture fixture
+and the captures at both sizes (section 4). Session 5 made a full test run, the ten rendered finishes and
+their comparison, and the documents (section 5). Session 6 made the final import and full test run and the
+last checks (section 6). Every command that was run is below with its real output.
 
 Rule for this file: absolute paths that Blender prints are replaced by `<repo>` (the remote is public,
 D-003). Nothing else in an output is changed.
@@ -661,3 +664,309 @@ git rev-parse HEAD
 ```
 9ca7e9ce8f4967e8c8841f1b219ed124b7819e86
 ```
+
+### 4.6 The ten rendered finishes, first try (no evidence)
+
+Session 4 started the command of 5.2 in the background near its end. The session ended before the run did,
+and the run ended with it: session 5 found `rendered_finish_runs.jsonl` with only five lines. Its console
+output was never read. **It is no evidence**; session 5 ran the command again into the same file (5.2).
+
+## 5. Session 5
+
+### 5.1 Import and the first full test run of the session
+
+`tools/dev/import`: exit code 0, no error line, nothing re-imported (the steps `first_scan_filesystem` and
+`loading_editor_layout` only, as in 6.1). This result is taken from the handover of session 5; the console
+text of this one run was not stored. The import of 6.1 is the stored one.
+
+```
+tools/dev/run_tests
+```
+
+Exit code 0. The whole output is the file `full_tests_session5_first.log` of this folder; its last lines:
+
+```
+TESTS_DURATION run_msec=53890 since_engine_start_msec=54079
+TESTS_INFO passed=639 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=74 tests=639 failed=0
+```
+
+The first full run after the six lines of 4.2 were split and the capture suite of 4.3 was added: 74 suites,
+639 tests, none failed, **53.9 s** (budget 60 s). The only `ERROR:` blocks are the three intended ones named in
+4.2. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 5.2 Ten rendered finishes with the rigged racer in the race screen
+
+Run in the background (about 10.6 minutes, longer than a foreground command may take), with no other engine
+command meanwhile, on an unlocked desktop:
+
+```
+tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl
+```
+
+Exit code 0. The whole console output is the file `rendered_finish_console.log` of this folder (the ten
+`RACE_RUN` lines are also the ten lines of `rendered_finish_runs.jsonl`). Its last line:
+
+```
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=131 nodes_most=131 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl
+```
+
+What it shows: ten clean races (`clean_01` to `clean_10`) in one process at 1920x1080 and time scale 1,
+each with `finish_tick` 3794, `finish_fraction` 0.537312303970785, 0 hits, falls, recoveries, stalled ticks,
+overlap ticks and engine errors, and `hashes_equal` true (the replay of each race without the screen has the
+same state hashes). 131 nodes at the start and at the end of every race (no growth), 10427 to 10438 frames
+per race, each drawn; at most 2 ticks in one frame, in the first race only (that frame ended at tick 2 of
+its countdown; KI-043), at most 1 in races 2 to 10; no dropped tick. The race screen drew the rigged racer
+throughout: the visual writes no state, and the hashes show it (5.3).
+
+### 5.3 The rendered log against the headless log and the rendered log before this task
+
+The tool is a copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd` in which only
+the two paths `RENDERED` (this task's log) and `EARLIER` (the rendered log of `01-follow-camera`) and the
+header comment changed; `HEADLESS` stays the log of `01-race-simulation`. The seven keys of its list
+`RUN_DEPENDENT` (`frames`, `frames_drawn`, `max_ticks_in_frame`, `max_ticks_frame_end_tick`,
+`wall_seconds`, `nodes_at_start`, `nodes_at_end`) describe one run of the command and the nodes of the
+screen, so they are printed and not compared with the earlier log: the model adds nodes.
+
+```
+tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/compare_finish_logs.gd
+```
+
+Exit code 0. The whole output is the file `compare_finish_logs.log` of this folder; its last line:
+
+```
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[131] earlier_node_counts=[124] most_ticks_in_one_frame=2 earlier_most_ticks_in_one_frame=3
+```
+
+Every line: each of the 22 keys of the headless line has the same value text in the rendered line
+(`unequal_keys=0`), and each of the 29 keys compared with the rendered log of `01-follow-camera` is equal
+(`unequal_to_earlier=0`). **The ten clean finishes hold with unchanged hashes**; the rigged racer adds 7 nodes
+(131 against 124).
+
+### 5.4 Edits of session 5 (no command)
+
+- `tests/app/test_race_screen.gd`, in `test_the_racer_and_the_camera_are_drawn_between_the_last_two_ticks`:
+  four checks that the race screen draws the rigged racer (`get_racer_visual()` and `get_racer()` give one
+  object, its model is shown, its variant is the slot of the racer, and the clip of the running racer is
+  `run`). First run in 6.2 (it passed).
+- Documents: `docs/KNOWN_ISSUES.md` (KI-014 moved to section E as resolved; KI-053 and KI-054 in section C;
+  KI-055 in section B; count 6 / 9 / 28 / 12 = 55 entries), `docs/TECHNICAL_PLAN.md` (A-027 "Superseded by
+  A-050"; A-050; TD-039; a note under TR-08), `docs/ARCHITECTURE.md` (header, sections 1.1, 1.3, 2.3, 2.4,
+  3.3, 4.18, new 4.20 and section 5), `docs/TESTING_GUIDE.md` (new section 12, the label notes in 10.3 and
+  11.3, the rows `tests/racers` and `tests/capture` of 10.4).
+
+## 6. Session 6
+
+### 6.1 Final import
+
+```
+tools/dev/import
+```
+
+Exit code 0. Whole output (colour codes as printed):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[  33% ] [90m[1mloading_editor_layout[22m | Reopening scenes...[39m[0m
+[  50% ] [90m[1mloading_editor_layout[22m | Loading central editor layout...[39m[0m
+[  66% ] [90m[1mloading_editor_layout[22m | Loading plugin window layout...[39m[0m
+[  83% ] [90m[1mloading_editor_layout[22m | Editor layout ready.[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+```
+
+No `ERROR`, `WARNING`, `SCRIPT ERROR:` or `Parse Error:` line; nothing was re-imported and no class was
+registered (no file the engine reads had changed since the import of session 5).
+
+### 6.2 Final full test run
+
+```
+tools/dev/run_tests
+```
+
+Exit code 0. The whole output, verbatim, is the file `full_tests_session6_final.log` of this folder. The lines
+of the suites of this task and the last three lines:
+
+```
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_racer_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=53622 since_engine_start_msec=53809
+TESTS_INFO passed=639 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=74 tests=639 failed=0
+```
+
+74 suites, 639 tests, none failed, none skipped, no engine warning, **53.6 s** (budget 60 s), run alone. It is
+the first full run with the four checks of 5.4. The output holds three `ERROR:` blocks, each intended and
+consumed by its test: `probe error of the error log test` and `probe error after the log was removed`
+(`tests/app/test_scripted_race_runs.gd`, older than this task) and `RacerVisual: the model scene
+res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead` (the fallback
+test of `tests/racers/test_racer_visual.gd`, now at its line 141). No `SCRIPT ERROR:` and no `Parse Error:`
+line.
+
+The task started from 70 suites and 617 tests (the 71 suites and 621 tests of `01-follow-camera` without the
+chase camera suite, deleted with that task's commit `a52db70`: `git log --oneline -3 --
+tests/camera/test_chase_camera.gd` lists `a52db70` and `a162213`) and added 4 suites and 22 tests (4 + 8 + 6
+in `tests/racers`, 2 in `tests/capture`, 1 each in `test_layer_rules.gd` and `test_architecture_scan.gd`).
+
+### 6.3 The files of the asset
+
+```
+wc -c asset_sources/.gdignore assets/characters/placeholder_racer.glb assets/characters/placeholder_racer.glb.import
+```
+
+```
+     0 asset_sources/.gdignore
+159480 assets/characters/placeholder_racer.glb
+279118 assets/characters/placeholder_racer.glb.import
+438598 total
+```
+
+```
+sha256sum assets/characters/placeholder_racer.glb
+```
+
+```
+6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9 *assets/characters/placeholder_racer.glb
+```
+
+- `asset_sources/.gdignore` is empty (0 bytes; the Read tool also reports the file as empty).
+- The `.glb` in the tree is the generator's output of 3.1 and 3.2: the same SHA-256 and 159 480 bytes
+  (0.15 MB, under 25 MB). The import has not changed it.
+- The `.import` file is the one of 3.5 (279 118 bytes; KI-053).
+- No `.blend` file: the Glob tool with the pattern `**/*.blend*` over the repository found no file.
+- `asset_sources/` holds three files: `.gdignore`, the generator and its report (Glob `asset_sources/**/*`).
+
+### 6.4 The working tree after the last edit
+
+```
+git status --short --untracked-files=all
+```
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/reports/FINAL_REPORT.md
+ M development/autonomy/tasks.json
+ M docs/ARCHITECTURE.md
+ M docs/ART_ASSET_PLAN.md
+ M docs/ASSET_LICENSES.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TECHNICAL_PLAN.md
+ M docs/TESTING_GUIDE.md
+ M scripts/app/race_screen.gd
+ M scripts/capture/camera_capture.gd
+ M scripts/capture/race_capture.gd
+ M tests/app/test_race_screen.gd
+ M tests/architecture/architecture_scan.gd
+ M tests/architecture/test_architecture_scan.gd
+ M tests/architecture/test_layer_rules.gd
+?? asset_sources/.gdignore
+?? asset_sources/characters/placeholder_racer/generate_placeholder_racer.py
+?? asset_sources/characters/placeholder_racer/placeholder_racer_report.json
+?? assets/characters/placeholder_racer.glb
+?? assets/characters/placeholder_racer.glb.import
+?? development/autonomy/evidence/01-placeholder-racer-rig/CAPTURES.md
+?? development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md
+?? development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r01_placeholder-racer_front_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r01_placeholder-racer_front_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r02_placeholder-racer_side_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r03_placeholder-racer_rear_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r03_placeholder-racer_rear_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r04_placeholder-racer_pose-idle_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r04_placeholder-racer_pose-idle_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r05_placeholder-racer_pose-run_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r05_placeholder-racer_pose-run_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r06_placeholder-racer_pose-jump_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r06_placeholder-racer_pose-jump_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r07_placeholder-racer_pose-fall_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r07_placeholder-racer_pose-fall_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r08_placeholder-racer_pose-land_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r08_placeholder-racer_pose-land_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r09_placeholder-racer_pose-slide_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r09_placeholder-racer_pose-slide_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r10_placeholder-racer_pose-stumble_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r10_placeholder-racer_pose-stumble_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r11_placeholder-racer_pose-crash_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r11_placeholder-racer_pose-crash_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r12_placeholder-racer_pose-recover_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r12_placeholder-racer_pose-recover_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r13_placeholder-racer_variants_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1280x720.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/captures/r14_placeholder-racer_race-rear_1920x1080.png
+?? development/autonomy/evidence/01-placeholder-racer-rig/compare_finish_logs.gd
+?? development/autonomy/evidence/01-placeholder-racer-rig/compare_finish_logs.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/full_tests_session5_first.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/full_tests_session6_final.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd
+?? development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1280x720.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/racer_capture_1920x1080.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_console.log
+?? development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl
+?? development/autonomy/handovers/01-placeholder-racer-rig.md
+?? scenes/capture/racer_capture.tscn
+?? scenes/characters/placeholder_racer.tscn
+?? scripts/capture/racer_capture.gd
+?? scripts/capture/racer_capture.gd.uid
+?? scripts/racers/racer_clip_selector.gd
+?? scripts/racers/racer_clip_selector.gd.uid
+?? scripts/racers/racer_visual.gd
+?? scripts/racers/racer_visual.gd.uid
+?? tests/architecture/fixtures/r6_state_writes/scripts/race/fixture_state.gd
+?? tests/architecture/fixtures/r6_state_writes/scripts/racers/writes_state.gd
+?? tests/capture/test_racer_capture.gd
+?? tests/capture/test_racer_capture.gd.uid
+?? tests/racers/test_placeholder_racer_asset.gd
+?? tests/racers/test_placeholder_racer_asset.gd.uid
+?? tests/racers/test_racer_clip_selector.gd
+?? tests/racers/test_racer_clip_selector.gd.uid
+?? tests/racers/test_racer_visual.gd
+?? tests/racers/test_racer_visual.gd.uid
+```
+
+Only expected files: the five supervisor files (changed by the supervisor), the seven documents of the scope,
+the asset with its generator, report, import file and `.gdignore`, the scene of the model, the scripts and
+tests of the task with the `.uid` files the engine wrote for them, the R6 fixtures, and this task's evidence
+and handover. Nothing outside the permitted scope; no file of `scripts/core`, `scripts/movement`,
+`scripts/race` or `resources/`; no `.blend` file; nothing under `.godot/`. The diff of `scripts/racers` is the
+two new files `racer_clip_selector.gd` and `racer_visual.gd` (`racer_stand_in.gd` is unchanged): both were
+read in session 6, and neither assigns to a field of `MotionState`, `RacerState` or `RaceState` nor calls a
+method that writes one; the R6 scan of 6.2 says the same.
+
+### 6.5 Acceptance criteria and where each is shown
+
+| Criterion | Shown in |
+|---|---|
+| Generator under `asset_sources/characters/placeholder_racer/`, empty `asset_sources/.gdignore`, the Blender command and its output, no `.blend`, the `.glb` under 25 MB with its size | 3.1, 3.2 (command and output), 6.3 (0-byte `.gdignore`, 159 480 bytes, no `.blend`) |
+| Two generator runs give the same SHA-256 | 3.2 (`6d55a5f7...acc9` twice), 6.3 (the file in the tree) |
+| `tools/dev/import` exits 0 without error lines, `git status` lists only expected files, the import settings recorded; A-027 and KI-014 closed | 3.3, 3.4, 3.5 (settings, re-import, probes), 6.1, 6.4; `docs/TECHNICAL_PLAN.md` A-050, `docs/KNOWN_ISSUES.md` KI-014 (section E) |
+| A test loads the imported resource: one skeleton with the bone names, a skinned mesh, nine named clips with lengths above zero | `tests/racers/test_placeholder_racer_asset.gd` (4 tests), passed in 6.2 |
+| A headless test feeds state sequences and asserts the clip; no script under `scripts/racers` writes simulation state | `tests/racers/test_racer_clip_selector.gd` (8 tests: hand-made states and the scripts `clean_01`, `recovery_minor`, `recovery_major`, `recovery_fall`), the R6 tests of `tests/architecture`, all passed in 6.2; the diff in 6.4 |
+| Ten clean rendered finishes with unchanged hashes, log in this folder | 5.2 (`rendered_finish_runs.jsonl`, `rendered_finish_console.log`), 5.3 (`compare_finish_logs.log`) |
+| Four variants share mesh, skeleton and animation set (resource identities) and differ in the material colour only | `tests/racers/test_racer_visual.gd`, passed in 6.2; capture `r13` (CAPTURES.md) |
+| `docs/ASSET_LICENSES.md` rows before first use; `docs/ART_ASSET_PLAN.md` section 1.2; the counts in the evidence | `docs/ASSET_LICENSES.md` section 2.5; `docs/ART_ASSET_PLAN.md` section 1.2 and row 13 of section 11; counts in 3.1 (file) and 3.4 (imported: 4 surfaces, 704 triangles, 4 materials, 15 bones, 9 clips) |
+| Captures as listed, each labelled TEMPORARY ASSET, recorded in CAPTURES.md, opened and described | 4.4; `CAPTURES.md` (28 files) |
+| Import and tests exit 0 without `SCRIPT ERROR:` or `Parse Error:`, default run under 60 s, both outputs here; `docs/ARCHITECTURE.md` section 5 and the task log row | 6.1, 6.2 (53.6 s); `docs/ARCHITECTURE.md` section 5; `docs/DEVELOPMENT_STATUS.md` (Phase 01 task log, row `01-placeholder-racer-rig`) |

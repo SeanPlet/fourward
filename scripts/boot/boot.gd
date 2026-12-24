@@ -7,8 +7,9 @@ extends Control
 ## User arguments (after `--` on the engine command line; docs/TESTING_GUIDE.md):
 ##   (none)                     hand over to the application shell, which starts the greybox race
 ##   --run=<target>             hand over to a registered target (`RUN_TARGETS`: `race`, the
-##                              application shell; `benchmark`, the benchmark scene). Every other
-##                              argument goes to the target untouched and is judged by it
+##                              application shell; `benchmark`, the benchmark scene; `latency`,
+##                              the latency instrument). Every other argument goes to the target
+##                              untouched and is judged by it
 ##   --smoke-frames=<n>         stay the placeholder: run n process frames, print one line that
 ##                              starts with BOOT_OK and quit with exit code 0
 ##   --capture=<res path>.png   with --smoke-frames: save the viewport to this file before quitting
@@ -30,10 +31,12 @@ const ARG_CAPTURE: String = "capture"
 const ARG_RUN: String = "run"
 const TARGET_RACE: String = "race"
 const TARGET_BENCHMARK: String = "benchmark"
+const TARGET_LATENCY: String = "latency"
 ## The registered targets of `--run=<target>`, each with its scene. Without any argument the
 ## scene hands over to `DEFAULT_TARGET`.
 const RUN_TARGETS: Dictionary[String, String] = {
 	TARGET_BENCHMARK: "res://scenes/benchmark/benchmark.tscn",
+	TARGET_LATENCY: "res://scenes/benchmark/latency_probe.tscn",
 	TARGET_RACE: "res://scenes/app/game_manager.tscn",
 }
 const DEFAULT_TARGET: String = TARGET_RACE

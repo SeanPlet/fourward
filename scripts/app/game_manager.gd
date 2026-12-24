@@ -39,8 +39,12 @@ var user_args: UserArgs = null
 ## the engine. Tests and capture fixtures set it before the node enters the tree.
 var embedded: bool = false
 ## Says whether this is a debug build. A test puts its own answer here before the node enters
-## the tree; nothing else changes it.
+## the tree; the latency instrument puts `false` here so that both builds run the same nodes.
 var debug_build_check: Callable = Callable(OS, &"is_debug_build")
+## Tick settings to use instead of the data file, or null. Set before the node enters the tree
+## by the latency instrument (scripts/benchmark/latency_probe.gd), which runs the race at the
+## tick rate of its argument on a copy and never changes the data file.
+var simulation_config_override: SimulationConfig = null
 
 var _context: AppContext = null
 var _transitions: SceneTransitionManager = null
@@ -134,7 +138,8 @@ func _build_context() -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	var context: AppContext = AppContext.new()
 	context.user_args = user_args
-	context.simulation_config = load(SIMULATION_CONFIG_PATH) as SimulationConfig
+	context.simulation_config = (simulation_config_override if simulation_config_override != null
+			else load(SIMULATION_CONFIG_PATH) as SimulationConfig)
 	context.movement_config = load(MOVEMENT_CONFIG_PATH) as MovementConfig
 	context.course = load(COURSE_PATH) as RaceCourse
 	context.camera_config = load(FollowCamera.CONFIG_PATH) as FollowCameraConfig

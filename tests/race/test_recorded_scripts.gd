@@ -1,0 +1,396 @@
+extends "res://tests/harness/suite.gd"
+## The recorded input scripts of the greybox course (docs/plans/PHASE_01.md sections 3, 4.1 and
+## 4.4; docs/TECHNICAL_PLAN.md TD-033): ten clean scripts, one recorded at the speed cap, and
+## the three recovery scenarios, as data under resources/maps/greybox_scripts/ with times in
+## seconds. `CleanFinishChecker` applies the definition of a clean finish; this suite runs every
+## clean script twice at each tick rate and asks it for its verdict, and shows what it refuses.
+##
+## Re-pinning (docs/TESTING_GUIDE.md section 9.3): the hash at the finish of each script is
+## pinned per rate. It changes only when the rules of the movement or of the race, a tunable, a
+## shape, the course, the script or the byte layout of the state changes on purpose; the task
+## that makes such a change replaces the values of `PINNED` with the ones that the failing
+## checks print (or records the scripts again with tests/race/record_scripts.gd), and says so
+## in its evidence.
+
+const Kit := preload("res://tests/race/race_kit.gd")
+
+## What each recovery scenario runs into: the type of its event, the proxy, and the text of
+## the checker for it.
+const RECOVERIES: Dictionary[String, Dictionary] = {
+	"recovery_minor": {"type": "hit", "proxy": 12, "reason": "hits: 1"},
+	"recovery_major": {"type": "hit", "proxy": 202, "reason": "hits: 1"},
+	"recovery_fall": {"type": "fell", "proxy": 142, "reason": "falls: 1"},
+}
+## The hash at the finish of every script, per tick rate. `clean_02` and `clean_03` end in the
+## same state (the same slot, lane, tick and position): a state holds no history. That their
+## races differ is shown by the hashes of every 60th tick (`check_clean_scripts`).
+const PINNED: Dictionary[int, Dictionary] = {
+	60: {
+		"clean_01": "23abd347a94d1d27", "clean_02": "66782f5c00fb5108",
+		"clean_03": "66782f5c00fb5108", "clean_04": "400ce517152ac8ad",
+		"clean_05": "772d7d0535dd12fb", "clean_06": "6fc88bcfbbf6a706",
+		"clean_07": "63771fbae7ed0387", "clean_08": "1600036b8d4fce03",
+		"clean_09": "1752a8da8b33681f", "clean_10": "1bae848fb88b7d61",
+		"clean_18": "0043a39cbb6ac7fe", "recovery_minor": "6d8ebaf863229e95",
+		"recovery_major": "647a612a66662744", "recovery_fall": "56634ed55c344d72",
+	},
+	120: {
+		"clean_01": "4dc96471fd73d8bd", "clean_02": "7d38f52c9a69e06c",
+		"clean_03": "7d38f52c9a69e06c", "clean_04": "63ef361fb6306bc5",
+		"clean_05": "32caf674988faa3c", "clean_06": "6bfe5637f3b85337",
+		"clean_07": "18b66e1aaff86f89", "clean_08": "66765d455d568798",
+		"clean_09": "6c0facc31cd0326d", "clean_10": "71c5cd5fab31eae6",
+		"clean_18": "32fb04b1a9c9de5d", "recovery_minor": "57b31f73b647d8f4",
+		"recovery_major": "1be09dfdf79bdfda", "recovery_fall": "2ed8b470eb27412e",
+	},
+}
+const NOT_SAME_HASHES: String = "the second run does not give the same state hashes"
+const TOLERANCE: float = 0.000000001
+
+
+## Twenty races over the whole course at one rate take some seconds.
+func get_timeout_msec() -> int:
+	return 60000
+
+
+func test_the_folder_holds_fourteen_scripts_that_a_race_can_play() -> void:
+	var expected: PackedStringArray = all_scripts()
+	expected.sort()
+	var in_folder: PackedStringArray = PackedStringArray()
+	for file: String in DirAccess.get_files_at(Kit.SCRIPT_FOLDER):
+		if file.ends_with(".tres"):
+			in_folder.append(file.trim_suffix(".tres"))
+	in_folder.sort()
+	check_eq(in_folder, expected, "the scripts of %s" % Kit.SCRIPT_FOLDER)
+	check_eq(Kit.CLEAN_SCRIPTS.size(), 10, "clean scripts of gate criterion G1")
+	check_eq(Kit.RECOVERY_SCRIPTS.size(), 3, "recovery scenarios")
+	var course: RaceCourse = Kit.load_course()
+	var movement: MovementConfig = Kit.load_movement()
+	for script_name: String in expected:
+		var recording: RaceInputScript = Kit.load_recording(script_name)
+		if not check_not_null(recording, "%s is a RaceInputScript" % script_name):
+			continue
+		check_eq(recording.problems(), PackedStringArray(), "problems of %s" % script_name)
+		check_eq(recording.script_id, script_name, "the id of %s is its file name" % script_name)
+		check_eq(recording.course_id, course.course_id, "the course of %s" % script_name)
+		check(recording.slot < course.start_lanes.size(), "%s has a start lane" % script_name)
+		check(recording.entry_count() >= 10, "presses of %s: %d"
+				% [script_name, recording.entry_count()])
+		check(recording.description.length() > 10, "%s says what it does" % script_name)
+		var speed: float = movement.base_speed_mps
+		if script_name == Kit.FAST_SCRIPT:
+			speed = movement.speed_cap_mps
+		check_eq(recording.recorded_speed_mps, speed, "the speed of %s" % script_name)
+		# The data holds seconds: every press lies inside the hard limit of the course.
+		var last: float = recording.times_seconds[recording.entry_count() - 1]
+		check(last > 10.0 and last < course.time_limit_seconds,
+				"the last press of %s comes after %s s" % [script_name, last])
+		var text: String = FileAccess.get_file_as_string(Kit.SCRIPT_FOLDER + script_name + ".tres")
+		check_contains(text, "times_seconds = PackedFloat64Array(", "the data of %s" % script_name)
+
+
+func test_the_ten_clean_scripts_differ_from_each_other() -> void:
+	var seen: Dictionary[String, String] = {}
+	var seeds: Dictionary[int, bool] = {}
+	var slots: Dictionary[int, bool] = {}
+	for script_name: String in Kit.CLEAN_SCRIPTS:
+		var recording: RaceInputScript = Kit.load_recording(script_name)
+		var presses: String = "%d %s %s" % [recording.slot, recording.times_seconds,
+				recording.pressed]
+		check(not seen.has(presses), "%s has the presses of %s" % [script_name,
+				seen.get(presses, "no other script")])
+		seen[presses] = script_name
+		seeds[recording.race_seed] = true
+		slots[recording.slot] = true
+	check_eq(seen.size(), 10, "different scripts")
+	check_eq(seeds.size(), 10, "different race seeds")
+	check_eq(slots.size(), RaceState.MAX_RACERS, "every slot has a clean script")
+
+
+func test_the_ten_clean_scripts_are_clean_at_60_ticks_per_second() -> void:
+	check_clean_scripts(60, Kit.CLEAN_SCRIPTS)
+
+
+func test_the_ten_clean_scripts_are_clean_at_120_ticks_per_second() -> void:
+	check_clean_scripts(120, Kit.CLEAN_SCRIPTS)
+
+
+func test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables() -> void:
+	var recording: RaceInputScript = Kit.load_recording(Kit.FAST_SCRIPT)
+	var cap: float = Kit.load_movement().speed_cap_mps
+	check_eq(cap, 18.0, "the speed cap of the tunables")
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var race_setup: RaceSetup = Kit.setup_for(recording, rate)
+		check_eq(race_setup.movement.base_speed_mps, cap, "the base speed of the set-up, %s" % note)
+		var checker: CleanFinishChecker = check_clean_scripts(rate,
+				PackedStringArray([Kit.FAST_SCRIPT]))
+		# The race lasts as long as the course is at 18 m/s, plus the eased start.
+		var summary: Dictionary = checker.summary()
+		var seconds: float = (float(int(summary["racing_ticks"]) - 1)
+				+ float(summary["finish_fraction"])) * race_setup.config.tick_seconds()
+		var at_cap: float = race_setup.course.finish_s / cap
+		check(seconds > at_cap and seconds < at_cap + 1.0,
+				"race time %s s; the course at the cap takes %s s, %s" % [seconds, at_cap, note])
+
+
+func test_the_three_recovery_scripts_reach_a_validated_finish() -> void:
+	for rate: int in Kit.RATES:
+		for script_name: String in Kit.RECOVERY_SCRIPTS:
+			check_recovery_script(script_name, rate)
+
+
+func test_the_checker_refuses_what_is_not_a_clean_finish() -> void:
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		# A course that ends before its first hazard: a racer without input finishes cleanly.
+		var first: CleanFinishChecker = open_run(rate, 1.0, true, 0.0)
+		var second: CleanFinishChecker = open_run(rate, 1.0, true, 0.0)
+		check_eq(first.problems(), PackedStringArray(), "problems of a clean run, %s" % note)
+		check_eq(first.verdict(second, 0), PackedStringArray(), "its verdict, %s" % note)
+		check(first.is_done() and first.has_finished(), "the checker saw the finish, %s" % note)
+		check(first.get_hashes().size() >= 2, "hashes taken: %d, %s"
+				% [first.get_hashes().size(), note])
+		check_eq(first.verdict(second, 1), PackedStringArray(["engine errors: 1"]),
+				"one engine error, %s" % note)
+		check_eq(first.verdict(null, 0), PackedStringArray([NOT_SAME_HASHES]),
+				"no second run, %s" % note)
+		# A second run that was another race: a slower racer.
+		var other: CleanFinishChecker = open_run(rate, 0.9, true, 0.0)
+		check_eq(other.problems(), PackedStringArray(), "the slower run is clean in itself")
+		check_eq(first.verdict(other, 0), PackedStringArray([NOT_SAME_HASHES]),
+				"a second run with other hashes, %s" % note)
+		# A run that the checker did not see from its first countdown tick.
+		var late: CleanFinishChecker = open_run(rate, 1.0, false, 0.0)
+		check_eq(late.problems(), PackedStringArray([
+				"the run was not observed from the first countdown tick"]),
+				"a run seen from the first racing tick on, %s" % note)
+		# A race that ends by its limit before the racer has finished.
+		var unfinished: CleanFinishChecker = open_run(rate, 1.0, true, 1.0)
+		check(unfinished.is_done() and not unfinished.has_finished(),
+				"the checker saw the end without a finish, %s" % note)
+		check_eq(unfinished.problems(), PackedStringArray([
+				"the racer did not cross the finish gate", "checkpoints passed in order: 1 of 2"]),
+				"a race that the limit ended, %s" % note)
+		# After the finish the checker looks no further.
+		var summary: Dictionary = first.summary()
+		check_eq(summary["finish_tick"], int(summary["countdown_ticks"])
+				+ int(summary["racing_ticks"]) - 1, "the finish is the last tick it counted")
+
+
+func test_a_script_player_turns_seconds_into_the_ticks_of_its_race() -> void:
+	var recording: RaceInputScript = RaceInputScript.new()
+	recording.slot = 2
+	recording.times_seconds = PackedFloat64Array([0.0, 0.5, 0.502, 1.0, 2.26])
+	recording.pressed = PackedInt32Array([InputFrame.JUMP, InputFrame.LANE_LEFT, InputFrame.SLIDE,
+			InputFrame.LANE_RIGHT, InputFrame.JUMP_CONTEXT])
+	check_eq(recording.problems(), PackedStringArray(), "problems of the script")
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var config: SimulationConfig = Kit.load_simulation(rate)
+		var start_tick: int = config.seconds_to_ticks(3.0)
+		var player: InputScriptPlayer = InputScriptPlayer.new(recording, config, start_tick)
+		check_eq(player.get_slot(), 2, "the slot of the script, %s" % note)
+		check_eq(player.pressed_at(start_tick), InputFrame.JUMP,
+				"a press at 0 s belongs to the first racing tick, %s" % note)
+		var half: int = start_tick + roundi(0.5 * float(rate))
+		check_eq(player.pressed_at(half), InputFrame.LANE_LEFT | InputFrame.SLIDE,
+				"two entries of one tick are pressed together, %s" % note)
+		check_eq(player.pressed_at(half + 1), 0, "nothing in the tick after, %s" % note)
+		check_eq(player.pressed_at(start_tick + rate), InputFrame.LANE_RIGHT,
+				"a press at 1 s, %s" % note)
+		var last: int = start_tick + roundi(2.26 * float(rate))
+		check_eq(player.pressed_at(last), InputFrame.JUMP_CONTEXT,
+				"a time between two ticks goes to the nearest one, %s" % note)
+		check_eq(player.last_tick(), last, "the last tick with a press, %s" % note)
+		check_eq(player.pressed_at(start_tick - 1), 0, "nothing in the countdown, %s" % note)
+		var frame: InputFrame = player.frame_at(half)
+		check(frame.tick == half and frame.pressed == (InputFrame.LANE_LEFT | InputFrame.SLIDE)
+				and frame.held == 0, "the frame of a tick, %s" % note)
+		var inputs: Array[InputFrame] = []
+		player.write_frame(half, inputs)
+		check_eq(inputs.size(), 3, "the list grows to the slot of the script, %s" % note)
+		check(inputs[0] == null and inputs[1] == null and inputs[2].tick == half,
+				"the frame stands at the place of its slot, %s" % note)
+		player.write_frame(half + 1, inputs)
+		check(inputs.size() == 3 and inputs[2].tick == half + 1 and inputs[2].pressed == 0,
+				"the next tick replaces it, %s" % note)
+	var empty: InputScriptPlayer = InputScriptPlayer.new(RaceInputScript.new(),
+			Kit.load_simulation(Kit.RATES[0]), 0)
+	check_eq(empty.last_tick(), -1, "the last tick of a script without presses")
+
+
+func test_a_script_with_a_problem_names_it() -> void:
+	var cases: Dictionary[String, RaceInputScript] = {}
+	for label: String in ["a slot that does not exist", "a speed of zero",
+			"lists of different lengths", "a negative time", "times that go back",
+			"an entry that presses nothing", "a bit that is no action"]:
+		var recording: RaceInputScript = RaceInputScript.new()
+		recording.times_seconds = PackedFloat64Array([0.5, 1.0])
+		recording.pressed = PackedInt32Array([InputFrame.JUMP, InputFrame.SLIDE])
+		cases[label] = recording
+	cases["a slot that does not exist"].slot = RaceState.MAX_RACERS
+	cases["a speed of zero"].recorded_speed_mps = 0.0
+	cases["lists of different lengths"].pressed = PackedInt32Array([InputFrame.JUMP])
+	cases["a negative time"].times_seconds = PackedFloat64Array([-0.5, 1.0])
+	cases["times that go back"].times_seconds = PackedFloat64Array([1.0, 0.5])
+	cases["an entry that presses nothing"].pressed = PackedInt32Array([InputFrame.JUMP, 0])
+	cases["a bit that is no action"].pressed = PackedInt32Array([InputFrame.JUMP,
+			InputFrame.ALL_ACTIONS + 1])
+	for label: String in cases:
+		check_eq(cases[label].problems().size(), 1, "problems of a script with %s: %s"
+				% [label, cases[label].problems()])
+	var good: RaceInputScript = RaceInputScript.new()
+	good.times_seconds = PackedFloat64Array([0.5, 0.5, 1.0])
+	good.pressed = PackedInt32Array([InputFrame.JUMP, InputFrame.SLIDE, InputFrame.ALL_ACTIONS])
+	check_eq(good.problems(), PackedStringArray(), "two presses at one time are no problem")
+	check_eq(RaceInputScript.new().problems(), PackedStringArray(), "nor is an empty script")
+
+
+func all_scripts() -> PackedStringArray:
+	var names: PackedStringArray = Kit.CLEAN_SCRIPTS.duplicate()
+	names.append(Kit.FAST_SCRIPT)
+	names.append_array(Kit.RECOVERY_SCRIPTS)
+	return names
+
+
+## Runs each script twice at one rate and checks that the checker calls it a clean finish, that
+## its events are those of a clean race, and that its hash at the finish is the pinned one.
+## Returns the checker of the last script.
+func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFinishChecker:
+	var checker: CleanFinishChecker = null
+	var pinned: Dictionary = PINNED.get(rate, {})
+	var races: Dictionary[int, String] = {}
+	for script_name: String in script_names:
+		var note: String = "%s at %d ticks per second" % [script_name, rate]
+		var recording: RaceInputScript = Kit.load_recording(script_name)
+		var first: Dictionary = Kit.play(recording, rate)
+		var second: Dictionary = Kit.play(recording, rate)
+		checker = first["checker"]
+		var repeat: CleanFinishChecker = second["checker"]
+		var engine_errors: PackedStringArray = take_engine_errors()
+		check_eq(checker.verdict(repeat, engine_errors.size()), PackedStringArray(),
+				"why the race of %s is not a clean finish" % note)
+		check(checker.get_hashes().size() >= 2 and checker.get_hashes() == repeat.get_hashes(),
+				"the second run gives the same %d hashes, %s"
+				% [checker.get_hashes().size(), note])
+		var summary: Dictionary = checker.summary()
+		var simulation: RaceSimulation = first["simulation"]
+		check_eq(summary["countdown_ticks"], simulation.get_start_tick(),
+				"the run was seen from its first countdown tick, %s" % note)
+		check_eq(summary["finish_tick"], simulation.get_tick() - 1,
+				"the finish is the last tick of the race, %s" % note)
+		var fraction: float = summary["finish_fraction"]
+		check(fraction > 0.0 and fraction <= 1.0, "the fraction of the finish tick: %s, %s"
+				% [fraction, note])
+		var events: Array[RaceEvent] = first["events"]
+		var types: PackedStringArray = PackedStringArray()
+		for event: RaceEvent in events:
+			types.append(String(event.type))
+		check_eq(types, PackedStringArray(["race_started", "checkpoint_passed",
+				"checkpoint_passed", "checkpoint_passed", "finished", "race_ended"]),
+				"the events of the race of %s" % note)
+		check_eq(summary["final_hash"], pinned.get(script_name, "<no pin>"),
+				"pinned hash at the finish of %s" % note)
+		# Different scripts are different races: no two give the same hashes on their way.
+		var writer: CanonicalWriter = CanonicalWriter.new()
+		for sample: int in checker.get_hashes():
+			writer.write_s64(sample)
+		var on_the_way: int = SimHash.hash_bytes(writer.to_bytes())
+		check(not races.has(on_the_way), "the race of %s differs from the race of %s"
+				% [note, races.get(on_the_way, "every other script")])
+		races[on_the_way] = script_name
+	return checker
+
+
+## One race of a recovery scenario: it runs into its proxy once, recovers, and finishes after
+## every checkpoint. Nothing puts the racer ahead of where it was.
+func check_recovery_script(script_name: String, rate: int) -> void:
+	var note: String = "%s at %d ticks per second" % [script_name, rate]
+	var expected: Dictionary = RECOVERIES[script_name]
+	var proxy_id: int = expected["proxy"]
+	var recording: RaceInputScript = Kit.load_recording(script_name)
+	var race_setup: RaceSetup = Kit.setup_for(recording, rate)
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var course: RaceCourse = race_setup.course
+	var params: MovementParams = simulation.get_params()
+	var checker: CleanFinishChecker = CleanFinishChecker.new(race_setup, recording.slot)
+	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
+			simulation.get_start_tick())
+	var inputs: Array[InputFrame] = []
+	var view: RaceState = RaceState.new()
+	var all_events: Array[RaceEvent] = []
+	var s_before: float = 0.0
+	var largest_step: float = 0.0
+	var misplaced: PackedStringArray = PackedStringArray()
+	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+	while simulation.get_tick() < last_tick and view.phase != RaceState.Phase.ENDED:
+		player.write_frame(simulation.get_tick(), inputs)
+		var events: Array[RaceEvent] = simulation.step(inputs)
+		checker.observe(simulation, events)
+		simulation.copy_state_to(view)
+		var racer: RacerState = view.racers[0]
+		var s_after: float = racer.motion.s
+		largest_step = maxf(largest_step, s_after - s_before)
+		for event: RaceEvent in events:
+			# A fall puts the racer back, and not beyond the gate of its stage.
+			if event.type == RaceEvents.FELL and (s_after >= s_before
+					or s_after > course.gate_s(racer.stage_index)):
+				misplaced.append("tick %d: from %s m to %s m" % [event.tick, s_before, s_after])
+		s_before = s_after
+		all_events.append_array(events)
+	var summary: Dictionary = checker.summary()
+	check(checker.has_finished(), "the racer of %s crossed the finish gate" % note)
+	check_eq(summary["checkpoints"], course.checkpoints.size(), "checkpoints of %s" % note)
+	check(bool(summary["checkpoints_in_order"]), "in order, %s" % note)
+	check_eq(Kit.events_of(all_events, RaceEvents.FINISHED).size(), 1,
+			"finish events of %s" % note)
+	check_eq(all_events[all_events.size() - 1].context_tags,
+			[RaceEvents.TAG_ALL_FINISHED] as Array[StringName], "why the race of %s ended" % note)
+	# One hit or fall, by the proxy of the scenario, and one recovery.
+	var harms: Array[RaceEvent] = Kit.events_of(all_events, StringName(str(expected["type"])))
+	check_eq(harms.size(), 1, "events of the type %s, %s" % [expected["type"], note])
+	check_eq(int(summary["hits"]) + int(summary["falls"]), 1, "hits and falls of %s" % note)
+	check_eq(summary["recoveries"], 1, "recoveries of %s" % note)
+	check_eq(Kit.events_of(all_events, RaceEvents.RECOVERED).size(), 1,
+			"recoveries that ended, %s" % note)
+	var by_proxy: Dictionary[int, int] = {proxy_id: 1}
+	check_eq(checker.get_hits_by_proxy(), by_proxy, "no proxy acts twice, %s" % note)
+	# No recovery puts the racer ahead of its progress or beyond its next checkpoint.
+	check_eq(summary["misplaced_recoveries"], 0, "misplaced recoveries of %s" % note)
+	check_eq(misplaced, PackedStringArray(), "falls that put the racer ahead, %s" % note)
+	check(largest_step <= params.base_speed * params.tick_seconds + TOLERANCE,
+			"the longest way of one tick: %s m, %s" % [largest_step, note])
+	# The checker does not take the run for a clean finish, and says why.
+	var problems: PackedStringArray = checker.problems()
+	check(problems.has(str(expected["reason"])) and problems.has("recoveries: 1"),
+			"what the checker says about %s: %s" % [note, problems])
+	if script_name != "recovery_minor":
+		check("".join(problems).contains("racing ticks without progress:"),
+				"the racer of %s waited" % note)
+	if script_name != "recovery_fall":
+		check("".join(problems).contains("ticks that end inside a proxy:"),
+				"the racer of %s ended ticks inside its proxy" % note)
+	var pinned: Dictionary = PINNED.get(rate, {})
+	check_eq(summary["final_hash"], pinned.get(script_name, "<no pin>"),
+			"pinned hash at the finish of %s" % note)
+
+
+## A race of one racer without input on a course without hazards that is 30 m long, with two
+## checkpoints. `multiplier` is the speed of the racer; with `from_start` false the checker
+## sees the race from its first racing tick on; `limit_seconds` above 0 is the hard limit.
+func open_run(rate: int, multiplier: float, from_start: bool,
+		limit_seconds: float) -> CleanFinishChecker:
+	var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0]))
+	race_setup.course = Kit.load_open_course(PackedFloat64Array([5.0, 20.0]), 30.0)
+	race_setup.speed_multipliers = PackedFloat64Array([multiplier])
+	if limit_seconds > 0.0:
+		race_setup.course.time_limit_seconds = limit_seconds
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var checker: CleanFinishChecker = CleanFinishChecker.new(race_setup, 0)
+	if not from_start:
+		Kit.skip_countdown(simulation)
+	var no_players: Array[InputScriptPlayer] = []
+	var checkers: Array[CleanFinishChecker] = [checker]
+	Kit.run_race(simulation, no_players, checkers)
+	return checker

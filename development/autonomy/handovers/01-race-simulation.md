@@ -1,6 +1,85 @@
 # Handover: 01-race-simulation
 
-## SESSION 4 PROGRESS (read before the session 3 text below; newest first)
+## END OF SESSION 4: STATUS PARTIAL (supervisor's 76 % context message). READ THIS FIRST
+
+_Session 4 in one line: all eight race suites exist and pass (68 tests, COMMANDS.md 4.8) and the cost
+tool exists; `finish_runs.jsonl`, the data suite, the two architecture suites and every document are
+still open, so the default run still exits 1._
+
+_This block supersedes the "SESSION 4 PROGRESS" block and the session 3 block below wherever they
+differ. Do not re-read the race code or the suites: they are done. Read only what a step names._
+
+### Verified state at the end of session 4 (2026-12-24, HEAD `d44dec7`)
+
+- `tools/dev/import` exit 0. `tools/dev/run_tests -- --filter=tests/race`: **8 suites, 68 tests, 0
+  failed, 20.5 s** (COMMANDS.md 4.8). After that run four over-long lines of `test_race_events.gd` were
+  broken; that suite (6 tests) and `--filter=tests/hygiene` (7 tests) pass again (4.9). The seven other
+  race suites were not re-run after that edit, which touched no other file.
+- **The default run was not made in session 4.** It still exits 1 until step 2 and step 5 are done (the
+  two failures of `tests/architecture/test_interface_document.gd`, COMMANDS.md 3.1). Estimated duration
+  about 46 s (27.2 s before the race suites, plus about 18.6 s for them): estimated, not measured.
+- COMMANDS.md is complete up to section 4.9. `finish_runs.jsonl` does **not** exist.
+
+### Files of session 4 (all in `tests/race`, all passing)
+
+| File | Tests | Holds |
+|---|---|---|
+| `test_race_simulation.gd` | 13 | set-up for 1 to 4 racers; 20 refused set-ups; countdown; the copy (hash unchanged); set-up changed after `setup`; inputs of other ticks and slots; hard limit on a course copy with 8 s; countdown and limit as data; four overlapping racers equal their solo runs; own speed; finished racer; snapshot bytes; 22 `restore` refusals |
+| `test_race_determinism.gd` | 5 | race of the slots 0 to 3 (`clean_01`, `clean_05`, `clean_07`, `clean_09`); two runs per rate (static cache); `PINNED` final and samples hash per rate; six snapshot windows, restore into a new race, replay of `max_replay_ticks` with the hash and the events of every tick; other inputs or course give another state |
+| `test_race_events.gd` | 6 | catalogue and order; natural clean race; natural minor hit (proxy 12); major hit (proxy 202, state written at 395 m); fall (gap 142, from 291 m) with the stage rule; all seven types in one tick |
+| `test_race_event_bus.gd` | 8 | once, in id order, repeated id dropped, lower id dropped, predicted dropped, `publish_all`, two races of one match |
+| `test_recorded_scripts.gd` | 9 | 14 scripts as data; ten clean ones differ; clean at 60 and at 120 (two runs each, `verdict`, `take_engine_errors`); `clean_18` at 18 m/s; three recovery scripts finish, one hit per proxy, nothing misplaced; what the checker refuses; `InputScriptPlayer`; `RaceInputScript.problems`; `PINNED` hash at the finish of all 14 scripts per rate |
+| `step_cost.gd` (tool) | - | `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=<n> --out=<file>`; ran with `--runs=1` only (COMMANDS.md 4.4); **the `--out` branch has never run** |
+
+### EXACT NEXT ACTION, in this order (session 5)
+
+0. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race` (expect 8 suites, 68 tests, 0
+   failed, about 20 s).
+1. `tests/data/test_course_data.gd` with `tests/data/default_table.gd` (pattern:
+   `tests/data/test_obstacle_data.gd`): `lane_width_m` 2.2 (fragment `| Lane width | 2.2 m |` of 01),
+   `lane_count` 5 (`Five lanes as default`, MASTER), `time_limit_seconds` 110.0 (`hard limit (e.g. 110
+   seconds)` of 04), `countdown_seconds` 3.0 as a plan value whose fragment must stand in the new
+   TD-033 (write the TD-033 row first, then the fragment); every exported value written in the course
+   file (`explicit_value_problems`). Check each fragment with Grep in the pack file before using it.
+2. `tests/architecture/test_interface_document.gd`: `IMPLEMENTED` += `RaceEvents`, `RaceEventBus`,
+   `RaceCourse`, `RacerState`, `RaceState`, `RaceSetup`, `RaceProgressTracker`, `RaceSimulation`,
+   `RaceInputScript`, `InputScriptPlayer`, `CleanFinishChecker`. `test_layer_rules.gd`:
+   `KNOWN_SIMULATION_SCRIPTS` += the eleven `res://scripts/race/*.gd`, and `scripts.size() >= 30`.
+3. `tests/race/finish_runs.gd` (`extends SceneTree`; pattern and helpers: `step_cost.gd` for arguments
+   and the file, `Kit.play` for the races). `--out=<file>` is required. `OS.add_logger(capture)` with
+   `preload("res://tests/harness/engine_error_capture.gd").new()`, `capture.drain_errors().size()` after
+   the two runs of each script, `OS.remove_logger(capture)` at the end. Rate = `ticks_per_second` of
+   `resources/movement/simulation_config.tres` (`Kit.load_simulation().ticks_per_second`). For each of
+   `Kit.CLEAN_SCRIPTS`: `Kit.play` twice, `verdict(second checker, engine errors)`; one JSON line
+   (`JSON.stringify`) with `script`, `seed`, `tick_rate`, `finish_tick`, `finish_fraction`,
+   `checkpoints`, `hits`, `recoveries`, `stalled_ticks`, `overlap_ticks`, `engine_errors`,
+   `hashes_equal`, `clean`, and also `falls`, `final_hash`, `samples_hash` (hash over the hashes of every
+   60th tick: `clean_02` and `clean_03` share the final hash and differ there), `problems`. Exit 1 unless
+   all ten are clean. Then run exactly
+   `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-race-simulation/finish_runs.jsonl`
+   and record the command, the output, the exit code and the ten lines in COMMANDS.md.
+4. `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/01-race-simulation/step_cost.log`
+   (default five runs): the numbers to cite in TD-034, with the label "headless editor-binary numbers,
+   not frame times".
+5. Documents: the list of step 5 of the session 3 block below is still exact. Facts to state there:
+   - A race of four **without input finishes** on the greybox (`all_finished` after 65.6 s of race time;
+     slot 0: 13 hits and 1 fall; the slots 1 to 3: 14 hits each; COMMANDS.md 4.4). The hard limit is
+     shown on a course copy with a limit of 8 s. Never claim that the 110 s limit is reached without input.
+   - Step cost, one run: about 21 µs for one racer and 63 to 71 µs for four, at both rates; restore 53 /
+     160 µs; restore with a replay of 30 ticks 0.70 / 2.33 ms (median). Replace by the five-run numbers.
+   - `RaceSetup.speed_multipliers` is a refinement of this task; the event catalogue is a table of
+     constants in `scripts/race/race_events.gd`; the recording pilot is a test tool, not an AI.
+   - TESTING_GUIDE 9.3 (re-pinning) must name the two new `PINNED` tables
+     (`test_race_determinism.gd`, `test_recorded_scripts.gd`).
+   - The blocks of ARCHITECTURE section 4 must hold every public declaration and `_init` of each of the
+     eleven scripts, exactly as written there, and the words "Implemented by task"; the interface suite
+     prints each difference, so write the blocks, run `--filter=tests/architecture`, and fix what it prints.
+6. `tools/dev/import`, then `tools/dev/run_tests` (exit 0, under 60 s); both outputs into COMMANDS.md.
+   If the default run comes near 55 s: the second run of each clean script needs hashes only (a loop
+   without a checker saves about 1.3 s), and `SHARED_SECONDS` of `test_race_simulation.gd` can go down.
+7. Handover, `docs/DEVELOPMENT_STATUS.md` row, structured output `complete` only when 6 is green.
+
+## SESSION 4 PROGRESS (superseded by the block above where they differ)
 
 - Verified at the start: `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/race` 3 suites,
   27 tests, 0 failed.
@@ -13,10 +92,41 @@
   racer, one fall): the hard limit of 110 s is not reached, as session 3 predicted.
 - A filtered run has a base cost of about 1.95 s (`--filter=tests/core/test_input_frame`), so the three
   early race suites cost about 2.6 s and `test_race_simulation.gd` about 2.2 s of the default run.
-- Still open, in this order: `test_race_determinism.gd`, `test_race_events.gd`, `test_race_event_bus.gd`,
-  `test_recorded_scripts.gd`, `tests/data/test_course_data.gd`, the two architecture suites,
-  `tests/race/finish_runs.gd` and its run, the final run of `step_cost.gd` with `--out`, the documents,
-  COMMANDS.md sections of session 4, the final import and default run.
+- **Written, run once, then pinned**: `tests/race/test_race_determinism.gd` (5 tests; one race of the
+  slots 0 to 3 with `clean_01`, `clean_05`, `clean_07`, `clean_09`, two runs per rate shared through a
+  static cache, six snapshot windows with restore and replay of `max_replay_ticks`). The first run
+  failed only on the two pin checks, as intended, and printed: 60/s final `6bc9e1efe0d7b5e4`, samples
+  `2714efda04ce03df`; 120/s final `5038ff0b10357d6d`, samples `586762fff1c8f973`. These values are now
+  in `PINNED`. After pinning, `SHORT_RACE_SECONDS` went from 6.0 to 4.5 and one repeated short run was
+  removed: **the suite has not run since these two edits** (it costs about 2.7 s of the default run).
+- **Written, NOT RUN YET (context was at 65 % when they were written)**:
+  `tests/race/test_race_event_bus.gd` (8 tests) and `tests/race/test_race_events.gd` (6 tests: catalogue
+  and the helper `sequence_problems`; natural clean race of `clean_01`; natural minor hit of proxy 12;
+  major hit of proxy 202 from a written state at 395 m; fall into gap 142 from 291 m with the stage
+  rule; all seven types in one tick on a built course). Neither was imported or run: expect small
+  fixes (line length over 100 columns, a wrong expectation).
+- COMMANDS.md has **no section of session 4 yet**. Outputs to record there (all real, from this
+  session): import exit 0; `--filter=tests/race` 3 suites 27 tests 0 failed `run_msec=4518`;
+  `--filter=tests/race/test_race_simulation` 13 tests 0 failed `run_msec=4123`;
+  `--filter=tests/core/test_input_frame` 5 tests `run_msec=1944` (base cost);
+  `--filter=tests/race/test_race_determinism` exit 1 with the four pin lines above, `run_msec=4716`;
+  `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=1` exit 0 (numbers above; run it
+  again with `--out=res://development/autonomy/evidence/01-race-simulation/step_cost.log` and the
+  default 5 runs, and copy that output).
+
+### EXACT NEXT ACTION of session 4
+
+1. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` (expect 5
+   tests, 0 failed), `-- --filter=tests/race/test_race_event` (both event suites, first run; fix what
+   fails) and `-- --filter=tests/hygiene` (line lengths of the new files).
+2. (done in writing, see above) `tests/race/test_race_events.gd`.
+3. `tests/race/test_recorded_scripts.gd` (pin the final hash of all 14 scripts per rate there),
+   `tests/data/test_course_data.gd`, the two architecture suites, `tests/race/finish_runs.gd` and its
+   run, the documents, the final import and default run. Details in the session 3 list below.
+4. Budget: the default run was 27.2 s before the race suites; early race suites about 2.6 s, simulation
+   suite 2.2 s, determinism 2.7 s. The 40 races of the recorded scripts are estimated at 6 to 9 s. If
+   the default run comes near 50 s, shorten `SHARED_SECONDS` and the per-tick snapshot comparison in
+   `test_race_simulation.gd` first.
 
 ## END OF SESSION 3: STATUS PARTIAL (supervisor's 75 % context message). READ THIS FIRST
 

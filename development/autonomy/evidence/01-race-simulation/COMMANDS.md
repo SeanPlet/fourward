@@ -167,3 +167,198 @@ TESTS_SUMMARY suites=1 tests=7 failed=0
 **The whole default run was not repeated in session 3 after 3.1.** Nothing since has touched
 `docs/ARCHITECTURE.md`, so `tools/dev/run_tests` is expected to exit 1 still, with the two failures of
 `tests/architecture/test_interface_document.gd` shown in 3.1 (not re-run, not verified).
+
+## Session 4 (2026-12-24, HEAD `d44dec7`)
+
+Session 4 wrote five suites and one tool in `tests/race`. **The whole default run (`tools/dev/run_tests`
+without a filter) was not made in session 4**, `finish_runs.jsonl` does not exist yet, and no document
+was changed: the default run is still expected to exit 1 with the two failures of 3.1 (not re-run).
+`tools/dev/import` was run before every test run below and exited 0 each time, without a
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+### 4.1 State at the start: `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race`
+
+Exit code 0:
+
+```text
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=4518 since_engine_start_msec=4698
+TESTS_INFO passed=27 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=3 tests=27 failed=0
+```
+
+### 4.2 First run of the simulation suite: `tools/dev/run_tests -- --filter=tests/race/test_race_simulation`
+
+Exit code 0, on the first run of the suite:
+
+```text
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TESTS_DURATION run_msec=4123 since_engine_start_msec=4302
+TESTS_INFO passed=13 skipped=0 engine_warnings=0 filter=tests/race/test_race_simulation
+TESTS_SUMMARY suites=1 tests=13 failed=0
+```
+
+### 4.3 Base cost of a filtered run: `tools/dev/run_tests -- --filter=tests/core/test_input_frame`
+
+Exit code 0. A filtered run still loads every suite, so its duration is not the cost of the suite alone:
+
+```text
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=1944 since_engine_start_msec=2125
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/core/test_input_frame
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+### 4.4 First run of the cost tool: `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=1`
+
+Exit code 0. **Headless editor-binary numbers, not frame times**, and from one run per workload only;
+the run with the default five runs and `--out` is still to be made and is the one to cite.
+
+```text
+STEP_COST_LABEL headless editor-binary numbers, not frame times (Godot 4.8-stable (steam), --headless, debug build true, runs per workload 1)
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=1 usec_per_step_median=21.00 min=21.00 max=21.00 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=1 usec_per_step_median=70.69 min=70.69 max=70.69 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=1 usec_per_step_median=66.23 min=66.23 max=66.23 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=1 usec_per_step_median=21.77 min=21.77 max=21.77 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=1 usec_per_step_median=68.68 min=68.68 max=68.68 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=1 usec_per_step_median=62.69 min=62.69 max=62.69 tick_interval_usec=8333
+REPLAY_COST racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=282 restore_usec_median=53 p95=55 max=101 restore_and_replay_usec_median=703 p95=801 max=936 snapshot_usec_median=33 state_hash_usec_median=79 wrong_replays=0
+REPLAY_COST racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=969 restore_usec_median=159 p95=171 max=275 restore_and_replay_usec_median=2332 p95=2781 max=3783 snapshot_usec_median=102 state_hash_usec_median=247 wrong_replays=0
+REPLAY_COST racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=282 restore_usec_median=53 p95=55 max=123 restore_and_replay_usec_median=714 p95=805 max=981 snapshot_usec_median=33 state_hash_usec_median=79 wrong_replays=0
+REPLAY_COST racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=969 restore_usec_median=160 p95=187 max=278 restore_and_replay_usec_median=2346 p95=2643 max=3393 snapshot_usec_median=63 state_hash_usec_median=127 wrong_replays=0
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 racing_seconds=65.583 end=[&"all_finished"] ranking=[2, 3, 1, 0] | slot=0 finished=true finish_tick=4114 did_not_finish=false s=720.19 hits=13 falls=1 | slot=1 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=2 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=3 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0
+NO_INPUT_RACE rate=120 limit_ticks=13200 end_tick=8226 racing_seconds=65.558 end=[&"all_finished"] ranking=[3, 1, 2, 0] | slot=0 finished=true finish_tick=8226 did_not_finish=false s=720.05 hits=13 falls=1 | slot=1 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=2 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=3 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+What the `NO_INPUT_RACE` lines say: **a race of four without any input finishes on the greybox course**
+after about 65.6 s of race time (`all_finished`). Every hit of a low barricade, an overhead sign or a full
+blocker is a minor hit that does not stop a racer, and the gap is spent after one fall. The hard limit of
+110 s is therefore not reached by such a race; the suite shows the limit on a copy of the course with a
+limit of 8 s (`test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished`).
+
+### 4.5 First run of the determinism suite: `tools/dev/run_tests -- --filter=tests/race/test_race_determinism`
+
+**Exit code 1, as intended**: the suite was written with `<no pin>` in `PINNED`, and only the pin checks
+failed. The values that these lines print are the ones that were then written into `PINNED`:
+
+```text
+TEST_FAIL res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second -- pinned final hash, at 60 ticks per second: expected <<no pin>> (String) but got <6bc9e1efe0d7b5e4> (String)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second -- pinned hash of the samples, at 60 ticks per second: expected <<no pin>> (String) but got <2714efda04ce03df> (String)
+TEST_FAIL res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second -- pinned final hash, at 120 ticks per second: expected <<no pin>> (String) but got <5038ff0b10357d6d> (String)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second -- pinned hash of the samples, at 120 ticks per second: expected <<no pin>> (String) but got <586762fff1c8f973> (String)
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=2 skipped=0
+TESTS_DURATION run_msec=4716 since_engine_start_msec=4901
+TESTS_INFO passed=3 skipped=0 engine_warnings=0 filter=tests/race/test_race_determinism
+TESTS_SUMMARY suites=1 tests=5 failed=2
+```
+
+### 4.6 First run of the two event suites: `tools/dev/run_tests -- --filter=tests/race/test_race_event`
+
+Exit code 0, on the first run of both suites:
+
+```text
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=2611 since_engine_start_msec=2793
+TESTS_INFO passed=14 skipped=0 engine_warnings=0 filter=tests/race/test_race_event
+TESTS_SUMMARY suites=2 tests=14 failed=0
+```
+
+### 4.7 First run of the recorded-scripts suite: `tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts`
+
+**Exit code 1, as intended**: `PINNED` was empty, and the 28 pin checks were the only checks that failed
+(4 of the 9 tests). Tail of the output:
+
+```text
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=4 skipped=0
+TESTS_DURATION run_msec=12312 since_engine_start_msec=12493
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/race/test_recorded_scripts
+TESTS_SUMMARY suites=1 tests=9 failed=4
+```
+
+The 28 failure lines are **not copied verbatim** here. Each had the form `pinned hash at the finish of
+<script> at <rate> ticks per second: expected <<no pin>> (String) but got <hash> (String)`; their
+values, which are now in `PINNED`:
+
+| Script | 60 ticks per second | 120 ticks per second |
+|---|---|---|
+| `clean_01` | `23abd347a94d1d27` | `4dc96471fd73d8bd` |
+| `clean_02` | `66782f5c00fb5108` | `7d38f52c9a69e06c` |
+| `clean_03` | `66782f5c00fb5108` | `7d38f52c9a69e06c` |
+| `clean_04` | `400ce517152ac8ad` | `63ef361fb6306bc5` |
+| `clean_05` | `772d7d0535dd12fb` | `32caf674988faa3c` |
+| `clean_06` | `6fc88bcfbbf6a706` | `6bfe5637f3b85337` |
+| `clean_07` | `63771fbae7ed0387` | `18b66e1aaff86f89` |
+| `clean_08` | `1600036b8d4fce03` | `66765d455d568798` |
+| `clean_09` | `1752a8da8b33681f` | `6c0facc31cd0326d` |
+| `clean_10` | `1bae848fb88b7d61` | `71c5cd5fab31eae6` |
+| `clean_18` | `0043a39cbb6ac7fe` | `32fb04b1a9c9de5d` |
+| `recovery_minor` | `6d8ebaf863229e95` | `57b31f73b647d8f4` |
+| `recovery_major` | `647a612a66662744` | `1be09dfdf79bdfda` |
+| `recovery_fall` | `56634ed55c344d72` | `2ed8b470eb27412e` |
+
+`clean_02` and `clean_03` have the same hash at the finish at both rates: both are scripts of slot 0 that
+end in the same lane, in the same tick and at the same place, and a state holds no history. Their presses
+differ (21 and 32 entries), and the check that was added after this run (the hash over the hashes of
+every 60th tick must differ between any two of the ten scripts) passes in 4.8.
+
+### 4.8 All race suites after pinning: `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/race`
+
+Exit code 0:
+
+```text
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=20520 since_engine_start_msec=20709
+TESTS_INFO passed=68 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=8 tests=68 failed=0
+```
+
+With the base cost of 4.3 the eight race suites take about 18.6 s. The default run took 27.2 s before
+them (3.1), so it is **estimated** at about 46 s; this was not measured.
+
+### 4.9 Script conventions: `tools/dev/run_tests -- --filter=tests/hygiene`, a fix, and the same again
+
+First run, **exit code 1**: four lines of `tests/race/test_race_events.gd` had 101 columns:
+
+```text
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/race/test_race_events.gd:115 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/race/test_race_events.gd:133 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/race/test_race_events.gd:236 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/race/test_race_events.gd:361 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- findings (the first 30 are listed): expected <0> (int) but got <4> (int)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=2549 since_engine_start_msec=2729
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=tests/hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+The four lines were broken (no check was changed). Then `tools/dev/import` (exit 0),
+`tools/dev/run_tests -- --filter=tests/race/test_race_events` (exit 0) and the hygiene suite again
+(exit 0):
+
+```text
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TESTS_DURATION run_msec=2511 since_engine_start_msec=2691
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=tests/race/test_race_events
+TESTS_SUMMARY suites=1 tests=6 failed=0
+```
+
+```text
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=2577 since_engine_start_msec=2757
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+The seven other race suites were not run again after this edit of `test_race_events.gd`; the edit
+touched that file alone.

@@ -46,9 +46,14 @@ test_stop_while_running_graceful (test_supervisor.StopExpiryRestart.test_stop_wh
 test_stop_while_running_ignored_then_killed (test_supervisor.StopExpiryRestart.test_stop_while_running_ignored_then_killed) ... ok
 test_stop_while_waiting (test_supervisor.StopExpiryRestart.test_stop_while_waiting) ... ok
 test_backups_continue_during_quota_sleep (test_supervisor.Usage.test_backups_continue_during_quota_sleep) ... ok
+test_fable_scope_at_reserve_routes_f_work_to_fallback (test_supervisor.Usage.test_fable_scope_at_reserve_routes_f_work_to_fallback) ... ok
+test_fable_scope_exhausted_task_continues_on_fallback (test_supervisor.Usage.test_fable_scope_exhausted_task_continues_on_fallback) ... ok
+test_fallback_routing_follows_scope_and_reset (test_supervisor.Usage.test_fallback_routing_follows_scope_and_reset) ... ok
 test_known_reset_waits_then_restarts_same_task (test_supervisor.Usage.test_known_reset_waits_then_restarts_same_task) ... ok
-test_model_scope_limit_lets_other_models_run (test_supervisor.Usage.test_model_scope_limit_lets_other_models_run) ... ok
+test_model_scope_limit_lets_other_models_run (test_supervisor.Usage.test_model_scope_limit_lets_other_models_run)
+Without a configured fallback a scoped limit parks only that model's classes. ... ok
 test_overlapping_limits_wait_for_latest (test_supervisor.Usage.test_overlapping_limits_wait_for_latest) ... ok
+test_shared_limit_still_parks_fallback (test_supervisor.Usage.test_shared_limit_still_parks_fallback) ... ok
 test_unknown_reset_uses_bounded_backoff (test_supervisor.Usage.test_unknown_reset_uses_bounded_backoff) ... ok
 test_weekly_below_cap_keeps_working (test_supervisor.Usage.test_weekly_below_cap_keeps_working) ... ok
 test_weekly_reserve_cap_parks_launches_until_reset (test_supervisor.Usage.test_weekly_reserve_cap_parks_launches_until_reset)
@@ -87,18 +92,18 @@ test_valid_pass (test_units.Verdicts.test_valid_pass) ... ok
 test_visual_requires_reference_and_fresh_capture (test_units.Verdicts.test_visual_requires_reference_and_fresh_capture) ... ok
 
 ----------------------------------------------------------------------
-Ran 85 tests in 565.844s
+Ran 89 tests in 799.107s
 
 OK
 
 {
-  "at": "2026-12-18T20:41:56Z",
-  "code_hash": "a4322c7a151c390a4867d390bb139232b905b24643d4fec8f1b594b02408c094",
-  "tests_run": 85,
+  "at": "2026-12-24T16:12:43Z",
+  "code_hash": "5be5ce1e93ef27c86ba403c7c8ce5aa851db265277235a224d91fa122d8077fc",
+  "tests_run": 89,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "ok": true,
-  "seconds": 565.9,
+  "seconds": 799.1,
   "pattern": "test_*.py"
 }

@@ -6,185 +6,81 @@ The one placeholder racer of Phase 01 as a rigged, animated `.glb` made by a Ble
 clip from `RacerState`, in four colour variants, used by the race screen; captures labelled TEMPORARY ASSET;
 documents. Acceptance criteria: the task prompt.
 
-## Session 1 END STATE (2026-12-24): status `partial` returned at the supervisor's wrap-up (context 81 %)
-**Read this block first.** Session 1 was reading, one Blender probe and the design. Nothing of the
-deliverable is built: no generator, no `.glb`, no game code, no test, no capture, no document.
-`tools/dev/import` and `tools/dev/run_tests` were NOT run in session 1 (nothing that the engine reads
-changed: only the empty `asset_sources/.gdignore` and files under `development/`).
-A fresh session starts at "Exact next action" below; the sections "Facts found by reading", "Design
-decided" and "Generator design details" hold everything needed, so the files they name need not be read
-again (read only: `scripts/racers/racer_stand_in.gd`, `scripts/app/race_screen.gd`,
-`scripts/capture/race_capture.gd` when the code that touches them is written).
+## Session history
+- Session 1: reading, one Blender probe, design (COMMANDS.md section 1).
+- Session 2: killed by the usage limit after 14 min; left the generator, a `.glb`, the report and licence
+  rows in `docs/ASSET_LICENSES.md` (section 2.5) but NO record. Nothing of it is taken as evidence.
+- Session 3 (now, Opus 5.5): re-ran everything; see "State" below.
 
-HEAD `a52db70`; `git status` at the start showed only the supervisor's three files as modified.
-**Written in session 1:** this file; `asset_sources/.gdignore` (empty, done); the probe
-`development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py`;
-`development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (section 1.1 holds the probe run
-with its whole output, section 1.2 what was not run; continue it with section 2 for session 2).
-**Run in session 1 (ONE command, recorded in COMMANDS.md section 1.1):**
-`tools/dev/blender --python development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py`
--> exit 0, `PROBE_DONE`. Its facts (Blender 5.3.0, hash 02f0899d78e3):
-- glTF exporter has 116 options; `export_animation_mode` default `ACTIONS`, items
-  `ACTIONS,ACTIVE_ACTIONS,BROADCAST,NLA_TRACKS,SCENE`; `export_merge_animation` default `ACTION`
-  (items `NLA_TRACK,ACTION,NONE`); `export_nla_strips` default True; `export_force_sampling` True;
-  `export_anim_slide_to_zero` False; `export_optimize_animation_size` True;
-  `export_optimize_animation_keep_anim_armature` True; `export_rest_position_armature` True;
-  `export_reset_pose_bones` True; `export_materials` items `EXPORT,PLACEHOLDER,VIEWPORT,NONE`;
-  `export_vertex_color` items `MATERIAL,ACTIVE,NAME,NONE`; `export_format` must be passed (`"GLB"`).
-  Every option name of the probe's `WANTED` list exists.
-- Actions are slotted: `Action` has `slots` and `layers`, NO `fcurves`. `keyframe_insert` on a pose bone
-  with an action assigned works and creates and assigns a slot named after the object; an NLA strip made
-  with `track.strips.new(name, start, action)` takes that slot by itself.
-- A new material has a node tree with `ShaderNodeBsdfPrincipled` at once. Reading `material.use_nodes`
-  prints a DeprecationWarning WITH AN ABSOLUTE PATH (user name): never touch `use_nodes`, and redact
-  absolute paths (`<repo>`) wherever Blender output is copied into COMMANDS.md (public remote, D-003).
-- The first output line of that run is a harmless `bpy.rna WARNING ... 'export_format', 'default'` from
-  reading the operator properties (probe only).
-**The generator is NOT written yet.** No `.glb` exists. No Godot command was run.
+## State (session 3)
+DONE and recorded in `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (sections 2, 3.1, 3.2):
+- Generator `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` (written in session 2,
+  reviewed in session 3, unchanged). Command:
+  `tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`
+  Two runs: SHA-256 `6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9`, 159 480 bytes, equal.
+  Counts: 1 mesh, 4 surfaces, 704 triangles, 656 vertices, 4 materials (accent, dark, skin, boot), 1 skin,
+  15 bones, 9 clips (idle 2.0 s loop, run 0.4 loop, jump 0.3, fall 0.4 loop, land 0.2, slide 0.5 loop,
+  stumble 0.3333, crash 0.6, recover 0.5), no texture/image/external URI. Slide max height 0.691 m.
+DONE, NOT YET WRITTEN INTO COMMANDS.md (write section 3.3 to 3.5 next):
+- `tools/dev/import` (first, defaults): exit 0, no error line; it imported `placeholder_racer.glb` and wrote
+  `assets/characters/placeholder_racer.glb.import` (47 lines, `_subresources={}`, `meshes/generate_lods=true`).
+- Probe `development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd`, run with
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd`:
+  scene root `placeholder_racer (Node3D)` > `Rig (Node3D)` > `Skeleton3D` > `Body (MeshInstance3D)`;
+  `AnimationPlayer` (child of root, root_node `..`, one library `""`). Skeleton path `Rig/Skeleton3D`, 15 bones
+  with the right parents; mesh ArrayMesh 4 surfaces 704 triangles, skin 15 binds, materials StandardMaterial3D
+  named accent/dark/skin/boot; 9 clips, lengths right, 15 tracks each (1 position track `Rig/Skeleton3D:hips`
+  type 1, 14 rotation tracks type 2; constant tracks removed), loop_mode 0 everywhere at first.
+- Edited the `.import`: `meshes/generate_lods=false`, `_subresources` with `animations/<fall|idle|run|slide>/
+  settings/loop_mode: 1`. `tools/dev/import` again: exit 0, no error line, it RE-IMPORTED the file (edited
+  `.import` triggers a re-import: proven). Probe again: loop_mode 1 for fall, idle, run, slide; 0 for others.
+  BUT the editor rewrote the `.import` to 8 273 lines / about 272 KB: it writes every default option of each
+  animation subresource incl. 256 `slice_N/*` entries x 8 keys. Decision: keep it (engine behaviour, text,
+  stable), record as a new KNOWN_ISSUES entry (KI-053) with the size.
+- `git status --short --untracked-files=all` after the first import: only the expected files.
+- `tools/dev/godot_docs` was run (docs in `.godot/engine_docs/`).
 
-## Facts found by reading (do not read these files again)
-- **`RacerStandIn` must survive as a type.** `scripts/debug/collision_display.gd` (lines 119 to 151) and
-  `tests/debug/test_collision_display.gd` (line 123) declare `var racer: RacerStandIn = _screen.get_racer()`
-  and call `get_drawn_route/s/lateral/height`. Both files are OUTSIDE the write scope. So the object that
-  `RaceScreen.get_racer()` returns must be a `RacerStandIn` at run time. Decision: the rigged racer is
-  `class_name RacerVisual extends RacerStandIn` (`scripts/racers/racer_visual.gd`); it hides the box of the
-  base class once the model is instanced (the box stays as the fallback if the model does not load, with
-  `push_error`). `RaceScreen.get_racer()` keeps the return type `RacerStandIn`. Record this in
-  ARCHITECTURE/KNOWN_ISSUES and propose a follow-up task (rename with `scripts/debug`, `tests/debug` in
-  scope). `tests/racers/test_racer_stand_in.gd` (5 tests) stays valid for the base class.
-- Also in scope and using the stand-in: `scripts/capture/camera_capture.gd` (`_body_corners` uses
-  `get_drawn_body_height`), `scripts/capture/race_capture.gd` (`get_drawn_s`), `tests/app/test_race_screen.gd`
-  (line 160). Keep `get_drawn_*` and `get_drawn_body_height` working on the subclass.
-- Racer volume: 0.6 m wide, 0.6 m long, 1.8 m standing, 0.7 m sliding. Front of a racer = -Z of its node
-  (centreline frame), right = +X. Build the model in Blender facing +Y (Blender +Y becomes glTF/Godot -Z),
-  Z up, left side at -X.
-- Motion (60 ticks/s): base speed 12 m/s, cap 18; lane change 0.16 s; jump 0.6 s in the air, apex 1.5 m;
-  slide 0.7 s (`Mode.SLIDING`, `low_profile`); minor recovery 0.35 s (`recovery == MINOR`, racer keeps
-  moving at half speed); major 1.2 s (`Mode.RECOVERING`, `recovery == MAJOR`, then placed in a free lane);
-  fall: `Mode.AIRBORNE` going down, then put back at the anchor with `recovery == FALL`,
-  `Mode.RECOVERING` for 1.5 s; protection 0.75 s. `MotionState` has no "ticks since landing": the clip
-  `land` needs presentation memory. `MovementParams` holds `minor/major/fall_recovery_ticks`, `base_speed`,
-  `tick_seconds`, `standing_height`, `sliding_height`.
-- `RaceScreen.refresh_view` has `previous`/`current` `RaceState` (with `.tick`), `fraction`, and the
-  `RacerState` of the slot (`before`, `now`): the visual can get the tick from there.
-- Recorded scripts: `resources/maps/greybox_scripts/{clean_01..10,clean_18,recovery_minor,recovery_major,
-  recovery_fall}.tres`. Capture fixtures to copy the pattern from: `scripts/capture/race_capture.gd` (shell,
-  first pass, `_save_capture`, label) and `scripts/capture/camera_capture.gd` (passes, `--log`, sheets).
-- Architecture suite: R6 is NOT scanned today ("read from the diff"). `tests/architecture/
-  architecture_scan.gd` has `split_source`, `identifiers`, `script_paths`, `relative_path`; fixtures under
-  `tests/architecture/fixtures/<tree>/scripts/...` with expected findings `"<path>:<line> <rule>: <what>"`
-  in `test_architecture_scan.gd`; the project check goes into `test_layer_rules.gd`.
-  `test_interface_document.gd` reads EVERY gdscript block of ARCHITECTURE.md: describe new classes in tables.
-- Test time: the default run took 52.6 s of 60 s before this task (70 suites, 617 tests after the chase
-  camera suite was deleted). About 7 s are left: keep the new suites cheap (no long race replays).
-- Earlier Blender probe (proven API in Blender 5.3): `bpy.data.meshes.new` + `from_pydata`,
-  `bpy.data.armatures.new`, `bpy.ops.object.mode_set(mode="EDIT")`, `edit_bones.new`, vertex groups
-  `.add([...], w, "REPLACE")`, `modifiers.new("Armature", "ARMATURE")`, `body.parent = rig`,
-  `pose.bones[..].rotation_mode = "QUATERNION"`, `bone.keyframe_insert("rotation_quaternion", frame=n)`,
-  `rig.animation_data.action.name = ...`, `bpy.ops.export_scene.gltf(filepath=..., export_format="GLB")`.
-  Not proven: several actions in one file, materials, a full humanoid, determinism of the bytes.
-- Capture conventions (VISUAL_REFERENCE_MAP 4.3 and 4.6): file names
-  `<id>_<subject>_<state>_<width>x<height>.png`; CAPTURES.md fields: id and file, reference (none here),
-  scene, commit, seed, settings (requested and reached size, renderer, driver, engine), camera and
-  lighting, game state, command, result (date, what was seen when opened).
-- Documents to touch at the end: ASSET_LICENSES (row per generated file, template in its section 6, BEFORE
-  first use), ART_ASSET_PLAN 1.2 (what was verified of the import path) and its row 13 of section 11,
-  ARCHITECTURE (header note, 1.1 rows `assets/`, `asset_sources/`, `scenes`; 2.3 note; section 5 intro and
-  row "Racer visual" at about line 2303, rows are one long line each: use Grep -o, never Read them whole),
-  TECHNICAL_PLAN (append A-050 superseding A-027; append TD-039 racer visual, clip choice, import settings;
-  never write the words "**added** to `project.godot`"), KNOWN_ISSUES (KI-014 to section E; new entries from
-  KI-053 on; header note), DEVELOPMENT_STATUS (Phase 01 task log row after the row `01-follow-camera`),
-  TESTING_GUIDE (new suites and the capture command).
+## Design (decided; build in this order)
+1. `scripts/racers/racer_clip_selector.gd` `RacerClipSelector extends RefCounted` (pure): `configure(params,
+   lengths)`, `reset()`, `choose(previous, current, current_tick, fraction) -> StringName`, `get_clip()`,
+   `get_clip_time()`. Precedence: MAJOR -> crash then recover (ends with recovery); FALL -> recover held at
+   frame 0 until it ends with the wait; SLIDING -> slide (before MINOR: only clip as low as the volume);
+   MINOR -> stumble; AIRBORNE rising -> jump (time from vertical speed), else fall (time from -v/g, looped);
+   GROUNDED: land for its length after AIRBORNE->GROUNDED (memory `_landed_tick`), idle below 0.5 m/s, else
+   run with the cycle tied to distance (stride = base_speed * run length). Clock: drawn time
+   `(current_tick - 1 + fraction) * tick_seconds`; elapsed in a recovery `(N - ticks_left) - 1 + fraction`.
+2. `scripts/racers/racer_visual.gd` `RacerVisual extends RacerStandIn` (RaceScreen.get_racer() must stay
+   typed `RacerStandIn`, used by `scripts/debug`, `tests/debug` outside the scope). Loads
+   `scenes/characters/placeholder_racer.tscn` once (node count must not grow per race), hides the base box
+   (`_body.visible = false`) or keeps it with `push_error` if the model fails. AnimationPlayer in
+   `ANIMATION_CALLBACK_MODE_PROCESS_MANUAL`; each frame `play(clip)` + `seek(time, true)`. Variants
+   `#EF4444 #A855F7 #FACC15 #38BDF8`: duplicate of the imported `accent` material, only `albedo_color`
+   differs, `set_surface_override_material` on the accent surface. New method `show_racer(course, previous:
+   RacerState, current: RacerState, current_tick, fraction)`.
+3. Race screen: `RacerVisual.new()`, `set_variant(slot)`, `refresh_view` calls `show_racer` with `current.tick`.
+4. Tests: `tests/racers/test_placeholder_racer_asset.gd`, `test_racer_clip_selector.gd`,
+   `test_racer_visual.gd`; R6 scan `state_write_findings` in `tests/architecture/architecture_scan.gd` +
+   fixture `tests/architecture/fixtures/r6_state_writes/` + project check in `test_layer_rules.gd` (folder
+   `racers` only: `scripts/app` sets `RaceSetup.match_id` legitimately); race screen test.
+5. Capture labels of `race_capture.gd`/`camera_capture.gd` -> "TEMPORARY ASSET: placeholder racer and greybox
+   course blocks". New capture fixture `scripts/capture/racer_capture.gd` + `scenes/capture/racer_capture.tscn`
+   + `tests/capture/test_racer_capture.gd`.
+6. Rendered runs, then the documents (list in the old handover facts: ASSET_LICENSES section 2.5 references
+   must be changed to COMMANDS sections 3.1/3.2; ART_ASSET_PLAN 1.2 and row 13 of section 11; ARCHITECTURE;
+   TECHNICAL_PLAN A-050, TD-039; KNOWN_ISSUES KI-014 closed, KI-053 .import size, KI-054 RacerVisual extends
+   RacerStandIn; DEVELOPMENT_STATUS log row after `01-follow-camera`; TESTING_GUIDE).
 
-## Design decided (not yet built)
-1. **Generator** `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`, run as
-   `tools/dev/blender --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`.
-   Writes `assets/characters/placeholder_racer.glb`. Prints size and SHA-256 (hashlib) and the counts
-   (triangles, surfaces, materials, bones, clips) read back from the written file. No clock, no random.
-   Also create the empty file `asset_sources/.gdignore`. No `.blend` is saved.
-   - One mesh object of boxes and capsules, every vertex weighted 1.0 to one bone (rigid parts).
-   - Bones (15, snake_case, no dots): `root`, `hips`, `spine`, `chest`, `head`, `upper_arm_l/r`,
-     `lower_arm_l/r`, `upper_leg_l/r`, `lower_leg_l/r`, `foot_l/r`.
-   - Materials (4 surfaces): `accent` (jacket, boot soles and trim), `dark` (trousers, gloves), `skin`
-     (head), `boot` (light boot shells, large and clearly visible).
-   - Clips, exact names: `idle`, `run`, `jump`, `fall`, `land`, `slide`, `stumble`, `crash`, `recover`;
-     in place (no root motion); `slide` at most 0.7 m high; keyed with `keyframe_insert` per action; several
-     actions exported in one file: try `export_animation_mode="ACTIONS"` with every action stashed on an
-     NLA track, else `"NLA_TRACKS"` (CONFIRM BY EXPERIMENT and log it).
-   - Determinism: run twice, compare the SHA-256 (also `FileAccess.get_sha256` in Godot).
-2. **Import**: first `tools/dev/import` with defaults, read the generated
-   `assets/characters/placeholder_racer.glb.import`; then set loop modes of `idle`, `run`, `fall`, `slide`
-   through `_subresources` -> `animations` -> `settings/loop_mode` in that file and import again (check by
-   test that the loop mode arrived; if an edited `.import` does not trigger a re-import, record it).
-   `git status --short` after it: only expected files.
-3. **Racer visual** `scripts/racers/racer_visual.gd` (`RacerVisual extends RacerStandIn`) +
-   `scenes/characters/placeholder_racer.tscn` (instances the imported `.glb`), and
-   `scripts/racers/racer_clip_selector.gd` (`RacerClipSelector extends RefCounted`, pure, headless):
-   idle = grounded and not moving; run = grounded and moving (speed scale from `forward_speed`);
-   jump = airborne rising; fall = airborne not rising; land = the first ticks after airborne -> grounded
-   (memory in the selector, counted in ticks); slide = `Mode.SLIDING`; stumble = `recovery == MINOR`;
-   crash = `recovery == MAJOR` until the last `recover` length; recover = end of MAJOR and the FALL wait,
-   position taken from `recovery_ticks_left` so that it ends with the wait. The animation clock is the
-   drawn simulation time (tick + fraction), `AnimationPlayer` in manual mode with `advance`: nothing
-   depends on wall-clock time, and no script under `scripts/racers` writes simulation state.
-   Four colours `#EF4444`, `#A855F7`, `#FACC15`, `#38BDF8`: one material per colour, a duplicate of the
-   imported accent material that differs in `albedo_color` only, set with
-   `set_surface_override_material` on the accent surface; mesh, skin and animation library stay shared.
-4. **Race screen**: `_racer = RacerVisual.new()`; `refresh_view` also hands the `RacerState`s and the tick.
-5. **Tests**: `tests/racers/test_placeholder_racer_asset.gd` (skeleton, bone names, skinned mesh, nine clips
-   with length > 0, loop modes, size under 25 MB), `tests/racers/test_racer_clip_selector.gd` (the state
-   sequences of the acceptance criteria), `tests/racers/test_racer_visual.gd` (placement, shared resources
-   of four variants, colour only differs), R6 scan for `scripts/racers` in `tests/architecture` with a
-   fixture tree, `tests/capture/test_racer_capture.gd`, `tests/app/test_race_screen.gd` (rigged racer).
-6. **Captures** `scenes/capture/racer_capture.tscn` + `scripts/capture/racer_capture.gd`: r01 front, r02
-   side, r03 rear, r04 to r12 one key pose per clip, r13 four colour variants, r14 rear view in the race;
-   label "TEMPORARY ASSET" in every picture; at 1920x1080 and 1280x720; then CAPTURES.md with every file
-   opened and described.
-7. **Rendered ten finishes** (about 11 minutes, in the background, nothing beside it):
-   `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10
-   --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl`, then a
-   copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd` in this task's evidence
-   folder (read its head for the usage).
-
-## Generator design details decided after the probe (write it this way)
-- Poses are computed in Python per frame (30 fps, frames 0..N, loop clips use phase = frame mod N) and
-  keyed on EVERY frame for all 15 bones (`rotation_quaternion`) plus `location` of `hips`.
-- A pose is given as angles in degrees about the armature axes in the parent's frame (`rx`, `ry`, `rz`;
-  `D = Rz @ Rx @ Ry`); the bone-local quaternion is `(R_rest^-1 @ D @ R_rest).to_quaternion()` with
-  `R_rest = armature.bones[name].matrix_local.to_3x3()`; hips offset `loc = R_rest^-1 @ v`.
-  Signs (model faces +Y, up +Z, right +X): hanging limbs `rx > 0` swing forward, `ry > 0` moves the end
-  toward -X; upright bones `rx > 0` lean back, `rx < 0` forward; knee bends with `rx < 0`, elbow with
-  `rx > 0`; foot `rx > 0` toes up; flat sole: `foot = -(hips_rx + thigh + knee)`.
-- Two passes: pass 1 without any animation data sets each pose, calls `view_layer.update()`, reads the
-  evaluated mesh (`body.evaluated_get(depsgraph).to_mesh()`) for the bounds and for grounding; pass 2
-  creates one action per clip, keys the stored values, stashes it on an NLA track of the same name
-  (`strips.new(name, 0, action)`), then sets `animation_data.action = None`.
-- Grounding per clip: `frame` (lowest vertex at z = 0 in every frame: idle, land, slide, stumble, crash,
-  recover) or `cycle` (one shift so that the lowest vertex of the whole clip is at 0: run, jump, fall).
-  Self-check: the `slide` clip must stay at or below 0.70 m, else exit code 1.
-- Clip lengths in frames: idle 60 (loop), run 12 (loop), jump 9, fall 12 (loop), land 6, slide 15 (loop),
-  stumble 10, crash 18, recover 15. Slide: butt on the ground, legs forward and slightly up, arms out.
-- Parts: capsules for the limbs (8 segments), boxes for the rest; arms at x = +-0.245 (width 0.59 m);
-  rest height exactly 1.80 m; bones as listed in "Design decided" item 1, vertical at rest.
-- Export: `export_format="GLB"`, `export_animation_mode="ACTIONS"`, `export_nla_strips=True`,
-  `export_anim_slide_to_zero=True`, `export_texcoords=False`, `export_vertex_color="NONE"`, no cameras,
-  lights or extras. Then read the GLB back (JSON chunk) for counts, clip names and durations, print
-  `RACER_GEN...` lines, SHA-256 and size, and write `placeholder_racer_report.json` beside the script
-  (no absolute path, no time stamp). Option `-- --out=<repo-relative .glb>` writes a second copy
-  elsewhere (only for a byte comparison if two runs differ).
+## Facts kept from session 1 (still valid)
+- Racer volume 0.6 x 0.6 x 1.8 m (slide 0.7). Front = -Z of the node; model built facing Blender +Y -> -Z.
+- 60 ticks/s, base 12 m/s; lane change 0.16 s; jump 0.6 s air, apex 1.5 m; slide 0.7 s; minor 0.35 s; major
+  1.2 s; fall wait 1.5 s. `recovery_ticks_left` = N at the hit tick, counts down, recovery ends at 0.
+- Test time budget: 52.6 s of 60 s before this task: keep new suites cheap.
+- Never touch `Material.use_nodes` in Blender (prints an absolute path). Redact `<repo>` in copied output.
+- Rendered runs need an unlocked desktop (hardware blocker otherwise, never headless).
+- Ten rendered finishes: `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race
+  --script-runs=10 --out=res://development/autonomy/evidence/01-placeholder-racer-rig/rendered_finish_runs.jsonl`
+  then compare with a copy of `development/autonomy/evidence/01-follow-camera/compare_finish_logs.gd`.
 
 ## Exact next action
-1. `asset_sources/.gdignore` exists. Write the generator script (design item 1 and the details above); run it with
-   `tools/dev/blender --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py`;
-   fix until it prints its result line; run it a second time and compare the SHA-256.
-2. Continue `development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md` (it exists; section 1 is
-   session 1) with a section 2: every command of session 2 with its real output, absolute paths of
-   Blender output replaced by `<repo>`.
-3. `tools/dev/import`, read the generated `.import`, `git status --short`; then design items 2 to 7 in order.
-4. Update this file after each step.
-
-## Open problems
-- Unknown until tried: Blender 5.3 action API for several clips, whether the export is byte-identical
-  twice, what the editor import makes of the file (node names, track paths, loop modes), whether an edited
-  `.import` file triggers a re-import.
-- A locked desktop blocks the captures and the rendered ten-finish run: hardware blocker, never headless.
+Write COMMANDS.md sections 3.3 (first import), 3.4 (probe), 3.5 (import settings, re-import, probe, .import
+size); then build design items 1 to 6.

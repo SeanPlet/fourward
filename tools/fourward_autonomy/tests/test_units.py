@@ -394,6 +394,14 @@ class Invocations(unittest.TestCase):
         cfg["git"]["green_branch"] = "main"
         with self.assertRaises(ConfigError):
             validate_config(cfg)
+        cfg = load_config(os.path.join(os.path.dirname(SCHEMAS), "config.json"))
+        cfg["models"]["F2"]["fallback"] = {"model": "claude-opus-5-5", "effort": "xhigh"}  # F work stays at max
+        with self.assertRaises(ConfigError):
+            validate_config(cfg)
+        cfg = load_config(os.path.join(os.path.dirname(SCHEMAS), "config.json"))
+        cfg["models"]["F0"]["fallback"] = {"model": "claude-fable-5-2", "effort": "max"}
+        with self.assertRaises(ConfigError):
+            validate_config(cfg)
 
 
 class RestoreBytes(unittest.TestCase):

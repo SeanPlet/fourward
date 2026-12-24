@@ -156,9 +156,18 @@ def validate_config(cfg: dict[str, Any], check_paths: bool = False) -> None:
         need(m, "model", str, f"models.{cls}")
         if m.get("effort") not in EFFORTS:
             raise ConfigError(f"models.{cls}.effort invalid")
+        fb = m.get("fallback")
+        if fb is not None:  # owner-approved fallback while the class model's own usage scope is capped (D-028)
+            if not isinstance(fb, dict) or not isinstance(fb.get("model"), str) or fb.get("effort") not in EFFORTS:
+                raise ConfigError(f"models.{cls}.fallback needs a model and a valid effort")
+            if fb["model"] == m["model"]:
+                raise ConfigError(f"models.{cls}.fallback must name a different model")
     for cls in FABLE_CLASSES:
         if not models[cls]["model"].startswith("claude-fable-5-2") or models[cls]["effort"] != "max":
             raise ConfigError(f"{cls} must be pinned to claude-fable-5-2 at max effort")
+        fb = models[cls].get("fallback")
+        if fb is not None and fb["effort"] != "max":
+            raise ConfigError(f"{cls} fallback must run at max effort")
     c = need(cfg, "context", dict, "")
     if not (0 < c["handover_pct"] < c["rotate_pct"] < c["stop_pct"] < c["kill_pct"] <= 100):
         raise ConfigError("context thresholds must be increasing")

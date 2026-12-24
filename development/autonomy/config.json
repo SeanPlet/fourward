@@ -31,9 +31,9 @@
     "blender": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe"
   },
   "models": {
-    "F0": {"model": "claude-fable-5-2", "effort": "max", "use": "foundational/advanced build, planning, diagnosis"},
-    "F1": {"model": "claude-fable-5-2", "effort": "max", "use": "visual/art-direction build"},
-    "F2": {"model": "claude-fable-5-2", "effort": "max", "use": "independent reviews, phase gates, repairs of F work"},
+    "F0": {"model": "claude-fable-5-2", "effort": "max", "use": "foundational/advanced build, planning, diagnosis", "fallback": {"model": "claude-opus-5-5", "effort": "max", "when": "only while the Fable usage scope is capped (D-028)"}},
+    "F1": {"model": "claude-fable-5-2", "effort": "max", "use": "visual/art-direction build", "fallback": {"model": "claude-opus-5-5", "effort": "max", "when": "only while the Fable usage scope is capped (D-028)"}},
+    "F2": {"model": "claude-fable-5-2", "effort": "max", "use": "independent reviews, phase gates, repairs of F work", "fallback": {"model": "claude-opus-5-5", "effort": "max", "when": "only while the Fable usage scope is capped (D-028)"}},
     "O": {"model": "claude-opus-5-5", "effort": "xhigh", "use": "substantial bounded implementation"},
     "S": {"model": "claude-sonnet-5-5", "effort": "high", "use": "routine bounded implementation, tests, docs"},
     "H": {"model": "claude-haiku-5-5", "effort": "medium", "use": "mechanical edits, data entry, formatting"}

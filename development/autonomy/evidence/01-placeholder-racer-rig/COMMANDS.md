@@ -105,3 +105,319 @@ What it shows, and what it does not:
 `tools/dev/import`, `tools/dev/run_tests`, any generator run, any rendered run. Session 1 changed nothing
 that the engine reads: it added the empty file `asset_sources/.gdignore` and files under `development/`,
 which has its own `.gdignore`.
+
+## 2. Session 2 (no record)
+
+Session 2 was stopped by the usage limit of its account after 14 minutes (supervisor log
+`development/autonomy/RUN_LOG.jsonl`, event `session_end` of run `20261224T153428Z-01-placeholder-racer-rig-s2`,
+outcome `quota`). It left the generator script, a `.glb`, the report file and the licence rows in
+`docs/ASSET_LICENSES.md` on disk, but no output in this file and no handover. Nothing it may have run is
+taken as evidence: session 3 ran every step again (section 3).
+
+## 3. Session 3
+
+### 3.1 Generator, run 1
+
+Command (the wrapper adds `--background --factory-startup`):
+
+```
+tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py
+```
+
+Exit code 0. Whole output (no path of the user in it; the two `INFO` paths are Blender's install folder):
+
+```
+RACER_GEN blender=5.3.0 fps=30
+RACER_GEN rest parts=24 vertices=400 faces=416 x=[-0.295,0.295] y=[-0.115,0.200] z=[0.000,1.800]
+RACER_GEN clip name=idle frames=60 seconds=2.0000 loop=1 ground=frame x=[-0.394,0.394] y=[-0.104,0.247] z=[-0.000,1.793] blender_difference_m=4.81e-07
+RACER_GEN clip name=run frames=12 seconds=0.4000 loop=1 ground=cycle x=[-0.334,0.334] y=[-0.630,0.608] z=[0.000,1.869] blender_difference_m=5.09e-07
+RACER_GEN clip name=jump frames=9 seconds=0.3000 loop=0 ground=cycle x=[-0.411,0.451] y=[-0.468,0.795] z=[0.000,1.834] blender_difference_m=5.36e-07
+RACER_GEN clip name=fall frames=12 seconds=0.4000 loop=1 ground=cycle x=[-0.839,0.839] y=[-0.137,0.304] z=[-0.000,1.851] blender_difference_m=3.38e-07
+RACER_GEN clip name=land frames=6 seconds=0.2000 loop=0 ground=frame x=[-0.709,0.709] y=[-0.630,0.533] z=[-0.000,1.769] blender_difference_m=3.82e-07
+RACER_GEN clip name=slide frames=15 seconds=0.5000 loop=1 ground=frame x=[-0.656,0.607] y=[-0.805,0.954] z=[-0.000,0.691] blender_difference_m=4.66e-07
+RACER_GEN clip name=stumble frames=10 seconds=0.3333 loop=0 ground=frame x=[-0.571,0.618] y=[-0.765,0.764] z=[-0.000,1.756] blender_difference_m=5.33e-07
+RACER_GEN clip name=crash frames=18 seconds=0.6000 loop=0 ground=frame x=[-0.816,0.816] y=[-1.120,0.642] z=[-0.000,1.782] blender_difference_m=5.36e-07
+RACER_GEN clip name=recover frames=15 seconds=0.5000 loop=0 ground=frame x=[-0.421,0.422] y=[-1.120,0.613] z=[-0.000,1.744] blender_difference_m=4.48e-07
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:14:32 | INFO: Starting glTF 2.0 export
+18:14:32 | INFO: Extracting primitive: BodyMesh
+18:14:32 | INFO: Primitives created: 4
+18:14:33 | INFO: Finished glTF 2.0 export in 0.6732666492462158 s
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+RACER_GEN file=assets/characters/placeholder_racer.glb bytes=159480 sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9
+RACER_GEN counts meshes=1 surfaces=4 triangles=704 vertices=656 materials=4 skins=1 bones=15 clips=9 nodes=17 textures=0 images=0 external_uris=0
+RACER_GEN materials=accent,dark,skin,boot
+RACER_GEN bones=root,hips,spine,chest,head,upper_arm_l,lower_arm_l,upper_arm_r,lower_arm_r,upper_leg_l,lower_leg_l,foot_l,upper_leg_r,lower_leg_r,foot_r
+RACER_GEN nodes=head,lower_arm_l,upper_arm_l,lower_arm_r,upper_arm_r,chest,spine,foot_l,lower_leg_l,upper_leg_l,foot_r,lower_leg_r,upper_leg_r,hips,root,Body,Rig
+RACER_GEN generator_string=Khronos glTF Blender I/O v5.3.43
+RACER_GEN glb_clip name=crash seconds=0.600000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=fall seconds=0.400000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=idle seconds=2.000000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=jump seconds=0.300000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=land seconds=0.200000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=recover seconds=0.500000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=run seconds=0.400000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=slide seconds=0.500000 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN glb_clip name=stumble seconds=0.333333 channels=45 rotation=15 translation=15 scale=15
+RACER_GEN report=asset_sources/characters/placeholder_racer/placeholder_racer_report.json
+RACER_GEN_OK
+```
+
+What it shows:
+
+- The generator builds 24 parts (400 vertices, 416 faces) of exactly 1.80 m height on the ground and
+  0.59 m width, keys nine clips and checks each one against Blender's own deformation of the mesh (largest
+  difference 5.4e-07 m), so the poses in the file are the poses the script computed.
+- `slide` stays at 0.691 m, under the sliding volume of 0.70 m; no clip goes below the ground (the `-0.000`
+  values are rounding of numbers below 1e-6 in size).
+- The written file, read back by the script: **159 480 bytes** (0.15 MB, far under 25 MB), one mesh with
+  **4 surfaces**, **704 triangles**, 656 vertices, **4 materials** (`accent`, `dark`, `skin`, `boot`), one skin
+  of **15 bones**, **9 clips** with the exact names and lengths 0.2 s to 2.0 s, no texture, no image, no external
+  URI (self-contained). Each clip has 45 channels (rotation, translation and scale of the 15 bones: the
+  exporter keeps every channel of an animated armature, option `export_optimize_animation_keep_anim_armature`).
+- The exporter writes one glTF animation per NLA track (`export_animation_mode="ACTIONS"` with the actions
+  stashed on tracks of their names): several clips in one file work in Blender 5.3. This settles the open
+  question of session 1.
+
+### 3.2 Generator, run 2, and the comparison of the two runs
+
+The same command again (it overwrites the asset and the report):
+
+```
+tools/dev/blender --python-exit-code 1 --python asset_sources/characters/placeholder_racer/generate_placeholder_racer.py
+```
+
+Exit code 0. The output is the same as in 3.1, line for line, except the clock times of the exporter's `INFO`
+lines (`18:14:42` to `18:14:43`, `Finished glTF 2.0 export in 0.7061765193939209 s`). The result line:
+
+```
+RACER_GEN file=assets/characters/placeholder_racer.glb bytes=159480 sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9
+```
+
+Run 1: `6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9`, 159 480 bytes.
+Run 2: `6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9`, 159 480 bytes.
+**Equal: the generator is deterministic.** (The report file that session 2 left held the same SHA-256 and
+size, so a third, earlier run gave the same bytes too; that run has no recorded output.) The clock times
+appear only in the console output, not in the file.
+
+### 3.3 First editor import, with the default settings
+
+```
+tools/dev/import
+```
+
+Exit code 0. Whole output (the terminal colour codes are shown as the tool printed them):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (1 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | placeholder_racer.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  50% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (1 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[  33% ] [90m[1mloading_editor_layout[22m | Reopening scenes...[39m[0m
+[  50% ] [90m[1mloading_editor_layout[22m | Loading central editor layout...[39m[0m
+[  66% ] [90m[1mloading_editor_layout[22m | Loading plugin window layout...[39m[0m
+[  83% ] [90m[1mloading_editor_layout[22m | Editor layout ready.[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+```
+
+No `ERROR`, `WARNING`, `SCRIPT ERROR:` or `Parse Error:` line. The editor imported the one new file
+(`placeholder_racer.glb`, "Import Scene") and wrote `assets/characters/placeholder_racer.glb.import`
+(47 lines; `importer="scene"`, `type="PackedScene"`, `uid="uid://kkci3f4p2m2n"`, the defaults of the scene
+importer, among them `meshes/generate_lods=true`, `animation/fps=30`, `animation/remove_immutable_tracks=true`,
+`_subresources={}`).
+
+```
+git status --short --untracked-files=all
+```
+
+Output:
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RECOVERY_MANIFEST.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/reports/FINAL_REPORT.md
+ M development/autonomy/tasks.json
+ M docs/ASSET_LICENSES.md
+?? asset_sources/.gdignore
+?? asset_sources/characters/placeholder_racer/generate_placeholder_racer.py
+?? asset_sources/characters/placeholder_racer/placeholder_racer_report.json
+?? assets/characters/placeholder_racer.glb
+?? assets/characters/placeholder_racer.glb.import
+?? development/autonomy/evidence/01-placeholder-racer-rig/COMMANDS.md
+?? development/autonomy/evidence/01-placeholder-racer-rig/blender_api_probe.py
+?? development/autonomy/handovers/01-placeholder-racer-rig.md
+```
+
+Only expected files: the five supervisor files (modified by the supervisor, not by this task), the licence
+register of session 2, the generator, its report, the asset and its import file, and this task's evidence
+and handover. The import wrote nothing else into the tree (its products are under the ignored `.godot/`).
+
+### 3.4 What the editor import made of the file (probe 1)
+
+Probe script `development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd` (writes no file):
+
+```
+tools/dev/godot --headless -s res://development/autonomy/evidence/01-placeholder-racer-rig/import_probe.gd
+```
+
+Exit code 0. Whole output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PROBE resource_class=PackedScene
+PROBE node placeholder_racer (Node3D)
+PROBE node   Rig (Node3D)
+PROBE node     Skeleton3D (Skeleton3D)
+PROBE node       Body (MeshInstance3D)
+PROBE node   AnimationPlayer (AnimationPlayer)
+PROBE skeleton path=Rig/Skeleton3D bones=15 root<-,hips<root,spine<hips,chest<spine,head<chest,upper_arm_l<chest,lower_arm_l<upper_arm_l,upper_arm_r<chest,lower_arm_r<upper_arm_r,upper_leg_l<hips,lower_leg_l<upper_leg_l,foot_l<lower_leg_l,upper_leg_r<hips,lower_leg_r<upper_leg_r,foot_r<lower_leg_r
+PROBE mesh path=Rig/Skeleton3D/Body class=ArrayMesh surfaces=4 triangles=704 skin=true skeleton=.. materials=accent:StandardMaterial3D,dark:StandardMaterial3D,skin:StandardMaterial3D,boot:StandardMaterial3D
+PROBE skin binds=15
+PROBE player path=AnimationPlayer root_node=.. libraries=[&""]
+PROBE clip name=crash length=0.600000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=fall length=0.400000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=idle length=2.000000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=jump length=0.300000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=land length=0.200000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=recover length=0.500000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=run length=0.400000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=slide length=0.500000 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=stumble length=0.333333 loop_mode=0 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE_DONE
+```
+
+What it shows: **the editor import gives a usable skeleton and usable animations** (KI-014, A-027):
+
+- The imported scene is `placeholder_racer (Node3D)` with `Rig (Node3D)` > `Skeleton3D` > `Body
+  (MeshInstance3D)`, and an `AnimationPlayer` beside `Rig`.
+- One `Skeleton3D` with the 15 bones of the generator and their parents as built.
+- `Body` is an `ArrayMesh` of 4 surfaces and 704 triangles with a `Skin` of 15 binds; its four materials are
+  `StandardMaterial3D` resources named `accent`, `dark`, `skin`, `boot`.
+- The `AnimationPlayer` has one library (the default `""`) with the nine clips; each length equals the
+  generator's (0.2 s to 2.0 s). Each clip has 15 tracks: one position track (type 1) of `hips` and 14 rotation
+  tracks (type 2), on the paths `Rig/Skeleton3D:<bone>`. The 45 channels of the file became 15 tracks because
+  `animation/remove_immutable_tracks=true` drops the channels that never change (all scales, the translations
+  of every bone but `hips`, the rotation of `root`).
+- With the defaults, every clip has `loop_mode` 0 (none): glTF has no loop flag.
+
+### 3.5 Import settings chosen, second import, probe 2 and 3
+
+Two settings were changed by editing `assets/characters/placeholder_racer.glb.import` (the editor's own
+format; no interactive editor exists here):
+
+- `meshes/generate_lods=false`: a 704-triangle temporary figure needs no LOD; LODs of characters are a matter
+  of the measured budgets of later phases.
+- `_subresources={"animations": {"fall"|"idle"|"run"|"slide": {"settings/loop_mode": 1}}}`: the four clips that
+  are loops get `Animation.LOOP_LINEAR`; the five one-shots stay at 0.
+
+Every other setting stays at its default (listed in 3.3), notably `animation/fps=30` (equal to the
+generator's 30 frames per second), `animation/remove_immutable_tracks=true`, `materials/extract=0` (the four
+materials stay inside the imported scene; the colour variants are made at run time) and `nodes/root_type=""`.
+
+```
+tools/dev/import
+```
+
+Exit code 0. Whole output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (1 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Started Preparing scenes for reload (1 steps)[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Analyzing scene [empty][39m[0m
+[  50% ] [90m[1mpreload_reimporting_scene[22m | Preparation done.[39m[0m
+[92m[ DONE ][39m [1mpreload_reimporting_scene[22m
+[0m
+[   0% ] [90m[1mreimport[22m | placeholder_racer.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  50% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (1 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[  33% ] [90m[1mloading_editor_layout[22m | Reopening scenes...[39m[0m
+[  50% ] [90m[1mloading_editor_layout[22m | Loading central editor layout...[39m[0m
+[  66% ] [90m[1mloading_editor_layout[22m | Loading plugin window layout...[39m[0m
+[  83% ] [90m[1mloading_editor_layout[22m | Editor layout ready.[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+```
+
+**An edited `.import` file triggers a re-import** (the line `reimport | placeholder_racer.glb`; the source
+file itself had not changed): this open question of session 1 is answered by the experiment.
+
+Probe 2 (the same probe command as 3.4), exit code 0: the same output as probe 1 except four lines:
+
+```
+PROBE clip name=fall length=0.400000 loop_mode=1 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=idle length=2.000000 loop_mode=1 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=run length=0.400000 loop_mode=1 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+PROBE clip name=slide length=0.500000 loop_mode=1 tracks=15 types={ "1": 1, "2": 14 } first_paths=Rig/Skeleton3D:hips,Rig/Skeleton3D:hips,Rig/Skeleton3D:spine
+```
+
+The loop modes arrived. The re-import also **rewrote the `.import` file**: the editor writes every option
+of each animation subresource with its default, including 256 slices of 8 keys each (`slice_1/end_frame` to
+`slice_256/start_frame`). The probe was extended by one line that prints the sizes (probe 3, the same
+command, exit code 0; the other lines unchanged):
+
+```
+PROBE files glb_bytes=159480 glb_sha256=6d55a5f76e2ade5a9c7763e2367a298fff5bf1fcd113883da68dee11ee67acc9 import_bytes=279118 import_lines=8273
+```
+
+So the import file grew from 47 lines to **8 273 lines and 279 118 bytes** for four looped clips. It is text,
+far under 25 MB, and the same settings give the same text, so it is kept; recorded as `docs/KNOWN_ISSUES.md`
+KI-053. The `.glb` is unchanged by the import (same SHA-256 as the generator printed).

@@ -13,6 +13,12 @@ from fwa.gitops import PushResult, validate_commit_message
 from fwa.util import iso, parse_iso
 
 EV = "development/autonomy/evidence"
+O = "claude-opus-5-5"
+
+
+def no_fallback(cfg):
+    for c in ("F0", "F1", "F2"):
+        cfg["models"][c].pop("fallback", None)
 
 
 def plan_so(proposed, task_id="PLAN-00"):
@@ -285,7 +291,8 @@ class Usage(Base):
         self.assertGreaterEqual([l for l in e.launched if l["task"] == "A"][1]["at"], r2)
 
     def test_model_scope_limit_lets_other_models_run(self):
-        e = self.env([task("A"), task("B", cls="S", scope=["docs/b.md"], major=False)])
+        """Without a configured fallback a scoped limit parks only that model's classes."""
+        e = self.env([task("A"), task("B", cls="S", scope=["docs/b.md"], major=False)], cfg_patch=[no_fallback])
         reset = START + dt.timedelta(hours=10)
         scope_hit = {"rate_limit": {"status": "allowed", "overageStatus": "rejected", "isUsingOverage": False,
                                     "usageScopes": {"claimed": {"usage_scope": "fab", "at_limit": True,
@@ -299,6 +306,95 @@ class Usage(Base):
         self.assertLess(order.index("B"), [i for i, t in enumerate(order) if t == "A"][1])
         b_at = next(l["at"] for l in e.launched if l["task"] == "B")
         self.assertLess(b_at, reset)  # Sonnet work ran during the Fable-scope wait
+
+    # ------------------------------------------------------------------ D-028 fallback while the Fable scope is capped
+    def _fable_scope(self, util, reset, at_limit=False, rejected=False):
+        info = {"status": "rejected" if rejected else "allowed", "overageStatus": "rejected", "isUsingOverage": False,
+                "unifiedWindows": {"seven_day": {"status": "allowed", "utilization": 0.5, "resetsAt": epoch(reset)}},
+                "usageScopes": {"claimed": {"usage_scope": "fab", "utilization": util, "at_limit": at_limit,
+                                            "resets_at": epoch(reset)}, "others": {}}}
+        if rejected:
+            info.update({"rateLimitType": "seven_day_overage_included", "resetsAt": epoch(reset)})
+        return {"rate_limit": info}
+
+    def test_fable_scope_at_reserve_routes_f_work_to_fallback(self):
+        e = self.env([task("A")])
+        reset = START + dt.timedelta(days=5)
+        e.scripts["A"] = [ok_build("A", pre=[self._fable_scope(0.98, reset)])]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        a = next(l for l in e.launched if l["task"] == "A")
+        rev = next(l for l in e.launched if l["task"] == "REV-A")
+        self.assertEqual((a["model"], a["effort"]), (F, "max"))
+        self.assertEqual((rev["model"], rev["effort"]), (O, "max"))
+        self.assertIn("--effort", rev["argv"])
+        self.assertEqual(rev["env"]["CLAUDE_CODE_EFFORT_LEVEL"], "max")
+        self.assertLess(rev["at"], reset)
+        self.assertEqual([x.get("fallback") for x in e.events("launch")], [False, True])
+        rec = json.load(open(os.path.join(e.paths.autonomy, "reviews", "REV-A-1.json"), encoding="utf-8"))
+        self.assertEqual(rec["reviewer"], {"model": O, "effort": "max"})  # names the model that actually ran
+        body = git(e.repo, "log", "-1", "--format=%B", "dev/fourward-autonomy")
+        self.assertIn(f"Model: {F} effort max", body)  # the build itself ran on Fable
+        self.assert_git_hygiene(e)
+
+    def test_fable_scope_exhausted_task_continues_on_fallback(self):
+        e = self.env([task("A")])
+        reset = START + dt.timedelta(days=5)
+        e.scripts["A"] = [[{"init": {}}, self._fable_scope(1.0, reset, at_limit=True, rejected=True), {"hang": True}],
+                          ok_build("A")]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        la = [l for l in e.launched if l["task"] == "A"]
+        self.assertEqual([(l["model"], l["effort"]) for l in la], [(F, "max"), (O, "max")])
+        self.assertLess(la[1]["at"] - la[0]["at"], dt.timedelta(hours=1))  # no wait for the Fable reset
+        ex = e.state()["usage"]["exhausted"]
+        self.assertIn("scope:fab", ex)
+        self.assertNotIn("seven_day_overage_included", ex)  # the Fable-only limit is not treated as shared
+        self.assertEqual(next(l for l in e.launched if l["task"] == "REV-A")["model"], O)
+
+    def test_shared_limit_still_parks_fallback(self):
+        e = self.env([task("A")])
+        r = START + dt.timedelta(hours=4)
+        hit = {"rate_limit": {"status": "allowed", "overageStatus": "rejected", "isUsingOverage": False,
+                              "unifiedWindows": {"five_hour": {"status": "rejected", "resetsAt": epoch(r)}},
+                              "usageScopes": {"claimed": {"usage_scope": "fab", "utilization": 0.99,
+                                                          "at_limit": False, "resets_at": epoch(r)}}}}
+        e.scripts["A"] = [[{"init": {}}, hit, {"hang": True}], ok_build("A")]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        la = [l for l in e.launched if l["task"] == "A"]
+        self.assertGreaterEqual(la[1]["at"], r)  # the five-hour window binds every model, fallback included
+
+    def test_fallback_routing_follows_scope_and_reset(self):
+        from fwa.telemetry import RunTelemetry
+        e = self.env([task("A"), task("B", cls="S", scope=["docs/b.md"], major=False)])
+        sup = e.make()
+        a, b = sup.tasks.require("A"), sup.tasks.require("B")
+        self.assertEqual(sup.route_for(a), (F, "max"))  # no observation yet: pinned model
+        reset = START + dt.timedelta(hours=2)
+        tel = RunTelemetry()
+        tel.rate_limits.append({"usageScopes": {"claimed": {"usage_scope": "fab", "utilization": 0.99,
+                                                            "at_limit": False, "resets_at": epoch(reset)}}})
+        sup.record_usage(tel, F)
+        self.assertEqual(sup.route_for(a), (O, "max"))
+        self.assertEqual(sup.route_for(b), ("claude-sonnet-5-5", "high"))  # classes without a fallback unchanged
+        tel = RunTelemetry()  # an Opus session reports the Fable scope under "others"
+        tel.rate_limits.append({"usageScopes": {"others": {"fab": {"utilization": 0.96, "at_limit": False,
+                                                                   "resets_at": epoch(reset)}}}})
+        sup.record_usage(tel, O)
+        self.assertNotIn(O, sup.st["usage"]["model_scopes"])
+        self.assertEqual(sup.route_for(a), (F, "max"))  # below the owner reserve: back on Fable
+        sup.st["usage"]["scope_usage"]["scope:fab"]["utilization"] = 0.99
+        e.clock.sleep(3 * 3600)
+        self.assertEqual(sup.route_for(a), (F, "max"))  # the scope reset: back on Fable
+        u = sup.st["usage"]
+        u["exhausted"]["scope:fab"] = iso(e.clock.now() + dt.timedelta(hours=1))
+        self.assertEqual(sup.route_for(a), (O, "max"))
+        self.assertIsNone(sup.usage_gate(a))
+        u["model_scopes"][O] = "scope:opus"
+        u["exhausted"]["scope:opus"] = iso(e.clock.now() + dt.timedelta(hours=2))
+        self.assertEqual(sup.route_for(a), (F, "max"))  # fallback capped too: wait for the earliest pinned reset
+        self.assertEqual(sup.usage_gate(a), parse_iso(u["exhausted"]["scope:fab"]))
 
     def test_backups_continue_during_quota_sleep(self):
         e = self.env([task("A")])

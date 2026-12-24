@@ -6885,11 +6885,11 @@
       "review_of": null,
       "root": "01-placeholder-racer-rig",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 2,
+      "status": "RUNNING",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": "2026-12-30T07:05:00Z",
+      "wait_until": "2026-12-24T16:12:51Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -6920,6 +6920,18 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (usage_scope); retry 2026-12-30T07:05:00Z"
+        },
+        {
+          "at": "2026-12-24T16:12:51Z",
+          "from": "WAITING_USAGE",
+          "to": "WAITING_USAGE",
+          "note": "maintenance (D-028): usage wait released (was 2026-12-30T07:05:00Z); the Fable scope is capped until 2026-12-30T07:05:00Z, so F-class sessions run on the owner-approved claude-opus-5-5 max fallback"
+        },
+        {
+          "at": "2026-12-24T16:13:35Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",

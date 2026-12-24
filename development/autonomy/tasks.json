@@ -7515,8 +7515,8 @@
       "review_of": "01-playable-race-loop",
       "root": "01-playable-race-loop",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 2,
+      "status": "RUNNING",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-24T09:45:00Z",
@@ -7550,6 +7550,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-playable-race-loop.md; check development/autonomy/evidence/REV-01-playable-race-loop/rendered_finish_runs_review.jsonl (ten clean lin"
+        },
+        {
+          "at": "2026-12-24T09:57:38Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:01-playable-race-loop",
@@ -7565,7 +7571,7 @@
       ],
       "id": "REV-01-playable-race-loop",
       "phase": "01",
-      "under_review_sha": "5ecdc22ccc24c9badb0d4f93614988ae7ccc1286",
+      "under_review_sha": "a6a7bea6cf0effa36cf0bdb0135729f0419d5028",
       "under_review_tree": "874a975d50eb4a430e3a89f364fabd06f9c21da8",
       "last_result": {
         "status": "partial",

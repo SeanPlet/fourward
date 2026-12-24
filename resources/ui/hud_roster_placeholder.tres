@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HudRoster" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_roster.gd" id="1_roster"]
+
+[resource]
+script = ExtResource("1_roster")
+names = PackedStringArray("BLAZE", "VEX", "BOLT", "ECHO")
+colors = PackedColorArray(0.9372549, 0.26666668, 0.26666668, 1, 0.65882355, 0.33333334, 0.96862745, 1, 0.98039216, 0.8, 0.08235294, 1, 0.21960784, 0.7411765, 0.972549, 1)

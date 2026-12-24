@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="UiTextCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ui_text_catalog.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+locale = "en"
+keys = PackedStringArray("HUD_ORDINAL_1", "HUD_ORDINAL_2", "HUD_ORDINAL_3", "HUD_ORDINAL_4", "HUD_RANK_OF", "HUD_RANK", "HUD_RACE", "HUD_YOU", "HUD_KMH", "HUD_FLOW", "HUD_GO", "HUD_FINISH", "HUD_TIME_LIMIT", "HUD_RESTART")
+texts = PackedStringArray("1ST", "2ND", "3RD", "4TH", "/ {count}", "{place} {of}", "RACE {index}", "YOU", "KM/H", "FLOW", "GO", "FINISH", "TIME LIMIT", "RESTART")

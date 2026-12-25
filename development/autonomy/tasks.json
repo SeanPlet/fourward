@@ -8758,7 +8758,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057",
       "snapshot": "e0440bce6b1fa07ab21a5ed12976a47f2b3aa9c3",
       "verdicts": [],
       "history": [
@@ -9132,26 +9132,199 @@
       "review_of": null,
       "root": "01-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
-      "fingerprints": {},
+      "fingerprints": {
+        "review:ki-042-missing-from-phase01-opened": 1,
+        "review:game-design-tunable-test-overclaim": 1,
+        "review:game-design-hud-no-interaction-wrong": 1,
+        "review:game-design-scheduled-blocker-returns-omitted": 1,
+        "review:consistency-check-incomplete-and-indirect": 3,
+        "review:status-phase00-log-sd-references-stale": 1,
+        "review:handover-user-profile-path": 2,
+        "review:status-documents-row-where-to-look-wrong": 1,
+        "review:status-known-issues-count-section-reference-wrong": 1,
+        "review:status-where-to-look-architecture-design-only-stale": 1,
+        "review:status-g5-says-no-review-for-this-task": 1,
+        "review:known-issues-missing-committed-user-profile-path": 1,
+        "review:game-design-debug-tools-no-pack-clause": 1,
+        "review:status-g5-consistency-check-section-reference-wrong": 1,
+        "review:known-issues-phase00-items-paragraph-stale": 1
+      },
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "e281346c770c991573d79eebe4144ef7aa82d078",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T05:45:53Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:02:48Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow `development/autonomy/handovers/01-status-docs.md`:\n1. Fill the rendered-run placeholders in `COMMANDS.md` section 7, `new_head.md` and `new_row.md` from the finished run (10 of 10 clean, `max_"
+        },
+        {
+          "at": "2026-12-25T06:02:49Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:07:01Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T08:21:23Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
-      "diagnosed": false,
+      "diagnosed": true,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/bench/greybox_status_smoke.json",
+        "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.json",
+        "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.png",
+        "development/autonomy/evidence/01-status-docs/captures/g01_greybox-race_countdown_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g02_greybox-race_running_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g03_greybox-race_jump_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g04_greybox-race_slide_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g05_greybox-race_lane-change_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g06_greybox-race_hazard-low-barricade_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g07_greybox-race_hazard-overhead-sign_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g08_greybox-race_hazard-full-blocker_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g09_greybox-race_hazard-gap_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g10_greybox-race_hazard-scheduled-blocker_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g11_greybox-race_finish_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g12_greybox-race_collision-display_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/evidence/01-status-docs/cut_old_head.gd",
+        "development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+        "development/autonomy/evidence/01-status-docs/new_head.md",
+        "development/autonomy/evidence/01-status-docs/new_row.md",
+        "development/autonomy/evidence/01-status-docs/race_run_headless.jsonl",
+        "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
+        "development/autonomy/handovers/01-status-docs.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-25T05:45:53Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Phase 01 is closed in the documents. docs/DEVELOPMENT_STATUS.md has a new head with a gate-readiness matrix (G1 to G8 and EXT1), and the task log is kept with a new final row. docs/KNOWN_ISSUES.md is consolidated to 63 entries (6 BLOCKED, 9 UNVERIFIED, 32 OPEN, 16 resolved). KI-035 is resolved by updated state columns in docs/DEVELOPMENT_ROADMAP.md sections 1 to 4. README.md is rewritten and docs/GAME_DESIGN.md is new. Import and tests pass after the last edit: exit 0, 86 suites, 703 tests, 0 failed, no SCRIPT ERROR or Parse Error line. The headless ten-finish run gave ten clean finishes. The rendered ten-finish run also gave ten clean finishes, with finish tick 3794 and hashes equal to the headless run. The rendered run needs an unlocked desktop and is not a performance or feel measurement. The two benchmark commands in the README are smoke runs on the editor binary, not reported configurations. Lower-spec and midrange hardware, device and display latency and feel, physical controllers and licensed fonts stay labelled external or unverified. No code, test, decision, budget or measured value was changed. A statement of another document that this task found wrong is recorded as KI-063, not edited.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no error line, COMMANDS.md sections 2 and 12"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0, engine_warnings=0; run_msec 57165, 57556 and 57417; only the 3 deliberate probe ERROR blocks (COMMANDS.md sections 3 and 12)"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless (COMMANDS.md section 4)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 (COMMANDS.md section 5; finish_runs.jsonl)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; every record has finish tick 3794 and hashes equal to the headless run (COMMANDS.md section 7)"
+          },
+          {
+            "command": "README commands (filtered tests, rendered boot, race screen, one scripted race, race capture, stress and greybox benchmark with budget comparison)",
+            "result": "pass",
+            "evidence": "each run once with exit 0 (COMMANDS.md section 6); the two benchmark runs are editor-binary smoke runs, not reported configurations"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "COMMANDS.md holds full output of import, tests, smoke run, ten-finish command, git rev-parse HEAD and git status --short; ten-finish log shows ten clean finishes",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 1 to 5 and 12; the output of long runs is abbreviated only where the file says so (sections 6.5, 6.7, 6.8)"
+          },
+          {
+            "criterion": "DEVELOPMENT_STATUS.md has a gate-readiness matrix with rows G1 to G8 and EXT1, evidence paths, repeatable commands, unverified items labelled",
+            "status": "pass",
+            "evidence": "Matrix rows G1 to G8 and EXT1 are present in the head; each names an evidence path and a command. The evidence paths were not each checked with a Glob."
+          },
+          {
+            "criterion": "Every count, result or state in the four documents is in consistency_check.md with its source",
+            "status": "pass",
+            "evidence": "consistency_check.md; rows added for the rendered run, the three test run timings and the hash comparison"
+          },
+          {
+            "criterion": "KNOWN_ISSUES lists each issue Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 resolved by roadmap state columns",
+            "status": "pass",
+            "evidence": "Section G register in KNOWN_ISSUES; the roadmap state columns of sections 1 to 4 were updated; no deliverable, gate or owner changed"
+          },
+          {
+            "criterion": "Each README command run once with its result recorded; desktop-needing commands marked",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 6"
+          },
+          {
+            "criterion": "GAME_DESIGN.md describes only built systems with pack clauses, tunables and deviations with TD entries",
+            "status": "pass",
+            "evidence": "docs/GAME_DESIGN.md; tunables checked against the .tres files (consistency_check.md section 4)"
+          },
+          {
+            "criterion": "git diff --stat shows changes in scope files only; no change under scripts/, scenes/, resources/, tests/, assets/, TECHNICAL_PLAN, budgets or measured values",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 12; the other modified files are the supervisor's ledgers (HANDOVER.md, RUN_LOG.jsonl, tasks.json)"
+          },
+          {
+            "criterion": "No document claims a performance target is met, a blocked or external item is done, or temporary assets are final",
+            "status": "unverified",
+            "evidence": "Written to that rule and checked while editing, but no automated search of the full text for such claims was run"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR or Parse Error after the last edit",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 12"
+          }
+        ],
+        "next_action": "Supervisor commits and runs its own godot_import and godot_tests checks, then the gate review for Phase 01 (GATE-01) can start.",
+        "commit_message": "docs(phase-01): close phase 01 status, known issues, readme, game design and roadmap state columns",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md",
+          "development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      },
+      "diagnosis_task": "01-status-docs-diagnose"
     },
     {
       "kind": "review",
@@ -10299,6 +10472,1357 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Every acceptance criterion AC1-AC12 passes, and I reproduced the evidence myself. Import exits 0. The default test run passes (86 suites, 703 tests). The builder's run-integrity and document check reproduces through a reviewer subclass (104/104 runs valid and logged, 271/271 table rows), and the regenerated tables.md is byte-identical. All 104 result files are byte-identical to the build outputs; each records the exported release build (or the labelled debug build). The four comparison-tool outputs reproduce exactly. PERFORMANCE_BUDGETS and PERFORMANCE_REPORT have additions only: entry 1 gains only the KI-036 note, plus one preamble line. project.godot and export_presets.cfg are unchanged, and no document claims a met target. The sweep, budget density 4, the R6 reserved-share decision (A-053 supersedes A-041) and the budget values match the raw files. The race runs measure a full race and five consecutive races with hitches, start/restart stalls and per-race memory. The debug static-memory growth beyond the 4 MiB harness tolerance is a harness tolerance, not a PERFORMANCE_BUDGETS budget. It is recorded as KI-061 under the pre-written rule R10, and the corridor's own growth is labelled unverified. One minor, non-blocking documentation inaccuracy is noted (entry2-section12-build-label)."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-status-docs",
+      "description": "",
+      "class": "F2",
+      "prereqs": [
+        "01-status-docs-fix1-1",
+        "01-status-docs-fix1-2",
+        "01-status-docs-fix2-1",
+        "01-status-docs-diagnose",
+        "01-status-docs-fix3-1",
+        "01-status-docs-fix3-2"
+      ],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md)."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-status-docs",
+      "root": "01-status-docs",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 5,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-25T06:20:24Z",
+          "sha": "11ab6f2c6223875a72b9aa278891f44ae9d3a511",
+          "record": "development/autonomy/reviews/REV-01-status-docs-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-25T06:37:20Z",
+          "sha": "bac4d8dad281acc81823335f9f6f7a140eefd892",
+          "record": "development/autonomy/reviews/REV-01-status-docs-2.json"
+        },
+        {
+          "n": 3,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-25T06:52:59Z",
+          "sha": "b7aff17dfcf53a92b4c9e723a8976f08b8d907a9",
+          "record": "development/autonomy/reviews/REV-01-status-docs-3.json"
+        },
+        {
+          "n": 4,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T08:21:23Z",
+          "sha": "e40696781bf92a1144e5b35445817a064a1e8a00",
+          "record": "development/autonomy/reviews/REV-01-status-docs-4.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T06:08:06Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T06:20:24Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['01-status-docs-fix1-1', '01-status-docs-fix1-2']"
+        },
+        {
+          "at": "2026-12-25T06:27:57Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T06:37:20Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['01-status-docs-fix2-1']"
+        },
+        {
+          "at": "2026-12-25T06:41:15Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T06:52:59Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['01-status-docs-diagnose', '01-status-docs-fix3-1', '01-status-docs-fix3-2']"
+        },
+        {
+          "at": "2026-12-25T08:02:19Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:09:33Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-status-docs.md. Confirm git status --short and that s4_docs_diff_u0.txt still equals a fresh diff; if not, re-run claim_coverage veri"
+        },
+        {
+          "at": "2026-12-25T08:09:33Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:21:23Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-status-docs",
+      "priority": 8,
+      "repair_cycle": 3,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS.md",
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S2.md",
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S3.md",
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S5.md",
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s3.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s4.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s5.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/known_issues_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/known_issues_phase01_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s2_status_at_head.md",
+        "development/autonomy/evidence/REV-01-status-docs/s2_status_diff_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s3_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_docs_diff_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_verify.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_check_minus_row.md",
+        "development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_ki_since_gate00_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_verify.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_verify_control.txt",
+        "development/autonomy/evidence/REV-01-status-docs/status_diff_u0.txt",
+        "development/autonomy/handovers/REV-01-status-docs.md"
+      ],
+      "id": "REV-01-status-docs",
+      "phase": "01",
+      "under_review_sha": "e40696781bf92a1144e5b35445817a064a1e8a00",
+      "under_review_tree": "a4d693925d6de4ccb38f74c492cf41f5f6277feb",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 01-status-docs (status PASSED) and commit the lineage. GATE-01 may proceed. Optional follow-ups, not required by this review: name fix3-2 in STATUS G5 and row 318, and KI-039 in the KNOWN_ISSUES consolidation note, at the next status update.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion AC1 to AC9 passes with current evidence on the reviewed tree. All six issues of REV-01-status-docs-3 are repaired on disk. The four scope documents are byte-identical to the diff that the builder's coverage index was built on. My session-5 runs passed: import exit 0; tests exit 0 with 86 suites, 703 tests and 0 failed; ten of ten clean finishes with identical hashes; the claim-coverage verify printed COVERAGE_OK, and its negative control failed as it should. I also checked the counts, tunables, pack clauses, ledger and review facts, the matrix evidence paths and KNOWN_ISSUES completeness against primary files: all match. No document claims a performance target as met, an external item as done, or temporary assets as final, and the captures carry their labels. No code, test, budget, measured value or protected file changed. Three minor observations are recorded as non-blocking: the repair list omits fix3-2, which was still running; the consolidation note does not name KI-039 as changed; the final-tree run output is summarised."
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 01-status-docs (cycle 1)",
+      "description": "Fix the defects found by independent review REV-01-status-docs of 01-status-docs. Original objective: Close Phase 01 in the documents, after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix, consolidated known issues, README.md, the first docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md'; gate criterion G8: accurate status, no unverified claims).\n\nRead first: docs/plans/PHASE_01.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head, the matrix and the task log of Phase 00 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 01 task (development/autonomy/evidence/01-*/ and development/autonomy/reviews/); 05 (row 01 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the headless ten-finish command of task 01-race-simulation with its output file inside this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl`). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 01 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row for each criterion G1 to G8 and EXT1 of docs/plans/PHASE_01.md section 1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows that the build tasks wrote are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate. Every issue that Phase 01 opened or closed has its status, evidence and owning phase; nothing is closed without evidence. Repair KI-035: update the state columns of docs/DEVELOPMENT_ROADMAP.md sections 1 to 4 by the rule of its section 6.\n4. README.md: how to run the game, the tests, the ten-finish command, a capture and a benchmark, as they work now; the state of the project in two paragraphs with its limits.\n5. docs/GAME_DESIGN.md (new; the roadmap gives it to Phase 01): the systems that exist after Phase 01, as built (movement, collision and recovery, race and finish, camera, HUD shell, input), each with the pack clause that it implements, its tunables with their values, and every deliberate deviation from the pack with its rationale and its TD entry. Nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the four documents that names a count, a result or a state is checked against a command output or an evidence file and listed with that source. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1), device and display latency and feel, physical controllers, licensed fonts.",
+      "class": "S",
+      "prereqs": [],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "I1",
+          "severity": "minor",
+          "fingerprint": "ki-042-missing-from-phase01-opened",
+          "requirement": "AC4/AC3, G8: KNOWN_ISSUES lists each issue Phase 01 opened; status counts are accurate",
+          "actual_evidence": "KNOWN_ISSUES section G 'Opened by Phase 01 (21)' lists KI-043 to KI-063. DEVELOPMENT_STATUS line 129 says 'Phase 01 opened 21 entries'. consistency_check section 5 says the same. But git diff a731e76 shows KI-042 was added by 01-collision-recovery ('KI-042 is new ... 42 entries') and resolved by 01-race-simulation.",
+          "expected": "Phase 01 opened 22 entries, KI-042 to KI-063 (41 at the Phase 00 gate plus 22 gives 63). KI-042 should appear in the opened list, marked resolved, section E.",
+          "fix_hypothesis": "Add a KI-042 row to the section G 'Opened' table, change 21 to 22 in KNOWN_ISSUES section G and its header note, DEVELOPMENT_STATUS 'Known issues' paragraph, the new task-log row if it quotes 21, and consistency_check section 5.",
+          "files": [
+            "docs/KNOWN_ISSUES.md",
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "docs/plans/PHASE_01.md section 1 (G8); task acceptance AC4"
+        },
+        {
+          "id": "I2",
+          "severity": "minor",
+          "fingerprint": "game-design-tunable-test-overclaim",
+          "requirement": "AC6, G8: no unverified claims",
+          "actual_evidence": "docs/GAME_DESIGN.md line 13: 'Every tunable below is a typed Resource or a data file, and a test compares each default with a table that cites its source.' No such table test exists for InputSettings (stick_dead_zone, stick_release_ratio, lane_repeat_delay_seconds, lane_repeat_interval_seconds are script defaults) or HudConfig (go_seconds, swap_seconds, speed_digits; tests only check ranges).",
+          "expected": "The sentence names the tunables that are covered (movement, simulation, camera, course, obstacles via tests/data) and says the input and HUD values are not checked against a cited table.",
+          "fix_hypothesis": "Reword line 13, and the input and HUD rows, to state the real coverage. Do not add tests: this is a documents-only task.",
+          "files": [
+            "docs/GAME_DESIGN.md"
+          ],
+          "reference": "tests/data/*.gd; scripts/input/input_settings.gd; resources/ui/hud_config.tres"
+        },
+        {
+          "id": "I3",
+          "severity": "minor",
+          "fingerprint": "game-design-hud-no-interaction-wrong",
+          "requirement": "AC6: describe the systems as built",
+          "actual_evidence": "docs/GAME_DESIGN.md section 8: 'the HUD asks for no interaction'. scripts/ui/hud_end_panel.gd builds a Restart Button (restart_pressed signal), RaceScreen.offer_restart shows it after a race, TECHNICAL_PLAN line 2144 describes it, and captures/g11 shows RESTART. The race-to-race restart is not described in section 5 or 8.",
+          "expected": "Section 8 says the end panel shows FINISH, the time and a Restart button for the playable race (hidden in scripted runs), citing the TD entry. Section 5 mentions the in-place restart.",
+          "fix_hypothesis": "Remove 'asks for no interaction', describe the Restart button and the race-to-race reset with their TD entry and tests (tests/app/test_race_screen.gd).",
+          "files": [
+            "docs/GAME_DESIGN.md"
+          ],
+          "reference": "scripts/ui/hud_end_panel.gd; scripts/app/race_screen.gd; docs/TECHNICAL_PLAN.md lines 2142-2144"
+        },
+        {
+          "id": "I4",
+          "severity": "minor",
+          "fingerprint": "game-design-scheduled-blocker-returns-omitted",
+          "requirement": "AC6: tunable values of each system as built",
+          "actual_evidence": "docs/GAME_DESIGN.md section 4: 'scheduled blocker ... resting 0.5 s, then 24 m towards the start in 2.0 s'. resources/obstacles/scheduled_blocker.tres has returns = true, which TD-031 item 10 defines as 'back and forth without end' and tests/data/test_obstacle_data.gd asserts.",
+          "expected": "The description includes that the blocker moves back and forth without end.",
+          "fix_hypothesis": "Add 'and back again, without end (returns true)' to the hazard-shape sentence.",
+          "files": [
+            "docs/GAME_DESIGN.md"
+          ],
+          "reference": "resources/obstacles/scheduled_blocker.tres; docs/TECHNICAL_PLAN.md line 1219"
+        },
+        {
+          "id": "I5",
+          "severity": "minor",
+          "fingerprint": "consistency-check-incomplete-and-indirect",
+          "requirement": "AC3: every count/result/state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+          "actual_evidence": "consistency_check rows 78-80 support the input defaults, camera ranges and event types only by TECHNICAL_PLAN text ('camera ranges were read from TD-038 item 8, not from MASTER'). Not listed at all: STATUS '14 recorded input scripts' and 'four recorded stress scripts', GAME_DESIGN 'nine named clips', README '10 of 16' and 'six other' living documents. Section 5 backs the opened count with 'the ranges'.",
+          "expected": "Each such statement is listed with its data source: project.godot input map, scripts/input/input_settings.gd, tests/data/test_camera_defaults.gd (MASTER 6 fragments), the RaceEvents/TD source file, a file search of resources/maps/greybox_scripts and stress_scripts, scripts/racers/racer_clip_selector.gd, and the roadmap section 3 table plus the docs/ file search.",
+          "fix_hypothesis": "Add the missing rows and replace the document-only sources with the files above. The reviewer found the facts themselves correct, except I1.",
+          "files": [
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Task acceptance AC3"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T06:20:28Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:24:16Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix1-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "id": "01-status-docs-fix1-1",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "Fixed review defects I1 to I5 in documents only. I1: KI-042 is now in the Phase 01 \"opened\" table in KNOWN_ISSUES section G (RESOLVED, section E), and the count is 22 in KNOWN_ISSUES, DEVELOPMENT_STATUS and consistency_check. I2: GAME_DESIGN names the areas whose tunables have a cited-table test (movement, simulation, camera, course, hazard shapes) and says input and HUD values have none. I3: GAME_DESIGN sections 5 and 8 describe the Restart button, the race-to-race restart, the scripted runs without a button, and the TD entries and tests. I4: the scheduled blocker goes back and forth without end (returns = true). I5: consistency_check has rows sourced from the files themselves for the input map, InputSettings, camera ranges, event types, 14 greybox and 4 stress scripts, nine clips, the README 10 of 16 count, the obstacle files and the restart button. Import, tests (86 suites, 703 tests, 0 failed), the boot smoke run and the ten-finish run all pass.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=56604"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "I1 KI-042 in opened list, count 22 everywhere",
+            "status": "pass",
+            "evidence": "Grep for 'opened 21', 'Phase 01 (21)', 'lists the 21' and '21 entries' in the five documents finds nothing"
+          },
+          {
+            "criterion": "I2 tunable coverage sentence is accurate",
+            "status": "pass",
+            "evidence": "tests/data holds five default-table suites; input and HUD values appear in tests only as uses and range checks"
+          },
+          {
+            "criterion": "I3 HUD Restart button and restart described",
+            "status": "pass",
+            "evidence": "Sections 5 and 8 of GAME_DESIGN cite hud_end_panel.gd, race_screen.gd, TD-040 item 7, TD-037 item 7 and tests/app/test_race_screen.gd"
+          },
+          {
+            "criterion": "I4 scheduled blocker returns",
+            "status": "pass",
+            "evidence": "scheduled_blocker.tres line 13 returns = true; sentence added to section 4"
+          },
+          {
+            "criterion": "I5 consistency check rows with file sources",
+            "status": "pass",
+            "evidence": "Section 4 rows now cite project.godot, input_settings.gd, test_camera_defaults.gd, race_events.gd, file searches, racer_clip_selector.gd and roadmap section 3"
+          },
+          {
+            "criterion": "Scope: no code, test or budget changes",
+            "status": "pass",
+            "evidence": "git status --short lists documents, evidence, handovers and supervisor ledgers only"
+          },
+          {
+            "criterion": "README rendered commands re-run in this task",
+            "status": "unverified",
+            "evidence": "README is unchanged; the rendered commands need an unlocked desktop and were run in 01-status-docs"
+          }
+        ],
+        "next_action": "The supervisor runs godot_import and godot_tests, then re-reviews 01-status-docs.",
+        "commit_message": "docs(status): repair review findings I1 to I5 of the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix1-1/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 01-status-docs (cycle 1)",
+      "description": "Fix the defects found by independent review REV-01-status-docs of 01-status-docs. Original objective: Close Phase 01 in the documents, after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix, consolidated known issues, README.md, the first docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md'; gate criterion G8: accurate status, no unverified claims).\n\nRead first: docs/plans/PHASE_01.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head, the matrix and the task log of Phase 00 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 01 task (development/autonomy/evidence/01-*/ and development/autonomy/reviews/); 05 (row 01 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the headless ten-finish command of task 01-race-simulation with its output file inside this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl`). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 01 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row for each criterion G1 to G8 and EXT1 of docs/plans/PHASE_01.md section 1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows that the build tasks wrote are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate. Every issue that Phase 01 opened or closed has its status, evidence and owning phase; nothing is closed without evidence. Repair KI-035: update the state columns of docs/DEVELOPMENT_ROADMAP.md sections 1 to 4 by the rule of its section 6.\n4. README.md: how to run the game, the tests, the ten-finish command, a capture and a benchmark, as they work now; the state of the project in two paragraphs with its limits.\n5. docs/GAME_DESIGN.md (new; the roadmap gives it to Phase 01): the systems that exist after Phase 01, as built (movement, collision and recovery, race and finish, camera, HUD shell, input), each with the pack clause that it implements, its tunables with their values, and every deliberate deviation from the pack with its rationale and its TD entry. Nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the four documents that names a count, a result or a state is checked against a command output or an evidence file and listed with that source. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1), device and display latency and feel, physical controllers, licensed fonts.",
+      "class": "S",
+      "prereqs": [],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/handovers/01-status-docs.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "I6",
+          "severity": "minor",
+          "fingerprint": "status-phase00-log-sd-references-stale",
+          "requirement": "G8: DEVELOPMENT_STATUS.md is accurate",
+          "actual_evidence": "The new head defines SD as development/autonomy/evidence/01-status-docs/. The correction table kept above the Phase 00 task log (lines 180-188) still has a 'Present state' column ('The test entry point exists: 14 suites, 142 tests, 0 failed | SD section 3'), and the Phase 00 rows cite 'SD section n' of 00-status-docs. Read now, these resolve to the 01-status-docs log, whose section 3 shows 86 suites and 703 tests.",
+          "expected": "The Phase 00 task log is clearly scoped: 'SD' there means development/autonomy/evidence/00-status-docs/, and 'Present state' means the state at the Phase 00 gate (2026-12-23).",
+          "fix_hypothesis": "Add one dated sentence to the Phase 00 task-log intro that scopes SD and 'Present state' to the Phase 00 gate. Do not rewrite the rows.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md"
+          ],
+          "reference": "docs/DEVELOPMENT_STATUS.md lines 9-11 and 173-188"
+        },
+        {
+          "id": "I7",
+          "severity": "minor",
+          "fingerprint": "handover-user-profile-path",
+          "requirement": "No committed file holds personal data (CLAUDE.md; docs/plans/PHASE_01.md convention 7; D-003 public remote)",
+          "actual_evidence": "development/autonomy/handovers/01-status-docs.md line 19 holds the path 'C:\\Users\\<name>\\AppData\\Local\\Temp\\claude\\0c7686f3...\\tasks\\bvum0lbvx.output'. Handovers are tracked by git (git ls-files development/autonomy/handovers), so this will be pushed to the public remote.",
+          "expected": "No user-profile path in a changed file.",
+          "fix_hypothesis": "Replace the path with '%TEMP%\\...\\bvum0lbvx.output' or remove it, since the job has finished and the log is in the evidence folder.",
+          "files": [
+            "development/autonomy/handovers/01-status-docs.md"
+          ],
+          "reference": "CLAUDE.md non-negotiables; development/autonomy/DECISIONS.md D-003"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T06:25:22Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:26:52Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix1-2/COMMANDS.md",
+        "development/autonomy/handovers/01-status-docs-fix1-2.md",
+        "development/autonomy/handovers/01-status-docs.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "id": "01-status-docs-fix1-2",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "Fixed both review findings. I6: a dated sentence in the Phase 00 task-log intro of docs/DEVELOPMENT_STATUS.md now scopes \"SD\" there to the 00-status-docs evidence folder and \"Present state\" to the Phase 00 gate (2026-12-23). The rows are untouched. I7: the user-profile temp path in the 01-status-docs handover is replaced by %TEMP%\\...\\bvum0lbvx.output. Import and tests pass with 86 suites and 703 tests. Another handover, 01-placeholder-racer-rig.md line 280, also holds a user-profile path. It is outside this task's scope, so I did not edit it.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no ERROR/Parse Error/SCRIPT ERROR lines"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "I6 fixed without rewriting rows",
+            "status": "pass",
+            "evidence": "Sentence added to the intro of the Phase 00 task log in docs/DEVELOPMENT_STATUS.md"
+          },
+          {
+            "criterion": "I7 no user-profile path in the changed handover",
+            "status": "pass",
+            "evidence": "Replaced with %TEMP%\\...\\bvum0lbvx.output; a grep of the handovers folder for Users|AppData found only two other files"
+          },
+          {
+            "criterion": "import and tests exit 0",
+            "status": "pass",
+            "evidence": "COMMANDS.md of this task"
+          }
+        ],
+        "next_action": "Open a separate task to remove the user-profile path at line 280 of development/autonomy/handovers/01-placeholder-racer-rig.md. Then re-review 01-status-docs.",
+        "commit_message": "docs(status): scope Phase 00 log references and drop a user path from a handover",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix1-2/COMMANDS.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 01-status-docs (cycle 2)",
+      "description": "Fix the defects found by independent review REV-01-status-docs of 01-status-docs. Original objective: Close Phase 01 in the documents, after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix, consolidated known issues, README.md, the first docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md'; gate criterion G8: accurate status, no unverified claims).\n\nRead first: docs/plans/PHASE_01.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head, the matrix and the task log of Phase 00 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 01 task (development/autonomy/evidence/01-*/ and development/autonomy/reviews/); 05 (row 01 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the headless ten-finish command of task 01-race-simulation with its output file inside this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl`). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 01 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row for each criterion G1 to G8 and EXT1 of docs/plans/PHASE_01.md section 1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows that the build tasks wrote are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate. Every issue that Phase 01 opened or closed has its status, evidence and owning phase; nothing is closed without evidence. Repair KI-035: update the state columns of docs/DEVELOPMENT_ROADMAP.md sections 1 to 4 by the rule of its section 6.\n4. README.md: how to run the game, the tests, the ten-finish command, a capture and a benchmark, as they work now; the state of the project in two paragraphs with its limits.\n5. docs/GAME_DESIGN.md (new; the roadmap gives it to Phase 01): the systems that exist after Phase 01, as built (movement, collision and recovery, race and finish, camera, HUD shell, input), each with the pack clause that it implements, its tunables with their values, and every deliberate deviation from the pack with its rationale and its TD entry. Nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the four documents that names a count, a result or a state is checked against a command output or an evidence file and listed with that source. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1), device and display latency and feel, physical controllers, licensed fonts.",
+      "class": "S",
+      "prereqs": [],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix1-2.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "S2-I1",
+          "severity": "minor",
+          "fingerprint": "handover-user-profile-path",
+          "requirement": "No committed file holds personal data (CLAUDE.md non-negotiables; docs/plans/PHASE_01.md convention 7; D-003 public remote, home paths redacted)",
+          "actual_evidence": "development/autonomy/handovers/01-status-docs-fix1-2.md line 10: 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds `C:\\Users\\<owner first name>\\AppData\\...`'. The file is new, under review, and will be committed (handovers are tracked; the remote is public).",
+          "expected": "No user-profile path or owner name in any changed file. The other handover can be referred to by file and line without quoting its path.",
+          "fix_hypothesis": "Rewrite line 10 of the fix1-2 handover as 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds a user-profile temp path (pre-existing, committed); needs a separate task.' Then Grep all new handovers and evidence files for 'Users[\\\\/]|AppData' and confirm no match.",
+          "files": [
+            "development/autonomy/handovers/01-status-docs-fix1-2.md"
+          ],
+          "reference": "CLAUDE.md; development/autonomy/DECISIONS.md D-003; REV-01-status-docs-1.json I7"
+        },
+        {
+          "id": "S2-I2",
+          "severity": "minor",
+          "fingerprint": "status-documents-row-where-to-look-wrong",
+          "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+          "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 51, row 'Documents', evidence cell: \"'Where to look' at the end of the README\". README.md has no 'Where to look' section; it ends with 'Documents'. The 'Where to look' list is at the end of DEVELOPMENT_STATUS.md. The committed row said 'Listed with their purpose in \"Where to look\" at the end of this file'.",
+          "expected": "The cell names a section that exists, for example \"'Where to look' at the end of this file; the README section 'Documents'\".",
+          "fix_hypothesis": "Edit only that cell of line 51.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md"
+          ],
+          "reference": "README.md (sections: State, Import/run/test/capture/benchmark, Documents); docs/DEVELOPMENT_STATUS.md line 320"
+        },
+        {
+          "id": "S2-I3",
+          "severity": "minor",
+          "fingerprint": "status-known-issues-count-section-reference-wrong",
+          "requirement": "G8 and AC3: the status count is accurate and sourced; KNOWN_ISSUES is consolidated",
+          "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 127-128 give '63 entries ... (the count of its section \"Count\")'. docs/KNOWN_ISSUES.md has no section 'Count'. Its only body count paragraph, line 126 under 'Status values', reads 'Count on 2026-12-23 (after task 01-sim-core-movement): 6 BLOCKED, 8 UNVERIFIED, 20 OPEN, 7 resolved: 41 entries'. The consolidation by this task left it unchanged. The 63 count is in the header note at lines 102-109.",
+          "expected": "STATUS points to where the 63 count actually stands. The KNOWN_ISSUES body does not present a 41-entry count as the register's count.",
+          "fix_hypothesis": "In STATUS, replace '(the count of its section \"Count\")' with '(the count of its consolidation note of 2026-12-25 at the top of the file)'. In KNOWN_ISSUES line 126, update the paragraph to the 2026-12-25 count (6/9/32/16 = 63), or add 'superseded by the note of 01-status-docs at the top', keeping the dated history.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md",
+            "docs/KNOWN_ISSUES.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "docs/KNOWN_ISSUES.md lines 102-109 and 126-130"
+        },
+        {
+          "id": "S2-I4",
+          "severity": "minor",
+          "fingerprint": "status-where-to-look-architecture-design-only-stale",
+          "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+          "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 332-333 ('Where to look'): 'Layout, modules and proposed interfaces (design only): docs/ARCHITECTURE.md'. docs/ARCHITECTURE.md lines 8-21 state that the Phase 00 engineering modules and the Phase 01 simulation, race screen, camera and racer exist, with section 5 giving the state of each module. README.md line 77, rewritten by this task, says 'with the state of each module'. This task edited other lines of the same list but left this one.",
+          "expected": "The line describes ARCHITECTURE.md as it is now, for example 'Layout, layers, systems and interfaces, with the state of each module (section 5)'.",
+          "fix_hypothesis": "Edit that one line of 'Where to look'. Re-read the rest of the list for other Phase 00 wording, such as the RENDERER_DECISION line that omits that the Phase 01 repeat was made (sections 15 to 22).",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md"
+          ],
+          "reference": "docs/ARCHITECTURE.md lines 8-21; README.md line 77"
+        },
+        {
+          "id": "S2-I5",
+          "severity": "minor",
+          "fingerprint": "consistency-check-incomplete-and-indirect",
+          "requirement": "AC3: every count, result or state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+          "actual_evidence": "consistency_check.md row 51 supports 'tools/dev/export call denied to three tasks' (STATUS, README) only by the text of docs/KNOWN_ISSUES.md KI-030. These statements are not listed: STATUS/GAME_DESIGN 'four colour variants'; STATUS 'one preset, Windows Desktop'; GAME_DESIGN section 3 'a lane change takes 10 ticks (0.167 s) and the coyote time 5 ticks (0.083 s)'; GAME_DESIGN section 8 'the HUD costs about as much p99 as the four racers'; README 'about 11 minutes' and 'about 65 s'; STATUS EXT1 'stable 60 FPS, 16.67 ms, 1 % low of at least 50 FPS'.",
+          "expected": "Each listed statement has a row naming its underlying file, for example:\n- the COMMANDS.md of the tasks whose wrapper call was denied (00-performance-baseline, 01-input-latency-tick-rate, 01-stress-corridor)\n- scripts/racers/racer_visual.gd or tests/racers for the four variants\n- export_presets.cfg and tests/benchmark/test_bench_export.gd\n- the rounding table of evidence/01-input-latency-tick-rate (rounding_table.gd output) or the seconds_to_ticks arithmetic\n- the reserved-item rows of evidence/01-performance-baseline/tables.md\n- the wall_seconds of rendered_finish_runs.jsonl and race_run_headless.jsonl\n- 09 or PERFORMANCE_BUDGETS section 1 for the target, as a pack clause",
+          "fix_hypothesis": "Add the missing rows and replace the KI-030-only source with the task evidence files. The reviewer found the facts themselves consistent, so no document text needs to change for this issue.",
+          "files": [
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Task acceptance AC3; REV-01-status-docs-1.json I5"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T06:37:24Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:40:09Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix2-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix1-2.md",
+        "development/autonomy/handovers/01-status-docs-fix2-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "id": "01-status-docs-fix2-1",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed all five minor review defects (S2-I1 to S2-I5), editing documents and evidence only. S2-I1: line 10 of the fix1-2 handover no longer holds a user-profile path, and a search of the new handovers, `docs/` and the status evidence for such paths finds none. S2-I2 and S2-I4: I corrected the STATUS \"Documents\" row and the ARCHITECTURE and RENDERER_DECISION lines of \"Where to look\". S2-I3: STATUS now points to the 2026-12-25 consolidation note at the top of KNOWN_ISSUES, and the 2026-12-23 count under \"Status values\" is marked as superseded history. S2-I5: `consistency_check.md` now cites a file or command output for each of the seven statements the reviewer named. `tools/dev/import` and `tools/dev/run_tests` both exit 0 (86 suites, 703 tests, 0 failed). I did not re-run the Phase 01 verification commands. The earlier tasks' logs hold them.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; no SCRIPT ERROR, Parse Error or ERROR line (evidence/01-status-docs-fix2-1/COMMANDS.md)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; engine_warnings=0; run_msec=56858; only the three deliberate probe ERROR blocks"
+          }
+        ],
+        "self_check": null,
+        "next_action": "None for this task. The supervisor re-runs import and tests. A separate task should remove the pre-existing user-profile temp path at line 280 of development/autonomy/handovers/01-placeholder-racer-rig.md.",
+        "commit_message": "docs(status): repair review findings S2-I1 to S2-I5 for the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix2-1/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md",
+          "development/autonomy/handovers/01-status-docs-fix2-1.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "diagnose",
+      "title": "Root-cause triage for recurring defects in 01-status-docs",
+      "description": "Recurring review defects (>= 3 cycles): review:consistency-check-incomplete-and-indirect. Determine the root cause and write a substantially different repair plan to your evidence folder as DIAGNOSIS.md. Do not modify game files.",
+      "class": "F0",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "DIAGNOSIS.md explains the root cause with evidence",
+        "DIAGNOSIS.md gives a substantially different, concrete repair plan"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "S3-I1",
+          "severity": "minor",
+          "fingerprint": "status-g5-says-no-review-for-this-task",
+          "requirement": "AC2 / G8: STATUS accurate, no unverified claims",
+          "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 119 (G5): 'the ledger holds no review task for it' and '`PLAN-01` and this task have none, so the gate reviewer examines ... the four documents of this task directly'. Line 318: 'no separate review is scheduled for it'. But tasks.json line 10578 holds REV-01-status-docs (created_by supervisor:01-status-docs), development/autonomy/reviews/REV-01-status-docs-1.json and -2.json exist, and docs/plans/PHASE_01.md section 5 says this task 'is reviewed like every S build' (D-008).",
+          "expected": "G5 and the task's own row state that the supervisor scheduled REV-01-status-docs for this task, with records in development/autonomy/reviews/REV-01-status-docs-*.json and the repairs fix1-1, fix1-2, fix2-1. Only PLAN-01 is without a separate review. No verdict is anticipated.",
+          "fix_hypothesis": "Edit the G5 'What is on record' cell and the rule sentence. Edit the last sentence of the Unverified cell of the 01-status-docs task-log row. Add a consistency_check row citing tasks.json and the review records.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "docs/plans/PHASE_01.md section 5; development/autonomy/DECISIONS.md D-008"
+        },
+        {
+          "id": "S3-I2",
+          "severity": "minor",
+          "fingerprint": "known-issues-missing-committed-user-profile-path",
+          "requirement": "AC4: KNOWN_ISSUES lists each issue Phase 01 opened; task rule: a defect found in another file is recorded as a known issue, not edited; D-003 / PHASE_01 convention 7",
+          "actual_evidence": "development/autonomy/handovers/01-placeholder-racer-rig.md line 280 (tracked, last commit f140348) holds a user-profile temp path with the owner's first name. The repairs 01-status-docs-fix1-2 and fix2-1 found it and recorded it only in their handovers. docs/KNOWN_ISSUES.md has no entry, yet STATUS line 127 calls it 'the complete list'.",
+          "expected": "A register entry (OPEN, owning phase Phase 01 / whole mission) names the file and line without quoting the path. It states the impact (public remote) and what unblocks it (the supervisor or a task with handovers in scope redacts it). KI-039 is the precedent.",
+          "fix_hypothesis": "Either add a new entry (e.g. KI-064 in section D) and update every count (STATUS, KNOWN_ISSUES header and section G, consistency_check section 5, task-log row), or add a dated sentence to KI-039 and list it under 'Changed' in section G (no count change). Never write the path itself.",
+          "files": [
+            "docs/KNOWN_ISSUES.md",
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "development/autonomy/DECISIONS.md D-003; docs/plans/PHASE_01.md section 3 item 7; KI-039"
+        },
+        {
+          "id": "S3-I3",
+          "severity": "minor",
+          "fingerprint": "game-design-debug-tools-no-pack-clause",
+          "requirement": "AC6: GAME_DESIGN cites the pack clause of each system",
+          "actual_evidence": "docs/GAME_DESIGN.md section 9 (lines 225-228) cites only TD-036 and TD-014. MASTER_PROMPT.md section 15, line 178 holds the clause: 'Developer-only debug UI: ... frame/network stats, route/obstacle collision display ... Disable in normal production clients.' The STATUS row of this task claims each system has its pack clause.",
+          "expected": "Section 9 cites MASTER 15 (developer-only debug UI; collision display and frame stats built read-only; disabled outside debug builds). It names the rest of that clause as later phases, and the F3/F4 keys if treated as tunables.",
+          "fix_hypothesis": "Add a 'Pack clause' sentence or table row to GAME_DESIGN section 9, plus a consistency_check row citing MASTER_PROMPT.md line 178.",
+          "files": [
+            "docs/GAME_DESIGN.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md section 15"
+        },
+        {
+          "id": "S3-I4",
+          "severity": "minor",
+          "fingerprint": "status-g5-consistency-check-section-reference-wrong",
+          "requirement": "AC2 / G8: evidence pointers accurate",
+          "actual_evidence": "STATUS line 119, G5 Evidence cell: '`SD/consistency_check.md` section 3'. Section 3 of consistency_check.md is 'Numbers of earlier measurements'; the ledger, review and git facts are in section 2. evidence/01-status-docs/COMMANDS.md line 389 says the same ('reviewed snapshots as listed in consistency_check.md section 3').",
+          "expected": "G5 cites consistency_check.md section 2 (sections 2 and 5 for the issue counts).",
+          "fix_hypothesis": "Correct the section number in the STATUS G5 cell. Add a dated correction note under COMMANDS.md section 8 rather than rewriting the log line.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/COMMANDS.md"
+          ],
+          "reference": "development/autonomy/evidence/01-status-docs/consistency_check.md sections 2 and 3"
+        },
+        {
+          "id": "S3-I5",
+          "severity": "minor",
+          "fingerprint": "known-issues-phase00-items-paragraph-stale",
+          "requirement": "AC4 / G8: consolidated register accurate",
+          "actual_evidence": "docs/KNOWN_ISSUES.md lines 134-136: 'Where the items that the Phase 00 gate asks about stand: exported builds KI-026, KI-027, KI-030, KI-031 (and resolved KI-001, KI-002)'. KI-026 was resolved on 2026-12-24 (section E, line 233), so the paragraph implies it is still open. The consolidation did not update or mark it, as fix2-1 did for the count paragraph just above.",
+          "expected": "The paragraph names KI-026 among the resolved entries, or is marked as Phase 00 history superseded by section G.",
+          "fix_hypothesis": "Change '(and resolved KI-001, KI-002)' to '(and resolved KI-001, KI-002, KI-026)' and drop KI-026 from the open list, or add a dated history note as at line 126.",
+          "files": [
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "docs/KNOWN_ISSUES.md section E row KI-026"
+        },
+        {
+          "id": "S3-I6",
+          "severity": "minor",
+          "fingerprint": "consistency-check-incomplete-and-indirect",
+          "requirement": "AC3: every count, result or state of the four documents appears in consistency_check.md with its source",
+          "actual_evidence": "No row for: README line 54 '5 s warm-up and 20 s measured' (bench/stress_status_smoke.json lines 9-10); GAME_DESIGN line 163 'finish grace of 12 s' (04_MULTIPLAYER_AND_MATCH_FLOW.md line 11); GAME_DESIGN line 83 'start speed 10 m/s, gravity 33.3 m/s^2'; STATUS line 61 'Blender 5.3.0 and ffmpeg 9.0' (00-status-docs COMMANDS.md lines 678-686); STATUS line 49 presets (resources/benchmark/preset_*.tres, four files); STATUS line 29 'project.godot has no renderer change'; STATUS line 150 expiry 2027-01-03 23:59 SAST (D-014). The reviewer checked each and found it correct. The rows that S2-I5 listed were added and are correct.",
+          "expected": "consistency_check.md has a row with a file or command source for every number and state in the text this task wrote: the STATUS head and its own task-log row, README, GAME_DESIGN, and the KNOWN_ISSUES header note, KI-035, KI-063, KI-059/KI-040 sentences and section G.",
+          "fix_hypothesis": "Do a systematic pass: read each of those texts sentence by sentence, list every number/state, and add any missing row with its file source. Record the pass (e.g. a per-document coverage note) so it does not depend on a reviewer enumerating the gaps. This is the third occurrence; the 13 section 4.5 triage rule applies.",
+          "files": [
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Acceptance criterion AC3 of 01-status-docs"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 2,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T06:53:04Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T07:06:56Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue with development/autonomy/handovers/01-status-docs-diagnose.md. Steps:\n1. Append the Evidence section E1-E8, \"Why this plan is substantially different\" and \"Risks\" below the END marker of DIA"
+        },
+        {
+          "at": "2026-12-25T07:06:57Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T07:29:40Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 10,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-diagnose/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md",
+        "development/autonomy/evidence/01-status-docs-diagnose/docs_diff_u0.txt",
+        "development/autonomy/handovers/01-status-docs-diagnose.md"
+      ],
+      "id": "01-status-docs-diagnose",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "Root-cause triage of the recurring fingerprint consistency-check-incomplete-and-indirect (REV-01-status-docs I5, S2-I5, S3-I6) is written to DIAGNOSIS.md. Root cause: AC3 is universal (\"every count, result or state in the four documents\"), but consistency_check.md was built from facts already verified, grouped by kind of source (sections 1-5, 80 rows), with no index of the documents' lines. Its builder called it complete before the new STATUS head was even written in. Reviews therefore sample a fixed backlog: all 14 statements named by reviews 2 and 3 are found by git grep in review 1's snapshot 11ab6f2c, and many unlisted ones remain (E5). Each list-driven repair closed only its sample (fix1-1 took 4 min, fix2-1 took 3 min). One more occurrence blocks the lineage (review.py:120). The new plan for 01-status-docs-fix3-2 sets the lines to cover by a rule from one git diff against 71e8c7a (about 470 lines). It adds a per-line coverage index with a content hash (section 9 of the check) and a GDScript verifier with an exit code. The verifier checks for missing rows, stale diffs or lines, numbers not listed, TODOs, broken paths and sources that are only other documents, including the Source cells of sections 1-5, and has a negative control. The plan also prescribes the kind of source per kind of statement, gives named file:line sources for the rows that rest only on documents (including a tested git command for the project.godot renderer claim) and a maintenance rule for later edits. The plan with its end marker is 5976 characters, inside the 6000 that repair prompts receive. Evidence E1-E9, the differences from earlier repairs and risks R1-R6 follow the marker. Every evidence fact was re-checked on disk in session 2. Import and tests pass after the last edit.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Run twice in session 2 (after the evidence was appended and after the last edit of DIAGNOSIS.md): exit 0, banner Godot Engine v4.8.stable.steam.6b1d9928d, first_scan_filesystem and loading_editor_layout [ DONE ], no ERROR:/Parse Error:/SCRIPT ERROR:/WARNING: line (COMMANDS.md section 6)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Run twice: exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=57364 and 56660; the three ERROR: blocks are the deliberate probes at tests/app/test_scripted_race_runs.gd:190, :198 and tests/racers/test_racer_visual.gd:141 (COMMANDS.md section 6)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "DIAGNOSIS.md explains the root cause with evidence",
+            "status": "pass",
+            "evidence": "Root cause section plus E1-E9 with file:line citations, each re-verified in session 2 and logged in COMMANDS.md sections 1-5"
+          },
+          {
+            "criterion": "DIAGNOSIS.md gives a substantially different, concrete repair plan",
+            "status": "pass",
+            "evidence": "Steps 1-7: rule-fixed set of lines from one git diff, per-line index with content hash, GDScript verifier with exact command, gap types, exit code and negative control, source kinds, named re-sourcing lines, maintenance rule; the section 'Why this plan is substantially different' contrasts it with the three list-driven repairs and with the S3-I6 hypothesis"
+          },
+          {
+            "criterion": "Repair prompts receive the whole plan (first 6000 characters)",
+            "status": "pass",
+            "evidence": "head -c 6000 shows the END marker inside; plan part 5976 characters, LF, ASCII"
+          },
+          {
+            "criterion": "No game file modified; writes inside scope only",
+            "status": "pass",
+            "evidence": "git status --short unchanged except this task's untracked evidence folder and handover"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests pass after the last edit",
+            "status": "pass",
+            "evidence": "exit 0 both; suites=86 tests=703 failed=0, engine_warnings=0"
+          }
+        ],
+        "next_action": "Supervisor: run 01-status-docs-fix3-1 (S3-I1 to S3-I5 document edits only), then 01-status-docs-fix3-2 following DIAGNOSIS.md steps 1-7 (coverage index, verifier until COVERAGE_OK, re-sourced rows), then the re-review REV-01-status-docs.",
+        "commit_message": "docs(autonomy): diagnose the recurring consistency check defect of 01-status-docs",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md (plan, end marker, Evidence E1-E9, Why substantially different, Risks R1-R6)",
+          "development/autonomy/evidence/01-status-docs-diagnose/COMMANDS.md (every command and read of sessions 1 and 2 with output)",
+          "tasks.json:9143 fingerprint count 3; reviews/REV-01-status-docs-1.json:179, -2.json:193, -3.json:185 (the three issues); REV-01-status-docs-1.json:8 reviewed_sha 11ab6f2c",
+          "15 git grep searches of snapshot 11ab6f2c: all 14 statements of S2-I5 and S3-I6 already in the text of review 1 (COMMANDS.md section 3)",
+          "handovers/01-status-docs.md lines 10-11: check called complete before the new STATUS head was spliced in",
+          "git diff a731e76 71e8c7a -Grendering --stat -- project.godot: no output; without -G: 366 insertions, 0 deletions",
+          "head -c 6000 DIAGNOSIS.md: the whole plan and the END marker are inside the first 6000 characters (plan part 5976)",
+          "review.py:116-121 (block rule), :151, :155; tasks.py:168-169 and supervisor.py:235 (fix3-1 before fix3-2); supervisor.py:1471-1474 and prompts.py:124-125, :164 (diagnosis reaches repair prompts, not review prompts); config.json:38, 41, 52, 57",
+          "development/.gdignore and tests/hygiene/test_scripts.gd:8: an evidence tool cannot affect import or tests",
+          "git status --short at the end: same paths as at session start; only the diagnose evidence folder and handover were written"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 01-status-docs (cycle 3)",
+      "description": "Fix the defects found by independent review REV-01-status-docs of 01-status-docs. Original objective: Close Phase 01 in the documents, after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix, consolidated known issues, README.md, the first docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md'; gate criterion G8: accurate status, no unverified claims).\n\nRead first: docs/plans/PHASE_01.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head, the matrix and the task log of Phase 00 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 01 task (development/autonomy/evidence/01-*/ and development/autonomy/reviews/); 05 (row 01 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the headless ten-finish command of task 01-race-simulation with its output file inside this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl`). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 01 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row for each criterion G1 to G8 and EXT1 of docs/plans/PHASE_01.md section 1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows that the build tasks wrote are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate. Every issue that Phase 01 opened or closed has its status, evidence and owning phase; nothing is closed without evidence. Repair KI-035: update the state columns of docs/DEVELOPMENT_ROADMAP.md sections 1 to 4 by the rule of its section 6.\n4. README.md: how to run the game, the tests, the ten-finish command, a capture and a benchmark, as they work now; the state of the project in two paragraphs with its limits.\n5. docs/GAME_DESIGN.md (new; the roadmap gives it to Phase 01): the systems that exist after Phase 01, as built (movement, collision and recovery, race and finish, camera, HUD shell, input), each with the pack clause that it implements, its tunables with their values, and every deliberate deviation from the pack with its rationale and its TD entry. Nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the four documents that names a count, a result or a state is checked against a command output or an evidence file and listed with that source. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1), device and display latency and feel, physical controllers, licensed fonts.",
+      "class": "S",
+      "prereqs": [
+        "01-status-docs-diagnose"
+      ],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "S3-I1",
+          "severity": "minor",
+          "fingerprint": "status-g5-says-no-review-for-this-task",
+          "requirement": "AC2 / G8: STATUS accurate, no unverified claims",
+          "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 119 (G5): 'the ledger holds no review task for it' and '`PLAN-01` and this task have none, so the gate reviewer examines ... the four documents of this task directly'. Line 318: 'no separate review is scheduled for it'. But tasks.json line 10578 holds REV-01-status-docs (created_by supervisor:01-status-docs), development/autonomy/reviews/REV-01-status-docs-1.json and -2.json exist, and docs/plans/PHASE_01.md section 5 says this task 'is reviewed like every S build' (D-008).",
+          "expected": "G5 and the task's own row state that the supervisor scheduled REV-01-status-docs for this task, with records in development/autonomy/reviews/REV-01-status-docs-*.json and the repairs fix1-1, fix1-2, fix2-1. Only PLAN-01 is without a separate review. No verdict is anticipated.",
+          "fix_hypothesis": "Edit the G5 'What is on record' cell and the rule sentence. Edit the last sentence of the Unverified cell of the 01-status-docs task-log row. Add a consistency_check row citing tasks.json and the review records.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "docs/plans/PHASE_01.md section 5; development/autonomy/DECISIONS.md D-008"
+        },
+        {
+          "id": "S3-I2",
+          "severity": "minor",
+          "fingerprint": "known-issues-missing-committed-user-profile-path",
+          "requirement": "AC4: KNOWN_ISSUES lists each issue Phase 01 opened; task rule: a defect found in another file is recorded as a known issue, not edited; D-003 / PHASE_01 convention 7",
+          "actual_evidence": "development/autonomy/handovers/01-placeholder-racer-rig.md line 280 (tracked, last commit f140348) holds a user-profile temp path with the owner's first name. The repairs 01-status-docs-fix1-2 and fix2-1 found it and recorded it only in their handovers. docs/KNOWN_ISSUES.md has no entry, yet STATUS line 127 calls it 'the complete list'.",
+          "expected": "A register entry (OPEN, owning phase Phase 01 / whole mission) names the file and line without quoting the path. It states the impact (public remote) and what unblocks it (the supervisor or a task with handovers in scope redacts it). KI-039 is the precedent.",
+          "fix_hypothesis": "Either add a new entry (e.g. KI-064 in section D) and update every count (STATUS, KNOWN_ISSUES header and section G, consistency_check section 5, task-log row), or add a dated sentence to KI-039 and list it under 'Changed' in section G (no count change). Never write the path itself.",
+          "files": [
+            "docs/KNOWN_ISSUES.md",
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "development/autonomy/DECISIONS.md D-003; docs/plans/PHASE_01.md section 3 item 7; KI-039"
+        },
+        {
+          "id": "S3-I3",
+          "severity": "minor",
+          "fingerprint": "game-design-debug-tools-no-pack-clause",
+          "requirement": "AC6: GAME_DESIGN cites the pack clause of each system",
+          "actual_evidence": "docs/GAME_DESIGN.md section 9 (lines 225-228) cites only TD-036 and TD-014. MASTER_PROMPT.md section 15, line 178 holds the clause: 'Developer-only debug UI: ... frame/network stats, route/obstacle collision display ... Disable in normal production clients.' The STATUS row of this task claims each system has its pack clause.",
+          "expected": "Section 9 cites MASTER 15 (developer-only debug UI; collision display and frame stats built read-only; disabled outside debug builds). It names the rest of that clause as later phases, and the F3/F4 keys if treated as tunables.",
+          "fix_hypothesis": "Add a 'Pack clause' sentence or table row to GAME_DESIGN section 9, plus a consistency_check row citing MASTER_PROMPT.md line 178.",
+          "files": [
+            "docs/GAME_DESIGN.md",
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md section 15"
+        },
+        {
+          "id": "S3-I4",
+          "severity": "minor",
+          "fingerprint": "status-g5-consistency-check-section-reference-wrong",
+          "requirement": "AC2 / G8: evidence pointers accurate",
+          "actual_evidence": "STATUS line 119, G5 Evidence cell: '`SD/consistency_check.md` section 3'. Section 3 of consistency_check.md is 'Numbers of earlier measurements'; the ledger, review and git facts are in section 2. evidence/01-status-docs/COMMANDS.md line 389 says the same ('reviewed snapshots as listed in consistency_check.md section 3').",
+          "expected": "G5 cites consistency_check.md section 2 (sections 2 and 5 for the issue counts).",
+          "fix_hypothesis": "Correct the section number in the STATUS G5 cell. Add a dated correction note under COMMANDS.md section 8 rather than rewriting the log line.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md",
+            "development/autonomy/evidence/01-status-docs/COMMANDS.md"
+          ],
+          "reference": "development/autonomy/evidence/01-status-docs/consistency_check.md sections 2 and 3"
+        },
+        {
+          "id": "S3-I5",
+          "severity": "minor",
+          "fingerprint": "known-issues-phase00-items-paragraph-stale",
+          "requirement": "AC4 / G8: consolidated register accurate",
+          "actual_evidence": "docs/KNOWN_ISSUES.md lines 134-136: 'Where the items that the Phase 00 gate asks about stand: exported builds KI-026, KI-027, KI-030, KI-031 (and resolved KI-001, KI-002)'. KI-026 was resolved on 2026-12-24 (section E, line 233), so the paragraph implies it is still open. The consolidation did not update or mark it, as fix2-1 did for the count paragraph just above.",
+          "expected": "The paragraph names KI-026 among the resolved entries, or is marked as Phase 00 history superseded by section G.",
+          "fix_hypothesis": "Change '(and resolved KI-001, KI-002)' to '(and resolved KI-001, KI-002, KI-026)' and drop KI-026 from the open list, or add a dated history note as at line 126.",
+          "files": [
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "docs/KNOWN_ISSUES.md section E row KI-026"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T07:30:46Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T07:34:02Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix3-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "id": "01-status-docs-fix3-1",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed the five minor defects S3-I1 to S3-I5 in the documents only. The final `tools/dev/import` and `tools/dev/run_tests` exit 0 (86 suites, 703 tests, 0 failed). I did not touch S3-I6 (the claim-coverage index), which the diagnosis gives to fix3-2. I also did not re-run the ten-finish, boot smoke and README commands here, because no code changed since the earlier runs.\n\n- **S3-I1:** STATUS G5 and the task-log row now say the supervisor scheduled `REV-01-status-docs`. Its three records (`-1`, `-2`, `-3`) each give NEEDS_FIX, and the repairs fix1-1, fix1-2, fix2-1 and fix3-1 answered them. Only `PLAN-01` is without a separate review. The \"twelve records\" are qualified as those of the major builds. consistency_check section 2 has a new row and a corrected \"none for `01-status-docs`\" row.\n- **S3-I2:** I took the option with no count change. KI-039 got a dated sentence naming the file and line 280 without the path, with the impact and who can redact it. Section G lists KI-039 under \"Changed without being closed\". The count stays 6 + 9 + 32 + 16 = 63.\n- **S3-I3:** GAME_DESIGN section 9 now cites MASTER section 15 (line 178), the F3 and F4 keys and the debug-build-only loading. It states that the rest of that clause is not built.\n- **S3-I4:** STATUS G5 now cites consistency_check sections 2 and 5. I added a dated correction note under COMMANDS.md section 8 instead of rewriting the log line.\n- **S3-I5:** The Phase 00 paragraph in KNOWN_ISSUES now lists KI-026 as resolved.\n- **consistency_check.md:** new rows in sections 2 and 5 cover each edit with its source.\n\nThe Phase 00 paragraph in KNOWN_ISSUES still groups KI-027, KI-030 and KI-031 together, and KI-030 is UNVERIFIED rather than OPEN. The consistency_check row for that paragraph is loose on this point, and the handover notes it.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; only progress lines, no SCRIPT ERROR or Parse Error (development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md section 3)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=57411; three deliberate probe ERROR blocks only"
+          }
+        ],
+        "self_check": null,
+        "next_action": "Run 01-status-docs-fix3-2: build the claim-coverage index (section 9 of consistency_check.md) on the frozen text of the four documents, per the diagnosis plan.",
+        "commit_message": "docs(status): repair review findings S3-I1 to S3-I5 for the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md",
+          "development/autonomy/handovers/01-status-docs-fix3-1.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 01-status-docs (cycle 3)",
+      "description": "Fix the defects found by independent review REV-01-status-docs of 01-status-docs. Original objective: Close Phase 01 in the documents, after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix, consolidated known issues, README.md, the first docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md'; gate criterion G8: accurate status, no unverified claims).\n\nRead first: docs/plans/PHASE_01.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head, the matrix and the task log of Phase 00 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 01 task (development/autonomy/evidence/01-*/ and development/autonomy/reviews/); 05 (row 01 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the headless ten-finish command of task 01-race-simulation with its output file inside this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl`). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 01 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row for each criterion G1 to G8 and EXT1 of docs/plans/PHASE_01.md section 1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows that the build tasks wrote are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate. Every issue that Phase 01 opened or closed has its status, evidence and owning phase; nothing is closed without evidence. Repair KI-035: update the state columns of docs/DEVELOPMENT_ROADMAP.md sections 1 to 4 by the rule of its section 6.\n4. README.md: how to run the game, the tests, the ten-finish command, a capture and a benchmark, as they work now; the state of the project in two paragraphs with its limits.\n5. docs/GAME_DESIGN.md (new; the roadmap gives it to Phase 01): the systems that exist after Phase 01, as built (movement, collision and recovery, race and finish, camera, HUD shell, input), each with the pack clause that it implements, its tunables with their values, and every deliberate deviation from the pack with its rationale and its TD entry. Nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the four documents that names a count, a result or a state is checked against a command output or an evidence file and listed with that source. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1), device and display latency and feel, physical controllers, licensed fonts.",
+      "class": "S",
+      "prereqs": [
+        "01-status-docs-diagnose"
+      ],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "01-status-docs",
+      "issues": [
+        {
+          "id": "S3-I6",
+          "severity": "minor",
+          "fingerprint": "consistency-check-incomplete-and-indirect",
+          "requirement": "AC3: every count, result or state of the four documents appears in consistency_check.md with its source",
+          "actual_evidence": "No row for: README line 54 '5 s warm-up and 20 s measured' (bench/stress_status_smoke.json lines 9-10); GAME_DESIGN line 163 'finish grace of 12 s' (04_MULTIPLAYER_AND_MATCH_FLOW.md line 11); GAME_DESIGN line 83 'start speed 10 m/s, gravity 33.3 m/s^2'; STATUS line 61 'Blender 5.3.0 and ffmpeg 9.0' (00-status-docs COMMANDS.md lines 678-686); STATUS line 49 presets (resources/benchmark/preset_*.tres, four files); STATUS line 29 'project.godot has no renderer change'; STATUS line 150 expiry 2027-01-03 23:59 SAST (D-014). The reviewer checked each and found it correct. The rows that S2-I5 listed were added and are correct.",
+          "expected": "consistency_check.md has a row with a file or command source for every number and state in the text this task wrote: the STATUS head and its own task-log row, README, GAME_DESIGN, and the KNOWN_ISSUES header note, KI-035, KI-063, KI-059/KI-040 sentences and section G.",
+          "fix_hypothesis": "Do a systematic pass: read each of those texts sentence by sentence, list every number/state, and add any missing row with its file source. Record the pass (e.g. a per-document coverage note) so it does not depend on a reviewer enumerating the gaps. This is the third occurrence; the 13 section 4.5 triage rule applies.",
+          "files": [
+            "development/autonomy/evidence/01-status-docs/consistency_check.md"
+          ],
+          "reference": "Acceptance criterion AC3 of 01-status-docs"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 2,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-25T07:35:08Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T07:51:02Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow the handover, \"Remaining steps\". (1) Check the KI-042 evidence pointer in the section G row of docs/KNOWN_ISSUES.md and fix it if wrong. (2) Write sources_KI.txt using the unit line numbers lis"
+        },
+        {
+          "at": "2026-12-25T07:51:02Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T08:01:13Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-01-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/check_minus_row.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd",
+        "development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
+        "development/autonomy/evidence/01-status-docs-fix3-2/skeleton_0.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/skeleton_1.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_GD.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_KI.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_RM.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_ST.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_1.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_2.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_3.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_control.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix3-2.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "id": "01-status-docs-fix3-2",
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "I closed the population behind S3-I6. consistency_check.md now has section 9, a machine-verified coverage index of every non-blank line of README.md, docs/GAME_DESIGN.md, docs/DEVELOPMENT_STATUS.md (head plus added lines) and the lines added to docs/KNOWN_ISSUES.md. The tool claim_coverage.gd reports 476 units and 310 rows. Missing, stale, token-gap, todo, bad-ref and indirect counts are all 0, and it prints COVERAGE_OK. A copy of the check without one row exits 1 with missing=1. The tool proves coverage, not that a source says what its row says; that still needs a reviewer's reading. The 52 no-claim rows are headings and table headers; 12 carry a section or phase number. While sourcing rows I found that PERFORMANCE_REPORT entry 2 section 14 item 6 says twelve of 17 limits have no headroom, but the rerun comparison shows eleven. My documents already say eleven. I recorded it as a second statement of KI-063 and as F-8, and did not edit the report. The remaining edits are in the check: sections 1 to 5 now cite direct sources, F-7 and F-8 are added, and the section 9 intro has the rule, the commands and the final result. I did not edit the four documents this session. The final tree passes import, 86 suites / 703 tests / 0 failed, the headless boot smoke run, and ten clean finishes.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; only progress lines, no ERROR:/Parse Error:/SCRIPT ERROR: line (COMMANDS.md section 7)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=56821"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt --out=res://development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+            "result": "pass",
+            "evidence": "COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=52 dup=0; COVERAGE_OK"
+          },
+          {
+            "command": "claim_coverage.gd --mode=verify --check=res://development/autonomy/evidence/01-status-docs-fix3-2/check_minus_row.md (negative control)",
+            "result": "pass",
+            "evidence": "exit 1, MISSING RM:8, missing=1 rows=309 (the control is expected to fail)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "S3-I6: a row with a file or command source for every number and state of the four documents' text",
+            "status": "pass",
+            "evidence": "Section 9 of consistency_check.md covers all 476 units; the tool prints COVERAGE_OK with every gap at 0"
+          },
+          {
+            "criterion": "Coverage does not depend on a reviewer's sampling (machine-checked, with a negative control)",
+            "status": "pass",
+            "evidence": "claim_coverage.gd verify; the copy without row RM:8 exits 1 with missing=1"
+          },
+          {
+            "criterion": "Documents and files outside the scope unchanged by this repair",
+            "status": "pass",
+            "evidence": "Only the check, this task's evidence folder and the handover were edited this session; git diff --stat lists the lineage's earlier changes only"
+          },
+          {
+            "criterion": "import and run_tests exit 0 on the final tree",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 7"
+          },
+          {
+            "criterion": "Whether each source says what its row claims",
+            "status": "unverified",
+            "evidence": "Rows were read against cited lines when written; the tool checks coverage, tokens, path existence and directness, not semantics"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, then commit. The independent review of the 01-status-docs lineage can run again. Any later edit of the four documents must re-make docs_diff_u0.txt and run claim_coverage.gd skeleton and verify until COVERAGE_OK. Open item: KI-063 now records two wrong statements of PERFORMANCE_REPORT entry 2 (section 12 has no build column; section 14 item 6 says twelve limits, the table shows eleven); the report stays unedited.",
+        "commit_message": "docs(status): index every claim line of the status documents with machine-checked coverage\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md (sections 1-7)",
+          "development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/verify_control.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md section 9 and F-7, F-8"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
       }
     }
   ],

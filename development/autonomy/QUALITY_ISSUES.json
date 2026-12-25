@@ -60,6 +60,357 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T05:45:48Z",
       "closed_at": "2026-12-25T05:45:48Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I1",
+      "fingerprint": "ki-042-missing-from-phase01-opened",
+      "severity": "minor",
+      "requirement": "AC4/AC3, G8: KNOWN_ISSUES lists each issue Phase 01 opened; status counts are accurate",
+      "reference": "docs/plans/PHASE_01.md section 1 (G8); task acceptance AC4",
+      "actual_evidence": "KNOWN_ISSUES section G 'Opened by Phase 01 (21)' lists KI-043 to KI-063. DEVELOPMENT_STATUS line 129 says 'Phase 01 opened 21 entries'. consistency_check section 5 says the same. But git diff a731e76 shows KI-042 was added by 01-collision-recovery ('KI-042 is new ... 42 entries') and resolved by 01-race-simulation.",
+      "expected": "Phase 01 opened 22 entries, KI-042 to KI-063 (41 at the Phase 00 gate plus 22 gives 63). KI-042 should appear in the opened list, marked resolved, section E.",
+      "fix_hypothesis": "Add a KI-042 row to the section G 'Opened' table, change 21 to 22 in KNOWN_ISSUES section G and its header note, DEVELOPMENT_STATUS 'Known issues' paragraph, the new task-log row if it quotes 21, and consistency_check section 5.",
+      "files": [
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I2",
+      "fingerprint": "game-design-tunable-test-overclaim",
+      "severity": "minor",
+      "requirement": "AC6, G8: no unverified claims",
+      "reference": "tests/data/*.gd; scripts/input/input_settings.gd; resources/ui/hud_config.tres",
+      "actual_evidence": "docs/GAME_DESIGN.md line 13: 'Every tunable below is a typed Resource or a data file, and a test compares each default with a table that cites its source.' No such table test exists for InputSettings (stick_dead_zone, stick_release_ratio, lane_repeat_delay_seconds, lane_repeat_interval_seconds are script defaults) or HudConfig (go_seconds, swap_seconds, speed_digits; tests only check ranges).",
+      "expected": "The sentence names the tunables that are covered (movement, simulation, camera, course, obstacles via tests/data) and says the input and HUD values are not checked against a cited table.",
+      "fix_hypothesis": "Reword line 13, and the input and HUD rows, to state the real coverage. Do not add tests: this is a documents-only task.",
+      "files": [
+        "docs/GAME_DESIGN.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I3",
+      "fingerprint": "game-design-hud-no-interaction-wrong",
+      "severity": "minor",
+      "requirement": "AC6: describe the systems as built",
+      "reference": "scripts/ui/hud_end_panel.gd; scripts/app/race_screen.gd; docs/TECHNICAL_PLAN.md lines 2142-2144",
+      "actual_evidence": "docs/GAME_DESIGN.md section 8: 'the HUD asks for no interaction'. scripts/ui/hud_end_panel.gd builds a Restart Button (restart_pressed signal), RaceScreen.offer_restart shows it after a race, TECHNICAL_PLAN line 2144 describes it, and captures/g11 shows RESTART. The race-to-race restart is not described in section 5 or 8.",
+      "expected": "Section 8 says the end panel shows FINISH, the time and a Restart button for the playable race (hidden in scripted runs), citing the TD entry. Section 5 mentions the in-place restart.",
+      "fix_hypothesis": "Remove 'asks for no interaction', describe the Restart button and the race-to-race reset with their TD entry and tests (tests/app/test_race_screen.gd).",
+      "files": [
+        "docs/GAME_DESIGN.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I4",
+      "fingerprint": "game-design-scheduled-blocker-returns-omitted",
+      "severity": "minor",
+      "requirement": "AC6: tunable values of each system as built",
+      "reference": "resources/obstacles/scheduled_blocker.tres; docs/TECHNICAL_PLAN.md line 1219",
+      "actual_evidence": "docs/GAME_DESIGN.md section 4: 'scheduled blocker ... resting 0.5 s, then 24 m towards the start in 2.0 s'. resources/obstacles/scheduled_blocker.tres has returns = true, which TD-031 item 10 defines as 'back and forth without end' and tests/data/test_obstacle_data.gd asserts.",
+      "expected": "The description includes that the blocker moves back and forth without end.",
+      "fix_hypothesis": "Add 'and back again, without end (returns true)' to the hazard-shape sentence.",
+      "files": [
+        "docs/GAME_DESIGN.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I5",
+      "fingerprint": "consistency-check-incomplete-and-indirect",
+      "severity": "minor",
+      "requirement": "AC3: every count/result/state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+      "reference": "Task acceptance AC3",
+      "actual_evidence": "consistency_check rows 78-80 support the input defaults, camera ranges and event types only by TECHNICAL_PLAN text ('camera ranges were read from TD-038 item 8, not from MASTER'). Not listed at all: STATUS '14 recorded input scripts' and 'four recorded stress scripts', GAME_DESIGN 'nine named clips', README '10 of 16' and 'six other' living documents. Section 5 backs the opened count with 'the ranges'.",
+      "expected": "Each such statement is listed with its data source: project.godot input map, scripts/input/input_settings.gd, tests/data/test_camera_defaults.gd (MASTER 6 fragments), the RaceEvents/TD source file, a file search of resources/maps/greybox_scripts and stress_scripts, scripts/racers/racer_clip_selector.gd, and the roadmap section 3 table plus the docs/ file search.",
+      "fix_hypothesis": "Add the missing rows and replace the document-only sources with the files above. The reviewer found the facts themselves correct, except I1.",
+      "files": [
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I6",
+      "fingerprint": "status-phase00-log-sd-references-stale",
+      "severity": "minor",
+      "requirement": "G8: DEVELOPMENT_STATUS.md is accurate",
+      "reference": "docs/DEVELOPMENT_STATUS.md lines 9-11 and 173-188",
+      "actual_evidence": "The new head defines SD as development/autonomy/evidence/01-status-docs/. The correction table kept above the Phase 00 task log (lines 180-188) still has a 'Present state' column ('The test entry point exists: 14 suites, 142 tests, 0 failed | SD section 3'), and the Phase 00 rows cite 'SD section n' of 00-status-docs. Read now, these resolve to the 01-status-docs log, whose section 3 shows 86 suites and 703 tests.",
+      "expected": "The Phase 00 task log is clearly scoped: 'SD' there means development/autonomy/evidence/00-status-docs/, and 'Present state' means the state at the Phase 00 gate (2026-12-23).",
+      "fix_hypothesis": "Add one dated sentence to the Phase 00 task-log intro that scopes SD and 'Present state' to the Phase 00 gate. Do not rewrite the rows.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "I7",
+      "fingerprint": "handover-user-profile-path",
+      "severity": "minor",
+      "requirement": "No committed file holds personal data (CLAUDE.md; docs/plans/PHASE_01.md convention 7; D-003 public remote)",
+      "reference": "CLAUDE.md non-negotiables; development/autonomy/DECISIONS.md D-003",
+      "actual_evidence": "development/autonomy/handovers/01-status-docs.md line 19 holds the path 'C:\\Users\\<name>\\AppData\\Local\\Temp\\claude\\0c7686f3...\\tasks\\bvum0lbvx.output'. Handovers are tracked by git (git ls-files development/autonomy/handovers), so this will be pushed to the public remote.",
+      "expected": "No user-profile path in a changed file.",
+      "fix_hypothesis": "Replace the path with '%TEMP%\\...\\bvum0lbvx.output' or remove it, since the job has finished and the log is in the evidence folder.",
+      "files": [
+        "development/autonomy/handovers/01-status-docs.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:20:24Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I1",
+      "fingerprint": "handover-user-profile-path",
+      "severity": "minor",
+      "requirement": "No committed file holds personal data (CLAUDE.md non-negotiables; docs/plans/PHASE_01.md convention 7; D-003 public remote, home paths redacted)",
+      "reference": "CLAUDE.md; development/autonomy/DECISIONS.md D-003; REV-01-status-docs-1.json I7",
+      "actual_evidence": "development/autonomy/handovers/01-status-docs-fix1-2.md line 10: 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds `C:\\Users\\<owner first name>\\AppData\\...`'. The file is new, under review, and will be committed (handovers are tracked; the remote is public).",
+      "expected": "No user-profile path or owner name in any changed file. The other handover can be referred to by file and line without quoting its path.",
+      "fix_hypothesis": "Rewrite line 10 of the fix1-2 handover as 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds a user-profile temp path (pre-existing, committed); needs a separate task.' Then Grep all new handovers and evidence files for 'Users[\\\\/]|AppData' and confirm no match.",
+      "files": [
+        "development/autonomy/handovers/01-status-docs-fix1-2.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:37:20Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I2",
+      "fingerprint": "status-documents-row-where-to-look-wrong",
+      "severity": "minor",
+      "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+      "reference": "README.md (sections: State, Import/run/test/capture/benchmark, Documents); docs/DEVELOPMENT_STATUS.md line 320",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 51, row 'Documents', evidence cell: \"'Where to look' at the end of the README\". README.md has no 'Where to look' section; it ends with 'Documents'. The 'Where to look' list is at the end of DEVELOPMENT_STATUS.md. The committed row said 'Listed with their purpose in \"Where to look\" at the end of this file'.",
+      "expected": "The cell names a section that exists, for example \"'Where to look' at the end of this file; the README section 'Documents'\".",
+      "fix_hypothesis": "Edit only that cell of line 51.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:37:20Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I3",
+      "fingerprint": "status-known-issues-count-section-reference-wrong",
+      "severity": "minor",
+      "requirement": "G8 and AC3: the status count is accurate and sourced; KNOWN_ISSUES is consolidated",
+      "reference": "docs/KNOWN_ISSUES.md lines 102-109 and 126-130",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 127-128 give '63 entries ... (the count of its section \"Count\")'. docs/KNOWN_ISSUES.md has no section 'Count'. Its only body count paragraph, line 126 under 'Status values', reads 'Count on 2026-12-23 (after task 01-sim-core-movement): 6 BLOCKED, 8 UNVERIFIED, 20 OPEN, 7 resolved: 41 entries'. The consolidation by this task left it unchanged. The 63 count is in the header note at lines 102-109.",
+      "expected": "STATUS points to where the 63 count actually stands. The KNOWN_ISSUES body does not present a 41-entry count as the register's count.",
+      "fix_hypothesis": "In STATUS, replace '(the count of its section \"Count\")' with '(the count of its consolidation note of 2026-12-25 at the top of the file)'. In KNOWN_ISSUES line 126, update the paragraph to the 2026-12-25 count (6/9/32/16 = 63), or add 'superseded by the note of 01-status-docs at the top', keeping the dated history.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:37:20Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I4",
+      "fingerprint": "status-where-to-look-architecture-design-only-stale",
+      "severity": "minor",
+      "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+      "reference": "docs/ARCHITECTURE.md lines 8-21; README.md line 77",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 332-333 ('Where to look'): 'Layout, modules and proposed interfaces (design only): docs/ARCHITECTURE.md'. docs/ARCHITECTURE.md lines 8-21 state that the Phase 00 engineering modules and the Phase 01 simulation, race screen, camera and racer exist, with section 5 giving the state of each module. README.md line 77, rewritten by this task, says 'with the state of each module'. This task edited other lines of the same list but left this one.",
+      "expected": "The line describes ARCHITECTURE.md as it is now, for example 'Layout, layers, systems and interfaces, with the state of each module (section 5)'.",
+      "fix_hypothesis": "Edit that one line of 'Where to look'. Re-read the rest of the list for other Phase 00 wording, such as the RENDERER_DECISION line that omits that the Phase 01 repeat was made (sections 15 to 22).",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:37:20Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I5",
+      "fingerprint": "consistency-check-incomplete-and-indirect",
+      "severity": "minor",
+      "requirement": "AC3: every count, result or state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+      "reference": "Task acceptance AC3; REV-01-status-docs-1.json I5",
+      "actual_evidence": "consistency_check.md row 51 supports 'tools/dev/export call denied to three tasks' (STATUS, README) only by the text of docs/KNOWN_ISSUES.md KI-030. These statements are not listed: STATUS/GAME_DESIGN 'four colour variants'; STATUS 'one preset, Windows Desktop'; GAME_DESIGN section 3 'a lane change takes 10 ticks (0.167 s) and the coyote time 5 ticks (0.083 s)'; GAME_DESIGN section 8 'the HUD costs about as much p99 as the four racers'; README 'about 11 minutes' and 'about 65 s'; STATUS EXT1 'stable 60 FPS, 16.67 ms, 1 % low of at least 50 FPS'.",
+      "expected": "Each listed statement has a row naming its underlying file, for example:\n- the COMMANDS.md of the tasks whose wrapper call was denied (00-performance-baseline, 01-input-latency-tick-rate, 01-stress-corridor)\n- scripts/racers/racer_visual.gd or tests/racers for the four variants\n- export_presets.cfg and tests/benchmark/test_bench_export.gd\n- the rounding table of evidence/01-input-latency-tick-rate (rounding_table.gd output) or the seconds_to_ticks arithmetic\n- the reserved-item rows of evidence/01-performance-baseline/tables.md\n- the wall_seconds of rendered_finish_runs.jsonl and race_run_headless.jsonl\n- 09 or PERFORMANCE_BUDGETS section 1 for the target, as a pack clause",
+      "fix_hypothesis": "Add the missing rows and replace the KI-030-only source with the task evidence files. The reviewer found the facts themselves consistent, so no document text needs to change for this issue.",
+      "files": [
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:37:20Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I1",
+      "fingerprint": "status-g5-says-no-review-for-this-task",
+      "severity": "minor",
+      "requirement": "AC2 / G8: STATUS accurate, no unverified claims",
+      "reference": "docs/plans/PHASE_01.md section 5; development/autonomy/DECISIONS.md D-008",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 119 (G5): 'the ledger holds no review task for it' and '`PLAN-01` and this task have none, so the gate reviewer examines ... the four documents of this task directly'. Line 318: 'no separate review is scheduled for it'. But tasks.json line 10578 holds REV-01-status-docs (created_by supervisor:01-status-docs), development/autonomy/reviews/REV-01-status-docs-1.json and -2.json exist, and docs/plans/PHASE_01.md section 5 says this task 'is reviewed like every S build' (D-008).",
+      "expected": "G5 and the task's own row state that the supervisor scheduled REV-01-status-docs for this task, with records in development/autonomy/reviews/REV-01-status-docs-*.json and the repairs fix1-1, fix1-2, fix2-1. Only PLAN-01 is without a separate review. No verdict is anticipated.",
+      "fix_hypothesis": "Edit the G5 'What is on record' cell and the rule sentence. Edit the last sentence of the Unverified cell of the 01-status-docs task-log row. Add a consistency_check row citing tasks.json and the review records.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I2",
+      "fingerprint": "known-issues-missing-committed-user-profile-path",
+      "severity": "minor",
+      "requirement": "AC4: KNOWN_ISSUES lists each issue Phase 01 opened; task rule: a defect found in another file is recorded as a known issue, not edited; D-003 / PHASE_01 convention 7",
+      "reference": "development/autonomy/DECISIONS.md D-003; docs/plans/PHASE_01.md section 3 item 7; KI-039",
+      "actual_evidence": "development/autonomy/handovers/01-placeholder-racer-rig.md line 280 (tracked, last commit f140348) holds a user-profile temp path with the owner's first name. The repairs 01-status-docs-fix1-2 and fix2-1 found it and recorded it only in their handovers. docs/KNOWN_ISSUES.md has no entry, yet STATUS line 127 calls it 'the complete list'.",
+      "expected": "A register entry (OPEN, owning phase Phase 01 / whole mission) names the file and line without quoting the path. It states the impact (public remote) and what unblocks it (the supervisor or a task with handovers in scope redacts it). KI-039 is the precedent.",
+      "fix_hypothesis": "Either add a new entry (e.g. KI-064 in section D) and update every count (STATUS, KNOWN_ISSUES header and section G, consistency_check section 5, task-log row), or add a dated sentence to KI-039 and list it under 'Changed' in section G (no count change). Never write the path itself.",
+      "files": [
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I3",
+      "fingerprint": "game-design-debug-tools-no-pack-clause",
+      "severity": "minor",
+      "requirement": "AC6: GAME_DESIGN cites the pack clause of each system",
+      "reference": "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md section 15",
+      "actual_evidence": "docs/GAME_DESIGN.md section 9 (lines 225-228) cites only TD-036 and TD-014. MASTER_PROMPT.md section 15, line 178 holds the clause: 'Developer-only debug UI: ... frame/network stats, route/obstacle collision display ... Disable in normal production clients.' The STATUS row of this task claims each system has its pack clause.",
+      "expected": "Section 9 cites MASTER 15 (developer-only debug UI; collision display and frame stats built read-only; disabled outside debug builds). It names the rest of that clause as later phases, and the F3/F4 keys if treated as tunables.",
+      "fix_hypothesis": "Add a 'Pack clause' sentence or table row to GAME_DESIGN section 9, plus a consistency_check row citing MASTER_PROMPT.md line 178.",
+      "files": [
+        "docs/GAME_DESIGN.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I4",
+      "fingerprint": "status-g5-consistency-check-section-reference-wrong",
+      "severity": "minor",
+      "requirement": "AC2 / G8: evidence pointers accurate",
+      "reference": "development/autonomy/evidence/01-status-docs/consistency_check.md sections 2 and 3",
+      "actual_evidence": "STATUS line 119, G5 Evidence cell: '`SD/consistency_check.md` section 3'. Section 3 of consistency_check.md is 'Numbers of earlier measurements'; the ledger, review and git facts are in section 2. evidence/01-status-docs/COMMANDS.md line 389 says the same ('reviewed snapshots as listed in consistency_check.md section 3').",
+      "expected": "G5 cites consistency_check.md section 2 (sections 2 and 5 for the issue counts).",
+      "fix_hypothesis": "Correct the section number in the STATUS G5 cell. Add a dated correction note under COMMANDS.md section 8 rather than rewriting the log line.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I5",
+      "fingerprint": "known-issues-phase00-items-paragraph-stale",
+      "severity": "minor",
+      "requirement": "AC4 / G8: consolidated register accurate",
+      "reference": "docs/KNOWN_ISSUES.md section E row KI-026",
+      "actual_evidence": "docs/KNOWN_ISSUES.md lines 134-136: 'Where the items that the Phase 00 gate asks about stand: exported builds KI-026, KI-027, KI-030, KI-031 (and resolved KI-001, KI-002)'. KI-026 was resolved on 2026-12-24 (section E, line 233), so the paragraph implies it is still open. The consolidation did not update or mark it, as fix2-1 did for the count paragraph just above.",
+      "expected": "The paragraph names KI-026 among the resolved entries, or is marked as Phase 00 history superseded by section G.",
+      "fix_hypothesis": "Change '(and resolved KI-001, KI-002)' to '(and resolved KI-001, KI-002, KI-026)' and drop KI-026 from the open list, or add a dated history note as at line 126.",
+      "files": [
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S3-I6",
+      "fingerprint": "consistency-check-incomplete-and-indirect",
+      "severity": "minor",
+      "requirement": "AC3: every count, result or state of the four documents appears in consistency_check.md with its source",
+      "reference": "Acceptance criterion AC3 of 01-status-docs",
+      "actual_evidence": "No row for: README line 54 '5 s warm-up and 20 s measured' (bench/stress_status_smoke.json lines 9-10); GAME_DESIGN line 163 'finish grace of 12 s' (04_MULTIPLAYER_AND_MATCH_FLOW.md line 11); GAME_DESIGN line 83 'start speed 10 m/s, gravity 33.3 m/s^2'; STATUS line 61 'Blender 5.3.0 and ffmpeg 9.0' (00-status-docs COMMANDS.md lines 678-686); STATUS line 49 presets (resources/benchmark/preset_*.tres, four files); STATUS line 29 'project.godot has no renderer change'; STATUS line 150 expiry 2027-01-03 23:59 SAST (D-014). The reviewer checked each and found it correct. The rows that S2-I5 listed were added and are correct.",
+      "expected": "consistency_check.md has a row with a file or command source for every number and state in the text this task wrote: the STATUS head and its own task-log row, README, GAME_DESIGN, and the KNOWN_ISSUES header note, KI-035, KI-063, KI-059/KI-040 sentences and section G.",
+      "fix_hypothesis": "Do a systematic pass: read each of those texts sentence by sentence, list every number/state, and add any missing row with its file source. Record the pass (e.g. a per-document coverage note) so it does not depend on a reviewer enumerating the gaps. This is the third occurrence; the 13 section 4.5 triage rule applies.",
+      "files": [
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T06:52:59Z",
+      "closed_at": "2026-12-25T08:21:23Z"
     }
   ]
 }

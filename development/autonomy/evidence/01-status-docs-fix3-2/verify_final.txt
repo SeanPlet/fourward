@@ -1,0 +1,15 @@
+NO_CLAIM_WITH_TOKENS GD:20 [0] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:28 [1] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:43 [2] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:63 [3] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:103 [4] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:137 [5] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:167 [6] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:198 [7] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:205 [8] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:225 [9] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:237 [10] no claim: heading
+NO_CLAIM_WITH_TOKENS ST:72 [01] no claim: heading
+UNITS_PER_DOC RM=80 GD=173 ST=158 KI=65
+COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=52 dup=0
+COVERAGE_OK

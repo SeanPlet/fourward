@@ -1,0 +1,213 @@
+{
+  "recorded_at": "2026-12-25T08:21:23Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-status-docs",
+    "reviewed_task_id": "01-status-docs",
+    "reviewed_sha": "e40696781bf92a1144e5b35445817a064a1e8a00",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with git rev-parse HEAD and git status --short; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs/COMMANDS.md sections 1-5 (verbatim full output of import, run_tests, smoke, ten-finish), section 12 (after the last edit: import, run_tests, git rev-parse HEAD, git status --short, git diff --stat)",
+          "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md section 7 (final tree after the last doc edit: import exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, BOOT_OK, FINISH_RUNS_SUMMARY races=10 clean=10, git rev-parse HEAD, git status --short)",
+          "development/autonomy/evidence/01-status-docs/finish_runs.jsonl: 10 lines \"clean\":true (Grep count 10)",
+          "Reviewer: tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s5.jsonl -> races=10 clean=10, byte-identical to SD/finish_runs.jsonl"
+        ],
+        "notes": "Verbatim full output is recorded for the starting tree. The final-tree reruns are summarised, and the log states exactly what was elided. Only Markdown and evidence scripts changed in between. I reproduced import, tests and ten-finish on the current tree with identical results. This is consistent with the three earlier rounds."
+      },
+      {
+        "id": "AC2",
+        "requirement": "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md lines 105-123: rows G1-G8 and EXT1, criteria worded as tasks.json GATE-01 lines 465-477",
+          "ls -d of 38 evidence paths named in rows G1-G7 (EV/01-race-simulation/finish_runs*.jsonl, four rendered logs, latency files, follow-camera report/captures/comparisons, performance-baseline bench INDEX files, check_runs.gd, budget JSONs, ledgers): all exist; latency/editor_60tps_cap60_r2.json and export_60tps_cost.json exist",
+          "Section references checked: TESTING_GUIDE 1, 9.6, 10.1, 10.2, 11.3; BENCHMARKING 5, 12, 15, 15.7, 16; PERFORMANCE_BUDGETS 6-8 exist",
+          "Commands in each row are wrapper commands I ran myself (run_tests, finish_runs.gd, compare_results.gd) or that are documented",
+          "EXT1 states Not measured / external / BLOCKED (KI-003); G2 labels device latency and feel unverified (KI-007)"
+        ],
+        "notes": "Each row states no verdict. Items that were not re-run are labelled 'not re-run by this task'."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer: tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt -> COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=52 dup=0, COVERAGE_OK (s5_verify.txt)",
+          "Negative control reproduced: --mode=control dropped RM:8; verify against the copy exit 1 missing=1 (s5_verify_control.txt)",
+          "Spot checks against primary files: test counts per area (own run), latency p99 values (latency_summary_output.txt lines 48-105), 104 runs/0.962/4.165 (01-performance-baseline/COMMANDS.md lines 1044, 1051, 1124, 1147), smoke JSON lines 9-10/548-578, project.godot lines 15/409, 14 recorded scripts, 9/10/11 scripts in core/movement/race"
+        ],
+        "notes": "The tool's script was read; it is read-only except for --out. '(about the document)' sources are entry-ID pointers or self-descriptions, each accompanied by a direct source."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "status": "PASS",
+        "evidence": [
+          "docs/KNOWN_ISSUES.md section G lines 248-301: opened KI-042..KI-063 (22) with status/section/evidence/owning phase; closed 12; changed list; KI-035 row in section E line 236",
+          "Grep: sections A 6, B 9, C 29, D 3, E 16 = 63, each KI-001..KI-063 exactly once",
+          "git diff a731e76 -U0 -- docs/KNOWN_ISSUES.md (s5_ki_since_gate00_u0.txt): changed pre-Phase-01 rows KI-007,013,014,017,022,023,026,027,029,030,032-040 = section G closed+changed lists",
+          "s5_roadmap_diff.txt: only state columns, the section 2 intro and the paragraph after section 3 change; deliverable, gate and owning-phase cells are textually identical; cited commits 324716b and 4738bc3 exist",
+          "S3-I2 fixed: KI-039 line 211 names the second place without the path; S3-I5 fixed: line 134-135 lists KI-026 as resolved"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC5",
+        "requirement": "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "status": "PASS",
+        "evidence": [
+          "README.md lines 41-56 (table), desktop commands marked **desktop**",
+          "development/autonomy/evidence/01-status-docs/COMMANDS.md sections 2-7 (import, run_tests, filter run, rendered boot, --quit-after 300 race, scripted race, ten finishes headless and rendered, race capture, stress and greybox benchmarks, compare_results), each exit 0",
+          "consistency_check rows RM:47-55 cite those sections; stress_status_smoke.json lines 9-10 give 5 s warm-up and 20 s measured"
+        ],
+        "notes": "The bare Play command never ends by itself. It was run in its bounded form with --quit-after 300 and the README says no key was pressed. Accepted, as in the earlier rounds."
+      },
+      {
+        "id": "AC6",
+        "requirement": "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "status": "PASS",
+        "evidence": [
+          "docs/GAME_DESIGN.md sections 1-9 each with pack clauses, tunables and tests; read in full",
+          "Tunables equal resources/movement/movement_config.tres, simulation_config.tres, resources/camera/follow_camera_config.tres, resources/ui/hud_config.tres, resources/maps/greybox_course.tres lines 38-46, scripts/input/input_settings.gd lines 10-18",
+          "Pack clauses verified: 01_FLOW_AND_MOVEMENT.md lines 23-33; MASTER_PROMPT.md line 105 (camera) and 178 (debug UI, S3-I3 fixed); 04_MULTIPLAYER_AND_MATCH_FLOW.md 'State machine' line 8-11 (110 s, 12 s grace); 08_APPROVED_ART_AND_UI.md line 28",
+          "Deviations cite TD entries (TD-028, TD-031, TD-033 items 1-3/8, TD-035, TD-037, TD-038); TD-033 items 1-2 read at TECHNICAL_PLAN.md lines 1335-1352; limits cite KI entries",
+          "time_limit enforced: scripts/race/race_simulation.gd line 62; Phase 02-10 systems stated as not existing (lines 4-7, 49, 163, 196, 215, 232-234)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC7",
+        "requirement": "git diff --stat shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "status": "PASS",
+        "evidence": [
+          "git diff --stat HEAD: README.md, docs/DEVELOPMENT_ROADMAP.md, docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md plus the supervisor ledgers HANDOVER.md, QUALITY_ISSUES.json, RUN_LOG.jsonl, tasks.json",
+          "git status --short --untracked-files=all -- scripts scenes resources tests assets project.godot export_presets.cfg docs/TECHNICAL_PLAN.md docs/PERFORMANCE_REPORT.md docs/PERFORMANCE_BUDGETS.md docs/TESTING_GUIDE.md: empty",
+          "Untracked: docs/GAME_DESIGN.md (scope) and evidence/handover/review folders only"
+        ],
+        "notes": "The ledger changes are the supervisor's. They existed before the task began (SD section 1), and the task's changed_files list does not include them."
+      },
+      {
+        "id": "AC8",
+        "requirement": "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "status": "PASS",
+        "evidence": [
+          "Grep of README.md, docs/GAME_DESIGN.md, docs/DEVELOPMENT_STATUS.md for meets/final art/production/done/Steam-verified: every hit is a negation (README 27; GD 202; STATUS 18, 28, 43, 44, 121, task-log rows)",
+          "EXT1 and external dependencies table (STATUS 123, 136-150) report BLOCKED/UNVERIFIED, never done",
+          "Images opened: SD/captures/g12_greybox-race_collision-display_1920x1080.png (TEMPORARY ASSET ... not production art label) and SD/bench/stress_status_smoke.png (PROTOTYPE | TEMPORARY ASSETS label)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC9",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line after the last edit (output in COMMANDS.md).",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md section 7 (after the last doc edit at 09:47): import exit 0, run_tests exit 0 suites=86 tests=703 failed=0",
+          "Reviewer on the current tree: tools/dev/import exit 0 progress lines only; tools/dev/run_tests exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, run_msec=57778, engine_warnings=0, only the 3 deliberate probe ERROR blocks, no SCRIPT ERROR or Parse Error"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "S3-FIXES",
+        "requirement": "Issues of REV-01-status-docs-3 repaired on disk",
+        "status": "PASS",
+        "evidence": [
+          "status-g5-says-no-review-for-this-task: STATUS line 119 and 318 name REV-01-status-docs with records -1,-2,-3 (NEEDS_FIX)",
+          "known-issues-missing-committed-user-profile-path: KI-039 line 211 (no path quoted)",
+          "game-design-debug-tools-no-pack-clause: GAME_DESIGN lines 227-229 cite MASTER line 178",
+          "status-g5-consistency-check-section-reference-wrong: G5 cites consistency_check sections 2 and 5 (headings at lines 40 and 103)",
+          "known-issues-phase00-items-paragraph-stale: KNOWN_ISSUES lines 134-135",
+          "consistency-check-incomplete-and-indirect: COVERAGE_OK reproduced with negative control"
+        ],
+        "notes": ""
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/01-status-docs/captures/g12_greybox-race_collision-display_1920x1080.png",
+      "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "Same paths as the task list (4 scope docs + 4 ledgers modified; GAME_DESIGN, evidence, handovers, reviews untracked)"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057"
+      },
+      {
+        "command": "git diff 71e8c7a -U0 --output=development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt -- README.md docs/DEVELOPMENT_STATUS.md docs/KNOWN_ISSUES.md",
+        "outcome": "exit 0; git diff --no-index --stat against s4_docs_diff_u0.txt and 01-status-docs-fix3-2/docs_diff_u0.txt: no output (identical)"
+      },
+      {
+        "command": "git diff HEAD --output=development/autonomy/evidence/REV-01-status-docs/s5_roadmap_diff.txt -- docs/DEVELOPMENT_ROADMAP.md",
+        "outcome": "identical to s4_roadmap_diff.txt; only state columns, section 2 intro and the paragraph after section 3 change"
+      },
+      {
+        "command": "git diff --stat HEAD",
+        "outcome": "8 files: README, ROADMAP, STATUS, KNOWN_ISSUES + HANDOVER, QUALITY_ISSUES, RUN_LOG, tasks.json"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, progress lines only, no ERROR/Parse Error/SCRIPT ERROR"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0, TESTS_DURATION run_msec=57778, TESTS_INFO passed=703 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=86 tests=703 failed=0; only the 3 deliberate probe ERROR blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s5.jsonl",
+        "outcome": "exit 0, FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60; git diff --no-index --stat against SD/finish_runs.jsonl: identical"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt --out=res://development/autonomy/evidence/REV-01-status-docs/s5_verify.txt",
+        "outcome": "exit 0, COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=52 dup=0, COVERAGE_OK"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=control --check=res://development/autonomy/evidence/01-status-docs/consistency_check.md --out=res://development/autonomy/evidence/REV-01-status-docs/s5_check_minus_row.md",
+        "outcome": "CONTROL_WROTE dropped=RM:8"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt --check=res://development/autonomy/evidence/REV-01-status-docs/s5_check_minus_row.md --out=res://development/autonomy/evidence/REV-01-status-docs/s5_verify_control.txt",
+        "outcome": "exit 1 as expected, MISSING RM:8, COVERAGE rows=309 missing=1"
+      },
+      {
+        "command": "git diff a731e76 -U0 --output=development/autonomy/evidence/REV-01-status-docs/s5_ki_since_gate00_u0.txt -- docs/KNOWN_ISSUES.md",
+        "outcome": "changed pre-Phase-01 rows KI-007,013,014,017,022,023,026,027,029,030,032-040 match section G closed+changed lists"
+      },
+      {
+        "command": "git status --short --untracked-files=all -- scripts scenes resources tests assets project.godot export_presets.cfg docs/TECHNICAL_PLAN.md docs/PERFORMANCE_REPORT.md docs/PERFORMANCE_BUDGETS.md docs/TESTING_GUIDE.md",
+        "outcome": "empty"
+      },
+      {
+        "command": "ls -d <38 matrix evidence paths of rows G1-G7>",
+        "outcome": "all exist"
+      },
+      {
+        "command": "git log --oneline -1 324716b 4738bc3 --no-walk; git show -s --format=\"%h %s\" 324716b",
+        "outcome": "4738bc3 docs(plan): add technical plan...; 324716b docs(plan): plan phase 00 repository audit"
+      },
+      {
+        "command": "ls -la --time-style=full-iso (evidence, handovers, docs, reviews)",
+        "outcome": "builder files predate session 4; snapshot change explained by reviewer-4 files and supervisor ledgers"
+      },
+      {
+        "command": "grep -n -o -E ... Fourward_Development_Pack_V5_3/04_MULTIPLAYER_AND_MATCH_FLOW.md (shell)",
+        "outcome": "denied (requires approval); not retried; the Grep tool gave line 11 ('12-second grace', 'hard limit (e.g. 110 seconds)')"
+      }
+    ],
+    "reason": "Every acceptance criterion AC1 to AC9 passes with current evidence on the reviewed tree. All six issues of REV-01-status-docs-3 are repaired on disk. The four scope documents are byte-identical to the diff that the builder's coverage index was built on. My session-5 runs passed: import exit 0; tests exit 0 with 86 suites, 703 tests and 0 failed; ten of ten clean finishes with identical hashes; the claim-coverage verify printed COVERAGE_OK, and its negative control failed as it should. I also checked the counts, tunables, pack clauses, ledger and review facts, the matrix evidence paths and KNOWN_ISSUES completeness against primary files: all match. No document claims a performance target as met, an external item as done, or temporary assets as final, and the captures carry their labels. No code, test, budget, measured value or protected file changed. Three minor observations are recorded as non-blocking: the repair list omits fix3-2, which was still running; the consolidation note does not name KI-039 as changed; the final-tree run output is summarised.",
+    "next_action": "Accept 01-status-docs (status PASSED) and commit the lineage. GATE-01 may proceed. Optional follow-ups, not required by this review: name fix3-2 in STATUS G5 and row 318, and KI-039 in the KNOWN_ISSUES consolidation note, at the next status update."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

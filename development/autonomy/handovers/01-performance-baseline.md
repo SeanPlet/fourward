@@ -93,6 +93,10 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, other
 - Evidence script `copy_exported_results.gd` written (`-- --only=<bench|captures|bench_debug|preflight>`,
   `--new` copies only new/changed files).
 - Runs (section 3 of COMMANDS.md) in the order of R4: see the list in COMMANDS.md section 3 for progress.
+- Progress (logged = in COMMANDS.md section 3 with command + BENCH_RESULT line): `baseline` (3.1; warm p99
+  2.497/2.562/2.599, median 2.562 ms; capture `results/baseline.png`), `layers_1_track` (3.2; median p99 1.281,
+  hash `802bc7782097`). Result files are in `builds/perf_baseline/results/` (copy later with `--new`).
+  Rule: log each configuration right after its 4th run; never invent output (re-run if a line is lost).
 
 ## Next action
 Continue the runs of COMMANDS.md section 3 in the order of R4 (log each `$` command + output after each

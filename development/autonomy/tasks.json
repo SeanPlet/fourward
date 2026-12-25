@@ -8750,7 +8750,7 @@
       "review_of": null,
       "root": "01-performance-baseline",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -8759,7 +8759,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "e0440bce6b1fa07ab21a5ed12976a47f2b3aa9c3",
       "verdicts": [],
       "history": [
         {
@@ -8815,6 +8815,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T05:34:41Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8939,10 +8945,14 @@
         "development/autonomy/evidence/01-performance-baseline/preflight/preflight_release.json",
         "development/autonomy/evidence/01-performance-baseline/tables.md",
         "development/autonomy/handovers/01-performance-baseline.md",
+        "docs/ARCHITECTURE.md",
         "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/PERFORMANCE_BUDGETS.md",
         "docs/PERFORMANCE_REPORT.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "resources/benchmark/budget_phase01_stress_corridor.json",
         "scripts/benchmark/bench_corridor.gd",
         "scripts/benchmark/bench_recorder.gd",
@@ -8958,104 +8968,112 @@
       "phase": "01",
       "lineage_started_at": "2026-12-25T02:37:02Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 4 of 01-performance-baseline (stopped by the supervisor at 75 % context). All 104 measured runs were already done and logged in sessions 1-3; this session turned them into the deliverables. Done: (1) resources/benchmark/budget_phase01_stress_corridor.json (17 provisional upper limits: p99 4.165 ms plus the 16 counted values at budget density 4) and its form test tests/benchmark/test_bench_budget_phase01.gd (4 tests, pass); check_runs.gd confirms each of the 17 limits equals the runs. (2) The comparison tool was run against the Phase 01 budget file and against the 09 targets (both exit 0, 0 breaches), and on both R11 pairs against entry 1 (exit 0). (3) docs/PERFORMANCE_REPORT.md: a dated KI-036 note below entry 1's section 14 table (no other line of entry 1 changed), one added preamble line, and a complete entry 2 (sections 1-15). (4) docs/PERFORMANCE_BUDGETS.md: new dated section 8 appended; sections 1-7 untouched. (5) check_runs.gd DOCUMENT_CHECK: 271 of 271 tables.md rows found in entry 2, 0 foreign rows across 318 document rows, CHECK_RUNS_OK. (6) docs/TECHNICAL_PLAN.md: A-053 appended (it supersedes A-041 and confirms the half share on a measured reserved cost of 0.962 ms); A-041 carries the 'Superseded by A-053' note. (7) docs/BENCHMARKING.md: a section 4 row for the `races` key, plus new sections 16.11 (per-race record) and 16.12 (Phase 01 budget file). Measured outcome (release build, reference PC, prototype corridor only): baseline p99 2.562 ms, inside 4.165 ms; budget density 4 (render scale 2.0: d4 inside by 0.083 ms, d8 over by 0.002 ms); no R9 breach. Debug-build memory growth from race 1 to 5 is 4,445,596 bytes, beyond the 4 MiB tolerance; 4,430,300 bytes of it are the recorder's own storage (to be KI-061). Remaining: KNOWN_ISSUES updates (KI-023, KI-029, KI-036 to section E, KI-043, KI-058, KI-059, new KI-061 and KI-062), the ARCHITECTURE harness row, the DEVELOPMENT_STATUS task-log row, the full import and run_tests, and logging the session-4 doc edits in COMMANDS.md section 8.",
+        "status": "complete",
+        "summary": "Phase 01 performance baseline of the stress corridor on an exported release build (Forward+ on D3D12, 60 ticks/s), measured by 104 valid runs (one cold and three warm runs per configuration, each its own process). All runs are indexed in bench/INDEX.md (100 release) and bench_debug/INDEX.md (4 debug, the labelled memory source of KI-027). Entry 2 of docs/PERFORMANCE_REPORT.md has sections 1-15. Every table row is generated into tables.md by the logged check_runs.gd, and DOCUMENT_CHECK finds 271/271 rows (rows_not_in_tables=0). Results:\n- Baseline median p99 is 2.562 ms against the unreserved share of 4.165 ms.\n- The reserved items that exist (racers, simulation, HUD, effects) cost 0.962 ms (bound 1.011). A-053 confirms the half share and supersedes A-041; the 09 targets are unchanged.\n- Budget density stays 4 by the section 5.1/6 rule: at render scale 2.0, density 4 is inside by 0.083 ms and density 8 is beyond by 0.002 ms (KI-029); at render scale 1.0 no capacity was reached up to density 64.\n- PERFORMANCE_BUDGETS has a new dated section 8: 6 budgets confirmed, 10 refined, 8 first measured budgets; old values kept, sections 1-7 untouched (diff is additions only).\n- New budget file budget_phase01_stress_corridor.json (17 limits), with a test of its form; the comparison tool gives BENCH_BUDGET_OK with exit 0.\n- Full race and 5 consecutive races: one frame over 33 ms (39.422, first second of race 1), none over 50 ms, restarts at most 6.483 ms; release nodes and objects do not grow.\n- Debug static memory grows 4,445,596 B from race 1 to race 5, but 4,430,300 B of it is the recorder's own storage (KI-061, recorded as an instrument defect under pre-written rule R10). This is not a budget breach.\n- No breach of PERFORMANCE_BUDGETS section 7, so the gate is not blocked.\n- The entry 1 comparison was made with the tool and separates differences from the scene and from the build.\n- Lower-spec target unverified (the low profile is a labelled proxy on the reference PC); midrange PC and platform profilers are blocked (KI-003/004/006).\n\nSession 5 work:\n- KNOWN_ISSUES: KI-036 resolved; KI-022, 023, 029, 043, 058 and 059 updated; KI-061 and KI-062 new; count 6/9/32/15 = 62.\n- ARCHITECTURE section 5, TESTING_GUIDE (section 15) and the DEVELOPMENT_STATUS log row updated.\n- Final import exit 0; run_tests exit 0 with 86 suites and 703 tests, 57.1 s; the project.godot/export_presets.cfg diff is empty.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; banner, first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR or Parse Error line (COMMANDS.md 7.1)"
+            "evidence": "exit 0; banner Godot Engine v4.8.stable.steam.6b1d9928d, first_scan_filesystem [ DONE ], loading_editor_layout [ DONE ]; no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 8.2 and 8.5)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=12 tests=106 failed=0; test_bench_budget_phase01.gd tests=4 failed=0 (COMMANDS.md 7.1)"
+            "evidence": "exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_DURATION run_msec=57132; engine_warnings=0; only the three deliberate probe ERROR blocks of earlier suites (COMMANDS.md 8.5)"
           },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd",
             "result": "pass",
-            "evidence": "BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true; DOCUMENT_CHECK tables_rows=271 found_in_entry_2=271 document_rows=318 rows_not_in_tables=0; RUN_INTEGRITY files=104 problems=0; CHECK_RUNS_OK (COMMANDS.md 7.2, 7.5)"
+            "evidence": "exit 0; RUN_INTEGRITY files=104 problems=0 log_result_lines=104/104 log_commands=104/104; BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true; DOCUMENT_CHECK tables_rows=271 found_in_entry_2=271 document_rows=318 rows_not_in_tables=0; CHECK_RUNS_OK (COMMANDS.md 8.3)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=.../bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
             "result": "pass",
-            "evidence": "BENCH_BUDGET_OK limits=17 breaches=0, exit 0 (COMMANDS.md 7.3)"
+            "evidence": "exit 0; BENCH_BUDGET_OK limits=17 breaches=0 (COMMANDS.md 7.3, session 4); against budget_09_reference_targets.json: BENCH_BUDGET_OK limits=2 breaches=0"
           },
           {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=.../bench/baseline_warm2.json --budget=res://resources/benchmark/budget_09_reference_targets.json",
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm2.json --b=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json",
             "result": "pass",
-            "evidence": "BENCH_BUDGET_OK limits=2 breaches=0, exit 0 (COMMANDS.md 7.3)"
+            "evidence": "exit 0; BENCH_COMPARE_OK metrics=31 condition_differences=2; editor-binary pair: condition_differences=4 (COMMANDS.md 7.4)"
           },
           {
-            "command": "tools/dev/run_tests (full default run)",
-            "result": "not_run",
-            "evidence": "Not run in session 4; next session runs it after the remaining doc edits"
+            "command": "git diff HEAD -- project.godot export_presets.cfg",
+            "result": "pass",
+            "evidence": "exit 0, no output (COMMANDS.md 8.4 and 8.5)"
           }
         ],
         "self_check": [
           {
-            "criterion": "Entry 2 with all required tables, open issues and unverified items; numbers traceable to indexed result files",
+            "criterion": "Entry 2 has scope, hardware/configuration, method, baseline table with every 09 statistic (or not available with reason), layer, profile, resolution, sweep, full-race and consecutive-race tables, open issues and unverified items; numbers traceable to indexed result files",
             "status": "pass",
-            "evidence": "DOCUMENT_CHECK found_in_entry_2=271/271, rows_not_in_tables=0"
+            "evidence": "docs/PERFORMANCE_REPORT.md entry 2 sections 1-15; bench/INDEX.md, bench_debug/INDEX.md"
           },
           {
-            "criterion": "Gate numbers from the exported release build; debug numbers labelled; cold runs apart",
+            "criterion": "Gate numbers from the exported release build, build type in each result; editor numbers apart; cold runs apart",
             "status": "pass",
-            "evidence": "check_runs.gd build-type checks on 104 files; separate cold and debug tables"
+            "evidence": "check_runs.gd checks engine_build_type per file; section 9 cold runs; debug tables labelled as memory source, not gate numbers; no editor-binary number in a table"
           },
           {
-            "criterion": "tables.md generated by a logged script and matched row by row",
+            "criterion": "tables.md generated by a logged script and each table row of entry 2 equals its row there",
             "status": "pass",
-            "evidence": "COMMANDS.md 6, 7.2, 7.5"
+            "evidence": "DOCUMENT_CHECK tables_rows=271 found_in_entry_2=271 rows_not_in_tables=0"
           },
           {
-            "criterion": "Density sweep per sections 5.1/6; dated section 8 confirms or refines each budget with old values kept",
+            "criterion": "Density sweep per budgets sections 5.1/6 (scale 1.0 and 2.0, 3 warm runs per point, median p99 vs share); budget density and rule stated; new dated section confirms/refines each budget, old values kept",
             "status": "pass",
-            "evidence": "PERFORMANCE_BUDGETS section 8; sections 1-7 not edited"
+            "evidence": "PERFORMANCE_BUDGETS section 8.3 (budget density 4) and 8.4 (6 confirmed, 10 refined, 8 first measured)"
           },
           {
-            "criterion": "Reserved cost measured; A-053 supersedes A-041; 09 targets unchanged",
+            "criterion": "Reserved items cost measured from layer runs; new assumption supersedes A-041; 09 targets unchanged",
             "status": "pass",
-            "evidence": "TECHNICAL_PLAN A-053; DECISION R6 cost_ms=0.962"
+            "evidence": "A-053 in TECHNICAL_PLAN (0.962 ms; A-041 marked Superseded by A-053); budgets section 1 unchanged"
           },
           {
-            "criterion": "Full race and 5 consecutive races measured; KI-023 updated",
-            "status": "fail",
-            "evidence": "Measured and reported in entry 2 section 11; KI-023 not yet updated"
-          },
-          {
-            "criterion": "Phase 01 budget file, form test, comparison tool run",
+            "criterion": "Full race and at least five consecutive races measured with hitches, start/restart stalls, memory per race and growth; KI-023 updated",
             "status": "pass",
-            "evidence": "17/17 limits equal the runs; BENCH_BUDGET_OK limits=17 breaches=0"
+            "evidence": "Report entry 2 section 11; KI-023 row updated"
           },
           {
-            "criterion": "Comparison with entry 1 by the tool; scene vs build stated",
+            "criterion": "Budget file for the Phase 01 corridor, form test, comparison tool run with output and exit code",
             "status": "pass",
-            "evidence": "COMMANDS.md 7.4; entry 2 section 13"
+            "evidence": "resources/benchmark/budget_phase01_stress_corridor.json; tests/benchmark/test_bench_budget_phase01.gd (4 tests pass); COMMANDS 7.3 BENCH_BUDGET_OK exit 0"
           },
           {
-            "criterion": "Lower-spec unverified, low labelled as proxy; midrange and profilers not available",
+            "criterion": "Entry 1 comparison made with the tool, scene vs build differences stated",
             "status": "pass",
-            "evidence": "entry 2 sections 6 and 15"
+            "evidence": "Report entry 2 section 13; COMMANDS 7.4"
           },
           {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
-            "status": "unverified",
-            "evidence": "Empty in session 2 (COMMANDS 1.3); not re-run this session"
+            "criterion": "Lower-spec unverified with low profile as labelled proxy; midrange and platform profilers not available",
+            "status": "pass",
+            "evidence": "Report entry 2 section 15 (KI-003, KI-004, KI-006)"
           },
           {
-            "criterion": "import and run_tests exit 0 with outputs in COMMANDS.md; KNOWN_ISSUES, DEVELOPMENT_STATUS task log updated",
-            "status": "fail",
-            "evidence": "Full run_tests and these doc updates remain for session 5"
+            "criterion": "No budget of section 5.2 and no target of section 1 edited; entry 1 unchanged except the KI-036 dated note; no unresolved breach",
+            "status": "pass",
+            "evidence": "numstat 167 0 and 794 0; budgets section 8.8: no breach of section 7"
+          },
+          {
+            "criterion": "No changed document says that the game meets a target; git diff of project.godot and export_presets.cfg empty",
+            "status": "pass",
+            "evidence": "Grep of 'meets' in changed docs: every hit is a negation; diff empty"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR/Parse Error, outputs in COMMANDS.md; BENCHMARKING, KNOWN_ISSUES (KI-029, KI-036, every touched entry) and task log row updated",
+            "status": "pass",
+            "evidence": "COMMANDS 8.2 and 8.5; BENCHMARKING 16.11/16.12; KNOWN_ISSUES header note; DEVELOPMENT_STATUS task log row"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/01-performance-baseline.md section 'STATE at the end of session 4' and do its NEXT ACTION steps 1-5: KNOWN_ISSUES (KI-023, KI-029, KI-036 to section E, KI-043, KI-058, KI-059, new KI-061 and KI-062, counts 6/9/32/15 = 62), ARCHITECTURE section 5 harness row, the DEVELOPMENT_STATUS Phase 01 task-log row, then tools/dev/import and the full tools/dev/run_tests, the git diff checks, one more check_runs.gd run, and log everything in COMMANDS.md section 8.",
-        "commit_message": "feat(benchmark): record the Phase 01 performance baseline, budgets and reserved share on the exported build",
+        "next_action": "Supervisor: run godot_import and godot_tests, then commit. Schedule the proposed follow-up for KI-061 and KI-062 (benchmark instrument fixes). The independent review of task 01-performance-baseline (entry 2) is still pending.",
+        "commit_message": "feat(benchmark): measure the Phase 01 baseline on the exported stress corridor and confirm the budgets",
         "evidence": [
-          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md sections 7.1-7.5 (session 4)",
-          "development/autonomy/evidence/01-performance-baseline/tables.md (regenerated with R9 (4) row and budget-file table)",
-          "development/autonomy/evidence/01-performance-baseline/bench/INDEX.md and bench_debug/INDEX.md (sessions 2-3)",
-          "docs/PERFORMANCE_REPORT.md entry 2 sections 1-15"
+          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md (sections 1-8; every command with its real output; rules R1-R12 written before the first measured run in section 2)",
+          "development/autonomy/evidence/01-performance-baseline/tables.md (generated by check_runs.gd from the 104 result files)",
+          "development/autonomy/evidence/01-performance-baseline/bench/INDEX.md (BENCH_INDEX_OK files=100 valid=100) and bench_debug/INDEX.md (files=4 valid=4)",
+          "DECISION R6 cost_ms=0.962 bound_ms=1.011 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed; DECISION R7 ... budget_density=4",
+          "git diff HEAD --numstat: docs/PERFORMANCE_BUDGETS.md 167 0, docs/PERFORMANCE_REPORT.md 794 0 (additions only: sections 1-7 / entry 1 unchanged apart from the added KI-036 note)",
+          "captures/baseline.png opened: exported release build frame at tick 360 labelled PROTOTYPE with renderer forward_plus/d3d12 and engine 4.8-stable (official)",
+          "memory_replay/instrument_memory_replay.json: replay of the recorder's own storage explains 4,430,300 of 4,445,596 B growth (KI-061)"
         ],
         "blocker": null,
         "verdict": null,
@@ -10178,6 +10196,63 @@
         "verdict": "PASS",
         "reason": "All ten acceptance criteria pass, based on evidence I checked myself.\n\n- **Runs and copies:** 48 runs on the exported release build count by TD-017 item 3. All 48 JSON files, the 16 supplementary, the 4 preflight and the 4 captures are byte-identical to the build's results folder, and the index tool lists 48 of 48 as valid.\n- **Tables and rule:** I recomputed from the logged results every number that matters for the decision: all warm p99 and 1% low cells, the nine materiality rows, items 6 and 7, and the reading text. All are correct. The warm tables also match INDEX.md, which a separate tool wrote.\n- **Decision:** the 0.83 ms rule is applied correctly. Mobile (-1.728 ms) and Compatibility (-0.944 ms) are material in condition C only, and both meet the four measured conditions. Neither is selected, because the lightmap bake and the visibility-range fade (plus the colours, for Compatibility) are honestly marked unverified. That follows TD-017 item 6 and RENDERER_DECISION.md section 12.\n- **Documents:** TD-043 confirms TD-026, and project.godot, export_presets.cfg and tests/project are unchanged. Sections 1 to 14 change only in the section 13 sentence, which now names the real PASS review record; KI-037 is resolved.\n- **Captures:** all four show the same moment, each labelled with its own renderer and driver and the build type.\n- **Limits:** they are stated, and no document claims a 09 target is met.\n- **Reproduced by me:** the import, the test run (84 suites, 696 tests, 0 failed, 56.5 s) and the key condition C difference on the exported build (Mobile 1.506 ms ahead, so still material).\n\nOne observation that is not a defect: the task description asked for the visibility-range fade to be judged from a sampled sequence in motion. None was made. The builder says so openly and marks the fade unverified, which AC5 allows, and KI-060 tracks it. The decision does not depend on it, because the unverified bake alone blocks every candidate."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-performance-baseline",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/BENCHMARKING.md"
+      ],
+      "acceptance": [
+        "docs/PERFORMANCE_REPORT.md has an entry 2 with scope, hardware and configuration, method, the baseline table with every statistic of 09 (or 'not available' with the reason), the layer-by-layer, quality-profile, resolution, density-sweep, full-race and consecutive-race tables, open issues and unverified items; every number is traceable to an indexed result file.",
+        "All gate numbers come from an exported release build (the build type is recorded in each result); editor-binary numbers, if any, stand in separate labelled tables; cold runs stand apart from warm runs.",
+        "tables.md is generated from the result files by a logged script, and a check shows that each table row of entry 2 equals its row there.",
+        "The density sweep follows docs/PERFORMANCE_BUDGETS.md sections 5.1 and 6 (render scale 1.0 and 2.0, three warm runs per point, median p99 against the unreserved share in force); the budget density and the rule that gave it are stated; a new dated section confirms or refines each budget and keeps the old values.",
+        "The cost of four racers, simulation, HUD and effects is measured from the layer runs; a new assumption entry of docs/TECHNICAL_PLAN.md confirms or changes the reserved share on that basis and supersedes A-041; the frame-time targets of 09 are unchanged.",
+        "A full race and at least five consecutive races are measured: hitches over 33 and over 50 ms, the longest frame at each start and restart, and memory per race with the growth from the first race to the last; KI-023 is updated for the items that are now measured.",
+        "A machine-readable budget file for the Phase 01 corridor exists under resources/benchmark/, a test checks its form, and the comparison tool is run on a representative result against it (output and exit code recorded).",
+        "The comparison of entry 2 with entry 1 is made with the comparison tool and states which differences come from the changed scene and from the build.",
+        "The lower-spec target is reported as unverified, with the low-profile run labelled as a proxy on the reference PC; midrange hardware and platform profilers are reported as not available (KI-003, KI-004, KI-006).",
+        "No budget of docs/PERFORMANCE_BUDGETS.md section 5.2 and no target of its section 1 is edited (`git diff` shows the dated section and additions only); entry 1 is unchanged except the dated note for KI-036; if a breach remains, the gate is recorded as blocked and the task does not report complete.",
+        "No changed document says that the game meets a target; `git diff HEAD -- project.godot export_presets.cfg` is empty.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line and both outputs are in COMMANDS.md; docs/BENCHMARKING.md, docs/KNOWN_ISSUES.md (KI-029, KI-036 and every other entry touched) and the task log row are updated."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-performance-baseline",
+      "root": "01-performance-baseline",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:01-performance-baseline",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-01-performance-baseline",
+      "phase": "01"
     }
   ],
   "phases": {

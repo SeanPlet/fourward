@@ -12944,7 +12944,7 @@
       "root": "02-powerstep-chain",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12960,6 +12960,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T14:03:39Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/02-powerstep-chain.md. (1) Make RaceSimulation.step cheaper: keep one member list of the 16 event arrays instead of building them each tick, and chec"
+        },
+        {
+          "at": "2026-12-25T14:03:39Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12967,10 +12979,90 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
+        "development/autonomy/handovers/02-powerstep-chain.md"
+      ],
       "id": "02-powerstep-chain",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T13:51:12Z"
+      "lineage_started_at": "2026-12-25T13:51:12Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped at the supervisor's 75% context limit. No source, test or doc file has been changed yet. I read the binding inputs (plan sections 3, 4.1, 4.3 and 4.4; 01; 06; FLOW_SYSTEM; TD-028 and TD-044 to TD-048; ARCH 4.22, 4.23 and 5), the FLOW, race and movement code, and the flow, perfect and race test kits. From that I fixed an 11-point Powerstep design and wrote it into the handover, ready for TD-049. The main points:\n- Tunables go in FlowConfig.\n- PowerstepState goes inside FlowComponent; snapshot version becomes 4.\n- A skid is a lane change on the ground that starts with E held.\n- The speed cost of a skid applies only after its lane change completes, so an E-held lane change moves exactly like a normal one.\n- The challenge window counts back from the last safe start, like the perfect window.\n- The Powerstep attempt is the first matched dodge; shared reward group with the perfect dodge.\n- Chain capped at 3; a release always uses up the charge, even inside the lockout.\n- The mini-turbo joins the strongest-speed-multiplier list.\n- In the flow-only variant the cashout pays FLOW without the combo multiplier.\n- Five event types are appended.\nThe before measurement is recorded: import exit 0 with no error lines; run_tests exit 0, 96 suites, 766 tests, 0 failed, run_msec 58687. That leaves only about 1.3 s under the 60 s limit. Because new per-tick Powerstep work will make every race test slower, the next session must first make the race step cheaper (it builds 16 new event lists every tick) and keep the new suites to short fixture races. Neither has been started.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit code 0; first_scan_filesystem and loading_editor_layout both reached [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 1.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit code 0; TESTS_SUMMARY suites=96 tests=766 failed=0; TESTS_DURATION run_msec=58687 (baseline before any change, COMMANDS.md section 1.2)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/data checks Powerstep defaults against 01 and the TD entry",
+            "status": "fail",
+            "evidence": "Not implemented yet (session 1 was reading and design only)"
+          },
+          {
+            "criterion": "Empty zigzags with E held give 0 charge/FLOW and no mini-turbo; weave covers no more distance than straight",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "Tiers for 1/2/3 transitions at both rates; 4th does not raise the tier",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "Resets (gap+1 tick, hit, fall, respawn), release consumes charge, lockout, no two mini-turbos",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "Shared group 15 once / 10 outside perfect window / no second qualification after recovery, respawn or restore",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "Input rules: E-held lane change same ticks and hazards; E alone and Shift never start a Powerstep",
+            "status": "fail",
+            "evidence": "Not implemented yet; design point 4 (cost after the lane change completes) keeps the lane change sweep identical"
+          },
+          {
+            "criterion": "Speed never exceeds 18 m/s under random mini-turbo/boost/Overdrive; strongest remaining source applies",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "Both cashout variants selectable by data with tests; default marked provisional",
+            "status": "fail",
+            "evidence": "Not implemented yet"
+          },
+          {
+            "criterion": "MotionState pins unchanged; race re-pins listed; 14 Phase 01 scripts keep finish ticks",
+            "status": "unverified",
+            "evidence": "No code changed yet, so nothing has moved; still to be shown after implementation"
+          },
+          {
+            "criterion": "Docs written; run_msec before/after recorded, default run under 60 s; import and run_tests exit 0 clean",
+            "status": "fail",
+            "evidence": "Only run_msec before (58687) recorded; docs and after-run pending"
+          }
+        ],
+        "next_action": "Fresh session: read development/autonomy/handovers/02-powerstep-chain.md. (1) Make RaceSimulation.step cheaper: keep one member list of the 16 event arrays instead of building them each tick, and check the per-tick array in RaceProgressTracker.rank. Run tools/dev/import and tools/dev/run_tests and record the saving in COMMANDS.md section 2. (2) Implement design points 1-11 from the handover: PowerstepState, a Powerstep rules class, validator hooks, FlowConfig tunables, the events. Then write the cheap suites at 60 and 120 ticks/s, re-pin the race pins, and write FLOW_SYSTEM, ARCH 4/5, TD-049 and the task log row. Finish with import and run_tests under 60 s, both outputs in COMMANDS.md.",
+        "commit_message": "docs(powerstep): record the design and the baseline run of task 02-powerstep-chain",
+        "evidence": [
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md: section 1, import and run_tests before any change, run_msec 58687",
+          "development/autonomy/handovers/02-powerstep-chain.md: the 11-point design for TD-049, the test-time plan, the exact next action"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

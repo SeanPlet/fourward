@@ -48,6 +48,9 @@ var _flow_order: PackedInt32Array = PackedInt32Array()
 ## Grants handed to `submit_skill_event` for the next step: the slot and the grant.
 var _queued_slots: PackedInt32Array = PackedInt32Array()
 var _queued_events: Array[SkillEvent] = []
+## One list per type of `RaceEvents.ORDER` for the events of the tick being stepped. Built once
+## and emptied at the end of every step, so that a step allocates no list per type.
+var _pending: Array[Array] = []
 
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a
@@ -88,6 +91,9 @@ func setup(race_setup: RaceSetup) -> Error:
 		_flow_order.append(RaceEvents.order_of(type))
 	_queued_slots = PackedInt32Array()
 	_queued_events.clear()
+	_pending.clear()
+	for index: int in RaceEvents.ORDER.size():
+		_pending.append([])
 	_scales = PackedFloat64Array()
 	_state = RaceState.new()
 	_state.match_id = race_setup.match_id
@@ -174,10 +180,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_state.tick = tick + 1
 		return events
 	var racing_tick: int = tick - _state.start_tick
-	# One list per type of `RaceEvents.ORDER`; the ids are given when the tick is complete.
-	var pending: Array[Array] = []
-	for index: int in RaceEvents.ORDER.size():
-		pending.append([])
+	# One list per type of `RaceEvents.ORDER`, empty here; the ids are given when the tick is
+	# complete.
+	var pending: Array[Array] = _pending
 	if racing_tick == 0:
 		_state.phase = RaceState.Phase.RACING
 		pending[0].append(_event(RaceEvents.RACE_STARTED, tick, -1))
@@ -262,10 +267,13 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		for racer: RacerState in _state.racers:
 			racer.did_not_finish = not racer.finished
 	for of_type: Array in pending:
+		if of_type.is_empty():
+			continue
 		for event: RaceEvent in of_type:
 			event.event_id = _state.next_event_id
 			_state.next_event_id += 1
 			events.append(event)
+		of_type.clear()
 	_state.tick = tick + 1
 	return events
 

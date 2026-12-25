@@ -11071,7 +11071,7 @@
           "reference": "Task acceptance AC3; REV-01-status-docs-1.json I5"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -11088,6 +11088,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:40:09Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11095,9 +11101,43 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix2-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix1-2.md",
+        "development/autonomy/handovers/01-status-docs-fix2-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs-fix2-1",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed all five minor review defects (S2-I1 to S2-I5), editing documents and evidence only. S2-I1: line 10 of the fix1-2 handover no longer holds a user-profile path, and a search of the new handovers, `docs/` and the status evidence for such paths finds none. S2-I2 and S2-I4: I corrected the STATUS \"Documents\" row and the ARCHITECTURE and RENDERER_DECISION lines of \"Where to look\". S2-I3: STATUS now points to the 2026-12-25 consolidation note at the top of KNOWN_ISSUES, and the 2026-12-23 count under \"Status values\" is marked as superseded history. S2-I5: `consistency_check.md` now cites a file or command output for each of the seven statements the reviewer named. `tools/dev/import` and `tools/dev/run_tests` both exit 0 (86 suites, 703 tests, 0 failed). I did not re-run the Phase 01 verification commands. The earlier tasks' logs hold them.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; no SCRIPT ERROR, Parse Error or ERROR line (evidence/01-status-docs-fix2-1/COMMANDS.md)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; engine_warnings=0; run_msec=56858; only the three deliberate probe ERROR blocks"
+          }
+        ],
+        "self_check": null,
+        "next_action": "None for this task. The supervisor re-runs import and tests. A separate task should remove the pre-existing user-profile temp path at line 280 of development/autonomy/handovers/01-placeholder-racer-rig.md.",
+        "commit_message": "docs(status): repair review findings S2-I1 to S2-I5 for the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix2-1/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md",
+          "development/autonomy/handovers/01-status-docs-fix2-1.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

@@ -1,4 +1,25 @@
-# Handover: 02-skill-gate-suites (session 3 in progress, status partial)
+# Handover: 02-skill-gate-suites (end of session 3, status partial)
+
+## Session 3 result (read first)
+- NEW `tests/flow/guard_boost_kit.gd` (E5): scenarios e5_boost_at_0, e5_boost_at_39,
+  e5_empty_chain, e5_empty_chain_after_weave, e5_second_cashout (releases at offsets 0, D-2, D-1,
+  D+K-2 after a REAL first cashout on opp 12 fixture / 82 greybox -> mini_turbo_active x2,
+  lockout x2), e5_second_cashout_flow_only (offsets 0, K-1 -> lockout x2). `run_scenario(scenario,
+  course, rate, speed, seconds, seed) -> Guard.Run` plays a pair (test vs control) via
+  `play_side` and judges with `judge_pair` (equal speed per tick, equal meter-changing events,
+  no grant/boost/cashout, expected refusal reasons in order, hash equal unless second cashout).
+  Inner class is `PairSide` (NOT `Side`: global engine enum -> parse error). Loads cleanly
+  (hygiene exit 0) but NEVER RUN: first run may expose logic bugs (e.g. `first_cashout`
+  placement, `stretch_of`, release counting in `releases_of`).
+- CHANGED `tests/flow/guard_kit.gd`: `const FlowKit`, `Run.facts` (in `line()`),
+  `clear_race_of(course, rate, speed, flow_only := false)` (cache key has the flag).
+- COMMANDS.md sections 7 (session 3 baseline run_msec=59318) and 8 (E5 kit load) written.
+- NEXT ACTION: write tests/flow/test_skill_guard_boost.gd: for rate in Guard.RATES, course in
+  Guard.COURSES, speed in Guard.SPEEDS, scenario in BoostKit.SCENARIOS: run =
+  BoostKit.run_scenario(scenario, course, rate, speed, 1.0, SEED + rate); check_eq(run.verdict,
+  Guard.PASS, str(run.line())); also check run.presses >= 1. Timeout 30000. Then
+  `tools/dev/run_tests -- --filter=test_skill_guard_boost`, fix, record in COMMANDS.md, measure
+  suite time (target <= 400 ms; else shorten seconds or drop FLOW_ONLY races from default run).
 
 ## Goal
 G1 (E1..E5 of docs/plans/PHASE_02.md 4.1) and G3 (4.3) suites in tests/flow, the guard tool
@@ -94,5 +115,5 @@ task log row in DEVELOPMENT_STATUS), evidence COMMANDS.md + skill_guards.jsonl.
    any defect), final import, run_tests, --long; COMMANDS.md (add session 3 baseline first).
 
 ## Next action
-Write tests/flow/guard_boost_kit.gd + tests/flow/test_skill_guard_boost.gd (E5), run
-`tools/dev/run_tests -- --filter=test_skill_guard_boost`.
+guard_boost_kit.gd exists (see "Session 3 result"); write tests/flow/test_skill_guard_boost.gd
+(E5), run `tools/dev/run_tests -- --filter=test_skill_guard_boost`, fix, then continue with step 2.

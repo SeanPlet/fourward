@@ -161,3 +161,12 @@ Suite times of the FLOW suites in that run: `test_flow_boost.gd` 216, `test_flow
 `test_powerstep_chain.gd` 577, `test_powerstep_rules.gd` 462, `test_skill_guard_spam.gd` 996,
 `test_skill_guard_weave.gd` 538, `test_skill_opportunities.gd` 72, `test_trick_landing.gd` 1391
 (msec).
+
+## 8. E5 kit, first load (session 3)
+
+New `tests/flow/guard_boost_kit.gd` (E5 pairs); `tests/flow/guard_kit.gd` got `Run.facts` and a
+`flow_only` variant of `clear_race_of`. First `tools/dev/run_tests -- --filter=tests/hygiene`:
+exit 1, `SCRIPT ERROR: Parse Error: Cannot get property from enum value.` at
+`tests/flow/guard_boost_kit.gd:157` and following lines: the inner class was named `Side`, which
+is a global enum of the engine. After renaming it to `PairSide`: exit 0,
+`TESTS_SUMMARY suites=1 tests=7 failed=0`. The E5 suite itself is not written or run yet.

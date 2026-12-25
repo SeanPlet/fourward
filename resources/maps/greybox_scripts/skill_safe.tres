@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_s2iqg"]
+
+[resource]
+script = ExtResource("1_s2iqg")
+script_id = &"skill_safe"
+description = "Middle start, no FLOW. Every blocker is left by a lane change, every sign slid under and every barricade or gap jumped before its perfect window; never E, never BOOST, never the lane of the ramp (G2 safe run, tests/flow/skill_run_pilot.gd)."
+course_id = &"greybox_01"
+race_seed = 20261216
+times_seconds = PackedFloat64Array(3.283333333333333, 8.183333333333334, 13.283333333333333, 14.508333333333333, 15.375, 18.183333333333334, 24.95, 29.85, 32.84166666666667, 34.85, 35.708333333333336, 37.84166666666667, 38.708333333333336, 42.84166666666667, 43.708333333333336, 48.28333333333333, 49.85, 53.28333333333333, 56.175, 57.041666666666664)
+pressed = PackedInt32Array(4, 16, 4, 1, 2, 16, 4, 16, 1, 16, 2, 1, 2, 1, 2, 4, 16, 4, 1, 2)
+hold_from_seconds = PackedFloat64Array()
+hold_until_seconds = PackedFloat64Array()
+hold_bits = PackedInt32Array()

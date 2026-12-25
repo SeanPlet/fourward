@@ -37,14 +37,25 @@ extends RefCounted
 ## boost, no cooldown, no recovery, no running mini-turbo), so a full meter gives an Overdrive.
 ## `margin` is `MARGIN_SECONDS` in ticks: a time that the tick of another rate moves by at most
 ## half a tick still falls on the same side of each boundary.
+##
+## SAFE WITH E (`Kind.SAFE_E`, 06 experiment 2 alone; never a script of the folder): the safe
+## pilot, which also holds E from the tick of each lane change that it presses until `margin`
+## ticks after the racer is in a lane again, and weaves on clear track: in the home lane, with the
+## home lane and a lane next to it free for `WEAVE_FREE_SECONDS` and no weave in the last
+## `WEAVE_GAP_SECONDS`, it changes into that lane (the lower one first) with E held, and the rule
+## of the home lane takes it back. Its dodges start before the challenge window and its weaves
+## pass no hazard, so no transition qualifies, and each release finds an empty chain.
 
 const PerfectKit := preload("res://tests/flow/perfect_kit.gd")
 const LaunchKit := preload("res://tests/flow/launch_kit.gd")
 
-enum Kind { SAFE, SKILLED }
+## Appended to, never renumbered.
+enum Kind { SAFE, SKILLED, SAFE_E }
 ## What the skilled pilot does with E (06 experiment 2): E on every planned dodge with the chain,
-## E on every planned dodge and a release after each, or never E.
-enum PowerstepUse { CHAIN, SINGLE, OFF }
+## E on every planned dodge and a release after each, never E, or E on every planned dodge
+## released only after its chain has expired (no cashout; lane changes with E held are allowed
+## then). Appended to, never renumbered.
+enum PowerstepUse { CHAIN, SINGLE, OFF, HOLD }
 
 enum Step { SLIDE, DODGE, LAUNCH }
 
@@ -68,9 +79,17 @@ const SKIP_COST: int = 1000
 ## A dodge chains into the next planned dodge if their clearances lie at most the chain gap at
 ## the base speed apart, less this margin.
 const CHAIN_MARGIN_M: float = 1.0
+## The weave of `Kind.SAFE_E`: the race time for which both lanes must be free ahead, and the
+## race time after a weave before the next one.
+const WEAVE_FREE_SECONDS: float = 1.2
+const WEAVE_GAP_SECONDS: float = 1.0
 
 var kind: Kind = Kind.SAFE
 var powerstep_use: PowerstepUse = PowerstepUse.CHAIN
+## The skilled pilot presses BOOST once the meter holds this much FLOW; 0 or less means the boost
+## threshold of the tunables (a normal boost at 40), the Overdrive threshold saves for Overdrive
+## (06 experiment 3).
+var boost_at_flow: int = 0
 
 var _course: RaceCourse = null
 var _params: MovementParams = null
@@ -93,6 +112,7 @@ var _launch_seen: bool = false
 var _ramp_lane: int = -1
 var _ramp_from: float = INF
 var _ramp_to: float = -INF
+var _weave_after: int = -1
 
 
 func _init(pilot_kind: Kind, course: RaceCourse, params: MovementParams,
@@ -262,11 +282,15 @@ func decide(race_tick: int, racing_tick: int, racer: RacerState) -> int:
 	if motion.recovery_ticks_left > 0 or motion.mode == MotionState.Mode.RECOVERING:
 		return 0
 	if kind == Kind.SAFE:
-		return _decide_safe(motion)
+		return _decide_safe(race_tick, motion)
+	if kind == Kind.SAFE_E:
+		var bits: int = _decide_safe(race_tick, motion)
+		_hold_for_lane_changes(race_tick, motion, bits)
+		return bits
 	return _decide_skilled(race_tick, racing_tick, racer)
 
 
-func _decide_safe(motion: MotionState) -> int:
+func _decide_safe(race_tick: int, motion: MotionState) -> int:
 	var speed: float = maxf(motion.forward_speed, MIN_SPEED_MPS)
 	var answer: int = _answer_ahead(motion, speed, PackedInt32Array(), true)
 	if answer != 0 or motion.is_changing_lane() or motion.mode != MotionState.Mode.GROUNDED:
@@ -276,7 +300,40 @@ func _decide_safe(motion: MotionState) -> int:
 		var toward: int = lane + (1 if HOME_LANE > lane else -1)
 		if _is_free(toward, motion.s, motion.s + speed * ENTER_SECONDS, true):
 			return _lane_bits(lane, toward)
+	elif kind == Kind.SAFE_E:
+		return _weave(race_tick, motion, speed)
 	return 0
+
+
+## The weave of `Kind.SAFE_E` on clear track (see the head of the file).
+func _weave(race_tick: int, motion: MotionState, speed: float) -> int:
+	if race_tick < _weave_after:
+		return 0
+	var until: float = motion.s + speed * WEAVE_FREE_SECONDS
+	if not _is_free(HOME_LANE, motion.s, until, true):
+		return 0
+	for side: int in [-1, 1]:
+		if _is_free(HOME_LANE + side, motion.s, until, true):
+			_weave_after = race_tick + _config.seconds_to_ticks(WEAVE_FREE_SECONDS
+					+ WEAVE_GAP_SECONDS)
+			return _lane_bits(HOME_LANE, HOME_LANE + side)
+	return 0
+
+
+## E of `Kind.SAFE_E`: down from the tick of each pressed lane change, up `margin` ticks after the
+## racer is in a lane again, unless another lane change is pressed before.
+func _hold_for_lane_changes(race_tick: int, motion: MotionState, bits: int) -> void:
+	if (bits & (InputFrame.LANE_LEFT | InputFrame.LANE_RIGHT)) != 0:
+		_held = InputFrame.POWERSTEP
+		_release_tick = -1
+		return
+	if _held == 0 or motion.is_changing_lane():
+		return
+	if _release_tick < 0:
+		_release_tick = race_tick + _margin
+	elif race_tick >= _release_tick:
+		_held = 0
+		_release_tick = -1
 
 
 func _decide_skilled(race_tick: int, racing_tick: int, racer: RacerState) -> int:
@@ -288,7 +345,8 @@ func _decide_skilled(race_tick: int, racing_tick: int, racer: RacerState) -> int
 	var rear: float = motion.s - 0.5 * _params.racer_length
 	while _step < _plan.size() and _is_done(_plan[_step], racer, rear):
 		var done: Dictionary = _plan[_step]
-		if bool(done["e"]) and _held != 0 and _release_tick < 0 and not bool(done["chain"]):
+		if (powerstep_use != PowerstepUse.HOLD and bool(done["e"]) and _held != 0
+				and _release_tick < 0 and not bool(done["chain"])):
 			_release_tick = race_tick + _margin
 		_step += 1
 	var lane_after: int = motion.lane_to
@@ -309,10 +367,14 @@ func _decide_skilled(race_tick: int, racing_tick: int, racer: RacerState) -> int
 
 
 ## E: down from `margin` ticks before the press of a planned dodge (`_planned_press`), up again
-## `margin` ticks after the tick in which its transition qualified, unless it chains.
+## `margin` ticks after the tick in which its transition qualified, unless it chains; with
+## `PowerstepUse.HOLD` up again `margin` ticks after its chain has expired.
 func _track_e(race_tick: int, flow: FlowComponent) -> void:
 	var chain: int = flow.powerstep.chain_count
-	if chain > _last_chain and _held != 0 and _release_tick < 0:
+	if powerstep_use == PowerstepUse.HOLD:
+		if chain == 0 and _last_chain > 0 and _held != 0 and _release_tick < 0:
+			_release_tick = race_tick + _margin
+	elif chain > _last_chain and _held != 0 and _release_tick < 0:
 		var step: Dictionary = _plan[_step] if _step < _plan.size() else {}
 		var chained: bool = (not step.is_empty() and bool(step.get("chain", false))
 				and int(step["type"]) == Step.DODGE)
@@ -357,6 +419,8 @@ func _planned_press(step: Dictionary, current: bool, racing_tick: int, motion: M
 		return 0
 	if bool(step["e"]) and last <= _half_window + _margin:
 		_held = InputFrame.POWERSTEP
+		if powerstep_use == PowerstepUse.HOLD:
+			_release_tick = -1
 	if last > _half_window:
 		return 0
 	step["pressed"] = true
@@ -411,7 +475,7 @@ func _transit(motion: MotionState, speed: float) -> int:
 	var target: int = step["lane"]
 	if lane == target or bool(step.get("pressed", false)):
 		return 0
-	if _held != 0:
+	if _held != 0 and powerstep_use != PowerstepUse.HOLD:
 		var previous: Dictionary = _plan[_step - 1] if _step > 0 else {}
 		if previous.is_empty() or not bool(previous.get("chain", false)):
 			return 0
@@ -427,9 +491,10 @@ func _transit(motion: MotionState, speed: float) -> int:
 	return _lane_bits(lane, toward)
 
 
-## BOOST `margin` ticks after it became legal (see the head of the file).
+## BOOST `margin` ticks after it became legal (see the head of the file), at `boost_at_flow`.
 func _boost(race_tick: int, motion: MotionState, flow: FlowComponent) -> int:
-	var legal: bool = (flow.meter >= _flow.boost_threshold_flow
+	var at: int = boost_at_flow if boost_at_flow > 0 else _flow.boost_threshold_flow
+	var legal: bool = (flow.meter >= maxi(at, _flow.boost_threshold_flow)
 			and flow.boost.kind == BoostState.Kind.NONE and flow.boost.cooldown_ticks_left == 0
 			and motion.recovery_ticks_left == 0 and flow.powerstep.turbo_tier == 0)
 	if not legal:

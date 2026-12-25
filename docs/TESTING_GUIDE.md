@@ -45,6 +45,12 @@ of section 10.4, and the new section 13 on the HUD shell: its suites and its cap
 TD-040). The outputs of that task are in `development/autonomy/evidence/01-hud-shell/COMMANDS.md`, called
 **HUD** in section 13._
 
+_Updated by task `01-performance-baseline` on 2026-12-25 (Phase 01): a last note under the table of section 1
+(the count and the time of the default run) and the new section 15 on its two suites of the benchmark folder
+(`docs/BENCHMARKING.md` sections 16.11 and 16.12). The outputs of that task are in
+`development/autonomy/evidence/01-performance-baseline/COMMANDS.md`, called **PB** in sections 1 and 15.
+No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -121,6 +127,14 @@ in `test_hud_view_model.gd`, 6 in `test_race_hud.gd` and 3 in `tests/capture/tes
 screen (11 tests as before). The run is about 1.5 seconds longer than the last one recorded before the task
 (53.6 s). **About five seconds are left of the 60**: the next task that adds suites saves time by section 9.6
 first.
+
+On 2026-12-25, after task `01-performance-baseline`, the default run prints `TESTS_SUMMARY suites=86
+tests=703 failed=0` and takes about 58 seconds (`TESTS_DURATION run_msec=57729`, run alone; PB section 8).
+The task added 2 suites and 7 tests, neither of which builds a corridor: 3 in
+`tests/benchmark/test_bench_races.gd` and 4 in `tests/benchmark/test_bench_budget_phase01.gd` (section 15).
+The tasks between `01-hud-shell` and this one added suites as well; KI-059 of `docs/KNOWN_ISSUES.md` records
+their runs (57.4 s after `01-stress-corridor`, 57.2 s after `01-renderer-repeat`). **About two seconds are
+left of the 60** (KI-059): the next task that adds suites saves time by section 9.6 first.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -1197,3 +1211,21 @@ loss of the window focus makes the result invalid.
 - The measured numbers themselves: every value comes from a rendered run, none from a suite.
 - The read-out in an exported build: a release build loads no debug module (TD-014), as the hand-over check
   of the race in the exported build shows (LT 9).
+
+## 15. The per-race record and the Phase 01 budget file (from task `01-performance-baseline`)
+
+_Added by task `01-performance-baseline` on 2026-12-25. The record and the file are `docs/BENCHMARKING.md`
+sections 16.11 and 16.12; the budgets are `docs/PERFORMANCE_BUDGETS.md` section 8 and the measurements
+`docs/PERFORMANCE_REPORT.md` entry 2. The outputs are in **PB** (section 1 above)._
+
+| Suite, tests | What it proves |
+|---|---|
+| `tests/benchmark/test_bench_races.gd`, 3 | `BenchRecorder.races_record` on frames and snapshots fed with the suite's own times, every expected number written out by hand: frames and snapshots belong to the race noted before them, the start window is the first 1.0 s of a race, a race that began before the measured interval is not complete, and a run without a race has no record |
+| `tests/benchmark/test_bench_budget_phase01.gd`, 4 | The form of `resources/benchmark/budget_phase01_stress_corridor.json`: it loads and is marked provisional; it limits the rows of the Phase 00 file in their order with upper limits only, and the Phase 00 file keeps its 17 limits; the frame-time limit is one half of 8.33 ms and every other limit is a whole count; a result is checked against every limit |
+
+Both run in the default run and with `tools/dev/run_tests -- --filter=tests/benchmark` (12 suites, 106 tests,
+about 6 seconds; PB section 7.1).
+
+What these suites do not show: the values of the budget file, which come from logged runs and which the
+task's evidence script `check_runs.gd` compares with the result files (`BUDGET_FILE_CHECK`, PB section 7.2),
+and any measured number, which comes from rendered runs of an exported build only.

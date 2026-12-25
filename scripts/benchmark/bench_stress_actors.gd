@@ -270,6 +270,12 @@ func get_global_ticks() -> int:
 	return _global_ticks
 
 
+## The races begun since the build, counting the race of the build (with the simulation off, the
+## races of the stand-in that its tick clock has reached).
+func races_begun() -> int:
+	return _races
+
+
 func _start_race() -> void:
 	_races += 1
 	if not _simulation_on:

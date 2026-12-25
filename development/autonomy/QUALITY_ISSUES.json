@@ -40,6 +40,26 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-22T09:23:51Z",
       "closed_at": "2026-12-22T12:53:33Z"
+    },
+    {
+      "review": "REV-01-performance-baseline",
+      "root": "01-performance-baseline",
+      "phase": "01",
+      "id": "I1",
+      "fingerprint": "entry2-section12-build-label",
+      "severity": "minor",
+      "requirement": "AC2 / rule R1 (debug numbers in labelled tables of their own); entry 2 section 1 states sections 11.5 and 12 are lists 'whose rows name their build'",
+      "reference": "development/autonomy/evidence/01-performance-baseline/COMMANDS.md section 2 rule R1",
+      "actual_evidence": "docs/PERFORMANCE_REPORT.md entry 2 section 12 table ('simulation off', 'simulation on, 0', 'simulation on, 1'; 8/71/9 runs = 88 files) pools the 4 races_debug runs and the cold runs with the release warm runs, and has no build column. Section 1 (lines 712-715) says its rows name their build.",
+      "expected": "Either the section 12 rows name their build (or show release and debug apart), or the sentence in section 1 says only section 11.5 does.",
+      "fix_hypothesis": "Non-blocking: in a later documentation pass, add a build split to the hazard-check table in check_runs.gd (_hazard_table) and regenerate it, or correct the sentence in entry 2 section 1. No gate number is affected.",
+      "files": [
+        "docs/PERFORMANCE_REPORT.md",
+        "development/autonomy/evidence/01-performance-baseline/check_runs.gd"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T05:45:48Z",
+      "closed_at": "2026-12-25T05:45:48Z"
     }
   ]
 }

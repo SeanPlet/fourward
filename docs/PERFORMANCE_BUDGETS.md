@@ -256,3 +256,170 @@ release build (TD-020), with the cost of the reserved items measured instead of 
   relaxation.
 - Every gate compares its runs with the previous gate and with the budget file by the comparison tool
   (`docs/BENCHMARKING.md` section 9) and stores the output as evidence.
+
+## 8. Phase 01 derivation on the stress corridor (dated 2026-12-25)
+
+_Added by task `01-performance-baseline` on 2026-12-25 at commit `e98fd610897856a86596e2adb1651ac917481be9`
+(the working tree also held this task's uncommitted files; `docs/PERFORMANCE_REPORT.md` entry 2 section 1).
+Sections 1 to 7 above are unchanged: the targets of section 1, the reserved share of section 4, the Phase 00
+values of section 5.2 and the rules of sections 6 and 7 stand as written. This section is the "new dated
+section" of section 6._
+
+Short names in this section: **EV2** is `development/autonomy/evidence/01-performance-baseline`; **entry 2** is
+`docs/PERFORMANCE_REPORT.md` entry 2; **R1** to **R12** are the rules of `EV2/COMMANDS.md` section 2, written
+before the first measured run. Every table row below is a row of `EV2/tables.md`, which `EV2/check_runs.gd`
+writes from the result files, and the script checks that.
+
+### 8.1 What was measured, and how
+
+- **Corridor:** the representative stress corridor of Phase 01 (`docs/BENCHMARKING.md` section 16; preset
+  `stress_representative`): tier A track kit with the moving hazard, tier B facades and near crowd, tier C
+  crowd cards and skyline, and the reserved items that Phase 01 has, all running: four placeholder racers on
+  the race simulation at 60 ticks per second, the follow camera, the HUD shell and capped effects.
+- **Build and conditions:** the exported release build (TD-020) `builds/perf_baseline/perf_baseline.exe`,
+  Forward+ on D3D12 (TD-043), 60 ticks per second (TD-041), 1920x1080, VSync off, no frame cap, seed
+  20261222, 5 s warm-up and 20 s measured, the reference PC of section 2 (the same machine record).
+- **Method of section 6, as written:** on the recommended profile (`high`: the highest profile whose
+  representative composition stays inside the unreserved share, R5), `--density` doubled from 0.5 at render
+  scale 1.0 and again at render scale 2.0, one cold run and three warm runs per point, each point judged on
+  the median of its warm p99 frame times against the unreserved share in force, with the cost of the reserved
+  items measured (R6) before the sweep was judged. 104 runs in all, every one valid at its first attempt; the
+  sweep and the budgets are in entry 2 sections 8 and 10.
+
+### 8.2 The reserved share
+
+| Reserved item | Medians compared | p99 ms | Frame mean ms | Render CPU ms | Render GPU ms |
+|---|---|---|---|---|---|
+| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.398 | +0.2346 | +0.0832 | +0.0360 |
+| The simulation (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.002 | +0.0094 | +0.0019 | +0.0004 |
+| The HUD shell | `layers_8_hud` − `layers_7_simulation` | +0.431 | +0.1447 | +0.0587 | -0.0008 |
+| The effects (10 emitters, 376 particles) | `baseline` − `layers_8_hud` | +0.131 | +0.1216 | +0.0240 | -0.0022 |
+| **All four reserved items (R6)** | `baseline` − `layers_5_train` | +0.962 | +0.5103 | +0.1678 | +0.0334 |
+| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.011 | – | – | – |
+
+The measured cost of the reserved items that exist is 0.962 ms of p99 (bound 1.011 ms), below the 4.165 ms of
+section 4. **A-053 confirms the reserved share of one half on this measured cost: the unreserved share in force
+stays 4.165 ms.** The share is not lowered: audio, card effects, networking and the final athletes do not exist,
+and the 3.203 ms that the measured items leave stay an unverified planning reserve for them. The frame-time
+targets of section 1 are unchanged.
+
+### 8.3 The sweep and the budget density
+
+| Density | p99 ms at render scale 1.0 | p99 ms at render scale 2.0 (GPU-load proxy) | Inside 4.165 ms at both |
+|---|---|---|---|
+| 0.5 | 2.545 (2.532–2.555) | 3.897 (3.879–3.901) | **yes** |
+| 1 | 2.562 (2.497–2.599) | 3.942 (3.920–3.958) | **yes** |
+| 2 | 2.553 (2.497–2.689) | 3.983 (3.966–4.014) | **yes** |
+| 4 | 2.575 (2.561–3.123) | 4.082 (4.000–4.091) | **yes** |
+| 8 | 2.515 (2.496–2.572) | 4.167 (4.136–4.199) | no |
+| 16 | 2.599 (2.520–2.738) | not run: the sweep at render scale 2.0 ended at density 8 | not established: not run at render scale 2.0 |
+| 32 | 2.625 (2.582–2.626) | not run: the sweep at render scale 2.0 ended at density 8 | not established: not run at render scale 2.0 |
+| 64 | 2.976 (2.903–3.024) | not run: the sweep at render scale 2.0 ended at density 8 | not established: not run at render scale 2.0 |
+
+**The budget density of the Phase 01 corridor is 4**, by the rule of section 5.1: the highest density at which
+that point and every lower point stay inside the unreserved share at both render scales. At render scale 1.0
+the capacity was not reached up to density 64, the last point of R7; at render scale 2.0 density 4 stays inside
+by 0.083 ms and density 8 exceeds by 0.002 ms. It is the same budget density as in Phase 00 (section 5.1), and
+its margin is narrow again (KI-029).
+
+### 8.4 Each budget confirmed or refined
+
+| Quantity | Path in the result | Phase 00 budget, section 5.2 (kept) | Phase 01 value: largest of the warm runs at density 4 | Outcome | Representative composition: density 1 | Representative as a share of the Phase 01 value | Changes with `--density` in the Phase 01 sweep |
+|---|---|---|---|---|---|---|---|
+| Draw calls in a frame: mean of a run | `render_counts.draw_calls.mean` | 397 | 267 | refined | 264 | 99 % | yes |
+| Draw calls in a frame: highest snapshot | `render_counts.draw_calls.max` | 414 | 285 | refined | 277 | 97 % | yes |
+| Primitives in a frame: mean of a run | `render_counts.primitives.mean` | 209,811 | 116,552 | refined | 60,582 | 52 % | yes |
+| Primitives in a frame: highest snapshot | `render_counts.primitives.max` | 236,420 | 135,392 | refined | 68,500 | 51 % | yes |
+| Objects in a frame: mean of a run | `render_counts.objects.mean` | 1,887 | 346 | refined | 343 | 99 % | yes |
+| Distinct materials | `composition.distinct_materials` | 38 | 55 | confirmed; first measured budget | 55 | 100 % | no |
+| Mesh surfaces | `composition.mesh_surfaces` | 3,020 | 268 | refined | 268 | 100 % | no |
+| Texture memory, bytes | `memory.texture_bytes.max` | 330,371,072 (315.1 MiB) | 310,738,944 (296.3 MiB) | refined; first measured budget | 310,738,944 (296.3 MiB) | 100 % | no |
+| Video memory, bytes | `memory.video_bytes.max` | 377,622,528 (360.1 MiB) | 394,166,272 (375.9 MiB) | confirmed | 394,166,272 (375.9 MiB) | 100 % | yes |
+| Lights | `composition.lights` | 1 | 1 | confirmed; first measured budget | 1 | 100 % | no |
+| Shadow-casting lights | `composition.shadow_casting_lights` | 1 | 1 | confirmed; first measured budget | 1 | 100 % | no |
+| Particle emitters | `composition.particle_emitters` | 9 | 10 | confirmed; first measured budget | 10 | 100 % | no |
+| Particles: sum of the emitter amounts | `composition.particle_count` | 352 | 376 | confirmed; first measured budget | 376 | 100 % | no |
+| Nodes in the scene tree: highest snapshot | `nodes.count.max` | 3,241 | 482 | refined | 482 | 100 % | no |
+| Collision shapes | `colliders.collision_shapes` | 159 | 12 | refined; first measured budget | 12 | 100 % | no |
+| Physics bodies | `colliders.physics_bodies` | 13 | 4 | refined; first measured budget | 4 | 100 % | no |
+
+- **The rule (section 6, R8).** The Phase 01 value of a row is the largest value that any warm run at the budget
+  density recorded: the three runs at render scale 1.0 and the three at 2.0 for the counts, the three at 1.0
+  for the two memory rows; nothing is interpolated or extrapolated. A row is **confirmed** when that value is
+  at or above its Phase 00 budget of section 5.2 and **refined** when it is below; in both cases the counted
+  value of the Phase 01 corridor is its budget for that corridor, and the Phase 00 value stays in section 5.2.
+- **Confirmed:** distinct materials, video memory, lights, shadow-casting lights, particle emitters, particles.
+  **Refined:** draw calls (mean and highest), primitives (mean and highest), objects in a frame, mesh surfaces,
+  texture memory, nodes, collision shapes, physics bodies.
+- **First measured budget** for the quantities that Phase 00 did not vary: distinct materials, texture memory,
+  lights, shadow-casting lights, particle emitters, particles, collision shapes and physics bodies. The Phase 01
+  sweep did not vary them either (last column "no"): each value means "this many were present in every run that
+  stayed inside the share", **no capacity was established for them**, and "100 %" does not mean that a limit
+  was reached. Adding any of them needs a new measurement by the same method (KI-058 for textures). Texture
+  memory now includes the four generated detail textures of the corridor (57,344 bytes at full size); the
+  corridor loads no texture file.
+- Mesh surfaces and nodes changed with density on the greybox corridor and do not on the stress corridor,
+  whose `--density` scales instance counts inside chunks of a fixed number.
+- **Result files:** `EV2/bench/density_4_scale1_warm1.json` to `_warm3.json` and `density_4_scale2_warm1.json` to
+  `_warm3.json`; the representative composition `EV2/bench/baseline_warm1.json` to `_warm3.json`; all in
+  `EV2/bench/INDEX.md`.
+
+### 8.5 Memory by render scale
+
+| Path in the result | Density 4 at render scale 1.0: the budget | Density 4 at render scale 2.0: the proxy, not a budget | Density 1 at render scale 1.0 | Density 1 at render scale 2.0 |
+|---|---|---|---|---|
+| `memory.video_bytes.max` | 394,166,272 (375.9 MiB) | 1,182,613,504 (1127.8 MiB) | 394,166,272 (375.9 MiB) | 1,182,613,504 (1127.8 MiB) |
+| `memory.texture_bytes.max` | 310,738,944 (296.3 MiB) | 1,028,669,440 (981.0 MiB) | 310,738,944 (296.3 MiB) | 1,028,669,440 (981.0 MiB) |
+| `memory.buffer_bytes.max` | 30,663,108 (29.2 MiB) | 101,165,508 (96.5 MiB) | 30,453,828 (29.0 MiB) | 100,956,228 (96.3 MiB) |
+
+Static memory stays no budget row: the release build reports 0 for it (KI-027).
+
+### 8.6 Machine-readable budget file
+
+`resources/benchmark/budget_phase01_stress_corridor.json` (schema `fourward.benchmark.budget/1`, marked
+provisional) holds the unreserved share in force (4.165 ms) as the limit of `frame_time_ms.p99` and the 16
+Phase 01 values of section 8.4, in the order of the Phase 00 file. `tests/benchmark/test_bench_budget_phase01.gd`
+checks its form, and `check_runs.gd` checks that each limit equals the value of the runs
+(`BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true`, `EV2/COMMANDS.md` section 7.2).
+`resources/benchmark/budget_phase00_greybox_scene.json` stays unchanged, for the greybox corridor. Use:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<result.json> --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+```
+
+| Runs | Budget file | Runs checked | Runs inside every limit | Limits breached |
+|---|---|---|---|---|
+| `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 3 | none |
+| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 3 | none |
+| `density_4_scale2` warm runs (render scale 2.0) | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.texture_bytes.max`, `memory.video_bytes.max` |
+| `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
+
+The file applies to a valid rendering measurement of the stress corridor on the reference PC, on an exported
+release build, at a 1920x1080 root viewport and render scale 1.0 with the `high` profile; the runs at render
+scale 2.0 breach the two memory limits by construction. The tool run on `EV2/bench/baseline_warm2.json` gives
+`BENCH_BUDGET_OK limits=17 breaches=0` with exit status 0 (`EV2/COMMANDS.md` section 7.3; entry 2 section 10.3).
+
+### 8.7 What is in force, and what stays provisional
+
+- For the stress corridor, and for the representative scenes of Phase 01, the budgets in force are the Phase 01
+  values of section 8.4 and the file of section 8.6, judged against the unreserved share of 4.165 ms. The Phase
+  00 values (section 5.2 and its file) are kept as the budgets of the greybox corridor.
+- Every Phase 01 value is **provisional**: placeholder racers on a temporary rig, a HUD shell without final art,
+  no FLOW, audio, card effects or networking, generated textures and prototype scenery, one machine, a reserved
+  share whose larger part (3.203 ms) is still assumed, a sweep that scales scenery instance counts only, and a
+  narrow margin at the budget point (KI-029). A later derivation by the same method (section 6) confirms or
+  refines them when that content exists; it is recorded in a new dated section, with these values kept.
+
+### 8.8 No relaxation
+
+| Rule | What it judges | Measured | Outcome |
+|---|---|---|---|
+| R9 (1) | `baseline` stays inside the unreserved share | 2.562 ms | inside |
+| R9 (2) | The budget density is at least 1 | 4 | yes |
+| R9 (3) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 1.6300 ms, 1 % low 346.78 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
+| R9 (4) | Representative results against `budget_phase01_stress_corridor.json` | 3 of 3 warm `baseline` runs inside all 17 limits | no breach |
+
+No breach of section 7 was found, so nothing had to be fixed and the performance gate is not recorded as
+blocked for a breach. No target of section 1, no value of section 5.2 and no limit of
+`budget_phase00_greybox_scene.json` was edited. These statements are limited to the prototype corridor, the
+reference PC and the exported release build; they do not say that the game meets a target of 09.

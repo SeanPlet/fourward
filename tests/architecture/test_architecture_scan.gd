@@ -136,6 +136,36 @@ func test_a_simulation_script_that_names_another_layer_is_found() -> void:
 	check_eq(Scan.network_findings(root, LAYERS), PackedStringArray(), "R5 in the same tree")
 
 
+func test_the_flow_layer_is_scanned_as_simulation_and_r12_finds_a_later_folder() -> void:
+	# Task 02-flow-meter-boost: scripts/flow is an S folder between movement and race.
+	var root: String = FIXTURES.path_join("flow_layer")
+	var layers: Dictionary[String, String] = {
+		"core": "S", "movement": "S", "flow": "S", "race": "S", "networking": "N", "ui": "P",
+	}
+	var flow: String = "scripts/flow/flow_thing.gd"
+	check_eq(sorted(Scan.simulation_findings(root, layers)), sorted(PackedStringArray([
+		"%s:9 R1: names HudPanel, declared in scripts/ui/hud_panel.gd" % flow,
+		"%s:10 R1: names NetSession, declared in scripts/networking/net_session.gd" % flow,
+		"%s:11 R1: names a path under scripts/ui (layer P)" % flow,
+		"%s:12 R2: names Node" % flow,
+		"%s:16 R2: names Time" % flow,
+		"%s:16 R2: uses the global random function randi" % flow,
+	])), "R1 and R2 in the flow folder; core, movement and race break neither")
+	var order: PackedStringArray = ["core", "movement", "flow", "race"]
+	check_eq(sorted(Scan.order_findings(root, order)), sorted(PackedStringArray([
+		"scripts/core/core_type.gd:5 R12: names FlowThing, declared in %s" % flow,
+		"scripts/movement/motion_thing.gd:6 R12: names FlowThing, declared in %s" % flow,
+		"scripts/movement/motion_thing.gd:7 R12: names RaceThing, declared in "
+				+ "scripts/race/race_thing.gd",
+		"%s:7 R12: names RaceThing, declared in scripts/race/race_thing.gd" % flow,
+		"%s:8 R12: names a path under scripts/race (after flow)" % flow,
+	])), "R12: each folder names only the folders before it; race names all of them")
+	check_eq(Scan.network_findings(root, layers), PackedStringArray(),
+			"R5: a networking script may name a class of the flow layer")
+	check_eq(Scan.order_findings(FIXTURES.path_join("clean"), order), PackedStringArray(),
+			"R12 in the clean tree")
+
+
 func test_a_networking_script_that_breaks_r5_is_found() -> void:
 	var root: String = FIXTURES.path_join("r5_network")
 	var file: String = "scripts/networking/bad_session.gd"

@@ -44,15 +44,20 @@ static func passive(slot: int, opportunity: int, base: int) -> SkillEvent:
 	return SkillEvent.passive(key(slot, opportunity), base)
 
 
-## A race of the slots on a course of 600 m without hazards, through its countdown.
+## A race of the slots on a course without hazards, 600 m unless `finish_s` is given, with
+## checkpoints at a third and two thirds of it, through its countdown and its first racing tick
+## (the one that publishes `race_started`), so that a step publishes FLOW events alone.
 static func open_race(rate: int, slots: PackedInt32Array, flow_config: FlowConfig = null,
-		scales: PackedFloat64Array = PackedFloat64Array()) -> RaceSimulation:
+		scales: PackedFloat64Array = PackedFloat64Array(),
+		finish_s: float = 600.0) -> RaceSimulation:
 	var race_setup: RaceSetup = Kit.make_setup(rate, slots)
-	race_setup.course = Kit.load_open_course(PackedFloat64Array([200.0, 400.0]), 600.0)
+	race_setup.course = Kit.load_open_course(PackedFloat64Array([finish_s / 3.0,
+			finish_s * 2.0 / 3.0]), finish_s)
 	race_setup.flow = flow_config
 	race_setup.speed_scales = scales
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
 	Kit.skip_countdown(simulation)
+	Kit.step_idle(simulation, 1)
 	return simulation
 
 

@@ -1,5 +1,5 @@
 extends RefCounted
-## Text scans for the layer rules R1, R2, R5, R6 and R9 of docs/ARCHITECTURE.md section 3 and
+## Text scans for the layer rules R1, R2, R5, R6, R9 and R12 of docs/ARCHITECTURE.md section 3 and
 ## for the scene change that TD-008 forbids, and readers of the two layer tables of that
 ## document. R6 is scanned for the folders that a test names (`state_write_findings`).
 ## The suites of tests/architecture call them for the project (`root` is "res://") and for the
@@ -276,6 +276,45 @@ static func network_findings(root: String,
 			var path_note: String = path_problem(literal["text"], layers, [SIMULATION, NETWORK])
 			if path_note != "":
 				findings.append("%s:%d R5: %s" % [relative, literal["line"], path_note])
+	return findings
+
+
+## R12 inside S: a script of the folder at a place of `order` (`core`, `movement`, `flow`,
+## `race`) names no `class_name` declared in a folder at a later place, and holds no string with a
+## path under `res://scripts/<later folder>`. A folder that `order` does not hold is not judged:
+## the phase plans place `upgrades`, `track_generation` and `ai` when they exist.
+static func order_findings(root: String, order: PackedStringArray) -> PackedStringArray:
+	var pattern: RegEx = RegEx.create_from_string(CLASS_NAME_PATTERN)
+	var place_of: Dictionary[String, int] = {}
+	var declared_in: Dictionary[String, String] = {}
+	var sources: Dictionary[String, Dictionary] = {}
+	for place: int in order.size():
+		for path: String in script_paths(root.path_join("scripts").path_join(order[place])):
+			var parts: Dictionary = split_source(FileAccess.get_file_as_string(path))
+			sources[path] = parts
+			for hit: RegExMatch in pattern.search_all(parts["code"]):
+				place_of[hit.get_string(1)] = place
+				declared_in[hit.get_string(1)] = relative_path(root, path)
+	var findings: PackedStringArray = PackedStringArray()
+	for place: int in order.size():
+		for path: String in script_paths(root.path_join("scripts").path_join(order[place])):
+			var relative: String = relative_path(root, path)
+			var parts: Dictionary = sources[path]
+			for token: Dictionary in identifiers(parts["code"]):
+				var name: String = token["name"]
+				if not token["after_dot"] and place_of.get(name, -1) > place:
+					findings.append("%s:%d R12: names %s, declared in %s" % [relative,
+							token["line"], name, declared_in[name]])
+			var strings: Array[Dictionary] = parts["strings"]
+			for literal: Dictionary in strings:
+				var text: String = literal["text"]
+				var at: int = text.find("res://scripts/")
+				if at < 0:
+					continue
+				var folder: String = text.substr(at + 14).get_slice("/", 0)
+				if order.find(folder) > place:
+					findings.append("%s:%d R12: names a path under scripts/%s (after %s)"
+							% [relative, literal["line"], folder, order[place]])
 	return findings
 
 

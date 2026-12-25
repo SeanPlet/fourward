@@ -12283,7 +12283,7 @@
       "root": "02-flow-meter-boost",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12311,6 +12311,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T10:44:26Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover. Run tools/dev/run_tests -- --filter=tests/race/ and --filter=tests/app/ to confirm the re-pin is green. Then write the remaining tests/flow suites, tests/data/test_flow_defaults.gd "
+        },
+        {
+          "at": "2026-12-25T10:44:27Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12320,58 +12332,124 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md",
-        "development/autonomy/handovers/02-flow-meter-boost.md"
+        "development/autonomy/handovers/02-flow-meter-boost.md",
+        "resources/flow/flow_config.tres",
+        "scripts/flow/boost_state.gd",
+        "scripts/flow/boost_state.gd.uid",
+        "scripts/flow/flow_change.gd",
+        "scripts/flow/flow_change.gd.uid",
+        "scripts/flow/flow_component.gd",
+        "scripts/flow/flow_component.gd.uid",
+        "scripts/flow/flow_config.gd",
+        "scripts/flow/flow_config.gd.uid",
+        "scripts/flow/flow_economy.gd",
+        "scripts/flow/flow_economy.gd.uid",
+        "scripts/flow/reward_group.gd",
+        "scripts/flow/reward_group.gd.uid",
+        "scripts/flow/skill_event.gd",
+        "scripts/flow/skill_event.gd.uid",
+        "scripts/flow/skill_log.gd",
+        "scripts/flow/skill_log.gd.uid",
+        "scripts/flow/skill_log_entry.gd",
+        "scripts/flow/skill_log_entry.gd.uid",
+        "scripts/race/race_events.gd",
+        "scripts/race/race_setup.gd",
+        "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/flow/flow_kit.gd",
+        "tests/flow/test_flow_combo.gd",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_race_events.gd",
+        "tests/race/test_race_progress.gd",
+        "tests/race/test_race_simulation.gd",
+        "tests/race/test_recorded_scripts.gd"
       ],
       "id": "02-flow-meter-boost",
       "phase": "02",
       "lineage_started_at": "2026-12-25T10:14:55Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of this task did no game work: no game, test or doc file was changed. It read what the task needs (the Phase 02 plan, 01, ARCHITECTURE, TD-028 to TD-034, TESTING_GUIDE 9 and the code of scripts/core, scripts/movement, scripts/race and tests/architecture) and fixed the design. It also recorded the before baseline on the untouched tree: tools/dev/import exited 0, and tools/dev/run_tests exited 0 with 86 suites, 707 tests, 0 failed and run_msec=47489. The handover development/autonomy/handovers/02-flow-meter-boost.md holds the facts gathered (file and line references, every user of speed_multipliers) and the design, so the next session can build without reading again. Design points: FlowConfig tunables and their 01 values; FLOW kept as an integer, with a crash keeping the rounded-down half; BoostState tick rules (press in tick p, active through p+B-1, cooldown through p+B+C-1); SkillEvent with hazard groups (highest base pays) and launch groups (bases summed, capped at 25); FlowComponent with the ledger, group table and combo grace (decremented first, so the combo expires at g+G); a SpeedSources helper in scripts/movement, with RaceSetup.speed_multipliers replaced by speed_scales; the step order per racer; the event types appended to RaceEvents.ORDER; a bounded SkillLog that is in no hash; snapshot version 2, with version 1 refused; and a new R12 scan with fixtures, because no current test checks R12.",
+        "summary": "Session 2 built the FLOW economy inside the authoritative simulation and wired it into the race. It is not yet complete. New in scripts/flow: FlowConfig (data file resources/flow/flow_config.tres), FlowComponent, BoostState, RewardGroup, SkillEvent, SkillLog, SkillLogEntry, FlowChange and FlowEconomy. FlowEconomy holds the rules: combo tier taken before the increment, caps as data, grace in race time, reward groups paying once with one combo step, the paid-key ledger with duplicate refusal, boost and Overdrive with a common cooldown, strongest-multiplier speed, crash rules (combo 0, FLOW floored to half, boost ends) and finish reset. Every grant, refusal, press, crash and expiry goes to a bounded log that is part of no hash.\n\nRace changes: RacerState now carries FlowComponent; SNAPSHOT_VERSION is 2; RaceSetup.speed_multipliers became speed_scales with the same meaning; RaceEvents gained 8 FLOW types appended after the Phase 01 ones; RaceSimulation has the per-racer FLOW order, the test entry point submit_skill_event, skill-log getters, and restore checks for meter bounds and key identity. A version-1 snapshot is refused.\n\nTests: the former speed_multipliers users in tests/race were renamed. The race pins were re-pinned by the TESTING_GUIDE 9.3 procedure (two identical runs; old/new values and the reason are in COMMANDS.md section 2.3). The MotionState pins and the finish ticks stayed. The first FLOW suite, test_flow_combo, passes 5/5 at both tick rates.\n\nStill to do: the other tests/flow suites (caps/ledger, boost, speed with 200 seeded sequences, crash, state/determinism/events/log), tests/data/test_flow_defaults.gd, the R12 scan with its fixtures, and all documents (FLOW_SYSTEM.md, ARCHITECTURE blocks, TD-044..047, TESTING_GUIDE, DEVELOPMENT_STATUS, KNOWN_ISSUES). test_interface_document fails until the ARCHITECTURE blocks are written.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; engine banner 4.8.stable.steam.6b1d9928d, first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR or Parse Error (COMMANDS.md 1.1)"
+            "evidence": "Exit 0; new classes registered (BoostState, FlowChange, FlowComponent, FlowConfig, FlowEconomy, RewardGroup, SkillEvent, SkillLog, SkillLogEntry); no SCRIPT ERROR or Parse Error"
           },
           {
             "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "Exit 1, run_msec=52756, run before the re-pin. Failures were the expected race pins, the event-catalogue test and test_interface_document (ARCHITECTURE blocks not written yet). The pins and the catalogue test were fixed afterwards; the interface document still fails."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/",
             "result": "pass",
-            "evidence": "Untouched tree: TESTS_DURATION run_msec=47489; TESTS_SUMMARY suites=86 tests=707 failed=0 (COMMANDS.md 1.2). This is the before baseline, not a test of new work"
+            "evidence": "suites=18 tests=163 failed=0; free-run and hazard-run MotionState pins unchanged"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts (run twice)",
+            "result": "fail",
+            "evidence": "Only the hash pins failed, with identical new values in both runs; finish ticks and fractions passed; values recorded in COMMANDS.md 2.3 and re-pinned"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_race_determinism",
+            "result": "fail",
+            "evidence": "Second run gave the same new pins as the first; re-pinned afterwards (not re-run yet)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/",
+            "result": "pass",
+            "evidence": "test_flow_combo.gd tests=5 failed=0, 186 ms"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark/ | tests/c | tests/d | tests/h",
+            "result": "pass",
+            "evidence": "106, 102, 44 and 46 tests, 0 failed"
           }
         ],
         "self_check": [
           {
-            "criterion": "scripts/flow holds typed FlowConfig, FlowComponent, BoostState and SkillEvent with tests under tests/flow",
+            "criterion": "scripts/flow holds typed FlowConfig, FlowComponent, BoostState and SkillEvent with behaviour tests under tests/flow; ARCH and FLOW_SYSTEM match",
             "status": "fail",
-            "evidence": "Not built yet; design in the handover"
+            "evidence": "Classes exist and import; only test_flow_combo.gd written; docs not written"
           },
           {
             "criterion": "tests/data compares every FlowConfig default with a cited table",
             "status": "fail",
-            "evidence": "Not built yet"
+            "evidence": "Not written yet"
           },
           {
-            "criterion": "Combo, caps, ledger, boost, speed, crash, determinism, pins, events/log, architecture and documents criteria",
+            "criterion": "Combo at 60 and 120 tps (tiers 0-14, example 30, caps x3/x2, exact expiry, passive)",
+            "status": "pass",
+            "evidence": "tests/flow/test_flow_combo.gd 5/5 pass"
+          },
+          {
+            "criterion": "Caps and ledger; boost; speed (200 seeded sequences); crash rules; determinism; events and log",
+            "status": "unverified",
+            "evidence": "Implemented in FlowEconomy/RaceSimulation; suites not written yet"
+          },
+          {
+            "criterion": "Pins: MotionState pins unchanged; race pins re-pinned per 9.3; finish ticks of the 14 scripts unchanged",
+            "status": "pass",
+            "evidence": "Movement suites pass; test_recorded_scripts failed only on hash pins in two identical runs; old/new values in COMMANDS.md 2.3. Final green run after the edit still pending."
+          },
+          {
+            "criterion": "tests/architecture scans scripts/flow (R1, R2, R5, R12) with negative fixtures",
             "status": "fail",
-            "evidence": "Not built yet"
+            "evidence": "R1/R2 already cover scripts/flow through LAYERS; R12 scan and fixtures not written"
           },
           {
-            "criterion": "run_msec before recorded",
-            "status": "pass",
-            "evidence": "COMMANDS.md section 1.2: run_msec=47489"
-          },
-          {
-            "criterion": "The game stays launchable and the tests pass",
-            "status": "pass",
-            "evidence": "No game file was changed; import exit 0 and run_tests 707 passed on this tree"
+            "criterion": "import and run_tests exit 0; run_msec after < 60 s",
+            "status": "fail",
+            "evidence": "Import exit 0; full run fails until the ARCHITECTURE blocks are written"
           }
         ],
-        "next_action": "Start from the handover's design section. Write scripts/flow (flow_config.gd, boost_state.gd, skill_event.gd, flow_component.gd, skill_log.gd), resources/flow/flow_config.tres and scripts/movement/speed_sources.gd. Then connect RacerState (append flow), RaceSetup (speed_multipliers replaced by speed_scales), RaceSimulation (BOOST press, multiplier, crash rules, submit_skill_event test entry point, SNAPSHOT_VERSION 2) and RaceEvents (append the FLOW types). Then add tests/flow and tests/data/test_flow_defaults.gd, run import and run_tests, re-pin the race pins with old and new values in COMMANDS.md, and add the R12 scan and fixtures. Finally write docs/FLOW_SYSTEM.md, the ARCHITECTURE blocks, TD-044 and later entries, and the DEVELOPMENT_STATUS row.",
-        "commit_message": "chore(flow): record the test baseline and the design handover of the FLOW economy task",
+        "next_action": "Read the handover. Run tools/dev/run_tests -- --filter=tests/race/ and --filter=tests/app/ to confirm the re-pin is green. Then write the remaining tests/flow suites, tests/data/test_flow_defaults.gd and the R12 architecture scan with fixtures. Then the documents (FLOW_SYSTEM.md, ARCHITECTURE blocks and IMPLEMENTED list, TD-044..047, TESTING_GUIDE, DEVELOPMENT_STATUS row, KNOWN_ISSUES). Finish with import and a full run, with run_msec in COMMANDS.md.",
+        "commit_message": "feat(flow): add the FLOW economy, boost and Overdrive to the race simulation",
         "evidence": [
-          "development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md section 1: before baseline, run_msec 47489, 86 suites, 707 tests, 0 failed",
-          "development/autonomy/handovers/02-flow-meter-boost.md: facts gathered, the design decided for items 1 to 11, and the next action"
+          "development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md (section 1: run_msec before 47489; section 2: import, filtered runs, race re-pin table with old/new values and reason, FLOW suite run)",
+          "development/autonomy/handovers/02-flow-meter-boost.md (exact state and ordered next actions)"
         ],
         "blocker": null,
         "verdict": null,

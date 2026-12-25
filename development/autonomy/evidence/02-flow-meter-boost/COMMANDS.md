@@ -114,3 +114,111 @@ TESTS_SUMMARY suites=1 tests=5 failed=0
 ```
 
 Not yet run after the re-pin edits: the race and app suites (next session, first action).
+
+## 3. Session 3: the re-pin confirmed, then the remaining suites
+
+### 3.1 `tools/dev/import`
+
+Exit code 0. `update_scripts_classes` registered `FlowEconomy` and `RaceSimulation`; every step `[ DONE ]`. No
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 3.2 `tools/dev/run_tests -- --filter=tests/race/`
+
+```
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_LONG held_back=3 included=0
+TESTS_DURATION run_msec=21548 since_engine_start_msec=21762
+TESTS_INFO passed=69 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=8 tests=69 failed=0
+```
+
+The re-pinned values of section 2.3 hold; the finish ticks and fractions of the 14 scripts are checked by
+`test_recorded_scripts.gd` (passed).
+
+### 3.3 `tools/dev/run_tests -- --filter=tests/app/`
+
+```
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=5746 since_engine_start_msec=5961
+TESTS_INFO passed=46 skipped=0 engine_warnings=0 filter=tests/app/
+TESTS_SUMMARY suites=5 tests=46 failed=0
+```
+
+The two `ERROR: probe error ...` lines of `test_scripted_race_runs.gd` (lines 192 and 200) are the intended probes.
+
+### 3.4 `tools/dev/run_tests` (full, before the new suites of session 3)
+
+Exit code 1. Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=7488 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5648 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4333 suite=res://tests/movement/test_recovery.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=51709 since_engine_start_msec=51901
+TESTS_INFO passed=711 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=87 tests=712 failed=1
+```
+
+The one failure is `tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script`
+(the ARCH blocks of `RacerState`, `RaceSetup`, `RaceSimulation` and `RaceEvents` still show the Phase 01 code); it
+stays until docs/ARCHITECTURE.md is updated (next session).
+
+### 3.5 `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/flow/` (the new suites)
+
+Import: exit code 0, every step `[ DONE ]`. First run: exit code 1, `TESTS_SUMMARY suites=6 tests=33 failed=4`; all
+four failures expected no `race_started` in the first step after `FlowKit.open_race` (the kit stopped at the first
+racing tick); `test_flow_speed.gd` took 3501 ms. Fixes: `open_race` also steps the first racing tick; the random
+sequences use one racer per sequence on one of eight races of a drawn speed scale. Second run:
+
+```
+TEST_SUITE res://tests/flow/test_flow_boost.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_boost.gd msec=260
+TEST_SUITE res://tests/flow/test_flow_caps_ledger.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_caps_ledger.gd msec=137
+TEST_SUITE res://tests/flow/test_flow_combo.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_combo.gd msec=176
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_crash.gd msec=882
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=1394
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_state.gd msec=270
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=7082 since_engine_start_msec=7291
+TESTS_INFO passed=33 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=6 tests=33 failed=0
+```
+
+### 3.6 `tools/dev/run_tests -- --filter=tests/flow/test_flow_speed --long`
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=22315
+TESTS_LONG held_back=0 included=1
+TESTS_DURATION run_msec=26578 since_engine_start_msec=26767
+TESTS_INFO passed=5 skipped=0 engine_warnings=0 filter=tests/flow/test_flow_speed
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+The long test runs 1000 seeded sequences of 2 s per rate; the default run has 200 of 0.5 s per rate.
+
+### 3.7 `tools/dev/run_tests -- --filter=tests/architecture/` (R12 scan, flow fixture tree)
+
+Exit code 1: `test_architecture_scan.gd tests=14 failed=0` (with the new fixture test of `fixtures/flow_layer`),
+`test_layer_rules.gd tests=11 failed=0` (with the project-wide R12 test and the nine flow scripts in
+`KNOWN_SIMULATION_SCRIPTS`), `test_interface_document.gd tests=6 failed=1` (the expected failure of 3.4).
+`TESTS_DURATION run_msec=5425`, `TESTS_SUMMARY suites=3 tests=31 failed=1`.
+
+Not yet run: `tests/data/test_flow_defaults.gd` (written in session 3; its TD-044 citation needs the TD entry).

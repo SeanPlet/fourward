@@ -1,0 +1,133 @@
+BAD_REF RM:3: config/features
+BAD_REF RM:6: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:7: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:9: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:10: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:16-18: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:19-20: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:21-23: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:25-30: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:35: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:56: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:59-62: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:63-64: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:65-66: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:70: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:74-82: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:84-85: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF RM:91-98: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:4-6: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:9: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:12-15: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:16-18: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:20 [0] no claim: heading
+BAD_REF GD:22-26: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:28 [1] no claim: heading
+BAD_REF GD:33: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:43 [2] no claim: heading
+BAD_REF GD:48: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:49: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:60: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:63 [3] no claim: heading
+BAD_REF GD:100: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:103 [4] no claim: heading
+BAD_REF GD:108: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:109: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:131: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:134: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:137 [5] no claim: heading
+BAD_REF GD:142: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:162: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:163: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:164: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:167 [6] no claim: heading
+BAD_REF GD:195: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:196: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:198 [7] no claim: heading
+BAD_REF GD:200-203: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:205 [8] no claim: heading
+BAD_REF GD:212: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF GD:214-219: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS GD:225 [9] no claim: heading
+NO_CLAIM_WITH_TOKENS GD:237 [10] no claim: heading
+BAD_REF ST:3-7: dev/fourward-autonomy; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:9-18: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS ST:22 [2026-12-25] no claim: table header and its separator of the Summary table
+BAD_REF ST:24: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:29: config/features; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:30: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:38: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:49: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT ST:51
+BAD_REF ST:62: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT ST:65
+NO_CLAIM_WITH_TOKENS ST:72 [01] no claim: heading
+BAD_REF ST:90-93: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:99-103: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:107-111: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:117: captures/; comparisons/
+BAD_REF ST:118: bench_debug/INDEX.md
+BAD_REF ST:119: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:121: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:122: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:142: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:143: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:150: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:154-156: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:157-161: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:162-165: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:318: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; captures/; bench/
+BAD_REF ST:327: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT ST:329
+BAD_REF ST:332-333: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF ST:337-338: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:102-109: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:126-128: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:134-135: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:191: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:195: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:207: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:231: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+NO_CLAIM_WITH_TOKENS KI:248 [2026-12-25; 01] no claim: heading
+BAD_REF KI:250-252: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:254: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:281-285: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:287-291: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:293-295: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+BAD_REF KI:297-301: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT S1:line 21
+INDIRECT S1:line 22
+BAD_REF S1:line 27: captures/g03_greybox-race_jump_1920x1080.png
+BAD_REF S1:line 28: bench/stress_status_smoke.json
+BAD_REF S1:line 31: bench/stress_status_smoke.json
+INDIRECT S1:line 33
+BAD_REF S2:line 45: 01-status-docs-fix3-1/COMMANDS.md
+INDIRECT S2:line 46
+INDIRECT S2:line 47
+INDIRECT S2:line 50
+BAD_REF S2:line 52: 01-performance-baseline/COMMANDS.md; 01-renderer-repeat/COMMANDS.md
+BAD_REF S2:line 53: 01-status-docs/COMMANDS.md; 01-status-docs-fix2-1/COMMANDS.md
+INDIRECT S3:line 62
+INDIRECT S3:line 63
+BAD_REF S3:line 65: development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT S3:line 68
+BAD_REF S3:line 69: config/features; development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md
+INDIRECT S3:line 72
+INDIRECT S3:line 73
+INDIRECT S4:line 94
+INDIRECT S4:line 95
+INDIRECT S4:line 97
+INDIRECT S5:line 105
+INDIRECT S5:line 106
+INDIRECT S5:line 107
+INDIRECT S5:line 108
+INDIRECT S5:line 109
+INDIRECT S5:line 112
+INDIRECT S5:line 113
+BAD_REF S5:line 114: 01-status-docs-fix3-1/COMMANDS.md
+INDIRECT S5:line 115
+INDIRECT S5:line 116
+BAD_REF S5:line 117: 01-status-docs-fix3-1/COMMANDS.md
+UNITS_PER_DOC RM=80 GD=173 ST=158 KI=65
+COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=90 indirect=26 no_claim=54 dup=0
+COVERAGE_FAILED

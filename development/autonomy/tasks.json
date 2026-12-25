@@ -11634,7 +11634,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -11650,6 +11650,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T07:51:02Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow the handover, \"Remaining steps\". (1) Check the KI-042 evidence pointer in the section G row of docs/KNOWN_ISSUES.md and fix it if wrong. (2) Write sources_KI.txt using the unit line numbers lis"
+        },
+        {
+          "at": "2026-12-25T07:51:02Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-sonnet-5-5/high"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11657,9 +11669,59 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd",
+        "development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/skeleton_0.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_GD.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_RM.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_ST.txt",
+        "development/autonomy/handovers/01-status-docs-fix3-2.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs-fix3-2",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "partial",
+        "summary": "Not finished: consistency_check.md has no section 9 yet and COVERAGE_OK was never reached. Done: the claim-coverage tool, the diff file and the keyed sources for README, GAME_DESIGN and STATUS. Not done: the sources file for KNOWN_ISSUES, section 9 itself and the negative control. Not run this session: import, tests, boot smoke and the ten-finish command; the supervisor runs import and tests after the session. The tool (claim_coverage.gd) computes the population from the diff and rules. First skeleton run: 476 units, 431 without a source. It also builds the section 9 rows from keyed sources files and verifies them. While sourcing I found that PERFORMANCE_REPORT entry 2 section 14 item 6 says twelve of seventeen limits have no headroom. The comparison of baseline_warm2.json with the budget file shows eleven; I re-ran compare_results and it printed 17 limits, 11 with headroom 0. I corrected STATUS (G7 row and the 01-status-docs task-log row) and KNOWN_ISSUES (KI-063 entry, section G row title and note, header note). The report itself is not edited. Still to do: consistency_check section 3 row (twelve to eleven) and findings F-7 and F-8. Open pointer error: the section G row KI-042 cites section 5.5 of the race-simulation log, but that section is step cost. The handover has the exact next steps.",
+        "tests": [
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=skeleton --diff=res://development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt --out=res://development/autonomy/evidence/01-status-docs-fix3-2/skeleton_0.md",
+            "result": "pass",
+            "evidence": "SKELETON units=476 rows=476 todo=431 bad_keys=0 diff_stale=0 (no sources given; the tool runs)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+            "result": "pass",
+            "evidence": "BENCH_BUDGET_OK limits=17 breaches=0; 11 of the 17 rows have headroom 0"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "not run this session; the supervisor runs it"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "not run this session; the supervisor runs it"
+          }
+        ],
+        "self_check": null,
+        "next_action": "Follow the handover, \"Remaining steps\". (1) Check the KI-042 evidence pointer in the section G row of docs/KNOWN_ISSUES.md and fix it if wrong. (2) Write sources_KI.txt using the unit line numbers listed in the handover. (3) Fix section 3 of consistency_check.md (twelve to eleven) and add F-7 and F-8 to section 8. (4) Append `## 9. Coverage index` with its intro and the ROWS-BEGIN/ROWS-END markers. (5) Re-make the diff after the last document edit. (6) Run skeleton with all four sources files and `--out` set to the check. (7) Run verify until COVERAGE_OK and fix any BAD_REF, INDIRECT or MISSING. (8) Run the negative control with `--mode=control`, then verify the copy and confirm it exits 1. (9) Write the fix3-2 COMMANDS.md, which holds the file searches, ls, Greps and compare output (cited as sections 1 to 5). (10) Run import, run_tests, the boot smoke run and the ten-finish command, and record git rev-parse HEAD and git status --short. Return complete only after COVERAGE_OK.",
+        "commit_message": "docs(status): add claim-coverage tool and sources, correct the headroom count of the stress budget",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd",
+          "development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/sources_GD.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/sources_RM.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/sources_ST.txt",
+          "development/autonomy/handovers/01-status-docs-fix3-2.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

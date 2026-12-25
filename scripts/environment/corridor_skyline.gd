@@ -38,6 +38,11 @@ const TOWER_TINTS: PackedColorArray = [
 const SKY_TOP: Color = Color(0.3, 0.5, 0.92)
 const SKY_HORIZON: Color = Color(0.9, 0.84, 0.9)
 const GROUND_BOTTOM: Color = Color(0.42, 0.38, 0.46)
+## The radiance map of the sky: 128 instead of the engine default of 256. Every surface of the
+## scenery is rough (roughness 0.8 to 0.9: no sharp reflection shows the sky), and the smaller
+## map frees texture memory for the generated detail textures of the scenery
+## (docs/BENCHMARKING.md section 16).
+const RADIANCE_SIZE: Sky.RadianceSize = Sky.RADIANCE_SIZE_128
 
 var _kit: SceneryKit = null
 
@@ -97,6 +102,7 @@ static func make_environment() -> Environment:
 	sky_material.ground_bottom_color = GROUND_BOTTOM
 	var sky: Sky = Sky.new()
 	sky.sky_material = sky_material
+	sky.radiance_size = RADIANCE_SIZE
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky

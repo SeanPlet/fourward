@@ -191,6 +191,110 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
   benchmark with stress preset + `--simulation=off --hud=off` valid result keys simulation/effects/growth/
   memory.process_probe; greybox + `--hud=off` -> exit 1 BENCH_ERROR). Keep total test time < 60 s (was 56 s).
 
+## END OF SESSION 5 STATE (authoritative; read this first)
+- COMMANDS.md section 5 (5.1-5.9) records everything of session 5 with real outputs. Done and verified:
+  editor runs (final code) in `bench_editor/` (8 files incl. scenery_only_representative), final budget
+  compare exit 0 (17/0), breach evidence `dev/scenery_only_try1.json` (exit 1) + fix (radiance 128) +
+  `dev/scenery_only_try2.json`; 18 captures + 18 json in `captures/` (all opened, fine); 2 sheets in
+  `comparisons/` made by `tools/dev/capture res://scenes/capture/stress_corridor_sheet.tscn -- --size=<size>
+  --commit=61f2372+uncommitted` (opened in their SceneTree-version form; the Node version made them again,
+  same layout — open them once more to confirm); release export + 2 runs (bench_export/), debug export +
+  60 s run (bench_export_debug/), copy script exit 0.
+- Code changed in session 5 AFTER the exports: `bench_stress_actors.gd` (`_shown_fraction`; only changes
+  `hazard_visual_error_m` of `--simulation=off` runs) and the sheet tool (now `extends Node`,
+  scene `scenes/capture/stress_corridor_sheet.tscn`). Exported builds therefore predate the fix: EITHER
+  re-export both (engine commands in COMMANDS 5.5/5.6, same folders), re-run the 3 exported runs and the copy
+  script, OR state it in docs. Re-export is preferred (about 6 calls).
+- `tools/dev/run_tests` last full result: exit 1 ONLY because of the old SceneTree sheet script (hygiene);
+  fixed since: `tools/dev/import` exit 0 and `tools/dev/run_tests -- --filter=hygiene` exit 0 (7/0)
+  (COMMANDS 5.10). Full run NOT repeated. Default run 56.9 s (3 s headroom; add no default tests).
+- NEXT (in order): (1) `tools/dev/import`, `tools/dev/run_tests` (expect 84 suites / 695 tests / 0 failed);
+  (2) optional re-export + exported runs + copy (see above); (3) INDEX.md:
+  `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-stress-corridor/bench_editor --out=res://development/autonomy/evidence/01-stress-corridor/bench_editor/INDEX.md`
+  and the same for `bench_export` and `bench_export_debug` (check the tool's real argument names in
+  BENCHMARKING section 9 first); (4) CAPTURES.md (fields of VISUAL_REFERENCE_MAP 4.6; descriptions below);
+  (5) docs: BENCHMARKING (args table rows `--simulation`, `--hud`; presets `stress_representative`,
+  `stress_heavy`; new section 16 on the corridor incl. result additions simulation/effects (particles_min/
+  max_over_run, particle_samples)/growth/memory.process_probe/composition.per_view, radiance 128 budget fix,
+  lane sharing 1380 ticks, stand-in; files section 14 rows; sections 2-4 ADDITIONS ONLY), ARCHITECTURE
+  section 5 rows (scripts/environment new files, scripts/capture/stress_corridor_sheet.gd, scenes),
+  ASSET_LICENSES rows (crowd_figure.gdshader, corridor_gantry.tscn, stress_scripts/*.tres, stress course,
+  presets, stress_movement_config, stress_race, runtime textures (no files), fixture, sheet scene),
+  KNOWN_ISSUES from KI-057 (texture budget had zero room for art textures -> resolved by radiance 128,
+  baseline task to refine; lanes shared 1380 of 3794 ticks; KI-027 update: release 0, debug 151564104, stays
+  open; fx-only shows no trails without racers), DEVELOPMENT_STATUS task log row; (6) final import + tests,
+  `git diff --stat HEAD -- project.godot export_presets.cfg` (must be empty).
+- Capture descriptions (for CAPTURES.md; both sizes look the same): s01 four racers in four lanes (Vex
+  purple, Blaze red at left; Bolt yellow, Echo cyan at right) with boot trails, HUD (4TH/4, RACE 1, 00:03.000,
+  065 KM/H, FLOW), facades with windows both sides, trees, banners, gantry with yellow/black banner ahead,
+  blue overhead signs + red barrier + token, near crowd stand at right, hazy towers at vanishing point.
+  s02 same scenery from the stand-in camera (no racers/HUD). s03 track only: lanes, railings with pink
+  panels, hazards, token, far gantry; ground below horizon = sky colour. s04 facades/sidewalks/trees/
+  banners/overhead structure, no track. s05 near stand with ~25 coloured figures, farther stands, tiny far
+  cards. s06 towers in two depth layers, farther lighter (haze), far plane. s07 one magenta train car
+  (end-on) on rails ~100 m ahead in lane 4. s08 four racers only. s09 ground streaks only (trails/sparks
+  need racers; token glow needs track). Sheets: rows reference|s01, s03|s04, s05|s06, labels complete.
+
+## Session 5 (2026-12-25) — progress (details)
+- `tools/dev/import` exit 0 at session start.
+- Editor smoke runs (default 5/20, `--run-kind=warm`) in evidence `bench_editor/`: smoke_stress_representative,
+  smoke_stress_heavy, layers_simulation_off, layers_racers_off, layers_hud_off, layers_fx_off,
+  growth_60s_representative (all valid=true; state hash 6bd225caf6707e06 at tick 1500 in all sim-on runs;
+  growth: nodes +0, static +900852 B; 1 restart). THESE WERE RUN BEFORE two code edits below -> re-run all
+  editor runs at the end (same names) so every file has the new fields.
+- Code edits in session 5: (1) bench_stress_corridor.gd samples particle_total() at every advance
+  (`particles_min_over_run`, `particles_max_over_run`, `particle_samples`; `constant` uses them);
+  (2) corridor_skyline.gd `RADIANCE_SIZE = Sky.RADIANCE_SIZE_128` (budget fix, see below); (3) capture label
+  3 lines in the top band (LABEL_LEFT_SHARE 0.22, font 19 px at 1080, `capture_label_text()`).
+- Budget compare (scenery-only): try1 (radiance 256) `dev/scenery_only_try1.json` -> exit 1,
+  BENCH_BUDGET_BREACH 2: texture_bytes.max 330461184 > 330371072 (-90112), video_bytes.max 382693376 >
+  377622528 (-5070848). try2 (radiance 128) `dev/scenery_only_try2.json` -> exit 0, BENCH_BUDGET_OK 17/0
+  (texture 301428736, video 353660928). Cite both in COMMANDS.md + KNOWN_ISSUES (texture budget had zero room
+  for any art texture; resolved by construction).
+- Captures done (18 png + 18 json) in `captures/`: s01 all-layers, s02 scenery-only (sim off, HUD off),
+  s03..s09 layer-<track|facades|crowd|skyline|train|racers|fx> (one layer, HUD off), each at 1920x1080 and
+  1280x720 (`--warmup=1 --duration=1`). 1920x1080 ones opened and fine.
+- Label bug found at 1280x720: label printed 1920x1080 (canvas stretch base). Fixed: text uses
+  `get_tree().root.size`. All nine 1280x720 retaken and opened: fine (label says 1280x720).
+- Composition sheets DONE: new tool `scripts/capture/stress_corridor_sheet.gd` (SceneTree, T layer);
+  `tools/dev/capture res://scripts/capture/stress_corridor_sheet.gd -- --size=<1920x1080|1280x720>
+  --commit=61f2372+uncommitted` -> `comparisons/cmp_s01_17-live-race_<size>.png` (1920x1948 each; rows:
+  reference|s01, s03 track|s04 facades, s05 crowd|s06 skyline). Both opened: complete, no clipping.
+  HEAD = 61f2372a06f2e1cca37d861bccdd69efa18db1e4 (git rev-parse HEAD).
+- EXPORT: `tools/dev/export release "Windows Desktop" stress_release` was DENIED (KI-030, as for earlier
+  tasks). Per A-042/TD-042 used the engine command: wrote `builds/stress_release/README.txt` (folder), then
+  `tools/dev/godot --headless --export-release "Windows Desktop" builds/stress_release/stress_release.exe`
+  -> exit 0 (output 63 KB, kept outside repo by the tool; first lines: banner, registered BenchStressCorridor,
+  CorridorSkyline, `savepack | Started Packing (102 steps)`, stored crowd_figure.gdshader ...). Files:
+  stress_release.exe + .pck. Contains ALL current code (sheet tool too).
+- KI-027 facts: engine docs dump has no descriptions; memory APIs in the reference: OS.get_memory_info,
+  OS.get_static_memory_usage/peak, Performance MEMORY_* monitors, RenderingDevice.get_memory_usage /
+  get_device_total_memory / get_driver_total_memory / get_device_memory_by_object_type /
+  get_driver_memory_by_object_type / get_driver_and_device_memory_report, TextureStreaming
+  .get_memory_budget_bytes_used. None is a process-RAM query. BenchMemoryProbe.collect() records the
+  OS/Performance/RenderingServer/RD figures; process_memory_source null when both allocator figures are 0.
+- DONE after that: release runs rep + heavy valid=true (hash 6bd225caf6707e06; os_static 0; process source
+  null); debug export `tools/dev/godot --headless --export-debug "Windows Desktop"
+  builds/stress_debug/stress_debug.exe` exit 0; debug 60 s growth run valid=true (os_static 151564104;
+  growth nodes 0, static +901256; hash 5f12ecbf0ae6b52c = editor 60 s hash); copy script
+  `evidence/.../copy_exported_results.gd` -> bench_export/ (2 files), bench_export_debug/ (1), all identical.
+- REMAINING: steps (4) (5) (6) below.
+- NEXT (was): (1) `tools/dev/run_build builds/stress_release/stress_release.exe --resolution 1920x1080
+  --disable-vsync -- --run=benchmark --preset=stress_representative --run-kind=warm
+  --label=export-smoke-stress-representative --out=results/smoke_stress_representative.json` (+ stress_heavy);
+  (2) copy results byte for byte with a new evidence script
+  `development/autonomy/evidence/01-stress-corridor/copy_exported_results.gd` (pattern of
+  01-input-latency-tick-rate/copy_exported_results.gd; SOURCE res://builds/<name>/results -> bench_export/
+  or memory/); (3) if release process_probe has no non-zero process figure: write builds/stress_debug/README.txt,
+  `tools/dev/godot --headless --export-debug "Windows Desktop" builds/stress_debug/stress_debug.exe`, run it
+  (short run) and show os_static_memory_usage > 0; KI-027 stays open; (4) re-run all editor runs (same names,
+  sequentially) + final scenery-only `bench_editor/scenery_only_representative.json` + compare (record exit);
+  (5) INDEX.md per folder: `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd --
+  --dir=<folder> --out=<folder>/INDEX.md`; (6) CAPTURES.md, COMMANDS.md section 5; docs; import/tests.
+- NEXT: open 1280x720 captures; composition sheet tool (scripts/capture/stress_corridor_sheet.gd, SceneTree,
+  SubViewport + Labels like scripts/capture/camera_capture.gd `_save_comparison`), CAPTURES.md; exported
+  release + debug builds; re-run editor runs; scenery-only final + compare; INDEX.md; docs; import/tests.
+
 ## Facts gathered (exact APIs and constraints)
 - **Hash guard**: greybox default hash `d95c160cd165` = BenchKit manifest over BenchArgs.LAYERS incl.
   train/racers/fx of BenchActors. Never touch bench_corridor/actors/kit or preset_representative/heavy.tres.

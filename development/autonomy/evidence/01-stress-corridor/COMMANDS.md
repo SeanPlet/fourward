@@ -255,3 +255,142 @@ TESTS_SUMMARY suites=84 tests=695 failed=0
 ```
 
 No `SCRIPT ERROR:` or `Parse Error:` line.
+
+## Session 5 (2026-12-25)
+
+HEAD `61f2372a06f2e1cca37d861bccdd69efa18db1e4` (`git rev-parse HEAD`), uncommitted changes in every file of
+the task. Every rendered run printed the two engine lines `Godot Engine v4.8.stable.steam.6b1d9928d` (editor
+binary; `...official...` for exported builds) and `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA
+GeForce RTX 3080 Ti` before its result line; exit status 0 unless stated. Runs were started one after the other.
+
+### 5.1 Import at the start
+
+`tools/dev/import` — exit 0, output as in section 1.2 plus one block registering `SceneryTiers`. No
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+### 5.2 Budget comparison of the scenery-only layers: a breach, then the construction change
+
+`tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --layers=track,facades,crowd,skyline --simulation=off --hud=off --run-kind=warm --label=scenery-only --out=res://development/autonomy/evidence/01-stress-corridor/dev/scenery_only_try1.json`
+— `BENCH_RESULT valid=true ... p99_ms=1.518 ... draw_calls=131.0 primitives=46760.0 hash=e5216a9ade66`.
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-stress-corridor/dev/scenery_only_try1.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json`
+— **exit 1**. The two lines that failed and the last line (the 15 other limits `ok`):
+
+```
+memory.texture_bytes.max           max 330371072  330461184    -90112  BREACH
+memory.video_bytes.max             max 377622528  382693376  -5070848  BREACH
+BENCH_BUDGET_BREACH limits=17 breaches=2
+```
+
+Cause: the budget is the texture memory of the greybox corridor, which has no texture at all; the four
+generated detail textures of the scenery (57,344 bytes without mipmaps) exceed it by 90,112 bytes, and the
+video memory (allocated in blocks) by 5,070,848 bytes. Buffer memory was lower than the greybox's (28,045,812
+against 28,115,672 bytes). Resolved by changing how the corridor is built, not its counts or the budget:
+the sky of the corridor (`CorridorSkyline.make_environment`) now uses a radiance map of 128 instead of the
+engine default 256 (every scenery surface has roughness 0.8 to 0.9). The same two commands with
+`dev/scenery_only_try2.json` (label `scenery-only-radiance128`): `BENCH_RESULT valid=true ... p99_ms=1.538
+... hash=e5216a9ade66`; compare exit 0, `memory.texture_bytes.max ... 301428736 +28942336 ok`,
+`memory.video_bytes.max ... 353660928 +23961600 ok`, `BENCH_BUDGET_OK limits=17 breaches=0`. The final run
+of section 5.8 repeats it. No budget file and no budget document was edited.
+
+### 5.3 Captures (`captures/`)
+
+Eighteen runs `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution <1920x1080|1280x720> --disable-vsync -- --preset=stress_representative <layer arguments> --warmup=1 --duration=1 --label=capture-<id> --out=res://development/autonomy/evidence/01-stress-corridor/captures/<id>_stress-corridor_<state>_<size>.json --capture=res://development/autonomy/evidence/01-stress-corridor/captures/<id>_stress-corridor_<state>_<size>.png`,
+layer arguments: s01 `all-layers` none; s02 `scenery-only` `--layers=track,facades,crowd,skyline
+--simulation=off --hud=off`; s03 to s09 `layer-<name>` `--layers=<name> --hud=off` for track, facades,
+crowd, skyline, train, racers, fx. Every run `BENCH_RESULT valid=true`; composition hashes s01 9ce9234277b4,
+s02 e5216a9ade66, s03 802bc7782097, s04 2bbcfbc295ca, s05 4f8be44ad83b, s06 8097c35f2094, s07 9701e18f6e3c,
+s08 707fd3e945ea, s09 b6ccc136daeb (equal at both sizes). The first nine runs at 1280x720 printed
+`1920x1080` in the label (the canvas is stretched from a base of 1920x1080); the label now takes the window
+size (`get_tree().root.size`) and all nine 1280x720 captures were taken again. All 18 files were opened
+(CAPTURES.md).
+
+### 5.4 Composition sheets (`comparisons/`)
+
+`tools/dev/capture res://scenes/capture/stress_corridor_sheet.tscn -- --size=1920x1080 --commit=61f2372+uncommitted`
+— `STRESS_SHEET size=1920x1080 panels=6 file=res://development/autonomy/evidence/01-stress-corridor/comparisons/cmp_s01_17-live-race_1920x1080.png saved=true`;
+the same with `--size=1280x720` — `... cmp_s01_17-live-race_1280x720.png saved=true`. (The tool first ran as a
+`SceneTree` script from `scripts/capture/`; the hygiene suite forbids that, so it became a `Node` script with
+the scene `scenes/capture/stress_corridor_sheet.tscn`, and both sheets were made again with it.)
+
+### 5.5 Exported release build
+
+`tools/dev/export release "Windows Desktop" stress_release` — `Permission to use Bash with command tools/dev/export release "Windows Desktop" stress_release has been denied.`
+(KI-030, as for the earlier tasks). The engine command of A-042 / TD-042 instead, after writing
+`builds/stress_release/README.txt` (no `mkdir`): `tools/dev/godot --headless --export-release "Windows Desktop" builds/stress_release/stress_release.exe`
+— exit 0; output 63.3 KB, kept by the tool outside the repository (first lines: banner, scan, registered
+classes `BenchStressCorridor`, `CorridorSkyline`, `savepack | Started Packing (102 steps)`, storing
+`crowd_figure.gdshader`, the budget files and the presets). Files: `stress_release.exe`, `stress_release.pck`.
+
+`tools/dev/run_build builds/stress_release/stress_release.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --run-kind=warm --label=export-smoke-stress-representative --out=results/smoke_stress_representative.json`
+— `BENCH_RESULT valid=true label=export-smoke-stress-representative preset=stress_representative ... viewport=1920x1080 frames=12382 mean_ms=1.6154 median_ms=1.542 p95_ms=2.203 p99_ms=2.557 max_ms=4.05 ... draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/smoke_stress_representative.json`.
+The same with `stress_heavy` (`--label=export-smoke-stress-heavy --out=results/smoke_stress_heavy.json`) —
+`BENCH_RESULT valid=true ... frames=12246 mean_ms=1.6333 ... p99_ms=2.59 ... draw_calls=267.0 primitives=79264.0 hash=bd729efc1507`.
+Release result: `memory.process_probe.figures.os_static_memory_usage` 0, `performance_memory_static` 0,
+`process_memory_source` null, `is_debug_build` false, `engine_build_type` release; `simulation.state_hash`
+6bd225caf6707e06 at tick 1500 (the value of the editor runs); particles 376 at all 15,158 samples.
+
+### 5.6 KI-027: exported debug build
+
+After `builds/stress_debug/README.txt`: `tools/dev/godot --headless --export-debug "Windows Desktop" builds/stress_debug/stress_debug.exe`
+— exit 0 (63 KB output kept outside the repository, same packing lines).
+`tools/dev/run_build builds/stress_debug/stress_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --warmup=5 --duration=60 --run-kind=warm --label=export-debug-growth-60s --out=results/growth_60s_representative.json`
+— `BENCH_RESULT valid=true ... frames=37045 mean_ms=1.6197 ... p99_ms=2.663 ... hash=9ce9234277b4`. Result:
+`os_static_memory_usage` 151,564,104, `process_memory_source` `os_static_memory_usage`, `is_debug_build`
+true; growth: nodes 478 / 478 (+0), static 150,629,688 / 151,530,944 (+901,256, tolerance 4 MiB); 1 restart;
+state hash 5f12ecbf0ae6b52c at tick 3900 (the value of the editor run of 60 s).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-stress-corridor/copy_exported_results.gd` — exit 0:
+
+```
+SOURCE res://builds/stress_release/results files=2
+COPIED smoke_stress_heavy.json to=bench_export bytes=12863 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_heavy context.engine_build_type=release ... simulation.state_hash=6bd225caf6707e06 memory.process_probe.process_memory_source=<null> memory.process_probe.figures.os_static_memory_usage=0.0 ...
+COPIED smoke_stress_representative.json to=bench_export bytes=12922 identical=true sha256_equal=true ... context.engine_build_type=release ... memory.process_probe.figures.os_static_memory_usage=0.0 ...
+SOURCE res://builds/stress_debug/results files=1
+COPIED growth_60s_representative.json to=bench_export_debug bytes=13061 identical=true sha256_equal=true ... context.engine_build_type=debug context.is_debug_build=true ... memory.process_probe.process_memory_source=os_static_memory_usage memory.process_probe.figures.os_static_memory_usage=151564104.0 ...
+COPY_EXPORTED_RESULTS files=3 failed=0
+```
+
+(The lines are shortened where `...` stands; every printed fact is in the copied files.)
+
+### 5.7 Editor runs (`bench_editor/`, final code)
+
+Each `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=<preset> <arguments> --run-kind=warm --label=<label> --out=res://development/autonomy/evidence/01-stress-corridor/bench_editor/<file>.json`
+(defaults warm-up 5 s, duration 20 s unless stated); every line `BENCH_RESULT valid=true`:
+
+| File | Preset, arguments | p99 ms | draw calls | hash | simulation (hash at end, hits) | particles (min = configured) |
+|---|---|---|---|---|---|---|
+| smoke_stress_representative | stress_representative | 2.684 | 264 | 9ce9234277b4 | 1500 ticks, 6bd225caf6707e06, 0 | 376, 15,231 samples |
+| smoke_stress_heavy | stress_heavy | 2.593 | 267 | bd729efc1507 | 1500 ticks, 6bd225caf6707e06, 0 | 376, 15,235 samples |
+| layers_simulation_off | `--simulation=off` | 2.236 | 263 | 9ce9234277b4 | off (stand-in), hazard error 0.000011 m | 376, constant |
+| layers_racers_off | `--layers=track,facades,crowd,skyline,train,fx` | 2.177 | 192 | a67652d4f351 | 6bd225caf6707e06, 0 | 88 (no trails/sparks without racers) |
+| layers_hud_off | `--hud=off` | 2.112 | 221 | 9ce9234277b4 | 6bd225caf6707e06, 0 | 376 |
+| layers_fx_off | `--layers=track,facades,crowd,skyline,train,racers` | 2.497 | 254 | 1021291a7f0b | 6bd225caf6707e06, 0 | 0 |
+| growth_60s_representative | `--warmup=5 --duration=60` | 2.596 | 236 | 9ce9234277b4 | 3900 ticks, 1 restart, 5f12ecbf0ae6b52c, 0 | 376, 41,102 samples |
+| scenery_only_representative | `--layers=track,facades,crowd,skyline --simulation=off --hud=off` | 1.533 | 131 | e5216a9ade66 | off | 0 |
+
+Growth (all runs within tolerance): the 60 s run had nodes 468 / 468 (+0) and static memory +900,852 bytes
+in its first session-5 run (the file was overwritten by the final run with the same command). The first
+`layers_simulation_off` run recorded `hazard_visual_error_m` 0.14975: the check assumed fraction 1.0 while the
+stand-in draws the train at its own fraction; fixed (`BenchStressActors._shown_fraction`) and run again.
+
+### 5.8 Final budget comparison
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-stress-corridor/bench_editor/scenery_only_representative.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json`
+— exit 0; every limit `ok` (p99 1.533, draw calls mean 131 / max 142, primitives mean 46760 / max 54646,
+objects 164, materials 28, surfaces 217, texture 301428736, video 353660928, lights 1, shadow lights 1,
+emitters 0, particles 0, nodes 337, shapes 12, bodies 4); last line `BENCH_BUDGET_OK limits=17 breaches=0`.
+
+### 5.9 Import and tests (before the sheet tool moved)
+
+`tools/dev/import` — exit 0, no `SCRIPT ERROR:` or `Parse Error:`. `tools/dev/run_tests` — **exit 1**:
+`TEST_FAIL res://tests/hygiene/test_scripts.gd::test_no_game_script_extends_the_scene_tree -- res://scripts/capture/stress_corridor_sheet.gd extends the main loop`;
+every other suite `failed=0`; `TESTS_DURATION run_msec=56911`, `TESTS_SUMMARY suites=84 tests=695 failed=1`.
+Fixed by section 5.4 (Node script + scene).
+
+### 5.10 After the fix
+
+`tools/dev/import` — exit 0, no `SCRIPT ERROR:` or `Parse Error:` line. `tools/dev/run_tests -- --filter=hygiene`
+— exit 0: `TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0`, `TESTS_DURATION
+run_msec=4887`, `TESTS_SUMMARY suites=1 tests=7 failed=0`. The full default run was not repeated in
+session 5.

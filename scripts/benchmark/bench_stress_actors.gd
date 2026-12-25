@@ -47,6 +47,8 @@ var _streaks: GPUParticles3D = null
 var _stand_in_previous: RaceState = RaceState.new()
 var _stand_in_current: RaceState = RaceState.new()
 var _stand_in_race_ticks: int = 1
+## The interpolation fraction of the last drawn moment (the stand-in draws with its own).
+var _shown_fraction: float = 1.0
 var _fx_record: Dictionary = {}
 
 
@@ -233,7 +235,8 @@ func hazard_error_m() -> float:
 	var state: RaceState = driver.get_current_state() if _simulation_on else _stand_in_current
 	var previous: RaceState = driver.get_previous_state() if _simulation_on else (
 			_stand_in_previous)
-	var fraction: float = driver.get_interpolation_fraction() if _simulation_on else 1.0
+	var fraction: float = driver.get_interpolation_fraction() if _simulation_on else (
+			_shown_fraction)
 	var field: HazardField = HazardField.new(_course.build_proxies(), _config)
 	var proxies: Array[CollisionProxy] = _course.build_proxies()
 	var worst: float = 0.0
@@ -346,6 +349,7 @@ func _write_stand_in(state: RaceState, race_tick: int) -> void:
 
 func _show(previous: RaceState, current: RaceState, fraction: float,
 		frame_seconds: float) -> void:
+	_shown_fraction = fraction
 	for index: int in racers.size():
 		var visual: RacerVisual = racers[index]
 		var slot: int = _slots[index]

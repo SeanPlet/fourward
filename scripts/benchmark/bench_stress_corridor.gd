@@ -19,8 +19,13 @@ extends BenchCorridor
 const SCENARIO_NAME: String = "stress_corridor"
 const CAMERA_FAR_M: float = 1000.0
 const SEGMENTS_BEHIND: int = 1
-const LABEL_TEXT: String = ("PROTOTYPE | TEMPORARY ASSETS: stress corridor of task"
-		+ " 01-stress-corridor (performance prototype, placeholder racers, not production art)")
+const LABEL_TEXT: String = ("PROTOTYPE | TEMPORARY ASSETS: performance prototype of the stress"
+		+ " corridor, placeholder racers, not production art")
+## Where the label of a capture stands: the top band between the rank panel and the race
+## panel of the HUD (shares of the viewport), and its font size at a height of 1080 pixels.
+const LABEL_LEFT_SHARE: float = 0.22
+const LABEL_TOP_SHARE: float = 0.004
+const LABEL_FONT_PX_AT_1080: float = 19.0
 const STRESS_TIERS: Dictionary = {
 	"track": "A", "facades": "B", "crowd": "B (near crowd), C (far crowd cards)",
 	"skyline": "C", "train": "A", "racers": "A", "fx": "A (cosmetic, capped)",
@@ -41,6 +46,12 @@ var last_skyline_segment: int = 0
 var _counts: Dictionary = {}
 var _particles_at_build: int = 0
 var _particles_at_end: int = -1
+## The particle total, sampled at every advance of the run up to the end of the measured
+## interval: its smallest and largest value and the number of samples.
+var _particles_min: int = -1
+var _particles_max: int = -1
+var _particle_samples: int = 0
+var _sampling_particles: bool = true
 var _hazard_error_at_end: float = -1.0
 var _label: Label = null
 
@@ -105,6 +116,7 @@ func build(
 	_note_actors()
 	_particles_at_build = stress_actors.particle_total()
 	stress_actors.advance_to(0.0)
+	_sample_particles()
 
 
 ## The counts of one view for the builders: the six scenery counts multiplied by the density,
@@ -120,6 +132,15 @@ static func counts_of(preset: BenchPreset, density: float) -> Dictionary:
 
 func advance_to(seconds: float) -> void:
 	stress_actors.advance_to(seconds)
+	if _sampling_particles:
+		_sample_particles()
+
+
+func _sample_particles() -> void:
+	var total: int = stress_actors.particle_total()
+	_particles_min = total if _particle_samples == 0 else mini(_particles_min, total)
+	_particles_max = total if _particle_samples == 0 else maxi(_particles_max, total)
+	_particle_samples += 1
 
 
 func scenario_name() -> String:
@@ -135,6 +156,8 @@ func set_interval(warmup_seconds: float, duration_seconds: float) -> void:
 func on_measure_end(_seconds: float) -> void:
 	stress_actors.finish_interval()
 	_particles_at_end = stress_actors.particle_total()
+	_sample_particles()
+	_sampling_particles = false
 	_hazard_error_at_end = stress_actors.hazard_error_m()
 
 
@@ -146,20 +169,40 @@ func freeze_at(seconds: float) -> void:
 		layer.layer = 10
 		add_child(layer)
 		_label = Label.new()
-		_label.text = LABEL_TEXT
-		_label.position = Vector2(24.0, 4.0)
-		_label.add_theme_font_size_override(&"font_size", 22)
+		# Placed in canvas units (the canvas may be stretched from a base size); the label
+		# names the size of the window, which is the size of the picture.
+		var view: Vector2 = get_viewport().get_visible_rect().size
+		_label.text = capture_label_text(seconds, get_tree().root.size)
+		_label.position = Vector2(LABEL_LEFT_SHARE * view.x, LABEL_TOP_SHARE * view.y)
+		var font_px: int = maxi(roundi(LABEL_FONT_PX_AT_1080 * view.y / 1080.0), 10)
+		_label.add_theme_font_size_override(&"font_size", font_px)
 		_label.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.2))
 		_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.05, 0.05))
-		_label.add_theme_constant_override(&"outline_size", 8)
+		_label.add_theme_constant_override(&"outline_size", maxi(roundi(font_px * 0.35), 4))
 		layer.add_child(_label)
+
+
+## The three lines of the capture label: the temporary-asset note, what was built, and the
+## moment, seed and size of the picture.
+func capture_label_text(seconds: float, view: Vector2i) -> String:
+	return "%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s\n%s" % [
+			LABEL_TEXT, _preset.preset_name, ",".join(_layers),
+			"on" if simulation_enabled else "off", "on" if hud_enabled else "off",
+			"seed %d | race seed %d | scenario %.1f s = tick %d | %dx%d" % [_seed,
+			race.race_seed, seconds, roundi(seconds * float(race.simulation.ticks_per_second)),
+			view.x, view.y]]
 
 
 func extra_record() -> Dictionary:
 	var effects: Dictionary = stress_actors.effects_record()
 	effects["particles_at_build"] = _particles_at_build
 	effects["particles_at_measure_end"] = _particles_at_end
-	effects["constant"] = _particles_at_end < 0 or _particles_at_end == _particles_at_build
+	effects["particles_min_over_run"] = _particles_min
+	effects["particles_max_over_run"] = _particles_max
+	effects["particle_samples"] = _particle_samples
+	effects["constant"] = (_particles_min == _particles_at_build
+			and _particles_max == _particles_at_build
+			and (_particles_at_end < 0 or _particles_at_end == _particles_at_build))
 	var simulation: Dictionary = stress_actors.simulation_record()
 	simulation["hazard_visual_error_m"] = snappedf(_hazard_error_at_end, 0.000001)
 	simulation["hazard_tolerance_m"] = BenchStressActors.HAZARD_TOLERANCE_M

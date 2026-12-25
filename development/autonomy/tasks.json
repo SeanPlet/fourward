@@ -8018,7 +8018,7 @@
       "root": "01-stress-corridor",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8070,6 +8070,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T23:44:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-stress-corridor.md section \"END OF SESSION 4 STATE\". In order:\n1. Editor smoke runs into evidence bench_editor/: stress_representative and stress_heavy, then the"
+        },
+        {
+          "at": "2026-12-24T23:44:39Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8081,6 +8093,17 @@
         "assets/environments/stress_corridor/crowd_figure.gdshader",
         "assets/environments/stress_corridor/crowd_figure.gdshader.uid",
         "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
+        "development/autonomy/evidence/01-stress-corridor/dev/headless_scenery.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/headless_smoke.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_crowd.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_crowd2.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_first.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_first.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look2.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look2.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look3.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look4.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look_low.png",
         "development/autonomy/handovers/01-stress-corridor.md",
         "resources/benchmark/preset_stress_heavy.tres",
         "resources/benchmark/preset_stress_representative.tres",
@@ -8116,38 +8139,125 @@
         "scripts/environment/scenery_kit.gd.uid",
         "scripts/environment/scenery_textures.gd",
         "scripts/environment/scenery_textures.gd.uid",
+        "scripts/environment/scenery_tiers.gd",
+        "scripts/environment/scenery_tiers.gd.uid",
+        "tests/benchmark/lane_keeping_pilot.gd",
+        "tests/benchmark/lane_keeping_pilot.gd.uid",
+        "tests/benchmark/probe_stress_crowd.gd",
+        "tests/benchmark/probe_stress_crowd.gd.uid",
+        "tests/benchmark/probe_stress_race.gd",
+        "tests/benchmark/probe_stress_race.gd.uid",
         "tests/benchmark/record_stress_scripts.gd",
-        "tests/benchmark/record_stress_scripts.gd.uid"
+        "tests/benchmark/record_stress_scripts.gd.uid",
+        "tests/benchmark/test_bench_stress_corridor.gd",
+        "tests/benchmark/test_bench_stress_corridor.gd.uid",
+        "tests/environment/fixtures/tier_marker_script.gd",
+        "tests/environment/fixtures/tier_marker_script.gd.uid",
+        "tests/environment/fixtures/tier_violation.tscn",
+        "tests/environment/test_corridor_tiers.gd",
+        "tests/environment/test_corridor_tiers.gd.uid"
       ],
       "id": "01-stress-corridor",
       "phase": "01",
       "lineage_started_at": "2026-12-24T22:29:32Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 stopped at the supervisor's 75% context wrap-up. The stress corridor's code is written but has never been built or run. Its tests, smoke runs, budget compare, captures, KI-027 experiment and docs are still to do.\n\nWritten this session:\n- **Environment kit (presentation layer, no tool-layer names):**\n  - `SceneryKit`: shared meshes and materials, a manifest per layer and segment with hashes, chunk extents along s, tier marks via meta `scenery_tier`, seeded streams.\n  - `SceneryTextures`: facade window albedo and emission, banner and crowd-card textures, generated at run time with no files.\n  - `CorridorScenery` (tier B): facades with awnings and trims, overhead structures, banners, trees, stands, and the near crowd as one MultiMesh per group per segment using the new crowd shader `crowd_figure.gdshader`. The far crowd cards are tier C, switching at 130 m.\n  - `CorridorSkyline` (tier C): two tower layers with haze tints, a bounded far plane, and the sky and fog environment.\n  - `CorridorTrack` (tier A): railings, gantries from the new scene `scenes/track_segments/corridor_gantry.tscn` (camera-only collider on layer 2), hazard marks, one token per segment, and the train's rails and windows.\n  - `CourseVisuals` gained `build_static` / `build_moving` (both default true, so existing behaviour is unchanged).\n- **Benchmark harness:**\n  - `BenchStressActors`: the real `RaceSimulation` through `SimulationDriver` with the recorded scripts, restart in place, hits and falls counted, state hash at a target tick. Also four `RacerVisual`s, the `FollowCamera` (far 1000 m), the HUD, a kinematic stand-in when `--simulation=off`, capped effects, a fixed-tick fresh race for captures, and a hazard-error check.\n  - `BenchStressCorridor` extends `BenchCorridor`: segments of 160 m, per-view counts, composition hash, a PROTOTYPE capture label, and extra result records.\n  - `BenchMemoryProbe` for the KI-027 experiment.\n  - `BenchCorridor` got virtual hooks whose defaults leave the greybox unchanged.\n  - `BenchPreset` got `corridor` and `fx_token_glow_particles`.\n  - `BenchArgs` accepts `--simulation` and `--hud`. `KNOWN` is unchanged because a test pins it to the Phase 00 interface.\n  - `BenchRecorder.growth_record()` added; `benchmark.gd` picks the corridor class from the preset and calls the hooks.\n  - Two presets: `stress_representative` and `stress_heavy`.\n\nOne command was denied: an in-place `sed` on the gantry scene. I made the same change with the Edit tool.\n\n`tools/dev/import` and `tools/dev/run_tests` both exit 0: 82 suites, 679 tests, 0 failed, 56.0 s. The new code has no test suite yet. Exact state and next action are in the handover.",
+        "summary": "Session 4. The stress corridor now builds and runs: headless and rendered runs work, and a rendered representative run gave BENCH_RESULT valid=true (draw_calls 264, primitives 54266). Visual defects found in the first captures were fixed by changing how the corridor is built:\n- Two racers were drawn in one place. New lane-keeping recording pilot; the four scripts were recorded again and stay clean at 60/s and 120/s. At the capture tick the four racers are in four separate lanes. Lane sharing is still common over the run (1380 of 3794 ticks), because the train holds lane 4 from 100 m to 756 m; this is recorded, not hidden.\n- Facades looked white. Their emission colour was WHITE with the ADD operator, which adds it to the texture; it is now black.\n- The skyline could not be seen. The two tower layers now sit next to the corridor (42 m, then 90 m further out) with thinner haze, and they show at the vanishing point.\n- The boot trails are now in their racer's frame, and particles are frozen at the capture moment so captures repeat.\n- Crowd seats are centred on their stand, and the near crowd is now in view.\n\nAdded the R11 tier checker SceneryTiers (scripts/environment/scenery_tiers.gd) with a negative fixture. Two new suites were added: test_corridor_tiers.gd (5 cases) and test_bench_stress_corridor.gd (11 cases). They cover:\n- the counts of one view for representative, heavy and --density\n- same seed gives the same hash, another seed a different hash with equal counts\n- turning one layer off leaves the others unchanged\n- the race runs on the real simulation at 18 m/s with 0 hits and the same state hash twice\n- the moving hazard stays within 0.001 m of its proxy at three moments\n- the --simulation and --hud switches, which are refused with the greybox preset\n- particle amounts are fixed\n- a whole stress run through the benchmark scene\n\nThe greybox default hash still starts with d95c160cd165. Full test run: exit 0, 84 suites, 695 tests, 0 failed, 56.97 s, so only about 3 s of headroom remains under the 60 s limit.\n\nNot done yet:\n- smoke runs on the editor binary and on exported release builds (representative and heavy, layer-switch runs, the 60 s growth run)\n- the KI-027 memory experiment on release and debug exports\n- the scenery-only budget comparison\n- the final captures at both sizes, the composition sheet and CAPTURES.md\n- the docs (BENCHMARKING, ARCHITECTURE section 5, ASSET_LICENSES, KNOWN_ISSUES, the task log row)",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; registered 15 classes incl. BenchStressActors, BenchStressCorridor, BenchMemoryProbe, CorridorScenery, CorridorSkyline, CorridorTrack, SceneryKit, SceneryTextures; no SCRIPT ERROR or Parse Error line (COMMANDS.md 3.2)"
+            "evidence": "exit 0, registered SceneryTiers; no SCRIPT ERROR or Parse Error line (COMMANDS.md 4.6)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0; TESTS_SUMMARY suites=82 tests=679 failed=0; TESTS_DURATION run_msec=56003; only the three expected probe errors (COMMANDS.md 3.3)"
+            "evidence": "exit 0; TESTS_DURATION run_msec=56966; TESTS_INFO passed=695 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=84 tests=695 failed=0 (COMMANDS.md 4.6)"
           },
           {
-            "command": "benchmark runs of preset stress_representative / stress_heavy (editor and exported)",
+            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=1 --duration=1",
+            "result": "pass",
+            "evidence": "greybox default hash=d95c160cd165 (COMMANDS.md 4.5)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_scripts.gd",
+            "result": "pass",
+            "evidence": "RECORD_SUMMARY scripts=4 failed=0; capture_tick_lanes=0:1,1:0,2:3,3:4 (COMMANDS.md 4.3)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --warmup=1 --duration=1 --label=dev-look-4 --capture=.../dev/render_look4.png",
+            "result": "pass",
+            "evidence": "BENCH_RESULT valid=true mean_ms=1.6519 p99_ms=2.914 draw_calls=264.0 (dev look only, not the smoke run)"
+          },
+          {
+            "command": "smoke runs editor + exported release (representative, heavy), layer runs, 60 s growth run, budget compare, KI-027",
             "result": "not_run",
-            "evidence": "the stress corridor has not been built or run yet"
+            "evidence": "planned for the next session; exact commands in the handover"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 4: read the handover. (a) Do a short headless run of `--preset=stress_representative` through the benchmark scene, using the headless command from docs/BENCHMARKING.md, and fix the runtime errors. (b) Check that the default greybox hash still starts with d95c160cd165. (c) Add tiny suites: tests/benchmark/test_bench_stress_corridor.gd (counts, heavy, density, seed, layer-off, switches, hazard tolerance, simulation hash) and tests/environment/test_corridor_tiers.gd (R11 scan plus negative fixture tests/environment/fixtures/tier_violation.tscn), keeping the default run under 60 s. (d) Then do the smoke runs on the editor and an exported release build, the layer-switch runs, a 60 s growth run, KI-027 on release and debug exports, the scenery-only budget compare, the captures with the composition sheet, CAPTURES.md and the INDEX.md files, and the docs (BENCHMARKING section 16, ARCHITECTURE 5, ASSET_LICENSES, KNOWN_ISSUES from KI-057, task log row).",
-        "commit_message": "feat(benchmark): add stress corridor kit, actors and harness hooks (untested)",
+        "self_check": [
+          {
+            "criterion": "Greybox default hash starts with d95c160cd165 and its tests pass",
+            "status": "pass",
+            "evidence": "headless default run hash=d95c160cd165; test_bench_corridor.gd 17/17 pass"
+          },
+          {
+            "criterion": "Composition test (counts, heavy x2, density, seed, layer off)",
+            "status": "pass",
+            "evidence": "test_bench_stress_corridor.gd 11/11 pass"
+          },
+          {
+            "criterion": "Tier test R11 with negative fixture; crowd chunks within one segment",
+            "status": "pass",
+            "evidence": "test_corridor_tiers.gd 5/5 pass"
+          },
+          {
+            "criterion": "Racers on real RaceSimulation at 18 m/s, hits 0, equal state hash twice",
+            "status": "pass",
+            "evidence": "test case passes; in-run record fields exist (headless_smoke.json simulation block)"
+          },
+          {
+            "criterion": "Moving hazard within tolerance at three ticks",
+            "status": "pass",
+            "evidence": "hazard_error_m <= 0.001 at 3.5/6/10 s in test"
+          },
+          {
+            "criterion": "BENCH_RESULT valid=true for representative and heavy on editor and exported release, indexed",
+            "status": "unverified",
+            "evidence": "only dev runs on editor so far; not yet run as smoke runs or exported"
+          },
+          {
+            "criterion": "Layer switch runs valid=true; effects constant over 60 s; growth within tolerance",
+            "status": "unverified",
+            "evidence": "not yet run"
+          },
+          {
+            "criterion": "KI-027 memory source",
+            "status": "unverified",
+            "evidence": "not yet run"
+          },
+          {
+            "criterion": "Scenery-only budget comparison recorded",
+            "status": "unverified",
+            "evidence": "not yet run"
+          },
+          {
+            "criterion": "Captures, composition sheet, CAPTURES.md, ASSET_LICENSES rows",
+            "status": "unverified",
+            "evidence": "only dev looks so far"
+          },
+          {
+            "criterion": "import and run_tests exit 0 under 60 s; docs updated; project.godot/export_presets.cfg unchanged",
+            "status": "unverified",
+            "evidence": "import/tests pass (56.97 s); docs not yet updated; diff of the two files not yet checked this session"
+          }
+        ],
+        "next_action": "Read development/autonomy/handovers/01-stress-corridor.md section \"END OF SESSION 4 STATE\". In order:\n1. Editor smoke runs into evidence bench_editor/: stress_representative and stress_heavy, then the layer-switch runs, the 60 s growth run, and the scenery-only run with the budget comparison.\n2. Exported release build (tools/dev/export release) and its runs into bench_export/; write an INDEX.md for each folder.\n3. The KI-027 memory experiment on the release export, with a debug export as the fallback memory source.\n4. Captures at 1920x1080 and 1280x720, the composition sheet beside 17_live_race.png, and CAPTURES.md.\n5. Docs: BENCHMARKING section 16 and argument rows, ARCHITECTURE section 5, ASSET_LICENSES, KNOWN_ISSUES from KI-057, the task log row.\n6. Final import and tests.",
+        "commit_message": "feat(benchmark): run the stress corridor with lane-keeping scripts and tier tests",
         "evidence": [
-          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md sections 3.1 (denied sed), 3.2 (import), 3.3 (tests)",
-          "development/autonomy/handovers/01-stress-corridor.md (session 3 state, exact next actions a-d, open problems incl. texture-memory budget risk)"
+          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md (sections 4.1-4.6)",
+          "development/autonomy/evidence/01-stress-corridor/dev/render_look4.png (development look after the fixes; opened and described in COMMANDS.md 4.4)",
+          "development/autonomy/evidence/01-stress-corridor/dev/headless_smoke.json (simulation and effects records of a headless run)"
         ],
         "blocker": null,
         "verdict": null,

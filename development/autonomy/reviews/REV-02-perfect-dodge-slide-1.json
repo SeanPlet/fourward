@@ -1,0 +1,188 @@
+{
+  "recorded_at": "2026-12-25T13:51:07Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-perfect-dodge-slide",
+    "reviewed_task_id": "02-perfect-dodge-slide",
+    "reviewed_sha": "6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "SkillOpportunity is a typed Resource; every hazard of the greybox course is an opportunity or is listed in docs/FLOW_SYSTEM.md with its reason; a data test checks that the ids are unique and stable and that every opportunity names an existing proxy and a reward group.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/flow/skill_opportunity.gd (class_name SkillOpportunity extends Resource, typed @export fields: id, action, route_id, approach_s, clearance_s, lanes, target_lanes, surfaces, proxy_ids, group_id; problems())",
+          "scripts/flow/skill_opportunity_set.gd; scripts/race/race_course.gd _opportunity_problems",
+          "resources/maps/greybox_opportunities.tres (41 opportunities) referenced by resources/maps/greybox_course.tres",
+          "docs/FLOW_SYSTEM.md section 14.2: table of the 29 non-opportunities with reasons",
+          "tests/flow/test_skill_opportunities.gd: pinned IDS (41), NOT_OPPORTUNITIES (29), proxy exists, group_id, the document lists every excluded proxy with its reason, broken sets refused; 5/5 pass in reviewer run tools/dev/run_tests",
+          "Reviewer hand count from row_cells: 22 signs + 19 dodgeable blockers (202 included) + 29 excluded = 70 proxies; low-barricade exclusion matches the Phase 01 authored safe option (jump) in tests/race/test_course_safe_options.gd"
+        ],
+        "notes": "Exclusion reasons (no perfect jump in 01; blockers 110/124/290/294 have no free neighbour lane) agree with the task description item 1 and the Phase 01 course."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Hand-computed windows at 12 and 18 m/s and at 60 and 120 ticks/s for a full blocker, the scheduled blocker and an overhead sign: own formula for the last safe tick; first and last tick of the window paid 15 base FLOW on the clearance tick; one tick before is outside_window with no FLOW; one tick after the last safe tick hits and earns nothing.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_perfect_windows.gd::test_hand_computed_windows_of_a_blocker_a_scheduled_blocker_and_an_overhead_sign (rates 60/120, speeds 12/18, opportunities 12, 32, 22)",
+          "tests/flow/perfect_kit.gd last_safe/entry_ticks/lateral_clear_ticks/near_face/clearance_tick: closed-form formula independent of the validator code",
+          "Checks record.tick == origin + clearance, flow_change 15, meter 15, one perfect_action event in the clearance tick; start last-window -> outside_window, 0 FLOW; start last+1 -> one HIT event, no FLOW, no event",
+          "Reviewer tools/dev/run_tests: test_perfect_windows.gd tests=2 failed=0"
+        ],
+        "notes": "The late slide has no record because its hit precedes the press (then a protected racer); it hits and earns nothing as required."
+      },
+      {
+        "id": "AC3",
+        "requirement": "No impossible window: for every opportunity at 12, 15 and 18 m/s and both rates the window holds seconds_to_ticks(0.20) ticks and every action started inside it clears the hazard (sweep test); WINDOWS.md lists each window from a logged tool run.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer run: tools/dev/run_tests -- --long --filter=tests/flow/ -> suites=9 tests=50 failed=0, included=2 (test_every_tick_of_every_window_of_the_course_clears_its_hazard passes)",
+          "Reviewer run: tools/dev/godot --headless -s res://tests/flow/windows_tool.gd -- --out=res://development/autonomy/evidence/REV-02-perfect-dodge-slide/WINDOWS_rerun.md -> WINDOWS_SUMMARY rows=312 holds=312",
+          "development/autonomy/evidence/02-perfect-dodge-slide/WINDOWS.md and COMMANDS.md 5.8 (builder run, same summary)",
+          "Default run checks window edges for all 52 lane pairs x 3 speeds x 2 rates (test_every_window_of_the_course_holds_its_ticks_and_its_edges_clear)"
+        ],
+        "notes": "Every-tick sweep is in the long run and the logged tool, as plan convention 5 allows. Scheduled blocker 202 reach 399.5-424.5 m with approach at 387.5 m keeps the window after the trigger at any schedule phase."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Payment only after clearance: no grant before the clearance tick, and an action inside the window followed by a hit of the same hazard pays nothing.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_perfect_rules.gd::test_a_grant_comes_on_the_clearance_tick_and_not_before (blocker, train, sign; both rates): early=0, on_time=1, meter 15",
+          "test_a_speed_change_after_the_start_neither_moves_the_window_nor_pays_a_hit: in-window start then hit -> reason hit, 0 FLOW",
+          "test_every_reason...: in-window dodge back into the lane -> not_cleared then HIT, 0 FLOW; in-window slide plus jump into the sign -> hit, 0 FLOW",
+          "scripts/flow/skill_action_validator.gd _resolve: harm checked before clearance; grant only when rear >= clearance_s"
+        ],
+        "notes": "Reviewer default run: test_perfect_rules.gd tests=7 failed=0."
+      },
+      {
+        "id": "AC5",
+        "requirement": "One reward per opportunity id: repeated lane changes or slides in one approach pay at most once; the same hazard after a recovery and after a respawn pays nothing again; a snapshot restore with a replay pays nothing twice (E3).",
+        "status": "PASS",
+        "evidence": [
+          "test_repeated_lane_changes_and_slides_in_one_approach_pay_at_most_once: queued and extra lane changes -> one grant; slide pressed every tick -> one grant; early slide + window slide -> not_cleared + duplicate, 0 FLOW",
+          "test_every_reason...: re-approach after a respawn and after a recovery -> duplicate, one ledger key",
+          "test_a_restore_and_a_replay_pay_nothing_twice: restores at 5 points, equal hashes, one ledger key, one granted record",
+          "SkillState in RacerState canonical bytes (scripts/flow/skill_state.gd, scripts/race/racer_state.gd), SNAPSHOT_VERSION 3, restore validation in race_simulation.gd"
+        ],
+        "notes": "Re-approaches are simulated by a state write that keeps FLOW and attempts; the one-attempt-per-race rule plus the ledger makes the result hold for any real respawn."
+      },
+      {
+        "id": "AC6",
+        "requirement": "E1 and E2 for these sources: lane changes on clear track and slide spam on flat track for at least 10 s at 12 and 18 m/s and both rates pay 0 FLOW and change neither combo nor skill grants.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_perfect_rules.gd::test_weaving_and_action_spam_where_no_window_is_reachable_pay_nothing: weave (every lane pair, back-to-back, queued, with/without E), slide spam every tick, seeded spam; 10 s; 12 and 18 m/s; 60 and 120",
+          "Asserts meter 0, combo 0, no ledger key, no attempt, no grant record, no validator record; opportunities exist beyond reach so the validator runs",
+          "Reviewer default run: pass"
+        ],
+        "notes": "Consolidated greybox-course G1 suites belong to task 02-skill-gate-suites (plan section 5)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Every outcome on a scripted run that provokes each reason is in the skill log with its reason code, and each grant emits one event with the opportunity id and kind (test).",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_perfect_rules.gd::test_every_reason_is_in_the_skill_log_and_each_grant_emits_one_event: granted, duplicate, outside_window, hit, not_cleared, meter_full_combo_only (dodge) and granted, not_cleared, hit (slide)",
+          "_expect: one perfect_action event per grant with magnitude = opportunity id and tag = kind, plus a flow_granted event in the same tick; no extra events",
+          "scripts/race/race_events.gd PERFECT_ACTION; scripts/flow/flow_change.gd Kind.PERFECT_ACTION"
+        ],
+        "notes": "Economy reasons ledger_full/invalid are passed through and were tested by task 02-flow-meter-boost."
+      },
+      {
+        "id": "AC8",
+        "requirement": "MotionState free-run and hazard-run pins unchanged; changed race pins listed with old and new values and the reason; the 14 Phase 01 scripts keep their finish ticks and fractions at both rates; the FLOW they earn is recorded.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --stat: no file of scripts/movement or tests/movement changed; reviewer run test_free_run.gd 5/5, test_hazard_run.gd 7/7",
+          "COMMANDS.md 3.6 and 4.4: old -> new race pins with the reason; old/new literals match the diffs of test_race_determinism.gd, test_recorded_scripts.gd, test_scripted_race_runs.gd",
+          "FINISHES in tests/race/test_recorded_scripts.gd equal GATE-01/finish_runs_gate.jsonl, 01-race-simulation/finish_runs_120.jsonl and 01-race-simulation/COMMANDS.md lines 74-77",
+          "Reviewer run: script_flow.gd -> SCRIPT_FLOW_SUMMARY runs=28 same_finish=28 flow_earned_total=0 (development/autonomy/evidence/REV-02-perfect-dodge-slide/script_flow_rerun.log)"
+        ],
+        "notes": "All script records are outside_window; 0 FLOW earned is recorded in script_flow.log and COMMANDS 4.5."
+      },
+      {
+        "id": "AC9",
+        "requirement": "docs/FLOW_SYSTEM.md, ARCHITECTURE sections 4 and 5, the TD entry and the task log row written; run_msec before and after recorded and default run under 60 s; import and run_tests exit 0 without SCRIPT ERROR:/Parse Error:, both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md section 14 (14.1-14.7) and tunables table rows",
+          "docs/ARCHITECTURE.md section 4.23 (line 2890) and section 5 row 'FLOW and skills'; tests/architecture/test_interface_document.gd passes",
+          "docs/TECHNICAL_PLAN.md TD-048; docs/DEVELOPMENT_STATUS.md Phase 02 task log row; docs/KNOWN_ISSUES.md KI-066",
+          "COMMANDS.md 2.2 run_msec before 55389; 6.5 after 58850; 6.4/6.5 import and run_tests outputs",
+          "Reviewer: tools/dev/import exit 0 clean; tools/dev/run_tests exit 0, suites=96 tests=766 failed=0, run_msec=59189, only the 3 expected probe ERROR: lines"
+        ],
+        "notes": "Under 60 s but only 0.8 s left in the reviewer run; KI-066 records the thin margin."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "task files modified/untracked as listed; HEAD dev/fourward-autonomy"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "cbc269fd0f239ceff7905fc4155130cc01c26fd1"
+      },
+      {
+        "command": "git cat-file -t 6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+        "outcome": "commit"
+      },
+      {
+        "command": "git log -1 --format=%H%n%P%n%s%n%b 6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+        "outcome": "WIP checkpoint snapshot for REV-02-perfect-dodge-slide, parent 4eda4316"
+      },
+      {
+        "command": "git diff --stat 6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+        "outcome": "tracked differences only in supervisor RUN_LOG.jsonl and tasks.json; untracked task files show as deletions (artefact)"
+      },
+      {
+        "command": "git ls-tree -r 6412db15... -- scripts/flow tests/flow resources/maps <evidence> <handover>",
+        "outcome": "all task files present in the snapshot"
+      },
+      {
+        "command": "git hash-object <untracked files>",
+        "outcome": "denied (no approval surface); not retried"
+      },
+      {
+        "command": "git diff HEAD --stat and per-file diffs",
+        "outcome": "28 tracked files changed, none under scripts/movement or tests/movement"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, every step [ DONE ], no SCRIPT ERROR:/Parse Error:"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=96 tests=766 failed=0; TESTS_LONG held_back=7 included=0; run_msec=59189; only 3 expected probe ERROR: lines"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=tests/flow/",
+        "outcome": "exit 0; suites=9 tests=50 failed=0; included=2"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/windows_tool.gd -- --out=res://development/autonomy/evidence/REV-02-perfect-dodge-slide/WINDOWS_rerun.md",
+        "outcome": "exit 0; WINDOWS_SUMMARY rows=312 holds=312"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=res://development/autonomy/evidence/REV-02-perfect-dodge-slide/script_flow_rerun.log",
+        "outcome": "exit 0; SCRIPT_FLOW_SUMMARY runs=28 same_finish=28 flow_earned_total=0"
+      },
+      {
+        "command": "git status --short",
+        "outcome": "only new paths are the reviewer evidence folder and the supervisor-requested reviewer handover; no project file changed by the review"
+      }
+    ],
+    "reason": "Every acceptance criterion AC1-AC9 passes on current, reproduced evidence. The opportunity data is a typed Resource, and the 70 hazards split into 41 opportunities and 29 documented exclusions (I recounted them by hand). The validator works out the last safe initiation by sweeping the opportunity's own proxies, and the tests check it against an independent closed form. My reruns of the windows tool (312/312 rows hold) and of the long every-tick test pass. Payment happens only on the clearance tick, once per key. Duplicates, respawn, recovery and restore/replay are covered, and weaving and spam pay nothing. Every reason code and the perfect_action event are tested. The MotionState pins are untouched. The race re-pins list old and new values with the reason, and the 14 Phase 01 finishes match the Phase 01 evidence with 0 FLOW (28/28 reproduced). Import and the default run exit 0 cleanly at 59.2 s, under the 60 s limit. Edge cases I checked found no defect: no mid-change lane reversal exists, a turn-back happens only in a hit tick, and a judgement costs only a few sweeps.",
+    "next_action": "Accept 02-perfect-dodge-slide at snapshot 6412db154279f9fbe4f9d3fec2ec1650e21be1d6 and schedule the next eligible Phase 02 tasks (02-powerstep-chain, 02-trick-landing). The default test run is at 58.4-59.2 s (KI-066), so the next task that adds tests must save default-run time first, without dropping any proof."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -12620,7 +12620,7 @@
       "review_of": null,
       "root": "02-perfect-dodge-slide",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -12628,7 +12628,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "f08ff9affef88e81e0ca13bf956ddfdb438295b7",
       "snapshot": "4eda4316df0e9a7b62eec68c5c7b4199167db87f",
       "verdicts": [],
       "history": [
@@ -12703,6 +12703,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T13:51:08Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12937,8 +12943,8 @@
       "review_of": null,
       "root": "02-powerstep-chain",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12948,7 +12954,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T13:51:12Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -12956,7 +12969,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-powerstep-chain",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T13:51:12Z"
     },
     {
       "kind": "build",
@@ -13780,8 +13794,8 @@
       "review_of": "02-perfect-dodge-slide",
       "root": "02-perfect-dodge-slide",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13790,16 +13804,58 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T13:51:07Z",
+          "sha": "6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+          "record": "development/autonomy/reviews/REV-02-perfect-dodge-slide-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T13:38:57Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T13:51:07Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:02-perfect-dodge-slide",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-perfect-dodge-slide/README.md",
+        "development/autonomy/evidence/REV-02-perfect-dodge-slide/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-02-perfect-dodge-slide/WINDOWS_rerun.md",
+        "development/autonomy/evidence/REV-02-perfect-dodge-slide/script_flow_rerun.log",
+        "development/autonomy/handovers/REV-02-perfect-dodge-slide.md"
+      ],
       "id": "REV-02-perfect-dodge-slide",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "6412db154279f9fbe4f9d3fec2ec1650e21be1d6",
+      "under_review_tree": "288e2f56ac46bbb392c55b2b2f21be4b51302fef",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 02-perfect-dodge-slide at snapshot 6412db154279f9fbe4f9d3fec2ec1650e21be1d6 and schedule the next eligible Phase 02 tasks (02-powerstep-chain, 02-trick-landing). The default test run is at 58.4-59.2 s (KI-066), so the next task that adds tests must save default-run time first, without dropping any proof.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion AC1-AC9 passes on current, reproduced evidence. The opportunity data is a typed Resource, and the 70 hazards split into 41 opportunities and 29 documented exclusions (I recounted them by hand). The validator works out the last safe initiation by sweeping the opportunity's own proxies, and the tests check it against an independent closed form. My reruns of the windows tool (312/312 rows hold) and of the long every-tick test pass. Payment happens only on the clearance tick, once per key. Duplicates, respawn, recovery and restore/replay are covered, and weaving and spam pay nothing. Every reason code and the perfect_action event are tested. The MotionState pins are untouched. The race re-pins list old and new values with the reason, and the 14 Phase 01 finishes match the Phase 01 evidence with 0 FLOW (28/28 reproduced). Import and the default run exit 0 cleanly at 59.2 s, under the 60 s limit. Edge cases I checked found no defect: no mid-change lane reversal exists, a turn-back happens only in a hit tick, and a judgement costs only a few sweeps."
+      }
     }
   ],
   "phases": {

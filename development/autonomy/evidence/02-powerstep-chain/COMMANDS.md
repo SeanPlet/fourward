@@ -122,3 +122,102 @@ The suites that build a race then failed with `Nonexistent function 'new' in bas
 of the session's tool (it exceeded the 300 s limit of the call, apparently waiting in
 `tests/flow/test_flow_crash.gd` on the broken race) and is no evidence. The next session re-runs import and the
 full suite first.
+
+## 4. Session 4 (not yet green)
+
+### 4.1 `tools/dev/import`
+Exit code 0. `first_scan_filesystem`, `update_scripts_classes` (SkillActionValidator) and
+`loading_editor_layout` each end in `[ DONE ]`; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 4.2 `tools/dev/run_tests` (session 3 code as on disk, before any session 4 edit)
+Exit code 1. No `SCRIPT ERROR:` and no `Parse Error:`; the three deliberate `ERROR:` blocks as in section 1.
+Every flow suite passed (`test_flow_boost` 5, `test_flow_caps_ledger` 7, `test_flow_combo` 5,
+`test_flow_crash` 4, `test_flow_speed` 4, `test_flow_state` 9, `test_perfect_rules` 7,
+`test_perfect_windows` 2, `test_skill_opportunities` 5; `test_flow_defaults` 10 with 1 failed). The 12 failed
+tests, each with a cause this task owns:
+
+- `test_interface_document` (2): the ARCH blocks of the changed classes and the missing PowerstepState block.
+- `test_flow_defaults::test_every_cited_fragment_stands_in_its_source`: the TD-049 rows are not written yet.
+- `test_race_determinism` (2), `test_recorded_scripts` (4), `test_scripted_race_runs` (1): pinned hashes
+  (new state bytes, snapshot version 4). Every finish tick and fraction check passed.
+- `test_race_events::test_the_catalogue_holds_the_sixteen_types_in_the_order_of_a_tick`: 21 types now.
+- `test_race_simulation::test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input`: "held
+  actions without a press change nothing" (E held now sets `PowerstepState.modifier_held`).
+
+Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=8319 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5638 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4392 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3808 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2719 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2383 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2307 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=8 msec=2302 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=9 msec=1901 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1634 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=59501 since_engine_start_msec=59698
+TESTS_INFO passed=755 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=767 failed=12
+```
+
+The new hashes printed by the failing checks (used for the re-pin of 4.6): determinism 60 final
+`13040578ed74065b` samples `3c49c081bbdca051`, 120 final `791d8473e4535e9d` samples `3a81e42ec39242c8`;
+`test_scripted_race_runs` at 60 Hz `4e4a315fb6b0fe1f`; the 28 values of `test_recorded_scripts` in 4.6.
+
+### 4.3 `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3` (session 3 code)
+Exit code 0. Step lines:
+
+```
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=29.11 min=27.75 max=30.57 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=105.54 min=105.29 max=108.94 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=3 usec_per_step_median=94.38 min=92.36 max=95.09 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=28.97 min=28.64 max=29.23 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=105.78 min=99.38 max=110.85 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=3 usec_per_step_median=93.56 min=93.39 max=96.42 tick_interval_usec=8333
+REPLAY_COST racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=400 ... state_hash_usec_median=197 wrong_replays=0
+REPLAY_COST racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=1441 ... state_hash_usec_median=710 wrong_replays=0
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 ... (identical to section 2)
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+(`...` shortens the unchanged REPLAY_COST fields in this note.) The Powerstep code raised one racer's step from
+25.77 (section 2.2) to 29.11 us at 60 ticks/s.
+
+### 4.4 The same command after the fast paths (economy `before_movement`, `speed_multiplier`,
+`after_movement`; event lists walked only when an event was made)
+Exit code 0:
+
+```
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=26.24 min=24.02 max=26.56 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=102.28 min=98.91 max=103.00 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=3 usec_per_step_median=90.00 min=86.54 max=91.63 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=27.24 min=23.99 max=27.24 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=98.28 min=95.72 max=98.80 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=3 usec_per_step_median=85.78 min=84.97 max=89.64 tick_interval_usec=8333
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 ... (identical)
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+### 4.5 `tools/dev/run_tests -- --filter=test_recorded_scripts` before and after the lighter checker
+Both exit code 1 (only the pinned-hash checks fail, with the same new hashes as in 4.2 both times: the checker
+change changes no hash). Before (`CleanFinishChecker.observe` copying the whole state per tick):
+`TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=7957`. After (`RaceSimulation.copy_racer_to`):
+`TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=7109`.
+
+### 4.6 Re-pin (edits only; not yet run)
+Reason: `PowerstepState` (65 bytes) in every `FlowComponent`, the Powerstep byte of every skill attempt, and
+`SNAPSHOT_VERSION` 4 (TD-049). The scripts never hold E, so no skid starts and the finish ticks and fractions
+stay (their checks passed in 4.2).
+
+| Pin | Rate | Old | New |
+|---|---|---|---|
+| determinism final | 60 | 1953cd22b9107822 | 13040578ed74065b |
+| determinism samples | 60 | 555b4913676235a7 | 3c49c081bbdca051 |
+| determinism final | 120 | 48055af67df86fc6 | 791d8473e4535e9d |
+| determinism samples | 120 | 5dff3716694844e6 | 3a81e42ec39242c8 |
+| scripted race runs | 60 | 0f51264bfd356718 | 4e4a315fb6b0fe1f |
+| scripted race runs | 120 | 2e31baba63749bca | 1eeab2c978ad15c5 (clean_01 at 120) |
+| clean_01 .. clean_10, clean_18, recovery x3 | 60, 120 | the values of HEAD | the 28 values of `PINNED` in `tests/race/test_recorded_scripts.gd` (as printed by 4.2) |

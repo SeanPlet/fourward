@@ -38,25 +38,28 @@ const RECOVERIES: Dictionary[String, Dictionary] = {
 ## (TD-048). The scripts press neither E nor Shift, so their finish ticks and fractions stay
 ## (`FINISHES`, the regression anchor of docs/plans/PHASE_02.md section 3 item 4); every action
 ## of theirs starts before its perfect window and earns no FLOW (old and new values, and the
-## run of tests/flow/script_flow.gd, in the COMMANDS.md of each evidence folder).
+## run of tests/flow/script_flow.gd, in the COMMANDS.md of each evidence folder). Re-pinned by
+## task 02-powerstep-chain: the state holds the Powerstep state and the Powerstep flag of each
+## attempt, and the snapshot version is 4 (TD-049); the scripts never hold E, so no skid starts
+## and every finish stays (old and new values in its COMMANDS.md).
 const PINNED: Dictionary[int, Dictionary] = {
 	60: {
-		"clean_01": "0f51264bfd356718", "clean_02": "588277e947f7c70a",
-		"clean_03": "18d37ba2ecd8d175", "clean_04": "298e2b360846468e",
-		"clean_05": "7a844b5deccea397", "clean_06": "2a3d572e0b82ab95",
-		"clean_07": "6ea9671e718f3176", "clean_08": "1d3e188e1414d98a",
-		"clean_09": "606474d64aa9d79b", "clean_10": "5ab8be15054b27b6",
-		"clean_18": "490e819d2eb00488", "recovery_minor": "1c2ae10e3596a3e2",
-		"recovery_major": "733c7a0d7ec1dfa3", "recovery_fall": "2de171b3eff2f685",
+		"clean_01": "4e4a315fb6b0fe1f", "clean_02": "111b55dbe6304446",
+		"clean_03": "3a08f316f80290b2", "clean_04": "73c06cf0e1aa52db",
+		"clean_05": "6e6687979b9d76bd", "clean_06": "226698ac8566d7a9",
+		"clean_07": "4e57fcc05f9662a9", "clean_08": "1b265bdafc19b4c8",
+		"clean_09": "4ffd3ba99d307672", "clean_10": "4729f982e7f4d56b",
+		"clean_18": "5def680eed54e166", "recovery_minor": "2cff07b744e1a940",
+		"recovery_major": "2c92d03c6f33a7ba", "recovery_fall": "0fa63f89037adc1f",
 	},
 	120: {
-		"clean_01": "2e31baba63749bca", "clean_02": "219bbfc4e6cb953d",
-		"clean_03": "509354bd5db34a86", "clean_04": "126d53d3f91e7824",
-		"clean_05": "564efcfcb4e4ff49", "clean_06": "1101371f8e5b1b33",
-		"clean_07": "3ec5b5a1f601e2fa", "clean_08": "56018d98f8ada1ac",
-		"clean_09": "681c1ec22a66e264", "clean_10": "15e89b5cafe31bc3",
-		"clean_18": "51ee4468e404e423", "recovery_minor": "3f04eb42c49acf1f",
-		"recovery_major": "3778428b44fbc3d5", "recovery_fall": "3fcc5354b5d0f8c5",
+		"clean_01": "1eeab2c978ad15c5", "clean_02": "5780b1d9bc30b5bc",
+		"clean_03": "3fcd5a6be45f517f", "clean_04": "0840574983e0fc82",
+		"clean_05": "28783436bf8db989", "clean_06": "13112cab40cde7d9",
+		"clean_07": "305ec7810e47f1db", "clean_08": "14b6d949f8a549ed",
+		"clean_09": "314ccdded7ef0716", "clean_10": "5654ec0230388457",
+		"clean_18": "4c38be866153c650", "recovery_minor": "5489370f57e85f66",
+		"recovery_major": "6bf360fa6422ca11", "recovery_fall": "50ca3c7c4899809f",
 	},
 }
 ## The finish tick and the fraction of every script, per tick rate, as Phase 01 left them: the
@@ -429,18 +432,18 @@ func check_recovery_script(script_name: String, rate: int) -> void:
 	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
 			simulation.get_start_tick())
 	var inputs: Array[InputFrame] = []
-	var view: RaceState = RaceState.new()
+	# The motion and the progress of the racer after each step (the whole state is not needed).
+	var racer: RacerState = RacerState.new()
 	var all_events: Array[RaceEvent] = []
 	var s_before: float = 0.0
 	var largest_step: float = 0.0
 	var misplaced: PackedStringArray = PackedStringArray()
 	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
-	while simulation.get_tick() < last_tick and view.phase != RaceState.Phase.ENDED:
+	while simulation.get_tick() < last_tick and simulation.get_phase() != RaceState.Phase.ENDED:
 		player.write_frame(simulation.get_tick(), inputs)
 		var events: Array[RaceEvent] = simulation.step(inputs)
 		checker.observe(simulation, events)
-		simulation.copy_state_to(view)
-		var racer: RacerState = view.racers[0]
+		simulation.copy_racer_to(recording.slot, racer)
 		var s_after: float = racer.motion.s
 		largest_step = maxf(largest_step, s_after - s_before)
 		for event: RaceEvent in events:

@@ -151,22 +151,31 @@ func before_movement(flow: FlowComponent, input: InputFrame, recovering: bool) -
 			_changes.append(FlowChange.create(FlowChange.Kind.COMBO_EXPIRED, expired,
 					CAUSE_EXPIRED))
 			_record(SkillLog.OUTCOME_COMBO_EXPIRED, SkillLog.REASON_GRACE_ENDED, flow, 0)
-	var cooling: bool = flow.boost.cooldown_ticks_left > 0
+	# This runs for every racer in every tick: the fields are read once, without calls.
+	var boost: BoostState = flow.boost
+	var cooling: bool = boost.cooldown_ticks_left > 0
 	if cooling:
-		flow.boost.cooldown_ticks_left -= 1
+		boost.cooldown_ticks_left -= 1
 	var powerstep: PowerstepState = flow.powerstep
 	var locked: bool = powerstep.lockout_ticks_left > 0
 	if locked:
 		powerstep.lockout_ticks_left -= 1
 	if powerstep.chain_count > 0 and _tick > powerstep.last_qualified_tick + _gap_ticks:
 		_expire_chain(flow, SkillLog.REASON_GAP)
-	if input.has_pressed(InputFrame.BOOST):
+	var pressed_bits: int = input.pressed
+	if (pressed_bits & InputFrame.BOOST) != 0:
 		_press(flow, cooling, recovering)
-	var held: bool = input.is_held(InputFrame.POWERSTEP)
-	var pressed: bool = input.has_pressed(InputFrame.POWERSTEP)
-	if (powerstep.modifier_held and (pressed or not held)) or (pressed and not held):
+	var held: bool = (input.held & InputFrame.POWERSTEP) != 0
+	var pressed: bool = (pressed_bits & InputFrame.POWERSTEP) != 0
+	if powerstep.modifier_held:
+		if pressed or not held:
+			_release(flow, locked)
+		if not held:
+			powerstep.modifier_held = false
+	elif pressed and not held:
 		_release(flow, locked)
-	powerstep.modifier_held = held
+	elif held:
+		powerstep.modifier_held = true
 
 
 ## The multipliers of the FLOW speed sources of the racer that are active now: a boost or an
@@ -187,20 +196,28 @@ func active_multipliers(flow: FlowComponent) -> PackedFloat64Array:
 ## effective speed. Without a commitment equal to
 ## `strongest_multiplier(active_multipliers(flow))`, without the list.
 func speed_multiplier(flow: FlowComponent) -> float:
-	var strongest: float = 1.0
-	if flow.boost.kind == BoostState.Kind.BOOST:
-		strongest = _config.boost_multiplier
-	elif flow.boost.kind == BoostState.Kind.OVERDRIVE:
-		strongest = _config.overdrive_multiplier
+	var kind: BoostState.Kind = flow.boost.kind
 	var powerstep: PowerstepState = flow.powerstep
-	if powerstep.turbo_tier > 0:
-		var turbo: float = turbo_multiplier(powerstep.turbo_tier)
+	var tier: int = powerstep.turbo_tier
+	var skid: int = powerstep.skid_ticks_left
+	# No source and no skid: the common tick of every racer.
+	if kind == BoostState.Kind.NONE and tier == 0 and skid == 0:
+		return 1.0
+	var strongest: float = 1.0
+	if kind == BoostState.Kind.BOOST:
+		strongest = _config.boost_multiplier
+	elif kind == BoostState.Kind.OVERDRIVE:
+		strongest = _config.overdrive_multiplier
+	if tier > 0:
+		var turbo: float = turbo_multiplier(tier)
 		if turbo > strongest:
 			strongest = turbo
 	# Below 1, or not a number: no source (as `strongest_multiplier`).
 	if not (strongest > 1.0):
 		strongest = 1.0
-	return strongest * commitment_factor(flow)
+	if skid > 0 and skid <= _commitment_ticks:
+		return strongest * _config.powerstep_commitment_factor
+	return strongest
 
 
 ## The factor of the speed commitment of the racer in this tick: `powerstep_commitment_factor`
@@ -296,10 +313,11 @@ func after_movement(flow: FlowComponent) -> void:
 		powerstep.turbo_ticks_left -= 1
 		if powerstep.turbo_ticks_left <= 0:
 			_end_turbo(flow, CAUSE_EXPIRED)
-	if not flow.boost.is_active():
+	var boost: BoostState = flow.boost
+	if boost.kind == BoostState.Kind.NONE:
 		return
-	flow.boost.ticks_left -= 1
-	if flow.boost.ticks_left <= 0:
+	boost.ticks_left -= 1
+	if boost.ticks_left <= 0:
 		_end_boost(flow, CAUSE_EXPIRED)
 
 

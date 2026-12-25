@@ -34,6 +34,14 @@ var skills: SkillState = SkillState.new()
 
 
 func copy_from(other: RacerState) -> void:
+	copy_progress_from(other)
+	flow.copy_from(other.flow)
+	skills.copy_from(other.skills)
+
+
+## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`)
+## of `other`; `flow` and `skills` keep what they hold.
+func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)
 	stage_index = other.stage_index
@@ -44,8 +52,6 @@ func copy_from(other: RacerState) -> void:
 	finish_tick = other.finish_tick
 	finish_fraction = other.finish_fraction
 	did_not_finish = other.did_not_finish
-	flow.copy_from(other.flow)
-	skills.copy_from(other.skills)
 
 
 ## Appends the state in the canonical byte layout: the fields in the order above.

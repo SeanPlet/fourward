@@ -53,6 +53,8 @@ var _queued_events: Array[SkillEvent] = []
 ## One list per type of `RaceEvents.ORDER` for the events of the tick being stepped. Built once
 ## and emptied at the end of every step, so that a step allocates no list per type.
 var _pending: Array[Array] = []
+## The events in the lists of `_pending`, counted by `_event`.
+var _pending_count: int = 0
 
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a
@@ -96,6 +98,7 @@ func setup(race_setup: RaceSetup) -> Error:
 	_pending.clear()
 	for index: int in RaceEvents.ORDER.size():
 		_pending.append([])
+	_pending_count = 0
 	_scales = PackedFloat64Array()
 	_state = RaceState.new()
 	_state.match_id = race_setup.match_id
@@ -267,14 +270,17 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		pending[6].append(ended)
 		for racer: RacerState in _state.racers:
 			racer.did_not_finish = not racer.finished
-	for of_type: Array in pending:
-		if of_type.is_empty():
-			continue
-		for event: RaceEvent in of_type:
-			event.event_id = _state.next_event_id
-			_state.next_event_id += 1
-			events.append(event)
-		of_type.clear()
+	# Most ticks have no event: then no list is looked at.
+	if _pending_count > 0:
+		for of_type: Array in pending:
+			if of_type.is_empty():
+				continue
+			for event: RaceEvent in of_type:
+				event.event_id = _state.next_event_id
+				_state.next_event_id += 1
+				events.append(event)
+			of_type.clear()
+		_pending_count = 0
 	_state.tick = tick + 1
 	return events
 
@@ -282,6 +288,24 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 ## Copies the state after the last step into an object that the caller owns.
 func copy_state_to(target: RaceState) -> void:
 	target.copy_from(_state)
+
+
+## Copies the slot, the motion and the progress of the racer of `slot` after the last step into
+## `target` (`RacerState.copy_progress_from`); its `flow` and `skills` keep what they held. For a
+## reader of the motion and the progress alone, such as `CleanFinishChecker` in every tick: a
+## fraction of the work of `copy_state_to`. Returns false, and changes nothing, if the race has
+## no racer of that slot.
+func copy_racer_to(slot: int, target: RacerState) -> bool:
+	var racer: RacerState = _state.racer_of_slot(slot)
+	if racer == null:
+		return false
+	target.copy_progress_from(racer)
+	return true
+
+
+## The phase of the race after the last step.
+func get_phase() -> RaceState.Phase:
+	return _state.phase
 
 
 ## The complete state in a canonical byte layout: equal states give equal bytes. The bytes
@@ -349,7 +373,9 @@ func state_hash() -> int:
 	return SimHash.hash_bytes(snapshot())
 
 
+## A new event of the tick being stepped. Every event made here goes into a list of `_pending`.
 func _event(type: StringName, tick: int, actor_slot: int) -> RaceEvent:
+	_pending_count += 1
 	var event: RaceEvent = RaceEvent.new()
 	event.match_id = _state.match_id
 	event.race_id = _state.race_id

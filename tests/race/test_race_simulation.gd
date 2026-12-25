@@ -353,7 +353,9 @@ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() 
 		Kit.step_idle(control, 1)
 		check_eq(simulation.state_hash(), control.state_hash(),
 				"null and a list that is too short are no input, %s" % note)
-		# What is held does not act in Phase 01; only a press does.
+		# What is held does not act; only a press does. The one exception is E, the Powerstep
+		# modifier (01 "Inputs"; TD-049): the state keeps whether it is down, because its release
+		# is what a cashout reads. Held with every other action, it changes nothing else.
 		tick = simulation.get_tick()
 		var held: Array[InputFrame] = [
 			null, InputFrame.create(tick, 0, InputFrame.ALL_ACTIONS),
@@ -361,8 +363,17 @@ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() 
 		]
 		simulation.step(held)
 		Kit.step_idle(control, 1)
+		var after_held: RaceState = Kit.read_state(simulation)
+		var modifiers: int = 0
+		for racer: RacerState in after_held.racers:
+			modifiers += 1 if racer.flow.powerstep.modifier_held else 0
+			racer.flow.powerstep.modifier_held = false
+		check_eq(modifiers, slots.size(), "E is kept as held for each racer, %s" % note)
+		check_eq(Kit.snapshot_of(after_held), control.snapshot(),
+				"held actions without a press change nothing else, %s" % note)
+		check_eq(Kit.write_state(simulation, after_held), OK, "E is put up again, %s" % note)
 		check_eq(simulation.state_hash(), control.state_hash(),
-				"held actions without a press change nothing, %s" % note)
+				"the two races are equal again, %s" % note)
 		# The frame of the simulated tick at the place of the slot is the input of that racer.
 		tick = simulation.get_tick()
 		var own: Array[InputFrame] = [null, InputFrame.create(tick, jump)]

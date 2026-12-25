@@ -73,6 +73,26 @@ func test_the_flow_bytes_refuse_states_that_the_economy_cannot_reach() -> void:
 			"bytes that end early are refused")
 
 
+func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> void:
+	# docs/ARCHITECTURE.md sections 4.4 and 4.22, TD-047: meter, combo and grace 8 bytes each, the
+	# two counts 4 each, the boost 17; a paid key adds 16 bytes and a reward group 33. A racer was
+	# 221 bytes in Phase 01, a snapshot 282 for one racer and 969 for four.
+	var writer: CanonicalWriter = CanonicalWriter.new()
+	FlowComponent.new().write_to(writer)
+	check_eq(writer.to_bytes().size(), 49, "bytes of an empty FLOW state")
+	check_eq(_bytes_of(RacerState.new()).size(), 221 + 49, "bytes of a racer without FLOW")
+	var filled: FlowComponent = FlowComponent.new()
+	_fill_flow(filled, 0, 1)
+	var filled_writer: CanonicalWriter = CanonicalWriter.new()
+	filled.write_to(filled_writer)
+	check_eq(filled_writer.to_bytes().size(), 49 + 3 * 16 + 2 * 33, "three keys and two groups")
+	for rate: int in FlowKit.RATES:
+		var one: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
+		var four: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 1, 2, 3]))
+		check_eq(one.snapshot().size(), 331, "a snapshot of one racer at %d" % rate)
+		check_eq(four.snapshot().size(), 1165, "a snapshot of four racers at %d" % rate)
+
+
 func test_a_snapshot_of_version_2_round_trips_with_every_flow_field() -> void:
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate

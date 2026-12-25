@@ -222,3 +222,65 @@ Exit code 1: `test_architecture_scan.gd tests=14 failed=0` (with the new fixture
 `TESTS_DURATION run_msec=5425`, `TESTS_SUMMARY suites=3 tests=31 failed=1`.
 
 Not yet run: `tests/data/test_flow_defaults.gd` (written in session 3; its TD-044 citation needs the TD entry).
+
+## 4. Session 4: TD entries, documents, the last suites and the full run
+
+### 4.1 `tools/dev/import` (after TD-044 to TD-047 were appended to docs/TECHNICAL_PLAN.md)
+
+Exit code 0. Every step `[ DONE ]` (`first_scan_filesystem`, `update_scripts_classes`, `loading_editor_layout`). No
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 4.2 `tools/dev/run_tests -- --filter=tests/data/`
+
+```
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_flow_defaults.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_flow_defaults.gd msec=41
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=4460 since_engine_start_msec=4655
+TESTS_INFO passed=47 skipped=0 engine_warnings=0 filter=tests/data/
+TESTS_SUMMARY suites=6 tests=47 failed=0
+```
+
+`test_flow_defaults.gd` compares the 18 values of `FlowConfig` (script defaults and `resources/flow/flow_config.tres`)
+with its table: 17 pack values whose fragments stand verbatim in 01 "FLOW economy" and "Boost and Overdrive", and the
+plan value `skill_log_capacity` 512, whose row stands in TD-044.
+
+### 4.3 `tools/dev/run_tests -- --filter=tests/architecture/` (after the blocks of docs/ARCHITECTURE.md were updated)
+
+Sections 4.4, 4.6 and 4.16 updated (`RacerState`, `RaceSetup`, `RaceSimulation`, `RaceEvents`), section 4.22 added with
+the blocks of the nine classes of `scripts/flow`, and the nine classes appended to `IMPLEMENTED` of
+`tests/architecture/test_interface_document.gd`:
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=5424 since_engine_start_msec=5613
+TESTS_INFO passed=31 skipped=0 engine_warnings=0 filter=tests/architecture/
+TESTS_SUMMARY suites=3 tests=31 failed=0
+```
+
+The failure of sections 3.4 and 3.7 is gone: every block of an existing class equals its script.
+
+### 4.4 `tools/dev/run_tests -- --filter=tests/flow/` (with the new size test of `test_flow_state.gd`)
+
+```
+TEST_SUITE res://tests/flow/test_flow_boost.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_caps_ledger.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_combo.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=7206 since_engine_start_msec=7433
+TESTS_INFO passed=34 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=6 tests=34 failed=0
+```
+
+`test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes` measures the sizes that TD-047 and docs/ARCHITECTURE.md
+sections 4.4 and 4.22 state: an empty FLOW state 49 bytes, a racer 270 (221 + 49), three keys and two groups 163
+(49 + 3 * 16 + 2 * 33), a snapshot 331 bytes for one racer and 1165 for four, at 60 and at 120 ticks per second.

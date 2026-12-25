@@ -1322,6 +1322,12 @@ TD-031 left to the race (the events of a hit, of a fall and of the end of a reco
 may use, the validation of a course). It applies TD-002 to TD-005, TD-007, TD-029 and TD-031 and changes none
 of them. The start on a shared future tick and the finish grace of 04 stay Phase 05 work._
 
+_Note added by task `02-flow-meter-boost` on 2026-12-25 (section 0). The text of this entry is unchanged. **The
+field `RaceSetup.speed_multipliers` of item 3 is superseded by TD-045:** the strongest multiplier of 01 now comes
+from the FLOW state of the racer, and the per-racer set-up value that the tests need is `RaceSetup.speed_scales`,
+which is no FLOW source. The catalogue of item 5 gains the eight FLOW types of TD-047 after its seven, and the
+snapshot of version 1 is replaced by version 2 (TD-047)._
+
 - **Context.** TD-002 item 1 says that the tick number "starts at 0 in every race", and not which moment tick
   0 is. 04 "State machine": "Start on shared future authoritative tick, not a local UI countdown callback" and
   "Race ends when all racers finish or after a proposed 12-second grace following first finish, with a hard
@@ -2386,6 +2392,243 @@ changes no setting of `project.godot`; TD-026 gains a note (section 0)._
   [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md) sections 12 and 15 to 22; KI-037, KI-060;
   `development/autonomy/evidence/01-renderer-repeat/` (`COMMANDS.md`, `bench/INDEX.md`, `decision_tables.md`,
   `supplementary_tables.md`, `captures/`).
+
+### TD-044 The FLOW economy inside the step: its place in a tick, reward groups, the ledger, the skill log and one plan value
+
+_Appended by task `02-flow-meter-boost` on 2026-12-25. It applies TD-002 to TD-005, TD-007, TD-029 and TD-033 and
+the conventions of `docs/plans/PHASE_02.md` section 3, and changes none of them. The rules as built, each with its
+clause of 01, its tunable and its test, are [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md)._
+
+- **Context.** 01 "FLOW economy" gives one race-local meter of 0 to 100, the combo with its tiers, its cap and its
+  grace, and "Prevent double-dipping" the stable `(race, player, opportunity, action)` identity of a reward, the
+  reward group of one hazard clear, the shared launch/landing cap of 25, the per-hazard cap of 40 after the
+  multiplier and "No reward when meter full except combo progress". 01 "Implementation contracts" names
+  `FlowConfig`, `SkillEvent`, `FlowComponent` and `BoostState` and asks "Each event logs reason for
+  qualification/rejection". The plan of Phase 02 decides every reward inside `RaceSimulation.step` (section 3
+  item 2), keeps a bounded per-race skill log of plain data that is part of no hash (item 3), and proves the
+  economy by feeding grants directly before any source exists (section 5, task 2). The pack gives no place of
+  FLOW inside a tick, no bound of the ledger and no size of the log.
+- **Decision.**
+  1. **Classes** (`scripts/flow`, layer S between `movement` and `race`, R12; `docs/ARCHITECTURE.md` section
+     4.22): `FlowConfig` (the tunables; data `resources/flow/flow_config.tres`), `FlowComponent` (the FLOW state
+     of one racer: meter, combo, grace, the ledger of paid keys with the reward group of each, the reward groups,
+     a `BoostState`), `RewardGroup`, `BoostState`, `SkillEvent` (one grant: key, reward group and its kind, base
+     FLOW, kind `SKILL` or `PASSIVE`), `FlowEconomy` (the rules; a race builds one at set-up with the durations
+     converted once for its tick rate), `FlowChange` (one change, published as an event, TD-047), `SkillLog`
+     and `SkillLogEntry` (the log, item 7). `RacerState.flow` holds the `FlowComponent` of the racer.
+  2. **The FLOW part of a tick**, for each racer in slot order inside the loop of TD-033 item 3: (a) the grace of
+     the combo runs down by one tick and the combo expires when it reaches 0; (b) the common cooldown runs down;
+     (c) a BOOST press is judged (TD-045 item 4); (d) the movement runs with the strongest active multiplier
+     (TD-045); (e) a hit or a fall that this movement reports applies the crash rules (TD-046); (f) the grants
+     of the tick for this racer are decided in the order of submission; (g) a running boost or Overdrive counts
+     down and may end, which starts the cooldown; (h) a finish of this racer resets its transient FLOW state
+     (TD-046). A grant is decided after the movement because the sources of Phase 02 reward a clearance that the
+     movement of the tick decides (01 "Perfect actions": "Rewards are granted only after successful
+     clearance/landing, not at button press"). The combo of a qualifying event of tick T expires in tick
+     T + G, G = `seconds_to_ticks(combo_grace_seconds)`: a grant in tick T + G − 1 renews it, a grant in tick
+     T + G finds it expired and starts a new combo at x1.
+  3. **Grants.** A skill grant pays its base times the multiplier of its reward group: the tier of the combo
+     before the increment (01), taken when the first grant of the group came, at most `combo_multiplier_cap`.
+     The first grant of a group steps the combo by one and restarts the grace, also when the meter is full. A
+     hazard group pays its highest base once (Powerstep and a perfect dodge or slide of one hazard clear); a
+     launch group pays the sum of its bases (trick and landing) up to `launch_group_base_cap_flow`; every group
+     pays at most `group_cap_flow` after the multiplier. A later grant of a group pays only what the target of
+     the group exceeds its credit by. A passive grant (a token, from Phase 04) is never multiplied and never
+     changes the combo or its grace. Every payment is clipped at the top of the meter.
+  4. **Ledger.** An accepted grant puts its key into the ledger of the racer with its reward group, also when it
+     paid nothing because the meter was full: a key is consumed when it is first decided, so a replay, a
+     respawn or a resent grant can never pay it later. The credit of a group counts what a full meter cut off,
+     so a later grant of the group cannot recover it either. A grant whose key is in the ledger is refused with
+     the reason `duplicate`. The ledger holds at most 4,096 keys (`FlowComponent.MAX_LEDGER_ENTRIES`), far above
+     the opportunities of one race: a grant beyond it is refused with `ledger_full`, and bytes that hold more
+     are refused.
+  5. **Refusals.** A refused grant pays nothing and changes nothing but the log. Reasons: `invalid` (no grant, a
+     key that is no `SkillActionId` key, a negative base, a skill grant without a group or with a kind of group
+     that does not exist, a group already seen with the other kind), `wrong_racer` (a key of another race or
+     racer), `duplicate`, `ledger_full`, and, decided by the race, `not_racing` (countdown or ended race),
+     `finished` and `no_such_racer`.
+  6. **Test entry point.** `RaceSimulation.submit_skill_event(slot, event)` queues a grant that the next step
+     decides at (f). Until the sources of tasks `02-perfect-dodge-slide`, `02-powerstep-chain` and
+     `02-trick-landing` exist it is the only way in for a grant; those sources decide their grants inside the
+     step. No request of a client reaches it (04: the host is the authority).
+  7. **Skill log.** One plain record (`SkillLogEntry`: tick, slot, key, group, outcome, reason, base,
+     multiplier, FLOW change, meter and combo after) for every grant, every refusal, every BOOST press, every
+     crash and every expiry of a combo. It is bounded: when it is full the newest record replaces the oldest
+     and a counter of dropped records grows. It is part of no state, no snapshot and no hash; a restore
+     discards its records of the restored tick and later, so a replay writes them once again.
+  8. **Plan value.** The one tunable of `FlowConfig` that the pack does not give. It is data in the export group
+     "Plan values (TD-044), not pack values"; a later task may tune it and then appends an entry here and
+     changes the table of `tests/data/test_flow_defaults.gd` in the same task.
+
+     | Tunable | Value | Reason for the starting value |
+     |---|---|---|
+     | `skill_log_capacity` | 512 | Records kept per race. A greybox race has a few dozen opportunities per racer; 512 holds them with the presses of four racers for the debug read-out of task `02-flow-hud-feedback`, and the bound keeps a long race from growing memory. Limit 1 to 65,536 (`FlowConfig.SKILL_LOG_CAPACITY_LIMIT`) |
+
+- **Alternatives.** Deciding the grants before the movement: rejected, a clearance is known only after it. A
+  ledger without bound: rejected, `read_from` needs a bound to check. Keeping a key out of the ledger when a full
+  meter paid nothing: rejected, the opportunity could then pay after a boost had emptied the meter, which is
+  double-dipping by timing. The log inside the state: rejected by plan section 3 item 3.
+- **Consequences.** `RaceSetup.flow` carries the tunables (null means the defaults of `FlowConfig`, which
+  `tests/data/test_flow_defaults.gd` shows to equal the data file); `RaceSimulation` gains `get_flow_config()`,
+  `get_skill_log()`, `get_skill_log_dropped()` and `submit_skill_event()`. The sources of Phase 02 hand their
+  `SkillEvent`s to `FlowEconomy.grant` at (f) and need no new rule of the economy. The race screen of the
+  application sets no `RaceSetup.flow` and plays with the defaults (KI-064).
+- **Status.** Decided; implemented by task `02-flow-meter-boost`. The plan value is a starting value.
+- **Links.** 01 "FLOW economy", "Prevent double-dipping", "Implementation contracts"; 04; TD-002, TD-003, TD-005,
+  TD-007, TD-029, TD-033, TD-045 to TD-047; [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md); `docs/ARCHITECTURE.md`
+  section 4.22; `docs/plans/PHASE_02.md` sections 3 and 4.4; `tests/flow/`, `tests/data/test_flow_defaults.gd`;
+  `development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md`.
+
+### TD-045 Speed sources: the strongest multiplier under the cap, the eased acceleration, `RaceSetup.speed_scales`, and BOOST in a recovery
+
+_Appended by task `02-flow-meter-boost` on 2026-12-25. It supersedes the field `RaceSetup.speed_multipliers` of
+TD-033 item 3 (that entry gains a note, section 0) and applies TD-028 item 8 unchanged._
+
+- **Context.** 01 "Boost and Overdrive": "Shift activates a boost only when enough FLOW and no boost/cooldown is
+  active"; "Speed bonuses from Powerstep, boost, pads and card effects resolve using strongest active speed
+  multiplier, not unrestricted multiplication; cap effective forward speed at supported maximum"; "When one
+  effect ends, any remaining legal effect applies; avoid stacking durations by repeated triggers"; "No passive
+  invulnerability or automatic obstacle clearing". TD-028 item 8: the integrator takes the strongest multiplier as
+  an argument, its target speed is `base_speed_mps` times it at most `speed_cap_mps` (18 m/s), and an eased
+  approach closes the gap. `docs/ARCHITECTURE.md` section 4.6 announced that Phase 02 replaces
+  `RaceSetup.speed_multipliers` by the FLOW state; the task asks for a decision on how a change of the
+  multiplier meets that eased acceleration.
+- **Decision.**
+  1. **Strongest multiplier.** `FlowEconomy.active_multipliers(flow)` lists the multipliers of the FLOW speed
+     sources that are active in the tick: x1.20 of a boost or x1.25 of an Overdrive (task `02-powerstep-chain`
+     adds the mini-turbo). `FlowEconomy.strongest_multiplier` takes the largest, and 1.0 if none is above 1.0;
+     a value that is not a finite number counts as none. Sources never multiply with each other. The list is
+     made from the state in every tick, so when the strongest source ends the strongest remaining one applies
+     from the next tick on.
+  2. **The cap.** The race hands `scale × strongest` to `MovementIntegrator.step_on_course`, `scale` being the
+     racer's value of `RaceSetup.speed_scales` (item 4). The integrator is unchanged: its target speed is
+     `min(base_speed × multiplier, speed_cap)` and it clamps the result to the cap, so the effective forward
+     speed never exceeds 18 m/s, whatever the sources and the scale.
+  3. **The eased acceleration.** A change of the multiplier changes the **target** speed only. The eased approach
+     of TD-028 item 8 runs unchanged towards it: up when a boost starts, down when it ends. The speed of a tick
+     is never set directly. `tests/flow/test_flow_speed.gd` compares the speed of every tick of a boost and of
+     an Overdrive and of the 1.5 s after it with that approach, at both rates and at the scales 1.0 and 1.4:
+     the boosted target is reached inside the duration, and a scale of 1.4 meets the cap.
+  4. **`RaceSetup.speed_scales` replaces `speed_multipliers`.** The former field stood in for the strongest
+     multiplier until FLOW existed; FLOW is now that multiplier. What its users in `tests/race` need is "one to
+     four racers with independent speed" (Phase 01 plan section 4.4) and a racer that stands still: a scale of
+     the base speed of each racer that is no FLOW source. `speed_scales` holds one value per racer in the order
+     of `racer_slots` (empty means 1.0 for everyone); `RaceSetup.problems()` refuses another count, a value
+     below 0 and a value that is not a finite number. The users (`tests/race/test_race_simulation.gd`,
+     `test_race_progress.gd`, `test_recorded_scripts.gd`) set it where they set the old field, with the same
+     values and the same meaning, and pass unchanged otherwise. A finished racer still gets the multiplier 0
+     (TD-033 item 3).
+  5. **BOOST.** A press is judged before the movement of its tick: it starts a boost (40 to 99 FLOW: spend 40,
+     x1.20 for `seconds_to_ticks(1.5)` ticks, the combo kept) or an Overdrive (100: spend 100, x1.25 for
+     `seconds_to_ticks(1.8)` ticks, the combo reset), whose first tick is the tick of the press. It is refused,
+     logged with its reason and changes neither speed nor FLOW: during a boost (`boost_active`), during an
+     Overdrive (`overdrive_active`), in the `seconds_to_ticks(0.5)` ticks after either ends (`cooldown`), during a
+     recovery (`recovering`, a plan rule: the pack names none; a racer that stumbles, waits or is placed cannot
+     use the speed, and a crash would end the boost at once, TD-046) and below 40 FLOW (`not_enough_flow`). A
+     press therefore never extends a duration. A boost gives no protection and clears no obstacle: the movement
+     does not know it.
+- **Alternatives.** Setting the speed to the boosted value at once: rejected, it would bypass the acceleration
+  rule of Phase 01, and the end of an Overdrive would be a drop of 3 m/s in one tick. A rate of acceleration of
+  its own for boosts: rejected for now, the pack gives no value; a later feel task may add one as a tunable with a
+  new entry. Multiplying the current speed: rejected, it compounds from tick to tick. Keeping
+  `speed_multipliers` beside FLOW: rejected, two fields with the name of the 01 rule would compete.
+- **Consequences.** The 14 recorded scripts of Phase 01 press no Shift, so their finish ticks and fractions are
+  unchanged at both rates (3794 at 60 ticks per second for the ten clean ones). Under 200 seeded random sequences
+  of grants and BOOST presses per rate (1,000 longer ones behind `--long`) the speed never exceeds 18 m/s.
+- **Status.** Decided; implemented by task `02-flow-meter-boost`.
+- **Links.** 01 "Boost and Overdrive"; TD-028 item 8; TD-033 item 3; TD-044, TD-046; `docs/FLOW_SYSTEM.md`
+  sections 5 and 6; `tests/flow/test_flow_speed.gd`, `tests/flow/test_flow_boost.gd`.
+
+### TD-046 Crash, finish, race restart and rematch reset the FLOW state
+
+_Appended by task `02-flow-meter-boost` on 2026-12-25. It applies TD-031 and TD-033 unchanged._
+
+- **Context.** `docs/plans/PHASE_02.md` section 4.3: "**Crash** means every hit and every fall (minor, major,
+  fall): each resets the combo, removes 50 % of the current FLOW once per recovery (a fall's respawn does not
+  deduct again), discards the Powerstep chain and its charge, and ends a running boost or mini-turbo; there is
+  no invulnerability from boosting". 01 "FLOW economy": "A crash resets combo and removes 50% current FLOW ...
+  Finish, respawn, race restart and rematch reset transient state as specified; respawn from crash does not
+  double deduct." FLOW is a whole number, so half of an odd meter needs a rounding.
+- **Decision.**
+  1. **When.** In the tick in which the movement of the racer reports `HIT_MINOR`, `HIT_MAJOR` or `FELL`
+     (TD-031), after that movement and before the grants of the tick (TD-044 item 2). The integrator reports a
+     hit or a fall only when a recovery starts, and no proxy affects a racer in a recovery or in the protection
+     after it (TD-031), so the deduction happens once per recovery. The respawn of a fall, the placement at the
+     recovery anchor in the tick of the fall (TD-031 item 6), belongs to that recovery and deducts nothing more;
+     neither does the end of a recovery.
+  2. **What.** The combo and its grace become 0; a running boost or Overdrive ends and the common cooldown starts
+     as after any end; the meter keeps `floor(meter × (100 − crash_deduction_percent) / 100)` in whole numbers.
+     With 50 % a meter of 81 keeps 40 and loses 41, 1 keeps 0, 0 loses nothing. The rounding never keeps more
+     than half, so a crash never costs less than the 50 % of 01, and the arithmetic is exact at both rates.
+     The record of the log gives the cause (`minor`, `major` or `fall`) and the FLOW taken. The Powerstep chain
+     and its charge are added to this rule by task `02-powerstep-chain`.
+  3. **Finish.** In the tick in which the racer crosses the finish gate (TD-033 item 4), after its FLOW tick: the
+     combo and its grace become 0, a running boost or Overdrive ends with the cause `finished`, and the cooldown
+     is cleared. The meter, the ledger and the groups are kept: they are facts of the race that results may
+     show. After the finish the racer takes no input, so no press is judged, and a grant for it is refused with
+     `finished`.
+  4. **Race restart and rematch.** A new race is a new `RaceSimulation.setup`, as the restart of the race screen
+     and every race of a match do: every racer starts with an empty FLOW state (meter 0, combo 0, empty ledger
+     and groups, no boost, no cooldown) and the skill log is empty. Nothing of FLOW carries from one race into the
+     next, as the meter is race-local (01); the keys hold the race id, and `restore` refuses a key of another race.
+- **Alternatives.** Deducting at the end of the recovery: rejected, the boost would run on through the crash.
+  Keeping the ceiling of half (losing the floor): rejected, a crash would cost less than half of an odd meter.
+  Emptying the meter at the finish: rejected, the pack calls only transient state reset, and the meter is no
+  longer used then.
+- **Consequences.** `tests/flow/test_flow_crash.gd` checks each recovery kind of the three Phase 01 recovery
+  scripts at both rates with FLOW, combo and a running boost active; the Phase 01 recovery suites pass unchanged
+  (the movement is not changed). A press of BOOST in the tick of a hit is judged before the hit: the boost starts,
+  spends its FLOW and ends in the same tick.
+- **Status.** Decided; implemented by task `02-flow-meter-boost`.
+- **Links.** 01 "FLOW economy"; `docs/plans/PHASE_02.md` section 4.3; TD-031, TD-033, TD-044, TD-045;
+  `docs/FLOW_SYSTEM.md` section 7; `tests/flow/test_flow_crash.gd`.
+
+### TD-047 FLOW in the canonical bytes, snapshot version 2, the eight FLOW events, and a skill log outside every hash
+
+_Appended by task `02-flow-meter-boost` on 2026-12-25. It extends the layout of TD-029 and the catalogue and the
+snapshot of TD-033 (that entry gains a note, section 0)._
+
+- **Context.** `docs/plans/PHASE_02.md` section 3 item 2: "FLOW, combo, Powerstep, boost and the ledger of paid
+  `SkillActionId` keys are part of `RacerState` and of the canonical bytes, so snapshot, restore and replay can
+  never pay twice. The snapshot version rises with the layout." Item 3 keeps the skill log out of every hash.
+  The task asks for a decision on a snapshot of version 1 and for events in a fixed order inside a tick.
+- **Decision.**
+  1. **Layout.** `RacerState.write_to` writes its `FlowComponent` after `did_not_finish`: the meter, the combo and
+     the grace (s64 each); the number of ledger entries (s32) and for each its key and its group (s64 each);
+     the number of groups (s32) and for each its id (s64), kind (u8), multiplier, base and credit (s64 each);
+     then the boost: kind (u8), ticks left and cooldown ticks left (s64 each). An empty FLOW state is 49 bytes:
+     a racer is 270 bytes (221 in Phase 01), a snapshot 331 bytes for one racer and 1,165 for four (282 and 969
+     before); each paid key adds 16 bytes and each group 33 (`tests/flow/test_flow_state.gd`).
+  2. **Reading.** `FlowComponent.read_from` refuses bytes that end early and every state that the economy cannot
+     reach: a negative meter or combo, a combo without grace or grace without a combo, more than 4,096 entries,
+     a key that is no `SkillActionId` key or stands twice, a group that stands twice or that no key names, an
+     entry of a missing group, a kind that does not exist, a multiplier below 1, a negative amount, a running
+     boost without ticks or ticks without a boost, a cooldown during a boost. `RaceSimulation.restore` also
+     refuses a meter above `meter_max_flow` and a key of another race or racer.
+  3. **Version.** `SNAPSHOT_VERSION` is 2. A snapshot of version 1 is refused with `ERR_INVALID_DATA` and changes
+     nothing; no conversion exists. A snapshot lives inside one running build only: a client's replay window
+     (TD-006), a restore of the tests; nothing stores one on disk or hands one to another build, and the
+     recorded scripts hold inputs, not snapshots.
+  4. **Hash and pins.** The state hash covers every FLOW field, so every race pin changed, also where no FLOW
+     value is ever set; they were re-pinned by `docs/TESTING_GUIDE.md` section 9.3 with old and new values in
+     the evidence (`COMMANDS.md` section 2.3). The pins of `MotionState` are unchanged.
+  5. **Events.** Eight types are appended to `RaceEvents.ORDER` after the seven of Phase 01: `flow_granted`,
+     `combo_changed`, `combo_expired`, `boost_started`, `boost_ended`, `overdrive_started`, `overdrive_ended`,
+     `flow_lost`. The events of a tick follow that order type by type, inside one type the racer slot, and the
+     events of one racer the order in which they happened; ids rise by one (TD-033 item 5). Each has the racer as
+     actor, a `magnitude` and one tag (`docs/ARCHITECTURE.md` section 4.16). `FlowEconomy` lists the changes of
+     a racer as `FlowChange`s; the race makes the events.
+  6. **Skill log.** Part of no state, no snapshot and no hash (TD-044 item 7).
+- **Alternatives.** FLOW in an array of `RaceState` beside the racers: rejected, the plan puts it in `RacerState`,
+  where a racer's bytes stay together. Converting a snapshot of version 1 with an empty FLOW state: rejected, no
+  such snapshot exists to convert. FLOW events between the types of Phase 01 (`flow_lost` beside `hit`):
+  rejected, the catalogue is appended to and never reordered, so the order of Phase 01 holds.
+- **Consequences.** A step and a restore move 49 more bytes per racer with an empty FLOW state; the step and
+  replay costs of TD-034 were measured with the layout of version 1 and are measured again by task
+  `02-phase02-performance`.
+- **Status.** Decided; implemented by task `02-flow-meter-boost`.
+- **Links.** TD-006, TD-029, TD-033, TD-034, TD-044; `docs/plans/PHASE_02.md` section 3; `docs/FLOW_SYSTEM.md`
+  sections 8 to 10; `docs/TESTING_GUIDE.md` section 9.3; `tests/flow/test_flow_state.gd`.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

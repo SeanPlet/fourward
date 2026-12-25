@@ -12,8 +12,14 @@ const Kit := preload("res://tests/race/race_kit.gd")
 
 ## A limit that a racer without input does not finish the greybox course in.
 const SHORT_LIMIT_SECONDS: float = 8.0
-## How long the four racers of the overlap test share one place: past the first row of hazards.
-const SHARED_SECONDS: float = 9.0
+## How long the four racers of the overlap test share one place: past the first row of hazards,
+## through the hit of all four at 3.53 s of race time, their recovery and their protection,
+## which is over before 5 s (docs/TESTING_GUIDE.md section 9.6, saving 2; the run of task
+## 02-test-time-budget, `shared_seconds_probe.gd` of its evidence). 9.0 s before that task.
+const SHARED_SECONDS: float = 6.0
+## The same race in the long run, as long as before that task: it also holds the second hit of
+## all four, at 8.65 s, in the row at 100 m.
+const LONG_SHARED_SECONDS: float = 9.0
 ## The racers of the speed test, slowest first; the last one would exceed the speed cap.
 const MULTIPLIERS: PackedFloat64Array = [0.5, 1.0, 1.25, 2.0]
 const SPEED_TEST_SECONDS: float = 6.0
@@ -46,9 +52,11 @@ const BROKEN_STATES: PackedStringArray = [
 ##   test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished
 ## and the ticks of the limit of the data file
 ##   test_the_countdown_and_the_limit_follow_the_data_of_the_course
-## and tests/data/test_course_data.gd holds its 110 s.
+## and tests/data/test_course_data.gd holds its 110 s. The race of four in one place for
+## `LONG_SHARED_SECONDS` (saving 2): the default run has it for `SHARED_SECONDS`.
 const LONG_TESTS: PackedStringArray = [
 	"test_slow_racers_without_input_meet_the_limit_of_the_data_file",
+	"test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits",
 ]
 
 
@@ -533,58 +541,81 @@ func test_the_countdown_and_the_limit_follow_the_data_of_the_course() -> void:
 
 func test_four_racers_whose_bodies_overlap_each_run_as_they_do_alone() -> void:
 	for rate: int in Kit.RATES:
-		var note: String = "at %d ticks per second" % rate
-		var slots: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
-		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
-		var joint: RaceSimulation = Kit.make_race(race_setup)
-		var solos: Array[RaceSimulation] = []
+		var end: RaceState = check_shared_race(rate, SHARED_SECONDS)["end"]
+		# The shorter run holds the hit of all four, their recovery and their protection.
+		for racer: RacerState in end.racers:
+			check(racer.motion.recovery == MotionState.Recovery.NONE
+					and not racer.motion.is_protected(),
+					"slot %d is neither recovering nor protected at the end, at %d ticks per second"
+					% [racer.slot, rate])
+
+
+## The long run (`LONG_TESTS`): the same race for `LONG_SHARED_SECONDS`, through two hits.
+func test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits() -> void:
+	for rate: int in Kit.RATES:
+		var hit_ticks: Array[PackedInt32Array] = check_shared_race(rate,
+				LONG_SHARED_SECONDS)["hit_ticks"]
+		check(hit_ticks.size() >= 2, "ticks with a hit: %d, at %d ticks per second"
+				% [hit_ticks.size(), rate])
+
+
+## Four racers in one place for `seconds` of race time at one rate, each compared after every
+## tick with a race of its own. Returns the last state (`end`) and the slots of each tick with a
+## hit (`hit_ticks`).
+func check_shared_race(rate: int, seconds: float) -> Dictionary:
+	var note: String = "at %d ticks per second" % rate
+	var slots: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
+	var race_setup: RaceSetup = Kit.make_setup(rate, slots)
+	var joint: RaceSimulation = Kit.make_race(race_setup)
+	var solos: Array[RaceSimulation] = []
+	for slot: int in slots:
+		solos.append(Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))))
+	var start_tick: int = joint.get_start_tick()
+	var racing_ticks: int = race_setup.config.seconds_to_ticks(seconds)
+	var differences: PackedStringArray = PackedStringArray()
+	var shared_ticks: int = 0
+	var hit_ticks: Array[PackedInt32Array] = []
+	for index: int in start_tick + racing_ticks:
+		var tick: int = joint.get_tick()
+		# In the first two racing ticks the racers of the slots 1, 2 and 3 are sent into the
+		# middle lane, where the racer of slot 0 runs: four bodies in one place.
+		var inputs: Array[InputFrame] = []
 		for slot: int in slots:
-			solos.append(Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))))
-		var start_tick: int = joint.get_start_tick()
-		var racing_ticks: int = race_setup.config.seconds_to_ticks(SHARED_SECONDS)
-		var differences: PackedStringArray = PackedStringArray()
-		var shared_ticks: int = 0
-		var hit_ticks: Array[PackedInt32Array] = []
-		for index: int in start_tick + racing_ticks:
-			var tick: int = joint.get_tick()
-			# In the first two racing ticks the racers of the slots 1, 2 and 3 are sent into
-			# the middle lane, where the racer of slot 0 runs: four bodies in one place.
-			var inputs: Array[InputFrame] = []
-			for slot: int in slots:
-				inputs.append(InputFrame.create(tick, gathering_press(slot, tick - start_tick)))
-			var hits: Array[RaceEvent] = Kit.events_of(joint.step(inputs), RaceEvents.HIT)
-			if not hits.is_empty():
-				var hit_slots: PackedInt32Array = PackedInt32Array()
-				for hit: RaceEvent in hits:
-					hit_slots.append(hit.actor_slot)
-				hit_ticks.append(hit_slots)
-			var state: RaceState = Kit.read_state(joint)
-			var same_place: bool = true
-			for place: int in slots.size():
-				# A race of one racer reads the frame of its own slot from the same list.
-				solos[place].step(inputs)
-				var alone: RacerState = Kit.read_state(solos[place]).racers[0]
-				if racer_bytes(state.racers[place]) != racer_bytes(alone):
-					differences.append("tick %d, slot %d" % [tick, slots[place]])
-				var here: MotionState = state.racers[place].motion
-				var there: MotionState = state.racers[0].motion
-				same_place = same_place and here.s == there.s and here.lateral == there.lateral
-			if tick >= start_tick and same_place:
-				shared_ticks += 1
-		for difference: String in differences.slice(0, 5):
-			fail("a racer differs from its race alone: %s, %s" % [difference, note])
-		check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
-		check(shared_ticks * 10 > racing_ticks * 9,
-				"ticks in which the four racers share one place: %d of %d, %s"
-				% [shared_ticks, racing_ticks, note])
-		# The first row of the course hits all four of them in one tick, and stops nobody.
-		check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
-		if hit_ticks.size() >= 1:
-			check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
-		var end: RaceState = Kit.read_state(joint)
-		var metres: float = end.racers[0].motion.s
-		check(metres > race_setup.course.row_s[0], "they ran on: %s m, %s" % [metres, note])
-		check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
+			inputs.append(InputFrame.create(tick, gathering_press(slot, tick - start_tick)))
+		var hits: Array[RaceEvent] = Kit.events_of(joint.step(inputs), RaceEvents.HIT)
+		if not hits.is_empty():
+			var hit_slots: PackedInt32Array = PackedInt32Array()
+			for hit: RaceEvent in hits:
+				hit_slots.append(hit.actor_slot)
+			hit_ticks.append(hit_slots)
+		var state: RaceState = Kit.read_state(joint)
+		var same_place: bool = true
+		for place: int in slots.size():
+			# A race of one racer reads the frame of its own slot from the same list.
+			solos[place].step(inputs)
+			var alone: RacerState = Kit.read_state(solos[place]).racers[0]
+			if racer_bytes(state.racers[place]) != racer_bytes(alone):
+				differences.append("tick %d, slot %d" % [tick, slots[place]])
+			var here: MotionState = state.racers[place].motion
+			var there: MotionState = state.racers[0].motion
+			same_place = same_place and here.s == there.s and here.lateral == there.lateral
+		if tick >= start_tick and same_place:
+			shared_ticks += 1
+	for difference: String in differences.slice(0, 5):
+		fail("a racer differs from its race alone: %s, %s" % [difference, note])
+	check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
+	check(shared_ticks * 10 > racing_ticks * 9,
+			"ticks in which the four racers share one place: %d of %d, %s"
+			% [shared_ticks, racing_ticks, note])
+	# The first row of the course hits all four of them in one tick, and stops nobody.
+	check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
+	if hit_ticks.size() >= 1:
+		check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
+	var end: RaceState = Kit.read_state(joint)
+	var metres: float = end.racers[0].motion.s
+	check(metres > race_setup.course.row_s[0], "they ran on: %s m, %s" % [metres, note])
+	check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
+	return {"end": end, "hit_ticks": hit_ticks}
 
 
 func test_every_racer_has_its_own_speed() -> void:

@@ -12025,7 +12025,7 @@
       "root": "02-test-time-budget",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12041,6 +12041,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-25T09:25:05Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Resume from the handover. First move the repeat runs of the clean scripts in test_recorded_scripts.gd into a LONG_TESTS test; the default run keeps one checked run per script and rate, with the pinned"
+        },
+        {
+          "at": "2026-12-25T09:25:05Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12048,10 +12060,102 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-test-time-budget/COMMANDS.md",
+        "development/autonomy/evidence/02-test-time-budget/test_times.gd",
+        "development/autonomy/evidence/02-test-time-budget/test_times_before.txt",
+        "development/autonomy/handovers/02-test-time-budget.md",
+        "tests/harness/fixtures/fixture_long.gd",
+        "tests/harness/fixtures/fixture_long_unknown.gd",
+        "tests/harness/report.gd",
+        "tests/harness/runner.gd",
+        "tests/harness/suite.gd",
+        "tests/harness/test_runner.gd",
+        "tests/movement/test_free_run.gd",
+        "tests/movement/test_hazard_run.gd",
+        "tests/race/test_race_simulation.gd",
+        "tests/race/test_recorded_scripts.gd",
+        "tests/run_all.gd"
+      ],
       "id": "02-test-time-budget",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T09:11:04Z"
+      "lineage_started_at": "2026-12-25T09:11:04Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "This session is incomplete: the default test run is down from 57.4 s to 53.7 s, not yet under the 50 s target, and the tree passes. The run on the unchanged tree took run_msec=57372 (86 suites, 703 tests). The run with the new per-suite times but no savings took 57117. After the first savings it took 53682 (86 suites, 707 tests, failed=0).\n\nBuilt so far:\n- **Per-suite times:** the harness prints `TEST_SUITE_TIME <path> msec=<n>` after each `TEST_SUITE` line and the ten slowest suites (`TESTS_SLOWEST rank= msec= suite=`) before `TESTS_DURATION`. The formats of `TEST_SUITE`, `TESTS_DURATION`, `TESTS_INFO` and `TESTS_SUMMARY` are unchanged. Harness tests check the new lines and the old ones.\n- **Long run:** `tests/run_all.gd` takes `--long`. A suite names its long tests in a constant `LONG_TESTS`; a run without `--long` holds them back and prints `TESTS_LONG held_back= included=`. A name in `LONG_TESTS` that is not a test of its suite makes the suite fail to load. New fixtures and self-tests cover this.\n- **First savings:**\n  - The second run of each clean script now compares state hashes only, without a second checker. This saved about 0.9 s.\n  - The plain runs in `test_hazard_run.gd` and `test_free_run.gd` are built once per suite instead of once per test.\n  - Check failure messages are now built only when a check fails.\n  - The 110 s slow-racers test moved to the long run.\n\nNo pinned value was changed and both tick rates stay in every simulation suite.\n\nNot done yet: about 4 to 5 s more savings, the `--long` and self-test runs, the two final runs, `SUITE_TIMES.md` and the documents.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no SCRIPT ERROR/Parse Error (COMMANDS.md 1.1)"
+          },
+          {
+            "command": "tools/dev/run_tests (before any change)",
+            "result": "pass",
+            "evidence": "run_msec=57372, TESTS_SUMMARY suites=86 tests=703 failed=0 (COMMANDS.md 1.2)"
+          },
+          {
+            "command": "tools/dev/run_tests (measurement, harness lines only)",
+            "result": "pass",
+            "evidence": "run_msec=57117, suites=86 tests=706 failed=0 (COMMANDS.md 2.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/harness",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=3 tests=39 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests (intermediate, after first savings)",
+            "result": "pass",
+            "evidence": "run_msec=53682, TESTS_LONG held_back=1 included=0, suites=86 tests=707 failed=0 (COMMANDS.md 3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "not_run"
+          },
+          {
+            "command": "tools/dev/run_tests -- --self-test-fail",
+            "result": "not_run"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Per-suite duration lines and the ten slowest; old line formats kept; harness test",
+            "status": "pass",
+            "evidence": "runner.gd/report.gd; test_runner.gd 28 tests pass"
+          },
+          {
+            "criterion": "Two default runs <= 50000 ms",
+            "status": "fail",
+            "evidence": "latest 53682 ms"
+          },
+          {
+            "criterion": "SUITE_TIMES.md with before/after top 20 and reconciliation",
+            "status": "fail",
+            "evidence": "not written yet; the before data is in the handover and COMMANDS 2.2"
+          },
+          {
+            "criterion": "No pinned value changes",
+            "status": "unverified",
+            "evidence": "no PINNED edits made; git diff check pending"
+          },
+          {
+            "criterion": "Docs updated (TESTING_GUIDE, KI-059, Phase 02 task log)",
+            "status": "fail",
+            "evidence": "pending"
+          }
+        ],
+        "next_action": "Resume from the handover. First move the repeat runs of the clean scripts in test_recorded_scripts.gd into a LONG_TESTS test; the default run keeps one checked run per script and rate, with the pinned final hash, finish tick and fraction. Then look for further fixture sharing (test_recovery, test_course_safe_options), aiming for 48 s or less. After that, run --long, --self-test-fail and --filter=tests/race, then the two final default runs, and write SUITE_TIMES.md, TESTING_GUIDE, KI-059 and the Phase 02 task log in DEVELOPMENT_STATUS.",
+        "commit_message": "test(harness): print per-suite durations, add the long run and save the first seconds of the default run",
+        "evidence": [
+          "development/autonomy/evidence/02-test-time-budget/COMMANDS.md",
+          "development/autonomy/evidence/02-test-time-budget/test_times_before.txt",
+          "development/autonomy/handovers/02-test-time-budget.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

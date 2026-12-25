@@ -1,7 +1,9 @@
 extends "res://tests/harness/suite.gd"
 ## Determinism of the free movement of one racer (docs/TECHNICAL_PLAN.md TD-004 item 5: "The
 ## same build, seed and inputs give the same state hash on one machine"). A scripted run of 60
-## seconds is made twice in one process and compared with hashes that are pinned per tick rate.
+## seconds is compared with hashes that are pinned per tick rate, the hashes of a run of an
+## earlier process; the long run (`tools/dev/run_tests -- --long`) also makes it a second time
+## in one process and compares the two (`LONG_TESTS`, task 02-test-time-budget).
 ##
 ## The script is generated once from a seeded stream and holds seconds, not ticks
 ## (docs/plans/PHASE_01.md section 3, item 2): the same script is converted for each rate.
@@ -43,6 +45,12 @@ const PINNED_FREE_MOVEMENT: Dictionary[int, Dictionary] = {
 }
 
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5).
+const LONG_TESTS: PackedStringArray = [
+	"test_a_second_run_of_the_scripted_minute_gives_the_same_hashes",
+]
+
+
 ## The run of the unchanged script at each rate, made once for the tests of this suite that read
 ## it: every test runs on a new instance of the suite, so the runs are kept by the script.
 static var _plain_runs: Dictionary[int, Dictionary] = {}
@@ -68,6 +76,17 @@ func test_a_scripted_minute_gives_the_pinned_hashes_at_60_ticks_per_second() -> 
 
 func test_a_scripted_minute_gives_the_pinned_hashes_at_120_ticks_per_second() -> void:
 	check_run(120)
+
+
+## The long run (`LONG_TESTS`): a second run of the unchanged script in this process gives the
+## hashes of the first one, at both rates.
+func test_a_second_run_of_the_scripted_minute_gives_the_same_hashes() -> void:
+	for rate: int in Fixture.RATES:
+		var first: Dictionary = plain_run(rate)
+		var second: Dictionary = run_once(rate, build_script())
+		var note: String = "at %d ticks per second" % rate
+		check_eq(second["final"], first["final"], "hash of the last state, second run, %s" % note)
+		check_eq(second["trace"], first["trace"], "hash of all ticks, second run, %s" % note)
 
 
 func test_the_script_is_the_same_on_every_call() -> void:
@@ -98,12 +117,11 @@ func test_another_script_gives_another_hash() -> void:
 				"trace hash after one press was changed, at %d ticks per second" % rate)
 
 
+## The first run of one rate against its pins and against what it must exercise. Its second run
+## in this process is the test of the long run.
 func check_run(rate: int) -> void:
 	var first: Dictionary = plain_run(rate)
-	var second: Dictionary = run_once(rate, build_script())
 	var note: String = "at %d ticks per second" % rate
-	check_eq(second["final"], first["final"], "hash of the last state, second run, %s" % note)
-	check_eq(second["trace"], first["trace"], "hash of all ticks, second run, %s" % note)
 	var pinned: Dictionary = PINNED.get(rate, {})
 	check_eq(first["final"], pinned.get("final", "<no pin>"), "pinned final hash, %s" % note)
 	check_eq(first["trace"], pinned.get("trace", "<no pin>"), "pinned trace hash, %s" % note)

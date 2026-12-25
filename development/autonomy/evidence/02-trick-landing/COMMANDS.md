@@ -314,3 +314,56 @@ of `MotionState` hold). The failing lines with old and new values are in `repin_
 `tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` (second process, step 3 of TESTING_GUIDE 9.3):
 exit code 1, `TESTS_SUMMARY suites=1 tests=9 failed=4`, the same 28 new values (listed in `repin_first_run.txt`).
 The pins are not changed yet (session 4 ended by the supervisor's wrap-up).
+
+## 6. Session 5
+
+### 6.1 `tools/dev/import` (start of session 5)
+
+Exit code 0; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 6.2 `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` (step 3 of TESTING_GUIDE 9.3)
+
+Exit code 1, `TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=2 skipped=0`. The failing lines,
+copied exactly (the second process gives the same four values as the first run of 5.3):
+
+```
+TEST_FAIL res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second -- pinned final hash, at 60 ticks per second: expected <13040578ed74065b> (String) but got <2c53afe19aa7a652> (String)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second -- pinned hash of the samples, at 60 ticks per second: expected <3c49c081bbdca051> (String) but got <313e816bb3c3b5db> (String)
+TEST_FAIL res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second -- pinned final hash, at 120 ticks per second: expected <791d8473e4535e9d> (String) but got <73c960e5bffd1a59> (String)
+TEST_FAIL_MORE res://tests/race/test_race_determinism.gd::test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second -- pinned hash of the samples, at 120 ticks per second: expected <3a81e42ec39242c8> (String) but got <556adcd369a635bc> (String)
+```
+
+### 6.3 The re-pin (TESTING_GUIDE 9.3) and the pins of the byte layout
+
+Reason: the state holds the launch of each racer (`LaunchState`, 48 bytes) and the snapshot version is 5 (TD-050);
+no recorded script reaches the ramp (section 2.3), and `FINISHES` of `tests/race/test_recorded_scripts.gd` (the
+finish ticks and fractions of the 14 scripts at both rates) passed unchanged in 5.3. Changed pins, old and new
+values in `repin_first_run.txt` and in the comments next to each pin: `PINNED` of
+`tests/race/test_race_determinism.gd` (4 values), `PINNED` of `tests/race/test_recorded_scripts.gd` (28 values),
+`HEADLESS_FINAL_HASH` of `tests/app/test_scripted_race_runs.gd` (2 values). `tests/flow/test_flow_state.gd`: the
+sizes 387 (racer), 448 (one racer), 1633 (four racers), the version 5, the layout of version 4 refused.
+
+- `tools/dev/run_tests -- --filter=tests/flow/test_flow_state`: exit code 0,
+  `TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0`.
+- `tools/dev/run_tests -- --filter=tests/architecture/` (first, before the blocks were written): exit code 1,
+  `TESTS_SUMMARY suites=3 tests=31 failed=1`, the block differences of `RacerState`, `RaceSimulation`,
+  `RaceEvents`, `FlowChange`, `SkillOpportunitySet` and `SkillActionValidator`. After the blocks, section 4.10,
+  the new section 4.25 and `IMPLEMENTED` (+ `LaunchOpportunity`, `LaunchState`, `LaunchJudge`): exit code 0,
+  `TESTS_SUMMARY suites=3 tests=31 failed=0`.
+
+### 6.4 The suite of the launch
+
+`tests/flow/launch_kit.gd` rewritten (placement by restore without the countdown) and the new suite
+`tests/flow/test_trick_landing.gd` (17 tests). `tools/dev/import`: exit code 0, no `SCRIPT ERROR:`, no
+`Parse Error:`.
+
+- `tools/dev/run_tests -- --filter=tests/flow/test_trick_landing`, first: exit code 1,
+  `TESTS_SUMMARY suites=1 tests=17 failed=2`: the windows check compared an `Array` with a `PackedInt32Array`,
+  and the lane-change test passed its arguments in the wrong order (`every_tick` 1). Both are test errors.
+- Second: exit code 1, `tests=17 failed=1`: a typed constant `Dictionary[int, PackedInt32Array]` with array
+  literals read back as other numbers (`expected <[0, 0, 0, 0, 0, 0, 329203266, ...]> (PackedInt32Array) but
+  got <[18, 9, 3]>`); replaced by two `Array[int]` constants.
+- Third: exit code 0, `TEST_SUITE res://tests/flow/test_trick_landing.gd tests=17 failed=0 skipped=0`,
+  `TEST_SUITE_TIME ... msec=1418`.
+
+The full default run was not repeated in session 5 (the supervisor's wrap-up at 77 % context).

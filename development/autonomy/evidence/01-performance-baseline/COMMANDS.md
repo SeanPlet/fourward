@@ -954,3 +954,15 @@ Check of the per-race record in the written file (Grep of `"noted"|"complete"|"s
 races begun at 0.0, 63.253335, 126.503608, 189.754676, 253.004801 and 316.255387 s; races 1 to 5 `complete`
 true, race 6 false; `start_window_max_ms` 28.2, 5.926, 5.779, 5.906, 5.372, 4.938; the start-up first frame
 `startup.first_frame_ms` 50.921. The tables of entry 2 take these values from the files by `check_runs.gd`.
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm1 --out=results/races_warm1.json
+
+```
+BENCH_RESULT valid=true label=races_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=211374 mean_ms=1.5612 median_ms=1.5 p95_ms=2.171 p99_ms=2.537 max_ms=26.919 low1_fps=347.42 hitch33=0 hitch50=0 cpu_ms=0.4354 gpu_ms=0.9046 draw_calls=239.0 primitives=57820.0 hash=9ce9234277b4 out=<outside-res>/races_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm2 --out=results/races_warm2.json
+
+```
+BENCH_RESULT valid=true label=races_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=211649 mean_ms=1.5592 median_ms=1.501 p95_ms=2.152 p99_ms=2.517 max_ms=28.926 low1_fps=349.08 hitch33=0 hitch50=0 cpu_ms=0.4363 gpu_ms=0.9067 draw_calls=239.0 primitives=57821.0 hash=9ce9234277b4 out=<outside-res>/races_warm2.json
+```

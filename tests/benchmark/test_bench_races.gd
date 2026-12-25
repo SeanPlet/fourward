@@ -11,7 +11,8 @@ const TOLERANCE: float = 0.0000001
 func test_frames_and_snapshots_are_split_by_race() -> void:
 	var recorder: BenchRecorder = _started_recorder()
 	recorder.note_race_start(1, 0.0, true)
-	# Race 1: 250, 260, 240, 250 and 700 ms; ends at 1.7 s, snapshots at 0.25, 0.51, 0.75, 1.0, 1.7 s.
+	# Race 1: 250, 260, 240, 250 and 700 ms; ends at 1.7 s.
+	# Snapshots at 0.25, 0.51, 0.75, 1.0 and 1.7 s.
 	var now: int = 0
 	for delta: int in [250000, 260000, 240000, 250000, 700000]:
 		now += delta

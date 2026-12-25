@@ -51,3 +51,278 @@ TESTS_DURATION run_msec=6107 since_engine_start_msec=6297
 TESTS_INFO passed=102 skipped=0 engine_warnings=0 filter=tests/benchmark
 TESTS_SUMMARY suites=11 tests=102 failed=0
 ```
+
+## Session 2 (2026-12-25)
+
+Repository HEAD `e98fd6108978`; the working tree holds the changes of section 1.1 (`git status`: the five
+harness scripts modified, `tests/benchmark/test_bench_races.gd` untracked, the three supervisor ledgers).
+
+### 1.2 Import and the full default test run
+
+`tools/dev/import` — exit 0; the same banner and `[ DONE ]` steps as in section 1.1; no `SCRIPT ERROR:` or
+`Parse Error:` line.
+
+`tools/dev/run_tests` (first attempt) — **exit 1**: one failure of the hygiene suite, in the new test file:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/benchmark/test_bench_races.gd:14 has 102 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=57488 since_engine_start_msec=57704
+TESTS_INFO passed=698 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=85 tests=699 failed=1
+```
+
+Fix: the comment of line 14 is split into two lines (no code change). `tools/dev/run_tests` (second
+attempt) — exit 0. The only `ERROR:` lines are the three expected probe errors of
+`tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one), which those tests
+provoke on purpose and which earlier tasks' logs show as well; every suite reports `failed=0`:
+
+```
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=57180 since_engine_start_msec=57367
+TESTS_INFO passed=699 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=85 tests=699 failed=0
+```
+
+The default run takes 57.2 s with the new suite (57.4 s before it in task `01-stress-corridor`; KI-059): the
+three tests of the per-race record add well under 0.1 s.
+
+### 1.3 The exported builds and the preflight
+
+The wrapper `tools/dev/export` was not called (denied to three earlier tasks, KI-030); the engine command of
+A-042 is used (`docs/BENCHMARKING.md` section 12 step 1). After writing `builds/perf_baseline/README.txt` and
+`builds/perf_baseline_debug/README.txt` (folders of their own, TD-042 item 2; no `override.cfg`):
+
+`tools/dev/godot --headless --export-release "Windows Desktop" builds/perf_baseline/perf_baseline.exe` — exit 0;
+63.4 KB of output, kept by the tool outside the repository (reading it back was denied, so only its first lines
+are quoted): the banner `Godot Engine v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem` `[ DONE ]`,
+`savepack | Started Packing (102 steps)`, `Storing File:
+res://.godot/imported/placeholder_racer.glb-22919fcd79cb4d47cf7c6d7d96599d20.scn`,
+`res://assets/characters/placeholder_racer.glb.import`,
+`res://assets/environments/stress_corridor/crowd_figure.gdshader`,
+`res://resources/benchmark/budget_09_reference_targets.json`,
+`res://resources/benchmark/budget_phase00_greybox_scene.json`, the presets.
+
+`tools/dev/godot --headless --export-debug "Windows Desktop" builds/perf_baseline_debug/perf_baseline_debug.exe`
+— exit 0; 63.4 KB of output kept outside the repository; the same first lines.
+
+Files written (Glob `builds/perf_baseline*/**`): `perf_baseline.exe`, `perf_baseline.pck`, `README.txt`;
+`perf_baseline_debug.exe`, `perf_baseline_debug.console.exe`, `perf_baseline_debug.pck`, `README.txt`.
+
+`git diff HEAD -- project.godot export_presets.cfg` — exit 0, no output (both unchanged).
+
+Both builds hold the harness of section 1.1; no harness code changes after this export.
+
+Preflight (not measurements; their files are in `preflight/` and enter no table):
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=3 --run-kind=warm --label=preflight_release --out=results/preflight/preflight_release.json
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=preflight_release preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=1534 mean_ms=1.9565 median_ms=1.597 p95_ms=3.055 p99_ms=6.029 max_ms=49.173 low1_fps=64.03 hitch33=1 hitch50=0 cpu_ms=0.5306 gpu_ms=1.0213 draw_calls=264.0 primitives=54266.0 hash=9ce9234277b4 out=<outside-res>/preflight_release.json
+```
+
+$ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=3 --run-kind=warm --label=preflight_debug --out=results/preflight/preflight_debug.json
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=preflight_debug preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=1452 mean_ms=2.0666 median_ms=1.654 p95_ms=3.103 p99_ms=5.611 max_ms=50.314 low1_fps=44.12 hitch33=1 hitch50=1 cpu_ms=0.5384 gpu_ms=1.0306 draw_calls=264.0 primitives=54266.0 hash=9ce9234277b4 out=<outside-res>/preflight_debug.json
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd -- --only=preflight`
+— exit 0:
+
+```
+SOURCE res://builds/perf_baseline/results/preflight *.json files=1 -> preflight
+COPIED preflight_release.json bytes=14029 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_representative run_kind=warm races.complete=0.0
+SOURCE res://builds/perf_baseline_debug/results/preflight *.json files=1 -> preflight
+COPIED preflight_debug.json bytes=14146 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=debug is_debug_build=true is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_representative run_kind=warm races.complete=0.0
+COPY_EXPORTED_RESULTS files=2 copied=2 unchanged=0 failed=0
+```
+
+Both files hold the key `races` (one race noted, `from_start` true, 0 complete in 3 s, as intended). In the
+debug file `races.per_race[0].static_memory_bytes` is `{max 150727073, last 150512129}`; in the release file it
+reads 0 (KI-027): the debug build is the memory source of the race table.
+
+## 2. The rules, written before the first measured run
+
+Written on 2026-12-25 before any run of section 3 was started. They apply `docs/PERFORMANCE_BUDGETS.md`
+sections 3, 5.1, 5.2, 6 and 7, `docs/BENCHMARKING.md` section 5 and 09 ("Benchmark and gate process") to the
+stress corridor; nothing below changes a target, a budget of section 5.2 or the method.
+
+**R1 Build and conditions.** Every gate number comes from `builds/perf_baseline/perf_baseline.exe`, the exported
+release build (`Windows Desktop` preset, official 4.8.stable release template; TD-020), started with
+`tools/dev/run_build` through the boot hand-over (TD-042): Forward+ on D3D12 (TD-043), 60 ticks per second
+(TD-041), root viewport and window 1920x1080 windowed, VSync off, `Engine.max_fps` 0, seed 20261222, the `high`
+profile, density 1, render scale 1.0, warm-up 5 s and 20 s measured, unless a configuration below states
+otherwise. Each result records its build type (`context.engine_build_type`, `is_debug_build`,
+`is_editor_build`). `builds/perf_baseline_debug/perf_baseline_debug.exe` (exported debug build) is used for one
+thing only: the memory of the process per race (KI-027); its numbers stand in tables of their own, labelled.
+No editor-binary run enters entry 2; should one be needed, it stands in a separate labelled table.
+
+**R2 Runs.** Each configuration: one cold run first (`--clear-shader-cache` before the `--`,
+`--run-kind=cold`), then three warm runs (`--run-kind=warm`); each run is a process of its own; one run per
+tool call, never two at a time. File name = label = `<configuration>_<cold1|warm1|warm2|warm3>`. A
+configuration's number is the nearest-rank median of its valid warm runs with the min–max spread
+(`docs/BENCHMARKING.md` section 5.5); cold runs stand apart. A run that is not valid (`valid=false`, the window
+lost focus, a condition other than intended) keeps its file, is listed as not counted, and the configuration
+gets one more warm run (`_warm4`, ...). Two failed runs at one configuration stop it; it is then reported as not
+established.
+
+**R3 The limit in force.** The unreserved share is 4.165 ms (A-041, `docs/PERFORMANCE_BUDGETS.md` section 4)
+unless R6 changes it. A configuration **stays inside** a frame-time limit when the median of its warm p99 frame
+times is at most the limit (section 3 of that document).
+
+**R4 Configurations (09 step 2 and the task's items 1 to 3).** All with `--preset=stress_representative`:
+
+| Configuration | Arguments beside the common ones | What it is |
+|---|---|---|
+| `baseline` | none (all seven layers, `--simulation` and `--hud` on) | The representative corridor: the baseline (item 1); density 1 of the sweep at render scale 1.0 |
+| `layers_1_track` | `--layers=track --simulation=off --hud=off` | Scenery layer 1 |
+| `layers_2_facades` | `--layers=track,facades --simulation=off --hud=off` | + facades |
+| `layers_3_crowd` | `--layers=track,facades,crowd --simulation=off --hud=off` | + crowd |
+| `layers_4_skyline` | `--layers=track,facades,crowd,skyline --simulation=off --hud=off` | + skyline |
+| `layers_5_train` | `--layers=track,facades,crowd,skyline,train --simulation=off --hud=off` | + moving hazard: **all scenery, no reserved item** |
+| `layers_6_racers` | `--layers=track,facades,crowd,skyline,train,racers --simulation=off --hud=off` | + four placeholder racers (on the kinematic stand-in) |
+| `layers_7_simulation` | `--layers=track,facades,crowd,skyline,train,racers --hud=off` | + the simulation |
+| `layers_8_hud` | `--layers=track,facades,crowd,skyline,train,racers` | + the HUD shell; `baseline` adds the effects |
+| `quality_medium` | `--quality=medium` | Profile `medium` |
+| `quality_low` | `--quality=low` | Profile `low`; **the labelled proxy for the lower-spec target on the reference PC** (item 6) |
+| `res_720p` | engine flag `--resolution 1280x720` instead of 1920x1080 | 1280x720 |
+| `density_1_scale2` | `--render-scale=2.0` | The render-scale 2.0 proxy (four times the pixels; a GPU-load proxy, not lower-spec hardware); density 1 of the sweep at render scale 2.0 |
+| `density_<d>_scale1` | `--density=<d>` | Sweep point at render scale 1.0 (`0p5` for 0.5) |
+| `density_<d>_scale2` | `--density=<d> --render-scale=2.0` | Sweep point at render scale 2.0 |
+| `races` | `--warmup=0 --duration=330` | Item 5: race 1 from its countdown, five complete races in one process (release build) |
+| `races_debug` | `--warmup=0 --duration=330`, on the debug build | Item 5: the memory of the process per race (labelled memory source, KI-027) |
+
+Common arguments: `--quality=high` (unless stated) `--seed=20261222 --warmup=5 --duration=20` (unless stated)
+`--run-kind=<cold|warm> --label=<name> --out=results/<name>.json`. The third warm run of `baseline` adds
+`--capture=results/baseline.png` (taken after the measured interval; it changes no number). Order: `baseline`,
+the eight layer configurations, `quality_medium`, `quality_low`, `res_720p`, `density_1_scale2`, the sweep at
+render scale 1.0, the sweep at render scale 2.0, `races`, `races_debug`.
+
+**R5 Recommended profile.** The highest of `high`, `medium`, `low` whose configuration (`baseline`,
+`quality_medium`, `quality_low`) stays inside the unreserved share in force. The sweep runs on it (if that is
+not `high`, the sweep arguments add its `--quality`).
+
+**R6 The reserved share (A-041 -> the new entry A-053).** The measured cost of the four reserved items of the
+corridor (four placeholder racers, the simulation, the HUD shell, the effects) is the median warm p99 of
+`baseline` minus that of `layers_5_train` (all scenery, no reserved item); the same difference of the mean
+frame time, of the render CPU time and of the render GPU time is reported beside it, and as the bound from the
+spreads (largest `baseline` p99 minus smallest `layers_5_train` p99). Per item: racers = `layers_6_racers` −
+`layers_5_train`, simulation = `layers_7_simulation` − `layers_6_racers`, HUD = `layers_8_hud` −
+`layers_7_simulation`, effects = `baseline` − `layers_8_hud` (differences of medians, reported as measured,
+negative values not clamped; p99 is not additive, so the four items need not sum to the total). Decision:
+- measured cost (p99 difference) **at most 4.165 ms**: A-053 **confirms** the reserved share of one half
+  (4.165 ms); the rest of it (4.165 ms minus the measured cost) stays an unverified planning reserve for the
+  items that do not exist yet (audio, card effects, networking, the final athletes). The share is **not
+  lowered** in Phase 01: three of the six items of A-041 and the final athletes are not measured.
+- measured cost **above 4.165 ms**: A-053 **raises** the reserved share to the measured cost (rounded up to
+  0.001 ms); the unreserved share becomes 8.33 ms minus it, and every judgement below uses the new value.
+The decision is made from the layer runs before the sweep is judged.
+
+**R7 The density sweep (`docs/PERFORMANCE_BUDGETS.md` sections 5.1 and 6).** On the recommended profile, on the
+representative corridor with the reserved items running (all seven layers, simulation and HUD on: section 6 as
+written; this judges scenery plus the measured items against the scenery's share, the stricter reading),
+`--density` doubled from 0.5 (0.5, 1, 2, 4, 8, 16, 32, 64) at render scale 1.0 and again at render scale 2.0,
+one cold and three warm runs per point. The density-1 points are `baseline` and `density_1_scale2`. At each
+render scale the sweep ends with the first point that does not stay inside the unreserved share in force
+(that point is run in full and reported), or after density 64 (then "capacity not reached" at that scale).
+The **budget density** is the highest density at which this point and every lower point stay inside at both
+render scales. If density 0.5 does not stay inside at a render scale there is no budget point (R9).
+Safety stops: density 64 is the last point; two failed runs at one point stop the sweep at that render scale
+(the point is "not established"); a run that does not finish inside the 10 min limit of its tool call, or a
+result with `memory.video_bytes.max` above 8 GiB, counts as failed.
+
+**R8 The budgets (sections 5.2 and 6 of that document).** For each row of the table of section 5.2, the Phase 01
+value V1 is the largest value that any warm run at the budget density recorded: the three warm runs at render
+scale 1.0 and the three at render scale 2.0 for the counts, the three at render scale 1.0 for the memory values
+(section 5.2's rule); nothing is interpolated or extrapolated. Against the section 5.2 value V0:
+- **confirmed** when V1 >= V0 (the budget point of the Phase 01 corridor holds at least the Phase 00 budget
+  inside the share in force);
+- **refined** when V1 < V0.
+In both cases the Phase 01 corridor budget of the row is V1, the counted value of this derivation (section 6:
+"the new counted values replace the old ones ... upward or downward"); the new dated section states V0 beside
+it (kept), V1, the outcome and the result files. The rows that the Phase 00 sweep did not vary (distinct
+materials, texture memory, lights, shadow-casting lights, particle emitters, particles, collision shapes,
+physics bodies) get V1 as their **first measured budget**, stated with whether the Phase 01 sweep varied them
+(a value that is the same at every density means "this many were present in every run inside the share", not a
+capacity). The budget file `resources/benchmark/budget_phase01_stress_corridor.json` holds the unreserved share
+in force as the limit of `frame_time_ms.p99` and V1 of every row. Section 5.2 and the Phase 00 file stay
+unchanged.
+
+**R9 No relaxation (section 7 of that document).** A breach is: `baseline` does not stay inside the unreserved
+share in force; the budget density is below 1 (the representative composition is above its budget point, at
+either render scale); the median of `baseline` misses a target of 09 for the reference PC (mean frame time at
+most 8.33 ms, 1 % low at least 90 FPS); or the comparison tool reports a breach of a representative result
+against the Phase 01 budget file. A breach is fixed inside the task's scope where possible (and measured again
+by these rules), or the performance gate is recorded as **blocked** with its evidence and the task does not
+report complete. No limit, budget or target is changed to pass.
+
+**R10 Races (item 5).** `races` on the release build, one cold and three warm runs: with `--warmup=0` the
+measured interval begins at scenario time 0, so race 1 is measured from its countdown (`from_start` true);
+a race of four lasts 3794 ticks (63.23 s) and starts again in place, so in 330 s races 1 to 5 are complete and
+race 6 begins at about 316.2 s. Definitions:
+- **full race**: race 1, from its first measured frame to the frame before race 2 begins;
+- **start stall**: `startup.time_to_scene_ready_ms`, `startup.first_frame_ms` (the first frame, outside every
+  interval) and the longest frame that begins inside the first 1.0 s of race 1 (`start_window_max_ms`);
+- **restart stall**: for races 2 to 6, the longest frame that begins inside the first 1.0 s of the race
+  (`races.per_race[i].start_window_max_ms`) and its first frame (`first_frame_ms`);
+- **hitches**: frames over 33 ms and over 50 ms per race and over the run;
+- **memory per race**: the largest and the last snapshot of video memory, nodes and objects per race (release),
+  and of the engine allocator `static_memory_bytes` from `races_debug` on the debug build (the memory source of
+  task `01-stress-corridor`, KI-027); one cold and three warm runs as well;
+- **growth**: the value of the last complete race minus that of the first complete race, for the largest and
+  for the last snapshot (`races.growth_first_to_last_complete`); judged against the tolerances of
+  `docs/BENCHMARKING.md` section 16.5 (10 nodes, 4 MiB of static memory). Growth beyond them is recorded as a
+  defect (a known issue), not excused.
+These runs include the start-up of the scene, so their whole-run statistics stand in the race tables only and
+never stand beside the steady-state runs.
+
+**R11 Comparison with entry 1.** With `scripts/benchmark/tools/compare_results.gd`: a warm `baseline` run of
+entry 2 against the warm exported baseline of entry 1
+(`development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm2.json`; both release
+builds: the differences come from the changed scene) and against the warm editor-binary baseline of entry 1
+(`.../00-performance-baseline/bench/quality_high_warm2.json`; scene and build both differ). The medians of both
+entries are compared in a table generated by `check_runs.gd`. The run chosen from each set is the second warm
+run, fixed here before the runs.
+
+**R12 Hardware statement.** The reference PC is the only machine (D-025). The lower-spec target and a midrange
+PC stay unverified; the `quality_low` runs are labelled "proxy on the reference PC". Platform profilers
+(PIX, Nsight, RenderDoc) are not available (KI-006); the numbers are the engine's own monitors.
+
+## 3. The measured runs (exported release build unless stated)
+
+Each `$` line is the exact command; the block under it is the `BENCH_RESULT` line it printed. Every run below
+exited 0 and printed, before that line, the banner `Godot Engine v4.8.stable.official.6b1d9928d -
+https://godotengine.org` and the device line `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce
+RTX 3080 Ti`, and nothing else, unless a deviation is stated at the run.
+
+### 3.1 `baseline`
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=baseline_cold1 --out=results/baseline_cold1.json
+
+```
+BENCH_RESULT valid=true label=baseline_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12367 mean_ms=1.6174 median_ms=1.55 p95_ms=2.188 p99_ms=2.492 max_ms=3.59 low1_fps=375.0 hitch33=0 hitch50=0 cpu_ms=0.4597 gpu_ms=0.8744 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/baseline_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm1 --out=results/baseline_warm1.json
+
+```
+BENCH_RESULT valid=true label=baseline_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12424 mean_ms=1.61 median_ms=1.546 p95_ms=2.202 p99_ms=2.497 max_ms=3.954 low1_fps=365.1 hitch33=0 hitch50=0 cpu_ms=0.4583 gpu_ms=0.8816 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm2 --out=results/baseline_warm2.json
+
+```
+BENCH_RESULT valid=true label=baseline_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12270 mean_ms=1.63 median_ms=1.558 p95_ms=2.217 p99_ms=2.562 max_ms=4.547 low1_fps=346.78 hitch33=0 hitch50=0 cpu_ms=0.4637 gpu_ms=0.8864 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm3 --out=results/baseline_warm3.json --capture=results/baseline.png
+
+```
+BENCH_RESULT valid=true label=baseline_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12233 mean_ms=1.635 median_ms=1.557 p95_ms=2.214 p99_ms=2.599 max_ms=4.266 low1_fps=333.56 hitch33=0 hitch50=0 cpu_ms=0.4667 gpu_ms=0.8898 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm3.json
+```

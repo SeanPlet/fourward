@@ -84,8 +84,17 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, other
    section 8 (old values kept), A-053, BENCHMARKING.md, KNOWN_ISSUES.md, DEVELOPMENT_STATUS.md log row,
    TESTING_GUIDE.md if tests added. Re-run import + tests at the end.
 
+## State in session 2 (2026-12-25)
+- Steps 1-4 DONE. Full `tools/dev/run_tests` exit 0 (699 tests, 57.2 s) after a hygiene fix (comment of
+  `tests/benchmark/test_bench_races.gd` line 14 split; COMMANDS 1.2). Both builds exported (exit 0), diff of
+  project.godot/export_presets.cfg empty, preflights OK, `races` key present (COMMANDS 1.3).
+- **Rules R1-R12 are written in COMMANDS.md section 2** (binding; do not change them after runs started).
+  Config names/labels = file names `<config>_<cold1|warm1|warm2|warm3>`; table of configs in R4.
+- Evidence script `copy_exported_results.gd` written (`-- --only=<bench|captures|bench_debug|preflight>`,
+  `--new` copies only new/changed files).
+- Runs (section 3 of COMMANDS.md) in the order of R4: see the list in COMMANDS.md section 3 for progress.
+
 ## Next action
-Run the full `tools/dev/run_tests` (log it as COMMANDS.md 1.2), then step 3: write
-`builds/perf_baseline/README.txt` and `builds/perf_baseline_debug/README.txt`, export both builds with the
-engine commands, `git diff HEAD -- project.godot export_presets.cfg`, a 3 s preflight run of each build with
-`--warmup=0 --duration=3` (check the `races` key appears in the copied file), then step 4 (rules) and step 5.
+Continue the runs of COMMANDS.md section 3 in the order of R4 (log each `$` command + output after each
+configuration), then copy (`--new`), index `bench/` and `bench_debug/`, write `check_runs.gd` (data-driven on the
+R4 configurations; model `01-renderer-repeat/check_runs.gd`), then the documents (plan step 7).

@@ -434,6 +434,67 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T08:38:08Z",
       "closed_at": "2026-12-25T08:38:09Z"
+    },
+    {
+      "review": "REV-02-test-time-budget",
+      "root": "02-test-time-budget",
+      "phase": "02",
+      "id": "REV-02-TTB-1",
+      "fingerprint": "docs-run-time-figure-not-from-default-runs",
+      "severity": "minor",
+      "requirement": "AC8 / G7: the documents state the measured default-run time accurately",
+      "reference": "development/autonomy/evidence/02-test-time-budget/COMMANDS.md sections 4.4, 5.3, 5.8",
+      "actual_evidence": "docs/TESTING_GUIDE.md section 1 note ('takes about 47.5 seconds (run_msec=47543 and 47517 on the final code tree ...)'), the docs/DEVELOPMENT_STATUS.md Phase 02 row ('about 47.5 s instead of 57.4 s') and docs/KNOWN_ISSUES.md section H ('47.5 s after it') quote the per-test evidence tool run (47543) and a --self-test-fail run (47517). The four default runs on the final tree took 47879, 47854, 48154 and 47929 ms (COMMANDS.md 5.3 and 5.8), and the reviewer's took 47718 and 47860 ms.",
+      "expected": "The quoted default-run time comes from default runs (A3/A4, about 48 s), with the tool and --self-test-fail values labelled as such.",
+      "fix_hypothesis": "In the three documents, replace 'about 47.5 s' with about 48 s, citing A3 48154 and A4 47929 (TT section 5.8), and keep 47543/47517 only as labelled supplementary runs. Documentation only; no code change.",
+      "files": [
+        "docs/TESTING_GUIDE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T10:14:50Z",
+      "closed_at": "2026-12-25T10:14:51Z"
+    },
+    {
+      "review": "REV-02-test-time-budget",
+      "root": "02-test-time-budget",
+      "phase": "02",
+      "id": "REV-02-TTB-2",
+      "fingerprint": "suite-times-after-header-mislabels-runs",
+      "severity": "minor",
+      "requirement": "AC3: SUITE_TIMES.md reports the after times with correct provenance",
+      "reference": "SUITE_TIMES.md sources table rows A1/A2 and A3/A4",
+      "actual_evidence": "SUITE_TIMES.md section 2 is headed 'The twenty slowest suites after the task (A1 and A2, the default run after the last edit)', but the source table and COMMANDS.md 5.8 say that A3 and A4 followed the last edit and A1/A2 came before it. The code tree is identical, so the times stay valid.",
+      "expected": "The header names A1/A2 as runs on the final code tree before the last wording edit, or uses A3/A4.",
+      "fix_hypothesis": "Reword the section 2 header of SUITE_TIMES.md, or add an A3/A4 column from COMMANDS.md 5.8. Evidence text only.",
+      "files": [
+        "development/autonomy/evidence/02-test-time-budget/SUITE_TIMES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T10:14:50Z",
+      "closed_at": "2026-12-25T10:14:51Z"
+    },
+    {
+      "review": "REV-02-test-time-budget",
+      "root": "02-test-time-budget",
+      "phase": "02",
+      "id": "REV-02-TTB-3",
+      "fingerprint": "long-tests-wrong-type-path-untested",
+      "severity": "minor",
+      "requirement": "CLAUDE.md engineering convention: every feature ships with automated tests; TESTING_GUIDE section 5 rule 5 states that a LONG_TESTS constant of another type fails the suite load",
+      "reference": "docs/TESTING_GUIDE.md section 5 rule 5; tests/harness/runner.gd:97-99",
+      "actual_evidence": "tests/harness/runner.gd:97-99 records the load failure 'LONG_TESTS is not a PackedStringArray', but neither test_runner.gd nor any fixture exercises it. The unknown-name path has its self-test (test_a_long_test_that_the_suite_does_not_have_fails_its_load with fixture_long_unknown.gd).",
+      "expected": "A self-test with a fixture whose LONG_TESTS is, for example, an Array or a String shows the load failure and its reason.",
+      "fix_hypothesis": "Add tests/harness/fixtures/fixture_long_wrong_type.gd (const LONG_TESTS: Array = [\"test_x\"] plus one test) and a test in test_runner.gd that calls _check_one_load_failure with 'LONG_TESTS is not a PackedStringArray'; add the row to TESTING_GUIDE section 4. This can be folded into a later harness task (for example PHASE_02 task 10).",
+      "files": [
+        "tests/harness/test_runner.gd",
+        "tests/harness/fixtures/",
+        "docs/TESTING_GUIDE.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T10:14:50Z",
+      "closed_at": "2026-12-25T10:14:51Z"
     }
   ]
 }

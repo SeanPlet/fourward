@@ -12024,7 +12024,7 @@
       "review_of": null,
       "root": "02-test-time-budget",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -12032,7 +12032,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "afd5ddbfef4550f4b83ac4c8979c93c79e4d57c3",
       "snapshot": "e90742a0a316521d799e37c95b3be0699889a5f3",
       "verdicts": [],
       "history": [
@@ -12071,6 +12071,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T10:14:51Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12276,8 +12282,8 @@
       "review_of": null,
       "root": "02-flow-meter-boost",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12287,7 +12293,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T10:14:55Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -12295,7 +12308,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-flow-meter-boost",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T10:14:55Z"
     },
     {
       "kind": "build",
@@ -13100,8 +13114,8 @@
       "review_of": "02-test-time-budget",
       "root": "02-test-time-budget",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13110,16 +13124,55 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T10:14:50Z",
+          "sha": "33187c466609352c52e7e0f69b9b46bf68cc0dbf",
+          "record": "development/autonomy/reviews/REV-02-test-time-budget-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T10:04:09Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T10:14:50Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:02-test-time-budget",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-test-time-budget/REVIEW_COMMANDS.md",
+        "development/autonomy/handovers/REV-02-test-time-budget.md"
+      ],
       "id": "REV-02-test-time-budget",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "33187c466609352c52e7e0f69b9b46bf68cc0dbf",
+      "under_review_tree": "0ce4db8c00ac9f1e2ff60785a9b6dd98f37ff9f0",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 02-test-time-budget against snapshot 33187c466609352c52e7e0f69b9b46bf68cc0dbf and checkpoint. The three minor issues (REV-02-TTB-1 to -3) can go to a small doc and harness follow-up or be folded into a later Phase 02 task (for example 02-phase02-performance or 02-status-docs). Then schedule 02-flow-meter-boost, which records run_msec before and after under the Phase 02 time rule.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All eight acceptance criteria pass on the reviewed snapshot with current, reproduced evidence. On this snapshot the reviewer ran import (exit 0, no error line), two default runs (47718 and 47860 ms, 707 tests, failed=0), the long run (exit 0, 712 tests), --self-test-fail (exit 1) and --filter=tests/race (exit 0, 92 tests). Reading the full diffs shows the harness prints the per-suite and ten-slowest lines without touching the TESTS_DURATION/INFO/SUMMARY formats, and the harness self-tests check both the new and the old lines. Every moved check survives unchanged in a LONG_TESTS test: the second clean-script runs, the 9 s race of four, the 110 s limit test and the second in-process runs. The default run keeps the pinned finish hashes of all 14 scripts at both rates, and those hashes carry finish_tick and finish_fraction. No pin changed, both tick rates are kept, all 70 old test methods remain, and nothing outside the scope changed. Three minor issues do not fail any criterion: a doc time figure taken from non-default runs, a mislabelled header in SUITE_TIMES, and one untested load-failure branch."
+      }
     }
   ],
   "phases": {

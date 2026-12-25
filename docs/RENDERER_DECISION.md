@@ -617,7 +617,9 @@ of item 5, the replacement rule of item 6. On an exported release build as soon 
   scope holds a scene of the project.
 - **The boot scene** was not run on another configuration than the incumbent; only the benchmark scene and
   the probe were.
-- The decision has not been reviewed independently yet.
+- The decision was reviewed independently: `development/autonomy/reviews/REV-00-renderer-selection-1.json`
+  records the verdict PASS of 2026-12-23 for snapshot `197a8df` (sentence corrected by task
+  `01-renderer-repeat` on 2026-12-25, KI-037).
 
 ## 14. Evidence
 
@@ -639,3 +641,436 @@ res://development/autonomy/evidence/00-renderer-selection/check_runs.gd` rewrite
 48 files and checks that every table row stands unchanged in this document. To rebuild the index:
 `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd --
 --dir=res://development/autonomy/evidence/00-renderer-selection/bench`.
+
+## 15. Addendum of 2026-12-25: the repeat of Phase 01 on the stress corridor
+
+Task `01-renderer-repeat` (Phase 01, task 10 of `docs/plans/PHASE_01.md`), 2026-12-25. Measurements of
+2026-12-25 on an **exported release build**: the 48 runs of the protocol (first scene ready 01:21:05 UTC, last
+01:50:01 UTC), then 16 runs of a supplementary condition outside the protocol. Sections 15 to 22 are this
+addendum. Sections 1 to 14 stay as written for Phase 00, except the sentence of section 13 that KI-037 names,
+which is corrected. The protocol is **TD-017, applied unchanged**; this addendum writes no new rule. Its
+register entry is **TD-043**, which confirms TD-026.
+
+**Decision: the incumbent stays. The project keeps Forward+ on D3D12, and `project.godot` is not changed.**
+
+In short:
+
+- All four configurations ran all three conditions on the exported release build, and all 48 runs count by
+  TD-017 item 3. No configuration failed, no command was repeated, and no editor-binary table exists.
+- **Two candidates meet the four measured conditions of item 6.** Each has a material advantage in condition
+  C, the GPU-load proxy: Mobile on D3D12 (p99 2.241 against 3.969 ms) and Compatibility on OpenGL (3.025
+  against 3.969 ms). **Neither meets the capability condition.** The bake of lightmaps is still unverified on
+  every configuration, and no recorded decision removes it from the needs, so by section 12 item 6 blocks
+  every candidate again. The fade of visibility ranges in motion and the colours of Compatibility are also
+  unverified.
+- Forward+ on Vulkan leads the incumbent in A and B, never by 0.83 ms, and is 0.077 ms behind it in C.
+- In a profile where all four do the same listed work (supplementary condition D, section 19.2), no
+  configuration differs from the incumbent by 0.83 ms. Mobile leads by 0.726 ms there.
+
+**Scope of every statement in this addendum:** the stress corridor of Phase 01 (a performance prototype with
+temporary assets, `docs/BENCHMARKING.md` section 16), the reference PC and the exported release build. Nothing
+here shows that the game meets, or will meet, any performance target of 09 (TD-017 item 11).
+
+## 16. Configurations, build and commands (Phase 01)
+
+The configurations and file prefixes are those of section 1. The build is
+`builds/renderer_repeat/renderer_repeat.exe`. It was exported on 2026-12-25 with
+`tools/dev/godot --headless --export-release "Windows Desktop" builds/renderer_repeat/renderer_repeat.exe`,
+the engine command of A-042; the wrapper `tools/dev/export` was not called (KI-030). It was exported from the
+working tree of this task: HEAD `dc6b354` plus the one code change of the task, the fourth line of the capture
+label (section 20). Its folder holds no `override.cfg` (TD-042 item 2). Each configuration was started through
+the boot hand-over by `tools/dev/run_build`, with engine flags only. `project.godot` and `export_presets.cfg`
+were never edited. The command forms of section 1, carried over to the exported build (TD-042):
+
+```
+tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark <args>
+tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --run=benchmark <args>
+tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver vulkan --resolution 1920x1080 --disable-vsync -- --run=benchmark <args>
+tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1920x1080 --disable-vsync -- --run=benchmark <args>
+```
+
+`<args>` is `<condition args> --quality=high --seed=20261222 --warmup=5 --duration=20
+--run-kind=<cold|warm> --label=<name> --out=results/<name>.json`. `<condition args>` is
+`--preset=stress_representative` (A), `--preset=stress_heavy` (B) or `--preset=stress_heavy --render-scale=2.0`
+(C). A cold run has `--clear-shader-cache` before the `--`. The third warm run of A adds
+`--capture=results/<file prefix>.png`. `<name>` is
+`<file prefix>_<a_representative|b_heavy|c_heavy_scale2>_<cold1|warm1|warm2|warm3>`. Each of the 48 commands is
+quoted in full, with its device line and its `BENCH_RESULT` line, in
+`development/autonomy/evidence/01-renderer-repeat/COMMANDS.md` sections 2.1 to 2.12. The banner of the build
+is `Godot Engine v4.8.stable.official.6b1d9928d`, and the device lines equal those of section 1.
+
+**Reference PC and build**, read from the `context` record of the files. The PC is the machine of section 2:
+Intel Core i7-8700K, 34,289,475,584 bytes of RAM, NVIDIA GeForce RTX 3080 Ti with driver 32.0.16.2147,
+Windows 10.0.19045, display 2560x1440 at 165.08 Hz; the runs are windowed at 1920x1080. The build records
+`engine_build_type` "release", `is_debug_build` false, `is_editor_build` false and engine
+"4.8-stable (official)", the official export template of the same commit as the pinned editor. **No number of
+this addendum comes from the editor binary.**
+
+## 17. What was measured (Phase 01)
+
+- **Scene.** The stress corridor (`docs/BENCHMARKING.md` section 16) with its seven layers, density 1.0, seed
+  20261222, the race on and the HUD on. The composition hash is `9ce9234277b4` for `stress_representative` and
+  `bd729efc1507` for `stress_heavy` on all four configurations. Every run stepped the race to the state hash
+  `6bd225caf6707e06` at tick 1500 and held 376 particles at every sample (`check_runs.gd`: 48 of 48 each).
+  Each configuration therefore drew the same scenario and the same composition.
+- **Conditions (TD-017 item 2):** (A) `--preset=stress_representative`; (B) `--preset=stress_heavy`; (C)
+  `--preset=stress_heavy --render-scale=2.0`. **Condition C is a labelled GPU-load proxy.** The 3D buffers are
+  3840x2160 in a 1920x1080 window. It is not lower-spec hardware and not a 3840x2160 display.
+- **Every run:** root viewport 1920x1080, windowed, VSync off, no frame cap, `--quality=high`, 5 s of warm-up
+  after the first frame and 20 s measured. Each configuration has one cold and three warm runs per condition.
+  Each run is its own process, and no run overlaps another (smallest gap 0.907 s).
+- **Order:** condition A for the four configurations, then B, then C; inside a block `cold1`, `warm1`, `warm2`,
+  `warm3`. The first 12 runs (condition A on Forward+ on D3D12, Mobile and Vulkan) were made in session 1 of
+  the task and the other 36 in session 2. The pause between the sessions was 80.9 s (largest gap,
+  `check_runs.gd`).
+- **Disturbances:** none seen. Every run kept the window focus, no measured frame was longer than 33 ms, and no
+  run compiled a pipeline inside its measured interval. A worker cannot see what else ran on the machine.
+- **Files.** `development/autonomy/evidence/01-renderer-repeat/bench/` holds the 48 result files, copied byte
+  for byte from `builds/renderer_repeat/results/` (`copy_exported_results.gd`, `COMMANDS.md` section 3.1), and
+  `bench/INDEX.md` from the index tool (`files=48 valid=48 invalid=0`). **Every number in the tables of
+  sections 18, 19.1 and 21 is computed from these 48 files** by `check_runs.gd`, which writes
+  `decision_tables.md`. The rows below are copied from that file line by line, and the script fails if a row
+  below the heading of section 15 differs.
+- **The `high` profile is provisional** (`docs/BENCHMARKING.md` section 6), as in section 3.
+
+## 18. Warm and cold runs (Phase 01, exported release build)
+
+Each cell is `median (min–max)` of the three warm runs, with the median taken by nearest rank. Video memory is
+the mean of `memory.video_bytes` divided by 1048576.
+
+### 18.1 Condition A: `--preset=stress_representative`
+
+| Candidate | Frame mean ms | p95 ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms | Draw calls | Video memory MiB | Warm runs |
+|---|---|---|---|---|---|---|---|---|---|
+| Forward+ on D3D12 (incumbent) | 1.6361 (1.6260–1.6563) | 2.241 (2.229–2.272) | 2.627 (2.596–2.655) | 338.65 (337.41–348.43) | 0.4641 (0.4625–0.4692) | 0.8852 (0.8826–0.8880) | 264 (264–264) | 375.7 (375.4–375.9) | 3 |
+| Mobile on D3D12 | 1.2970 (1.2932–1.3019) | 1.850 (1.823–1.865) | 2.157 (2.093–2.171) | 421.11 (409.97–439.43) | 0.3741 (0.3737–0.3747) | 0.3889 (0.3876–0.3892) | 212 (212–212) | 250.4 (250.4–250.5) | 3 |
+| Forward+ on Vulkan | 1.2287 (1.2243–1.2291) | 1.670 (1.665–1.682) | 1.933 (1.920–1.938) | 472.77 (469.87–473.52) | 0.4444 (0.4404–0.4450) | 0.8691 (0.8662–0.8729) | 264 (264–264) | 339.8 (339.6–339.8) | 3 |
+| Compatibility on OpenGL | 2.0815 (2.0799–2.0818) | 2.565 (2.558–2.576) | 2.893 (2.871–2.952) | 310.95 (296.21–311.41) | 1.5049 (1.5041–1.5055) | 1.0928 (1.0902–1.0957) | 303 (303–303) | 117.5 (116.9–121.5) | 3 |
+
+### 18.2 Condition B: `--preset=stress_heavy`
+
+| Candidate | Frame mean ms | p95 ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms | Draw calls | Video memory MiB | Warm runs |
+|---|---|---|---|---|---|---|---|---|---|
+| Forward+ on D3D12 (incumbent) | 1.6453 (1.6267–1.6487) | 2.225 (2.215–2.239) | 2.591 (2.538–2.664) | 346.44 (324.73–368.29) | 0.4652 (0.4567–0.4679) | 0.9171 (0.9165–0.9171) | 267 (267–267) | 375.5 (375.5–375.5) | 3 |
+| Mobile on D3D12 | 1.3140 (1.3105–1.3204) | 1.881 (1.872–1.887) | 2.214 (2.186–2.228) | 408.92 (408.18–412.20) | 0.3811 (0.3773–0.3828) | 0.4040 (0.4039–0.4044) | 213 (213–213) | 250.1 (250.1–250.5) | 3 |
+| Forward+ on Vulkan | 1.2503 (1.2503–1.2529) | 1.703 (1.702–1.706) | 1.969 (1.930–2.009) | 451.93 (437.37–472.48) | 0.4497 (0.4445–0.4529) | 0.9034 (0.8989–0.9062) | 267 (267–267) | 339.9 (339.7–339.9) | 3 |
+| Compatibility on OpenGL | 2.0752 (2.0680–2.0817) | 2.543 (2.524–2.566) | 2.833 (2.817–2.878) | 310.16 (303.68–319.29) | 1.5048 (1.4999–1.5071) | 1.1121 (1.1092–1.1137) | 306 (306–306) | 117.5 (115.9–118.7) | 3 |
+
+### 18.3 Condition C: `--preset=stress_heavy --render-scale=2.0` (GPU-load proxy)
+
+| Candidate | Frame mean ms | p95 ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms | Draw calls | Video memory MiB | Warm runs |
+|---|---|---|---|---|---|---|---|---|---|
+| Forward+ on D3D12 (incumbent) | 3.2428 (3.2402–3.2573) | 3.725 (3.718–3.743) | 3.969 (3.956–3.989) | 242.99 (241.36–243.16) | 0.4730 (0.4700–0.4731) | 2.7699 (2.7680–2.7803) | 267 (267–267) | 1127.4 (1127.4–1127.7) | 3 |
+| Mobile on D3D12 | 1.5390 (1.5329–1.5414) | 2.012 (2.008–2.021) | 2.241 (2.241–2.275) | 414.44 (390.27–417.77) | 0.3624 (0.3610–0.3664) | 1.2160 (1.2096–1.2178) | 213 (213–213) | 655.1 (654.8–655.2) | 3 |
+| Forward+ on Vulkan | 3.2131 (3.1943–3.2414) | 3.755 (3.688–3.756) | 4.046 (3.952–4.074) | 227.47 (227.34–229.77) | 0.5032 (0.4901–0.5059) | 2.8894 (2.8846–2.9197) | 267 (267–267) | 1088.9 (1088.9–1089.2) | 3 |
+| Compatibility on OpenGL | 2.2970 (2.2863–2.3021) | 2.768 (2.751–2.781) | 3.025 (3.017–3.032) | 300.27 (299.62–303.68) | 1.5242 (1.5184–1.5372) | 1.9911 (1.9835–1.9980) | 306 (306–306) | 366.8 (366.8–366.8) | 3 |
+
+### 18.4 Reading of the warm runs
+
+- **At render scale 1.0 (A and B) the mean frame times are 1.23 to 2.08 ms.** GPU render time is 0.87 to
+  0.92 ms on the two Forward+ configurations, 0.39 to 0.40 ms on Mobile and 1.09 to 1.11 ms on Compatibility.
+  Render CPU time is 0.37 to 0.47 ms on the three D3D12 and Vulkan configurations and 1.50 ms on
+  Compatibility. CPU and GPU time overlap and are not added together (09).
+- **In C** the two Forward+ configurations spend 2.77 and 2.89 ms of GPU time in mean frames of 3.24 and
+  3.21 ms. Mobile spends 1.22 ms in 1.54 ms, and Compatibility 1.99 ms in 2.30 ms.
+- **Forward+ on Vulkan** is ahead of Forward+ on D3D12 by 0.694 ms (A) and 0.622 ms (B) of p99, with equal
+  draw calls and GPU times within 0.02 ms. In C it is 0.077 ms behind, with overlapping ranges.
+- **Mobile on D3D12** is ahead in all three conditions: by 0.470 ms (A), 0.377 ms (B) and 1.728 ms (C).
+- **Compatibility on OpenGL** is behind in A (0.266 ms) and B (0.242 ms) and ahead in C (0.944 ms). From B to C
+  its mean frame time rises by 0.22 ms while its GPU time rises by 0.88 ms (1.11 to 1.99 ms). Its render CPU
+  time is the largest of the four.
+- **Draw calls** for the same composition: 264 and 267 on Forward+, 212 and 213 on Mobile, 303 and 306 on
+  Compatibility (A and B).
+- The widest range of warm p99 values in one cell is 0.126 ms (B, Forward+ on D3D12: 2.538 to 2.664). Every
+  warm run is kept and counted (`docs/BENCHMARKING.md` section 5.5).
+- Video memory is the value that the engine reports. The process RAM of an exported release build is not
+  available (KI-027), so memory was not compared.
+
+### 18.5 Cold runs
+
+A cold run is the first run of its block, started with `--clear-shader-cache`. It is cold for the engine's
+shader cache only (KI-028), and cold runs are never aggregated.
+
+| Condition | Candidate | Scene ready ms: cold / warm median | First frame ms: cold / warm median | Worst warm-up frame ms: cold / warm median | Pipeline compilations before the measurement: cold / warm median | Compilations inside the measurement: cold | Cold p99 ms | Cold 1 % low FPS | Cold max ms | Cold hitches over 33 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | Forward+ on D3D12 (incumbent) | 1012 / 1001 | 51.3 / 51.3 | 31.1 / 27.0 | 74 / 74 | 0 | 2.622 | 347.10 | 4.020 | 0 |
+| A | Mobile on D3D12 | 887 / 891 | 40.3 / 41.3 | 27.5 / 21.5 | 54 / 54 | 0 | 2.137 | 431.37 | 3.663 | 0 |
+| A | Forward+ on Vulkan | 1056 / 1042 | 50.9 / 49.9 | 3.3 / 2.9 | 74 / 74 | 0 | 2.010 | 430.49 | 3.789 | 0 |
+| A | Compatibility on OpenGL | 1022 / 1048 | 93.9 / 97.1 | 21.9 / 21.0 | 0 / 0 | 0 | 2.840 | 312.09 | 4.881 | 0 |
+| B | Forward+ on D3D12 (incumbent) | 993 / 984 | 49.8 / 52.8 | 71.6 / 33.4 | 74 / 74 | 0 | 2.515 | 366.36 | 4.005 | 0 |
+| B | Mobile on D3D12 | 911 / 886 | 42.7 / 41.7 | 32.5 / 32.8 | 54 / 54 | 0 | 2.218 | 404.50 | 3.668 | 0 |
+| B | Forward+ on Vulkan | 1056 / 1059 | 51.7 / 49.9 | 3.2 / 3.2 | 74 / 74 | 0 | 1.979 | 462.27 | 3.146 | 0 |
+| B | Compatibility on OpenGL | 1043 / 1026 | 96.2 / 93.9 | 20.7 / 20.9 | 0 / 0 | 0 | 2.894 | 309.97 | 4.728 | 0 |
+| C | Forward+ on D3D12 (incumbent) | 1054 / 979 | 84.2 / 82.4 | 58.5 / 36.0 | 74 / 74 | 0 | 3.971 | 244.57 | 4.718 | 0 |
+| C | Mobile on D3D12 | 889 / 883 | 59.9 / 60.0 | 29.8 / 28.9 | 54 / 54 | 0 | 2.238 | 418.40 | 3.764 | 0 |
+| C | Forward+ on Vulkan | 1064 / 1051 | 86.9 / 77.5 | 4.8 / 4.3 | 74 / 74 | 0 | 4.049 | 222.78 | 6.018 | 0 |
+| C | Compatibility on OpenGL | 1035 / 1024 | 101.1 / 98.5 | 21.1 / 20.1 | 0 / 0 | 0 | 3.022 | 302.03 | 4.827 | 0 |
+
+- **Start-up.** The warm medians of the time to a ready scene are 883 to 1059 ms. Each cold value is within
+  75 ms of its warm median.
+- **First frames** take 40.3 to 101.1 ms (cold values and warm medians); the longest are on Compatibility (93.9
+  to 101.1 ms).
+- **The warm-up contains a long frame on D3D12, cold and warm alike.** The worst warm-up frame is 21.5 to
+  71.6 ms on the two D3D12 configurations (71.6 and 58.5 ms in the cold runs of B and C on Forward+), 2.9 to
+  4.8 ms on Vulkan and 20.1 to 21.9 ms on Compatibility. It lies before the measured interval and enters no
+  frame-time statistic.
+- **Pipeline compilations.** The engine counts 74 before the measurement on Forward+ and 54 on Mobile, the same
+  in cold and warm runs. On Compatibility the monitors read 0 (`docs/BENCHMARKING.md` section 11). No run
+  compiled a pipeline inside its measured interval.
+- **Inside the measured interval a cold run is not slower than its warm runs, except in two blocks:** A on
+  Vulkan (cold p99 2.010 ms against a warm range of 1.920 to 1.938 ms) and B on Compatibility (2.894 against
+  2.817 to 2.878 ms). No cold run had a frame over 33 ms in its measured interval; the longest measured frame
+  of any cold run is 6.018 ms.
+
+## 19. Equal work
+
+### 19.1 Settings of the `high` profile that a configuration lacks
+
+| Candidate | `context.quality.not_available` |
+|---|---|
+| Forward+ on D3D12 (incumbent) | [] |
+| Mobile on D3D12 | ["ssao_enabled"] |
+| Forward+ on Vulkan | [] |
+| Compatibility on OpenGL | [] |
+
+As in Phase 00, **Mobile ran every condition without SSAO** (TD-025 item 3). The protocol fixes the conditions
+at `--quality=high`, so the numbers of sections 18 and 21 are used as measured.
+
+### 19.2 Supplementary condition D: the same listed work on all four (outside TD-017)
+
+The condition is `--preset=stress_heavy --render-scale=2.0 --quality=medium` on the same build and seed. The
+`medium` profile has SSAO and screen-space anti-aliasing off. So no configuration lacks a listed setting:
+`not_available` is empty in all 16 files, and the recorded `context.quality` is the same on all four
+(`supplementary_tables.gd`: `configurations_with_other_settings=0`). Each configuration has one cold and
+three warm runs, in `supplementary/` with their own `INDEX.md` (`COMMANDS.md` sections 4.1 to 4.5). These 16
+files are not in `bench/INDEX.md`. Values copied from `supplementary_tables.md`:
+
+| Configuration | Warm p99 ms: median (min–max) | Warm render GPU ms: median | p99 median minus incumbent, ms | Ranges overlap with the incumbent |
+|---|---|---|---|---|
+| Forward+ on D3D12 | 2.885 (2.863–2.902) | 1.8126 | – | – |
+| Mobile on D3D12 | 2.159 (2.136–2.205) | 1.0750 | -0.726 | no |
+| Forward+ on Vulkan | 2.777 (2.772–2.804) | 1.8002 | -0.108 | no |
+| Compatibility on OpenGL | 2.913 (2.825–3.094) | 1.5046 | +0.028 | yes |
+
+Read with the rule of item 5, as context only: no difference reaches 0.83 ms. The material leads of Mobile
+(1.728 ms) and Compatibility (0.944 ms) in condition C exist at the `high` profile. At `medium` they become a
+lead of 0.726 ms and a deficit of 0.028 ms. The two profiles differ in more than SSAO (MSAA 4x against 2x,
+four shadow splits to 150 m against two to 100 m, atlas 4096 against 2048, filter quality 3 against 2), so
+the change is not the cost of SSAO alone.
+
+**Settings that differ between the configurations.** At `high`, one listed setting differs: SSAO, which
+Mobile lacks (19.1). At `medium`, none differs. The harness does not list work that differs without being a
+setting. On the greybox corridor and the editor binary, section 6.2 found that Forward+ runs a depth pre-pass
+with an MSAA resolve that Mobile does not run, and a costlier glow. The probe of section 8 found a weaker glow
+on Mobile (row 5), a weak SSAO on Compatibility (row 19) and other colours on Compatibility (row 20). None of
+these was measured again on this corridor.
+
+## 20. Captures of the same scenario moment
+
+Each configuration's capture was written by its third warm run of condition A, on the exported release build,
+after the measured interval, at scenario time 6.0 s = tick 360:
+`development/autonomy/evidence/01-renderer-repeat/captures/<file prefix>.png`, each 1920x1080. All four were
+opened in session 2 of the task. Since this task, the capture label of the stress corridor has a fourth line
+that names the rendering method and driver, the build type and the engine
+(`BenchStressCorridor.configuration_label()`; test
+`test_the_capture_label_names_the_configuration_and_the_build`). Each picture reads
+`renderer <method>/<driver> | exported build, release | engine 4.8-stable (official)` with its own method and
+driver. In all four the race clock reads 00:03.000 and the speed 065 KM/H. Racers, train, hazards, crowd,
+particles and HUD are at the same places, because the effects are pre-processed and frozen at the capture
+(`docs/BENCHMARKING.md` section 16.4).
+
+- **Forward+ on D3D12, Forward+ on Vulkan and Mobile on D3D12** give the same picture to the eye:
+  composition, colours, shadows, the warm-coloured particle trails and their glow. Mobile ran without SSAO,
+  and on this corridor no difference from that could be named by eye.
+- **Compatibility on OpenGL: clearly different, as in Phase 00.** The 3D picture is lighter and less
+  saturated. The right sidewalk and the stand are nearly white, the lit facades on the right are paler, and
+  the track is a lighter blue-grey. The red racer reads as salmon. The particle trails are nearly white
+  instead of yellow, peach, pink and blue, and the far end of the corridor washes out. Shapes, shadows and
+  places are the same, and the racer shadows stand out more against the lighter track. The HUD, a 2D layer,
+  looks the same in all four pictures.
+
+A still picture cannot show motion, popping or parallax (09 step 5).
+
+## 21. Application of TD-017, item by item (Phase 01)
+
+**Item 1, incumbent and candidates.** As in section 16.
+
+**Item 2, conditions.** A, B and C on the stress corridor, as in section 17: 1920x1080 root viewport, windowed,
+VSync off, uncapped, seed 20261222, `--quality=high --warmup=5 --duration=20`, one cold and three warm runs
+for each configuration in each condition.
+
+**Item 3, validity.** `check_runs.gd` applied the rule to every file. All 48 carry the method and driver of
+their configuration, a 1920x1080 root viewport, VSync `disabled`, `max_fps` 0 and `valid_render_measurement`
+true. They also carry the intended preset, seed, quality, warm-up, duration, render scale, composition hash,
+build type and user arguments (`COMMANDS.md` section 3.3: `RUN_INTEGRITY files=48 problems=0
+not_counted=0`). No run is invalid, so the list of invalid runs with their reasons is empty. Every run file is
+kept.
+
+**Item 4, a candidate that cannot start or complete.** Did not occur. Every command ended with exit status 0
+and `valid=true` at its first attempt, and no command was repeated. All four configurations are eligible on
+the exported release build, so no editor-binary table exists.
+
+**Item 5, materiality.** The threshold is 0.83 ms on the warm-run medians of p99 frame time, with ranges that do
+not overlap:
+
+| Condition | Candidate | p99 ms: median (min–max) | Incumbent p99 ms: median (min–max) | Candidate minus incumbent, ms | At least 0.83 ms apart | Ranges overlap | Material | Lower p99 median | 1 % low FPS median: candidate / incumbent |
+|---|---|---|---|---|---|---|---|---|---|
+| A | Mobile on D3D12 | 2.157 (2.093–2.171) | 2.627 (2.596–2.655) | -0.470 | no | no | no | candidate | 421.11 / 338.65 |
+| A | Forward+ on Vulkan | 1.933 (1.920–1.938) | 2.627 (2.596–2.655) | -0.694 | no | no | no | candidate | 472.77 / 338.65 |
+| A | Compatibility on OpenGL | 2.893 (2.871–2.952) | 2.627 (2.596–2.655) | +0.266 | no | no | no | incumbent | 310.95 / 338.65 |
+| B | Mobile on D3D12 | 2.214 (2.186–2.228) | 2.591 (2.538–2.664) | -0.377 | no | no | no | candidate | 408.92 / 346.44 |
+| B | Forward+ on Vulkan | 1.969 (1.930–2.009) | 2.591 (2.538–2.664) | -0.622 | no | no | no | candidate | 451.93 / 346.44 |
+| B | Compatibility on OpenGL | 2.833 (2.817–2.878) | 2.591 (2.538–2.664) | +0.242 | no | no | no | incumbent | 310.16 / 346.44 |
+| C | Mobile on D3D12 | 2.241 (2.241–2.275) | 3.969 (3.956–3.989) | -1.728 | yes | no | **yes, for the candidate** | candidate | 414.44 / 242.99 |
+| C | Forward+ on Vulkan | 4.046 (3.952–4.074) | 3.969 (3.956–3.989) | +0.077 | no | yes | no | incumbent | 227.47 / 242.99 |
+| C | Compatibility on OpenGL | 3.025 (3.017–3.032) | 3.969 (3.956–3.989) | -0.944 | yes | no | **yes, for the candidate** | candidate | 300.27 / 242.99 |
+
+Two of the nine differences are material, both for a candidate in condition C. Per candidate:
+
+- **Mobile on D3D12:** its advantage is material in C (-1.728 ms) and in no other condition (A -0.470 ms, B
+  -0.377 ms).
+- **Forward+ on Vulkan:** its advantage is material in no condition. It is ahead in A (-0.694 ms) and B
+  (-0.622 ms), with ranges that do not overlap but below 0.83 ms, and behind in C (+0.077 ms, ranges
+  overlapping).
+- **Compatibility on OpenGL:** its advantage is material in C (-0.944 ms) only. It is behind in A (+0.266 ms)
+  and B (+0.242 ms), below 0.83 ms, so the incumbent's advantage there is not material.
+
+**Item 6, replacement.** The four measured conditions per candidate. "Valid runs" counts `cold + warm` runs
+that pass item 3 and carry the intended conditions; the capability condition is not in this table.
+
+| Candidate | Valid runs in A / B / C | Eligible (item 4) | Material advantage over the incumbent in | The incumbent's material advantage over it in | 1 % low FPS median not lower in each condition of its material advantage | The four measured conditions of item 6 hold | Lower p99 median than the incumbent in (item 10) |
+|---|---|---|---|---|---|---|---|
+| Forward+ on D3D12 (incumbent) | 1 + 3 / 1 + 3 / 1 + 3 | yes | – | – | – | – | – |
+| Mobile on D3D12 | 1 + 3 / 1 + 3 / 1 + 3 | yes | C | none | yes | **yes** | A, B, C |
+| Forward+ on Vulkan | 1 + 3 / 1 + 3 / 1 + 3 | yes | none | none | no material advantage | no | A, B |
+| Compatibility on OpenGL | 1 + 3 / 1 + 3 / 1 + 3 | yes | C | none | yes | **yes** | C |
+
+- **Forward+ on Vulkan does not replace the incumbent.** It has no material advantage in any condition, so the
+  second condition fails.
+- **Mobile on D3D12:** eligible. It has a material advantage in C (2.241 against 3.969 ms, ranges 2.241 to
+  2.275 and 3.956 to 3.989), and the incumbent has no material advantage over it in any condition. In C its
+  1 % low FPS median is 414.44 against 242.99, not lower. **The four measured conditions hold.**
+- **Compatibility on OpenGL:** eligible. It has a material advantage in C (3.025 against 3.969 ms, ranges 3.017
+  to 3.032 and 3.956 to 3.989), and the incumbent has no material advantage over it (A +0.266 ms, B
+  +0.242 ms). In C its 1 % low FPS median is 300.27 against 242.99, not lower. **The four measured conditions
+  hold.**
+- **The fifth condition** reads: "every capability the approved look needs is shown by evidence to work on it
+  (a capability marked unverified blocks replacement)". It does not hold for Mobile or for Compatibility
+  (section 22.1):
+  1. **The bake of lightmaps is unverified on every configuration**, and no recorded decision removes it from
+     the needs. Section 12: "Without one of the two, item 6 blocks every candidate again."
+  2. **The fade of visibility ranges** is absent on both (section 8, row 8). No scene judged in motion shows
+     that the look can do without it, so that is unverified.
+  3. **For Compatibility,** it is unverified that its colours can be brought to match the approved look
+     (section 20).
+
+  Each point alone blocks the candidate it concerns; point 1 blocks both. **Neither candidate replaces the
+  incumbent.** "Otherwise the incumbent stays."
+
+Stated plainly, as in section 10: the measured numbers alone would have let two candidates through item 6.
+What stops the switch is the capability condition that TD-017 fixed before any measurement.
+
+**Item 7, several candidates qualify.** Not applicable: no candidate qualifies. For the record, the medians of
+condition B:
+
+| Candidate | Condition B p99 ms: median (min–max) |
+|---|---|
+| Forward+ on D3D12 (incumbent) | 2.591 (2.538–2.664) |
+| Mobile on D3D12 | 2.214 (2.186–2.228) |
+| Forward+ on Vulkan | 1.969 (1.930–2.009) |
+| Compatibility on OpenGL | 2.833 (2.817–2.878) |
+
+Had the capability condition held for both candidates that met the measured conditions, item 7 would have
+chosen Mobile on D3D12. Its B median of 2.214 ms is the lower one, against 2.833 ms. The two are 0.619 ms
+apart, within 0.83 ms, and in that case the rule prefers the configuration on D3D12, which is again Mobile.
+
+**Item 8, the incumbent is ineligible.** Not applicable: the incumbent is eligible.
+
+**Item 9, capture wrapper.** The incumbent stays on D3D12, the driver of `tools/dev/capture`. The wrapper and
+the project configuration keep matching, so the owner recommendation O-7 is not due. For the record, the
+exported build wrote its captures on Vulkan and on OpenGL when `tools/dev/run_build` started it with
+`--rendering-driver vulkan` or with `--rendering-driver opengl3 --rendering-method gl_compatibility` (section
+20). Captures without the wrapper therefore work for both drivers on an exported build too.
+
+**Item 10, repeat.** This is the repeat of Phase 01. A candidate has a lower p99 median than the incumbent in
+these conditions: Mobile in A, B and C; Vulkan in A and B; Compatibility in C. Each candidate led in at least
+one condition, so a later comparison again covers all four configurations. The triggers of section 12, items
+1 to 5, still say when the comparison is due again, and the evidence that a replacement needs is still the
+list of section 12. This addendum changes neither.
+
+**Item 11, limits of the conclusion.** Section 22.3.
+
+## 22. Capability conditions, decision, limits and evidence (Phase 01)
+
+### 22.1 The capability conditions of section 12, one by one
+
+| Condition of section 12 | Answer from this corridor | Marking and evidence |
+|---|---|---|
+| Lightmap bake | No bake exists in the project, and no task made one. No recorded decision says that the look bakes its static light into art and textures: `development/autonomy/DECISIONS.md` holds none (a search for "lightmap" and "bake" finds nothing), and TD-026 left that decision open. The stress corridor uses no lightmap | **unverified on all four.** By section 12, item 6 blocks every candidate again. Evidence: section 8 row 12; this section |
+| Fade of visibility ranges (Mobile, Compatibility) | The corridor sets visibility ranges on its scenery clusters with the fade disabled on every configuration (`docs/BENCHMARKING.md` section 16.1), so all four draw the same hard switch at each range limit. This task made no sampled sequence in motion. So it is not shown whether the hard switch is visible at racing speed, or whether a fade by material or shader works on Mobile and Compatibility | **unverified.** The engine's own fade is absent on Mobile and Compatibility (section 8 row 8) |
+| TAA, FSR, SSAO, screen-space anti-aliasing | No document or decision of the project makes the look depend on any of them: 08 and 09 name none (section 8). The corridor is drawn with MSAA 4x at `high` and MSAA 2x at `medium`, and MSAA works on all four (section 8 row 1). In the captures, Mobile without SSAO cannot be told apart from Forward+ with SSAO by eye | **None is needed by the look as it stands.** This is a reading of the documents and the captures, as in section 8, not a finding. A later decision that needs one of them excludes Mobile and Compatibility for that reason (section 11, consequence 4). Evidence: `captures/`, section 19.1 |
+| Equal work | Condition D: the same listed settings on all four, and no difference of 0.83 ms. The settings that differ are listed in section 19.2 | Reported: `supplementary_tables.md`, `supplementary/INDEX.md` |
+| Colours of Compatibility | At equal settings the picture is lighter and less saturated (section 20). Whether settings exist that bring it to the approved look was not examined | **unverified.** `captures/compatibility_opengl.png` beside `captures/forward_plus_d3d12.png` |
+| Capture wrapper for another driver | No configuration on another driver is selected, so O-7 is not due. Captures without the wrapper worked on Vulkan and OpenGL in the exported build | Shown for the record: `captures/forward_plus_vulkan.png`, `captures/compatibility_opengl.png`; item 9 |
+
+A candidate that depends on a capability marked unverified cannot be selected (TD-017, consequences). Both
+candidates that met the measured conditions depend on the lightmap bake and on the fade of visibility ranges
+or a substitute for it. Compatibility also depends on matching colours. All three are unverified.
+
+### 22.2 Decision and consequences
+
+**Decision.** The project keeps **Forward+ on D3D12**. TD-043 confirms TD-026. No rendering setting of
+`project.godot` changes, `tests/project/` is not changed, and `export_presets.cfg` is not changed.
+
+**Consequences.**
+
+1. `tools/dev/capture` and the project configuration keep matching; visual evidence needs no other command form.
+2. Task `01-performance-baseline` measures the Phase 01 baseline on Forward+ on D3D12, the configuration that
+   this repeat confirms (section 12, "When"). It should know that on this corridor the incumbent spends 2.77 ms
+   of GPU time at render scale 2.0, where Mobile spends 1.22 ms and Compatibility 1.99 ms, and that at `medium`
+   Mobile's lead is 0.726 ms.
+3. The evidence that would let a candidate through item 6 is unchanged from section 12: a lightmap bake or a
+   recorded decision on baked light (owner or art pipeline), a sequence in motion for the visibility ranges,
+   and matching colours for Compatibility. KI-060 of `docs/KNOWN_ISSUES.md` tracks it.
+4. Two leads were consistent across the warm runs: Vulkan's lead at render scale 1.0 (0.622 to 0.694 ms) and
+   Mobile's lead in all three conditions. Each is either below the threshold or blocked by the capability
+   condition, and neither is a reason to act now.
+
+### 22.3 Limits and unverified items
+
+- **Stress corridor, reference PC, exported release build.** No conclusion goes beyond that. The corridor is a
+  performance prototype with placeholder racers, generated textures, boxes and cards (`docs/BENCHMARKING.md`
+  section 16.10). **No statement here says that the game meets a performance target of 09**, and none may be
+  derived from frame times of a few milliseconds on this GPU.
+- **One machine.** No midrange and no lower-spec measurement exists (KI-003, KI-004). Condition C is a proxy for
+  GPU load on the same GPU.
+- **Three warm runs** per cell; **fixed order** (incumbent, Mobile, Vulkan, Compatibility in each condition).
+  The 12 runs of condition A on the first three configurations were made in another session than the other
+  36: 80.9 s apart, with the same build and desktop.
+- **Cold runs** are cold for the engine's shader cache only. **Render-time values** are read as milliseconds;
+  no independent profiler confirmed the unit (KI-006).
+- **The `high` profile is provisional**, and Mobile ran it without SSAO. **Memory** was not compared: an
+  exported release build reports no process RAM (KI-027).
+- **Unverified:** the bake of lightmaps on every configuration; the fade of visibility ranges in motion, or a
+  substitute for it, on Mobile and Compatibility; whether the colours of Compatibility can be matched. The
+  other unverified items of section 13 were not addressed by this task.
+- Only the `benchmark` target of the boot hand-over was run on the four configurations; the race screen and
+  the boot scene were not.
+
+### 22.4 Evidence
+
+All under `development/autonomy/evidence/01-renderer-repeat/`:
+
+| File or folder | Content |
+|---|---|
+| `COMMANDS.md` | Every command with its output: baseline (1.1, 1.2), the capture label (1.3), the export (1.4), preflight (1.5), the 48 runs (2.1 to 2.12), copy, index and check (3), condition D (4), closing checks (5) |
+| `bench/` | The 48 result files and `INDEX.md` (index tool) |
+| `captures/` | `forward_plus_d3d12.png`, `mobile_d3d12.png`, `forward_plus_vulkan.png`, `compatibility_opengl.png` |
+| `preflight/` | Four short runs, one per configuration (no measurements) |
+| `supplementary/`, `supplementary_tables.gd`, `supplementary_tables.md` | The 16 runs of condition D with their own `INDEX.md`, the check and the table (outside TD-017) |
+| `copy_exported_results.gd` | The byte-for-byte copy from `builds/renderer_repeat/results/` |
+| `check_runs.gd`, `decision_tables.md` | The check of the 48 files against TD-017 item 3, the intended conditions and the log, and the tables of this addendum |
+
+To re-derive the tables: `tools/dev/godot --headless -s
+res://development/autonomy/evidence/01-renderer-repeat/check_runs.gd` rewrites `decision_tables.md` from the 48
+files and checks that every table row stands unchanged below the heading of section 15.

@@ -9,6 +9,43 @@ capability answers of docs/RENDERER_DECISION.md section 12, a dated addendum (ne
 document, a TD-043 entry confirming/superseding TD-026, fix the section 13 sentence named by KI-037, KI-037
 resolved, status row, BENCHMARKING.md if the procedure changed.
 
+## SESSION 3: START HERE (end of session 2, context rotation at 79 %)
+DONE and verified: 48 protocol runs (all count), 16 supplementary D runs, copies/indexes, decision_tables.md,
+supplementary_tables.md, captures judged, RENDERER_DECISION.md addendum sections 15-22 + section 13 sentence
+fixed. Last check (session 2, after the addendum): `check_runs.gd` -> `DOCUMENT_CHECK table_rows=53
+found_unchanged=53`, `RUN_INTEGRITY files=48 problems=0 not_counted=0 ...`, `CHECK_RUNS_OK` (exit 0).
+NOT yet logged in COMMANDS.md: this re-run of check_runs.gd (add as section 5.1 "closing checks"; output = the
+3.3 output with `DOCUMENT_CHECK table_rows=53 found_unchanged=53` instead of the skipped line).
+Do NOT re-run any benchmark; do NOT change harness code. REMAINING (in order):
+1. COMMANDS.md section 5 "Closing checks (session 3)": 5.1 check_runs re-run (above), then each command below.
+2. docs/TECHNICAL_PLAN.md: append `### TD-043 Renderer repeat of Phase 01: Forward+ on D3D12 stays (confirms
+   TD-026)` after TD-042 (before `## 3. Technical approach per phase`, ~line 2327); italic header "Appended by
+   task 01-renderer-repeat on 2026-12-25. It confirms TD-026 and applies TD-017 unchanged; no setting of
+   project.godot changes." Context/Decision items (Vulkan none; Mobile C -1.728 and Compat C -0.944 material,
+   four measured conditions hold, blocked by lightmap bake unverified (+ fade in motion, Compat colours));
+   item 7 hypothetical Mobile; D: Mobile -0.726; Consequences (01-performance-baseline on F+ D3D12; capture
+   wrapper matches; KI-060). Also add a note line to TD-026 ("_Note added by task 01-renderer-repeat on
+   2026-12-25 (section 0). The text of this entry is unchanged. Confirmed for Phase 01 by TD-043 ..._").
+3. docs/KNOWN_ISSUES.md: KI-037 row -> move to section E (resolved; evidence: RENDERER_DECISION.md section 13
+   corrected sentence; REV-00-renderer-selection-1.json PASS 2026-12-23 snapshot 197a8df); add KI-060 (OPEN,
+   section C end): "Capability evidence that a renderer replacement needs is missing" = lightmap bake
+   unverified + no recorded decision on baked light; fade of visibility ranges in motion not judged (sampled
+   sequence not made); Compatibility colours differ (captures). Unblocks: owner bake or recorded decision;
+   a task with a rendered sequence; owner phase 08. Add dated header note (like the 01-stress-corridor one)
+   + count: 6 BLOCKED, 9 UNVERIFIED, 31 OPEN (KI-037 out, KI-060 in), 14 resolved: 60 entries. CHECK the
+   section-E table format first (grep "## E." and read ~5 lines).
+4. docs/DEVELOPMENT_STATUS.md: task log row for 01-renderer-repeat (grep "01-stress-corridor" for format).
+5. docs/BENCHMARKING.md: section 16.8 "(11 cases)" -> 12 cases (+ capture label configuration test);
+   section 16.9 or 16.1: dated note: capture label 4th line (renderer/driver, build type, engine) and the
+   exported renderer command forms (link RENDERER_DECISION.md section 16).
+6. tools/dev/import, then tools/dev/run_tests (each its own call; log outputs in COMMANDS.md 5.x; expect
+   84 suites / 696 tests, watch run_msec < 60000, KI-059).
+7. `git diff HEAD -- project.godot export_presets.cfg` (must be empty) and `git diff HEAD --stat`; show
+   `git diff HEAD -- docs/RENDERER_DECISION.md` is only the section 13 sentence + appended sections 15-22
+   (log a summary in COMMANDS.md 5.x).
+8. Proposed follow-up task for the return: visibility-range fade judged in motion (sampled sequence, all 4
+   configs) + Compatibility colour matching evidence; owner: lightmap bake or recorded decision.
+
 ## State (session 1, 2026-12-25, HEAD dc6b354)
 - Done: required reading; baseline `tools/dev/import` exit 0; baseline `tools/dev/run_tests` exit 0
   (84 suites, 695 tests, 0 failed, run_msec=57098 -> only ~2.9 s left under the 60 s limit, KI-059: add
@@ -41,6 +78,39 @@ resolved, status row, BENCHMARKING.md if the procedure changed.
   +0.077). Item 6 four measured conditions hold for Mobile AND Compatibility; capability condition blocks both
   (lightmap bake unverified on all). Item 7 hypothetical: B medians Mobile 2.214 vs Compat 2.833 -> Mobile.
   Item 10 leads: Mobile A,B,C; Vulkan A,B; Compat C.
+- Step 4 logged in COMMANDS.md section 3 (3.1 copy, 3.2 index, 3.3 check).
+- Step 5 IN PROGRESS: supplementary D (`--preset=stress_heavy --render-scale=2.0 --quality=medium`, names
+  `<prefix>_d_heavy_scale2_medium_<kind>`, out `results/supplementary/<name>.json`), COMMANDS.md section 4:
+  ALL 16 D RUNS DONE and logged (4.1-4.4), all valid=true. DONE (not yet logged as COMMANDS.md 4.5):
+  `copy_exported_results.gd -- --only=supplementary` -> `COPY_EXPORTED_RESULTS files=16 failed=0` (all
+  identical); index -> `BENCH_INDEX_OK files=16 valid=16 invalid=0 unreadable=0 warm_configurations=4`.
+  `supplementary_tables.gd` written; first run failed only on viewport text "[1920.0, 1080.0]" (16 PROBLEM
+  lines, exit 1) -> fixed to numeric check; RE-RUN it, log both runs in COMMANDS.md 4.5.
+  D warm p99 (from BENCH lines): F+D3D12 2.885/2.863/2.902; Mobile 2.159/2.205/2.136; Vulkan 2.772/2.777/2.804;
+  Compat 2.913/2.825/3.094 -> Mobile lead ~0.70 ms (< 0.83) with medium (SSAO off for all).
+- DONE: 4.5 logged; supplementary_tables.md: D p99 medians F+D3D12 2.885, Mobile 2.159 (-0.726, no overlap),
+  Vulkan 2.777 (-0.108), Compat 2.913 (+0.028, overlap); settings identical on all 4. Captures opened: same
+  moment (tick 360, 00:03.000, 065 km/h), 4th label line correct on all 4; Mobile/Vulkan same to the eye;
+  Compat lighter/less saturated (right sidewalk/stand nearly white, particles white, red racer salmon).
+  DECIDED: fade-in-motion sequence NOT made (context) -> UNVERIFIED + proposed follow-up task; no colour script.
+- DONE step 7 part 1: RENDERER_DECISION.md addendum sections 15-22 appended (tables copied from
+  decision_tables.md) + section 13 sentence corrected. NOT YET: re-run check_runs.gd for DOCUMENT_CHECK.
+  The addendum names KI-060 (new KI to add: capability evidence gaps: bake, fade in motion, Compat colours)
+  and TD-043, and cites COMMANDS.md section 5 (closing checks) -> must exist.
+- CONTEXT at 65 % (session 2). Remaining, in order (6a/6b settled as above):
+  6a. Colour comparison of the four captures: open captures/*.png (Read tool, one at a time) and describe;
+      optional evidence script for mean colours. Captures exist: captures/<prefix>.png (A warm3, 6.0 s).
+  6b. Visibility-range fade judged in motion: NO sampled sequence made yet. Either a small evidence script
+      (rendered, editor binary) or mark UNVERIFIED (acceptable by acceptance criteria). Fade is disabled in the
+      corridor on ALL configs (scenery_kit.gd:292), so all four show the same hard switch.
+  7.  Docs: RENDERER_DECISION.md addendum = new sections 15+ (dated 2026-12-25), tables copied line by line from
+      decision_tables.md (check_runs.gd verifies rows below "## 15."); fix section 13 sentence "The decision has
+      not been reviewed independently yet." -> reviewed: REV-00-renderer-selection-1.json PASS 2026-12-23
+      snapshot 197a8df; TD-043 in TECHNICAL_PLAN.md (confirms TD-026; TD-026 gets a note?); KI-037 resolved
+      (move to section E + header note + count); DEVELOPMENT_STATUS.md task log row; BENCHMARKING.md section 16
+      note (capture label 4th line; exported renderer command forms).
+  8.  Re-run check_runs.gd (DOCUMENT_CHECK must find all rows), tools/dev/import, tools/dev/run_tests, git diff
+      project.godot / export_presets.cfg empty, git diff docs/RENDERER_DECISION.md shows only addendum + sentence.
 - Observation to explain in the addendum (equal-work question): at render scale 2.0 Mobile GPU 1.21 ms vs
   Forward+ D3D12 2.75 ms (Mobile may not do the same work; check RENDERER_DECISION.md equal-work notes).
 

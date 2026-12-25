@@ -9,7 +9,8 @@ extends SceneTree
 ## `supplementary/` (a source folder that does not exist yet is reported and skipped). For each
 ## file it prints its size, whether the copy is identical (bytes and SHA-256) and the facts that say
 ## which build and configuration wrote it. It reads and writes inside this repository only.
-##   tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/copy_exported_results.gd
+## The optional user argument `--only=<target folder>` copies one of the four sources alone.
+##   tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/copy_exported_results.gd [-- --only=supplementary]
 
 const EV: String = "res://development/autonomy/evidence/01-renderer-repeat"
 const RESULTS: String = "res://builds/renderer_repeat/results"
@@ -30,7 +31,13 @@ const FACTS: PackedStringArray = [
 func _initialize() -> void:
 	var total: int = 0
 	var failed: int = 0
+	var only: String = ""
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--only="):
+			only = argument.trim_prefix("--only=")
 	for source: Array in SOURCES:
+		if not only.is_empty() and str(source[2]) != only:
+			continue
 		var folder: String = str(source[0])
 		if not DirAccess.dir_exists_absolute(folder):
 			print("SOURCE %s missing (skipped)" % folder)

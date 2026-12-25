@@ -887,3 +887,43 @@ Medians against 3.2 (before the code change): 60 ticks/s `solo_scripted` 27.35 t
 85.98 to 77.05. The written-out checks of the integrator (3.3) cost less than the launch adds. The no-input race of
 four still ends `all_finished` at tick 4114 (60) and 8226 (120), as in 3.2; a snapshot of one racer is 448 bytes and
 of four 1633 (version 5). Headless editor-binary numbers, one machine, not frame times and not an exported build.
+
+### 8.9 `tools/dev/run_tests -- --long` (the final tree, one unfiltered long run)
+
+Exit code 0; every `TEST_SUITE` line `failed=0`, the same three probe `ERROR:` blocks. The suites with long tests
+and the closing lines, copied exactly:
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=22193
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=3412
+TEST_SUITE res://tests/movement/test_free_run.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_free_run.gd msec=1953
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_hazard_run.gd msec=2826
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=15 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_simulation.gd msec=5775
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=10148
+...
+TESTS_SLOWEST rank=1 msec=22193 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=10148 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=3 msec=5775 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=4 msec=5149 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=5 msec=3752 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=3441 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=7 msec=3412 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=8 msec=2826 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=2457 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=10 msec=2277 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=0 included=7
+TESTS_DURATION run_msec=91104 since_engine_start_msec=91325
+TESTS_INFO passed=816 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=101 tests=816 failed=0
+```
+
+The seven long tests (the second runs of the free run, the run on a course and the recorded scripts, every tick
+of every perfect window of the course, 1,000 longer random speed sequences, the two long race checks of
+`test_race_simulation.gd`) pass on the code of this task. The long run is not the default run and has no time
+rule.

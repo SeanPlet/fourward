@@ -76,6 +76,11 @@ in `docs/FLOW_SYSTEM.md` section 14. The outputs of that task are in
 `development/autonomy/evidence/02-perfect-dodge-slide/`, called **PDS** in section 9: `COMMANDS.md`,
 `WINDOWS.md`, `script_flow.log` and `write_opportunities.log`. No other section was changed._
 
+_Updated by task `02-trick-landing` on 2026-12-25 (Phase 02): a note on its re-pin of the race in section 9.3
+(snapshot version 5). Decision TD-050; the rules as built are in `docs/FLOW_SYSTEM.md` section 16. The outputs of
+that task are in `development/autonomy/evidence/02-trick-landing/`, called **TL** in section 9: `COMMANDS.md` and
+`repin_first_run.txt`. No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -676,6 +681,19 @@ fraction with and without the opportunities. The scripts earn 0 FLOW: the pilot 
 slide before the window, so every record of the validator is `outside_window` (**PDS** section 4.5). A
 finish that moves is a finding, not a re-pin: no rule of this task may change where a racer without E and
 Shift finishes.
+
+**The re-pin of task `02-trick-landing`** (TD-050 item 7). The launch of every racer (`LaunchState`, 48 bytes)
+became part of `RacerState`, of its canonical bytes and of the state hash, and `SNAPSHOT_VERSION` went from 4
+(task `02-powerstep-chain`, TD-049 item 10) to 5; the greybox course gained its one marked launch (a ramp in lane
+0 with its lip at 648 m in `resources/maps/greybox_opportunities.tres`, TD-050 item 5). Every race pin changed: the
+two values per rate of `tests/race/test_race_determinism.gd`, the 28 finish hashes of
+`tests/race/test_recorded_scripts.gd` and the two values of `HEADLESS_FINAL_HASH` of
+`tests/app/test_scripted_race_runs.gd` (the hash of `clean_01` at 60 and at 120 ticks per second). They were
+re-pinned by the four steps above (the second process of each suite: **TL** sections 5.3 and 6.2); the old and
+new values and the reason are in **TL** section 6.3 and `repin_first_run.txt`, and in the comment beside each
+pin. No racer volume of the 14 scripts reaches lane 0 from 613 m to 691 m at either rate (**TL** section 2.3), so
+no script passes over the ramp and none was recorded again: `FINISHES` held unchanged, and so did the free-run
+and hazard-run pins of `MotionState` (a route without ramps moves as before, to the bit).
 
 ### 9.4 The data suites
 

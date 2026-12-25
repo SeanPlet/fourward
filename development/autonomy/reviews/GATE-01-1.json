@@ -1,0 +1,258 @@
+{
+  "recorded_at": "2026-12-25T08:38:08Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "GATE-01",
+    "reviewed_task_id": "GATE-01",
+    "reviewed_sha": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "10 consecutive clean finishes (automated run log as evidence)",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/GATE-01/finish_runs_gate.jsonl (headless, reproduced on the snapshot: FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60)",
+          "development/autonomy/evidence/GATE-01/rendered_finish_runs_gate.jsonl and rendered_run_summary.md (rendered race screen, D3D12, 1920x1080: RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; hashes equal to headless)",
+          "scripts/race/clean_finish_checker.gd and tests/race/finish_runs.gd (implements every clause of docs/plans/PHASE_01.md 4.1, two runs per script, rejects identical races)",
+          "tests/race/test_recorded_scripts.gd (the three recovery scripts reach a validated finish; passes)"
+        ],
+        "notes": "Ten different recorded scripts run in one process, all clean in both the headless and the rendered run, with no hits, recoveries, stalls, overlaps or engine errors. Repeat hashes are equal, and the final and sample hashes match the status document and earlier task logs."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Responsive input (measured input-to-motion latency recorded)",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency/INDEX.md",
+          "development/autonomy/evidence/01-input-latency-tick-rate/latency_summary_output.txt",
+          "docs/TECHNICAL_PLAN.md TD-041",
+          "tools/dev/run_tests: tests/input (20 tests) and tests/app/test_race_screen.gd (11 tests) pass (L1, L2)"
+        ],
+        "notes": "L3 (plan 4.2) is met on the exported release build at frame cap 120 and 60 ticks/s: p99 is 25.573 and 17.821 ms against 33.3 ms, over 300 presses per run spread across frame and tick phase. L1 lost/doubled is 0 in all 16 files. The L2 exceptions are presses that arrived during a minor recovery, where 01 starts no action. I did not re-measure, because the exported build writes outside the reviewer folder; the recorded data was checked by REV-01-input-latency-tick-rate. Device, OS and display latency and the feel to a person stay unverified (KI-007)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Stable view and recoveries (camera and collision-recovery tests)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/run_tests: tests/camera test_stable_view 9, test_follow_camera_model 11, test_camera_avoidance 6; tests/data/test_camera_defaults 7",
+          "tests/movement 18 suites 163 tests incl. test_recovery 14, test_sweep_cases 5, test_no_tunnelling 5, test_lane_change_hits 6, test_slide_volume 5",
+          "tests/data/test_movement_defaults.gd pins the 01 baseline values (minor 0.35 s, major 1.2 s, fall 1.5 s, protection 0.75 s) with citation checks",
+          "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md line 105 (camera ranges); development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1920x1080.png"
+        ],
+        "notes": "The test limits for V1 to V7 are exactly those of plan 4.3. They are checked at 12 and 18 m/s over the frame intervals 1/60, 1/120 and 1/165 s plus a seeded irregular sequence, and with reduced motion. The camera (7.2 m behind, 4.5 m up, FOV 62, pitch 15.5) is inside the MASTER 6 ranges."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Baseline frame-time and stress-scene report recorded in docs/PERFORMANCE_REPORT.md",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md entry 2 sections 1-15",
+          "development/autonomy/evidence/01-performance-baseline/bench/INDEX.md, bench_debug/INDEX.md, tables.md",
+          "development/autonomy/evidence/01-performance-baseline/captures/baseline.png (opened)"
+        ],
+        "notes": "The stress corridor (tiers A/B/C, moving train, four rigged placeholder racers on the real simulation, follow camera, HUD shell, capped effects) was measured on the exported release build in 104 valid runs. Baseline: p99 2.562 ms, mean 1.630 ms, 1 % low 346.78 FPS, 0 hitches. The entry covers layers, profiles, 720p, the render-scale proxy, the density sweep, cold runs, a full race and five consecutive races. Minor known text errors are tracked as KI-063."
+      },
+      {
+        "id": "AC5",
+        "requirement": "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/tasks.json (PLAN-01 and the 12 builds PASSED)",
+          "development/autonomy/reviews/REV-01-*.json (11 major builds PASS; REV-01-status-docs-4 PASS)",
+          "git diff --stat of all 12 reviewed-snapshot/commit pairs: only autonomy bookkeeping differs",
+          "development/autonomy/QUALITY_ISSUES.json (all Phase 01 issues minor, closed); development/autonomy/BLOCKERS.md (empty)",
+          "development/autonomy/DECISIONS.md D-028 (owner-approved Opus 5.5 max fallback for F reviews)",
+          "docs/plans/PHASE_01.md (PLAN-01 examined directly by this gate, KI-041)"
+        ],
+        "notes": "Every PASS verdict is bound to its committed content. PLAN-01 covers the 05 deliverable and gate, fixes measurable definitions before measuring, and does not weaken the pack. No open issue is critical or major for this phase. A new minor issue is listed below."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import: exit 0, no error line",
+          "tools/dev/run_tests: exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, passed=703 skipped=0 engine_warnings=0, run_msec=57189",
+          "development/autonomy/evidence/GATE-01/GATE_REVIEW.md"
+        ],
+        "notes": "Run by this reviewer on ecc5563. The only ERROR blocks are the three deliberate probes. The run takes 57.2 s of the 60 s budget (KI-059, open)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_BUDGETS.md sections 1-8 (read in full)",
+          "docs/PERFORMANCE_REPORT.md entry 2 sections 4.2, 5.3, 10, 11, 13",
+          "git diff --stat 71e8c7a ecc5563 -- scripts scenes resources tests project.godot export_presets.cfg assets: empty",
+          "development/autonomy/evidence/GATE-01/gate01_stress_smoke.json + compare_results: BENCH_BUDGET_OK limits=17 breaches=0, composition hash 9ce9234277b4"
+        ],
+        "notes": "The 09 targets and the 4.165 ms unreserved share are unchanged (A-053 rests on the measured reserved cost of 0.962 ms). Phase 00 values are kept, and section 8 was derived by the section 6 method. All 3 baseline runs are inside all 17 limits. Entry 2 vs entry 1 is explained by the change of scene. The memory growth (KI-061) and hazard offset (KI-062) are instrument defects explained with control data, not budget breaches. The measured code equals the gate code."
+      },
+      {
+        "id": "AC8",
+        "requirement": "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md lines 1-184 read",
+          "Every per-area suite/test count in 'What exists' equals this reviewer's run_tests output (e.g. movement 18/163, race 8/70, benchmark 12/106, camera 3/26)",
+          "Final-verification rows 1-5 match this reviewer's import, tests and ten-finish hashes"
+        ],
+        "notes": "Ledger states are explicitly dated 'while this file was written', and unverified, external and blocked items are labelled. Nothing of Phases 02 to 10 or the backlog is described as built, and no extra map or mode exists."
+      },
+      {
+        "id": "EXT1",
+        "requirement": "Lower-spec reference hardware measurement (no second machine available unattended)",
+        "status": "EXTERNAL_UNVERIFIED",
+        "evidence": [
+          "docs/KNOWN_ISSUES.md KI-003, KI-004",
+          "docs/PERFORMANCE_REPORT.md entry 2 sections 6 and 15",
+          "development/autonomy/DECISIONS.md D-025"
+        ],
+        "notes": "There is no second machine. The low profile and render scale 2.0 on the reference PC are labelled proxies, and nothing claims the lower-spec target."
+      },
+      {
+        "id": "VM-HUD",
+        "requirement": "13 section 3 UI and HUD (pitch 2, 6) at Phase 01 scope (08 section 7: HUD anchors, theme skeleton, real rank/speed/FLOW binding)",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1920x1080.png",
+          "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1920x1080.png, c05_race-hud_long-name_1280x720.png, uw_c05_race-hud-four-racers-after-swap_2560x1080.png"
+        ],
+        "notes": "The corner layout of 08 section 5 holds at 1080p, 720p and ultrawide: angular dark panels, the 08 palette, real rank and order, RACE n rather than laps, authoritative time, slim progress, real km/h (12 m/s = 043, 18 m/s = 065), an empty FLOW state with no invented number, and a clear centre. This is a shell, not accepted as final art. Portraits, licensed type, FLOW values and the module slot are owned by later phases."
+      },
+      {
+        "id": "VM-ATHLETES",
+        "requirement": "13 section 3 Athletes",
+        "status": "N/A",
+        "evidence": [
+          "docs/plans/PHASE_01.md sections 5 and 10",
+          "development/autonomy/evidence/01-performance-baseline/captures/baseline.png"
+        ],
+        "notes": "Phase 07 owns athletes. Phase 01 has only a labelled temporary placeholder racer used for the mechanics gate, and it is not judged or accepted as art."
+      },
+      {
+        "id": "VM-METRO",
+        "requirement": "13 section 3 Metro Madness",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/01-performance-baseline/captures/baseline.png"
+        ],
+        "notes": "Phase 08 owns production scenery. The stress corridor is a labelled PROTOTYPE whose pink/purple/peach/cyan palette does not contradict the direction, and it is not accepted as final."
+      },
+      {
+        "id": "VM-MOTION",
+        "requirement": "13 section 3 Motion and VFX",
+        "status": "N/A",
+        "evidence": [
+          "tests/camera suites (AC3)",
+          "development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1920x1080.png"
+        ],
+        "notes": "Final motion and VFX belong to Phases 02, 07 and 09. Camera stability is covered by AC3. The gap to the pitch framing (horizon 26.9 % vs 40 %) is KI-049, to be judged with the final athletes and scenery."
+      },
+      {
+        "id": "VM-PERF",
+        "requirement": "13 section 3 Performance (09)",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md entry 2",
+          "development/autonomy/evidence/GATE-01/rendered_run_summary.md"
+        ],
+        "notes": "There are exported-build representative and four-racer stress measurements, distributions, cold/warm and race-to-race runs. No target is claimed met. Lower-spec is EXT1."
+      }
+    ],
+    "issues": [
+      {
+        "id": "G1-I1",
+        "severity": "minor",
+        "fingerprint": "user-profile-path-in-tracked-review-records",
+        "requirement": "No committed file holds personal data (CLAUDE.md non-negotiables; DECISIONS.md D-003: home paths are redacted; docs/plans/PHASE_01.md convention 7)",
+        "reference": "development/autonomy/DECISIONS.md D-003; docs/KNOWN_ISSUES.md KI-039",
+        "actual_evidence": "A Windows user-profile path containing the owner's first name (not repeated here) stands in four tracked files. They are development/autonomy/reviews/REV-01-renderer-repeat-1.json lines 198 and 202, development/autonomy/reviews/REV-01-stress-corridor-1.json line 214, and development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md line 13; these are absolute --out paths that earlier reviewers passed to exported builds. The fourth is development/autonomy/handovers/01-placeholder-racer-rig.md line 280. git ls-files confirms all four are tracked. KI-039 names only the handover file. The extra exposure is negligible because the remote URL and commit identity already carry the name, so this fails no gate criterion. It is NOT fixed by this review.",
+        "expected": "No user-profile path in tracked files, or at least every place recorded in KI-039. The supervisor's home-path redaction (D-003) also catches forward-slash forms.",
+        "fix_hypothesis": "The supervisor, or a task with reviews/, evidence/REV-01-* and handovers/ in scope, replaces the absolute prefix with a repository-relative path in the four places. Extend KI-039 to list all four without quoting the path. Extend the pre-commit home-path scan to match forward-slash forms. Reviewers and workers pass res:// or relative --out paths to exported builds. History cannot be rewritten (no force-push), so record that the old commits keep the path.",
+        "files": [
+          "development/autonomy/reviews/REV-01-renderer-repeat-1.json",
+          "development/autonomy/reviews/REV-01-stress-corridor-1.json",
+          "development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md",
+          "development/autonomy/handovers/01-placeholder-racer-rig.md",
+          "docs/KNOWN_ISSUES.md"
+        ]
+      }
+    ],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-02.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png",
+      "development/autonomy/evidence/01-hud-shell/comparisons/cmp_c05_page-06_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_four-racers-after-swap_1920x1080.png",
+      "development/autonomy/evidence/01-hud-shell/captures/c05_race-hud_long-name_1280x720.png",
+      "development/autonomy/evidence/01-hud-shell/captures/uw_c05_race-hud-four-racers-after-swap_2560x1080.png",
+      "development/autonomy/evidence/01-follow-camera/comparisons/cmp_k01_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/01-performance-baseline/captures/baseline.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status; git rev-parse HEAD; git diff HEAD --stat; git diff HEAD",
+        "outcome": "HEAD ecc5563021e501bee46f4d30f634d66a7ac2f443. Only the supervisor's HANDOVER.md, RUN_LOG.jsonl and tasks.json are modified."
+      },
+      {
+        "command": "git diff --stat <reviewed_sha> <commit> for the 12 Phase 01 review/commit pairs",
+        "outcome": "Every pair differs only in development/autonomy ledgers, handovers, review records and review evidence."
+      },
+      {
+        "command": "git log --oneline -40; git show --stat 9ca7e9c",
+        "outcome": "The Phase 01 commit chain is intact. D-028 (owner) authorises the Opus 5.5 max fallback."
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; both progress blocks DONE; no ERROR, SCRIPT ERROR or Parse Error line."
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; passed=703 skipped=0 engine_warnings=0; run_msec=57189; only the three deliberate probe ERROR blocks."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/GATE-01/finish_runs_gate.jsonl",
+        "outcome": "Exit 0; FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60; finish tick 3794 in all ten; hashes equal to the status document."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/GATE-01/rendered_finish_runs_gate.jsonl",
+        "outcome": "Exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=190 nodes_most=190 node_growth=0 max_ticks_in_frame=2 dropped_ticks=0; every hash equal to the headless run."
+      },
+      {
+        "command": "git diff --stat 71e8c7a ecc5563 -- scripts scenes resources tests project.godot export_presets.cfg assets",
+        "outcome": "Empty: no code or data changed after the measured performance baseline."
+      },
+      {
+        "command": "git diff --stat e98fd61 71e8c7a -- scripts scenes resources project.godot export_presets.cfg assets",
+        "outcome": "Only the benchmark recorder/harness and budget_phase01_stress_corridor.json changed."
+      },
+      {
+        "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --run-kind=warm --label=gate01_stress_smoke --out=res://development/autonomy/evidence/GATE-01/gate01_stress_smoke.json",
+        "outcome": "BENCH_RESULT valid=true, hash 9ce9234277b4 (same as the release baseline), p99 3.041 ms on the editor binary (a debug build, not a gate number), 0 hitches, 264 draw calls."
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/GATE-01/gate01_stress_smoke.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+        "outcome": "BENCH_BUDGET_OK limits=17 breaches=0."
+      },
+      {
+        "command": "git ls-files (the four files with a user-profile path)",
+        "outcome": "All four are tracked."
+      },
+      {
+        "command": "git status --short (end)",
+        "outcome": "Only the three supervisor ledgers, development/autonomy/evidence/GATE-01/ and development/autonomy/handovers/GATE-01.md (written on the supervisor's order)."
+      }
+    ],
+    "reason": "Status: PARTIAL return, as the supervisor ordered at 75 % context. Every verification step was finished before the return, so the verdict is final.\n\nPhase 01 passes its gate on snapshot ecc5563.\n\n- **Import and tests:** both pass, with 86 suites, 703 tests and 0 failed in 57.2 s.\n- **Ten clean finishes:** reproduced twice on the snapshot, headless and in the rendered race screen. Both runs had ten of ten clean, no node growth, no dropped ticks, and hashes equal across the runs and to the status document.\n- **Input latency:** recorded and measured on the exported release build. The p99 is 25.573 and 17.821 ms against 33.3 ms at 60 ticks/s.\n- **Camera and recovery:** the tests use the plan's limits unchanged and pass. The movement tunables equal the 01 pack values.\n- **Performance report:** entry 2 records the stress corridor on the exported release build in 104 indexed runs. Budgets were derived by the documented method, with no relaxation; targets and the unreserved share are unchanged. My benchmark smoke on the snapshot stays inside all 17 limits, with the same composition hash.\n- **Reviews:** all twelve builds have independent PASS reviews bound to their commits, and I examined PLAN-01 directly. No open issue is critical or major.\n- **Status document:** its counts match my runs, and its ledger states are dated.\n- **EXT1:** external and unverified.\n- **Visual matrix:** the HUD shell matches the pitch's corner composition at 720p, 1080p and ultrawide at Phase 01 shell scope. It is not accepted as final art. Athletes, Metro and final motion are N/A for this phase.\n\nOne minor issue is listed and is not fixed. A user-profile path stands in four tracked files, but KI-039 names only one of them.",
+    "next_action": "Supervisor: accept Phase 01 at ecc5563021e501bee46f4d30f634d66a7ac2f443 and commit development/autonomy/evidence/GATE-01/ (GATE_REVIEW.md, rendered_run_summary.md, the two jsonl logs, gate01_stress_smoke.json). Carry issue G1-I1 (user-profile path in four tracked files) as OPEN in KI-039. A pass does not fix it: redact it with the supervisor's tooling or schedule a small task. Then schedule PLAN-02. The handover development/autonomy/handovers/GATE-01.md holds the final state."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

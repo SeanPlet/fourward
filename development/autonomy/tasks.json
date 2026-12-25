@@ -502,24 +502,68 @@
       "review_of": null,
       "root": "GATE-01",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "a0948a0bbce482248bc603afd5bda19ea7153cc8",
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T08:38:08Z",
+          "sha": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
+          "record": "development/autonomy/reviews/GATE-01-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T08:21:29Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:38:08Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "phase gate PASS"
+        }
+      ],
       "created_by": "seed",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": []
+      "changed_files": [
+        "development/autonomy/evidence/GATE-01/GATE_REVIEW.md",
+        "development/autonomy/evidence/GATE-01/finish_runs_gate.jsonl",
+        "development/autonomy/evidence/GATE-01/gate01_stress_smoke.json",
+        "development/autonomy/evidence/GATE-01/rendered_finish_runs_gate.jsonl",
+        "development/autonomy/evidence/GATE-01/rendered_run_summary.md",
+        "development/autonomy/handovers/GATE-01.md"
+      ],
+      "lineage_started_at": "2026-12-25T08:21:29Z",
+      "under_review_sha": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
+      "under_review_tree": "59470a767daf28ee9f95fe76ea702c832f99f46f",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept Phase 01 at ecc5563021e501bee46f4d30f634d66a7ac2f443 and commit development/autonomy/evidence/GATE-01/ (GATE_REVIEW.md, rendered_run_summary.md, the two jsonl logs, gate01_stress_smoke.json). Carry issue G1-I1 (user-profile path in four tracked files) as OPEN in KI-039. A pass does not fix it: redact it with the supervisor's tooling or schedule a small task. Then schedule PLAN-02. The handover development/autonomy/handovers/GATE-01.md holds the final state.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Status: PARTIAL return, as the supervisor ordered at 75 % context. Every verification step was finished before the return, so the verdict is final.\n\nPhase 01 passes its gate on snapshot ecc5563.\n\n- **Import and tests:** both pass, with 86 suites, 703 tests and 0 failed in 57.2 s.\n- **Ten clean finishes:** reproduced twice on the snapshot, headless and in the rendered race screen. Both runs had ten of ten clean, no node growth, no dropped ticks, and hashes equal across the runs and to the status document.\n- **Input latency:** recorded and measured on the exported release build. The p99 is 25.573 and 17.821 ms against 33.3 ms at 60 ticks/s.\n- **Camera and recovery:** the tests use the plan's limits unchanged and pass. The movement tunables equal the 01 pack values.\n- **Performance report:** entry 2 records the stress corridor on the exported release build in 104 indexed runs. Budgets were derived by the documented method, with no relaxation; targets and the unreserved share are unchanged. My benchmark smoke on the snapshot stays inside all 17 limits, with the same composition hash.\n- **Reviews:** all twelve builds have independent PASS reviews bound to their commits, and I examined PLAN-01 directly. No open issue is critical or major.\n- **Status document:** its counts match my runs, and its ledger states are dated.\n- **EXT1:** external and unverified.\n- **Visual matrix:** the HUD shell matches the pitch's corner composition at 720p, 1080p and ultrawide at Phase 01 shell scope. It is not accepted as final art. Athletes, Metro and final motion are N/A for this phase.\n\nOne minor issue is listed and is not fixed. A user-profile path stands in four tracked files, but KI-039 names only one of them."
+      }
     },
     {
       "id": "PLAN-02",
@@ -9132,7 +9176,7 @@
       "review_of": null,
       "root": "01-status-docs",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {
@@ -9156,7 +9200,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
       "snapshot": "e281346c770c991573d79eebe4144ef7aa82d078",
       "verdicts": [],
       "history": [
@@ -9183,6 +9227,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T08:21:23Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -10506,8 +10556,8 @@
       "review_of": "01-status-docs",
       "root": "01-status-docs",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 4,
+      "status": "PASSED",
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -10540,6 +10590,14 @@
           "at": "2026-12-25T06:52:59Z",
           "sha": "b7aff17dfcf53a92b4c9e723a8976f08b8d907a9",
           "record": "development/autonomy/reviews/REV-01-status-docs-3.json"
+        },
+        {
+          "n": 4,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T08:21:23Z",
+          "sha": "e40696781bf92a1144e5b35445817a064a1e8a00",
+          "record": "development/autonomy/reviews/REV-01-status-docs-4.json"
         }
       ],
       "history": [
@@ -10590,6 +10648,18 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-status-docs.md. Confirm git status --short and that s4_docs_diff_u0.txt still equals a fresh diff; if not, re-run claim_coverage veri"
+        },
+        {
+          "at": "2026-12-25T08:09:33Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:21:23Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:01-status-docs",
@@ -10601,10 +10671,12 @@
         "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS.md",
         "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S2.md",
         "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S3.md",
+        "development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S5.md",
         "development/autonomy/evidence/REV-01-status-docs/REVIEW_NOTES.md",
         "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer.jsonl",
         "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s3.jsonl",
         "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s4.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s5.jsonl",
         "development/autonomy/evidence/REV-01-status-docs/known_issues_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/known_issues_phase01_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/roadmap_diff.txt",
@@ -10614,24 +10686,30 @@
         "development/autonomy/evidence/REV-01-status-docs/s4_docs_diff_u0.txt",
         "development/autonomy/evidence/REV-01-status-docs/s4_roadmap_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/s4_verify.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_check_minus_row.md",
+        "development/autonomy/evidence/REV-01-status-docs/s5_docs_diff_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_ki_since_gate00_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_verify.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s5_verify_control.txt",
         "development/autonomy/evidence/REV-01-status-docs/status_diff_u0.txt",
         "development/autonomy/handovers/REV-01-status-docs.md"
       ],
       "id": "REV-01-status-docs",
       "phase": "01",
-      "under_review_sha": "3101a7bc99dcfc73bb33f0558cc3dc5d925a9647",
+      "under_review_sha": "e40696781bf92a1144e5b35445817a064a1e8a00",
       "under_review_tree": "a4d693925d6de4ccb38f74c492cf41f5f6277feb",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-01-status-docs.md. Confirm git status --short and that s4_docs_diff_u0.txt still equals a fresh diff; if not, re-run claim_coverage verify. Write development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S4.md from the handover. Return the final verdict, which is PASS unless the tree changed.",
+        "next_action": "Accept 01-status-docs (status PASSED) and commit the lineage. GATE-01 may proceed. Optional follow-ups, not required by this review: name fix3-2 in STATUS G5 and row 318, and KI-039 in the KNOWN_ISSUES consolidation note, at the next status update.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "PARTIAL return, as the supervisor asked at 75 % context. The verdict field is my provisional assessment. Every planned check has run, and each acceptance criterion passes with current evidence. The S3 repairs S3-I1 to S3-I5 are fixed on disk. S3-I6 is resolved: the machine-checked coverage index reproduces COVERAGE_OK on a fresh diff, and sampled sources are correct. Import, tests (86/703/0) and the ten-finish run (10/10 clean, hashes equal) pass. Scope is clean. Four non-blocking documentation observations are recorded in the handover; none is an issue under the acceptance criteria. The review findings file for session 4 is not written yet."
+        "reason": "Every acceptance criterion AC1 to AC9 passes with current evidence on the reviewed tree. All six issues of REV-01-status-docs-3 are repaired on disk. The four scope documents are byte-identical to the diff that the builder's coverage index was built on. My session-5 runs passed: import exit 0; tests exit 0 with 86 suites, 703 tests and 0 failed; ten of ten clean finishes with identical hashes; the claim-coverage verify printed COVERAGE_OK, and its negative control failed as it should. I also checked the counts, tunables, pack clauses, ledger and review facts, the matrix evidence paths and KNOWN_ISSUES completeness against primary files: all match. No document claims a performance target as met, an external item as done, or temporary assets as final, and the captures carry their labels. No code, test, budget, measured value or protected file changed. Three minor observations are recorded as non-blocking: the repair list omits fix3-2, which was still running; the consolidation note does not name KI-039 as changed; the final-tree run output is summarised."
       }
     },
     {
@@ -11800,9 +11878,9 @@
       "started_at": "2026-12-18T12:56:21Z"
     },
     "01": {
-      "status": "OPEN",
-      "accepted_at": null,
-      "gate_sha": null,
+      "status": "ACCEPTED",
+      "accepted_at": "2026-12-25T08:38:08Z",
+      "gate_sha": "a0948a0bbce482248bc603afd5bda19ea7153cc8",
       "started_at": "2026-12-23T09:41:51Z"
     }
   }

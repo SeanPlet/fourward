@@ -15,9 +15,15 @@ _Extended by task `02-powerstep-chain` on 2026-12-25: section 15 (Powerstep: the
 the chain, the cashout, the lockout and both cashout variants; TD-049) and the Powerstep lines of sections 0, 1,
 3, 6 to 10, 12 and 13. Its outputs are in `development/autonomy/evidence/02-powerstep-chain/COMMANDS.md`._
 
-**State.** Built, gate pending (Phase 02). **Three sources of FLOW exist: the perfect dodge and the perfect
-slide** of task `02-perfect-dodge-slide` (section 14; TD-048) **and the Powerstep** of task `02-powerstep-chain`
-(section 15; TD-049), decided inside `RaceSimulation.step` on the 41 skill opportunities of the greybox course.
+_Extended by task `02-trick-landing` on 2026-12-25: section 16 (the marked launch: the ramp, the trick and landing
+windows, the airborne priority of `JUMP_CONTEXT`, the landing penalty; TD-050) and the launch lines of sections 0,
+1, 8, 9, 12 and 13. Its outputs are in `development/autonomy/evidence/02-trick-landing/COMMANDS.md`._
+
+**State.** Built, gate pending (Phase 02). **Five sources of FLOW exist: the perfect dodge and the perfect
+slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
+(section 15; TD-049) **and the aerial trick and the perfect landing** of the one marked launch of task
+`02-trick-landing` (section 16; TD-050), decided inside `RaceSimulation.step` on the 41 skill opportunities and the
+one launch of the greybox course.
 The economy itself was proven by grants fed through the test entry point of section 11 (task
 `02-flow-meter-boost`). The playable race of the application runs the economy with the defaults of `FlowConfig`;
 a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there, and a dodge with E held in
@@ -31,7 +37,7 @@ the last 0.40 s before it charges a Powerstep chain that a release of E cashes o
 |---|---|---|
 | The rules | `scripts/flow/flow_economy.gd` (`FlowEconomy`) | Built once per race at set-up, with the durations converted once for the tick rate of the race |
 | The FLOW state of one racer | `scripts/flow/flow_component.gd` (`FlowComponent`), `reward_group.gd` (`RewardGroup`), `boost_state.gd` (`BoostState`), `powerstep_state.gd` (`PowerstepState`, section 15) | `RacerState.flow`; part of the canonical bytes and of the state hash (section 8) |
-| The skill sources | `scripts/flow/skill_action_validator.gd` (`SkillActionValidator`), `skill_opportunity.gd`, `skill_opportunity_set.gd`, `skill_state.gd` | The perfect actions (section 14) and the qualified transitions of the Powerstep (section 15) |
+| The skill sources | `scripts/flow/skill_action_validator.gd` (`SkillActionValidator`), `skill_opportunity.gd`, `skill_opportunity_set.gd`, `skill_state.gd`; `launch_opportunity.gd`, `launch_state.gd`, `launch_judge.gd` (`LaunchJudge`) | The perfect actions (section 14), the qualified transitions of the Powerstep (section 15), the trick and the perfect landing of the marked launch (section 16; the ramp itself is ground of `scripts/movement`) |
 | One grant | `scripts/flow/skill_event.gd` (`SkillEvent`) | Plain data that a source hands to the economy |
 | One change for an event | `scripts/flow/flow_change.gd` (`FlowChange`) | The race turns each into a `RaceEvent` (section 9) |
 | The skill log | `scripts/flow/skill_log.gd` (`SkillLog`), `skill_log_entry.gd` (`SkillLogEntry`) | Part of no state and of no hash (section 10) |
@@ -52,11 +58,11 @@ Each racer, in slot order, inside the racer loop of `RaceSimulation.step` (TD-03
 | a | The grace of the combo runs down by one tick. When it reaches 0 the combo expires (section 2) | `FlowEconomy.before_movement` |
 | b | The common cooldown and the Powerstep lockout run down by one tick; a Powerstep chain whose gap ran out expires (section 15.4) | `before_movement` |
 | c | A BOOST press is judged (section 5), then a release of E (section 15.5) | `before_movement` |
-| d | The movement runs with the speed scale of the racer times its strongest active multiplier, times the speed commitment of a skid while it applies (sections 6 and 15.2) | `MovementIntegrator.step_on_course` |
+| d | A `JUMP_CONTEXT` press of a racer whose launch is open goes to the windows of the launch first; a press that one takes is removed from the input of the movement (section 16.4). The movement runs over the ramps of the course with the speed scale of the racer times its strongest active multiplier, times the speed commitment of a skid while it applies (sections 6 and 15.2) | `SkillActionValidator.take_air_press`, `MovementIntegrator.step_on_course` |
 | e | If this movement reports a hit or a fall, the crash rules apply (section 7) | `FlowEconomy.crash` |
-| f | The validator judges the skill actions of the tick and resolves the open attempts: a skid starts, a perfect action or a qualified transition is granted (sections 14 and 15). Then the queued grants of the test entry point for this racer are decided, in the order of submission (sections 2 to 4) | `SkillActionValidator.after_movement`, `FlowEconomy.grant` |
+| f | The validator judges the skill actions of the tick and resolves the open attempts: a skid starts, a perfect action or a qualified transition is granted (sections 14 and 15); then an open launch is resolved (a hit or a fall closes it, a landing pays the trick and judges the landing) and a take-off opens one (section 16). Then the queued grants of the test entry point for this racer are decided, in the order of submission (sections 2 to 4) | `SkillActionValidator.after_movement`, `after_launch`, `FlowEconomy.grant` |
 | g | The skid counts down. A running mini-turbo counts down; in its last tick it ends and the lockout starts. A running boost or Overdrive counts down; in its last tick it ends, and the cooldown starts | `FlowEconomy.after_movement` |
-| h | If the racer crossed the finish gate in this tick, its transient FLOW state is reset (sections 7 and 15.4) | `FlowEconomy.finish` |
+| h | If the racer crossed the finish gate in this tick, its transient FLOW state is reset (sections 7 and 15.4) and an open launch closes unpaid (section 16.5) | `FlowEconomy.finish`, `SkillActionValidator.finish_launch` |
 
 A grant is decided after the movement because a source of Phase 02 rewards a clearance that the movement of the
 tick decides. 01 "Perfect actions": "Rewards are granted only after successful clearance/landing, not at button
@@ -545,6 +551,11 @@ word in its file. A value that cannot run a race is reported by `FlowConfig.prob
 | `powerstep_commitment_seconds` | 0.3 s (18 / 36 ticks) | TD-049 item 1 (plan value) | `FlowEconomy.start_skid`, `commitment_ticks` | `test_powerstep_rules.gd` |
 | `powerstep_cashout_variant` | `MINI_TURBO_AND_FLOW` (0), **provisional** | TD-049 item 1 (01: the variant "where cashout grants FLOW only"; 06 experiment 2) | `FlowEconomy` release (section 15.6) | `test_powerstep_chain.gd` (both variants) |
 | `powerstep_flow_only_cashout_flow` | 8, 24, 60 | TD-049 item 1 (plan values: the speed-time of each tier at the exchange rate of a boost) | The `FLOW_ONLY` cashout (section 15.6) | `test_powerstep_chain.gd` |
+| `trick_flow` | 10 | "Perfect actions": "Aerial trick \| One press during a marked ramp/drop trick window (initial 0.30 s); credit after controlled landing. \| 10" | `LaunchJudge` (section 16.5) | `test_trick_landing.gd` |
+| `perfect_landing_flow` | 15 | "Perfect actions": "Perfect landing \| Press Space in last 0.15 s before eligible surface contact; land safely. \| 15" | `LaunchJudge` (section 16.5) | `test_trick_landing.gd` |
+| `trick_window_seconds` | 0.30 s (18 / 36 ticks) | "Perfect actions": "trick window (initial 0.30 s)" | `LaunchJudge.trick_ticks` (section 16.3) | `test_trick_landing.gd` (first and last tick, outside) |
+| `landing_window_seconds` | 0.15 s (9 / 18 ticks) | "Perfect actions": "last 0.15 s before eligible surface contact" | `LaunchJudge.landing_ticks` (section 16.3) | `test_trick_landing.gd` (first and last tick, earlier) |
+| `landing_penalty_speed_factor` | 0.85 | TD-050 item 3 (plan value; 01 names "a small landing penalty" without a number) | `LaunchJudge` at a landing on the eligible surface without a perfect landing (section 16.5) | `test_trick_landing.gd` (the penalty and its absence) |
 
 Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 26 pack
 values are the ones of 01, that the cap may fall back to x3 and x2, that the plan values of the Powerstep cite
@@ -557,14 +568,15 @@ The skill sources and the developer view of FLOW belong to later tasks of Phase 
 
 | Task | What it adds |
 |---|---|
-| `02-trick-landing` | The trick and the landing |
 | `02-flow-hud-feedback` | The FLOW panel, the feedback (the sparks, the pips and the GOLD STEP callout of the Powerstep included) and the debug read-out of the skill log |
 | `02-flow-audio-cues` | The sounds of the FLOW events, the Powerstep ones included |
 | `02-skilled-vs-safe` | The A/B of the two cashout variants (06 experiment 2), which confirms or changes the provisional default by a TD entry |
 
 Tokens and draft belong to later phases; tagged technical route transitions of the Powerstep belong to Phase 03,
-its athlete animation to Phase 07. The perfect dodge, the perfect slide (section 14) and the Powerstep (section 15)
-are the only sources of FLOW in a race until those tasks land.
+its athlete animation to Phase 07, and so do the trick animation (Phase 07), the grind hop (Phase 03) and the card
+jump (Phase 06) of the airborne priority (section 16.4). The perfect dodge, the perfect slide (section 14), the
+Powerstep (section 15), the trick and the perfect landing (section 16) are the only sources of FLOW in a race until
+those tasks land.
 
 ## 14. Perfect dodge and perfect slide (task `02-perfect-dodge-slide`; TD-048)
 
@@ -904,3 +916,134 @@ the other by the zigzag 2-3-2-3-2 less than 1.8 s apart at 12 to 18 m/s):
 - The race pins changed with version 4 and were re-pinned (old and new values in `COMMANDS.md` section 4.6 of the
   evidence); the pins of `MotionState` are unchanged; the 14 Phase 01 scripts never hold E and keep their finish
   ticks and fractions at both rates.
+
+## 16. The marked launch: aerial trick and perfect landing (task `02-trick-landing`; TD-050)
+
+01 "Perfect actions": "Aerial trick | One press during a marked ramp/drop trick window (initial 0.30 s); credit
+after controlled landing. | 10" and "Perfect landing | Press Space in last 0.15 s before eligible surface contact;
+land safely. | 15"; below the table: "Perfect landings preserve momentum where marked drops would otherwise apply a
+small landing penalty; no penalty on ordinary small jumps. Trick animation must not lock steering or create an
+unavoidable hit. One trick per eligible launch, one landing reward per eligible drop; repeated jumps on flat ground
+are not opportunities." Code: `scripts/movement/launch_ramp.gd`, `ground_profile.gd`, `movement_integrator.gd`;
+`scripts/flow/launch_opportunity.gd`, `launch_state.gd`, `launch_judge.gd` (`LaunchJudge`, owned by
+`SkillActionValidator`). Evidence: `development/autonomy/evidence/02-trick-landing/COMMANDS.md`.
+
+### 16.1 Place in the tick
+
+Per racer that is racing (section 1): if its launch is open and its input has a `JUMP_CONTEXT` press,
+`SkillActionValidator.take_air_press` runs before step d; a press that a window takes is removed from the input of
+the movement, so it starts no jump and fills no jump buffer. Step d moves the racer over the ramps of the course
+(`step_on_course(..., ground)`; the profile comes from `SkillActionValidator.ground()`). After the crash rules and
+`after_movement` of step f, `after_launch` resolves an open launch (a hit or a fall closes it, a landing judges it)
+and opens the launch of a take-off (`LAUNCHED`). At the finish (step h) `finish_launch` closes an open launch.
+
+### 16.2 The launch of the greybox course
+
+`resources/maps/greybox_opportunities.tres`, `SkillOpportunitySet.launches`, one `LaunchOpportunity`:
+
+| Field | Value |
+|---|---|
+| Ramp (`LaunchRamp`), id = trick id | 1001; route 0, lane 0, from 642 m to the lip at 648 m, lip 0.8 m above the route surface, take-off 10 m/s upward |
+| Eligible landing surface, id | 1002; lanes 0 to 4, from 648 m to 672 m |
+| Trick offset after the take-off | 0.05 s (3 / 6 ticks at 60 / 120 ticks per second) |
+| Launch/landing reward group | 1000 (kind `LAUNCH`) |
+
+The flight: apex 2.3 m above the route surface (0.8 + 10² / (2 · 33.33)), about 0.67 s from the lip to the
+contact; without a press the racer comes down at about 656.2 m (12 m/s) and 660.2 m (18 m/s). **Placement.** Lane 0
+between the full blocker of row 620 and the overhead sign of row 680 has no proxy, and no volume of the 14 recorded
+Phase 01 scripts reaches lane 0 from 613 m to 691 m at either rate (`tests/flow/launch_place_tool.gd`, `COMMANDS.md`
+section 2.3): no script passes over the ramp, so none was re-recorded and their finish ticks and fractions are
+unchanged. `RaceCourse.problems` refuses a launch before the start or beyond the finish, a proxy that reaches the ramp
+or the landing surface, and a recovery anchor on the ramp. Every hazard keeps its safe option at 12 and at 18 m/s
+with the ramp in the ground (`tests/race/test_course_safe_options.gd`, which also runs over the ramp).
+
+### 16.3 Movement and windows
+
+The ramp is ground: on it the racer follows `LaunchRamp.surface_height`; running over the lip on the ground it takes
+off (`LAUNCHED`) on the parabola of the jump gravity; a jump on the ramp is an ordinary jump and no launch; leaving
+the ramp sideways is a drop without a launch. Lane changes stay possible in the air (no lock of steering). At the
+take-off the judge opens the launch: the take-off tick T and the contact tick C, predicted once by the air step of
+the integrator (the first tick that ends at or below the route surface while falling).
+
+| Window | Ticks (60 / 120 ticks per second) |
+|---|---|
+| Trick | `seconds_to_ticks(0.30)` = 18 / 36 ticks from T + `seconds_to_ticks(trick_offset_seconds)` |
+| Landing | the last `seconds_to_ticks(0.15)` = 9 / 18 ticks up to and including C |
+
+### 16.4 The airborne priority of `JUMP_CONTEXT` (01 "Inputs"; TD-028 item 3)
+
+01: "Space airborne priority: valid grind hop (if grinding), valid pre-landing technique, valid trick window, then
+card-based additional jump; only consume one action per press." While a launch is open, a `JUMP_CONTEXT` press goes
+first to the landing window (the pre-landing technique), if it is open and has taken no press, then to the trick
+window under the same condition. The grind hop (Phase 03) and the card jump (Phase 06) do not exist yet and take
+nothing. One press is used by one action at most: a press that both windows would accept is the landing's. A
+second press in a window that has taken one is `duplicate`; a press outside both is `outside_window` with a
+`skill_missed` event; neither is taken, and it reaches the movement as in Phase 01 (a buffered jump request). On the
+ground, and in the air without an open launch, `JUMP_CONTEXT` is the jump of Phase 01. `JUMP` (W) never goes to a
+window: it never tricks and never lands. `docs/ARCHITECTURE.md` section 4.10 records the rule.
+
+### 16.5 Payment, penalty and reasons
+
+A landing without a hit or a fall is the "controlled landing": the trick is paid if its window took a press (10
+base FLOW, one per launch), then the perfect landing is judged. On the eligible landing surface a press taken in the
+last `seconds_to_ticks(0.15)` ticks up to the landing pays 15 base FLOW and the forward speed is kept; without one,
+the racer keeps `landing_penalty_speed_factor` (0.85, TD-050 plan value) of its forward speed. A landing elsewhere
+pays no landing and costs nothing (`not_eligible`); an ordinary jump on flat track opens no launch, costs nothing and
+needs no input. A hit or a fall during the launch closes it unpaid (`hit`), and so does the finish (`finished`).
+Both grants go through `FlowEconomy.grant` with their own keys (`SkillActionId` action codes 5 and 6 with the ids of
+the trick and of the landing surface) in the one reward group of the launch: base cap 25 for the group kind `LAUNCH`
+(01 "FLOW economy"), at most 40 after the multiplier (section 3). Every outcome has a record of the skill log
+(section 10):
+
+| Outcome | Reasons |
+|---|---|
+| `trick` | `granted`, `meter_full_combo_only`, `duplicate`, `ledger_full` or `invalid` (refused by the economy), `no_press`, `outside_window`, `hit`, `finished` |
+| `perfect_landing` | `granted`, `meter_full_combo_only`, `duplicate`, `ledger_full` or `invalid`, `not_eligible`, `outside_window`, `hit`, `finished` |
+| `landing_penalty` | `no_press`, or `outside_window` (a press came before the landing window) |
+
+Events (section 9): `perfect_action` (tag `trick` or `perfect_landing`) per grant, `skill_missed`,
+`landing_penalty`.
+
+### 16.6 State and bytes
+
+`LaunchState` in `RacerState.launch`, written after the skill state: the trick id of the open launch, T, C, and the
+ticks of the trick press, of the landing press and of the last missed press, six ticks of 8 bytes (48 bytes).
+`SNAPSHOT_VERSION` is 5. `RaceSimulation.restore` refuses a launch whose id is no launch of the course or whose
+take-off or presses lie at or after the restored tick; a restore inside a flight replays it and pays it once.
+Presentation reads a copy and never writes.
+
+### 16.7 Camera and visuals
+
+The follow camera keeps V2 at the apex of the launch and V3 for its landing with unchanged parameters
+(`tests/camera/test_launch_view.gd`, 12 and 18 m/s, the four frame sequences; `COMMANDS.md` section 7.3): the
+smallest margin of the racer in the air is 0.1895 of the viewport height (limit 0.1), the camera lifts at most
+0.7098 m, 0.309 of the apex (limit 0.5), with no overshoot after the landing (limit 0.05 m) and at most 0.0135 m
+from its rest height from 0.5 s after it (limit 0.02 m). On the ramp near the lip the top of the head of the racer
+projects up to y 0.505, above the ground band of V2 (from 0.55), which holds on the flat surface (KI-067).
+`CourseVisuals` draws the ramp as a wedge per lane and the eligible landing surface as a marking per lane from the
+data; `tests/environment/test_course_visuals.gd` compares them with the data (proxy against mesh).
+
+### 16.8 Tests
+
+At 60 and at 120 ticks per second and at 12 and 18 m/s, on the greybox course and the fixture course of
+`tests/flow/launch_kit.gd` (windows by the formulas of 01, not by the judge):
+
+- `tests/flow/test_trick_landing.gd`: `test_the_greybox_course_holds_one_marked_launch_with_its_landing_surface`,
+  `test_a_trick_press_on_the_first_and_the_last_tick_of_its_window_pays_10_at_landing`,
+  `test_a_trick_press_outside_its_window_pays_nothing`, `test_no_trick_is_paid_before_the_landing_or_after_a_hit`,
+  `test_a_landing_press_in_the_last_ticks_before_contact_pays_15_and_keeps_the_speed`,
+  `test_an_earlier_landing_press_or_none_applies_the_landing_penalty_and_pays_nothing`,
+  `test_ordinary_jumps_on_flat_track_have_no_penalty_no_reward_and_one_motion`,
+  `test_trick_and_landing_pay_at_most_25_base_and_40_after_the_multiplier_at_every_tier`,
+  `test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing`,
+  `test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing`, `test_jump_never_tricks_or_lands`,
+  `test_a_press_that_both_windows_accept_is_used_for_the_landing_and_only_once`,
+  `test_a_lane_change_started_in_the_trick_window_completes_and_avoids_a_hazard`,
+  `test_the_launch_arc_is_one_parabola_in_two_runs_and_at_both_rates`,
+  `test_a_restore_inside_the_launch_replays_it_and_pays_it_once`,
+  `test_a_finish_during_the_flight_closes_the_launch_unpaid`,
+  `test_the_launch_state_round_trips_and_refuses_what_the_judge_cannot_reach`.
+- `tests/movement/test_launch_ramp.gd` (the ramp in the movement), `tests/race/test_course_safe_options.gd` (section
+  16.2), `tests/camera/test_launch_view.gd` and `tests/environment/test_course_visuals.gd` (section 16.7),
+  `tests/flow/test_flow_state.gd` (version 5) and `tests/data/test_flow_defaults.gd` (section 12).
+- The race pins changed with version 5 and were re-pinned (section 8); the pins of `MotionState` are unchanged.

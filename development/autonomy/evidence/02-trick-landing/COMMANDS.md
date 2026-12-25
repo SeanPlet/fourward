@@ -491,3 +491,12 @@ TESTS_SUMMARY suites=101 tests=809 failed=0
 
 **run_msec after the code of the task: 58376** (101 suites, 809 tests; before the task 58618 at 98 suites and 781
 tests, 1.2; 56105 before the flow work, 5.1).
+
+### 7.6 Documents (session 6, part)
+
+`docs/FLOW_SYSTEM.md` (header, State, sections 0, 1, 8, 9, 12, 13 and the new section 16) and `docs/KNOWN_ISSUES.md`
+(dated note, KI-066 amended, new KI-067 and KI-068, section H row) written; no code changed.
+`tools/dev/run_tests -- --filter=tests/flow/test_skill_opportunities` (the suite reads `docs/FLOW_SYSTEM.md`): exit
+code 0, `TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0`. Session 6 ended here
+by the supervisor's wrap-up at 75 % context; TD-050, ARCHITECTURE section 5, TESTING_GUIDE, DEVELOPMENT_STATUS and the
+comment of `scripts/core/input_frame.gd` are the next session's, then the final import and default run.

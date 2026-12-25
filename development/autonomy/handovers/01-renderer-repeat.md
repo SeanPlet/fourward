@@ -26,7 +26,11 @@ resolved, status row, BENCHMARKING.md if the procedure changed.
   check_runs.gd must still verify the whole timeline (no overlap) as in Phase 00.
 - Limit to state in the addendum: session boundary = a pause between A/vulkan and A/compatibility.
 
-## EXACT NEXT ACTION (session 2)
+## Session 2 progress (2026-12-25)
+- Conditions A (all 4 configs) and B (all 4 configs) DONE: 32 runs, all valid=true, logged COMMANDS.md 2.4-2.8
+  (A hash 9ce9234277b4, B hash bd729efc1507). Next: condition C sections 2.9-2.12 (same order).
+
+## EXACT NEXT ACTION (session 1 plan, steps 1-2 now done except C)
 1. Run A/compatibility_opengl: engine flags `--rendering-driver opengl3 --rendering-method gl_compatibility`,
    cold1 (with `--clear-shader-cache`), warm1, warm2, warm3 (+ `--capture=results/compatibility_opengl.png`);
    same user args as the A runs in COMMANDS.md 2.1 (`--preset=stress_representative --quality=high

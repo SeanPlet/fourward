@@ -8431,7 +8431,7 @@
       "root": "01-renderer-repeat",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8447,6 +8447,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T01:28:59Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: read the handover. Run condition A for Compatibility on OpenGL on builds/renderer_repeat/renderer_repeat.exe: cold1, warm1, warm2, warm3, with --capture=results/compatibility_opengl.png on "
+        },
+        {
+          "at": "2026-12-25T01:28:59Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8454,10 +8466,68 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-renderer-repeat/COMMANDS.md",
+        "development/autonomy/handovers/01-renderer-repeat.md",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "tests/benchmark/test_bench_stress_corridor.gd"
+      ],
       "id": "01-renderer-repeat",
       "phase": "01",
-      "lineage_started_at": "2026-12-25T01:10:38Z"
+      "lineage_started_at": "2026-12-25T01:10:38Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of the renderer repeat (TD-017 unchanged, exported release build, Phase 01 stress corridor). Done so far:\n- Required reading.\n- Baseline import and tests: exit 0, 84 suites, 695 tests, 0 failed, run_msec 57098.\n- The capture label of the stress corridor gained a fourth line, BenchStressCorridor.configuration_label(): renderer method/driver, editor binary or exported build, debug or release, and the engine version. This meets the acceptance criterion that captures are labelled with configuration and build type. One test case was added and the suite passes 12/12.\n- Exported the release build builds/renderer_repeat/renderer_repeat.exe with the verified engine command of A-042 (exit 0).\n- Preflight: each of the four configurations (Forward+ D3D12, Mobile D3D12, Forward+ Vulkan, Compatibility OpenGL) starts on the exported build and completes a short valid run with composition hash 9ce9234277b4.\n- Condition A is measured for three of the four configurations: Forward+ D3D12, Mobile D3D12 and Forward+ Vulkan, each with 1 cold and 3 warm runs. All 12 runs are valid, and captures were written by the third warm runs.\n- Every command and its BENCH_RESULT line is logged in development/autonomy/evidence/01-renderer-repeat/COMMANDS.md sections 1.1 to 2.3.\n\nNot yet done:\n- 36 runs: Compatibility in condition A, then conditions B and C.\n- Copying the results into the evidence folder, the index, and check_runs.gd with decision_tables.md.\n- The equal-work supplementary condition, the visibility-range sampled sequence and the colour comparison.\n- All documents: the addendum, the TD entry, KI-037, the status row and BENCHMARKING.md.\n\nFinding that decides the outcome: there is no evidence of a lightmap bake and no recorded decision that the look bakes light into art, so TD-017 item 6 will block every candidate and project.godot is expected to stay unchanged.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no SCRIPT ERROR or Parse Error line; registered BenchStressCorridor after the label change (COMMANDS.md 1.1, 1.3)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Baseline before any change: TESTS_SUMMARY suites=84 tests=695 failed=0, run_msec=57098 (COMMANDS.md 1.2). Not yet re-run on the full suite after the change."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=stress_corridor",
+            "result": "pass",
+            "evidence": "TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 (COMMANDS.md 1.3)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "At least 48 valid runs on one build type, or a documented failure",
+            "status": "unverified",
+            "evidence": "12 of 48 done, all valid (COMMANDS.md 2.1-2.3); all four configurations start on the exported build (preflight 1.5)"
+          },
+          {
+            "criterion": "Captures of the same scenario moment labelled with configuration and build type",
+            "status": "unverified",
+            "evidence": "Label line added and tested; 3 of 4 captures written, not yet opened"
+          },
+          {
+            "criterion": "project.godot and export_presets.cfg unchanged",
+            "status": "pass",
+            "evidence": "Not edited in this session; the git diff check is still to be logged"
+          },
+          {
+            "criterion": "Addendum, TD entry, KI-037, status row",
+            "status": "fail",
+            "evidence": "Not started"
+          }
+        ],
+        "next_action": "Session 2: read the handover. Run condition A for Compatibility on OpenGL on builds/renderer_repeat/renderer_repeat.exe: cold1, warm1, warm2, warm3, with --capture=results/compatibility_opengl.png on warm3. Log it as COMMANDS.md section 2.4. Then run conditions B and C for the four configurations in the same order. Then copy the results, index them, write check_runs.gd and decision_tables.md, run the supplementary equal-work condition, the visibility-range sequence and the colour comparison, and write the documents. Do not change harness code again: the exported build must stay equal to the committed code.",
+        "commit_message": "feat(benchmark): label stress corridor captures with renderer and build type",
+        "evidence": [
+          "development/autonomy/evidence/01-renderer-repeat/COMMANDS.md sections 1.1-2.3: baseline, label change, export, preflight of four configurations, 12 condition-A runs with exact commands and BENCH_RESULT lines",
+          "builds/renderer_repeat/results/: 12 protocol result files, preflight/ (4 files), captures forward_plus_d3d12.png, mobile_d3d12.png, forward_plus_vulkan.png (git-ignored; not yet copied byte for byte into the evidence folder)",
+          "development/autonomy/handovers/01-renderer-repeat.md: exact next action"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

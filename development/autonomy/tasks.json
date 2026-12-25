@@ -9132,7 +9132,7 @@
       "review_of": null,
       "root": "01-status-docs",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -9141,7 +9141,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "e281346c770c991573d79eebe4144ef7aa82d078",
       "verdicts": [],
       "history": [
         {
@@ -9161,6 +9161,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:07:01Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -9195,6 +9201,7 @@
         "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
         "development/autonomy/handovers/01-status-docs.md",
         "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/GAME_DESIGN.md",
         "docs/KNOWN_ISSUES.md"
       ],
@@ -9202,49 +9209,94 @@
       "phase": "01",
       "lineage_started_at": "2026-12-25T05:45:53Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Partial: stopped at the supervisor's context limit. `docs/DEVELOPMENT_STATUS.md` is not rewritten yet, and import and the tests were not re-run after the document edits.\n\nRun on the unedited tree, all passing:\n- `tools/dev/import`: exit 0, no error line.\n- `tools/dev/run_tests`: `TESTS_SUMMARY suites=86 tests=703 failed=0`, 57.2 s.\n- Headless boot smoke run: `BOOT_OK`.\n- Headless ten-finish command: 10 of 10 clean, hashes equal to the `01-race-simulation` log.\n- Each README command was run once. The two benchmark runs are editor-binary smoke runs. The race screen was started and ended by `--quit-after 300`, not played by a person.\n\nThe rendered ten-finish run finished after the first structured output with exit 0: `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 dropped_ticks=0`. It is in `rendered_finish_runs.jsonl` and the handover, but not yet in `COMMANDS.md` or the matrix.\n\nWritten and complete:\n- `docs/GAME_DESIGN.md` (new)\n- `README.md`\n- `docs/KNOWN_ISSUES.md`: KI-035 resolved, KI-063 added, Phase 01 register added; counts 6/9/32/16 = 63.\n- `docs/DEVELOPMENT_ROADMAP.md`: state columns of sections 1 to 4.\n- `consistency_check.md`\n- `COMMANDS.md`: placeholders remain in sections 7 and 12.\n\nPrepared but not applied: `new_head.md` (new head with the gate-readiness matrix), `new_row.md` (task-log row) and `cut_old_head.gd` (splice script). The first two each hold one placeholder for the rendered-run result.\n\nOne wrong statement of another document was found and not edited: the section 12 table of `docs/PERFORMANCE_REPORT.md` entry 2 has no build column. It is recorded as KI-063.",
+        "status": "complete",
+        "summary": "Phase 01 is closed in the documents. docs/DEVELOPMENT_STATUS.md has a new head with a gate-readiness matrix (G1 to G8 and EXT1), and the task log is kept with a new final row. docs/KNOWN_ISSUES.md is consolidated to 63 entries (6 BLOCKED, 9 UNVERIFIED, 32 OPEN, 16 resolved). KI-035 is resolved by updated state columns in docs/DEVELOPMENT_ROADMAP.md sections 1 to 4. README.md is rewritten and docs/GAME_DESIGN.md is new. Import and tests pass after the last edit: exit 0, 86 suites, 703 tests, 0 failed, no SCRIPT ERROR or Parse Error line. The headless ten-finish run gave ten clean finishes. The rendered ten-finish run also gave ten clean finishes, with finish tick 3794 and hashes equal to the headless run. The rendered run needs an unlocked desktop and is not a performance or feel measurement. The two benchmark commands in the README are smoke runs on the editor binary, not reported configurations. Lower-spec and midrange hardware, device and display latency and feel, physical controllers and licensed fonts stay labelled external or unverified. No code, test, decision, budget or measured value was changed. A statement of another document that this task found wrong is recorded as KI-063, not edited.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0, no ERROR/Parse Error/SCRIPT ERROR line (COMMANDS.md section 2). Run before the document edits; not re-run after them."
+            "evidence": "exit 0, no error line, COMMANDS.md sections 2 and 12"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0, engine_warnings=0, run_msec=57165 (COMMANDS.md section 3). Not re-run after the edits."
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0, engine_warnings=0; run_msec 57165, 57556 and 57417; only the 3 deliberate probe ERROR blocks (COMMANDS.md sections 3 and 12)"
           },
           {
             "command": "tools/dev/godot --headless -- --smoke-frames=120",
             "result": "pass",
-            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless (COMMANDS.md section 4)"
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
             "result": "pass",
-            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60; all 10 hash pairs equal the 01-race-simulation log"
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 (COMMANDS.md section 5; finish_runs.jsonl)"
           },
           {
             "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
             "result": "pass",
-            "evidence": "Exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0. Result read from the job output after the session's first structured output; not yet recorded in COMMANDS.md."
+            "evidence": "RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; every record has finish tick 3794 and hashes equal to the headless run (COMMANDS.md section 7)"
           },
           {
-            "command": "README commands (filtered tests, rendered boot, race screen with --quit-after 300, scripted headless race, race capture, stress and greybox benchmarks with compare_results.gd)",
+            "command": "README commands (filtered tests, rendered boot, race screen, one scripted race, race capture, stress and greybox benchmark with budget comparison)",
             "result": "pass",
-            "evidence": "All exit 0 (COMMANDS.md section 6); benchmark runs are editor-binary smoke runs, BENCH_BUDGET_OK limits=17 breaches=0 for both budget files"
+            "evidence": "each run once with exit 0 (COMMANDS.md section 6); the two benchmark runs are editor-binary smoke runs, not reported configurations"
           }
         ],
-        "self_check": null,
-        "next_action": "Follow `development/autonomy/handovers/01-status-docs.md`:\n1. Fill the rendered-run placeholders in `COMMANDS.md` section 7, `new_head.md` and `new_row.md` from the finished run (10 of 10 clean, `max_ticks_in_frame=3` in race 1 only, `dropped_ticks=0`).\n2. Run `cut_old_head.gd` to splice the new head and task-log row into `docs/DEVELOPMENT_STATUS.md`, then edit the Phase 01 task-log intro paragraph.\n3. Re-run `tools/dev/import` and `tools/dev/run_tests`, and record them with `git status --short` and `git diff --stat` in `COMMANDS.md` section 12.\n4. Update the handover and return complete.",
-        "commit_message": "docs(status): close phase 01 documents (game design, readme, known issues, roadmap state)",
+        "self_check": [
+          {
+            "criterion": "COMMANDS.md holds full output of import, tests, smoke run, ten-finish command, git rev-parse HEAD and git status --short; ten-finish log shows ten clean finishes",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 1 to 5 and 12; the output of long runs is abbreviated only where the file says so (sections 6.5, 6.7, 6.8)"
+          },
+          {
+            "criterion": "DEVELOPMENT_STATUS.md has a gate-readiness matrix with rows G1 to G8 and EXT1, evidence paths, repeatable commands, unverified items labelled",
+            "status": "pass",
+            "evidence": "Matrix rows G1 to G8 and EXT1 are present in the head; each names an evidence path and a command. The evidence paths were not each checked with a Glob."
+          },
+          {
+            "criterion": "Every count, result or state in the four documents is in consistency_check.md with its source",
+            "status": "pass",
+            "evidence": "consistency_check.md; rows added for the rendered run, the three test run timings and the hash comparison"
+          },
+          {
+            "criterion": "KNOWN_ISSUES lists each issue Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 resolved by roadmap state columns",
+            "status": "pass",
+            "evidence": "Section G register in KNOWN_ISSUES; the roadmap state columns of sections 1 to 4 were updated; no deliverable, gate or owner changed"
+          },
+          {
+            "criterion": "Each README command run once with its result recorded; desktop-needing commands marked",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 6"
+          },
+          {
+            "criterion": "GAME_DESIGN.md describes only built systems with pack clauses, tunables and deviations with TD entries",
+            "status": "pass",
+            "evidence": "docs/GAME_DESIGN.md; tunables checked against the .tres files (consistency_check.md section 4)"
+          },
+          {
+            "criterion": "git diff --stat shows changes in scope files only; no change under scripts/, scenes/, resources/, tests/, assets/, TECHNICAL_PLAN, budgets or measured values",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 12; the other modified files are the supervisor's ledgers (HANDOVER.md, RUN_LOG.jsonl, tasks.json)"
+          },
+          {
+            "criterion": "No document claims a performance target is met, a blocked or external item is done, or temporary assets are final",
+            "status": "unverified",
+            "evidence": "Written to that rule and checked while editing, but no automated search of the full text for such claims was run"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR or Parse Error after the last edit",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 12"
+          }
+        ],
+        "next_action": "Supervisor commits and runs its own godot_import and godot_tests checks, then the gate review for Phase 01 (GATE-01) can start.",
+        "commit_message": "docs(phase-01): close phase 01 status, known issues, readme, game design and roadmap state columns",
         "evidence": [
           "development/autonomy/evidence/01-status-docs/COMMANDS.md",
           "development/autonomy/evidence/01-status-docs/consistency_check.md",
           "development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
-          "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
-          "development/autonomy/handovers/01-status-docs.md"
+          "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl"
         ],
         "blocker": null,
         "verdict": null,
@@ -10398,6 +10450,58 @@
         "verdict": "PASS",
         "reason": "Every acceptance criterion AC1-AC12 passes, and I reproduced the evidence myself. Import exits 0. The default test run passes (86 suites, 703 tests). The builder's run-integrity and document check reproduces through a reviewer subclass (104/104 runs valid and logged, 271/271 table rows), and the regenerated tables.md is byte-identical. All 104 result files are byte-identical to the build outputs; each records the exported release build (or the labelled debug build). The four comparison-tool outputs reproduce exactly. PERFORMANCE_BUDGETS and PERFORMANCE_REPORT have additions only: entry 1 gains only the KI-036 note, plus one preamble line. project.godot and export_presets.cfg are unchanged, and no document claims a met target. The sweep, budget density 4, the R6 reserved-share decision (A-053 supersedes A-041) and the budget values match the raw files. The race runs measure a full race and five consecutive races with hitches, start/restart stalls and per-race memory. The debug static-memory growth beyond the 4 MiB harness tolerance is a harness tolerance, not a PERFORMANCE_BUDGETS budget. It is recorded as KI-061 under the pre-written rule R10, and the corridor's own growth is labelled unverified. One minor, non-blocking documentation inaccuracy is noted (entry2-section12-build-label)."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-status-docs",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with `git rev-parse HEAD` and `git status --short`; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md)."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-status-docs",
+      "root": "01-status-docs",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:01-status-docs",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-01-status-docs",
+      "phase": "01"
     }
   ],
   "phases": {

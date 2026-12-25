@@ -10,6 +10,7 @@ extends RefCounted
 ## full skill log cannot hide one. Bound by path: `preload("res://tests/flow/guard_kit.gd")`.
 
 const Kit := preload("res://tests/race/race_kit.gd")
+const FlowKit := preload("res://tests/flow/flow_kit.gd")
 const PerfectKit := preload("res://tests/flow/perfect_kit.gd")
 const LaunchKit := preload("res://tests/flow/launch_kit.gd")
 const GuardCourse := preload("res://tests/flow/fixtures/guard_course.gd")
@@ -91,6 +92,8 @@ class Run extends RefCounted:
 	var attempts: int = 0
 	var speed_after: float = 0.0
 	var bound: int = 0
+	## Facts that only some scenarios have (E3 to E5, G3), by name.
+	var facts: Dictionary = {}
 	var verdict: String = PASS
 
 	func line() -> Dictionary:
@@ -102,7 +105,7 @@ class Run extends RefCounted:
 			"meter": meter, "chain": chain, "ledger": ledger, "attempts": attempts,
 			"lane_changes": lane_changes, "harms": harms, "placements": placements,
 			"presses": presses, "tricks": tricks, "landings": landings, "records": records,
-			"reasons": reasons, "bound": bound, "verdict": verdict,
+			"reasons": reasons, "facts": facts, "bound": bound, "verdict": verdict,
 		}
 
 
@@ -132,13 +135,19 @@ static func course_of(course_name: String) -> RaceCourse:
 
 
 ## The race of `clear_race` for a course, rate and speed, with the clear stretches of its course;
-## null if it cannot be set up.
-static func clear_race_of(course_name: String, rate: int, speed: float) -> PlacedRace:
-	var key: String = "%s|%d|%s" % [course_name, rate, speed]
+## null if it cannot be set up. With `flow_only` the race has the cashout variant `FLOW_ONLY`
+## (docs/FLOW_SYSTEM.md section 15.6) instead of the default of the data file.
+static func clear_race_of(course_name: String, rate: int, speed: float,
+		flow_only: bool = false) -> PlacedRace:
+	var key: String = "%s|%d|%s|%s" % [course_name, rate, speed, flow_only]
 	if not _clear_races.has(key):
 		var placed: PlacedRace = PlacedRace.new()
 		placed.course = course_of(course_name)
-		placed.simulation = clear_race(rate, speed, placed.course)
+		var flow_config: FlowConfig = null
+		if flow_only:
+			flow_config = FlowKit.config()
+			flow_config.powerstep_cashout_variant = FlowConfig.CashoutVariant.FLOW_ONLY
+		placed.simulation = clear_race(rate, speed, placed.course, 0, flow_config)
 		if placed.simulation == null:
 			return null
 		placed.stretches = clear_stretches(placed.course, placed.simulation.get_params())

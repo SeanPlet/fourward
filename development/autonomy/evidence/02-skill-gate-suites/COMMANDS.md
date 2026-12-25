@@ -131,3 +131,33 @@ TESTS_SUMMARY suites=103 tests=813 failed=0
 ```
 
 Under 60 s with only about 0.4 s to spare: the next suites need the savings of the handover first.
+
+## 7. Session 3 baseline (2026-12-25, tree of session 2)
+
+`tools/dev/import`: exit 0, editor start-up progress only (no `SCRIPT ERROR:`, no `Parse Error:`).
+
+`tools/dev/run_tests` (exit 0), last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=6442 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5064 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3708 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3372 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2661 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2469 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2269 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2202 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1992 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1588 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=8 included=0
+TESTS_DURATION run_msec=59318 since_engine_start_msec=59505
+TESTS_INFO passed=813 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=103 tests=813 failed=0
+```
+
+Suite times of the FLOW suites in that run: `test_flow_boost.gd` 216, `test_flow_caps_ledger.gd`
+136, `test_flow_combo.gd` 144, `test_flow_crash.gd` 787, `test_flow_speed.gd` 1435,
+`test_flow_state.gd` 256, `test_perfect_rules.gd` 368, `test_perfect_windows.gd` 787,
+`test_powerstep_chain.gd` 577, `test_powerstep_rules.gd` 462, `test_skill_guard_spam.gd` 996,
+`test_skill_guard_weave.gd` 538, `test_skill_opportunities.gd` 72, `test_trick_landing.gd` 1391
+(msec).

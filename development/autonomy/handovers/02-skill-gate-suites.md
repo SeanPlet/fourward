@@ -1,4 +1,4 @@
-# Handover: 02-skill-gate-suites (end of session 2, status partial)
+# Handover: 02-skill-gate-suites (session 3 in progress, status partial)
 
 ## Goal
 G1 (E1..E5 of docs/plans/PHASE_02.md 4.1) and G3 (4.3) suites in tests/flow, the guard tool
@@ -7,77 +7,92 @@ skill actions under resources/maps/greybox_scripts, docs (TESTING_GUIDE, FLOW_SY
 task log row in DEVELOPMENT_STATUS), evidence COMMANDS.md + skill_guards.jsonl.
 
 ## Files of this task (all new unless marked)
-- `tests/flow/fixtures/guard_course.gd`: open course, rows 400/460/520 "..B..","..O..","..T.." +
-  derived opportunities + launch (ramp 901 lane 2 600..606, landing 902 to 660, group 900);
-  `OPEN_UNTIL_M` 300; finish 760.
+- `tests/flow/fixtures/guard_course.gd`: open course, rows 400/460/520 "..B..","..O..","..T.."
+  (opp ids 12 blocker=minor, 22 overhead slide, 32 scheduled=major) + launch (ramp 901 lane 2
+  600..606, landing 902 to 660, group 900); `OPEN_UNTIL_M` 300; finish 760; no anchor, no gap.
 - `tests/flow/guard_kit.gd`: RATES, SPEEDS, COURSES, CLEAR_SECONDS 10, SPAM_ACTIONS, SPAM_RECORDS,
-  LAUNCH_PATTERNS (4), FLIGHT_SECONDS 1.5, LAUNCH_CAP 25; `class Run` (+ presses, tricks,
-  landings, records, reasons; `line()`); `class PlacedRace` + static caches: `course_of` (built
-  once, never mutate), `clear_race_of(course, rate, speed)` and `launch_race_of(...)` (placed +
-  take_off snapshots, restored before each run); `clear_stretches`, `clear_inputs` (e1_weave,
-  e1_weave_e_held, e2_<action>_every_tick|_seeded), `spam_scenarios`, `weave_press`, `clear_race`,
-  `run_clear`, `count_events`, `read_flow`, `read_log(run, sim, dropped_before)`,
-  `spam_log_problems`, `launch_spam(course, rate, speed, pattern, seed)`, `judge_zero`,
-  `judge_launch`.
-- `tests/flow/test_skill_guard_weave.gd` (E1, 3 tests, PASS, 529 ms with the cache).
-- `tests/flow/test_skill_guard_spam.gd` (E2, 2 tests, PASS, 1022 ms): spam on flat track 2 s per
-  run (all 10 scenarios x 2 courses x 2 rates x 2 speeds) + log reasons; launch spam (4 patterns,
-  <=1 trick, <=1 landing, <=25; from take-off exactly 1+1).
-- CHANGED `tests/flow/test_perfect_rules.gd`: `LONG_TESTS` = [test_weaving_and_action_spam_where_
-  no_window_is_reachable_pay_nothing] with a comment naming E1/E2 (when E4 exists, add it to the
-  comment: the random mixed bits).
-- Evidence COMMANDS.md sections 1-5 (+ step_cost_before.log written by the tool).
+  LAUNCH_PATTERNS (4), FLIGHT_SECONDS 1.5, LAUNCH_CAP 25; `class Run` (+line()), `class
+  PlacedRace` + caches `course_of`, `clear_race_of`, `launch_race_of`; `clear_stretches`,
+  `clear_inputs`, `spam_scenarios`, `weave_press`, `clear_race`, `run_clear`, `count_events`,
+  `read_flow`, `read_log`, `spam_log_problems`, `launch_spam`, `judge_zero`, `judge_launch`.
+- `tests/flow/test_skill_guard_weave.gd` (E1, 3 tests, PASS ~540 ms).
+- `tests/flow/test_skill_guard_spam.gd` (E2, 2 tests, PASS ~1000 ms; SPAM_SECONDS 2.0).
+- CHANGED `tests/flow/test_perfect_rules.gd`: `LONG_TESTS` = weave/spam test (comment names E1/E2).
+- Evidence COMMANDS.md sections 1-6 (+ step_cost_before.log).
 
-## State of checks (session 2)
-- Baseline: run_msec=58940 (102 suites, 812 tests). E1+E2 filter run exit 0; hygiene exit 0.
-- Full `tools/dev/run_tests` after E2 + the LONG move: exit 0, `run_msec=59569`, suites=103
-  tests=813, held_back=8 (COMMANDS.md section 6). Only ~0.4 s left: make savings BEFORE adding
-  the next suite (move test_trick_landing flat spam to LONG now; then E1 distance check + move
-  test_powerstep_rules empty weave; consider the RaceSimulation.step fast paths).
+## State of checks
+- Session 3 start (no code change yet in session 3): `tools/dev/import` exit 0 (no SCRIPT ERROR /
+  Parse Error); `tools/dev/run_tests` exit 0, run_msec=59318, suites=103 tests=813, held_back=8.
+  NOT yet written into COMMANDS.md (add as section 7 "Session 3 baseline").
 
 ## Facts found (do not re-read)
-- KI-042 (`RaceCourse._anchor_problems`): no proxy between a gap and its anchor -> a REAL respawn
-  re-approaches only a launch: fixture with anchor before ramp.start_s (not on the ramp) and a gap
-  after landing_end_s (gap must not reach the landing). Dodge/slide/Powerstep: real hit/fall +
-  recovery, then `PerfectKit.place(...)` back before the opportunity (keeps ledger/skills).
-- Fall respawn = anchor with greatest s <= ground_lost_s among stage anchors. Greybox gap 142 at
-  row 300 lane 2, anchor 290.
-- `RaceInputScript` = presses only; `InputScriptPlayer.frame_at` held=0 -> new script: perfect
-  dodges/slides, JUMP_CONTEXT trick/landing, BOOST, one hit/fall; no Powerstep (no format change).
-- `test_recorded_scripts.gd`: folder test compares with `all_scripts()` -> add the new script;
-  reuse `check_recovery_script`; recovery repeats (equal hashes) as a new LONG test.
-- `tests/flow/test_flow_crash.gd` already proves the G3 deductions for minor/major/fall at both
-  rates (by restore). G3 suite adds: respawn re-opens no paid opportunity, skips no checkpoint,
-  Overdrive variant, the new script.
-- Helpers: PerfectKit.approach/place/play/perfect_records; PowerstepKit.setup/run/play/
-  set_powerstep/granted_lead; LaunchKit.fixture/race_before_ramp/step_to_take_off/fly/records_of.
+- Greybox: rows (index->s) 0:40 "..L.." (proxy 12 low = minor, recovery_minor), 3:100 "..O.."
+  (opp 42 slide lane 2), 7:180 "..B.." (opp 82 dodge lane 2, targets 1,3), 13:300 "..G.." (gap 142,
+  anchor 290), 19:424 "..T.." (proxy/opp 202 scheduled = major, recovery_major; schedule start
+  0.5 s, travel 2 s, delta_s -24, returns). Anchors 195/290/375/555 (lane 2); checkpoints
+  190/370/550; finish 720. Launch 1001: ramp lane 0 642..648, landing 648..672, group 1000.
+  Row 620 "BB.BB", 640 ".LLL.", 680 "O.B.O". Shapes: B blocks (minor), T blocks+major, L low, O
+  overhead, G gap. Proxy id = (row+1)*10 + lane.
+- `RaceCourse._anchor_problems`: no proxy between a gap and its serving anchor (reach_end >
+  anchor.s - 1 and reach_start < reach_end(gap)); a ramp is no proxy. Plan for the real respawn
+  of E3/G3: add to guard_course an anchor at 590 (lane 2) and a gap row at 700 "..G.." (anchor
+  usable by stage 2: s <= finish 760) -> landing at ~630 in lane 2 runs into the gap, respawns at
+  590 before the ramp 600 -> launch re-approached. Re-check E1/E2 after that change.
+- Re-approach of a hazard: real hit/fall of a kind (place before proxy B/L=minor, T=major,
+  G=fall), step until recovery and protection are over (`motion.is_protected()` false), then
+  `PerfectKit.place(...)` (keeps ledger/skills/FLOW) before the opportunity and repeat the
+  action: records reason `duplicate` (dodge + powerstep), no FLOW_GRANTED, no POWERSTEP_QUALIFIED
+  (pattern: test_powerstep_chain `_again_held`/`_check_duplicate`).
+- test_flow_crash.gd already proves G3 deductions (minor/major/fall, both rates, 81 FLOW, combo
+  4, boost, chain 2 + mini-turbo tier 1; no repeated hit, no second deduction, respawn). G3 suite
+  adds: Overdrive variant, respawn re-opens no paid opportunity (launch fixture with real fall),
+  skips no checkpoint, recovery_skill script facts (real FLOW at the hit).
+- `check_recovery_script` (test_recorded_scripts) checks largest step <= base speed per tick:
+  a script with BOOST needs speed_cap per tick instead. Folder test compares the folder with
+  `all_scripts()` and asserts RECOVERY_SCRIPTS.size()==3: keep Kit.RECOVERY_SCRIPTS (used by
+  tests/racers, out of scope) and add `Kit.SKILL_RECOVERY_SCRIPT = "recovery_skill"`; rename the
+  folder test ("fourteen" -> fifteen) and add the script to all_scripts(); PINNED/FINISHES rows
+  for it; repeat of the 4 recovery scripts (equal hashes) = new LONG test + tool lines.
+- Script authoring: tests/race/recording_pilot.gd (Pilot: home_lane, ignored ids, decide(motion))
+  + record_scripts.gd pattern (record at 120, times in seconds). Plan: tests/flow/skill_pilot.gd
+  wraps Pilot (ignored = perfect proxies + crash proxy), presses the perfect action in the middle
+  of the 0.2 s window (formula of PerfectKit: lateral_clear_ticks, entry), BOOST once meter>=40
+  shortly before the hit, JUMP_CONTEXT in the middle of trick window and of landing window
+  (LaunchKit.contact_tick); writer tool tests/flow/record_skill_recovery.gd (NOT record_scripts).
+  The script format holds presses only (held=0): no Powerstep in it.
+- Cashout rules: release in a mini-turbo -> `mini_turbo_active`; in lockout (K ticks after the
+  mini-turbo ends; FLOW_ONLY: after the cashout) -> `lockout`; a refused release with a chain
+  consumes it (chain_expired tagged with the reason). E5 second cashout: first cashout real
+  (approach dodge opp with E held at PowerstepKit.granted_lead, release 1 tick after qualified),
+  second chain injected by restore (pattern `_check_lockout_edge`) during the mini-turbo and in
+  the lockout, compared per tick (speed, meter) with a control that injects but does not release.
 - E4 bound: 40 x distinct reward groups reached (hazard opp if max s >= approach_s; launch if max
   s >= ramp.start_s) + FLOW_ONLY: 60 x distinct dodge opportunities reached.
-- Per-run race set-up is expensive (~25 ms): always use the cached placed races.
+- APIs: InputFrame.create(tick, pressed, held); FlowKit.racer/records/types/set_flow;
+  PowerstepKit.set_powerstep/play/granted_lead/lead_of; PerfectKit.place/approach/press_of/
+  last_safe/lateral_clear_ticks/proxy_of/opportunity_of; LaunchKit.race_before_ramp/fly/
+  contact_tick/windows/records_of. No race event for the end of protection (poll motion).
+- Simulation speed-up rejected: step/integrator/hazard field already optimised.
 
-## TIME BUDGET (critical)
-- Further LONG candidates once covered: test_trick_landing::test_jump_and_jump_context_spam_on_
-  flat_track_for_10_s_pays_nothing (~0.25 s, covered by E2 now); test_powerstep_rules::
-  test_an_empty_weave_with_e_held_gives_no_charge_no_flow_and_no_distance (~0.28 s; first add
-  "distance < straight run" to E1 with E); test_flow_boost::test_boost_at_39_flow_changes_nothing.
-- Optional: safe fast paths in `RaceSimulation.step` (guards around `_decide_queued`,
-  `_refuse_queued`, `_flow.after_movement`, `_add_flow_events`; inline no-source
-  `speed_multiplier`); pins must stay identical; re-measure step_cost.
+## TIME BUDGET (critical: 59.3 s of 60 s used)
+- New default-run suites (E5, E3, E4 sample, G3, recovery_skill finish) estimated +2 to 3 s.
+- Savings planned (consolidation; each with a LONG_TESTS comment naming where the default run
+  shows it, listed in COMMANDS.md and TESTING_GUIDE 5): test_trick_landing flat spam 10 s (E2 +
+  E4 random bits), test_powerstep_rules empty weave (after adding "distance with E < without E"
+  to E1), test_flow_boost boost at 39 (E5), test_powerstep_chain respawn/recovery + restore
+  tests and test_perfect_rules restore test (E3), test_trick_landing launch spam + restore (E2,
+  E3); E2 SPAM_SECONDS 2.0 -> 1.0 if needed; the recovery-script repeats LONG.
 
 ## Remaining work (in order)
-1. Time savings first (see TIME BUDGET), re-measure the full run.
-2. E5 suite test_skill_guard_boost.gd (BOOST at 0/39, empty-chain release, second cashout inside
-   1.5 s: mini_turbo_active + lockout, FLOW_ONLY too; speed+meter vs a control run, hash for BOOST).
-3. E3 suite test_skill_guard_repeat.gd (each source after minor/major/fall + respawn; launch real
-   respawn fixture; restore+replay; old-tick frames resent).
-4. E4 suite test_skill_guard_fuzz.gd (small sample) + bound.
-5. G3 suite test_recovery_with_flow.gd + new script `recovery_skill.tres` via a new tool in
-   tests/flow (NOT record_scripts.gd); add to all_scripts(), RECOVERIES, PINNED, FINISHES.
-6. Tool tests/flow/skill_guards.gd -> evidence skill_guards.jsonl; injected failure (exit 1).
-7. Bite runs (MUTATION, revert), docs (TESTING_GUIDE, FLOW_SYSTEM 17, DEVELOPMENT_STATUS row, TD
-   or KI for any defect), final import, run_tests, --long; COMMANDS.md.
+1. E5 suite test_skill_guard_boost.gd (+ kit), measure.
+2. E3 suite test_skill_guard_repeat.gd (+ kit; guard_course anchor 590 + gap 700).
+3. E4 suite test_skill_guard_fuzz.gd (small sample) + bound.
+4. skill_pilot.gd + record_skill_recovery.gd -> resources/maps/greybox_scripts/recovery_skill.tres;
+   test_recorded_scripts changes; G3 suite test_recovery_with_flow.gd.
+5. Tool tests/flow/skill_guards.gd -> evidence skill_guards.jsonl; injected failure (exit 1).
+6. LONG moves, bite runs, docs (TESTING_GUIDE, FLOW_SYSTEM 17, DEVELOPMENT_STATUS row, TD/KI for
+   any defect), final import, run_tests, --long; COMMANDS.md (add session 3 baseline first).
 
 ## Next action
-Add `LONG_TESTS` to tests/flow/test_trick_landing.gd for
-`test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing` (comment: E2 in
-test_skill_guard_spam.gd), then write tests/flow/test_skill_guard_boost.gd (E5) and measure.
+Write tests/flow/guard_boost_kit.gd + tests/flow/test_skill_guard_boost.gd (E5), run
+`tools/dev/run_tests -- --filter=test_skill_guard_boost`.

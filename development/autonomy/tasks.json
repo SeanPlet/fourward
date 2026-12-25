@@ -13949,7 +13949,7 @@
       "review_of": null,
       "root": "02-skilled-vs-safe",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -13957,7 +13957,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "ed9cab9b0ac53e1cd53c77219cbc95c9fe828ef4",
       "snapshot": "fb006398f1eb69c1ac8258f2a72acadf19bbab2e",
       "verdicts": [],
       "history": [
@@ -14032,6 +14032,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T23:39:09Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14279,8 +14285,8 @@
       "review_of": null,
       "root": "02-flow-hud-feedback",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14290,7 +14296,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T23:39:14Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -14298,7 +14311,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-flow-hud-feedback",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T23:39:14Z"
     },
     {
       "kind": "build",
@@ -15460,8 +15474,8 @@
       "review_of": "02-skilled-vs-safe",
       "root": "02-skilled-vs-safe",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15470,16 +15484,62 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T23:39:09Z",
+          "sha": "0eade4b48762f05d78fe7b3f7e8e638a98822e0e",
+          "record": "development/autonomy/reviews/REV-02-skilled-vs-safe-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T23:24:57Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T23:39:09Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:02-skilled-vs-safe",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/COMMANDS.md",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e1.jsonl",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e2.jsonl",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e3.jsonl",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/review_checks.gd",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/skill_comparison.jsonl",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_builder_logs.md",
+        "development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_reviewer_logs.md",
+        "development/autonomy/handovers/REV-02-skilled-vs-safe.md"
+      ],
       "id": "REV-02-skilled-vs-safe",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "0eade4b48762f05d78fe7b3f7e8e638a98822e0e",
+      "under_review_tree": "abb445489570dada956d9333dbe766225800e5e1",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 02-skilled-vs-safe at snapshot 0eade4b48762f05d78fe7b3f7e8e638a98822e0e (G2 evidence complete). Record ISSUE-1 (minor, half-tick-times-make-60hz-replay-depend-on-text-float-parse) in the issue ledger as a non-blocking follow-up: either a small bounded repair (per-rate tick comparison in same_presses plus tie-free recorded times and a re-pin), or a wording fix in TESTING_GUIDE 9.9 and the suite head that 02-status-docs can carry. Then schedule the next eligible Phase 02 task.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion AC1 to AC8 passes on evidence I reproduced at the reviewed snapshot. Import exits 0. The default run exits 0 with 108 suites, 823 tests and 0 failures, run_msec 56403, so it stays under 60 s. The G2 comparison tool exits 0: the skilled finish is strictly earlier at 60 and at 120 ticks/s (9.732 % and 9.728 %, inside the 5 to 12 % band of 06), the top effective speed is 14.4 m/s against the cap of 18, all runs are clean and repeats give equal hashes. Its log and all three experiment logs reproduce bit for bit; only the argument path and msec differ. The BALANCE_NOTES tables are exactly what balance_tables.gd generates from those logs. Values outside the band are labelled outside and recorded as balance findings with proposals. TD-051 confirms the cashout variant with the A/B numbers and no tunable changed. The plan diff is empty, and the human feel is reported as unverified (KI-007). Separately from the builder's test, I confirmed the safe script stays at least 21 ticks (60) or 42 ticks (120) away from every perfect window. The production code changes are the hold extension and behaviour-preserving performance rewrites; all pins still pass. One minor, non-blocking issue: the pilot records at 120 Hz, so some times fall on exact half-ticks at 60 Hz, and one skilled press maps to a different 60 Hz tick from the .tres than from the pilot's memory. The 1 ns time tolerance hides this, so the claims of the pilot reproducing the scripts 'to the bit' and 'exactly' are overstated. It changes no G2 result. The task is not visual, so no images apply."
+      }
     }
   ],
   "phases": {

@@ -51,6 +51,17 @@ _Updated by task `01-performance-baseline` on 2026-12-25 (Phase 01): a last note
 `development/autonomy/evidence/01-performance-baseline/COMMANDS.md`, called **PB** in sections 1 and 15.
 No other section was changed._
 
+_Updated by task `02-test-time-budget` on 2026-12-25 (Phase 02, KI-059): a last note under the table of
+section 1 (the time of the default run before and after the task, the long run and the time rule of Phase
+02), the row `--long` of the table of arguments, the markers `TEST_SUITE_TIME`, `TESTS_SLOWEST` and
+`TESTS_LONG` in section 2, a paragraph on fixtures made once per suite in section 3, the rows of the
+duration lines and of the long run in the table of section 4, rule 5 of section 5 (the constant
+`LONG_TESTS` and the time rule), and a paragraph after "The time of the default run" in section 9.6 (its
+three savings are made). The outputs of
+that task are in `development/autonomy/evidence/02-test-time-budget/`, called **TT**: `COMMANDS.md` and
+`SUITE_TIMES.md` (the twenty slowest suites before and after, and one row for every test that the task
+changed or moved). No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -136,6 +147,31 @@ The tasks between `01-hud-shell` and this one added suites as well; KI-059 of `d
 their runs (57.4 s after `01-stress-corridor`, 57.2 s after `01-renderer-repeat`). **About two seconds are
 left of the 60** (KI-059): the next task that adds suites saves time by section 9.6 first.
 
+Later on 2026-12-25, task `02-test-time-budget` (the first task of Phase 02, KI-059) made room for the suites
+of Phase 02. Its run before the first change printed `TESTS_DURATION run_msec=57372` with `TESTS_SUMMARY
+suites=86 tests=703 failed=0` (TT section 1.2). On its final tree the default run has 86 suites and 707 tests
+(five self-tests of the harness are new, one test moved to the long run) and takes about 47.5 seconds
+(`run_msec=47543` and `47517` on the final code tree, TT section 4.4; the two runs after its last edit are in
+TT section 5); every proof of the run before the task is kept (TT `SUITE_TIMES.md` section 3). Where the
+time came from: the three savings of section 9.6, one run of each clean script per rate in the default run,
+fixtures of the free run and of the run on a course made once per suite, the reference search of
+`test_hazard_field.gd` over lists made once per rate, and failure texts of the check functions built only
+for a check that fails (`tests/harness/suite.gd`). Five tests of whole-race length or of a second run in one
+process moved into **the long run**, `tools/dev/run_tests -- --long`: the default run and the long run
+together run every test, and the default run prints `TESTS_LONG held_back=5 included=0`. The long run has
+712 tests and took about 55 seconds (`run_msec=54862`, exit 0; TT section 4.4).
+
+**The time rule of Phase 02** (`docs/plans/PHASE_02.md` section 3 item 5). Every task of Phase 02 records
+`run_msec` of the default run before its first change and after its last one in its evidence, and the
+default run stays **under 60 seconds**; the ten `TESTS_SLOWEST` lines show where a task added time. A check
+that does not fit goes into the long run (a name in `LONG_TESTS`, rule 5 of section 5) or into a tool whose
+output the task keeps, never out of existence. A task that changes the simulation, a tunable, the course or
+a recorded script also runs `tools/dev/run_tests -- --long` on its final tree and keeps the output, because
+the second runs of the determinism suites are there. The finish of each of the 14 recorded scripts of
+`resources/maps/greybox_scripts/` at 60 and at 120 ticks per second stays in the default run: its pinned
+hash, whose bytes hold the finish tick and the fraction of the finish, is the regression anchor of Phase 02
+(plan section 3 item 4).
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`
@@ -154,6 +190,7 @@ Arguments of `tests/run_all.gd`:
 | `--filter=<text>` | Only tests whose name contains `<text>` run. The name of a test is `<suite path>::<test method>`, for example `res://tests/boot/test_user_args.gd::test_no_argument_gives_an_empty_result`, so the text may select a folder, a suite or a single test. A filter that selects nothing fails the run |
 | `--self-test-fail` | Adds `tests/harness/fixtures/fixture_failing.gd` to the run. It prints one engine `ERROR:` block on purpose |
 | `--self-test-errors` | Adds `fixture_script_error.gd` and `broken/fixture_parse_error.gd`. They print `SCRIPT ERROR:` and `Parse Error:` on purpose, which is why they are never part of the default run |
+| `--long` | The long run (since task `02-test-time-budget`): also runs the tests that a suite names in its constant `LONG_TESTS` (rule 5 of section 5), which the default run holds back. May be combined with `--filter`: `tools/dev/run_tests -- --filter=tests/race --long`. On 2026-12-25: 86 suites, 712 tests, about 55 s, `TESTS_LONG held_back=0 included=5` (TT section 4.4) |
 
 ## 2. What a run prints
 
@@ -186,6 +223,9 @@ TESTS_SUMMARY suites=8 tests=70 failed=0
 | `TEST_FAIL <run>::<arguments> -- <reason>` | A wrong argument; nothing ran |
 | `TEST_SKIP <suite path>::<test method> -- <reason>` | A test that reported itself as not run. Never counted as passed |
 | `TEST_SUITE <suite path> tests=<n> failed=<n> skipped=<n>` | One line per suite that ran at least one test |
+| `TEST_SUITE_TIME <suite path> msec=<n>` | Since task `02-test-time-budget`: directly after the `TEST_SUITE` line of each suite, its duration in whole milliseconds, from the start of its load to its `TEST_SUITE` line (its tests and the frames after them included) |
+| `TESTS_SLOWEST rank=<n> msec=<n> suite=<suite path>` | Since task `02-test-time-budget`: after the last suite, the ten slowest suites of the run (fewer if fewer ran), the slowest first; suites of equal duration in the order of their paths |
+| `TESTS_LONG held_back=<n> included=<n>` | Since task `02-test-time-budget`: after the `TESTS_SLOWEST` lines, only if a selected suite has tests of the long run: how many the run held back (without `--long`) or ran (with it) |
 | `TESTS_DURATION run_msec=<n> since_engine_start_msec=<n>` | Time of the suites, and time since the engine started |
 | `TESTS_INFO passed=<n> skipped=<n> engine_warnings=<n> filter=<text>` | Warnings that the engine logged are counted, they fail nothing |
 | `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>` | **Always the last line.** `failed` = failed tests + suites that failed to load + problems of the run |
@@ -255,6 +295,13 @@ How a test runs: for **each** test the runner creates a fresh object of the suit
 `tear_down()`, and awaits each of the three. Member variables therefore never carry state from one test to the
 next. Tests run in the order of the source file. `tear_down()` also runs after a failed test.
 
+A fixture that is costly to build and that several tests of a suite only read (a run of a script, the
+first run of a race) may be made once per suite since task `02-test-time-budget`: a `static var` of the
+suite keeps it, and a function fills it on first use (`plain_run` of `tests/movement/test_free_run.gd` and
+`test_hazard_run.gd`, `first_run` of `tests/race/test_recorded_scripts.gd`). A test that runs alone, through
+a filter, then builds it itself, so no test depends on another one (rule 1 of section 5). Such a fixture
+holds the result of a deterministic run, never something that a test changes.
+
 | Function of the suite | Use |
 |---|---|
 | `check(condition, message)` | The condition is true |
@@ -314,6 +361,8 @@ fails the real run:
 | A check after the test is over | `test_a_check_after_the_test_is_over_fails_the_run` | `fixture_late_check.gd` |
 | An engine error during a test, and outside any test | `test_an_engine_error_logged_during_a_test_fails_that_test`, `test_an_engine_error_outside_any_test_fails_the_run` | `fixture_engine_error.gd` |
 | Discovery | `test_discovery_finds_only_test_files_one_folder_below_the_root`, `test_discovery_of_the_real_tree_finds_this_suite_and_no_fixture` | `fixtures/discovery/` |
+| The duration lines (task `02-test-time-budget`): one `TEST_SUITE_TIME` line after each `TEST_SUITE` line, the ten slowest suites between the last suite and `TESTS_DURATION`, and the unchanged formats of `TESTS_DURATION`, `TESTS_INFO` and `TESTS_SUMMARY` | `test_the_last_lines_of_a_run_are_duration_info_and_summary`, `test_each_suite_that_ran_a_test_reports_its_duration_after_its_suite_line`, `test_the_slowest_suites_stand_between_the_suites_and_the_duration_line`, `test_the_list_of_the_slowest_holds_ten_suites_slowest_first_ties_by_path` | `fixture_passing.gd`, `fixture_async.gd`, `fixture_skip.gd`, `fixture_not_a_suite.gd`; a report filled by the test |
+| The long run (task `02-test-time-budget`): a test named in `LONG_TESTS` is held back without `--long` and runs with it, `TESTS_LONG` counts both; a name that is no test of the suite fails its load | `test_the_tests_of_the_long_run_are_held_back_unless_the_run_is_long`, `test_a_long_test_that_the_suite_does_not_have_fails_its_load` | `fixture_long.gd`, `fixture_long_unknown.gd` |
 
 The two things a nested quiet run cannot show without printing an error marker are shown by logged commands
 instead: the real non-zero exit code of the process (`-- --self-test-fail`), and a real script error and a real
@@ -342,6 +391,21 @@ parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
    runs only behind a user argument that its task adds to `tests/run_all.gd` (list `known` in `_main()`), with a
    self-test and a row in section 1 of this guide, and its output is stored as evidence. No real benchmark
    duration runs inside `tests/run_all.gd`.
+   **The long run** (since task `02-test-time-budget`). A test of whole-race length, or a second run in one
+   process of what a pinned value already shows, may leave the default run for the long run
+   (`tools/dev/run_tests -- --long`, section 1): its suite names it in the constant
+   `const LONG_TESTS: PackedStringArray = ["test_..."]`, with a comment that says where the default run
+   still shows the statement. A name in `LONG_TESTS` that is no test of the suite, or a constant of another
+   type, fails the load of the suite, so a renamed test cannot drop out unseen. A test is never moved to the
+   long run to hide a failure, and both tick rates stay in it. Five tests are long on 2026-12-25 (TT
+   `SUITE_TIMES.md` section 3): `test_slow_racers_without_input_meet_the_limit_of_the_data_file` and
+   `test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits` of
+   `tests/race/test_race_simulation.gd`, `test_a_second_run_of_each_clean_script_gives_the_same_hashes` of
+   `tests/race/test_recorded_scripts.gd`, `test_a_second_run_of_the_scripted_minute_gives_the_same_hashes`
+   of `tests/movement/test_free_run.gd` and `test_a_second_run_on_the_course_gives_the_same_hashes_and_trace`
+   of `tests/movement/test_hazard_run.gd`. **Time rule of Phase 02:** every task records `run_msec` of the
+   default run before its first change and after its last one, and keeps the default run under 60 seconds
+   (section 1, last note).
 6. **No error markers in the default run.** A fixture that makes the engine print `SCRIPT ERROR:` or
    `Parse Error:` is never loaded by the default run; put it behind an argument like the two fixtures of
    `--self-test-errors`, and keep a file that does not compile in a folder with a `.gdignore` file.
@@ -668,6 +732,25 @@ of four that is compared with four solo runs; (3) the test
 `test_slow_racers_without_input_meet_the_limit_of_the_data_file`, which steps 110 s of race time and costs
 about 1.5 s (RS section 5.6), can move behind an argument once the limit is shown elsewhere. Never shorten a
 run by pinning fewer rates: both rates stay until the tick rate is decided (TD-002).
+
+**The three savings are made** (task `02-test-time-budget`, 2026-12-25; TT `SUITE_TIMES.md` section 3 has
+each test with what it proves, where the proof lives and its old and new time). (1) The default run plays
+each clean script and the script at 18 m/s once per rate and checks that run against everything of the
+definition of a clean finish but its second run, and against its pinned hash at the finish, whose bytes
+hold the finish tick and the fraction; the second run, compared by its state hashes alone
+(`repeat_hashes`, no second checker), is the long test
+`test_a_second_run_of_each_clean_script_gives_the_same_hashes` (`tools/dev/run_tests -- --long`), and
+`test_race_determinism.gd` still runs its race of four twice per rate in the default run. (2)
+`SHARED_SECONDS` is 6.0 instead of 9.0: the six seconds still hold the first hit of all four racers at 3.53
+s, their recovery and the end of their protection, which the test now also checks (TT section 4.2 holds
+the probe of the race); the nine seconds with the second hit of all four at 8.65 s are the long test
+`test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits`. (3) The 110 s test is a long test;
+the default run shows the limit by `test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished`
+(the same end at a short limit) and `test_the_countdown_and_the_limit_follow_the_data_of_the_course` (the
+ticks of the limit of the data file), and `tests/data/test_course_data.gd` holds its 110 s. The default run
+still checks the finish of each of the 14 recorded scripts at both rates. The suites of `tests/race` with
+`tools/dev/run_tests -- --filter=tests/race` took about 19 seconds on the final tree (92 tests with the four
+suites of `tests/racers`, which the text also selects; TT section 4.4).
 
 ## 10. The playable race and the suites of the presentation layer (from task `01-playable-race-loop`)
 

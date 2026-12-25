@@ -312,3 +312,255 @@ TESTS_SUMMARY suites=86 tests=712 failed=0
   `SLOWEST_COUNT` and its uses: no hash, finish tick, fraction or count constant of a suite changed.
 
 Still to do (next session): the two final default runs after the last edit, SUITE_TIMES.md and the documents.
+
+## 5. Session 3 (2026-12-25): documents, the runs on the final tree, the scope
+
+No file under `tests/` was edited in session 3; the code tree is that of section 4.4. Edits of session 3:
+`docs/TESTING_GUIDE.md`, `docs/KNOWN_ISSUES.md` and `docs/DEVELOPMENT_STATUS.md` (no suite reads any of the
+three: a search of `tests/` for `TESTING_GUIDE.md"`, `KNOWN_ISSUES` and `DEVELOPMENT_STATUS` finds only a
+comment of `tests/input/test_input_contexts.gd`), the evidence tool `test_times.gd` of this folder (a `--long`
+argument: `runner.long_run = true`), `SUITE_TIMES.md` and this file.
+
+Check that no test was deleted: `git grep -n "^func test_" HEAD -- tests/harness/test_runner.gd
+tests/movement/test_free_run.gd tests/movement/test_hazard_field.gd tests/movement/test_hazard_run.gd
+tests/race/test_race_simulation.gd tests/race/test_recorded_scripts.gd` printed 70 test methods (23, 5, 12, 7,
+14 and 9); a search of the same six files of the final tree for `^func test_` found all 70 under the same names,
+and 9 more: the five harness self-tests and the four new long tests (28, 6, 12, 8, 15, 10).
+
+### 5.1 Per-test times of the long run (evidence tool, final code tree)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd -- --long
+--out=res://development/autonomy/evidence/02-test-time-budget/test_times_long.txt`: exit code 0, the three
+intended `ERROR:` blocks (two "probe error" blocks and the fallback of `RacerVisual`), the 60 slowest tests and
+the last line
+
+```
+TEST_TIMES tests=712 sum_of_tests_msec=52078 run_msec=54591 TESTS_SUMMARY suites=86 tests=712 failed=0
+```
+
+The five long tests in it: `test_a_second_run_of_each_clean_script_gives_the_same_hashes` 3280 ms,
+`test_slow_racers_without_input_meet_the_limit_of_the_data_file` 1326, `test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits`
+886, `test_a_second_run_on_the_course_gives_the_same_hashes_and_trace` 675,
+`test_a_second_run_of_the_scripted_minute_gives_the_same_hashes` 652.
+
+### 5.2 `tools/dev/import` (after the documents)
+
+Exit code 0. The progress lines of `first_scan_filesystem` (5 steps) and `loading_editor_layout` (5 steps), each
+ending with `[ DONE ]`; no `SCRIPT ERROR:`, `Parse Error:` or `ERROR:` line.
+
+### 5.3 Default runs A1 and A2 (after the documents, before a last wording edit)
+
+`tools/dev/run_tests`, twice. Both exit code 0, the three intended `ERROR:` blocks, every suite `failed=0`; the
+`TEST_SUITE_TIME` lines of both are copied into `SUITE_TIMES.md` section 2. End of A1:
+
+```
+TESTS_SLOWEST rank=1 msec=5913 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5710 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4369 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2577 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2458 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2182 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=1994 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=8 msec=1880 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=9 msec=1631 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=10 msec=1593 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=47879 since_engine_start_msec=48072
+TESTS_INFO passed=707 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=707 failed=0
+```
+
+End of A2:
+
+```
+TESTS_SLOWEST rank=1 msec=5892 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5739 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4333 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2596 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2454 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2150 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=1950 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=8 msec=1897 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=9 msec=1656 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=10 msec=1618 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=47854 since_engine_start_msec=48044
+TESTS_INFO passed=707 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=707 failed=0
+```
+
+### 5.4 The long run L1: `tools/dev/run_tests -- --long`
+
+Exit code 0, the three intended `ERROR:` blocks, every suite `failed=0`. The suites with long tests:
+`test_free_run.gd tests=6 ... msec=2038`, `test_hazard_run.gd tests=8 ... msec=3111`,
+`test_race_simulation.gd tests=15 ... msec=4056`, `test_recorded_scripts.gd tests=10 ... msec=9126`. End of the
+output:
+
+```
+TESTS_SLOWEST rank=1 msec=9126 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5696 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4258 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=4056 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=3111 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2541 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=7 msec=2150 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2038 suite=res://tests/movement/test_free_run.gd
+TESTS_SLOWEST rank=9 msec=2014 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1718 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=0 included=5
+TESTS_DURATION run_msec=54580 since_engine_start_msec=54768
+TESTS_INFO passed=712 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=712 failed=0
+```
+
+### 5.5 `tools/dev/run_tests -- --self-test-fail`
+
+**Exit code 1.** Every real suite `failed=0` (the tool result shortened the middle of the output by 7071
+characters; its start and its end are shown, and every `TEST_SUITE` line that it shows says `failed=0`). End of
+the output, after `TEST_SUITE_TIME res://tests/ui/test_ui_theme.gd msec=15`:
+
+```
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_a_check_on_purpose -- deliberate failure: expected <5> (int) but got <4> (int)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- first deliberate failure
+TEST_FAIL_MORE res://tests/harness/fixtures/fixture_failing.gd::test_fails_two_checks_on_purpose -- second deliberate failure: expected <rail> (String) but got <lane> (String)
+ERROR: deliberate engine error of fixture_failing.gd
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_logs_an_engine_error_on_purpose (res://tests/harness/fixtures/fixture_failing.gd:18)
+       [1] _drive_case (res://tests/harness/runner.gd:235)
+       [2] _run_case (res://tests/harness/runner.gd:204)
+       [3] _run_suite (res://tests/harness/runner.gd:134)
+       [4] run (res://tests/harness/runner.gd:64)
+       [5] _run_suite (res://tests/harness/runner.gd:152)
+TEST_FAIL res://tests/harness/fixtures/fixture_failing.gd::test_logs_an_engine_error_on_purpose -- logged during the test: engine error: deliberate engine error of fixture_failing.gd (core/variant/variant_utility.cpp:1024 in push_error)
+TEST_SUITE res://tests/harness/fixtures/fixture_failing.gd tests=4 failed=3 skipped=0
+TEST_SUITE_TIME res://tests/harness/fixtures/fixture_failing.gd msec=7
+TESTS_SLOWEST rank=1 msec=6044 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5765 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4378 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2569 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2393 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2138 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2058 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=8 msec=1871 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=9 msec=1645 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=10 msec=1610 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=47933 since_engine_start_msec=48132
+TESTS_INFO passed=708 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=87 tests=711 failed=3
+```
+
+### 5.6 `tools/dev/run_tests -- --filter=tests/race`
+
+Exit code 0. Complete output after the banner:
+
+```
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_course_safe_options.gd msec=1674
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_course.gd msec=203
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_determinism.gd msec=2638
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_event_bus.gd msec=79
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_events.gd msec=498
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_progress.gd msec=1680
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_simulation.gd msec=2050
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=5934
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_placeholder_racer_asset.gd msec=31
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_clip_selector.gd msec=366
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_stand_in.gd msec=36
+ERROR: RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] configure (res://scripts/racers/racer_visual.gd:58)
+       [1] test_without_a_model_the_box_is_drawn_and_the_reason_logged (res://tests/racers/test_racer_visual.gd:141)
+       [2] _drive_case (res://tests/harness/runner.gd:235)
+       [3] _run_case (res://tests/harness/runner.gd:204)
+       [4] _run_suite (res://tests/harness/runner.gd:134)
+       [5] run (res://tests/harness/runner.gd:64)
+       [6] _run_suite (res://tests/harness/runner.gd:152)
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_visual.gd msec=86
+TESTS_SLOWEST rank=1 msec=5934 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=2638 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=3 msec=2050 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=4 msec=1680 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=5 msec=1674 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=6 msec=498 suite=res://tests/race/test_race_events.gd
+TESTS_SLOWEST rank=7 msec=366 suite=res://tests/racers/test_racer_clip_selector.gd
+TESTS_SLOWEST rank=8 msec=203 suite=res://tests/race/test_race_course.gd
+TESTS_SLOWEST rank=9 msec=86 suite=res://tests/racers/test_racer_visual.gd
+TESTS_SLOWEST rank=10 msec=79 suite=res://tests/race/test_race_event_bus.gd
+TESTS_LONG held_back=3 included=0
+TESTS_DURATION run_msec=18589 since_engine_start_msec=18777
+TESTS_INFO passed=92 skipped=0 engine_warnings=0 filter=tests/race
+TESTS_SUMMARY suites=12 tests=92 failed=0
+```
+
+The eight suites of `tests/race` are selected and pass; the four of `tests/racers` are selected too, because
+their paths contain the text `tests/race`. The three long tests of `tests/race` are held back.
+
+### 5.7 Scope and pins
+
+- `git diff --stat -G "[0-9a-f]{16}|3794|PINNED|CASES|_COUNT|FRACTION" -- tests/`:
+
+```
+ tests/harness/report.gd      |  59 ++++++++++++++++
+ tests/harness/runner.gd      |  48 +++++++++++--
+ tests/harness/test_runner.gd | 158 +++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 252 insertions(+), 13 deletions(-)
+```
+
+  Only the harness files with the new constant `SLOWEST_COUNT` (section 4.4): no hash, finish tick, fraction or
+  count constant of a suite changed.
+- `git status --short --untracked-files=all` (after A1, A2, L1 and the runs above):
+
+```
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+ M docs/TESTING_GUIDE.md
+ M tests/harness/report.gd
+ M tests/harness/runner.gd
+ M tests/harness/suite.gd
+ M tests/harness/test_runner.gd
+ M tests/movement/test_free_run.gd
+ M tests/movement/test_hazard_field.gd
+ M tests/movement/test_hazard_run.gd
+ M tests/race/test_race_simulation.gd
+ M tests/race/test_recorded_scripts.gd
+ M tests/run_all.gd
+?? development/autonomy/evidence/02-test-time-budget/COMMANDS.md
+?? development/autonomy/evidence/02-test-time-budget/shared_seconds_probe.gd
+?? development/autonomy/evidence/02-test-time-budget/test_times.gd
+?? development/autonomy/evidence/02-test-time-budget/test_times_after.txt
+?? development/autonomy/evidence/02-test-time-budget/test_times_before.txt
+?? development/autonomy/evidence/02-test-time-budget/test_times_long.txt
+?? development/autonomy/evidence/02-test-time-budget/test_times_session2_start.txt
+?? development/autonomy/handovers/02-test-time-budget.md
+?? tests/harness/fixtures/fixture_long.gd
+?? tests/harness/fixtures/fixture_long.gd.uid
+?? tests/harness/fixtures/fixture_long_unknown.gd
+?? tests/harness/fixtures/fixture_long_unknown.gd.uid
+```
+
+  The three files of `development/autonomy/` that are not in this task's folder are the supervisor's ledgers,
+  already modified when the task began (the git status of the start of session 3). Every other path is in the
+  write scope of the task; nothing under `scripts/`, `scenes/`, `resources/` or `assets/` changed.
+
+### 5.8 After the last edit
+
+After A1 and A2 one sentence of `docs/KNOWN_ISSUES.md` was reworded ("less than 60 ms" to "at most 60 ms", for
+the suites of `tests/core`). No suite reads that file, but so that two default runs follow the very last edit
+of a file outside this evidence folder, the default run was made twice more (A3 and A4, below).

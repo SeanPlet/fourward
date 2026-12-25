@@ -4,6 +4,7 @@ extends SceneTree
 ## its duration, the slowest first: one line `TEST_TIME msec=<n> <suite path>::<test method>`,
 ## printed and written to the file of `--out=res://<file>`. Started with
 ##     tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd -- --out=res://development/autonomy/evidence/02-test-time-budget/<file>.txt
+## With `--long` (session 3) it times the long run instead (the tests named in `LONG_TESTS` too).
 ## Exit code: that of the run (0 only if nothing failed), 2 for a missing or wrong `--out`.
 
 const Runner := preload("res://tests/harness/runner.gd")
@@ -11,6 +12,7 @@ const Report := preload("res://tests/harness/report.gd")
 const CaseRecord := preload("res://tests/harness/case_record.gd")
 
 const OUT_PREFIX: String = "--out="
+const LONG_ARGUMENT: String = "--long"
 
 
 func _initialize() -> void:
@@ -19,9 +21,12 @@ func _initialize() -> void:
 
 func _main() -> void:
 	var out_path: String = ""
+	var long_run: bool = false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(OUT_PREFIX):
 			out_path = argument.trim_prefix(OUT_PREFIX)
+		elif argument == LONG_ARGUMENT:
+			long_run = true
 	if not out_path.begins_with("res://") or out_path.contains(".."):
 		print("TEST_TIMES_FAILED --out=res://<file> is required")
 		quit(2)
@@ -29,6 +34,7 @@ func _main() -> void:
 	await process_frame
 	var runner: Runner = Runner.new(self)
 	runner.quiet = true
+	runner.long_run = long_run
 	var report: Report = await runner.run(Runner.discover())
 	var order: Array[int] = []
 	for index: int in report.records.size():

@@ -93,9 +93,15 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, other
 - Evidence script `copy_exported_results.gd` written (`-- --only=<bench|captures|bench_debug|preflight>`,
   `--new` copies only new/changed files).
 - Runs (section 3 of COMMANDS.md) in the order of R4: see the list in COMMANDS.md section 3 for progress.
-- Progress (logged = in COMMANDS.md section 3 with command + BENCH_RESULT line): `baseline` (3.1; warm p99
-  2.497/2.562/2.599, median 2.562 ms; capture `results/baseline.png`), `layers_1_track` (3.2; median p99 1.281,
-  hash `802bc7782097`). Result files are in `builds/perf_baseline/results/` (copy later with `--new`).
+- Progress (logged = in COMMANDS.md section 3 with command + BENCH_RESULT line): DONE and logged:
+  `baseline` (3.1; median warm p99 2.562 ms; capture `results/baseline.png`), `layers_1_track` (3.2; 1.281),
+  `layers_2_facades` (3.3; 1.539), `layers_3_crowd` (3.4; 1.555), `layers_4_skyline` (3.5; 1.573),
+  `layers_5_train` (3.6; 1.600), `layers_6_racers` (3.7; 1.998), `layers_7_simulation` (3.8; 2.000),
+  `layers_8_hud` (3.9; 2.431; R6 applied: reserved cost 0.962 ms -> share confirmed, unreserved 4.165 ms),
+  `quality_medium` (3.10; 2.323), `quality_low` (3.11; 2.152; R5: recommended = high), `res_720p` (3.12;
+  2.546), `density_1_scale2` (3.13; 3.942). Result files are in `builds/perf_baseline/results/` (copy later
+  with `--new`). NEXT: sweep at scale 1.0 (3.14+: `density_0p5_scale1`, `density_2_scale1`, 4, 8, ...), then
+  scale 2.0 (`density_0p5_scale2`, `density_2_scale2`, ...), then `races`, `races_debug`.
   Rule: log each configuration right after its 4th run; never invent output (re-run if a line is lost).
 
 ## Next action

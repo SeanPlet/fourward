@@ -101,7 +101,10 @@ func get_timeout_msec() -> int:
 	return 60000
 
 
-func test_the_folder_holds_fourteen_scripts_that_a_race_can_play() -> void:
+## The 14 scripts of Phase 01 and the recovery script with skill actions of task
+## 02-skill-gate-suites (`Kit.SKILL_RECOVERY_SCRIPT`), which tests/flow/test_recovery_with_flow.gd
+## plays; the suites of Phase 01 play the 14 alone.
+func test_the_folder_holds_fifteen_scripts_that_a_race_can_play() -> void:
 	var expected: PackedStringArray = all_scripts()
 	expected.sort()
 	var in_folder: PackedStringArray = PackedStringArray()
@@ -326,6 +329,7 @@ func all_scripts() -> PackedStringArray:
 	var names: PackedStringArray = Kit.CLEAN_SCRIPTS.duplicate()
 	names.append(Kit.FAST_SCRIPT)
 	names.append_array(Kit.RECOVERY_SCRIPTS)
+	names.append(Kit.SKILL_RECOVERY_SCRIPT)
 	return names
 
 

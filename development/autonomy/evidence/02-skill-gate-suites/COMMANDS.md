@@ -302,3 +302,33 @@ TESTS_SUMMARY suites=1 tests=2 failed=0
 
 `tools/dev/run_tests -- --filter=tests/hygiene` (exit 0): `TESTS_SUMMARY suites=1 tests=7 failed=0`.
 The full default run with E3 and E4 has not been run yet (estimate: 56.3 s + 1.3 s + 0.5 s).
+
+## 13. Session 5 baseline: full default run with E1 to E5 (2026-12-25)
+
+`tools/dev/import`: exit 0, editor start-up progress only (no `SCRIPT ERROR:`, no `Parse Error:`).
+
+`tools/dev/run_tests` (exit 0), the guard suites and the last lines:
+
+```
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_boost.gd msec=785
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_fuzz.gd msec=410
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_repeat.gd msec=1383
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_spam.gd msec=881
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_weave.gd msec=540
+TESTS_SLOWEST rank=1 msec=6295 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5081 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3279 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=4 msec=2961 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2521 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2490 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2167 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2056 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1991 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1506 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=8 included=0
+TESTS_DURATION run_msec=58047 since_engine_start_msec=58239
+TESTS_INFO passed=817 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=106 tests=817 failed=0
+```
+
+Every E1 to E5 suite runs in the default run; 58.0 s of the 60 s with the G3 suites still to come.

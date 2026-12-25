@@ -28,6 +28,17 @@ const FLOW_ONLY_FLOW: PackedInt32Array = [8, 24, 60]
 ## Long enough for every run of these tests; each ends earlier by its own rule.
 const RUN_SECONDS: int = 12
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5).
+## The restore and the replay: the default run shows them in the guard suite of task
+## 02-skill-gate-suites, tests/flow/test_skill_guard_repeat.gd (E3 on the open fixture course and on
+## the greybox course, at both speeds and rates: the dodge with E held, a perfect dodge and a
+## qualified Powerstep in one reward group, restored to its start, to the tick after its press and
+## to the tick after its grant and replayed gives the hash of the first pass in every tick, the
+## meter and the paid keys of one payment, and one paying record of each outcome).
+const LONG_TESTS: PackedStringArray = [
+	"test_a_restore_and_a_replay_qualify_and_pay_nothing_twice",
+]
+
 
 func get_timeout_msec() -> int:
 	return 120000

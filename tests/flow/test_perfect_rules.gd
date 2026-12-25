@@ -25,9 +25,14 @@ const LEFT: int = InputFrame.LANE_LEFT
 ## The weave and the spam with no reachable window: the default run shows them in the guard
 ## suites of task 02-skill-gate-suites, tests/flow/test_skill_guard_weave.gd (E1: the weave with
 ## and without E, 10 s, both courses, speeds and rates) and tests/flow/test_skill_guard_spam.gd
-## (E2: each action in every tick and at seeded intervals on flat track).
+## (E2: each action in every tick and at seeded intervals on flat track). The restore and the
+## replay: tests/flow/test_skill_guard_repeat.gd (E3: the perfect dodge and the perfect slide of
+## both courses, at both speeds and rates, restored to the start of their pass, to the tick after
+## the press and to the tick after the grant and replayed: the same hash in every tick, the meter
+## and the paid keys of one payment, one `granted` record).
 const LONG_TESTS: PackedStringArray = [
 	"test_weaving_and_action_spam_where_no_window_is_reachable_pay_nothing",
+	"test_a_restore_and_a_replay_pay_nothing_twice",
 ]
 
 

@@ -20,6 +20,10 @@ const CLEAN_SCRIPTS: PackedStringArray = [
 ]
 const FAST_SCRIPT: String = "clean_18"
 const RECOVERY_SCRIPTS: PackedStringArray = ["recovery_minor", "recovery_major", "recovery_fall"]
+## The recovery script with skill actions (task 02-skill-gate-suites, docs/plans/PHASE_02.md
+## section 4.3), recorded by tests/flow/record_skill_recovery.gd beside the 14 scripts of Phase 01
+## and judged by tests/flow/test_recovery_with_flow.gd; no suite of Phase 01 plays it.
+const SKILL_RECOVERY_SCRIPT: String = "recovery_skill"
 const MATCH_ID: int = 1
 const RACE_ID: int = 1
 const RACE_SEED: int = 20261224

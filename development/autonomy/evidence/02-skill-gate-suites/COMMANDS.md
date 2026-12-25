@@ -429,3 +429,159 @@ New `tests/flow/skill_guards.gd` (the tool of the description) and the `inject_a
 --filter=tests/hygiene`: first exit 1 (line 178 of the tool had 135 columns), after rewrapping
 exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`. **The tool has not been run yet**: no
 `skill_guards.jsonl` exists, and no full default run was made after sections 14 and 15.
+
+## 16. The guard tool, the log of the description (session 6, 2026-12-25)
+
+`tools/dev/import`: exit 0, editor start-up progress only (no `SCRIPT ERROR:`, no `Parse Error:`).
+
+First run, `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl`
+(exit 0): `"lines":304,"passed":304,"failed":0,"msec":88416`. Every line passed; but the 96 lines of
+the whole-course runs of E4 showed `"lane_changes":0` and `"records":0` beside about 1,900 random
+presses, because `run_course` of `tests/flow/guard_fuzz_kit.gd` counted neither (a gap of the log,
+not of a verdict). The kit now counts a lane change as a new target lane in a tick without a hit,
+a fall or a recovery, and reads the skill log as `Guard.run_clear` does (`records`, `reasons`).
+`tools/dev/run_tests -- --filter=test_skill_guard_fuzz` (exit 0):
+
+```
+TEST_SUITE res://tests/flow/test_skill_guard_fuzz.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_fuzz.gd msec=474
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```
+
+**The log of the description.** The same one-line command again,
+`tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl`,
+**exit code 0**; it wrote `skill_guards.jsonl` (304 scenario lines and the summary line) and
+printed no `SKILL_GUARDS_FAIL` line:
+
+```
+SKILL_GUARDS_SUMMARY {"by_scenario":{"e1_weave":8,"e1_weave_e_held":8,"e2_boost_every_tick":8,"e2_boost_seeded":8,"e2_e_every_tick":8,"e2_e_seeded":8,"e2_jump_context_every_tick":8,"e2_jump_context_seeded":8,"e2_jump_every_tick":8,"e2_jump_seeded":8,"e2_launch_jump_context_every_tick":8,"e2_launch_jump_context_every_tick_from_take_off":8,"e2_launch_jump_context_seeded":8,"e2_launch_jump_every_tick":8,"e2_slide_every_tick":8,"e2_slide_seeded":8,"e3_repeat_after_recovery":8,"e3_replay_after_restore":8,"e4_clear_random":8,"e4_course_random":48,"e4_course_random_flow_only":48,"e5_boost_at_0":8,"e5_boost_at_39":8,"e5_empty_chain":8,"e5_empty_chain_after_weave":8,"e5_second_cashout":8,"e5_second_cashout_flow_only":8,"g3_recovery_script":8},"e4_clear_sequences_per_rate":{"120":2000,"60":2000},"e4_course_runs":96,"failed":0,"inject":"","lines":304,"msec":89904,"passed":304,"seed":20261226,"summary":"skill_guards","verdict":"pass"}
+```
+
+What the lines hold (read from the file):
+
+- **E4 on clear track:** 8 lines (2 courses x 2 speeds x 2 rates), 500 sequences of 5 s each, so
+  2,000 per rate; 150,000 ticks per line at 60 and 300,000 at 120 ticks/s, about 75,000 and
+  150,000 presses and 12,400 and 15,300 lane changes per line, 36,000 to 68,000 skill-log records
+  (refusals and empty cashouts); `flow_granted` 0, `grants` 0, `combo` 0, `charge` 0 and
+  `failed` 0 in every line. On the greybox course the racer was put back to the next clear stretch
+  1,000 (12 m/s) and 2,000 (18 m/s) times per line before it could reach an opportunity.
+- **E4 over the whole course:** 96 runs (6 per course, rate, speed and cashout variant), each from
+  the start to the finish (every run finished); bounds 160 on the open fixture course (4 groups)
+  and 1,680 (default) or 2,820 (`FLOW_ONLY`, 42 groups and 19 dodges) on the greybox course.
+  Random presses met a perfect window rarely: 7 runs were paid one perfect action of 15 FLOW, the
+  others 0; every total is at or below its bound. Example line 201 (greybox, 60 ticks/s, 12 m/s):
+  `"flow_granted":15,"bound":1680,"harms":15,"lane_changes":299,"records":863,"reasons":{"crash/minor":6,"granted/paid":1,"perfect_dodge/hit":1,"perfect_dodge/not_cleared":1,"perfect_slide/granted":1,"powerstep/airborne":75,...}`.
+- **G3:** 8 lines `g3_recovery_script`, each `"hashes_equal":true` and `"problems":[]`: at 60
+  ticks/s `recovery_minor` finish tick 3801, `recovery_major` 3881, `recovery_fall` 3942,
+  `recovery_skill` 3932 (hash 277fac59d9caaccb); at 120 ticks/s 7603, 7762, 7884 and 7864 (hash
+  663faa43474a5ca7), the pins of section 14.
+
+## 17. The injected failure and wrong arguments (session 6)
+
+`tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards_injected.jsonl --inject=paid_weave`
+(**exit code 1**): every line of section 16 passes again and the one injected weave fails (a grant
+of 15 FLOW submitted through the test entry point of the race in the middle of the E1 weave on the
+open fixture course, as a source that paid an empty weave would pay it):
+
+```
+SKILL_GUARDS_FAIL {"attempts":0,"bound":0,"chain":0,"charge":0,"combo":1,"combo_steps":1,"course":"open_fixture","facts":{},"flow_granted":15,"grants":1,"harms":0,"landings":0,"lane_changes":60,"ledger":1,"meter":15,"perfect":0,"placements":0,"presses":60,"qualified":0,"rate":60,"reasons":{"granted/paid":1},"records":1,"scenario":"e1_weave_paid_injected","seconds":10.0,"seeds":[20261226],"speed":12.0,"ticks":600,"tricks":0,"verdict":"fail: flow_granted=15, grants=1, combo_steps=1, meter=15, combo=1, ledger=1"}
+SKILL_GUARDS_SUMMARY {"by_scenario":{...,"e1_weave_paid_injected":1,...},"e4_clear_sequences_per_rate":{"120":2000,"60":2000},"e4_course_runs":96,"failed":1,"inject":"paid_weave","lines":305,"msec":89239,"passed":304,"seed":20261226,"summary":"skill_guards","verdict":"fail"}
+```
+
+(The `by_scenario` map of that summary is the one of section 16 plus `"e1_weave_paid_injected":1`;
+the file is `skill_guards_injected.jsonl`.)
+
+`tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --inject=paid_weave`
+(**exit code 2**, no `--out`):
+
+```
+SKILL_GUARDS_ERROR --out is required; --inject takes paid_weave; usage: -- --out=<file> [--inject=paid_weave]
+```
+
+`tools/dev/run_tests -- --filter=tests/flow` (exit 0, on the tree with the documents of section 19
+partly written; the counts of `docs/TESTING_GUIDE.md` section 9.1): `TESTS_LONG held_back=7
+included=0`, `TESTS_DURATION run_msec=14407`, `TESTS_SUMMARY suites=18 tests=87 failed=0`.
+
+## 18. Final tree: import, default run and long run (session 6)
+
+`tools/dev/import`: **exit 0**; the output is the editor start-up progress only (`first_scan_filesystem`,
+`loading_editor_layout`, each `[ DONE ]`), no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+`tools/dev/run_tests` (**exit 0**). No `SCRIPT ERROR:` or `Parse Error:` line; the three `ERROR:` blocks
+are the deliberate probes of TESTING_GUIDE sections 2 and 12.2 (`probe error of the error log test`,
+`probe error after the log was removed`, `RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn
+does not exist`). The guard suites and the last lines:
+
+```
+TEST_SUITE_TIME res://tests/flow/test_recovery_with_flow.gd msec=820
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_boost.gd msec=652
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_fuzz.gd msec=409
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_repeat.gd msec=1314
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_spam.gd msec=837
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_weave.gd msec=517
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=6398 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5168 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3296 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=4 msec=3049 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2639 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=6 msec=2458 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2182 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2016 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1856 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1511 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=12 included=0
+TESTS_DURATION run_msec=58814 since_engine_start_msec=59011
+TESTS_INFO passed=817 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=107 tests=817 failed=0
+```
+
+**`run_msec` before the task: 58050 (section 1); after: 58814**, 1.19 s below the 60 s of the time
+rule. The task added six suites (4,549 ms in this run) and paid for them by four tests moved to the
+long run (sections 6 and 14; at most about 1.1 s, the filtered times of sections 2 and 10 with the
+set-up of their suites), by the master copies of the kits (section 10, 3.8 s) and by the placed
+races of `guard_kit.gd` (section 5); every Phase 01 recovery suite passes unchanged
+(`tests/movement/test_recovery.gd` 14 tests, the recovery tests of `test_recorded_scripts.gd`).
+
+`tools/dev/run_tests -- --long` (**exit 0**; the same three probe `ERROR:` blocks, no `SCRIPT ERROR:`
+or `Parse Error:` line), the last lines:
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_powerstep_chain.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_recovery_with_flow.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_recovery_with_flow.gd msec=4595
+TEST_SUITE res://tests/flow/test_trick_landing.gd tests=17 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=21969 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=9977 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=3 msec=5461 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=4 msec=5088 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=5 msec=4595 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=6 msec=3345 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=7 msec=3298 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=2960 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=9 msec=2716 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=2618 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=0 included=12
+TESTS_DURATION run_msec=93982 since_engine_start_msec=94173
+TESTS_INFO passed=829 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=107 tests=829 failed=0
+```
+
+The twelve long tests (TESTING_GUIDE section 5 rule 5) all ran and passed, among them the four
+moved by this task and the second run of the four recovery scripts at both rates.
+
+## 19. Documents (session 6)
+
+`docs/TESTING_GUIDE.md` (header note; rule 5 of section 5, the twelve long tests; the rows
+`tests/race` and `tests/flow` of section 9.1; the fifteenth script in section 9.3; the probe tool in
+9.6; the guard tool and the recording tool in 9.7; the new section 9.8), `docs/FLOW_SYSTEM.md`
+(header note, the state line, the new section 17), `docs/KNOWN_ISSUES.md` (header note, KI-066,
+section H row) and the Phase 02 task log row of `docs/DEVELOPMENT_STATUS.md`. No defect of the
+game was found, so no TD entry was written (FLOW_SYSTEM section 17.5 lists the defects of the kits
+with their sections here). `docs/TESTING_GUIDE.md` and `docs/FLOW_SYSTEM.md` were written before
+the runs of section 18, so the one suite that reads a document (`tests/flow/test_skill_opportunities.gd`,
+the rows of FLOW_SYSTEM section 14.2) ran in both with section 17 in place; `docs/KNOWN_ISSUES.md`
+and `docs/DEVELOPMENT_STATUS.md` were written after them, and no suite reads either file (a search
+of `tests/` for the four document names finds only `FLOW_SYSTEM.md`).

@@ -74,7 +74,8 @@ static func run_clear_sequence(course_name: String, rate: int, speed: float,
 ## One random run over a course: the racer at `speed` from the start of the first clear stretch
 ## (or from `from_s` in lane 2 if above 0), with the default cashout variant or `FLOW_ONLY`, for
 ## at most `seconds` of race time or until it finishes. Its verdict: the FLOW granted (the sum of
-## its `flow_granted` events) is at most the bound of the opportunities it reached.
+## its `flow_granted` events) is at most the bound of the opportunities it reached. Like
+## `Guard.run_clear` it counts the lane changes and the records of the skill log (`reasons`).
 static func run_course(course_name: String, rate: int, speed: float, flow_only: bool,
 		seconds: float, from_s: float, seed_value: int) -> Guard.Run:
 	var run: Guard.Run = Guard.Run.new()
@@ -95,12 +96,14 @@ static func run_course(course_name: String, rate: int, speed: float, flow_only: 
 		return run
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = seed_value
+	var dropped: int = simulation.get_skill_log_dropped()
 	var frame: InputFrame = InputFrame.new()
 	var frames: Array[InputFrame] = [frame]
 	var racer: RacerState = RacerState.new()
 	simulation.copy_racer_to(Guard.SLOT, racer)
 	var first_s: float = racer.motion.s
 	var max_s: float = first_s
+	var lane_to: int = racer.motion.lane_to
 	var down: bool = false
 	var finished: bool = false
 	var cashouts: int = 0
@@ -113,17 +116,26 @@ static func run_course(course_name: String, rate: int, speed: float, flow_only: 
 		run.presses += 1 if frame.pressed != 0 else 0
 		var events: Array[RaceEvent] = simulation.step(frames)
 		Guard.count_events(run, events)
+		# A lane change is a new target lane in a tick without a hit, a fall or a recovery, which
+		# may move the racer to another lane themselves.
+		var moved: bool = false
 		for event: RaceEvent in events:
 			if event.type == RaceEvents.POWERSTEP_CASHOUT:
 				cashouts += 1
+			elif event.type in [RaceEvents.HIT, RaceEvents.FELL, RaceEvents.RECOVERED]:
+				moved = true
 		run.ticks += 1
 		simulation.copy_racer_to(Guard.SLOT, racer)
+		if racer.motion.lane_to != lane_to:
+			run.lane_changes += 0 if moved else 1
+			lane_to = racer.motion.lane_to
 		max_s = maxf(max_s, racer.motion.s)
 		if racer.finished or simulation.get_phase() == RaceState.Phase.ENDED:
 			finished = racer.finished
 			break
 	run.seconds = float(run.ticks) * simulation.get_params().tick_seconds
 	Guard.read_flow(run, simulation)
+	Guard.read_log(run, simulation, dropped)
 	var reached: Dictionary = reached_of(course, max_s)
 	run.bound = bound_of(reached, flow_only)
 	run.facts = {

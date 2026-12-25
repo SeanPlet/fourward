@@ -19,11 +19,17 @@ _Extended by task `02-trick-landing` on 2026-12-25: section 16 (the marked launc
 windows, the airborne priority of `JUMP_CONTEXT`, the landing penalty; TD-050) and the launch lines of sections 0,
 1, 8, 9, 12 and 13. Its outputs are in `development/autonomy/evidence/02-trick-landing/COMMANDS.md`._
 
+_Extended by task `02-skill-gate-suites` on 2026-12-25: section 17 (the skill guards E1 to E5 of gate criterion G1
+and the recovery with FLOW of G3: each guard as applied and where it is proven). No rule of sections 1 to 16
+changed. Its outputs are in `development/autonomy/evidence/02-skill-gate-suites/` (**SG** below): `COMMANDS.md` and
+the guard tool log `skill_guards.jsonl`._
+
 **State.** Built, gate pending (Phase 02). **Five sources of FLOW exist: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
 (section 15; TD-049) **and the aerial trick and the perfect landing** of the one marked launch of task
 `02-trick-landing` (section 16; TD-050), decided inside `RaceSimulation.step` on the 41 skill opportunities and the
-one launch of the greybox course.
+one launch of the greybox course. The guards of gate criteria G1 (zero FLOW from weaving and spam, E1 to E5) and G3
+(recovery with FLOW) hold on the tree of task `02-skill-gate-suites` (section 17).
 The economy itself was proven by grants fed through the test entry point of section 11 (task
 `02-flow-meter-boost`). The playable race of the application runs the economy with the defaults of `FlowConfig`;
 a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there, and a dodge with E held in
@@ -1047,3 +1053,115 @@ At 60 and at 120 ticks per second and at 12 and 18 m/s, on the greybox course an
   16.2), `tests/camera/test_launch_view.gd` and `tests/environment/test_course_visuals.gd` (section 16.7),
   `tests/flow/test_flow_state.gd` (version 5) and `tests/data/test_flow_defaults.gd` (section 12).
 - The race pins changed with version 5 and were re-pinned (section 8); the pins of `MotionState` are unchanged.
+
+## 17. The skill guards and recovery with FLOW (task `02-skill-gate-suites`; gate criteria G1 and G3)
+
+Plan section 4.1: "On the greybox course and on an open fixture course, at 12 and at 18 m/s, at both tick rates,
+each scenario below gives **FLOW 0, combo 0, Powerstep charge 0 and no skill grant**, except the one legitimate
+reward per opportunity identity where the scenario passes a real opportunity (then exactly that reward, once)".
+Plan section 4.3 defines a crash (section 7 quotes it). "A builder cannot change these; a reviewer applies them as
+written." The guards are checks, not rules: this task changed no rule of sections 1 to 16 and no file of
+`scripts/`. Every check found its failures in the test kits, never in the game (17.5), so no TD entry was needed.
+
+### 17.1 Courses, runs and the definition of zero
+
+- **The open fixture course** `tests/flow/fixtures/guard_course.gd`: open track from the start line to 300 m, then
+  in the middle lane a full blocker at 400 m (proxy 12), an overhead sign at 460 m (22) and the scheduled blocker
+  of the greybox course at 520 m (32), each with the opportunity that the authoring rules of section 14.2 derive,
+  a marked launch (ramp in lane 2 from 600 to 606 m, landing surface to 660 m, group 900) and a gap at 700 m (42)
+  whose recovery anchor lies at 590 m, before the ramp; checkpoints at 250 and 500 m, finish at 760 m. A run of
+  10 s at the cap of 18 m/s from the start covers 180 m and reaches no window.
+- **The clear stretches of the greybox course** (`Guard.clear_stretches`): the places of the centre of a racer
+  that meet no proxy (from half a racer before its reach to half a racer after it), stand between no approach
+  trigger and the clearance of its opportunity (plus half a racer), and lie on no ramp or landing surface; at
+  least 10 m long, with 1 m kept to each end. A run on clear track is put back to the start of the next stretch
+  by a restore ("placement", `PerfectKit.place`) before it could leave its stretch; a placement keeps FLOW, the
+  paid keys and the attempts, so nothing it leaves behind is lost from the count.
+- **A run** steps `RaceSimulation.step`, the only place where a reward is decided, and counts the FLOW events of
+  every tick (`flow_granted` with its FLOW, `perfect_action`, `powerstep_qualified`, a `combo_changed` that steps,
+  `hit`, `fell`; every grant, combo step and qualified transition publishes one, section 9), then reads the FLOW
+  state of the racer through `copy_state_to` (meter, combo, charge, chain, ledger keys, attempts) and the records of
+  the skill log with the dropped ones counted (section 10).
+- **Zero** (`Guard.judge_zero`): no grant, perfect action, qualified transition or combo step in any tick; meter,
+  combo, charge, chain, ledger and attempts 0 after the run; no hit or fall; at least the race time of the scenario.
+
+The runs live in kits that the default run and the guard tool share (`tests/flow/guard_kit.gd`,
+`guard_boost_kit.gd`, `guard_repeat_kit.gd`, `guard_fuzz_kit.gd`, `guard_recovery_kit.gd`; `docs/TESTING_GUIDE.md`
+section 9.8), so both apply one definition: the default run holds a short or small seeded sample (seed 20261225),
+the tool the full set (seed 20261226).
+
+### 17.2 The guards of G1 (plan section 4.1)
+
+Every guard runs on both courses, at 12 and at 18 m/s and at 60 and at 120 ticks per second. The lines of the tool
+are those of `skill_guards.jsonl` (**SG** section 16; 304 lines, all `pass`).
+
+| Guard | As applied | Default run | Tool |
+|---|---|---|---|
+| **E1** empty weave | Rounds of eight lane changes from the middle lane, right, right, left, left, left, left, right, right: every pair of neighbouring lanes of the five, both ways, each pressed in the tick after the one before completed (back to back); every second round presses each change twice in two ticks that follow each other, so the second press is the queued shift; once without E and once with E held (let go for one tick per round). 10 s; at least three lane changes per round; zero | `test_skill_guard_weave.gd`: the clear stretches against the data, then both weaves for 10 s | `e1_weave`, `e1_weave_e_held`: 8 lines each, 60 or 64 lane changes per line on the fixture course, zero |
+| **E2** action spam | JUMP, JUMP_CONTEXT, SLIDE, BOOST and E pressed in every tick and at seeded intervals (gaps of 0 to three lane changes; E held for a seeded time from each press); zero, and the record of every press: none for a jump or a slide, `refused` / `not_enough_flow` for each BOOST, `powerstep_cashout` / `empty_chain` for each release of E. Across the marked launch (from 10 m before the ramp until 1.5 s of way beyond the lip) JUMP_CONTEXT in every tick, at seeded intervals, from the tick after the take-off, and JUMP in every tick: at most one trick and one perfect landing, no more than the launch group (25 at combo 0), JUMP never tricks or lands, JUMP_CONTEXT from the take-off pays both once | `test_skill_guard_spam.gd`: 2 s per spam on flat track, the four patterns across the launch | `e2_<action>_every_tick`, `e2_<action>_seeded` (10 s; for example 600 presses and 600 `empty_chain` records of E every tick at 60 ticks/s), `e2_launch_<pattern>` |
+| **E3** repeated opportunity | Each source paid once by a first pass (perfect dodge of the blocker with its qualified Powerstep in one group, perfect slide under the sign, trick and perfect landing of the launch), with E held. Replay: each first pass restored to its start, to the tick after its press and to the tick after its grant and replayed with the same inputs: every tick has the hash of the first pass, and the meter, the keys and the paying records are those of one payment. Repeat: a real minor hit, major hit and fall (the racer runs into the proxy or the gap) until the recovery and its protection are over, then each pass again with the same presses: `duplicate` for every outcome, no grant, qualified transition, perfect action or combo step; on the fixture course the respawn before the ramp flies the launch again first, also `duplicate` | `test_skill_guard_repeat.gd` | `e3_replay_after_restore`, `e3_repeat_after_recovery` (for example: first passes 15 + 15 + 25 = 55; crashes 55 → 27, 27 → 13, 13 → 6, each one crash record) |
+| **E4** seeded fuzz | Each tick presses nothing (one tick in two), one of LANE_LEFT, LANE_RIGHT, JUMP, JUMP_CONTEXT, SLIDE, BOOST and E, or two of them, and turns the hold of E over one tick in ten, from one seeded stream. On clear track a sequence of 5 s gives zero. Over a whole course the FLOW granted is at most the bound of the distinct opportunities reached: 40 (`group_cap_flow`, after the multiplier; a hazard with its Powerstep and a launch alike) for each reward group whose approach trigger or ramp start the racer reached, plus under `FLOW_ONLY` 60 (the highest FLOW of a cashout, section 15.6) for each dodge opportunity reached, since every link of a chain is a qualified transition on its own dodge opportunity | `test_skill_guard_fuzz.gd`: 4 sequences on clear track per rate; 4 runs of 10 s over the hazards per rate, both variants, each with a bound above 0 | `e4_clear_random`: 2,000 sequences per rate (8 lines of 500), zero in every one; `e4_course_random`, `e4_course_random_flow_only`: 96 runs from the start to the finish, bounds 160 (280 under `FLOW_ONLY`) on the fixture course and 1,680 (2,820) on the greybox course; 7 runs were paid one perfect action (15), the others 0 |
+| **E5** empty boosts | Pairs from the same bytes, the run with the presses or releases and a control run without them: BOOST at 0 and at 39 FLOW, a release of E with an empty chain (plain, and after an empty weave with E held) and a second cashout inside 1.5 s (in the mini-turbo of a real first cashout and in its lockout, and in the lockout of `FLOW_ONLY`). Pass: the forward speed equal in every tick, no grant and no spend, the same meter changes, no boost, Overdrive or cashout in either run, each refusal with its reason in order (`not_enough_flow`, `empty_chain`, `mini_turbo_active`, `lockout`), and for BOOST and the empty chain the same state at the end with E up (a refused release with a chain consumes it, section 15.5, so the second-cashout pairs differ there by design) | `test_skill_guard_boost.gd`: 1 s per pair | `e5_*`: 5 s per pair, 48 lines |
+
+01 "Acceptance tests": bullet 2 ("Powerstep empty zigzags produce zero charge") is E1 with E held, bullet 3 ("Same
+hazard can't award multiple duplicate events, even after respawn/replay") is E3, bullet 4 ("Trick spam on flat track
+gives zero") is E2, and the thresholds, spends and crash of bullet 7 are E5 and G3. The suites of sections 14.7,
+15.8 and 16.8 show the paid side of each source (exactly one reward where a real opportunity is passed).
+
+### 17.3 Recovery with FLOW (G3, plan section 4.3)
+
+The rule is section 7 (TD-046). Where it is proven:
+
+- **The deductions** (`tests/flow/test_recovery_with_flow.gd`,
+  `test_a_crash_of_each_kind_with_flow_combo_chain_and_a_boost_deducts_once`, both rates): on the fixture course a
+  real minor hit (the sign), major hit (the scheduled blocker) and fall (the gap), each with 81 FLOW, a combo of 4,
+  a chain of two transitions and either a boost with a mini-turbo of tier 1 or an Overdrive, put in one tick
+  before the harm. In the tick of the harm: the harm, `combo_changed`, `boost_ended` or `overdrive_ended`,
+  `flow_lost` (41), `chain_expired` and, with the mini-turbo, `mini_turbo_ended`, in catalogue order, each tagged
+  with the kind; the meter keeps 40 = floor(81 × 50 / 100); combo and grace 0; the boost or Overdrive ended and its
+  cooldown started; chain, charge and mini-turbo gone, and the lockout of an ended mini-turbo started; one `crash`
+  record with the kind.
+- **Protection**: in the same test, until the recovery and its protection are over there is no hit, no fall and
+  no second `flow_lost`, one `recovered`, the meter still 40 and one crash record; a fall respawns at the anchor
+  with its checkpoints and deducts nothing more. `tests/flow/test_flow_crash.gd` shows the same on the three
+  recovery scripts of Phase 01 and the floor for the meters 0 to 100.
+- **A respawn re-opens no paid opportunity and skips no checkpoint**
+  (`test_a_respawn_reopens_no_paid_launch_and_skips_no_checkpoint`, both rates): the launch paid in full (25), then
+  the fall into the gap beyond it with FLOW, a combo, a chain and a boost; the respawn at 590 m lies before the
+  paid ramp with the checkpoints and the stage it had; the paid keys stay; the launch flown again with the same
+  presses pays nothing (`trick` and `perfect_landing` each `duplicate`); the racer finishes after every checkpoint
+  without another harm. E3 shows the same for the hazards (17.2).
+- **The recovery scripts.** `recovery_skill` (`resources/maps/greybox_scripts/recovery_skill.tres`, recorded by
+  `tests/flow/record_skill_recovery.gd` with the pilot `tests/flow/skill_pilot.gd`) presses perfect slides 42 and
+  103 and perfect dodges 82 and 123 (15 each), BOOST (spends 40 of 60), and runs into the gap 142 with 20 FLOW, a
+  combo of 3 and the boost running: the combo becomes 0, the meter keeps 10, the boost ends, one `crash` record
+  `fall` with −10, the respawn at the anchor of 290 m keeps checkpoint 1 of 3; the perfect slide under 172 after
+  it pays 15; finish after the three checkpoints in order (tick 3932 at 60, 7864 at 120 ticks per second; **SG**
+  section 14). `test_the_recovery_script_with_skill_actions_reaches_a_validated_finish` checks it against its
+  pinned hash, tick and fraction at both rates. The three Phase 01 recovery scripts keep their finishes and pins
+  in `tests/race/test_recorded_scripts.gd`, and `tests/movement/test_recovery.gd` is unchanged. A second run of
+  all four gives the same state hashes at both rates: the long test
+  `test_a_second_run_of_each_recovery_script_gives_the_same_hashes` and the eight `g3_recovery_script` lines of
+  the tool (`hashes_equal` true, `problems` empty).
+
+### 17.4 The guard tool
+
+`tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=<file>` runs every scenario of 17.2 and
+the scripts of 17.3 and writes one JSON line per scenario (scenario, rate, speed, seeds, FLOW granted, combo,
+charge, grants, bound, verdict and the facts of the run) and a summary line; exit code 0 only if every line passes,
+1 on a failure, 2 for wrong arguments. `--inject=paid_weave` adds a weave in which a grant of 15 FLOW is submitted
+through the test entry point (section 11), as a source that paid an empty weave would: its line fails and the tool
+exits 1 (**SG** section 17). Arguments and output: `docs/TESTING_GUIDE.md` section 9.7.
+
+### 17.5 Findings and limits
+
+- **No defect of the game was found.** The failures on the way were defects of the test kits, each fixed and
+  recorded with its failing run (**SG**): a press-count floor too high for seeded gaps (section 5), an inner class
+  named like an engine enum (section 8), the end hash of an E5 pair taken with E down and a pair too short for a
+  release (section 9), a fall that has no kind tag (section 11), FLOW read through `copy_racer_to`, which by its
+  contract copies motion and progress only (section 14), a time limit of a test too short to reach the finish
+  (section 14), and whole-course E4 lines that counted no lane changes or records (section 16).
+- **Random input meets a window rarely**: 7 of the 96 whole-course runs of the tool were paid, one perfect action
+  each, so the bound of E4 is met far below its value; the suites of sections 14 to 16 and E3 show the paid side.
+- A placement by restore is a device of the tests; the human feel of the windows is not judged here (plan section 9,
+  EXT1).

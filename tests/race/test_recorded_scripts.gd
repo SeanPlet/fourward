@@ -464,13 +464,15 @@ func check_recovery_script(script_name: String, rate: int) -> void:
 
 
 ## A race of one racer without input on a course without hazards that is 30 m long, with two
-## checkpoints. `multiplier` is the speed of the racer; with `from_start` false the checker
-## sees the race from its first racing tick on; `limit_seconds` above 0 is the hard limit.
+## checkpoints. `multiplier` is the speed scale of the racer (`RaceSetup.speed_scales`, the
+## replacement of `speed_multipliers` with the same meaning, TD-045); with `from_start` false
+## the checker sees the race from its first racing tick on; `limit_seconds` above 0 is the hard
+## limit.
 func open_run(rate: int, multiplier: float, from_start: bool,
 		limit_seconds: float) -> CleanFinishChecker:
 	var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0]))
 	race_setup.course = Kit.load_open_course(PackedFloat64Array([5.0, 20.0]), 30.0)
-	race_setup.speed_multipliers = PackedFloat64Array([multiplier])
+	race_setup.speed_scales = PackedFloat64Array([multiplier])
 	if limit_seconds > 0.0:
 		race_setup.course.time_limit_seconds = limit_seconds
 	var simulation: RaceSimulation = Kit.make_race(race_setup)

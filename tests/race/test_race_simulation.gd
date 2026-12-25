@@ -20,12 +20,14 @@ const SHARED_SECONDS: float = 6.0
 ## The same race in the long run, as long as before that task: it also holds the second hit of
 ## all four, at 8.65 s, in the row at 100 m.
 const LONG_SHARED_SECONDS: float = 9.0
-## The racers of the speed test, slowest first; the last one would exceed the speed cap.
-const MULTIPLIERS: PackedFloat64Array = [0.5, 1.0, 1.25, 2.0]
+## The speed scales (`RaceSetup.speed_scales`, which replaced `speed_multipliers` with the same
+## meaning in task 02-flow-meter-boost, TD-045) of the racers of the speed test, slowest first;
+## the last one would exceed the speed cap.
+const SPEED_SCALES: PackedFloat64Array = [0.5, 1.0, 1.25, 2.0]
 const SPEED_TEST_SECONDS: float = 6.0
 ## Racers so slow that none of them reaches the finish gate of the greybox course within the
 ## limit of the data file, fastest first: half the base speed covers 660 m in 110 s.
-const SLOW_MULTIPLIERS: PackedFloat64Array = [0.5, 0.4, 0.3, 0.2]
+const SLOW_SCALES: PackedFloat64Array = [0.5, 0.4, 0.3, 0.2]
 ## How long a finished racer is given presses.
 const RUN_OUT_SECONDS: float = 4.0
 const PRESSES: PackedInt32Array = [
@@ -301,7 +303,7 @@ func test_a_change_of_the_set_up_after_the_set_up_does_not_reach_the_race() -> v
 		race_setup.course.anchors.clear()
 		race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
 		race_setup.racer_slots = PackedInt32Array([3])
-		race_setup.speed_multipliers = PackedFloat64Array([0.0])
+		race_setup.speed_scales = PackedFloat64Array([0.0])
 		race_setup.first_event_id = 900
 		race_setup.match_id = 9
 		var differing: int = 0
@@ -451,11 +453,11 @@ func test_slow_racers_without_input_meet_the_limit_of_the_data_file() -> void:
 	for rate: int in Kit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
-		race_setup.speed_multipliers = SLOW_MULTIPLIERS
+		race_setup.speed_scales = SLOW_SCALES
 		var course: RaceCourse = race_setup.course
 		var data: RaceCourse = load(Kit.COURSE_PATH) as RaceCourse
 		check_eq(course.time_limit_seconds, data.time_limit_seconds, "the limit of the data file")
-		check(race_setup.movement.base_speed_mps * SLOW_MULTIPLIERS[0] * course.time_limit_seconds
+		check(race_setup.movement.base_speed_mps * SLOW_SCALES[0] * course.time_limit_seconds
 				< course.finish_s, "the fastest racer cannot reach the finish gate, %s" % note)
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
@@ -624,7 +626,7 @@ func test_every_racer_has_its_own_speed() -> void:
 		var slots: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
 		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
 		race_setup.course = Kit.load_open_course(PackedFloat64Array([60.0, 120.0, 180.0]), 240.0)
-		race_setup.speed_multipliers = MULTIPLIERS
+		race_setup.speed_scales = SPEED_SCALES
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
 			continue
@@ -636,16 +638,16 @@ func test_every_racer_has_its_own_speed() -> void:
 		for index: int in slots.size():
 			var racer: RacerState = state.racers[index]
 			check_eq(racer.motion.forward_speed,
-					minf(params.base_speed * MULTIPLIERS[index], params.speed_cap),
-					"speed of slot %d with the multiplier %s, %s"
-					% [racer.slot, MULTIPLIERS[index], note])
+					minf(params.base_speed * SPEED_SCALES[index], params.speed_cap),
+					"speed of slot %d with the speed scale %s, %s"
+					% [racer.slot, SPEED_SCALES[index], note])
 			if index > 0:
 				check(racer.motion.s > state.racers[index - 1].motion.s,
 						"slot %d is ahead of slot %d, %s" % [racer.slot, racer.slot - 1, note])
-			# Alone with the same multiplier it runs exactly the same race.
+			# Alone with the same speed scale it runs exactly the same race.
 			var solo_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([slots[index]]))
 			solo_setup.course = race_setup.course
-			solo_setup.speed_multipliers = PackedFloat64Array([MULTIPLIERS[index]])
+			solo_setup.speed_scales = PackedFloat64Array([SPEED_SCALES[index]])
 			var solo: RaceSimulation = Kit.make_race(solo_setup)
 			Kit.skip_countdown(solo)
 			Kit.step_idle(solo, ticks)
@@ -661,7 +663,7 @@ func test_a_finished_racer_takes_no_input_and_stops_before_the_end_of_the_route(
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1]))
 		# Slot 0 runs at the speed cap. Slot 1 never leaves the start, so the race goes on.
-		race_setup.speed_multipliers = PackedFloat64Array([1.5, 0.0])
+		race_setup.speed_scales = PackedFloat64Array([1.5, 0.0])
 		var course: RaceCourse = race_setup.course
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		var control: RaceSimulation = Kit.make_race(race_setup)
@@ -838,8 +840,9 @@ func bad_setup_labels() -> PackedStringArray:
 	return PackedStringArray([
 		"no tick settings", "no movement tunables", "no course", "no racer", "five racers",
 		"a slot that does not exist", "a negative slot", "slots out of order", "a slot twice",
-		"a slot without a start lane", "multipliers for another number of racers",
-		"a negative multiplier", "a multiplier that is not a number",
+		"a slot without a start lane", "speed scales for another number of racers",
+		"a negative speed scale", "a speed scale that is not a number",
+		"FLOW tunables with a problem",
 		"other lanes than the tunables", "another lane width than the tunables",
 		"a course with a problem", "a tick rate of zero", "a negative match id",
 		"a negative race id", "a negative first event id",
@@ -871,12 +874,15 @@ func bad_setup(rate: int, label: String) -> RaceSetup:
 		"a slot without a start lane":
 			race_setup.course.start_lanes = PackedInt32Array([2, 1])
 			race_setup.racer_slots = PackedInt32Array([0, 2])
-		"multipliers for another number of racers":
-			race_setup.speed_multipliers = PackedFloat64Array([1.0])
-		"a negative multiplier":
-			race_setup.speed_multipliers = PackedFloat64Array([1.0, -0.5])
-		"a multiplier that is not a number":
-			race_setup.speed_multipliers = PackedFloat64Array([NAN, 1.0])
+		"speed scales for another number of racers":
+			race_setup.speed_scales = PackedFloat64Array([1.0])
+		"a negative speed scale":
+			race_setup.speed_scales = PackedFloat64Array([1.0, -0.5])
+		"a speed scale that is not a number":
+			race_setup.speed_scales = PackedFloat64Array([NAN, 1.0])
+		"FLOW tunables with a problem":
+			race_setup.flow = FlowConfig.new()
+			race_setup.flow.boost_spend_flow = 0
 		"other lanes than the tunables":
 			race_setup.movement.lane_count = 7
 		"another lane width than the tunables":

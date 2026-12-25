@@ -12283,7 +12283,7 @@
       "root": "02-flow-meter-boost",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12299,6 +12299,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T10:20:10Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start from the handover's design section. Write scripts/flow (flow_config.gd, boost_state.gd, skill_event.gd, flow_component.gd, skill_log.gd), resources/flow/flow_config.tres and scripts/movement/spe"
+        },
+        {
+          "at": "2026-12-25T10:20:10Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12306,10 +12318,65 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md",
+        "development/autonomy/handovers/02-flow-meter-boost.md"
+      ],
       "id": "02-flow-meter-boost",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T10:14:55Z"
+      "lineage_started_at": "2026-12-25T10:14:55Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of this task did no game work: no game, test or doc file was changed. It read what the task needs (the Phase 02 plan, 01, ARCHITECTURE, TD-028 to TD-034, TESTING_GUIDE 9 and the code of scripts/core, scripts/movement, scripts/race and tests/architecture) and fixed the design. It also recorded the before baseline on the untouched tree: tools/dev/import exited 0, and tools/dev/run_tests exited 0 with 86 suites, 707 tests, 0 failed and run_msec=47489. The handover development/autonomy/handovers/02-flow-meter-boost.md holds the facts gathered (file and line references, every user of speed_multipliers) and the design, so the next session can build without reading again. Design points: FlowConfig tunables and their 01 values; FLOW kept as an integer, with a crash keeping the rounded-down half; BoostState tick rules (press in tick p, active through p+B-1, cooldown through p+B+C-1); SkillEvent with hazard groups (highest base pays) and launch groups (bases summed, capped at 25); FlowComponent with the ledger, group table and combo grace (decremented first, so the combo expires at g+G); a SpeedSources helper in scripts/movement, with RaceSetup.speed_multipliers replaced by speed_scales; the step order per racer; the event types appended to RaceEvents.ORDER; a bounded SkillLog that is in no hash; snapshot version 2, with version 1 refused; and a new R12 scan with fixtures, because no current test checks R12.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0; engine banner 4.8.stable.steam.6b1d9928d, first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR or Parse Error (COMMANDS.md 1.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Untouched tree: TESTS_DURATION run_msec=47489; TESTS_SUMMARY suites=86 tests=707 failed=0 (COMMANDS.md 1.2). This is the before baseline, not a test of new work"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "scripts/flow holds typed FlowConfig, FlowComponent, BoostState and SkillEvent with tests under tests/flow",
+            "status": "fail",
+            "evidence": "Not built yet; design in the handover"
+          },
+          {
+            "criterion": "tests/data compares every FlowConfig default with a cited table",
+            "status": "fail",
+            "evidence": "Not built yet"
+          },
+          {
+            "criterion": "Combo, caps, ledger, boost, speed, crash, determinism, pins, events/log, architecture and documents criteria",
+            "status": "fail",
+            "evidence": "Not built yet"
+          },
+          {
+            "criterion": "run_msec before recorded",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 1.2: run_msec=47489"
+          },
+          {
+            "criterion": "The game stays launchable and the tests pass",
+            "status": "pass",
+            "evidence": "No game file was changed; import exit 0 and run_tests 707 passed on this tree"
+          }
+        ],
+        "next_action": "Start from the handover's design section. Write scripts/flow (flow_config.gd, boost_state.gd, skill_event.gd, flow_component.gd, skill_log.gd), resources/flow/flow_config.tres and scripts/movement/speed_sources.gd. Then connect RacerState (append flow), RaceSetup (speed_multipliers replaced by speed_scales), RaceSimulation (BOOST press, multiplier, crash rules, submit_skill_event test entry point, SNAPSHOT_VERSION 2) and RaceEvents (append the FLOW types). Then add tests/flow and tests/data/test_flow_defaults.gd, run import and run_tests, re-pin the race pins with old and new values in COMMANDS.md, and add the R12 scan and fixtures. Finally write docs/FLOW_SYSTEM.md, the ARCHITECTURE blocks, TD-044 and later entries, and the DEVELOPMENT_STATUS row.",
+        "commit_message": "chore(flow): record the test baseline and the design handover of the FLOW economy task",
+        "evidence": [
+          "development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md section 1: before baseline, run_msec 47489, 86 suites, 707 tests, 0 failed",
+          "development/autonomy/handovers/02-flow-meter-boost.md: facts gathered, the design decided for items 1 to 11, and the next action"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

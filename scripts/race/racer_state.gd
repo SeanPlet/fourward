@@ -1,8 +1,8 @@
 class_name RacerState
 extends RefCounted
 ## Authoritative state of one racer after one tick (docs/ARCHITECTURE.md section 4.4): its
-## motion, and its progress along the stages of the course (TD-005). Presentation reads a copy
-## and never writes. Every field is part of the canonical bytes.
+## motion, its progress along the stages of the course (TD-005) and its FLOW (TD-047).
+## Presentation reads a copy and never writes. Every field is part of the canonical bytes.
 
 ## The value of `finish_tick` while the racer has not finished.
 const NO_TICK: int = -1
@@ -25,6 +25,8 @@ var finish_tick: int = NO_TICK
 var finish_fraction: float = 0.0
 ## True if the race ended before the racer finished (the hard limit of 04).
 var did_not_finish: bool = false
+## Meter, combo, ledger of paid rewards, reward groups and boost (docs/FLOW_SYSTEM.md).
+var flow: FlowComponent = FlowComponent.new()
 
 
 func copy_from(other: RacerState) -> void:
@@ -38,6 +40,7 @@ func copy_from(other: RacerState) -> void:
 	finish_tick = other.finish_tick
 	finish_fraction = other.finish_fraction
 	did_not_finish = other.did_not_finish
+	flow.copy_from(other.flow)
 
 
 ## Appends the state in the canonical byte layout: the fields in the order above.
@@ -52,6 +55,7 @@ func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(finish_tick)
 	writer.write_f64(finish_fraction)
 	writer.write_bool(did_not_finish)
+	flow.write_to(writer)
 
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value
@@ -68,4 +72,6 @@ func read_from(reader: CanonicalReader) -> bool:
 	finish_tick = reader.read_s64()
 	finish_fraction = reader.read_f64()
 	did_not_finish = reader.read_bool()
+	if reader.has_error() or not flow.read_from(reader):
+		return false
 	return not reader.has_error()

@@ -1,8 +1,8 @@
 class_name RaceSetup
 extends RefCounted
 ## Everything a race needs before its first tick (docs/ARCHITECTURE.md section 4.6). Equal
-## set-ups and equal inputs give equal races (TD-004). `RaceSimulation.setup` converts what it
-## needs once; a later change of these objects does not reach a race that is running.
+## set-ups and equal inputs give equal races (TD-004). `RaceSimulation.setup` converts or copies
+## what it needs once; a later change of these objects does not reach a race that is running.
 
 var match_id: int = 0
 var race_id: int = 0
@@ -16,9 +16,13 @@ var movement: MovementConfig = null
 var course: RaceCourse = null
 ## The slots of the racers, 0 to 3, in rising order: one to four.
 var racer_slots: PackedInt32Array = PackedInt32Array()
-## The strongest speed multiplier of each racer (01), in the order of `racer_slots`; empty
-## means 1.0 for everyone. Phase 02 replaces it by the FLOW state of the racer.
-var speed_multipliers: PackedFloat64Array = PackedFloat64Array()
+## The tunables of the FLOW economy. Null means the defaults of `FlowConfig`, which
+## tests/data/test_flow_defaults.gd shows to equal resources/flow/flow_config.tres.
+var flow: FlowConfig = null
+## A scale of the base speed of each racer, in the order of `racer_slots`; empty means 1.0 for
+## everyone. It is no FLOW source: the strongest active multiplier of the racer applies on top
+## of it, and the speed cap to the product (TD-045). Tests give racers different speeds with it.
+var speed_scales: PackedFloat64Array = PackedFloat64Array()
 
 
 ## Reasons why no race can be set up from these values. Empty when one can.
@@ -51,11 +55,14 @@ func problems() -> PackedStringArray:
 			found.append("racer_slots must be in rising order, each slot once")
 		elif course != null and slot >= course.start_lanes.size():
 			found.append("the course has no start lane for slot %d" % slot)
-	if not speed_multipliers.is_empty() and speed_multipliers.size() != racer_slots.size():
-		found.append("speed_multipliers must be empty or hold one value per racer")
-	for multiplier: float in speed_multipliers:
-		if not is_finite(multiplier) or multiplier < 0.0:
-			found.append("a speed multiplier must be a finite number, not negative")
+	if flow != null:
+		for problem: String in flow.problems():
+			found.append("flow: %s" % problem)
+	if not speed_scales.is_empty() and speed_scales.size() != racer_slots.size():
+		found.append("speed_scales must be empty or hold one value per racer")
+	for scale: float in speed_scales:
+		if not is_finite(scale) or scale < 0.0:
+			found.append("a speed scale must be a finite number, not negative")
 	if movement != null and course != null and (movement.lane_count != course.lane_count
 			or movement.lane_width_m != course.lane_width_m):
 		found.append("the lanes of the course must be the lanes of the movement tunables")

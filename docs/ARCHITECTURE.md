@@ -2483,6 +2483,12 @@ const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 @export var crash_deduction_percent: int = 50
 ## FLOW of one token. No token exists before Phase 04.
 @export var token_flow: int = 2
+## Base FLOW of a perfect dodge and of a perfect slide (01 "Perfect actions").
+@export var perfect_dodge_flow: int = 15
+@export var perfect_slide_flow: int = 15
+## The perfect window: the race time up to and including the last safe initiation of an action
+## (01 "Perfect actions"; TD-048).
+@export var perfect_window_seconds: float = 0.2
 
 @export_group("Plan values (TD-044), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
@@ -2666,6 +2672,12 @@ var flow_change: int = 0
 ## The meter and the combo after the record.
 var meter_after: int = 0
 var combo_after: int = 0
+## A record of `SkillActionValidator` (task `02-perfect-dodge-slide`): the opportunity, the race tick in which the
+## action made its first move, and its last safe initiation (TD-048). -1 on every other record, and for a last
+## safe initiation that does not exist or lies beyond the horizon.
+var opportunity_id: int = -1
+var start_tick: int = -1
+var last_safe_tick: int = -1
 
 func copy_from(other: SkillLogEntry) -> void
 ```

@@ -40,3 +40,29 @@ TESTS_SUMMARY suites=1 tests=7 failed=0
 ```
 
 The full default run was not made in session 1 (the supervisor asked for a wrap-up at 76 % context).
+
+## 2. Session 2 (2026-12-25, HEAD cbc269f)
+
+### 2.1 `tools/dev/import`
+
+Exit code 0. Every step ended `[ DONE ]`. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 2.2 `tools/dev/run_tests` — `run_msec` before
+
+Run on the tree of session 1 (HEAD plus the two unused classes), before any wiring. Exit code 0.
+
+```
+TESTS_LONG held_back=6 included=0
+TESTS_DURATION run_msec=55389 since_engine_start_msec=55587
+TESTS_INFO passed=752 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=93 tests=752 failed=0
+```
+
+**`run_msec` before = 55389.** The ten slowest suites and the notes on the expected engine errors are in
+`run_before.txt` of this folder.
+
+### 2.3 Not run after the edits of session 2
+
+Session 2 then wrote `scripts/flow/skill_state.gd`, `scripts/flow/skill_action_validator.gd`, three pack
+values of `FlowConfig`, three fields of `SkillLogEntry` and their ARCHITECTURE 4.22 blocks. The supervisor
+asked for a wrap-up at 79 % context before an import or a test run of those edits: **not run** in session 2.

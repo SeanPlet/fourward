@@ -1,7 +1,38 @@
-# Handover: 02-perfect-dodge-slide (session 2)
+# Handover: 02-perfect-dodge-slide (end of session 2, wrap-up at 79 % context)
 
 ## Goal
 Perfect dodge / perfect slide as the first FLOW sources (task prompt is binding; plan sections 3, 4.1, 4.4).
+
+## Exact state at the end of session 2 (NOTHING of session 2 was imported or tested)
+Files changed in session 2 (none is referenced by the game yet):
+- `scripts/flow/flow_config.gd`: pack values `perfect_dodge_flow` 15, `perfect_slide_flow` 15,
+  `perfect_window_seconds` 0.2 (after `token_flow`) + their problems(). NOT yet in
+  `resources/flow/flow_config.tres`, NOT yet rows in `tests/data/test_flow_defaults.gd` -> that suite is
+  expected to FAIL until session 3 adds 3 rows (18 -> 21 rows, pack values 17 -> 20) and the .tres values.
+- `scripts/flow/skill_log_entry.gd`: `opportunity_id`, `start_tick`, `last_safe_tick` (-1) + copy_from.
+- `docs/ARCHITECTURE.md` 4.22: the FlowConfig block has the 3 exports; the SkillLogEntry block the 3 vars.
+- NEW `scripts/flow/skill_state.gd` (SkillState: parallel packed arrays opportunity_ids, start_ticks,
+  last_safe_ticks, verdicts, resolved; add/index_of/is_resolved/copy_from/write_to/read_from; ENTRY_BYTES 26,
+  EMPTY_BYTES 4, MAX_ENTRIES 4096, VERDICT_COUNT 3). No ARCH block yet.
+- NEW `scripts/flow/skill_action_validator.gd` (SkillActionValidator: Verdict enum, OUTCOMES, REASON_*,
+  `_init(opportunity_set, hazards, params, economy, simulation, race_id)`, window_ticks, horizon_ticks,
+  opportunity_count, opportunity_at, index_of, changes, last_safe_offset(...), after_movement(tick,
+  racing_tick, slot, skills, flow, motion, bits, s0, lateral0, lane_from0, lane_to0, moves0, protected0);
+  internals _start_dodge, _attempt, _match, _judge, _first_contact, _lateral_at, _resolve, _grant, _key,
+  _record). In `_grant` the line that appends the `perfect_action` FlowChange is REMOVED (comment "Session 3
+  appends ...") because `FlowChange.Kind.PERFECT_ACTION` does not exist yet: add the Kind, then restore
+  `_changes.append(FlowChange.create(FlowChange.Kind.PERFECT_ACTION, opportunity.id,
+  OUTCOMES[opportunity.action], key))`. No ARCH block yet.
+- Evidence: `run_before.txt` (run_msec before 55389), COMMANDS.md sections 1 and 2.
+
+## First actions of session 3
+1. `tools/dev/import` (check for SCRIPT ERROR/Parse Error in the two new scripts), fix, then the 3 rows of
+   test_flow_defaults + flow_config.tres values; `--filter=tests/data/` and `--filter=tests/architecture/`.
+2. Continue with "Next action" below from item 1 (FlowChange/RaceEvents, RaceCourse.opportunity_set,
+   RacerState.skills, RaceSimulation wiring: save s0, lateral0, lane_from0, lane_to0, moves0 =
+   lane_change_ticks_done, protected0 = is_protected() before step_on_course; call
+   `_validator.after_movement` only when `racing` and (action bits or `skills.resolved.has(0)`); restore
+   refuses skill entries of unknown opportunities; validator grants before `_decide_queued`).
 
 ## State (session 2, at the supervisor checkpoint, 66 % context)
 - Session 1 wrote `scripts/flow/skill_opportunity.gd` (SkillOpportunity) and `skill_opportunity_set.gd`

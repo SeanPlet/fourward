@@ -75,9 +75,10 @@ func begin(tick: int, slot: int) -> void:
 	_changes.clear()
 
 
-## The changes since `begin`, in the order in which they happened.
+## The changes since `begin`, in the order in which they happened. The list is the economy's
+## own and is emptied by the next `begin`: read it before.
 func changes() -> Array[FlowChange]:
-	return _changes.duplicate()
+	return _changes
 
 
 ## Before the movement of the tick. The grace of the combo runs down and the combo expires when
@@ -112,9 +113,14 @@ func active_multipliers(flow: FlowComponent) -> PackedFloat64Array:
 
 
 ## The strongest active speed multiplier of the racer (01): 1.0 without one. The movement caps
-## the effective speed.
+## the effective speed. Equal to `strongest_multiplier(active_multipliers(flow))`, without the
+## list.
 func speed_multiplier(flow: FlowComponent) -> float:
-	return strongest_multiplier(active_multipliers(flow))
+	if flow.boost.kind == BoostState.Kind.NONE:
+		return 1.0
+	var active: float = (_config.boost_multiplier if flow.boost.kind == BoostState.Kind.BOOST
+			else _config.overdrive_multiplier)
+	return active if active > 1.0 else 1.0
 
 
 ## The strongest of the multipliers, and 1.0 if none is above it. A value that is not a finite

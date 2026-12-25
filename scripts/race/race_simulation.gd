@@ -360,6 +360,8 @@ func _crash_cause(bits: int) -> StringName:
 ## Decides the queued grants of one racer, in the order of submission, and takes them from the
 ## queue: the economy decides them for a racing racer; a finished one refuses them.
 func _decide_queued(racer: RacerState, racing: bool) -> void:
+	if _queued_slots.is_empty():
+		return
 	var kept_slots: PackedInt32Array = PackedInt32Array()
 	var kept_events: Array[SkillEvent] = []
 	for index: int in _queued_slots.size():
@@ -377,6 +379,8 @@ func _decide_queued(racer: RacerState, racing: bool) -> void:
 
 ## Refuses every grant still in the queue with the reason, and empties the queue.
 func _refuse_queued(tick: int, reason: StringName) -> void:
+	if _queued_slots.is_empty():
+		return
 	for index: int in _queued_slots.size():
 		_flow.begin(tick, _queued_slots[index])
 		var racer: RacerState = _state.racer_of_slot(_queued_slots[index])
@@ -387,7 +391,10 @@ func _refuse_queued(tick: int, reason: StringName) -> void:
 
 ## The events of the FLOW changes of one racer in this tick.
 func _add_flow_events(pending: Array[Array], tick: int, slot: int) -> void:
-	for change: FlowChange in _flow.changes():
+	var changes: Array[FlowChange] = _flow.changes()
+	if changes.is_empty():
+		return
+	for change: FlowChange in changes:
 		var event: RaceEvent = _event(RaceEvents.FLOW_TYPES[change.kind], tick, slot)
 		event.magnitude = float(change.amount)
 		event.context_tags.append(change.cause)

@@ -1,89 +1,65 @@
-# Handover: 02-flow-meter-boost (session 1)
+# Handover: 02-flow-meter-boost (end of session 2)
 
 ## State
-- Session 1 read the plan and code only. **No file of the game, tests or docs is changed yet.**
-- `run_msec` BEFORE is recorded: **47489** (86 suites, 707 tests, 0 failed), import exit 0; quoted in
-  `development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md` section 1. Append later runs as
-  sections 2, 3, ... (re-pin old/new values, bite runs, final import + run_tests with run_msec after).
+- `run_msec` BEFORE: **47489** (COMMANDS.md section 1). Section 2 of COMMANDS.md holds the session-2 import,
+  the filtered runs and the full **race re-pin record** (old/new/reason/both runs). Append section 3 next.
+- **Code done (imported, exit 0):**
+  - `scripts/flow/`: flow_config.gd, boost_state.gd, reward_group.gd, flow_component.gd, skill_event.gd,
+    skill_log_entry.gd, skill_log.gd, flow_change.gd, flow_economy.gd. `resources/flow/flow_config.tres`.
+  - race: racer_state.gd (`flow` appended), race_setup.gd (`flow: FlowConfig` null = defaults,
+    `speed_scales` replaces `speed_multipliers`), race_events.gd (8 types + FLOW_TYPES), race_simulation.gd
+    (SNAPSHOT_VERSION 2, per-racer FLOW order, `submit_skill_event`, `get_skill_log`,
+    `get_skill_log_dropped`, `get_flow_config`, restore checks + log discard). Perf: changes() returns the
+    internal list; queue early returns; speed_multiplier without allocation.
+- **Tests done:** speed_scales users renamed (tests/race x3); test_race_events catalogue test extended to 15
+  types (not yet run after the edit); race pins re-pinned in test_race_determinism.gd,
+  test_recorded_scripts.gd, tests/app/test_scripted_race_runs.gd (finish ticks unchanged, 3794 at 60).
+  `tests/flow/flow_kit.gd` + `tests/flow/test_flow_combo.gd`: `--filter=tests/flow/` -> 5/5 pass, 186 ms.
+- **Known failing until docs are written:** tests/architecture/test_interface_document.gd (ARCH blocks of
+  RacerState, RaceSetup, RaceSimulation, RaceEvents; new classes need blocks + IMPLEMENTED list).
+- Last full run (before re-pin): run_msec 52756 — FLOW bytes in every hash cost ~5 s; keep new suites lean
+  (budget < 60 s). Movement, benchmark, camera, capture, core, data, debug, harness, hygiene all passed.
 
-## Facts gathered (do not re-read)
-- `scripts/race/race_simulation.gd`: `SNAPSHOT_VERSION = 1` (line 15); `_multipliers` from
-  `race_setup.speed_multipliers` (lines 63-76); per racer: `step_on_course(motion, input, multiplier,
-  racing_tick, _hazards, anchors, _report)` (line 143), harm bits `_HARM` = HIT_MINOR|HIT_MAJOR|FELL;
-  events collected in `pending[]` per `RaceEvents.ORDER` index, ids given at end of tick; finished racer
-  gets multiplier 0 and no input. `restore` checks version, ids, countdown, slots, stages, ranking.
-- `scripts/race/racer_state.gd`: fields slot, motion, stage_index, stage_progress, stage_entry_tick,
-  checkpoints_passed, finished, finish_tick, finish_fraction, did_not_finish; write_to/read_from/copy_from.
-  ARCH 4.4 says 221 bytes per racer; snapshot 282 (1 racer) / 969 (4) — grep tests for 221/282/969.
-- `scripts/race/race_events.gd`: 7 types + ORDER + tags; "append, never rename".
-- `scripts/race/race_setup.gd`: `speed_multipliers` (+ problems() lines 54-58). Users:
-  tests/race/test_race_progress.gd:274,354; tests/race/test_race_simulation.gd:304,454,627,648,664,875-879;
-  tests/race/test_recorded_scripts.gd:473. Docs: ARCH 4.6/4.17, TECHNICAL_PLAN TD-033 item 3 (line 1360),
-  docs/GAME_DESIGN.md:162 (not in scope; leave).
-- `MovementIntegrator._move_forward`: target = min(base*mult, cap); ease 1-exp(-4*dt), min 3 m/s^2 step,
-  both directions, never past target (TD-028 item 8). Multiplier <=0/NaN counts 0.
-- `SkillActionId` (core): create(race, slot, opportunity, action), key() 62 bits, INVALID_KEY -1.
-- `SimulationConfig.seconds_to_ticks` = max(1, round(s*rate)).
-- `InputFrame.BOOST = 1<<6`, `POWERSTEP = 1<<5`.
-- tests: harness `extends "res://tests/harness/suite.gd"`, check/check_eq/check_near/fail; `LONG_TESTS`
-  constant for long tests; data suites use `tests/data/default_table.gd` (rows: property, value, file,
-  clause, fragment, group; export groups "Pack values" / "not pack values"; data file writes every value).
-  `tests/race/race_kit.gd`: RATES [60,120], make_setup, make_race, read_state, write_state(restore),
-  step_idle, skip_countdown, events_of, play(recording, rate).
-- tests/architecture: `LAYERS` already has "flow": "S" (test_layer_rules.gd); R1/R2 scan
-  (`simulation_findings`) covers scripts/flow automatically once it exists; add flow scripts to
-  `KNOWN_SIMULATION_SCRIPTS`. **R12 is not scanned anywhere yet**: add `order_findings` (S folder order
-  core < movement < flow < race; a script may name classes declared in its own or earlier folders only)
-  to `architecture_scan.gd` + fixture tree `tests/architecture/fixtures/r12_flow/` (flow script naming a
-  race class -> finding; movement script naming a flow class -> finding; flow naming movement/core ->
-  none) + R1/R2 flow fixture + R5 (networking script may name a flow class: no finding; naming P: finding)
-  in `test_architecture_scan.gd`. Fixtures folder has `.gdignore`.
-- `test_interface_document.gd` compares ARCH section 4 gdscript blocks with scripts (every public decl);
-  new classes go into its `IMPLEMENTED` list with an "Implemented by task" block.
-- TECHNICAL_PLAN: last entry TD-043 (line 2334). Append TD-044.. (decided format: Context, Decision,
-  Alternatives, Consequences, Status, Links; italic "_Appended by task ..._" line).
-- TESTING_GUIDE 9.3 re-pin procedure: fail run prints old/new, second run same, record old/new/reason.
+## Next actions (in order)
+1. Run `tools/dev/run_tests -- --filter=tests/race/` and `--filter=tests/app/` to confirm the re-pin is green.
+2. More tests/flow suites (both rates, lean):
+   - test_flow_caps_ledger.gd: hazard group shared (10 then 15 -> 10+5; 15 then 10 -> 15+0), one combo step;
+     group cap 40 after multiplier (combo 12, base 15 -> 40); launch 10+15=25, third -> 0 capped, base <= 25;
+     meter never > 100, full -> paid 0 `meter_full`, combo +1; duplicate -> refused `duplicate` logged;
+     wrong_racer, invalid, ledger_full (fill ledger_keys to 4096).
+   - test_flow_boost.gd (race level, FlowKit.open_race/set_flow/step_pressed): 39 nothing (`not_enough_flow`);
+     40 and 99 -> -40, BOOST for seconds_to_ticks(1.5) ticks, combo kept, events start/end ticks; 100 ->
+     Overdrive -100, seconds_to_ticks(1.8), combo 0; presses during boost/overdrive/cooldown refused with
+     reason, no extension; accept at p+B+C.
+   - test_flow_speed.gd: FlowEconomy.strongest_multiplier unit cases (remove strongest -> next); boost target
+     min(12*scale*mult, 18); easing unchanged both ways (TD-045); 200 seeded sequences per rate (RandomStreams or
+     seeded RandomNumberGenerator in tests) of grants + BOOST, speed <= 18 every tick (reuse one RaceState for
+     copy_state_to; if > ~1.5 s put the long version in LONG_TESTS and keep 200 short ones).
+   - test_flow_crash.gd: play Kit recovery scripts (recovery_minor proxy 12, recovery_major 202, recovery_fall
+     142) with InputScriptPlayer.write_frame; at the tick before the hit set meter 81, combo 4, boost active
+     (BoostState kind BOOST, ticks_left 50) via restore; after: combo 0, meter 40 (floor), boost NONE +
+     cooldown, events flow_lost 41 / combo_changed 0 / boost_ended; no further deduction through respawn and
+     recovery end; one hit only (protection); BOOST press in recovery -> `recovering`.
+   - test_flow_state.gd: FlowComponent/BoostState/RewardGroup round trip, RacerState with all FLOW fields,
+     snapshot v2 round trip, restore + replay 30 ticks equal hashes, no key paid twice (re-submit after
+     restore -> duplicate), v1 snapshot -> ERR_INVALID_DATA, read_from refusals; event order + increasing ids;
+     skill log bounded (capacity 4 -> dropped), part of no hash (hash equal with/without log records).
+   - tests/data/test_flow_defaults.gd (like test_movement_defaults.gd; fragments from 01 lines 70/72/75:
+     "One race-local meter, 0–100", "x1 for 0–2 prior events, x2 at 3–5, x3 at 6–8, x4 at 9–11, x5 at 12+",
+     "cap at x5", "Combo grace initially 5 s", "Per-hazard total FLOW after multiplier capped at 40",
+     "cap shared launch/landing group base gain at 25", "Normal boost: 40–99 FLOW, spend 40, +20% speed for
+     1.5 s", "Full 100: activate Overdrive, spend all 100, +25% for 1.8 s", "post-boost cooldown 0.5 s",
+     "removes 50% current FLOW", "Tokens grant +2 FLOW each"; skill_log_capacity cites TD-044 table row).
+   - tests/architecture: flow scripts into KNOWN_SIMULATION_SCRIPTS; `order_findings` (R12) in
+     architecture_scan.gd + fixture tree `fixtures/flow_layer/` + test; project-wide R12 test.
+3. Docs: docs/FLOW_SYSTEM.md; ARCH blocks (4.4 RacerState, 4.6 RaceSetup/RaceSimulation, 4.16 RaceEvents, new
+   section for the 9 flow classes, byte counts 221/282/969 updated, section 1.3 resources/flow, section 5
+   FLOW row), test_interface_document IMPLEMENTED list; TD-044..047 in TECHNICAL_PLAN (check TD-043 last);
+   TESTING_GUIDE 9.3 rows/9.6; DEVELOPMENT_STATUS Phase 02 task log row; KNOWN_ISSUES: app race screen sets
+   no RaceSetup.flow (defaults apply, scripts/app out of scope).
+4. Final `tools/dev/import` + `tools/dev/run_tests` (exit 0, run_msec after < 60 s) into COMMANDS.md.
 
-## Design decided in session 1 (build this)
-1. `scripts/flow/flow_config.gd` FlowConfig (Resource), data `resources/flow/flow_config.tres`.
-   Group "Pack values (01 FLOW economy; Boost and Overdrive)": meter_max_flow 100 (int; meter 0..100),
-   combo_tier_starts PackedInt32Array [0,3,6,9,12] (x1..x5), combo_multiplier_cap 5, combo_grace_seconds
-   5.0, hazard_group_cap_flow 40, launch_group_base_cap_flow 25, boost_threshold_flow 40,
-   boost_spend_flow 40, boost_multiplier 1.20, boost_seconds 1.5, overdrive_threshold_flow 100,
-   overdrive_spend_flow 100, overdrive_multiplier 1.25, overdrive_seconds 1.8, boost_cooldown_seconds 0.5,
-   crash_deduction_percent 50, token_flow 2. Group "Plan values (TD-044), not pack values":
-   skill_log_capacity (e.g. 512), max_ledger_keys (read_from bound, e.g. 1024). problems().
-   tests/data/test_flow_defaults.gd with cited fragments of 01 (check exact 01 text lines 70-77).
-2. FLOW is an int. Crash: kept = floor(meter*(100-50)/100) (deduction rounds up); TD records it.
-3. `scripts/flow/boost_state.gd` BoostState: enum Kind {NONE, BOOST, OVERDRIVE}; kind, ticks_left,
-   cooldown_ticks_left; copy/write/read. Press in tick p: active ticks p..p+B-1, ended event in p+B-1,
-   cooldown ticks p+B..p+B+C-1 reject, p+B+C accepts.
-4. `scripts/flow/skill_event.gd` SkillEvent: key, group, group_kind (HAZARD: highest base pays; LAUNCH:
-   bases summed, capped 25), base_flow, kind (SKILL qualifying / PASSIVE token).
-5. `scripts/flow/flow_component.gd` FlowComponent: meter, combo_count, grace_ticks_left, ledger
-   (PackedInt64Array keys + key groups), group table (group id, best/summed base, flow paid), boost.
-   Grant: duplicate key -> 0, reason duplicate; tier m from prior combo; amount after group caps; clip to
-   room (full -> combo only); new group -> combo+1, grace=G; passive never touches combo.
-   Grace: decrement first each tick; expiry at g+G (a grant at g+G finds the combo expired).
-6. Speed: `scripts/movement/speed_sources.gd` (strongest active multiplier; cap by integrator);
-   RaceSetup.speed_multipliers -> `speed_scales` (per-slot scale, not a FLOW source; target =
-   base*scale*strongest). Eased acceleration unchanged both ways (TD entry + test).
-7. Step order per racer: BOOST press -> multiplier -> movement -> crash (harm bits once per recovery;
-   fall respawn same tick, RECOVERY_ENDED deducts nothing; ends boost, starts cooldown, combo 0) ->
-   queued SkillEvents (test entry `RaceSimulation.submit_skill_event(slot, event)`, applied in step) ->
-   timers. Finish: boost ends, combo 0 (TD); restart = new setup.
-8. Events appended to RaceEvents.ORDER after race_ended, in this order: flow_granted, combo_changed,
-   combo_expired, boost_started, boost_ended, overdrive_started, overdrive_ended, flow_lost.
-9. `scripts/flow/skill_log.gd` SkillLog bounded ring of plain records (tick, slot, key, outcome, reason,
-   base, multiplier, paid, meter, combo); owned by RaceSimulation, in no hash, `get_skill_log()`.
-10. RacerState appends `flow: FlowComponent` after did_not_finish; SNAPSHOT_VERSION 2; v1 snapshot ->
-    ERR_INVALID_DATA (documented + test). Race pins re-pinned (old/new in COMMANDS.md); MotionState pins
-    and the 14 script finish ticks/fractions (3794 at 60 tps) must stay.
-11. Docs: docs/FLOW_SYSTEM.md (new), ARCH 1.3/4/5 (FLOW row), TD-044.. , TESTING_GUIDE 9.x rows,
-    DEVELOPMENT_STATUS Phase 02 task log row.
-
-## Next action
-Write scripts/flow/* (flow_config, boost_state, skill_event, flow_component, skill_log) and
-resources/flow/flow_config.tres, scripts/movement/speed_sources.gd, then wire RacerState/RaceSetup/
-RaceSimulation/RaceEvents, then tests/flow + tests/data/test_flow_defaults.gd, then import + run_tests,
-re-pin race pins (old/new into COMMANDS.md), then docs.
+## Notes
+- Bash: `sed` denied; use Edit. Tool output truncates long runs: use `--filter=<area>`.
+- R2: S scripts may name only RefCounted/Resource/RandomNumberGenerator engine classes.
+- Typed everything; tabs; <=100 columns; `@warning_ignore("integer_division")` before int division.

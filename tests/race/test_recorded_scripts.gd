@@ -32,25 +32,28 @@ const RECOVERIES: Dictionary[String, Dictionary] = {
 }
 ## The hash at the finish of every script, per tick rate. `clean_02` and `clean_03` end in the
 ## same state (the same slot, lane, tick and position): a state holds no history. That their
-## races differ is shown by the hashes of every 60th tick (`check_clean_scripts`).
+## races differ is shown by the hashes of every 60th tick (`check_clean_scripts`). Re-pinned by
+## task 02-flow-meter-boost: the state holds the FLOW fields and the snapshot version is 2
+## (TD-047); the scripts press neither E nor Shift, so their finish ticks and fractions stayed
+## (old and new values in development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md).
 const PINNED: Dictionary[int, Dictionary] = {
 	60: {
-		"clean_01": "23abd347a94d1d27", "clean_02": "66782f5c00fb5108",
-		"clean_03": "66782f5c00fb5108", "clean_04": "400ce517152ac8ad",
-		"clean_05": "772d7d0535dd12fb", "clean_06": "6fc88bcfbbf6a706",
-		"clean_07": "63771fbae7ed0387", "clean_08": "1600036b8d4fce03",
-		"clean_09": "1752a8da8b33681f", "clean_10": "1bae848fb88b7d61",
-		"clean_18": "0043a39cbb6ac7fe", "recovery_minor": "6d8ebaf863229e95",
-		"recovery_major": "647a612a66662744", "recovery_fall": "56634ed55c344d72",
+		"clean_01": "1ce34dc4c04bd447", "clean_02": "51c7598295bb6d16",
+		"clean_03": "51c7598295bb6d16", "clean_04": "5efae06c77a3e51a",
+		"clean_05": "283dc6fdc6fbfda2", "clean_06": "3d848358429293ea",
+		"clean_07": "6df955b2f5eb876f", "clean_08": "4f1611b41f5c6455",
+		"clean_09": "10c516142b9be995", "clean_10": "7e0cdf0a9c80a1ca",
+		"clean_18": "3512d18be06539dd", "recovery_minor": "42eefd5170b85b00",
+		"recovery_major": "6f9c97744e22beaa", "recovery_fall": "7d27b39c003405ad",
 	},
 	120: {
-		"clean_01": "4dc96471fd73d8bd", "clean_02": "7d38f52c9a69e06c",
-		"clean_03": "7d38f52c9a69e06c", "clean_04": "63ef361fb6306bc5",
-		"clean_05": "32caf674988faa3c", "clean_06": "6bfe5637f3b85337",
-		"clean_07": "18b66e1aaff86f89", "clean_08": "66765d455d568798",
-		"clean_09": "6c0facc31cd0326d", "clean_10": "71c5cd5fab31eae6",
-		"clean_18": "32fb04b1a9c9de5d", "recovery_minor": "57b31f73b647d8f4",
-		"recovery_major": "1be09dfdf79bdfda", "recovery_fall": "2ed8b470eb27412e",
+		"clean_01": "7dcd4ab95a033868", "clean_02": "6c42eb8e28c72418",
+		"clean_03": "6c42eb8e28c72418", "clean_04": "63752d0b7b34562b",
+		"clean_05": "0ee6a1c0468ef2ee", "clean_06": "3bd8df12fd66f205",
+		"clean_07": "22a924f6f01b3890", "clean_08": "0c91317c0bd9e6e7",
+		"clean_09": "167bc4a5950a9acf", "clean_10": "641e7c8cafcdf04d",
+		"clean_18": "1a6dffbd9b7f310b", "recovery_minor": "5f10216481e71e04",
+		"recovery_major": "564b6989ed88dba2", "recovery_fall": "646c51eea7f11f97",
 	},
 }
 const NOT_SAME_HASHES: String = "the second run does not give the same state hashes"

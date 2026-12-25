@@ -12282,7 +12282,7 @@
       "review_of": null,
       "root": "02-flow-meter-boost",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -12290,7 +12290,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "cbc269fd0f239ceff7905fc4155130cc01c26fd1",
       "snapshot": "63e7435ed5801e55dbf5c313af2dd888e1fbd93d",
       "verdicts": [],
       "history": [
@@ -12353,6 +12353,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T11:52:42Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12614,8 +12620,8 @@
       "review_of": null,
       "root": "02-perfect-dodge-slide",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12625,7 +12631,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T11:52:47Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -12633,7 +12646,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-perfect-dodge-slide",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T11:52:47Z"
     },
     {
       "kind": "build",
@@ -13448,8 +13462,8 @@
       "review_of": "02-flow-meter-boost",
       "root": "02-flow-meter-boost",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13458,16 +13472,56 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T11:52:42Z",
+          "sha": "ddb069ce28b64ca83492a5629df9c9354def75aa",
+          "record": "development/autonomy/reviews/REV-02-flow-meter-boost-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T11:41:05Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T11:52:42Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:02-flow-meter-boost",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-flow-meter-boost/COMMANDS.md",
+        "development/autonomy/evidence/REV-02-flow-meter-boost/probe_review.gd",
+        "development/autonomy/handovers/REV-02-flow-meter-boost.md"
+      ],
       "id": "REV-02-flow-meter-boost",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "ddb069ce28b64ca83492a5629df9c9354def75aa",
+      "under_review_tree": "cb25395e8ba5839690e70fdb1faeb29782a2552b",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 02-flow-meter-boost at snapshot ddb069ce28b64ca83492a5629df9c9354def75aa and schedule the next eligible Phase 02 task (02-perfect-dodge-slide). No continuation session is needed for REV-02-flow-meter-boost.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "The review is complete, not partial: every acceptance criterion from AC1 to AC12 passes with evidence I reproduced. This is the same PASS verdict returned earlier in this session. At the supervisor's 75 % message no work was in progress. The handover records the final state and says a fresh session must not redo this review."
+      }
     }
   ],
   "phases": {

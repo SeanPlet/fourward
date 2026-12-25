@@ -1,0 +1,160 @@
+{
+  "recorded_at": "2026-12-25T11:52:42Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-flow-meter-boost",
+    "reviewed_task_id": "02-flow-meter-boost",
+    "reviewed_sha": "ddb069ce28b64ca83492a5629df9c9354def75aa",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Typed FlowConfig, FlowComponent, BoostState, SkillEvent in scripts/flow with behaviour tests in tests/flow; ARCHITECTURE 4/5 and FLOW_SYSTEM.md match the code.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/flow/*.gd (9 typed classes)",
+          "tests/flow 6 suites pass",
+          "tests/architecture/test_interface_document.gd passes",
+          "docs/FLOW_SYSTEM.md read against flow_economy.gd and race_simulation.gd"
+        ],
+        "notes": "Names as in 01 'Implementation contracts'."
+      },
+      {
+        "id": "AC2",
+        "requirement": "tests/data compares every FlowConfig default with a cited table (01 values; plan values cite TD).",
+        "status": "PASS",
+        "evidence": [
+          "tests/data/test_flow_defaults.gd: 18 rows, script and .tres compared, fragments verified verbatim; 9/9 pass"
+        ],
+        "notes": "skill_log_capacity 512 cites TD-044."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Combo tiers before increment for 0-14 prior events at both rates, example 30, cap x3/x2, exact expiry at seconds_to_ticks(5.0), passive gain leaves combo.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_combo.gd 5/5 pass at 60 and 120"
+        ],
+        "notes": "Expiry at T+G, renewal at T+G-1 tested."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Group cap 40, launch cap 25 base, meter <=100 with combo-only change at 100, duplicate key refused and logged.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_caps_ledger.gd 7/7",
+          "Reviewer probe P3: 0 cap/ledger violations in 200 seeded sequences"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC5",
+        "requirement": "Boost/Overdrive spends, multipliers, durations, combo rules; refused presses change neither speed nor FLOW, logged, never extend durations.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_boost.gd 5/5",
+          "tests/flow/test_flow_speed.gd tick-by-tick speeds",
+          "Reviewer probe P2: Overdrive spam 0 speed differences, same hash at 60 and 120"
+        ],
+        "notes": "Extra documented 'recovering' refusal (TD-045 item 5) is an observation, not a defect."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Strongest multiplier under 18 m/s cap, next source applies, >=200 seeded sequences per rate under cap, former speed_multipliers users pass.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_speed.gd 4/4 default + long 1000/rate pass",
+          "git grep speed_multipliers HEAD: only tests/race users, migrated to speed_scales, all pass"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC7",
+        "requirement": "Crash rules for minor, major, fall at both rates with FLOW, combo, boost; once per recovery; respawn no deduction; protection; Phase 01 recovery suites unchanged.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_crash.gd 4/4",
+          "tests/movement unchanged; test_recovery.gd 14/14"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC8",
+        "requirement": "FLOW fields round-trip bytes and v2 snapshot; restore + 30-tick replay reproduce hashes, no key paid twice; v1 snapshot handled as documented.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_state.gd 9/9",
+          "Reviewer probe P3 determinism 0 violations"
+        ],
+        "notes": "v1 refused with ERR_INVALID_DATA (TD-047)."
+      },
+      {
+        "id": "AC9",
+        "requirement": "MotionState pins unchanged; changed race pins listed old/new with reason; 14 scripts keep finish ticks/fractions (3794 at 60 for clean ones).",
+        "status": "PASS",
+        "evidence": [
+          "Builder COMMANDS.md 2.3 equals the PINNED diff",
+          "Reviewer probe P1: v1-layout hashes equal old HEAD pins 28/28; clean finish 3794 (60) / 7589 (120) with Phase 01 fractions"
+        ],
+        "notes": "Probe proves bit-identical non-FLOW state."
+      },
+      {
+        "id": "AC10",
+        "requirement": "FLOW events in documented order with increasing ids; bounded skill log with a reason for every grant and rejection, part of no hash.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_state.gd event-order and skill-log tests",
+          "tests/race/test_race_events.gd catalogue test"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC11",
+        "requirement": "tests/architecture scans scripts/flow as simulation (R1, R2, R5, R12) with negative fixtures and passes.",
+        "status": "PASS",
+        "evidence": [
+          "tests/architecture/fixtures/flow_layer + test_architecture_scan.gd flow test",
+          "test_layer_rules.gd R12 project test; architecture suites pass"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC12",
+        "requirement": "FLOW_SYSTEM.md, ARCHITECTURE, TD entries, task log row written; run_msec before/after, default run <60 s; import and run_tests exit 0 without SCRIPT ERROR/Parse Error.",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md; TD-044..047; DEVELOPMENT_STATUS.md task log row",
+          "Reviewer: import exit 0; run_tests exit 0, 752 tests, run_msec=54896"
+        ],
+        "notes": "KI-064/KI-065 open with Phase 02 owners, outside scope."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0, no SCRIPT ERROR / Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; suites=93 tests=752 failed=0; run_msec=54896; only 3 intended probe ERROR blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-flow-meter-boost/probe_review.gd",
+        "outcome": "P1 v1 hashes equal old pins 28/28 and v2 equal new pins 28/28; P2 Overdrive spam 0 speed differences; P3 0 invariant violations. The 6 PROBE_FAIL lines are the probe's own over-strict empty-log expectation (the documented zero-loss crash record)"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=tests/flow/",
+        "outcome": "Exit 0; suites=6 tests=35 failed=0; long test included"
+      }
+    ],
+    "reason": "The review is complete, not partial: every acceptance criterion from AC1 to AC12 passes with evidence I reproduced. This is the same PASS verdict returned earlier in this session. At the supervisor's 75 % message no work was in progress. The handover records the final state and says a fresh session must not redo this review.",
+    "next_action": "Accept 02-flow-meter-boost at snapshot ddb069ce28b64ca83492a5629df9c9354def75aa and schedule the next eligible Phase 02 task (02-perfect-dodge-slide). No continuation session is needed for REV-02-flow-meter-boost."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

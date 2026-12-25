@@ -1,15 +1,10 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T08:21:23Z",
+  "written_at": "2026-12-25T08:38:09Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
-    {
-      "id": "GATE-01",
-      "status": "PENDING",
-      "wait_until": null
-    },
     {
       "id": "PLAN-02",
       "status": "PENDING",
@@ -102,14 +97,14 @@
     }
   ],
   "next_eligible": [
-    "GATE-01"
+    "PLAN-02"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057",
+  "previous_green_commit": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
   "remote_verified": {
-    "green": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057",
+    "green": "ecc5563021e501bee46f4d30f634d66a7ac2f443",
     "wip": "e40696781bf92a1144e5b35445817a064a1e8a00"
   },
   "config_ref": "development/autonomy/config.json",

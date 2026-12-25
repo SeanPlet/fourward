@@ -411,6 +411,29 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T06:52:59Z",
       "closed_at": "2026-12-25T08:21:23Z"
+    },
+    {
+      "review": "GATE-01",
+      "root": "GATE-01",
+      "phase": "01",
+      "id": "G1-I1",
+      "fingerprint": "user-profile-path-in-tracked-review-records",
+      "severity": "minor",
+      "requirement": "No committed file holds personal data (CLAUDE.md non-negotiables; DECISIONS.md D-003: home paths are redacted; docs/plans/PHASE_01.md convention 7)",
+      "reference": "development/autonomy/DECISIONS.md D-003; docs/KNOWN_ISSUES.md KI-039",
+      "actual_evidence": "A Windows user-profile path containing the owner's first name (not repeated here) stands in four tracked files. They are development/autonomy/reviews/REV-01-renderer-repeat-1.json lines 198 and 202, development/autonomy/reviews/REV-01-stress-corridor-1.json line 214, and development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md line 13; these are absolute --out paths that earlier reviewers passed to exported builds. The fourth is development/autonomy/handovers/01-placeholder-racer-rig.md line 280. git ls-files confirms all four are tracked. KI-039 names only the handover file. The extra exposure is negligible because the remote URL and commit identity already carry the name, so this fails no gate criterion. It is NOT fixed by this review.",
+      "expected": "No user-profile path in tracked files, or at least every place recorded in KI-039. The supervisor's home-path redaction (D-003) also catches forward-slash forms.",
+      "fix_hypothesis": "The supervisor, or a task with reviews/, evidence/REV-01-* and handovers/ in scope, replaces the absolute prefix with a repository-relative path in the four places. Extend KI-039 to list all four without quoting the path. Extend the pre-commit home-path scan to match forward-slash forms. Reviewers and workers pass res:// or relative --out paths to exported builds. History cannot be rewritten (no force-push), so record that the old commits keep the path.",
+      "files": [
+        "development/autonomy/reviews/REV-01-renderer-repeat-1.json",
+        "development/autonomy/reviews/REV-01-stress-corridor-1.json",
+        "development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md",
+        "development/autonomy/handovers/01-placeholder-racer-rig.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T08:38:08Z",
+      "closed_at": "2026-12-25T08:38:09Z"
     }
   ]
 }

@@ -13624,7 +13624,7 @@
       "root": "02-skill-gate-suites",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13664,6 +13664,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T20:09:15Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover's \"Session 3 result\" section. Then write tests/flow/test_skill_guard_boost.gd, which runs BoostKit.run_scenario over Guard.RATES x Guard.COURSES x Guard.SPEEDS x BoostKit.SCENARIOS w"
+        },
+        {
+          "at": "2026-12-25T20:09:15Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13677,10 +13689,12 @@
         "development/autonomy/handovers/02-skill-gate-suites.md",
         "tests/flow/fixtures/guard_course.gd",
         "tests/flow/fixtures/guard_course.gd.uid",
+        "tests/flow/guard_boost_kit.gd",
         "tests/flow/guard_kit.gd",
         "tests/flow/guard_kit.gd.uid",
         "tests/flow/test_perfect_rules.gd",
         "tests/flow/test_skill_guard_spam.gd",
+        "tests/flow/test_skill_guard_spam.gd.uid",
         "tests/flow/test_skill_guard_weave.gd",
         "tests/flow/test_skill_guard_weave.gd.uid"
       ],
@@ -13689,86 +13703,56 @@
       "lineage_started_at": "2026-12-25T19:24:43Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 of the G1/G3 gate-suite task, stopped on the supervisor's context request. Done this session: the E2 action-spam suite tests/flow/test_skill_guard_spam.gd passes. It covers JUMP, JUMP_CONTEXT, SLIDE, BOOST and E pressed in every tick and at seeded intervals on flat track (2 s per run in the default run, on both courses, both rates and both speeds), and checks that every press leaves the right skill-log record: none for a jump or slide, not_enough_flow for BOOST, empty_chain for a release of E. Spam across the marked launch gives at most one trick and one landing, at most 25 FLOW, and from the take-off exactly one of each. tests/flow/guard_kit.gd now keeps one placed race per course, rate and speed and restores it before each run, which brought E2 from 2.8 s to 1.0 s and E1 from 0.7 s to 0.53 s. test_perfect_rules' weave/spam test moved to LONG_TESTS, with a comment naming E1 and E2 as the default-run proof. The full default run exits 0 in 59.6 s (103 suites, 813 tests), so only about 0.4 s of the 60 s budget is left and more savings are needed before the next suite. Still to do: E3, E4 and E5 suites, the G3 suite with the new recovery script, the skill_guards.gd tool and its skill_guards.jsonl, bite runs, docs and the final import / run_tests / --long. The handover lists the facts found, the time plan and the next action.",
+        "summary": "Session 3 (stopped early at the supervisor's request because context was running out). I checked the state on disk first: `tools/dev/import` exited 0, and the full `tools/dev/run_tests` exited 0 in 59318 ms (103 suites, 813 tests), with the E1 and E2 guard suites from session 2 passing. That leaves well under 1 s of the 60 s default-run budget.\n\nI wrote the E5 kit `tests/flow/guard_boost_kit.gd`. Each check is a pair of runs from the same placed race, one with the press or release and one without, and they are compared tick by tick: speed, the FLOW events that change the meter, no grant, boost or cashout, the refusal reasons in order, and the state hash where it applies. The scenarios are BOOST pressed at 0 and at 39 FLOW, a cashout of an empty chain (plain and after a weave with E held), and a second cashout inside 1.5 s, in the default variant and in FLOW_ONLY. The second-cashout pairs start from a real first cashout on dodge opportunity 12 (fixture course) or 82 (greybox), and the later chains are put in by a restore.\n\n`tests/flow/guard_kit.gd` gained a `facts` field on `Run` (written into each output line) and a FLOW_ONLY option on `clear_race_of`. The kit's first load gave a parse error: its inner class was named `Side`, which clashes with a built-in engine enum. After renaming it to `PairSide`, the hygiene suite passes (exit 0). The E5 suite file is not written, so this kit has never actually run.\n\nStill to do: the E5, E3, E4 and G3 suites; the skill pilot and the new `recovery_skill` script; the guard tool `skill_guards.gd` and its `skill_guards.jsonl` log; the consolidation moves to the long run needed to stay under 60 s; and the docs. All design decisions and facts found are in the handover.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, editor start-up progress only, no SCRIPT ERROR or Parse Error (COMMANDS.md section 4)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_skill_guard_spam",
-            "result": "fail",
-            "evidence": "first run exit 1: press-count floor of the suite too high for seeded gaps, and the suite took 2789 ms; both fixed (COMMANDS.md section 5)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_skill_guard",
-            "result": "pass",
-            "evidence": "exit 0, suites=2 tests=5 failed=0; spam 1022 ms, weave 529 ms"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
-            "result": "pass",
-            "evidence": "exit 0, suites=1 tests=7 failed=0"
+            "evidence": "exit 0 at session start, editor start-up progress only, no SCRIPT ERROR / Parse Error"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0, TESTS_DURATION run_msec=59569, TESTS_SUMMARY suites=103 tests=813 failed=0, TESTS_LONG held_back=8 (COMMANDS.md section 6); before this session's changes run_msec=58940"
+            "evidence": "session-3 baseline before any change: exit 0, TESTS_DURATION run_msec=59318, TESTS_SUMMARY suites=103 tests=813 failed=0 (COMMANDS.md section 7)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "fail",
+            "evidence": "first load of guard_boost_kit.gd: exit 1, 'Parse Error: Cannot get property from enum value.' (inner class named Side clashes with a global enum)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "after renaming to PairSide: exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0 (COMMANDS.md section 8)"
           }
         ],
         "self_check": [
           {
-            "criterion": "E1 tests of the default run (both courses, speeds, rates, 10 s)",
+            "criterion": "Tree imports and every script loads cleanly",
             "status": "pass",
-            "evidence": "test_skill_guard_weave.gd 3 tests pass in the full run"
+            "evidence": "hygiene filter exit 0 after the PairSide rename"
           },
           {
-            "criterion": "E2 tests (spam every tick and seeded on flat track; launch spam at most one trick and one landing)",
+            "criterion": "E1 and E2 default-run suites",
             "status": "pass",
-            "evidence": "test_skill_guard_spam.gd 2 tests pass in the full run"
+            "evidence": "baseline full run exit 0 with test_skill_guard_weave/spam passing"
           },
           {
-            "criterion": "E3 tests (same hazard after recoveries and respawn, replay after restore)",
+            "criterion": "E3, E4, E5, G3 suites; guard tool with skill_guards.jsonl; recovery_skill script; docs",
             "status": "fail",
-            "evidence": "not written yet"
+            "evidence": "not done yet; E5 kit written but never run"
           },
           {
-            "criterion": "E4 skill_guards.jsonl with >= 2,000 sequences per rate and whole-course bound; small sample in default run",
-            "status": "fail",
-            "evidence": "tool and suite not written yet"
-          },
-          {
-            "criterion": "E5 tests (Shift below 40, empty-chain cashout, second cashout inside 1.5 s)",
-            "status": "fail",
-            "evidence": "not written yet"
-          },
-          {
-            "criterion": "skill_guards.jsonl from the one-line command, exit 0 and an injected exit 1 in COMMANDS.md",
-            "status": "fail",
-            "evidence": "tool not written yet"
-          },
-          {
-            "criterion": "G3 suites and the new recovery script with equal hashes on a repeat",
-            "status": "fail",
-            "evidence": "not written yet"
-          },
-          {
-            "criterion": "Defects fixed with a test that failed first; TD or KI entry",
+            "criterion": "Default run under 60 s after the task",
             "status": "unverified",
-            "evidence": "no simulation defect found so far"
-          },
-          {
-            "criterion": "Docs, task log row, run_msec before and after, default run under 60 s, import and run_tests exit 0",
-            "status": "fail",
-            "evidence": "run_msec before 58940, now 59569 (under 60 s); import exit 0; docs not written yet"
+            "evidence": "baseline 59318 ms; the new suites need the consolidation moves listed in the handover"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/02-skill-gate-suites.md first. Add LONG_TESTS to tests/flow/test_trick_landing.gd for test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing (E2 covers it), then write the E5 suite tests/flow/test_skill_guard_boost.gd, then E3, E4, the G3 suite with the new recovery script, the skill_guards.gd tool, and docs. Keep the default run under 60 s.",
-        "commit_message": "test(flow): add the E2 spam guard suite and placed races of the guard kit",
+        "next_action": "Read the handover's \"Session 3 result\" section. Then write tests/flow/test_skill_guard_boost.gd, which runs BoostKit.run_scenario over Guard.RATES x Guard.COURSES x Guard.SPEEDS x BoostKit.SCENARIOS with 1.0 s pairs and checks each verdict is Guard.PASS. Run `tools/dev/run_tests -- --filter=test_skill_guard_boost`, fix what fails and measure the suite time. After that, follow the handover's remaining work: E3, E4, the recovery_skill script with G3, the guard tool, the moves to the long run, and the docs.",
+        "commit_message": "test(flow): add the E5 pair kit and a FLOW_ONLY placed race to the guard kit",
         "evidence": [
-          "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md sections 4-6 (session-2 baseline, E2 suite, full run 59569 ms)",
-          "development/autonomy/evidence/02-skill-gate-suites/step_cost_before.log (written by tests/race/step_cost.gd: solo 25.06/25.13 us per step at 60/120 ticks per second)"
+          "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md sections 7-8",
+          "development/autonomy/handovers/02-skill-gate-suites.md"
         ],
         "blocker": null,
         "verdict": null,

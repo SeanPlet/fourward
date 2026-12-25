@@ -1,6 +1,16 @@
-# Handover: 02-skill-gate-suites (end of session 3, status partial)
+# Handover: 02-skill-gate-suites (session 4 in progress)
 
-## Session 3 result (read first)
+## Session 4 progress (read first)
+- DONE E5: `tests/flow/test_skill_guard_boost.gd` PASS (860 ms filtered). Kit fixes: end hash with
+  E up (`modifier_held` normalised), after-weave pair >= 16*lane_change+1 ticks. COMMANDS.md 9.
+- TIME: default run was 60036 ms with E5 (over!). Found set-up cost: `load()` re-parses data
+  files (2.7 ms per make_setup). FIX: `Kit.master_of(path)` in race_kit (course, movement,
+  simulation), FlowKit.config, movement_fixture `_master_of`: copies from a kept copy. Full run
+  56260 ms, 814 pass (COMMANDS.md 10). Probe tool tests/race/setup_cost_probe.gd (keep; mention
+  in TESTING_GUIDE). Consolidation moves to LONG are now optional (only if needed).
+- NOW: E3 suite (step 2 of "Remaining work").
+
+## Session 3 result
 - NEW `tests/flow/guard_boost_kit.gd` (E5): scenarios e5_boost_at_0, e5_boost_at_39,
   e5_empty_chain, e5_empty_chain_after_weave, e5_second_cashout (releases at offsets 0, D-2, D-1,
   D+K-2 after a REAL first cashout on opp 12 fixture / 82 greybox -> mini_turbo_active x2,

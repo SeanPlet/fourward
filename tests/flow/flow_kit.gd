@@ -15,9 +15,9 @@ const ACTION: int = 1
 const TIERS: PackedInt32Array = [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]
 
 
-## A copy of the FLOW tunables of the data file.
+## A copy of the FLOW tunables of the data file (made from the copy that `Kit.master_of` keeps).
 static func config() -> FlowConfig:
-	return (load(CONFIG_PATH) as FlowConfig).duplicate() as FlowConfig
+	return (Kit.master_of(CONFIG_PATH) as FlowConfig).duplicate() as FlowConfig
 
 
 static func economy(rate: int, flow_config: FlowConfig = null) -> FlowEconomy:

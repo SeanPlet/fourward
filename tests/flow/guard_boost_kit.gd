@@ -115,6 +115,9 @@ static func run_scenario(scenario: String, course_name: String, rate: int, speed
 			for index: int in releases_of(test[0], test[1]):
 				expected.append(String(SkillLog.REASON_EMPTY_CHAIN))
 		EMPTY_CHAIN_AFTER_WEAVE:
+			# Two rounds of the weave at least (a plain one and one of double changes), each
+			# ending with the release of E.
+			ticks = maxi(ticks, 16 * lane_change + 1)
 			test = Guard.clear_inputs("e1_weave_e_held", ticks, lane_change, random)
 			control = [test[0].duplicate(), _all(ticks, InputFrame.POWERSTEP)]
 			for index: int in releases_of(test[0], test[1]):
@@ -230,7 +233,11 @@ static func play_side(race: Guard.PlacedRace, from: PackedByteArray,
 		if entry.tick >= first_tick and entry.outcome == outcome:
 			side.refusals.append(String(entry.reason))
 	Guard.read_flow(side.run, simulation)
-	side.final_hash = simulation.state_hash()
+	# The hash of the state with E up: whether E is down in the last tick is part of the state
+	# and differs between the runs of a pair by design.
+	var state: RaceState = Kit.read_state(simulation)
+	state.racers[0].flow.powerstep.modifier_held = false
+	side.final_hash = hash(Kit.snapshot_of(state))
 	return side
 
 

@@ -24,11 +24,28 @@ const MATCH_ID: int = 1
 const RACE_ID: int = 1
 const RACE_SEED: int = 20261224
 
+## One copy of each data file of the course and the tunables, made at its first use and never
+## handed out: the functions below return copies of it. `load` parses a file again whenever
+## nothing holds the resource that it returned last, which cost about 2.7 ms of every race
+## set-up (task 02-skill-gate-suites, COMMANDS.md); a copy of a copy has the same values, and
+## what others `load` is not held by this kit, so it stays as it was.
+static var _masters: Dictionary[String, Resource] = {}
+
+
+## The copy of the data file at `path` that the copies of this kit are made from.
+static func master_of(path: String) -> Resource:
+	if not _masters.has(path):
+		var loaded: Resource = load(path)
+		if loaded == null:
+			return null
+		_masters[path] = loaded.duplicate()
+	return _masters[path]
+
 
 ## A copy of the greybox course that a test may change. The lists are the copy's own; the
 ## shapes and the anchors in them are shared with the data file and are not to be changed.
 static func load_course() -> RaceCourse:
-	var course: RaceCourse = (load(COURSE_PATH) as RaceCourse).duplicate() as RaceCourse
+	var course: RaceCourse = (master_of(COURSE_PATH) as RaceCourse).duplicate() as RaceCourse
 	course.checkpoints = course.checkpoints.duplicate()
 	course.start_lanes = course.start_lanes.duplicate()
 	course.shape_keys = course.shape_keys.duplicate()
@@ -56,8 +73,8 @@ static func load_open_course(checkpoints: PackedFloat64Array, finish_s: float) -
 
 ## A copy of the movement tunables; with `base_speed` above 0 the racers run at that speed.
 static func load_movement(base_speed: float = 0.0) -> MovementConfig:
-	var movement: MovementConfig = ((load(MOVEMENT_CONFIG_PATH) as MovementConfig).duplicate()
-			as MovementConfig)
+	var movement: MovementConfig = ((master_of(MOVEMENT_CONFIG_PATH) as MovementConfig)
+			.duplicate() as MovementConfig)
 	if base_speed > 0.0:
 		movement.base_speed_mps = base_speed
 	return movement
@@ -65,7 +82,7 @@ static func load_movement(base_speed: float = 0.0) -> MovementConfig:
 
 ## A copy of the tick settings; with `rate` above 0 at that tick rate.
 static func load_simulation(rate: int = 0) -> SimulationConfig:
-	var simulation: SimulationConfig = ((load(SIMULATION_CONFIG_PATH) as SimulationConfig)
+	var simulation: SimulationConfig = ((master_of(SIMULATION_CONFIG_PATH) as SimulationConfig)
 			.duplicate() as SimulationConfig)
 	if rate > 0:
 		simulation.ticks_per_second = rate

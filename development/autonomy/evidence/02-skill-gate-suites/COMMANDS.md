@@ -170,3 +170,93 @@ exit 1, `SCRIPT ERROR: Parse Error: Cannot get property from enum value.` at
 `tests/flow/guard_boost_kit.gd:157` and following lines: the inner class was named `Side`, which
 is a global enum of the engine. After renaming it to `PairSide`: exit 0,
 `TESTS_SUMMARY suites=1 tests=7 failed=0`. The E5 suite itself is not written or run yet.
+
+## 9. E5 suite (session 4)
+
+New `tests/flow/test_skill_guard_boost.gd` (every scenario of `guard_boost_kit.gd`, both courses,
+rates and speeds, 1 s of presses or releases per pair). First
+`tools/dev/run_tests -- --filter=test_skill_guard_boost`: exit 1, two defects of the kit, none of
+the game (speed per tick, meter changes, grants, boosts and cashouts were equal and zero in every
+pair):
+
+```
+TEST_FAIL ...::test_shift_below_40_and_empty_or_second_cashouts_change_neither_speed_nor_flow -- e5_empty_chain: { ... "refusals": ["empty_chain", "empty_chain", "empty_chain", "empty_chain", "empty_chain"], "speed_ticks_differing": 0, "meter_changes": 0, ... "same_state": false }, ... "verdict": "fail: the state differs at the end" }
+TEST_FAIL_MORE ...::... -- e5_empty_chain_after_weave refused 0 presses or releases: { ... "ticks": 60, ... "verdict": "pass" }
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_boost.gd msec=805
+TESTS_SUMMARY suites=1 tests=1 failed=1
+```
+
+Causes: the end hash of a pair included whether E is down in the last tick (`modifier_held`, part
+of the state by design, the only field an empty-chain refusal and the control differ in; the
+refusal path of `FlowEconomy` changes nothing but the log); and one round of the weave with E held
+(8 lane changes, 80 ticks at 60 ticks/s) is longer than 1 s, so no release fell into the pair.
+Fixes: the end hash is taken with E up in both runs, and the after-weave pair lasts two rounds
+(`16 * lane_change + 1` ticks). Second run (exit 0):
+
+```
+TEST_SUITE res://tests/flow/test_skill_guard_boost.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_boost.gd msec=860
+TESTS_SUMMARY suites=1 tests=1 failed=0
+```
+
+## 10. Default run with E5: over 60 s; the set-up cost of the kits (session 4)
+
+`tools/dev/run_tests` (exit 0) with the E5 suite in it, last lines:
+
+```
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_boost.gd msec=829
+TESTS_LONG held_back=8 included=0
+TESTS_DURATION run_msec=60036 since_engine_start_msec=60231
+TESTS_INFO passed=814 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=104 tests=814 failed=0
+```
+
+Over the 60 s. Timing of the default-run tests that the guard suites take over (filtered runs,
+one test each, exit 0): `test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing`
+398 ms, `test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing` 299,
+`test_a_restore_inside_the_launch_replays_it_and_pays_it_once` 300, `test_jump_never_tricks_or_lands`
+191, `test_the_same_hazard_after_a_respawn_or_a_recovery_qualifies_no_second_time` 152,
+`test_a_restore_and_a_replay_qualify_and_pay_nothing_twice` 180,
+`test_perfect_rules.gd::test_a_restore_and_a_replay_pay_nothing_twice` 127,
+`test_boost_at_39_flow_changes_nothing` 103 (each with the set-up of its suite).
+
+The kit loops cost about 70 us per tick against 25 us of `RaceSimulation.step`, so the set-up was
+measured with a probe tool, `tests/race/setup_cost_probe.gd`:
+`tools/dev/godot --headless -s res://tests/race/setup_cost_probe.gd` (exit 0), first form:
+
+```
+SETUP_COST rate=60 make_setup=2890 problems=1505 hazard_field=1325 make_race=3905 usec_each
+SETUP_COST rate=120 make_setup=2962 problems=1716 hazard_field=1560 make_race=3338 usec_each
+```
+
+Second form (each loader alone, then with the three data files held by the probe), exit 0:
+
+```
+SETUP_COST rate=60 make_setup=2980 problems=2014 hazard_field=1512 make_race=3879 usec_each
+SETUP_COST rate=120 make_setup=2925 problems=1816 hazard_field=1564 make_race=3557 usec_each
+PART load_course usec_each=1151
+PART load_movement usec_each=780
+PART load_simulation usec_each=719
+PART_HELD load_course usec_each=21 held=3
+PART_HELD load_movement usec_each=20 held=3
+PART_HELD load_simulation usec_each=9 held=3
+HELD make_setup_and_race usec_each=3971
+```
+
+`load` parses a data file again whenever nothing holds the resource that it returned last, so
+every `Kit.make_setup` paid about 2.7 ms for three parses. Change (test helpers only; no check,
+no game script): `tests/race/race_kit.gd` keeps one copy of each data file (`master_of`, never
+handed out) and makes its copies from it; `tests/flow/flow_kit.gd` `config()` and
+`tests/movement/movement_fixture.gd` do the same. What other code `load`s is not held, so it
+behaves as before. Full run after it, `tools/dev/run_tests` (exit 0), last lines:
+
+```
+TEST_SUITE_TIME res://tests/movement/test_recovery.gd msec=2897
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=6325
+TESTS_LONG held_back=8 included=0
+TESTS_DURATION run_msec=56260 since_engine_start_msec=56456
+TESTS_INFO passed=814 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=104 tests=814 failed=0
+```
+
+The same 814 tests pass; the run is 3.8 s shorter.

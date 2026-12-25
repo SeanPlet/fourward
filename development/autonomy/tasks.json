@@ -12943,7 +12943,7 @@
       "review_of": null,
       "root": "02-powerstep-chain",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {},
@@ -12952,7 +12952,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "1bbdf0995e2a26dc62ffc40448e6860286e874d0",
       "verdicts": [],
       "history": [
         {
@@ -13044,6 +13044,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 8 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T16:11:04Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13055,7 +13061,9 @@
         "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
         "development/autonomy/handovers/02-powerstep-chain.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "resources/flow/flow_config.tres",
         "scripts/flow/flow_change.gd",
@@ -13095,104 +13103,100 @@
       "phase": "02",
       "lineage_started_at": "2026-12-25T13:51:12Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 7 stopped on the supervisor's wrap-up at 75 % context. Two documentation edits are left; no code or test change is pending.\n\nOn the final tree, `tools/dev/import` exits 0 and `tools/dev/run_tests` exits 0 with 98 suites, 780 tests and 0 failed. `run_msec` is 58388, against 58687 before the task. The long runs of `tests/flow` (63 tests) and `tests/race` (72 tests) also pass. Neither import nor tests printed a `SCRIPT ERROR:` or `Parse Error:` line.\n\nDone this session:\n- **Crash suite:** `tests/flow/test_flow_crash.gd` now also covers a chain and a running mini-turbo at a hit or fall. In that tick the chain and its charge are discarded, the mini-turbo ends and its lockout starts, and the events come in catalogue order, each tagged with the recovery type. A tap of E during the recovery finds no chain and is logged as `empty_chain`.\n- **Speed suite:** `tests/flow/test_flow_speed.gd` adds written-out multipliers for each mini-turbo tier beside each boost kind, with the speed commitment, and checks the fast path in all 48 combinations. The random starts now include a mini-turbo, a lockout and a skid; the speed never goes above 18 m/s in those sequences. A new test shows that when one source ends the strongest remaining one applies: x1.25 then x1.2 then x1, and x1.25 then x1.08 then x1.\n- **Line-length fix:** the first full run failed once, on two over-long lines in this task's new suites; both were rewrapped.\n- **TD-049 item 1:** the 0.1 m and 0.7 m distance figures are now marked as estimates, not measurements.\n- **`docs/FLOW_SYSTEM.md`:** the new section 15 describes Powerstep as built, plus touch-ups in sections 0, 1, 3, 6–10, 12 and 13. The default cashout variant is marked provisional until task `02-skilled-vs-safe` runs the A/B.\n\nThe test run has only 1.6 s left under the 60 s limit, and runs of the same tree vary by about 2 s. Earlier sessions of this task saved about 2 s, but the new suites used that up. I found no further saving that keeps every proof without changing shared helpers, so KI-066 has to record the margin and stay open.\n\nStill to do: append the task-log row to `docs/DEVELOPMENT_STATUS.md`, and update KI-066 with a section H row in `docs/KNOWN_ISSUES.md`.",
+        "status": "complete",
+        "summary": "Powerstep is built inside RaceSimulation.step on the dodge opportunities and the validator of 02-perfect-dodge-slide (TD-049; FLOW_SYSTEM section 15; ARCHITECTURE 4.24).\n\n- **Skid:** any lane change on the ground that starts with E held is a skid. After the lane change completes, a speed commitment of x0.97 runs for 0.3 s.\n- **Qualified transition:** a skid that starts inside the 0.4 s challenge window of a unique upcoming dodge opportunity, completes and fully clears the hazard. Each opportunity qualifies once, through its ledger key.\n- **Chain:** a chain gap of 1.8 s; tiers x1.08 for 0.8 s, x1.15 for 1.2 s and x1.25 for 1.8 s; at most three transitions; +10 FLOW per transition.\n- **Release:** releasing E consumes the charge on that tick. A release with no chain does nothing. A release while a mini-turbo runs, or inside the 1.5 s lockout, is refused and still consumes the chain (TD-049 item 7).\n- **Shared reward group:** paid with the perfect dodge: 15 or 10 base FLOW once, one combo step, one charge.\n- **Speed:** the mini-turbo is a source of the strongest-multiplier rule, capped at 18 m/s. A crash or the finish discards the chain and ends the mini-turbo.\n- **Cashout variants:** mini_turbo_and_flow (the default, marked provisional until 02-skilled-vs-safe) and flow_only (8, 24 or 60 FLOW), both selectable by data.\n- **Events and log:** five new event types, and every outcome and rejection goes into the skill log with its reason.\n- **Snapshots:** snapshot version 4.\n\nSession 8 changed documents only:\n- two stale rows in ARCHITECTURE section 4.10;\n- the Phase 02 task log row in DEVELOPMENT_STATUS.md;\n- KI-066, a section H row and an update note in KNOWN_ISSUES.md;\n- COMMANDS.md section 8.\n\nOn the final tree, import exits 0 with no error line, and run_tests exits 0: 98 suites, 780 tests, 0 failed, run_msec 58925. The run took 58687 before the task and 58388 at the end of session 7. Race pins were re-pinned with old and new values listed in COMMANDS 4.6. The MotionState pins are unchanged, and the 14 Phase 01 scripts keep their finish ticks and fractions at both rates.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes, loading_editor_layout each [ DONE ]; no SCRIPT ERROR:/Parse Error: (COMMANDS 7.5)"
+            "evidence": "Session 8: exit 0; first_scan_filesystem and loading_editor_layout each [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 8.1)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Exit 0; TESTS_DURATION run_msec=58388; TESTS_SUMMARY suites=98 tests=780 failed=0; TESTS_LONG held_back=7 included=0 (COMMANDS 7.5)"
+            "evidence": "Session 8 final tree: exit 0, TESTS_SUMMARY suites=98 tests=780 failed=0, TESTS_LONG held_back=7 included=0, TESTS_DURATION run_msec=58925, engine_warnings=0; only the three deliberate ERROR: probe blocks (COMMANDS.md 8.2). Before the task: run_msec=58687, 96 suites, 766 tests (1.2)"
           },
           {
             "command": "tools/dev/run_tests -- --long --filter=tests/flow/",
             "result": "pass",
-            "evidence": "Exit 0; suites=11 tests=63 failed=0; included=2 (COMMANDS 7.6)"
+            "evidence": "Session 7 final code: exit 0, TESTS_LONG held_back=0 included=2, suites=11 tests=63 failed=0 (COMMANDS.md 7.6); no code changed since"
           },
           {
             "command": "tools/dev/run_tests -- --long --filter=tests/race/",
             "result": "pass",
-            "evidence": "Exit 0; suites=8 tests=72 failed=0; included=3 (COMMANDS 7.6)"
+            "evidence": "Session 7 final code: exit 0, TESTS_LONG held_back=0 included=3, suites=8 tests=72 failed=0 (COMMANDS.md 7.6)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_flow_crash",
+            "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3",
             "result": "pass",
-            "evidence": "Exit 0; 4 tests, 0 failed (COMMANDS 7.1)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --long --filter=test_flow_speed",
-            "result": "pass",
-            "evidence": "Exit 0; 6 tests, 0 failed (COMMANDS 7.2)"
+            "evidence": "Exit 0, wrong_replays=0; one racer at 60 ticks/s: 29.90 us before the task, 26.24 us after (headless editor binary, not frame times; COMMANDS.md 2.1 and 4.4)"
           }
         ],
         "self_check": [
           {
-            "criterion": "tests/data checks Powerstep defaults against 01 and the plan values against TD-049",
+            "criterion": "tests/data checks the Powerstep defaults against 01, and the challenge window and commitment against TD-049",
             "status": "pass",
-            "evidence": "test_flow_defaults.gd 10 tests pass in the final full run; rows cite 01 Powerstep fragments and TD-049 table rows"
+            "evidence": "tests/data/test_flow_defaults.gd rows lines 90-120 cite PACK_01 and the TD-049 table fragments; test_the_powerstep_plan_values_cite_td_049_and_fit_the_rules; 10 tests pass"
           },
           {
-            "criterion": "Empty zigzags with E held give no charge/FLOW/mini-turbo and no distance advantage, at 12 and 18 m/s and both rates",
+            "criterion": "Empty zigzags with E held: 12 and 18 m/s, both rates, every lane pair, back-to-back and queued, 10 s: no charge, no FLOW, no mini-turbo, and no more distance than running straight",
             "status": "pass",
             "evidence": "test_powerstep_rules.gd::test_an_empty_weave_with_e_held_gives_no_charge_no_flow_and_no_distance passes"
           },
           {
-            "criterion": "Tiers 1/2/3 with their multipliers and durations at both rates; a fourth transition raises no tier",
+            "criterion": "Tiers 1/2/3 with exact ticks; a fourth transition does not raise the tier; both rates",
             "status": "pass",
-            "evidence": "test_powerstep_chain.gd::test_one_to_four_qualified_transitions_give_the_tiers_and_mini_turbos_of_01 passes"
+            "evidence": "test_powerstep_chain.gd::test_one_to_four_qualified_transitions_give_the_tiers_and_mini_turbos_of_01 and test_a_gold_step_at_the_speed_cap... pass"
           },
           {
-            "criterion": "Resets (gap +1 tick, hit, fall, respawn), release consumes, lockout, no two mini-turbos",
+            "criterion": "Resets: gap + 1 tick, hit, fall and respawn discard; the release consumes on its tick; the lockout refuses; no two mini-turbos",
             "status": "pass",
-            "evidence": "test_powerstep_chain.gd gap/hit/lockout/mini_turbo_active tests and test_flow_crash.gd (minor, major, fall with respawn) pass"
+            "evidence": "test_powerstep_chain.gd (gap, hit, lockout edge, mini_turbo_active) and test_flow_crash.gd (minor, major, fall with respawn) pass"
           },
           {
-            "criterion": "Shared group 15/10, no second qualification after recovery/respawn, replay pays nothing twice",
+            "criterion": "Shared group 15 once with one combo step and one charge; 10 outside the perfect window; no second qualification after recovery or respawn; restore and replay pay nothing twice",
             "status": "pass",
-            "evidence": "test_powerstep_chain.gd shared-group, respawn/recovery and restore/replay tests pass"
+            "evidence": "test_powerstep_chain.gd shared group, respawn/recovery and restore/replay tests pass"
           },
           {
-            "criterion": "Input rules: same ticks and hazards with E held; E alone and Shift alone start nothing",
+            "criterion": "Input rules: E-held lane change has the same ticks and hits; E without a lane change and Shift alone start no Powerstep",
             "status": "pass",
-            "evidence": "test_powerstep_rules.gd tests 2 and 3 pass"
+            "evidence": "test_powerstep_rules.gd second and third tests pass"
           },
           {
-            "criterion": "Speed never exceeds 18 m/s under random combinations; the strongest remaining source applies after the mini-turbo ends",
+            "criterion": "Speed never exceeds 18 m/s under random mini-turbo/boost/Overdrive; the strongest remaining source applies after the mini-turbo",
             "status": "pass",
-            "evidence": "test_flow_speed.gd 5 tests (6 with --long) pass, including the new two-source eased test"
+            "evidence": "test_flow_speed.gd 5 tests (and 1 long) pass, including test_a_mini_turbo_beside_a_boost_eases_to_the_strongest_and_then_to_the_one_left"
           },
           {
-            "criterion": "Both cashout variants selectable by data with tests; default marked provisional in FLOW_SYSTEM.md",
+            "criterion": "Both cashout variants selectable by data with tests; the default is marked provisional",
             "status": "pass",
-            "evidence": "test_the_flow_only_variant_grants_flow_instead_of_a_mini_turbo passes; FLOW_SYSTEM.md State, section 12 row and 15.6 mark it provisional"
+            "evidence": "test_the_flow_only_variant_grants_flow_instead_of_a_mini_turbo; FLOW_SYSTEM.md lines 25 and 833"
           },
           {
-            "criterion": "MotionState pins unchanged; race re-pins listed old/new; 14 scripts keep finish ticks and fractions at both rates",
+            "criterion": "MotionState pins unchanged; race pins listed old/new with the reason; 14 scripts keep finish ticks and fractions at both rates",
             "status": "pass",
-            "evidence": "COMMANDS 4.6 re-pin table; test_recorded_scripts and test_race_determinism pass, including in the long run"
+            "evidence": "COMMANDS.md 4.6; test_recorded_scripts.gd and test_free_run/test_hazard_run pass unchanged"
           },
           {
-            "criterion": "Docs: FLOW_SYSTEM.md, ARCHITECTURE 4/5, TD entry, task log row",
-            "status": "fail",
-            "evidence": "FLOW_SYSTEM.md, ARCH 4.24 and section 5, and TD-049 are written; the DEVELOPMENT_STATUS task log row is not yet written"
+            "criterion": "Docs written; run_msec before/after recorded and under 60 s; import and run_tests exit 0 with no SCRIPT ERROR/Parse Error, outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "run_msec 58687 before, 58388/58925 after; COMMANDS.md 1.2, 7.5, 8.1, 8.2"
           },
           {
-            "criterion": "run_msec recorded before and after; default run under 60 s; import and run_tests exit 0 without SCRIPT ERROR/Parse Error",
-            "status": "pass",
-            "evidence": "58687 -> 58388; both exit 0 (COMMANDS 7.5)"
+            "criterion": "Independent review",
+            "status": "unverified",
+            "evidence": "Not reviewed yet; the supervisor schedules it"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/02-powerstep-chain.md. Append the 02-powerstep-chain row to the Phase 02 task log in docs/DEVELOPMENT_STATUS.md (facts listed in the handover). Update KI-066, its section H row and the _Updated by_ note in docs/KNOWN_ISSUES.md. No code or test change is pending; the final tree is green. Re-run tools/dev/import and tools/dev/run_tests only if a file under tests/ or scripts/ changes, then return complete.",
-        "commit_message": "feat(flow): add Powerstep chain, cashout, lockout and mini-turbo with tests and docs",
+        "next_action": "Supervisor: run godot_import and godot_tests, then schedule the review of 02-powerstep-chain. Next task to add tests: 02-trick-landing, which also owns the KI-066 saving (the default run has 1.1 to 1.6 s left below 60 s).",
+        "commit_message": "feat(flow): add Powerstep chain, cashout tiers and mini-turbo on qualified transitions",
         "evidence": [
-          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 7.1-7.6 (session 7 commands and real outputs)",
-          "run_msec before 58687 (COMMANDS 1.2), after 58388 (COMMANDS 7.5)",
-          "First full run of session 7: exit 1, one hygiene failure (two over-100-column lines), fixed; COMMANDS 7.3",
-          "Single-test timings while looking for a saving: COMMANDS 7.4"
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 1-8: every command with its real output",
+          "Re-pins with old and new values: COMMANDS.md 4.6 (e.g. determinism 60 final 1953cd22b9107822 -> 13040578ed74065b); the MotionState free-run and hazard-run pins are unchanged",
+          "docs/TECHNICAL_PLAN.md TD-049 (plan values: challenge window 0.4 s, commitment x0.97 for 0.3 s, flow_only 8/24/60, the charge of a refused release)",
+          "docs/FLOW_SYSTEM.md section 15; the default variant is marked provisional (lines 25, 535, 830, 833)",
+          "docs/ARCHITECTURE.md 4.10, 4.24 and section 5; docs/DEVELOPMENT_STATUS.md Phase 02 row 02-powerstep-chain; docs/KNOWN_ISSUES.md KI-066 and section H"
         ],
         "blocker": null,
         "verdict": null,
@@ -14083,6 +14087,60 @@
         "verdict": "PASS",
         "reason": "Every acceptance criterion AC1-AC9 passes on current, reproduced evidence. The opportunity data is a typed Resource, and the 70 hazards split into 41 opportunities and 29 documented exclusions (I recounted them by hand). The validator works out the last safe initiation by sweeping the opportunity's own proxies, and the tests check it against an independent closed form. My reruns of the windows tool (312/312 rows hold) and of the long every-tick test pass. Payment happens only on the clearance tick, once per key. Duplicates, respawn, recovery and restore/replay are covered, and weaving and spam pay nothing. Every reason code and the perfect_action event are tested. The MotionState pins are untouched. The race re-pins list old and new values with the reason, and the 14 Phase 01 finishes match the Phase 01 evidence with 0 FLOW (28/28 reproduced). Import and the default run exit 0 cleanly at 59.2 s, under the 60 s limit. Edge cases I checked found no defect: no mid-change lane reversal exists, a turn-back happens only in a hit tick, and a judgement costs only a few sweeps."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 02-powerstep-chain",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "acceptance": [
+        "tests/data checks the Powerstep defaults against 01 (gap 1.8 s; x1.08 for 0.8 s, x1.15 for 1.2 s and x1.25 for 1.8 s; three transitions at most; +10; lockout 1.5 s) and the challenge window and speed commitment against their TD entry.",
+        "Empty zigzags (E1 with E held): at 12 and at 18 m/s and at both rates, every lane pair, back-to-back and with the queued shift, for at least 10 s of clear track, the charge and FLOW stay 0 and a release of E gives no mini-turbo; with the speed commitment an empty weave with E held covers no more distance than running straight (06: 'no empty zigzag advantage').",
+        "Three valid distinct transitions with gaps of at most 1.8 s give the Gold Step tier, and the release gives x1.25 for seconds_to_ticks(1.8) ticks; one and two transitions give x1.08 for seconds_to_ticks(0.8) and x1.15 for seconds_to_ticks(1.2); a fourth qualified transition does not raise the tier (tests at both rates).",
+        "Resets: a gap of 1.8 s plus one tick discards chain and charge (a later release gives nothing); a hit, a fall and a respawn discard them; a release consumes the charge on its tick; a second release inside the lockout gives no mini-turbo; no two mini-turbos run at once (tests).",
+        "Shared group: a qualified Powerstep that is also a perfect dodge pays 15 base FLOW once with one combo step and one chain charge; a qualified Powerstep outside the perfect window pays 10; the same hazard after a recovery or a respawn qualifies no second time; a snapshot restore with a replay pays nothing twice.",
+        "Input rules: a lane change with E held takes the same number of ticks as a normal one and avoids the same hazards; E held without a lane change, and Shift alone, never start a Powerstep (tests).",
+        "Speed: under seeded random combinations of mini-turbo, boost and Overdrive the effective speed never exceeds 18 m/s, and when the mini-turbo ends the strongest remaining source applies.",
+        "Both cashout variants are selectable by data and each has its tests; docs/FLOW_SYSTEM.md marks the default as provisional until the A/B of task 02-skilled-vs-safe.",
+        "The free-run and hazard-run pins of MotionState are unchanged; changed race pins are listed with old and new values and the reason; the 14 Phase 01 scripts keep their finish ticks and fractions at both rates.",
+        "docs/FLOW_SYSTEM.md, docs/ARCHITECTURE.md sections 4 and 5, the TD entry and the task log row are written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "02-powerstep-chain",
+      "root": "02-powerstep-chain",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:02-powerstep-chain",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-02-powerstep-chain",
+      "phase": "02"
     }
   ],
   "phases": {

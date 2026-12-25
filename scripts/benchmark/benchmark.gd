@@ -64,6 +64,10 @@ func _ready() -> void:
 	if preset == null or profile == null:
 		_finish(1, "BENCH_ERROR the preset or the quality profile is not a valid resource")
 		return
+	if _args.switches_given and not preset.is_stress():
+		_finish(1, "BENCH_ERROR --simulation and --hud apply to a stress preset only, not to"
+				+ " the preset \"%s\" (docs/BENCHMARKING.md section 16.3)" % _args.preset)
+		return
 	_started_utc = Time.get_datetime_string_from_system(true)
 	var viewport: Viewport = get_viewport()
 	_previous_max_fps = Engine.max_fps
@@ -73,10 +77,17 @@ func _ready() -> void:
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var build_start_usec: int = Time.get_ticks_usec()
-	_corridor = BenchCorridor.new()
+	if preset.is_stress():
+		var stress: BenchStressCorridor = BenchStressCorridor.new()
+		stress.simulation_enabled = _args.simulation_on
+		stress.hud_enabled = _args.hud_on
+		_corridor = stress
+	else:
+		_corridor = BenchCorridor.new()
 	_corridor.name = "corridor"
 	add_child(_corridor)
 	_corridor.build(preset, _args.layers, _args.density, _args.composition_seed)
+	_corridor.set_interval(_args.warmup_seconds, _args.duration_seconds)
 	_build_msec = float(Time.get_ticks_usec() - build_start_usec) / 1000.0
 	_quality_record = profile.apply(viewport, _corridor.environment, _corridor.sun)
 	viewport.scaling_3d_scale = _args.render_scale
@@ -133,6 +144,7 @@ func step_frame(now_usec: int) -> void:
 			var measured: float = float(now_usec - _measure_start_usec) / 1000000.0
 			if measured >= _args.duration_seconds:
 				_recorder.end_measure(now_usec)
+				_corridor.on_measure_end(float(now_usec - _start_usec) / 1000000.0)
 				_phase = Phase.CAPTURE
 				_complete_run()
 
@@ -187,7 +199,7 @@ func _capture() -> Dictionary:
 	if not DisplayServer.window_can_draw():
 		record["error"] = "the window cannot draw (a locked desktop or a minimised window?)"
 		return record
-	_corridor.advance_to(CAPTURE_SCENARIO_SECONDS)
+	_corridor.freeze_at(CAPTURE_SCENARIO_SECONDS)
 	for index: int in CAPTURE_SETTLE_FRAMES:
 		await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
@@ -218,7 +230,7 @@ func _build_result(capture: Dictionary) -> Dictionary:
 		"invalid_reasons": Array(reasons),
 		"run": {
 			"started_utc": _started_utc,
-			"scenario": SCENARIO,
+			"scenario": _corridor.scenario_name(),
 			"scene": SCENE_PATH,
 			"warmup_seconds": _args.warmup_seconds,
 			"duration_seconds": _args.duration_seconds,
@@ -227,6 +239,10 @@ func _build_result(capture: Dictionary) -> Dictionary:
 		},
 	}
 	result.merge(metrics)
+	# Additions of task 01-stress-corridor (docs/BENCHMARKING.md section 16.5).
+	result["growth"] = _recorder.growth_record()
+	result["memory"]["process_probe"] = BenchMemoryProbe.collect()
+	result.merge(_corridor.extra_record())
 	result["colliders"] = {
 		"collision_shapes": composition["collision_shapes"],
 		"physics_bodies": composition["physics_bodies"],
@@ -258,6 +274,9 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	context["run_kind"] = _args.run_kind
 	context["label"] = _args.label
 	context["user_args"] = Array(_args.recorded)
+	var stress: bool = _corridor is BenchStressCorridor
+	context["simulation"] = ("on" if _args.simulation_on else "off") if stress else "not_built"
+	context["hud"] = ("on" if _args.hud_on else "off") if stress else "not_built"
 	result["context"] = context
 	result["network"] = {
 		"status": BenchResult.NOT_APPLICABLE,

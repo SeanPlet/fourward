@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="RaceCourse" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_course.gd" id="1_course"]
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="2_proxy"]
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="3_anchor"]
+[ext_resource type="Resource" path="res://resources/obstacles/low_barricade.tres" id="4_low"]
+[ext_resource type="Resource" path="res://resources/obstacles/overhead_sign.tres" id="5_overhead"]
+[ext_resource type="Resource" path="res://resources/obstacles/full_blocker.tres" id="6_blocker"]
+[ext_resource type="Resource" path="res://resources/obstacles/gap.tres" id="7_gap"]
+[ext_resource type="Script" path="res://scripts/movement/proxy_schedule.gd" id="8_schedule"]
+
+[sub_resource type="Resource" id="Resource_train_schedule"]
+script = ExtResource("8_schedule")
+start_seconds = 0.0
+travel_seconds = 60.0
+delta_s = 600.0
+delta_lateral = 0.0
+delta_height = 0.0
+returns = false
+
+[sub_resource type="Resource" id="Resource_train_car"]
+script = ExtResource("2_proxy")
+id = 6
+route_id = 0
+s_min = -9.0
+s_max = 9.0
+lateral_min = -1.0
+lateral_max = 1.0
+height_min = 0.0
+height_max = 3.2
+tags = Array[StringName]([&"blocks", &"major"])
+schedule = SubResource("Resource_train_schedule")
+
+[sub_resource type="Resource" id="Resource_anchor_1"]
+script = ExtResource("3_anchor")
+route_id = 0
+s = 840.0
+lane = 2
+
+[resource]
+script = ExtResource("1_course")
+course_id = &"stress_corridor_01"
+lane_count = 5
+lane_width_m = 2.2
+route_length_m = 1120.0
+finish_s = 1080.0
+checkpoints = PackedFloat64Array(360, 720)
+start_lanes = PackedInt32Array(2, 0, 3, 1)
+countdown_seconds = 3.0
+time_limit_seconds = 110.0
+shape_keys = PackedStringArray("L", "O", "B", "G", "T")
+shapes = Array[ExtResource("2_proxy")]([ExtResource("4_low"), ExtResource("5_overhead"), ExtResource("6_blocker"), ExtResource("7_gap"), SubResource("Resource_train_car")])
+row_s = PackedFloat64Array(40, 70, 109, 128, 147, 180, 220, 260, 300, 340, 400, 440, 480, 520, 560, 600, 640, 680, 740, 780, 800, 880, 920, 960, 1000, 1040)
+row_cells = PackedStringArray("..L..", ".O.O.", "B...T", "....T", "..O.T", ".L.L.", "B..B.", "..B..", "LL.L.", ".O.O.", "..L..", "B.B..", "...O.", "L.L..", ".B.B.", "O..O.", "..B..", "LL.L.", ".O.O.", "B..B.", "..L..", "..G..", ".B.B.", "O.L.O", "..B..", "L...L")
+anchors = Array[ExtResource("3_anchor")]([SubResource("Resource_anchor_1")])

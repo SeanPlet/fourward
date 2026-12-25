@@ -77,6 +77,13 @@ const FLAT_BATCHES: Array[StringName] = [
 	BATCH_SURFACE, BATCH_LINES, BATCH_START, BATCH_FINISH_DARK,
 ]
 
+## What `build` draws: the static part (surface, lines, edges, start line and gates with their
+## colliders, and every proxy that stands still) and the moving part (every proxy on a schedule).
+## Both by default. A caller that shows the two parts as layers of their own builds two visuals,
+## one with each part (the stress corridor of the benchmark, docs/BENCHMARKING.md section 16).
+var build_static: bool = true
+var build_moving: bool = true
+
 var _course: RaceCourse = null
 var _field: HazardField = null
 var _proxies: Array[CollisionProxy] = []
@@ -102,21 +109,24 @@ func build(course: RaceCourse, simulation: SimulationConfig) -> void:
 	_course = course
 	_proxies = course.build_proxies()
 	_field = HazardField.new(_proxies, simulation)
-	_collider_body = StaticBody3D.new()
-	_collider_body.name = COLLIDER_NODE_NAME
-	_collider_body.collision_layer = COLLIDER_LAYERS
-	_collider_body.collision_mask = 0
-	add_child(_collider_body)
-	var holes: Array[CollisionProxy] = []
-	for proxy: CollisionProxy in _proxies:
-		# A gap that moves cannot be cut out of a surface that stands still.
-		if proxy.is_gap() and proxy.schedule == null:
-			holes.append(proxy)
-	_add_ground(holes)
-	_add_gates()
-	_commit_batches()
+	if build_static:
+		_collider_body = StaticBody3D.new()
+		_collider_body.name = COLLIDER_NODE_NAME
+		_collider_body.collision_layer = COLLIDER_LAYERS
+		_collider_body.collision_mask = 0
+		add_child(_collider_body)
+		var holes: Array[CollisionProxy] = []
+		for proxy: CollisionProxy in _proxies:
+			# A gap that moves cannot be cut out of a surface that stands still.
+			if proxy.is_gap() and proxy.schedule == null:
+				holes.append(proxy)
+		_add_ground(holes)
+		_add_gates()
+		_commit_batches()
 	for index: int in _proxies.size():
-		_add_proxy(_proxies[index], index)
+		var moving: bool = _proxies[index].schedule != null
+		if (build_moving and moving) or (build_static and not moving):
+			_add_proxy(_proxies[index], index)
 
 
 func get_course() -> RaceCourse:

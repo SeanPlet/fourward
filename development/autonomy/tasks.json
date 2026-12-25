@@ -7654,7 +7654,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "61f2372a06f2e1cca37d861bccdd69efa18db1e4",
       "snapshot": "2456a82104eeeeacaf338c27f438a0b831fd15f7",
       "verdicts": [],
       "history": [
@@ -8017,8 +8017,8 @@
       "review_of": null,
       "root": "01-stress-corridor",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8026,17 +8026,353 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "2022217600724703a93c1c48fdb573c6e7683c18",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T22:29:32Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T22:41:13Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md. Run tools/dev/run_tests as a baseline. Then write resources/obstacles/train_car.tres, resources/maps/stress_corrid"
+        },
+        {
+          "at": "2026-12-24T22:41:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T22:51:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Next action (exact)' in development/autonomy/handovers/01-stress-corridor.md: build the environment kit in scripts/environment (CourseVisuals flags, CorridorTrack, CorridorScenery with per-seg"
+        },
+        {
+          "at": "2026-12-24T22:51:38Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T23:19:43Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: read the handover. (a) Do a short headless run of `--preset=stress_representative` through the benchmark scene, using the headless command from docs/BENCHMARKING.md, and fix the runtime err"
+        },
+        {
+          "at": "2026-12-24T23:19:43Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-24T23:44:38Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-stress-corridor.md section \"END OF SESSION 4 STATE\". In order:\n1. Editor smoke runs into evidence bench_editor/: stress_representative and stress_heavy, then the"
+        },
+        {
+          "at": "2026-12-24T23:44:39Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T00:17:19Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/01-stress-corridor.md, section 'END OF SESSION 5 STATE'. Then: (1) run tools/dev/import and tools/dev/run_tests (expect 84 suites, 695 tests, 0 failed); (2) re-expo"
+        },
+        {
+          "at": "2026-12-25T00:17:20Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T00:44:11Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'END OF SESSION 6' block of development/autonomy/handovers/01-stress-corridor.md and work through its NEXT list in order. Start with docs/BENCHMARKING.md: add section 16 (16.1 to 16.9; the se"
+        },
+        {
+          "at": "2026-12-25T00:44:11Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T00:57:47Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T01:10:26Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "assets/environments/stress_corridor/crowd_figure.gdshader",
+        "assets/environments/stress_corridor/crowd_figure.gdshader.uid",
+        "development/autonomy/evidence/01-stress-corridor/CAPTURES.md",
+        "development/autonomy/evidence/01-stress-corridor/COMMANDS.md",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/INDEX.md",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/growth_60s_representative.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/layers_fx_off.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/layers_hud_off.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/layers_racers_off.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/layers_simulation_off.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/scenery_only_representative.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/smoke_stress_heavy.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_editor/smoke_stress_representative.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_export/INDEX.md",
+        "development/autonomy/evidence/01-stress-corridor/bench_export/smoke_stress_heavy.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_export/smoke_stress_representative.json",
+        "development/autonomy/evidence/01-stress-corridor/bench_export_debug/INDEX.md",
+        "development/autonomy/evidence/01-stress-corridor/bench_export_debug/growth_60s_representative.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s01_stress-corridor_all-layers_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s01_stress-corridor_all-layers_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s01_stress-corridor_all-layers_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s01_stress-corridor_all-layers_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s02_stress-corridor_scenery-only_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s02_stress-corridor_scenery-only_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s02_stress-corridor_scenery-only_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s02_stress-corridor_scenery-only_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s03_stress-corridor_layer-track_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s03_stress-corridor_layer-track_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s03_stress-corridor_layer-track_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s03_stress-corridor_layer-track_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s04_stress-corridor_layer-facades_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s04_stress-corridor_layer-facades_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s04_stress-corridor_layer-facades_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s04_stress-corridor_layer-facades_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s05_stress-corridor_layer-crowd_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s05_stress-corridor_layer-crowd_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s05_stress-corridor_layer-crowd_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s05_stress-corridor_layer-crowd_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s06_stress-corridor_layer-skyline_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s06_stress-corridor_layer-skyline_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s06_stress-corridor_layer-skyline_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s06_stress-corridor_layer-skyline_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s07_stress-corridor_layer-train_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s07_stress-corridor_layer-train_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s07_stress-corridor_layer-train_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s07_stress-corridor_layer-train_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s08_stress-corridor_layer-racers_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s08_stress-corridor_layer-racers_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s08_stress-corridor_layer-racers_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s08_stress-corridor_layer-racers_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s09_stress-corridor_layer-fx_1280x720.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s09_stress-corridor_layer-fx_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/captures/s09_stress-corridor_layer-fx_1920x1080.json",
+        "development/autonomy/evidence/01-stress-corridor/captures/s09_stress-corridor_layer-fx_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/comparisons/cmp_s01_17-live-race_1280x720.png",
+        "development/autonomy/evidence/01-stress-corridor/comparisons/cmp_s01_17-live-race_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/copy_exported_results.gd",
+        "development/autonomy/evidence/01-stress-corridor/dev/headless_scenery.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/headless_smoke.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/label_check.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/label_check_1920x1080.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_crowd.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_crowd2.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_first.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_first.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look2.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look2.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look3.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look4.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/render_look_low.png",
+        "development/autonomy/evidence/01-stress-corridor/dev/scenery_only_try1.json",
+        "development/autonomy/evidence/01-stress-corridor/dev/scenery_only_try2.json",
+        "development/autonomy/handovers/01-stress-corridor.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "resources/benchmark/preset_stress_heavy.tres",
+        "resources/benchmark/preset_stress_representative.tres",
+        "resources/benchmark/stress_movement_config.tres",
+        "resources/benchmark/stress_race.tres",
+        "resources/maps/stress_corridor_course.tres",
+        "resources/maps/stress_scripts/stress_0.tres",
+        "resources/maps/stress_scripts/stress_1.tres",
+        "resources/maps/stress_scripts/stress_2.tres",
+        "resources/maps/stress_scripts/stress_3.tres",
+        "scenes/capture/stress_corridor_sheet.tscn",
+        "scenes/track_segments/corridor_gantry.tscn",
+        "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_corridor.gd",
+        "scripts/benchmark/bench_index.gd",
+        "scripts/benchmark/bench_memory_probe.gd",
+        "scripts/benchmark/bench_memory_probe.gd.uid",
+        "scripts/benchmark/bench_preset.gd",
+        "scripts/benchmark/bench_recorder.gd",
+        "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_actors.gd.uid",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "scripts/benchmark/bench_stress_corridor.gd.uid",
+        "scripts/benchmark/bench_stress_race.gd",
+        "scripts/benchmark/bench_stress_race.gd.uid",
+        "scripts/benchmark/benchmark.gd",
+        "scripts/capture/stress_corridor_sheet.gd",
+        "scripts/capture/stress_corridor_sheet.gd.uid",
+        "scripts/environment/corridor_scenery.gd",
+        "scripts/environment/corridor_scenery.gd.uid",
+        "scripts/environment/corridor_skyline.gd",
+        "scripts/environment/corridor_skyline.gd.uid",
+        "scripts/environment/corridor_track.gd",
+        "scripts/environment/corridor_track.gd.uid",
+        "scripts/environment/course_visuals.gd",
+        "scripts/environment/scenery_kit.gd",
+        "scripts/environment/scenery_kit.gd.uid",
+        "scripts/environment/scenery_textures.gd",
+        "scripts/environment/scenery_textures.gd.uid",
+        "scripts/environment/scenery_tiers.gd",
+        "scripts/environment/scenery_tiers.gd.uid",
+        "tests/benchmark/lane_keeping_pilot.gd",
+        "tests/benchmark/lane_keeping_pilot.gd.uid",
+        "tests/benchmark/probe_stress_crowd.gd",
+        "tests/benchmark/probe_stress_crowd.gd.uid",
+        "tests/benchmark/probe_stress_race.gd",
+        "tests/benchmark/probe_stress_race.gd.uid",
+        "tests/benchmark/record_stress_scripts.gd",
+        "tests/benchmark/record_stress_scripts.gd.uid",
+        "tests/benchmark/test_bench_stress_corridor.gd",
+        "tests/benchmark/test_bench_stress_corridor.gd.uid",
+        "tests/benchmark/test_bench_tools.gd",
+        "tests/environment/fixtures/tier_marker_script.gd",
+        "tests/environment/fixtures/tier_marker_script.gd.uid",
+        "tests/environment/fixtures/tier_violation.tscn",
+        "tests/environment/test_corridor_tiers.gd",
+        "tests/environment/test_corridor_tiers.gd.uid"
+      ],
       "id": "01-stress-corridor",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-24T22:29:32Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "The representative stress corridor of Phase 01 is now a second composition of the benchmark harness. It is a performance prototype, not Phase 08 art, and every capture is labelled PROTOTYPE.\n\nWhat it contains:\n- **Tier A:** track, railings, hazard silhouettes, tokens, and checkpoint/finish gantries whose only colliders are for the camera. A scheduled three-car train is drawn at the simulation's race tick.\n- **Tier B:** facade shells with generated detail textures, overhead structures, banners and trees, plus a near crowd drawn as one MultiMesh chunk per group and segment, with variation from a shader.\n- **Tier C:** towers in two depth layers, far crowd cards, a sky with fog and a bounded far plane.\n- **Actors:** four rigged racers on the real RaceSimulation through SimulationDriver, driven by recorded scripts at 18 m/s, with the follow camera, the HUD shell and effects whose particle counts are fixed under a cap.\n\nIt is selected by the new presets `stress_representative` and `stress_heavy`. Two new switches, `--simulation` and `--hud`, are refused with a greybox preset. All seven layer names apply. Result additions are additive only: `growth`, `memory.process_probe`, `simulation`, `effects` and `composition.per_view`.\n\nRuns (smoke runs, not a baseline):\n- Every run is `valid=true` on the editor binary and on an exported release build, for both presets and every layer-switch run. Results are indexed in three folders (editor, release, debug).\n- Every run with the race on has state hash `6bd225caf6707e06` at tick 1500 and 0 hits.\n- Effects held 376 particles at every sample (cap 512). Over 60 s, nodes grew by 0 and static memory by 900,852 bytes, inside the 10-node / 4 MiB tolerance.\n- **Memory (KI-027):** no engine API reports the process RAM in an exported release build. KI-027 stays open; the exported debug build reports 151,585,815 bytes and is the labelled source.\n- **Budget comparison:** the scenery-only run first breached the Phase 00 texture and video memory budgets (exit 1). I fixed it by building the sky with a smaller radiance map (128 instead of 256), without changing counts or any budget; the final comparison exits 0 with 17 limits and 0 breaches. That budget was measured on a corridor with no textures, so later textured scenery has little room (recorded as KI-058).\n- The greybox corridor hash is unchanged (`d95c160cd165`).\n\n18 captures and 2 composition sheets beside `17_live_race.png` were opened and described in CAPTURES.md. This session wrote the documents: BENCHMARKING.md sections 2, 4, 5.5, 9 and 14 (additions only in 2–4) plus a new section 16, ARCHITECTURE section 5, ASSET_LICENSES section 2.7, KNOWN_ISSUES (KI-022/027/029/030 updated, KI-057 to KI-059 new), and the task log row.\n\nOpen points:\n- Two racers share a lane in 1380 of 3794 ticks and are drawn in one place then (KI-057).\n- The default test run is at 57.2 s of its 60 s limit (KI-059).\n- `tools/dev/export` was denied again; the builds were exported with the engine command instead (KI-030).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; banner, first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 7.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_DURATION run_msec=57186; TESTS_INFO passed=695 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=84 tests=695 failed=0; only the three intended probe ERROR blocks (COMMANDS.md 7.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=1 --duration=1",
+            "result": "pass",
+            "evidence": "BENCH_RESULT valid=false (headless by design) preset=representative ... hash=d95c160cd165 (greybox guard, COMMANDS.md 7.2)"
+          },
+          {
+            "command": "git diff HEAD -- project.godot export_presets.cfg",
+            "result": "pass",
+            "evidence": "printed nothing (COMMANDS.md 7.3)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-stress-corridor/bench_editor/scenery_only_representative.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json",
+            "result": "pass",
+            "evidence": "exit 0, BENCH_BUDGET_OK limits=17 breaches=0 (COMMANDS.md 6.5); first try exit 1 with 2 breaches recorded in 5.2"
+          },
+          {
+            "command": "tools/dev/run_build builds/stress_release/stress_release.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative|stress_heavy --run-kind=warm ...",
+            "result": "pass",
+            "evidence": "BENCH_RESULT valid=true for both presets, hashes 9ce9234277b4 / bd729efc1507 (COMMANDS.md 6.5)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "stress_representative and stress_heavy each BENCH_RESULT valid=true on editor and exported release build; result files indexed apart",
+            "status": "pass",
+            "evidence": "COMMANDS.md 6.5; bench_editor/INDEX.md, bench_export/INDEX.md"
+          },
+          {
+            "criterion": "Greybox default hash starts d95c160cd165, its tests pass, argument names/metric definitions unchanged, BENCHMARKING sections 2-4 additions only",
+            "status": "pass",
+            "evidence": "COMMANDS.md 7.2 (hash), 7.1 (tests), 7.3 (git diff -U0 hunk headers: sections 2-4 remove 0 lines)"
+          },
+          {
+            "criterion": "Composition test: counts per view, heavy x2 six counts, density scales six, seed hash behaviour, layer-off independence",
+            "status": "pass",
+            "evidence": "tests/benchmark/test_bench_stress_corridor.gd (11 cases) passes in the full run"
+          },
+          {
+            "criterion": "Tier test R11 with negative fixture; no crowd chunk spans two segments",
+            "status": "pass",
+            "evidence": "tests/environment/test_corridor_tiers.gd (5 cases) with tests/environment/fixtures/tier_violation.tscn"
+          },
+          {
+            "criterion": "Racers on real RaceSimulation at 18 m/s; tick rate, ticks stepped, hits 0, state hash equal in two runs",
+            "status": "pass",
+            "evidence": "every sim-on result: 60 tps, 1500 ticks, hits 0, 6bd225caf6707e06 at tick 1500; suite case repeats hash"
+          },
+          {
+            "criterion": "Layer switch runs (simulation, racers, HUD, effects off) valid with their layer set; hazard visual matches proxy within tolerance at three ticks",
+            "status": "pass",
+            "evidence": "bench_editor layers_*.json valid=true; tolerance 0.001 m, measured <= 0.000015 m; suite checks 3.5/6/10 s"
+          },
+          {
+            "criterion": "Effects capped and constant over 60 s; node count and static memory growth within tolerance on editor binary",
+            "status": "pass",
+            "evidence": "growth_60s_representative.json: particles 376 at 40,284 samples; nodes +0, static +900,852 B (tol 10 nodes / 4 MiB)"
+          },
+          {
+            "criterion": "KI-027: memory source in result; no release API -> KI-027 open, debug build shown to report memory",
+            "status": "pass",
+            "evidence": "release os_static 0, process_memory_source null; debug 151,585,815 B; KNOWN_ISSUES KI-027 updated"
+          },
+          {
+            "criterion": "Scenery-only run compared with budget_phase00_greybox_scene.json; output and exit code recorded; no budget edited",
+            "status": "pass",
+            "evidence": "COMMANDS.md 5.2 (exit 1 then fix) and 6.5 (exit 0, full table)"
+          },
+          {
+            "criterion": "Captures + composition sheet at both sizes, labelled PROTOTYPE, in CAPTURES.md, opened; ASSET_LICENSES rows for generated files",
+            "status": "pass",
+            "evidence": "CAPTURES.md; docs/ASSET_LICENSES.md section 2.7"
+          },
+          {
+            "criterion": "git diff project.godot export_presets.cfg empty; import and run_tests exit 0 without SCRIPT ERROR/Parse Error, under 60 s, outputs in COMMANDS.md; docs updated",
+            "status": "pass",
+            "evidence": "COMMANDS.md 7.1/7.3; run_msec=57186; BENCHMARKING/ARCHITECTURE/KNOWN_ISSUES/DEVELOPMENT_STATUS updated"
+          }
+        ],
+        "next_action": "Supervisor: run the configured checks (godot_import, godot_tests) and commit. The next tasks of Phase 01 (renderer repeat, performance baseline) use the stress corridor presets; see docs/BENCHMARKING.md section 16 and KI-057 to KI-059 (shared lanes, texture budget re-derivation, 2.8 s test-time headroom).",
+        "commit_message": "feat(benchmark): add representative stress corridor with fake skyline and crowd tiers",
+        "evidence": [
+          "development/autonomy/evidence/01-stress-corridor/COMMANDS.md (sessions 1-7, every command with its output)",
+          "development/autonomy/evidence/01-stress-corridor/CAPTURES.md (18 captures + 2 sheets, opened and described)",
+          "development/autonomy/evidence/01-stress-corridor/bench_editor/INDEX.md (8 files, all valid)",
+          "development/autonomy/evidence/01-stress-corridor/bench_export/INDEX.md (2 release files, valid)",
+          "development/autonomy/evidence/01-stress-corridor/bench_export_debug/INDEX.md (1 debug file, valid; os_static_memory_usage 151585815)",
+          "development/autonomy/evidence/01-stress-corridor/captures/ (s01-s09 at 1920x1080 and 1280x720, PNG + JSON)",
+          "development/autonomy/evidence/01-stress-corridor/comparisons/cmp_s01_17-live-race_1920x1080.png and _1280x720.png",
+          "development/autonomy/evidence/01-stress-corridor/dev/scenery_only_try1.json (budget breach before the radiance-128 construction fix)",
+          "docs/BENCHMARKING.md section 16 (the stress corridor)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -9122,6 +9458,104 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Every acceptance criterion passes on current evidence that I checked myself. Import and the full test run are clean (82/679/0 in 55.5 s), and the project files are unchanged. A reviewer script recomputed every latency statistic, L1, L2 and the cost shares from the raw samples of the 16 latency files and the 2 cost files, and all of them match INDEX.md, TD-041 and A-051. The 17 L2 exceptions are all presses during a minor recovery, where the integrator starts no action by design. My own run of the binding condition on the exported release build gave p99 17.715 ms, which meets 33.3 ms. The exported build starts through the boot hand-over without override.cfg and refuses an unknown target. The TD and A entries, the KI updates (KI-026 resolved, KI-030 updated), BENCHMARKING section 12, ARCHITECTURE and the status row are present and accurate. Minor observations, none of them defects: the read-out omits the InputSettings repeat preferences; the cost files keep summaries without raw step values; one narrative timing remark in COMMANDS 8.1 does not match the file time, which does not change any result."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-stress-corridor",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "docs/BENCHMARKING.md"
+      ],
+      "acceptance": [
+        "The new corridor runs through the benchmark scene with documented presets or arguments on the editor binary and, through the boot hand-over, on an exported release build: one `BENCH_RESULT valid=true` line each for `representative` and `heavy` on both builds, with the result files indexed (editor and exported apart).",
+        "The default run of the Phase 00 greybox corridor still gives the composition hash that starts with d95c160cd165 and its tests pass with unchanged meaning; existing argument names and metric definitions are unchanged (the diff of docs/BENCHMARKING.md sections 2 to 4 shows additions only).",
+        "Composition test: the `representative` preset gives the counts per view listed in the description, `heavy` exactly twice the six scenery counts, and `--density` scales the same six; the same seed gives the same composition hash, another seed a different hash with equal counts, and switching one layer off leaves the content of the others unchanged.",
+        "Tier test (rule R11): no tier B or tier C scene or generated node of the corridor has a collision object, a script or a physics body, and no MultiMesh crowd chunk spans more than one segment; the test is proven by a negative fixture.",
+        "The four racers are driven by the real RaceSimulation with recorded scripts at 18 m/s: the result records the tick rate of the simulation, the ticks stepped, the hits (0) and the state hash at the end of the measured interval, which is equal in two runs with the same seed.",
+        "Layer switches: runs with the simulation off, the racers off, the HUD off and the effects off each complete with `valid=true` and record their layer set; the moving hazard follows the tick schedule (its visual matches the proxy within a stated tolerance at three ticks).",
+        "Effects are capped: the particle total is constant over a run of 60 s and equals the configured caps (recorded per run); on the editor binary the node count and the static memory do not grow between the first and the last 10 s of a run of 60 s beyond a stated tolerance.",
+        "KI-027: a memory source is in the result and is shown to be non-zero on the exported release build; or the experiment log shows that no engine API provides it, KI-027 stays open and an exported debug build is shown to report memory.",
+        "The scenery-only `representative` run is compared with resources/benchmark/budget_phase00_greybox_scene.json by the comparison tool; output and exit code are recorded; no budget file and no budget document is edited.",
+        "The captures and the composition sheet exist at both sizes, labelled PROTOTYPE, recorded in CAPTURES.md by docs/VISUAL_REFERENCE_MAP.md section 4.6 and opened and described by the worker; docs/ASSET_LICENSES.md has a row for every generated file.",
+        "`git diff HEAD -- project.godot export_presets.cfg` is empty; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, the default run stays under 60 s and both outputs are in COMMANDS.md; docs/BENCHMARKING.md, docs/ARCHITECTURE.md, docs/KNOWN_ISSUES.md and the task log row are updated."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-stress-corridor",
+      "root": "01-stress-corridor",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T01:10:26Z",
+          "sha": "27fc0eeec57af6d71eaf8d06950ab4c1c229ad64",
+          "record": "development/autonomy/reviews/REV-01-stress-corridor-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T00:58:54Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T01:10:26Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-stress-corridor",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md",
+        "development/autonomy/evidence/REV-01-stress-corridor/README.md",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_export_stress_heavy.json",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_stress_representative.json",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_stress_representative_1920x1080.png",
+        "development/autonomy/handovers/REV-01-stress-corridor.md"
+      ],
+      "id": "REV-01-stress-corridor",
+      "phase": "01",
+      "under_review_sha": "27fc0eeec57af6d71eaf8d06950ab4c1c229ad64",
+      "under_review_tree": "2ba325e419f2fb46a4d8109ce56e5e4a18850398",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: the review checks are complete and support accepting 01-stress-corridor at snapshot 27fc0eeec57af6d71eaf8d06950ab4c1c229ad64; no repair is needed. If policy requires a continuation after a partial return, a fresh reviewer reads development/autonomy/handovers/REV-01-stress-corridor.md and evidence/REV-01-stress-corridor/COMMANDS.md, optionally re-runs tools/dev/run_tests and one rendered stress run, and confirms PASS. After that, task 01-renderer-repeat can be scheduled.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Status: PARTIAL, as the supervisor ordered at 75% context. The session ends early, but every verification step was finished before the return. Commands and outcomes are in development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md and the handover is updated.\n\nAll 11 criteria pass with current evidence I reproduced myself:\n- Import and tests pass: 84 suites, 695 tests, 0 failed, 57.1 s.\n- The greybox hash d95c160cd165 is unchanged.\n- Editor run (representative) and exported release run (heavy) are both valid=true, with the builder's composition hashes and the same state hash 6bd225caf6707e06 at tick 1500, 0 hits.\n- Effects held 376 particles at every sample. Counts per view, heavy doubling, density, seed and layer independence are confirmed by passing tests.\n- The tier test and its negative fixture pass. The budget comparison exits 0 with 17 limits and 0 breaches, and no budget file was edited.\n- KI-027 is handled through the allowed alternative branch: release builds report 0, the debug build reports memory, and the issue stays open.\n- Captures are labelled PROTOTYPE and match their descriptions, and the documents are updated.\n\nMinor observations, none blocking and all already recorded:\n- KI-057: two racers share a lane in 1380 of 3794 ticks and are then drawn in one place.\n- KI-059: the test run has about 2.9 s of headroom to its 60 s limit.\n- Racer animation poses differ slightly between capture runs.\n- The visuals are prototype content only. They are not accepted as final art."
       }
     }
   ],

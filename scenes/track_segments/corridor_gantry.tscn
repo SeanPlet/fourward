@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_unit"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truss"]
+resource_name = "gantry_truss"
+albedo_color = Color(0.86, 0.86, 0.9, 1)
+metallic = 0.4
+roughness = 0.55
+
+[sub_resource type="QuadMesh" id="QuadMesh_banner"]
+size = Vector2(10, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_truss"]
+size = Vector3(13.6, 1.9, 0.6)
+
+[node name="CorridorGantry" type="Node3D"]
+metadata/scenery_tier = "A"
+
+[node name="TopChord" type="MeshInstance3D" parent="."]
+transform = Transform3D(13.6, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 8.15, 0)
+mesh = SubResource("BoxMesh_unit")
+material_override = SubResource("StandardMaterial3D_truss")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3, 0, 0, 0, 1.8, 0, 0, 0, 0.3, -6.6, 7.4, 0)
+mesh = SubResource("BoxMesh_unit")
+material_override = SubResource("StandardMaterial3D_truss")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3, 0, 0, 0, 1.8, 0, 0, 0, 0.3, 6.6, 7.4, 0)
+mesh = SubResource("BoxMesh_unit")
+material_override = SubResource("StandardMaterial3D_truss")
+
+[node name="WebLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.2, -0.047, 0, 1.5, 0.194, 0, 0, 0, 0.2, -3.3, 7.25, 0)
+mesh = SubResource("BoxMesh_unit")
+material_override = SubResource("StandardMaterial3D_truss")
+
+[node name="WebRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(-6.2, -0.047, 0, 1.5, -0.194, 0, 0, 0, 0.2, 3.3, 7.25, 0)
+mesh = SubResource("BoxMesh_unit")
+material_override = SubResource("StandardMaterial3D_truss")
+
+[node name="Banner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 0.32)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_banner")
+
+[node name="CameraCollider" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Box" type="CollisionShape3D" parent="CameraCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.35, 0)
+shape = SubResource("BoxShape3D_truss")

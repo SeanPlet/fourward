@@ -283,6 +283,15 @@ func test_the_index_lists_every_file_and_aggregates_only_valid_warm_runs() -> vo
 	]:
 		check_ne(BenchIndex.configuration_key(Fixture.synthetic_result({path: "other"})), same,
 				"%s is part of a configuration" % path)
+	for path: String in ["context.simulation", "context.hud"]:
+		var off: Dictionary = Fixture.synthetic_result({path: "off"})
+		check_ne(BenchIndex.configuration_key(off), same, "%s off is another configuration" % path)
+		check_eq(BenchIndex.configuration_key(Fixture.synthetic_result({path: "on"})), same,
+				"%s on keeps the key of a result without the switch" % path)
+		check(BenchIndex.layers_cell(off).ends_with(" off"), "the layers cell names %s" % path)
+	check_eq(BenchIndex.layers_cell(Fixture.synthetic_result()), "all", "no switch: no suffix")
+	check_eq(BenchIndex.layers_cell(Fixture.synthetic_result({"context.hud": "off"})),
+			"all; HUD off", "the layers cell of a run with the HUD off")
 
 
 func test_the_index_text_shows_invalid_runs_without_their_numbers() -> void:

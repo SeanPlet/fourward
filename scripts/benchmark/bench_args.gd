@@ -26,6 +26,10 @@ const KNOWN: PackedStringArray = [
 	"preset", "layers", "density", "quality", "render-scale", "seed", "warmup", "duration",
 	"run-kind", "label", "out", "capture", "raw-samples",
 ]
+## Switches added by task 01-stress-corridor, outside the fixed interface of `KNOWN`: they apply
+## to the stress corridor only (docs/BENCHMARKING.md section 16.3).
+const SWITCH_NAMES: PackedStringArray = ["simulation", "hud"]
+const SWITCH_VALUES: PackedStringArray = ["on", "off"]
 const PRESET_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const LABEL_CHARACTERS: String = (
 		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
@@ -48,6 +52,11 @@ var label: String = ""
 var out_path: String = ""
 var capture_path: String = ""
 var raw_samples: bool = false
+## `--simulation=off` and `--hud=off` switch the race and the HUD of the stress corridor off.
+var simulation_on: bool = true
+var hud_on: bool = true
+## True if `--simulation` or `--hud` was given; a greybox preset refuses both.
+var switches_given: bool = false
 ## Everything that is wrong with the arguments. A run starts only if this is empty.
 var problems: PackedStringArray = PackedStringArray()
 ## The arguments as a result file stores them: a path outside `res://` keeps its file name only.
@@ -55,7 +64,7 @@ var recorded: PackedStringArray = PackedStringArray()
 
 
 func _init(user_args: UserArgs) -> void:
-	for unknown: String in user_args.unknown_names(KNOWN):
+	for unknown: String in user_args.unknown_names(KNOWN + SWITCH_NAMES):
 		problems.append("unknown argument: --%s" % unknown)
 	for stray: String in user_args.positional():
 		problems.append("unexpected argument: %s" % stray)
@@ -82,6 +91,11 @@ func _init(user_args: UserArgs) -> void:
 		raw_samples = true
 		if user_args.get_text("raw-samples") != "":
 			problems.append("--raw-samples takes no value")
+	simulation_on = _read_choice(user_args, "simulation", "on", SWITCH_VALUES) == "on"
+	hud_on = _read_choice(user_args, "hud", "on", SWITCH_VALUES) == "on"
+	for switch_name: String in SWITCH_NAMES:
+		if user_args.has(switch_name):
+			switches_given = true
 	# Last: the typed readers above add their problems to the parser.
 	for problem: String in user_args.problems():
 		if not problems.has(problem):

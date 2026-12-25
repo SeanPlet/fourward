@@ -34,13 +34,15 @@ const FIXTURE_GROUP: int = 500
 const FIXTURE_LANE: int = 2
 const FIXTURE_RAMP_START: float = 100.0
 const FIXTURE_LIP: float = 106.0
+const FIXTURE_LANDING_END: float = 160.0
+const FIXTURE_FINISH: float = 600.0
 ## A racer is placed this far before the start of the ramp (clear of the blocker of row 620 of
 ## the greybox course at both speeds).
 const LEAD_M: float = 10.0
 ## The racing tick at which the racer is placed.
 const PLACE_TICK: int = 5
-## Ticks that a run goes on after the launch closed, at most.
-const LIMIT_SECONDS: float = 4.0
+## Race time that a run of `fly` lasts at most.
+const LIMIT_SECONDS: float = 8.0
 
 
 ## The greybox course as the data holds it.
@@ -48,12 +50,17 @@ static func greybox() -> RaceCourse:
 	return Kit.load_course()
 
 
-## An open course of 600 m with the fixture launch: trick offset `offset_seconds`, landing
-## surface from `landing_from` to 160 m. `rows` and `cells` place hazards.
+## An open course with the fixture launch: trick offset `offset_seconds`, landing surface from
+## `landing_from` up to 160 m (or 1 m before the finish if that lies nearer). `rows` and `cells`
+## place hazards. A finish before 250 m has one checkpoint at 50 m.
 static func fixture(offset_seconds: float = 0.05, landing_from: float = FIXTURE_LIP,
 		rows: PackedFloat64Array = PackedFloat64Array(),
-		cells: PackedStringArray = PackedStringArray()) -> RaceCourse:
-	var course: RaceCourse = Kit.load_open_course(PackedFloat64Array([250.0, 400.0]), 600.0)
+		cells: PackedStringArray = PackedStringArray(),
+		finish_s: float = FIXTURE_FINISH) -> RaceCourse:
+	var checkpoints: PackedFloat64Array = PackedFloat64Array([250.0, 400.0])
+	if finish_s <= 250.0:
+		checkpoints = PackedFloat64Array([50.0])
+	var course: RaceCourse = Kit.load_open_course(checkpoints, finish_s)
 	course.row_s = rows
 	course.row_cells = cells
 	var ramp: LaunchRamp = LaunchRamp.new()
@@ -68,7 +75,7 @@ static func fixture(offset_seconds: float = 0.05, landing_from: float = FIXTURE_
 	launch.landing_id = FIXTURE_LANDING
 	launch.landing_lanes = PackedInt32Array([0, 1, 2, 3, 4])
 	launch.landing_start_s = landing_from
-	launch.landing_end_s = 160.0
+	launch.landing_end_s = minf(FIXTURE_LANDING_END, finish_s - 1.0)
 	launch.trick_offset_seconds = offset_seconds
 	launch.group_id = FIXTURE_GROUP
 	var opportunity_set: SkillOpportunitySet = SkillOpportunitySet.new()
@@ -83,26 +90,56 @@ static func launch_of(course: RaceCourse) -> LaunchOpportunity:
 	return course.opportunity_set.launches[0]
 
 
-## A race of slot 0 on `course` at the steady speed `speed`, its racer placed `LEAD_M` before the
-## ramp in `lane` (the lane of the ramp if negative) with `meter` FLOW and `combo` qualifying
-## events. Null if the set-up or the placement fails.
-static func race_before_ramp(rate: int, speed: float, course: RaceCourse, lane: int = -1,
-		meter: int = 0, combo: int = 0) -> RaceSimulation:
-	var simulation: RaceSimulation = PerfectKit.race(rate, speed, course)
+## A race of slot 0 on `course` at the steady speed `speed` (the base speed times the speed scale
+## of the set-up) whose racer a restore puts on the ground at `s` in the centre of `lane`, at
+## racing tick `PLACE_TICK`, without stepping the countdown. Null if the set-up or the placement
+## fails.
+static func race_at(rate: int, speed: float, course: RaceCourse, s: float,
+		lane: int) -> RaceSimulation:
+	var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([SLOT]))
+	race_setup.course = course
+	race_setup.speed_scales = PackedFloat64Array([speed / race_setup.movement.base_speed_mps])
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
 	if simulation == null:
 		return null
-	var ramp: LaunchRamp = launch_of(course).ramp
-	var placed_lane: int = lane if lane >= 0 else ramp.lanes[0]
-	if PerfectKit.place(simulation, course, ramp.start_s - LEAD_M, placed_lane, speed,
-			PLACE_TICK, meter) != OK:
+	var state: RaceState = Kit.read_state(simulation)
+	state.tick = state.start_tick + PLACE_TICK
+	state.phase = RaceState.Phase.RACING
+	var racer: RacerState = state.racers[0]
+	var motion: MotionState = MotionState.new()
+	motion.route_id = racer.motion.route_id
+	motion.s = s
+	motion.lateral = course.lane_center(lane)
+	motion.lane_from = lane
+	motion.lane_to = lane
+	motion.forward_speed = speed
+	racer.motion = motion
+	var stage: int = 0
+	while stage < course.checkpoints.size() and course.checkpoints[stage] <= s:
+		stage += 1
+	racer.stage_index = stage
+	racer.checkpoints_passed = stage
+	if Kit.write_state(simulation, state) != OK:
 		return null
-	if combo > 0:
-		var state: RaceState = Kit.read_state(simulation)
-		state.racers[0].flow.combo_count = combo
-		state.racers[0].flow.grace_ticks_left = 100000
-		if Kit.write_state(simulation, state) != OK:
-			return null
 	return simulation
+
+
+## A race whose racer stands `LEAD_M` before the ramp of `course`, in `lane` (the lane of the
+## ramp if negative).
+static func race_before_ramp(rate: int, speed: float, course: RaceCourse,
+		lane: int = -1) -> RaceSimulation:
+	var ramp: LaunchRamp = launch_of(course).ramp
+	return race_at(rate, speed, course, ramp.start_s - LEAD_M,
+			lane if lane >= 0 else ramp.lanes[0])
+
+
+## Gives the racer `combo` qualifying events with `grace_ticks` of grace. Returns the error of
+## the restore.
+static func set_combo(simulation: RaceSimulation, combo: int, grace_ticks: int) -> Error:
+	var state: RaceState = Kit.read_state(simulation)
+	state.racers[0].flow.combo_count = combo
+	state.racers[0].flow.grace_ticks_left = grace_ticks if combo > 0 else 0
+	return Kit.write_state(simulation, state)
 
 
 ## Steps the race without input until the launch of its racer is open. Returns the launch (a
@@ -162,24 +199,66 @@ static func contact_tick(params: MovementParams, tick: int, height: float, speed
 	return -1
 
 
-## Steps the race with the presses of `presses` (race tick -> bits) until the launch has closed
-## and `after` more ticks have passed, at most `LIMIT_SECONDS`. Returns the events, the ticks in
-## which the racer was harmed (`harm`), and the meter before each step (`meters`).
-static func fly(simulation: RaceSimulation, presses: Dictionary, after: int = 1) -> Dictionary:
+## Steps the race with the presses of `presses` (race tick -> bits), and `every_tick` pressed in
+## every tick, for at most `LIMIT_SECONDS`. Without `until_s` the run ends `after` ticks after
+## the open launch of the racer has closed; with it, once the racer has reached `until_s` with no
+## launch open. Returns `events` and, per step, the race tick (`ticks`) and after the step the
+## meter (`meters`), the forward speed (`speeds`), the height (`heights`), the place along the
+## route (`places`), the lane (`lanes`), the mode (`modes`) and whether a launch was open
+## (`open`); `closed_at` is the tick in which the launch closed, or -1.
+static func fly(simulation: RaceSimulation, presses: Dictionary, after: int = 1,
+		until_s: float = -INF, every_tick: int = 0) -> Dictionary:
 	var events: Array[RaceEvent] = []
+	var ticks: PackedInt32Array = PackedInt32Array()
 	var meters: PackedInt32Array = PackedInt32Array()
-	var limit: int = roundi(LIMIT_SECONDS * float(PerfectKit.params_of(60).ticks_per_second)) * 2
+	var speeds: PackedFloat64Array = PackedFloat64Array()
+	var heights: PackedFloat64Array = PackedFloat64Array()
+	var places: PackedFloat64Array = PackedFloat64Array()
+	var lanes: PackedInt32Array = PackedInt32Array()
+	var modes: PackedInt32Array = PackedInt32Array()
+	var open: PackedByteArray = PackedByteArray()
+	var limit: int = roundi(LIMIT_SECONDS * float(simulation.get_params().ticks_per_second))
+	var was_open: bool = launch_now(simulation).is_open()
 	var closed_at: int = -1
+	var state: RaceState = RaceState.new()
 	for index: int in limit:
 		var tick: int = simulation.get_tick()
-		meters.append(Kit.read_state(simulation).racers[0].flow.meter)
-		var inputs: Array[InputFrame] = [InputFrame.create(tick, presses.get(tick, 0))]
+		var pressed: int = presses.get(tick, 0) | every_tick
+		var inputs: Array[InputFrame] = [InputFrame.create(tick, pressed)]
 		events.append_array(simulation.step(inputs))
-		if closed_at < 0 and not launch_now(simulation).is_open():
+		simulation.copy_state_to(state)
+		var racer: RacerState = state.racers[0]
+		var is_open: bool = racer.launch.is_open()
+		ticks.append(tick)
+		meters.append(racer.flow.meter)
+		speeds.append(racer.motion.forward_speed)
+		heights.append(racer.motion.height)
+		places.append(racer.motion.s)
+		lanes.append(racer.motion.lane_from)
+		modes.append(racer.motion.mode)
+		open.append(1 if is_open else 0)
+		if is_open:
+			was_open = true
+		elif was_open and closed_at < 0:
 			closed_at = tick
-		if closed_at >= 0 and tick >= closed_at + after:
+		if until_s > -INF:
+			if racer.motion.s >= until_s and not is_open:
+				break
+		elif closed_at >= 0 and tick >= closed_at + after:
 			break
-	return {"events": events, "meters": meters, "closed_at": closed_at}
+	return {
+		"events": events, "ticks": ticks, "meters": meters, "speeds": speeds,
+		"heights": heights, "places": places, "lanes": lanes, "modes": modes, "open": open,
+		"closed_at": closed_at,
+	}
+
+
+## The value of a per-step list of a run of `fly` after the step of race tick `tick`.
+static func after_tick(run: Dictionary, key: String, tick: int) -> Variant:
+	var index: int = (run["ticks"] as PackedInt32Array).find(tick)
+	if index < 0:
+		return null
+	return run[key][index]
 
 
 ## The records of the launch in the skill log (outcomes `trick`, `perfect_landing`,
@@ -212,10 +291,11 @@ static func paid(simulation: RaceSimulation) -> int:
 	return total
 
 
-## The `perfect_action` events with a tag.
-static func perfect_events(events: Array[RaceEvent], tag: StringName) -> Array[RaceEvent]:
+## The events of a type that carry a tag.
+static func tagged(events: Array[RaceEvent], type: StringName,
+		tag: StringName) -> Array[RaceEvent]:
 	var found: Array[RaceEvent] = []
-	for event: RaceEvent in Kit.events_of(events, RaceEvents.PERFECT_ACTION):
+	for event: RaceEvent in Kit.events_of(events, type):
 		if event.context_tags.has(tag):
 			found.append(event)
 	return found

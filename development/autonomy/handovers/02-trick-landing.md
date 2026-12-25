@@ -1,83 +1,71 @@
-# Handover: 02-trick-landing (end of session 4; supervisor wrap-up at 76 % context)
+# Handover: 02-trick-landing (session 5; supervisor checkpoint at 66 % context)
 
-## Session 4 end state (read first)
-- DONE: next action 1 below (launch in resources/maps/greybox_opportunities.tres; the writer tool round-trips
-  it: `launches=1`, exit 0, diff only the additions; COMMANDS 5.2). Import exit 0.
-- Full run after the wiring (evidence `repin_first_run.txt`, COMMANDS 5.3 to be written from it): exit 1,
-  run_msec=56518, 99 suites, 788 tests, failed=10, ALL pins of the byte layout or ARCH blocks: race hashes
-  (test_race_determinism 4 values, test_recorded_scripts 28, tests/app HEADLESS_FINAL_HASH), test_flow_state
-  sizes 339->387, 400->448, 1441->1633 and version 4->5, test_interface_document blocks. No FINISHES failure, no
-  hit, tests/movement green. Second process of test_recorded_scripts gave the same 28 new values (in the txt).
-- NEW untested helper `tests/flow/launch_kit.gd` (fixture course with launch 501/502/500 in lane 2, ramp
-  100..106; race_before_ramp, step_to_take_off, windows by formula, contact_tick, fly, records, paid,
-  perfect_events). Not imported/run yet; no suite uses it yet.
-- NEXT (in order): (a) second run of tests/race/test_race_determinism; put the new values into PINNED of
-  test_race_determinism.gd, test_recorded_scripts.gd and HEADLESS_FINAL_HASH of tests/app/test_scripted_race_runs.gd
-  (values in repin_first_run.txt); fix test_flow_state.gd sizes/version (rename the test to version_5);
-  (b) ARCH blocks for RacerState, RaceSimulation, RaceEvents, FlowChange, SkillOpportunitySet,
-  SkillActionValidator (exact script lines, see the failure list) + new blocks LaunchOpportunity, LaunchState,
-  LaunchJudge and IMPLEMENTED entries; (c) then next actions 3 to 5 below.
+## Session 5 state (read first)
+- DONE in session 5 (not yet in COMMANDS.md; write as section 6 with these outputs):
+  - `tools/dev/import` exit 0 at session start (no SCRIPT ERROR / Parse Error).
+  - `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` (second process): exit 1, `tests=5
+    failed=2`, the same four new values as repin_first_run.txt (60 final 2c53afe19aa7a652 samples
+    313e816bb3c3b5db; 120 final 73c960e5bffd1a59 samples 556adcd369a635bc).
+  - Re-pinned (old values kept in the comments): tests/race/test_race_determinism.gd PINNED,
+    tests/race/test_recorded_scripts.gd PINNED (28), tests/app/test_scripted_race_runs.gd HEADLESS_FINAL_HASH.
+    FINISHES untouched (finish ticks/fractions unchanged).
+  - tests/flow/test_flow_state.gd: sizes 387/448/1633 (LaunchState.BYTES 48), version 5, tests renamed
+    `test_a_snapshot_of_version_5_round_trips_with_every_flow_field`, `test_snapshots_of_versions_1_to_4_are_refused`
+    (layout 4 = current flow+skills without launch). `--filter=tests/flow/test_flow_state`: exit 0, 9 tests.
+  - docs/ARCHITECTURE.md: blocks RacerState, RaceSimulation, RaceEvents (+ event table rows perfect_action,
+    skill_missed, landing_penalty), FlowChange, SkillOpportunitySet, SkillActionValidator; section 4.10 rows
+    (JUMP_CONTEXT priority = TD-050 item 4, RacerState fields, 23 event types); NEW section 4.25 (blocks
+    LaunchOpportunity, LaunchState, LaunchJudge; tick order; change table, whose CourseVisuals row is STILL TO
+    BUILD). tests/architecture/test_interface_document.gd IMPLEMENTED + LaunchOpportunity, LaunchState,
+    LaunchJudge. `--filter=tests/architecture/`: exit 0, 31 tests.
+- NOTHING else changed in session 5. tests/flow/launch_kit.gd is still untested (no suite uses it).
+
+## Next actions (in order)
+1. Write tests/flow/test_trick_landing.gd (uses launch_kit; build one take-off snapshot per rate x speed on
+   `Launch.fixture()` and restore it per case; extend `fly` to return per-step speed/mode/meter). Cases:
+   structure of the greybox launch (ids 1001/1002, group 1000, ramp lane 0 642..648 lip 0.8 m 10 m/s, landing
+   lanes 0..4 648..672, offset 0.05, windows 18/9 ticks at 60 and 36/18 at 120, course.problems() empty, flight
+   lands on the eligible surface at 12/18 without a hit); trick press on first/last tick pays 10 only at the
+   landing tick (meter 0 before); press at first-1 / last+1 pays 0 (skill_missed tag trick / perfect_landing);
+   no trick after a hit (fixture rows [112] "..B.." with landing_from 140; and a low barricade "..L.." at the
+   landing s); landing press at C-W+1 and C pays 15, speed unchanged; press at C-W or none -> speed*0.85,
+   landing_penalty reason outside_window / no_press; flat jumps (JUMP and JUMP_CONTEXT at s=40) no records, no
+   speed loss, JUMP_CONTEXT = same motion as JUMP; caps at combo 0,3,6,9,12: paid == min(25*m, 40); spam every
+   tick from T+1 -> one trick + one landing; spam 10 s of JUMP_CONTEXT and JUMP|JUMP_CONTEXT on flat (fixture
+   placed at 170) pays 0; JUMP never tricks/lands; priority fixture offset 0.5 s: press at landing_first -> landing
+   (trick no_press), presses landing_first and +1 -> both; a taken press buffers no jump; lane change
+   LANE_LEFT|JUMP_CONTEXT at trick_first completes in the air, avoids blocker row 170 "..B.." (control without
+   it hits); arc same in two runs, samples on h = 0.8 + 10t - g t^2/2 (t = (s-lip)/speed), contact seconds at
+   60 vs 120 within 1/60 s; restore mid-flight replays and pays once; restore refuses launch id 9999; finish
+   during flight closes `finished` (needs a finish_s param in Launch.fixture).
+2. tests/race/test_course_safe_options.gd: pass a GroundProfile with the course ramps (set_ramps from
+   course.opportunity_set.launches) to step_on_course; add a run over the ramp in lane 0 at 12/18, both rates.
+3. Camera: add a launch recording/window to tests/camera/camera_kit.gd (greybox, racer placed in lane 0 at 632 m,
+   no input, until 1 s after the landing) + new tests: air margin >= 0.1 and no racer outside (V2), camera rise
+   <= 0.5 * apex, landing overshoot <= 0.05, rest <= 0.02 from 0.5 s after the landing (V3), at 12/18, the four
+   sequences. Do NOT add it to Kit.WINDOWS.
+4. scripts/environment/course_visuals.gd: ramp wedge + landing zone from the data; extend
+   tests/environment/test_course_visuals.gd (proxy-against-mesh style bounds of the ramp and landing visuals).
+5. Docs: FLOW_SYSTEM.md section 16 (rules, priority 16.4, tests), TD-050 (finish: penalty 0.85, priority,
+   placement, snapshot 5, re-pin list), ARCH section 5 FLOW row, TESTING_GUIDE (re-pin note), DEVELOPMENT_STATUS
+   row, KNOWN_ISSUES if any; scripts/core/input_frame.gd JUMP_CONTEXT comment (Phase 02 priority) + ARCH 4.3 block
+   comment if the block text is compared (comments are not compared).
+6. Final `tools/dev/import` + `tools/dev/run_tests` into COMMANDS.md (run_msec after; must stay < 60 s).
 
 ## Goal
 One marked launch (ramp of the ground profile) + eligible landing surface on the greybox course; trick (10, 0.30 s
 window, offset after take-off as data), perfect landing (15, last seconds_to_ticks(0.15) ticks before contact),
-LAUNCH group cap 25 / group cap 40; landing penalty (TD plan value 0.85); JUMP_CONTEXT airborne priority
+LAUNCH group base cap 25 / group cap 40; landing penalty (TD plan value 0.85); JUMP_CONTEXT airborne priority
 (landing > trick; one action per press; ground = Phase 01 jump; JUMP never tricks); camera V2/V3 at apex; docs.
 
-## State on disk (all uncommitted)
-- Sessions 1-3 (see COMMANDS 1-4): movement layer (LaunchRamp, GroundProfile ramps, integrator LAUNCHED,
-  tests/movement/test_launch_ramp.gd), LaunchOpportunity, LaunchState (48 bytes), FlowConfig values
-  (trick_flow 10, perfect_landing_flow 15, trick_window_seconds 0.3, landing_window_seconds 0.15,
-  landing_penalty_speed_factor 0.85), tests/data rows, TD-050 (partly written), launch_place_tool.
-- Session 4 COMMANDS 5.1: full run of the session-3 tree: exit 0, 99 suites, 788 tests, run_msec=56105 ("before").
-- Session 4 code written (import exit 0 after the first five items; NOT yet tested; no COMMANDS entry yet):
-  - NEW `scripts/flow/launch_judge.gd` (LaunchJudge, owned by the validator): ground(), launch_count, launch_at,
-    index_of, trick_ticks, landing_ticks, trick_offset_ticks, changes(), predict_contact(tick, h, v) (air step of
-    the integrator, floor 0, limit 10 s), take_air_press (landing window [C-W+1, C] free -> take; else trick
-    window [T+off, T+off+L-1] free -> take; in a used window -> record duplicate; else missed_tick, record
-    outside_window, change SKILL_MISSED, outcome trick if t <= trick_last else perfect_landing), after_launch
-    (harm -> _close hit; LANDED -> _land; LAUNCHED w/o harm -> open: ramp_under(route, s0, lane(lateral0)), predict
-    C), finish_launch (_close finished). _land: trick record (granted / no_press ...), then eligible (lands_on at
-    motion.s, nearest lane) + landing press (tick - landing_tick < W) -> grant 15; eligible w/o -> speed *= 0.85,
-    record landing_penalty reason no_press (outside_window if missed_tick > trick_last), change LANDING_PENALTY;
-    not eligible -> record perfect_landing not_eligible. Each call clears its change list first.
-  - `skill_action_validator.gd`: OUTCOME_TRICK/PERFECT_LANDING/LANDING_PENALTY, REASON_NO_PRESS/NOT_ELIGIBLE;
-    `_launch_judge` built in _init (also for a null set); delegating API ground, launch_count, launch_at,
-    launch_index_of, trick_ticks, landing_ticks, trick_offset_ticks, take_air_press, after_launch,
-    finish_launch, launch_changes.
-  - `skill_opportunity_set.gd`: `launches: Array[LaunchOpportunity]`; problems: launch problems, ids unique
-    across opportunities/tricks/landings, launch group not a hazard group or another launch's.
-  - `flow_change.gd`: Kind SKILL_MISSED, LANDING_PENALTY appended. `race_events.gd`: skill_missed,
-    landing_penalty appended to ORDER and FLOW_TYPES (23 types) + docs; tests/race/test_race_events.gd updated
-    (test renamed `..._twenty_three_types_...`).
-  - `racer_state.gd`: `launch: LaunchState` (copy_from, write_to after skills, read_from).
-  - `race_simulation.gd`: SNAPSHOT_VERSION 5; `_ground = _validator.ground()`; `_air_input` masks a taken
-    JUMP_CONTEXT press; take_air_press before movement (only racing + launch open + JUMP_CONTEXT pressed);
-    step_on_course(..., _ground); after_launch after the dodge validator (racing and (open or LAUNCHED));
-    finish_launch at the finish; restore `_launch_belongs` (launch id known, take-off/presses < tick).
-  - `race_course.gd`: `_launch_problems` (ramp after start, landing before finish, no proxy reach on ramp lanes/
-    span or landing surface, no anchor on the ramp) + `_reaches`.
-  - tests/flow/opportunity_author.gd `set_text(course_id, opportunities, launches = [])` writes ext 3_launch,
-    4_ramp, sub-resources Resource_ramp_<id> + Resource_launch_<id>, `launches = Array[ExtResource("3_launch")]`;
-    tests/flow/write_opportunities.gd carries the launches of the file and checks the round trip.
-
-## Next actions (in order)
-1. Add the launch to `resources/maps/greybox_opportunities.tres` by hand in the set_text format (ramp id 1001,
-   route 0, lanes [0], start_s 642.0, lip_s 648.0, lip_height_m 0.8, launch_speed_mps 10.0; launch landing_id
-   1002, landing_lanes [0..4], landing_start_s 648.0, landing_end_s 672.0, trick_offset_seconds 0.05, group_id
-   1000), then run `tools/dev/godot --headless -s res://tests/flow/write_opportunities.gd` (must exit 0 and leave
-   the file the same; check with `git diff --stat`). Then `tools/dev/import`.
-2. Fix tests/flow/test_flow_state.gd:137 (version 4 -> 5) and any LaunchState/RacerState byte pins; run
-   tests/flow, tests/race (expect race pin failures: re-pin by TESTING_GUIDE 9.3 with old/new values in COMMANDS;
-   FINISHES must stay), tests/app (HEADLESS_FINAL_HASH), tests/capture pins.
-3. New suite tests/flow/test_trick_landing.gd (fixture: open course + opportunity set with one launch; place the
-   racer before the ramp with perfect_kit-style restore; 60/120, 12/18): window first/last tick, outside, no
-   credit before landing / after a hit, penalty, caps 25/40 at every tier, spam, priority overlap (fixture with
-   a large trick offset), ground JUMP_CONTEXT = jump, lane change in the trick window, E3 restore, same arc.
-   Structure test of the greybox launch (ids, windows, lanes, flight lands inside the surface at 12/18).
-   tests/race/test_course_safe_options.gd: pass the course ground (ramps) + a run over the ramp in lane 0.
-4. Visuals (scripts/environment/course_visuals.gd: ramp wedge + landing zone + test), camera V2/V3 at the apex
-   (tests/camera/test_stable_view.gd), docs (FLOW_SYSTEM 12/13/16, ARCH 4.3/4.10/4.16/4.25/5, TD-050 finish,
-   TESTING_GUIDE, DEVELOPMENT_STATUS row, KNOWN_ISSUES), input_frame.gd JUMP_CONTEXT comment, ARCH block +
-   IMPLEMENTED for LaunchOpportunity/LaunchState/LaunchJudge in tests/architecture/test_interface_document.gd.
-5. Final `tools/dev/import` + `tools/dev/run_tests` into COMMANDS.md (run_msec after; < 60 s).
+## Facts for the tests
+- Movement: g = 33.33 m/s^2 (apex 1.5 m, air 0.6 s), jump speed 10 m/s. Launch: apex 2.3 m at 0.3 s, contact
+  ~0.6715 s after the lip (C-T ~40 ticks at 60, ~81 at 120); lands ~8.1 m (12 m/s) / ~12.1 m (18 m/s) past the lip.
+- Judge (scripts/flow/launch_judge.gd): landing window [C-W+1, C] checked first, then trick [T+off, T+off+L-1];
+  untaken press -> duplicate or outside_window (+ SKILL_MISSED, tag trick if tick <= trick_last else
+  perfect_landing) and goes on to the movement (buffers a jump). Hit/fall -> both records `hit`. Finish -> `finished`.
+- Events: perfect_action (magnitude id, tag trick/perfect_landing) at the landing tick; skill_missed; landing_penalty.
+- Economy: group multiplier fixed at first grant; LAUNCH base sum capped 25, credited capped 40.
+- Greybox data (resources/maps/greybox_opportunities.tres): ramp 1001 lane 0 642..648 lip 0.8 m 10 m/s; landing
+  1002 lanes 0..4 648..672; offset 0.05 s; group 1000. Row 620 lane 0 blocker, row 680 lane 0 overhead sign.
+- run_msec before: 58618 (session 1, HEAD tree), 56105 (session 4, movement layer included).

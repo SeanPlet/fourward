@@ -1,6 +1,6 @@
 extends SceneTree
 ## The regression anchor of docs/plans/PHASE_02.md section 3 item 4 for the perfect dodge and the
-## perfect slide (docs/FLOW_SYSTEM.md section 14.8; TD-048):
+## perfect slide (docs/FLOW_SYSTEM.md section 14.7; TD-048):
 ##   tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=<file>
 ## Plays each of the 14 recorded Phase 01 scripts at 60 and at 120 ticks per second twice: on the
 ## greybox course as it is, with its skill opportunities, and on a copy without them, the rules of

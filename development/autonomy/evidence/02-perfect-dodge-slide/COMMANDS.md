@@ -566,3 +566,93 @@ KI-066 in `docs/KNOWN_ISSUES.md`. `test_free_run.gd` and `test_hazard_run.gd` pa
 (no pin of `tests/movement` was edited). The inlining of 5.10 made no measurable difference
 (`test_recorded_scripts.gd` 8084 -> 8132); the proxies built once saved about 0.2 s of `test_perfect_windows.gd`
 (1089 -> 876).
+
+## 6. Session 6 (2026-12-25, HEAD cbc269f)
+
+Session 6 verified the tree of session 5 (`git status --short` at the start listed the modified and new files of
+this task and the supervisor's own files under `development/autonomy/`, nothing else), reviewed the suites against
+the acceptance criteria, and made two edits that change no code (6.3).
+
+### 6.1 `tools/dev/import` (start of the session, on the tree of session 5)
+
+Exit code 0. Every step ended `[ DONE ]`. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 6.2 `tools/dev/run_tests` (on the tree of session 5)
+
+Exit code 0. The only `ERROR:` lines are the two `probe error` lines of `tests/app/test_scripted_race_runs.gd` and
+the `RacerVisual: the model scene ... no_such_racer.tscn does not exist` line of `tests/racers/test_racer_visual.gd`
+(the expected engine errors of `run_before.txt`); no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_rules.gd msec=808
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=870
+TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_opportunities.gd msec=73
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=8100 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5709 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4384 suite=res://tests/movement/test_recovery.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58403 since_engine_start_msec=58596
+TESTS_INFO passed=766 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=766 failed=0
+```
+
+### 6.3 Two edits that change no code
+
+- `docs/FLOW_SYSTEM.md` section 14.7: one line of 138 characters was re-wrapped into the width of the document (the
+  open item of the handover of session 5); the words are unchanged. `tests/flow/test_skill_opportunities.gd` reads
+  this file, but only for the table of section 14.2, which did not change.
+- `tests/flow/script_flow.gd` line 3: its comment named "docs/FLOW_SYSTEM.md section 14.8", a section that does not
+  exist; it now names section 14.7 (tests and the regression anchor). A comment only. A search of `scripts/flow`,
+  `scripts/race`, `tests/flow`, `tests/race` and `tests/data` for `14.<digit>` finds no other stale number (the
+  remaining references name 14.2, 14.3 and 14.7, which match the headings of the document).
+
+### 6.4 `tools/dev/import` (after the edits)
+
+Exit code 0. Every step ended `[ DONE ]`. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 6.5 `tools/dev/run_tests` — final tree
+
+Exit code 0. The same three expected `ERROR:` lines as in 6.2 and nothing else; no `SCRIPT ERROR:` and no
+`Parse Error:` line.
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_rules.gd msec=811
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=886
+TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_opportunities.gd msec=66
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=8349 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5780 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4391 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3360 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2618 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2438 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2301 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2228 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1984 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1633 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58850 since_engine_start_msec=59042
+TESTS_INFO passed=766 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=766 failed=0
+```
+
+**`run_msec` before = 55389 (2.2); after = 58850 on the final tree (6.5).** The four full runs of the final code
+gave 58798 (5.10), 58690 (5.13), 58403 (6.2) and 58850 (6.5): each under 60 s, with 1.2 s to 1.6 s left. That thin
+margin stays KI-066 of `docs/KNOWN_ISSUES.md` (the next Phase 02 task that adds tests saves time first). The
+validator is called only in a tick with an action or an open attempt (`RaceSimulation.step`), so its cost in a tick
+without either is one test of the movement bits and one search of the resolved flags; the rest of the growth of the
+race suites is the bigger state that every copy, snapshot and hash carries.

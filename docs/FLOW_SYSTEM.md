@@ -620,10 +620,10 @@ that starts after the tick.
 
 `tests/flow/test_skill_opportunities.gd` (the data), `test_perfect_windows.gd` (the hand-computed windows of a full
 blocker, the scheduled blocker and a sign at 12 and 18 m/s and both rates; every greybox window, each direction
-of a dodge, at 12, 15 and 18 m/s; every tick of every window in the long run), `test_perfect_rules.gd` (every reason, one event per grant,
-payment on the clearance tick, at most once per approach, after a recovery, a respawn and a restore, E1 and E2 of
-plan section 4.1, the speed rule). The 14 Phase 01 scripts press neither E nor Shift: their finish ticks and
-fractions are pinned in `FINISHES` of `tests/race/test_recorded_scripts.gd`, and
+of a dodge, at 12, 15 and 18 m/s; every tick of every window in the long run), `test_perfect_rules.gd` (every
+reason, one event per grant, payment on the clearance tick, at most once per approach, after a recovery, a respawn
+and a restore, E1 and E2 of plan section 4.1, the speed rule). The 14 Phase 01 scripts press neither E nor Shift:
+their finish ticks and fractions are pinned in `FINISHES` of `tests/race/test_recorded_scripts.gd`, and
 `tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=<file>` plays each with and without the
 opportunities (the same finish in all 28 runs; the scripts start every action before its window and earn 0 FLOW).
 `tools/dev/godot --headless -s res://tests/flow/windows_tool.gd -- --out=<file>` writes the tables of `WINDOWS.md`:

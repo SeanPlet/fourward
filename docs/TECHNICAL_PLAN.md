@@ -2747,7 +2747,7 @@ speed sources of TD-045 and the crash rules of TD-046._
      = 6.4 %·s, 8.5 FLOW, rounded down to 8; tier 2 is 15 % x 1.2 s = 18 %·s, 24 FLOW; tier 3 is 25 % x 1.8 s =
      45 %·s, 60 FLOW. **The default is the tables of 01** (`MINI_TURBO_AND_FLOW`: the mini-turbo, and the +10 of
      each transition), provisional until task `02-skilled-vs-safe` runs the A/B of 06 experiment 2 and confirms
-     or changes it by a TD entry with the numbers.
+     or changes it by a TD entry with the numbers. _(Confirmed by TD-051.)_
   2. **The skid.** Every lane change on the ground (or in a slide) that starts while E is held is a skid
      (`FlowEconomy.start_skid`, event `skid_started`), matched to an opportunity or not, so that the
      commitment is the price of every E-held lane change. E counts as held in the tick in which the lane change
@@ -2974,6 +2974,58 @@ _Appended by task `02-trick-landing` on 2026-12-25. It completes item 3 of TD-02
   `tests/movement/test_launch_ramp.gd`, `tests/flow/test_trick_landing.gd`, `tests/camera/test_launch_view.gd`,
   `tests/environment/test_course_visuals.gd`, `tests/race/test_course_safe_options.gd`,
   `tests/data/test_flow_defaults.gd`.
+
+### TD-051 The default cashout variant `MINI_TURBO_AND_FLOW` is confirmed by the A/B of 06 experiment 2; no tunable changes
+
+_Appended by task `02-skilled-vs-safe` on 2026-12-26. It decides what item 1 of TD-049 left provisional._
+
+- **Context.** 01 "Powerstep — signature drift mechanic": "Compare simplified variant where cashout grants FLOW
+  only if mini-turbo plus FLOW creates runaway effects. Do not enable both benefits without balance testing." 06
+  experiment 2: "Compare mini-turbo+Flow vs Flow-only." MASTER section 6: "Avoid compounded speed runaway".
+  `docs/plans/PHASE_02.md` section 5 ("Cashout variant") and item 1 of TD-049: this task runs the A/B and confirms
+  or changes the default by a TD entry with the numbers; risk P4: tunables change only by a TD entry with them.
+- **Measurement.** `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=2
+  --out=<log>` (command, summary and exit code 0 in `COMMANDS.md` of the evidence; log `experiments/e2.jsonl`;
+  generated tables in `docs/BALANCE_NOTES.md` section 2). The greybox course, race seed 20261216, slot 0, base
+  speed 12 m/s, no cards. The pilot `tests/flow/skill_run_pilot.gd` presses the candidate with the tunables of
+  each variant (no AI, no random number); the reference is the committed safe script (60.242 s at both rates,
+  FLOW 0). Every run is clean by `CleanFinishChecker`, at 60 and at 120 ticks per second, twice with equal
+  hashes. Values at 60 ticks per second; at 120 the improvement differs by at most 0.004 points and the longest
+  interval by one tick:
+
+  | Use of E by the pilot | Variant | Improvement % (60 / 120) | Multiplier share | Longest multiplier s | FLOW granted / spent | Boosts / Overdrives / mini-turbos | Largest speed m/s |
+  |---|---|---|---|---|---|---|---|
+  | chain (the committed skilled run) | `MINI_TURBO_AND_FLOW` | 9.732 / 9.728 | 0.602 | 2.267 | 775 / 760 | 19 / 0 / 10 | 14.400 |
+  | chain | `FLOW_ONLY` | 8.253 / 8.253 | 0.445 | 1.800 | 760 / 760 | 14 / 2 / 0 | 15.000 |
+  | single (a release after each dodge) | `MINI_TURBO_AND_FLOW` | 9.677 / 9.675 | 0.605 | 2.267 | 775 / 760 | 19 / 0 / 10 | 14.400 |
+  | single | `FLOW_ONLY` | 9.579 / 9.578 | 0.547 | 1.500 | 855 / 800 | 20 / 0 / 0 | 14.400 |
+
+- **Decision.** The default stays `MINI_TURBO_AND_FLOW` (0) and is no longer provisional. No tunable changes:
+  `FlowConfig`, `resources/flow` and the table of `tests/data/test_flow_defaults.gd` stay as they are.
+  1. **No runaway was measured with both benefits.** The largest effective speed is 14.4 m/s (a normal boost,
+     x1.2 of 12 m/s), far below the cap of 18 m/s: the strongest-multiplier rule never multiplies a mini-turbo
+     with a boost (TD-045). The longest continuous interval under a multiplier is 2.27 s, and the default grants
+     no more FLOW than `FLOW_ONLY` (775 against 760 with the chain and 855 single).
+  2. **The default gives the larger skill gap** at both rates and with both uses of E: 1.48 points more with the
+     chain, 0.10 single; both inside the 5 to 12 % of 06 experiment 1.
+  3. **`FLOW_ONLY` does not lower the peak.** Its cashout FLOW (8, 24, 60) fills the meter to 100, so the
+     pilot's next BOOST is an Overdrive (x1.25, 15.0 m/s), which resets the combo (01), and the run earns less
+     afterwards (14 boosts against 19 with the chain).
+  4. **The cost is uptime.** With the default 60.2 % of the racing ticks run under a multiplier (44.5 % with
+     `FLOW_ONLY` and the chain). It is not permanent (06 experiment 3: "Avoid permanent boost uptime"; no interval
+     longer than 2.27 s), and `docs/BALANCE_NOTES.md` keeps it as a watch item for the first playtests.
+- **Not decided here.** Whether Powerstep feels like a satisfying drift analogue (06 experiment 2) is human feel
+  and stays unverified (KI-007). Its measured time value is small: the same pilot without E (`no_e`) is 0.06
+  points faster than the chain (9.789 %), within one route difference (the slide under sign 191, which the run
+  without E reaches and the chain does not, because the mini-turbos change the arrival at the scheduled blocker
+  202). `docs/BALANCE_NOTES.md` sections 3 and 4 record this as a balance finding with proposals; none is applied
+  before a playtest (06: "avoid simultaneous balance changes across all systems").
+- **Alternatives.** `FLOW_ONLY` as the default: rejected by the numbers above. Raising the mini-turbo tiers or
+  shortening the lockout to give Powerstep more time value: not without a playtest; listed as proposals.
+- **Status.** Decided; task `02-skilled-vs-safe` (evidence
+  `development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md`).
+- **Links.** TD-045, TD-049 item 1; `docs/plans/PHASE_02.md` sections 4.2 and 5, risk P4; `docs/FLOW_SYSTEM.md`
+  sections 15.6 and 18; `docs/BALANCE_NOTES.md`; `tests/flow/skill_comparison.gd`.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

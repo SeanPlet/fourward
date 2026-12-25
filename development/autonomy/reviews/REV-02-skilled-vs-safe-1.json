@@ -1,0 +1,226 @@
+{
+  "recorded_at": "2026-12-25T23:39:09Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-skilled-vs-safe",
+    "reviewed_task_id": "02-skilled-vs-safe",
+    "reviewed_sha": "0eade4b48762f05d78fe7b3f7e8e638a98822e0e",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "The safe and the skilled script exist under resources/maps/greybox_scripts and were written by the logged pilot tool; a test checks against the opportunity data that the safe script starts no action inside a perfect window and never sets the E or Shift bits; both scripts are clean by CleanFinishChecker at 60 and at 120 ticks per second.",
+        "status": "PASS",
+        "evidence": [
+          "resources/maps/greybox_scripts/skill_safe.tres (20 presses, bits 1/2/4/16 only, no holds) and skill_skilled.tres (59 presses, 10 holds of bit 32 = E), both race_seed 20261216, course greybox_01 (read directly)",
+          "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md section 4: `tools/dev/godot --headless -s res://tests/flow/record_skill_runs.gd` exit 0, RECORDED skill_safe entries=20 holds=0, skill_skilled entries=59 holds=10, SKILL_RUN_SUMMARY failed=0",
+          "`tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe --long` (reviewer run): exit 0, tests=7 failed=0, incl. test_the_pilot_presses_the_committed_scripts",
+          "tests/flow/test_skilled_vs_safe.gd:85-103 test_the_safe_script_never_presses_e_or_boost_and_starts_no_action_in_a_window: hold_count 0, OR of pressed bits & (POWERSTEP|BOOST|ACTIVE_CARD|JUMP_CONTEXT) == 0, window_starts [] at both rates by the PerfectKit formula over course.opportunity_set (skill_comparison_kit.gd:301-341), FLOW/qualified/perfect all 0; passes in the reviewer default run",
+          "tests/flow/test_skilled_vs_safe.gd:58-82 checks CleanFinishChecker problems empty for both scripts at 60 and 120; reviewer skill_comparison.jsonl: clean true, hits 0, falls 0 for all runs",
+          "Independent reviewer check development/autonomy/evidence/REV-02-skilled-vs-safe/review_checks.gd: all 10 validator records of the safe script are outside_window at both rates; smallest offset to the last safe initiation 21 ticks at 60 (window 12) and 42 at 120 (window 24); skill log dropped 0"
+        ],
+        "notes": "The pilot (tests/flow/skill_run_pilot.gd) is a deterministic rule-based test tool (no random number; route by one deterministic dynamic programme), so it meets 'pressed by a pilot test tool, never by an AI'. Minor caveat recorded as an issue: the pilot-vs-committed comparison uses a 1 ns time tolerance and one skilled press maps to a different 60 Hz tick when read back from the .tres; it does not affect that the files are the tool's output or any G2 result."
+      },
+      {
+        "id": "AC2",
+        "requirement": "skill_comparison.jsonl was written by the one-line command of the description, which exited 0: at both rates the skilled finish (tick plus fraction) is strictly earlier than the safe one, the maximum effective speed is at most 18 m/s, both runs are clean and the hashes are equal on the repeat; the command, the summary and the exit code are in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "Builder log development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl summary: arguments [--out=.../02-skilled-vs-safe/skill_comparison.jsonl], exit_code 0, verdict pass, lines 9",
+          "COMMANDS.md section 9: the command, the SKILL_COMPARISON line and SKILL_COMPARISON_SUMMARY with exit_code 0",
+          "Reviewer rerun `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/REV-02-skilled-vs-safe/skill_comparison.jsonl`: exit 0, verdict pass; skilled 3442+0.780780945548513 < safe 3794+0.537312303970785 (60), 6885+0.8440775067232819 < 7589+0.0652886996249287 (120); effective speed max 14.400000000000546 m/s; all runs clean; g2_problems []",
+          "`diff` builder vs reviewer skill_comparison.jsonl: only line 10 (summary arguments path and msec) differs",
+          "skill_comparison_kit.gd judge (375-417) checks 2 runs per script per rate, clean, speed <= 18 + 1e-9, equal hash lists on the repeat, skilled finish_value < safe; tool exit code derived from it (skill_comparison.gd:132-142)"
+        ],
+        "notes": "The baseline line's same_as_committed:true is tautological (candidate = committed for the baseline); it is not relied on."
+      },
+      {
+        "id": "AC3",
+        "requirement": "A test of the default run asserts the same verdict with the finish ticks pinned per rate.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_skilled_vs_safe.gd PINS (lines 28-37): per rate and script finish tick, fraction, final hash, hash digest, equal to the tool log",
+          "test_the_skilled_run_finishes_before_the_safe_run_at_both_rates (58-82): clean, effective speed <= cap, pins, skilled finish < safe finish at both rates, no engine errors",
+          "Reviewer `tools/dev/run_tests`: TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=5 failed=0 (1063 ms) in the default run (TESTS_LONG held_back=14)",
+          "COMMANDS.md section 8: bite run (inclusive hold end) made this suite fail on the skilled tick/fraction/hash pins at both rates, then reverted"
+        ],
+        "notes": "Determinism in the default run is asserted through the pinned hashes taken from the tool's two equal runs; the in-process second run is a long test (passes with --long)."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/BALANCE_NOTES.md records the improvement in percent at both rates beside the band of 5 to 12 % of 06; a value outside the band is recorded as a balance finding with a tuning proposal and is not called a pass of the band.",
+        "status": "PASS",
+        "evidence": [
+          "docs/BALANCE_NOTES.md section 3.1: 9.732 % at 60 and 9.728 % at 120 inside the band of 06 (5 to 12 %), explicitly 'not a pass of any gate beyond G2 itself'",
+          "Tables (section 2) mark grace_1.5 (4.613 %), boost_threshold_80 and overdrive_only (3.721 %) and safe_e (-0.41 %) as **outside**",
+          "Section 3.3 records grace 1.5 s, threshold 80 and Overdrive-only as balance findings with proposals 4.4 and 4.5; section 3.2 records 'Powerstep has no measurable time value' as a balance finding with proposal 4.1; safe_e is the no-gain control of 06 experiment 2 (expected outcome), not called a pass of the band"
+        ],
+        "notes": "No tunable was changed on the basis of the findings; proposals wait for playtests and TD entries (section 4)."
+      },
+      {
+        "id": "AC5",
+        "requirement": "06 experiments 1 to 3 are each run by a logged command; their tables in docs/BALANCE_NOTES.md are generated from the tool output (multiplier uptime share, longest continuous multiplier interval, FLOW granted and spent, boosts, Overdrives, mini-turbos and time) for the combo caps x5, x3 and x2, the grace, the boost thresholds, the per-hazard cap and both cashout variants.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md sections 6 and 7 item 4: --experiment=1/2/3 commands, final runs each exit 0 (1/1, 7/7, 14/14); balance_tables.gd command logged (section 6, rerun section 7 item 5)",
+          "Reviewer reruns of --experiment=1, 2, 3 into development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/: all exit 0, 1/1, 7/7, 14/14; `diff` vs builder e1/e2/e3: only the summary line (arguments path, msec) differs",
+          "Reviewer `tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=<REV>/tables_from_builder_logs.md --in=<builder e1,e2,e3>` and the same from the reviewer logs: identical outputs; `diff docs/BALANCE_NOTES.md <REV>/tables_from_builder_logs.md` shows only deletions 1,45d0 and 108,206d62, so lines 46-107 of BALANCE_NOTES.md are exactly the tool output",
+          "Table columns: Multiplier share, Longest multiplier s, Boost share, FLOW granted, FLOW spent, Boosts, Overdrives, Mini-turbos, Cashouts, Race s, Finish, Max speed",
+          "Configurations: combo_cap_5/3/2; grace_1.5/2.5/10 (5 s baseline); boost_threshold_30/60/80 (40 baseline); group_cap_25/60/75 (scripts/flow/flow_config.gd:28-29 group_cap_flow = 40 is 'the per-hazard total after the multiplier'); cashout variants mini_turbo_and_flow vs flow_only (e2 chain/single vs chain_flow_only/single_flow_only, e3 flow_only); e2 also no_e (safe dodge), safe_e (empty weave with E), chain (slalom), single/hold (release)"
+        ],
+        "notes": "Per-source FLOW split and timing offsets are honestly listed as not split in BALANCE_NOTES section 5 (beyond this criterion's list)."
+      },
+      {
+        "id": "AC6",
+        "requirement": "A TD entry confirms or changes the default cashout variant with the A/B numbers, and every changed tunable has a TD entry with its numbers; if a tunable changed, the default run, the guard tool of task 02-skill-gate-suites and both tools were run again on the final values with their outputs recorded.",
+        "status": "PASS",
+        "evidence": [
+          "docs/TECHNICAL_PLAN.md TD-051 (git diff HEAD): confirms MINI_TURBO_AND_FLOW with the A/B table (chain 9.732/9.728 vs FLOW_ONLY 8.253/8.253; single 9.677/9.675 vs 9.579/9.578; shares, longest interval, FLOW, boosts, speeds) matching the reproduced e2 log; TD-049 item 1 marked 'Confirmed by TD-051'",
+          "`git status --short resources/flow resources/movement scripts/flow scripts/movement tests/data`: no output, so no tunable, FLOW rule or defaults table changed; the rerun clause is not triggered",
+          "COMMANDS.md section 9 nevertheless records the guard tool (skill_guards.jsonl, 304 lines all pass, exit 0) and finish_runs (10 clean at 3794) on the final tree"
+        ],
+        "notes": "No tunable changed, so no further TD entries are owed."
+      },
+      {
+        "id": "AC7",
+        "requirement": "No criterion of plan section 4.2 is changed (`git diff` of docs/plans/PHASE_02.md is empty); the human feel is reported as unverified (KI-007).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer `git diff HEAD -- docs/plans/PHASE_02.md`: no output",
+          "docs/KNOWN_ISSUES.md line 154 (KI-007 update by 02-skilled-vs-safe) and row line 373; docs/BALANCE_NOTES.md section 5 'The human feel ... no playtest exists (KI-007)'; docs/TESTING_GUIDE.md 9.9 'What the tools and the suite do not show'; docs/DEVELOPMENT_STATUS.md line 337 last column"
+        ],
+        "notes": "G2 was applied as written; nothing in section 4.2 was reinterpreted to pass."
+      },
+      {
+        "id": "AC8",
+        "requirement": "docs/BALANCE_NOTES.md, docs/FLOW_SYSTEM.md, docs/TESTING_GUIDE.md (both tools) and the task log row are written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/BALANCE_NOTES.md (new, method/tables/findings/proposals/unverified); docs/FLOW_SYSTEM.md section 18 (18.1-18.4, line 1178); docs/TESTING_GUIDE.md section 9.9 (line 950) with the recording tool, the comparison tool, the table tool and the suite; docs/DEVELOPMENT_STATUS.md line 337 task-log row",
+          "COMMANDS.md section 1 run_msec=59145 before; section 9 run_msec=56377 after; both import and run_tests outputs in section 9",
+          "Reviewer `tools/dev/import`: exit 0, no SCRIPT ERROR:/Parse Error:",
+          "Reviewer `tools/dev/run_tests`: exit 0, suites=108 tests=823 failed=0, TESTS_DURATION run_msec=56403 (< 60000); only the three deliberate ERROR: probes (test_scripted_race_runs x2, test_racer_visual x1)"
+        ],
+        "notes": "The six run-time savings in scripts/core and scripts/race were read and are semantically equivalent (inlined arithmetic of crossing_fraction/stage_progress; skipped calls that early-return on empty input; one-racer ranking self-corrects if not [slot]; CleanFinishChecker reach pre-filter is the same necessary condition HazardField.overlap_at uses); every pin of the default run still passes."
+      },
+      {
+        "id": "X1-scope-and-direction",
+        "requirement": "Changes stay within the task scope and the approved direction: no tunable or rule change, no cards/AI/HUD, no future-backlog scope, Phase 01 regression anchor kept.",
+        "status": "PASS",
+        "evidence": [
+          "git status: changes limited to scripts/core, scripts/race, resources/maps/greybox_scripts, tests/flow, tests/race and the listed docs plus the task's evidence/handover (all in scope)",
+          "Phase 01 anchor: reviewer default run passes test_recorded_scripts (10/10) and test_race_determinism; builder finish_runs.jsonl 10 clean at 3794 + 0.537312303970785",
+          "Safe run finishes at 3794 + 0.5373 (60), the Phase 01 clean finish, as expected for a run that never changes speed"
+        ],
+        "notes": "Production changes are the hold extension of RaceInputScript/InputScriptPlayer (scripts without holds play as before) and behaviour-preserving performance rewrites."
+      },
+      {
+        "id": "X2-visual",
+        "requirement": "Visual acceptance matrix (13 section 3)",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/tasks.json task 02-skilled-vs-safe: \"visual\": false; deliverables are scripts, a headless comparison tool, tests and documents"
+        ],
+        "notes": "No screen, HUD, athlete or scenery output is produced or changed by this task, so no reference/capture comparison applies; the HUD is explicitly out of this task."
+      }
+    ],
+    "issues": [
+      {
+        "id": "ISSUE-1",
+        "severity": "minor",
+        "fingerprint": "half-tick-times-make-60hz-replay-depend-on-text-float-parse",
+        "requirement": "docs/TESTING_GUIDE.md 9.9 and the head of tests/flow/test_skilled_vs_safe.gd claim the long test shows 'the pilot pressing the committed scripts again to the bit' / 'presses exactly the committed scripts'; plan section 3 item 1 (the tick rate is data; suites run at 60 and 120 ticks/s).",
+        "actual_evidence": "The pilot records at 120 ticks/s, so 37 times of skill_skilled lie exactly on half a 60 Hz tick and roundi(t*60) is decided by the last bit of the double. development/autonomy/evidence/REV-02-skilled-vs-safe/review_checks.gd output: `TICKMAP_DIFF skill_skilled press[29] bits=16 rate=60 memory=27.691666666666666 disk=27.691666666666663 memory_x_rate=1661.5 disk_x_rate=1661.4999999999998 tick_memory=1662 tick_disk=1661` (the .tres text '27.691666666666666' parses back one ULP lower). Consequence: the e2 `chain` candidate (same_as_committed:true) gives 60 Hz hashes 4d0fc53dbd1d6dc9/7c5718732f9838f8 instead of the committed 066966f02f83f9b3/79a1c8f4388fe996 (same finish 3442+0.780780945548513); Tool.same_presses compares seconds within 1 ns, so test_the_pilot_presses_the_committed_scripts passes although one press differs by one tick at 60 Hz. G2 itself is unaffected (it is measured on the committed files, deterministic and pinned; both ticks lie inside the perfect window of opportunity 172).",
+        "expected": "Either the pilot's recording and the committed script map every press and hold to the same tick at every rate of Kit.RATES (and the long test checks that), or the documents state that half-tick ties at 60 Hz are resolved by the stored decimal and drop the 'to the bit'/'exactly' wording.",
+        "fix_hypothesis": "In tests/flow/skill_comparison.gd same_presses (used by the long test) also compare roundi(t * rate) for each rate of Kit.RATES; in SkillComparisonKit.record store tie-free times (e.g. bias each 120 Hz tick time by a quarter tick, t = (k - 0.25) / 120, which keeps the 120 Hz tick and makes the 60 Hz tick unambiguous), re-record with record_skill_runs.gd and re-pin by the re-pin procedure with old and new values; or, minimally, correct the wording in docs/TESTING_GUIDE.md 9.9 and the suite head and document the tie rule in docs/FLOW_SYSTEM.md 18.1.",
+        "files": [
+          "tests/flow/skill_comparison.gd",
+          "tests/flow/skill_comparison_kit.gd",
+          "tests/flow/test_skilled_vs_safe.gd",
+          "resources/maps/greybox_scripts/skill_skilled.tres",
+          "docs/TESTING_GUIDE.md",
+          "docs/FLOW_SYSTEM.md"
+        ],
+        "reference": "docs/plans/PHASE_02.md section 3 item 1 and section 4.2; Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md 'Implementation contracts' (authoritative ticks)"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git diff HEAD -- docs/plans/PHASE_02.md",
+        "outcome": "no output (plan section 4.2 unchanged)"
+      },
+      {
+        "command": "git diff HEAD -- scripts/",
+        "outcome": "read: hold extension of RaceInputScript/InputScriptPlayer and six behaviour-preserving performance rewrites (canonical_writer, race_progress_tracker, race_simulation, clean_finish_checker, input_script_player)"
+      },
+      {
+        "command": "git status --short resources/flow resources/movement scripts/flow scripts/movement tests/data",
+        "outcome": "no output: no tunable, FLOW rule or defaults table changed"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; [ DONE ] first_scan_filesystem, [ DONE ] loading_editor_layout; no SCRIPT ERROR:/Parse Error:"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=108 tests=823 failed=0; run_msec=56403; test_skilled_vs_safe tests=5 failed=0; only the 3 deliberate ERROR: probes"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/REV-02-skilled-vs-safe/skill_comparison.jsonl",
+        "outcome": "exit 0, verdict pass; 9.731716703021288 % / 9.727692075103645 %; skilled 3442+0.7808 / 6885+0.8441 vs safe 3794+0.5373 / 7589+0.0653; max 14.4 m/s; all clean, repeats equal"
+      },
+      {
+        "command": "diff development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl development/autonomy/evidence/REV-02-skilled-vs-safe/skill_comparison.jsonl",
+        "outcome": "only the summary line differs (arguments path, msec)"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=1 --out=res://development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e1.jsonl",
+        "outcome": "exit 0, 1/1 met; diff vs builder e1: summary args/msec only"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=2 --out=res://development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e2.jsonl",
+        "outcome": "exit 0, 7/7 met; diff vs builder e2: summary args/msec only"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=3 --out=res://development/autonomy/evidence/REV-02-skilled-vs-safe/experiments/e3.jsonl",
+        "outcome": "exit 0, 14/14 met; diff vs builder e3: summary args/msec only"
+      },
+      {
+        "command": "cp docs/BALANCE_NOTES.md development/autonomy/evidence/REV-02-skilled-vs-safe/BALANCE_NOTES.regenerated.md",
+        "outcome": "denied (needs approval, none available); replaced by marker-only documents written with the Write tool"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=res://development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_builder_logs.md --in=<builder e1> --in=<builder e2> --in=<builder e3>",
+        "outcome": "exit 0, BALANCE_TABLES logs=3"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=res://development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_reviewer_logs.md --in=<reviewer e1> --in=<reviewer e2> --in=<reviewer e3>",
+        "outcome": "exit 0, BALANCE_TABLES logs=3"
+      },
+      {
+        "command": "diff docs/BALANCE_NOTES.md development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_builder_logs.md",
+        "outcome": "only deletions 1,45d0 and 108,206d62 (prose outside the markers): table block identical to the tool output"
+      },
+      {
+        "command": "diff development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_builder_logs.md development/autonomy/evidence/REV-02-skilled-vs-safe/tables_from_reviewer_logs.md",
+        "outcome": "no output (identical)"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe --long",
+        "outcome": "exit 0; tests=7 failed=0; TESTS_LONG included=2"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-skilled-vs-safe/review_checks.gd",
+        "outcome": "exit 0 (after fixing a %g format error in the reviewer's own script); safe: all validator records outside_window, min offset 21 (60, window 12) / 42 (120, window 24); skilled: 23 perfect actions mid-window; tick map: 1 difference at 60 Hz (skill_skilled press[29], 1661 from .tres vs 1662 in memory)"
+      }
+    ],
+    "reason": "Every acceptance criterion AC1 to AC8 passes on evidence I reproduced at the reviewed snapshot. Import exits 0. The default run exits 0 with 108 suites, 823 tests and 0 failures, run_msec 56403, so it stays under 60 s. The G2 comparison tool exits 0: the skilled finish is strictly earlier at 60 and at 120 ticks/s (9.732 % and 9.728 %, inside the 5 to 12 % band of 06), the top effective speed is 14.4 m/s against the cap of 18, all runs are clean and repeats give equal hashes. Its log and all three experiment logs reproduce bit for bit; only the argument path and msec differ. The BALANCE_NOTES tables are exactly what balance_tables.gd generates from those logs. Values outside the band are labelled outside and recorded as balance findings with proposals. TD-051 confirms the cashout variant with the A/B numbers and no tunable changed. The plan diff is empty, and the human feel is reported as unverified (KI-007). Separately from the builder's test, I confirmed the safe script stays at least 21 ticks (60) or 42 ticks (120) away from every perfect window. The production code changes are the hold extension and behaviour-preserving performance rewrites; all pins still pass. One minor, non-blocking issue: the pilot records at 120 Hz, so some times fall on exact half-ticks at 60 Hz, and one skilled press maps to a different 60 Hz tick from the .tres than from the pilot's memory. The 1 ns time tolerance hides this, so the claims of the pilot reproducing the scripts 'to the bit' and 'exactly' are overstated. It changes no G2 result. The task is not visual, so no images apply.",
+    "next_action": "Supervisor: accept 02-skilled-vs-safe at snapshot 0eade4b48762f05d78fe7b3f7e8e638a98822e0e (G2 evidence complete). Record ISSUE-1 (minor, half-tick-times-make-60hz-replay-depend-on-text-float-parse) in the issue ledger as a non-blocking follow-up: either a small bounded repair (per-rate tick comparison in same_presses plus tie-free recorded times and a re-pin), or a wording fix in TESTING_GUIDE 9.9 and the suite head that 02-status-docs can carry. Then schedule the next eligible Phase 02 task."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

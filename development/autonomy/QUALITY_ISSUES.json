@@ -583,6 +583,30 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T19:24:38Z",
       "closed_at": "2026-12-25T19:24:38Z"
+    },
+    {
+      "review": "REV-02-skilled-vs-safe",
+      "root": "02-skilled-vs-safe",
+      "phase": "02",
+      "id": "ISSUE-1",
+      "fingerprint": "half-tick-times-make-60hz-replay-depend-on-text-float-parse",
+      "severity": "minor",
+      "requirement": "docs/TESTING_GUIDE.md 9.9 and the head of tests/flow/test_skilled_vs_safe.gd claim the long test shows 'the pilot pressing the committed scripts again to the bit' / 'presses exactly the committed scripts'; plan section 3 item 1 (the tick rate is data; suites run at 60 and 120 ticks/s).",
+      "reference": "docs/plans/PHASE_02.md section 3 item 1 and section 4.2; Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md 'Implementation contracts' (authoritative ticks)",
+      "actual_evidence": "The pilot records at 120 ticks/s, so 37 times of skill_skilled lie exactly on half a 60 Hz tick and roundi(t*60) is decided by the last bit of the double. development/autonomy/evidence/REV-02-skilled-vs-safe/review_checks.gd output: `TICKMAP_DIFF skill_skilled press[29] bits=16 rate=60 memory=27.691666666666666 disk=27.691666666666663 memory_x_rate=1661.5 disk_x_rate=1661.4999999999998 tick_memory=1662 tick_disk=1661` (the .tres text '27.691666666666666' parses back one ULP lower). Consequence: the e2 `chain` candidate (same_as_committed:true) gives 60 Hz hashes 4d0fc53dbd1d6dc9/7c5718732f9838f8 instead of the committed 066966f02f83f9b3/79a1c8f4388fe996 (same finish 3442+0.780780945548513); Tool.same_presses compares seconds within 1 ns, so test_the_pilot_presses_the_committed_scripts passes although one press differs by one tick at 60 Hz. G2 itself is unaffected (it is measured on the committed files, deterministic and pinned; both ticks lie inside the perfect window of opportunity 172).",
+      "expected": "Either the pilot's recording and the committed script map every press and hold to the same tick at every rate of Kit.RATES (and the long test checks that), or the documents state that half-tick ties at 60 Hz are resolved by the stored decimal and drop the 'to the bit'/'exactly' wording.",
+      "fix_hypothesis": "In tests/flow/skill_comparison.gd same_presses (used by the long test) also compare roundi(t * rate) for each rate of Kit.RATES; in SkillComparisonKit.record store tie-free times (e.g. bias each 120 Hz tick time by a quarter tick, t = (k - 0.25) / 120, which keeps the 120 Hz tick and makes the 60 Hz tick unambiguous), re-record with record_skill_runs.gd and re-pin by the re-pin procedure with old and new values; or, minimally, correct the wording in docs/TESTING_GUIDE.md 9.9 and the suite head and document the tie rule in docs/FLOW_SYSTEM.md 18.1.",
+      "files": [
+        "tests/flow/skill_comparison.gd",
+        "tests/flow/skill_comparison_kit.gd",
+        "tests/flow/test_skilled_vs_safe.gd",
+        "resources/maps/greybox_scripts/skill_skilled.tres",
+        "docs/TESTING_GUIDE.md",
+        "docs/FLOW_SYSTEM.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T23:39:09Z",
+      "closed_at": "2026-12-25T23:39:09Z"
     }
   ]
 }

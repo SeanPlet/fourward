@@ -2315,8 +2315,18 @@ extends Resource
 ## are pressed then.
 @export var times_seconds: PackedFloat64Array = PackedFloat64Array()
 @export var pressed: PackedInt32Array = PackedInt32Array()
+## Added by task `02-skilled-vs-safe`. One entry per hold of action bits that matter while they are down (the
+## Powerstep modifier E): the race time in seconds at which the bits go down, the one at which they go up, and
+## the bits. In a race the bits are down from the tick of the start up to, not including, the tick of the end,
+## and pressed in the first of them; a hold inside one tick is a press shorter than one tick. Rising order,
+## no overlap. A script without holds holds nothing, as every script of Phase 01.
+@export var hold_from_seconds: PackedFloat64Array = PackedFloat64Array()
+@export var hold_until_seconds: PackedFloat64Array = PackedFloat64Array()
+@export var hold_bits: PackedInt32Array = PackedInt32Array()
 
 func entry_count() -> int
+
+func hold_count() -> int
 
 ## Reasons why a race cannot play this script. Empty when it can.
 func problems() -> PackedStringArray
@@ -2337,6 +2347,10 @@ func get_slot() -> int
 
 ## The action bits that the script presses in a tick; 0 in most ticks.
 func pressed_at(tick: int) -> int
+
+## Added by task `02-skilled-vs-safe`. The action bits that the holds of the script keep down in a tick; 0 in
+## most ticks.
+func held_at(tick: int) -> int
 
 ## The input of the racer for a tick.
 func frame_at(tick: int) -> InputFrame

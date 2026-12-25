@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T21:31:02Z",
+  "written_at": "2026-12-25T23:39:09Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -91,11 +91,6 @@
       "wait_until": null
     },
     {
-      "id": "02-skilled-vs-safe",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "02-flow-hud-feedback",
       "status": "PENDING",
       "wait_until": null
@@ -117,17 +112,16 @@
     }
   ],
   "next_eligible": [
-    "02-skilled-vs-safe",
     "02-flow-hud-feedback",
     "02-flow-audio-cues"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "a42fd72631a522b87ca3103427b471ff83ad9736",
+  "previous_green_commit": "aba88608dc72a6a3e9bc584e26d050f5b2c9735a",
   "remote_verified": {
-    "green": "a42fd72631a522b87ca3103427b471ff83ad9736",
-    "wip": "46de5498dc418a064af42f25a8958672c1692244"
+    "green": "aba88608dc72a6a3e9bc584e26d050f5b2c9735a",
+    "wip": "0eade4b48762f05d78fe7b3f7e8e638a98822e0e"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

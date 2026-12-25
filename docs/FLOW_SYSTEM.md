@@ -24,6 +24,11 @@ and the recovery with FLOW of G3: each guard as applied and where it is proven).
 changed. Its outputs are in `development/autonomy/evidence/02-skill-gate-suites/` (**SG** below): `COMMANDS.md` and
 the guard tool log `skill_guards.jsonl`._
 
+_Extended by task `02-skilled-vs-safe` on 2026-12-26: section 18 (gate criterion G2: the safe and the skilled script,
+their pilot, the comparison tool and its result) and the cashout lines of sections 0, 12, 13 and 15.6, now confirmed
+by TD-051. No rule of sections 1 to 17 changed. Its outputs are in
+`development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md`; the balance numbers in `docs/BALANCE_NOTES.md`._
+
 **State.** Built, gate pending (Phase 02). **Five sources of FLOW exist: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
 (section 15; TD-049) **and the aerial trick and the perfect landing** of the one marked launch of task
@@ -34,8 +39,8 @@ The economy itself was proven by grants fed through the test entry point of sect
 `02-flow-meter-boost`). The playable race of the application runs the economy with the defaults of `FlowConfig`;
 a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there, and a dodge with E held in
 the last 0.40 s before it charges a Powerstep chain that a release of E cashes out. **The default cashout variant
-(the mini-turbo of 01) is provisional** until task `02-skilled-vs-safe` runs the A/B of 06 experiment 2 (section
-15.6).
+(the mini-turbo of 01) is confirmed by TD-051**, from the A/B of 06 experiment 2 that task `02-skilled-vs-safe` ran
+(section 15.6). Gate criterion G2 (a skilled run beats a safe run) is measured by the tools of section 18.
 
 ## 0. Where the code is
 
@@ -555,7 +560,7 @@ word in its file. A value that cannot run a race is reported by `FlowConfig.prob
 | `powerstep_challenge_window_seconds` | 0.40 s (24 / 48 ticks) | TD-049 item 1 (plan value; 01 names a "configured challenge window" without a number) | `SkillActionValidator.challenge_ticks` (section 15.3) | `test_powerstep_chain.gd` (window edges) |
 | `powerstep_commitment_factor` | 0.97 | TD-049 item 1 (plan value for "slight forward speed commitment") | `FlowEconomy.speed_multiplier`, `commitment_factor` (section 15.2) | `test_powerstep_rules.gd`, `test_flow_speed.gd` |
 | `powerstep_commitment_seconds` | 0.3 s (18 / 36 ticks) | TD-049 item 1 (plan value) | `FlowEconomy.start_skid`, `commitment_ticks` | `test_powerstep_rules.gd` |
-| `powerstep_cashout_variant` | `MINI_TURBO_AND_FLOW` (0), **provisional** | TD-049 item 1 (01: the variant "where cashout grants FLOW only"; 06 experiment 2) | `FlowEconomy` release (section 15.6) | `test_powerstep_chain.gd` (both variants) |
+| `powerstep_cashout_variant` | `MINI_TURBO_AND_FLOW` (0), confirmed by TD-051 | TD-049 item 1 (01: the variant "where cashout grants FLOW only"; 06 experiment 2); TD-051 (the A/B) | `FlowEconomy` release (section 15.6) | `test_powerstep_chain.gd` (both variants) |
 | `powerstep_flow_only_cashout_flow` | 8, 24, 60 | TD-049 item 1 (plan values: the speed-time of each tier at the exchange rate of a boost) | The `FLOW_ONLY` cashout (section 15.6) | `test_powerstep_chain.gd` |
 | `trick_flow` | 10 | "Perfect actions": "Aerial trick \| One press during a marked ramp/drop trick window (initial 0.30 s); credit after controlled landing. \| 10" | `LaunchJudge` (section 16.5) | `test_trick_landing.gd` |
 | `perfect_landing_flow` | 15 | "Perfect actions": "Perfect landing \| Press Space in last 0.15 s before eligible surface contact; land safely. \| 15" | `LaunchJudge` (section 16.5) | `test_trick_landing.gd` |
@@ -576,7 +581,7 @@ The skill sources and the developer view of FLOW belong to later tasks of Phase 
 |---|---|
 | `02-flow-hud-feedback` | The FLOW panel, the feedback (the sparks, the pips and the GOLD STEP callout of the Powerstep included) and the debug read-out of the skill log |
 | `02-flow-audio-cues` | The sounds of the FLOW events, the Powerstep ones included |
-| `02-skilled-vs-safe` | The A/B of the two cashout variants (06 experiment 2), which confirms or changes the provisional default by a TD entry |
+| `02-skilled-vs-safe` | Done on 2026-12-26: the A/B of the two cashout variants (06 experiment 2) confirmed the default (TD-051); section 18 |
 
 Tokens and draft belong to later phases; tagged technical route transitions of the Powerstep belong to Phase 03,
 its athlete animation to Phase 07, and so do the trick animation (Phase 07), the grind hop (Phase 03) and the card
@@ -870,11 +875,15 @@ not enable both benefits without balance testing." Both are data (`FlowConfig.po
 
 | Variant | A cashout gives | Lockout |
 |---|---|---|
-| `MINI_TURBO_AND_FLOW` (0, **the default, provisional**) | The mini-turbo of the tier (section 15.4); each qualified transition has paid its +10 (the tables of 01) | K ticks from the end of the mini-turbo |
+| `MINI_TURBO_AND_FLOW` (0, **the default**, confirmed by TD-051) | The mini-turbo of the tier (section 15.4); each qualified transition has paid its +10 (the tables of 01) | K ticks from the end of the mini-turbo |
 | `FLOW_ONLY` (1) | A passive grant of `powerstep_flow_only_cashout_flow` (8, 24 or 60 FLOW by tier: the speed-time of the mini-turbo at the exchange rate of a boost, TD-049 item 1), keyed (race, racer, last qualified opportunity, action code 4), clipped at the top of the meter, without a combo step; no mini-turbo; `powerstep_cashout` has the tag `flow_only` and a `flow_granted` follows | K ticks from the cashout: a release at R is followed by refusals in R + 1 to R + K, and R + K + 1 is free |
 
-**The default is provisional.** It stays the tables of 01 until task `02-skilled-vs-safe` runs the A/B of 06
-experiment 2 and confirms or changes it by a TD entry with the numbers.
+**The default is confirmed** (TD-051, task `02-skilled-vs-safe`; it was provisional until then). The A/B of 06
+experiment 2 with the pilot of section 18, at 60 ticks per second (120 within 0.004 points): with the chain the
+default gives 9.732 % against 8.253 % for `FLOW_ONLY` (multiplier share 0.602 against 0.445, largest speed 14.4
+against 15.0 m/s; `FLOW_ONLY` fills the meter into two Overdrives, which reset the combo); with a release after each
+dodge 9.677 % against 9.579 %. No runaway was measured with both benefits (no speed above 14.4 m/s, no multiplier
+interval longer than 2.27 s); no tunable changed. Tables: `docs/BALANCE_NOTES.md` section 2.
 
 ### 15.7 Events, state and bytes
 
@@ -1165,3 +1174,78 @@ exits 1 (**SG** section 17). Arguments and output: `docs/TESTING_GUIDE.md` secti
   each, so the bound of E4 is met far below its value; the suites of sections 14 to 16 and E3 show the paid side.
 - A placement by restore is a device of the tests; the human feel of the windows is not judged here (plan section 9,
   EXT1).
+
+## 18. Skilled run against safe run (task `02-skilled-vs-safe`; gate criterion G2)
+
+The definition is `docs/plans/PHASE_02.md` section 4.2, applied as written. No rule of sections 1 to 17 changed. The
+game code gained only the holds of E in recorded scripts (18.1) and run-time savings that keep every result to the
+bit (`development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md` section 5). The balance numbers and their
+findings are in `docs/BALANCE_NOTES.md`; the cashout decision is TD-051.
+
+### 18.1 The scripts and the pilot
+
+- **Two recorded scripts** beside the Phase 01 scripts in `resources/maps/greybox_scripts`: `skill_safe` (20
+  presses, no hold) and `skill_skilled` (59 presses, 10 holds of E). They hold seconds, converted to ticks at load,
+  and play at every tick rate. Course `greybox_01`, race seed 20261216, slot 0 (start lane 2), 12 m/s, the defaults
+  of `FlowConfig`, no cards. `RaceInputScript` holds a key down from `hold_from_seconds` up to, not including, the
+  tick of `hold_until_seconds` (`hold_bits`); `InputScriptPlayer` writes it into `InputFrame.held` and presses it in
+  the first tick, as `RaceInputSampler` gives a key that goes down. A script without holds plays as before.
+- **Written by a pilot, not an AI**: `tools/dev/godot --headless -s res://tests/flow/record_skill_runs.gd` records
+  the presses of `tests/flow/skill_run_pilot.gd` in one closed-loop race at 120 ticks per second. Every press
+  follows a documented rule from the course data, the opportunity windows and the tunables (the head of the pilot);
+  there is no random number and no search beyond the one dynamic programme of the route.
+- **Safe**: every full or scheduled blocker is left by a lane change 0.67 s before its reach (its last safe
+  initiation about 0.57 s ahead, outside the 0.20 s perfect and the 0.40 s challenge window), every sign slid under
+  0.40 s and every barricade or gap jumped 0.30 s before its centre; back towards lane 2 on free track; never E,
+  never BOOST, never the lane of the ramp. `tests/flow/test_skilled_vs_safe.gd` checks against the opportunity data,
+  by the formula of `tests/flow/perfect_kit.gd`, that it starts no action inside a perfect window, and that it holds
+  nothing and never presses E, BOOST, a card or `JUMP_CONTEXT`.
+- **Skilled**: one opportunity per row of the course and the launch, with the fewest lane changes; perfect dodges
+  and slides pressed in the middle of their windows; E held for a Powerstep on each dodge, the chain 111-123 cashed
+  out at tier 2; the trick and the perfect landing in the middle of their windows; BOOST 0.05 s after it becomes
+  legal. 11 perfect dodges, 10 perfect slides, the trick and the landing at both rates; 11 qualified transitions,
+  10 mini-turbos.
+- **Early and late slide** (rules added after the first runs of 06 experiment 3): where the dodge of the scheduled
+  blocker 202 comes late, the racer would move under sign 191 of the next planned slide. The pilot then presses the
+  slide in the lane of the dodge, in the tick in which E goes down for it (it matches no opportunity there, so no
+  rate pays it), if a lane change at that dodge would still meet the sign or pass it by less than 0.05 s; a late
+  slide with the dodge is the fallback. Without the rule the candidates of `group_cap_60` and `group_cap_75` were not
+  clean: at 120 ticks per second a hit of sign 191; with a late slide only, the slide was needed (and paid) at 120
+  ticks per second and not at 60, where the racer stood 0.12 m further on, so the replay at 60 lacked 15 FLOW, lost a
+  boost and met five hazards. Both verdicts of the validator were right. The committed scripts are unchanged: the
+  long test presses them again to the bit.
+
+### 18.2 The comparison tool
+
+`tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=<file>` plays both scripts at 60 and at
+120 ticks per second, each twice, under `CleanFinishChecker` (`tests/flow/skill_comparison_kit.gd`), and writes one
+JSON line per run (script, rate, finish tick and fraction, race seconds, hashes, hits, FLOW granted and spent, boosts,
+Overdrives, mini-turbos, cashouts, perfect actions, the share of racing ticks with a multiplier above 1, the longest
+continuous multiplier interval, the boost share, the largest effective speed), one line per configuration with the
+verdict and the improvement in percent beside the band of 06 (5 to 12 %), and a summary. Exit code 0 only if plan
+section 4.2 holds (the skilled finish strictly earlier at both rates, no effective speed above 18 m/s, equal hashes on
+the repeat, both runs clean), 1 otherwise, 2 for wrong arguments. `--experiment=1|2|3` runs the configurations of 06
+experiments 1 to 3; single settings are `--scenario`, `--variant`, `--combo-cap`, `--grace`, `--group-cap`,
+`--boost-threshold` and `--boost-at`. Each configuration other than the baseline changes a copy of the tunables (or
+what the pilot does with E or BOOST) and lets the pilot press its candidate again with them; the safe script stays
+the committed one. `tests/flow/balance_tables.gd` writes the tables of `docs/BALANCE_NOTES.md` from the logs.
+Arguments and output: `docs/TESTING_GUIDE.md` section 9.9.
+
+### 18.3 Result (log `skill_comparison.jsonl` of the evidence)
+
+| Rate | Safe finish | Safe s | Skilled finish | Skilled s | Improvement |
+|---|---|---|---|---|---|
+| 60 | 3794 + 0.537312303970785 | 60.242 | 3442 + 0.780780945548513 | 54.380 | 9.732 % |
+| 120 | 7589 + 0.0652886996249287 | 60.242 | 6885 + 0.8440775067232819 | 54.382 | 9.728 % |
+
+Both inside the band of 06 experiment 1. The skilled run: FLOW 775 granted and 760 spent, 19 boosts, no Overdrive, 10
+mini-turbos, a multiplier on 60.2 % of the racing ticks, at most 2.27 s in a row, largest effective speed 14.4 m/s.
+`tests/flow/test_skilled_vs_safe.gd` asserts the verdict in the default run with the finish tick, fraction, final
+hash and hash digest pinned per rate and script; the second run and the pilot pressing the committed scripts again
+are its long tests. Re-pinning: the head of that suite.
+
+### 18.4 Limits
+
+- The pilot is not a player: "safe" and "skilled" are its two rule sets on one course and one seed. The human feel
+  of 06 experiment 1 and of the Powerstep is unverified (KI-007; plan section 9, EXT1).
+- No AI racer exists yet; the uptime measures are of one racer alone (`docs/BALANCE_NOTES.md` section 5).

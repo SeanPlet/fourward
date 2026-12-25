@@ -51,25 +51,30 @@ static func crossing_fraction(gate: float, s0: float, s1: float) -> float:
 
 ## Applies the movement of tick `tick` to the progress of a racer that was at `s0` before the
 ## tick and is at `racer.motion.s` now. Returns the number of gates that it crossed: each one a
-## checkpoint, except the last one of a racer that is `finished` afterwards.
+## checkpoint, except the last one of a racer that is `finished` afterwards. This runs for every
+## racer in every tick: `crossing_fraction` and `stage_progress` are written out (the same
+## arithmetic), not called.
 func advance(racer: RacerState, s0: float, tick: int) -> int:
 	var crossed: int = 0
 	var s1: float = racer.motion.s
+	var stage: int = racer.stage_index
 	while not racer.finished:
-		var fraction: float = crossing_fraction(_gates[racer.stage_index], s0, s1)
-		if fraction == NO_CROSSING:
+		var gate: float = _gates[stage]
+		if not (s0 < gate and s1 >= gate):
 			break
 		crossed += 1
-		if racer.stage_index == _gates.size() - 1:
+		if stage == _gates.size() - 1:
 			racer.finished = true
 			racer.finish_tick = tick
-			racer.finish_fraction = fraction
+			racer.finish_fraction = (gate - s0) / (s1 - s0)
 			racer.stage_progress = 1.0
 			return crossed
-		racer.stage_index += 1
+		stage += 1
+		racer.stage_index = stage
 		racer.checkpoints_passed += 1
 		racer.stage_entry_tick = tick
-	racer.stage_progress = stage_progress(racer.stage_index, s1)
+	var from: float = 0.0 if stage <= 0 else _gates[stage - 1]
+	racer.stage_progress = clampf((s1 - from) / (_gates[stage] - from), 0.0, 1.0)
 	return crossed
 
 

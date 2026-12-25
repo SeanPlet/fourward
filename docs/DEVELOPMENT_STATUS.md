@@ -48,7 +48,7 @@ statement here says that the game meets a performance target of 09.**
 | Test harness and tests | `tests/run_all.gd`, `tests/harness/` and 18 areas | **86 suites, 703 tests, 0 failed, 0 skipped, 0 engine warnings, in 57.2 s** (this task, SD section 3; 57.6 s in the run after the last edit, SD section 12); the limit of the default run is 60 s (KI-059) |
 | Benchmark harness | `scenes/benchmark/benchmark.tscn`, `scripts/benchmark`, `resources/benchmark/` (presets `representative`, `heavy`, `stress_representative`, `stress_heavy`; the budget files of Phase 00 and Phase 01) | Two runs on the final tree, one on each corridor (SD sections 6.6 to 6.8); procedure `docs/BENCHMARKING.md` |
 | Export preset | `export_presets.cfg` (one preset, `Windows Desktop`) | Guarded by `tests/benchmark/test_bench_export.gd`. The exports and the runs of the exported builds were made by earlier tasks and were **not re-run by this task**; `builds/` is git-ignored |
-| Documents | `README.md`, 15 Markdown files in `docs/` (with `GAME_DESIGN.md`, written by this task), the plans `docs/plans/PHASE_00.md` and `PHASE_01.md` | "Where to look" at the end of the README |
+| Documents | `README.md`, 15 Markdown files in `docs/` (with `GAME_DESIGN.md`, written by this task), the plans `docs/plans/PHASE_00.md` and `PHASE_01.md` | "Where to look" at the end of this file; the README section "Documents" |
 | **What does not exist** | FLOW, Powerstep, perfect actions, boost, cards, AI, rivals other than recorded scripts, networking, menus, audio, the four athletes, Metro Madness, a Steam binding | Nothing of Phases 02 to 10 is built (`docs/DEVELOPMENT_ROADMAP.md` section 1). Steam: KI-005 |
 
 ## Verified environment
@@ -125,7 +125,7 @@ own. Paths with the prefix `EV/` are in `development/autonomy/evidence/`.
 ## Known issues and external dependencies
 
 The complete list is [`docs/KNOWN_ISSUES.md`](KNOWN_ISSUES.md), consolidated by this task: 63 entries, of which 6 are
-BLOCKED, 9 UNVERIFIED and 32 OPEN, and 16 are resolved and kept for the record (the count of its section "Count"). Phase 01
+BLOCKED, 9 UNVERIFIED and 32 OPEN, and 16 are resolved and kept for the record (the count of its consolidation note of 2026-12-25 at the top of the file). Phase 01
 opened 22 entries (KI-042 to KI-063, of which KI-042 is already resolved and KI-044 and KI-055 are unverified), resolved 12 (KI-014, KI-017, KI-026,
 KI-032 to KI-038, KI-040 and KI-042; see the table "Phase 01 register" in that file) and changed
 others. No review record rates an open entry as critical or major (row G5). The entries that a gate reviewer is most
@@ -329,11 +329,11 @@ resolved and KI-061 and KI-062 are new, so `docs/KNOWN_ISSUES.md` counts 62 entr
 - Phase plans: `docs/plans/PHASE_00.md`, `docs/plans/PHASE_01.md`. The systems as built: `docs/GAME_DESIGN.md`.
 - Audit: `docs/REPOSITORY_AUDIT.md`. Licences: `docs/ASSET_LICENSES.md`. Known issues: `docs/KNOWN_ISSUES.md`.
 - Approved references, screen by screen: `docs/VISUAL_REFERENCE_MAP.md`. Asset plan: `docs/ART_ASSET_PLAN.md`.
-- Assumptions, decisions, test strategy and risks: `docs/TECHNICAL_PLAN.md`. Layout, modules and proposed interfaces
-  (design only): `docs/ARCHITECTURE.md`. Phases, living documents and external prerequisites:
+- Assumptions, decisions, test strategy and risks: `docs/TECHNICAL_PLAN.md`. Layout, layers, systems and interfaces, with the
+  state of each module (section 5): `docs/ARCHITECTURE.md`. Phases, living documents and external prerequisites:
   `docs/DEVELOPMENT_ROADMAP.md`.
 - Tests, the test harness and the boot scene (an engineering placeholder): `docs/TESTING_GUIDE.md`.
 - The benchmark harness and the repeatable benchmarking procedure: `docs/BENCHMARKING.md`.
-- The renderer decision of Phase 00 (Forward+ on D3D12 stays), its measurements and the conditions of the
-  Phase 01 repeat: `docs/RENDERER_DECISION.md`.
+- The renderer decision of Phase 00 (Forward+ on D3D12 stays), its measurements, and the Phase 01 repeat on the
+  stress corridor with the same decision (addendum, sections 15 to 22; TD-043): `docs/RENDERER_DECISION.md`.
 - Autonomy decisions and owner controls: `development/autonomy/DECISIONS.md`, `development/autonomy/PREFLIGHT.md`.

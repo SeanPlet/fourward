@@ -7,5 +7,5 @@ Done:
 - I7: user-profile path removed from development/autonomy/handovers/01-status-docs.md (now `%TEMP%\...\bvum0lbvx.output`).
 - Checks: tools/dev/import exit 0; tools/dev/run_tests exit 0, suites=86 tests=703 failed=0 (evidence/01-status-docs-fix1-2/COMMANDS.md).
 
-Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds `C:\Users\Sean\AppData\...`; outside this task's scope, needs a separate task.
+Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds a user-profile temp path (pre-existing, committed); needs a separate task.
 Next action: none for this task.

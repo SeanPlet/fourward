@@ -123,7 +123,9 @@ Rules for later tasks: keep the ids; add new rows at the end of a section; chang
 name the evidence in the row. An item is never removed because it is inconvenient. A BLOCKED or UNVERIFIED item is
 never reported as done.
 
-**Count on 2026-12-23 (after task `01-sim-core-movement`):** 6 BLOCKED (section A), 8 UNVERIFIED (section B),
+**Count on 2026-12-23 (after task `01-sim-core-movement`; history, superseded by the count of 2026-12-25 in the
+consolidation note of `01-status-docs` at the top of this file: 6 BLOCKED, 9 UNVERIFIED, 32 OPEN, 16 resolved, 63
+entries):** 6 BLOCKED (section A), 8 UNVERIFIED (section B),
 20 OPEN (sections C and D), 7 resolved (section E): 41 entries. At the Phase 00 gate the count was 23 OPEN and
 4 resolved. No review record rates an open entry as critical or major: the six records list two issues, both
 minor and both repaired (`docs/DEVELOPMENT_STATUS.md`, row G5 of the gate-readiness matrix). Whether an entry

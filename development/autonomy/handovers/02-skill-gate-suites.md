@@ -1,6 +1,30 @@
-# Handover: 02-skill-gate-suites (session 4 in progress)
+# Handover: 02-skill-gate-suites (end of session 4, status partial)
 
-## Session 4 progress (read first)
+## Session 4 end state (read first)
+- DONE and PASSING (filtered runs): E1 weave, E2 spam, E5 boost (`test_skill_guard_boost.gd`),
+  E3 repeat (`guard_repeat_kit.gd` + `test_skill_guard_repeat.gd`, 1305 ms), E4 sample
+  (`guard_fuzz_kit.gd` + `test_skill_guard_fuzz.gd`, 488 ms). Hygiene exit 0. COMMANDS.md 9-12.
+- Kit speed-up (race_kit `master_of`, flow_kit, movement_fixture): full run 56260 ms before E3/E4.
+- FIRST ACTION NEXT SESSION: `tools/dev/import`, then full `tools/dev/run_tests`; record
+  run_msec as COMMANDS.md 13 (expected ~58.1 s). If > 58.5 s, move to LONG_TESTS (comment naming
+  the guard suite): test_powerstep_chain `test_the_same_hazard_after_a_respawn_or_a_recovery_...`
+  + `test_a_restore_and_a_replay_qualify_and_pay_nothing_twice` (E3), test_perfect_rules
+  `test_a_restore_and_a_replay_pay_nothing_twice` (E3), test_flow_boost
+  `test_boost_at_39_flow_changes_nothing` (E5), test_trick_landing
+  `test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing`,
+  `test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing`,
+  `test_jump_never_tricks_or_lands` (E2). Keep trick_landing's restore test (broken launches).
+- THEN: G3 suite `tests/flow/test_recovery_with_flow.gd` (fixture: real fall at gap 700 with
+  FLOW/combo/chain/boost (and Overdrive variant) active -> deductions; respawn at 590 re-opens no
+  paid launch; checkpoints_passed unchanged; finish validated; both rates), skill_pilot +
+  record_skill_recovery -> resources/maps/greybox_scripts/recovery_skill.tres + test_recorded_
+  scripts changes (handover "Facts"), tool `tests/flow/skill_guards.gd` (uses Guard, BoostKit,
+  RepeatKit.run_course, FuzzKit.run_clear_sequence x2000/rate aggregated per course/rate/speed,
+  FuzzKit.run_course whole course from_s 0, ~90 s limit, both variants) -> evidence
+  skill_guards.jsonl + injected failure exit 1; docs (TESTING_GUIDE incl. setup_cost_probe,
+  FLOW_SYSTEM 17, DEVELOPMENT_STATUS row); final import + run_tests + --long.
+
+## Session 4 progress
 - DONE E5: `tests/flow/test_skill_guard_boost.gd` PASS (860 ms filtered). Kit fixes: end hash with
   E up (`modifier_held` normalised), after-weave pair >= 16*lane_change+1 ticks. COMMANDS.md 9.
 - TIME: default run was 60036 ms with E5 (over!). Found set-up cost: `load()` re-parses data
@@ -8,7 +32,34 @@
   simulation), FlowKit.config, movement_fixture `_master_of`: copies from a kept copy. Full run
   56260 ms, 814 pass (COMMANDS.md 10). Probe tool tests/race/setup_cost_probe.gd (keep; mention
   in TESTING_GUIDE). Consolidation moves to LONG are now optional (only if needed).
-- NOW: E3 suite (step 2 of "Remaining work").
+- DONE E3: test_skill_guard_repeat.gd PASS (1305 ms filtered; COMMANDS.md 11). E1/E2/E5 pass
+  with the new gap. Default run estimate now ~57.6 s: E4/G3/recovery_skill must be lean; the
+  planned LONG moves (trick_landing spam/launch-spam/jump-never/restore? NO: restore test also
+  checks broken launches -> keep; powerstep_chain respawn+restore, perfect_rules restore,
+  flow_boost at 39, powerstep_rules empty weave) are justified now by E1/E3/E5.
+- NEXT ACTION: E4 kit (guard_fuzz_kit.gd) + test_skill_guard_fuzz.gd (small sample), then G3.
+- (was) WRITTEN, NEVER RUN: `tests/flow/guard_repeat_kit.gd` (E3; `run_course(course, rate, speed,
+  seed) -> [REPLAY run, REPEAT run]`; Pass class; _pass/_play/_replay/_crash/approach_of).
+  CHANGED `tests/flow/fixtures/guard_course.gd`: row 700 "..G.." (GAP_ID 42), anchor 590 lane 2,
+  consts BLOCKER_ID 12, SIGN_ID 22, SCHEDULED_ID 32. Must re-run E1/E2/E5 suites after this.
+- NEXT ACTION: write tests/flow/test_skill_guard_repeat.gd (for rate/course/speed: runs =
+  RepeatKit.run_course(...); check_eq(run.verdict, Guard.PASS, str(run.line())) for both;
+  timeout 60000), run `tools/dev/run_tests -- --filter=test_skill_guard`, fix, record in
+  COMMANDS.md section 11, measure time. Then E4, G3, tool (steps 3-6 of "Remaining work").
+- E3 design (as built): per (course, rate, speed) use Guard.clear_race_of race; E held in
+  EVERY tick (own stepping, not LaunchKit.step_to_take_off which sends no input); first pass =
+  dodge B (fixture 12 / greybox 82) pressed at `last` (perfect + Powerstep qualified, shared),
+  slide O (22 / 42) at `last`, launch (10 m before ramp; JUMP_CONTEXT at trick_first and at
+  landing_last from LaunchKit.windows). Then crashes: minor (fixture: hit O 22 or B; greybox: L
+  proxy 12 at 40), major (T 32 / 202), fall (fixture: NEW gap 700 + anchor 590 -> respawn
+  re-approaches the launch naturally; greybox gap 142 at 300 -> anchor 290, press a lane change
+  once recovery ends). Wait until recovery_ticks_left==0 and protection_ticks_left==0, then
+  re-approach B, O, launch by PerfectKit.place (keeps FLOW/ledger/skills) -> expect `duplicate`
+  records, no FLOW_GRANTED/POWERSTEP_QUALIFIED/PERFECT_ACTION/combo step, meter+ledger unchanged.
+  Restore part: snapshots at segment start, after press, after clearance (and inside launch
+  after trick, after landing); replay to segment end: equal hashes per tick, equal meter/ledger,
+  one granted record per source. Validator refuses rewards while protected (REASON_PROTECTED):
+  so re-approach only after protection.
 
 ## Session 3 result
 - NEW `tests/flow/guard_boost_kit.gd` (E5): scenarios e5_boost_at_0, e5_boost_at_39,

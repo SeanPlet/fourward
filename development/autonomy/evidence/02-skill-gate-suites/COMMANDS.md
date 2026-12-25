@@ -260,3 +260,45 @@ TESTS_SUMMARY suites=104 tests=814 failed=0
 ```
 
 The same 814 tests pass; the run is 3.8 s shorter.
+
+## 11. E3 suite and the gap of the fixture course (session 4)
+
+`tests/flow/fixtures/guard_course.gd` got a gap in the middle lane at 700 m (proxy 42) and its
+recovery anchor at 590 m before the ramp. New `tests/flow/guard_repeat_kit.gd` and
+`tests/flow/test_skill_guard_repeat.gd`. First `tools/dev/run_tests -- --filter=test_skill_guard`
+(exit 1): E1, E2 and E5 pass with the changed fixture course (`test_skill_guard_weave.gd`
+msec=524, `test_skill_guard_spam.gd` 862, `test_skill_guard_boost.gd` 768); every replay run and
+the repeats after the minor and the major hit pass; the fall failed in each of the 8 runs on a
+check of the kit, not of the game:
+
+```
+TEST_FAIL ...::test_a_hazard_again_after_each_recovery_and_a_replay_after_a_restore_pay_once -- e3_repeat_after_recovery: { ... "fall": { "proxy": 42, "meter_before": 13, ... "harm": "fell:", "meter_after": 6, ... "respawn_s": 590.0, "harms_after": 0, "problem": "the harm is fell:" } }, "passes_again": { "minor": [["perfect_dodge/duplicate", "powerstep/duplicate"], ["perfect_slide/duplicate"], ["trick/duplicate", "perfect_landing/duplicate"]], "major": [...same...] } }, ... "verdict": "fail: fall: the harm is fell:" }
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_repeat.gd msec=1227
+TESTS_SUMMARY suites=4 tests=7 failed=1
+```
+
+A `fell` event has no tag of its kind (a hit has `minor` or `major`); the kit now also asks for
+the one `crash` record of the skill log with the reason of the kind in the tick of the harm, and
+the tag of hits only. Second run, `tools/dev/run_tests -- --filter=test_skill_guard_repeat`
+(exit 0):
+
+```
+TEST_SUITE res://tests/flow/test_skill_guard_repeat.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_repeat.gd msec=1305
+TESTS_SUMMARY suites=1 tests=1 failed=0
+```
+
+## 12. E4 sample suite (session 4)
+
+New `tests/flow/guard_fuzz_kit.gd` and `tests/flow/test_skill_guard_fuzz.gd` (4 random sequences
+of 5 s on clear track per rate; 4 random runs of 10 s over the hazards per rate, both cashout
+variants). `tools/dev/run_tests -- --filter=test_skill_guard_fuzz` (exit 0, first run):
+
+```
+TEST_SUITE res://tests/flow/test_skill_guard_fuzz.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_fuzz.gd msec=488
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/hygiene` (exit 0): `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+The full default run with E3 and E4 has not been run yet (estimate: 56.3 s + 1.3 s + 0.5 s).

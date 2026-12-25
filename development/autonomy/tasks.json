@@ -14289,7 +14289,7 @@
           "reference": "docs/TESTING_GUIDE.md section 9.3; task acceptance AC9"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -14318,6 +14318,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T16:51:39Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-02-powerstep-chain",
@@ -14328,96 +14334,127 @@
       "changed_files": [
         "development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md",
         "development/autonomy/evidence/02-powerstep-chain-fix1-1/probe_release_timing_after_fix.log",
+        "development/autonomy/evidence/02-powerstep-chain-fix1-1/run_tests_final.log",
+        "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
         "development/autonomy/handovers/02-powerstep-chain-fix1-1.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "scripts/flow/flow_economy.gd",
         "scripts/flow/skill_action_validator.gd",
         "scripts/flow/skill_state.gd",
         "tests/flow/powerstep_kit.gd",
-        "tests/flow/test_powerstep_rules.gd"
+        "tests/flow/test_powerstep_rules.gd",
+        "tests/race/test_recorded_scripts.gd"
       ],
       "id": "02-powerstep-chain-fix1-1",
       "phase": "02",
       "last_result": {
-        "status": "partial",
-        "summary": "ISSUE-1 is fixed in code, tests and docs. A Powerstep transition now qualifies only if E stays down from the tick its skid is judged through the tick it qualifies (the clearance after the lane change has completed). Any later release (E up, a release with a press inside one tick, or a tap) ends the Powerstep of every open attempt in that tick. It is recorded as `released`, with no grant and no charge, and the attempt's dodge then resolves and pays as a plain dodge. FlowEconomy.released() exposes the release and SkillActionValidator._release_attempts runs before the tick's new attempts are added. The byte layout and values are unchanged, so SNAPSHOT_VERSION stays 4 and no pin changed. A new test covers 12 cases at 60 and 120 plus a restore-and-replay check. With the fix disabled it fails; with the fix in place it passes. The reviewer's probe now shows cases B, C and D as `released` with charge 0. TD-049, FLOW_SYSTEM 10/15 and ARCHITECTURE sections 4/5 are updated. Still open: ISSUE-2 (the 28 recorded-script pin values in the 02-powerstep-chain COMMANDS.md), the DEVELOPMENT_STATUS and KNOWN_ISSUES rows, and the final full import and run_tests after the 101-column line fix. I stopped at 75% context as the supervisor asked.",
+        "status": "complete",
+        "summary": "Repair of REV-02-powerstep-chain cycle 1. ISSUE-1 (major): a Powerstep transition now qualifies only while E stays down from the skid's tick up to and including its qualification tick (clearance after the completed lane change; TD-049 item 3 amended). FlowEconomy.released() reports a release judged in the racer's current tick; SkillActionValidator._release_attempts (first in after_movement, before new attempts) records `released` for every open Powerstep attempt, gives no grant and no charge, and clears the attempt's flag so its dodge resolves and pays as without E (the perfect dodge still pays 15). The canonical layout and values are unchanged (SNAPSHOT_VERSION 4) and no pin changed. A new test covers 12 cases at 60 and 120 plus a replay. The mutation check fails without the rule and passes with it, and the reviewer's probe cases B/C/D are now `released`. ISSUE-2 (minor): new section 4.7 in development/autonomy/evidence/02-powerstep-chain/COMMANDS.md lists all 28 recorded-script pins (old value from HEAD f08ff9a, new value, reason); the test comment points to it. Docs: TD-049, FLOW_SYSTEM 10/15.x, ARCHITECTURE blocks/table/section 5 (session 1), the DEVELOPMENT_STATUS task-log row, and KNOWN_ISSUES KI-066, update note and register row. Final: import exit 0; run_tests exit 0, 98 suites, 781 tests, failed=0, run_msec 58946 (58728 before); long flow and race runs pass.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 before and after the code change; update_scripts_classes registered FlowEconomy, SkillActionValidator, SkillState; no SCRIPT ERROR / Parse Error (COMMANDS.md 1.1, 2.1)"
+            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes (SkillActionValidator), loading_editor_layout [ DONE ]; no SCRIPT ERROR: or Parse Error: line (evidence COMMANDS.md 3.2)"
           },
           {
-            "command": "tools/dev/run_tests (before the repair)",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "suites=98 tests=780 failed=0, run_msec=58728 (COMMANDS.md 1.2)"
+            "evidence": "Exit 0; TESTS_SUMMARY suites=98 tests=781 failed=0; TESTS_DURATION run_msec=58946; TESTS_INFO passed=781 engine_warnings=0; only the 3 deliberate ERROR probes (COMMANDS.md 3.3, run_tests_final.log)"
           },
           {
-            "command": "tools/dev/run_tests (first full run after the change)",
-            "result": "fail",
-            "evidence": "suites=98 tests=781 failed=1, run_msec=58781; the failure was the hygiene check (tests/flow/test_powerstep_rules.gd:252 had 101 columns), fixed afterwards (COMMANDS.md 2.2, 2.4)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "command": "tools/dev/run_tests -- --long --filter=tests/flow/",
             "result": "pass",
-            "evidence": "After the line fix: tests=7 failed=0"
+            "evidence": "Exit 0; TESTS_LONG held_back=0 included=2; TESTS_SUMMARY suites=11 tests=64 failed=0; run_msec=36536 (COMMANDS.md 3.4)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_powerstep",
+            "command": "tools/dev/run_tests -- --long --filter=tests/race/",
             "result": "pass",
-            "evidence": "test_powerstep_chain.gd 9/9, test_powerstep_rules.gd 4/4 (including the new test), run_msec 5802"
+            "evidence": "Exit 0; TESTS_LONG held_back=0 included=3; TESTS_SUMMARY suites=8 tests=72 failed=0; run_msec=30702 (COMMANDS.md 3.5)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_a_transition_qualifies_only_while_e_stays_down (fix disabled, then restored)",
+            "command": "tools/dev/run_tests -- --filter=test_powerstep (session 1)",
             "result": "pass",
-            "evidence": "Fix disabled: the test fails (shared/granted instead of released, charge 1, +10 FLOW). Fix restored: tests=1 failed=0, 162 ms (COMMANDS.md 2.5)"
+            "evidence": "TESTS_SUMMARY suites=2 tests=13 failed=0 (COMMANDS.md 2.3)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd",
+            "command": "tools/dev/run_tests -- --filter=test_a_transition_qualifies_only_while_e_stays_down (session 1 mutation check)",
             "result": "pass",
-            "evidence": "Exit 0; cases B/C/D are released with chain 0, charge 0, meter 0 and no later cashout at 60 and 120; case A unchanged (probe_release_timing_after_fix.log)"
+            "evidence": "With _release_attempts disabled: exit 1 (expected released, got shared/granted; 10 FLOW paid; later tap cashes out). Restored: tests=1 failed=0 (COMMANDS.md 2.5)"
           },
           {
-            "command": "tools/dev/run_tests (final full run after the hygiene fix)",
-            "result": "not_run",
-            "evidence": "Left for session 2"
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd (session 1)",
+            "result": "pass",
+            "evidence": "Exit 0; cases B/C/D now released, chain 0, charge 0, no cashout at 60 and 120; case A unchanged (probe_release_timing_after_fix.log)"
           }
         ],
         "self_check": [
           {
-            "criterion": "ISSUE-1: a transition qualifies only with E held until it completes; an earlier release gets its own reason and no charge; the perfect dodge is unaffected; tests at 60/120 cover a tap, a release before completion and a release in the qualifying tick",
+            "criterion": "tests/data checks Powerstep defaults against 01 and the challenge window / commitment against TD-049",
             "status": "pass",
-            "evidence": "New test in test_powerstep_rules.gd passes, fails with the fix disabled; probe B/C/D now released"
+            "evidence": "test_flow_defaults.gd tests=10 failed=0 in final run (unchanged by repair)"
           },
           {
-            "criterion": "TD-049 items 2/3 and FLOW_SYSTEM 15.3/15.5 updated with the rule and the completion point",
+            "criterion": "Empty zigzags with E held give no charge, no FLOW, no mini-turbo, no distance advantage",
             "status": "pass",
-            "evidence": "TD-049 items 2, 3, 9, Alternatives, Status; FLOW_SYSTEM 10, 15.2, 15.3, 15.5, 15.8"
+            "evidence": "test_powerstep_rules.gd tests=4 failed=0 (empty weave test unchanged and passing)"
           },
           {
-            "criterion": "ISSUE-2: the 28 recorded-script pin values with old/new values and the reason",
-            "status": "fail",
-            "evidence": "Not done yet; planned for session 2"
-          },
-          {
-            "criterion": "MotionState and race pins unchanged; the 14 Phase 01 scripts keep their finish ticks",
+            "criterion": "Tiers 1-3 with exact multipliers/durations; fourth transition raises no tier; both rates",
             "status": "pass",
-            "evidence": "In the first full run after the change, test_recorded_scripts, test_race_determinism, test_free_run and test_hazard_run all passed; layout unchanged"
+            "evidence": "test_powerstep_chain.gd tests=9 failed=0"
           },
           {
-            "criterion": "import and run_tests exit 0, run_msec under 60 s, outputs in COMMANDS.md",
-            "status": "unverified",
-            "evidence": "The last full run (58781 ms) had one hygiene failure, since fixed and re-checked with a filter; the final full run is still to do"
+            "criterion": "Resets: gap+1 tick, hit, fall, respawn discard; release consumes on its tick; lockout; no two mini-turbos",
+            "status": "pass",
+            "evidence": "test_powerstep_chain.gd 9 and test_flow_crash.gd 4, failed=0"
+          },
+          {
+            "criterion": "Shared group 15/10, one combo step, one charge; no second qualification after recovery/respawn/restore",
+            "status": "pass",
+            "evidence": "test_powerstep_chain.gd passing; new hold-rule test checks paid keys, combo and groups in 12 cases"
+          },
+          {
+            "criterion": "Input rules: E-held lane change same ticks/hazards; E alone and Shift alone start no Powerstep",
+            "status": "pass",
+            "evidence": "test_powerstep_rules.gd failed=0"
+          },
+          {
+            "criterion": "Speed never exceeds 18 m/s; strongest remaining source applies after mini-turbo",
+            "status": "pass",
+            "evidence": "test_flow_speed.gd 5 (default) and 6 (--long) failed=0"
+          },
+          {
+            "criterion": "Both cashout variants selectable by data with tests; default marked provisional",
+            "status": "pass",
+            "evidence": "flow_only test in test_powerstep_chain.gd passes; FLOW_SYSTEM.md provisional marking unchanged"
+          },
+          {
+            "criterion": "MotionState pins unchanged; changed race pins listed with old/new values and reason; 14 scripts keep finishes at both rates",
+            "status": "pass",
+            "evidence": "test_free_run 5 and test_hazard_run 7 failed=0; test_recorded_scripts 9 failed=0; all 28 pins now in 02-powerstep-chain COMMANDS.md section 4.7"
+          },
+          {
+            "criterion": "Docs written; run_msec before/after recorded, under 60 s; import and run_tests exit 0 without SCRIPT ERROR/Parse Error, outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "run_msec 58728 -> 58946; COMMANDS.md sections 1, 2, 3; DEVELOPMENT_STATUS row and KNOWN_ISSUES KI-066 updated"
+          },
+          {
+            "criterion": "All listed defects fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "ISSUE-1: new test, mutation check, reviewer probe re-run; ISSUE-2: section 4.7 with 28 rows and test comment corrected"
           }
         ],
-        "next_action": "Session 2: (1) ISSUE-2: put the old values of the 28 recorded-script pins (git show HEAD:tests/race/test_recorded_scripts.gd, or 02-perfect-dodge-slide COMMANDS.md 3.6) and their new PINNED values, with the reason, in development/autonomy/evidence/02-powerstep-chain/COMMANDS.md section 4.7, and point the comment in tests/race/test_recorded_scripts.gd at it. (2) Add the task-log row to DEVELOPMENT_STATUS.md and update the KI-066 run_msec. (3) Run the final tools/dev/import and tools/dev/run_tests, record them in COMMANDS.md section 3 with run_msec under 60000, then return complete. Details are in the handover file.",
+        "next_action": "Send the repair to a fresh independent re-review (REV-02-powerstep-chain cycle 2). KI-066 stays open: the default run has 1.05 s left under 60 s, so the next task that adds tests must save time first.",
         "commit_message": "fix(flow): require E held until a Powerstep transition qualifies",
         "evidence": [
           "development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md",
+          "development/autonomy/evidence/02-powerstep-chain-fix1-1/run_tests_final.log",
           "development/autonomy/evidence/02-powerstep-chain-fix1-1/probe_release_timing_after_fix.log",
-          "development/autonomy/handovers/02-powerstep-chain-fix1-1.md"
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md section 4.7 (28 pins, old/new/reason)"
         ],
         "blocker": null,
         "verdict": null,

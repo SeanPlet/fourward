@@ -427,5 +427,50 @@ and 5.7:
   one tree).
 
 `TESTS_LONG held_back=6`: the five long tests of task `02-test-time-budget` and the long sequence test of
-`tests/flow/test_flow_speed.gd` (section 3.6: 1000 sequences of 2 s per rate, passed). The full long run
-(`tools/dev/run_tests -- --long`) was not run by this task.
+`tests/flow/test_flow_speed.gd`. All six ran on the final tree in section 5.9.
+
+### 5.9 The long tests on the final tree (this task changes the simulation; docs/TESTING_GUIDE.md section 1)
+
+Three filtered runs with `--long` hold the six long tests (three in `tests/race`, two in `tests/movement`, one in
+`tests/flow`). Each run exited 0.
+
+`tools/dev/run_tests -- --long --filter=tests/race/`:
+
+```
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=15 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_simulation.gd msec=5448
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=11807
+TESTS_LONG held_back=0 included=3
+TESTS_DURATION run_msec=29041 since_engine_start_msec=29235
+TESTS_INFO passed=72 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=8 tests=72 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=tests/movement/`:
+
+```
+TEST_SUITE res://tests/movement/test_free_run.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TESTS_LONG held_back=0 included=2
+TESTS_DURATION run_msec=24686 since_engine_start_msec=24875
+TESTS_INFO passed=165 skipped=0 engine_warnings=0 filter=tests/movement/
+TESTS_SUMMARY suites=18 tests=165 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=tests/flow/`:
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=22605
+TESTS_LONG held_back=0 included=1
+TESTS_DURATION run_msec=28360 since_engine_start_msec=28551
+TESTS_INFO passed=35 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=6 tests=35 failed=0
+```
+
+The long tests that ran: one in `test_recorded_scripts.gd` (9 to 10 tests), two in `test_race_simulation.gd` (13 to
+15), one each in `test_free_run.gd` (5 to 6) and `test_hazard_run.gd` (7 to 8), and the 1,000 random FLOW sequences of
+2 s per rate in `test_flow_speed.gd` (4 to 5). None failed.

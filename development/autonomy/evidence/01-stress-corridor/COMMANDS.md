@@ -628,3 +628,67 @@ restart, particles constant (39,606 samples). Indexes again (commands of section
 `BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=8 out=.../bench_editor/INDEX.md`,
 `BENCH_INDEX_OK files=2 valid=2 invalid=0 unreadable=0 warm_configurations=2 out=.../bench_export/INDEX.md`,
 `BENCH_INDEX_OK files=1 valid=1 invalid=0 unreadable=0 warm_configurations=1 out=.../bench_export_debug/INDEX.md`.
+
+## Session 7 (2026-12-25)
+
+Same HEAD `61f2372`, same machine. No code, data, scene, result file or capture changed in this session: only
+documents (`docs/BENCHMARKING.md` sections 5.5, 9, 14 and the new section 16; `docs/ARCHITECTURE.md` section 5;
+`docs/ASSET_LICENSES.md` section 2.7; `docs/KNOWN_ISSUES.md`; `docs/DEVELOPMENT_STATUS.md`), this log and the
+handover. Exit status 0 everywhere.
+
+### 7.1 Final import and the full default run (after every document edit except the task-log row)
+
+`tools/dev/import` — exit 0; output: the banner, `first_scan_filesystem` (5 steps) and
+`loading_editor_layout` (5 steps), each `[ DONE ]`; no class block (nothing new to register). No
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests` — exit 0. All 84 suites `failed=0 skipped=0` (among them
+`res://tests/benchmark/test_bench_stress_corridor.gd tests=11`, `res://tests/environment/test_corridor_tiers.gd tests=5`,
+`res://tests/benchmark/test_bench_corridor.gd tests=17`, `res://tests/benchmark/test_bench_tools.gd tests=13`,
+`res://tests/architecture/test_interface_document.gd tests=6` and `res://tests/architecture/test_layer_rules.gd tests=10`,
+the two suites that read `docs/ARCHITECTURE.md`); the only `ERROR:` blocks are the three expected probes of
+section 2.1 (`probe error of the error log test`, `probe error after the log was removed`, `RacerVisual: the
+model scene res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead`).
+Last lines:
+
+```
+TESTS_DURATION run_msec=57186 since_engine_start_msec=57371
+TESTS_INFO passed=695 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=84 tests=695 failed=0
+```
+
+No `SCRIPT ERROR:` or `Parse Error:` line. 57.2 s of the 60 s limit (KI-059).
+
+### 7.2 The greybox corridor of Phase 00 is unchanged
+
+`tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=1 --duration=1` — exit 0:
+
+```
+BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=- preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=64x64 frames=145 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=- hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=- hash=d95c160cd165 out=-
+```
+
+The default composition hash starts with `d95c160cd165`, as before the task (section 4.5).
+
+### 7.3 Protected files and the additions-only rule
+
+`git diff HEAD -- project.godot export_presets.cfg` — printed nothing (and `git diff --stat HEAD -- project.godot export_presets.cfg`
+printed nothing).
+
+`git diff --numstat HEAD -- docs/BENCHMARKING.md docs/ARCHITECTURE.md docs/KNOWN_ISSUES.md docs/ASSET_LICENSES.md`:
+
+```
+9	7	docs/ARCHITECTURE.md
+26	0	docs/ASSET_LICENSES.md
+252	1	docs/BENCHMARKING.md
+15	4	docs/KNOWN_ISSUES.md
+```
+
+`git diff -U0 HEAD -- docs/BENCHMARKING.md` — the hunk headers: `@@ -57,0 +58,2 @@`, `@@ -61,0 +64,6 @@`
+(section 2), `@@ -259,0 +268,4 @@`, `@@ -271,0 +284,7 @@` (section 4), `@@ -349,0 +369,4 @@` (section 5.5),
+`@@ -588 +611,4 @@` (section 9), `@@ -862,0 +889,10 @@` (section 14), `@@ -994,0 +1031,215 @@` (the new section
+16). Sections 2 to 4 have additions only (every hunk there removes 0 lines); the one removed line is line 588 of
+section 9, "and without numbers; a file that cannot be read is listed as unreadable.", which returns unchanged
+with a sentence appended (the index tool's layers cell for the switches). The 7 removed lines of
+`docs/ARCHITECTURE.md` are its section 5 state paragraph and rows (Benchmark harness, Environment, Capture
+fixtures), each returned with the state of this task; the 4 of `docs/KNOWN_ISSUES.md` are the rows KI-022,
+KI-027, KI-029 and KI-030, each returned with its update (ids, statuses and earlier text kept).

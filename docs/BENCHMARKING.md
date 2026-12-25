@@ -366,6 +366,10 @@ file and output are kept.
   engine version, build type), rendering method and driver, root viewport size, preset, layers, density,
   quality profile, render scale, seed, composition hash, warm-up seconds and measured seconds. Runs that differ
   in any of these are never aggregated together.
+- On the stress corridor (section 16) a switch that is `off` (`--simulation=off`, `--hud=off`, recorded as
+  `context.simulation` and `context.hud`) is part of the configuration as well: such a run does other work
+  with the same composition hash (since task `01-stress-corridor`; `BenchIndex.SWITCHES`). A result without
+  the switches, or with them `on`, keeps the configuration it had before.
 - Tables show, per configuration, the **median of the valid warm runs with the min–max spread**, written
   `median (min–max)`. The median is taken by nearest rank on the sorted run values (`sorted[ceil(0.5 * N) - 1]`:
   the middle run of three, the second lowest of four), separately for each column, so it is always a measured
@@ -604,7 +608,10 @@ cannot be written. The index holds the machines and engine builds found, one row
 (file, label, start time, machine, renderer and driver, viewport, preset, layers, density, quality, render
 scale, run kind, validity, the thirteen headline numbers, the capture) and, per configuration, the median and
 min–max of the warm runs by the rule of section 5.5. An invalid run is listed as **INVALID** with its reason
-and without numbers; a file that cannot be read is listed as unreadable.
+and without numbers; a file that cannot be read is listed as unreadable. Since task `01-stress-corridor` the
+layers cell names a switch of the stress corridor that is `off` (for example `all; HUD off` or
+`track,facades,crowd,skyline; simulation off; HUD off`), and such runs form their own configuration
+(section 5.5).
 
 ## 10. Profiling setup
 
@@ -879,6 +886,16 @@ instrument is ready for both.
 | `scenes/benchmark/latency_probe.tscn`, `scripts/benchmark/latency_probe.gd` | The latency instrument (section 15; added by task `01-input-latency-tick-rate`): one `Node` with the `LatencyProbe` script, the target `latency` of the boot scene |
 | `scripts/benchmark/latency_args.gd`, `latency_stats.gd`, `latency_injector.gd`, `latency_cost.gd` | `LatencyArgs` (section 15.2), `LatencyStats` (section 15.4), `LatencyInjector` (the injection thread) and `LatencyCost` (section 15.5) |
 | `development/autonomy/evidence/01-input-latency-tick-rate/` | The log of the instrument and of the first export of Phase 01, the thread experiment, the twelve conditions and the cost runs in `latency/` with their `INDEX.md`, the hand-over checks of the exported build in `handover/` |
+| `scripts/benchmark/bench_stress_corridor.gd`, `bench_stress_actors.gd`, `bench_stress_race.gd`, `bench_memory_probe.gd` | The stress corridor of section 16 (added by task `01-stress-corridor`): `BenchStressCorridor` (a `BenchCorridor`: segments, layers, counts per view, result record), `BenchStressActors` (race, racers, follow camera, HUD, moving hazard, capped effects), `BenchStressRace` (the race bundle) and `BenchMemoryProbe` (section 16.6) |
+| `resources/benchmark/preset_stress_representative.tres`, `preset_stress_heavy.tres` | The two presets of the stress corridor (`corridor = "stress"`) |
+| `resources/benchmark/stress_race.tres`, `stress_movement_config.tres` | The race bundle of the stress corridor (course, movement, simulation, the four scripts, seed, local slot) and its movement tunables (the values of the pack with the base speed at the 18 m/s cap) |
+| `resources/maps/stress_corridor_course.tres`, `resources/maps/stress_scripts/stress_0.tres` to `stress_3.tres` | The course of the stress corridor and the four recorded input scripts (section 16.3) |
+| `scripts/environment/scenery_kit.gd`, `scenery_textures.gd`, `corridor_track.gd`, `corridor_scenery.gd`, `corridor_skyline.gd`, `scenery_tiers.gd` | The environment kit of the stress corridor (layer P): shared meshes, materials and the manifest; the generated detail textures; tier A track details, gantries and the train; tier B facades and near crowd; tier C skyline, far plane and sky; the checker of rule R11 |
+| `scenes/track_segments/corridor_gantry.tscn`, `assets/environments/stress_corridor/crowd_figure.gdshader` | The checkpoint and finish gantry (tier A, camera collider only) and the shader of the near crowd |
+| `scenes/capture/stress_corridor_sheet.tscn`, `scripts/capture/stress_corridor_sheet.gd` | The composition sheet of the stress corridor beside the pitch page `17_live_race.png` (section 16.9) |
+| `tests/benchmark/test_bench_stress_corridor.gd`, `tests/environment/test_corridor_tiers.gd`, `tests/environment/fixtures/tier_violation.tscn` | The two suites of the stress corridor and the negative fixture of the tier test (section 16.8) |
+| `tests/benchmark/record_stress_scripts.gd`, `lane_keeping_pilot.gd`, `probe_stress_race.gd`, `probe_stress_crowd.gd` | Tools of the stress corridor (not suites): the recorder of the four scripts with its pilot, and two probes (racer lanes at given ticks; the crowd chunks in a rendered window) |
+| `development/autonomy/evidence/01-stress-corridor/` | The log (`COMMANDS.md`), the smoke runs of the editor binary (`bench_editor/`), of the exported release build (`bench_export/`) and of the exported debug build (`bench_export_debug/`), each with its `INDEX.md`, the captures (`captures/`, `CAPTURES.md`) and the composition sheets (`comparisons/`) |
 
 ## 15. The latency instrument
 
@@ -1011,3 +1028,218 @@ verdict) and `tests/benchmark/test_latency_probe.gd` (`action_started`, the near
 statistics, the result line). The
 boot target `latency` is covered by `tests/boot/test_boot_scene.gd` (the rate of the argument reaches the
 race, the data file is unchanged, no debug module, the frame cap is put back; a refused argument).
+
+## 16. The stress corridor
+
+_Added by task `01-stress-corridor` on 2026-12-25._ The representative corridor stress scene of Phase 01
+(05: "build representative corridor stress scene with fake skyline and crowd tiers"; 09 gate process step 1:
+track, facade, crowd, skyline, moving hazard, four placeholder racers and typical effects). It is the second
+composition of the benchmark scene beside the greybox corridor of section 7, which stays unchanged, and the
+instrument of the renderer repeat and of the performance baseline of Phase 01 (TD-017 item 10). **It is a
+performance prototype built with the techniques of 09, not the art of Phase 08**: every capture of it carries
+the label `PROTOTYPE | TEMPORARY ASSETS` with the build, the viewport and the scenario time. The runs of the
+task are smoke runs, not a baseline (section 5: one warm run per configuration, `needs 3`).
+
+### 16.1 Commands and construction
+
+- **Editor binary:** `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative [--layers=<list>] [--simulation=off] [--hud=off] --run-kind=warm --label=<label> --out=res://<folder>/<file>.json`;
+  `--preset=stress_heavy` likewise. Every argument of section 2 keeps its meaning.
+- **Exported build** (section 12, through the boot hand-over): `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative <the same arguments> --out=results/<file>.json`.
+- **Headless** (composition hash only; the run is `valid=false` because nothing is drawn):
+  `tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --warmup=0.5 --duration=0.5`.
+
+`benchmark.gd` builds a `BenchStressCorridor` (`scripts/benchmark/bench_stress_corridor.gd`, which extends
+`BenchCorridor`) when the preset field `corridor` is `stress`, and the greybox `BenchCorridor` otherwise. The
+corridor is the course `resources/maps/stress_corridor_course.tres` (section 16.3) cut into segments of one
+view (`view_length_m`, 160 m): segments -1 to 6 hold the track, the facades and the crowd, segments -1 to 13
+the skyline (the route of 1120 m plus the camera far range of 1000 m), and one far plane lies under all of
+it. The seven layer names of section 2 apply:
+
+| Layer | Tier | Built by | Content |
+|---|---|---|---|
+| `track` | A | `CourseVisuals` (without the moving proxies), `CorridorTrack` | Surface and lane markings, the route edges as railings with panels, the hazard types of the course with readable silhouettes (low barricade, overhead sign, full blocker, gap), one token per segment, the checkpoint and finish gantries (`scenes/track_segments/corridor_gantry.tscn`). The only colliders: the boxes of the gates and gantries for the follow camera (physics layer 2, mask 0) |
+| `facades` | B | `CorridorScenery.build_facades` | Shallow facade shells with shared materials and generated window detail (albedo and emission), sidewalks, awnings, overhead structures, banners on poles, tree crowns |
+| `crowd` | B and C | `CorridorScenery.build_crowd` | Spectator stands and the near crowd: instanced low-poly figures, one `MultiMesh` chunk per group and segment, varied by `assets/environments/stress_corridor/crowd_figure.gdshader` (instance colour for the shirt; `INSTANCE_CUSTOM` phase and strength of a cheer that the vertex shader animates, and the trouser shade); beyond 130 m the far crowd as grouped cards (tier C) |
+| `skyline` | C | `CorridorSkyline` | Towers in two depth layers (each on a seeded side, 42 m from the centreline and 90 m farther per layer; the farther layer lighter by the fog), the bounded far plane, and the sky and fog of the corridor's `Environment` (`make_environment`: radiance size 128, fog density 0.0012) |
+| `train` | A | `CourseVisuals` (the moving proxies only), `CorridorTrack.build_train` | The scheduled moving hazard: one train of three cars on rails in lane 4, with windows and a stripe |
+| `racers` | A | `BenchStressActors` | Four rigged placeholder racers (`RacerVisual`, `scenes/characters/placeholder_racer.tscn`) in the four athlete colours |
+| `fx` | A, cosmetic | `BenchStressActors` | Boot trails with sparks on four slot anchors, ground streaks and one token glow, with fixed amounts (section 16.5) |
+
+- **Rule R11** (`docs/ARCHITECTURE.md`): tier B and C content has no collider, no physics body, no script, no
+  AI and no replication. Every built node has a tier: its own meta `scenery_tier` or that of its nearest
+  marked parent (`SceneryKit.mark_tier`, `SceneryKit.tier_of`); the tier test reads it (section 16.8).
+- **Visibility ranges** on the clusters (`SceneryKit`, fade disabled): facades 620 m, trees 380 m, stands
+  and railings 340 m, hazard details 420 m, the near crowd up to 130 m, the far crowd cards from 130 m to
+  620 m.
+- **Streams.** Each layer and each segment draws from its own seeded stream (`SceneryKit.stream`); the token
+  of a track segment is planned from the same stream when only the effects need it
+  (`CorridorTrack.plan_token`). Switching one layer off therefore never changes another layer.
+- **Not layers:** the follow camera, the race and the HUD. `BenchStressActors` builds them in every run, the
+  HUD unless `--hud=off`; the camera has a far range of 1000 m (`composition.corridor.camera_far_m`).
+- **Generated textures:** four detail textures (`banner`, `facade_albedo`, `facade_emission`, `crowd_card`,
+  57,344 bytes without mipmaps; `composition.generated_textures`, `generated_texture_bytes`) are made at
+  build time by `SceneryTextures`; no texture file is shipped.
+
+### 16.2 Counts per view
+
+The counts of one view (one segment) are those of `docs/ART_ASSET_PLAN.md` section 13.4.
+`composition.per_view` records them from what was built (segment 0; `uniform` is true when every segment
+from -1 to 6 holds the same scenery counts):
+
+| Count | `stress_representative` | `stress_heavy` |
+|---|---|---|
+| Facade fronts per side | 8 | 16 |
+| Overhead structures | 2 | 4 |
+| Banner or flag surfaces | 6 | 12 |
+| Tree crowns | 10 | 20 |
+| Spectators of the near crowd (in 2 groups) | 25 | 50 |
+| Skyline towers (in 2 depth layers) | 12 | 24 |
+| Trains (cars) | 1 (3) | 1 (3) |
+| Racers | 4 | 4 |
+| Boot trails with ground streaks | 4 | 4 |
+| Token glows | 1 | 1 |
+
+`stress_heavy` doubles the six scenery counts (`BenchPreset.SCENERY_COUNTS`) and nothing else; `--density`
+multiplies the same six, rounded by `BenchPreset.scaled` as on the greybox corridor (0.4 gives 3, 1, 2, 4, 10
+and 5). Composition hashes at the default seed 20261222 and density 1: `stress_representative`
+`9ce9234277b4`, `stress_heavy` `bd729efc1507`, the scenery-only layers `track,facades,crowd,skyline`
+`e5216a9ade66`.
+
+### 16.3 The course and the recorded scripts
+
+- **Course** `stress_corridor_01`: 5 lanes of 2.2 m, finish at 1080 m, route 1120 m, checkpoints at 360 and
+  720 m, start lanes per slot 2, 0, 3, 1, countdown 3 s, time limit 110 s; 26 rows: hazards in lanes 0 to 3
+  about every 40 m, a gap in lane 2 at 880 m with a recovery anchor at 840 m, and the three rows of the train.
+  Lane 4 is the train lane: three
+  cars of 18 m (rows at 109, 128 and 147 m; `[blocks, major]`) with the schedule start 0 s, travel 60 s,
+  +600 m, no return, so the train runs at 10 m/s in the racing direction over the reach of 100 m to 756 m.
+  The car is a sub-resource of the course (no new file under `resources/obstacles/`); the static hazards use
+  the shapes of `resources/obstacles/`.
+- **Speed:** `resources/benchmark/stress_movement_config.tres`, the movement values of the pack with the base
+  speed at the cap of 18 m/s; the bundle `resources/benchmark/stress_race.tres` (`BenchStressRace`) holds the
+  course, the movement, the simulation config (`resources/movement/simulation_config.tres`, so the tick rate
+  is data), the four scripts, match 1, race 1, race seed 20261225 and the local slot 3.
+- **Scripts** `resources/maps/stress_scripts/stress_0.tres` to `stress_3.tres`, recorded by the tool
+  `tests/benchmark/record_stress_scripts.gd` with `tests/benchmark/lane_keeping_pilot.gd` (the pilot of
+  `tests/race/recording_pilot.gd` that also keeps out of the lanes of the racers recorded before it). Each
+  script is clean alone and the four are clean together at 60 and 120 ticks per second; the race of four ends
+  at tick 3794 at 60 ticks per second (7589 at 120). Racers do not collide with each other, and two racers
+  share a lane in 1380 of the 3794 ticks: the train holds lane 4 from 100 m to 756 m, so four racers have four
+  lanes there and the blockers force a shared lane (KI-057); at the capture tick 360 the four racers are in
+  four lanes.
+
+### 16.4 The race, the switches and the moving hazard
+
+- **Race** (`--simulation=on`, the default): one `RaceSimulation` stepped by a `SimulationDriver`
+  (`auto_advance` off, advanced with the scenario frame times of section 3.1), one `InputScriptPlayer` per
+  racer, no AI. A race that ends starts again in place, so any duration is valid (`races`, `restarts`). Hits
+  and falls are counted from the tick events. The state hash is taken at the end of the tick
+  `round((warmup + duration) * ticks_per_second)`, counted over all races of the run (`hash_tick`,
+  `state_hash`, `state_hash_race_tick`); when the driver dropped ticks in long frames it steps on after the
+  measured interval up to that tick (`ticks_after_interval`). Every run of the task with the race on recorded
+  60 ticks per second, 1500 ticks stepped, hits 0 and the state hash `6bd225caf6707e06` at tick 1500 (25 s;
+  editor and exported release builds, both presets), and the runs of 65 s 3900 ticks, 1 restart and
+  `5f12ecbf0ae6b52c` (editor and exported debug build).
+- **`--simulation=off`:** a kinematic stand-in replaces the race on the same tick clock: every racer runs in
+  its start lane at 18 m/s from the end of the countdown and the race starts again at the finish
+  (`stand_in_race_ticks`, 3781 at 60 ticks per second). Nothing is stepped; racers, camera, HUD and train are
+  drawn from the stand-in states.
+- **`--hud=off`:** no HUD shell is built. **`--layers`** turns off the racers (`racers`) and the effects
+  (`fx`) as any other layer. So simulation, racers, HUD and effects can be measured one by one; the result
+  records the switches (`context.simulation`, `context.hud`, `composition.corridor`) and the index keeps such
+  runs apart (section 5.5).
+- **Moving hazard:** the train visual is drawn at the race tick of the simulation
+  (`CourseVisuals.set_race_tick` with the interpolation fraction of the drawn frame), so it follows the tick
+  schedule of its proxy. `hazard_visual_error_m` is the largest distance between a moving proxy and its visual
+  at the drawn moment at the end of the measured interval (-1 without a train); the tolerance is 0.001 m
+  (`hazard_tolerance_m`). The runs of the task recorded at most 0.000015 m; the suite checks three scenario
+  times (3.5, 6 and 10 s).
+- **Capture:** at scenario time 6.0 s a fresh race is stepped (or the stand-in placed) to tick
+  `round(6.0 * ticks_per_second)`, the camera cuts to it and the effects are pre-processed and frozen, so every
+  capture of a composition shows the same moment.
+
+### 16.5 Effects and growth
+
+- **Effects** have fixed amounts and no spawning after the build: four boot trails (48 particles each), four
+  spark emitters (24), one ground-streak emitter (64) and one token glow (24) of the preset, 10 emitters and 376
+  particles. When the wanted total exceeds `fx_particle_cap` (512) every amount is scaled by
+  `cap / wanted` (`cap_factor`; 1.0 for both presets). The total is sampled at every frame of the run up to the
+  end of the measured interval (`particles_min_over_run`, `particles_max_over_run`, `particle_samples`);
+  `constant` is true when both equal `particles_configured`. Every run of the task with the effects on had 376
+  at every sample (40,284 samples in the editor run of 65 s).
+- **Growth** (every run, both corridors; `growth` of section 4): the maxima of the node count and of the
+  static memory over the snapshots of the first and of the last 10 s of the measured interval and their
+  difference, within a tolerance of 10 nodes and 4 MiB (4,194,304 bytes). The editor run of 60 s measured:
+  nodes 472 and 472 (+0), static memory +900,852 bytes; both within tolerance. In an exported release build
+  the static memory reads 0 (section 16.6), so its growth is measured on the editor binary or an exported
+  debug build.
+
+### 16.6 Memory in exported builds (KI-027)
+
+The experiment of the task (`development/autonomy/evidence/01-stress-corridor/COMMANDS.md` sections 5.5, 5.6
+and 6.2) looked for an engine API that reports the memory of the process in an exported release build;
+`BenchMemoryProbe.collect()` records every candidate in `memory.process_probe.figures` with its meaning:
+`OS.get_static_memory_usage` and its peak, the `Performance` monitors `MEMORY_STATIC`, `MEMORY_STATIC_MAX`
+and `MEMORY_MESSAGE_BUFFER_MAX`, `OS.get_memory_info`, the video memory of `RenderingServer` and
+`RenderingDevice.get_memory_usage`. No external process is started. Result:
+
+- In the exported release build every engine-allocator figure is 0 and `process_memory_source` is `null`.
+  `OS.get_memory_info` describes the whole system, the rendering figures describe video memory: neither is
+  the RAM of the process. **No engine API of the pinned engine reports the process RAM in a release build;
+  KI-027 stays open.**
+- The exported debug build reports it: `os_static_memory_usage` 151,585,815 bytes in the run of 65 s, with
+  `process_memory_source` `os_static_memory_usage` (`bench_export_debug/`). **The exported debug build is the
+  labelled source of memory and memory growth** of exported builds; the editor binary reports it as well.
+
+### 16.7 Budget comparison of the scenery-only layers
+
+The scenery-only run (`--layers=track,facades,crowd,skyline --simulation=off --hud=off`) is compared with
+`resources/benchmark/budget_phase00_greybox_scene.json` by the comparison tool of section 9. The first try
+breached `memory.texture_bytes.max` by 90,112 bytes and `memory.video_bytes.max` by 5,070,848 bytes (exit 1;
+the greybox corridor has no texture, so that budget left no room for any detail texture). It was resolved by
+how the corridor is built, not by its counts or the budget: the sky of the corridor uses a radiance map of
+128 instead of the engine default 256 (every scenery surface is rough). The final comparison exits 0 with
+`BENCH_BUDGET_OK limits=17 breaches=0` (COMMANDS sections 5.2 and 6.5; KI-058). No budget file and no budget
+document was edited. A scenery-only run inside the Phase 00 budgets says nothing about the finished game.
+
+### 16.8 Tests
+
+- `tests/benchmark/test_bench_stress_corridor.gd` (11 cases): the counts of one view of `stress_representative`;
+  `stress_heavy` doubles the six scenery counts and nothing else; `--density` scales the same six; the same
+  seed gives the same hash and another seed another hash with equal counts; each of the seven layers alone has
+  the layer hash and instance count it has among all seven, and the racers off change no other layer; the race
+  runs on the simulation at 18 m/s and gives the same state hash twice; the moving hazard follows the tick
+  schedule within 0.001 m at three scenario times; the switches turn the race and the HUD off; the effects
+  have fixed amounts within the cap; the switch arguments are read and refused with a greybox preset; one
+  embedded run through the benchmark scene records the race and the switches.
+- `tests/environment/test_corridor_tiers.gd` (5 cases): no node of tier B or C has a collider, a physics body
+  or a script (`SceneryTiers.violations`); every collider is tier A solid scenery for the camera alone; every
+  crowd chunk lies inside one segment (`SceneryTiers.chunk_violations` over `SceneryKit.chunks()`); the checker
+  reports every violation of the negative fixture `tests/environment/fixtures/tier_violation.tscn` and a
+  crowd chunk that crosses a segment; the scenes of `scenes/track_segments/` have no decorative collider or
+  script.
+- The greybox corridor keeps its suites and its default composition hash `d95c160cd165...` (section 7).
+
+Each suite builds a corridor once and reuses it, so that the default test run stays under 60 s.
+
+### 16.9 Captures and the composition sheet
+
+The captures of the task (`development/autonomy/evidence/01-stress-corridor/captures/`, `CAPTURES.md`) are
+taken with `--capture` at scenario time 6.0 s at 1920x1080 and 1280x720: all layers, the scenery-only
+layers, and each of the seven layers alone. The composition sheet
+`scenes/capture/stress_corridor_sheet.tscn` (`tools/dev/capture res://scenes/capture/stress_corridor_sheet.tscn -- --size=<1920x1080|1280x720> --commit=<commit>`)
+places the all-layers capture and the track, facades, crowd and skyline captures beside the pitch page
+`17_live_race.png`, for the separation of near, middle and far scenery only. It is not a comparison of art
+with the pitch.
+
+### 16.10 Limits
+
+- A performance prototype: placeholder racers, generated textures, boxes and cards. Its numbers describe this
+  corridor on this machine, not the finished game (09 gate step 5 is Phase 08).
+- Only the near crowd moves (its shader cheer); the cards, the skyline and the facades are static shells and
+  silhouettes. The visibility ranges were chosen when the corridor was built and are not tuned by
+  measurement.
+- Two racers share a lane in 1380 of 3794 ticks (KI-057). All four run at 18 m/s from one start line, so two
+  racers in one lane are drawn in one place; they do not collide with each other, the race stays clean, and
+  the capture tick shows four lanes.
+- Process RAM of an exported release build is not available from the engine (KI-027, section 16.6).

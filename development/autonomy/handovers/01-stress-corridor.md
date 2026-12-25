@@ -191,6 +191,36 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
   benchmark with stress preset + `--simulation=off --hud=off` valid result keys simulation/effects/growth/
   memory.process_probe; greybox + `--hud=off` -> exit 1 BENCH_ERROR). Keep total test time < 60 s (was 56 s).
 
+## SESSION 7 (2026-12-25) — docs in progress (read this first)
+- DONE: docs/BENCHMARKING.md complete: 5.5 bullet (switches = configuration), 9 index note (layers cell
+  `all; HUD off`), 14 rows (new files), new section 16 (16.1 commands/construction/layers table, 16.2 counts,
+  16.3 course/scripts, 16.4 race/switches/hazard, 16.5 effects/growth, 16.6 memory KI-027, 16.7 budget
+  compare, 16.8 tests, 16.9 captures/sheet, 16.10 limits). Facts checked against code + evidence files.
+- DONE too: ARCHITECTURE section 5 (header, intro sentence, Benchmark harness, Environment, Capture fixtures
+  rows); ASSET_LICENSES new section 2.7 (4 columns: shader, generated textures, scenes+data, evidence);
+  KNOWN_ISSUES (preamble paragraph, KI-022/027/029/030 updates, new KI-057 lanes, KI-058 texture budget,
+  KI-059 test time; count 59 entries, 31 OPEN).
+- DONE + RECORDED (COMMANDS.md session 7, sections 7.1-7.3): final `tools/dev/import` exit 0 (no error line);
+  `tools/dev/run_tests` exit 0, 84 suites / 695 tests / 0 failed, run_msec=57186; greybox headless hash
+  d95c160cd165; `git diff HEAD -- project.godot export_presets.cfg` empty; BENCHMARKING diff sections 2-4
+  additions only (one removed line is section 9 line 588, extended).
+- SESSION 7 END: DEVELOPMENT_STATUS paragraph ("Since the ninth row below ...") and the task-log row are
+  WRITTEN. Every acceptance criterion is met and evidenced (COMMANDS.md sections 1-7, CAPTURES.md, three
+  INDEX.md). Task returned as status complete. Nothing remains. (DEVELOPMENT_STATUS is read by no test, so the
+  run of COMMANDS 7.1 stands; the supervisor re-runs import and tests.)
+- (Done; kept for reference) REMAINING (only these, then return status complete):
+  1. docs/DEVELOPMENT_STATUS.md: add paragraph "Since the ninth row below (task `01-stress-corridor`): ..." after
+     the paragraph ending "679 tests and takes about 56 s of its 60 s." (line ~266), and one task-log row after
+     the `01-input-latency-tick-rate` row (line ~277, before blank line + "## Where to look"). Columns: Task id |
+     Date | What now exists | Exact verification commands | Result | Evidence path | Unverified items. Facts:
+     COMMANDS 5.x/6.x/7.x, BENCHMARKING 16; KNOWN_ISSUES 59 entries (6/9/31/13); tests 84/695, 57.2 s.
+     Do NOT re-read DEVELOPMENT_STATUS rows (very long); edit with old_string = the unique text
+     "679 tests and takes about 56 s of its 60 s." and the row start "| `01-input-latency-tick-rate` | 2026-12-24 |"
+     is unique — append the new row by anchoring on the end of that row: "The task has not been reviewed
+     independently yet |\n\n## Where to look".
+  2. Return structured output (status complete; commit message
+     "feat(benchmark): add representative stress corridor with fake skyline and crowd tiers").
+
 ## END OF SESSION 6 (authoritative; read this first)
 - ALL CODE, RUNS, CAPTURES, SHEETS, EXPORTS, INDEXES, COMMANDS.md (through 6.5) AND CAPTURES.md ARE DONE
   with the final code. Last full `tools/dev/run_tests` after the last code change: exit 0, 84/695/0,

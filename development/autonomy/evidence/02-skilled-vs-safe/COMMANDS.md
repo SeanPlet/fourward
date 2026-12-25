@@ -63,3 +63,39 @@ TESTS_SUMMARY suites=107 tests=818 failed=0
 
 Not done yet for this change: the one-step bite run of TESTING_GUIDE 9.2 item 6 (for example the end of a
 hold made inclusive in the player, marked `MUTATION`, the new test seen failing, then reverted).
+
+## 3. Session 2: state check and the pilot (no recording yet)
+
+`tools/dev/import` - exit 0 at the start of session 2 (`[ DONE ] first_scan_filesystem`,
+`[ DONE ] loading_editor_layout`; no `SCRIPT ERROR:` or `Parse Error:` line).
+
+`tools/dev/run_tests` - exit 0 (tree of session 1, before any new file of session 2 was loaded):
+
+```
+TESTS_SLOWEST rank=1 msec=6276 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5148 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3348 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=4 msec=2948 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2580 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=6 msec=2444 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2185 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2095 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1896 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1464 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=12 included=0
+TESTS_DURATION run_msec=58662 since_engine_start_msec=58860
+TESTS_SUMMARY suites=107 tests=818 failed=0
+```
+
+New helper `tests/flow/skill_run_pilot.gd` (the safe and the skilled pilot; not run yet). Then:
+
+`tools/dev/import` - exit 0 (same two `[ DONE ]` lines; no error line).
+
+`tools/dev/run_tests -- --filter=tests/hygiene` - exit 0 (the hygiene suite loads every script, the pilot
+included):
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=6880 since_engine_start_msec=7069
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```

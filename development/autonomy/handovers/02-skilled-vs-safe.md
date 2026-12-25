@@ -79,7 +79,25 @@ KNOWN_ISSUES KI-007 unverified feel). Plan section 4.2 must stay unchanged.
   from the same race), finish ticks pinned; repeat-hash check in LONG_TESTS. Must find >= 1.5 s of
   savings elsewhere first or run_msec goes over 60 s.
 
+## Session 2 progress (ended at the supervisor's 78 % context stop; status partial)
+- WRITTEN, compiles, NOT YET RUN: tests/flow/skill_run_pilot.gd. API:
+  `Pilot.new(Kind.SAFE|SKILLED, course, params, sim_config, flow_config_or_null, PowerstepUse)`,
+  `decide(race_tick, racing_tick, racer: RacerState) -> int` (pressed bits), then `held_bits()`
+  (E or 0), `plan()` (route steps: type/id/lane/target/reach/clearance/e/chain), `route()`.
+  Untested logic to watch: `_track_e` (release margin after chain_count rises; chain flag read from
+  the current step), `_is_done`, `_transit` (waits until the target lane is free up to the step's
+  reach), the launch presses (LaunchKit.contact_tick from the motion after take-off),
+  `_answer_ahead` fallback for unplanned proxies, `_boost` (not during a mini-turbo).
+- Evidence COMMANDS.md section 3: import exit 0; run_tests exit 0, 107 suites / 818 tests,
+  run_msec 58662 (slowest: test_recorded_scripts 6.3 s, test_no_tunnelling 5.1 s,
+  test_race_determinism 3.3 s, test_recovery 2.9 s, hygiene 2.6 s); after the pilot: import exit 0,
+  `run_tests -- --filter=tests/hygiene` exit 0 (7 tests).
+- Time budget: the default run is ~58.7-59.2 s; the new test (2 scripts x 2 rates, ~1 s) needs a
+  saving first, or must be cheaper (e.g. only the 60 Hz races in the default run is NOT allowed:
+  both rates stay).
+
 ## Next action
-Write tests/flow/skill_run_pilot.gd (safe part first), then record_skill_runs.gd, run it, check both
-scripts clean at 60/120; then comparison kit/tool, test, experiments, docs. Log every command in
-evidence COMMANDS.md section 3 onward.
+Write tests/flow/record_skill_runs.gd (SceneTree; recording loop: pressed |= E in the first tick of
+a hold; holds [from, until)), run it, check both scripts clean at 60/120 and that the skilled plan
+was paid; then comparison kit/tool, test, experiments, docs. Log every command in evidence
+COMMANDS.md section 3 onward.

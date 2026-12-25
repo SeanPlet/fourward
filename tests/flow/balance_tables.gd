@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes the tables of docs/BALANCE_NOTES.md from the logs of the comparison tool
-## tests/flow/skill_comparison.gd (06 experiments 1 to 3; docs/TESTING_GUIDE.md section 9.8):
+## tests/flow/skill_comparison.gd (06 experiments 1 to 3; docs/TESTING_GUIDE.md section 9.9):
 ##   tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=<file> --in=<log>
 ## (`--in` may be given more than once). Each `--in` is a JSONL log of the tool; its
 ## configuration lines become one table per experiment, with a sentence on the safe run under its

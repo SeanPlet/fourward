@@ -1,6 +1,6 @@
 extends "res://tests/harness/suite.gd"
 ## Gate criterion G2 of docs/plans/PHASE_02.md section 4.2 in the default run (docs/FLOW_SYSTEM.md
-## section 18; docs/TESTING_GUIDE.md section 9.8): the safe and the skilled script of
+## section 18; docs/TESTING_GUIDE.md section 9.9): the safe and the skilled script of
 ## resources/maps/greybox_scripts, written by tests/flow/record_skill_runs.gd from the pilot
 ## tests/flow/skill_run_pilot.gd, each played once per tick rate by
 ## tests/flow/skill_comparison_kit.gd. The verdict of plan section 4.2 holds: at 60 and at 120

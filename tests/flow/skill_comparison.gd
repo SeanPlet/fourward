@@ -1,6 +1,6 @@
 extends SceneTree
 ## The comparison tool of gate criterion G2 (docs/plans/PHASE_02.md sections 4.2 and 7;
-## docs/FLOW_SYSTEM.md section 18; docs/TESTING_GUIDE.md section 9.8; docs/BALANCE_NOTES.md):
+## docs/FLOW_SYSTEM.md section 18; docs/TESTING_GUIDE.md section 9.9; docs/BALANCE_NOTES.md):
 ##   tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=<file>
 ## Without a configuration argument it plays the committed scripts `skill_safe` and
 ## `skill_skilled` (tests/flow/record_skill_runs.gd) on the baseline tunables, without cards, at 60

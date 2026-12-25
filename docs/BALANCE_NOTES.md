@@ -195,6 +195,12 @@ playtest, and each needs a TD entry with its numbers before it is applied.
   configurations differently; they are not measured.
 - **One course, one seed, one racer, no cards, no AI racers**: the questions of 06 about the leader and the others
   ("without shutting others out"), comebacks and upgrades belong to later phases.
+- **Not split in the logs**: 06 also asks to track "Flow gain/spend by source", "timing offsets" and "skill
+  opportunities/offered/completed". The logs count the perfect actions by kind (`perfect`), the qualified
+  transitions, the cashouts by tier and the spends by boost and Overdrive, but not the FLOW granted per source: a
+  `flow_granted` event carries the reason of its payment, not its source, and a Powerstep shares the reward group
+  of its perfect dodge. The timing offsets and the opportunities taken are fixed by the pilot's rules (presses in
+  the middle of the windows, one opportunity per row), so they measure the pilot, not a player.
 - **Pilot rules changed during the task**: the early and the late slide of `docs/FLOW_SYSTEM.md` section 18.1, added
   after the first run of experiment 3 found the candidates of `group_cap_60` and `group_cap_75` not clean; the
   committed scripts did not change. Earlier logs of experiment 3 are superseded by the ones above.

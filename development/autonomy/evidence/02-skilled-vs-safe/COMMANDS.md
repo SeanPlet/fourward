@@ -265,3 +265,189 @@ titles then printed counts as `0.0`, fixed in the tool since; to be run again).
 
 `tools/dev/run_tests -- --filter=tests/hygiene` - exit 1 (`res://tests/flow/balance_tables.gd:5 has 125 columns`),
 then exit 0 after the comment was wrapped (`TESTS_SUMMARY suites=1 tests=7 failed=0`).
+
+## 7. Session 5: why `group_cap_60` and `group_cap_75` were not clean, the pilot fix, the experiments again
+
+Recorded from the outputs of session 5 (written into this file in session 6 from the handover, which kept the
+result lines of each run; the diagnosis was run again in session 6, item 2).
+
+1. `tools/dev/import` - exit 0 (`[ DONE ] first_scan_filesystem`, `[ DONE ] update_scripts_classes`,
+   `[ DONE ] loading_editor_layout`; no `SCRIPT ERROR:` or `Parse Error:` line). `tools/dev/run_tests` - exit 0:
+   `TESTS_SUMMARY suites=108 tests=823 failed=0`, `TESTS_DURATION run_msec=56149`, slowest suite
+   `test_recorded_scripts.gd` 5459 msec.
+2. Diagnosis, the evidence tool `diagnose_group_cap.gd` of this folder (records each candidate as the comparison tool
+   does, plays it at both rates, prints every `HIT`/`FELL` with the racer and the proxy):
+   `tools/dev/godot --headless -s res://development/autonomy/evidence/02-skilled-vs-safe/diagnose_group_cap.gd -- --cap=60 --from=32.3 --to=33.0`.
+   **Before the fix:** the candidate of cap 60 (and 75) at 120 ticks per second hit proxy 191 (overhead sign, lane 1)
+   at t = 32.4667 s, the racer at s = 420.284 changing lanes 2 -> 1 on the ground; at 60 ticks per second it hit 210,
+   290, 301 and 321. With a late slide only: at 120 the skill log has `perfect_slide granted opportunity=191
+   start=3889 last_safe=3896`, at 60 `perfect_slide reason=outside_window last_safe=-1` (the slide came early: at 60
+   the racer stood 0.12 m further on and did not need it), then at 60 the BOOST at 32.9 s was
+   `refused reason=not_enough_flow meter=30` while at 120 it was `activated reason=boost meter=5`, and the run at 60
+   met 221, 272, 291, 301 and 321. Both verdicts of the validator were right; the pilot was wrong. The first two
+   versions of the fix changed the baseline candidate (cap 40: the dodge at 32.3333 s pressed 17, or 60 entries) and
+   were dropped; the final version keeps the baseline (cap 40: 59 entries, the presses as committed) and gives no hit
+   at cap 60 or 75 at either rate.
+   **Session 6, the same tool without arguments on the final tree** (caps 40, 60 and 75; it prints every hit) - exit
+   0, no `DIAG_HIT` line at any cap or rate:
+
+   ```
+   DIAG cap=40 route=[21, 30, 42, 61, 70, 82, 101, 111, 123, 150, 161, 172, 202, 191, 210, 231, 242, 261, 270, 282, 291, 1001, 310] entries=59 holds=10
+   DIAG_BOOSTS cap=40 rate=60 boost_started@8.633 ... boost_started@53.117      (19 boosts)
+   DIAG_BOOSTS cap=40 rate=120 boost_started@8.625 ... boost_started@53.117     (19 boosts)
+   DIAG cap=60 route=[...the same 23 ids...] entries=58 holds=10
+   DIAG_BOOSTS cap=60 rate=60 ... overdrive_started@27.317 ... overdrive_started@53.867   (14 boosts, 2 Overdrives)
+   DIAG_BOOSTS cap=60 rate=120 ... overdrive_started@27.308 ... overdrive_started@53.867  (14 boosts, 2 Overdrives)
+   DIAG cap=75 route=[...the same 23 ids...] entries=57 holds=10
+   DIAG_BOOSTS cap=75 rate=60 ... overdrive_started@27.317 ... overdrive_started@51.817   (13 boosts, 2 Overdrives)
+   DIAG_BOOSTS cap=75 rate=120 ... overdrive_started@27.308 ... overdrive_started@51.817  (13 boosts, 2 Overdrives)
+   ```
+
+3. The final pilot rules in `tests/flow/skill_run_pilot.gd`: `_early_slide` (the slide in the lane of a late dodge,
+   pressed in the tick in which E goes down for it) with the late slide as fallback, both only where `_slide_needed`
+   finds that a lane change at that dodge would still meet the sign or pass it by less than 0.05 s (head comment of
+   the pilot; `docs/FLOW_SYSTEM.md` section 18.1). The committed scripts did not change.
+   `tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe --long` - exit 0: `tests=7 failed=0`, suite
+   10229 msec, `TESTS_LONG held_back=0 included=2` (the long test presses both committed scripts again to the bit).
+4. The experiments again on the final pilot, the commands of section 6, each exit 0:
+   `--experiment=1` 1 of 1 met (msec 1907); `--experiment=2` 7 of 7 met (msec 32611, every value as in session 4);
+   `--experiment=3` 14 of 14 met (msec 75016; `group_cap_60` 8.548 %, `group_cap_75` 8.379 %, now clean). These logs
+   replace those of section 6 in `experiments/`.
+5. `tests/flow/balance_tables.gd` gained `safe_of` (the sentence on the safe run under each title). The command of
+   section 6 - exit 0, `BALANCE_TABLES doc=res://docs/BALANCE_NOTES.md logs=3`.
+6. `tools/dev/run_tests -- --filter=tests/hygiene` - exit 0 (`tests=7 failed=0`).
+7. Documents: `docs/BALANCE_NOTES.md` sections 3 to 5; `docs/TECHNICAL_PLAN.md` TD-051 (the default cashout variant
+   `MINI_TURBO_AND_FLOW` confirmed with the A/B table; the note at TD-049 item 1); `docs/FLOW_SYSTEM.md` (header
+   note, state, the row of the variant, section 13, 15.6 and the new section 18). No tunable changed.
+
+## 8. Session 6: the bite run of the holds (docs/TESTING_GUIDE.md section 9.2 item 6)
+
+`tools/dev/import` - exit 0 at the start of session 6 (`[ DONE ] first_scan_filesystem`,
+`[ DONE ] update_scripts_classes`, `[ DONE ] loading_editor_layout`; no `SCRIPT ERROR:` or `Parse Error:` line).
+
+One-step change in `scripts/race/input_script_player.gd` `_init`: the end of a hold made inclusive,
+`for tick: int in range(first, end + 1):  # MUTATION: inclusive end of a hold (bite run)` instead of
+`range(first, end)`.
+
+`tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` - **exit 1**:
+
+```
+TEST_FAIL res://tests/race/test_recorded_scripts.gd::test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end -- up in the tick of the end, at 60 ticks per second
+TEST_FAIL_MORE ...::test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end -- a hold inside one tick is a press shorter than one tick, at 60 ticks per second
+TEST_FAIL_MORE ...::test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end -- up in the tick of the end, at 120 ticks per second
+TEST_FAIL_MORE ...::test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end -- a hold inside one tick is a press shorter than one tick, at 120 ticks per second
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=10 failed=1 skipped=0
+TESTS_SUMMARY suites=1 tests=10 failed=1
+```
+
+`tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe` - **exit 1** (the pins of the G2 test also catch it:
+E held one tick longer per hold changes the skilled run):
+
+```
+TEST_FAIL res://tests/flow/test_skilled_vs_safe.gd::test_the_skilled_run_finishes_before_the_safe_run_at_both_rates -- the finish tick of skill_skilled at 60 ticks per second: expected <3442> (int) but got <3443> (int)
+TEST_FAIL_MORE ... the finish fraction of skill_skilled at 60 ticks per second: expected <0.78078094554851> (float) but got <0.80158170526324> (float)
+TEST_FAIL_MORE ... the hash at the finish of skill_skilled at 60 ticks per second: expected <066966f02f83f9b3> (String) but got <1a42b11cbbb52a90> (String)
+TEST_FAIL_MORE ... the hash samples of skill_skilled at 60 ticks per second: expected <79a1c8f4388fe996> (String) but got <6c95e5a2b5e5f231> (String)
+TEST_FAIL_MORE ... the finish tick of skill_skilled at 120 ticks per second: expected <6885> (int) but got <6888> (int)
+TEST_FAIL_MORE ... the finish fraction of skill_skilled at 120 ticks per second: expected <0.84407750672328> (float) but got <0.10157921740869> (float)
+TEST_FAIL_MORE ... the hash at the finish of skill_skilled at 120 ticks per second: expected <4e1006288edd1ca3> (String) but got <350e1b5f591c4859> (String)
+TEST_FAIL_MORE ... the hash samples of skill_skilled at 120 ticks per second: expected <77cb7067bcdd0ca4> (String) but got <13b5ee21d963b944> (String)
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=5 failed=1 skipped=0
+TESTS_SUMMARY suites=1 tests=5 failed=1
+```
+
+Reverted to `range(first, end)`. A search for `MUTATION` in `scripts/` and `tests/` finds nothing;
+`git diff --stat scripts/race/input_script_player.gd` gives `35 +++++++++++++++++++++++++++++------` as before the
+change. Then `tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` - exit 0 (`tests=10 failed=0`,
+`TESTS_LONG held_back=1`), and `tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe` - exit 0
+(`tests=5 failed=0`, suite 1057 msec, `TESTS_LONG held_back=2`).
+
+Documents of session 6 (no code changed after the revert, only comments): `docs/TESTING_GUIDE.md` (header note,
+rule 5 of section 5, rows `tests/race` and `tests/flow` of 9.1, the note on the scripts 16 and 17 in 9.3, the new
+section 9.9 with both tools, the table tool and the suite, and the last note of section 1); the references to
+section 9.9 in the heads of `tests/flow/skill_comparison.gd`, `balance_tables.gd` and `test_skilled_vs_safe.gd` and
+in `docs/FLOW_SYSTEM.md` 18.2 (they named 9.8, the guard suites); `docs/BALANCE_NOTES.md` section 5 (what the logs
+do not split: FLOW by source, timing offsets, opportunities taken); `docs/DEVELOPMENT_STATUS.md` (the task-log row);
+`docs/KNOWN_ISSUES.md` (KI-007, KI-066, the row of section H).
+
+## 9. Session 6: final runs on the final tree
+
+`tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl`
+- **exit 0**, the values of section 4 to the last digit (`skill_comparison.jsonl` rewritten by this run):
+
+```
+SKILL_COMPARISON {"candidate":"skill_skilled","candidate_entries":59,"candidate_holds":10,"configuration":"baseline","expectation":"g2","experiment":0,"g2_pass":true,"g2_problems":[],"line":"configuration","met":true,"problems":[],"rates":{"120":{"band":[5.0,12.0],"improvement_percent":9.727692075103645,"in_band":true,"safe_finish_fraction":0.0652886996249287,"safe_finish_tick":7589,"safe_seconds":60.24221073916354,"saved_seconds":5.860176759940849,"skilled_finish_fraction":0.8440775067232819,"skilled_finish_tick":6885,"skilled_seconds":54.38203397922269},"60":{"band":[5.0,12.0],"improvement_percent":9.731716703021288,"in_band":true,"safe_finish_fraction":0.537312303970785,"safe_finish_tick":3794,"safe_seconds":60.242288538399514,"saved_seconds":5.862608855973704,"skilled_finish_fraction":0.780780945548513,"skilled_finish_tick":3442,"skilled_seconds":54.37967968242581}}, ... "same_as_committed":true, ...}
+SKILL_COMPARISON_SUMMARY {"arguments":["--out=res://development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl"],"configurations":["baseline"],"exit_code":0,"experiment":0,"failed":0,"lines":9,"msec":1945,"passed":1,"summary":"skill_comparison","verdict":"pass"}
+```
+
+Kept facts of that line: safe at both rates clean, FLOW 0, hits 0, effective speed 12.000000000002728 m/s, hashes
+`1eaa28e77639e601`/`40c822af366732d6` (60) and `4d840a1989cc141a`/`3cc8516ca671f0eb` (120); skilled clean, hits 0,
+FLOW granted 775 and spent 760, 19 boosts, 0 Overdrives, 10 mini-turbos (tiers `[1,1,1,2,1,1,1,1,1,1]`), 11 qualified,
+perfect dodge 11, slide 10, trick 1, landing 1, combo max 22, multiplier share 0.6022065583818572 (60) /
+0.6019000919399325 (120), longest multiplier interval 2.2666666666666666 s / 2.2583333333333333 s, boost share
+0.5197670855041373, effective speed 14.400000000000546 m/s, hashes `066966f02f83f9b3`/`79a1c8f4388fe996` (60) and
+`4e1006288edd1ca3`/`77cb7067bcdd0ca4` (120), equal to `PINS` of `tests/flow/test_skilled_vs_safe.gd`.
+
+`git diff --stat docs/plans/PHASE_02.md` - no output (the plan, section 4.2 included, is unchanged);
+`git status --short docs/plans/` - no output.
+
+`tools/dev/run_tests -- --long` - exit 0 (the time rule of TESTING_GUIDE section 1: this task changed code of
+`scripts/race` and `scripts/core` and added two recorded scripts):
+
+```
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skilled_vs_safe.gd msec=10097
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=11 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=20556 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=10097 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=8612 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_LONG held_back=0 included=14
+TESTS_DURATION run_msec=98160 since_engine_start_msec=98354
+TESTS_INFO passed=837 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=108 tests=837 failed=0
+```
+
+The guard tool of task `02-skill-gate-suites` (G1 and G3), run again because the savings of section 5 touched
+`RaceSimulation.step` and `CleanFinishChecker` (no tunable changed, so it is not owed by acceptance item 6):
+`tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skilled-vs-safe/skill_guards.jsonl`
+- **exit 0**, 304 lines, all `pass` (the same scenarios and counts as the log of that task, **SG** section 16):
+
+```
+SKILL_GUARDS_SUMMARY {"by_scenario":{"e1_weave":8,"e1_weave_e_held":8,"e2_boost_every_tick":8,"e2_boost_seeded":8,"e2_e_every_tick":8,"e2_e_seeded":8,"e2_jump_context_every_tick":8,"e2_jump_context_seeded":8,"e2_jump_every_tick":8,"e2_jump_seeded":8,"e2_launch_jump_context_every_tick":8,"e2_launch_jump_context_every_tick_from_take_off":8,"e2_launch_jump_context_seeded":8,"e2_launch_jump_every_tick":8,"e2_slide_every_tick":8,"e2_slide_seeded":8,"e3_repeat_after_recovery":8,"e3_replay_after_restore":8,"e4_clear_random":8,"e4_course_random":48,"e4_course_random_flow_only":48,"e5_boost_at_0":8,"e5_boost_at_39":8,"e5_empty_chain":8,"e5_empty_chain_after_weave":8,"e5_second_cashout":8,"e5_second_cashout_flow_only":8,"g3_recovery_script":8},"e4_clear_sequences_per_rate":{"120":2000,"60":2000},"e4_course_runs":96,"failed":0,"inject":"","lines":304,"msec":80223,"passed":304,"seed":20261226,"summary":"skill_guards","verdict":"pass"}
+```
+
+The ten-finish command of TESTING_GUIDE section 9.6 (the checker was changed by saving 3 of section 5):
+`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-skilled-vs-safe/finish_runs.jsonl`
+- exit 0, `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60`; every line `finish_tick` 3794,
+`finish_fraction` 0.537312303970785, `hashes_equal` true, `problems` []; `clean_01` `final_hash` `5bf99f830121033b`,
+the value of `HEADLESS_FINAL_HASH` at 60 ticks per second in `tests/app/test_scripted_race_runs.gd`.
+
+`tools/dev/import` - exit 0 (`[ DONE ] first_scan_filesystem`, `[ DONE ] update_scripts_classes`
+(`InputScriptPlayer`), `[ DONE ] loading_editor_layout`; no `SCRIPT ERROR:` or `Parse Error:` line).
+
+`tools/dev/run_tests` - exit 0, the default run on the final tree (no `SCRIPT ERROR:` or `Parse Error:` line; the
+three `ERROR:` blocks are the deliberate probes of `tests/app/test_scripted_race_runs.gd` and
+`tests/racers/test_racer_visual.gd`, as in the baseline):
+
+```
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skilled_vs_safe.gd msec=1071
+TESTS_SLOWEST rank=1 msec=5471 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5011 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3021 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2935 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2640 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=6 msec=2072 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2044 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=8 msec=1876 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1657 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1572 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=14 included=0
+TESTS_DURATION run_msec=56377 since_engine_start_msec=56564
+TESTS_INFO passed=823 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=108 tests=823 failed=0
+```
+
+**run_msec: 59145 before the task (section 1), 60358 on the way (section 5, before the savings), 56377 on the final
+tree** (3.6 s below the 60 s limit). 107 suites and 817 tests before, 108 and 823 after (one new suite with 5 tests in
+the default run and 2 long; one new test in `tests/race/test_recorded_scripts.gd`); long tests 12 before, 14 after.

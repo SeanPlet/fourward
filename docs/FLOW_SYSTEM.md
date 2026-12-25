@@ -1229,7 +1229,7 @@ experiments 1 to 3; single settings are `--scenario`, `--variant`, `--combo-cap`
 `--boost-threshold` and `--boost-at`. Each configuration other than the baseline changes a copy of the tunables (or
 what the pilot does with E or BOOST) and lets the pilot press its candidate again with them; the safe script stays
 the committed one. `tests/flow/balance_tables.gd` writes the tables of `docs/BALANCE_NOTES.md` from the logs.
-Arguments and output: `docs/TESTING_GUIDE.md` section 9.8.
+Arguments and output: `docs/TESTING_GUIDE.md` section 9.9.
 
 ### 18.3 Result (log `skill_comparison.jsonl` of the evidence)
 

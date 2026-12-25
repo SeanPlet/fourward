@@ -30,30 +30,50 @@ const RECOVERIES: Dictionary[String, Dictionary] = {
 	"recovery_major": {"type": "hit", "proxy": 202, "reason": "hits: 1"},
 	"recovery_fall": {"type": "fell", "proxy": 142, "reason": "falls: 1"},
 }
-## The hash at the finish of every script, per tick rate. `clean_02` and `clean_03` end in the
-## same state (the same slot, lane, tick and position): a state holds no history. That their
-## races differ is shown by the hashes of every 60th tick (`check_clean_scripts`). Re-pinned by
-## task 02-flow-meter-boost: the state holds the FLOW fields and the snapshot version is 2
-## (TD-047); the scripts press neither E nor Shift, so their finish ticks and fractions stayed
-## (old and new values in development/autonomy/evidence/02-flow-meter-boost/COMMANDS.md).
+## The hash at the finish of every script, per tick rate. A state holds the skill attempts of
+## its racer (TD-048), so the hashes of `clean_02` and `clean_03`, whose races end in the same
+## place, differ since task 02-perfect-dodge-slide. Re-pinned by task 02-flow-meter-boost: the
+## state holds the FLOW fields and the snapshot version is 2 (TD-047). Re-pinned by task
+## 02-perfect-dodge-slide: the state holds the skill attempts and the snapshot version is 3
+## (TD-048). The scripts press neither E nor Shift, so their finish ticks and fractions stay
+## (`FINISHES`, the regression anchor of docs/plans/PHASE_02.md section 3 item 4); every action
+## of theirs starts before its perfect window and earns no FLOW (old and new values, and the
+## run of tests/flow/script_flow.gd, in the COMMANDS.md of each evidence folder).
 const PINNED: Dictionary[int, Dictionary] = {
 	60: {
-		"clean_01": "1ce34dc4c04bd447", "clean_02": "51c7598295bb6d16",
-		"clean_03": "51c7598295bb6d16", "clean_04": "5efae06c77a3e51a",
-		"clean_05": "283dc6fdc6fbfda2", "clean_06": "3d848358429293ea",
-		"clean_07": "6df955b2f5eb876f", "clean_08": "4f1611b41f5c6455",
-		"clean_09": "10c516142b9be995", "clean_10": "7e0cdf0a9c80a1ca",
-		"clean_18": "3512d18be06539dd", "recovery_minor": "42eefd5170b85b00",
-		"recovery_major": "6f9c97744e22beaa", "recovery_fall": "7d27b39c003405ad",
+		"clean_01": "0f51264bfd356718", "clean_02": "588277e947f7c70a",
+		"clean_03": "18d37ba2ecd8d175", "clean_04": "298e2b360846468e",
+		"clean_05": "7a844b5deccea397", "clean_06": "2a3d572e0b82ab95",
+		"clean_07": "6ea9671e718f3176", "clean_08": "1d3e188e1414d98a",
+		"clean_09": "606474d64aa9d79b", "clean_10": "5ab8be15054b27b6",
+		"clean_18": "490e819d2eb00488", "recovery_minor": "1c2ae10e3596a3e2",
+		"recovery_major": "733c7a0d7ec1dfa3", "recovery_fall": "2de171b3eff2f685",
 	},
 	120: {
-		"clean_01": "7dcd4ab95a033868", "clean_02": "6c42eb8e28c72418",
-		"clean_03": "6c42eb8e28c72418", "clean_04": "63752d0b7b34562b",
-		"clean_05": "0ee6a1c0468ef2ee", "clean_06": "3bd8df12fd66f205",
-		"clean_07": "22a924f6f01b3890", "clean_08": "0c91317c0bd9e6e7",
-		"clean_09": "167bc4a5950a9acf", "clean_10": "641e7c8cafcdf04d",
-		"clean_18": "1a6dffbd9b7f310b", "recovery_minor": "5f10216481e71e04",
-		"recovery_major": "564b6989ed88dba2", "recovery_fall": "646c51eea7f11f97",
+		"clean_01": "2e31baba63749bca", "clean_02": "219bbfc4e6cb953d",
+		"clean_03": "509354bd5db34a86", "clean_04": "126d53d3f91e7824",
+		"clean_05": "564efcfcb4e4ff49", "clean_06": "1101371f8e5b1b33",
+		"clean_07": "3ec5b5a1f601e2fa", "clean_08": "56018d98f8ada1ac",
+		"clean_09": "681c1ec22a66e264", "clean_10": "15e89b5cafe31bc3",
+		"clean_18": "51ee4468e404e423", "recovery_minor": "3f04eb42c49acf1f",
+		"recovery_major": "3778428b44fbc3d5", "recovery_fall": "3fcc5354b5d0f8c5",
+	},
+}
+## The finish tick and the fraction of every script, per tick rate, as Phase 01 left them: the
+## ten clean scripts at 60 ticks per second as in gate G1 of Phase 01
+## (development/autonomy/evidence/GATE-01/finish_runs_gate.jsonl), every value equal to the run
+## of the same script on the course without its skill opportunities (tests/flow/script_flow.gd).
+const FINISHES: Dictionary[int, Dictionary] = {
+	60: {
+		"clean": [3794, 0.537312303970785], "clean_18": [2594, 0.6932809355639913],
+		"recovery_minor": [3801, 0.57138999135803], "recovery_major": [3881, 0.805968455983178],
+		"recovery_fall": [3942, 0.537312303927584],
+	},
+	120: {
+		"clean": [7589, 0.0652886996249287], "clean_18": [5189, 0.3778992511191939],
+		"recovery_minor": [7603, 0.12940349855054378],
+		"recovery_major": [7762, 0.5979330500495966],
+		"recovery_fall": [7884, 0.06528869961810749],
 	},
 }
 const NOT_SAME_HASHES: String = "the second run does not give the same state hashes"
@@ -344,6 +364,7 @@ func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFin
 				"the events of the race of %s" % note)
 		check_eq(summary["final_hash"], pinned.get(script_name, "<no pin>"),
 				"pinned hash at the finish of %s" % note)
+		check_finish(rate, script_name, summary, note)
 		# Different scripts are different races: no two give the same hashes on their way.
 		var writer: CanonicalWriter = CanonicalWriter.new()
 		for sample: int in checker.get_hashes():
@@ -464,6 +485,16 @@ func check_recovery_script(script_name: String, rate: int) -> void:
 	var pinned: Dictionary = PINNED.get(rate, {})
 	check_eq(summary["final_hash"], pinned.get(script_name, "<no pin>"),
 			"pinned hash at the finish of %s" % note)
+	check_finish(rate, script_name, summary, note)
+
+
+## The regression anchor: the finish tick and the fraction of the script are those of `FINISHES`.
+func check_finish(rate: int, script_name: String, summary: Dictionary, note: String) -> void:
+	var finishes: Dictionary = FINISHES.get(rate, {})
+	var row: String = "clean" if Kit.CLEAN_SCRIPTS.has(script_name) else script_name
+	var expected: Array = finishes.get(row, [-1, -1.0])
+	check_eq(summary["finish_tick"], expected[0], "the finish tick of %s" % note)
+	check_eq(summary["finish_fraction"], expected[1], "the finish fraction of %s" % note)
 
 
 ## A race of one racer without input on a course without hazards that is 30 m long, with two

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T11:52:42Z",
+  "written_at": "2026-12-25T13:51:08Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -91,11 +91,6 @@
       "wait_until": null
     },
     {
-      "id": "02-perfect-dodge-slide",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "02-powerstep-chain",
       "status": "PENDING",
       "wait_until": null
@@ -137,15 +132,16 @@
     }
   ],
   "next_eligible": [
-    "02-perfect-dodge-slide"
+    "02-powerstep-chain",
+    "02-trick-landing"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "afd5ddbfef4550f4b83ac4c8979c93c79e4d57c3",
+  "previous_green_commit": "cbc269fd0f239ceff7905fc4155130cc01c26fd1",
   "remote_verified": {
-    "green": "afd5ddbfef4550f4b83ac4c8979c93c79e4d57c3",
-    "wip": "ddb069ce28b64ca83492a5629df9c9354def75aa"
+    "green": "cbc269fd0f239ceff7905fc4155130cc01c26fd1",
+    "wip": "6412db154279f9fbe4f9d3fec2ec1650e21be1d6"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

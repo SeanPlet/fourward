@@ -1,0 +1,75 @@
+$ tools/dev/godot --headless -s res://tests/flow/write_opportunities.gd
+(session 3, 2026-12-25; exit code 0; output as printed)
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+OPPORTUNITY id=21 action=perfect_slide lanes=[1] targets=[] approach_s=47.8 clearance_s=60.2
+OPPORTUNITY id=23 action=perfect_slide lanes=[3] targets=[] approach_s=47.8 clearance_s=60.2
+OPPORTUNITY id=30 action=perfect_dodge lanes=[0] targets=[1] approach_s=67.5 clearance_s=80.5
+OPPORTUNITY id=34 action=perfect_dodge lanes=[4] targets=[3] approach_s=67.5 clearance_s=80.5
+OPPORTUNITY id=42 action=perfect_slide lanes=[2] targets=[] approach_s=87.8 clearance_s=100.2
+OPPORTUNITY id=61 action=perfect_dodge lanes=[1] targets=[0, 2] approach_s=127.5 clearance_s=140.5
+OPPORTUNITY id=63 action=perfect_dodge lanes=[3] targets=[2, 4] approach_s=127.5 clearance_s=140.5
+OPPORTUNITY id=70 action=perfect_slide lanes=[0] targets=[] approach_s=147.8 clearance_s=160.2
+OPPORTUNITY id=74 action=perfect_slide lanes=[4] targets=[] approach_s=147.8 clearance_s=160.2
+OPPORTUNITY id=82 action=perfect_dodge lanes=[2] targets=[1, 3] approach_s=167.5 clearance_s=180.5
+OPPORTUNITY id=101 action=perfect_slide lanes=[1] targets=[] approach_s=207.8 clearance_s=220.2
+OPPORTUNITY id=102 action=perfect_slide lanes=[2] targets=[] approach_s=207.8 clearance_s=220.2
+OPPORTUNITY id=103 action=perfect_slide lanes=[3] targets=[] approach_s=207.8 clearance_s=220.2
+OPPORTUNITY id=111 action=perfect_dodge lanes=[1] targets=[2] approach_s=227.5 clearance_s=240.5
+OPPORTUNITY id=123 action=perfect_dodge lanes=[3] targets=[2] approach_s=247.5 clearance_s=260.5
+OPPORTUNITY id=150 action=perfect_slide lanes=[0] targets=[] approach_s=307.8 clearance_s=320.2
+OPPORTUNITY id=154 action=perfect_slide lanes=[4] targets=[] approach_s=307.8 clearance_s=320.2
+OPPORTUNITY id=161 action=perfect_dodge lanes=[1] targets=[0, 2] approach_s=327.5 clearance_s=340.5
+OPPORTUNITY id=163 action=perfect_dodge lanes=[3] targets=[2, 4] approach_s=327.5 clearance_s=340.5
+OPPORTUNITY id=172 action=perfect_slide lanes=[2] targets=[] approach_s=347.8 clearance_s=360.2
+OPPORTUNITY id=191 action=perfect_slide lanes=[1] targets=[] approach_s=407.8 clearance_s=420.2
+OPPORTUNITY id=193 action=perfect_slide lanes=[3] targets=[] approach_s=407.8 clearance_s=420.2
+OPPORTUNITY id=202 action=perfect_dodge lanes=[2] targets=[1, 3] approach_s=387.5 clearance_s=424.5
+OPPORTUNITY id=210 action=perfect_dodge lanes=[0] targets=[1] approach_s=447.5 clearance_s=460.5
+OPPORTUNITY id=212 action=perfect_dodge lanes=[2] targets=[1, 3] approach_s=447.5 clearance_s=460.5
+OPPORTUNITY id=214 action=perfect_dodge lanes=[4] targets=[3] approach_s=447.5 clearance_s=460.5
+OPPORTUNITY id=230 action=perfect_slide lanes=[0] targets=[] approach_s=487.8 clearance_s=500.2
+OPPORTUNITY id=231 action=perfect_slide lanes=[1] targets=[] approach_s=487.8 clearance_s=500.2
+OPPORTUNITY id=233 action=perfect_slide lanes=[3] targets=[] approach_s=487.8 clearance_s=500.2
+OPPORTUNITY id=234 action=perfect_slide lanes=[4] targets=[] approach_s=487.8 clearance_s=500.2
+OPPORTUNITY id=242 action=perfect_dodge lanes=[2] targets=[1, 3] approach_s=507.5 clearance_s=520.5
+OPPORTUNITY id=261 action=perfect_dodge lanes=[1] targets=[0, 2] approach_s=547.5 clearance_s=560.5
+OPPORTUNITY id=263 action=perfect_dodge lanes=[3] targets=[2, 4] approach_s=547.5 clearance_s=560.5
+OPPORTUNITY id=270 action=perfect_slide lanes=[0] targets=[] approach_s=567.8 clearance_s=580.2
+OPPORTUNITY id=274 action=perfect_slide lanes=[4] targets=[] approach_s=567.8 clearance_s=580.2
+OPPORTUNITY id=282 action=perfect_slide lanes=[2] targets=[] approach_s=587.8 clearance_s=600.2
+OPPORTUNITY id=291 action=perfect_dodge lanes=[1] targets=[2] approach_s=607.5 clearance_s=620.5
+OPPORTUNITY id=293 action=perfect_dodge lanes=[3] targets=[2] approach_s=607.5 clearance_s=620.5
+OPPORTUNITY id=310 action=perfect_slide lanes=[0] targets=[] approach_s=667.8 clearance_s=680.2
+OPPORTUNITY id=312 action=perfect_dodge lanes=[2] targets=[1, 3] approach_s=667.5 clearance_s=680.5
+OPPORTUNITY id=314 action=perfect_slide lanes=[4] targets=[] approach_s=667.8 clearance_s=680.2
+NOT_AN_OPPORTUNITY id=12 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=50 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=51 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=53 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=54 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=72 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=90 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=94 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=110 reason=full blocker without a free lane beside it in its row: no single lane change clears it
+NOT_AN_OPPORTUNITY id=124 reason=full blocker without a free lane beside it in its row: no single lane change clears it
+NOT_AN_OPPORTUNITY id=131 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=133 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=142 reason=gap: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=170 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=174 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=180 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=184 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=221 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=223 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=250 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=254 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=272 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=290 reason=full blocker without a free lane beside it in its row: no single lane change clears it
+NOT_AN_OPPORTUNITY id=294 reason=full blocker without a free lane beside it in its row: no single lane change clears it
+NOT_AN_OPPORTUNITY id=301 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=302 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=303 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=321 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+NOT_AN_OPPORTUNITY id=323 reason=low barricade: its authored safe option is a jump, and 01 has no perfect jump
+OPPORTUNITIES_SUMMARY opportunities=41 not_opportunities=29 proxies=70 file=res://resources/maps/greybox_opportunities.tres

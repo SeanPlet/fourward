@@ -39,8 +39,8 @@ static func load_course() -> RaceCourse:
 	return course
 
 
-## A copy of the greybox course without a hazard and without an anchor, cut to the given gates:
-## a course on which nothing but the speed of a racer decides its progress.
+## A copy of the greybox course without a hazard, an anchor or a skill opportunity, cut to the
+## given gates: a course on which nothing but the speed of a racer decides its progress.
 static func load_open_course(checkpoints: PackedFloat64Array, finish_s: float) -> RaceCourse:
 	var course: RaceCourse = load_course()
 	course.course_id = &"open_test_course"
@@ -50,6 +50,7 @@ static func load_open_course(checkpoints: PackedFloat64Array, finish_s: float) -
 	course.row_s = PackedFloat64Array()
 	course.row_cells = PackedStringArray()
 	course.anchors = []
+	course.opportunity_set = null
 	return course
 
 

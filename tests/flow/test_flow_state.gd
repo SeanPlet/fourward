@@ -1,9 +1,10 @@
 extends "res://tests/harness/suite.gd"
-## The FLOW state in the canonical bytes, the snapshot of version 2, restore and replay, the
-## events of a tick and the skill log (docs/FLOW_SYSTEM.md sections 8 to 10; TD-047): every FLOW
-## field is part of `RacerState`, of its bytes and of the state hash; a restore and a replay
-## reproduce every hash and pay no key twice; a snapshot of version 1 is refused; the events of a
-## tick follow the catalogue with increasing ids; the skill log is bounded and part of no hash.
+## The FLOW state in the canonical bytes, the snapshot of version 3, restore and replay, the
+## events of a tick and the skill log (docs/FLOW_SYSTEM.md sections 8 to 10; TD-047, TD-048):
+## every FLOW field is part of `RacerState`, of its bytes and of the state hash; a restore and a
+## replay reproduce every hash and pay no key twice; snapshots of versions 1 and 2 are refused;
+## the events of a tick follow the catalogue with increasing ids; the skill log is bounded and
+## part of no hash.
 
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
 
@@ -77,11 +78,22 @@ func test_the_flow_bytes_refuse_states_that_the_economy_cannot_reach() -> void:
 func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> void:
 	# docs/ARCHITECTURE.md sections 4.4 and 4.22, TD-047: meter, combo and grace 8 bytes each, the
 	# two counts 4 each, the boost 17; a paid key adds 16 bytes and a reward group 33. A racer was
-	# 221 bytes in Phase 01, a snapshot 282 for one racer and 969 for four.
+	# 221 bytes in Phase 01, a snapshot 282 for one racer and 969 for four; version 2 (TD-047) was
+	# 270, 331 and 1165. TD-048 adds the skill attempts: 4 bytes empty, 26 per attempt.
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	FlowComponent.new().write_to(writer)
 	check_eq(writer.to_bytes().size(), 49, "bytes of an empty FLOW state")
-	check_eq(_bytes_of(RacerState.new()).size(), 221 + 49, "bytes of a racer without FLOW")
+	var skills_writer: CanonicalWriter = CanonicalWriter.new()
+	SkillState.new().write_to(skills_writer)
+	check_eq(skills_writer.to_bytes().size(), SkillState.EMPTY_BYTES, "bytes of no skill attempt")
+	check_eq(SkillState.EMPTY_BYTES, 4, "an empty skill state is its count")
+	var attempted: SkillState = SkillState.new()
+	attempted.add(191, 40, 44, SkillState.VERDICT_IN_WINDOW)
+	var attempted_writer: CanonicalWriter = CanonicalWriter.new()
+	attempted.write_to(attempted_writer)
+	check_eq(attempted_writer.to_bytes().size(), 4 + SkillState.ENTRY_BYTES, "one attempt")
+	check_eq(SkillState.ENTRY_BYTES, 26, "an attempt is three s64 and two u8")
+	check_eq(_bytes_of(RacerState.new()).size(), 221 + 49 + 4, "bytes of a racer without FLOW")
 	var filled: FlowComponent = FlowComponent.new()
 	_fill_flow(filled, 0, 1)
 	var filled_writer: CanonicalWriter = CanonicalWriter.new()
@@ -90,11 +102,11 @@ func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> vo
 	for rate: int in FlowKit.RATES:
 		var one: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		var four: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 1, 2, 3]))
-		check_eq(one.snapshot().size(), 331, "a snapshot of one racer at %d" % rate)
-		check_eq(four.snapshot().size(), 1165, "a snapshot of four racers at %d" % rate)
+		check_eq(one.snapshot().size(), 335, "a snapshot of one racer at %d" % rate)
+		check_eq(four.snapshot().size(), 1181, "a snapshot of four racers at %d" % rate)
 
 
-func test_a_snapshot_of_version_2_round_trips_with_every_flow_field() -> void:
+func test_a_snapshot_of_version_3_round_trips_with_every_flow_field() -> void:
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
@@ -103,8 +115,8 @@ func test_a_snapshot_of_version_2_round_trips_with_every_flow_field() -> void:
 		_fill_flow(state.racers[1].flow, 3, 1)
 		check_eq(FlowKit.Kit.write_state(simulation, state), OK, "the state is accepted, %s" % note)
 		var bytes: PackedByteArray = simulation.snapshot()
-		check_eq(CanonicalReader.new(bytes).read_s32(), 2, "the snapshot has version 2, %s" % note)
-		check_eq(RaceSimulation.SNAPSHOT_VERSION, 2, "the version of the layout")
+		check_eq(CanonicalReader.new(bytes).read_s32(), 3, "the snapshot has version 3, %s" % note)
+		check_eq(RaceSimulation.SNAPSHOT_VERSION, 3, "the version of the layout")
 		var fresh: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
 		check_eq(fresh.restore(bytes), OK, "a race of the same set-up takes it, %s" % note)
 		check_eq(fresh.snapshot(), bytes, "equal bytes, %s" % note)
@@ -150,24 +162,27 @@ func test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key
 		check_eq(duplicates.size(), 3, "the grants sent again are refused, %s" % note)
 
 
-func test_a_snapshot_of_version_1_is_refused() -> void:
-	# TD-047: a snapshot is never kept beyond the build that made it, so no conversion exists; a
-	# version-1 snapshot, the layout of Phase 01 without FLOW, is refused and changes nothing.
+func test_snapshots_of_versions_1_and_2_are_refused() -> void:
+	# TD-047, TD-048: a snapshot is never kept beyond the build that made it, so no conversion
+	# exists; the layout of version 1 (Phase 01, without FLOW) and of version 2 (FLOW without the
+	# skill attempts) are refused under any label and change nothing.
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		FlowKit.set_flow(simulation, 0, 55, 3)
 		var hash_before: int = simulation.state_hash()
 		var state: RaceState = FlowKit.Kit.read_state(simulation)
-		check_eq(simulation.restore(_version_1_bytes(state, 1)), ERR_INVALID_DATA,
-				"the layout of version 1 is refused, %s" % note)
-		check_eq(simulation.restore(_version_1_bytes(state, 2)), ERR_INVALID_DATA,
-				"also when labelled as version 2, %s" % note)
-		var relabelled: PackedByteArray = simulation.snapshot()
-		relabelled.encode_s32(0, 1)
-		check_eq(CanonicalReader.new(relabelled).read_s32(), 1, "the label is version 1")
-		check_eq(simulation.restore(relabelled), ERR_INVALID_DATA,
-				"the layout of version 2 labelled as version 1, %s" % note)
+		for layout: int in [1, 2]:
+			for label: int in [1, 2, 3]:
+				check_eq(simulation.restore(_old_layout_bytes(state, layout, label)),
+						ERR_INVALID_DATA, "the layout of version %d labelled %d is refused, %s"
+						% [layout, label, note])
+		for label: int in [1, 2]:
+			var relabelled: PackedByteArray = simulation.snapshot()
+			relabelled.encode_s32(0, label)
+			check_eq(CanonicalReader.new(relabelled).read_s32(), label, "the label is %d" % label)
+			check_eq(simulation.restore(relabelled), ERR_INVALID_DATA,
+					"the layout of version 3 labelled as version %d, %s" % [label, note])
 		check_eq(simulation.state_hash(), hash_before, "the state is unchanged, %s" % note)
 
 
@@ -416,11 +431,12 @@ func _play_tick(simulation: RaceSimulation, index: int, resend: bool) -> void:
 	simulation.step(inputs)
 
 
-## The bytes of a snapshot in the layout of version 1 (Phase 01): the racers without their FLOW
-## state, with the version field `version`.
-func _version_1_bytes(state: RaceState, version: int) -> PackedByteArray:
+## The bytes of a snapshot in an old layout with the version field `label`: version 1 (Phase 01),
+## the racers without their FLOW state; version 2 (TD-047), with FLOW but without the skill
+## attempts.
+func _old_layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
-	writer.write_s32(version)
+	writer.write_s32(label)
 	writer.write_s64(state.match_id)
 	writer.write_s64(state.race_id)
 	writer.write_s64(state.tick)
@@ -439,6 +455,8 @@ func _version_1_bytes(state: RaceState, version: int) -> PackedByteArray:
 		writer.write_s64(racer.finish_tick)
 		writer.write_f64(racer.finish_fraction)
 		writer.write_bool(racer.did_not_finish)
+		if layout >= 2:
+			racer.flow.write_to(writer)
 	writer.write_s32(state.ranking.size())
 	for slot: int in state.ranking:
 		writer.write_s64(slot)

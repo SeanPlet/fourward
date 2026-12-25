@@ -1,15 +1,16 @@
 class_name FlowConfig
 extends Resource
-## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive";
-## docs/TECHNICAL_PLAN.md TD-007, TD-044). Data: resources/flow/flow_config.tres. FLOW is a
-## whole number of points. Durations are in seconds; `FlowEconomy` converts them once for one
-## tick rate. tests/data/test_flow_defaults.gd compares every value with a table that cites its
-## source; docs/FLOW_SYSTEM.md says where each value is used.
+## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive", "Perfect
+## actions"; docs/TECHNICAL_PLAN.md TD-007, TD-044, TD-048). Data:
+## resources/flow/flow_config.tres. FLOW is a whole number of points. Durations are in seconds;
+## `FlowEconomy` and `SkillActionValidator` convert them once for one tick rate.
+## tests/data/test_flow_defaults.gd compares every value with a table that cites its source;
+## docs/FLOW_SYSTEM.md says where each value is used.
 
 ## Largest number of records that a skill log may be given.
 const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 
-@export_group("Pack values (01 FLOW economy; Boost and Overdrive)")
+@export_group("Pack values (01 FLOW economy; Boost and Overdrive; Perfect actions)")
 ## One race-local meter, from 0 to this value.
 @export var meter_max_flow: int = 100
 ## Where each combo tier starts, as a number of prior qualifying events: x1 from the first
@@ -41,6 +42,12 @@ const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 @export var crash_deduction_percent: int = 50
 ## FLOW of one token. No token exists before Phase 04.
 @export var token_flow: int = 2
+## Base FLOW of a perfect dodge and of a perfect slide (01 "Perfect actions").
+@export var perfect_dodge_flow: int = 15
+@export var perfect_slide_flow: int = 15
+## The perfect window: the race time up to and including the last safe initiation of an action
+## (01 "Perfect actions"; TD-048).
+@export var perfect_window_seconds: float = 0.2
 
 @export_group("Plan values (TD-044), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
@@ -58,6 +65,7 @@ func problems() -> PackedStringArray:
 		"overdrive_multiplier": overdrive_multiplier,
 		"overdrive_seconds": overdrive_seconds,
 		"boost_cooldown_seconds": boost_cooldown_seconds,
+		"perfect_window_seconds": perfect_window_seconds,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
@@ -99,6 +107,10 @@ func problems() -> PackedStringArray:
 		found.append("crash_deduction_percent must be 0 to 100")
 	if token_flow < 0:
 		found.append("token_flow must not be negative")
+	if perfect_dodge_flow < 0 or perfect_slide_flow < 0:
+		found.append("perfect_dodge_flow and perfect_slide_flow must not be negative")
+	if perfect_window_seconds <= 0.0:
+		found.append("perfect_window_seconds must be positive")
 	if skill_log_capacity < 1 or skill_log_capacity > SKILL_LOG_CAPACITY_LIMIT:
 		found.append("skill_log_capacity must be 1 to %d" % SKILL_LOG_CAPACITY_LIMIT)
 	return found

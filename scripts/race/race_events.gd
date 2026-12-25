@@ -28,6 +28,10 @@ extends RefCounted
 ## - `boost_ended`, `overdrive_ended`: `magnitude` 0; one tag: `expired`, a crash or `finished`.
 ## - `flow_lost`: a crash took FLOW; `magnitude` is the FLOW lost; one tag of `minor`, `major`
 ##   and `fall`.
+## The type of task 02-perfect-dodge-slide (docs/FLOW_SYSTEM.md section 14), with the actor:
+## - `perfect_action`: the grant of a perfect action was accepted in this tick, its clearance
+##   tick; `magnitude` is the id of the skill opportunity; one tag, its kind: `perfect_dodge` or
+##   `perfect_slide`. The `flow_granted` of the same grant carries the FLOW paid.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -44,18 +48,19 @@ const BOOST_ENDED: StringName = &"boost_ended"
 const OVERDRIVE_STARTED: StringName = &"overdrive_started"
 const OVERDRIVE_ENDED: StringName = &"overdrive_ended"
 const FLOW_LOST: StringName = &"flow_lost"
+const PERFECT_ACTION: StringName = &"perfect_action"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase
-## 01, then the eight of Phase 02. Inside one type the events follow the racer slot, and the
+## 01, then the nine of Phase 02. Inside one type the events follow the racer slot, and the
 ## events of one racer the order in which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
-	OVERDRIVE_ENDED, FLOW_LOST,
+	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
-	OVERDRIVE_ENDED, FLOW_LOST,
+	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION,
 ]
 
 const TAG_MINOR: StringName = &"minor"

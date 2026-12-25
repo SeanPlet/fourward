@@ -1,0 +1,295 @@
+SCRIPT_FLOW script=clean_01 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=12 granted=0 meter_full_combo_only=0 outside_window=12 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=697 opportunity=42 outcome=perfect_slide reason=outside_window start=674 last_safe=692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=1297 opportunity=101 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=1398 opportunity=111 outcome=perfect_dodge reason=outside_window start=1351 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=1997 opportunity=172 outcome=perfect_slide reason=outside_window start=1974 last_safe=1992 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=2297 opportunity=193 outcome=perfect_slide reason=outside_window start=2274 last_safe=2292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=2318 opportunity=202 outcome=perfect_dodge reason=outside_window start=2151 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=2697 opportunity=233 outcome=perfect_slide reason=outside_window start=2674 last_safe=2692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=2998 opportunity=263 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=3097 opportunity=274 outcome=perfect_slide reason=outside_window start=3074 last_safe=3092 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3261 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_02 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=598 opportunity=30 outcome=perfect_dodge reason=outside_window start=551 last_safe=584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1461 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=1898 opportunity=163 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=2498 opportunity=214 outcome=perfect_dodge reason=outside_window start=2451 last_safe=2484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=2798 opportunity=242 outcome=perfect_dodge reason=outside_window start=2751 last_safe=2784 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=2998 opportunity=261 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=3298 opportunity=291 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_03 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=9 granted=0 meter_full_combo_only=0 outside_window=9 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=598 opportunity=34 outcome=perfect_dodge reason=outside_window start=551 last_safe=584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=1398 opportunity=111 outcome=perfect_dodge reason=outside_window start=1361 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=1898 opportunity=161 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=2318 opportunity=202 outcome=perfect_dodge reason=outside_window start=2151 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=2498 opportunity=214 outcome=perfect_dodge reason=outside_window start=2451 last_safe=2484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=2798 opportunity=242 outcome=perfect_dodge reason=outside_window start=2751 last_safe=2784 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=3097 opportunity=274 outcome=perfect_slide reason=outside_window start=3074 last_safe=3092 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_04 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=697 opportunity=42 outcome=perfect_slide reason=outside_window start=674 last_safe=692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=1297 opportunity=103 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1451 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=1898 opportunity=161 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=2297 opportunity=191 outcome=perfect_slide reason=outside_window start=2274 last_safe=2292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=2697 opportunity=230 outcome=perfect_slide reason=outside_window start=2674 last_safe=2692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3261 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_05 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=12 granted=0 meter_full_combo_only=0 outside_window=12 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=497 opportunity=21 outcome=perfect_slide reason=outside_window start=474 last_safe=492 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=898 opportunity=61 outcome=perfect_dodge reason=outside_window start=851 last_safe=884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=1297 opportunity=103 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1451 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=1997 opportunity=172 outcome=perfect_slide reason=outside_window start=1974 last_safe=1992 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=2297 opportunity=193 outcome=perfect_slide reason=outside_window start=2274 last_safe=2292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=2318 opportunity=202 outcome=perfect_dodge reason=outside_window start=2151 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=2697 opportunity=233 outcome=perfect_slide reason=outside_window start=2674 last_safe=2692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=2998 opportunity=263 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=3197 opportunity=282 outcome=perfect_slide reason=outside_window start=3174 last_safe=3192 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_06 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=598 opportunity=30 outcome=perfect_dodge reason=outside_window start=551 last_safe=584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=898 opportunity=61 outcome=perfect_dodge reason=outside_window start=851 last_safe=884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=1297 opportunity=101 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=1398 opportunity=111 outcome=perfect_dodge reason=outside_window start=1351 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=1898 opportunity=161 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=2798 opportunity=242 outcome=perfect_dodge reason=outside_window start=2751 last_safe=2784 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=3097 opportunity=274 outcome=perfect_slide reason=outside_window start=3074 last_safe=3092 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_07 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=497 opportunity=23 outcome=perfect_slide reason=outside_window start=474 last_safe=492 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=1297 opportunity=101 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=1398 opportunity=111 outcome=perfect_dodge reason=outside_window start=1351 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1451 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=1898 opportunity=161 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=2297 opportunity=191 outcome=perfect_slide reason=outside_window start=2274 last_safe=2292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=2498 opportunity=212 outcome=perfect_dodge reason=outside_window start=2451 last_safe=2484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=2798 opportunity=242 outcome=perfect_dodge reason=outside_window start=2751 last_safe=2784 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=2998 opportunity=261 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=3097 opportunity=270 outcome=perfect_slide reason=outside_window start=3074 last_safe=3092 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=60 tick=3298 opportunity=291 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_08 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=6 granted=0 meter_full_combo_only=0 outside_window=6 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=898 opportunity=63 outcome=perfect_dodge reason=outside_window start=851 last_safe=884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=1297 opportunity=103 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1451 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=1898 opportunity=163 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=2998 opportunity=263 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_09 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=598 opportunity=30 outcome=perfect_dodge reason=outside_window start=551 last_safe=584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=697 opportunity=42 outcome=perfect_slide reason=outside_window start=674 last_safe=692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=1297 opportunity=103 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=1898 opportunity=163 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=1997 opportunity=172 outcome=perfect_slide reason=outside_window start=1974 last_safe=1992 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=2318 opportunity=202 outcome=perfect_dodge reason=outside_window start=2151 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=2498 opportunity=214 outcome=perfect_dodge reason=outside_window start=2451 last_safe=2484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=2697 opportunity=234 outcome=perfect_slide reason=outside_window start=2674 last_safe=2692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=2998 opportunity=263 outcome=perfect_dodge reason=outside_window start=2951 last_safe=2984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=3298 opportunity=293 outcome=perfect_dodge reason=outside_window start=3251 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=60 tick=3598 opportunity=312 outcome=perfect_dodge reason=outside_window start=3551 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_10 rate=60 finish_tick=3794 finish_fraction=0.537312303970785 without_set_tick=3794 without_set_fraction=0.537312303970785 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=497 opportunity=21 outcome=perfect_slide reason=outside_window start=474 last_safe=492 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1297 opportunity=102 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1398 opportunity=111 outcome=perfect_dodge reason=outside_window start=1351 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1498 opportunity=123 outcome=perfect_dodge reason=outside_window start=1451 last_safe=1484 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1797 opportunity=150 outcome=perfect_slide reason=outside_window start=1774 last_safe=1792 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1898 opportunity=161 outcome=perfect_dodge reason=outside_window start=1851 last_safe=1884 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=1997 opportunity=172 outcome=perfect_slide reason=outside_window start=1974 last_safe=1992 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=2297 opportunity=193 outcome=perfect_slide reason=outside_window start=2274 last_safe=2292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=2318 opportunity=202 outcome=perfect_dodge reason=outside_window start=2151 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=2697 opportunity=234 outcome=perfect_slide reason=outside_window start=2674 last_safe=2692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=60 tick=3298 opportunity=291 outcome=perfect_dodge reason=outside_window start=3261 last_safe=3284 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_18 rate=60 finish_tick=2594 finish_fraction=0.6932809355639913 without_set_tick=2594 without_set_fraction=0.6932809355639913 same=true flow_earned=0 paid_keys=0 attempts=7 granted=0 meter_full_combo_only=0 outside_window=7 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=396 opportunity=21 outcome=perfect_slide reason=outside_window start=374 last_safe=393 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=929 opportunity=101 outcome=perfect_slide reason=outside_window start=908 last_safe=926 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=1396 opportunity=172 outcome=perfect_slide reason=outside_window start=1374 last_safe=1393 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=1596 opportunity=191 outcome=perfect_slide reason=outside_window start=1574 last_safe=1593 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=1863 opportunity=230 outcome=perfect_slide reason=outside_window start=1841 last_safe=1859 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=2129 opportunity=270 outcome=perfect_slide reason=outside_window start=2108 last_safe=2126 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=60 tick=2264 opportunity=291 outcome=perfect_dodge reason=outside_window start=2229 last_safe=2252 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_minor rate=60 finish_tick=3801 finish_fraction=0.57138999135803 without_set_tick=3801 without_set_fraction=0.57138999135803 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=704 opportunity=42 outcome=perfect_slide reason=outside_window start=681 last_safe=699 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=1105 opportunity=82 outcome=perfect_dodge reason=outside_window start=1058 last_safe=1091 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=1304 opportunity=102 outcome=perfect_slide reason=outside_window start=1281 last_safe=1299 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=2004 opportunity=172 outcome=perfect_slide reason=outside_window start=1981 last_safe=1999 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=2304 opportunity=193 outcome=perfect_slide reason=outside_window start=2281 last_safe=2299 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=2325 opportunity=202 outcome=perfect_dodge reason=outside_window start=2158 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=2505 opportunity=212 outcome=perfect_dodge reason=outside_window start=2458 last_safe=2491 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=2805 opportunity=242 outcome=perfect_dodge reason=outside_window start=2758 last_safe=2791 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=3204 opportunity=282 outcome=perfect_slide reason=outside_window start=3181 last_safe=3199 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=60 tick=3605 opportunity=312 outcome=perfect_dodge reason=outside_window start=3558 last_safe=3591 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_major rate=60 finish_tick=3881 finish_fraction=0.805968455983178 without_set_tick=3881 without_set_fraction=0.805968455983178 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=697 opportunity=42 outcome=perfect_slide reason=outside_window start=674 last_safe=692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=1297 opportunity=102 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=1997 opportunity=172 outcome=perfect_slide reason=outside_window start=1974 last_safe=1992 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=2585 opportunity=212 outcome=perfect_dodge reason=outside_window start=2538 last_safe=2571 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=2885 opportunity=242 outcome=perfect_dodge reason=outside_window start=2838 last_safe=2871 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=3284 opportunity=282 outcome=perfect_slide reason=outside_window start=3261 last_safe=3279 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=60 tick=3685 opportunity=312 outcome=perfect_dodge reason=outside_window start=3638 last_safe=3671 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_fall rate=60 finish_tick=3942 finish_fraction=0.537312303927584 without_set_tick=3942 without_set_fraction=0.537312303927584 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=697 opportunity=42 outcome=perfect_slide reason=outside_window start=674 last_safe=692 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=1098 opportunity=82 outcome=perfect_dodge reason=outside_window start=1051 last_safe=1084 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=1297 opportunity=102 outcome=perfect_slide reason=outside_window start=1274 last_safe=1292 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=2145 opportunity=172 outcome=perfect_slide reason=outside_window start=2122 last_safe=2140 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=2445 opportunity=193 outcome=perfect_slide reason=outside_window start=2422 last_safe=2440 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=2466 opportunity=202 outcome=perfect_dodge reason=outside_window start=2298 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=2646 opportunity=212 outcome=perfect_dodge reason=outside_window start=2598 last_safe=2632 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=2946 opportunity=242 outcome=perfect_dodge reason=outside_window start=2898 last_safe=2932 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=3345 opportunity=282 outcome=perfect_slide reason=outside_window start=3322 last_safe=3340 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=60 tick=3746 opportunity=312 outcome=perfect_dodge reason=outside_window start=3698 last_safe=3732 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_01 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=12 granted=0 meter_full_combo_only=0 outside_window=12 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=1394 opportunity=42 outcome=perfect_slide reason=outside_window start=1348 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=2594 opportunity=101 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=2797 opportunity=111 outcome=perfect_dodge reason=outside_window start=2701 last_safe=2769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=3994 opportunity=172 outcome=perfect_slide reason=outside_window start=3948 last_safe=3984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=4594 opportunity=193 outcome=perfect_slide reason=outside_window start=4548 last_safe=4584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=4637 opportunity=202 outcome=perfect_dodge reason=outside_window start=4301 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=5394 opportunity=233 outcome=perfect_slide reason=outside_window start=5348 last_safe=5384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=5997 opportunity=263 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=6194 opportunity=274 outcome=perfect_slide reason=outside_window start=6148 last_safe=6184 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6520 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_01 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_02 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=1197 opportunity=30 outcome=perfect_dodge reason=outside_window start=1101 last_safe=1169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2920 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=3797 opportunity=163 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=4997 opportunity=214 outcome=perfect_dodge reason=outside_window start=4901 last_safe=4969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=5597 opportunity=242 outcome=perfect_dodge reason=outside_window start=5501 last_safe=5569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=5997 opportunity=261 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=6597 opportunity=291 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_02 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_03 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=9 granted=0 meter_full_combo_only=0 outside_window=9 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=1197 opportunity=34 outcome=perfect_dodge reason=outside_window start=1101 last_safe=1169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=2797 opportunity=111 outcome=perfect_dodge reason=outside_window start=2720 last_safe=2769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=3797 opportunity=161 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=4637 opportunity=202 outcome=perfect_dodge reason=outside_window start=4301 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=4997 opportunity=214 outcome=perfect_dodge reason=outside_window start=4901 last_safe=4969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=5597 opportunity=242 outcome=perfect_dodge reason=outside_window start=5501 last_safe=5569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=6194 opportunity=274 outcome=perfect_slide reason=outside_window start=6148 last_safe=6184 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_03 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_04 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=1394 opportunity=42 outcome=perfect_slide reason=outside_window start=1348 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=2594 opportunity=103 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2901 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=3797 opportunity=161 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=4594 opportunity=191 outcome=perfect_slide reason=outside_window start=4548 last_safe=4584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=5394 opportunity=230 outcome=perfect_slide reason=outside_window start=5348 last_safe=5384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6520 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_04 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_05 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=12 granted=0 meter_full_combo_only=0 outside_window=12 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=994 opportunity=21 outcome=perfect_slide reason=outside_window start=948 last_safe=984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=1797 opportunity=61 outcome=perfect_dodge reason=outside_window start=1701 last_safe=1769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=2594 opportunity=103 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2901 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=3994 opportunity=172 outcome=perfect_slide reason=outside_window start=3948 last_safe=3984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=4594 opportunity=193 outcome=perfect_slide reason=outside_window start=4548 last_safe=4584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=4637 opportunity=202 outcome=perfect_dodge reason=outside_window start=4301 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=5394 opportunity=233 outcome=perfect_slide reason=outside_window start=5348 last_safe=5384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=5997 opportunity=263 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=6394 opportunity=282 outcome=perfect_slide reason=outside_window start=6348 last_safe=6384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_05 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_06 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=1197 opportunity=30 outcome=perfect_dodge reason=outside_window start=1101 last_safe=1169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=1797 opportunity=61 outcome=perfect_dodge reason=outside_window start=1701 last_safe=1769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=2594 opportunity=101 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=2797 opportunity=111 outcome=perfect_dodge reason=outside_window start=2701 last_safe=2769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=3797 opportunity=161 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=5597 opportunity=242 outcome=perfect_dodge reason=outside_window start=5501 last_safe=5569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=6194 opportunity=274 outcome=perfect_slide reason=outside_window start=6148 last_safe=6184 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_06 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_07 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=994 opportunity=23 outcome=perfect_slide reason=outside_window start=948 last_safe=984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=2594 opportunity=101 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=2797 opportunity=111 outcome=perfect_dodge reason=outside_window start=2701 last_safe=2769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2901 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=3797 opportunity=161 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=4594 opportunity=191 outcome=perfect_slide reason=outside_window start=4548 last_safe=4584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=4997 opportunity=212 outcome=perfect_dodge reason=outside_window start=4901 last_safe=4969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=5597 opportunity=242 outcome=perfect_dodge reason=outside_window start=5501 last_safe=5569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=5997 opportunity=261 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=6194 opportunity=270 outcome=perfect_slide reason=outside_window start=6148 last_safe=6184 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_07 rate=120 tick=6597 opportunity=291 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_08 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=6 granted=0 meter_full_combo_only=0 outside_window=6 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=1797 opportunity=63 outcome=perfect_dodge reason=outside_window start=1701 last_safe=1769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=2594 opportunity=103 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2901 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=3797 opportunity=163 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=5997 opportunity=263 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_08 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_09 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=1197 opportunity=30 outcome=perfect_dodge reason=outside_window start=1101 last_safe=1169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=1394 opportunity=42 outcome=perfect_slide reason=outside_window start=1348 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=2594 opportunity=103 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=3797 opportunity=163 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=3994 opportunity=172 outcome=perfect_slide reason=outside_window start=3948 last_safe=3984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=4637 opportunity=202 outcome=perfect_dodge reason=outside_window start=4301 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=4997 opportunity=214 outcome=perfect_dodge reason=outside_window start=4901 last_safe=4969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=5394 opportunity=234 outcome=perfect_slide reason=outside_window start=5348 last_safe=5384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=5997 opportunity=263 outcome=perfect_dodge reason=outside_window start=5901 last_safe=5969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=6597 opportunity=293 outcome=perfect_dodge reason=outside_window start=6501 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_09 rate=120 tick=7197 opportunity=312 outcome=perfect_dodge reason=outside_window start=7101 last_safe=7169 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_10 rate=120 finish_tick=7589 finish_fraction=0.0652886996249287 without_set_tick=7589 without_set_fraction=0.0652886996249287 same=true flow_earned=0 paid_keys=0 attempts=11 granted=0 meter_full_combo_only=0 outside_window=11 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=994 opportunity=21 outcome=perfect_slide reason=outside_window start=948 last_safe=984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=2594 opportunity=102 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=2797 opportunity=111 outcome=perfect_dodge reason=outside_window start=2701 last_safe=2769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=2997 opportunity=123 outcome=perfect_dodge reason=outside_window start=2901 last_safe=2969 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=3594 opportunity=150 outcome=perfect_slide reason=outside_window start=3548 last_safe=3584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=3797 opportunity=161 outcome=perfect_dodge reason=outside_window start=3701 last_safe=3769 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=3994 opportunity=172 outcome=perfect_slide reason=outside_window start=3948 last_safe=3984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=4594 opportunity=193 outcome=perfect_slide reason=outside_window start=4548 last_safe=4584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=4637 opportunity=202 outcome=perfect_dodge reason=outside_window start=4301 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=5394 opportunity=234 outcome=perfect_slide reason=outside_window start=5348 last_safe=5384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_10 rate=120 tick=6597 opportunity=291 outcome=perfect_dodge reason=outside_window start=6520 last_safe=6569 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=clean_18 rate=120 finish_tick=5189 finish_fraction=0.3778992511191939 without_set_tick=5189 without_set_fraction=0.3778992511191939 same=true flow_earned=0 paid_keys=0 attempts=7 granted=0 meter_full_combo_only=0 outside_window=7 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=792 opportunity=21 outcome=perfect_slide reason=outside_window start=748 last_safe=786 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=1859 opportunity=101 outcome=perfect_slide reason=outside_window start=1815 last_safe=1852 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=2792 opportunity=172 outcome=perfect_slide reason=outside_window start=2748 last_safe=2786 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=3192 opportunity=191 outcome=perfect_slide reason=outside_window start=3148 last_safe=3186 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=3726 opportunity=230 outcome=perfect_slide reason=outside_window start=3681 last_safe=3719 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=4259 opportunity=270 outcome=perfect_slide reason=outside_window start=4215 last_safe=4252 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=clean_18 rate=120 tick=4528 opportunity=291 outcome=perfect_dodge reason=outside_window start=4456 last_safe=4506 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_minor rate=120 finish_tick=7603 finish_fraction=0.12940349855054378 without_set_tick=7603 without_set_fraction=0.12940349855054378 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=1408 opportunity=42 outcome=perfect_slide reason=outside_window start=1362 last_safe=1398 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=2211 opportunity=82 outcome=perfect_dodge reason=outside_window start=2115 last_safe=2183 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=2608 opportunity=102 outcome=perfect_slide reason=outside_window start=2562 last_safe=2598 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=4008 opportunity=172 outcome=perfect_slide reason=outside_window start=3962 last_safe=3998 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=4608 opportunity=193 outcome=perfect_slide reason=outside_window start=4562 last_safe=4598 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=4651 opportunity=202 outcome=perfect_dodge reason=outside_window start=4315 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=5011 opportunity=212 outcome=perfect_dodge reason=outside_window start=4915 last_safe=4983 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=5611 opportunity=242 outcome=perfect_dodge reason=outside_window start=5515 last_safe=5583 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=6408 opportunity=282 outcome=perfect_slide reason=outside_window start=6362 last_safe=6398 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_minor rate=120 tick=7211 opportunity=312 outcome=perfect_dodge reason=outside_window start=7115 last_safe=7183 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_major rate=120 finish_tick=7762 finish_fraction=0.5979330500495966 without_set_tick=7762 without_set_fraction=0.5979330500495966 same=true flow_earned=0 paid_keys=0 attempts=8 granted=0 meter_full_combo_only=0 outside_window=8 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=1394 opportunity=42 outcome=perfect_slide reason=outside_window start=1348 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=2594 opportunity=102 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=3994 opportunity=172 outcome=perfect_slide reason=outside_window start=3948 last_safe=3984 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=5170 opportunity=212 outcome=perfect_dodge reason=outside_window start=5075 last_safe=5143 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=5770 opportunity=242 outcome=perfect_dodge reason=outside_window start=5675 last_safe=5743 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=6567 opportunity=282 outcome=perfect_slide reason=outside_window start=6521 last_safe=6557 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_major rate=120 tick=7370 opportunity=312 outcome=perfect_dodge reason=outside_window start=7275 last_safe=7343 flow=0 meter=0 combo=0
+SCRIPT_FLOW script=recovery_fall rate=120 finish_tick=7884 finish_fraction=0.06528869961810749 without_set_tick=7884 without_set_fraction=0.06528869961810749 same=true flow_earned=0 paid_keys=0 attempts=10 granted=0 meter_full_combo_only=0 outside_window=10 hit=0 not_cleared=0 duplicate=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=1394 opportunity=42 outcome=perfect_slide reason=outside_window start=1348 last_safe=1384 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=2197 opportunity=82 outcome=perfect_dodge reason=outside_window start=2101 last_safe=2169 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=2594 opportunity=102 outcome=perfect_slide reason=outside_window start=2548 last_safe=2584 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=4289 opportunity=172 outcome=perfect_slide reason=outside_window start=4243 last_safe=4279 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=4889 opportunity=193 outcome=perfect_slide reason=outside_window start=4843 last_safe=4879 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=4932 opportunity=202 outcome=perfect_dodge reason=outside_window start=4596 last_safe=-1 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=5292 opportunity=212 outcome=perfect_dodge reason=outside_window start=5196 last_safe=5264 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=5892 opportunity=242 outcome=perfect_dodge reason=outside_window start=5796 last_safe=5864 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=6689 opportunity=282 outcome=perfect_slide reason=outside_window start=6643 last_safe=6679 flow=0 meter=0 combo=0
+SCRIPT_FLOW_RECORD script=recovery_fall rate=120 tick=7492 opportunity=312 outcome=perfect_dodge reason=outside_window start=7396 last_safe=7464 flow=0 meter=0 combo=0
+SCRIPT_FLOW_SUMMARY runs=28 same_finish=28 flow_earned_total=0

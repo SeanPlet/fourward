@@ -46,6 +46,9 @@ const ROW_ID_STEP: int = 10
 @export var row_s: PackedFloat64Array = PackedFloat64Array()
 @export var row_cells: PackedStringArray = PackedStringArray()
 @export var anchors: Array[RecoveryAnchor] = []
+## The skill opportunities of the hazards (docs/FLOW_SYSTEM.md section 14; TD-048): data under
+## resources/maps/. Null: a course without opportunities, on which no perfect action exists.
+@export var opportunity_set: SkillOpportunitySet = null
 
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
@@ -165,6 +168,7 @@ func problems() -> PackedStringArray:
 		if reach_start(proxy) <= 0.0 or reach_end(proxy) >= finish_s:
 			found.append("proxy %d must lie between the start and the finish gate" % proxy.id)
 	found.append_array(_anchor_problems(proxies))
+	found.append_array(_opportunity_problems(proxies))
 	return found
 
 
@@ -236,6 +240,36 @@ func _anchor_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
 					and reach_start(proxy) < reach_end(gap)):
 				found.append("proxy %d lies between the gap %d and its recovery anchor"
 						% [proxy.id, gap.id])
+	return found
+
+
+## The opportunity set must be authored for this course and name its proxies and lanes; every
+## opportunity lies on the course, before the finish gate.
+func _opportunity_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if opportunity_set == null:
+		return found
+	if opportunity_set.course_id != course_id:
+		found.append("the opportunity set is for the course '%s', not '%s'"
+				% [opportunity_set.course_id, course_id])
+	var ids: PackedInt64Array = PackedInt64Array()
+	var routes: Dictionary[int, int] = {}
+	for proxy: CollisionProxy in proxies:
+		ids.append(proxy.id)
+		routes[proxy.id] = proxy.route_id
+	for problem: String in opportunity_set.problems(ids, lane_count):
+		found.append("opportunity set: %s" % problem)
+	for opportunity: SkillOpportunity in opportunity_set.opportunities:
+		if opportunity == null:
+			continue
+		if (is_finite(opportunity.approach_s) and is_finite(opportunity.clearance_s)
+				and (opportunity.approach_s < 0.0 or opportunity.clearance_s >= finish_s)):
+			found.append("opportunity %d must lie between the start and the finish gate"
+					% opportunity.id)
+		for proxy_id: int in opportunity.proxy_ids:
+			if routes.has(proxy_id) and routes[proxy_id] != opportunity.route_id:
+				found.append("opportunity %d and its proxy %d lie on different routes"
+						% [opportunity.id, proxy_id])
 	return found
 
 

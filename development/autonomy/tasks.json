@@ -9133,7 +9133,7 @@
       "root": "01-status-docs",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -9149,6 +9149,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:02:48Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow `development/autonomy/handovers/01-status-docs.md`:\n1. Fill the rendered-run placeholders in `COMMANDS.md` section 7, `new_head.md` and `new_row.md` from the finished run (10 of 10 clean, `max_"
+        },
+        {
+          "at": "2026-12-25T06:02:49Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-sonnet-5-5/high"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -9156,10 +9168,88 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/bench/greybox_status_smoke.json",
+        "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.json",
+        "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.png",
+        "development/autonomy/evidence/01-status-docs/captures/g01_greybox-race_countdown_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g02_greybox-race_running_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g03_greybox-race_jump_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g04_greybox-race_slide_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g05_greybox-race_lane-change_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g06_greybox-race_hazard-low-barricade_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g07_greybox-race_hazard-overhead-sign_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g08_greybox-race_hazard-full-blocker_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g09_greybox-race_hazard-gap_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g10_greybox-race_hazard-scheduled-blocker_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g11_greybox-race_finish_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/captures/g12_greybox-race_collision-display_1920x1080.png",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/evidence/01-status-docs/cut_old_head.gd",
+        "development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+        "development/autonomy/evidence/01-status-docs/new_head.md",
+        "development/autonomy/evidence/01-status-docs/new_row.md",
+        "development/autonomy/evidence/01-status-docs/race_run_headless.jsonl",
+        "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
+        "development/autonomy/handovers/01-status-docs.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs",
       "phase": "01",
-      "lineage_started_at": "2026-12-25T05:45:53Z"
+      "lineage_started_at": "2026-12-25T05:45:53Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Partial: stopped at the supervisor's context limit. `docs/DEVELOPMENT_STATUS.md` is not rewritten yet, and import and the tests were not re-run after the document edits.\n\nRun on the unedited tree, all passing:\n- `tools/dev/import`: exit 0, no error line.\n- `tools/dev/run_tests`: `TESTS_SUMMARY suites=86 tests=703 failed=0`, 57.2 s.\n- Headless boot smoke run: `BOOT_OK`.\n- Headless ten-finish command: 10 of 10 clean, hashes equal to the `01-race-simulation` log.\n- Each README command was run once. The two benchmark runs are editor-binary smoke runs. The race screen was started and ended by `--quit-after 300`, not played by a person.\n\nThe rendered ten-finish run finished after the first structured output with exit 0: `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 dropped_ticks=0`. It is in `rendered_finish_runs.jsonl` and the handover, but not yet in `COMMANDS.md` or the matrix.\n\nWritten and complete:\n- `docs/GAME_DESIGN.md` (new)\n- `README.md`\n- `docs/KNOWN_ISSUES.md`: KI-035 resolved, KI-063 added, Phase 01 register added; counts 6/9/32/16 = 63.\n- `docs/DEVELOPMENT_ROADMAP.md`: state columns of sections 1 to 4.\n- `consistency_check.md`\n- `COMMANDS.md`: placeholders remain in sections 7 and 12.\n\nPrepared but not applied: `new_head.md` (new head with the gate-readiness matrix), `new_row.md` (task-log row) and `cut_old_head.gd` (splice script). The first two each hold one placeholder for the rendered-run result.\n\nOne wrong statement of another document was found and not edited: the section 12 table of `docs/PERFORMANCE_REPORT.md` entry 2 has no build column. It is recorded as KI-063.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no ERROR/Parse Error/SCRIPT ERROR line (COMMANDS.md section 2). Run before the document edits; not re-run after them."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0, engine_warnings=0, run_msec=57165 (COMMANDS.md section 3). Not re-run after the edits."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60; all 10 hash pairs equal the 01-race-simulation log"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "Exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0. Result read from the job output after the session's first structured output; not yet recorded in COMMANDS.md."
+          },
+          {
+            "command": "README commands (filtered tests, rendered boot, race screen with --quit-after 300, scripted headless race, race capture, stress and greybox benchmarks with compare_results.gd)",
+            "result": "pass",
+            "evidence": "All exit 0 (COMMANDS.md section 6); benchmark runs are editor-binary smoke runs, BENCH_BUDGET_OK limits=17 breaches=0 for both budget files"
+          }
+        ],
+        "self_check": null,
+        "next_action": "Follow `development/autonomy/handovers/01-status-docs.md`:\n1. Fill the rendered-run placeholders in `COMMANDS.md` section 7, `new_head.md` and `new_row.md` from the finished run (10 of 10 clean, `max_ticks_in_frame=3` in race 1 only, `dropped_ticks=0`).\n2. Run `cut_old_head.gd` to splice the new head and task-log row into `docs/DEVELOPMENT_STATUS.md`, then edit the Phase 01 task-log intro paragraph.\n3. Re-run `tools/dev/import` and `tools/dev/run_tests`, and record them with `git status --short` and `git diff --stat` in `COMMANDS.md` section 12.\n4. Update the handover and return complete.",
+        "commit_message": "docs(status): close phase 01 documents (game design, readme, known issues, roadmap state)",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md",
+          "development/autonomy/evidence/01-status-docs/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl",
+          "development/autonomy/handovers/01-status-docs.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "review",

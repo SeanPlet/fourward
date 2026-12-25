@@ -11,13 +11,15 @@ a number appears first in another document, the source below is the underlying f
 | Statement | Document | Source |
 |---|---|---|
 | Import exit 0, no error line | STATUS (final verification 1, G6), README | CMD 2 (and CMD 12 after the last edit) |
-| 86 suites, 703 tests, 0 failed, 0 skipped, `engine_warnings=0`, `run_msec=57165` (57.2 s, 2.8 s below 60 s) | STATUS, README, KI-059 | CMD 3, lines `TESTS_DURATION`, `TESTS_INFO`, `TESTS_SUMMARY` |
+| 86 suites, 703 tests, 0 failed, 0 skipped, `engine_warnings=0`, `run_msec=57165` (57.2 s, 2.8 s below 60 s); after the last edit the same counts with `run_msec=57556` (57.6 s, 2.4 s below 60 s) | STATUS, README, KI-059 | CMD 3 and CMD 12, lines `TESTS_DURATION`, `TESTS_INFO`, `TESTS_SUMMARY` |
 | Suites and tests per area: app 5/46, architecture 3/29, benchmark 12/106, boot 1/17, camera 3/26, capture 4/9, core 8/67, data 5/38, debug 2/6, environment 2/13, harness 3/34, hygiene 1/7, input 2/20, movement 18/163, project 2/10, race 8/70, racers 4/23, ui 3/19 (sum 86/703) | STATUS "What exists", GAME_DESIGN | CMD 3, the `TEST_SUITE` lines added up by this task per folder; the sums equal the summary |
 | Three `ERROR:` blocks in the test output are probes that tests provoke | STATUS, README | CMD 3: the blocks name `tests/app/test_scripted_race_runs.gd:190` and `:198` and `tests/racers/test_racer_visual.gd:141`; `engine_warnings=0`, `failed=0` |
 | `BOOT_OK frames=120 drawn=0 display=headless ... canvas_scale=0.0333` | STATUS | CMD 4 |
 | Ten finishes headless: 10 clean, 0 not clean, tick rate 60, `finish_tick` 3794, `finish_fraction` 0.537312303970785, all counters 0, `hashes_equal` true | STATUS, README, GAME_DESIGN | CMD 5; `finish_runs.jsonl` |
 | The ten pairs of `final_hash` and `samples_hash` equal those of the log of `01-race-simulation` | STATUS | Grep of both files for `final_hash` and `samples_hash`: ten equal pairs (recorded in CMD 5) |
-| Rendered ten finishes on the final tree | STATUS (row 5, G1), task log row | CMD 7 and `rendered_finish_runs.jsonl` |
+| Rendered ten finishes on the final tree: `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=190 nodes_most=190 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows`, exit 0 | STATUS (row 5, G1), task log row | CMD 7 (the summary line printed by the command) and `rendered_finish_runs.jsonl` |
+| Every rendered record: `finish_tick` 3794, `finish_fraction` 0.537312303970785, `hashes_equal` true, 190 nodes at start and end, `dropped_ticks` 0, viewport 1920x1080, driver d3d12; `max_ticks_in_frame` 3 in race 1 only (at tick 3), 1 in races 2 to 10 | STATUS (row 5) | `rendered_finish_runs.jsonl` read in full (ten lines) |
+| The `final_hash` and `samples_hash` of each rendered record equal those of the same line of `finish_runs.jsonl` | STATUS (row 5) | Grep `-o` of both keys in `finish_runs.jsonl` (ten values each) compared by this task with the ten rendered lines: all ten pairs equal |
 | Filtered test run `suites=2 tests=10 failed=0` | STATUS, README | CMD 6.1 |
 | Rendered boot run `drawn=119 root=1920x1080` | STATUS, README | CMD 6.2 |
 | `SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=greybox_01` after `--quit-after 300` | STATUS, README | CMD 6.3 |

@@ -24,7 +24,15 @@ func _init() -> void:
 	var tail: String = old_text.substr(idx)
 	if not tail.ends_with("\n"):
 		tail += "\n"
-	var out: String = head.rstrip("\n") + "\n\n" + tail + row.rstrip("\n") + "\n"
+	# The row is the last row of the Phase 01 task log: it goes in front of the "Where to look" section.
+	var where: int = tail.find("\n## Where to look")
+	if where < 0:
+		print("CUT_OLD_HEAD_FAILED no Where to look section")
+		quit(1)
+		return
+	var log_part: String = tail.substr(0, where).rstrip("\n")
+	var rest: String = tail.substr(where + 1)
+	var out: String = head.rstrip("\n") + "\n\n" + log_part + "\n" + row.rstrip("\n") + "\n\n" + rest
 	var file: FileAccess = FileAccess.open(STATUS, FileAccess.WRITE)
 	if file == null:
 		print("CUT_OLD_HEAD_FAILED cannot write")

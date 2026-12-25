@@ -2,7 +2,7 @@
 
 Run from the repository root on 2026-12-25 by a `claude-sonnet-5-5` worker session, each command as its own call.
 Output is reproduced as the tool printed it, except that the colour escape sequences of the import progress lines
-are left out. "SD" below means this folder, `development/autonomy/evidence/01-status-docs/`.
+are left out, and except that sections 6.5, 6.7 and 6.8 abbreviate long output with `...` where they say so. "SD" below means this folder, `development/autonomy/evidence/01-status-docs/`.
 
 ## 1. State of the tree
 
@@ -345,7 +345,36 @@ The composition hash `d95c160cd165` is that of the Phase 00 greybox corridor (un
 
 ## 7. Rendered ten finishes on the final tree (gate criterion G1, second half; needs an unlocked desktop)
 
-RENDERED_RUN_PLACEHOLDER
+```
+$ tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl
+```
+
+Run once, in the background (about 11 minutes, nothing else started beside it), on the editor binary (build type
+`debug`), D3D12 / Forward+, a 1920x1080 window, display driver `Windows`, `time_scale` 1.0. Exit status 0. The summary
+line that the command printed:
+
+```
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=190 nodes_most=190 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl
+```
+
+The file `SD/rendered_finish_runs.jsonl` holds the ten `RACE_RUN` records (read in full with Read). Facts read from it,
+all ten records alike unless stated:
+
+| Field | Value |
+|---|---|
+| `clean` | `true` for all ten (`problems` empty, `engine_errors` 0, `hits` 0, `falls` 0, `recoveries` 0, `stalled_ticks` 0, `overlap_ticks` 0) |
+| `finish_tick` | 3794 (start tick 180), `finish_fraction` 0.537312303970785, `race_seconds` 60.242288538399514, `checkpoints` 3 |
+| `hashes_equal` | `true` for all ten; `final_hash` and `samples_hash` of each record are identical to the same record in `SD/finish_runs.jsonl` (the headless run of section 5) |
+| `ticks` | 3795 per race |
+| `frames` | 10426, 10436, 10435, 10435, 10435, 10438, 10434, 10435, 10435, 10437 (rendered frames equal `frames_drawn`) |
+| `max_ticks_in_frame` | 3 in race 1 (at tick 3, the first frames after the scene loaded); 1 in races 2 to 10 |
+| `dropped_ticks` | 0 in all ten |
+| `nodes_at_start` / `nodes_at_end` | 190 / 190 in all ten (no node growth) |
+| `viewport`, `driver` | 1920x1080, `d3d12` |
+| `wall_seconds` | 63.236 to 63.262 per race |
+
+This is a run of the race loop in a rendered window on the owner's machine. It is not a performance measurement and
+not a feel check.
 
 ## 8. Ledger and review facts read (no command; files read with Read and Grep)
 
@@ -379,4 +408,63 @@ replaced by `SD/cut_old_head.gd` (see section 12), the way task `00-status-docs`
 
 ## 12. After the last edit
 
-FINAL_RERUN_PLACEHOLDER
+The last edit of a document was the splice of the new head into `docs/DEVELOPMENT_STATUS.md` (`SD/cut_old_head.gd`,
+`CUT_OLD_HEAD_OK old_lines=342 new_lines=336`) and two follow-up edits of its task-log introduction and its
+"Where to look" list. After them:
+
+```
+$ tools/dev/import                                   (exit status 0)
+```
+Output: the same 16 progress lines as section 2 (`first_scan_filesystem` and `loading_editor_layout`, both `DONE`); no
+`ERROR:`, `WARNING:`, `Parse Error:` or `SCRIPT ERROR:` line.
+
+```
+$ tools/dev/run_tests                                (exit status 0)
+...
+TESTS_DURATION run_msec=57556 since_engine_start_msec=57742
+TESTS_INFO passed=703 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=703 failed=0
+```
+All 86 `TEST_SUITE` lines had `failed=0 skipped=0`. The only `ERROR:` blocks are the three probes that tests provoke on
+purpose (two "probe error" lines of `tests/app/test_scripted_race_runs.gd` and the missing-model line of
+`tests/racers/test_racer_visual.gd`). No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+$ git rev-parse HEAD
+71e8c7abd1774bf6cae173e49b3e67bd7e92c057
+
+$ git status --short
+ M README.md
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_ROADMAP.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/01-status-docs/
+?? development/autonomy/handovers/01-status-docs.md
+?? docs/GAME_DESIGN.md
+
+$ git diff --stat
+ README.md                          | 102 +++++++------
+ development/autonomy/HANDOVER.md   |   2 +-
+ development/autonomy/RUN_LOG.jsonl |  11 ++
+ development/autonomy/tasks.json    | 110 +++++++++++++-
+ docs/DEVELOPMENT_ROADMAP.md        |  44 +++---
+ docs/DEVELOPMENT_STATUS.md         | 284 ++++++++++++++++++-------------------
+ docs/KNOWN_ISSUES.md               |  72 +++++++++-
+ 7 files changed, 406 insertions(+), 219 deletions(-)
+```
+
+After that run the figures quoted from it were corrected in `docs/DEVELOPMENT_STATUS.md` and `docs/KNOWN_ISSUES.md`
+(documents only), and `tools/dev/run_tests` was run once more: exit status 0, `TESTS_DURATION run_msec=57417`,
+`TESTS_INFO passed=703 skipped=0 engine_warnings=0`, `TESTS_SUMMARY suites=86 tests=703 failed=0`, the same three
+probe `ERROR:` blocks, no `SCRIPT ERROR:` or `Parse Error:` line. The three runs of this task took 57.2 s, 57.6 s and
+57.4 s of the 60 s (KI-059).
+
+Reading: the tracked files changed by this task are `README.md`, `docs/DEVELOPMENT_ROADMAP.md`,
+`docs/DEVELOPMENT_STATUS.md` and `docs/KNOWN_ISSUES.md`; `docs/GAME_DESIGN.md` (new), this evidence folder and the
+handover are untracked. `development/autonomy/HANDOVER.md`, `RUN_LOG.jsonl` and `tasks.json` are the supervisor's
+ledgers, not written by this task. No file under `scripts/`, `scenes/`, `resources/`, `tests/`, `assets/` or `docs/`
+other than the four named, and not `docs/TECHNICAL_PLAN.md`, `docs/PERFORMANCE_REPORT.md` or
+`docs/PERFORMANCE_BUDGETS.md`, appears in the list.

@@ -21,7 +21,14 @@ It writes `rendered_finish_runs.jsonl` in the evidence folder. If the file does 
 `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl`
 (about 11 min, nothing else beside it) or, if the desktop is locked, state that honestly in STATUS row 5 (hardware blocker, no headless substitute).
 
-## NEXT ACTIONS (exact order)
+## Session 2 progress
+- Done: COMMANDS.md section 7 filled; new_head/new_row placeholders filled; cut_old_head.gd (fixed to insert the row before "Where to look") RAN: CUT_OLD_HEAD_OK; DEVELOPMENT_STATUS.md now has the Phase 01 head; task-log intro and Where-to-look lines fixed.
+- Remaining: action 5 (final import/tests/git status/diff --stat, fill COMMANDS section 12 FINAL_RERUN_PLACEHOLDER), action 6 (consistency rows for rendered run + status doc counts), return structured output.
+
+## Session 2 END: ALL DONE
+Final import + run_tests (86/703/0, run_msec 57556 and again 57417), git status, diff --stat recorded in COMMANDS section 12; consistency rows added; counts corrected (57.2 s and 57.6 s). Only the structured output remains (status complete).
+
+## (old) NEXT ACTIONS (exact order; 1-4 are DONE)
 1. Read the end of the output file / `rendered_finish_runs.jsonl` (Grep count `"clean":true`, and Read the `RACE_RUNS_SUMMARY` line if present). Do not start another engine command while the job runs.
 2. Replace `RENDERED_RUN_PLACEHOLDER` in COMMANDS.md section 7 (command, the ten RACE_RUN key facts: finish_tick 3794, fraction, hashes equal to headless, max_ticks_in_frame, dropped_ticks, nodes_at_start/end, frames per race, summary line, exit status), and fix its intro line to say sections 6.5/6.7/6.8 abbreviate output.
 3. Replace `RENDERED_RESULT_PLACEHOLDER` in new_head.md and `RENDERED_ROW_PLACEHOLDER` in new_row.md with the same result.

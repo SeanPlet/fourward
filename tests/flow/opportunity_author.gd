@@ -113,10 +113,9 @@ static func set_text(course_id: StringName, opportunities: Array[SkillOpportunit
 	return "\n".join(lines) + "\n"
 
 
-## A float as the data files write it: a whole number with ".0".
+## A float as the data files write it (the text form of the engine, which reads back exactly).
 static func float_text(value: float) -> String:
-	var text: String = str(value)
-	return text if text.contains(".") or text.contains("e") else text + ".0"
+	return var_to_str(value)
 
 
 static func int_array_text(values: PackedInt32Array) -> String:

@@ -262,6 +262,8 @@ func short_race_hash(rate: int, with_scripts: bool, without_hazards: bool) -> in
 	if without_hazards:
 		race_setup.course.row_s = PackedFloat64Array()
 		race_setup.course.row_cells = PackedStringArray()
+		# Without the hazards their opportunities name proxies that do not exist.
+		race_setup.course.opportunity_set = null
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
 	var players: Array[InputScriptPlayer] = []
 	if with_scripts:

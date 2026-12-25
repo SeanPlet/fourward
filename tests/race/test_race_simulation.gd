@@ -300,6 +300,7 @@ func test_a_change_of_the_set_up_after_the_set_up_does_not_reach_the_race() -> v
 		race_setup.course.checkpoints = PackedFloat64Array([5.0, 10.0])
 		race_setup.course.row_s = PackedFloat64Array()
 		race_setup.course.row_cells = PackedStringArray()
+		race_setup.course.opportunity_set = null
 		race_setup.course.anchors.clear()
 		race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
 		race_setup.racer_slots = PackedInt32Array([3])

@@ -10,7 +10,12 @@ Short names: **MASTER** is `Fourward_Development_Pack_V5_3/MASTER_PROMPT.md`; 01
 documents of the pack; **TD-nnn** and **A-nnn** are entries of `docs/TECHNICAL_PLAN.md`; **KI-nnn** is an entry of
 `docs/KNOWN_ISSUES.md`. A **pack value** is a number that the pack gives; a **plan value** is a number that the pack
 does not give and that a decision fixed as a starting value (data, not final). Every tunable below is a typed Resource
-or a data file, and a test compares each default with a table that cites its source.
+or a data file. A test compares the defaults with a table that cites their source for **movement and collision**
+(`tests/data/test_movement_defaults.gd`), the **simulation** (`test_simulation_defaults.gd`), the **camera**
+(`test_camera_defaults.gd`), the **course** (`test_course_data.gd`) and the **hazard shapes** (`test_obstacle_data.gd`).
+The **input** values (`InputSettings`) and the **HUD** values (`HudConfig`) are not checked against a cited table: the
+tests of those two areas use the defaults, change them in cases, or check that they lie in a range, and their values
+here were read from the files.
 
 ## 0. What the player gets today
 
@@ -116,7 +121,8 @@ Tunables (`movement_config.tres`):
 Hazard shapes (`resources/obstacles/`, plan values): low barricade 0.4 m deep, 2.0 m across, 0.6 m high; overhead sign
 0.4 m deep, 2.0 m across, from 1.0 to 3.0 m above the lane; full blocker 1.0 m deep, 2.0 m across, 3.0 m high; gap
 5.0 m long and 2.2 m wide (no ground); scheduled blocker as the full blocker, tagged `major`, resting 0.5 s, then 24 m
-towards the start in 2.0 s.
+towards the start in 2.0 s and back again, without end (`returns = true`, TD-031 item 10; asserted by
+`tests/data/test_obstacle_data.gd`).
 
 Deviations and limits:
 
@@ -145,6 +151,7 @@ Tunables and data (`resources/maps/greybox_course.tres`, TD-033):
 | `time_limit_seconds` | 110.0 (pack, 04: "e.g. 110 seconds") |
 | Start lanes of the slots | 2, 1, 3, 0 |
 | Events | `race_started`, `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended` |
+| Restart | After a race the screen goes to the menu context and shows the Restart button (section 8); a press starts the next race in place with a new `RaceSimulation` and every node reused, so the node count does not grow and the press is no jump of the next race (`RaceScreen.start_race`; TD-037 item 7, TD-040 item 7; `tests/app/test_race_screen.gd`). The scripted runs start the next race themselves and show no button |
 | Clean finish | Defined in `docs/plans/PHASE_01.md` section 4.1; every recorded clean script ends at tick 3794 with fraction 0.537312303970785 at the base speed of 12 m/s |
 
 Deviations and limits:
@@ -200,13 +207,19 @@ section 7: "use temporary models"). **It is a temporary asset, is not compared w
 | | |
 |---|---|
 | Pack clauses | 08 section 5 (corner layout of the live race: rank and order top left, race and time top right, FLOW bottom left, speed bottom right, countdown centre only before GO), 08 section 3 (palette), 08 section 7 ("Phase 01–02: use temporary models but establish the target HUD anchors, theme skeleton, real rank/speed/FLOW binding and camera") |
-| Built | One `Theme` (`resources/ui/fourward_theme.tres`); view models fed by state copies and confirmed events; rank panel with ordered rows, race label, time, a slim progress bar with checkpoint ticks, speed in km/h, the countdown, an end panel (FINISH and the time), and the FLOW panel in its **empty state** (it shows no invented number) |
+| Built | One `Theme` (`resources/ui/fourward_theme.tres`); view models fed by state copies and confirmed events; rank panel with ordered rows, race label, time, a slim progress bar with checkpoint ticks, speed in km/h, the countdown, an end panel (FINISH, the time and, in the playable race, a Restart button), and the FLOW panel in its **empty state** (it shows no invented number) |
 | Tunables (`resources/ui/hud_config.tres`) | `go_seconds` 1.0; `swap_seconds` 0.18; `speed_digits` 3 |
 | Tests and evidence | `tests/ui` (3 suites, 19 tests); `development/autonomy/evidence/01-hud-shell/` (captures at 1920x1080, 1280x720 and 2560x1080, comparison sheets with pitch pages 2 and 6 and `17_live_race.png`) |
 
 Deviations and limits: the font is the engine font, emboldened and slanted, because licensed fonts cannot be obtained
-(KI-008); there are no portraits, module icons or FLOW values (Phases 02, 07 and 09); the HUD asks for no
-interaction. The HUD costs about as much p99 as the four racers in the stress corridor (entry 2 of
+(KI-008); there are no portraits, module icons or FLOW values (Phases 02, 07 and 09). The one control is the **Restart button** of the end panel: after a race of the playable game
+(`RaceScreen.offer_restart` true) the panel shows FINISH, the time and the button, the button takes the focus, and the
+input context is the menu context (TD-037 item 7). Space on the focused button (the case that the test taps) presses it and starts the next race on the same
+screen (see section 5). In the scripted runs (`offer_restart` false, set by `GameManager` for `--script-runs`) the
+button is not shown. The HUD is a part of TD-040 item 7 (the race screen owns one HUD and keeps the restart button
+inside the end panel). Tests: `tests/app/test_race_screen.gd` (`test_a_finished_race_restarts_from_the_button_without_a_new_node`),
+`tests/app/test_game_manager.gd` (the playable race offers a restart) and `tests/app/test_scripted_race_runs.gd` (the
+scripted mode offers none). The HUD costs about as much p99 as the four racers in the stress corridor (entry 2 of
 `docs/PERFORMANCE_REPORT.md` section 14, item 7).
 
 ## 9. Debug tools

@@ -249,10 +249,11 @@ Every entry that Phase 01 opened, closed or changed. **EV** is `development/auto
 entry, with its description and what unblocks it, is in the section named in the column "Section". Nothing is listed
 as closed without the evidence of its row in section E.
 
-**Opened by Phase 01 (21):**
+**Opened by Phase 01 (22; KI-042 to KI-063, 41 entries at the Phase 00 gate plus 22 gives 63):**
 
 | ID | Status | Section | Evidence | Owning phase |
 |---|---|---|---|---|
+| KI-042 a racer remembers one spent proxy, so a fall can repeat (opened by `01-collision-recovery`, resolved by `01-race-simulation`) | RESOLVED | E | `tests/race/test_race_course.gd` (`test_a_gap_needs_an_anchor_with_nothing_between_the_two`); `EV/01-race-simulation/COMMANDS.md` section 5.5; TD-033 item 8 | Phase 01 (the rule holds through course validation; a generated course of Phase 04 must pass it) |
 | KI-043 long first frames of a rendered race | OPEN | C | `EV/01-playable-race-loop/COMMANDS.md` 6.2 to 8.2; `docs/PERFORMANCE_REPORT.md` entry 2 sections 11.1, 11.5 | Phase 01, Phase 09 |
 | KI-044 controller button on a focused control | UNVERIFIED | B | `EV/01-playable-race-loop/COMMANDS.md` 7.1 | Phase 09, Phase 10 |
 | KI-045 unfocused window ignores controllers | OPEN | C | `project.godot` setting (TD-024) | Phase 05 |

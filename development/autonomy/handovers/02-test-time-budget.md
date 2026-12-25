@@ -21,10 +21,11 @@ KI-059, DEVELOPMENT_STATUS new "Phase 02 task log" table with this task's row).
   SUITE_TIMES.md written (sections 1-4). After A1/A2 one sentence of KNOWN_ISSUES was reworded, so
   A3/A4 are run after the very last edit.
 
+- A3 48154 and A4 47929 after the very last non-evidence edit (707 tests, failed=0, exit 0); recorded in
+  COMMANDS.md section 5.8 (A4 complete output). SUITE_TIMES.md complete. TASK DONE.
+
 ## Next actions
-1. Two more default `tools/dev/run_tests` (A3, A4); paste their complete outputs into COMMANDS.md
-   section 5.8; add their run_msec to SUITE_TIMES.md sources if wanted (evidence only).
-2. Return complete.
+1. Return status complete (nothing left to edit).
 
 ## Top 20 suites before (msec, run 57117)
 recorded_scripts 10288; no_tunnelling 5790; recovery 4324; hazard_run 3538; race_simulation 3456;

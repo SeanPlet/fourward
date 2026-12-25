@@ -14,7 +14,7 @@ Sources:
 | **B1** | The measurement run: the harness with the duration lines only, no time saving yet: `run_msec=57117`, 86 suites, 706 tests (the three new harness self-tests of that moment), `failed=0` | `COMMANDS.md` section 2.2 (the ten slowest) and the session handover (all 20) |
 | **BT** | Per-test times on the same tree as B1: `run_msec=56985`, 706 tests | `test_times_before.txt` |
 | **A1**, **A2** | Two default runs on the final tree after the documents: `run_msec=47879` and `47854`, 86 suites, 707 tests, `failed=0`, `TESTS_LONG held_back=5 included=0` | `COMMANDS.md` section 5.3 |
-| **A3**, **A4** | The two default runs after the very last edit (one reworded sentence of `docs/KNOWN_ISSUES.md` followed A1 and A2), complete outputs | `COMMANDS.md` section 5.8 |
+| **A3**, **A4** | The two default runs after the very last edit (one reworded sentence of `docs/KNOWN_ISSUES.md` followed A1 and A2): `run_msec=48154` and `47929`, 707 tests, `failed=0` (A4 with its complete output) | `COMMANDS.md` section 5.8 |
 | **AT** | Per-test times on the final code tree (default run): `run_msec=47543`, 707 tests | `test_times_after.txt` |
 | **LT** | Per-test times of the long run on the final code tree: `run_msec=54591`, 712 tests, `failed=0` | `test_times_long.txt`; `COMMANDS.md` section 5.1 |
 | **L1** | The long run `tools/dev/run_tests -- --long` after the last edit: `run_msec=54580`, 712 tests, `failed=0`, `TESTS_LONG held_back=0 included=5` | `COMMANDS.md` section 5.4 |

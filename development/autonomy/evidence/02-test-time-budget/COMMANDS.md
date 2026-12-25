@@ -563,4 +563,252 @@ their paths contain the text `tests/race`. The three long tests of `tests/race` 
 
 After A1 and A2 one sentence of `docs/KNOWN_ISSUES.md` was reworded ("less than 60 ms" to "at most 60 ms", for
 the suites of `tests/core`). No suite reads that file, but so that two default runs follow the very last edit
-of a file outside this evidence folder, the default run was made twice more (A3 and A4, below).
+of a file outside this evidence folder, the default run was made twice more (A3 and A4, below). After A3 and A4
+only files of this evidence folder and the handover file were written.
+
+**A3** `tools/dev/run_tests`: exit code 0; the same three intended `ERROR:` blocks; all 86 `TEST_SUITE` lines say
+`failed=0 skipped=0`, each followed by its `TEST_SUITE_TIME` line (`test_recorded_scripts.gd msec=5941`,
+`test_no_tunnelling.gd msec=5735`, `test_hazard_run.gd msec=2438`, `test_hazard_field.gd msec=2034`,
+`test_race_simulation.gd msec=1965`, `test_free_run.gd msec=1315`). End of the output:
+
+```
+TESTS_SLOWEST rank=1 msec=5941 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5735 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4444 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2593 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2438 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2141 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2034 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=8 msec=1965 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=9 msec=1717 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=10 msec=1660 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=48154 since_engine_start_msec=48347
+TESTS_INFO passed=707 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=707 failed=0
+```
+
+**A4** `tools/dev/run_tests`: exit code 0. Complete output:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_game_manager.gd msec=630
+TEST_SUITE res://tests/app/test_race_screen.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_race_screen.gd msec=578
+ERROR: probe error of the error log test
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:190)
+       [1] _drive_case (res://tests/harness/runner.gd:235)
+       [2] _run_case (res://tests/harness/runner.gd:204)
+       [3] _run_suite (res://tests/harness/runner.gd:134)
+       [4] run (res://tests/harness/runner.gd:64)
+       [5] _run_suite (res://tests/harness/runner.gd:152)
+ERROR: probe error after the log was removed
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal (res://tests/app/test_scripted_race_runs.gd:198)
+       [1] _drive_case (res://tests/harness/runner.gd:235)
+       [2] _run_case (res://tests/harness/runner.gd:204)
+       [3] _run_suite (res://tests/harness/runner.gd:134)
+       [4] run (res://tests/harness/runner.gd:64)
+       [5] _run_suite (res://tests/harness/runner.gd:152)
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_scripted_race_runs.gd msec=526
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_simulation_driver.gd msec=426
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_user_args.gd msec=20
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/architecture/test_architecture_scan.gd msec=161
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/architecture/test_interface_document.gd msec=56
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/architecture/test_layer_rules.gd msec=921
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_args.gd msec=38
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase01.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_budget_phase01.gd msec=78
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_corridor.gd msec=765
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_export.gd msec=13
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_races.gd msec=39
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_result.gd msec=788
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stats.gd msec=32
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1059
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_tools.gd msec=180
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_latency_args.gd msec=25
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_latency_probe.gd msec=126
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_latency_stats.gd msec=21
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=17 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/boot/test_boot_scene.gd msec=262
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_camera_avoidance.gd msec=425
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_follow_camera_model.gd msec=143
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_stable_view.gd msec=1104
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_camera_capture.gd msec=1037
+TEST_SUITE res://tests/capture/test_hud_capture.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_hud_capture.gd msec=312
+TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_race_capture.gd msec=1093
+TEST_SUITE res://tests/capture/test_racer_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_racer_capture.gd msec=167
+TEST_SUITE res://tests/core/test_canonical_bytes.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_canonical_bytes.gd msec=37
+TEST_SUITE res://tests/core/test_input_frame.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_input_frame.gd msec=12
+TEST_SUITE res://tests/core/test_match_request.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_match_request.gd msec=25
+TEST_SUITE res://tests/core/test_race_event.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_race_event.gd msec=37
+TEST_SUITE res://tests/core/test_random_streams.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_random_streams.gd msec=46
+TEST_SUITE res://tests/core/test_sim_hash.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_sim_hash.gd msec=56
+TEST_SUITE res://tests/core/test_simulation_config.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_simulation_config.gd msec=12
+TEST_SUITE res://tests/core/test_skill_action_id.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/core/test_skill_action_id.gd msec=48
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_camera_defaults.gd msec=60
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_course_data.gd msec=56
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_movement_defaults.gd msec=33
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_obstacle_data.gd msec=59
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_simulation_defaults.gd msec=35
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/debug/test_collision_display.gd msec=346
+TEST_SUITE res://tests/debug/test_state_readout.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/debug/test_state_readout.gd msec=90
+TEST_SUITE res://tests/environment/test_corridor_tiers.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_corridor_tiers.gd msec=127
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_course_visuals.gd msec=129
+TEST_SUITE res://tests/harness/test_runner.gd tests=28 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/harness/test_runner.gd msec=316
+TEST_SUITE res://tests/harness/test_suite_checks.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/harness/test_suite_checks.gd msec=10
+TEST_SUITE res://tests/harness/test_template.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/harness/test_template.gd msec=8
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=2169
+TEST_SUITE res://tests/input/test_input_contexts.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/input/test_input_contexts.gd msec=7
+TEST_SUITE res://tests/input/test_race_input_sampler.gd tests=16 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/input/test_race_input_sampler.gd msec=25
+TEST_SUITE res://tests/movement/test_collision_proxy.gd tests=16 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_collision_proxy.gd msec=18
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_free_run.gd msec=1475
+TEST_SUITE res://tests/movement/test_ground_profile.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_ground_profile.gd msec=58
+TEST_SUITE res://tests/movement/test_hazard_field.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_hazard_field.gd msec=2011
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_hazard_run.gd msec=2383
+TEST_SUITE res://tests/movement/test_jump.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_jump.gd msec=198
+TEST_SUITE res://tests/movement/test_lane_change.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_lane_change.gd msec=399
+TEST_SUITE res://tests/movement/test_lane_change_hits.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_lane_change_hits.gd msec=156
+TEST_SUITE res://tests/movement/test_motion_state_bytes.gd tests=14 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_motion_state_bytes.gd msec=254
+TEST_SUITE res://tests/movement/test_movement_config.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_movement_config.gd msec=15
+TEST_SUITE res://tests/movement/test_movement_params.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_movement_params.gd msec=70
+TEST_SUITE res://tests/movement/test_no_tunnelling.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_no_tunnelling.gd msec=5751
+TEST_SUITE res://tests/movement/test_press_semantics.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_press_semantics.gd msec=297
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_recovery.gd msec=4391
+TEST_SUITE res://tests/movement/test_slide.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_slide.gd msec=184
+TEST_SUITE res://tests/movement/test_slide_volume.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_slide_volume.gd msec=159
+TEST_SUITE res://tests/movement/test_speed.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_speed.gd msec=376
+TEST_SUITE res://tests/movement/test_sweep_cases.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/movement/test_sweep_cases.gd msec=134
+TEST_SUITE res://tests/project/test_original_files.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/project/test_original_files.gd msec=1
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/project/test_project_settings.gd msec=8
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_course_safe_options.gd msec=1618
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_course.gd msec=114
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_determinism.gd msec=2580
+TEST_SUITE res://tests/race/test_race_event_bus.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_event_bus.gd msec=51
+TEST_SUITE res://tests/race/test_race_events.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_events.gd msec=441
+TEST_SUITE res://tests/race/test_race_progress.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_progress.gd msec=1585
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_simulation.gd msec=1877
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=5867
+TEST_SUITE res://tests/racers/test_placeholder_racer_asset.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_placeholder_racer_asset.gd msec=15
+TEST_SUITE res://tests/racers/test_racer_clip_selector.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_clip_selector.gd msec=312
+TEST_SUITE res://tests/racers/test_racer_stand_in.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_stand_in.gd msec=14
+ERROR: RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] configure (res://scripts/racers/racer_visual.gd:58)
+       [1] test_without_a_model_the_box_is_drawn_and_the_reason_logged (res://tests/racers/test_racer_visual.gd:141)
+       [2] _drive_case (res://tests/harness/runner.gd:235)
+       [3] _run_case (res://tests/harness/runner.gd:204)
+       [4] _run_suite (res://tests/harness/runner.gd:134)
+       [5] run (res://tests/harness/runner.gd:64)
+       [6] _run_suite (res://tests/harness/runner.gd:152)
+TEST_SUITE res://tests/racers/test_racer_visual.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_visual.gd msec=51
+TEST_SUITE res://tests/ui/test_hud_view_model.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_hud_view_model.gd msec=4
+TEST_SUITE res://tests/ui/test_race_hud.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_race_hud.gd msec=165
+TEST_SUITE res://tests/ui/test_ui_theme.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_ui_theme.gd msec=15
+TESTS_SLOWEST rank=1 msec=5867 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5751 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4391 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2580 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2383 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2169 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2011 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=8 msec=1877 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=9 msec=1618 suite=res://tests/race/test_course_safe_options.gd
+TESTS_SLOWEST rank=10 msec=1585 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=5 included=0
+TESTS_DURATION run_msec=47929 since_engine_start_msec=48119
+TESTS_INFO passed=707 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=707 failed=0
+```
+
+**Result of the task:** the run before the first change took `run_msec=57372` (section 1.2); the four default
+runs on the final tree took 47879, 47854, 48154 and 47929 (A1 to A4), each with `failed=0` and at most 50000;
+the long run took 54580 with exit code 0 (section 5.4).

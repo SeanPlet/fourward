@@ -315,6 +315,22 @@ func test_a_script_with_a_problem_names_it() -> void:
 	cases["an entry that presses nothing"].pressed = PackedInt32Array([InputFrame.JUMP, 0])
 	cases["a bit that is no action"].pressed = PackedInt32Array([InputFrame.JUMP,
 			InputFrame.ALL_ACTIONS + 1])
+	# The holds of task 02-skilled-vs-safe: each fault alone gives one problem.
+	for label: String in ["hold lists of different lengths", "a hold that ends as it starts",
+			"a hold that starts before 0 s", "holds that overlap",
+			"a hold of a bit that is no action", "a hold that holds nothing"]:
+		var recording: RaceInputScript = RaceInputScript.new()
+		recording.hold_from_seconds = PackedFloat64Array([0.5, 1.5])
+		recording.hold_until_seconds = PackedFloat64Array([1.0, 2.0])
+		recording.hold_bits = PackedInt32Array([InputFrame.POWERSTEP, InputFrame.POWERSTEP])
+		cases[label] = recording
+	cases["hold lists of different lengths"].hold_bits = PackedInt32Array([InputFrame.POWERSTEP])
+	cases["a hold that ends as it starts"].hold_until_seconds = PackedFloat64Array([0.5, 2.0])
+	cases["a hold that starts before 0 s"].hold_from_seconds = PackedFloat64Array([-0.5, 1.5])
+	cases["holds that overlap"].hold_from_seconds = PackedFloat64Array([0.5, 0.9])
+	cases["a hold of a bit that is no action"].hold_bits = PackedInt32Array([
+			InputFrame.ALL_ACTIONS + 1, InputFrame.POWERSTEP])
+	cases["a hold that holds nothing"].hold_bits = PackedInt32Array([InputFrame.POWERSTEP, 0])
 	for label: String in cases:
 		check_eq(cases[label].problems().size(), 1, "problems of a script with %s: %s"
 				% [label, cases[label].problems()])
@@ -322,7 +338,58 @@ func test_a_script_with_a_problem_names_it() -> void:
 	good.times_seconds = PackedFloat64Array([0.5, 0.5, 1.0])
 	good.pressed = PackedInt32Array([InputFrame.JUMP, InputFrame.SLIDE, InputFrame.ALL_ACTIONS])
 	check_eq(good.problems(), PackedStringArray(), "two presses at one time are no problem")
+	good.hold_from_seconds = PackedFloat64Array([0.5, 1.0])
+	good.hold_until_seconds = PackedFloat64Array([1.0, 1.25])
+	good.hold_bits = PackedInt32Array([InputFrame.POWERSTEP, InputFrame.POWERSTEP])
+	check_eq(good.problems(), PackedStringArray(), "a hold that starts where the last one ends")
+	check_eq(good.hold_count(), 2, "the holds of the script")
 	check_eq(RaceInputScript.new().problems(), PackedStringArray(), "nor is an empty script")
+
+
+## The holds of a script (task 02-skilled-vs-safe): the bits are down from the tick of the start
+## of a hold up to, not including, the tick of its end, and pressed in its first tick, as the
+## input sampler gives a key that goes down; a hold whose times fall into one tick is a press
+## shorter than one tick; outside its holds a script holds nothing.
+func test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end() -> void:
+	var recording: RaceInputScript = RaceInputScript.new()
+	recording.times_seconds = PackedFloat64Array([0.5])
+	recording.pressed = PackedInt32Array([InputFrame.LANE_LEFT])
+	recording.hold_from_seconds = PackedFloat64Array([0.5, 2.0])
+	recording.hold_until_seconds = PackedFloat64Array([1.25, 2.002])
+	recording.hold_bits = PackedInt32Array([InputFrame.POWERSTEP, InputFrame.POWERSTEP])
+	check_eq(recording.problems(), PackedStringArray(), "problems of the script")
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var config: SimulationConfig = Kit.load_simulation(rate)
+		var start_tick: int = config.seconds_to_ticks(3.0)
+		var player: InputScriptPlayer = InputScriptPlayer.new(recording, config, start_tick)
+		var first: int = start_tick + roundi(0.5 * float(rate))
+		var end: int = start_tick + roundi(1.25 * float(rate))
+		var frame: InputFrame = player.frame_at(first)
+		check(frame.pressed == (InputFrame.LANE_LEFT | InputFrame.POWERSTEP)
+				and frame.held == InputFrame.POWERSTEP,
+				"the first tick of a hold presses and holds its bits, %s" % note)
+		frame = player.frame_at(first + 1)
+		check(frame.pressed == 0 and frame.held == InputFrame.POWERSTEP,
+				"the next tick holds them without a press, %s" % note)
+		check_eq(player.held_at(end - 1), InputFrame.POWERSTEP,
+				"down up to the tick before the end, %s" % note)
+		frame = player.frame_at(end)
+		check(frame.pressed == 0 and frame.held == 0, "up in the tick of the end, %s" % note)
+		check_eq(player.held_at(first - 1), 0, "nothing held before the hold, %s" % note)
+		var tap: int = start_tick + roundi(2.0 * float(rate))
+		check(player.pressed_at(tap) == InputFrame.POWERSTEP and player.held_at(tap) == 0,
+				"a hold inside one tick is a press shorter than one tick, %s" % note)
+		check_eq(player.last_tick(), tap, "the last tick with a press, %s" % note)
+	# A script of Phase 01 holds nothing in any tick of its race.
+	var phase_01: RaceInputScript = Kit.load_recording(Kit.CLEAN_SCRIPTS[0])
+	check_eq(phase_01.hold_count(), 0, "the holds of %s" % Kit.CLEAN_SCRIPTS[0])
+	var config_60: SimulationConfig = Kit.load_simulation(Kit.RATES[0])
+	var clean: InputScriptPlayer = InputScriptPlayer.new(phase_01, config_60, 0)
+	var held: int = 0
+	for tick: int in clean.last_tick() + 1:
+		held |= clean.held_at(tick)
+	check_eq(held, 0, "no bit is held in a race of %s" % Kit.CLEAN_SCRIPTS[0])
 
 
 func all_scripts() -> PackedStringArray:

@@ -2600,6 +2600,15 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## The perfect window: the race time up to and including the last safe initiation of an action
 ## (01 "Perfect actions"; TD-048).
 @export var perfect_window_seconds: float = 0.2
+## Base FLOW of the aerial trick and of the perfect landing of a marked launch (01 "Perfect actions"; TD-050).
+@export var trick_flow: int = 10
+@export var perfect_landing_flow: int = 15
+## The trick window: the race time from the start of the window of a launch (`LaunchOpportunity.trick_offset_seconds`
+## after its take-off) in which one press is the trick.
+@export var trick_window_seconds: float = 0.3
+## The landing window: the race time up to and including the tick of the contact with the eligible landing surface
+## in which a press is the perfect landing.
+@export var landing_window_seconds: float = 0.15
 
 @export_group("Pack values (01 Powerstep; the Powerstep row of Perfect actions)")
 ## Base FLOW of each unique qualified transition.
@@ -2616,7 +2625,7 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## A cashout is refused for this race time after the previous mini-turbo ends.
 @export var powerstep_lockout_seconds: float = 1.5
 
-@export_group("Plan values (TD-044, TD-049), not pack values")
+@export_group("Plan values (TD-044, TD-049, TD-050), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
 @export var skill_log_capacity: int = 512
 ## The challenge window of a Powerstep: a lane change with E held qualifies only if it starts in this race time
@@ -2631,6 +2640,9 @@ const CASHOUT_VARIANT_COUNT: int = 2
 @export var powerstep_cashout_variant: CashoutVariant = CashoutVariant.MINI_TURBO_AND_FLOW
 ## The FLOW that a `FLOW_ONLY` cashout of 1, 2 and 3 qualified transitions grants.
 @export var powerstep_flow_only_cashout_flow: PackedInt32Array = PackedInt32Array([8, 24, 60])
+## The small landing penalty of a marked drop (01 "Perfect actions"): a racer that lands on the eligible landing
+## surface of a launch without a perfect landing keeps this share of its forward speed.
+@export var landing_penalty_speed_factor: float = 0.85
 
 ## Reasons why these values cannot run a race. Empty when they can. A duration that is not a finite number is
 ## reported alone.

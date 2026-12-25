@@ -191,3 +191,67 @@ After: exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`; `test_launch_ramp
 
 Exit code 0; no `SCRIPT ERROR:` and no `Parse Error:` line. The full default run after the fix of 3.8 was not
 repeated in session 2 (the supervisor's wrap-up at 76 % context); it is the first step of session 3.
+
+## 4. Session 3
+
+### 4.1 `tools/dev/run_tests` (the tree of session 2, no change since 3.9)
+
+Exit code 0. Every `TEST_SUITE` line reported `failed=0`; the three `ERROR:` blocks are the probes of
+`tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one), as in 1.2. The
+closing lines, copied exactly:
+
+```
+TESTS_SLOWEST rank=1 msec=6310 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5152 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3774 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3207 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2582 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2411 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2291 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=8 msec=2192 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=2086 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1487 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=55994 since_engine_start_msec=56194
+TESTS_INFO passed=787 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=99 tests=787 failed=0
+```
+
+`tests/movement/test_launch_ramp.gd` 277 ms, `tests/movement/test_free_run.gd` 1292 ms and
+`tests/movement/test_hazard_run.gd` 2291 ms passed: the free-run and hazard-run pins of `MotionState` hold.
+
+### 4.2 New data classes `LaunchOpportunity` and `LaunchState`
+
+`scripts/flow/launch_opportunity.gd` (the marked launch with its eligible landing surface: ramp, landing id,
+lanes and stretch, trick offset, reward group; `TRICK_ACTION_CODE` 5, `LANDING_ACTION_CODE` 6; `trick_id`,
+`lands_on`, `problems`) and `scripts/flow/launch_state.gd` (the open launch of a racer: six ticks, 48 bytes;
+`is_open`, `clear`, `copy_from`, `write_to`, `read_from` with range checks). Nothing uses them yet.
+
+`tools/dev/import`: exit code 0; it registered `LaunchOpportunity` and `LaunchState`
+(`update_scripts_classes | LaunchOpportunity`, `| LaunchState`); no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+`tools/dev/run_tests -- --filter=tests/hygiene/`: exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`
+(run_msec=6066). `tools/dev/run_tests -- --filter=tests/architecture/`: exit code 0,
+`TESTS_SUMMARY suites=3 tests=31 failed=0` (run_msec=6195).
+
+### 4.3 The tunables of the launch in `FlowConfig`
+
+`scripts/flow/flow_config.gd`: pack values `trick_flow` 10, `perfect_landing_flow` 15, `trick_window_seconds`
+0.3, `landing_window_seconds` 0.15 (01 "Perfect actions"), plan value `landing_penalty_speed_factor` 0.85
+(TD-050, new in `docs/TECHNICAL_PLAN.md`), their problems (`_launch_problems`); the same in
+`resources/flow/flow_config.tres` and in the block of `FlowConfig` in `docs/ARCHITECTURE.md`;
+`tests/data/test_flow_defaults.gd`: five rows (32 to 37; pack values 26 to 30, the test renamed
+`test_the_pack_values_are_the_thirty_of_01`) and the new `test_launch_values_that_cannot_run_a_race_are_reported`.
+
+- `tools/dev/import`: exit code 0 (`update_scripts_classes | FlowConfig`); no `SCRIPT ERROR:`, no `Parse Error:`.
+- `tools/dev/run_tests -- --filter=tests/data/`: exit code 0, `TESTS_SUMMARY suites=6 tests=49 failed=0`
+  (`test_flow_defaults.gd tests=11 failed=0`).
+- `tools/dev/run_tests -- --filter=tests/architecture/`: exit code 0, `TESTS_SUMMARY suites=3 tests=31 failed=0`.
+- `tools/dev/run_tests -- --filter=tests/hygiene/`: first exit code 1, `res://tests/data/test_flow_defaults.gd:189
+  has 101 columns` and `:190` (two message lines of the new test), then after their re-wrap exit code 1 with
+  `:191 has 101 columns`, then after the second re-wrap exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+- `tools/dev/run_tests -- --filter=tests/data/test_flow_defaults` after the re-wraps: exit code 0,
+  `TEST_SUITE res://tests/data/test_flow_defaults.gd tests=11 failed=0 skipped=0`.
+
+The full default run was not repeated after 4.2 and 4.3 (the supervisor's wrap-up at 76 % context); the
+tunables are read by nothing yet.

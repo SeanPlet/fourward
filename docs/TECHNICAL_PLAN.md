@@ -2849,6 +2849,58 @@ speed sources of TD-045 and the crash rules of TD-046._
   `docs/FLOW_SYSTEM.md` section 15; `tests/flow/test_powerstep_rules.gd`, `test_powerstep_chain.gd`,
   `tests/data/test_flow_defaults.gd`.
 
+### TD-050 The marked launch: a ramp of the ground profile, the trick and landing windows, the landing penalty, the airborne priority of `JUMP_CONTEXT`, snapshot version 5
+
+_Appended by task `02-trick-landing` on 2026-12-25. It completes item 3 of TD-028 (the contextual priority of
+`JUMP_CONTEXT`) and extends the layout of TD-049 (snapshot version 5)._
+
+- **Context.** 01 "Perfect actions": "Aerial trick | One press during a marked ramp/drop trick window (initial
+  0.30 s); credit after controlled landing. | 10" and "Perfect landing | Press Space in last 0.15 s before eligible
+  surface contact; land safely. | 15"; "Perfect landings preserve momentum where marked drops would otherwise apply
+  a small landing penalty; no penalty on ordinary small jumps. Trick animation must not lock steering or create an
+  unavoidable hit. One trick per eligible launch, one landing reward per eligible drop; repeated jumps on flat
+  ground are not opportunities." 01 "FLOW economy": "A ramp trick and landing may both qualify only if distinct
+  authored action windows and IDs; cap shared launch/landing group base gain at 25." 01 "Inputs": "Space airborne
+  priority: valid grind hop (if grinding), valid pre-landing technique, valid trick window, then card-based
+  additional jump; only consume one action per press." 05 asks Phase 02 for "one trick/landing opportunity". 01
+  gives no number for the landing penalty, the place of the trick window after the take-off, or the shape of the
+  ramp.
+- **Decision.**
+  1. **The ramp is ground, in track-local coordinates.** `LaunchRamp` (`scripts/movement`): across its lanes the
+     surface rises in a straight line from the route surface at `start_s` to `lip_height_m` at the lip `lip_s`,
+     and drops back to the route surface beyond the lip. `GroundProfile.set_ramps` hands the ramps to the
+     movement; `MovementIntegrator.step_on_course(..., ground)` asks the profile about ramps only. A racer on the
+     ground follows the surface; one that runs over the lip on the ground takes off with `launch_speed_mps`
+     upward (`LAUNCHED`), the part of the tick after the lip flown on the parabola of the jump gravity (TD-028
+     item 6), so the arc is the same at every tick rate within the rounding of a tick. A jump on the ramp is an
+     ordinary jump and no launch; leaving the ramp sideways is a drop without launch. Lane changes stay possible
+     in the air (TD-028 item 4). A route without ramps moves as in Phase 01, to the bit: the pins of
+     `MotionState` are unchanged.
+  2. **The launch is data.** `LaunchOpportunity` (`scripts/flow`) in `SkillOpportunitySet.launches`: the ramp
+     (its id is the opportunity id of the trick), the eligible landing surface with an id of its own, its lanes
+     and its stretch, the offset of the trick window after the take-off (`trick_offset_seconds`, 0.05 s: 3 / 6
+     ticks at 60 / 120 ticks per second) and the launch/landing reward group. The window lengths are tunables of
+     `FlowConfig` (pack values of 01): the trick window `trick_window_seconds` (0.30 s, 18 / 36 ticks from the
+     tick T + offset, T the take-off tick) and the landing window `landing_window_seconds` (0.15 s, the 9 / 18
+     ticks up to and including the contact tick C).
+  3. **Plan value.** `FlowConfig` holds it beside the pack values; `tests/data/test_flow_defaults.gd` cites this
+     row word for word:
+
+     | Tunable | Value |
+     |---|---|
+     | `landing_penalty_speed_factor` | 0.85 |
+
+     A racer that lands on the eligible landing surface without a perfect landing keeps 85 % of its forward
+     speed; the eased acceleration (TD-028 item 8, rate 4 per second) brings it back. By the closed form of that
+     ease, not a measurement, the distance lost is about 0.15 · v / 4: 0.45 m at 12 m/s and 0.68 m at 18 m/s
+     (about 0.04 s), a tenth of the minor hit (half the speed) and far less than the 15 FLOW of a perfect landing
+     buys: "small". A perfect landing keeps all of the speed ("preserve momentum"); a landing elsewhere and every
+     ordinary jump on flat track have no penalty and need no input.
+- **Status.** Decided; implementation in progress by task `02-trick-landing` (the ramp in the movement, the data
+  classes and the tunables so far; evidence `development/autonomy/evidence/02-trick-landing/COMMANDS.md`).
+- **Links.** TD-005, TD-007, TD-028, TD-031, TD-044 to TD-049; `docs/plans/PHASE_02.md` sections 3, 4.1 and 4.4;
+  `docs/FLOW_SYSTEM.md` section 16; `tests/movement/test_launch_ramp.gd`, `tests/data/test_flow_defaults.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

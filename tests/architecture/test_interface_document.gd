@@ -14,7 +14,8 @@ const ARCHITECTURE: String = "res://docs/ARCHITECTURE.md"
 const IMPLEMENTED: PackedStringArray = [
 	"SimulationConfig", "InputFrame", "RaceEvent", "MatchRequest", "SkillActionId",
 	"CanonicalWriter", "CanonicalReader", "SimHash", "RandomStreams",
-	"MovementConfig", "MovementParams", "MotionState", "GroundProfile", "MovementIntegrator",
+	"MovementConfig", "MovementParams", "MotionState", "GroundProfile", "LaunchRamp",
+	"MovementIntegrator",
 	"ProxySchedule", "CollisionProxy", "RecoveryAnchor", "StepReport", "HazardField",
 	"RaceEvents", "RaceEventBus", "RaceCourse", "RacerState", "RaceState", "RaceSetup",
 	"RaceProgressTracker", "RaceSimulation", "RaceInputScript", "InputScriptPlayer",

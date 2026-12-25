@@ -112,7 +112,82 @@ LAUNCH_PLACE_FREE lane=4 s_from=310 s_to=331 length=21
 LAUNCH_PLACE_FREE lane=4 s_from=353 s_to=411 length=58
 ```
 
-Chosen place (to be built in a later session): lane 0, between the full blocker of row 620 (lane 0, 619.5 to
+Chosen place (built from session 2 on): lane 0, between the full blocker of row 620 (lane 0, 619.5 to
 620.5 m) and the overhead sign of row 680 (lane 0, 679.8 to 680.2 m). Lane 0 has no proxy between them (row 640 is
 `.LLL.`), and no script reaches lane 0 from 613 m to 691 m at either rate, so a ramp there is passed over by none
 of the 14 scripts and no re-recording is needed.
+
+## 3. Session 2: the ramp in the movement and the time saving of KI-066
+
+### 3.1 `tools/dev/run_tests` (baseline of session 2: the tree of session 1, no game code changed)
+
+Exit code 0. Closing lines, copied exactly:
+
+```
+TESTS_SLOWEST rank=1 msec=6863 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5722 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4390 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3603 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2649 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2426 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2359 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2318 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1971 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1650 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=59215 since_engine_start_msec=59406
+TESTS_INFO passed=781 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=98 tests=781 failed=0
+```
+
+### 3.2 `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3` (before the code change)
+
+Exit code 0. The `STEP_COST` lines (headless editor-binary numbers, not frame times), shortened to the medians:
+60 ticks/s: `solo_scripted` 27.35 us per step, `four_scripted` 94.60, `four_no_input` 84.21; 120 ticks/s: 28.48,
+96.93, 85.98. `STEP_COST_SUMMARY wrong_replays=0`. The no-input race of four ends `all_finished` at tick 4114
+(60) and 8226 (120).
+
+### 3.3 The code change
+
+`scripts/movement/launch_ramp.gd` (new, `LaunchRamp`), `scripts/movement/ground_profile.gd` (the ramps:
+`ramps_from_s`, `ramps_to_s`, `set_ramps`, `get_ramps`, `ramp_under`), `scripts/movement/movement_integrator.gd`
+(`LAUNCHED`; `step_on_course(..., ground = null)`; `_follow_ramp`, `_launch`, the landing on a ramp surface; the
+checks of the common tick written out instead of called: `has_pressed`, `_try_jump`, `_try_slide`,
+`is_changing_lane`, `_move_lateral`, `is_protected` and `body_height` behind inline guards, which changes no
+arithmetic), the blocks of `GroundProfile`, `LaunchRamp` and `MovementIntegrator` in `docs/ARCHITECTURE.md`,
+`LaunchRamp` in `IMPLEMENTED` of `tests/architecture/test_interface_document.gd`, and the new suite
+`tests/movement/test_launch_ramp.gd`. No data file has a ramp yet.
+
+### 3.4 `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/movement/`
+
+Import: exit code 0, it registered `GroundProfile`, `LaunchRamp` and `MovementIntegrator`, no `SCRIPT ERROR:` and
+no `Parse Error:` line. Movement suites (before the new suite existed): exit code 0,
+`TESTS_SUMMARY suites=18 tests=163 failed=0` (run_msec=22101): the free-run and hazard-run pins of `MotionState`
+are unchanged. `test_no_tunnelling.gd` 5163 ms (5722 in 3.1), `test_recovery.gd` 4096 (4390).
+
+### 3.5 `tools/dev/run_tests -- --filter=tests/architecture/`
+
+Exit code 0, `TESTS_SUMMARY suites=3 tests=31 failed=0`.
+
+### 3.6 `tools/dev/run_tests -- --filter=tests/movement/test_launch_ramp`
+
+Exit code 0, `TEST_SUITE res://tests/movement/test_launch_ramp.gd tests=6 failed=0 skipped=0`, 336 ms.
+
+### 3.7 `tools/dev/run_tests` (after 3.3)
+
+Exit code 1: `TESTS_SUMMARY suites=99 tests=787 failed=1`, `TESTS_INFO passed=786`; the one failure was the
+hygiene check of 100 columns (`res://tests/movement/test_launch_ramp.gd:221 has 101 columns`, found by the filtered
+run of 3.8). `TESTS_DURATION run_msec=55986 since_engine_start_msec=56180`; slowest: recorded_scripts 6339,
+no_tunnelling 5162, recovery 3686, race_determinism 3229, race_simulation 2559, hygiene 2401, hazard_run 2281,
+race_progress 2206, hazard_field 2001, flow_speed 1433. **About 3.2 s saved** against 3.1 (59215 to 55986) with
+the new suite included.
+
+### 3.8 `tools/dev/run_tests -- --filter=tests/hygiene/` (before and after the re-wrap of line 221)
+
+Before: exit code 1, `TEST_FAIL ... test_launch_ramp.gd:221 has 101 columns (limit 100, a tab counts as 4)`.
+After: exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`; `test_launch_ramp` again exit code 0, 6 tests.
+
+### 3.9 `tools/dev/import` (end of session 2)
+
+Exit code 0; no `SCRIPT ERROR:` and no `Parse Error:` line. The full default run after the fix of 3.8 was not
+repeated in session 2 (the supervisor's wrap-up at 76 % context); it is the first step of session 3.

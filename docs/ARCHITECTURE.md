@@ -1527,8 +1527,53 @@ extends RefCounted
 ## (`MovementIntegrator.step`). This base class is an unbroken surface; a test extends it to end the ground.
 ## The integrator asks it once per racer and tick with a track-local position, and it answers from that
 ## position alone. On a course the missing ground is data: the proxies with the tag `gap` (section 4.14).
+## Since task `02-trick-landing` (TD-050) it also holds the ramps of the marked launches; outside the span
+## from `ramps_from_s` to `ramps_to_s` the surface is flat at height 0 and the integrator asks nothing.
+
+## The least start and the greatest lip of the ramps; `INF` and `-INF` without a ramp. Set by `set_ramps`.
+var ramps_from_s: float = INF
+var ramps_to_s: float = -INF
 
 func has_ground(_route_id: int, _s: float, _lateral: float) -> bool
+
+## Gives the profile its ramps: a copy of the list, in its order; null entries are left out.
+func set_ramps(ramps: Array[LaunchRamp]) -> void
+
+## A copy of the list of the ramps.
+func get_ramps() -> Array[LaunchRamp]
+
+## The first ramp on which a racer at `s` on route `route_id`, nearest to `lane`, stands, or null.
+func ramp_under(route_id: int, s: float, lane: int) -> LaunchRamp
+```
+
+```gdscript
+class_name LaunchRamp
+extends Resource
+## Implemented by task `02-trick-landing` (TD-050). The ramp of one marked launch: across its lanes the surface
+## rises in a straight line from the route surface at `start_s` to `lip_height_m` at the lip `lip_s`; beyond
+## the lip the ground drops back to the route surface. A racer that runs over the lip on the ground takes off
+## with `launch_speed_mps` upward (`MovementIntegrator.LAUNCHED`); a jump that starts on the ramp is an
+## ordinary jump. Data: `LaunchOpportunity.ramp` in the opportunity set of a course.
+
+## Stable id, unique in the course: the opportunity id of the trick of the launch.
+@export var id: int = 0
+@export var route_id: int = 0
+## The lanes that the ramp spans: a racer is on it while the lane nearest to its centre is one of them.
+@export var lanes: PackedInt32Array = PackedInt32Array()
+@export var start_s: float = 0.0
+@export var lip_s: float = 0.0
+@export var lip_height_m: float = 0.0
+@export var launch_speed_mps: float = 0.0
+
+## True if a racer at `s` on route `on_route`, nearest to `lane`, stands on the ramp: from its start up to
+## its lip, the lip not included.
+func covers(on_route: int, s: float, lane: int) -> bool
+
+## Height of the ramp surface at `s` above the route surface: 0 at the start, `lip_height_m` at the lip.
+func surface_height(s: float) -> float
+
+## Reasons why a race cannot use the ramp on a course with this many lanes. Empty when it can.
+func problems(lane_count: int) -> PackedStringArray
 ```
 
 ```gdscript
@@ -1558,6 +1603,9 @@ const FELL: int = 1 << 9
 const RECOVERY_ENDED: int = 1 << 10
 ## The protection ended in this tick: the racer overlaps no proxy.
 const PROTECTION_ENDED: int = 1 << 11
+## The racer ran over the lip of a ramp on the ground and took off in this tick (task `02-trick-landing`,
+## TD-050).
+const LAUNCHED: int = 1 << 12
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
@@ -1583,9 +1631,11 @@ func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 ## everywhere except inside its gap proxies. A hit starts a minor or a major recovery; a racer that falls
 ## is placed at the last anchor of `anchors` that does not lie ahead of the place where it lost the
 ## ground. `report`, if given, is cleared and then filled with the proxy, the contact and the anchor of
-## this tick. Returns the events of the tick.
+## this tick. `ground`, if given (task `02-trick-landing`), holds the ramps of the marked launches of the
+## course; its `has_ground` is not asked. Returns the events of the tick.
 func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
-		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport) -> int
+		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport,
+		ground: GroundProfile = null) -> int
 ```
 
 **One tick of `MovementIntegrator`,** in this order (TD-028 item 2; TD-031 item 3 for what a course adds).

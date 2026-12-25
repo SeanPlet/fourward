@@ -1,4 +1,4 @@
-# Handover: 02-trick-landing (end of session 1; returned `partial`)
+# Handover: 02-trick-landing (end of session 2; returned `partial`)
 
 ## Goal
 One marked launch (ramp of the ground profile) + eligible landing surface on the greybox course; trick (10, 0.30 s
@@ -6,60 +6,67 @@ window, offset after take-off as data), perfect landing (15, last seconds_to_tic
 LAUNCH group cap 25 / group cap 40; landing penalty (TD plan value); JUMP_CONTEXT airborne priority
 (landing > trick; one action per press; ground = Phase 01 jump; JUMP never tricks); camera V2/V3 at apex; docs.
 
-## State on disk (all uncommitted)
-- `tests/flow/launch_place_tool.gd` (new evidence tool, not a suite). Hygiene + architecture suites pass with it.
-- `development/autonomy/evidence/02-trick-landing/COMMANDS.md` sections 1 (import exit 0; baseline run_tests exit
-  0, 98 suites, 781 tests, failed=0, **run_msec BEFORE = 58618**) and 2 (tool runs, placement).
-- No game code changed yet. The tree passes (baseline full run; after the tool: filtered hygiene, architecture and
-  project suites exit 0; full default run NOT repeated after the tool). Session 1 ended on the supervisor's
-  wrap-up at 75 % context; returned status partial.
+## State on disk (all uncommitted; evidence COMMANDS.md sections 1 to 3)
+- DONE movement layer: `scripts/movement/launch_ramp.gd` (LaunchRamp), `ground_profile.gd` (ramps_from_s,
+  ramps_to_s, set_ramps, get_ramps, ramp_under), `movement_integrator.gd` (LAUNCHED = 1 << 12;
+  step_on_course(..., ground: GroundProfile = null) uses only its ramps; `_follow_ramp`, `_launch` sub-tick
+  take-off; airborne racers land on a ramp surface; hot-path checks inlined = the KI-066 saving).
+- DONE ARCH blocks of GroundProfile, LaunchRamp (new), MovementIntegrator; LaunchRamp in IMPLEMENTED of
+  tests/architecture/test_interface_document.gd. New suite `tests/movement/test_launch_ramp.gd` (6 tests, pass).
+- Last full run (COMMANDS 3.7): run_msec=55986 (59215 before, ~3.2 s saved), 787 tests, failed=1 = a 101-column
+  line of test_launch_ramp.gd, since fixed (hygiene + the suite re-run: exit 0). Final `tools/dev/import` of
+  session 2: exit 0 (COMMANDS 3.9). A clean full run of this tree was NOT repeated (supervisor wrap-up at 76 %
+  context): do it first next session.
+- No data uses ramps yet; no flow code changed; no race pin changed yet.
 
-## Key facts (verified by reading code)
-- KI-066: default run 58.6 s; this task MUST save time first (keep every proof; method of 02-test-time-budget,
-  SUITE_TIMES.md style). Slowest: recorded_scripts 6707, no_tunnelling 5726, recovery 4360, race_determinism 3505,
-  race_simulation 2610, hazard_run 2364, hygiene 2333, race_progress 2295, hazard_field 1939, safe_options 1678.
-- Recorded scripts never press JUMP_CONTEXT (bit 8). Free-run/hazard-run pins press JUMP_CONTEXT at integrator
-  level -> keep MovementIntegrator press handling unchanged; do the priority by masking JUMP_CONTEXT out of the
-  movement input in RaceSimulation.step (before `step_on_course`) when an airborne window takes the press.
-- MotionState layout (163 bytes) must NOT change. Race pins hash snapshot() incl. SNAPSHOT_VERSION (4): a new
-  per-racer field -> version 5 -> re-pin 28 PINNED of tests/race/test_recorded_scripts.gd + PINNED of
-  test_race_determinism.gd (+ check tests/app/test_scripted_race_runs.gd, tests/capture/*) with old/new values in
-  COMMANDS.md; FINISHES (3794 0.537312303970785 etc.) must stay.
-- FlowEconomy already supports RewardGroup.Kind.LAUNCH + launch_group_base_cap_flow 25 (sum capped) + group cap 40.
-- tests/architecture/test_interface_document.gd: every new public declaration needs its ARCH section 4 block.
-- tests/hygiene: lines <= 100 columns (tab = 4), tabs.
-- Movement: gravity g = 33.333 m/s2, jump_speed 10 m/s (apex 1.5, air 0.6 s = 36/72 ticks); L=10/19, W(0.15)=9/18,
-  trick 0.30 = 18/36 ticks; jump buffer B = 6/12 ticks (< W, so a JUMP_CONTEXT in the last B ticks is a landing).
-
-## Placement (decided, evidence COMMANDS 2.3)
-Lane 0 only, between the blocker of row 620 (619.5-620.5) and the sign of row 680 (679.8-680.2); no script reaches
-lane 0 from 613 to 691 m at either rate -> no re-recording. Proposed data: ramp s 642 -> lip 648, lip height 0.8 m,
-launch vertical speed 10.0 m/s (same gravity): air time 0.6715 s (~40 / ~81 ticks), apex 2.3 m at 0.3 s, lands at
-~656 m (12 m/s) / ~660 m (18 m/s). Landing surface: lanes 0-4, s 648-672 (no proxy there). Trick window offset
-0.05 s -> [T+3, T+20] at 60; landing window [C-8, C]; disjoint. Priority test on a fixture launch with overlap.
-Racers reach lane 0 after row 620 by two lane changes from lane 2.
-
-## Design (decided)
-- Ramp = height field: GroundProfile gains surface height (default 0 -> flat code path bit-identical). Grounded
-  racer height = ramp elevation (linear 0 at s_start to H at lip). Lateral entry steps up; lateral exit =
-  LEFT_GROUND (ordinary drop, no penalty, no reward). Crossing the lip grounded = launch: AIRBORNE, vertical speed
-  from ramp data, coyote 0, sub-tick take-off (tau = dt*(s1-s_lip)/(s1-s0); h = H + v*tau - g*tau^2/2;
-  v1 = v - g*tau). A jump started on the ramp is an ordinary jump (no launch). step_on_course needs the course
-  ground (optional trailing parameter or HazardField-owned data; update ARCH 4.12 block).
-- Contact tick C* predicted at press time by replicating the integrator air iteration from the current motion
-  (exact; landing surface flat at 0). Per JUMP_CONTEXT press in a launch flight: in [C*-W+1, C*] and landing not
-  taken -> landing (masked); elif in trick window and no trick -> trick (masked); else record `outside_window`,
-  press passed to movement (Phase 01 buffer). JUMP (W) always passed to movement.
-- At LANDED without harm: trick credited (10); landing: eligible surface + landing press -> 15, no penalty; else
-  landing penalty forward_speed *= factor (plan value, new TD entry, e.g. 0.85) with reason. Hit/fall in flight ->
-  `hit`, nothing credited. Keys: new action codes (5 trick, 6 landing) per launch id; group kind LAUNCH.
-- State: per-racer flight record (launch id, take-off tick, trick press tick, landing press tick, resolved) in
-  RacerState (SkillState entries or new component) -> SNAPSHOT_VERSION 5 + re-pin.
+## Design (decided; build next)
+- Only a lip crossing on the ground is a launch; a jump on the ramp is an ordinary jump (no trick, no penalty).
+- Data: new flow Resource `scripts/flow/launch_opportunity.gd` (LaunchOpportunity: ramp: LaunchRamp (its id = the
+  trick id), landing_id, landing_lanes, landing_start_s, landing_end_s, trick_offset_seconds 0.05, group_id;
+  TRICK_ACTION_CODE 5, LANDING_ACTION_CODE 6; problems(); lands_on()) in `SkillOpportunitySet.launches`
+  (ids unique with the opportunities). Greybox: ramp lane 0, s 642 -> lip 648, H 0.8, v 10; landing lanes 0-4,
+  s 648-672 (resources/maps/greybox_opportunities.tres). RaceCourse problems: no proxy reach / anchor on a ramp,
+  landing beyond the lip and before the finish. RaceSimulation.setup builds `_ground` (GroundProfile with the
+  ramps, null without launches) and passes it to step_on_course.
+- FlowConfig (+ flow_config.tres + tests/data/test_flow_defaults.gd rows: 32 -> 37, pack test "twenty six" -> 30):
+  trick_flow 10, perfect_landing_flow 15, trick_window_seconds 0.3, landing_window_seconds 0.15 (01 "Perfect
+  actions" rows); landing_penalty_speed_factor 0.85 (plan value, new TD-050 in docs/TECHNICAL_PLAN.md; check the
+  last TD number first). Problems for each.
+- `scripts/flow/launch_state.gd` (LaunchState: launch_id, take_off_tick, trick_tick, landing_tick, contact_tick,
+  missed_tick; NONE = -1; clear, copy_from, write_to (6 x s64), read_from with range checks) as
+  `RacerState.launch` after skills -> RaceSimulation.SNAPSHOT_VERSION 5; restore checks the launch id and ticks.
+- `scripts/flow/launch_judge.gd` owned by SkillActionValidator (validator API: take_air_press(tick, slot, launch,
+  motion, flow) -> bool; after_movement gains `launch: LaunchState` after `skills`; launch_count/launch_at/
+  launch_index_of; trick_ticks/landing_ticks; contact_tick(tick, motion)).
+  Before movement (race, racing, launch open, JUMP_CONTEXT pressed): C = predicted contact (replicate the integrator
+  air step exactly: h = h + (v*dt - gh); v -= gv; contact when v <= 0 and h_start >= 0 and h <= 1e-9);
+  landing window [C-W+1, C] & landing free -> landing (store landing_tick, contact_tick); elif trick window
+  [T+off, T+off+L-1] (off = seconds_to_ticks(offset)) & trick free -> trick; elif in a window -> record
+  `duplicate`; else record `outside_window` (outcome `trick`), missed_tick = t. Taken press: race masks
+  JUMP_CONTEXT out of a scratch InputFrame for the movement. JUMP is never looked at.
+  After movement: LAUNCHED without harm -> open (launch id from ramp_under(s0, nearest_lane(lateral0))). Open +
+  harm -> records `hit`, close. Open + LANDED -> trick granted if taken (SkillEvent.skill(key, group, LAUNCH, 10));
+  landing: eligible + taken -> 15; eligible + none -> forward_speed *= factor, reason outside_window (missed_tick)
+  or no_press, record outcome `landing_penalty` + event; not eligible -> `not_eligible`; close. Finish clears it.
+- Events: `perfect_action` with tags `trick` / `perfect_landing` (magnitude = trick id / landing id); new
+  `skill_missed` (tags trick|perfect_landing, outside_window; at resolution when not taken and missed_tick set)
+  and `landing_penalty` (magnitude landing id, tag reason): FlowChange.Kind SKILL_MISSED, LANDING_PENALTY and
+  RaceEvents ORDER/FLOW_TYPES appended (check tests that count 21 types).
+- Race step hot path: also inline `_decide_queued` / `_add_flow_events` early-outs if more time is needed.
 
 ## Next actions (in order)
-1. KI-066 saving (~3 s) keeping every proof; record suite times before/after.
-2. Movement + course data + tests (pins must stay: run tests/movement free_run/hazard_run).
-3. FLOW validator/race priority + events (RaceEvents append) + tests at 60/120, 12/18 m/s.
-4. Visuals (scripts/environment course_visuals ramp; proxy-vs-mesh test), camera V2/V3 tests at the apex.
-5. Re-pin, docs (FLOW_SYSTEM 16, ARCH 4/4.10/5, TD-050+ in TECHNICAL_PLAN (check last TD number), TESTING_GUIDE
-   tool row, DEVELOPMENT_STATUS task-log row, KNOWN_ISSUES KI-066), final import + run_tests in COMMANDS.md.
+1. `tools/dev/run_tests` full: expect exit 0 and ~56 s; record in COMMANDS.md 3.9.
+2. Flow data + FlowConfig + LaunchState + judge + validator + race integration + events; tests in tests/flow
+   (start the racer near the launch by Kit.write_state to keep the run cheap) at 60/120 and 12/18 m/s: windows
+   first/last tick, outside, no credit before landing / after hit, landing penalty, caps 25/40 at every tier,
+   spam (every tick across the launch; 10 s JUMP_CONTEXT+JUMP on flat = 0), priority overlap on a fixture launch,
+   ground JUMP_CONTEXT = jump, lane change in the trick window, E3 restore.
+3. Course data (.tres) + structure test (tests/data/test_course_data.gd or tests/flow), safe options with ramp,
+   visuals (scripts/environment/course_visuals.gd ramp + drop) + proxy-vs-mesh test, camera V2/V3 at the apex
+   (read docs/plans/PHASE_01.md 4.3 and tests/camera/test_stable_view.gd).
+4. Re-pin race pins (SNAPSHOT 5 + idle racers may now launch: tests/race/test_recorded_scripts.gd PINNED,
+   test_race_determinism.gd PINNED, tests/app, tests/capture) with old/new values; the 14 scripts' FINISHES
+   must stay. Docs: FLOW_SYSTEM section 16, ARCH 4.3 (InputFrame comment), 4.10 row, 4.25 new section, 5 row,
+   TD-050 (penalty 0.85, priority, placement, offset), TESTING_GUIDE (launch_place_tool row), DEVELOPMENT_STATUS
+   task-log row, KNOWN_ISSUES KI-066 (59215 -> ~56 s); update scripts/core/input_frame.gd JUMP_CONTEXT comment.
+5. Final `tools/dev/import` + `tools/dev/run_tests` into COMMANDS.md.

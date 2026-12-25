@@ -187,16 +187,25 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		var on_ground: bool = true
 		if ground != null:
 			on_ground = ground.has_ground(state.route_id, state.s, state.lateral)
-		if hazards != null and on_ground and not state.is_protected():
+		if (hazards != null and on_ground and state.recovery_ticks_left <= 0
+				and state.protection_ticks_left <= 0):
 			# The racer has moved: the gaps are where they are at the end of this tick.
 			gap = hazards.gap_at(state.route_id, tick + 1, state.s, state.lateral,
 					state.spent_proxy_id)
 			on_ground = gap == HazardField.NONE
 		if was_airborne:
+			# The surface that the racer comes down on: a ramp, or the route surface.
+			var floor_height: float = 0.0
+			if (surface != null and state.s >= surface.ramps_from_s
+					and state.s < surface.ramps_to_s):
+				var ramp: LaunchRamp = surface.ramp_under(state.route_id, state.s,
+						_params.nearest_lane(state.lateral))
+				if ramp != null:
+					floor_height = ramp.surface_height(state.s)
 			if (state.vertical_speed <= 0.0 and start_height >= 0.0
-					and state.height <= LANDING_TOLERANCE):
+					and state.height <= floor_height + LANDING_TOLERANCE):
 				if on_ground:
-					state.height = 0.0
+					state.height = floor_height
 					state.vertical_speed = 0.0
 					state.mode = MotionState.Mode.GROUNDED
 					state.coyote_ticks_left = 0
@@ -308,6 +317,44 @@ func _leave_ground(state: MotionState) -> int:
 	state.mode = MotionState.Mode.AIRBORNE
 	state.vertical_speed = 0.0
 	state.coyote_ticks_left = _params.coyote_ticks
+	return events
+
+
+## A racer on the ground that has moved inside the span of the ramps (TD-050). A racer that stood
+## on a ramp at the start of the tick and is past its lip, still in one of its lanes, takes off.
+## A racer on a ramp now stands on its surface. A racer above the route surface that is on no ramp
+## any more (it left one sideways, or over its lip into another lane) leaves the ground as at a
+## drop: no launch.
+func _follow_ramp(state: MotionState, surface: GroundProfile, start_s: float,
+		start_lateral: float, start_height: float) -> int:
+	var lane: int = _params.nearest_lane(state.lateral)
+	var from: LaunchRamp = surface.ramp_under(state.route_id, start_s,
+			_params.nearest_lane(start_lateral))
+	if from != null and state.s >= from.lip_s and from.lanes.has(lane):
+		return _launch(state, from, start_s)
+	var under: LaunchRamp = surface.ramp_under(state.route_id, state.s, lane)
+	if under != null:
+		state.height = under.surface_height(state.s)
+		return 0
+	if start_height > 0.0:
+		return _leave_ground(state)
+	return 0
+
+
+## The take-off at the lip of `ramp` inside this tick. The part of the tick after the racer
+## passed the lip, at its steady speed through the tick, is flown with the launch speed under
+## gravity, so the samples of a launch lie on one parabola from the moment of the lip at every
+## tick rate.
+func _launch(state: MotionState, ramp: LaunchRamp, start_s: float) -> int:
+	var events: int = LAUNCHED
+	if state.mode == MotionState.Mode.SLIDING:
+		events |= _end_slide(state)
+	var after: float = _params.tick_seconds * (state.s - ramp.lip_s) / (state.s - start_s)
+	state.mode = MotionState.Mode.AIRBORNE
+	state.height = (ramp.lip_height_m + ramp.launch_speed_mps * after
+			- 0.5 * _params.gravity * after * after)
+	state.vertical_speed = ramp.launch_speed_mps - _params.gravity * after
+	state.coyote_ticks_left = 0
 	return events
 
 

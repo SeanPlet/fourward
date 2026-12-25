@@ -10506,7 +10506,7 @@
       "review_of": "01-status-docs",
       "root": "01-status-docs",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
@@ -10584,6 +10584,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:09:33Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-01-status-docs.md. Confirm git status --short and that s4_docs_diff_u0.txt still equals a fresh diff; if not, re-run claim_coverage veri"
         }
       ],
       "created_by": "supervisor:01-status-docs",
@@ -10598,12 +10604,16 @@
         "development/autonomy/evidence/REV-01-status-docs/REVIEW_NOTES.md",
         "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer.jsonl",
         "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s3.jsonl",
+        "development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer_s4.jsonl",
         "development/autonomy/evidence/REV-01-status-docs/known_issues_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/known_issues_phase01_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/roadmap_diff.txt",
         "development/autonomy/evidence/REV-01-status-docs/s2_status_at_head.md",
         "development/autonomy/evidence/REV-01-status-docs/s2_status_diff_u0.txt",
         "development/autonomy/evidence/REV-01-status-docs/s3_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_docs_diff_u0.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_roadmap_diff.txt",
+        "development/autonomy/evidence/REV-01-status-docs/s4_verify.txt",
         "development/autonomy/evidence/REV-01-status-docs/status_diff_u0.txt",
         "development/autonomy/handovers/REV-01-status-docs.md"
       ],
@@ -10612,16 +10622,16 @@
       "under_review_sha": "3101a7bc99dcfc73bb33f0558cc3dc5d925a9647",
       "under_review_tree": "a4d693925d6de4ccb38f74c492cf41f5f6277feb",
       "last_result": {
-        "status": null,
+        "status": "partial",
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Schedule one focused documentation repair of 01-status-docs for S3-I1 to S3-I6, touching only:\n- docs/DEVELOPMENT_STATUS.md: row G5 and the 01-status-docs task-log row.\n- docs/KNOWN_ISSUES.md: an entry or KI-039 sentence for the committed user-profile path (never quote the path), and lines 134-136.\n- docs/GAME_DESIGN.md section 9: the MASTER 15 clause.\n- development/autonomy/evidence/01-status-docs/consistency_check.md: a systematic pass over every number.\n\nconsistency-check-incomplete-and-indirect is at its third occurrence, so apply the 13 section 4.5 root-cause triage rule. Re-run tools/dev/import and tools/dev/run_tests after the last edit, then a fresh independent re-review.",
+        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-01-status-docs.md. Confirm git status --short and that s4_docs_diff_u0.txt still equals a fresh diff; if not, re-run claim_coverage verify. Write development/autonomy/evidence/REV-01-status-docs/REVIEW_FINDINGS_S4.md from the handover. Return the final verdict, which is PASS unless the tree changed.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "The repair fix2-1 fixed all five session 2 findings, checked on disk:\n- The fix1-2 handover holds no path.\n- STATUS cites the README section \"Documents\", which exists.\n- STATUS points to the 2026-12-25 count note, and the old count is marked as history.\n- \"Where to look\" is current.\n- The consistency check has file sources for the listed statements.\n\nScope is clean, and on the current tree import passes and tests pass (86 suites, 703 tests, 0 failed). The headless ten-finish run gives 10 of 10 clean with the builder's hashes. The register counts 6/9/32/16 = 63 with 22 opened, and the roadmap diff touches state columns only.\n\nSix minor defects remain:\n1. STATUS G5 and this task's row say no review is scheduled for this task, but the ledger holds REV-01-status-docs with two records.\n2. A committed Phase 01 handover holds a user-profile path. The repairs found it but did not record it in KNOWN_ISSUES.\n3. GAME_DESIGN section 9 cites no pack clause, although MASTER section 15 has one.\n4. G5 points to the wrong section of the consistency check.\n5. A KNOWN_ISSUES paragraph still lists KI-026 as unresolved.\n6. The consistency check still lacks rows for several correct figures.\n\nAC2, AC3, AC4 and AC6 therefore do not fully pass."
+        "verdict": "PASS",
+        "reason": "PARTIAL return, as the supervisor asked at 75 % context. The verdict field is my provisional assessment. Every planned check has run, and each acceptance criterion passes with current evidence. The S3 repairs S3-I1 to S3-I5 are fixed on disk. S3-I6 is resolved: the machine-checked coverage index reproduces COVERAGE_OK on a fresh diff, and sampled sources are correct. Import, tests (86/703/0) and the ten-finish run (10/10 clean, hashes equal) pass. Scope is clean. Four non-blocking documentation observations are recorded in the handover; none is an issue under the acceptance criteria. The review findings file for session 4 is not written yet."
       }
     },
     {

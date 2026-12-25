@@ -140,24 +140,36 @@ func _check_course_windows(every_tick: bool) -> void:
 				config, Kit.RACE_ID)
 		check_eq(validator.window_ticks(), window, "the window of the validator at %d" % rate)
 		check_eq(validator.opportunity_count(), 41, "the opportunities of the course at %d" % rate)
+		var proxies: Array[CollisionProxy] = course.build_proxies()
 		for index: int in validator.opportunity_count():
 			var opportunity: SkillOpportunity = validator.opportunity_at(index)
+			var own: Array[CollisionProxy] = []
+			for proxy: CollisionProxy in proxies:
+				if opportunity.proxy_ids.has(proxy.id):
+					own.append(proxy)
+			check_eq(own.size(), opportunity.proxy_ids.size(), "proxies of %d" % opportunity.id)
+			if own.is_empty():
+				continue
+			# The first proxy of the opportunity, and a field of its proxies alone.
+			own.sort_custom(func(first: CollisionProxy, second: CollisionProxy) -> bool:
+				return (opportunity.proxy_ids.find(first.id)
+						< opportunity.proxy_ids.find(second.id)))
+			var field: HazardField = HazardField.new(own, config)
 			for pair: Vector2i in PerfectKit.lane_pairs(opportunity):
 				pairs += 1
-				found += _check_pair(course, config, params, window, validator, opportunity,
-						pair, every_tick)
+				found += _check_pair(own[0], field, config, params, window, validator,
+						opportunity, pair, every_tick)
 	check(pairs > 41 * 2, "a dodge with two directions is checked in both: %d pairs" % pairs)
 	check_eq(found, pairs * COURSE_SPEEDS.size(), "windows checked")
 
 
 ## One opportunity from the lane `pair.x` into the lane `pair.y` (a slide: its own lane) at every
-## speed of `COURSE_SPEEDS`. Returns the windows checked.
-func _check_pair(course: RaceCourse, config: SimulationConfig, params: MovementParams,
-		window: int, validator: SkillActionValidator, opportunity: SkillOpportunity,
-		pair: Vector2i, every_tick: bool) -> int:
+## speed of `COURSE_SPEEDS`: `proxy` is its first proxy, `field` holds its proxies alone. Returns
+## the windows checked.
+func _check_pair(proxy: CollisionProxy, field: HazardField, config: SimulationConfig,
+		params: MovementParams, window: int, validator: SkillActionValidator,
+		opportunity: SkillOpportunity, pair: Vector2i, every_tick: bool) -> int:
 	var rate: int = config.ticks_per_second
-	var proxy: CollisionProxy = PerfectKit.proxy_of(course, opportunity.proxy_ids[0])
-	var field: HazardField = PerfectKit.field_of(course, opportunity, config)
 	var lane: int = pair.x
 	var target: int = pair.y
 	var found: int = 0

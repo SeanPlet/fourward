@@ -201,9 +201,10 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 					motion.recovery_ticks_left > 0)
 			multiplier = _scales[index] * _flow.speed_multiplier(flow)
 		var s0: float = motion.s
-		# What the validator needs of the motion before the tick.
+		# What the validator needs of the motion before the tick (`MotionState.is_protected()`,
+		# inlined: this runs for every racer in every tick).
 		var lateral0: float = motion.lateral
-		var protected0: bool = motion.is_protected()
+		var protected0: bool = motion.recovery_ticks_left > 0 or motion.protection_ticks_left > 0
 		var recovery_before: MotionState.Recovery = motion.recovery
 		var anchors: Array[RecoveryAnchor] = _stage_anchors[racer.stage_index]
 		var bits: int = _integrator.step_on_course(motion, input, multiplier, racing_tick,

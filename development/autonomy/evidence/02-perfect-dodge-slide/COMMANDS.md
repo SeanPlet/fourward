@@ -466,3 +466,103 @@ TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=1128
 TESTS_LONG held_back=1 included=0
 TESTS_SUMMARY suites=1 tests=2 failed=0
 ```
+
+### 5.10 `tools/dev/import`, then `tools/dev/run_tests` (first full run of session 5)
+
+Import: exit code 0, every step `[ DONE ]`, no `SCRIPT ERROR:` and no `Parse Error:` line. Full default run, exit
+code 0:
+
+```
+TESTS_SLOWEST rank=1 msec=8084 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5701 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4369 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3436 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2466 suite=res://tests/race/test_race_simulation.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58798 since_engine_start_msec=58990
+TESTS_INFO passed=766 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=766 failed=0
+```
+
+Against `run_before.txt` (55389): the three new suites take 1973 ms (`test_perfect_rules.gd` 807,
+`test_perfect_windows.gd` 1089, `test_skill_opportunities.gd` 77); the race suites take about 1.1 s more
+(`test_recorded_scripts.gd` 7488 -> 8084, `test_race_determinism.gd` 3279 -> 3436, `test_race_simulation.gd`
+2339 -> 2466, `test_race_progress.gd` 2033 -> 2237). To win some margin, two equivalent edits followed: the
+protection of the racer before the tick is read from its two fields in `RaceSimulation.step` instead of through
+`MotionState.is_protected()` (the same expression), and `_check_course_windows` of `test_perfect_windows.gd`
+builds the proxies of the course once per rate instead of twice per pair of lanes.
+
+### 5.11 `tools/dev/import` (after those edits)
+
+Exit code 0; `update_scripts_classes` registered `RaceSimulation`; every step `[ DONE ]`; no `SCRIPT ERROR:` and
+no `Parse Error:` line.
+
+### 5.12 The long tests of the changed areas (`docs/TESTING_GUIDE.md` section 1)
+
+`tools/dev/run_tests -- --long --filter=tests/flow/`, exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0
+TESTS_LONG held_back=0 included=2
+TESTS_DURATION run_msec=35072 since_engine_start_msec=35268
+TESTS_INFO passed=50 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=9 tests=50 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=tests/race/`, exit code 0:
+
+```
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=10 failed=0 skipped=0
+TESTS_LONG held_back=0 included=3
+TESTS_DURATION run_msec=31287 since_engine_start_msec=31474
+TESTS_INFO passed=72 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=8 tests=72 failed=0
+```
+
+(The other suites of both runs passed as well; every `TEST_SUITE` line ends `failed=0`.) `tests/movement` was
+not run with `--long`: no file of `scripts/movement` or `tests/movement` changed in this task, and the default run
+holds the free-run and hazard-run pins (5.13).
+
+### 5.13 `tools/dev/run_tests` — `run_msec` after (final tree)
+
+Exit code 0. The only `ERROR:` lines are the two `probe error` lines of `tests/app/test_scripted_race_runs.gd` and
+the `RacerVisual: the model scene ... no_such_racer.tscn does not exist` line of `tests/racers/test_racer_visual.gd`,
+the expected engine errors of `run_before.txt`; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_rules.gd msec=823
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=876
+TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_opportunities.gd msec=80
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=8132 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5753 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4462 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3493 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2463 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2359 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2301 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2239 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1893 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1680 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58690 since_engine_start_msec=58878
+TESTS_INFO passed=766 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=766 failed=0
+```
+
+**`run_msec` before = 55389, after = 58690** (58798 in 5.10): under 60 s, with 1.3 s left. That thin margin is
+KI-066 in `docs/KNOWN_ISSUES.md`. `test_free_run.gd` and `test_hazard_run.gd` pass with their pins unchanged
+(no pin of `tests/movement` was edited). The inlining of 5.10 made no measurable difference
+(`test_recorded_scripts.gd` 8084 -> 8132); the proxies built once saved about 0.2 s of `test_perfect_windows.gd`
+(1089 -> 876).

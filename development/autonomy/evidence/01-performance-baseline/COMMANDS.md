@@ -1380,3 +1380,204 @@ CHECK_RUNS_OK
 
 Every one of the 271 table rows of `tables.md` (header rows included) stands in entry 2 unchanged, and none of
 the 318 table rows of entry 2 (271) and of section 8 of the budgets document (47) is missing from `tables.md`.
+
+### 7.6 The documents written after section 7.5 (session 4, logged here in session 5)
+
+- `docs/TECHNICAL_PLAN.md`: A-053 appended after A-052 (supersedes A-041: the reserved items that exist cost
+  0.962 ms of p99, bound 1.011 ms; the share of one half is confirmed; the 3.203 ms left stay an unverified
+  planning reserve; the targets of 09 unchanged); the row A-041 gains " **Superseded by A-053**" at its end (the
+  one changed line); one added sentence below the paragraph that names A-041.
+- `docs/BENCHMARKING.md`: the row `races` in the table of section 4 and the bullet "Addition of task
+  `01-performance-baseline`"; the new sections 16.11 (the per-race record) and 16.12 (the Phase 01 budget file)
+  at the end of the file. Added lines only.
+
+## Session 5 (2026-12-25)
+
+Repository HEAD `e98fd6108978`. `git status --short` at the start: `development/autonomy/HANDOVER.md`,
+`RUN_LOG.jsonl` and `tasks.json` (supervisor files), `docs/BENCHMARKING.md`, `docs/PERFORMANCE_BUDGETS.md`,
+`docs/PERFORMANCE_REPORT.md`, `docs/TECHNICAL_PLAN.md` and the five harness scripts modified; this folder, the
+handover, the budget file and the two new suites (with their `.uid` files) untracked. That is the state that the
+handover of session 4 describes.
+
+### 8.1 The documents of session 5
+
+- `docs/KNOWN_ISSUES.md`: a dated note at the end of the header notes (count after the task: 6 BLOCKED, 9
+  UNVERIFIED, 32 OPEN, 15 resolved, 62 entries). KI-036 moved from section D to section E (resolved by the dated
+  note of entry 1; the review record read in session 3); the introduction of section D names it with KI-037.
+  One sentence each in KI-022 (the rendered runs of this task), KI-029 (the Phase 01 margin: density 4 inside
+  by 0.083 ms, density 8 beyond by 0.002 ms), KI-043 (39.422 and 36.508 ms, both in the first second of race 1;
+  restarts at most 6.483 ms), KI-058 (the texture row refined to 310,738,944 bytes, a first measured budget
+  without capacity) and KI-059 (the default run of section 8.2); KI-023 gains what entry 2 section 11 measures
+  and keeps network rates, the championship and the scene changes open. New in section C: KI-061 (the per-race
+  memory record holds the recorder's own storage) and KI-062 (the moving-hazard check one tick ahead, and the
+  Phase 00 text of `network.status`). Counted with Grep (`^\| KI-\d+ \|` per section): A 6, B 9, C 28, D 4, E 15.
+- `docs/ARCHITECTURE.md` section 5: the task in the state line, one sentence below it, and the per-race record
+  and the Phase 01 budget file in the row "Benchmark harness".
+- `docs/TESTING_GUIDE.md`: a dated header note, a note under the table of section 1 (the default run of section
+  8.2) and the new section 15 (the two suites of this task).
+- `docs/DEVELOPMENT_STATUS.md`: the paragraph "Since the eleventh row below" and the row of this task in the
+  Phase 01 task log.
+
+The baseline capture `captures/baseline.png` (run `baseline_warm3`) was opened: a 1920x1080 frame of the stress
+corridor at tick 360 with the four placeholder racers, the HUD shell and the label lines "PROTOTYPE | TEMPORARY
+ASSETS ..." and "renderer forward_plus/d3d12 | exported build, release | engine 4.8-stable (official)".
+
+### 8.2 Import and the full default test run
+
+`tools/dev/import` — exit 0; the banner `Godot Engine v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem`
+`[ DONE ]`, `loading_editor_layout` `[ DONE ]`; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests` — exit 0. The only `ERROR:` blocks are the three deliberate probes of
+`tests/app/test_scripted_race_runs.gd` (two: "probe error of the error log test", "probe error after the log was
+removed") and `tests/racers/test_racer_visual.gd` (one: the missing model scene `no_such_racer.tscn`); every
+suite reports `failed=0`. The lines of the suites that read the edited documents, of the benchmark folder and
+the end of the run, in the order printed:
+
+```
+...
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase01.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+...
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+...
+TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0
+...
+TESTS_DURATION run_msec=57729 since_engine_start_msec=57922
+TESTS_INFO passed=703 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=703 failed=0
+```
+
+The suites that read `docs/ARCHITECTURE.md` and `docs/TECHNICAL_PLAN.md` (architecture, data, project) pass
+with the edited documents. 86 suites and 703 tests: 84 and 696 before the task (task `01-renderer-repeat`), plus
+`test_bench_races.gd` (3) and `test_bench_budget_phase01.gd` (4). 57.7 s of the 60 s limit (KI-059).
+
+### 8.3 `check_runs.gd` (fourth run)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd` — exit 0.
+Its output equals that of section 7.5: the two `HEADLINE_DIAGNOSIS` lines of `baseline_cold1`, then
+
+```
+DECISION R6 cost_ms=0.962 bound_ms=1.011 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=64 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+BUDGET_V1 render_counts.draw_calls.mean=267
+BUDGET_V1 render_counts.draw_calls.max=285
+BUDGET_V1 render_counts.primitives.mean=116552
+BUDGET_V1 render_counts.primitives.max=135392
+BUDGET_V1 render_counts.objects.mean=346
+BUDGET_V1 composition.distinct_materials=55
+BUDGET_V1 composition.mesh_surfaces=268
+BUDGET_V1 memory.texture_bytes.max=310738944
+BUDGET_V1 memory.video_bytes.max=394166272
+BUDGET_V1 composition.lights=1
+BUDGET_V1 composition.shadow_casting_lights=1
+BUDGET_V1 composition.particle_emitters=10
+BUDGET_V1 composition.particle_count=376
+BUDGET_V1 nodes.count.max=482
+BUDGET_V1 colliders.collision_shapes=12
+BUDGET_V1 colliders.physics_bodies=4
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true
+DOCUMENT_CHECK tables_rows=271 found_in_entry_2=271 document_rows=318 budgets_section_lines=167 rows_not_in_tables=0
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:104,hitch50:104
+RUN_WINDOW first_scene_ready_utc=2026-12-25T02:57:31 last_scene_ready_utc=2026-12-25T04:36:29
+RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104 same_machine_record=104/104 min_gap_between_runs_s=2.942
+CHECK_RUNS_OK
+```
+
+### 8.4 What the task changed outside its evidence
+
+`git diff HEAD -- project.godot export_presets.cfg` — exit 0, no output: both files are unchanged.
+
+`git diff HEAD --numstat` (run after the test run of section 8.2, before the sentence of KI-059 and the edits of
+`docs/TESTING_GUIDE.md` and `docs/DEVELOPMENT_STATUS.md`, which needed its numbers) — exit 0:
+
+```
+1	1	development/autonomy/HANDOVER.md
+43	0	development/autonomy/RUN_LOG.jsonl
+297	6	development/autonomy/tasks.json
+4	3	docs/ARCHITECTURE.md
+38	0	docs/BENCHMARKING.md
+22	8	docs/KNOWN_ISSUES.md
+167	0	docs/PERFORMANCE_BUDGETS.md
+794	0	docs/PERFORMANCE_REPORT.md
+4	1	docs/TECHNICAL_PLAN.md
+6	0	scripts/benchmark/bench_corridor.gd
+115	0	scripts/benchmark/bench_recorder.gd
+6	0	scripts/benchmark/bench_stress_actors.gd
+6	0	scripts/benchmark/bench_stress_corridor.gd
+29	1	scripts/benchmark/benchmark.gd
+```
+
+The three files under `development/autonomy/` other than this folder and the handover are the supervisor's.
+`docs/PERFORMANCE_BUDGETS.md` and `docs/PERFORMANCE_REPORT.md` have added lines only: sections 1 to 7 of the
+budgets (the targets of section 1 and the budgets of section 5.2 among them) and entry 1 of the report are
+unchanged; the KI-036 note and the preamble line are additions. The one removed line of
+`docs/TECHNICAL_PLAN.md` is the row A-041, which gains its note (section 7.6); the eight of
+`docs/KNOWN_ISSUES.md` at that moment are the rows KI-022, KI-023, KI-029, KI-036 (moved to section E), KI-043
+and KI-058 and two lines of the introduction of section D. The final count of every file is in section 8.5.
+
+### 8.5 Final verification (after every document of the task)
+
+`tools/dev/import` — exit 0; the banner `Godot Engine v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem`
+`[ DONE ]`, `loading_editor_layout` `[ DONE ]`; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests` — exit 0; the same three deliberate probe `ERROR:` blocks as in section 8.2 and no other;
+every one of the 86 `TEST_SUITE` lines ends `failed=0 skipped=0`; no `SCRIPT ERROR:` or `Parse Error:` line. The
+end of the run:
+
+```
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase01.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 skipped=0
+...
+TEST_SUITE res://tests/ui/test_ui_theme.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=57132 since_engine_start_msec=57318
+TESTS_INFO passed=703 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=703 failed=0
+```
+
+`git diff HEAD -- project.godot export_presets.cfg` — exit 0, no output.
+
+`git diff HEAD --numstat` — exit 0:
+
+```
+1	1	development/autonomy/HANDOVER.md
+43	0	development/autonomy/RUN_LOG.jsonl
+297	6	development/autonomy/tasks.json
+4	3	docs/ARCHITECTURE.md
+38	0	docs/BENCHMARKING.md
+19	0	docs/DEVELOPMENT_STATUS.md
+23	9	docs/KNOWN_ISSUES.md
+167	0	docs/PERFORMANCE_BUDGETS.md
+794	0	docs/PERFORMANCE_REPORT.md
+4	1	docs/TECHNICAL_PLAN.md
+32	0	docs/TESTING_GUIDE.md
+6	0	scripts/benchmark/bench_corridor.gd
+115	0	scripts/benchmark/bench_recorder.gd
+6	0	scripts/benchmark/bench_stress_actors.gd
+6	0	scripts/benchmark/bench_stress_corridor.gd
+29	1	scripts/benchmark/benchmark.gd
+```
+
+The ninth removed line of `docs/KNOWN_ISSUES.md` is the row KI-059 (its sentence of section 8.1). The removed
+line of `scripts/benchmark/benchmark.gd` is the `advance_to` call of the measured phase, which now keeps the
+scenario time in a variable for the race watch (section 1.1).
+
+`git status --short --untracked-files=all` — exit 0: the 16 modified files above; untracked: this folder
+(`COMMANDS.md`, `tables.md`, `check_runs.gd`, `copy_exported_results.gd`, `instrument_memory_replay.gd`,
+`bench/` with `INDEX.md` and 100 result files, `bench_debug/` with `INDEX.md` and 4, `preflight/` with 2,
+`captures/baseline.png`, `memory_replay/instrument_memory_replay.json`), the handover,
+`resources/benchmark/budget_phase01_stress_corridor.json`, `tests/benchmark/test_bench_budget_phase01.gd` and
+`tests/benchmark/test_bench_races.gd` with their `.uid` files. Nothing else; the builds stay in the git-ignored
+`builds/`.

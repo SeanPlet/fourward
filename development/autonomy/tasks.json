@@ -12944,7 +12944,7 @@
       "root": "02-powerstep-chain",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13020,6 +13020,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T15:40:33Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow development/autonomy/handovers/02-powerstep-chain.md 'Next action': extend test_flow_crash.gd and test_flow_speed.gd, write docs/FLOW_SYSTEM.md section 15 and the DEVELOPMENT_STATUS task log ro"
+        },
+        {
+          "at": "2026-12-25T15:40:34Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13051,8 +13063,12 @@
         "tests/app/test_scripted_race_runs.gd",
         "tests/architecture/test_interface_document.gd",
         "tests/data/test_flow_defaults.gd",
+        "tests/flow/perfect_kit.gd",
         "tests/flow/powerstep_kit.gd",
+        "tests/flow/powerstep_kit.gd.uid",
         "tests/flow/test_flow_state.gd",
+        "tests/flow/test_powerstep_chain.gd",
+        "tests/flow/test_powerstep_rules.gd",
         "tests/race/test_race_determinism.gd",
         "tests/race/test_race_events.gd",
         "tests/race/test_race_simulation.gd",
@@ -13063,66 +13079,86 @@
       "lineage_started_at": "2026-12-25T13:51:12Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 of 02-powerstep-chain, stopped when the supervisor asked me to wrap up. The Powerstep simulation code from sessions 3 and 4 is in place, and the race pins were re-pinned in session 4. The one full test run this session used the session 4 code plus a restore fix: it found 3 failures, all owned by this task, and run_msec was 57613. Every re-pinned determinism, recorded-script and scripted-run check passed, as did the event-catalogue suite and every flow suite. The 3 failures are now fixed, but only filtered runs confirm it; no full run has followed. This session: (1) fixed RaceSimulation.restore so the Powerstep state check runs once per racer; it used to run only inside the loop over skill attempts, so a racer with no attempts was never checked. (2) Updated docs/ARCHITECTURE.md: the SkillOpportunity, SkillState and SkillActionValidator blocks, a new section 4.24 (PowerstepState block, tick order, change table), and the section 5 row. test_interface_document now passes. (3) Added TD-049 to docs/TECHNICAL_PLAN.md: the plan values with their reasons (challenge window 0.4 s; commitment x0.97 for 0.3 s after the lane change completes; flow_only amounts 8/24/60 derived from the boost exchange rate; default variant provisional), plus the decisions on the qualification tick, the gap rule, the lockout, the charge of a refused release (consumed), events, layout and snapshot v4. test_flow_defaults now passes. (4) Added the helper tests/flow/powerstep_kit.gd (chain course, placement, lead formula, pilot run, state setter). It passes the hygiene suite but no suite uses it yet. Still to do: the two Powerstep suites and the extensions to test_flow_crash and test_flow_speed, docs/FLOW_SYSTEM.md section 15, the DEVELOPMENT_STATUS task log row, and a final full run that must stay under 60 s.",
+        "summary": "Session 6 confirmed the Powerstep code is green and added the two Powerstep test suites, but the task is not finished. Stopped on the supervisor's wrap-up.\n\nAt the start, `tools/dev/import` exited 0 and the full `tools/dev/run_tests` exited 0 (96 suites, 767 tests, 0 failed, run_msec 57250). That is the first full green run with the Powerstep code, the re-pins, ARCH and TD-049.\n\nNew this session:\n- `tests/flow/test_powerstep_chain.gd` (9 tests) covers:\n  - the tiers from 1 to 4 qualified transitions, including the exact mini-turbo speed per tick;\n  - a Gold Step at 18 m/s, and a release while it runs being refused;\n  - the 1.8 s gap and one tick beyond it;\n  - a hit discarding the chain;\n  - the lockout, with its exact edge tick;\n  - the shared reward group (15 or 10 FLOW) and both edges of the challenge window;\n  - no second qualification after a respawn, a recovery, or a restore with a replay;\n  - the `flow_only` variant at tiers 1, 2 and 3, with its lockout and replay.\n- `tests/flow/test_powerstep_rules.gd` (3 tests) covers:\n  - a 10 s empty weave with E held at 12 and 18 m/s and both tick rates: every lane pair, pressed and queued shifts, releases finding an empty chain, no charge and no FLOW, and less distance than running straight;\n  - a lane change with E held matching a normal one in path, ticks and hits;\n  - E held without a lane change, Shift alone, and a slide with E held starting no Powerstep.\n- Helpers in `powerstep_kit.gd` and an optional `lead` parameter in `perfect_kit.gd` support these.\n\nBoth suites pass together (12 tests, 0 failed, about 1.15 s). The first run had one failure, which was the test's expectation and not the code: with E held, the speed commitment makes the racer reach the clearance one tick later at 120 Hz. The check now uses the tick in which the dodge resolves.\n\nStill to do:\n- extend `test_flow_crash.gd` (chain and mini-turbo at a crash) and `test_flow_speed.gd` (mini-turbo combined with boost and Overdrive, seeded random cases);\n- write `docs/FLOW_SYSTEM.md` section 15 and the task log row in `docs/DEVELOPMENT_STATUS.md`;\n- reword one TD-049 sentence as an estimate;\n- rerun import and the full suite and record run_msec after; it is not yet measured with the new suites, but I estimate about 58.4 s, under 60 s.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes, loading_editor_layout each [ DONE ]; no SCRIPT ERROR or Parse Error (COMMANDS.md 5.1)"
+            "evidence": "Exit 0; first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR or Parse Error (COMMANDS.md 6.1)"
           },
           {
             "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Session-6 start, before the new suites: TESTS_SUMMARY suites=96 tests=767 failed=0, run_msec=57250 (COMMANDS.md 6.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_powerstep_chain",
             "result": "fail",
-            "evidence": "Run before the ARCH/TD-049 edits: run_msec=57613, suites=96 tests=767 failed=3 (test_interface_document x2, test_flow_defaults citations), all fixed since; no SCRIPT ERROR (COMMANDS.md 5.2)"
+            "evidence": "First run: 8/9 passed; the failure was a wrong clearance-tick expectation in the test, now fixed (COMMANDS.md 6.3)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_interface_document",
+            "command": "tools/dev/run_tests -- --filter=test_powerstep_",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=6 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_flow_defaults",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=10 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_scripts",
-            "result": "pass",
-            "evidence": "After rewrapping powerstep_kit.gd: TESTS_SUMMARY suites=1 tests=7 failed=0 (first run failed on 11 lines over 100 columns)"
+            "evidence": "TESTS_SUMMARY suites=2 tests=12 failed=0; chain 693 ms, rules 454 ms (COMMANDS.md 6.4)"
           }
         ],
         "self_check": [
           {
             "criterion": "tests/data checks the Powerstep defaults against 01 and the TD-049 plan values",
             "status": "pass",
-            "evidence": "test_flow_defaults 10/10 after TD-049 rows were written"
+            "evidence": "test_flow_defaults 10/10 in the full run of COMMANDS 6.2"
           },
           {
-            "criterion": "Empty zigzag E1 with E held, tiers, resets, shared group, input rules, speed cap with mini-turbo, both cashout variants tested",
-            "status": "fail",
-            "evidence": "Suites not written yet; helper tests/flow/powerstep_kit.gd exists"
-          },
-          {
-            "criterion": "MotionState pins unchanged; race pins re-pinned with old/new values; 14 scripts keep finish ticks and fractions",
+            "criterion": "Empty zigzag E1 with E held: no charge, no FLOW, no mini-turbo; weave covers no more distance than straight",
             "status": "pass",
-            "evidence": "Full run 5.2: determinism, recorded scripts, scripted race runs passed; old/new pins in COMMANDS.md 4.6"
+            "evidence": "test_powerstep_rules::test_an_empty_weave_with_e_held_gives_no_charge_no_flow_and_no_distance passes (COMMANDS 6.4)"
           },
           {
-            "criterion": "docs/FLOW_SYSTEM.md section 15, ARCH sections 4 and 5, TD entry, task log row",
-            "status": "fail",
-            "evidence": "ARCH 4.24, section 5 row and TD-049 done; FLOW_SYSTEM section 15 and the task log row not yet written"
+            "criterion": "Tiers 1/2/3, 4th no raise, exact multiplier and ticks at both rates",
+            "status": "pass",
+            "evidence": "test_powerstep_chain tier test passes"
           },
           {
-            "criterion": "run_msec recorded before and after and under 60 s; import and run_tests exit 0 without SCRIPT ERROR",
+            "criterion": "Resets: gap+1, hit, release consumes, lockout, no two mini-turbos",
+            "status": "pass",
+            "evidence": "test_powerstep_chain gap/hit/lockout/gold-step tests pass. Fall/respawn is still to be added to test_flow_crash"
+          },
+          {
+            "criterion": "Shared group 15/10, duplicate after recovery/respawn, replay pays once",
+            "status": "pass",
+            "evidence": "test_powerstep_chain shared/duplicate/replay tests pass"
+          },
+          {
+            "criterion": "Input rules: E-held lane change equals a normal one; E without a lane change and Shift alone start nothing",
+            "status": "pass",
+            "evidence": "test_powerstep_rules tests 2 and 3 pass"
+          },
+          {
+            "criterion": "Speed: random mini-turbo/boost/Overdrive never above 18 m/s; strongest remaining applies",
             "status": "unverified",
-            "evidence": "Before: 58687 (COMMANDS 1.2). Latest full run 57613 had 3 failures, since fixed; no full run since the fixes"
+            "evidence": "test_flow_speed extension not yet written"
+          },
+          {
+            "criterion": "Both cashout variants selectable by data with tests; FLOW_SYSTEM marks the default provisional",
+            "status": "unverified",
+            "evidence": "flow_only tests pass; FLOW_SYSTEM section 15 not yet written"
+          },
+          {
+            "criterion": "MotionState pins unchanged; race re-pins listed; 14 scripts keep finish ticks",
+            "status": "pass",
+            "evidence": "Full run COMMANDS 6.2 green; re-pin table in COMMANDS 4.6"
+          },
+          {
+            "criterion": "Docs, run_msec after under 60 s, import and run_tests exit 0 with outputs in COMMANDS.md",
+            "status": "unverified",
+            "evidence": "FLOW_SYSTEM 15 and the task log row still to write; the full run with the new suites is not yet done"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/02-powerstep-chain.md, then write tests/flow/test_powerstep_chain.gd and tests/flow/test_powerstep_rules.gd on top of tests/flow/powerstep_kit.gd. Both must cover every acceptance bullet at both rates and stay cheap, since run_msec is already 57.6 s. Then extend test_flow_crash.gd (chain plus mini-turbo discarded by a crash) and test_flow_speed.gd (random mini-turbo, turbo plus boost/Overdrive eased speed). Then write docs/FLOW_SYSTEM.md section 15 and the DEVELOPMENT_STATUS task log row. Finally run tools/dev/import and a full tools/dev/run_tests (must stay under 60 s) and record both in COMMANDS.md section 6.",
-        "commit_message": "feat(flow): document Powerstep in TD-049 and ARCH 4.24, fix the Powerstep restore check",
+        "next_action": "Follow development/autonomy/handovers/02-powerstep-chain.md 'Next action': extend test_flow_crash.gd and test_flow_speed.gd, write docs/FLOW_SYSTEM.md section 15 and the DEVELOPMENT_STATUS task log row, reword the TD-049 0.7 m estimate, then run tools/dev/import and the full tools/dev/run_tests (under 60 s) and record COMMANDS.md section 7.",
+        "commit_message": "test(flow): add Powerstep chain and input-rule suites at both tick rates",
         "evidence": [
-          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 1 to 5 (session 5: import, full run 57613 ms with 3 known failures, filtered runs green, restore fix, hygiene)",
-          "development/autonomy/handovers/02-powerstep-chain.md (exact state, design facts for the tests, ordered next actions)"
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 6.1-6.4",
+          "development/autonomy/handovers/02-powerstep-chain.md"
         ],
         "blocker": null,
         "verdict": null,

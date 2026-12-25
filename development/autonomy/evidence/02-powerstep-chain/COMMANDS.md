@@ -322,3 +322,103 @@ TESTS_SUMMARY suites=2 tests=12 failed=0
 ```
 
 The two suites add about 1.15 s; the full run is not yet repeated with them (expected near 58.4 s, under 60 s).
+
+## 7. Session 7
+
+### 7.1 `tools/dev/run_tests -- --filter=test_flow_crash` (after extending `tests/flow/test_flow_crash.gd`)
+Exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_crash.gd msec=934
+TESTS_DURATION run_msec=5553 since_engine_start_msec=5747
+TESTS_INFO passed=4 skipped=0 engine_warnings=0 filter=test_flow_crash
+TESTS_SUMMARY suites=1 tests=4 failed=0
+```
+
+The racer with the boost also gets a chain of two qualified transitions (the last one in the tick before the hit,
+on opportunity 0 of the greybox set) and a mini-turbo of tier 1 with 30 ticks: the tick of the hit or fall has the
+events hit/fell, `combo_changed`, `boost_ended`, `flow_lost`, `chain_expired` (2), `mini_turbo_ended` (1), each
+tagged with the recovery; after it chain, charge, mini-turbo and skid are 0 and the lockout is
+`seconds_to_ticks(1.5)`; a tap of E in the recovery gives one `powerstep_cashout` / `empty_chain` record and no event.
+
+### 7.2 `tools/dev/run_tests -- --filter=test_flow_speed` and `tools/dev/run_tests -- --long --filter=test_flow_speed`
+Both exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=1713
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+```
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=23480
+TESTS_LONG held_back=0 included=1
+TESTS_DURATION run_msec=28166 since_engine_start_msec=28363
+TESTS_SUMMARY suites=1 tests=6 failed=0
+```
+
+New in the suite: written-out multipliers of a mini-turbo of each tier beside each boost kind and of the speed
+commitment, the fast path against `strongest_multiplier(active_multipliers) * commitment_factor` for 48 combinations,
+random starts with a mini-turbo, a lockout and a skid (the sequences must see `mini_turbo_ended`), and
+`test_a_mini_turbo_beside_a_boost_eases_to_the_strongest_and_then_to_the_one_left`.
+
+### 7.3 `tools/dev/import`, then `tools/dev/run_tests` (first full run of session 7)
+Import: exit code 0 (`first_scan_filesystem`, `update_scripts_classes`, `loading_editor_layout` each `[ DONE ]`; no
+`SCRIPT ERROR:` and no `Parse Error:` line). Full run: exit code 1, `TESTS_DURATION run_msec=58983`,
+`TESTS_SUMMARY suites=98 tests=780 failed=1`. `tools/dev/run_tests -- --filter=test_scripts` showed the one failure:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/flow/test_powerstep_chain.gd:139 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/flow/test_powerstep_rules.gd:138 has 102 columns (limit 100, a tab counts as 4)
+```
+
+Both lines were rewrapped (no other change).
+
+### 7.4 Single tests timed while looking for a saving (KI-066)
+Each `tools/dev/run_tests -- --filter=<suite>::<test>`, exit code 0, one test:
+`test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_60` suite 2031 ms;
+`test_recorded_scripts.gd::test_the_ten_clean_scripts_are_clean_at_60` 1629 ms;
+`test_recovery.gd::test_ten_quiet_seconds` 667 ms. No saving that keeps every proof was found inside this task's
+scope without changing shared helpers (`tests/movement/movement_fixture.gd`, `HazardField`); KI-066 records the
+margin.
+
+### 7.5 Final tree: `tools/dev/import`, then `tools/dev/run_tests`
+Import: exit code 0; `first_scan_filesystem`, `update_scripts_classes` and `loading_editor_layout` each end in
+`[ DONE ]`; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+Full run: exit code 0. No `SCRIPT ERROR:` and no `Parse Error:`; the three deliberate `ERROR:` blocks of section 1.
+The new and changed suites: `test_flow_crash.gd` 4 tests 881 ms, `test_flow_speed.gd` 5 tests 1490 ms,
+`test_powerstep_chain.gd` 9 tests 579 ms, `test_powerstep_rules.gd` 3 tests 408 ms, `test_flow_defaults.gd` 10
+tests, `test_interface_document.gd` 6 tests, all `failed=0`. Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=6818 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5688 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4358 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3578 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2622 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2333 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2326 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2326 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=9 msec=1882 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1689 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58388 since_engine_start_msec=58578
+TESTS_INFO passed=780 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=98 tests=780 failed=0
+```
+
+**`run_msec` before the task: 58687 (section 1.2); after: 58388** (98 suites, 780 tests; 14 tests and 2 suites
+more). 1.6 s left below 60 s (KI-066).
+
+### 7.6 The long tests of the changed areas (final tree)
+`tools/dev/run_tests -- --long --filter=tests/flow/`: exit code 0, `TESTS_LONG held_back=0 included=2`,
+`TESTS_DURATION run_msec=35956`, `TESTS_SUMMARY suites=11 tests=63 failed=0` (`test_flow_speed.gd` 6 tests 23316 ms,
+`test_perfect_windows.gd` 3 tests 4332 ms).
+`tools/dev/run_tests -- --long --filter=tests/race/`: exit code 0, `TESTS_LONG held_back=0 included=3`,
+`TESTS_DURATION run_msec=30719`, `TESTS_SUMMARY suites=8 tests=72 failed=0` (`test_recorded_scripts.gd` 10 tests,
+`test_race_simulation.gd` 15 tests). No file of `scripts/movement` changed, so `tests/movement` was not run with
+`--long`.

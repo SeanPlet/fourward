@@ -136,8 +136,8 @@ func test_a_gold_step_at_the_speed_cap_and_a_release_while_its_mini_turbo_runs()
 		if not check_eq(qualified.size(), 3, "three qualified transitions, %s" % note):
 			continue
 		for index: int in 3:
-			check_eq(int(qualified[index].magnitude), index + 1, "the charge after transition %d, %s"
-					% [index + 1, note])
+			check_eq(int(qualified[index].magnitude), index + 1,
+					"the charge after transition %d, %s" % [index + 1, note])
 		var release: int = gold["release"]
 		var ticks: int = config.seconds_to_ticks(TIER_SECONDS[2])
 		var cashouts: Array[RaceEvent] = Kit.events_of(gold["events"], RaceEvents.POWERSTEP_CASHOUT)

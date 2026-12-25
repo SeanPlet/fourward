@@ -2732,12 +2732,15 @@ speed sources of TD-045 and the crash rules of TD-046._
      of the blocker and the last safe initiation 33 / 66 ticks after the trigger, so the window starts 10 / 19
      ticks after it. A lane change that starts earlier is a safe skid without charge (`outside_window`).
      **Commitment: the strongest multiplier times 0.97 for 0.3 s after the lane change of the skid completes**
-     (18 / 36 ticks). "Slight": a target 3 % lower, under half of the smallest mini-turbo bonus of 8 %; the eased
-     acceleration (TD-028 item 8) turns it into a loss of roughly 0.1 m per skid at 12 m/s. It makes an empty
-     weave with E held strictly slower than running straight (06: "no empty zigzag advantage";
-     `tests/flow/test_powerstep_rules.gd`), while one qualified transition cashed out at tier 1 still gains
-     about 0.7 m. It starts only after the lane change has completed, so the lane change itself has the ticks,
-     the lateral path and the forward speed of a normal one ("Normal evasive movement remains available while
+     (18 / 36 ticks). "Slight": a target 3 % lower, under half of the smallest mini-turbo bonus of 8 %. By an
+     estimate from the eased acceleration (TD-028 item 8), not a measurement, it costs roughly 0.1 m per skid at
+     12 m/s (3 % of 12 m/s for 0.3 s). It makes an empty weave with E held strictly slower than running
+     straight (06: "no empty zigzag advantage"; `tests/flow/test_powerstep_rules.gd` compares the distance after
+     10 s of the weave with the straight run from the same start, at 12 and 18 m/s and at both rates), while one
+     qualified transition cashed out at tier 1 still comes out ahead: by the same kind of estimate (8 % of 12 m/s
+     for 0.8 s, about 0.77 m, less the commitment) it gains about 0.7 m; task `02-skilled-vs-safe` measures such
+     gains. It starts only after the lane change has completed, so the lane change itself has the ticks, the
+     lateral path and the forward speed of a normal one ("Normal evasive movement remains available while
      holding E"). A new skid replaces a running one; commitments never stack.
      **`flow_only` amounts 8, 24 and 60 FLOW**: the FLOW that buys the same speed-time as the mini-turbo of the
      tier at the exchange rate of a normal boost (40 FLOW for +20 % during 1.5 s, 30 %·s): tier 1 is 8 % x 0.8 s

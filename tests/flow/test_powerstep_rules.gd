@@ -135,7 +135,8 @@ func test_a_lane_change_with_e_held_moves_and_meets_hazards_as_a_normal_one() ->
 				check_eq(skid["lateral"], normal["lateral"], "the same lateral path, %s" % note)
 				check_eq(skid["moving"], normal["moving"], "the same lane change ticks, %s" % note)
 				check_eq(skid["hits"], normal["hits"], "the same hits, %s" % note)
-				check_eq(PackedInt64Array(normal["hits"]).size(), 1 if name == "one tick late" else 0,
+				var late: bool = name == "one tick late"
+				check_eq(PackedInt64Array(normal["hits"]).size(), 1 if late else 0,
 						"a hit only when late, %s" % note)
 				check_eq(int(skid["skids"]), cases[name].size(), "each lane change is a skid, %s"
 						% note)

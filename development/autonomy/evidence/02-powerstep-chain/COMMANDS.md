@@ -259,3 +259,8 @@ TESTS_SUMMARY suites=96 tests=767 failed=3
 ### 5.4 Restore fix (not yet covered by a full run)
 `RaceSimulation.restore` checked `_powerstep_belongs` inside the loop over the skill attempts, so a racer without
 attempts was never checked; the check now runs once per racer.
+
+### 5.5 `tools/dev/run_tests -- --filter=test_scripts` on the new helper `tests/flow/powerstep_kit.gd`
+First run: exit code 1, `test_scripts_are_indented_with_tabs_and_stay_inside_100_columns` listed 11 lines of the
+helper over 100 columns. After rewrapping: exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`. No suite uses
+the helper yet.

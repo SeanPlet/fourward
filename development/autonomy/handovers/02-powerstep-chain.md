@@ -12,7 +12,8 @@ run_msec under 60 s.
 - Full run on the session 4 code: run_msec **57613**, 3 failures, all fixed since (filtered runs green):
   ARCH blocks + NEW section 4.24 (PowerstepState block, tick order, change table) + section 5 row DONE;
   TD-049 in docs/TECHNICAL_PLAN.md DONE (rows cited by tests/data; decisions 1-10, alternatives).
-- NEW `tests/flow/powerstep_kit.gd` (helper, not yet compiled or used): `chain_course()` (rows 60/76/92/108,
+- NEW `tests/flow/powerstep_kit.gd` (helper; passes the hygiene suite, COMMANDS 5.5; not yet used by a
+  suite, so its code has not run): `chain_course()` (rows 60/76/92/108,
   ids 12,23,32,43, zigzag targets 3,2,3,2), `setup(course, rate, speed, flow_config)` -> dict (simulation,
   placed, params, config, flow, economy, s0; racer 14 m before blocker 12 at FIRST_TICK), `lead_of`,
   `run(approach, leads, release_after, release_delay, after_release, limit, hold, extra)` -> events,

@@ -2859,7 +2859,7 @@ What the task changed in classes of earlier sections:
 
 State on 2026-12-25 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
-`01-input-latency-tick-rate`, `01-stress-corridor` and `01-performance-baseline`; KI-032).
+`01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline` and `02-flow-meter-boost`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -2873,7 +2873,9 @@ hand-over verified in an exported release build; TD-041, TD-042), its ninth the 
 corridor of the benchmark harness with the prototype environment kit of tiers A, B and C (a performance
 prototype, not the art of Phase 08), which all stay **built,
 gate pending** until the Phase 01 gate passes. Task `01-performance-baseline` added the per-race record of
-the benchmark recorder (row "Benchmark harness"). **Every other module is not implemented.** A state other
+the benchmark recorder (row "Benchmark harness"). Phase 02 is running: its second task, `02-flow-meter-boost`,
+built the FLOW economy inside the simulation (row "FLOW and skills"), **built, gate pending** until the Phase 02
+gate passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 

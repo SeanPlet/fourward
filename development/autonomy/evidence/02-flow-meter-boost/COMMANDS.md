@@ -284,3 +284,148 @@ TESTS_SUMMARY suites=6 tests=34 failed=0
 `test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes` measures the sizes that TD-047 and docs/ARCHITECTURE.md
 sections 4.4 and 4.22 state: an empty FLOW state 49 bytes, a racer 270 (221 + 49), three keys and two groups 163
 (49 + 3 * 16 + 2 * 33), a snapshot 331 bytes for one racer and 1165 for four, at 60 and at 120 ticks per second.
+
+## 5. Session 5: the remaining documents, then the final runs
+
+Written before these runs: docs/FLOW_SYSTEM.md (new), the section 5 intro of docs/ARCHITECTURE.md, docs/TESTING_GUIDE.md
+(header note, section 3 item 1, section 9.1, the re-pin note of 9.3, the R12 bullet of 9.5), docs/KNOWN_ISSUES.md (KI-064,
+KI-065, register H). No script was changed before 5.1.
+
+### 5.1 `tools/dev/import`
+
+Exit code 0. Every step `[ DONE ]` (`first_scan_filesystem`, `update_scripts_classes`, `loading_editor_layout`). No
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 5.2 `tools/dev/run_tests -- --filter=tests/architecture/`
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=5478 since_engine_start_msec=5677
+TESTS_INFO passed=31 skipped=0 engine_warnings=0 filter=tests/architecture/
+TESTS_SUMMARY suites=3 tests=31 failed=0
+```
+
+### 5.3 `tools/dev/run_tests` (full): one failure
+
+Exit code 1. The middle of the output was cut by the tool; last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=7516 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5733 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4415 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3089 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2433 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2384 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2206 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2069 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1972 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1719 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=6 included=0
+TESTS_DURATION run_msec=55064 since_engine_start_msec=55288
+TESTS_INFO passed=751 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=93 tests=752 failed=1
+```
+
+### 5.4 `tools/dev/run_tests -- --filter=tests/h` (to find the failure)
+
+Exit code 1:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/flow/test_flow_state.gd:40 has 101 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_SUMMARY suites=4 tests=46 failed=1
+```
+
+A line of the round-trip test written in session 4 was one column too long. Fix: the message argument of that
+`check` call moved to the next line (no change of what the test checks).
+
+### 5.5 After the fix: `tools/dev/run_tests -- --filter=tests/hygiene/` and `-- --filter=tests/flow/`
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+```
+TEST_SUITE res://tests/flow/test_flow_boost.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_caps_ledger.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_combo.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=7154 since_engine_start_msec=7347
+TESTS_SUMMARY suites=6 tests=34 failed=0
+```
+
+### 5.6 `tools/dev/import` (the final tree)
+
+Exit code 0. Every step `[ DONE ]` (`first_scan_filesystem`, `loading_editor_layout`). No `SCRIPT ERROR:` and no
+`Parse Error:` line.
+
+### 5.7 `tools/dev/run_tests` (full, the final tree)
+
+Exit code 0. Every suite printed `failed=0`; the only `ERROR:` blocks are the three intended probes
+(`test_scripted_race_runs.gd` lines 192 and 200, `test_racer_visual.gd` line 141); no `SCRIPT ERROR:` and no
+`Parse Error:` line. The FLOW suites in this run:
+
+```
+TEST_SUITE res://tests/data/test_flow_defaults.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_boost.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_caps_ledger.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_combo.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_free_run.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_hazard_run.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/movement/test_recovery.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+```
+
+Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=8044 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5856 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4455 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3114 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2445 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2396 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2307 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2077 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=2016 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1669 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=6 included=0
+TESTS_DURATION run_msec=56641 since_engine_start_msec=56832
+TESTS_INFO passed=752 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=93 tests=752 failed=0
+```
+
+### 5.8 `run_msec` before and after
+
+| Run | Suites | Tests | Failed | `run_msec` |
+|---|---|---|---|---|
+| Before the first change (section 1.2) | 86 | 707 | 0 | **47489** |
+| The final tree (section 5.7) | 93 | 752 | 0 | **56641** |
+
+The default run stays under 60 s, with 3.4 s to spare. Where the 9.2 s went, from the per-suite lines of sections 1.2
+and 5.7:
+
+- The seven new suites take about 3.0 s: `tests/flow` 2922 ms, `test_flow_defaults.gd` 36 ms.
+- The race suites take 3.6 s more: `test_recorded_scripts.gd` +2107 ms, `test_race_determinism.gd` +577,
+  `test_race_simulation.gd` +498 and `test_race_progress.gd` +454. Each racer of each tick now runs its FLOW part
+  inside `RaceSimulation.step`, and the state is bigger to copy and to hash. `CleanFinishChecker.observe` calls
+  `copy_state_to` every tick, and `FlowComponent.copy_from` duplicates the two ledger arrays each time (not
+  measured alone).
+- The rest are suites whose code did not change: the four movement suites of the list differ by +16 to +154 ms
+  between the two runs, which is run-to-run variation (02-test-time-budget measured about 2 s between runs of
+  one tree).
+
+`TESTS_LONG held_back=6`: the five long tests of task `02-test-time-budget` and the long sequence test of
+`tests/flow/test_flow_speed.gd` (section 3.6: 1000 sequences of 2 s per rate, passed). The full long run
+(`tools/dev/run_tests -- --long`) was not run by this task.

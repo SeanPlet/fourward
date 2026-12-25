@@ -37,7 +37,8 @@ func test_every_flow_field_round_trips_through_the_canonical_bytes() -> void:
 		_fill_flow(racer.flow, 2, variant)
 		var bytes: PackedByteArray = _bytes_of(racer)
 		var copy: RacerState = RacerState.new()
-		check(copy.read_from(CanonicalReader.new(bytes)), "the bytes are read, variant %d" % variant)
+		check(copy.read_from(CanonicalReader.new(bytes)),
+				"the bytes are read, variant %d" % variant)
 		check_eq(_bytes_of(copy), bytes, "equal bytes after the round trip, variant %d" % variant)
 		check(_same_flow(copy.flow, racer.flow), "every field is back, variant %d" % variant)
 		var copied: RacerState = RacerState.new()

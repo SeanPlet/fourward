@@ -1,7 +1,7 @@
 # Commands of task 01-status-docs-diagnose
 
 Every command run by this task, from the repository root, one per call, with its real outcome.
-HEAD `71e8c7abd177` on `dev/fourward-autonomy`; session 1, 2026-12-25.
+HEAD `71e8c7abd177` on `dev/fourward-autonomy`; session 1 and session 2, both 2026-12-25.
 
 ## 1. Diff of the three tracked documents (population of the text this lineage wrote)
 
@@ -10,6 +10,9 @@ HEAD `71e8c7abd177` on `dev/fourward-autonomy`; session 1, 2026-12-25.
    not exist yet; this file was written first to create it, then the command was repeated, see 1.2).
 2. The same command again -> exit 0, no output; `docs_diff_u0.txt` written (hunks: README 13 hunks / 60 added lines,
    DEVELOPMENT_STATUS 22 hunks, KNOWN_ISSUES 9 hunks, among them `@@ -234,0 +247,55 @@` = section G).
+3. Session 2, Grep tool, count of `^\+[^+]|^\+$` in `docs_diff_u0.txt` -> `279`. The sums of the `+c,d` counts of
+   the hunk headers: README 60, DEVELOPMENT_STATUS 147 (131 of them in lines 1 to 171, 16 after line 172),
+   KNOWN_ISSUES 72 (55 in section G); 60 + 147 + 72 = 279.
 
 ## 2. The reviewed snapshots exist locally
 
@@ -36,11 +39,48 @@ Each a single `git grep -n -F -e "<text>" 11ab6f2c6223875a72b9aa278891f44ae9d3a5
 | `1 % low of at least 50 FPS` | S2-I5 | docs/DEVELOPMENT_STATUS.md:123 |
 | `the ledger holds no review task for it` | S3-I1 | docs/DEVELOPMENT_STATUS.md:119 |
 
+Session 2, the three statements of S2-I5 that session 1 had not searched (same command form, all exit 0):
+
+| Command | Named by | Output |
+|---|---|---|
+| `git grep -n -F -e "about 65 s" 11ab6f2c... -- README.md` | S2-I5 | `README.md:48:` the row "One scripted race through the shell, headless (about 65 s)" |
+| `git grep -n -F -e "as much" 11ab6f2c... -- docs/GAME_DESIGN.md` | S2-I5 | `docs/GAME_DESIGN.md:209:interaction. The HUD costs about as much p99 as the four racers in the stress corridor (entry 2 of` |
+| `git grep -n -F -e "denied to three" 11ab6f2c... -- README.md docs/DEVELOPMENT_STATUS.md development/autonomy/evidence/01-status-docs/consistency_check.md` | S2-I5 | `consistency_check.md:51` (the row whose only source was `docs/KNOWN_ISSUES.md` KI-030), `docs/DEVELOPMENT_STATUS.md:62` and `:147` |
+
+So all 14 statements named by S2-I5 (7) and S3-I6 (7) stood in the text that review 1 examined.
+
 ## 4. Size of the part of DIAGNOSIS.md that repair prompts receive
 
-- `wc -c development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md` (plan section only, ASCII) -> `5603`
-  (below the 6000 characters of `tools/fourward_autonomy/fwa/supervisor.py` line 1474).
+- Session 1: `wc -c development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md` (plan section only, ASCII)
+  -> `5603` (below the 6000 characters of `tools/fourward_autonomy/fwa/supervisor.py` line 1474).
+- Session 2: see section 7.
 
-## 5. Not run yet in this task
+## 5. Read-only checks of session 2
 
-`tools/dev/import` and `tools/dev/run_tests` (next session, after the evidence section of DIAGNOSIS.md).
+| Command or tool | Outcome |
+|---|---|
+| `git status --short` | The same 8 modified and 16 untracked paths as the snapshot at the start of the session (no other writer) |
+| `git diff a731e76 71e8c7a -Grendering --stat -- project.godot` | No output, exit 0: no line of `project.godot` that changed between the Phase 00 gate commit and HEAD matches `rendering` |
+| `git diff a731e76 71e8c7a --stat -- project.godot` | ` project.godot \| 366 +++...` and `1 file changed, 366 insertions(+)`: additions only, no deletion |
+| Grep `rendering\|Forward Plus` in `project.godot` | line 15 `config/features=PackedStringArray("4.8", "Forward Plus")`, line 407 `[rendering]`, line 409 `rendering_device/driver.windows="d3d12"` |
+| Grep `consistency-check-incomplete-and-indirect` in `development/autonomy/*.json` | `tasks.json:9143` `"review:consistency-check-incomplete-and-indirect": 3`; `reviews/REV-01-status-docs-1.json:179`, `-2.json:193`, `-3.json:185`; `QUALITY_ISSUES.json:143`, `:271`, `:384` |
+| Grep `"id": "(01-status-docs[^"]*\|REV-01-status-docs)"` in `tasks.json` | 9224 `01-status-docs`, 10604 `REV-01-status-docs`, 10770 `-fix1-1`, 10951 `-fix1-2`, 11144 `-fix2-1`, 11324 `-diagnose`, 11510 `-fix3-1`, 11589 `-fix3-2` (the `id` key closes each object) |
+| Read `tasks.json` 11513 to 11591 (`01-status-docs-fix3-2`) | class `S`, prereqs `01-status-docs-diagnose`, scope the four documents, ROADMAP, TESTING_GUIDE and `evidence/01-status-docs/consistency_check.md`; issue S3-I6 only; acceptance = the nine of the root plus "All listed defects are fixed with fresh evidence"; status `PENDING`, sessions 0 |
+| Read `tasks.json` 9093 to 9143 (`01-status-docs`) | class `S` (9093), AC3 (9113) "Every count, result or state in the four documents appears in consistency_check.md ...", status `REVIEW`, sessions 2 (9136) |
+| Read `tasks.json` 3788 to 3831 (`00-status-docs`) | class `F0` (3788), sessions 4 (3831); its check criterion (3812) names categories: "engine version, hardware, renderer decision, budgets, paths, task ids, command forms, links" |
+| Grep the history entries of the repairs in `tasks.json` | fix1-1 RUNNING 06:20:28Z (10744) -> PASSED 06:24:16Z (10750); fix1-2 06:25:22Z (10928) -> 06:26:52Z (10934); fix2-1 06:37:24Z (11119) -> 06:40:09Z (11125); each "session 1 claude-sonnet-5-5/high" |
+| Read `tasks.json` 11146 to 11148 (`last_result` of fix2-1) | "S2-I5: `consistency_check.md` now cites a file or command output for each of the seven statements the reviewer named" |
+| Read `reviews/REV-01-status-docs-1.json` 176 to 187, `-2.json` 190 to 201, `-3.json` 182 to 193 | I5, S2-I5, S3-I6 with their `actual_evidence`; `fix_hypothesis` of I5 and S2-I5 begins "Add the missing rows" |
+| Read `tools/fourward_autonomy/fwa/review.py` 106 to 162 | line 110 `max_cycles` (config 3), 116 count >= 3 is recurring, 120 to 121 block when diagnosed and a count > 3, 124 to 139 one diagnose task, 151 class of a repair = root class (S), 155 acceptance template |
+| Read `tasks.py` 151 to 170, `supervisor.py` 213 to 242 | sort by phase, priority, ledger index (168 to 169); `task = eligible[0]` (235): one task at a time, so fix3-1 runs before fix3-2 |
+| Read `supervisor.py` 1462 to 1477, Grep `diagnosis` in `prompts.py` | 1471 to 1474 every task of the lineage gets `diag[:6000]`; `prompts.py` 124 to 125 use it in `build_prompt` only; `review_prompt` (164) does not |
+| Grep `config.json` | 38 S = `claude-sonnet-5-5` / `high`; 41 `budget_guard_usd` S 15; 52 `max_wall_s` S 5400; 57 `max_repair_cycles` 3 |
+| Glob `development/**/.gdignore`; Read `tests/hygiene/test_scripts.gd` 1 to 130 | `development/.gdignore` exists; the hygiene suite scans `res://scripts`, `res://scenes`, `res://tests` only (line 8): an evidence script cannot break import or tests |
+| Grep `consistency_probe` in `evidence/00-status-docs/` | run as `tools/dev/godot --headless -s res://development/autonomy/evidence/00-status-docs/consistency_probe.gd` (COMMANDS.md 357 and 883, exit 0) |
+| Grep and Read `evidence/01-performance-baseline/` | `COMMANDS.md` 257 (R9 = "No relaxation (section 7 of that document)"), 1124 `DECISION R6 cost_ms=0.962 bound_ms=1.011 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed`, 1147 `RUN_INTEGRITY files=104 problems=0 ...`, 1221 to 1240 the comparison table ending `BENCH_BUDGET_OK limits=17 breaches=0`, 1257 "Zero headroom in 12 rows is expected"; `tables.md` 11 ("all 104 result files"), 36 (p99 2.562), 74 (R6 0.962 ms), 78 to 81 (R9 (1) to (4), "no breach"); `bench/INDEX.md` 124 (E1 `baseline` p99 2.562) |
+| Grep of the unlisted statements (E5) in the documents and in `consistency_check.md` | in the documents: README 3, 4, 35, 56; GAME_DESIGN 48, 49, 92, 142, 150, 172, 210, 227; STATUS 116, 117. In the check: no match except an `F4` inside the colour `#EF4444` (line 52, not a claim) |
+| Grep counts: `\S` and `^\|[-\|: ]+\|\s*$` in `docs/GAME_DESIGN.md` and `README.md` | GAME_DESIGN 189 non-blank lines, 16 `\|---\|` separators plus 7 empty header rows `\| \| \|` (23 matches): 173 units; README 83 non-blank, 3 separators: 80 units |
+
+## 6. Gate checks (session 2)
+
+See section 8 (filled after the runs).

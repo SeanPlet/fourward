@@ -11280,7 +11280,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -11296,6 +11296,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T07:06:56Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue with development/autonomy/handovers/01-status-docs-diagnose.md. Steps:\n1. Append the Evidence section E1-E8, \"Why this plan is substantially different\" and \"Risks\" below the END marker of DIA"
+        },
+        {
+          "at": "2026-12-25T07:06:57Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11303,9 +11315,63 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-diagnose/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md",
+        "development/autonomy/evidence/01-status-docs-diagnose/docs_diff_u0.txt",
+        "development/autonomy/handovers/01-status-docs-diagnose.md"
+      ],
       "id": "01-status-docs-diagnose",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "partial",
+        "summary": "I found the root cause and wrote the full repair plan to DIAGNOSIS.md. The evidence section below the plan is not written yet. The supervisor asked me at 75% context to stop and return partial.\n\nRoot cause: acceptance criterion AC3 asks that every count, result or state in the four documents appears in consistency_check.md. The builder instead wrote the check from memory of what it had checked. Its 80 rows are grouped by type of source, with no index of document lines, so nobody can show it is complete. Each review therefore names about seven unlisted statements, and each repair adds exactly those rows, in 3 to 4 minutes on Sonnet high.\n\nA git grep of the snapshot that review 1 saw (11ab6f2c) finds every statement named later by reviews 2 and 3, all 13 searches. So the reviews have been sampling a fixed backlog in about 470 lines of text, not finding new mistakes.\n\nThe plan replaces the old approach (adding the named rows) and gives repair fix3-2 seven steps:\n- Fix the population by a rule: git diff against 71e8c7a, all of GAME_DESIGN, and the STATUS head.\n- Write a coverage script (skeleton and verify modes) in fix3-2's evidence folder.\n- Add a per-line section 9 \"Coverage index\" to the check.\n- Follow source rules for each kind of statement.\n- Re-source the section 3 rows that rest only on other documents.\n- Show `COVERAGE_OK` with every gap count at 0 before the final import and tests.\n\nThe plan section is 5603 bytes, so it fits the first 6000 characters that the supervisor passes into repair prompts. I modified no game file.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Stopped by the SUPERVISOR 75 % context message before the run; next session runs it (handover next action 2)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Stopped by the SUPERVISOR 75 % context message before the run; next session runs it (handover next action 2)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "DIAGNOSIS.md explains the root cause with evidence",
+            "status": "fail",
+            "evidence": "The short root cause is written in DIAGNOSIS.md. The supporting evidence is on disk in COMMANDS.md section 3 and in the handover's list E1-E8, but the detailed Evidence section of DIAGNOSIS.md is not written yet"
+          },
+          {
+            "criterion": "DIAGNOSIS.md gives a substantially different, concrete repair plan",
+            "status": "pass",
+            "evidence": "DIAGNOSIS.md steps 1-7: population fixed by a rule, coverage script with exact command and verify rules, section 9 per-line index, source rules by kind, re-sourcing of the named indirect rows, COVERAGE_OK proof; 5603 bytes, inside the 6000 characters that repair prompts receive"
+          },
+          {
+            "criterion": "No game file modified; writes only inside the evidence folder and the handover",
+            "status": "pass",
+            "evidence": "Changed files: four, all under development/autonomy/evidence/01-status-docs-diagnose/ or the handover"
+          }
+        ],
+        "next_action": "Continue with development/autonomy/handovers/01-status-docs-diagnose.md. Steps:\n1. Append the Evidence section E1-E8, \"Why this plan is substantially different\" and \"Risks\" below the END marker of DIAGNOSIS.md. Never insert text above the marker.\n2. Run tools/dev/import, then tools/dev/run_tests, and log both in COMMANDS.md section 5.\n3. Return status complete.",
+        "commit_message": "docs(autonomy): diagnose the recurring consistency check defect of 01-status-docs",
+        "evidence": [
+          "git diff HEAD -U0 --output=development/autonomy/evidence/01-status-docs-diagnose/docs_diff_u0.txt -- README.md docs/DEVELOPMENT_STATUS.md docs/KNOWN_ISSUES.md: exit 0 on the second attempt (the first failed with exit 128 because the folder did not exist yet; COMMANDS.md 1.1-1.2)",
+          "git cat-file -t on the snapshots of reviews 1 and 3 (11ab6f2c, b7aff17d): commit",
+          "13 git grep -n -F searches of snapshot 11ab6f2c: every statement named by S2-I5, S3-I6 and S3-I1 was already present (README:50, :54; STATUS:29, :43, :49, :50, :61, :119, :123, :150; GAME_DESIGN:78, :93, :156, :194); table in COMMANDS.md section 3",
+          "tools/fourward_autonomy/fwa/supervisor.py:1471-1474: only the first 6000 characters of DIAGNOSIS.md reach repair prompts; prompts.py review_prompt does not include it",
+          "tools/fourward_autonomy/fwa/review.py:116-121: after diagnosis, a 4th occurrence of the fingerprint blocks the lineage",
+          "tasks.json history: fix1-1 ran 06:20:28-06:24:16, fix1-2 06:25:22-06:26:52, fix2-1 06:37:24-06:40:09, all claude-sonnet-5-5/high; fix2-1 summary: rows for 'each of the seven statements the reviewer named'",
+          "evidence/00-status-docs/consistency_probe.gd: the Phase 00 twin task (F0) built its check with a probe script",
+          "Grep counts: docs/GAME_DESIGN.md has 189 non-blank lines, 16 of them table separators",
+          "wc -c DIAGNOSIS.md (plan section only): 5603 bytes"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "repair",

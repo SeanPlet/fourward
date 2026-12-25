@@ -55,11 +55,16 @@ func frame_at(tick: int) -> InputFrame:
 
 
 ## Puts the input of the racer for a tick at the place of its slot in a list that
-## `RaceSimulation.step` takes; the list grows if it is too short.
+## `RaceSimulation.step` takes; the list grows if it is too short. A new frame in every tick,
+## the one of `frame_at` (written out: a scripted race calls this in every tick).
 func write_frame(tick: int, inputs: Array[InputFrame]) -> void:
 	while inputs.size() <= _slot:
 		inputs.append(null)
-	inputs[_slot] = frame_at(tick)
+	var frame: InputFrame = InputFrame.new()
+	frame.tick = tick
+	frame.pressed = _presses.get(tick, 0)
+	frame.held = _held.get(tick, 0)
+	inputs[_slot] = frame
 
 
 ## The last tick in which the script presses something; -1 for an empty script.

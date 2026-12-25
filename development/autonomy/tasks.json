@@ -13950,7 +13950,7 @@
       "root": "02-skilled-vs-safe",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13990,6 +13990,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T22:23:07Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-skilled-vs-safe.md. First get the default run back under 60 s (it is 60.55 s now) without weakening any proof, for example by making CleanFinishChecker.observe c"
+        },
+        {
+          "at": "2026-12-25T22:23:08Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13999,12 +14011,25 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md",
+        "development/autonomy/evidence/02-skilled-vs-safe/profile_race_tick.gd",
+        "development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl",
         "development/autonomy/handovers/02-skilled-vs-safe.md",
         "docs/ARCHITECTURE.md",
+        "resources/maps/greybox_scripts/skill_safe.tres",
+        "resources/maps/greybox_scripts/skill_skilled.tres",
         "scripts/race/input_script_player.gd",
         "scripts/race/race_input_script.gd",
+        "tests/flow/record_skill_runs.gd",
+        "tests/flow/record_skill_runs.gd.uid",
+        "tests/flow/skill_comparison.gd",
+        "tests/flow/skill_comparison.gd.uid",
+        "tests/flow/skill_comparison_kit.gd",
+        "tests/flow/skill_comparison_kit.gd.uid",
         "tests/flow/skill_run_pilot.gd",
         "tests/flow/skill_run_pilot.gd.uid",
+        "tests/flow/test_skilled_vs_safe.gd",
+        "tests/flow/test_skilled_vs_safe.gd.uid",
+        "tests/race/race_kit.gd",
         "tests/race/test_recorded_scripts.gd"
       ],
       "id": "02-skilled-vs-safe",
@@ -14012,30 +14037,92 @@
       "lineage_started_at": "2026-12-25T21:31:06Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 stopped early at the supervisor's 78 % context limit, so the task is not finished. Done this session: I checked the state left by session 1 (import exit 0; full test run exit 0, 107 suites / 818 tests, run_msec 58662). I mapped the greybox course: the 32 hazard rows, the obstacle sizes, the 41 opportunities, the launch, and the one Powerstep chain that fits in 1.8 s (dodge 111, then dodge 123). I also worked out the rules for both pilots and wrote them into tests/flow/skill_run_pilot.gd. That file is one deterministic helper, with no random number generator. The safe pilot uses home lane 2, dodges 0.67 s ahead, slides 0.40 s before a sign's centre and jumps 0.30 s before a barricade or gap, all outside every perfect window. It never holds E, never presses Shift and keeps out of the ramp lane. The skilled pilot picks its route through the rows by a dynamic programme (fewest lane changes). It presses each planned action in the middle of its window, holds E around each dodge (and through the 111-to-123 chain), presses the trick and landing at the middle of their windows, and presses BOOST 0.05 s after a boost becomes legal. The file compiles: import exits 0 and the hygiene suite (which loads every script) passes 7 of 7. The pilot has not been run yet. Nothing has been recorded or compared, the default-run test and the experiments don't exist, and no document has been written. Session 1's E-hold support in the recorded-script format is in place, but its bite run is still owed.",
+        "summary": "Session 3 (stopped at the supervisor's 75 % context request). The G2 part works: the pilot writes both scripts, the comparison tool passes and the default-run test is in place. Not done yet: the experiments, the tables, the docs, the time budget, and the bite run for the E holds from session 1.\n\nWhat exists now:\n- **Recording tool.** tests/flow/record_skill_runs.gd uses the pilot (tests/flow/skill_run_pilot.gd) to write resources/maps/greybox_scripts/skill_safe.tres and skill_skilled.tres. It exited 0 on two runs with identical results.\n- **Safe script.** 20 presses, no E or Shift, no hold. It finishes clean at 3794/0.537312303970785 (60 Hz) and 7589/0.0652886996249287 (120 Hz), the Phase 01 clean finish. It earns no FLOW, and no action starts inside a perfect window by the formula of the opportunity data.\n- **Skilled script.** 59 presses and 10 holds of E. It is paid all 23 planned perfect actions (11 dodges, 10 slides, the trick and the landing), 11 qualified Powersteps and 10 cashouts (one from the chain of two), with 19 boosts and no Overdrive. It finishes clean at 3442/0.780780945548513 (60 Hz) and 6885/0.8440775067232819 (120 Hz).\n- **Comparison tool.** tests/flow/skill_comparison.gd, run as the one-line command, exited 0 and wrote skill_comparison.jsonl. The improvement is 9.73 % at both rates, inside the 06 band of 5 to 12 %. The largest effective speed is 14.4 m/s, and the repeats gave equal hashes.\n- **Default-run test.** tests/flow/test_skilled_vs_safe.gd pins the finish ticks, fractions and hashes per rate. It has five default tests and two long ones; all seven passed with --long.\n\nTwo problems remain open:\n- **Time budget.** The last full run took run_msec=60554, over the 60 s limit; the new suite adds 1.27 s. A profile shows the clean-finish checker costs about a quarter of each checked race, so that is the first place to look for savings. That run also had one hygiene failure (two over-long lines); they are fixed and the hygiene suite passes, but the full run has not been repeated since.\n- **Experiments not run.** The configurations for 06 experiments 1 to 3 are defined in the tool but have not been run, so there are no tables, no BALANCE_NOTES and no TD entry for the cashout variant yet.",
         "tests": [
           {
-            "command": "tools/dev/import",
+            "command": "tools/dev/godot --headless -s res://tests/flow/record_skill_runs.gd",
             "result": "pass",
-            "evidence": "exit 0 at session start and again after adding tests/flow/skill_run_pilot.gd; both [ DONE ] lines; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 3)"
+            "evidence": "exit 0 twice, identical: RECORDED skill_safe entries=20 holds=0; skill_skilled entries=59 holds=10; SKILL_RUN_SUMMARY scripts=2 rates=2 failed=0"
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl",
             "result": "pass",
-            "evidence": "exit 0 on the session-1 tree: TESTS_SUMMARY suites=107 tests=818 failed=0, TESTS_DURATION run_msec=58662 (COMMANDS.md section 3)"
+            "evidence": "exit 0; SKILL_COMPARISON_SUMMARY verdict pass, lines=9; improvement 9.731716703021288 % (60), 9.727692075103645 % (120)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe --long",
+            "result": "pass",
+            "evidence": "TEST_SUITE tests=7 failed=0, msec=9443"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow",
+            "result": "pass",
+            "evidence": "suites=19 tests=92 failed=0"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/hygiene",
             "result": "pass",
-            "evidence": "exit 0 after the pilot was added: test_scripts.gd tests=7 failed=0 (it loads every .gd under tests/, the new pilot included)"
+            "evidence": "tests=7 failed=0 after fixing two lines over 100 columns"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, first_scan_filesystem and loading_editor_layout DONE"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "suites=108 tests=823 failed=1 (the hygiene line-length failure, fixed since but the full run not repeated); run_msec=60554, over the 60 s budget"
           }
         ],
-        "self_check": null,
-        "next_action": "Read development/autonomy/handovers/02-skilled-vs-safe.md first. Write tests/flow/record_skill_runs.gd as a SceneTree tool. It records skill_safe.tres and skill_skilled.tres (seed 20261216, slot 0, 12 m/s, recording rate 120) with tests/flow/skill_run_pilot.gd: add E to the pressed bits in the first tick of a hold, and store each hold as [from, until). Run it and check both scripts are clean at 60 and at 120 ticks per second, and that every planned skilled action was paid; fix the pilot rules until they are. Then write the comparison kit and tests/flow/skill_comparison.gd, the default-run test with pinned finish ticks (find a time saving first, since the default run is about 58.7 s of its 60 s), experiments 1 to 3, docs/BALANCE_NOTES.md, the TD entry for the cashout variant, and the doc rows. Also do the owed bite run for the E-hold change.",
-        "commit_message": "test(flow): add the deterministic safe and skilled pilots for the G2 comparison",
+        "self_check": [
+          {
+            "criterion": "Safe and skilled scripts exist, written by the logged pilot tool; a test checks the safe script against the opportunity data (no action start inside a perfect window, no E or Shift bits); both clean at 60 and 120",
+            "status": "pass",
+            "evidence": "record_skill_runs exit 0; test_the_safe_script_never_presses_e_or_boost_and_starts_no_action_in_a_window passes"
+          },
+          {
+            "criterion": "skill_comparison.jsonl written by the one-line command, which exited 0, with the command, summary and exit code in COMMANDS.md",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 4"
+          },
+          {
+            "criterion": "A default-run test asserts the verdict with the finish ticks pinned per rate",
+            "status": "pass",
+            "evidence": "tests/flow/test_skilled_vs_safe.gd PINS; all 7 tests pass with --long"
+          },
+          {
+            "criterion": "BALANCE_NOTES records the improvement beside the 5 to 12 % band",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "06 experiments 1 to 3 run by logged commands, with tables generated from the tool output",
+            "status": "fail",
+            "evidence": "configurations defined in the tool, not run"
+          },
+          {
+            "criterion": "TD entry for the cashout variant with the A/B numbers",
+            "status": "fail",
+            "evidence": "not written"
+          },
+          {
+            "criterion": "Plan section 4.2 unchanged",
+            "status": "pass",
+            "evidence": "docs/plans/PHASE_02.md not edited"
+          },
+          {
+            "criterion": "Docs written; run_msec recorded before and after with the default run under 60 s; import and run_tests exit 0",
+            "status": "fail",
+            "evidence": "run_msec=60554, over 60 s; docs pending"
+          }
+        ],
+        "next_action": "Read development/autonomy/handovers/02-skilled-vs-safe.md. First get the default run back under 60 s (it is 60.55 s now) without weakening any proof, for example by making CleanFinishChecker.observe cheaper, and check that every pin stays unchanged. Then run the full import and run_tests, the experiments (--experiment=1|2|3), the tables tool, BALANCE_NOTES, the TD entry for the cashout variant, the docs, and the bite run for the E holds.",
+        "commit_message": "feat(flow): add the G2 safe and skilled scripts, pilot, comparison tool and default-run test",
         "evidence": [
-          "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md sections 1-3",
-          "development/autonomy/handovers/02-skilled-vs-safe.md (course map, rule design, API of the pilot, next action)"
+          "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md (sections 1-4)",
+          "development/autonomy/evidence/02-skilled-vs-safe/skill_comparison.jsonl",
+          "development/autonomy/evidence/02-skilled-vs-safe/profile_race_tick.gd (profile output in COMMANDS.md section 4)"
         ],
         "blocker": null,
         "verdict": null,

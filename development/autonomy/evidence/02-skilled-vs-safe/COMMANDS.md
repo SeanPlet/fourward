@@ -147,3 +147,121 @@ fix (7 tests).
 Profile (`profile_race_tick.gd` of this folder), clean_01, mean msec per race of 5: 60 Hz steps 111.2, steps +
 `copy_racer_to` 123.2, steps + `CleanFinishChecker` 148.6, `Kit.play` 148.2; 120 Hz 217.5 / 240.6 / 286.7 / 286.9.
 The checker costs about a quarter of a checked race.
+
+## 5. Session 4: the default run back under 60 s (no proof changed, no pin changed)
+
+`tools/dev/import` - exit 0 (`[ DONE ] first_scan_filesystem`, `[ DONE ] update_scripts_classes`,
+`[ DONE ] loading_editor_layout`; no `SCRIPT ERROR:` or `Parse Error:` line).
+
+`tools/dev/run_tests` - exit 0, the tree of session 3, **before** the savings:
+
+```
+TESTS_SLOWEST rank=1 msec=6275 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5171 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3238 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=14 included=0
+TESTS_DURATION run_msec=60358 since_engine_start_msec=60583
+TESTS_INFO passed=823 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=108 tests=823 failed=0
+```
+
+Measurements (one-off tools of this folder, not suites):
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-skilled-vs-safe/profile_race_tick.gd`
+- exit 0 (mean msec per race of 3, clean_01; before the savings):
+
+```
+PROFILE rate=60 mode=steps msec_per_race=115.7
+PROFILE rate=60 mode=steps_copy msec_per_race=121.2
+PROFILE rate=60 mode=steps_hash msec_per_race=120.3
+PROFILE rate=60 mode=steps_overlap msec_per_race=129.1
+PROFILE rate=60 mode=steps_checker msec_per_race=145.6
+PROFILE rate=60 mode=kit_play msec_per_race=147.8
+PROFILE rate=60 snapshot_bytes=583 state_hash_usec=147.9 snapshot_usec=73.6 hash_bytes_usec=89.5
+PROFILE rate=120 mode=steps msec_per_race=216.1
+PROFILE rate=120 mode=steps_copy msec_per_race=233.9
+PROFILE rate=120 mode=steps_hash msec_per_race=240.4
+PROFILE rate=120 mode=steps_overlap msec_per_race=262.2
+PROFILE rate=120 mode=steps_checker msec_per_race=292.7
+PROFILE rate=120 mode=kit_play msec_per_race=286.9
+PROFILE rate=120 snapshot_bytes=583 state_hash_usec=142.1 snapshot_usec=73.0 hash_bytes_usec=79.3
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-skilled-vs-safe/profile_step_layers.gd`
+- exit 0 (before the savings): a race tick costs about 26 us, the movement alone about 9 us, the progress
+tracker with the ranking about 4 us, the race and FLOW layers about 9 us, the script player about 2 us:
+
+```
+PROFILE rate=60 ticks=3795 mode=race_step msec_per_race=97.8 usec_per_tick=25.76
+PROFILE rate=60 ticks=3795 mode=movement msec_per_race=46.2 usec_per_tick=12.18
+PROFILE rate=60 ticks=3795 mode=movement_progress msec_per_race=62.2 usec_per_tick=16.40
+PROFILE rate=60 ticks=3795 mode=player msec_per_race=11.7 usec_per_tick=3.07
+PROFILE rate=60 ticks=3795 mode=loop msec_per_race=3.9 usec_per_tick=1.03
+PROFILE rate=120 ticks=7590 mode=race_step msec_per_race=199.0 usec_per_tick=26.22
+PROFILE rate=120 ticks=7590 mode=movement msec_per_race=83.3 usec_per_tick=10.97
+PROFILE rate=120 ticks=7590 mode=movement_progress msec_per_race=112.9 usec_per_tick=14.87
+PROFILE rate=120 ticks=7590 mode=player msec_per_race=23.9 usec_per_tick=3.15
+PROFILE rate=120 ticks=7590 mode=loop msec_per_race=4.1 usec_per_tick=0.54
+```
+
+Savings, each the same arithmetic and the same results as before (no rule, no proof and no pin changed):
+
+1. `scripts/race/race_progress_tracker.gd` `advance`: `crossing_fraction` and `stage_progress` written out.
+2. `scripts/race/race_simulation.gd` `step`: `_decide_queued` and `_refuse_queued` only with a queued grant (both
+   returned at once without one), `_add_flow_events` only with a FLOW change (it returned at once without one),
+   and the ranking of a race of one racer kept as it is (set-up and every restore make it the slot of that racer,
+   and `RaceProgressTracker.rank` of one racer gives exactly that).
+3. `scripts/race/clean_finish_checker.gd` `observe`: the merged reaches of the solid proxies are built once; the
+   overlap query is asked only where the racer volume meets one of them (elsewhere it answers `NONE`: every box of
+   a proxy lies inside its reach at every tick, so an overlap needs reach start < front and reach end > rear).
+4. `scripts/race/input_script_player.gd` `write_frame`: the new frame of `frame_at` written out (two calls less).
+5. `scripts/core/canonical_writer.gd`: each `write_*` grows the bytes itself (no call of `_grow` per value).
+6. `tests/flow/skill_comparison_kit.gd` `play`: the counters of each tick in locals, the window formula only on an
+   action start (the same test as `_note_start` makes first).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-skilled-vs-safe/profile_race_tick.gd`
+- exit 0, after savings 1 to 3: steps 103.7 (60) / 191.4 (120) msec per race, `kit_play` 133.2 / 259.3.
+
+`tools/dev/run_tests` - exit 0 after savings 1 to 3 (`run_msec=58259`, tests=823 failed=0), and after all six:
+
+```
+TESTS_SLOWEST rank=1 msec=5430 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4935 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2953 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=14 included=0
+TESTS_DURATION run_msec=56070 since_engine_start_msec=56265
+TESTS_INFO passed=823 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=108 tests=823 failed=0
+```
+
+Every pinned hash, finish tick and fraction of the default run is checked by that run (tests/race/
+test_recorded_scripts.gd, test_race_determinism.gd, tests/flow/test_skilled_vs_safe.gd and the others) and none
+changed. **run_msec: 60358 before, 56070 after.** test_skilled_vs_safe 1263 -> 1047 msec.
+
+## 6. Session 4: 06 experiments 1 to 3 (logs in `experiments/`)
+
+`tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=1 --out=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e1.jsonl`
+- exit 0 (the values of section 4: 9.7317 % at 60, 9.7277 % at 120, the same hashes):
+
+```
+SKILL_COMPARISON_SUMMARY {"arguments":["--experiment=1","--out=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e1.jsonl"],"configurations":["baseline"],"exit_code":0,"experiment":1,"failed":0,"lines":9,"msec":1896,"passed":1,"summary":"skill_comparison","verdict":"pass"}
+```
+
+`tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=2 --out=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e2.jsonl`
+- exit 0:
+
+```
+SKILL_COMPARISON_SUMMARY {"arguments":["--experiment=2","--out=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e2.jsonl"],"configurations":["no_e","single","chain","hold","safe_e","single_flow_only","chain_flow_only"],"exit_code":0,"experiment":2,"failed":0,"lines":63,"msec":39841,"passed":7,"summary":"skill_comparison","verdict":"pass"}
+```
+
+`tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --experiment=3 --out=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e3.jsonl`
+- **exit 1**: 12 of 14 configurations met; `group_cap_60` and `group_cap_75` did not: the pilot's candidate
+is not clean (`g2_problems` "group_cap_60 at 60: not clean: [\"hits: 4\" ...", 1 hit at 120; the same for
+`group_cap_75`). Cause not analysed yet (the pilot under more FLOW and more boost; unverified).
+
+`tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=res://docs/BALANCE_NOTES.md --in=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e1.jsonl --in=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e2.jsonl --in=res://development/autonomy/evidence/02-skilled-vs-safe/experiments/e3.jsonl`
+- exit 0, `BALANCE_TABLES doc=res://docs/BALANCE_NOTES.md logs=3` (tables written between the markers; the
+titles then printed counts as `0.0`, fixed in the tool since; to be run again).
+
+`tools/dev/run_tests -- --filter=tests/hygiene` - exit 1 (`res://tests/flow/balance_tables.gd:5 has 125 columns`),
+then exit 0 after the comment was wrapped (`TESTS_SUMMARY suites=1 tests=7 failed=0`).

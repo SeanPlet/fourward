@@ -257,7 +257,10 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_validator.after_launch(tick, racer.slot, racer.launch, flow, motion, bits, s0,
 					lateral0)
 			_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
-		_decide_queued(racer, racing)
+		# The calls below that find nothing to do are not made: this runs for every racer in
+		# every tick, and most ticks have no queued grant, no gate and no FLOW change.
+		if not _queued_slots.is_empty():
+			_decide_queued(racer, racing)
 		if racing:
 			_flow.after_movement(flow)
 			var crossed: int = _tracker.advance(racer, s0, tick)
@@ -278,11 +281,19 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				finishers.insert(place, racer)
 			else:
 				unfinished += 1
-		_add_flow_events(pending, tick, racer.slot, _flow.changes())
+		var flow_changes: Array[FlowChange] = _flow.changes()
+		if not flow_changes.is_empty():
+			_add_flow_events(pending, tick, racer.slot, flow_changes)
 		if judged:
 			_add_flow_events(pending, tick, racer.slot, _validator.changes())
-	_refuse_queued(tick, SkillLog.REASON_NO_SUCH_RACER)
-	_state.ranking = RaceProgressTracker.rank(_state.racers)
+	if not _queued_slots.is_empty():
+		_refuse_queued(tick, SkillLog.REASON_NO_SUCH_RACER)
+	# A race of one racer ranks it first in every tick: its ranking, which set-up and every
+	# restore make the slot of that racer, stays as it is.
+	var ranking: PackedInt32Array = _state.ranking
+	if (_state.racers.size() != 1 or ranking.size() != 1
+			or ranking[0] != _state.racers[0].slot):
+		_state.ranking = RaceProgressTracker.rank(_state.racers)
 	for passed: RaceEvent in pending[1]:
 		passed.place_after = _state.place_of(passed.actor_slot)
 	for racer: RacerState in finishers:

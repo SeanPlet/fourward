@@ -157,6 +157,14 @@ static func play(recording: RaceInputScript, rate: int, flow: FlowConfig = null)
 	var boost_on: bool = false
 	var turbo_on: bool = false
 	var run_ticks: int = 0
+	# The counters of every tick are kept in locals and go into `facts` after the race.
+	var boost_ticks: int = 0
+	var turbo_ticks: int = 0
+	var multiplier_ticks: int = 0
+	var longest: int = 0
+	var max_speed: float = 0.0
+	var max_step_speed: float = 0.0
+	var rate_factor: float = float(params.ticks_per_second)
 	var last_tick: int = start_tick + simulation.get_limit_ticks()
 	while simulation.get_tick() < last_tick and simulation.get_phase() != RaceState.Phase.ENDED:
 		var tick: int = simulation.get_tick()
@@ -184,25 +192,36 @@ static func play(recording: RaceInputScript, rate: int, flow: FlowConfig = null)
 		if tick >= start_tick and not before.finished:
 			var boost_tick: bool = boost_on or boost_started
 			var turbo_tick: bool = turbo_on or turbo_started
-			facts["boost_ticks"] = int(facts["boost_ticks"]) + (1 if boost_tick else 0)
-			facts["turbo_ticks"] = int(facts["turbo_ticks"]) + (1 if turbo_tick else 0)
+			boost_ticks += 1 if boost_tick else 0
+			turbo_ticks += 1 if turbo_tick else 0
 			if boost_tick or turbo_tick:
-				facts["multiplier_ticks"] = int(facts["multiplier_ticks"]) + 1
+				multiplier_ticks += 1
 				run_ticks += 1
-				facts["longest_multiplier_ticks"] = maxi(int(facts["longest_multiplier_ticks"]),
-						run_ticks)
+				longest = maxi(longest, run_ticks)
 			else:
 				run_ticks = 0
-			facts["max_speed_mps"] = maxf(float(facts["max_speed_mps"]), after.motion.forward_speed)
-			facts["max_step_speed_mps"] = maxf(float(facts["max_step_speed_mps"]),
-					(after.motion.s - before.motion.s) * float(params.ticks_per_second))
-			_note_start(facts, course, params, race_setup.config, window, tick - start_tick,
-					before.motion, after.motion)
+			var from: MotionState = before.motion
+			var to: MotionState = after.motion
+			max_speed = maxf(max_speed, to.forward_speed)
+			max_step_speed = maxf(max_step_speed, (to.s - from.s) * rate_factor)
+			# An action start (see `_note_start`): a lane change, a slide or a jump that began.
+			if (to.lane_to != from.lane_to or (to.mode != from.mode
+					and (to.mode == MotionState.Mode.SLIDING
+					or (to.mode == MotionState.Mode.AIRBORNE
+					and from.mode == MotionState.Mode.GROUNDED)))):
+				_note_start(facts, course, params, race_setup.config, window, tick - start_tick,
+						from, to)
 		boost_on = (boost_on or boost_started) and not boost_ended
 		turbo_on = (turbo_on or turbo_started) and not turbo_ended
 		var swap: RacerState = before
 		before = after
 		after = swap
+	facts["boost_ticks"] = boost_ticks
+	facts["turbo_ticks"] = turbo_ticks
+	facts["multiplier_ticks"] = multiplier_ticks
+	facts["longest_multiplier_ticks"] = longest
+	facts["max_speed_mps"] = max_speed
+	facts["max_step_speed_mps"] = max_step_speed
 	var summary: Dictionary = checker.summary()
 	var finish_tick: int = int(summary["finish_tick"])
 	var fraction: float = float(summary["finish_fraction"])

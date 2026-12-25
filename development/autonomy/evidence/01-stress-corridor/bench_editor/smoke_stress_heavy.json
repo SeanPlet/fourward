@@ -3,7 +3,7 @@
 	"valid_render_measurement": true,
 	"invalid_reasons": [],
 	"run": {
-		"started_utc": "2026-12-25T00:07:50",
+		"started_utc": "2026-12-25T00:32:46",
 		"scenario": "stress_corridor",
 		"scene": "res://scenes/benchmark/benchmark.tscn",
 		"warmup_seconds": 5.0,
@@ -14,24 +14,24 @@
 		}
 	},
 	"measured": {
-		"seconds": 20.001555,
-		"frames": 12118,
-		"frames_drawn": 12118,
+		"seconds": 20.001628,
+		"frames": 11929,
+		"frames_drawn": 11929,
 		"frames_without_draw": 0,
 		"snapshots": 81,
 		"snapshot_interval_seconds": 0.25
 	},
 	"frame_time_ms": {
-		"samples": 12118,
-		"mean": 1.6506,
-		"median": 1.588,
-		"p95": 2.281,
-		"p99": 2.593,
-		"max": 3.489,
-		"min": 1.266,
-		"mean_fps": 605.85,
-		"one_percent_low_fps": 361.89,
-		"one_percent_low_samples": 122,
+		"samples": 11929,
+		"mean": 1.6767,
+		"median": 1.602,
+		"p95": 2.318,
+		"p99": 2.706,
+		"max": 5.344,
+		"min": 1.283,
+		"mean_fps": 596.4,
+		"one_percent_low_fps": 316.0,
+		"one_percent_low_samples": 120,
 		"hitches_over_33_ms": 0,
 		"hitches_over_50_ms": 0
 	},
@@ -53,9 +53,9 @@
 		"counts": [
 			0,
 			0,
-			10800,
-			1318,
-			0,
+			10448,
+			1472,
+			9,
 			0,
 			0,
 			0,
@@ -67,30 +67,30 @@
 		]
 	},
 	"render_cpu_ms": {
-		"samples": 12118,
-		"mean": 0.4786,
-		"median": 0.487,
-		"p95": 0.589,
-		"max": 1.271,
-		"min": 0.366,
+		"samples": 11929,
+		"mean": 0.4816,
+		"median": 0.485,
+		"p95": 0.601,
+		"max": 1.375,
+		"min": 0.367,
 		"definition": "viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame"
 	},
 	"render_gpu_ms": {
-		"samples": 12118,
-		"mean": 0.9145,
-		"median": 0.914,
-		"p95": 0.929,
-		"max": 1.232,
-		"min": 0.889,
+		"samples": 11929,
+		"mean": 0.9042,
+		"median": 0.904,
+		"p95": 0.919,
+		"max": 1.155,
+		"min": 0.876,
 		"definition": "viewport_get_measured_render_time_gpu, per frame"
 	},
 	"physics": {
 		"time_ms": {
 			"samples": 81,
-			"mean": 0.0394,
-			"median": 0.036,
-			"p95": 0.062,
-			"max": 0.062,
+			"mean": 0.0395,
+			"median": 0.033,
+			"p95": 0.065,
+			"max": 0.077,
 			"min": 0.026
 		},
 		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
@@ -123,11 +123,11 @@
 	},
 	"process_time_monitor_ms": {
 		"samples": 81,
-		"mean": 2.9208,
-		"median": 2.836,
-		"p95": 3.411,
-		"max": 3.792,
-		"min": 2.669
+		"mean": 3.1338,
+		"median": 2.952,
+		"p95": 4.421,
+		"max": 5.251,
+		"min": 2.658
 	},
 	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 	"render_counts": {
@@ -159,34 +159,34 @@
 	"nodes": {
 		"count": {
 			"samples": 81,
-			"mean": 468.0,
-			"median": 468.0,
-			"p95": 468.0,
-			"max": 468.0,
-			"min": 468.0
+			"mean": 472.0,
+			"median": 472.0,
+			"p95": 472.0,
+			"max": 472.0,
+			"min": 472.0
 		},
 		"objects": {
 			"samples": 81,
-			"mean": 2709.0,
-			"median": 2709.0,
-			"p95": 2709.0,
-			"max": 2709.0,
-			"min": 2709.0
+			"mean": 2713.0,
+			"median": 2713.0,
+			"p95": 2713.0,
+			"max": 2717.0,
+			"min": 2713.0
 		}
 	},
 	"memory": {
 		"static_bytes": {
 			"samples": 81,
-			"mean": 154405629.0,
-			"median": 154419964.0,
-			"p95": 154534972.0,
-			"max": 154535072.0,
-			"min": 154209804.0
+			"mean": 154446267.0,
+			"median": 154462046.0,
+			"p95": 154576622.0,
+			"max": 154579878.0,
+			"min": 154251454.0
 		},
-		"static_peak_bytes": 154638252,
+		"static_peak_bytes": 154679902,
 		"video_bytes": {
 			"samples": 81,
-			"mean": 393991509.0,
+			"mean": 394101545.0,
 			"median": 394166272.0,
 			"p95": 394166272.0,
 			"max": 394166272.0,
@@ -202,7 +202,7 @@
 		},
 		"buffer_bytes": {
 			"samples": 81,
-			"mean": 30520628.0,
+			"mean": 30522492.0,
 			"median": 30523588.0,
 			"p95": 30523588.0,
 			"max": 30523588.0,
@@ -210,14 +210,14 @@
 		},
 		"process_probe": {
 			"figures": {
-				"os_static_memory_usage": 154577092,
-				"os_static_memory_peak_usage": 155021167,
-				"performance_memory_static": 154577092,
-				"performance_memory_static_max": 155021167,
+				"os_static_memory_usage": 154618742,
+				"os_static_memory_peak_usage": 155062817,
+				"performance_memory_static": 154618742,
+				"performance_memory_static_max": 155062817,
 				"performance_message_buffer_max": 12288,
 				"os_memory_info": {
 					"physical": 34289475584,
-					"free": 10314981376,
+					"free": 10387845120,
 					"available": 46100635648,
 					"stack": 8388608
 				},
@@ -273,14 +273,14 @@
 			"static_bytes": 4194304
 		},
 		"node_count": {
-			"first_window_max": 468,
-			"last_window_max": 468,
+			"first_window_max": 472,
+			"last_window_max": 472,
 			"growth": 0
 		},
 		"static_memory_bytes": {
-			"first_window_max": 154419964,
-			"last_window_max": 154535072,
-			"growth": 115108
+			"first_window_max": 154460918,
+			"last_window_max": 154579878,
+			"growth": 118960
 		},
 		"nodes_within_tolerance": true,
 		"static_within_tolerance": true
@@ -308,7 +308,7 @@
 			"stress_2",
 			"stress_3"
 		],
-		"hazard_visual_error_m": 0.000011,
+		"hazard_visual_error_m": 0.00001,
 		"hazard_tolerance_m": 0.001
 	},
 	"effects": {
@@ -333,7 +333,7 @@
 		"particles_at_measure_end": 376,
 		"particles_min_over_run": 376,
 		"particles_max_over_run": 376,
-		"particle_samples": 15235,
+		"particle_samples": 15044,
 		"constant": true
 	},
 	"colliders": {
@@ -343,12 +343,12 @@
 		"collision_pairs_max": 0.0
 	},
 	"startup": {
-		"time_to_scene_ready_ms": 1331,
-		"composition_build_ms": 149.954,
-		"first_frame_at_ms": 1493,
-		"first_frame_ms": 50.83,
-		"warmup_frames": 3114,
-		"worst_warmup_frame_ms": 30.154,
+		"time_to_scene_ready_ms": 1344,
+		"composition_build_ms": 149.284,
+		"first_frame_at_ms": 1507,
+		"first_frame_ms": 52.596,
+		"warmup_frames": 3112,
+		"worst_warmup_frame_ms": 22.846,
 		"pipeline_compilations_during_warmup": {
 			"canvas": 4,
 			"mesh": 0,
@@ -469,7 +469,7 @@
 			"crowd_card"
 		],
 		"generated_texture_bytes": 57344,
-		"nodes": 462,
+		"nodes": 466,
 		"mesh_instances": 93,
 		"multimeshes": 153,
 		"multimesh_instances": 3993,

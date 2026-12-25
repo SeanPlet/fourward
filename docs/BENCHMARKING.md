@@ -55,9 +55,17 @@ User arguments follow the `--` of the engine command line. The names are fixed (
 | `--out=<path>.json` | A path that ends with `.json` and has no `..` | none: no file | Result file. Missing folders are created |
 | `--capture=<path>.png` | A path that ends with `.png` and has no `..` | none: no capture | Picture of the root viewport at scenario time 6.0 s (section 3.1) |
 | `--raw-samples` | No value | off | Also stores the per-frame samples (section 4) |
+| `--simulation=<on\|off>` | `on` or `off` | `on` | Stress corridor only (section 16, since task `01-stress-corridor`): `off` replaces the race on the real simulation by a kinematic stand-in (every racer in its start lane at the race speed); with a greybox preset the argument is refused (`BENCH_ERROR`) |
+| `--hud=<on\|off>` | `on` or `off` | `on` | Stress corridor only (section 16): `off` builds no HUD shell; refused with a greybox preset |
 
 Number limits are inclusive. `--out` and `--capture` accept `res://`, `user://`, relative and absolute paths;
 a result stores a path outside `res://` without its folder (section 4).
+
+**The stress corridor (since task `01-stress-corridor`).** Two more shipped presets, `stress_representative`
+and `stress_heavy`, select the representative stress corridor of section 16 instead of the greybox corridor of
+section 7 (preset field `corridor`). Every argument above keeps its meaning on it; the two switches
+`--simulation` and `--hud` apply to it only. Example:
+`tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --run-kind=warm --out=<path>.json`.
 
 **Two ways to start the scene** (the second since task `01-playable-race-loop`, TD-036):
 
@@ -257,6 +265,10 @@ every result holds with a value that is not `null`; `BenchResult.problems_of` re
 | `context` | Section 3.3 |
 | `network` | Present as not applicable |
 | `raw_samples` | Only with `--raw-samples`: `frame_time_usec`, `render_cpu_ms`, `render_gpu_ms`, one value per measured frame |
+| `growth` (every run, since task `01-stress-corridor`) | `window_seconds` (10), `snapshots`, `windows_overlap`, `tolerance` (`nodes` 10, `static_bytes` 4,194,304), `node_count` and `static_memory_bytes`, each with `first_window_max`, `last_window_max` and `growth` (the maxima of the snapshots of the first and of the last 10 s of the measured interval, and their difference), `nodes_within_tolerance`, `static_within_tolerance` |
+| `memory.process_probe` (every run, since task `01-stress-corridor`) | The memory experiment of KI-027: `figures` (`os_static_memory_usage`, `os_static_memory_peak_usage`, `performance_memory_static`, `performance_memory_static_max`, `performance_message_buffer_max`, `os_memory_info`, `rendering_video_mem_used`, `rendering_device_memory_total`), `meaning` (what each figure counts), `process_memory_source` (the name of the first engine-allocator figure that is not 0, else `null`), `is_debug_build` (section 16.6) |
+| `simulation` (stress corridor only) | With the race on: `enabled` true, `ticks_per_second`, `ticks_stepped` (over every race of the run), `ticks_after_interval`, `dropped_ticks_last_race`, `races`, `restarts`, `hits`, `falls`, `hash_tick`, `state_hash`, `state_hash_race_tick`, `race_seed`, `course_id`, `speed_mps`, `local_slot`, `scripts`; with `--simulation=off`: `enabled` false, `stand_in`, `ticks_per_second`, `stand_in_race_ticks`; in both: `hazard_visual_error_m`, `hazard_tolerance_m` (section 16.4) |
+| `effects` (stress corridor only) | `cap`, `wanted`, `cap_factor`, `per_emitter`, `emitters_configured`, `particles_configured`, `boot_trails`, `spark_emitters`, `ground_streaks`, `token_glows`, `emitters_built`, `particles_built`, `particles_at_build`, `particles_at_measure_end`, `particles_min_over_run`, `particles_max_over_run`, `particle_samples`, `constant` (section 16.5) |
 
 - **Size.** A result is about 9 KB: statistics and a coarse histogram. With `--raw-samples` it grows with the
   number of frames (51 KB for 1525 frames, which is roughly 28 bytes per frame), so raw samples are for short
@@ -269,6 +281,13 @@ every result holds with a value that is not `null`; `BenchResult.problems_of` re
   (`tests/benchmark/test_bench_result.gd`, `test_bench_args.gd`).
 - The composition hash is a SHA-256 over the hashes of the layers; each layer hash covers every placed
   instance (kind, transform, colour). Two results with the same hash were built from the same corridor.
+- **Additions of task `01-stress-corridor`** (additive; no existing path changed its meaning or its
+  definition, TD-014 item 4): the four keys `growth`, `memory.process_probe`, `simulation` and `effects` of the
+  table; `context.simulation` and `context.hud` (`on` or `off` on the stress corridor, `not_built` on the
+  greybox corridor); `run.scenario` `stress_corridor` for the stress corridor; in `composition`, the preset
+  fields `corridor` and `fx_token_glow_particles`, and for the stress corridor `per_view` (the counts of one
+  view, section 16.2), `generated_textures`, `generated_texture_bytes` and the corridor fields of section 16.
+  `BenchResult.REQUIRED` is unchanged, so older results stay complete.
 
 ## 5. Procedure
 

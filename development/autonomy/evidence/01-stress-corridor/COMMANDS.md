@@ -535,3 +535,96 @@ and after it: `TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd te
 `tools/dev/run_tests` — exit 0; all 84 suites `failed=0`, the three expected probe errors, ending
 `TESTS_DURATION run_msec=57433 since_engine_start_msec=57624`, `TESTS_INFO passed=695 skipped=0 engine_warnings=0 filter=<none>`,
 `TESTS_SUMMARY suites=84 tests=695 failed=0`. No `SCRIPT ERROR:` or `Parse Error:` line.
+
+### 6.5 Every run again with the final code
+
+So that every result file, capture and exported build of this folder comes from the final code, all runs
+were repeated after section 6.4 with the commands of sections 5.3 to 5.8 and 6.2; the new files replace
+the files of the same names (the earlier output lines stay in sections 5.7 and 6.2). Every rendered run
+printed the two engine lines of section 5; exit status 0 everywhere.
+
+Editor runs (`tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=<preset> <arguments> --run-kind=warm --label=<label> --out=res://development/autonomy/evidence/01-stress-corridor/bench_editor/<file>.json`),
+the values of each `BENCH_RESULT valid=true` line:
+
+| File (label) | Arguments | Frames | Mean / p99 / max ms | Draw calls | Primitives | Hash |
+|---|---|---|---|---|---|---|
+| smoke_stress_representative (smoke-stress-representative) | `--preset=stress_representative` | 11818 | 1.6925 / 2.769 / 4.503 | 264 | 60582 | 9ce9234277b4 |
+| smoke_stress_heavy (smoke-stress-heavy) | `--preset=stress_heavy` | 11929 | 1.6767 / 2.706 / 5.344 | 267 | 79264 | bd729efc1507 |
+| layers_simulation_off (layers-simulation-off) | `--simulation=off` | 12309 | 1.6249 / 2.408 / 4.218 | 263 | 60551 | 9ce9234277b4 |
+| layers_racers_off (layers-racers-off) | `--layers=track,facades,crowd,skyline,train,fx` | 14500 | 1.3794 / 2.317 / 4.296 | 200 | 49318 | a918bc5bf47c |
+| layers_hud_off (layers-hud-off) | `--hud=off` | 12793 | 1.5635 / 2.559 / 3.864 | 221 | 59048 | 9ce9234277b4 |
+| layers_fx_off (layers-fx-off) | `--layers=track,facades,crowd,skyline,train,racers` | 12929 | 1.5471 / 2.553 / 4.38 | 254 | 59830 | 1021291a7f0b |
+| growth_60s_representative (growth-60s) | `--warmup=5 --duration=60` | 37210 | 1.6125 / 2.678 / 6.501 | 236 | 57916 | 9ce9234277b4 |
+| scenery_only_representative (scenery-only) | `--layers=track,facades,crowd,skyline --simulation=off --hud=off` | 18521 | 1.0799 / 1.609 / 3.067 | 131 | 46760 | e5216a9ade66 |
+
+From the files: every run with the simulation on has hits 0 and the state hash 6bd225caf6707e06 at tick
+1500 (the 60 s run: 3900 ticks, 1 restart, 5f12ecbf0ae6b52c); `layers_racers_off` now has 10 emitters and
+376 particles (`boot_trails` 4, `token_glows` 1); the 60 s run has `particles_min_over_run` =
+`particles_max_over_run` = 376 over 40,284 samples, nodes 472 / 472 (+0; four more than before: the slot
+anchors) and static memory 153,832,842 / 154,733,694 (+900,852 bytes; tolerance 10 nodes and 4 MiB), both
+within tolerance.
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-stress-corridor/bench_editor/scenery_only_representative.json --budget=res://resources/benchmark/budget_phase00_greybox_scene.json`
+— exit 0 (complete table):
+
+```
+metric                                     limit      value   headroom  status
+---------------------------------  -------------  ---------  ---------  ------
+frame_time_ms.p99                      max 4.165      1.609     +2.556      ok
+render_counts.draw_calls.mean            max 397        131       +266      ok
+render_counts.draw_calls.max             max 414        142       +272      ok
+render_counts.primitives.mean         max 209811      46760    +163051      ok
+render_counts.primitives.max          max 236420      54646    +181774      ok
+render_counts.objects.mean              max 1887        164      +1723      ok
+composition.distinct_materials            max 38         28        +10      ok
+composition.mesh_surfaces               max 3020        217      +2803      ok
+memory.texture_bytes.max           max 330371072  301428736  +28942336      ok
+memory.video_bytes.max             max 377622528  353660928  +23961600      ok
+composition.lights                         max 1          1          0      ok
+composition.shadow_casting_lights          max 1          1          0      ok
+composition.particle_emitters              max 9          0         +9      ok
+composition.particle_count               max 352          0       +352      ok
+nodes.count.max                         max 3241        337      +2904      ok
+colliders.collision_shapes               max 159         12       +147      ok
+colliders.physics_bodies                  max 13          4         +9      ok
+BENCH_BUDGET_OK limits=17 breaches=0
+```
+
+(The three header lines before the table name the result, the budget and the run.) No budget file and no
+budget document was edited.
+
+Captures again (commands of section 5.3): s01 at 1920x1080 (`BENCH_RESULT valid=true ... frames=641 ...
+p99_ms=2.042 ... draw_calls=264.0 primitives=54266.0 hash=9ce9234277b4`) and 1280x720 (`frames=640 ...
+p99_ms=2.118 ... hash=9ce9234277b4`); s09 (`--layers=fx --hud=off`) at 1920x1080 (`frames=1381 ...
+p99_ms=1.051 ... draw_calls=10.0 primitives=752.0 hash=0f99c4c68728`) and 1280x720 (`frames=1418 ...
+p99_ms=1.022 ... hash=0f99c4c68728`). All four opened: s01 as before; s09 now shows the four boot trails
+with their sparks, the ground streaks and the token glow ahead, where s01 has them. The other 14 captures
+have the fx layer off (or both racers and track on) and are unchanged by section 6.4; all 18 were opened in
+this session.
+
+Composition sheets again (commands of section 5.4): `STRESS_SHEET size=1920x1080 panels=6 file=res://development/autonomy/evidence/01-stress-corridor/comparisons/cmp_s01_17-live-race_1920x1080.png saved=true`
+and `STRESS_SHEET size=1280x720 panels=6 file=.../cmp_s01_17-live-race_1280x720.png saved=true`; both
+opened: complete, labels readable, nothing clipped.
+
+Exported builds again (commands of section 6.2): release export exit 0 (63.2 KB of output);
+`BENCH_RESULT valid=true label=export-smoke-stress-representative ... frames=12322 mean_ms=1.6232 median_ms=1.552 p95_ms=2.191 p99_ms=2.519 max_ms=4.093 low1_fps=363.44 ... draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/smoke_stress_representative.json`;
+`BENCH_RESULT valid=true label=export-smoke-stress-heavy ... frames=12190 mean_ms=1.6407 median_ms=1.56 p95_ms=2.255 p99_ms=2.729 max_ms=4.192 low1_fps=325.03 ... draw_calls=267.0 primitives=79264.0 hash=bd729efc1507 out=<outside-res>/smoke_stress_heavy.json`;
+debug export exit 0 (63.2 KB);
+`BENCH_RESULT valid=true label=export-debug-growth-60s ... frames=36621 mean_ms=1.6384 median_ms=1.576 p95_ms=2.31 p99_ms=2.676 max_ms=6.784 low1_fps=342.34 ... draw_calls=236.0 primitives=57913.0 hash=9ce9234277b4 out=<outside-res>/growth_60s_representative.json`.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-stress-corridor/copy_exported_results.gd` — exit 0:
+
+```
+SOURCE res://builds/stress_release/results files=2
+COPIED smoke_stress_heavy.json to=bench_export bytes=12866 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_heavy context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=bd729efc15071519931efa43e348ea107a04a686b5c48a4b95b9daaec2e04e6c simulation.state_hash=6bd225caf6707e06 memory.process_probe.process_memory_source=<null> memory.process_probe.figures.os_static_memory_usage=0.0 run.out=<outside-res>/smoke_stress_heavy.json
+COPIED smoke_stress_representative.json to=bench_export bytes=12922 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_representative context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff simulation.state_hash=6bd225caf6707e06 memory.process_probe.process_memory_source=<null> memory.process_probe.figures.os_static_memory_usage=0.0 run.out=<outside-res>/smoke_stress_representative.json
+SOURCE res://builds/stress_debug/results files=1
+COPIED growth_60s_representative.json to=bench_export_debug bytes=13060 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_representative context.engine_build_type=debug context.is_debug_build=true context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff simulation.state_hash=5f12ecbf0ae6b52c memory.process_probe.process_memory_source=os_static_memory_usage memory.process_probe.figures.os_static_memory_usage=151585815.0 run.out=<outside-res>/growth_60s_representative.json
+COPY_EXPORTED_RESULTS files=3 failed=0
+```
+
+Debug file: growth nodes 482 / 482 (+0), static memory 150,652,095 / 151,552,655 (+900,560 bytes), 1
+restart, particles constant (39,606 samples). Indexes again (commands of section 6.3), exit 0:
+`BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=8 out=.../bench_editor/INDEX.md`,
+`BENCH_INDEX_OK files=2 valid=2 invalid=0 unreadable=0 warm_configurations=2 out=.../bench_export/INDEX.md`,
+`BENCH_INDEX_OK files=1 valid=1 invalid=0 unreadable=0 warm_configurations=1 out=.../bench_export_debug/INDEX.md`.

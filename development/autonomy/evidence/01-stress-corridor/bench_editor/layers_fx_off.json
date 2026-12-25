@@ -3,7 +3,7 @@
 	"valid_render_measurement": true,
 	"invalid_reasons": [],
 	"run": {
-		"started_utc": "2026-12-25T00:09:51",
+		"started_utc": "2026-12-25T00:34:46",
 		"scenario": "stress_corridor",
 		"scene": "res://scenes/benchmark/benchmark.tscn",
 		"warmup_seconds": 5.0,
@@ -14,24 +14,24 @@
 		}
 	},
 	"measured": {
-		"seconds": 20.001502,
-		"frames": 13067,
-		"frames_drawn": 13067,
+		"seconds": 20.001934,
+		"frames": 12929,
+		"frames_drawn": 12929,
 		"frames_without_draw": 0,
 		"snapshots": 81,
 		"snapshot_interval_seconds": 0.25
 	},
 	"frame_time_ms": {
-		"samples": 13067,
-		"mean": 1.5307,
-		"median": 1.471,
-		"p95": 2.146,
-		"p99": 2.497,
-		"max": 4.127,
-		"min": 1.2,
-		"mean_fps": 653.3,
-		"one_percent_low_fps": 352.68,
-		"one_percent_low_samples": 131,
+		"samples": 12929,
+		"mean": 1.5471,
+		"median": 1.478,
+		"p95": 2.16,
+		"p99": 2.553,
+		"max": 4.38,
+		"min": 1.194,
+		"mean_fps": 646.39,
+		"one_percent_low_fps": 343.02,
+		"one_percent_low_samples": 130,
 		"hitches_over_33_ms": 0,
 		"hitches_over_50_ms": 0
 	},
@@ -53,8 +53,8 @@
 		"counts": [
 			0,
 			0,
-			12026,
-			1038,
+			11816,
+			1110,
 			3,
 			0,
 			0,
@@ -67,34 +67,34 @@
 		]
 	},
 	"render_cpu_ms": {
-		"samples": 13067,
-		"mean": 0.4496,
+		"samples": 12929,
+		"mean": 0.4542,
 		"median": 0.46,
-		"p95": 0.546,
-		"max": 1.253,
-		"min": 0.35,
+		"p95": 0.564,
+		"max": 1.1,
+		"min": 0.347,
 		"definition": "viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame"
 	},
 	"render_gpu_ms": {
-		"samples": 13067,
-		"mean": 0.8836,
+		"samples": 12929,
+		"mean": 0.8823,
 		"median": 0.882,
-		"p95": 0.899,
-		"max": 0.934,
-		"min": 0.864,
+		"p95": 0.897,
+		"max": 0.933,
+		"min": 0.859,
 		"definition": "viewport_get_measured_render_time_gpu, per frame"
 	},
 	"physics": {
 		"time_ms": {
 			"samples": 81,
-			"mean": 0.0283,
-			"median": 0.023,
-			"p95": 0.054,
-			"max": 0.065,
+			"mean": 0.028,
+			"median": 0.024,
+			"p95": 0.049,
+			"max": 0.055,
 			"min": 0.019
 		},
 		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
-		"ticks": 1200,
+		"ticks": 1201,
 		"ticks_per_second": 60,
 		"active_objects": {
 			"samples": 81,
@@ -123,11 +123,11 @@
 	},
 	"process_time_monitor_ms": {
 		"samples": 81,
-		"mean": 3.1064,
-		"median": 2.991,
-		"p95": 3.896,
-		"max": 4.06,
-		"min": 2.55
+		"mean": 3.1458,
+		"median": 2.939,
+		"p95": 4.109,
+		"max": 4.303,
+		"min": 2.412
 	},
 	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
 	"render_counts": {
@@ -177,16 +177,16 @@
 	"memory": {
 		"static_bytes": {
 			"samples": 81,
-			"mean": 152014221.0,
-			"median": 152007295.0,
-			"p95": 152267527.0,
-			"max": 152267627.0,
-			"min": 151796007.0
+			"mean": 152046386.0,
+			"median": 152042745.0,
+			"p95": 152302977.0,
+			"max": 152303077.0,
+			"min": 151832153.0
 		},
-		"static_peak_bytes": 152419359,
+		"static_peak_bytes": 152454809,
 		"video_bytes": {
 			"samples": 81,
-			"mean": 389658852.0,
+			"mean": 389542343.0,
 			"median": 389775360.0,
 			"p95": 389775360.0,
 			"max": 389775360.0,
@@ -202,7 +202,7 @@
 		},
 		"buffer_bytes": {
 			"samples": 81,
-			"mean": 30306695.0,
+			"mean": 30304721.0,
 			"median": 30308668.0,
 			"p95": 30308668.0,
 			"max": 30308668.0,
@@ -210,14 +210,14 @@
 		},
 		"process_probe": {
 			"figures": {
-				"os_static_memory_usage": 152309331,
-				"os_static_memory_peak_usage": 152753722,
-				"performance_memory_static": 152309331,
-				"performance_memory_static_max": 152753722,
+				"os_static_memory_usage": 152344781,
+				"os_static_memory_peak_usage": 152789172,
+				"performance_memory_static": 152344781,
+				"performance_memory_static_max": 152789172,
 				"performance_message_buffer_max": 12288,
 				"os_memory_info": {
 					"physical": 34289475584,
-					"free": 10413121536,
+					"free": 10382057472,
 					"available": 46100635648,
 					"stack": 8388608
 				},
@@ -278,9 +278,9 @@
 			"growth": 0
 		},
 		"static_memory_bytes": {
-			"first_window_max": 152006599,
-			"last_window_max": 152267627,
-			"growth": 261028
+			"first_window_max": 152042745,
+			"last_window_max": 152303077,
+			"growth": 260332
 		},
 		"nodes_within_tolerance": true,
 		"static_within_tolerance": true
@@ -308,7 +308,7 @@
 			"stress_2",
 			"stress_3"
 		],
-		"hazard_visual_error_m": 0.000003,
+		"hazard_visual_error_m": 0.000015,
 		"hazard_tolerance_m": 0.001
 	},
 	"effects": {
@@ -318,7 +318,7 @@
 		"particles_at_measure_end": 0,
 		"particles_min_over_run": 0,
 		"particles_max_over_run": 0,
-		"particle_samples": 16458,
+		"particle_samples": 16283,
 		"constant": true
 	},
 	"colliders": {
@@ -328,12 +328,12 @@
 		"collision_pairs_max": 0.0
 	},
 	"startup": {
-		"time_to_scene_ready_ms": 1328,
-		"composition_build_ms": 112.334,
-		"first_frame_at_ms": 1453,
-		"first_frame_ms": 48.081,
-		"warmup_frames": 3388,
-		"worst_warmup_frame_ms": 26.059,
+		"time_to_scene_ready_ms": 1333,
+		"composition_build_ms": 106.137,
+		"first_frame_at_ms": 1452,
+		"first_frame_ms": 49.146,
+		"warmup_frames": 3351,
+		"worst_warmup_frame_ms": 26.434,
 		"pipeline_compilations_during_warmup": {
 			"canvas": 4,
 			"mesh": 0,

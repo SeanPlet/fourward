@@ -14,7 +14,7 @@ A run marked **INVALID** is not a rendering measurement (for example a headless 
 
 | File | Label | Started (UTC) | Env | Renderer | Viewport | Preset | Layers | Density | Quality | Render scale | Run kind | Validity | Frames | Mean ms | Median ms | p95 ms | p99 ms | Max ms | 1% low FPS | Hitches >33 ms | Hitches >50 ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Capture |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `growth_60s_representative.json` | export-debug-growth-60s | 2026-12-25T00:20:23 | E1 | forward_plus / d3d12 | 1920x1080 | stress_representative | all | 1 | high (provisional) | 1 | warm | valid | 37128 | 1.6161 | 1.552 | 2.294 | 2.646 | 6.465 | 335.97 | 0 | 0 | 0.4512 | 0.8841 | 236 | 57912 | – |
+| `growth_60s_representative.json` | export-debug-growth-60s | 2026-12-25T00:39:23 | E1 | forward_plus / d3d12 | 1920x1080 | stress_representative | all | 1 | high (provisional) | 1 | warm | valid | 36621 | 1.6384 | 1.576 | 2.31 | 2.676 | 6.784 | 342.34 | 0 | 0 | 0.4541 | 0.8863 | 236 | 57913 | – |
 
 ## Warm runs per configuration
 
@@ -22,4 +22,4 @@ Each cell is `median (min–max)` over the valid runs of one configuration whose
 
 | Env | Renderer | Driver | Viewport | Preset | Layers | Density | Quality | Render scale | Seed | Composition | Warm-up s | Measured s | Warm runs | Mean ms | Median ms | p95 ms | p99 ms | Max ms | 1% low FPS | Hitches >33 ms | Hitches >50 ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Files |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| E1 | forward_plus | d3d12 | 1920x1080 | stress_representative | all | 1 | high | 1 | 20261222 | `9ce9234277b4` | 5 | 60 | 1 (needs 3) | 1.6161 (1.6161–1.6161) | 1.552 (1.552–1.552) | 2.294 (2.294–2.294) | 2.646 (2.646–2.646) | 6.465 (6.465–6.465) | 335.97 (335.97–335.97) | 0 (0–0) | 0 (0–0) | 0.4512 (0.4512–0.4512) | 0.8841 (0.8841–0.8841) | 236 (236–236) | 57912 (57912–57912) | `growth_60s_representative.json` |
+| E1 | forward_plus | d3d12 | 1920x1080 | stress_representative | all | 1 | high | 1 | 20261222 | `9ce9234277b4` | 5 | 60 | 1 (needs 3) | 1.6384 (1.6384–1.6384) | 1.576 (1.576–1.576) | 2.31 (2.31–2.31) | 2.676 (2.676–2.676) | 6.784 (6.784–6.784) | 342.34 (342.34–342.34) | 0 (0–0) | 0 (0–0) | 0.4541 (0.4541–0.4541) | 0.8863 (0.8863–0.8863) | 236 (236–236) | 57913 (57913–57913) | `growth_60s_representative.json` |

@@ -32,6 +32,13 @@ var combo_after: int = 0
 var opportunity_id: int = -1
 var start_tick: int = -1
 var last_safe_tick: int = -1
+## A Powerstep record (TD-049): the charge after a qualified transition, the tier of a release
+## (the charge that it cashed out or consumed) or of an expired chain; 0 on every other record.
+var tier: int = 0
+## An accepted cashout of the variant `mini_turbo`: the multiplier of its mini-turbo and its
+## ticks; 0 on every other record.
+var turbo_multiplier: float = 0.0
+var turbo_ticks: int = 0
 
 
 func copy_from(other: SkillLogEntry) -> void:
@@ -49,3 +56,6 @@ func copy_from(other: SkillLogEntry) -> void:
 	opportunity_id = other.opportunity_id
 	start_tick = other.start_tick
 	last_safe_tick = other.last_safe_tick
+	tier = other.tier
+	turbo_multiplier = other.turbo_multiplier
+	turbo_ticks = other.turbo_ticks

@@ -1,8 +1,9 @@
 class_name FlowComponent
 extends RefCounted
-## The FLOW state of one racer after one tick (01 "FLOW economy", "Boost and Overdrive"): the
-## meter, the combo and its grace, the ledger of paid reward keys with the reward group of each,
-## the reward groups paid from, and the boost. Part of `RacerState` and of the canonical bytes,
+## The FLOW state of one racer after one tick (01 "FLOW economy", "Boost and Overdrive",
+## "Powerstep"): the meter, the combo and its grace, the ledger of paid reward keys with the
+## reward group of each, the reward groups paid from, the boost and the Powerstep. Part of
+## `RacerState` and of the canonical bytes,
 ## so a restore or a replay can never pay a key twice. `FlowEconomy` changes it inside
 ## `RaceSimulation.step`; presentation reads a copy and never writes.
 
@@ -25,6 +26,8 @@ var ledger_groups: PackedInt64Array = PackedInt64Array()
 ## The reward groups of the ledger, in the order of their first grant.
 var groups: Array[RewardGroup] = []
 var boost: BoostState = BoostState.new()
+## The chain, the mini-turbo, the lockout and the skid of 01 "Powerstep" (TD-049).
+var powerstep: PowerstepState = PowerstepState.new()
 
 
 ## True if the reward of this key has been paid in this race.
@@ -53,11 +56,12 @@ func copy_from(other: FlowComponent) -> void:
 	for index: int in groups.size():
 		groups[index].copy_from(other.groups[index])
 	boost.copy_from(other.boost)
+	powerstep.copy_from(other.powerstep)
 
 
 ## Appends the state in the canonical byte layout: the meter, the combo, the grace, the ledger
-## (its length, then each key with its group), the groups (their count, then each group) and the
-## boost.
+## (its length, then each key with its group), the groups (their count, then each group), the
+## boost and the Powerstep.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(meter)
 	writer.write_s64(combo_count)
@@ -70,13 +74,15 @@ func write_to(writer: CanonicalWriter) -> void:
 	for group: RewardGroup in groups:
 		group.write_to(writer)
 	boost.write_to(writer)
+	powerstep.write_to(writer)
 
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a state that
 ## the economy cannot reach: a negative meter or combo, a combo without grace or grace without a
 ## combo, more entries than `MAX_LEDGER_ENTRIES`, a key that is no `SkillActionId` key or stands
 ## twice, a group that stands twice or that no key of the ledger names, a ledger entry of a
-## group that is missing, or a boost state that `BoostState.read_from` refuses.
+## group that is missing, or a boost or Powerstep state that `BoostState.read_from` or
+## `PowerstepState.read_from` refuses.
 func read_from(reader: CanonicalReader) -> bool:
 	meter = reader.read_s64()
 	combo_count = reader.read_s64()
@@ -110,4 +116,5 @@ func read_from(reader: CanonicalReader) -> bool:
 	for group_id: int in ledger_groups:
 		if group_id != NO_GROUP and group_of(group_id) == null:
 			return false
-	return boost.read_from(reader) and not reader.has_error()
+	return (boost.read_from(reader) and powerstep.read_from(reader)
+			and not reader.has_error())

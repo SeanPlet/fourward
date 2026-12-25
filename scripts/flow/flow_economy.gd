@@ -1,21 +1,30 @@
 class_name FlowEconomy
 extends RefCounted
-## The rules of the FLOW economy (01 "FLOW economy", "Boost and Overdrive"; docs/FLOW_SYSTEM.md;
-## docs/TECHNICAL_PLAN.md TD-044 to TD-047): grants, the combo and its grace, boost and
-## Overdrive, the strongest speed multiplier, the crash rules and the finish. It changes the
+## The rules of the FLOW economy (01 "FLOW economy", "Boost and Overdrive", "Powerstep";
+## docs/FLOW_SYSTEM.md; docs/TECHNICAL_PLAN.md TD-044 to TD-047, TD-049): grants, the combo and
+## its grace, boost and Overdrive, the Powerstep chain with its cashout, mini-turbo, lockout and
+## skid, the strongest speed multiplier, the crash rules and the finish. It changes the
 ## `FlowComponent` of one racer at a time inside `RaceSimulation.step`, keeps a record of every
-## grant, refusal, BOOST press, crash and expiry in the skill log, and lists the changes that the
-## race publishes as events. No node, no clock, no random source. A race builds one at set-up,
-## with the durations converted once for its tick rate.
+## grant, refusal, BOOST press, release of E, crash and expiry in the skill log, and lists the
+## changes that the race publishes as events. No node, no clock, no random source. A race builds
+## one at set-up, with the durations converted once for its tick rate.
 ##
-## One tick of one racer: `begin`; `before_movement` (the grace runs down, then the cooldown,
-## then a BOOST press is judged); `speed_multiplier` for its movement; `crash` if the movement
-## reported a hit or a fall; `grant` for each grant of the tick; `after_movement` (the running
-## boost counts down and may end); `finish` if the racer crossed the finish gate; `changes`.
+## One tick of one racer: `begin`; `before_movement` (the grace runs down, then the cooldown and
+## the lockout; a chain whose gap ran out expires; then a BOOST press and a release of E are
+## judged); `speed_multiplier` for its movement; `crash` if the movement reported a hit or a
+## fall; `start_skid`, `grant` and `add_qualified_transition` as the validator and the sources
+## decide; `after_movement` (the skid, the mini-turbo and the boost count down and may end);
+## `finish` if the racer crossed the finish gate; `changes`.
 
 ## Causes of a change that are no reason of the log: the combo stepped, a boost ran out.
 const CAUSE_STEP: StringName = &"step"
 const CAUSE_EXPIRED: StringName = &"expired"
+## Causes of a skid: a press started its lane change in this tick, or a queued shift did, whose
+## first move is in the next tick.
+const CAUSE_PRESSED: StringName = &"pressed"
+const CAUSE_QUEUED: StringName = &"queued"
+## The tags of the chain tiers from tier 1 (01: "call the gold Powerstep tier Gold Step in UI").
+const TIER_TAGS: Array[StringName] = [&"powerstep", &"hyperstep", &"gold_step"]
 
 var _config: FlowConfig = null
 var _race_id: int = 0
@@ -24,6 +33,11 @@ var _grace_ticks: int = 1
 var _boost_ticks: int = 1
 var _overdrive_ticks: int = 1
 var _cooldown_ticks: int = 1
+var _gap_ticks: int = 1
+var _lockout_ticks: int = 1
+var _commitment_ticks: int = 1
+## The ticks of the mini-turbo of each tier, from tier 1.
+var _turbo_ticks: PackedInt32Array = PackedInt32Array()
 var _tick: int = 0
 var _slot: int = 0
 var _changes: Array[FlowChange] = []
@@ -40,6 +54,11 @@ func _init(config: FlowConfig, simulation: SimulationConfig, race_id: int,
 	_boost_ticks = simulation.seconds_to_ticks(config.boost_seconds)
 	_overdrive_ticks = simulation.seconds_to_ticks(config.overdrive_seconds)
 	_cooldown_ticks = simulation.seconds_to_ticks(config.boost_cooldown_seconds)
+	_gap_ticks = simulation.seconds_to_ticks(config.powerstep_chain_gap_seconds)
+	_lockout_ticks = simulation.seconds_to_ticks(config.powerstep_lockout_seconds)
+	_commitment_ticks = simulation.seconds_to_ticks(config.powerstep_commitment_seconds)
+	for seconds: float in config.powerstep_tier_seconds:
+		_turbo_ticks.append(simulation.seconds_to_ticks(seconds))
 
 
 func get_config() -> FlowConfig:
@@ -67,6 +86,41 @@ func cooldown_ticks() -> int:
 	return _cooldown_ticks
 
 
+## The Powerstep durations in ticks (TD-049): the chain gap, the lockout after a mini-turbo and
+## the speed commitment after the lane change of a skid.
+func chain_gap_ticks() -> int:
+	return _gap_ticks
+
+
+func lockout_ticks() -> int:
+	return _lockout_ticks
+
+
+func commitment_ticks() -> int:
+	return _commitment_ticks
+
+
+## The ticks of the mini-turbo of a chain tier (1 to `powerstep_max_transitions`); 0 for a tier
+## that does not exist.
+func turbo_ticks(tier: int) -> int:
+	return _turbo_ticks[tier - 1] if tier >= 1 and tier <= _turbo_ticks.size() else 0
+
+
+## The speed multiplier of the mini-turbo of a chain tier; 1.0 for a tier that does not exist.
+func turbo_multiplier(tier: int) -> float:
+	if tier < 1 or tier > _config.powerstep_tier_multipliers.size():
+		return 1.0
+	return _config.powerstep_tier_multipliers[tier - 1]
+
+
+## The tag of a chain tier for the events: `powerstep`, `hyperstep` or `gold_step` (the last one
+## also for a higher tier of other data); "" for no tier.
+static func tier_tag(tier: int) -> StringName:
+	if tier < 1:
+		return &""
+	return TIER_TAGS[mini(tier, TIER_TAGS.size()) - 1]
+
+
 ## Starts the FLOW part of the tick of one racer: what follows is recorded for this tick and
 ## slot, and `changes` lists only what follows.
 func begin(tick: int, slot: int) -> void:
@@ -81,11 +135,14 @@ func changes() -> Array[FlowChange]:
 	return _changes
 
 
-## Before the movement of the tick. The grace of the combo runs down and the combo expires when
-## it reaches 0; the cooldown runs down; then a BOOST press starts a boost or an Overdrive, or is
-## refused: while a boost or an Overdrive runs, in a tick that began in the cooldown, in a
-## recovery (TD-045) and below the threshold.
-func before_movement(flow: FlowComponent, boost_pressed: bool, recovering: bool) -> void:
+## Before the movement of the tick, with the input of the racer for it. The grace of the combo
+## runs down and the combo expires when it reaches 0; the cooldown and the lockout run down; a
+## chain whose last qualified transition lies more than the chain gap back expires (`gap`); then
+## a BOOST press starts a boost or an Overdrive, or is refused: while a boost or an Overdrive
+## runs, in a tick that began in the cooldown, in a recovery (TD-045) and below the threshold;
+## then a release of E is judged (`_release`). E is released in this tick if it was down in the
+## last one and is up now or was pressed again since, or if it was pressed and is up again.
+func before_movement(flow: FlowComponent, input: InputFrame, recovering: bool) -> void:
 	if flow.grace_ticks_left > 0:
 		flow.grace_ticks_left -= 1
 		if flow.grace_ticks_left == 0:
@@ -97,30 +154,62 @@ func before_movement(flow: FlowComponent, boost_pressed: bool, recovering: bool)
 	var cooling: bool = flow.boost.cooldown_ticks_left > 0
 	if cooling:
 		flow.boost.cooldown_ticks_left -= 1
-	if boost_pressed:
+	var powerstep: PowerstepState = flow.powerstep
+	var locked: bool = powerstep.lockout_ticks_left > 0
+	if locked:
+		powerstep.lockout_ticks_left -= 1
+	if powerstep.chain_count > 0 and _tick > powerstep.last_qualified_tick + _gap_ticks:
+		_expire_chain(flow, SkillLog.REASON_GAP)
+	if input.has_pressed(InputFrame.BOOST):
 		_press(flow, cooling, recovering)
+	var held: bool = input.is_held(InputFrame.POWERSTEP)
+	var pressed: bool = input.has_pressed(InputFrame.POWERSTEP)
+	if (powerstep.modifier_held and (pressed or not held)) or (pressed and not held):
+		_release(flow, locked)
+	powerstep.modifier_held = held
 
 
-## The multipliers of the FLOW speed sources of the racer that are active now. Task
-## 02-powerstep-chain adds the mini-turbo.
+## The multipliers of the FLOW speed sources of the racer that are active now: a boost or an
+## Overdrive, and a mini-turbo.
 func active_multipliers(flow: FlowComponent) -> PackedFloat64Array:
 	var active: PackedFloat64Array = PackedFloat64Array()
 	if flow.boost.kind == BoostState.Kind.BOOST:
 		active.append(_config.boost_multiplier)
 	elif flow.boost.kind == BoostState.Kind.OVERDRIVE:
 		active.append(_config.overdrive_multiplier)
+	if flow.powerstep.turbo_tier > 0:
+		active.append(turbo_multiplier(flow.powerstep.turbo_tier))
 	return active
 
 
-## The strongest active speed multiplier of the racer (01): 1.0 without one. The movement caps
-## the effective speed. Equal to `strongest_multiplier(active_multipliers(flow))`, without the
-## list.
+## The strongest active speed multiplier of the racer (01), 1.0 without one, times the speed
+## commitment of a skid while it applies (`commitment_factor`, TD-049). The movement caps the
+## effective speed. Without a commitment equal to
+## `strongest_multiplier(active_multipliers(flow))`, without the list.
 func speed_multiplier(flow: FlowComponent) -> float:
-	if flow.boost.kind == BoostState.Kind.NONE:
-		return 1.0
-	var active: float = (_config.boost_multiplier if flow.boost.kind == BoostState.Kind.BOOST
-			else _config.overdrive_multiplier)
-	return active if active > 1.0 else 1.0
+	var strongest: float = 1.0
+	if flow.boost.kind == BoostState.Kind.BOOST:
+		strongest = _config.boost_multiplier
+	elif flow.boost.kind == BoostState.Kind.OVERDRIVE:
+		strongest = _config.overdrive_multiplier
+	var powerstep: PowerstepState = flow.powerstep
+	if powerstep.turbo_tier > 0:
+		var turbo: float = turbo_multiplier(powerstep.turbo_tier)
+		if turbo > strongest:
+			strongest = turbo
+	# Below 1, or not a number: no source (as `strongest_multiplier`).
+	if not (strongest > 1.0):
+		strongest = 1.0
+	return strongest * commitment_factor(flow)
+
+
+## The factor of the speed commitment of the racer in this tick: `powerstep_commitment_factor`
+## in the `commitment_ticks()` ticks after the lane change of a skid has completed, 1.0 otherwise.
+func commitment_factor(flow: FlowComponent) -> float:
+	var left: int = flow.powerstep.skid_ticks_left
+	if left > 0 and left <= _commitment_ticks:
+		return _config.powerstep_commitment_factor
+	return 1.0
 
 
 ## The strongest of the multipliers, and 1.0 if none is above it. A value that is not a finite
@@ -143,10 +232,12 @@ func tier_multiplier(prior_events: int) -> int:
 
 
 ## A hit or a fall (docs/plans/PHASE_02.md section 4.3): the combo is reset, a running boost or
-## Overdrive ends and its cooldown starts, and the meter keeps
-## `floor(meter * (100 - crash_deduction_percent) / 100)` (TD-046). The race calls it once per
-## recovery, in the tick in which the movement reports the hit or the fall. `cause` is
-## `SkillLog.REASON_MINOR`, `REASON_MAJOR` or `REASON_FALL`.
+## Overdrive ends and its cooldown starts, the meter keeps
+## `floor(meter * (100 - crash_deduction_percent) / 100)` (TD-046), and the Powerstep chain and
+## its charge are discarded, a running mini-turbo ends and its lockout starts, and the skid ends
+## (TD-049). The race calls it once per recovery, in the tick in which the movement reports the
+## hit or the fall (a fall is also the respawn). `cause` is `SkillLog.REASON_MINOR`,
+## `REASON_MAJOR` or `REASON_FALL`.
 func crash(flow: FlowComponent, cause: StringName) -> void:
 	if flow.combo_count > 0:
 		flow.combo_count = 0
@@ -161,6 +252,7 @@ func crash(flow: FlowComponent, cause: StringName) -> void:
 	if lost > 0:
 		_changes.append(FlowChange.create(FlowChange.Kind.FLOW_LOST, lost, cause))
 	_record(SkillLog.OUTCOME_CRASH, cause, flow, -lost)
+	_end_powerstep(flow, cause)
 
 
 ## One grant of the current tick (01 "FLOW economy"). Returns the FLOW that it paid. A grant is
@@ -193,9 +285,17 @@ func refuse(event: SkillEvent, reason: StringName, flow: FlowComponent) -> void:
 	_log.append(entry)
 
 
-## After the movement and the grants of the tick: a running boost or Overdrive counts down, and
-## in its last tick it ends and its cooldown starts.
+## After the movement and the grants of the tick: the skid counts down; a running mini-turbo
+## counts down, and in its last tick it ends and its lockout starts; a running boost or
+## Overdrive counts down, and in its last tick it ends and its cooldown starts.
 func after_movement(flow: FlowComponent) -> void:
+	var powerstep: PowerstepState = flow.powerstep
+	if powerstep.skid_ticks_left > 0:
+		powerstep.skid_ticks_left -= 1
+	if powerstep.turbo_tier > 0:
+		powerstep.turbo_ticks_left -= 1
+		if powerstep.turbo_ticks_left <= 0:
+			_end_turbo(flow, CAUSE_EXPIRED)
 	if not flow.boost.is_active():
 		return
 	flow.boost.ticks_left -= 1
@@ -203,8 +303,8 @@ func after_movement(flow: FlowComponent) -> void:
 		_end_boost(flow, CAUSE_EXPIRED)
 
 
-## The racer crossed the finish gate (TD-046): the combo, its grace, the boost and the cooldown
-## are reset; the meter keeps its value.
+## The racer crossed the finish gate (TD-046, TD-049): the combo, its grace, the boost, the
+## cooldown and the whole Powerstep state are reset; the meter keeps its value.
 func finish(flow: FlowComponent) -> void:
 	if flow.combo_count > 0:
 		flow.combo_count = 0
@@ -214,6 +314,36 @@ func finish(flow: FlowComponent) -> void:
 	if flow.boost.is_active():
 		_end_boost(flow, SkillLog.REASON_FINISHED)
 	flow.boost.cooldown_ticks_left = 0
+	_end_powerstep(flow, SkillLog.REASON_FINISHED)
+	flow.powerstep.lockout_ticks_left = 0
+	flow.powerstep.modifier_held = false
+
+
+## A skid started (01 "Powerstep": a lane change with E held, with "slight forward speed
+## commitment"): called by the validator for a lane change on the ground that started in this
+## tick with E held. `lane_change_ticks_left` counts the ticks from this one to the one that
+## completes the lane change, both included; the commitment applies in the
+## `commitment_ticks()` ticks after it. A new skid replaces a running one: commitments never
+## stack.
+func start_skid(flow: FlowComponent, lane_change_ticks_left: int, target_lane: int,
+		queued: bool) -> void:
+	flow.powerstep.skid_ticks_left = maxi(0, lane_change_ticks_left) + _commitment_ticks
+	_changes.append(FlowChange.create(FlowChange.Kind.SKID_STARTED, target_lane,
+			CAUSE_QUEUED if queued else CAUSE_PRESSED))
+
+
+## A qualified transition whose Powerstep grant `grant` has accepted (01 "Powerstep"; decided by
+## the validator): it extends the chain, or starts one, and gains one charge, at most
+## `powerstep_max_transitions` (a further transition raises no tier). The chain gap counts from
+## this tick.
+func add_qualified_transition(flow: FlowComponent, opportunity_id: int) -> void:
+	var powerstep: PowerstepState = flow.powerstep
+	powerstep.chain_count += 1
+	powerstep.charge = mini(powerstep.charge + 1, _config.powerstep_max_transitions)
+	powerstep.last_qualified_tick = _tick
+	powerstep.last_qualified_id = opportunity_id
+	_changes.append(FlowChange.create(FlowChange.Kind.POWERSTEP_QUALIFIED, powerstep.charge,
+			tier_tag(powerstep.charge)))
 
 
 ## A passive grant of one token of `FlowConfig.token_flow` (no token exists before Phase 04).

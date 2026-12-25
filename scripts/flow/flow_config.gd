@@ -1,14 +1,19 @@
 class_name FlowConfig
 extends Resource
 ## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive", "Perfect
-## actions"; docs/TECHNICAL_PLAN.md TD-007, TD-044, TD-048). Data:
+## actions", "Powerstep"; docs/TECHNICAL_PLAN.md TD-007, TD-044, TD-048, TD-049). Data:
 ## resources/flow/flow_config.tres. FLOW is a whole number of points. Durations are in seconds;
 ## `FlowEconomy` and `SkillActionValidator` convert them once for one tick rate.
 ## tests/data/test_flow_defaults.gd compares every value with a table that cites its source;
 ## docs/FLOW_SYSTEM.md says where each value is used.
 
+## What a Powerstep cashout gives (01 "Powerstep"; 06 experiment 2): the mini-turbo of the tier of
+## the chain, or FLOW instead of a mini-turbo. Appended to, never renumbered.
+enum CashoutVariant { MINI_TURBO_AND_FLOW, FLOW_ONLY }
+
 ## Largest number of records that a skill log may be given.
 const SKILL_LOG_CAPACITY_LIMIT: int = 65536
+const CASHOUT_VARIANT_COUNT: int = 2
 
 @export_group("Pack values (01 FLOW economy; Boost and Overdrive; Perfect actions)")
 ## One race-local meter, from 0 to this value.
@@ -49,9 +54,37 @@ const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 ## (01 "Perfect actions"; TD-048).
 @export var perfect_window_seconds: float = 0.2
 
-@export_group("Plan values (TD-044), not pack values")
+@export_group("Pack values (01 Powerstep; the Powerstep row of Perfect actions)")
+## Base FLOW of each unique qualified transition.
+@export var powerstep_flow: int = 10
+## A qualified transition within this race time of the previous one extends the chain; a longer
+## gap discards the chain and its charge.
+@export var powerstep_chain_gap_seconds: float = 1.8
+## The qualified transitions that raise the tier of a chain; a further one raises nothing.
+@export var powerstep_max_transitions: int = 3
+## The speed multiplier of the mini-turbo of a chain of 1, 2 and 3 qualified transitions
+## (Powerstep, Hyperstep, Gold Step), and how long it lasts.
+@export var powerstep_tier_multipliers: PackedFloat64Array = PackedFloat64Array([1.08, 1.15, 1.25])
+@export var powerstep_tier_seconds: PackedFloat64Array = PackedFloat64Array([0.8, 1.2, 1.8])
+## A cashout is refused for this race time after the previous mini-turbo ends.
+@export var powerstep_lockout_seconds: float = 1.5
+
+@export_group("Plan values (TD-044, TD-049), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
 @export var skill_log_capacity: int = 512
+## The challenge window of a Powerstep: a lane change with E held qualifies only if it starts in
+## this race time up to and including the last safe initiation of the dodge. At least
+## `perfect_window_seconds`, so that every perfect dodge lies inside it.
+@export var powerstep_challenge_window_seconds: float = 0.4
+## The forward speed commitment of a skid: the strongest speed multiplier is multiplied by this
+## factor for `powerstep_commitment_seconds` after the lane change of the skid has completed.
+@export var powerstep_commitment_factor: float = 0.97
+@export var powerstep_commitment_seconds: float = 0.3
+## What a cashout gives. The default, the tables of 01, is provisional until the A/B of task
+## 02-skilled-vs-safe (docs/FLOW_SYSTEM.md section 15).
+@export var powerstep_cashout_variant: CashoutVariant = CashoutVariant.MINI_TURBO_AND_FLOW
+## The FLOW that a `FLOW_ONLY` cashout of 1, 2 and 3 qualified transitions grants.
+@export var powerstep_flow_only_cashout_flow: PackedInt32Array = PackedInt32Array([8, 24, 60])
 
 
 ## Reasons why these values cannot run a race. Empty when they can. A duration that is not a
@@ -66,10 +99,20 @@ func problems() -> PackedStringArray:
 		"overdrive_seconds": overdrive_seconds,
 		"boost_cooldown_seconds": boost_cooldown_seconds,
 		"perfect_window_seconds": perfect_window_seconds,
+		"powerstep_chain_gap_seconds": powerstep_chain_gap_seconds,
+		"powerstep_lockout_seconds": powerstep_lockout_seconds,
+		"powerstep_challenge_window_seconds": powerstep_challenge_window_seconds,
+		"powerstep_commitment_factor": powerstep_commitment_factor,
+		"powerstep_commitment_seconds": powerstep_commitment_seconds,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
 			found.append("%s must be a finite number" % value_name)
+	for value: float in powerstep_tier_multipliers + powerstep_tier_seconds:
+		if not is_finite(value):
+			found.append("powerstep_tier_multipliers and powerstep_tier_seconds must be finite "
+					+ "numbers")
+			break
 	if not found.is_empty():
 		return found
 	if meter_max_flow < 1:
@@ -113,4 +156,42 @@ func problems() -> PackedStringArray:
 		found.append("perfect_window_seconds must be positive")
 	if skill_log_capacity < 1 or skill_log_capacity > SKILL_LOG_CAPACITY_LIMIT:
 		found.append("skill_log_capacity must be 1 to %d" % SKILL_LOG_CAPACITY_LIMIT)
+	found.append_array(_powerstep_problems())
+	return found
+
+
+## The problems of the Powerstep values; their numbers are finite here.
+func _powerstep_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if powerstep_flow < 0:
+		found.append("powerstep_flow must not be negative")
+	if powerstep_chain_gap_seconds <= 0.0 or powerstep_lockout_seconds <= 0.0:
+		found.append("powerstep_chain_gap_seconds and powerstep_lockout_seconds must be positive")
+	if powerstep_max_transitions < 1:
+		found.append("powerstep_max_transitions must be at least 1")
+	if (powerstep_tier_multipliers.size() != powerstep_max_transitions
+			or powerstep_tier_seconds.size() != powerstep_max_transitions
+			or powerstep_flow_only_cashout_flow.size() != powerstep_max_transitions):
+		found.append("powerstep_tier_multipliers, powerstep_tier_seconds and "
+				+ "powerstep_flow_only_cashout_flow need one value per tier")
+	for value: float in powerstep_tier_multipliers:
+		if value < 1.0:
+			found.append("powerstep_tier_multipliers must be at least 1")
+			break
+	for value: float in powerstep_tier_seconds:
+		if value <= 0.0:
+			found.append("powerstep_tier_seconds must be positive")
+			break
+	for value: int in powerstep_flow_only_cashout_flow:
+		if value < 0:
+			found.append("powerstep_flow_only_cashout_flow must not be negative")
+			break
+	if powerstep_challenge_window_seconds < perfect_window_seconds:
+		found.append("powerstep_challenge_window_seconds must be at least perfect_window_seconds")
+	if powerstep_commitment_factor <= 0.0 or powerstep_commitment_factor > 1.0:
+		found.append("powerstep_commitment_factor must be above 0 and at most 1")
+	if powerstep_commitment_seconds <= 0.0:
+		found.append("powerstep_commitment_seconds must be positive")
+	if powerstep_cashout_variant < 0 or powerstep_cashout_variant >= CASHOUT_VARIANT_COUNT:
+		found.append("powerstep_cashout_variant does not exist")
 	return found

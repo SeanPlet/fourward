@@ -12,6 +12,10 @@ enum Action { DODGE, SLIDE }
 const ACTION_COUNT: int = 2
 ## The action codes of `SkillActionId` for the reward of each action.
 const ACTION_CODES: PackedInt32Array = [1, 2]
+## The action code of the Powerstep reward of a dodge opportunity, and of the FLOW of a
+## `flow_only` cashout keyed by the last qualified opportunity of its chain (TD-049).
+const POWERSTEP_ACTION_CODE: int = 3
+const CASHOUT_ACTION_CODE: int = 4
 const SURFACE_GROUND: StringName = &"ground"
 
 ## Stable id, unique in the course; part of the reward key.

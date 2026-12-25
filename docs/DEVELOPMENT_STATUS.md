@@ -174,7 +174,10 @@ claimed as done.
 
 Each Phase 00 task adds one row. **A row is the record of its task on the day the task ended.** Its counts,
 command results and lists of unverified items are those of that day and are not rewritten; the present state
-is the head of this file. The table below names the statements of earlier rows that a later task or a review
+is the head of this file. **Scope of the references below (added 2026-12-25 by task `01-status-docs-fix1-2`):** in this
+Phase 00 log, `SD` means the evidence folder of task `00-status-docs`, `development/autonomy/evidence/00-status-docs/`
+(not the `SD` of the head of this file), and "Present state" means the state at the Phase 00 gate (2026-12-23), not the
+Phase 01 counts of the head. The table below names the statements of earlier rows that a later task or a review
 has changed. A note in square brackets inside a row was added by task `00-status-docs` and is marked so.
 
 | Row | Statement of that day | Present state | Evidence |

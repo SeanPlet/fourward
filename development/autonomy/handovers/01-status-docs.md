@@ -16,7 +16,7 @@ All ten lines: finish_tick 3794, fraction 0.537312303970785, hashes equal to hea
 
 ## Background job (earlier note)
 Rendered ten-finish (id bvum0lbvx) was still running (races 1-8 clean, all hashes equal to headless, dropped_ticks 0; race 1 max_ticks_in_frame 3 at tick 3; nodes 190/190). Output file:
-C:\Users\Sean\AppData\Local\Temp\claude\0c7686f3118fcda3\2c77291f-f432-4725-b46f-21178d0b4f61\tasks\bvum0lbvx.output
+%TEMP%\...\bvum0lbvx.output (the job has finished; its log is in the evidence folder)
 It writes `rendered_finish_runs.jsonl` in the evidence folder. If the file does not exist or has < 10 lines when the next session starts, the job died: re-run the same command
 `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/01-status-docs/rendered_finish_runs.jsonl`
 (about 11 min, nothing else beside it) or, if the desktop is locked, state that honestly in STATUS row 5 (hardware blocker, no headless substitute).

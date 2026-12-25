@@ -10669,7 +10669,7 @@
           "reference": "Task acceptance AC3"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -10686,6 +10686,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:24:16Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -10693,9 +10699,90 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix1-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs-fix1-1",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "Fixed review defects I1 to I5 in documents only. I1: KI-042 is now in the Phase 01 \"opened\" table in KNOWN_ISSUES section G (RESOLVED, section E), and the count is 22 in KNOWN_ISSUES, DEVELOPMENT_STATUS and consistency_check. I2: GAME_DESIGN names the areas whose tunables have a cited-table test (movement, simulation, camera, course, hazard shapes) and says input and HUD values have none. I3: GAME_DESIGN sections 5 and 8 describe the Restart button, the race-to-race restart, the scripted runs without a button, and the TD entries and tests. I4: the scheduled blocker goes back and forth without end (returns = true). I5: consistency_check has rows sourced from the files themselves for the input map, InputSettings, camera ranges, event types, 14 greybox and 4 stress scripts, nine clips, the README 10 of 16 count, the obstacle files and the restart button. Import, tests (86 suites, 703 tests, 0 failed), the boot smoke run and the ten-finish run all pass.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=56604"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "I1 KI-042 in opened list, count 22 everywhere",
+            "status": "pass",
+            "evidence": "Grep for 'opened 21', 'Phase 01 (21)', 'lists the 21' and '21 entries' in the five documents finds nothing"
+          },
+          {
+            "criterion": "I2 tunable coverage sentence is accurate",
+            "status": "pass",
+            "evidence": "tests/data holds five default-table suites; input and HUD values appear in tests only as uses and range checks"
+          },
+          {
+            "criterion": "I3 HUD Restart button and restart described",
+            "status": "pass",
+            "evidence": "Sections 5 and 8 of GAME_DESIGN cite hud_end_panel.gd, race_screen.gd, TD-040 item 7, TD-037 item 7 and tests/app/test_race_screen.gd"
+          },
+          {
+            "criterion": "I4 scheduled blocker returns",
+            "status": "pass",
+            "evidence": "scheduled_blocker.tres line 13 returns = true; sentence added to section 4"
+          },
+          {
+            "criterion": "I5 consistency check rows with file sources",
+            "status": "pass",
+            "evidence": "Section 4 rows now cite project.godot, input_settings.gd, test_camera_defaults.gd, race_events.gd, file searches, racer_clip_selector.gd and roadmap section 3"
+          },
+          {
+            "criterion": "Scope: no code, test or budget changes",
+            "status": "pass",
+            "evidence": "git status --short lists documents, evidence, handovers and supervisor ledgers only"
+          },
+          {
+            "criterion": "README rendered commands re-run in this task",
+            "status": "unverified",
+            "evidence": "README is unchanged; the rendered commands need an unlocked desktop and were run in 01-status-docs"
+          }
+        ],
+        "next_action": "The supervisor runs godot_import and godot_tests, then re-reviews 01-status-docs.",
+        "commit_message": "docs(status): repair review findings I1 to I5 of the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix1-1/COMMANDS.md",
+          "development/autonomy/evidence/01-status-docs-fix1-1/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "repair",
@@ -10766,8 +10853,8 @@
           "reference": "CLAUDE.md non-negotiables; development/autonomy/DECISIONS.md D-003"
         }
       ],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -10777,7 +10864,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T06:25:22Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "review:REV-01-status-docs",
       "priority": 9,
       "repair_cycle": 0,

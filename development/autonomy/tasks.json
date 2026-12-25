@@ -8750,7 +8750,7 @@
       "review_of": null,
       "root": "01-performance-baseline",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -8758,7 +8758,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057",
       "snapshot": "e0440bce6b1fa07ab21a5ed12976a47f2b3aa9c3",
       "verdicts": [],
       "history": [
@@ -8821,6 +8821,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T05:45:48Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -9126,8 +9132,8 @@
       "review_of": null,
       "root": "01-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -9137,7 +9143,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T05:45:53Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -9145,7 +9158,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-status-docs",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-25T05:45:53Z"
     },
     {
       "kind": "review",
@@ -10233,8 +10247,8 @@
       "review_of": "01-performance-baseline",
       "root": "01-performance-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -10243,16 +10257,57 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T05:45:48Z",
+          "sha": "950d41965eed15c08a2095265ad7edc6b80acc3e",
+          "record": "development/autonomy/reviews/REV-01-performance-baseline-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T05:35:47Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T05:45:48Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-performance-baseline",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-performance-baseline/REVIEW_LOG.md",
+        "development/autonomy/evidence/REV-01-performance-baseline/recheck_runs.gd",
+        "development/autonomy/evidence/REV-01-performance-baseline/tables_regenerated.md",
+        "development/autonomy/handovers/REV-01-performance-baseline.md"
+      ],
       "id": "REV-01-performance-baseline",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "950d41965eed15c08a2095265ad7edc6b80acc3e",
+      "under_review_tree": "ba58a76701f141c5ab4bfae909e60bf9d664a501",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 01-performance-baseline. Optional non-blocking follow-up for a later documentation/harness pass: split or label the section 12 hazard-check table by build, or correct the sentence in entry 2 section 1. KI-061 (re-measure the race-to-race growth with the recorder's buffers pre-sized or excluded) and KI-062 stay open for a harness follow-up before or at the Phase 01 gate.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion AC1-AC12 passes, and I reproduced the evidence myself. Import exits 0. The default test run passes (86 suites, 703 tests). The builder's run-integrity and document check reproduces through a reviewer subclass (104/104 runs valid and logged, 271/271 table rows), and the regenerated tables.md is byte-identical. All 104 result files are byte-identical to the build outputs; each records the exported release build (or the labelled debug build). The four comparison-tool outputs reproduce exactly. PERFORMANCE_BUDGETS and PERFORMANCE_REPORT have additions only: entry 1 gains only the KI-036 note, plus one preamble line. project.godot and export_presets.cfg are unchanged, and no document claims a met target. The sweep, budget density 4, the R6 reserved-share decision (A-053 supersedes A-041) and the budget values match the raw files. The race runs measure a full race and five consecutive races with hitches, start/restart stalls and per-race memory. The debug static-memory growth beyond the 4 MiB harness tolerance is a harness tolerance, not a PERFORMANCE_BUDGETS budget. It is recorded as KI-061 under the pre-written rule R10, and the corridor's own growth is labelled unverified. One minor, non-blocking documentation inaccuracy is noted (entry2-section12-build-label)."
+      }
     }
   ],
   "phases": {

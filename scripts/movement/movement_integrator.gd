@@ -12,6 +12,11 @@ extends RefCounted
 ## change and a fall are resolved; (F) kept presses age, and a recovery or the protection
 ## after it runs down. The table of the actions that each state accepts and the rules of hits
 ## and recoveries are in docs/ARCHITECTURE.md sections 4.12 and 4.14.
+##
+## Marked launches (TD-050, section 4.25): a racer on the ground stands on the surface of a ramp
+## of its `GroundProfile` while it is on one, and takes off when it runs over the lip; leaving a
+## ramp sideways it leaves the ground, as at a drop. A racer in the air lands on a ramp it comes
+## down on. Where a route has no ramp the movement is that of Phase 01, to the bit.
 
 ## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
@@ -30,6 +35,8 @@ const FELL: int = 1 << 9
 const RECOVERY_ENDED: int = 1 << 10
 ## The protection ended in this tick: the racer overlaps no proxy.
 const PROTECTION_ENDED: int = 1 << 11
+## The racer ran over the lip of a ramp on the ground and took off in this tick (TD-050).
+const LAUNCHED: int = 1 << 12
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed. The samples of a jump carry rounding errors of about 1e-15 m, and without the
@@ -58,10 +65,12 @@ func get_params() -> MovementParams:
 ## speed multiplier (01): 1.0 is the base speed; the effective speed never exceeds the speed
 ## cap, and a multiplier that is negative or not a number counts as zero.
 ## `LANE_LEFT` together with `LANE_RIGHT` in one tick cancel. `JUMP` and `JUMP_CONTEXT` are one
-## jump request. `input.held` is not read by the movement of Phase 01.
+## jump request (the race takes a `JUMP_CONTEXT` press of a launch out of the input before the
+## movement, docs/ARCHITECTURE.md section 4.10). `input.held` is not read by the movement. The
+## ramps of `ground` are followed (`GroundProfile.set_ramps`).
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile) -> int:
-	return _advance(state, input, speed_multiplier, ground, 0, null, _no_anchors, null)
+	return _advance(state, input, speed_multiplier, ground, 0, null, _no_anchors, null, ground)
 
 
 ## Advances `state` by exactly one tick on a course: the movement of `step`, with the racer
@@ -69,43 +78,50 @@ func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 ## course has ground everywhere except inside its gap proxies. A hit starts a minor or a major
 ## recovery; a racer that falls is placed at the last anchor of `anchors` that does not lie
 ## ahead of the place where it lost the ground. `report`, if given, is cleared and then filled
-## with the proxy, the contact and the anchor of this tick.
+## with the proxy, the contact and the anchor of this tick. `ground`, if given, holds the ramps
+## of the marked launches of the course; its `has_ground` is not asked.
 func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
-		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport) -> int:
+		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport,
+		ground: GroundProfile = null) -> int:
 	if report != null:
 		report.clear()
 		report.tick = tick
 	var events: int = _advance(state, input, speed_multiplier, null, tick, hazards, anchors,
-			report)
+			report, ground)
 	if report != null:
 		report.events = events
 	return events
 
 
-## One tick. `ground` is null on a course and `hazards` is null in free movement.
+## One tick. `ground` is null on a course and `hazards` is null in free movement; `surface`
+## holds the ramps, or is null. This runs for every racer in every tick: the checks of the
+## common tick are written out rather than called.
 func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile, tick: int, hazards: HazardField,
-		anchors: Array[RecoveryAnchor], report: StepReport) -> int:
+		anchors: Array[RecoveryAnchor], report: StepReport, surface: GroundProfile) -> int:
 	var events: int = 0
 	# (A)
 	if state.mode == MotionState.Mode.SLIDING and state.slide_ticks_left <= 0:
 		events |= _end_slide(state)
 	# (B)
+	var pressed: int = input.pressed
 	var lane_direction: int = 0
-	var left: bool = input.has_pressed(InputFrame.LANE_LEFT)
-	var right: bool = input.has_pressed(InputFrame.LANE_RIGHT)
+	var left: bool = (pressed & InputFrame.LANE_LEFT) != 0
+	var right: bool = (pressed & InputFrame.LANE_RIGHT) != 0
 	if left != right:
 		lane_direction = 1 if right else -1
-	if input.has_pressed(InputFrame.JUMP | InputFrame.JUMP_CONTEXT):
+	if (pressed & (InputFrame.JUMP | InputFrame.JUMP_CONTEXT)) != 0:
 		state.jump_buffer_ticks_left = _params.jump_buffer_ticks + 1
-	if input.has_pressed(InputFrame.SLIDE):
+	if (pressed & InputFrame.SLIDE) != 0:
 		state.slide_buffer_ticks_left = _params.slide_buffer_ticks + 1
 	# (C) No action starts in a recovery: a lane press is dropped, the other two are kept.
 	if state.recovery_ticks_left <= 0:
 		if lane_direction != 0:
 			events |= _press_lane(state, lane_direction)
-		events |= _try_jump(state)
-		events |= _try_slide(state)
+		if state.jump_buffer_ticks_left > 0:
+			events |= _try_jump(state)
+		if state.slide_buffer_ticks_left > 0:
+			events |= _try_slide(state)
 	if state.coyote_ticks_left > 0:
 		state.coyote_ticks_left -= 1
 	# (D) The volume of this tick is fixed here: low for exactly the ticks of a slide.
@@ -114,24 +130,31 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 	var start_height: float = state.height
 	var low_volume: bool = state.low_profile
 	var lane_before: int = state.lane_from
-	var was_changing: bool = state.is_changing_lane()
+	var was_changing: bool = state.lane_to != lane_before
 	var was_airborne: bool = state.mode == MotionState.Mode.AIRBORNE
 	var lateral_events: int = 0
 	if state.mode != MotionState.Mode.RECOVERING:
 		_move_forward(state, speed_multiplier)
-		lateral_events = _move_lateral(state)
+		if was_changing:
+			lateral_events = _move_lateral(state)
 		if was_airborne:
 			state.height += (state.vertical_speed * _params.tick_seconds
 					- _params.gravity_height_step)
 			state.vertical_speed -= _params.gravity_speed_step
-		elif state.mode == MotionState.Mode.SLIDING:
-			state.slide_ticks_left -= 1
+		else:
+			if state.mode == MotionState.Mode.SLIDING:
+				state.slide_ticks_left -= 1
+			if (surface != null and state.s >= surface.ramps_from_s
+					and start_s < surface.ramps_to_s):
+				events |= _follow_ramp(state, surface, start_s, start_lateral, start_height)
 	# A hit or a fall of this tick: its recovery starts to run down in the next tick.
 	var recovery_started: bool = false
-	if hazards != null and not state.is_protected():
+	if (hazards != null and state.recovery_ticks_left <= 0
+			and state.protection_ticks_left <= 0):
 		var half_length: float = 0.5 * _params.racer_length
 		var half_width: float = 0.5 * _params.racer_width
-		var body_height: float = _params.body_height(low_volume)
+		var body_height: float = (_params.sliding_height if low_volume
+				else _params.standing_height)
 		var hit: int = hazards.first_solid_hit(state.route_id, tick, start_s, start_lateral,
 				start_height, state.s, state.lateral, state.height, half_length, half_width,
 				body_height, state.spent_proxy_id)

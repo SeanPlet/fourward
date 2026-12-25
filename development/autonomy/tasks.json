@@ -13284,7 +13284,7 @@
       "root": "02-trick-landing",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13300,6 +13300,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:20:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start session 2 from development/autonomy/handovers/02-trick-landing.md, 'Next actions':\n1. Save about 3 s of default test time under KI-066, keeping every proof (candidates test_no_tunnelling.gd 5.7 "
+        },
+        {
+          "at": "2026-12-25T17:20:12Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13307,10 +13319,101 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-trick-landing/COMMANDS.md",
+        "development/autonomy/handovers/02-trick-landing.md",
+        "tests/flow/launch_place_tool.gd"
+      ],
       "id": "02-trick-landing",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T17:04:28Z"
+      "lineage_started_at": "2026-12-25T17:04:28Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of the task: reading, a measured baseline, choosing where the ramp goes, and the design. No game code has been changed. The supervisor ended the session at 75 % context.\n\nDone:\n- Read the binding documents and all the code this task touches: the movement integrator and motion state, the ground profile, the hazard field, the course and race simulation, and the FLOW validator, economy, state, config and log.\n- Baseline measured: `tools/dev/import` exits 0, and `tools/dev/run_tests` exits 0 with 98 suites, 781 tests, failed=0 and run_msec=58618. That is the \"before\" value. Under KI-066 a test-time saving is needed before this task adds suites.\n- New evidence tool `tests/flow/launch_place_tool.gd` (not a suite). It plays all 14 Phase 01 scripts at 60 and 120 ticks/s and prints, per lane, the stretches that no racer of any script ever reaches.\n- Result: lane 0 from 613 m to 691 m is never reached at either rate. Lane 0 has no proxy between the blocker of row 620 and the sign of row 680. A ramp there is passed by none of the 14 scripts, so no re-recording is needed.\n- After the tool was added, the hygiene, architecture and project suites each pass when run on their own (one fix for line length). The full default run was not repeated.\n\nDesign recorded in the handover:\n- The ramp is a height field in the ground profile, and the flat-track code path stays bit-identical so the MotionState pins hold.\n- A launch happens when a grounded racer runs over the lip, with take-off timed inside the tick.\n- The contact tick can be predicted exactly. JUMP_CONTEXT priority (landing, then trick) works by removing a taken press from the movement input in `RaceSimulation.step`.\n- Trick and landing are paid through the existing LAUNCH reward group (25 base / 40 cap). The landing penalty is a plan value for a TD entry.\n- A new per-racer state means SNAPSHOT_VERSION 5 and a documented re-pin; the finish ticks of the 14 scripts must stay.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no SCRIPT ERROR / Parse Error (COMMANDS.md 1.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "baseline before any change: suites=98 tests=781 failed=0 run_msec=58618 (COMMANDS.md 1.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "pass",
+            "evidence": "after re-wrapping the tool's comment: suites=1 tests=7 failed=0 (the first version failed on 3 lines over 100 columns; COMMANDS.md 2.1, 2.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "suites=3 tests=31 failed=0 (COMMANDS.md 2.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/project/",
+            "result": "pass",
+            "evidence": "suites=2 tests=10 failed=0 (COMMANDS.md 2.2)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/launch_place_tool.gd",
+            "result": "pass",
+            "evidence": "runs=28; lane 0 free 613-691 m (COMMANDS.md 2.3)"
+          },
+          {
+            "command": "tools/dev/run_tests (full default run after adding the tool)",
+            "result": "not_run",
+            "evidence": "session ended on the supervisor's wrap-up; the supervisor's own run is authoritative"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Greybox course holds one marked launch and one landing surface as data with ids, windows, lanes; structure test; safe options at 12 and 18 m/s",
+            "status": "fail",
+            "evidence": "Not built. The place is chosen and evidenced (lane 0, 642-648 m; COMMANDS.md 2.3)"
+          },
+          {
+            "criterion": "Trick at 12/18 m/s and both rates: first and last tick of the window pay 10 after a controlled landing; outside pays nothing",
+            "status": "fail",
+            "evidence": "Not built; design in the handover"
+          },
+          {
+            "criterion": "Landing window pays 15 with no penalty; earlier or no press gives the penalty; flat jumps no penalty",
+            "status": "fail",
+            "evidence": "Not built"
+          },
+          {
+            "criterion": "Group caps 25 base and 40 after the multiplier",
+            "status": "unverified",
+            "evidence": "The existing FlowEconomy LAUNCH group already enforces both; no trick or landing source exists yet"
+          },
+          {
+            "criterion": "Spam guards, priority, airborne lane change, deterministic arc, camera V2/V3, proxy-against-mesh coverage",
+            "status": "fail",
+            "evidence": "Not built"
+          },
+          {
+            "criterion": "MotionState pins unchanged; the 14 scripts keep their finishes",
+            "status": "pass",
+            "evidence": "No movement code changed; baseline run passes with every pin"
+          },
+          {
+            "criterion": "Docs, TD entries, task log row, run_msec before/after, final import + run_tests in COMMANDS.md",
+            "status": "fail",
+            "evidence": "Only run_msec before (58618) and the import are recorded so far"
+          }
+        ],
+        "next_action": "Start session 2 from development/autonomy/handovers/02-trick-landing.md, 'Next actions':\n1. Save about 3 s of default test time under KI-066, keeping every proof (candidates test_no_tunnelling.gd 5.7 s, test_recovery.gd 4.4 s, test_recorded_scripts.gd 6.7 s).\n2. Build the ramp height field and launch in scripts/movement, plus the course data: lane 0, ramp from 642 m to a lip at 648 m, lip height 0.8 m, launch speed 10 m/s, landing surface lanes 0-4 from 648 to 672 m. Keep the free-run and hazard-run pins.\n3. Add the trick, landing and JUMP_CONTEXT priority in the validator and race, with events and tests at 60/120 ticks/s and 12/18 m/s.\n4. Add the visuals and the camera V2/V3 tests.\n5. Re-pin with SNAPSHOT_VERSION 5, write the documents and TD entries, then run the final import and run_tests.",
+        "commit_message": "test(flow): add the launch placement tool and baseline evidence for the trick and landing",
+        "evidence": [
+          "development/autonomy/evidence/02-trick-landing/COMMANDS.md",
+          "development/autonomy/handovers/02-trick-landing.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

@@ -1,0 +1,25 @@
+Command: tools/dev/run_tests   (session 2, 2026-12-25; tree = HEAD cbc269f plus the two unused classes
+SkillOpportunity and SkillOpportunitySet of session 1; after tools/dev/import, exit 0)
+Exit code: 0
+
+Relevant lines of the output, as printed:
+
+TESTS_SLOWEST rank=1 msec=7488 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5721 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4407 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3279 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2397 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2339 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2328 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2033 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1989 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1640 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=6 included=0
+TESTS_DURATION run_msec=55389 since_engine_start_msec=55587
+TESTS_INFO passed=752 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=93 tests=752 failed=0
+
+No line contains "SCRIPT ERROR:" or "Parse Error:". The two "ERROR: probe error ..." lines and the
+"RacerVisual: the model scene res://scenes/characters/no_such_racer.tscn does not exist" line are the
+expected engine errors that tests/app/test_scripted_race_runs.gd and tests/racers/test_racer_visual.gd
+provoke on purpose (they pass).

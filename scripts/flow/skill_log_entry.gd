@@ -23,6 +23,12 @@ var flow_change: int = 0
 ## The meter and the combo after the record.
 var meter_after: int = 0
 var combo_after: int = 0
+## A record of `SkillActionValidator`: the opportunity, the race tick in which the action made
+## its first move, and its last safe initiation (TD-048). -1 on every other record, and for a last
+## safe initiation that does not exist or lies beyond the horizon.
+var opportunity_id: int = -1
+var start_tick: int = -1
+var last_safe_tick: int = -1
 
 
 func copy_from(other: SkillLogEntry) -> void:
@@ -37,3 +43,6 @@ func copy_from(other: SkillLogEntry) -> void:
 	flow_change = other.flow_change
 	meter_after = other.meter_after
 	combo_after = other.combo_after
+	opportunity_id = other.opportunity_id
+	start_tick = other.start_tick
+	last_safe_tick = other.last_safe_tick

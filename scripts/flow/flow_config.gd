@@ -41,6 +41,12 @@ const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 @export var crash_deduction_percent: int = 50
 ## FLOW of one token. No token exists before Phase 04.
 @export var token_flow: int = 2
+## Base FLOW of a perfect dodge and of a perfect slide (01 "Perfect actions").
+@export var perfect_dodge_flow: int = 15
+@export var perfect_slide_flow: int = 15
+## The perfect window: the race time up to and including the last safe initiation of an action
+## (01 "Perfect actions"; TD-048).
+@export var perfect_window_seconds: float = 0.2
 
 @export_group("Plan values (TD-044), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
@@ -58,6 +64,7 @@ func problems() -> PackedStringArray:
 		"overdrive_multiplier": overdrive_multiplier,
 		"overdrive_seconds": overdrive_seconds,
 		"boost_cooldown_seconds": boost_cooldown_seconds,
+		"perfect_window_seconds": perfect_window_seconds,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
@@ -99,6 +106,10 @@ func problems() -> PackedStringArray:
 		found.append("crash_deduction_percent must be 0 to 100")
 	if token_flow < 0:
 		found.append("token_flow must not be negative")
+	if perfect_dodge_flow < 0 or perfect_slide_flow < 0:
+		found.append("perfect_dodge_flow and perfect_slide_flow must not be negative")
+	if perfect_window_seconds <= 0.0:
+		found.append("perfect_window_seconds must be positive")
 	if skill_log_capacity < 1 or skill_log_capacity > SKILL_LOG_CAPACITY_LIMIT:
 		found.append("skill_log_capacity must be 1 to %d" % SKILL_LOG_CAPACITY_LIMIT)
 	return found

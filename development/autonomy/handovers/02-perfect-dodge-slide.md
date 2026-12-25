@@ -1,67 +1,72 @@
-# Handover: 02-perfect-dodge-slide (session 1)
+# Handover: 02-perfect-dodge-slide (session 2)
 
 ## Goal
 Perfect dodge / perfect slide as the first FLOW sources (task prompt is binding; plan sections 3, 4.1, 4.4).
 
-## State (session 1)
-- Read: PHASE_02 plan, FLOW_SYSTEM.md, 01, ARCHITECTURE 4.x/5, TD-033/044-047, race_simulation, movement
-  integrator, hazard_field, race_course, greybox_course.tres, obstacles, flow scripts, flow_kit, race_kit,
-  recording_pilot, test_recorded_scripts, test_course_safe_options, test_flow_defaults, default_table.
-- No code written before this handover. `run_msec` before: not yet measured in this task (last known 56641
-  from 02-flow-meter-boost).
+## State (session 2, at the supervisor checkpoint, 66 % context)
+- Session 1 wrote `scripts/flow/skill_opportunity.gd` (SkillOpportunity) and `skill_opportunity_set.gd`
+  (SkillOpportunitySet); nothing references them yet. No other game file changed.
+- **`run_msec` before = 55389** (93 suites, 752 tests, 0 failed): `tools/dev/import` exit 0, then
+  `tools/dev/run_tests` exit 0. Kept in `evidence/02-perfect-dodge-slide/run_before.txt`. Budget left under
+  60 s is about 4.6 s: new default suites must be lean (full sweeps behind `LONG_TESTS` + a tool).
+- COMMANDS.md has session 1 only; add section 2 (session 2: import + full run before, from run_before.txt).
 
-## Design (decided; implement exactly)
-- `SkillOpportunity` (scripts/flow, Resource): id, action (enum DODGE=0, SLIDE=1), route_id, approach_s,
-  clearance_s, lanes (hazard lanes), target_lanes (dodge: adjacent lanes free in the same row), surfaces
-  ([&"ground"]), proxy_ids, group_id; `problems()`. `SkillOpportunitySet` (Resource: course_id,
-  opportunities). `RaceCourse.opportunity_set` references `resources/maps/greybox_opportunities.tres`,
-  written by tool `tests/flow/write_opportunities.gd` (blocks + scheduled blocker -> DODGE if an adjacent
-  lane is free in the same row; overhead -> SLIDE; low, gap and blockers 110, 124, 290, 294 are not
-  opportunities -> list in FLOW_SYSTEM.md). id = proxy id, group = id, approach = reach_start - 12 m,
-  clearance = reach_end (racer rear s - half_length >= clearance_s).
-- Window (TD-048): judged once in the tick the action starts (queued lane shift: the next tick, from the
-  state after this tick), from s at the start of that tick and forward speed after it, held constant.
-  Hypothetical sweep with HazardField.sweep_entry against the opportunity's proxies (schedule included):
-  dodge = standing volume, height 0, lateral profile of the lane change; slide = low for S ticks.
-  m_top = first tick the waiting racer would touch; scan m downward to the first safe start: T_ls.
-  No contact in horizon -> EARLY. W = seconds_to_ticks(perfect_window_seconds 0.20). d = T_ls - k:
-  0..W-1 IN_WINDOW, >= W EARLY, no safe start LATE. Speed changes after the start change nothing of the
-  verdict; the real sweep decides hit/clear.
-- Resolution each tick after the movement: new attempts first, then harm (any HIT/FELL) -> `hit`, then
-  rear >= clearance_s -> IN_WINDOW: grant 15 (FlowConfig perfect_dodge_flow / perfect_slide_flow) through
-  FlowEconomy.grant; EARLY/LATE: `outside_window`; slide no longer low before clearance -> `not_cleared`.
-  Reasons in SkillLog: granted, meter_full_combo_only, duplicate, outside_window, hit, not_cleared; outcomes
-  perfect_dodge / perfect_slide. Matched action on an opportunity that already has an entry -> `duplicate`.
-  Unmatched action: no record. Key: SkillActionId(race, slot, opp id, action 1 dodge / 2 slide).
-- State: `SkillState` (scripts/flow) in `RacerState.skills` after `flow`: entries (opp id s64, verdict u8,
-  resolved bool); empty = 4 bytes -> racer 274, snapshot 335 / 1181; SNAPSHOT_VERSION 3 -> all race pins
-  re-pin (test_race_determinism, test_recorded_scripts, tests/app/test_scripted_race_runs
-  HEADLESS_FINAL_HASH) and test_flow_state sizes/version.
-- Event: `RaceEvents.PERFECT_ACTION` (&"perfect_action") appended after flow_lost; magnitude = opp id,
-  tag = perfect_dodge / perfect_slide. Update tests/race/test_race_events.gd catalogue.
+## Design (final; implement exactly)
+Facts: lanes centre (lane-2)*2.2; racer 0.6 x 0.6, standing 1.8, sliding 0.7; L = lane_change_ticks 10/19,
+S = slide_ticks 42/84, W = seconds_to_ticks(0.20) = 12/24 (60/120). Blocker +-0.5 s, +-1.0 lat, 0..3 h;
+overhead +-0.2 s, 1..3 h; scheduled blocker (row 424, id 202) moves delta_s -24 over 2 s, returns, start 0.5 s.
+Integrator: direct lane press starts in step C, first lateral move in the same tick; a queued shift starts
+at the completion (bits STARTED|COMPLETED and still changing after) and makes its first move next tick.
+Slide: low for ticks k..k+S-1, ended in step A of k+S. Sweeps use the racing tick (tick - start_tick).
 
-## Done in session 1 (stopped by the supervisor at 76 % context)
-- Written: `scripts/flow/skill_opportunity.gd` (SkillOpportunity: Action enum, ACTION_CODES [1, 2],
-  SURFACE_GROUND, the fields above, `action_code()`, `problems(proxy_ids_of_course: PackedInt64Array,
-  lane_count)`), `scripts/flow/skill_opportunity_set.gd` (course_id, opportunities, `problems(...)`: entry
-  problems, empty entries, ids that stand twice). Nothing references them yet.
-- `tools/dev/import` exit 0, classes registered; `--filter=tests/architecture/` 31/31 and
-  `--filter=tests/hygiene/` 7/7 pass (evidence COMMANDS.md section 1). The full default run has not been
-  made in this task yet: `run_msec` before is still to be recorded.
-- Both new classes still need their blocks in ARCHITECTURE 4.22 (test_interface_document checks blocks
-  of classes that exist only where a block exists; add blocks when the API is final).
+1. Opportunities (tool `tests/flow/write_opportunities.gd` -> `resources/maps/greybox_opportunities.tres`):
+   blocks/scheduled blocker -> DODGE when an adjacent lane of its row is free (target_lanes = those); overhead
+   -> SLIDE; id = group = proxy id; approach_s = reach_start - 12 m; clearance_s = reach_end. Not
+   opportunities (list in FLOW_SYSTEM.md with reasons): every low barricade, the gap 142, blockers 110, 124,
+   290, 294 (no free adjacent lane). `RaceCourse.opportunity_set` (null = none), checked at the END of
+   `RaceCourse.problems()` (proxy ids, lanes, course_id). `race_kit.load_open_course` sets it null;
+   `tests/race/test_race_determinism.gd` short_race_hash (rows emptied) must set it null; test_course_data
+   LAYOUT_PROPERTIES gains "opportunity_set" and the .tres writes `opportunity_set = ExtResource(...)`.
+2. FlowConfig pack values (01 "Perfect actions"): perfect_dodge_flow 15, perfect_slide_flow 15,
+   perfect_window_seconds 0.20 (+ problems, + flow_config.tres, + test_flow_defaults rows 18 -> 21, pack 17 -> 20).
+3. Judging (TD-048), once per matched action: relative tick 0 = the tick of the first move (direct dodge and
+   slide: this tick, s0/lateral0 saved before the movement; queued dodge: next tick, from the state after this
+   tick). s(i+1) = s(i) + v*tick_seconds with v = forward speed after the tick (accumulated like the
+   integrator). Lateral: dodge waiting m ticks = lane-change profile from m (j/L, exact centre at L); slide =
+   lateral0 then the after-state change continuing. Height 0; body low on an interval (slide start m: [m,m+S);
+   dodge while sliding: remaining slide). Sweep with `HazardField.sweep_entry` against the opportunity's
+   proxies at race tick tick0+i, skip spent_proxy_id; N = first boundary with rear >= clearance_s, capped at
+   horizon H = W + L + S + 1 (tool: larger). m_top = first contact tick of the waiting racer (none -> EARLY,
+   last_safe -1). Scan m = m_top down to 0, first safe = m*, T_ls = k + m*. m* < W -> IN_WINDOW; m* >= W ->
+   EARLY; none -> LATE (last_safe -1). Speed changes after the start do not re-judge; the real sweep decides.
+4. Matching: action in a tick WITHOUT harm bits, racer not protected (recovery or protection), on ground
+   (mode GROUNDED/SLIDING), live = approach_s <= s0 and s0 - half_length < clearance_s, route ok; dodge: from
+   lane in `lanes`, to lane in `target_lanes`; slide: nearest_lane(lateral0) in `lanes`. Candidates in
+   clearance order; first without an entry gets the attempt; else log `duplicate` (no entry). Unmatched: no record.
+5. Resolution each tick, per racer, after new attempts: harm -> `hit`; rear >= clearance_s -> IN_WINDOW:
+   grant SkillEvent.skill(key, group, HAZARD, 15) via FlowEconomy.grant (validator grants before
+   `_decide_queued`), reason `granted` (accepted, paid > 0 or partial), `meter_full_combo_only` (accepted, 0
+   paid), `duplicate` (key already in ledger); EARLY/LATE -> `outside_window`; else slide not low ->
+   `not_cleared`; dodge with `lanes.has(motion.lane_to)` -> `not_cleared`. Log outcomes `perfect_dodge` /
+   `perfect_slide` with opportunity id, start tick, last safe tick (new SkillLogEntry fields).
+   Key = SkillActionId(race, slot, opp id, action code 1 dodge / 2 slide).
+6. State: `SkillState` (scripts/flow) in `RacerState.skills` after `flow`: count s32, per entry opp id s64,
+   start tick s64, last safe s64, verdict u8, resolved u8 (26 bytes); bound 4096; read_from refuses bad
+   verdicts/duplicates. Empty = 4 bytes -> racer 274, snapshot 335 (1 racer) / 1181 (4). SNAPSHOT_VERSION 3:
+   re-pin race pins (test_race_determinism, test_recorded_scripts, tests/app/test_scripted_race_runs
+   HEADLESS_FINAL_HASH, test_flow_state sizes/version) with old/new values in COMMANDS.md.
+7. Event: FlowChange.Kind.PERFECT_ACTION appended; RaceEvents.PERFECT_ACTION (&"perfect_action") appended to
+   ORDER and FLOW_TYPES; magnitude = opp id, tag perfect_dodge/perfect_slide; the validator keeps its own
+   changes list per racer tick; race `_add_flow_events` reads both. Update test_race_events catalogue +
+   ARCH 4.16 block.
 
-## Next action (session 2)
-1. Run the full `tools/dev/run_tests` first and record `run_msec` before (tree = HEAD plus two unused
-   classes; it is the "before" value).
-2. Write `scripts/flow/skill_state.gd` (SkillState: entries, write_to/read_from/copy_from, bound 4096),
-   `scripts/flow/skill_action_validator.gd` (window + resolution as designed above). Add to FlowConfig the
-   pack values perfect_dodge_flow 15, perfect_slide_flow 15, perfect_window_seconds 0.20 (01 table
-   "Perfect actions") and to resources/flow/flow_config.tres; rows in tests/data/test_flow_defaults.gd
-   (18 -> 21 rows, pack values 17 -> 20). Add `RaceCourse.opportunity_set` and its problems check;
-   `RacerState.skills`; RaceSimulation: validator built at setup, run after step_on_course and before
-   `_decide_queued`, SNAPSHOT_VERSION 3, PERFECT_ACTION events.
-3. Tool `tests/flow/write_opportunities.gd` -> `resources/maps/greybox_opportunities.tres`; reference
-   it from greybox_course.tres (one ext_resource line + `opportunity_set = ExtResource(...)`).
-4. Suites in tests/flow (hand-computed windows, sweep of every opportunity at 12/15/18 m/s and both
-   rates, E1/E2/E3, reasons and events), the WINDOWS.md tool run, re-pins with old/new values, docs.
+## Next action (in order)
+1. Code: FlowConfig + .tres; SkillLogEntry fields; SkillState; SkillActionValidator; FlowChange/RaceEvents;
+   RaceCourse.opportunity_set; RacerState.skills; RaceSimulation wiring (validator built at setup with the
+   hazard field and params, run after harm/crash and before `_decide_queued`, SNAPSHOT_VERSION 3).
+2. Tool write_opportunities.gd -> .tres; reference from greybox_course.tres; import.
+3. Suites tests/flow: test_perfect_windows.gd (hand formula: dodge m* = floor(t_s - (J-1) - f_lat), t_s =
+   (B0 - hl - s0)/(v dt), J = first j with 2.2 j/L >= 1.3; slide T_ls = floor(t_s); scheduled blocker via
+   solving front = B0(t) per tick), test_perfect_rules.gd (reasons, events, E1/E2/E3, payment after clearance),
+   data test for opportunities; windows tool `tests/flow/windows_tool.gd` -> WINDOWS.md; full window sweep in
+   LONG_TESTS. Re-pins, docs (FLOW_SYSTEM, ARCH 4/5, TD-048, status row), run_msec after.

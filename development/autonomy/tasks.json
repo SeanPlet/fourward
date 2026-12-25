@@ -11279,7 +11279,7 @@
           "reference": "Acceptance criterion AC3 of 01-status-docs"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -11308,6 +11308,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T07:29:40Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11324,49 +11330,60 @@
       "id": "01-status-docs-diagnose",
       "phase": "01",
       "last_result": {
-        "status": "partial",
-        "summary": "I found the root cause and wrote the full repair plan to DIAGNOSIS.md. The evidence section below the plan is not written yet. The supervisor asked me at 75% context to stop and return partial.\n\nRoot cause: acceptance criterion AC3 asks that every count, result or state in the four documents appears in consistency_check.md. The builder instead wrote the check from memory of what it had checked. Its 80 rows are grouped by type of source, with no index of document lines, so nobody can show it is complete. Each review therefore names about seven unlisted statements, and each repair adds exactly those rows, in 3 to 4 minutes on Sonnet high.\n\nA git grep of the snapshot that review 1 saw (11ab6f2c) finds every statement named later by reviews 2 and 3, all 13 searches. So the reviews have been sampling a fixed backlog in about 470 lines of text, not finding new mistakes.\n\nThe plan replaces the old approach (adding the named rows) and gives repair fix3-2 seven steps:\n- Fix the population by a rule: git diff against 71e8c7a, all of GAME_DESIGN, and the STATUS head.\n- Write a coverage script (skeleton and verify modes) in fix3-2's evidence folder.\n- Add a per-line section 9 \"Coverage index\" to the check.\n- Follow source rules for each kind of statement.\n- Re-source the section 3 rows that rest only on other documents.\n- Show `COVERAGE_OK` with every gap count at 0 before the final import and tests.\n\nThe plan section is 5603 bytes, so it fits the first 6000 characters that the supervisor passes into repair prompts. I modified no game file.",
+        "status": "complete",
+        "summary": "Root-cause triage of the recurring fingerprint consistency-check-incomplete-and-indirect (REV-01-status-docs I5, S2-I5, S3-I6) is written to DIAGNOSIS.md. Root cause: AC3 is universal (\"every count, result or state in the four documents\"), but consistency_check.md was built from facts already verified, grouped by kind of source (sections 1-5, 80 rows), with no index of the documents' lines. Its builder called it complete before the new STATUS head was even written in. Reviews therefore sample a fixed backlog: all 14 statements named by reviews 2 and 3 are found by git grep in review 1's snapshot 11ab6f2c, and many unlisted ones remain (E5). Each list-driven repair closed only its sample (fix1-1 took 4 min, fix2-1 took 3 min). One more occurrence blocks the lineage (review.py:120). The new plan for 01-status-docs-fix3-2 sets the lines to cover by a rule from one git diff against 71e8c7a (about 470 lines). It adds a per-line coverage index with a content hash (section 9 of the check) and a GDScript verifier with an exit code. The verifier checks for missing rows, stale diffs or lines, numbers not listed, TODOs, broken paths and sources that are only other documents, including the Source cells of sections 1-5, and has a negative control. The plan also prescribes the kind of source per kind of statement, gives named file:line sources for the rows that rest only on documents (including a tested git command for the project.godot renderer claim) and a maintenance rule for later edits. The plan with its end marker is 5976 characters, inside the 6000 that repair prompts receive. Evidence E1-E9, the differences from earlier repairs and risks R1-R6 follow the marker. Every evidence fact was re-checked on disk in session 2. Import and tests pass after the last edit.",
         "tests": [
           {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Stopped by the SUPERVISOR 75 % context message before the run; next session runs it (handover next action 2)"
+            "result": "pass",
+            "evidence": "Run twice in session 2 (after the evidence was appended and after the last edit of DIAGNOSIS.md): exit 0, banner Godot Engine v4.8.stable.steam.6b1d9928d, first_scan_filesystem and loading_editor_layout [ DONE ], no ERROR:/Parse Error:/SCRIPT ERROR:/WARNING: line (COMMANDS.md section 6)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Stopped by the SUPERVISOR 75 % context message before the run; next session runs it (handover next action 2)"
+            "result": "pass",
+            "evidence": "Run twice: exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=57364 and 56660; the three ERROR: blocks are the deliberate probes at tests/app/test_scripted_race_runs.gd:190, :198 and tests/racers/test_racer_visual.gd:141 (COMMANDS.md section 6)"
           }
         ],
         "self_check": [
           {
             "criterion": "DIAGNOSIS.md explains the root cause with evidence",
-            "status": "fail",
-            "evidence": "The short root cause is written in DIAGNOSIS.md. The supporting evidence is on disk in COMMANDS.md section 3 and in the handover's list E1-E8, but the detailed Evidence section of DIAGNOSIS.md is not written yet"
+            "status": "pass",
+            "evidence": "Root cause section plus E1-E9 with file:line citations, each re-verified in session 2 and logged in COMMANDS.md sections 1-5"
           },
           {
             "criterion": "DIAGNOSIS.md gives a substantially different, concrete repair plan",
             "status": "pass",
-            "evidence": "DIAGNOSIS.md steps 1-7: population fixed by a rule, coverage script with exact command and verify rules, section 9 per-line index, source rules by kind, re-sourcing of the named indirect rows, COVERAGE_OK proof; 5603 bytes, inside the 6000 characters that repair prompts receive"
+            "evidence": "Steps 1-7: rule-fixed set of lines from one git diff, per-line index with content hash, GDScript verifier with exact command, gap types, exit code and negative control, source kinds, named re-sourcing lines, maintenance rule; the section 'Why this plan is substantially different' contrasts it with the three list-driven repairs and with the S3-I6 hypothesis"
           },
           {
-            "criterion": "No game file modified; writes only inside the evidence folder and the handover",
+            "criterion": "Repair prompts receive the whole plan (first 6000 characters)",
             "status": "pass",
-            "evidence": "Changed files: four, all under development/autonomy/evidence/01-status-docs-diagnose/ or the handover"
+            "evidence": "head -c 6000 shows the END marker inside; plan part 5976 characters, LF, ASCII"
+          },
+          {
+            "criterion": "No game file modified; writes inside scope only",
+            "status": "pass",
+            "evidence": "git status --short unchanged except this task's untracked evidence folder and handover"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests pass after the last edit",
+            "status": "pass",
+            "evidence": "exit 0 both; suites=86 tests=703 failed=0, engine_warnings=0"
           }
         ],
-        "next_action": "Continue with development/autonomy/handovers/01-status-docs-diagnose.md. Steps:\n1. Append the Evidence section E1-E8, \"Why this plan is substantially different\" and \"Risks\" below the END marker of DIAGNOSIS.md. Never insert text above the marker.\n2. Run tools/dev/import, then tools/dev/run_tests, and log both in COMMANDS.md section 5.\n3. Return status complete.",
+        "next_action": "Supervisor: run 01-status-docs-fix3-1 (S3-I1 to S3-I5 document edits only), then 01-status-docs-fix3-2 following DIAGNOSIS.md steps 1-7 (coverage index, verifier until COVERAGE_OK, re-sourced rows), then the re-review REV-01-status-docs.",
         "commit_message": "docs(autonomy): diagnose the recurring consistency check defect of 01-status-docs",
         "evidence": [
-          "git diff HEAD -U0 --output=development/autonomy/evidence/01-status-docs-diagnose/docs_diff_u0.txt -- README.md docs/DEVELOPMENT_STATUS.md docs/KNOWN_ISSUES.md: exit 0 on the second attempt (the first failed with exit 128 because the folder did not exist yet; COMMANDS.md 1.1-1.2)",
-          "git cat-file -t on the snapshots of reviews 1 and 3 (11ab6f2c, b7aff17d): commit",
-          "13 git grep -n -F searches of snapshot 11ab6f2c: every statement named by S2-I5, S3-I6 and S3-I1 was already present (README:50, :54; STATUS:29, :43, :49, :50, :61, :119, :123, :150; GAME_DESIGN:78, :93, :156, :194); table in COMMANDS.md section 3",
-          "tools/fourward_autonomy/fwa/supervisor.py:1471-1474: only the first 6000 characters of DIAGNOSIS.md reach repair prompts; prompts.py review_prompt does not include it",
-          "tools/fourward_autonomy/fwa/review.py:116-121: after diagnosis, a 4th occurrence of the fingerprint blocks the lineage",
-          "tasks.json history: fix1-1 ran 06:20:28-06:24:16, fix1-2 06:25:22-06:26:52, fix2-1 06:37:24-06:40:09, all claude-sonnet-5-5/high; fix2-1 summary: rows for 'each of the seven statements the reviewer named'",
-          "evidence/00-status-docs/consistency_probe.gd: the Phase 00 twin task (F0) built its check with a probe script",
-          "Grep counts: docs/GAME_DESIGN.md has 189 non-blank lines, 16 of them table separators",
-          "wc -c DIAGNOSIS.md (plan section only): 5603 bytes"
+          "development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md (plan, end marker, Evidence E1-E9, Why substantially different, Risks R1-R6)",
+          "development/autonomy/evidence/01-status-docs-diagnose/COMMANDS.md (every command and read of sessions 1 and 2 with output)",
+          "tasks.json:9143 fingerprint count 3; reviews/REV-01-status-docs-1.json:179, -2.json:193, -3.json:185 (the three issues); REV-01-status-docs-1.json:8 reviewed_sha 11ab6f2c",
+          "15 git grep searches of snapshot 11ab6f2c: all 14 statements of S2-I5 and S3-I6 already in the text of review 1 (COMMANDS.md section 3)",
+          "handovers/01-status-docs.md lines 10-11: check called complete before the new STATUS head was spliced in",
+          "git diff a731e76 71e8c7a -Grendering --stat -- project.godot: no output; without -G: 366 insertions, 0 deletions",
+          "head -c 6000 DIAGNOSIS.md: the whole plan and the END marker are inside the first 6000 characters (plan part 5976)",
+          "review.py:116-121 (block rule), :151, :155; tasks.py:168-169 and supervisor.py:235 (fix3-1 before fix3-2); supervisor.py:1471-1474 and prompts.py:124-125, :164 (diagnosis reaches repair prompts, not review prompts); config.json:38, 41, 52, 57",
+          "development/.gdignore and tests/hygiene/test_scripts.gd:8: an evidence tool cannot affect import or tests",
+          "git status --short at the end: same paths as at session start; only the diagnose evidence folder and handover were written"
         ],
         "blocker": null,
         "verdict": null,
@@ -11489,8 +11506,8 @@
           "reference": "docs/KNOWN_ISSUES.md section E row KI-026"
         }
       ],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -11500,7 +11517,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T07:30:46Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "review:REV-01-status-docs",
       "priority": 9,
       "repair_cycle": 0,

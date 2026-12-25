@@ -224,8 +224,15 @@ scripted mode offers none). The HUD costs about as much p99 as the four racers i
 
 ## 9. Debug tools
 
-Read-only: a collision display (F3) and a state read-out (F4), loaded only in a debug build (TD-036, TD-014).
-Tools that change the simulation wait for the host request interface of Phase 05. Tests: `tests/debug`.
+**Pack clause:** MASTER_PROMPT section 15, the paragraph "Developer-only debug UI" (line 178 of
+`MASTER_PROMPT.md`): developer-only tools, among them frame statistics and the route and obstacle collision display,
+disabled in normal production clients. Read-only: a collision display (F3) and a state read-out with frame
+statistics (F4), loaded only in a debug build (`OS.is_debug_build()`, `scripts/debug/debug_tools.gd`; TD-036,
+TD-014). The two keys are the whole of the tunables. The rest of the clause (force start and finish, set points,
+spawn obstacles, cards, upgrades, speed, checkpoint teleport, AI, simulated latency and loss, network statistics,
+seed and manifest regeneration, Flow and skill event logs, combo reset) is not built: the tools that change the
+simulation wait for the host request interface of Phase 05 and the other systems of the clause for their phases.
+Tests: `tests/debug` (`test_collision_display.gd`, `test_state_readout.gd`).
 
 ## 10. What is measured, and where it stops
 

@@ -131,8 +131,8 @@ entries):** 6 BLOCKED (section A), 8 UNVERIFIED (section B),
 minor and both repaired (`docs/DEVELOPMENT_STATUS.md`, row G5 of the gate-readiness matrix). Whether an entry
 weighs more than that is for the gate review to judge.
 
-**Where the items that the Phase 00 gate asks about stand:** exported builds KI-026, KI-027, KI-030, KI-031 (and
-resolved KI-001, KI-002); lower-spec hardware KI-003; midrange agreement KI-004; Steam KI-005; profilers KI-006;
+**Where the items that the Phase 00 gate asks about stand:** exported builds KI-027, KI-030, KI-031 (and
+resolved KI-001, KI-002, KI-026); lower-spec hardware KI-003; midrange agreement KI-004; Steam KI-005; profilers KI-006;
 human playtests KI-007.
 
 ## A. External and blocked items (BLOCKED)
@@ -208,7 +208,7 @@ by task `01-renderer-repeat` on 2026-12-25, and so does KI-036, repaired by task
 
 | ID | Issue | Description | Impact | Status | What unblocks it | Owning phase |
 |---|---|---|---|---|---|---|
-| KI-039 | Nested probe projects keep an engine cache with a user-profile path | Reported by the review record of `00-executable-baseline` (follow-up 2): running the two probe projects in `development/autonomy/evidence/00-executable-baseline/` left a `.godot/` folder in each, and those folders hold a user-profile path. `git ls-files` for the two folders lists 23 tracked files and none under `.godot/` (SD `COMMANDS.md` section 12) | The remote is public (D-003). The folders are ignored and untracked today; a change of the ignore rules or a forced add would publish the path | OPEN | Keep `.godot/` ignored everywhere; the supervisor's content scan runs before every commit. A task that re-runs the probes changes nothing about this | Whole mission |
+| KI-039 | Nested probe projects keep an engine cache with a user-profile path | Reported by the review record of `00-executable-baseline` (follow-up 2): running the two probe projects in `development/autonomy/evidence/00-executable-baseline/` left a `.godot/` folder in each, and those folders hold a user-profile path. `git ls-files` for the two folders lists 23 tracked files and none under `.godot/` (SD `COMMANDS.md` section 12) | The remote is public (D-003). The folders are ignored and untracked today; a change of the ignore rules or a forced add would publish the path | OPEN | Keep `.godot/` ignored everywhere; the supervisor's content scan runs before every commit. A task that re-runs the probes changes nothing about this. **Second place, found 2026-12-25 by the repairs `01-status-docs-fix1-2` and `01-status-docs-fix2-1`:** line 280 of the tracked file `development/autonomy/handovers/01-placeholder-racer-rig.md` (last commit `f140348`) holds a user-profile temporary path with the owner's first name; this entry does not quote it. The file is in the public history, and the supervisor or a task with the handovers folder in scope redacts it (a worker of another task cannot) | Whole mission |
 | KI-041 | Two decision entries word the review rule differently | `development/autonomy/DECISIONS.md` D-008: "Every major build and every O/S build gets an independent Fable max review." D-027, recorded on 2026-12-23 for the tasks that planners propose from `PLAN-01` onward, lists under "Unchanged": "Every task still gets an independent Fable max review" and "No controller change". On 2026-12-23 the task ledger holds a review task for each of the five major builds of Phase 00 and for no other task; `PLAN-00` and the builds that are not marked major (`00-repo-audit`, `00-visual-reference-map`, `00-status-docs`) have none. Not edited: a worker never edits a decision | A reader of D-027 alone can expect a review record for every task. For Phase 00 the tasks without a record are named in `docs/DEVELOPMENT_STATUS.md` (row G5), and the gate reviewer examines their deliverables directly | OPEN | The owner or the supervisor states which wording holds; until then D-008, D-012 and the task ledger describe what is scheduled | Phase 00 gate; whole mission |
 | KI-046 | Review observations for the Phase 07 plan, and three scratch files | The rest of the former entry KI-040, whose `UserArgs` part is resolved (section E). Named by review records as non-blocking: row 07 of the technical plan's section 3 does not name the sequence V01, and Interface has no phase 07 although 05 lists character selection for Phase 07 (`REV-00-technical-plan-2.json`); three scratch files in the evidence folder of `00-benchmark-harness` (`REV-00-benchmark-harness-1.json`; not re-checked) | None for Phase 01. Each is a point that a later plan must decide | OPEN | The Phase 07 plan takes V01 from `docs/VISUAL_REFERENCE_MAP.md` section 3.3 and adds 07 to Interface if the selection screen changes then | Phase 07 |
 
@@ -288,7 +288,7 @@ boot hand-over: `01-input-latency-tick-rate`), KI-032, KI-033 and KI-034 (stale 
 unverified), KI-013 (determinism of the project's own simulation tested; Jolt unverified), KI-022 (rendered runs worked
 in every Phase 01 task), KI-023 (a full race and five consecutive races measured), KI-027 (memory experiment; the debug
 build is the labelled source), KI-029 (Phase 01 derivation, margin 0.083 ms), KI-030 (wrapper denied three times),
-KI-040 (old paths verified gone), KI-058 (texture row refined) and KI-059 (this task's run time).
+KI-039 (a second, tracked place of a user-profile path in a handover file; named without the path), KI-040 (old paths verified gone), KI-058 (texture row refined) and KI-059 (this task's run time).
 
 **External and unverified items that Phase 01 leaves as they were:** KI-003 and KI-004 (lower-spec and midrange hardware,
 EXT1), KI-005 (Steam), KI-006 (profilers), KI-007 (human playtests, device and display latency, feel), KI-008 (licensed

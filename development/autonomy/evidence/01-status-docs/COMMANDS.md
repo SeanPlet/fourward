@@ -392,6 +392,15 @@ not a feel check.
   `REV-01-performance-baseline`), all minor, all `CLOSED_BY_PASSING_REVIEW`. `development/autonomy/BLOCKERS.md` has one
   non-blank line (Grep count 1; no blocker entry was read as open).
 
+**Corrections of 2026-12-25 (task `01-status-docs-fix3-1`; the lines above are the log of the first session and are not
+rewritten):**
+- Line 389 says "consistency_check.md section 3". The ledger, review and git facts, with the reviewed snapshots, are in
+  section 2 of `consistency_check.md`; section 3 holds the numbers of earlier measurements (defect S3-I4).
+- Lines 385 and 386 say that no review task exists for `01-status-docs`. That was true when the lines were read. The
+  supervisor later added `REV-01-status-docs` (`tasks.json` line 10604); its three records
+  `development/autonomy/reviews/REV-01-status-docs-1.json`, `-2.json` and `-3.json` each give NEEDS_FIX. The twelve
+  records of line 388 are those of the major builds (defect S3-I1).
+
 ## 9. Files read for the statements of the four documents
 
 See `consistency_check.md`, which names the file or command for every count, result and state.

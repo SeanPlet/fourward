@@ -30,10 +30,13 @@ const SHORT_RACE_SECONDS: float = 4.5
 ## values in the COMMANDS.md of each evidence folder). Re-pinned by task 02-powerstep-chain: the
 ## state holds the Powerstep state and the Powerstep flag of each attempt, and the snapshot
 ## version is 4 (TD-049); the scripts never hold E (before: 60 final "1953cd22b9107822", samples
-## "555b4913676235a7"; 120 final "48055af67df86fc6", samples "5dff3716694844e6").
+## "555b4913676235a7"; 120 final "48055af67df86fc6", samples "5dff3716694844e6"). Re-pinned by
+## task 02-trick-landing: the state holds the launch of each racer and the snapshot version is 5
+## (TD-050); no script reaches the ramp of the course (before: 60 final "13040578ed74065b",
+## samples "3c49c081bbdca051"; 120 final "791d8473e4535e9d", samples "3a81e42ec39242c8").
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "13040578ed74065b", "samples": "3c49c081bbdca051"},
-	120: {"final": "791d8473e4535e9d", "samples": "3a81e42ec39242c8"},
+	60: {"final": "2c53afe19aa7a652", "samples": "313e816bb3c3b5db"},
+	120: {"final": "73c960e5bffd1a59", "samples": "556adcd369a635bc"},
 }
 
 ## The two runs of each rate, made once for the tests of this suite: every test runs on a new

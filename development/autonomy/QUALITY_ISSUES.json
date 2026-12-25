@@ -540,6 +540,49 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T16:22:57Z",
       "closed_at": "2026-12-25T17:04:23Z"
+    },
+    {
+      "review": "REV-02-trick-landing",
+      "root": "02-trick-landing",
+      "phase": "02",
+      "id": "I1",
+      "fingerprint": "v2-ground-band-on-ramp",
+      "severity": "minor",
+      "requirement": "docs/plans/PHASE_01.md 4.3 V2: the projected racer stays in the band y 0.55 to 0.85 while grounded. AC8 does not cover this; it binds V2 for the launch to the apex margin.",
+      "reference": "docs/plans/PHASE_01.md section 4.3 V2; docs/KNOWN_ISSUES.md KI-067",
+      "actual_evidence": "Reviewer run of tests/camera/launch_view_probe.gd: LAUNCH_VIEW_BAND ramp_y min 0.505 to 0.512 at s 647.6 to 647.8 m (the last metre before the lip), for 12 and 18 m/s and all four sequences. Flat frames stay at 0.574 to 0.792. KI-067 is OPEN, and one of its listed resolutions is to state in PHASE_01 4.3 that the band is a flat-ground criterion.",
+      "expected": "The grounded head-top stays inside the V2 band on the ramp too, or the gate review resolves KI-067 with a camera change checked by the camera suite. Redefining V2 as flat-ground-only would lower a requirement and is not an acceptable resolution.",
+      "fix_hypothesis": "While grounded on a ramp, let the follow camera track the ramp surface height with a larger share, keeping V3's rise over the flight at or under half the apex. Or adjust the pitch within the MASTER 6 range through a TD entry. Then re-run test_launch_view and test_stable_view. Remove the redefine-V2 option from KI-067.",
+      "files": [
+        "scripts/camera/follow_camera_model.gd",
+        "resources/camera/follow_camera_config.tres",
+        "tests/camera/test_launch_view.gd",
+        "tests/camera/launch_view_probe.gd",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T19:24:38Z",
+      "closed_at": "2026-12-25T19:24:38Z"
+    },
+    {
+      "review": "REV-02-trick-landing",
+      "root": "02-trick-landing",
+      "phase": "02",
+      "id": "I2",
+      "fingerprint": "landing-tick-hit-not-in-suite",
+      "severity": "minor",
+      "requirement": "AC2: no trick is credited after a landing that ends in a hit.",
+      "reference": "01 'Perfect actions' (credit after controlled landing); development/autonomy/evidence/REV-02-trick-landing/REVIEW_LOG.md",
+      "actual_evidence": "The behaviour is correct: reviewer probe case C (development/autonomy/evidence/REV-02-trick-landing/review_probe.gd) puts the hit in the contact tick and gets trick/hit and perfect_landing/hit with 0 paid at 60/120 and 12/18. However, the suite's LANDING_HIT variant hits 2, 1, 5 and 3 ticks before the predicted contact (probe case B), so the default run never exercises the same-tick case.",
+      "expected": "A test in the default run where the hit happens in the landing tick itself, asserting that the launch closes unpaid with reason hit.",
+      "fix_hypothesis": "In test_no_trick_is_paid_before_the_landing_or_after_a_hit, add a variant that places the low barricade just past the midpoint of the last two pre-contact places (as probe case C does) and assert hit tick == contact. A natural home is task 02-skill-gate-suites.",
+      "files": [
+        "tests/flow/test_trick_landing.gd",
+        "tests/flow/launch_kit.gd"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T19:24:38Z",
+      "closed_at": "2026-12-25T19:24:38Z"
     }
   ]
 }

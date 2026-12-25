@@ -13,9 +13,15 @@ extends RefCounted
 ## The racer of a recording is driven by presses that depend on its state alone: first by the
 ## fixed plan of `_plan_press` (positions along the route that hold at both speeds), then by
 ## the recording pilot of tests/race, which is blind to the gap and to the scheduled blocker.
+##
+## A third recording per speed flies the marked launch of the greybox course (TD-050): the
+## racer is placed before its ramp and runs without a press over the lip, through the air and
+## onto the landing surface (`launch_recording`, window `WINDOW_LAUNCH`, measured by
+## tests/camera/test_launch_view.gd).
 
 const RaceKit := preload("res://tests/race/race_kit.gd")
 const Pilot := preload("res://tests/race/recording_pilot.gd")
+const LaunchKit := preload("res://tests/flow/launch_kit.gd")
 
 const CONFIG_PATH: String = "res://resources/camera/follow_camera_config.tres"
 const SPEEDS: Array[float] = [12.0, 18.0]
@@ -43,6 +49,17 @@ const WINDOWS: Array[String] = [
 const RECOVERY_WINDOWS: Array[String] = [
 	WINDOW_MINOR, WINDOW_FALL, WINDOW_MAJOR, WINDOW_PLACEMENT,
 ]
+## The window of the third recording (`launch_recording`): from the placement before the ramp to
+## `LAUNCH_TAIL_SECONDS` after the landing. It is not one of `WINDOWS`.
+const WINDOW_LAUNCH: String = "launch"
+## The marks of the launch recording: the first state on the ramp, the first in the air beyond
+## its lip, the highest one of the flight and the first on the ground again.
+const MARK_RAMP: String = "ramp"
+const MARK_TAKE_OFF: String = "take_off"
+const MARK_APEX: String = "apex"
+const MARK_LAUNCH_LAND: String = "launch_land"
+const LAUNCH_MARKS: Array[String] = [MARK_RAMP, MARK_TAKE_OFF, MARK_APEX, MARK_LAUNCH_LAND]
+const LAUNCH_TAIL_SECONDS: float = 1.0
 ## The events of a recording: the index of the first state that shows each of them.
 const MARK_SWEEP_START: String = "sweep_start"
 const MARK_SWEEP_END: String = "sweep_end"
@@ -126,6 +143,8 @@ const STEP_EPSILON_M: float = 0.000001
 
 static var _recordings: Dictionary[float, Recording] = {}
 static var _placements: Dictionary[float, Recording] = {}
+static var _launches: Dictionary[float, Recording] = {}
+static var _launch_facts: Dictionary[String, LaunchFacts] = {}
 static var _replays: Dictionary[String, Replay] = {}
 static var _view_facts: Dictionary[String, ViewFacts] = {}
 static var _motion_facts: Dictionary[String, MotionFacts] = {}
@@ -248,6 +267,23 @@ class MotionFacts extends RefCounted:
 	var sweep_rest_frames: int = 0
 
 
+## How the camera of one replay of the window `launch` follows the flight (V3). Lengths in
+## metres above the route surface.
+class LaunchFacts extends RefCounted:
+	## The height of the racer at the apex of its flight.
+	var apex: float = 0.0
+	## The largest distance of the camera from its rest height, over the whole window: on the
+	## ramp, in the air and after the landing.
+	var rise: float = 0.0
+	## After the landing: how far the camera sank below its rest height, and its largest distance
+	## from it from `SETTLE_LIMIT_SECONDS` after the landing to the end of the window.
+	var landing_overshoot: float = 0.0
+	var landing_rest: float = 0.0
+	var landing_rest_frames: int = 0
+	## Frames that draw the state of the apex.
+	var apex_frames: int = 0
+
+
 ## How far the camera path of one replay lies from the path of the replay at 1/120 s, sampled
 ## at the times of its own frames (V4).
 class PathFacts extends RefCounted:
@@ -296,9 +332,26 @@ static func placement_recording(speed: float) -> Recording:
 	return _placements[speed]
 
 
+## The third recording at one speed: the flight over the marked launch of the greybox course.
+static func launch_recording(speed: float) -> Recording:
+	if not _launches.has(speed):
+		_launches[speed] = _record_launch(speed)
+	return _launches[speed]
+
+
 ## The recording that a window belongs to.
 static func recording_of(speed: float, window: String) -> Recording:
+	if window == WINDOW_LAUNCH:
+		return launch_recording(speed)
 	return placement_recording(speed) if window == WINDOW_PLACEMENT else recording(speed)
+
+
+## How the camera follows the flight of the window `launch`.
+static func launch_facts(speed: float, sequence: String) -> LaunchFacts:
+	var key: String = "%s|%s" % [speed, sequence]
+	if not _launch_facts.has(key):
+		_launch_facts[key] = _measure_launch(replay(speed, WINDOW_LAUNCH, sequence))
+	return _launch_facts[key]
 
 
 ## The replay of one window of a recording at a speed with one frame sequence.
@@ -589,6 +642,30 @@ static func _measure_motion(frames: Replay) -> MotionFacts:
 	return facts
 
 
+static func _measure_launch(frames: Replay) -> LaunchFacts:
+	var facts: LaunchFacts = LaunchFacts.new()
+	var source: Recording = frames.source
+	if frames.size() == 0:
+		return facts
+	var apex: int = source.marks[MARK_APEX]
+	facts.apex = source.states[apex].height
+	# The racer has arrived on the ground when the first state after the flight is drawn.
+	var landing: float = source.drawn_seconds(source.marks[MARK_LAUNCH_LAND]) - TIME_EPSILON
+	for index: int in frames.size():
+		var time: float = frames.times[index]
+		var lift: float = frames.lifts[index]
+		facts.rise = maxf(facts.rise, absf(lift))
+		# A frame of tick `apex` or `apex + 1` draws the racer within one tick of the apex.
+		if frames.ticks[index] == apex or frames.ticks[index] == apex + 1:
+			facts.apex_frames += 1
+		if time >= landing:
+			facts.landing_overshoot = maxf(facts.landing_overshoot, -lift)
+		if time >= landing + SETTLE_LIMIT_SECONDS:
+			facts.landing_rest = maxf(facts.landing_rest, absf(lift))
+			facts.landing_rest_frames += 1
+	return facts
+
+
 static func _measure_path(frames: Replay, reference: Replay) -> PathFacts:
 	var facts: PathFacts = PathFacts.new()
 	if frames.size() == 0 or reference.size() < 2:
@@ -727,6 +804,66 @@ static func _record_placement(speed: float) -> Recording:
 				- race_setup.config.seconds_to_ticks(RECOVERY_LEAD_SECONDS),
 				record.marks[MARK_MAJOR_END]
 				+ race_setup.config.seconds_to_ticks(RECOVERY_TAIL_SECONDS))
+	return record
+
+
+## The launch recording: a race of one racer at `speed` that a restore puts `LaunchKit.LEAD_M`
+## before the ramp of the greybox course, in the lane of the ramp, at the tick rate of the data.
+## It runs without a press over the lip and onto the landing surface, until
+## `LAUNCH_TAIL_SECONDS` after the landing.
+static func _record_launch(speed: float) -> Recording:
+	var record: Recording = Recording.new()
+	record.speed = speed
+	var course: RaceCourse = LaunchKit.greybox()
+	var simulation: RaceSimulation = LaunchKit.race_before_ramp(0, speed, course)
+	if simulation == null:
+		record.problems.append("the launch race at %s m/s cannot be set up" % speed)
+		return record
+	var config: SimulationConfig = RaceKit.load_simulation()
+	record.tick_seconds = config.tick_seconds()
+	# The first state is the placement at racing tick `LaunchKit.PLACE_TICK`: the racing tick of a
+	# state is its index plus that tick (`moving_corners` subtracts `start_tick`).
+	record.start_tick = -LaunchKit.PLACE_TICK
+	record.course = course
+	record.params = simulation.get_params()
+	var proxies: Array[CollisionProxy] = course.build_proxies()
+	record.field = HazardField.new(proxies, config)
+	_read_rows(record, proxies)
+	var ramp: LaunchRamp = LaunchKit.launch_of(course).ramp
+	var view: RaceState = RaceState.new()
+	var no_inputs: Array[InputFrame] = []
+	simulation.copy_state_to(view)
+	record.states.append(_copy(view.racer_of_slot(SLOT).motion))
+	var tail: int = config.seconds_to_ticks(LAUNCH_TAIL_SECONDS)
+	var marks: Dictionary[String, int] = record.marks
+	for step: int in config.seconds_to_ticks(LaunchKit.LIMIT_SECONDS):
+		simulation.step(no_inputs)
+		simulation.copy_state_to(view)
+		var now: MotionState = _copy(view.racer_of_slot(SLOT).motion)
+		record.states.append(now)
+		var index: int = record.states.size() - 1
+		if now.recovery != MotionState.Recovery.NONE:
+			record.problems.append("the launch race at %s m/s has a recovery at %s m"
+					% [speed, now.s])
+			break
+		if not marks.has(MARK_RAMP) and now.s >= ramp.start_s:
+			marks[MARK_RAMP] = index
+		if not marks.has(MARK_TAKE_OFF) and now.mode == MotionState.Mode.AIRBORNE:
+			marks[MARK_TAKE_OFF] = index
+			marks[MARK_APEX] = index
+		if marks.has(MARK_TAKE_OFF) and not marks.has(MARK_LAUNCH_LAND):
+			if now.mode != MotionState.Mode.AIRBORNE:
+				marks[MARK_LAUNCH_LAND] = index
+			elif now.height > record.states[marks[MARK_APEX]].height:
+				marks[MARK_APEX] = index
+		if marks.has(MARK_LAUNCH_LAND) and index >= marks[MARK_LAUNCH_LAND] + tail:
+			break
+	for mark: String in LAUNCH_MARKS:
+		if not marks.has(mark):
+			record.problems.append("the launch race at %s m/s never shows the event %s"
+					% [speed, mark])
+	if record.problems.is_empty():
+		_set_window(record, WINDOW_LAUNCH, 1, marks[MARK_LAUNCH_LAND] + tail)
 	return record
 
 

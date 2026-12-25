@@ -1,0 +1,57 @@
+First full run after the launch was wired and added to the greybox course (session 4, COMMANDS 5.3):
+`tools/dev/run_tests` exit code 1, `TESTS_DURATION run_msec=56518`, `TESTS_SUMMARY suites=99 tests=788 failed=10`.
+Every failure is a pin of the byte layout (snapshot version 5, LaunchState 48 bytes per racer) or a document
+block; no finish tick or fraction of the 14 scripts failed, no script was harmed, tests/movement passed (the
+free-run and hazard-run pins of MotionState hold). Lines copied from the output (old = expected, new = got):
+
+tests/app/test_scripted_race_runs.gd HEADLESS_FINAL_HASH (clean_01, 60): 4e4a315fb6b0fe1f -> 5bf99f830121033b
+tests/race/test_race_determinism.gd PINNED 60: final 13040578ed74065b -> 2c53afe19aa7a652; samples 3c49c081bbdca051 -> 313e816bb3c3b5db
+tests/race/test_race_determinism.gd PINNED 120: final 791d8473e4535e9d -> 73c960e5bffd1a59; samples 3a81e42ec39242c8 -> 556adcd369a635bc
+tests/race/test_recorded_scripts.gd PINNED, 60 ticks per second:
+  clean_01 4e4a315fb6b0fe1f -> 5bf99f830121033b
+  clean_02 111b55dbe6304446 -> 1d14a8b930b40b5e
+  clean_03 3a08f316f80290b2 -> 16afa0d14374fc52
+  clean_04 73c06cf0e1aa52db -> 389a67b085e59260
+  clean_05 6e6687979b9d76bd -> 6ff6a463f83d12d7
+  clean_06 226698ac8566d7a9 -> 15c248c7cb67aeca
+  clean_07 4e57fcc05f9662a9 -> 0c62edef116b2367
+  clean_08 1b265bdafc19b4c8 -> 72531e7715607686
+  clean_09 4ffd3ba99d307672 -> 1dc35ee440c8a2f8
+  clean_10 4729f982e7f4d56b -> 013ab044684fedc8
+  clean_18 5def680eed54e166 -> 4e71ac140a868027
+  recovery_minor 2cff07b744e1a940 -> 23cedce4e5a354cc
+  recovery_major 2c92d03c6f33a7ba -> 5d371487ee8da694
+  recovery_fall 0fa63f89037adc1f -> 1eec8dcfdae251ee
+tests/race/test_recorded_scripts.gd PINNED, 120 ticks per second:
+  clean_01 1eeab2c978ad15c5 -> 5cfbcbd39b287b6d
+  clean_02 5780b1d9bc30b5bc -> 2b0a67e44afe24fb
+  clean_03 3fcd5a6be45f517f -> 35dcb9d5d67f7294
+  clean_04 0840574983e0fc82 -> 595a05b3ca9eb6be
+  clean_05 28783436bf8db989 -> 03456234d114ef9e
+  clean_06 13112cab40cde7d9 -> 0c64d85c8820f598
+  clean_07 305ec7810e47f1db -> 60a2ee556d075399
+  clean_08 14b6d949f8a549ed -> 4f03067096ea586e
+  clean_09 314ccdded7ef0716 -> 26ab967caf583f23
+  clean_10 5654ec0230388457 -> 419efc4e05b2c5b5
+  clean_18 4c38be866153c650 -> 611b06cbbfd28460
+  recovery_minor 5489370f57e85f66 -> 7cb8402eeb6aaee6
+  recovery_major 6bf360fa6422ca11 -> 192dadedd34cc362
+  recovery_fall 50ca3c7c4899809f -> 12d3cb77b2fed570
+tests/flow/test_flow_state.gd: bytes of a racer without FLOW 339 -> 387; snapshot of one racer 400 -> 448;
+  of four racers 1441 -> 1633 (both rates); version 4 -> 5 (test named ..._version_4_...).
+tests/architecture/test_interface_document.gd: blocks of RacerState (launch), RaceSimulation (SNAPSHOT_VERSION 5),
+  RaceEvents (SKILL_MISSED, LANDING_PENALTY, ORDER, FLOW_TYPES), FlowChange (Kind), SkillOpportunitySet (launches),
+  SkillActionValidator (new constants and the launch API) to be written in docs/ARCHITECTURE.md.
+
+Step 3 of the re-pin procedure (TESTING_GUIDE 9.3), second process:
+`tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` exit code 1,
+`TESTS_SUMMARY suites=1 tests=9 failed=4` (the four tests with hash pins; the finish ticks and fractions and the
+clean checks passed). The 28 `got` values in order (clean_01..clean_10 at 60, clean_01..clean_10 at 120,
+clean_18 at 60 and 120, recovery_minor/major/fall at 60, then at 120):
+5bf99f830121033b 1d14a8b930b40b5e 16afa0d14374fc52 389a67b085e59260 6ff6a463f83d12d7 15c248c7cb67aeca
+0c62edef116b2367 72531e7715607686 1dc35ee440c8a2f8 013ab044684fedc8 5cfbcbd39b287b6d 2b0a67e44afe24fb
+35dcb9d5d67f7294 595a05b3ca9eb6be 03456234d114ef9e 0c64d85c8820f598 60a2ee556d075399 4f03067096ea586e
+26ab967caf583f23 419efc4e05b2c5b5 4e71ac140a868027 611b06cbbfd28460 23cedce4e5a354cc 5d371487ee8da694
+1eec8dcfdae251ee 7cb8402eeb6aaee6 192dadedd34cc362 12d3cb77b2fed570
+They equal the new values of the first run above, one for one. The second run of
+tests/race/test_race_determinism (its four values) is still to be made.

@@ -1,0 +1,265 @@
+{
+  "recorded_at": "2026-12-25T19:24:38Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-trick-landing",
+    "reviewed_task_id": "02-trick-landing",
+    "reviewed_sha": "90f85fceea13d1b97783abadf5c32bfd16221a65",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "The greybox course holds exactly one marked launch and one eligible landing surface as data with stable ids, their windows and their lanes; a structure test checks them, and every hazard keeps a safe option at 12 and at 18 m/s.",
+        "status": "PASS",
+        "evidence": [
+          "resources/maps/greybox_opportunities.tres",
+          "greybox_opportunities.tres: one LaunchOpportunity in launches = ramp 1001 (route 0, lane 0, 642 to 648 m, lip 0.8 m, 10 m/s), landing 1002 (lanes 0 to 4, 648 to 672 m), trick_offset_seconds 0.05, group 1000; window lengths 0.3 / 0.15 s in resources/flow/flow_config.tres",
+          "tests/flow/test_trick_landing.gd",
+          "test_trick_landing.gd test_the_greybox_course_holds_one_marked_launch_with_its_landing_surface (line 78): exactly one launch, ids, group, lanes, stretch, offset, windows 18/9/3 and 36/18/6 ticks, judge contact equals formula contact, landing on the surface, at 60/120 and 12/18",
+          "scripts/race/race_course.gd",
+          "race_course.gd _launch_problems: refuses a launch outside start..finish, any proxy on the ramp or the landing surface, an anchor on the ramp",
+          "tests/race/test_course_safe_options.gd",
+          "test_course_safe_options.gd: every proxy run now over the course ground with the ramp, plus one take-off run per ramp lane that must launch and pass unharmed, at base speed and speed cap, both rates",
+          "reviewer tools/dev/run_tests: test_trick_landing tests=17 failed=0, test_course_safe_options tests=3 failed=0"
+        ],
+        "notes": "The per-launch offset is authored data. The window lengths are FlowConfig pack values, also data. The structure test checks both at both rates."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Trick at 12 and at 18 m/s and at both rates: a JUMP_CONTEXT press on the first and on the last tick of the 0.30 s window pays 10 base FLOW after the controlled landing; a press outside the window pays nothing; no trick is credited before the landing or after a landing that ends in a hit.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_a_trick_press_on_the_first_and_the_last_tick_of_its_window_pays_10_at_landing (line 127): granted 10 in the contact tick for the press, meter 0 before contact, one perfect_action event at landing, 60/120 and 12/18",
+          "test_a_trick_press_outside_its_window_pays_nothing (line 153): presses at trick_first-1 and trick_last+1 pay 0 with outside_window and one skill_missed",
+          "test_no_trick_is_paid_before_the_landing_or_after_a_hit (line 178): AIR_HIT and LANDING_HIT variants, both records closed with reason hit, 0 paid",
+          "tests/flow/launch_kit.gd",
+          "launch_kit.gd windows(): trick and landing windows from seconds_to_ticks of the 01 values and its own contact computation, not from the judge",
+          "development/autonomy/evidence/REV-02-trick-landing/review_probe.gd",
+          "review_probe case C (hit in the contact tick itself): trick/hit and perfect_landing/hit at the contact tick, paid 0, at 60/120 and 12/18; case B shows the suite's LANDING_HIT hits 1 to 5 ticks before contact"
+        ],
+        "notes": "Harm takes precedence over LANDED in LaunchJudge.after_launch, so a landing that ends in a hit in the same tick pays nothing. The reviewer probe confirms this. The suite itself only covers hits before the contact (minor issue landing-tick-hit-not-in-suite)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Landing: a JUMP_CONTEXT press in the last seconds_to_ticks(0.15) ticks before eligible contact pays 15 and applies no penalty; an earlier press or none applies the landing penalty of the TD entry and pays nothing; ordinary jumps on flat track have no penalty and no reward (tests).",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_a_landing_press_in_the_last_ticks_before_contact_pays_15_and_keeps_the_speed (line 199): window length equals seconds_to_ticks(0.15), presses on landing_first and landing_last pay 15 at contact, no penalty record, speed kept",
+          "test_an_earlier_landing_press_or_none_applies_the_landing_penalty_and_pays_nothing (line 231): landing_first-1 (outside_window) and no press (no_press) keep 0.85 of speed, one landing_penalty event, 0 paid",
+          "test_ordinary_jumps_on_flat_track_have_no_penalty_no_reward_and_one_motion (line 257): JUMP and JUMP_CONTEXT jumps on flat track, no penalty, no launch, no record, no FLOW",
+          "docs/TECHNICAL_PLAN.md",
+          "TD-050 item 3: landing_penalty_speed_factor 0.85 recorded as a plan value with its rationale; tests/data/test_flow_defaults.gd cites it (11/0 in reviewer run)"
+        ],
+        "notes": "The penalty applies only when a racer lands on the eligible surface after an open launch, never on ordinary jumps."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Group caps: trick and landing together pay at most 25 base FLOW, and the per-hazard total after the multiplier stays at most 40 at every combo tier (tests).",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_trick_and_landing_pay_at_most_25_base_and_40_after_the_multiplier_at_every_tier (line 286): combos 0, 3, 6, 9, 12 at 60/120 and 12/18; paid == min(25 x multiplier, 40); granted base <= 25; both grants carry the group multiplier",
+          "scripts/flow/launch_judge.gd",
+          "LaunchJudge._grant pays through FlowEconomy.grant with RewardGroup.Kind.LAUNCH and the launch group id (cap enforcement from task 02-flow-meter-boost reused)"
+        ],
+        "notes": "10 + 15 fills the 25 base cap exactly. From x2 upward the 40 cap binds."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Spam (01 'Acceptance tests' bullet 4; E2): JUMP_CONTEXT pressed every tick across the launch gives at most one trick and one landing; JUMP_CONTEXT and JUMP spam on flat track for 10 s pays 0; JUMP never tricks or lands.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing (line 311): JUMP_CONTEXT every tick from take-off gives exactly one granted trick and one granted landing, 25 paid; spam from before the ramp gives at most one of each",
+          "test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing (line 332): JUMP_CONTEXT and JUMP|JUMP_CONTEXT every tick for 10 s at 60/120 and 12/18: meter 0, no flow_granted, no records, no hits",
+          "test_jump_never_tricks_or_lands (line 355): JUMP in both windows and JUMP every tick across the launch pay 0, no skill_missed, landing judged without a press",
+          "development/autonomy/evidence/REV-02-trick-landing/review_probe.gd",
+          "review_probe case A: JUMP alone every tick for 10 s on flat track at 60/120 and 12/18: 17 jump starts, meter 0, combo 0, 0 grants, 0 records, 0 hits, no open launch, full distance"
+        ],
+        "notes": "The suite covers JUMP alone through the combined bits, which behave the same on flat track. The reviewer probe adds a direct JUMP-only 10 s case."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Priority: a press that both the landing window and the trick window would accept is used for the landing; one press is used by at most one action; on the ground JUMP_CONTEXT starts the normal jump of Phase 01 (tests); ARCHITECTURE section 4.10 and the TD entry record the rule.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_a_press_that_both_windows_accept_is_used_for_the_landing_and_only_once (line 379): LATE variant with overlapping windows; the shared press is the landing only, a second press goes to the trick, a taken press starts no jump, an untaken duplicate reaches the movement",
+          "test_ordinary_jumps_on_flat_track_have_no_penalty_no_reward_and_one_motion: on the ground JUMP_CONTEXT heights equal JUMP heights",
+          "scripts/race/race_simulation.gd",
+          "race_simulation.gd step: take_air_press only for an open launch and the JUMP_CONTEXT bit; a taken press is removed from the movement input",
+          "docs/ARCHITECTURE.md",
+          "ARCHITECTURE 4.10 row on JUMP and JUMP_CONTEXT: Phase 02 decided by 02-trick-landing (TD-050 item 4)",
+          "docs/TECHNICAL_PLAN.md",
+          "scripts/core/input_frame.gd"
+        ],
+        "notes": "The grind hop (Phase 03) and the card jump (Phase 06) are correctly left out of the priority list."
+      },
+      {
+        "id": "AC7",
+        "requirement": "A lane change started during the trick window completes and avoids hazards; the launch arc is the same in two runs and at both rates within the rounding of seconds_to_ticks.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_trick_landing.gd",
+          "test_a_lane_change_started_in_the_trick_window_completes_and_avoids_a_hazard (line 419): BLOCKER variant, lane change pressed with the trick on trick_first completes in the air, trick paid, no hit; control run without it is hit",
+          "test_the_launch_arc_is_one_parabola_in_two_runs_and_at_both_rates (line 438): equal heights, places and hash in two runs; airborne samples on the lip parabola within 1e-9 m; flight time within 1/60 s and apex within 0.01 m across rates",
+          "tests/movement/test_launch_ramp.gd",
+          "test_launch_ramp.gd test_the_launch_arc_is_the_same_at_both_rates_and_in_two_runs: heights agree within 1e-6 m, landings within one 60 Hz tick (reviewer run 6/0)"
+        ],
+        "notes": "The integrator flies the rest of the tick after the lip on the same parabola, so the arc does not depend on the tick rate. Steering is never locked in the air."
+      },
+      {
+        "id": "AC8",
+        "requirement": "Camera: V2 holds at the apex of the launch at 12 and at 18 m/s and V3 holds for its landing, tested with the camera suite; the proxy-against-mesh test covers the ramp and the drop.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_launch_view.gd",
+          "test_launch_view.gd: V2 air margin >= 0.1 in every airborne frame including the apex frames, racer never outside; V3 rise <= 0.5 of apex, overshoot <= 0.05 m, settled from 0.5 s after landing; 12 and 18 m/s, four frame sequences, real greybox race recording",
+          "reviewer tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd: air margin min 0.1895, rise share 0.308 to 0.309, overshoot 0.0000, rest at most 0.0135 m, racer_outside 0, camera parameters unchanged",
+          "tests/environment/test_course_visuals.gd",
+          "test_course_visuals.gd test_the_ramp_and_the_marked_drop_are_drawn_from_the_launch_data: wedge bounds and mesh corners against LaunchRamp.surface_height including the drop foot at the lip, landing marking bounds per lane, own colours, no collider",
+          "reviewer run: test_launch_view 3/0, test_stable_view 9/0, test_course_visuals 9/0"
+        ],
+        "notes": "KI-067 is outside AC8's apex scope: the grounded head-top reaches y 0.505 on the last metre of the ramp, against the 0.55 band. Recorded as minor issue v2-ground-band-on-ramp."
+      },
+      {
+        "id": "AC9",
+        "requirement": "The free-run and hazard-run pins of MotionState are unchanged; the 14 Phase 01 scripts keep their finish ticks and fractions at both rates, or the re-pin is documented with old and new values and its TD entry; changed race pins are listed with the reason.",
+        "status": "PASS",
+        "evidence": [
+          "tests/movement/test_free_run.gd",
+          "tests/movement/test_hazard_run.gd",
+          "git status and git diff HEAD: test_free_run.gd and test_hazard_run.gd are not modified; both pass in the reviewer run (5/0 and 7/0)",
+          "tests/race/test_recorded_scripts.gd",
+          "git diff HEAD of test_recorded_scripts.gd, test_race_determinism.gd and test_scripted_race_runs.gd: only PINNED (4 + 28) and HEADLESS_FINAL_HASH (2) values changed, old values in comments; FINISHES untouched and passing (9/0)",
+          "development/autonomy/evidence/02-trick-landing/repin_first_run.txt",
+          "repin_first_run.txt old to new for all 34 values matches the diff one for one; second processes in COMMANDS 5.3 and 6.2 give the same values",
+          "docs/TECHNICAL_PLAN.md",
+          "TD-050 item 7 and TESTING_GUIDE 9.3 re-pin paragraph give the reason: LaunchState 48 bytes in the canonical state, snapshot version 5",
+          "development/autonomy/evidence/02-trick-landing/COMMANDS.md"
+        ],
+        "notes": "COMMANDS 2.3 (launch_place_tool) shows that no script reaches lane 0 between 613 and 691 m. That fits the unchanged FINISHES."
+      },
+      {
+        "id": "AC10",
+        "requirement": "docs/FLOW_SYSTEM.md, docs/ARCHITECTURE.md sections 4, 4.10 and 5, the TD entries and the task log row are written; run_msec before and after is recorded and the default run stays under 60 s; tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line, with both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md",
+          "FLOW_SYSTEM.md section 16 (16.1 to 16.8): place in the tick, greybox launch, windows, priority, payment and reasons, state, camera, tests",
+          "docs/ARCHITECTURE.md",
+          "ARCHITECTURE: class blocks of section 4, the 4.10 rows, new 4.25, section 5 rows (architecture interface suite 6/0 in reviewer run)",
+          "docs/TECHNICAL_PLAN.md",
+          "docs/DEVELOPMENT_STATUS.md",
+          "DEVELOPMENT_STATUS row 02-trick-landing: run_msec 58618 before, 59542 and 58700 after, with the unverified items",
+          "development/autonomy/evidence/02-trick-landing/COMMANDS.md",
+          "COMMANDS.md 8.3 complete import output and 8.4 complete run_tests output, 8.7 before and after",
+          "reviewer: tools/dev/import exit 0 with no SCRIPT ERROR or Parse Error; tools/dev/run_tests exit 0, suites=101 tests=809 failed=0, run_msec=57908, no SCRIPT ERROR, Parse Error or TEST_FAIL line",
+          "development/autonomy/evidence/REV-02-trick-landing/REVIEW_LOG.md"
+        ],
+        "notes": "Under 60 s with little headroom: 0.46 to 1.3 s in the builder's runs, 2.1 s in the reviewer's. KI-066 stays open and names the next saving."
+      }
+    ],
+    "issues": [
+      {
+        "id": "I1",
+        "severity": "minor",
+        "fingerprint": "v2-ground-band-on-ramp",
+        "requirement": "docs/plans/PHASE_01.md 4.3 V2: the projected racer stays in the band y 0.55 to 0.85 while grounded. AC8 does not cover this; it binds V2 for the launch to the apex margin.",
+        "actual_evidence": "Reviewer run of tests/camera/launch_view_probe.gd: LAUNCH_VIEW_BAND ramp_y min 0.505 to 0.512 at s 647.6 to 647.8 m (the last metre before the lip), for 12 and 18 m/s and all four sequences. Flat frames stay at 0.574 to 0.792. KI-067 is OPEN, and one of its listed resolutions is to state in PHASE_01 4.3 that the band is a flat-ground criterion.",
+        "expected": "The grounded head-top stays inside the V2 band on the ramp too, or the gate review resolves KI-067 with a camera change checked by the camera suite. Redefining V2 as flat-ground-only would lower a requirement and is not an acceptable resolution.",
+        "fix_hypothesis": "While grounded on a ramp, let the follow camera track the ramp surface height with a larger share, keeping V3's rise over the flight at or under half the apex. Or adjust the pitch within the MASTER 6 range through a TD entry. Then re-run test_launch_view and test_stable_view. Remove the redefine-V2 option from KI-067.",
+        "files": [
+          "scripts/camera/follow_camera_model.gd",
+          "resources/camera/follow_camera_config.tres",
+          "tests/camera/test_launch_view.gd",
+          "tests/camera/launch_view_probe.gd",
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "docs/plans/PHASE_01.md section 4.3 V2; docs/KNOWN_ISSUES.md KI-067"
+      },
+      {
+        "id": "I2",
+        "severity": "minor",
+        "fingerprint": "landing-tick-hit-not-in-suite",
+        "requirement": "AC2: no trick is credited after a landing that ends in a hit.",
+        "actual_evidence": "The behaviour is correct: reviewer probe case C (development/autonomy/evidence/REV-02-trick-landing/review_probe.gd) puts the hit in the contact tick and gets trick/hit and perfect_landing/hit with 0 paid at 60/120 and 12/18. However, the suite's LANDING_HIT variant hits 2, 1, 5 and 3 ticks before the predicted contact (probe case B), so the default run never exercises the same-tick case.",
+        "expected": "A test in the default run where the hit happens in the landing tick itself, asserting that the launch closes unpaid with reason hit.",
+        "fix_hypothesis": "In test_no_trick_is_paid_before_the_landing_or_after_a_hit, add a variant that places the low barricade just past the midpoint of the last two pre-contact places (as probe case C does) and assert hit tick == contact. A natural home is task 02-skill-gate-suites.",
+        "files": [
+          "tests/flow/test_trick_landing.gd",
+          "tests/flow/launch_kit.gd"
+        ],
+        "reference": "01 'Perfect actions' (credit after controlled landing); development/autonomy/evidence/REV-02-trick-landing/REVIEW_LOG.md"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "35 modified tracked files plus the task's untracked files and the reviewer files; matches the list of changed files under review"
+      },
+      {
+        "command": "git diff --stat 79f2ba58d627e351c978529ce01ac75ef11c269b 90f85fceea13d1b97783abadf5c32bfd16221a65",
+        "outcome": "Only the ledgers and the reviewer's own session-1 files differ between the two snapshots; no builder file changed"
+      },
+      {
+        "command": "git diff --stat 90f85fceea13d1b97783abadf5c32bfd16221a65",
+        "outcome": "Tracked files: only RUN_LOG.jsonl and tasks.json differ; untracked files show as deleted because they are not in the index"
+      },
+      {
+        "command": "git ls-tree -r 90f85fce -- <untracked code files> and git cat-file -s on 3 blobs",
+        "outcome": "Snapshot sizes 33904, 14227, 65039 equal the files on disk; ls -l mtimes are all before the builder's session end"
+      },
+      {
+        "command": "git hash-object <files>",
+        "outcome": "Denied (needs approval in this session); not retried"
+      },
+      {
+        "command": "git diff HEAD -- scripts/movement/movement_integrator.gd scripts/movement/ground_profile.gd",
+        "outcome": "Ramp following, take-off on one parabola at the lip, landing on a ramp surface, common-tick checks inlined"
+      },
+      {
+        "command": "git diff HEAD -- scripts/race/race_simulation.gd scripts/flow/skill_action_validator.gd",
+        "outcome": "take_air_press before the movement removes a taken press; after_launch and finish_launch; SNAPSHOT_VERSION 5; _launch_belongs on restore"
+      },
+      {
+        "command": "git diff HEAD -- data, course, state, events, input and visuals files; tests/race/test_course_safe_options.gd; tests/camera/camera_kit.gd; tests/environment/test_course_visuals.gd",
+        "outcome": "One launch as data; course validation; LaunchState in RacerState; two new events; wedge and marking drawn from data with no collider; safe-option runs over the ramp"
+      },
+      {
+        "command": "git diff HEAD -- tests/race/test_recorded_scripts.gd tests/race/test_race_determinism.gd tests/app/test_scripted_race_runs.gd",
+        "outcome": "Only PINNED and HEADLESS_FINAL_HASH changed (34 values), matching repin_first_run.txt; FINISHES untouched"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; no SCRIPT ERROR or Parse Error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=101 tests=809 failed=0; run_msec=57908; TESTS_LONG held_back=7 included=0; only the 3 intentional probe ERROR blocks; no SCRIPT ERROR, Parse Error or TEST_FAIL"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd",
+        "outcome": "Exit 0; air margin min 0.1895, rise share 0.308 to 0.309, overshoot 0, rest at most 0.0135 m, racer_outside 0; ramp head-top y min 0.505 to 0.512 (KI-067)"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-trick-landing/review_probe.gd (first version)",
+        "outcome": "Exit 1, caused only by the probe's own once-per-tick jump counter; FLOW, records and hits were already 0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-trick-landing/review_probe.gd (corrected counter)",
+        "outcome": "Exit 0, REVIEW_PROBE_SUMMARY failures=0. A: JUMP-only spam for 10 s pays 0 (17 jump starts). B: suite LANDING_HIT hits 1 to 5 ticks before contact. C: hit in the contact tick closes the launch unpaid with reason hit"
+      }
+    ],
+    "reason": "I checked every acceptance criterion against the snapshot's diff, the code, the tests and my own runs. First I confirmed that the working tree is snapshot 90f85fce. The launch is authored data with stable ids, and the course validates it. Movement over the ramp is deterministic and stays on one parabola at both tick rates. The trick and landing windows, payments, landing penalty, group caps, spam guards and airborne JUMP_CONTEXT priority are all decided inside RaceSimulation.step. Tests at 60 and 120 ticks/s and at 12 and 18 m/s check them against windows the test kit computes from the 01 formulas. My probe covered two gaps: JUMP-only spam on flat track for 10 s pays 0, and a hit in the landing tick itself pays nothing. The camera keeps V2 at the apex (0.1895 against 0.1) and V3 for the landing, and I reproduced both numbers. The visuals test checks the ramp and the drop against the launch data. The MotionState pins and the 14 scripts' finishes are unchanged, and all 34 re-pinned race values match the documented old-to-new list. The docs and TD-050 are complete. My import and default run are clean: 809 tests, 0 failed, 57.9 s. Two minor findings remain, both non-blocking: KI-067 (head-top above the V2 band on the ramp, outside AC8's apex scope) and the missing same-tick landing-hit case in the suite.",
+    "next_action": "Accept 02-trick-landing at snapshot 90f85fce and checkpoint it. Carry I1 (v2-ground-band-on-ramp / KI-067) to the Phase 02 gate review: resolve it with a camera change, not by redefining V2, and drop that option from KI-067. Carry I2 (landing-tick-hit-not-in-suite) to 02-skill-gate-suites, which can add the same-tick case from review_probe.gd case C. KI-066 test-time headroom (about 0.5 to 2 s) needs a saving in or before the next task that adds tests."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

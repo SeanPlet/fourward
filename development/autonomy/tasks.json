@@ -12954,7 +12954,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "c67ebbde21fddd6cbada6579d3f154c9eaea7986",
       "snapshot": "1bbdf0995e2a26dc62ffc40448e6860286e874d0",
       "verdicts": [],
       "history": [
@@ -13283,8 +13283,8 @@
       "review_of": null,
       "root": "02-trick-landing",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13292,17 +13292,271 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "3d9a7c782d91601cc746ea0f6813ee3f8559da70",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T17:04:28Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:20:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start session 2 from development/autonomy/handovers/02-trick-landing.md, 'Next actions':\n1. Save about 3 s of default test time under KI-066, keeping every proof (candidates test_no_tunnelling.gd 5.7 "
+        },
+        {
+          "at": "2026-12-25T17:20:12Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:43:09Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3:\n1. Run `tools/dev/run_tests` in full (expect exit 0, about 56 s) and record it as COMMANDS.md 3.9.\n2. Build the FLOW side as designed in the handover: `LaunchOpportunity` in `SkillOpportuni"
+        },
+        {
+          "at": "2026-12-25T17:43:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:55:01Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-trick-landing.md. Run tools/dev/run_tests in full (expect about 56 s, 788 tests). Then build step 2: SkillOpportunitySet.launches; the validator launch API with "
+        },
+        {
+          "at": "2026-12-25T17:55:02Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T18:11:14Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover's 'Session 4 end state'. (a) Run tests/race/test_race_determinism a second time and confirm its four new values match repin_first_run.txt. Then put the new values from repin_first_ru"
+        },
+        {
+          "at": "2026-12-25T18:11:14Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T18:29:16Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-trick-landing.md. Run tools/dev/run_tests -- --filter=tests/hygiene/ and fix any lines over 100 columns. Then, in order: safe options with the ramp ground, the c"
+        },
+        {
+          "at": "2026-12-25T18:29:16Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T18:47:40Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from development/autonomy/handovers/02-trick-landing.md 'Next actions':\n1. Append TD-050 items 4 to 8 and set its status to implemented; keep its item 3 table unchanged, because test_flow_def"
+        },
+        {
+          "at": "2026-12-25T18:47:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:04:18Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T19:24:38Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-trick-landing/COMMANDS.md",
+        "development/autonomy/evidence/02-trick-landing/repin_first_run.txt",
+        "development/autonomy/handovers/02-trick-landing.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "resources/flow/flow_config.tres",
+        "resources/maps/greybox_opportunities.tres",
+        "scripts/core/input_frame.gd",
+        "scripts/environment/course_visuals.gd",
+        "scripts/flow/flow_change.gd",
+        "scripts/flow/flow_config.gd",
+        "scripts/flow/launch_judge.gd",
+        "scripts/flow/launch_judge.gd.uid",
+        "scripts/flow/launch_opportunity.gd",
+        "scripts/flow/launch_opportunity.gd.uid",
+        "scripts/flow/launch_state.gd",
+        "scripts/flow/launch_state.gd.uid",
+        "scripts/flow/skill_action_validator.gd",
+        "scripts/flow/skill_opportunity_set.gd",
+        "scripts/movement/ground_profile.gd",
+        "scripts/movement/launch_ramp.gd",
+        "scripts/movement/launch_ramp.gd.uid",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/race/race_course.gd",
+        "scripts/race/race_events.gd",
+        "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/architecture/test_interface_document.gd",
+        "tests/camera/camera_kit.gd",
+        "tests/camera/launch_view_probe.gd",
+        "tests/camera/launch_view_probe.gd.uid",
+        "tests/camera/test_launch_view.gd",
+        "tests/camera/test_launch_view.gd.uid",
+        "tests/data/test_flow_defaults.gd",
+        "tests/environment/test_course_visuals.gd",
+        "tests/flow/launch_kit.gd",
+        "tests/flow/launch_kit.gd.uid",
+        "tests/flow/launch_place_tool.gd",
+        "tests/flow/launch_place_tool.gd.uid",
+        "tests/flow/opportunity_author.gd",
+        "tests/flow/test_flow_state.gd",
+        "tests/flow/test_trick_landing.gd",
+        "tests/flow/test_trick_landing.gd.uid",
+        "tests/flow/write_opportunities.gd",
+        "tests/movement/test_launch_ramp.gd",
+        "tests/movement/test_launch_ramp.gd.uid",
+        "tests/race/test_course_safe_options.gd",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_race_events.gd",
+        "tests/race/test_recorded_scripts.gd"
+      ],
       "id": "02-trick-landing",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T17:04:28Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "The greybox course now has its one marked launch, with the aerial trick, the perfect landing and the airborne priority of JUMP_CONTEXT. Everything is decided inside RaceSimulation.step and paid through FlowComponent. On the final tree, tools/dev/import exits 0 with no SCRIPT ERROR or Parse Error line. The default tools/dev/run_tests run passed twice: 101 suites, 809 tests, 0 failed, run_msec 59542 (right after the import) and 58700. That is under 60 s but with only 0.46 to 1.3 s to spare (KI-066 stays open). One unfiltered --long run also passed: 816 tests, 0 failed, all 7 long tests included.\n\nWhat was built:\n- **Course data:** ramp 1001 in lane 0, from 642 m to its lip at 648 m (0.8 m high, 10 m/s take-off), and eligible landing surface 1002 across lanes 0 to 4, from 648 to 672 m. No recorded Phase 01 script reaches that place, so no script was re-recorded and their finish ticks and fractions are unchanged.\n- **Movement:** the integrator follows the ramp and takes off at the lip on a fixed parabola. Lane changes stay possible in the air.\n- **Windows:** the trick window is seconds_to_ticks(0.30) ticks starting 0.05 s after the take-off. The landing window is the last seconds_to_ticks(0.15) ticks before the contact, which is predicted at the take-off.\n- **Rewards:** the trick pays 10 base FLOW after a controlled landing. The perfect landing pays 15 and keeps the speed. Without it the racer keeps 0.85 of its forward speed, a plan value recorded in TD-050. Both share one launch group, capped at 25 base and 40 after the multiplier.\n- **JUMP_CONTEXT priority in the air:** the landing window takes a press first, then the trick window. One press is used by one action at most, and a taken press starts no jump. On the ground JUMP_CONTEXT is the Phase 01 jump, and JUMP never tricks or lands.\n- **Events:** two new events, skill_missed and landing_penalty, and every outcome is logged with a reason.\n- **State:** LaunchState (48 bytes) is part of each racer's state, so the snapshot version is now 5.\n- **Visuals and camera:** the course visuals draw the ramp and the landing marking from the data. The camera keeps V2 at the apex (smallest margin 0.1895 of the screen height) and V3 for the landing, with its parameters unchanged.\n\nBecause the state now holds the launch, the race pins were re-pinned by TESTING_GUIDE 9.3: 4 values in test_race_determinism, 28 in test_recorded_scripts and 2 in test_scripted_race_runs. Old and new values are in repin_first_run.txt. The free-run and hazard-run pins of MotionState are unchanged.\n\nThis session (session 7) wrote the remaining documents and one code comment: TD-050 items 4 to 8, ARCHITECTURE section 5 and the InputFrame comment, the TESTING_GUIDE re-pin note, final KI-066 numbers in KNOWN_ISSUES, and the DEVELOPMENT_STATUS task row. It then ran the final checks and recorded them in COMMANDS.md section 8, including the step cost (one racer at 60 ticks/s: 27.35 µs before the task, 24.77 after). No game logic changed this session.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 8.3, complete output)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0 right after the import: TESTS_SUMMARY suites=101 tests=809 failed=0, TESTS_DURATION run_msec=59542 (COMMANDS.md 8.4, complete output)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "second run of the same tree: exit 0, TESTS_SUMMARY suites=101 tests=809 failed=0, run_msec=58700 (COMMANDS.md 8.5)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "exit 0, TESTS_SUMMARY suites=101 tests=816 failed=0, TESTS_LONG held_back=0 included=7, run_msec=91104 (COMMANDS.md 8.9)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "exit 0 twice in session 7, TESTS_SUMMARY suites=3 tests=31 failed=0 (COMMANDS.md 8.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "pass",
+            "evidence": "exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0 (COMMANDS.md 8.2)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3",
+            "result": "pass",
+            "evidence": "exit 0, STEP_COST_SUMMARY wrong_replays=0; solo 60 Hz 24.77 us per step (27.35 before the task), four scripted 87.36 (94.60) (COMMANDS.md 8.8 and 3.2)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Exactly one marked launch and one eligible landing surface as data with stable ids, windows and lanes; structure test; every hazard keeps a safe option at 12 and 18 m/s",
+            "status": "pass",
+            "evidence": "test_the_greybox_course_holds_one_marked_launch_with_its_landing_surface; tests/race/test_course_safe_options.gd tests=3 failed=0 (COMMANDS 8.4)"
+          },
+          {
+            "criterion": "Trick: press on the first and last tick of the 0.30 s window pays 10 after the controlled landing at 12/18 m/s and both rates; outside pays nothing; nothing before the landing or after a hit",
+            "status": "pass",
+            "evidence": "test_trick_landing.gd tests 2 to 4 pass (17 tests, failed=0)"
+          },
+          {
+            "criterion": "Landing: press in the last seconds_to_ticks(0.15) ticks pays 15 with no penalty; earlier press or none applies the TD-050 penalty and pays nothing; flat-track jumps have no penalty and no reward",
+            "status": "pass",
+            "evidence": "test_trick_landing.gd tests 5 to 7 pass"
+          },
+          {
+            "criterion": "Group caps: at most 25 base together and at most 40 after the multiplier at every tier",
+            "status": "pass",
+            "evidence": "test_trick_and_landing_pay_at_most_25_base_and_40_after_the_multiplier_at_every_tier"
+          },
+          {
+            "criterion": "Spam: JUMP_CONTEXT every tick gives at most one trick and one landing; 10 s of JUMP and JUMP_CONTEXT spam on flat track pays 0; JUMP never tricks or lands",
+            "status": "pass",
+            "evidence": "test_trick_landing.gd tests 9 to 11 pass"
+          },
+          {
+            "criterion": "Priority: a press both windows accept goes to the landing; one action per press; on the ground JUMP_CONTEXT is the Phase 01 jump; recorded in ARCHITECTURE 4.10 and the TD entry",
+            "status": "pass",
+            "evidence": "test_a_press_that_both_windows_accept_is_used_for_the_landing_and_only_once; ground check in test 7; ARCHITECTURE 4.10 row; TD-050 item 4"
+          },
+          {
+            "criterion": "A lane change in the trick window completes and avoids hazards; the arc is the same in two runs and at both rates",
+            "status": "pass",
+            "evidence": "test_a_lane_change_started_in_the_trick_window_completes_and_avoids_a_hazard; test_the_launch_arc_is_one_parabola_in_two_runs_and_at_both_rates"
+          },
+          {
+            "criterion": "Camera: V2 at the apex and V3 for the landing at 12 and 18 m/s in the camera suite; the proxy-against-mesh test covers the ramp and the drop",
+            "status": "pass",
+            "evidence": "tests/camera/test_launch_view.gd tests=3 failed=0; test_course_visuals.gd new ramp test (9 tests, failed=0); COMMANDS 7.3 readings"
+          },
+          {
+            "criterion": "MotionState pins unchanged; 14 scripts keep their finish ticks and fractions; changed race pins listed with the reason",
+            "status": "pass",
+            "evidence": "git diff (COMMANDS 8.6): only PINNED values changed, FINISHES and tests/movement untouched; repin_first_run.txt; TD-050 item 7; TESTING_GUIDE 9.3"
+          },
+          {
+            "criterion": "Documents written; run_msec before and after recorded; default run under 60 s; import and run_tests exit 0 with both outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "FLOW_SYSTEM 16, ARCHITECTURE 4/4.10/5, TD-050, DEVELOPMENT_STATUS row; run_msec 58618 before, 59542 and 58700 after; COMMANDS 8.3 and 8.4"
+          }
+        ],
+        "next_action": "None for this task: the supervisor runs godot_import and godot_tests, then commits. Open items: the default run is only 0.46 to 1.3 s under 60 s (KI-066), and on the ramp near the lip the racer's head projects above the ground band of V2 (KI-067). Both are recorded in docs/KNOWN_ISSUES.md.",
+        "commit_message": "feat(flow): add the marked launch with trick, perfect landing and the airborne jump priority",
+        "evidence": [
+          "development/autonomy/evidence/02-trick-landing/COMMANDS.md sections 1 to 8.9: every command with its real output; 8.3 import and 8.4 default run complete; 8.7 run_msec before 58618 and after 59542 / 58700",
+          "development/autonomy/evidence/02-trick-landing/repin_first_run.txt: old and new values of the 34 re-pinned race values and the reason (snapshot version 5)",
+          "COMMANDS.md 2.3: launch_place_tool output (no racer volume of the 14 scripts reaches lane 0 from 613 to 691 m at either rate)",
+          "COMMANDS.md 7.3: launch_view_probe readings (V2 air margin >= 0.1895, V3 lift 0.309 of the apex, overshoot 0, rest <= 0.0135 m)",
+          "COMMANDS.md 8.6: git diff shows only PINNED values changed in the race suites; FINISHES and the tests/movement pins untouched",
+          "docs/TECHNICAL_PLAN.md TD-050 (items 1 to 8, Alternatives, Consequences, Status implemented); docs/ARCHITECTURE.md sections 4.10, 4.25 and 5; docs/FLOW_SYSTEM.md section 16; docs/DEVELOPMENT_STATUS.md task log row 02-trick-landing"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -14486,6 +14740,127 @@
         "blocker": null,
         "verdict": null,
         "reason": null
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 02-trick-landing",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "docs/plans/PHASE_01.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "acceptance": [
+        "The greybox course holds exactly one marked launch and one eligible landing surface as data with stable ids, their windows and their lanes; a structure test checks them, and every hazard keeps a safe option at 12 and at 18 m/s.",
+        "Trick at 12 and at 18 m/s and at both rates: a JUMP_CONTEXT press on the first and on the last tick of the 0.30 s window pays 10 base FLOW after the controlled landing; a press outside the window pays nothing; no trick is credited before the landing or after a landing that ends in a hit.",
+        "Landing: a JUMP_CONTEXT press in the last seconds_to_ticks(0.15) ticks before eligible contact pays 15 and applies no penalty; an earlier press or none applies the landing penalty of the TD entry and pays nothing; ordinary jumps on flat track have no penalty and no reward (tests).",
+        "Group caps: trick and landing together pay at most 25 base FLOW, and the per-hazard total after the multiplier stays at most 40 at every combo tier (tests).",
+        "Spam (01 'Acceptance tests' bullet 4; E2): JUMP_CONTEXT pressed every tick across the launch gives at most one trick and one landing; JUMP_CONTEXT and JUMP spam on flat track for 10 s pays 0; JUMP never tricks or lands.",
+        "Priority: a press that both the landing window and the trick window would accept is used for the landing; one press is used by at most one action; on the ground JUMP_CONTEXT starts the normal jump of Phase 01 (tests); ARCHITECTURE section 4.10 and the TD entry record the rule.",
+        "A lane change started during the trick window completes and avoids hazards; the launch arc is the same in two runs and at both rates within the rounding of seconds_to_ticks.",
+        "Camera: V2 holds at the apex of the launch at 12 and at 18 m/s and V3 holds for its landing, tested with the camera suite; the proxy-against-mesh test covers the ramp and the drop.",
+        "The free-run and hazard-run pins of MotionState are unchanged; the 14 Phase 01 scripts keep their finish ticks and fractions at both rates, or the re-pin is documented with old and new values and its TD entry; changed race pins are listed with the reason.",
+        "docs/FLOW_SYSTEM.md, docs/ARCHITECTURE.md sections 4, 4.10 and 5, the TD entries and the task log row are written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "02-trick-landing",
+      "root": "02-trick-landing",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 2,
+      "failures": 1,
+      "fingerprints": {
+        "invalid-verdict": 1
+      },
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": false,
+          "at": "2026-12-25T19:12:51Z",
+          "sha": "79f2ba58d627e351c978529ce01ac75ef11c269b",
+          "record": "development/autonomy/reviews/REV-02-trick-landing-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T19:24:38Z",
+          "sha": "90f85fceea13d1b97783abadf5c32bfd16221a65",
+          "record": "development/autonomy/reviews/REV-02-trick-landing-2.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T19:05:24Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:12:51Z",
+          "from": "RUNNING",
+          "to": "READY",
+          "note": "retry after failure invalid-verdict"
+        },
+        {
+          "at": "2026-12-25T19:12:51Z",
+          "from": "READY",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:24:38Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:02-trick-landing",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": {
+        "fingerprint": "invalid-verdict",
+        "detail": "criterion AC5 cites missing evidence tests/flow/test_trick_landing.gd::test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing",
+        "at": "2026-12-25T19:12:51Z"
+      },
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-trick-landing/REVIEW_LOG.md",
+        "development/autonomy/evidence/REV-02-trick-landing/review_probe.gd",
+        "development/autonomy/handovers/REV-02-trick-landing.md"
+      ],
+      "id": "REV-02-trick-landing",
+      "phase": "02",
+      "under_review_sha": "90f85fceea13d1b97783abadf5c32bfd16221a65",
+      "under_review_tree": "d2bcba5e15b9037fb37693757224c98da80ab86b",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 02-trick-landing at snapshot 90f85fce and checkpoint it. Carry I1 (v2-ground-band-on-ramp / KI-067) to the Phase 02 gate review: resolve it with a camera change, not by redefining V2, and drop that option from KI-067. Carry I2 (landing-tick-hit-not-in-suite) to 02-skill-gate-suites, which can add the same-tick case from review_probe.gd case C. KI-066 test-time headroom (about 0.5 to 2 s) needs a saving in or before the next task that adds tests.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "I checked every acceptance criterion against the snapshot's diff, the code, the tests and my own runs. First I confirmed that the working tree is snapshot 90f85fce. The launch is authored data with stable ids, and the course validates it. Movement over the ramp is deterministic and stays on one parabola at both tick rates. The trick and landing windows, payments, landing penalty, group caps, spam guards and airborne JUMP_CONTEXT priority are all decided inside RaceSimulation.step. Tests at 60 and 120 ticks/s and at 12 and 18 m/s check them against windows the test kit computes from the 01 formulas. My probe covered two gaps: JUMP-only spam on flat track for 10 s pays 0, and a hit in the landing tick itself pays nothing. The camera keeps V2 at the apex (0.1895 against 0.1) and V3 for the landing, and I reproduced both numbers. The visuals test checks the ramp and the drop against the launch data. The MotionState pins and the 14 scripts' finishes are unchanged, and all 34 re-pinned race values match the documented old-to-new list. The docs and TD-050 are complete. My import and default run are clean: 809 tests, 0 failed, 57.9 s. Two minor findings remain, both non-blocking: KI-067 (head-top above the V2 band on the ramp, outside AC8's apex scope) and the missing same-tick landing-hit case in the suite."
       }
     }
   ],

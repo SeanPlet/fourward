@@ -8,8 +8,10 @@ const LANE_LEFT: int = 1 << 0
 const LANE_RIGHT: int = 1 << 1
 ## Normal jump (01 "Inputs": W or up).
 const JUMP: int = 1 << 2
-## Space or controller A. In Phase 01 it starts a normal jump, like `JUMP`; the contextual
-## priority list of 01 is Phase 02 work.
+## Space or controller A. On the ground, and in the air without an open marked launch, it starts
+## a normal jump, like `JUMP`. In the air after a marked launch a press goes first to the windows
+## of the launch, and one that a window takes starts no jump (01 "Inputs", the airborne priority;
+## docs/ARCHITECTURE.md section 4.10).
 const JUMP_CONTEXT: int = 1 << 3
 const SLIDE: int = 1 << 4
 ## Powerstep modifier; it matters in `held`.

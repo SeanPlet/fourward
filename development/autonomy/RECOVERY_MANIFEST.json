@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T17:04:23Z",
+  "written_at": "2026-12-25T19:24:38Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -91,11 +91,6 @@
       "wait_until": null
     },
     {
-      "id": "02-trick-landing",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "02-skill-gate-suites",
       "status": "PENDING",
       "wait_until": null
@@ -127,15 +122,17 @@
     }
   ],
   "next_eligible": [
-    "02-trick-landing"
+    "02-skill-gate-suites",
+    "02-flow-hud-feedback",
+    "02-flow-audio-cues"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "f08ff9affef88e81e0ca13bf956ddfdb438295b7",
+  "previous_green_commit": "c67ebbde21fddd6cbada6579d3f154c9eaea7986",
   "remote_verified": {
-    "green": "f08ff9affef88e81e0ca13bf956ddfdb438295b7",
-    "wip": "568a1f8256963675f94cdd3f3bb98fc10819a1ce"
+    "green": "c67ebbde21fddd6cbada6579d3f154c9eaea7986",
+    "wip": "90f85fceea13d1b97783abadf5c32bfd16221a65"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

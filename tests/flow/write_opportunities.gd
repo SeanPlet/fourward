@@ -32,7 +32,11 @@ func _initialize() -> void:
 		printerr("OPPORTUNITIES_FAIL cannot write %s" % Author.SET_PATH)
 		quit(1)
 		return
-	file.store_string(Author.set_text(course.course_id, opportunities))
+	# The marked launches are authored by hand (TD-050): the file keeps those it holds.
+	var launches: Array[LaunchOpportunity] = []
+	if course.opportunity_set != null:
+		launches = course.opportunity_set.launches
+	file.store_string(Author.set_text(course.course_id, opportunities, launches))
 	file.close()
 	var written: SkillOpportunitySet = (ResourceLoader.load(Author.SET_PATH, "",
 			ResourceLoader.CACHE_MODE_IGNORE) as SkillOpportunitySet)
@@ -44,9 +48,12 @@ func _initialize() -> void:
 			for difference: String in Author.differences(opportunities[index],
 					written.opportunities[index]):
 				problems.append("opportunity %d: %s" % [opportunities[index].id, difference])
+		if Author.set_text(written.course_id, written.opportunities, written.launches) != (
+				Author.set_text(course.course_id, opportunities, launches)):
+			problems.append("the launches do not load back as they were written")
 	for problem: String in problems:
 		printerr("OPPORTUNITIES_FAIL %s" % problem)
-	print("OPPORTUNITIES_SUMMARY opportunities=%d not_opportunities=%d proxies=%d file=%s"
+	print("OPPORTUNITIES_SUMMARY opportunities=%d not_opportunities=%d proxies=%d launches=%d "
 			% [opportunities.size(), excluded.size(), course.build_proxies().size(),
-			Author.SET_PATH])
+			launches.size()] + "file=%s" % Author.SET_PATH)
 	quit(0 if problems.is_empty() else 1)

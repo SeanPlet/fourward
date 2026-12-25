@@ -270,7 +270,49 @@ func _opportunity_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
 			if routes.has(proxy_id) and routes[proxy_id] != opportunity.route_id:
 				found.append("opportunity %d and its proxy %d lie on different routes"
 						% [opportunity.id, proxy_id])
+	found.append_array(_launch_problems(proxies))
 	return found
+
+
+## The marked launches lie on the course (TD-050): the ramp beyond the start and the eligible
+## landing surface before the finish gate, no proxy reaches onto the ramp in its lanes or into the
+## landing surface, and no recovery anchor lies on the ramp. A launch with problems of its own is
+## reported by the opportunity set alone.
+func _launch_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for launch: LaunchOpportunity in opportunity_set.launches:
+		if launch == null or not launch.problems(lane_count).is_empty():
+			continue
+		var ramp: LaunchRamp = launch.ramp
+		if ramp.start_s <= 0.0 or launch.landing_end_s >= finish_s:
+			found.append("launch %d must lie between the start and the finish gate" % ramp.id)
+		for proxy: CollisionProxy in proxies:
+			if proxy.route_id != ramp.route_id:
+				continue
+			if _reaches(proxy, ramp.start_s, ramp.lip_s, ramp.lanes):
+				found.append("proxy %d reaches onto the ramp of launch %d" % [proxy.id, ramp.id])
+			if _reaches(proxy, launch.landing_start_s, launch.landing_end_s, launch.landing_lanes):
+				found.append("proxy %d reaches into the landing surface of launch %d"
+						% [proxy.id, ramp.id])
+		for index: int in anchors.size():
+			var anchor: RecoveryAnchor = anchors[index]
+			if (anchor != null and anchor.route_id == ramp.route_id and ramp.lanes.has(anchor.lane)
+					and anchor.s >= ramp.start_s and anchor.s <= ramp.lip_s):
+				found.append("anchor %d lies on the ramp of launch %d" % [index, ramp.id])
+	return found
+
+
+## True if the reach of the proxy meets the stretch from `from_s` to `to_s` in one of the lanes.
+func _reaches(proxy: CollisionProxy, from_s: float, to_s: float,
+		lanes: PackedInt32Array) -> bool:
+	if reach_end(proxy) <= from_s or reach_start(proxy) >= to_s:
+		return false
+	for lane: int in lanes:
+		var center: float = lane_center(lane)
+		if (_lateral_reach_end(proxy) > center - 0.5 * lane_width_m
+				and _lateral_reach_start(proxy) < center + 0.5 * lane_width_m):
+			return true
+	return false
 
 
 func _lateral_reach_start(proxy: CollisionProxy) -> float:

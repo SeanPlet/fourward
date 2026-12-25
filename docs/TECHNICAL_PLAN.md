@@ -2849,6 +2849,132 @@ speed sources of TD-045 and the crash rules of TD-046._
   `docs/FLOW_SYSTEM.md` section 15; `tests/flow/test_powerstep_rules.gd`, `test_powerstep_chain.gd`,
   `tests/data/test_flow_defaults.gd`.
 
+### TD-050 The marked launch: a ramp of the ground profile, the trick and landing windows, the landing penalty, the airborne priority of `JUMP_CONTEXT`, snapshot version 5
+
+_Appended by task `02-trick-landing` on 2026-12-25. It completes item 3 of TD-028 (the contextual priority of
+`JUMP_CONTEXT`) and extends the layout of TD-049 (snapshot version 5)._
+
+- **Context.** 01 "Perfect actions": "Aerial trick | One press during a marked ramp/drop trick window (initial
+  0.30 s); credit after controlled landing. | 10" and "Perfect landing | Press Space in last 0.15 s before eligible
+  surface contact; land safely. | 15"; "Perfect landings preserve momentum where marked drops would otherwise apply
+  a small landing penalty; no penalty on ordinary small jumps. Trick animation must not lock steering or create an
+  unavoidable hit. One trick per eligible launch, one landing reward per eligible drop; repeated jumps on flat
+  ground are not opportunities." 01 "FLOW economy": "A ramp trick and landing may both qualify only if distinct
+  authored action windows and IDs; cap shared launch/landing group base gain at 25." 01 "Inputs": "Space airborne
+  priority: valid grind hop (if grinding), valid pre-landing technique, valid trick window, then card-based
+  additional jump; only consume one action per press." 05 asks Phase 02 for "one trick/landing opportunity". 01
+  gives no number for the landing penalty, the place of the trick window after the take-off, or the shape of the
+  ramp.
+- **Decision.**
+  1. **The ramp is ground, in track-local coordinates.** `LaunchRamp` (`scripts/movement`): across its lanes the
+     surface rises in a straight line from the route surface at `start_s` to `lip_height_m` at the lip `lip_s`,
+     and drops back to the route surface beyond the lip. `GroundProfile.set_ramps` hands the ramps to the
+     movement; `MovementIntegrator.step_on_course(..., ground)` asks the profile about ramps only. A racer on the
+     ground follows the surface; one that runs over the lip on the ground takes off with `launch_speed_mps`
+     upward (`LAUNCHED`), the part of the tick after the lip flown on the parabola of the jump gravity (TD-028
+     item 6), so the arc is the same at every tick rate within the rounding of a tick. A jump on the ramp is an
+     ordinary jump and no launch; leaving the ramp sideways is a drop without launch. Lane changes stay possible
+     in the air (TD-028 item 4). A route without ramps moves as in Phase 01, to the bit: the pins of
+     `MotionState` are unchanged.
+  2. **The launch is data.** `LaunchOpportunity` (`scripts/flow`) in `SkillOpportunitySet.launches`: the ramp
+     (its id is the opportunity id of the trick), the eligible landing surface with an id of its own, its lanes
+     and its stretch, the offset of the trick window after the take-off (`trick_offset_seconds`, 0.05 s: 3 / 6
+     ticks at 60 / 120 ticks per second) and the launch/landing reward group. The window lengths are tunables of
+     `FlowConfig` (pack values of 01): the trick window `trick_window_seconds` (0.30 s, 18 / 36 ticks from the
+     tick T + offset, T the take-off tick) and the landing window `landing_window_seconds` (0.15 s, the 9 / 18
+     ticks up to and including the contact tick C).
+  3. **Plan value.** `FlowConfig` holds it beside the pack values; `tests/data/test_flow_defaults.gd` cites this
+     row word for word:
+
+     | Tunable | Value |
+     |---|---|
+     | `landing_penalty_speed_factor` | 0.85 |
+
+     A racer that lands on the eligible landing surface without a perfect landing keeps 85 % of its forward
+     speed; the eased acceleration (TD-028 item 8, rate 4 per second) brings it back. By the closed form of that
+     ease, not a measurement, the distance lost is about 0.15 · v / 4: 0.45 m at 12 m/s and 0.68 m at 18 m/s
+     (about 0.04 s), a tenth of the minor hit (half the speed) and far less than the 15 FLOW of a perfect landing
+     buys: "small". A perfect landing keeps all of the speed ("preserve momentum"); a landing elsewhere and every
+     ordinary jump on flat track have no penalty and need no input.
+  4. **The airborne priority of `JUMP_CONTEXT` (item 3 of TD-028).** While a launch of the racer is open (its
+     `LaunchState`), a `JUMP_CONTEXT` press is judged before the movement of its tick
+     (`SkillActionValidator.take_air_press`): first by the landing window (01: "valid pre-landing technique"),
+     if it is open and has taken no press, then by the trick window under the same condition. The first window
+     that takes the press uses it, and the race removes the press from the input of the movement, so it starts
+     no jump and fills no jump buffer: one press is used by one action at most (01: "only consume one action per
+     press"); a press that both windows would accept is the landing's. A press in a window that has taken one
+     already is `duplicate`; a press outside both windows is `outside_window` with a `skill_missed` event;
+     neither is taken, and it reaches the movement unchanged, where it is the buffered jump request of Phase 01.
+     The grind hop (Phase 03) and the card-based additional jump (Phase 06) do not exist yet and take nothing;
+     their phases insert them at the places that 01 gives them. On the ground, and in the air without an open
+     launch, `JUMP_CONTEXT` is the jump of Phase 01. `JUMP` (W) never reaches a window: it never tricks and
+     never lands. `docs/ARCHITECTURE.md` section 4.10 records the rule.
+  5. **Placement on the greybox course.** One launch in `resources/maps/greybox_opportunities.tres`: ramp 1001
+     in lane 0 from 642 m to the lip at 648 m (lip 0.8 m, take-off 10 m/s upward), eligible landing surface 1002
+     across lanes 0 to 4 from 648 m to 672 m, trick offset 0.05 s, reward group 1000. Lane 0 between the full
+     blocker of row 620 and the overhead sign of row 680 holds no proxy, and no racer volume of the 14 recorded
+     Phase 01 scripts reaches lane 0 from 613 m to 691 m at either rate (`tests/flow/launch_place_tool.gd`;
+     `COMMANDS.md` section 2.3 of the evidence). So no script passes over the ramp, none was re-recorded, and
+     their finish ticks and fractions are unchanged. `RaceCourse.problems` refuses a launch before the start or
+     beyond the finish, a proxy that reaches the ramp or the landing surface, and a recovery anchor on the ramp;
+     every hazard keeps a safe option at 12 and at 18 m/s with the ramp in the ground, and a run over the ramp
+     takes off and passes without a hit (`tests/race/test_course_safe_options.gd`).
+  6. **Judging and payment.** A landing without a hit or a fall is the "controlled landing" of 01: it pays the
+     trick if the trick window took a press (one per launch), then judges the landing. On the eligible landing
+     surface a press that the landing window took pays the perfect landing (one per launch) and keeps the
+     forward speed; without one the landing penalty of item 3 applies (reason `no_press`, or `outside_window`
+     when a press came after the trick window and before the landing window). A landing elsewhere pays no
+     landing and costs nothing (`not_eligible`). A hit or a fall during the launch closes it unpaid (`hit`), and
+     so does the finish (`finished`). Both grants go through `FlowEconomy.grant` with keys of their own
+     (`SkillActionId` action code 5 with the id of the ramp for the trick, 6 with the id of the landing surface
+     for the landing) in the one reward group of the launch, kind `LAUNCH`: base cap 25 (01 "FLOW economy"), at
+     most 40 after the multiplier (TD-044; `docs/FLOW_SYSTEM.md` section 3). The changes of the judge become the
+     events `perfect_action` (tag `trick` or `perfect_landing`), `skill_missed` and `landing_penalty`, the last
+     two appended to `RaceEvents.ORDER`; every outcome is a record of the skill log with its reason
+     (`docs/FLOW_SYSTEM.md` section 16.5).
+  7. **State, layout and the re-pin.** `LaunchState` in `RacerState.launch`, written after the skill state: the
+     trick id of the open launch, the take-off tick, the predicted contact tick, and the ticks of the trick press,
+     of the landing press and of the last missed press (s64 each, 48 bytes). A racer without attempts is 387
+     bytes, a snapshot 448 for one racer and 1,633 for four; `SNAPSHOT_VERSION` is 5 and the layouts of versions
+     1 to 4 are refused. `LaunchState.read_from` and `RaceSimulation.restore` refuse a state that the judge
+     cannot reach; a restore inside a flight replays it and pays it once. Because every state now holds the
+     launch, the race pins changed and were re-pinned by `docs/TESTING_GUIDE.md` section 9.3: `PINNED` of
+     `tests/race/test_race_determinism.gd` (4 values), `PINNED` of `tests/race/test_recorded_scripts.gd` (28
+     values) and `HEADLESS_FINAL_HASH` of `tests/app/test_scripted_race_runs.gd` (2 values), old and new values in
+     `repin_first_run.txt` of the evidence and in the comment beside each pin. `FINISHES` (the finish ticks and
+     fractions of the 14 scripts at both rates) and the free-run and hazard-run pins of `MotionState` are
+     unchanged.
+  8. **Camera and visuals.** The follow camera keeps V2 at the apex of the launch (smallest margin of the racer
+     0.1895 of the viewport height, limit 0.1) and V3 for its landing (lift 0.309 of the apex, limit 0.5; no
+     overshoot; settled within 0.0135 m) at 12 and at 18 m/s with the four frame sequences, its parameters
+     unchanged (`tests/camera/test_launch_view.gd`; `COMMANDS.md` section 7.3 of the evidence). On the ramp near
+     the lip the top of the racer's head projects above the ground band of V2, which holds on the flat surface
+     (KI-067). `CourseVisuals` draws the ramp as a wedge per lane and the eligible landing surface as a marking per
+     lane from the data, with no collider; `tests/environment/test_course_visuals.gd` compares them with the data
+     (proxy against mesh).
+- **Alternatives.** A trick window from the take-off tick itself: rejected, the press of the tick of the take-off
+  is read before the movement of that tick, while the racer is still on the ramp, so the window starts in the air
+  (`trick_offset_seconds`, data). A landing window measured to the actual contact instead of the contact predicted
+  at the take-off: rejected, a press must be judged in its own tick, before the contact is known; the prediction
+  uses the air step of the integrator, so it is the contact of a flight that nothing disturbs, and a hit or a fall
+  closes the launch. The trick before the landing in the priority: rejected, 01 puts the pre-landing technique
+  first. Letting a press that a window took also start the jump buffer: rejected, one press would then be used by
+  two actions (a landing and a jump after it). A landing penalty on every landing from the air: rejected, 01 "no
+  penalty on ordinary small jumps". Re-recording the scripts with the ramp on their lanes: not needed, no script
+  reaches the place (item 5).
+- **Consequences.** A step judges one more press per airborne racer and tick and asks the ground profile for the
+  ramp under the racer (the step cost is measured again by task `02-phase02-performance`). Task
+  `02-flow-hud-feedback` reads the events for the trick and landing callouts, task `02-flow-audio-cues` for the
+  cues; trick animation is Phase 07. Phase 03 inserts the grind hop and Phase 06 the card jump into the priority
+  of item 4.
+- **Status.** Decided; implemented by task `02-trick-landing` (evidence
+  `development/autonomy/evidence/02-trick-landing/COMMANDS.md`).
+- **Links.** TD-005, TD-007, TD-028, TD-031, TD-044 to TD-049; `docs/plans/PHASE_02.md` sections 3, 4.1 and 4.4;
+  `docs/ARCHITECTURE.md` sections 4.10 and 4.25; `docs/FLOW_SYSTEM.md` section 16;
+  `tests/movement/test_launch_ramp.gd`, `tests/flow/test_trick_landing.gd`, `tests/camera/test_launch_view.gd`,
+  `tests/environment/test_course_visuals.gd`, `tests/race/test_course_safe_options.gd`,
+  `tests/data/test_flow_defaults.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

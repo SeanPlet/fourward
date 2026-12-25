@@ -22,6 +22,14 @@ extends Node3D
 ## camera and nothing else (layer rule R8): no race rule reads them. Hazards get none on
 ## purpose: the camera stands above them and looks over them, and a blocker in the lane
 ## beside the racer must not push the camera.
+##
+## Every marked launch of the course (`SkillOpportunitySet.launches`; docs/TECHNICAL_PLAN.md
+## TD-050) is drawn from its data as well: its ramp as one wedge per lane, whose top face is the
+## surface of `LaunchRamp` (the route surface at the start, the lip height at the lip) and whose
+## vertical back face at the lip is the drop back to the route surface; its eligible landing
+## surface (the marked drop) as one flat marking per lane on the route surface. The movement
+## reads the ramp from the data and never from the wedge; neither gets a collider, for the reason
+## of the hazards.
 
 ## The surface starts this far behind the start line, so that the camera has ground under it.
 const RUN_IN_M: float = 24.0
@@ -44,6 +52,12 @@ const PIT_DEPTH_M: float = 3.0
 const MOVING_BODY_SHARE: float = 2.0 / 3.0
 const PROXY_NODE_PREFIX: String = "proxy_"
 const ROOF_NODE_NAME: String = "roof"
+## The wedge of a ramp in a lane is named `ramp_<ramp id>_<lane>`, the marking of a landing
+## surface in a lane `landing_<landing id>_<lane>`.
+const RAMP_NODE_PREFIX: String = "ramp_"
+const LANDING_NODE_PREFIX: String = "landing_"
+## The marking of a landing surface lies on the route surface, below the top of the lane lines.
+const LANDING_MARK_HEIGHT_M: float = 0.005
 ## The body that holds the colliders of the solid scenery, and its physics layers as bits:
 ## layer 2, the layer that the follow camera avoids (`FollowCameraConfig.collision_mask`).
 const COLLIDER_NODE_NAME: String = "TierAColliders"
@@ -58,6 +72,8 @@ const BATCH_FINISH: StringName = &"finish_gate"
 const BATCH_FINISH_DARK: StringName = &"finish_squares"
 const KIND_GAP: StringName = &"gap"
 const KIND_MOVING: StringName = &"moving"
+const KIND_RAMP: StringName = &"ramp"
+const KIND_LANDING: StringName = &"landing"
 const COLORS: Dictionary[StringName, Color] = {
 	BATCH_SURFACE: Color(0.34, 0.35, 0.38),
 	BATCH_LINES: Color(0.78, 0.79, 0.8),
@@ -71,6 +87,8 @@ const COLORS: Dictionary[StringName, Color] = {
 	CollisionProxy.TAG_BLOCKS: Color(0.85, 0.14, 0.14),
 	KIND_MOVING: Color(0.72, 0.2, 0.88),
 	KIND_GAP: Color(0.05, 0.04, 0.06),
+	KIND_RAMP: Color(0.12, 0.74, 0.42),
+	KIND_LANDING: Color(0.62, 0.9, 0.36),
 }
 ## Batches that lie flat on the surface and throw no shadow.
 const FLAT_BATCHES: Array[StringName] = [
@@ -91,6 +109,8 @@ var _proxies: Array[CollisionProxy] = []
 var _batches: Dictionary[StringName, Array] = {}
 var _batch_nodes: Dictionary[StringName, MultiMeshInstance3D] = {}
 var _proxy_nodes: Dictionary[int, MeshInstance3D] = {}
+## The wedges of the ramps and the markings of the landing surfaces, by their node names.
+var _launch_nodes: Dictionary[String, MeshInstance3D] = {}
 var _materials: Dictionary[StringName, StandardMaterial3D] = {}
 var _meshes: Dictionary[String, Mesh] = {}
 ## The proxies that move: their visual, their index in the field, and how far the origin of
@@ -123,6 +143,7 @@ func build(course: RaceCourse, simulation: SimulationConfig) -> void:
 		_add_ground(holes)
 		_add_gates()
 		_commit_batches()
+		_add_launches()
 	for index: int in _proxies.size():
 		var moving: bool = _proxies[index].schedule != null
 		if (build_moving and moving) or (build_static and not moving):
@@ -142,6 +163,22 @@ func proxy_count() -> int:
 ## mesh of its child `roof`, fill the box of the proxy.
 func proxy_node(proxy_id: int) -> MeshInstance3D:
 	return _proxy_nodes.get(proxy_id, null)
+
+
+## The wedge of the ramp with the given id in one of its lanes, or null. Its mesh is a
+## `PrismMesh` whose bounds are the box of the ramp in that lane.
+func ramp_node(ramp_id: int, lane: int) -> MeshInstance3D:
+	return _launch_nodes.get("%s%d_%d" % [RAMP_NODE_PREFIX, ramp_id, lane], null)
+
+
+## The marking of the landing surface with the given id in one of its lanes, or null.
+func landing_node(landing_id: int, lane: int) -> MeshInstance3D:
+	return _launch_nodes.get("%s%d_%d" % [LANDING_NODE_PREFIX, landing_id, lane], null)
+
+
+## The number of wedges and markings of the marked launches.
+func launch_node_count() -> int:
+	return _launch_nodes.size()
 
 
 ## The kind of visual that a proxy gets: `gap`, `moving`, or the kind tag of a solid proxy
@@ -206,6 +243,7 @@ func _clear() -> void:
 	_collider_body = null
 	_collider_boxes.clear()
 	_proxy_nodes.clear()
+	_launch_nodes.clear()
 	_moving_nodes.clear()
 	_moving_indices = PackedInt32Array()
 	_moving_lifts = PackedFloat64Array()
@@ -350,6 +388,48 @@ func _commit_batches() -> void:
 		_batch_nodes[batch] = node
 
 
+## The wedges of the ramps and the markings of the landing surfaces of the marked launches. A
+## lane is the stretch of `lane_width_m` around its centre: the movement puts a racer on a ramp
+## while the lane nearest to its centre is one of the lanes of the ramp.
+func _add_launches() -> void:
+	if _course.opportunity_set == null:
+		return
+	for launch: LaunchOpportunity in _course.opportunity_set.launches:
+		if launch == null or launch.ramp == null:
+			continue
+		var ramp: LaunchRamp = launch.ramp
+		var ramp_length: float = ramp.lip_s - ramp.start_s
+		for lane: int in ramp.lanes:
+			var wedge: MeshInstance3D = _add_launch_node(
+					"%s%d_%d" % [RAMP_NODE_PREFIX, ramp.id, lane],
+					_wedge_mesh(Vector3(ramp_length, ramp.lip_height_m, _course.lane_width_m)))
+			# The prism rises along its own x axis, towards its far end; a quarter turn about the
+			# up axis of the centreline frame points that axis along the route, to the lip.
+			var s_mid: float = 0.5 * (ramp.start_s + ramp.lip_s)
+			wedge.transform = Transform3D(_course.centerline_transform(ramp.route_id, s_mid).basis
+					* Basis(Vector3.UP, 0.5 * PI), _course.to_world(ramp.route_id, s_mid,
+					_course.lane_center(lane), 0.5 * ramp.lip_height_m))
+		var landing_length: float = launch.landing_end_s - launch.landing_start_s
+		var landing_mid: float = 0.5 * (launch.landing_start_s + launch.landing_end_s)
+		for lane: int in launch.landing_lanes:
+			var mark: MeshInstance3D = _add_launch_node("%s%d_%d" % [LANDING_NODE_PREFIX,
+					launch.landing_id, lane], _box_mesh(KIND_LANDING, Vector3(_course.lane_width_m,
+					LANDING_MARK_HEIGHT_M, landing_length), false))
+			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mark.transform = Transform3D(_course.centerline_transform(ramp.route_id,
+					landing_mid).basis, _course.to_world(ramp.route_id, landing_mid,
+					_course.lane_center(lane), 0.5 * LANDING_MARK_HEIGHT_M))
+
+
+func _add_launch_node(node_name: String, mesh: Mesh) -> MeshInstance3D:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = mesh
+	add_child(node)
+	_launch_nodes[node_name] = node
+	return node
+
+
 func _add_proxy(proxy: CollisionProxy, index: int) -> void:
 	var kind: StringName = kind_of(proxy)
 	var length: float = proxy.s_max - proxy.s_min
@@ -424,6 +504,20 @@ func _box_mesh(kind: StringName, size: Vector3, seen_from_inside: bool) -> Mesh:
 		mesh.size = size
 		mesh.flip_faces = seen_from_inside
 		mesh.material = _material(kind)
+		_meshes[key] = mesh
+	return _meshes[key]
+
+
+## A wedge of the given size (along its rise, up, across): a right triangle of the length and the
+## height, its top edge straight above the far end of its base (`left_to_right` 1), extruded
+## across. Equal wedges share one mesh.
+func _wedge_mesh(size: Vector3) -> Mesh:
+	var key: String = "wedge|%s" % size
+	if not _meshes.has(key):
+		var mesh: PrismMesh = PrismMesh.new()
+		mesh.size = size
+		mesh.left_to_right = 1.0
+		mesh.material = _material(KIND_RAMP)
 		_meshes[key] = mesh
 	return _meshes[key]
 

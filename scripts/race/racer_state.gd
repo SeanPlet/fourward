@@ -1,9 +1,9 @@
 class_name RacerState
 extends RefCounted
 ## Authoritative state of one racer after one tick (docs/ARCHITECTURE.md section 4.4): its
-## motion, its progress along the stages of the course (TD-005), its FLOW (TD-047) and its skill
-## attempts (TD-048). Presentation reads a copy and never writes. Every field is part of the
-## canonical bytes.
+## motion, its progress along the stages of the course (TD-005), its FLOW (TD-047), its skill
+## attempts (TD-048) and its open launch (TD-050). Presentation reads a copy and never writes.
+## Every field is part of the canonical bytes.
 
 ## The value of `finish_tick` while the racer has not finished.
 const NO_TICK: int = -1
@@ -31,16 +31,20 @@ var flow: FlowComponent = FlowComponent.new()
 ## The perfect dodges and slides that the racer has started, each judged once (docs/FLOW_SYSTEM.md
 ## section 14).
 var skills: SkillState = SkillState.new()
+## The marked launch that the racer flies from, with the presses that its windows took
+## (docs/FLOW_SYSTEM.md section 16).
+var launch: LaunchState = LaunchState.new()
 
 
 func copy_from(other: RacerState) -> void:
 	copy_progress_from(other)
 	flow.copy_from(other.flow)
 	skills.copy_from(other.skills)
+	launch.copy_from(other.launch)
 
 
 ## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`)
-## of `other`; `flow` and `skills` keep what they hold.
+## of `other`; `flow`, `skills` and `launch` keep what they hold.
 func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)
@@ -68,6 +72,7 @@ func write_to(writer: CanonicalWriter) -> void:
 	writer.write_bool(did_not_finish)
 	flow.write_to(writer)
 	skills.write_to(writer)
+	launch.write_to(writer)
 
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value
@@ -84,6 +89,7 @@ func read_from(reader: CanonicalReader) -> bool:
 	finish_tick = reader.read_s64()
 	finish_fraction = reader.read_f64()
 	did_not_finish = reader.read_bool()
-	if reader.has_error() or not flow.read_from(reader) or not skills.read_from(reader):
+	if (reader.has_error() or not flow.read_from(reader) or not skills.read_from(reader)
+			or not launch.read_from(reader)):
 		return false
 	return not reader.has_error()

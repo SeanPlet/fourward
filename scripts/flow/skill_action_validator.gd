@@ -23,6 +23,11 @@ extends RefCounted
 ## start that meets no proxy before the clearance boundary is the last safe initiation; the perfect
 ## window is the `seconds_to_ticks(perfect_window_seconds)` ticks up to and including it, the
 ## challenge window of a Powerstep the `seconds_to_ticks(powerstep_challenge_window_seconds)`.
+##
+## The aerial trick and the perfect landing of the marked launches (`SkillOpportunitySet.launches`;
+## docs/FLOW_SYSTEM.md section 16; TD-050) are judged by a `LaunchJudge` that the validator owns:
+## `take_air_press` before the movement, `after_launch` after it and `finish_launch` at the finish,
+## with the outcomes `trick`, `perfect_landing` and `landing_penalty`.
 
 ## The verdict of a matched action. Appended to, never renumbered: `SkillState` holds it.
 enum Verdict { IN_WINDOW, EARLY, LATE }
@@ -57,6 +62,19 @@ const REASON_NO_OPPORTUNITY: StringName = &"no_opportunity"
 const REASON_AIRBORNE: StringName = &"airborne"
 const REASON_PROTECTED: StringName = &"protected"
 const REASON_RELEASED: StringName = &"released"
+## The outcomes of the records of a marked launch (TD-050), and the tags of its `perfect_action`
+## events: the aerial trick, the perfect landing, and the landing penalty of a landing on the
+## eligible landing surface without a perfect landing.
+const OUTCOME_TRICK: StringName = &"trick"
+const OUTCOME_PERFECT_LANDING: StringName = &"perfect_landing"
+const OUTCOME_LANDING_PENALTY: StringName = &"landing_penalty"
+## Reasons of the records of a launch beside `granted`, `meter_full_combo_only`, `duplicate`
+## (a second press in a used window, or a key already paid), `outside_window` (a press outside
+## both windows; for a penalty: the last such press came after the trick window), `hit` (a hit or
+## a fall closed the launch) and `finished` (`SkillLog`): the launch resolved without a press in
+## that window; the racer came down outside the eligible landing surface (no penalty).
+const REASON_NO_PRESS: StringName = &"no_press"
+const REASON_NOT_ELIGIBLE: StringName = &"not_eligible"
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -96,16 +114,22 @@ var _to_center: float = 0.0
 var _moves_done: int = 0
 var _has_lateral0: bool = false
 var _lateral0: float = 0.0
+## The trick and the landing of the marked launches.
+var _launch_judge: LaunchJudge = null
 
 
 ## `economy` is the economy of the race; the validator pays through it and writes into its log.
-## A null set means a course without opportunities.
+## A null set means a course without opportunities and without launches.
 func _init(opportunity_set: SkillOpportunitySet, hazards: HazardField, params: MovementParams,
 		economy: FlowEconomy, simulation: SimulationConfig, race_id: int) -> void:
 	_hazards = hazards
 	_params = params
 	_economy = economy
 	_race_id = race_id
+	var launches: Array[LaunchOpportunity] = []
+	if opportunity_set != null:
+		launches = opportunity_set.launches
+	_launch_judge = LaunchJudge.new(launches, params, economy, simulation, race_id)
 	var config: FlowConfig = economy.get_config()
 	_meter_max = config.meter_max_flow
 	_window_ticks = simulation.seconds_to_ticks(config.perfect_window_seconds)
@@ -171,6 +195,66 @@ func index_of(opportunity_id: int) -> int:
 ## the validator's own and is emptied by the next `after_movement`.
 func changes() -> Array[FlowChange]:
 	return _changes
+
+
+## The ramps of the marked launches of the course, which the race hands to the movement; null
+## without a launch.
+func ground() -> GroundProfile:
+	return _launch_judge.ground()
+
+
+func launch_count() -> int:
+	return _launch_judge.launch_count()
+
+
+## The launch at `index` of the order of the set.
+func launch_at(index: int) -> LaunchOpportunity:
+	return _launch_judge.launch_at(index)
+
+
+## The place of the launch with this trick id (the id of its ramp), or -1.
+func launch_index_of(trick_id: int) -> int:
+	return _launch_judge.index_of(trick_id)
+
+
+## The trick window and the landing window in ticks for the rate of the race (nearest tick, at
+## least one), and the ticks from the take-off to the first tick of the trick window of a launch.
+func trick_ticks() -> int:
+	return _launch_judge.trick_ticks()
+
+
+func landing_ticks() -> int:
+	return _launch_judge.landing_ticks()
+
+
+func trick_offset_ticks(index: int) -> int:
+	return _launch_judge.trick_offset_ticks(index)
+
+
+## A JUMP_CONTEXT press of a racer whose launch is open, before the movement of race tick `tick`
+## (01 "Inputs": the airborne priority of Space; `LaunchJudge.take_air_press`). Returns true if
+## the landing window or the trick window took it; the race then keeps it from the movement.
+func take_air_press(tick: int, slot: int, launch: LaunchState, flow: FlowComponent) -> bool:
+	return _launch_judge.take_air_press(tick, slot, launch, flow)
+
+
+## The launch of a racer after its movement and the crash rules of race tick `tick`
+## (`LaunchJudge.after_launch`): a take-off opens it, a hit or a fall closes it unpaid, a landing
+## pays the trick and the perfect landing or applies the landing penalty to `motion`.
+func after_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponent,
+		motion: MotionState, bits: int, s0: float, lateral0: float) -> void:
+	_launch_judge.after_launch(tick, slot, launch, flow, motion, bits, s0, lateral0)
+
+
+## The racer finished: an open launch closes unpaid.
+func finish_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponent) -> void:
+	_launch_judge.finish_launch(tick, slot, launch, flow)
+
+
+## The changes of the last `take_air_press`, `after_launch` or `finish_launch`. The list is the
+## validator's own and is emptied by the next of those calls.
+func launch_changes() -> Array[FlowChange]:
+	return _launch_judge.changes()
 
 
 ## The last safe initiation of the action of an opportunity, as ticks from `racing_tick`, for a

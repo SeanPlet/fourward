@@ -87,6 +87,20 @@ const ROWS: Array[Dictionary] = [
 		"fragment": ("Start a valid lane change within a 0.20 s window before the last safe "
 				+ "initiation"),
 		"group": PACK_GROUP},
+	{"property": "trick_flow", "value": 10, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Aerial trick | One press during a marked ramp/drop trick window (initial "
+				+ "0.30 s); credit after controlled landing. | 10 |"),
+		"group": PACK_GROUP},
+	{"property": "perfect_landing_flow", "value": 15, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Perfect landing | Press Space in last 0.15 s before eligible surface "
+				+ "contact; land safely. | 15 |"),
+		"group": PACK_GROUP},
+	{"property": "trick_window_seconds", "value": 0.3, "file": PACK_01, "clause": PERFECT,
+		"fragment": "One press during a marked ramp/drop trick window (initial 0.30 s)",
+		"group": PACK_GROUP},
+	{"property": "landing_window_seconds", "value": 0.15, "file": PACK_01, "clause": PERFECT,
+		"fragment": "Press Space in last 0.15 s before eligible surface contact",
+		"group": PACK_GROUP},
 	{"property": "powerstep_flow", "value": 10, "file": PACK_01, "clause": POWERSTEP,
 		"fragment": "Initial charge gain: +10 FLOW per unique qualifying transition",
 		"group": PACK_GROUP},
@@ -119,12 +133,14 @@ const ROWS: Array[Dictionary] = [
 	{"property": "powerstep_flow_only_cashout_flow", "value": FLOW_ONLY_CASHOUT, "file": PLAN,
 		"clause": "TD-049", "fragment": "| `powerstep_flow_only_cashout_flow` | 8, 24, 60 |",
 		"group": PLAN_GROUP},
+	{"property": "landing_penalty_speed_factor", "value": 0.85, "file": PLAN, "clause": "TD-050",
+		"fragment": "| `landing_penalty_speed_factor` | 0.85 |", "group": PLAN_GROUP},
 ]
 
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 32, "rows")
+	check_eq(ROWS.size(), 37, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -152,7 +168,7 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 			"citations that were not found")
 
 
-func test_the_pack_values_are_the_twenty_six_of_01() -> void:
+func test_the_pack_values_are_the_thirty_of_01() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -161,7 +177,44 @@ func test_the_pack_values_are_the_twenty_six_of_01() -> void:
 		else:
 			check_eq(row["file"], PLAN, "%s, a plan value, cites the technical plan"
 					% row["property"])
-	check_eq(pack_rows.size(), 26, "pack values: %s" % ", ".join(pack_rows))
+	check_eq(pack_rows.size(), 30, "pack values: %s" % ", ".join(pack_rows))
+
+
+## Task 02-trick-landing (TD-050): the values of a marked launch that cannot run a race.
+func test_launch_values_that_cannot_run_a_race_are_reported() -> void:
+	var windows: String = "trick_window_seconds and landing_window_seconds must be positive"
+	var factor: String = "landing_penalty_speed_factor must be above 0 and at most 1"
+	var cases: Dictionary[String, String] = {
+		"trick_flow": "trick_flow and perfect_landing_flow must not be negative",
+		"perfect_landing_flow": "trick_flow and perfect_landing_flow must not be negative",
+		"trick_window_seconds": windows,
+		"landing_window_seconds": windows,
+		"landing_penalty_speed_factor": factor,
+		"factor_above_one": factor,
+		"window_nan": "trick_window_seconds must be a finite number",
+	}
+	for case: String in cases:
+		var config: FlowConfig = FlowConfig.new()
+		match case:
+			"trick_flow":
+				config.trick_flow = -1
+			"perfect_landing_flow":
+				config.perfect_landing_flow = -1
+			"trick_window_seconds":
+				config.trick_window_seconds = 0.0
+			"landing_window_seconds":
+				config.landing_window_seconds = -0.1
+			"landing_penalty_speed_factor":
+				config.landing_penalty_speed_factor = 0.0
+			"factor_above_one":
+				config.landing_penalty_speed_factor = 1.01
+			"window_nan":
+				config.trick_window_seconds = NAN
+		check(config.problems().has(cases[case]), "%s: '%s' in %s" % [case, cases[case],
+				str(config.problems())])
+	var config: FlowConfig = FlowConfig.new()
+	config.landing_penalty_speed_factor = 1.0
+	check_eq(config.problems(), PackedStringArray(), "a factor of 1 (no penalty) can run a race")
 
 
 func test_the_powerstep_plan_values_cite_td_049_and_fit_the_rules() -> void:

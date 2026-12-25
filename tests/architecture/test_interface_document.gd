@@ -14,7 +14,8 @@ const ARCHITECTURE: String = "res://docs/ARCHITECTURE.md"
 const IMPLEMENTED: PackedStringArray = [
 	"SimulationConfig", "InputFrame", "RaceEvent", "MatchRequest", "SkillActionId",
 	"CanonicalWriter", "CanonicalReader", "SimHash", "RandomStreams",
-	"MovementConfig", "MovementParams", "MotionState", "GroundProfile", "MovementIntegrator",
+	"MovementConfig", "MovementParams", "MotionState", "GroundProfile", "LaunchRamp",
+	"MovementIntegrator",
 	"ProxySchedule", "CollisionProxy", "RecoveryAnchor", "StepReport", "HazardField",
 	"RaceEvents", "RaceEventBus", "RaceCourse", "RacerState", "RaceState", "RaceSetup",
 	"RaceProgressTracker", "RaceSimulation", "RaceInputScript", "InputScriptPlayer",
@@ -22,7 +23,7 @@ const IMPLEMENTED: PackedStringArray = [
 	"FlowConfig", "BoostState", "RewardGroup", "FlowComponent", "SkillEvent", "SkillLogEntry",
 	"SkillLog", "FlowChange", "FlowEconomy",
 	"SkillOpportunity", "SkillOpportunitySet", "SkillState", "SkillActionValidator",
-	"PowerstepState",
+	"PowerstepState", "LaunchOpportunity", "LaunchState", "LaunchJudge",
 ]
 ## How the document marks the block of a class that exists, and of one that does not yet.
 const IMPLEMENTED_MARK: String = "Implemented by task"

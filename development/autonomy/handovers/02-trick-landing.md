@@ -10,7 +10,9 @@ LAUNCH group cap 25 / group cap 40; landing penalty (TD plan value); JUMP_CONTEX
 - `tests/flow/launch_place_tool.gd` (new evidence tool, not a suite). Hygiene + architecture suites pass with it.
 - `development/autonomy/evidence/02-trick-landing/COMMANDS.md` sections 1 (import exit 0; baseline run_tests exit
   0, 98 suites, 781 tests, failed=0, **run_msec BEFORE = 58618**) and 2 (tool runs, placement).
-- No game code changed yet. The tree passes (baseline + filtered hygiene/architecture after the tool).
+- No game code changed yet. The tree passes (baseline full run; after the tool: filtered hygiene, architecture and
+  project suites exit 0; full default run NOT repeated after the tool). Session 1 ended on the supervisor's
+  wrap-up at 75 % context; returned status partial.
 
 ## Key facts (verified by reading code)
 - KI-066: default run 58.6 s; this task MUST save time first (keep every proof; method of 02-test-time-budget,

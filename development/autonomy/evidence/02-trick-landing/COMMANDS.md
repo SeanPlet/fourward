@@ -88,7 +88,10 @@ The comment was re-wrapped (no code change).
 ### 2.2 `tools/dev/run_tests -- --filter=tests/hygiene/` and `-- --filter=tests/architecture/`
 
 Both exit code 0: `TESTS_SUMMARY suites=1 tests=7 failed=0` (hygiene, run_msec=5976) and
-`TESTS_SUMMARY suites=3 tests=31 failed=0` (architecture, run_msec=6081).
+`TESTS_SUMMARY suites=3 tests=31 failed=0` (architecture, run_msec=6081). Then
+`tools/dev/run_tests -- --filter=tests/project/`: exit code 0, `TESTS_SUMMARY suites=2 tests=10 failed=0`
+(run_msec=4759). The full default run was not repeated after the tool was added (session 1 ended by the
+supervisor's wrap-up); the tool is no suite and changes no game code.
 
 ### 2.3 `tools/dev/godot --headless -s res://tests/flow/launch_place_tool.gd` (final version of the tool)
 

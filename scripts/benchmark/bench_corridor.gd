@@ -115,6 +115,12 @@ func on_measure_end(_seconds: float) -> void:
 	pass
 
 
+## The number of races begun since the build (added by task 01-performance-baseline for the
+## per-race record of a result). The greybox corridor has no race: 0.
+func races_begun() -> int:
+	return 0
+
+
 ## Shows the scenario frozen at this time for the capture. The greybox corridor is a pure
 ## function of time, so it is the same as `advance_to`.
 func freeze_at(seconds: float) -> void:

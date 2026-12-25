@@ -1,0 +1,91 @@
+# Handover: 01-performance-baseline
+
+## Goal
+Entry 2 of `docs/PERFORMANCE_REPORT.md` (Phase 01 baseline on the exported release build of the stress
+corridor, Forward+ on D3D12 per TD-043, 60 ticks/s per TD-041), new dated section of
+`docs/PERFORMANCE_BUDGETS.md` (confirm/refine budgets by its section 6), new assumption entry superseding
+A-041 (reserved share measured), budget file `resources/benchmark/budget_phase01_stress_corridor.json` + form
+test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, others touched), task log row.
+
+## State at the end of session 1 (2026-12-25)
+- **Step 1 is DONE** (per-race record): edited `scripts/benchmark/bench_corridor.gd`, `bench_stress_actors.gd`,
+  `bench_stress_corridor.gd`, `benchmark.gd`, `bench_recorder.gd`; new `tests/benchmark/test_bench_races.gd`.
+  `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/benchmark` 11 suites, 102 tests, 0 failed
+  (logged in `development/autonomy/evidence/01-performance-baseline/COMMANDS.md` section 1.1). Not yet done:
+  the full `tools/dev/run_tests` (check the 60 s limit, KI-059), the doc of the `races` key
+  (`docs/BENCHMARKING.md` new section 16.11 + section 4 table row), `docs/TESTING_GUIDE.md` if it lists suites.
+- No export and no rendered run yet. Reading is done (do not re-read the long documents; use Grep).
+- Facts gathered (verified by reading):
+  - Last assumption is A-052 (docs/TECHNICAL_PLAN.md line ~87): the new entry is **A-053**; A-041 (line 76)
+    gains "**Superseded by A-053**" at its end. Last decision TD-043.
+  - KI count after 01-renderer-repeat: 6 BLOCKED, 9 UNVERIFIED, 31 OPEN, 14 resolved, 60 entries. KI-036 is
+    in section D (report entry 1 section 14 last row says "Not done yet"; REV-00-performance-baseline-1.json
+    records PASS 2026-12-23 for snapshot `7daf8f9` — re-read the record's sha/recorded_at before writing).
+  - Stress corridor: presets `stress_representative` (hash `9ce9234277b4`), `stress_heavy` (`bd729efc1507`),
+    switches `--simulation=on|off`, `--hud=on|off`; layers track,facades,crowd,skyline,train,racers,fx.
+    A race of four ends at tick 3794 (63.23 s incl. 3 s countdown) and restarts in place
+    (`BenchStressActors._start_race`, called from `advance_to` when `driver.is_running()` is false).
+  - Harness records no per-race data today (only `growth` first/last 10 s windows, `simulation.races`).
+  - Renderer-repeat exported-build medians (A/B/C): p99 2.627 ms (representative), heavy, 3.969 ms (heavy at
+    render scale 2.0): density 4 at scale 2.0 may exceed 4.165 ms -> budget point may be density 2.
+  - Exported command form (TD-042): `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080
+    --disable-vsync [--clear-shader-cache] -- --run=benchmark --preset=stress_representative ... --out=results/<file>.json`
+    writes `builds/<name>/results/`. Copy byte for byte with an evidence script (model:
+    `development/autonomy/evidence/01-renderer-repeat/copy_exported_results.gd`), index with
+    `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=<folder>`,
+    tables + log + document check with an evidence `check_runs.gd` (model:
+    `development/autonomy/evidence/01-renderer-repeat/check_runs.gd`, its `_check_document`).
+  - Do NOT call `tools/dev/export` (KI-030, denied 3 times); use the engine command (A-042):
+    `tools/dev/godot --headless --export-release "Windows Desktop" builds/perf_baseline/perf_baseline.exe` and
+    `tools/dev/godot --headless --export-debug "Windows Desktop" builds/perf_baseline_debug/perf_baseline_debug.exe`.
+    `builds/.gdignore` exists. Write a `README.txt` into each new build folder first (Write creates the folder).
+    Never put an `override.cfg` there. After export: `git diff HEAD -- project.godot export_presets.cfg` empty.
+  - Issue one rendered run per tool call, never two in one message (runs must not overlap).
+
+## Plan (decided; follow it)
+1. **Harness addition (additive, before the export):** per-race record for the stress corridor.
+   - `BenchCorridor.races_begun() -> int` (0) overridden by `BenchStressCorridor` (from a new getter
+     `BenchStressActors.races_begun()` returning `_races`).
+   - `benchmark.gd` MEASURE phase: after `_corridor.advance_to`, if `races_begun()` grew, call
+     `_recorder.note_race_start(index, scenario_seconds)`; at `_begin_measure` note the race in progress.
+   - `BenchRecorder`: race boundaries as the index of the next frame sample (a restart's cost lands in the
+     next sample); snapshots tagged with the race index; `races_record()` -> per race: index, begun in the
+     measurement (bool), begin scenario s, frames, seconds, mean ms, p99 ms, max ms, hitches >33 / >50,
+     `start_window_max_ms` (longest frame of the first 1.0 s of the race), snapshots, static memory max/last,
+     video memory max/last, node count max/last, object count max/last; plus `complete_races` and growth from
+     the first to the last complete race of static memory, nodes, objects (last values).
+   - Result key `races` (stress corridor only) — document in `docs/BENCHMARKING.md` section 4/16; unit test of
+     the recorder in `tests/benchmark/` (fast; default run is at ~57.4 s of 60 s, KI-059).
+2. `tools/dev/import`, `tools/dev/run_tests` (log both in COMMANDS.md).
+3. Export release + debug builds (above); log.
+4. Write the **rules before any run** into `COMMANDS.md` section 2: unreserved share in force 4.165 ms
+   (A-041); "stays inside" = median of warm p99 <= limit; recommended profile = highest of high/medium/low whose
+   baseline stays inside; density sweep doubles from 0.5 at render scale 1.0 and 2.0, 3 warm per point, ends at
+   the first point that exceeds; budget density = highest inside at both; full corridor (racers, simulation,
+   HUD, fx on) is what is judged (section 6 as written); reserved cost = baseline minus scenery-only
+   (track..train, `--simulation=off --hud=off`), p99 and mean medians; share rule: measured cost <= 4.165 ms ->
+   share of one half confirmed by A-053 (rest stays unverified assumption for audio, card effects,
+   networking, final athletes); > 4.165 ms -> share raised to the measured cost by A-053 and the sweep judged
+   on the new unreserved share; safety stops (density 64, 10 min, >8 GiB memory, 2 failures at a point); race
+   definitions (start window = first 1.0 s of a race; complete race; growth = last complete minus first).
+   Each configuration: 1 cold run (`--clear-shader-cache`, `--run-kind=cold`) then 3 warm runs.
+5. Runs on `builds/perf_baseline/perf_baseline.exe` (all `--quality=<p> --seed=20261222 --warmup=5
+   --duration=20` unless stated; labels = file names):
+   baseline (all layers, sim on, HUD on); layers cumulative: `track`, `+facades`, `+crowd`, `+skyline`,
+   `+train` (all with `--simulation=off --hud=off`), `+racers` (sim off, HUD off), `+simulation` (HUD off),
+   `+hud` (= all minus fx), baseline = +fx; medium; low (labelled lower-spec proxy); 1280x720; render scale 2.0;
+   density sweep 0.5,2,4,8,16,32 at 1.0 and 0.5,2,4,... at 2.0; race runs `--warmup=0 --duration=330`
+   (5 complete races + start of the 6th) on release (frame times) and debug build (memory, labelled).
+   Optionally a second block of baseline warm runs at the end to show drift.
+6. Copy, index (`bench/`, `bench_debug/`), `check_runs.gd` -> `tables.md`; compare tool: entry 2 baseline vs
+   entry 1 exported baseline (`development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm*.json`)
+   and vs entry 1 editor baseline; budget file + compare tool on a representative result.
+7. Documents: report entry 2 (+ dated note in entry 1 section 14 for KI-036, no other change), budgets dated
+   section 8 (old values kept), A-053, BENCHMARKING.md, KNOWN_ISSUES.md, DEVELOPMENT_STATUS.md log row,
+   TESTING_GUIDE.md if tests added. Re-run import + tests at the end.
+
+## Next action
+Run the full `tools/dev/run_tests` (log it as COMMANDS.md 1.2), then step 3: write
+`builds/perf_baseline/README.txt` and `builds/perf_baseline_debug/README.txt`, export both builds with the
+engine commands, `git diff HEAD -- project.godot export_presets.cfg`, a 3 s preflight run of each build with
+`--warmup=0 --duration=3` (check the `races` key appears in the copied file), then step 4 (rules) and step 5.

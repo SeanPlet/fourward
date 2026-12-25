@@ -48,6 +48,10 @@ var _viewport_memory: Dictionary = {}
 var _conditions_applied: bool = false
 var _previous_max_fps: int = 0
 var _previous_vsync: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
+## Races of the corridor seen so far and the scenario time at which the last one began
+## (task 01-performance-baseline: the per-race record).
+var _races_seen: int = 0
+var _race_begun_seconds: float = 0.0
 
 
 func _ready() -> void:
@@ -88,6 +92,7 @@ func _ready() -> void:
 	add_child(_corridor)
 	_corridor.build(preset, _args.layers, _args.density, _args.composition_seed)
 	_corridor.set_interval(_args.warmup_seconds, _args.duration_seconds)
+	_races_seen = _corridor.races_begun()
 	_build_msec = float(Time.get_ticks_usec() - build_start_usec) / 1000.0
 	_quality_record = profile.apply(viewport, _corridor.environment, _corridor.sun)
 	viewport.scaling_3d_scale = _args.render_scale
@@ -135,12 +140,15 @@ func step_frame(now_usec: int) -> void:
 			_last_usec = now_usec
 			var elapsed: float = float(now_usec - _start_usec) / 1000000.0
 			_corridor.advance_to(elapsed)
+			_watch_races(elapsed, false)
 			if elapsed >= _args.warmup_seconds:
 				_begin_measure(now_usec)
 		Phase.MEASURE:
 			_recorder.add_measured_frame(now_usec - _last_usec, now_usec)
 			_last_usec = now_usec
-			_corridor.advance_to(float(now_usec - _start_usec) / 1000000.0)
+			var scenario: float = float(now_usec - _start_usec) / 1000000.0
+			_corridor.advance_to(scenario)
+			_watch_races(scenario, true)
 			var measured: float = float(now_usec - _measure_start_usec) / 1000000.0
 			if measured >= _args.duration_seconds:
 				_recorder.end_measure(now_usec)
@@ -166,6 +174,22 @@ func _begin_measure(now_usec: int) -> void:
 	_measure_start_usec = now_usec
 	_recorder.begin_measure(now_usec)
 	_phase = Phase.MEASURE
+	if _races_seen > 0:
+		var scenario: float = float(now_usec - _start_usec) / 1000000.0
+		_recorder.note_race_start(_races_seen, _race_begun_seconds,
+				_race_begun_seconds >= scenario)
+
+
+## Notes a race that began in this frame (the corridor starts a race again in place when one
+## ends); inside the measured interval the recorder segments the frames by race.
+func _watch_races(scenario_seconds: float, measuring: bool) -> void:
+	var begun: int = _corridor.races_begun()
+	if begun <= _races_seen:
+		return
+	_races_seen = begun
+	_race_begun_seconds = scenario_seconds
+	if measuring:
+		_recorder.note_race_start(begun, scenario_seconds, true)
 
 
 func _complete_run() -> void:
@@ -243,6 +267,10 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	result["growth"] = _recorder.growth_record()
 	result["memory"]["process_probe"] = BenchMemoryProbe.collect()
 	result.merge(_corridor.extra_record())
+	# Addition of task 01-performance-baseline (docs/BENCHMARKING.md section 16.11).
+	var races: Dictionary = _recorder.races_record()
+	if not races.is_empty():
+		result["races"] = races
 	result["colliders"] = {
 		"collision_shapes": composition["collision_shapes"],
 		"physics_bodies": composition["physics_bodies"],

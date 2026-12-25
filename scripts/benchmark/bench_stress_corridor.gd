@@ -156,6 +156,12 @@ func set_interval(warmup_seconds: float, duration_seconds: float) -> void:
 			* float(race.simulation.ticks_per_second)))
 
 
+## The races begun since the build: the race of the build is the first (task
+## 01-performance-baseline; the per-race record of `BenchRecorder.races_record`).
+func races_begun() -> int:
+	return stress_actors.races_begun()
+
+
 func on_measure_end(_seconds: float) -> void:
 	stress_actors.finish_interval()
 	_particles_at_end = stress_actors.particle_total()

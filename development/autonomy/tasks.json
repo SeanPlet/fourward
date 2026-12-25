@@ -8430,7 +8430,7 @@
       "review_of": null,
       "root": "01-renderer-repeat",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -8438,7 +8438,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "e98fd610897856a86596e2adb1651ac917481be9",
       "snapshot": "4ff84b821878b11a34e399a99f46eee6b0f72161",
       "verdicts": [],
       "history": [
@@ -8477,6 +8477,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T02:36:57Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8744,8 +8750,8 @@
       "review_of": null,
       "root": "01-performance-baseline",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8755,7 +8761,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T02:37:02Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -8763,7 +8776,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-performance-baseline",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-25T02:37:02Z"
     },
     {
       "kind": "build",
@@ -9820,8 +9834,8 @@
       "review_of": "01-renderer-repeat",
       "root": "01-renderer-repeat",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -9830,16 +9844,57 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T02:36:56Z",
+          "sha": "83be16c03550c474b2cc55f82a1cd4253bd049df",
+          "record": "development/autonomy/reviews/REV-01-renderer-repeat-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T02:26:49Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T02:36:56Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-renderer-repeat",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-renderer-repeat/COMMANDS.md",
+        "development/autonomy/evidence/REV-01-renderer-repeat/rev_forward_plus_d3d12_c_heavy_scale2.json",
+        "development/autonomy/evidence/REV-01-renderer-repeat/rev_mobile_d3d12_c_heavy_scale2.json",
+        "development/autonomy/handovers/REV-01-renderer-repeat.md"
+      ],
       "id": "REV-01-renderer-repeat",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "83be16c03550c474b2cc55f82a1cd4253bd049df",
+      "under_review_tree": "ce8fd4be00ecde70dab7eb7e7fd9091bd626f9fb",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 01-renderer-repeat and commit its snapshot together with this review's evidence (development/autonomy/evidence/REV-01-renderer-repeat/). The next Phase 01 task, 01-performance-baseline, measures on Forward+ on D3D12. The owner follow-up of KI-060 stays open: record whether static light is baked into art and textures, or schedule a lightmap bake.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All ten acceptance criteria pass, based on evidence I checked myself.\n\n- **Runs and copies:** 48 runs on the exported release build count by TD-017 item 3. All 48 JSON files, the 16 supplementary, the 4 preflight and the 4 captures are byte-identical to the build's results folder, and the index tool lists 48 of 48 as valid.\n- **Tables and rule:** I recomputed from the logged results every number that matters for the decision: all warm p99 and 1% low cells, the nine materiality rows, items 6 and 7, and the reading text. All are correct. The warm tables also match INDEX.md, which a separate tool wrote.\n- **Decision:** the 0.83 ms rule is applied correctly. Mobile (-1.728 ms) and Compatibility (-0.944 ms) are material in condition C only, and both meet the four measured conditions. Neither is selected, because the lightmap bake and the visibility-range fade (plus the colours, for Compatibility) are honestly marked unverified. That follows TD-017 item 6 and RENDERER_DECISION.md section 12.\n- **Documents:** TD-043 confirms TD-026, and project.godot, export_presets.cfg and tests/project are unchanged. Sections 1 to 14 change only in the section 13 sentence, which now names the real PASS review record; KI-037 is resolved.\n- **Captures:** all four show the same moment, each labelled with its own renderer and driver and the build type.\n- **Limits:** they are stated, and no document claims a 09 target is met.\n- **Reproduced by me:** the import, the test run (84 suites, 696 tests, 0 failed, 56.5 s) and the key condition C difference on the exported build (Mobile 1.506 ms ahead, so still material).\n\nOne observation that is not a defect: the task description asked for the visibility-range fade to be judged from a sampled sequence in motion. None was made. The builder says so openly and marks the fade unverified, which AC5 allows, and KI-060 tracks it. The decision does not depend on it, because the unverified bake alone blocks every candidate."
+      }
     }
   ],
   "phases": {

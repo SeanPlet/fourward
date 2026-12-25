@@ -42,6 +42,12 @@ const GROWTH_STATIC_TOLERANCE_BYTES: int = 4194304
 const MONITOR_NOTE: String = (
 		"Performance monitor: the maximum over the last second, sampled every 0.25 s."
 		+ " It is not a per-frame time.")
+## Per-race record (task 01-performance-baseline): the start window of a race is its first
+## second; the four snapshot series kept per race.
+const RACE_START_WINDOW_SECONDS: float = 1.0
+const RACE_SERIES: PackedStringArray = [
+	"static_memory_bytes", "video_memory_bytes", "node_count", "object_count",
+]
 
 var frame_times_usec: PackedInt64Array = PackedInt64Array()
 
@@ -67,6 +73,10 @@ var _frames_without_draw: int = 0
 var _unfocused_snapshots: int = 0
 var _focused_at_measure: bool = false
 var _focused_at_end: bool = false
+## The races of the measured interval: one record per race in the order they were noted.
+var _races: Array[Dictionary] = []
+## The race index of each snapshot (0 when no race was noted).
+var _snapshot_races: PackedInt32Array = PackedInt32Array()
 
 
 ## Call when the scene is ready: starts the render-time measurement of the viewport.
@@ -115,6 +125,20 @@ func add_measured_frame(delta_usec: int, now_usec: int) -> void:
 		_take_snapshot()
 		while _next_snapshot_usec <= now_usec:
 			_next_snapshot_usec += SNAPSHOT_INTERVAL_USEC
+
+
+## A race begins (or is in progress when the measured interval begins). Its first frame sample
+## is the next one: the work of a restart is done in the process callback that notes it, so it
+## lands in the frame time that the next callback records. `race_index` counts from 1;
+## `begun_seconds` is the scenario time at which the race began; `from_start` is true when the
+## race began at or after the start of the measured interval, so that all of it is measured.
+func note_race_start(race_index: int, begun_seconds: float, from_start: bool) -> void:
+	_races.append({
+		"race": race_index,
+		"begun_seconds": begun_seconds,
+		"from_start": from_start,
+		"first_sample": frame_times_usec.size(),
+	})
 
 
 func end_measure(now_usec: int) -> void:
@@ -265,12 +289,103 @@ func growth_record() -> Dictionary:
 	return record
 
 
+## The per-race record of the measured interval (task 01-performance-baseline; docs/BENCHMARKING.md
+## section 16.11): for every noted race its frames (the frame-time statistics of section 3.2 over
+## its samples), the longest frame of its first `RACE_START_WINDOW_SECONDS` (the frames that begin
+## inside that second) and its first frame, and the largest and the last snapshot of the four
+## `RACE_SERIES`. A race is complete when all of it was measured: it began at or after the start
+## of the interval and a later race began inside it. The growth compares the first and the last
+## complete race. Empty when no race was noted (the greybox corridor).
+func races_record() -> Dictionary:
+	if _races.is_empty():
+		return {}
+	var records: Array[Dictionary] = []
+	var complete: Array[Dictionary] = []
+	for position: int in _races.size():
+		var race: Dictionary = _races[position]
+		var first: int = int(race["first_sample"])
+		var end: int = frame_times_usec.size()
+		if position + 1 < _races.size():
+			end = int(_races[position + 1]["first_sample"])
+		var samples: PackedInt64Array = frame_times_usec.slice(first, end)
+		var window_usec: int = roundi(RACE_START_WINDOW_SECONDS * 1000000.0)
+		var elapsed: int = 0
+		var window_max: int = 0
+		var window_frames: int = 0
+		for sample: int in samples:
+			if elapsed >= window_usec:
+				break
+			window_max = maxi(window_max, sample)
+			window_frames += 1
+			elapsed += sample
+		var record: Dictionary = {
+			"race": race["race"],
+			"begun_seconds": snappedf(float(race["begun_seconds"]), 0.000001),
+			"from_start": race["from_start"],
+			"complete": bool(race["from_start"]) and position + 1 < _races.size(),
+			"first_sample": first,
+			"frames": samples.size(),
+			"seconds": snappedf(float(_sum(samples)) / 1000000.0, 0.000001),
+			"frame_time_ms": BenchStats.summarize_frame_times(samples),
+			"first_frame_ms": null if samples.is_empty() else BenchStats.usec_to_ms(samples[0]),
+			"start_window_seconds": RACE_START_WINDOW_SECONDS,
+			"start_window_frames": window_frames,
+			"start_window_max_ms": null if samples.is_empty() else BenchStats.usec_to_ms(
+					window_max),
+			"snapshots": _snapshot_races.count(int(race["race"])),
+		}
+		for series: String in RACE_SERIES:
+			record[series] = _race_series(series, int(race["race"]))
+		records.append(record)
+		if record["complete"]:
+			complete.append(record)
+	var growth: Dictionary = {}
+	if complete.size() >= 2:
+		for series: String in RACE_SERIES:
+			for key: String in ["max", "last"]:
+				var before: Variant = complete[0][series][key]
+				var after: Variant = complete[complete.size() - 1][series][key]
+				growth["%s_%s" % [series, key]] = null if before == null or after == null else (
+						roundi(float(after) - float(before)))
+	return {
+		"start_window_seconds": RACE_START_WINDOW_SECONDS,
+		"noted": records.size(),
+		"complete": complete.size(),
+		"first_complete": null if complete.is_empty() else complete[0]["race"],
+		"last_complete": null if complete.is_empty() else complete[complete.size() - 1]["race"],
+		"growth_first_to_last_complete": growth,
+		"per_race": records,
+	}
+
+
+## The largest and the last snapshot of one series inside one race (null without a snapshot).
+func _race_series(series: String, race: int) -> Dictionary:
+	var samples: Array = _series[series]
+	var largest: Variant = null
+	var last: Variant = null
+	for index: int in mini(samples.size(), _snapshot_races.size()):
+		if _snapshot_races[index] != race:
+			continue
+		var value: int = roundi(float(samples[index]))
+		largest = value if largest == null else maxi(int(largest), value)
+		last = value
+	return {"max": largest, "last": last}
+
+
+static func _sum(samples: PackedInt64Array) -> int:
+	var total: int = 0
+	for sample: int in samples:
+		total += sample
+	return total
+
+
 func _take_snapshot() -> void:
 	for series: String in SNAPSHOT_MONITORS:
 		var source: Array = SNAPSHOT_MONITORS[series]
 		var monitor: Performance.Monitor = source[0]
 		var factor: float = source[1]
 		_series[series].append(Performance.get_monitor(monitor) * factor)
+	_snapshot_races.append(0 if _races.is_empty() else int(_races.back()["race"]))
 	if not DisplayServer.window_is_focused():
 		_unfocused_snapshots += 1
 

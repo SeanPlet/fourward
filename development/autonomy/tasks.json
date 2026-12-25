@@ -12943,7 +12943,7 @@
       "review_of": null,
       "root": "02-powerstep-chain",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {
@@ -12954,7 +12954,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "c67ebbde21fddd6cbada6579d3f154c9eaea7986",
       "snapshot": "1bbdf0995e2a26dc62ffc40448e6860286e874d0",
       "verdicts": [],
       "history": [
@@ -13053,6 +13053,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T17:04:23Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13277,8 +13283,8 @@
       "review_of": null,
       "root": "02-trick-landing",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13288,7 +13294,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T17:04:28Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -13296,7 +13309,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-trick-landing",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T17:04:28Z"
     },
     {
       "kind": "build",
@@ -14126,8 +14140,8 @@
       "review_of": "02-powerstep-chain",
       "root": "02-powerstep-chain",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14144,6 +14158,14 @@
           "at": "2026-12-25T16:22:57Z",
           "sha": "e63e3625a3b8268b24b35f9a038c503b8c1feea7",
           "record": "development/autonomy/reviews/REV-02-powerstep-chain-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T17:04:23Z",
+          "sha": "568a1f8256963675f94cdd3f3bb98fc10819a1ce",
+          "record": "development/autonomy/reviews/REV-02-powerstep-chain-2.json"
         }
       ],
       "history": [
@@ -14158,6 +14180,18 @@
           "from": "RUNNING",
           "to": "PENDING",
           "note": "NEEDS_FIX: repairs ['02-powerstep-chain-fix1-1']"
+        },
+        {
+          "at": "2026-12-25T16:52:47Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:04:23Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:02-powerstep-chain",
@@ -14169,23 +14203,24 @@
         "development/autonomy/evidence/REV-02-powerstep-chain/REVIEW.md",
         "development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd",
         "development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.log",
+        "development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing_session2.log",
         "development/autonomy/handovers/REV-02-powerstep-chain.md"
       ],
       "id": "REV-02-powerstep-chain",
       "phase": "02",
-      "under_review_sha": "e63e3625a3b8268b24b35f9a038c503b8c1feea7",
-      "under_review_tree": "1ee3a84169ca8a3585606d2743fc4b068ba78df0",
+      "under_review_sha": "568a1f8256963675f94cdd3f3bb98fc10819a1ce",
+      "under_review_tree": "022ee15a23139190c11e1dd0d0d0654bb1895acc",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Schedule a focused repair of 02-powerstep-chain for ISSUE-1 (require E held through the completion of a qualified transition; decide the completion point in TD-049; tests at 60/120 for a tap, an early release and a release in the qualifying tick) and ISSUE-2 (add the 28 old/new recorded-script pin values to COMMANDS.md). Then re-run import and run_tests, record run_msec (<60 s), and send the work to a fresh independent re-review.",
+        "next_action": "Accept 02-powerstep-chain together with its repair 02-powerstep-chain-fix1-1, using the commit message the repair proposes. KI-066 stays OPEN with about 1 s of margin under 60 s, so the next task that adds tests (02-trick-landing) must first save default-run time. Optional hardening for a later task: refuse a restored chain with modifier_held false and update TD-049 item 10's pointer to COMMANDS.md 4.7.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "The code meets most of the task, and my run reproduces it: import exits 0, and run_tests exits 0 with 98 suites, 780 tests, 0 failed and run_msec 58698. AC1-AC8 and AC10 pass on code inspection and the passing suites, and the default cashout variant is marked provisional. Two defects remain. First (major): a probe I ran shows that a lane change with E held only in its press tick still qualifies, paying +10 FLOW and a chain charge, although E was up when the transition completed. This contradicts 01's Powerstep rule 'Complete qualified transition while modifier held', and no test covers it. Second (minor, AC9): the re-pin evidence lists old and new values for only 6 of the 34 changed race pins, and the test comment wrongly says COMMANDS.md has them all."
+        "verdict": "PASS",
+        "reason": "The repair fixes both defects found in session 1, and every acceptance criterion passes on current evidence that I reproduced. ISSUE-1: the economy now flags every judged release of E. The validator then ends the Powerstep of each open attempt before it adds new ones, with the record 'released', no grant and no charge, while the perfect dodge is still paid. My unchanged session-1 probe now gives 'released', chain 0 and charge 0 for a tap, a release before clearance and a release in the qualifying tick, at 60 and 120. A transition held through still qualifies. This matches 01 'Complete qualified transition while modifier held'. TD-049 item 3, FLOW_SYSTEM 15.3 and ARCHITECTURE record the decision, and a new 12-case test at both rates covers it. The per-racer call order in RaceSimulation.step keeps the flag from leaking between racers. ISSUE-2: COMMANDS.md 4.7 lists all 28 recorded-script pins; every old value equals HEAD and every new value equals the current PINNED, FINISHES is unchanged, and the 6 pins of 4.6 match their diffs. Import exits 0 with no error lines. run_tests exits 0 with 98 suites, 781 tests, 0 failed and run_msec 59028 (under 60 s). The long flow and race runs pass, and step cost and replays are unchanged. Two non-blocking observations are in REVIEW.md: restore still accepts the now-unreachable state 'chain with E up', and TD-049 still cites section 4.6 while the values are in 4.7."
       }
     },
     {

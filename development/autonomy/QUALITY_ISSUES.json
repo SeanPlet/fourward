@@ -517,8 +517,9 @@
         "docs/TECHNICAL_PLAN.md",
         "docs/FLOW_SYSTEM.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-25T16:22:57Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T16:22:57Z",
+      "closed_at": "2026-12-25T17:04:23Z"
     },
     {
       "review": "REV-02-powerstep-chain",
@@ -536,8 +537,9 @@
         "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
         "tests/race/test_recorded_scripts.gd"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-25T16:22:57Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-25T16:22:57Z",
+      "closed_at": "2026-12-25T17:04:23Z"
     }
   ]
 }

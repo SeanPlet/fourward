@@ -332,3 +332,100 @@ TESTS_SUMMARY suites=106 tests=817 failed=0
 ```
 
 Every E1 to E5 suite runs in the default run; 58.0 s of the 60 s with the G3 suites still to come.
+
+## 14. G3: the recovery script with skill actions and the recovery-with-FLOW suite (session 5)
+
+**Three default-run tests moved to the long run** (TESTING_GUIDE section 5; each suite's
+`LONG_TESTS` comment names the guard suite that shows the statement in the default run):
+`test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing` of
+`tests/flow/test_trick_landing.gd` (E2 launch spam of `test_skill_guard_spam.gd`, 299 ms in section
+10), `test_a_restore_and_a_replay_qualify_and_pay_nothing_twice` of
+`tests/flow/test_powerstep_chain.gd` (E3 replay of `test_skill_guard_repeat.gd`, 180 ms) and
+`test_a_restore_and_a_replay_pay_nothing_twice` of `tests/flow/test_perfect_rules.gd` (E3 replay,
+127 ms). Kept in the default run, because no guard suite shows all of what they show:
+`test_the_same_hazard_after_a_respawn_or_a_recovery_qualifies_no_second_time` (the only test of
+the Powerstep reason `hit`), `test_jump_never_tricks_or_lands` (JUMP pressed in both windows),
+`test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing` (10 s of 01 "Acceptance
+tests" bullet 4; the default-run E2 runs are 2 s) and `test_boost_at_39_flow_changes_nothing`
+(a combo of 2 kept).
+
+**The recovery script with skill actions.** New `tests/flow/skill_pilot.gd` (drives the recording
+pilot of Phase 01 and presses the planned perfect actions in the middle of their windows, BOOST
+once), `tests/flow/guard_recovery_kit.gd` (plan, facts and definition of a validated recovery
+finish) and the recording tool `tests/flow/record_skill_recovery.gd`. First run
+`tools/dev/godot --headless -s res://tests/flow/record_skill_recovery.gd`: exit 1; the script was
+recorded and both rates finished with every planned perfect action paid, but the kit read FLOW from
+`copy_racer_to`, which copies the motion and the progress of a racer only, so it saw meter 0,
+combo 0 and no boost before the fall (a defect of the kit, not of the game):
+
+```
+SKILL_PILOT press_ticks=[1012, 1797, 2212, 2597, 3887]
+RECORDED recovery_skill entries=18 saved=OK problems=[]
+SKILL_SCRIPT {... "harms":[{... "meter_before":0, "meter_after":0, "combo_before":0, ... "boost_before":0, ... "proxy":142, ...}], ... "perfect_ids":[42,82,103,123,172], "problems":["not active at the crash: ..."], "rate":60, ...}
+SKILL_SCRIPT_SUMMARY rates=2 failed=2
+```
+
+The kit now reads the FLOW after the harm by `Kit.read_state` and what the crash took from the
+events of its tick and its `crash` record, and keeps the meter by the events alone as a second
+source. Second run of the same command (exit 0; it records the same 18 presses again):
+
+```
+SKILL_PILOT press_ticks=[1012, 1797, 2212, 2597, 3887]
+RECORDED recovery_skill entries=18 saved=OK problems=[]
+SKILL_SCRIPT {"checkpoints":3,"counts":{"boost_ended":1,"boost_started":1,"checkpoint_passed":3,"flow_granted":5,"flow_lost":1,"perfect_action":5,"recovered":1},"final_hash":"277fac59d9caaccb","finish_fraction":0.537312303927584,"finish_tick":3932,"flow_granted":75,"harms":[{"boost_after":0,"boost_ended":true,"chain_after":0,"charge_after":0,"checkpoints_after":1,"checkpoints_before":1,"combo_after":0,"combo_reset":true,"crash_records":["fall/-10"],"flow_lost":10,"gate_after":370.0,"meter_after":10,"meter_before":20,"meter_tracked_before":20,"proxy":142,"s_after":290.0,"s_before":298.665947708961,"tags":[],"tick":1677,"type":"fell","types":["fell","combo_changed","boost_ended","flow_lost"]}],"hash_samples":66,"largest_step":0.240000000000009,"meter_end":25,"perfect_ids":[42,82,103,123,172],"problems":[],"rate":60,"script":"recovery_skill"}
+SKILL_SCRIPT {"checkpoints":3,"counts":{"boost_ended":1,"boost_started":1,"checkpoint_passed":3,"flow_granted":5,"flow_lost":1,"perfect_action":5,"recovered":1},"final_hash":"663faa43474a5ca7","finish_fraction":0.0652886996181075,"finish_tick":7864,"flow_granted":75,"harms":[{"boost_after":0,"boost_ended":true,"chain_after":0,"charge_after":0,"checkpoints_after":1,"checkpoints_before":1,"combo_after":0,"combo_reset":true,"crash_records":["fall/-10"],"flow_lost":10,"gate_after":370.0,"meter_after":10,"meter_before":20,"meter_tracked_before":20,"proxy":142,"s_after":290.0,"s_before":298.66717190751,"tags":[],"tick":3354,"type":"fell","types":["fell","combo_changed","boost_ended","flow_lost"]}],"hash_samples":132,"largest_step":0.120000000000005,"meter_end":25,"perfect_ids":[42,82,103,123,172],"problems":[],"rate":120,"script":"recovery_skill"}
+SKILL_SCRIPT_SUMMARY rates=2 failed=0
+```
+
+So at both rates: perfect slide 42, perfect dodge 82, perfect slide 103, perfect dodge 123 (15
+FLOW each), BOOST (spends 40 of 60), the fall into gap 142 with 20 FLOW, a combo of 3 and the boost
+running: the combo becomes 0, the meter keeps 10 = floor(20 / 2), the boost ends, one `crash`
+record `fall/-10`, the respawn at the anchor of 290 m keeps checkpoint 1 of 3; the perfect slide
+under 172 after the recovery pays 15; one `flow_lost` in the race; finish after 3 checkpoints in
+order; the second run gives the same hashes. The file is
+`resources/maps/greybox_scripts/recovery_skill.tres` (seed 20261215, 12 m/s, slot 0).
+
+**Suites.** `tests/race/test_recorded_scripts.gd`: the folder test is now
+`test_the_folder_holds_fifteen_scripts_that_a_race_can_play` (`Kit.SKILL_RECOVERY_SCRIPT` in
+`all_scripts()`; its other checks and every recovery test of Phase 01 unchanged). New
+`tests/flow/test_recovery_with_flow.gd`. First `tools/dev/run_tests -- --filter=test_recovery_with_flow`:
+exit 1, a limit of the test itself (10 s from the second flight did not reach the finish 140 m
+away):
+
+```
+TEST_FAIL res://tests/flow/test_recovery_with_flow.gd::test_a_respawn_reopens_no_paid_launch_and_skips_no_checkpoint -- the racer finishes after every checkpoint: false, 2, at 60 ticks per second
+TEST_FAIL_MORE res://tests/flow/test_recovery_with_flow.gd::test_a_respawn_reopens_no_paid_launch_and_skips_no_checkpoint -- the racer finishes after every checkpoint: false, 2, at 120 ticks per second
+TEST_SUITE res://tests/flow/test_recovery_with_flow.gd tests=3 failed=1 skipped=0
+```
+
+With `FINISH_LIMIT_SECONDS` 20 (the run stops at the finish), exit 0:
+
+```
+TEST_SUITE res://tests/flow/test_recovery_with_flow.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_recovery_with_flow.gd msec=865
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=test_recovery_with_flow` (exit 0; the second run of the four
+recovery scripts at both rates):
+
+```
+TEST_SUITE res://tests/flow/test_recovery_with_flow.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_recovery_with_flow.gd msec=4742
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=4 failed=0
+```
+
+`tools/dev/run_tests -- --filter=test_recorded_scripts` (exit 0): `TEST_SUITE
+res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0`, msec=6563.
+`tools/dev/run_tests -- --filter=tests/hygiene`: first exit 1 (line 117 of the new suite had 104
+columns), after rewrapping exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+## 15. The guard tool, first load (session 5)
+
+New `tests/flow/skill_guards.gd` (the tool of the description) and the `inject_at` parameter of
+`Guard.run_clear` (the injected failure `--inject=paid_weave`). `tools/dev/run_tests --
+--filter=tests/hygiene`: first exit 1 (line 178 of the tool had 135 columns), after rewrapping
+exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`. **The tool has not been run yet**: no
+`skill_guards.jsonl` exists, and no full default run was made after sections 14 and 15.

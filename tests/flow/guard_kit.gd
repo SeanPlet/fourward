@@ -55,6 +55,10 @@ const LAUNCH_PATTERNS: PackedStringArray = [
 const FLIGHT_SECONDS: float = 1.5
 ## 01 "FLOW economy": the base cap of a launch group; at combo 0 its multiplier is 1.
 const LAUNCH_CAP: int = 25
+## The grant of the injected failure of the guard tool: an opportunity id that no course has, and
+## the base FLOW of a perfect action.
+const INJECTED_OPPORTUNITY: int = 9999
+const INJECTED_FLOW: int = 15
 
 
 ## The facts of one run that the definitions judge, and its verdict.
@@ -312,8 +316,11 @@ static func clear_race(rate: int, speed: float, course: RaceCourse, meter: int =
 
 
 ## Runs the inputs on clear track and returns the facts of the run (`verdict` not yet judged).
+## `inject_at` above -1 is the injected failure of the guard tool (`--inject=paid_weave`): before
+## that tick of the run a grant of `INJECTED_FLOW` is submitted through the test entry point of the
+## race, as a source that paid the weave would pay it.
 static func run_clear(scenario: String, course_name: String, rate: int, speed: float,
-		inputs: Array[PackedInt32Array], seeds: PackedInt64Array) -> Run:
+		inputs: Array[PackedInt32Array], seeds: PackedInt64Array, inject_at: int = -1) -> Run:
 	var run: Run = Run.new()
 	run.scenario = scenario
 	run.course = course_name
@@ -342,6 +349,9 @@ static func run_clear(scenario: String, course_name: String, rate: int, speed: f
 		frame.pressed = pressed[index]
 		frame.held = held[index]
 		run.presses += 1 if pressed[index] != 0 else 0
+		if index == inject_at:
+			simulation.submit_skill_event(SLOT, FlowKit.hazard(SLOT, INJECTED_OPPORTUNITY,
+					INJECTED_FLOW))
 		count_events(run, simulation.step(frames))
 		simulation.copy_racer_to(SLOT, racer)
 		if racer.motion.lane_to != lane_to:

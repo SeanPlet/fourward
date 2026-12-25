@@ -1,0 +1,98 @@
+diff --git a/docs/DEVELOPMENT_ROADMAP.md b/docs/DEVELOPMENT_ROADMAP.md
+index 1875275..b25215f 100644
+--- a/docs/DEVELOPMENT_ROADMAP.md
++++ b/docs/DEVELOPMENT_ROADMAP.md
+@@ -35,10 +35,10 @@ Short names: **MASTER** is `MASTER_PROMPT.md`; 01 to 13 are the other documents
+ the part of the gate that needs something of section 4; it is reported as unverified or blocked and is never
+ counted as passed. The technical approach of each phase is in `docs/TECHNICAL_PLAN.md` section 3.
+ 
+-| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-22 |
++| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-25 |
+ |---|---|---|---|---|
+-| 00 Repository audit | "Inspect installed engine, dependencies, existing work, input map, version control and licensing; create technical plan and docs, select reference hardware/renderer, record baseline and performance budgets." | "Existing project preserved; executable baseline or new clean project; assumptions recorded; repeatable benchmark plan and profiling setup." | The lower-spec measurement (KI-003) | In progress (section 2) |
+-| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | Not started |
++| 00 Repository audit | "Inspect installed engine, dependencies, existing work, input map, version control and licensing; create technical plan and docs, select reference hardware/renderer, record baseline and performance budgets." | "Existing project preserved; executable baseline or new clean project; assumptions recorded; repeatable benchmark plan and profiling setup." | The lower-spec measurement (KI-003) | Passed: the gate `GATE-00` was accepted on 2026-12-23 (commit `a731e76`; section 2) |
++| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | In progress: `PLAN-01` and the eleven build tasks 1 to 11 are passed, each major build with an independent review; task 12 (`01-status-docs`) was running on 2026-12-25; `GATE-01` is pending (`docs/DEVELOPMENT_STATUS.md`, row G5) |
+ | 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Not started |
+ | 03 Advanced traversal | "Grinding, transfers, drafting, routes and technical shortcuts; start with 5–8 authored segments." | "Safe baseline and technical route finish; no checkpoint skip or impossible input." | Player judgement of the routes (KI-007) | Not started |
+ | 04 Procedural circuit | "Shared seeded manifest, hazard schedule, route stage progress, pickup and recovery rules, validation/fallback." | "Reproduce identical layouts and verify many seeds at base/max speed; failing seeds tracked." | Nothing external | Not started |
+@@ -75,20 +75,21 @@ Order that the pack prescribes across phases (MASTER 13 and 16; 05):
+ ## 2. Phase 00 in detail
+ 
+ Gate criteria G1 to G8 and the external criterion EXT1 are listed in plan section 1. The tasks and their order
+-are those of plan sections 4 and 5. State is taken from the task ledger on 2026-12-22.
++are those of plan sections 4 and 5. State is taken from the task ledger on 2026-12-25 (updated by task `01-status-docs`, KI-035; on 2026-12-22 the
++column said "In progress" for task 3 and "Not started" for tasks 4 to 8 and the gate).
+ 
+ | # | Task | Deliverable | State |
+ |---|---|---|---|
+ | – | `PLAN-00` | `docs/plans/PHASE_00.md` | Passed (commit `324716b`) |
+ | 1 | `00-repo-audit` | `docs/REPOSITORY_AUDIT.md`, `docs/ASSET_LICENSES.md`, `docs/KNOWN_ISSUES.md`, import exclusions | Passed |
+ | 2 | `00-visual-reference-map` | `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md` | Passed |
+-| 3 | `00-technical-plan` | `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md`, this document | In progress: the three documents are written; acceptance is decided by the supervisor's checks and the independent review |
+-| 4 | `00-executable-baseline` | Test harness with `tests/run_all.gd`, minimal main scene, additive `project.godot` changes, `docs/TESTING_GUIDE.md` | Not started |
+-| 5 | `00-benchmark-harness` | Layered greybox stress corridor, metrics recorder and runner, comparison and index tools, `docs/BENCHMARKING.md` | Not started |
+-| 6 | `00-renderer-selection` | Measured renderer comparison, `docs/RENDERER_DECISION.md` | Not started |
+-| 7 | `00-performance-baseline` | `docs/PERFORMANCE_BUDGETS.md`, first entry of `docs/PERFORMANCE_REPORT.md`, first export | Not started |
+-| 8 | `00-status-docs` | Gate-ready `docs/DEVELOPMENT_STATUS.md`, consolidated `docs/KNOWN_ISSUES.md`, extended `README.md` | Not started |
+-| – | `GATE-00` | Independent gate review | Not started |
++| 3 | `00-technical-plan` | `docs/TECHNICAL_PLAN.md`, `docs/ARCHITECTURE.md`, this document | Passed (commit `4738bc3`; independent review PASS after one repair task) |
++| 4 | `00-executable-baseline` | Test harness with `tests/run_all.gd`, minimal main scene, additive `project.godot` changes, `docs/TESTING_GUIDE.md` | Passed (commit `7438bb0`; review PASS) |
++| 5 | `00-benchmark-harness` | Layered greybox stress corridor, metrics recorder and runner, comparison and index tools, `docs/BENCHMARKING.md` | Passed (commit `dc2d171`; review PASS) |
++| 6 | `00-renderer-selection` | Measured renderer comparison, `docs/RENDERER_DECISION.md` | Passed (commit `6642d28`; review PASS) |
++| 7 | `00-performance-baseline` | `docs/PERFORMANCE_BUDGETS.md`, first entry of `docs/PERFORMANCE_REPORT.md`, first export | Passed (commit `de0d621`; review PASS) |
++| 8 | `00-status-docs` | Gate-ready `docs/DEVELOPMENT_STATUS.md`, consolidated `docs/KNOWN_ISSUES.md`, extended `README.md` | Passed (commit `40c2917`) |
++| – | `GATE-00` | Independent gate review | Passed: phase accepted on 2026-12-23 (gate snapshot `a731e76`) |
+ 
+ Decisions of the technical plan that the remaining Phase 00 tasks apply:
+ 
+@@ -106,11 +107,11 @@ MASTER 16 requires 16 living documents and an update of them at each gate. "Owni
+ creates the document, or took it over, and is responsible for its first complete version. Every later phase that
+ changes the subject updates the document in the same task.
+ 
+-| # | Document | Path | Owning phase | Later updates | State on 2026-12-22 |
++| # | Document | Path | Owning phase | Later updates | State on 2026-12-25 |
+ |---:|---|---|---|---|---|
+ | 1 | README | `README.md` | 00 (written by the setup session; extended by task `00-status-docs`) | Final pass in 10 | Exists |
+-| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Does not exist |
+-| 3 | ARCHITECTURE | `docs/ARCHITECTURE.md` | 00 (task `00-technical-plan`) | Every task that builds or changes a module | Exists (design only) |
++| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built) |
++| 3 | ARCHITECTURE | `docs/ARCHITECTURE.md` | 00 (task `00-technical-plan`) | Every task that builds or changes a module | Exists (design; the state column of its section 5 is kept by the tasks that build a module) |
+ | 4 | DEVELOPMENT_ROADMAP | `docs/DEVELOPMENT_ROADMAP.md` | 00 (task `00-technical-plan`) | Each gate updates the state columns | Exists |
+ | 5 | DEVELOPMENT_STATUS | `docs/DEVELOPMENT_STATUS.md` | 00 (corrected by task `00-repo-audit`; gate-ready by task `00-status-docs`) | Every task adds its row; every gate | Exists |
+ | 6 | MULTIPLAYER_SETUP | `docs/MULTIPLAYER_SETUP.md` | 05 | 10 (packaged build; Steam status) | Does not exist |
+@@ -120,15 +121,16 @@ changes the subject updates the document in the same task.
+ | 10 | BROADCAST_AND_COMMENTARY | `docs/BROADCAST_AND_COMMENTARY.md` | 09 | 10 | Does not exist |
+ | 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Does not exist |
+ | 12 | ASSET_LICENSES | `docs/ASSET_LICENSES.md` | 00 (task `00-repo-audit`) | Every task that adds an asset, before first use (TD-019) | Exists |
+-| 13 | TESTING_GUIDE | `docs/TESTING_GUIDE.md` | 00 (task `00-executable-baseline`) | Every phase that adds a suite family | Does not exist |
++| 13 | TESTING_GUIDE | `docs/TESTING_GUIDE.md` | 00 (task `00-executable-baseline`) | Every phase that adds a suite family | Exists |
+ | 14 | KNOWN_ISSUES | `docs/KNOWN_ISSUES.md` | 00 (task `00-repo-audit`; consolidated by task `00-status-docs`) | Every task that finds or closes an issue | Exists |
+-| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Does not exist |
+-| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Does not exist |
++| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 and 2) |
++| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8) |
+ 
+ Further project documents that are not in the list of MASTER 16: `docs/REPOSITORY_AUDIT.md`,
+ `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md`, `docs/TECHNICAL_PLAN.md` and `docs/plans/PHASE_00.md`
+-(all exist); `docs/BENCHMARKING.md` (task `00-benchmark-harness`), `docs/RENDERER_DECISION.md` (task
+-`00-renderer-selection`) and one `docs/plans/PHASE_nn.md` for each later phase (none of these exists yet).
++(all exist); `docs/BENCHMARKING.md` (task `00-benchmark-harness`) and `docs/RENDERER_DECISION.md` (task
++`00-renderer-selection`), which exist, and one `docs/plans/PHASE_nn.md` for each later phase (`PHASE_01.md` exists
++since 2026-12-23; the others do not exist yet).
+ 
+ ## 4. External prerequisites and what continues without them
+ 
+@@ -136,10 +138,10 @@ No worker can resolve these: workers install nothing, download nothing, spend no
+ service. Each item is reported as it is and is never counted as done. The same items are listed with their
+ references in `docs/TECHNICAL_PLAN.md` section 6.
+ 
+-| Prerequisite | State on 2026-12-22 | What it blocks | What continues without it | How results are labelled |
++| Prerequisite | State on 2026-12-25 | What it blocks | What continues without it | How results are labelled |
+ |---|---|---|---|---|
+ | **Steam binding** that matches the pinned engine, the application set-up and **test accounts** | BLOCKED. No binding is installed and none can be downloaded (KI-005; `docs/REPOSITORY_AUDIT.md` section 3.5) | The Steam adapter, the friends and invitation lobby, every real Steam test | The whole game on the loopback and ENet transports; offline Solo Rush; the transport interface and the project's own platform boundary, which reports "not available" (TD-006); the lobby with local names | "local-playtest-ready", never "Steam-verified" (MASTER 16) |
+-| **Export templates** and a way to start an exported build | D-022 records that the templates are installed and that `tools/dev/export` and `tools/dev/run_build` work. No worker has used them on this project yet (A-012); task `00-performance-baseline` is the first | Exported-build benchmarks of every gate (09; 13); the packaged build of Phase 10 | All work on the editor runtime: tests, captures and benchmarks, each labelled with its build type. If an export fails, the output is logged and the exported-build evidence is reported as blocked | Every number carries its build type (TD-020) |
++| **Export templates** and a way to start an exported build | D-022 records that the templates are installed and that `tools/dev/export` and `tools/dev/run_build` work. Workers have used the engine export command and `tools/dev/run_build` since task `00-performance-baseline` (A-042; KI-001 and KI-002 resolved); the wrapper `tools/dev/export` was denied to three tasks and has not been run (KI-030); an exported build starts the race, the latency instrument and the benchmark scene through the boot hand-over (TD-042; KI-026 resolved) | Exported-build benchmarks of every gate (09; 13); the packaged build of Phase 10 | All work on the editor runtime: tests, captures and benchmarks, each labelled with its build type. If an export fails, the output is logged and the exported-build evidence is reported as blocked | Every number carries its build type (TD-020) |
+ | **Lower-spec hardware**, a representative midrange PC, and the owner's agreement of both targets | BLOCKED. This PC is the only machine. D-025 names both hardware classes as a delegated assumption; the owner's own agreement is open (TD-015) | The 60 FPS lower-spec measurement, which is an external criterion of gates 00, 01, 08 and 10 (KI-003); any claim beyond the reference PC (KI-004) | Every measurement on the reference PC; density sweeps; the Low preset and render scale 2.0 as labelled proxies; a documented benchmark procedure that a person can run on other hardware later | "Reference-PC result"; lower-spec and midrange "unverified" |
+ | **Licensed fonts** | BLOCKED. The repository has no font file (KI-008; `docs/ART_ASSET_PLAN.md` section 8.2) | The display typeface of the pitch pages as a file | The interface with the engine's built-in font and display glyphs drawn by the project; a supplied font is taken up in one place, the theme (TD-009) | Typography is judged by the reviewer on captures (13 section 3); the font has its row in the licence register |
+ | **Recorded voices** (commentary, character reactions) and **licensed music** | BLOCKED (KI-008; `docs/ART_ASSET_PLAN.md` sections 10 and 11) | The final voice library; licensed tracks | Captions with speaker labels and the missing-audio fallback (07); the event, rule and scheduler logic with its tests; original sound and music made by script (MASTER 13 allows original work) | The audio assets that actually exist are reported; recorded voice is never claimed |

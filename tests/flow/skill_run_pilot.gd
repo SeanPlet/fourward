@@ -27,7 +27,12 @@ extends RefCounted
 ## opportunity (the slide, or the lane change into its target lane) in the first tick in which
 ## the last safe initiation by the formula of tests/flow/perfect_kit.gd lies at most half the
 ## perfect window ahead, so that the press lies in the middle of the window at both tick rates;
-## a planned slide in the lane that a planned dodge of this tick changes into is pressed with it;
+## a planned slide in the lane that a planned dodge of this tick changes into is pressed with it
+## inside its window; a slide whose last safe initiation would come before the press of that
+## dodge, while the lane change would still meet its sign or pass it by less than `margin` ticks
+## (`_slide_needed`), is pressed early, in the lane of the dodge, in the tick in which E goes down
+## for the dodge (`_early_slide`: it matches no opportunity there, so no tick rate pays it), and as
+## a fallback late, with the dodge;
 ## E is held for every planned dodge from `margin` ticks before its press until `margin` ticks
 ## after its transition qualified (through a planned next dodge whose clearance lies within the
 ## chain gap, a chain); between planned actions it changes one lane at a time towards the lane of
@@ -350,6 +355,7 @@ func _decide_skilled(race_tick: int, racing_tick: int, racer: RacerState) -> int
 			_release_tick = race_tick + _margin
 		_step += 1
 	var lane_after: int = motion.lane_to
+	bits |= _early_slide(racing_tick, motion)
 	var planned: PackedInt32Array = PackedInt32Array()
 	for index: int in range(_step, mini(_step + 2, _plan.size())):
 		var step: Dictionary = _plan[index]
@@ -405,7 +411,13 @@ func _planned_press(step: Dictionary, current: bool, racing_tick: int, motion: M
 			return 0
 		var last_slide: int = PerfectKit.last_safe(proxy, _params, _config, opportunity.action,
 				motion.s, tick_step, racing_tick)
-		if last_slide < 0 or last_slide > _half_window:
+		# A late slide: the dodge of this tick changes into the lane of the sign after the last
+		# safe initiation of the slide, and the racer would still meet the sign (`_slide_needed`).
+		# The slide is pressed with it all the same (outside its window): it makes the racer low
+		# in this tick, before it moves into the lane.
+		var late: bool = (last_slide < 0 and lane_after != motion.lane_to
+				and _slide_needed(proxy, motion.lane_to, motion.s, tick_step, 0))
+		if not late and (last_slide < 0 or last_slide > _half_window):
 			return 0
 		step["pressed"] = true
 		return InputFrame.SLIDE
@@ -425,6 +437,60 @@ func _planned_press(step: Dictionary, current: bool, racing_tick: int, motion: M
 		return 0
 	step["pressed"] = true
 	return PerfectKit.press_of(opportunity, int(step["lane"]), int(step["target"]))
+
+
+## The early slide (see the head of the file): the current step is a dodge that is not pressed
+## yet, the next one a slide in its target lane. In a tick in which the dodge is due within
+## `margin` ticks (its last safe initiation lies at most half the window plus `margin` ahead, so E
+## goes down for it now; it is pressed `last - half window` ticks later), if the last safe
+## initiation of the slide comes before that press and the racer would still meet the sign
+## (`_slide_needed`), the slide is pressed now in the lane of the dodge: it matches no
+## opportunity there at any rate (no perfect slide), and the racer is low before it moves under
+## the sign.
+func _early_slide(racing_tick: int, motion: MotionState) -> int:
+	if (_step + 1 >= _plan.size() or motion.mode != MotionState.Mode.GROUNDED
+			or motion.is_changing_lane()):
+		return 0
+	var dodge: Dictionary = _plan[_step]
+	var slide: Dictionary = _plan[_step + 1]
+	if (int(dodge["type"]) != Step.DODGE or int(slide["type"]) != Step.SLIDE
+			or bool(dodge.get("pressed", false)) or bool(slide.get("pressed", false))
+			or int(slide["lane"]) != int(dodge["target"])
+			or motion.lane_to != int(dodge["lane"])):
+		return 0
+	var sign: CollisionProxy = slide["proxy"]
+	var tick_step: float = motion.forward_speed * _params.tick_seconds
+	var last: int = PerfectKit.last_safe(dodge["proxy"], _params, _config,
+			(dodge["opportunity"] as SkillOpportunity).action, motion.s, tick_step, racing_tick)
+	if last <= _half_window or last > _half_window + _margin:
+		return 0
+	var delay: int = last - _half_window
+	var last_slide: int = PerfectKit.last_safe(sign, _params, _config,
+			(slide["opportunity"] as SkillOpportunity).action, motion.s, tick_step, racing_tick)
+	if last_slide >= delay or not _slide_needed(sign, motion.lane_to, motion.s, tick_step, delay):
+		return 0
+	slide["pressed"] = true
+	return InputFrame.SLIDE
+
+
+## True if a racer that is not low, runs `step` metres per tick from `s` (the start of this tick)
+## and starts a lane change from `from_lane` into the lane of the sign `delay` ticks later would
+## meet the sign, or would pass it by less than `margin` ticks: its volume enters the lateral reach
+## of the sign (the lane change moves one lane width in `lane_change_ticks` at a steady rate)
+## before, or less than `margin` ticks after, its rear has passed the reach of the sign. A
+## sign that does not move.
+func _slide_needed(sign: CollisionProxy, from_lane: int, s: float, step: float,
+		delay: int) -> bool:
+	if step <= 0.0:
+		return true
+	var centre: float = 0.5 * (sign.lateral_min + sign.lateral_max)
+	var gap: float = (absf(_params.lane_center(from_lane) - centre)
+			- 0.5 * (sign.lateral_max - sign.lateral_min) - 0.5 * _params.racer_width)
+	var lateral_ticks: float = (maxf(gap, 0.0) / _params.lane_width
+			* float(_params.lane_change_ticks))
+	var rear_clear_ticks: float = ((RaceCourse.reach_end(sign) + 0.5 * _params.racer_length - s)
+			/ step - float(delay))
+	return lateral_ticks < rear_clear_ticks + float(_margin)
 
 
 ## A planned step is done once the rear of the racer is past its clearance and its lane change

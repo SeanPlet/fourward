@@ -3,8 +3,9 @@ extends SceneTree
 ## tests/flow/skill_comparison.gd (06 experiments 1 to 3; docs/TESTING_GUIDE.md section 9.8):
 ##   tools/dev/godot --headless -s res://tests/flow/balance_tables.gd -- --doc=<file> --in=<log>
 ## (`--in` may be given more than once). Each `--in` is a JSONL log of the tool; its
-## configuration lines become one table per experiment, one row per configuration and tick
-## rate: the verdict, whether the candidate run
+## configuration lines become one table per experiment, with a sentence on the safe run under its
+## title (finish, race time, clean, FLOW at each rate, and whether every configuration has that
+## finish), and one row per configuration and tick rate: the verdict, whether the candidate run
 ## is clean, its finish (tick and fraction) and race time, the improvement over the safe run in
 ## percent beside the band of 06, the share of racing ticks with a multiplier above 1, the
 ## longest continuous multiplier interval, the boost share, the FLOW granted and spent, the
@@ -77,6 +78,7 @@ static func table_of(path: String) -> String:
 	var rows: PackedStringArray = PackedStringArray()
 	var experiment: int = -1
 	var summary: Dictionary = {}
+	var safe_runs: Array[Dictionary] = []
 	for text: String in FileAccess.get_file_as_string(path).split("\n", false):
 		var parsed: Variant = JSON.parse_string(text)
 		if typeof(parsed) != TYPE_DICTIONARY:
@@ -87,13 +89,38 @@ static func table_of(path: String) -> String:
 		if str(line.get("line", "")) != "configuration":
 			continue
 		experiment = int(line["experiment"])
+		safe_runs.append(line["safe"])
 		for rate: String in RATES:
 			rows.append(row_of(line, rate))
 	# JSON gives every number as a float: the counts are written as whole numbers.
 	var title: String = "Experiment %d (`%s`): exit code %d, %d of %d configurations met" % [
 		experiment, path.get_file(), int(summary.get("exit_code", -1)),
 		int(summary.get("passed", -1)), (summary.get("configurations", []) as Array).size()]
-	return "**%s.**\n\n%s\n%s\n%s" % [title, HEADER, RULE, "\n".join(rows)]
+	return "**%s.** %s\n\n%s\n%s\n%s" % [title, safe_of(safe_runs), HEADER, RULE,
+			"\n".join(rows)]
+
+
+## The sentence of the safe run of a log: its finish, race time, cleanliness and FLOW at each
+## rate, from the first configuration line, and whether every other line has the same finish.
+static func safe_of(safe_runs: Array[Dictionary]) -> String:
+	if safe_runs.is_empty():
+		return "No safe run in the log."
+	var parts: PackedStringArray = PackedStringArray()
+	var same: bool = true
+	for rate: String in RATES:
+		var first: Dictionary = safe_runs[0].get(rate, {})
+		parts.append("%s ticks/s %d + %.4f (%.3f s, %s, FLOW %d)" % [rate,
+				int(first.get("finish_tick", -1)), float(first.get("finish_fraction", 0.0)),
+				float(first.get("race_seconds", 0.0)),
+				"clean" if bool(first.get("clean", false)) else "**not clean**",
+				int(first.get("flow_granted", 0))])
+		for other: Dictionary in safe_runs:
+			var run: Dictionary = other.get(rate, {})
+			same = (same and run.get("finish_tick") == first.get("finish_tick")
+					and run.get("finish_fraction") == first.get("finish_fraction"))
+	return "Safe run `skill_safe`: %s; %s." % ["; ".join(parts),
+			"the same in every configuration" if same
+			else "**not the same in every configuration**"]
 
 
 ## One row: the configuration line of the tool at one rate (see the head of the file).

@@ -11506,7 +11506,7 @@
           "reference": "docs/KNOWN_ISSUES.md section E row KI-026"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -11523,6 +11523,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T07:34:02Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11530,9 +11536,44 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
+        "development/autonomy/handovers/01-status-docs-fix3-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "01-status-docs-fix3-1",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed the five minor defects S3-I1 to S3-I5 in the documents only. The final `tools/dev/import` and `tools/dev/run_tests` exit 0 (86 suites, 703 tests, 0 failed). I did not touch S3-I6 (the claim-coverage index), which the diagnosis gives to fix3-2. I also did not re-run the ten-finish, boot smoke and README commands here, because no code changed since the earlier runs.\n\n- **S3-I1:** STATUS G5 and the task-log row now say the supervisor scheduled `REV-01-status-docs`. Its three records (`-1`, `-2`, `-3`) each give NEEDS_FIX, and the repairs fix1-1, fix1-2, fix2-1 and fix3-1 answered them. Only `PLAN-01` is without a separate review. The \"twelve records\" are qualified as those of the major builds. consistency_check section 2 has a new row and a corrected \"none for `01-status-docs`\" row.\n- **S3-I2:** I took the option with no count change. KI-039 got a dated sentence naming the file and line 280 without the path, with the impact and who can redact it. Section G lists KI-039 under \"Changed without being closed\". The count stays 6 + 9 + 32 + 16 = 63.\n- **S3-I3:** GAME_DESIGN section 9 now cites MASTER section 15 (line 178), the F3 and F4 keys and the debug-build-only loading. It states that the rest of that clause is not built.\n- **S3-I4:** STATUS G5 now cites consistency_check sections 2 and 5. I added a dated correction note under COMMANDS.md section 8 instead of rewriting the log line.\n- **S3-I5:** The Phase 00 paragraph in KNOWN_ISSUES now lists KI-026 as resolved.\n- **consistency_check.md:** new rows in sections 2 and 5 cover each edit with its source.\n\nThe Phase 00 paragraph in KNOWN_ISSUES still groups KI-027, KI-030 and KI-031 together, and KI-030 is UNVERIFIED rather than OPEN. The consistency_check row for that paragraph is loose on this point, and the handover notes it.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; only progress lines, no SCRIPT ERROR or Parse Error (development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md section 3)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=57411; three deliberate probe ERROR blocks only"
+          }
+        ],
+        "self_check": null,
+        "next_action": "Run 01-status-docs-fix3-2: build the claim-coverage index (section 9 of consistency_check.md) on the frozen text of the four documents, per the diagnosis plan.",
+        "commit_message": "docs(status): repair review findings S3-I1 to S3-I5 for the Phase 01 status documents",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix3-1/COMMANDS.md",
+          "development/autonomy/handovers/01-status-docs-fix3-1.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "repair",
@@ -11592,8 +11633,8 @@
           "reference": "Acceptance criterion AC3 of 01-status-docs"
         }
       ],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -11603,7 +11644,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T07:35:08Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "review:REV-01-status-docs",
       "priority": 9,
       "repair_cycle": 0,

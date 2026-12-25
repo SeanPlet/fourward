@@ -1,0 +1,219 @@
+{
+  "recorded_at": "2026-12-25T10:14:50Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-test-time-budget",
+    "reviewed_task_id": "02-test-time-budget",
+    "reviewed_sha": "33187c466609352c52e7e0f69b9b46bf68cc0dbf",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "The default run prints one duration line per suite and the ten slowest suites at the end, while TESTS_DURATION, TESTS_INFO and TESTS_SUMMARY keep their format; a harness test checks the new lines and the old ones.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer runs R1 and R2 of tools/dev/run_tests: every one of the 86 TEST_SUITE lines is followed by its TEST_SUITE_TIME <path> msec=<n> line; ten TESTS_SLOWEST rank=<n> msec=<n> suite=<path> lines come after the last suite and before TESTS_DURATION (development/autonomy/evidence/REV-02-test-time-budget/REVIEW_COMMANDS.md rows 3-4)",
+          "tests/harness/runner.gd:68-83: the slowest list and the TESTS_LONG line are emitted before TESTS_DURATION; the TESTS_DURATION, TESTS_INFO and summary emit lines are unchanged in the diff",
+          "tests/harness/runner.gd:149-152 and tests/harness/report.gd (suite_time_line, slowest_suites, slowest_lines, long_line, to_msec)",
+          "tests/harness/test_runner.gd: test_the_last_lines_of_a_run_are_duration_info_and_summary, test_each_suite_that_ran_a_test_reports_its_duration_after_its_suite_line, test_the_slowest_suites_stand_between_the_suites_and_the_duration_line and test_the_list_of_the_slowest_holds_ten_suites_slowest_first_ties_by_path check the new lines with regexes and the old TESTS_DURATION/TESTS_INFO/TESTS_SUMMARY formats exactly; test_runner.gd tests=28 failed=0 in R1/R2"
+        ],
+        "notes": "The slowest list stands before the three closing lines, so TESTS_SUMMARY stays the last line as TESTING_GUIDE section 2 requires."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Two default runs after the last edit each report run_msec of at most 50000 with failed=0; both outputs and the run before the first change are in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/02-test-time-budget/COMMANDS.md section 1.2: complete output of the run before the first change, run_msec=57372, suites=86 tests=703 failed=0",
+          "COMMANDS.md section 5.8: A3 run_msec=48154 (tail of the output and the per-suite statement) and A4 run_msec=47929 (complete output), each tests=707 failed=0, after the last non-evidence edit",
+          "Reviewer reproduction on the reviewed snapshot: R1 run_msec=47718 and R2 run_msec=47860, both TESTS_SUMMARY suites=86 tests=707 failed=0, exit 0 (REVIEW_COMMANDS.md rows 3-4)"
+        ],
+        "notes": "A3 is recorded with the end of its output rather than in full; A4 is complete, and the reviewer's two runs give current evidence on the exact snapshot."
+      },
+      {
+        "id": "AC3",
+        "requirement": "SUITE_TIMES.md holds the twenty slowest suites before and after and the reconciliation table; every test that the run before the task executed is executed afterwards by the default run, the documented long run or a logged tool.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/02-test-time-budget/SUITE_TIMES.md section 1 (B1 and BT, the twenty slowest before; the BT column matches test_times_before.txt lines 707-726), section 2 (A1/A2, the twenty after), section 3 (reconciliation table of 20 rows with what each test proves, where the proof lives, old and new ms)",
+          "git grep -c \"^func test_\" HEAD on the six changed suites: 70 methods; working tree: 79 (+5 harness self-tests, +4 long tests); no func test_ line removed in the diffs (REVIEW_COMMANDS.md row 10)",
+          "Reviewer long run: tools/dev/run_tests -- --long exit 0, 712 tests = 707 default + 5 long, failed=0; the default run holds back exactly the five LONG_TESTS names (TESTS_LONG held_back=5)",
+          "Diff reading: the second run of each clean script (test_a_second_run_of_each_clean_script_gives_the_same_hashes), the 9 s race of four (test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits), the unchanged 110 s test, and the second in-process runs of the free run and the run on a course hold every moved check; test_hazard_field.gd reference search is equivalent (own_box of an unscheduled proxy is tick independent, tests/movement/hazard_kit.gd:86-97; the visited count guards the lists)"
+        ],
+        "notes": "Minor wording issue only: section 2 calls A1/A2 the runs after the last edit (see issue suite-times-after-header-mislabels-runs)."
+      },
+      {
+        "id": "AC4",
+        "requirement": "The long run and every tool to which a check moved exit 0 on the final tree; their commands, outputs and durations are in COMMANDS.md and the commands are in docs/TESTING_GUIDE.md.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md sections 4.4 and 5.4: tools/dev/run_tests -- --long exit 0, run_msec=54862 and 54580, tests=712 failed=0, TESTS_LONG held_back=0 included=5; section 5.1: the per-test evidence tool with --long, exit 0, run_msec=54591",
+          "Reviewer: tools/dev/run_tests -- --long exit 0, run_msec=54457, suites=86 tests=712 failed=0 (REVIEW_COMMANDS.md row 5)",
+          "docs/TESTING_GUIDE.md section 1 argument table row --long, the section 1 note on the long run, and section 5 rule 5"
+        ],
+        "notes": "No check moved into a tool; every moved check went to the documented long run, so the long run is the only place to verify."
+      },
+      {
+        "id": "AC5",
+        "requirement": "No pinned value changes: git diff of tests/ shows no changed hash, finish tick, fraction or count constant; every simulation suite still runs at 60 and at 120 ticks per second; the default run still checks the finish tick and fraction of each of the 14 Phase 01 scripts at both rates.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --stat -G \"[0-9a-f]{16}|3794|PINNED|CASES|_COUNT|FRACTION|_TICK|_SECONDS\" -- tests/: harness files (SLOWEST_COUNT), test_race_simulation.gd (SHARED_SECONDS 9.0 to 6.0, saving (2) named in TESTING_GUIDE 9.6, 9.0 kept as LONG_SHARED_SECONDS in the long run) and test_recorded_scripts.gd (new lines naming HASH_INTERVAL_TICKS); the full diffs show no PINNED entry, hash, finish tick, fraction or count constant removed or changed",
+          "Every changed and new test loops over Kit.RATES or Fixture.RATES or has one test per rate (diffs of test_recorded_scripts.gd, test_race_simulation.gd, test_free_run.gd, test_hazard_run.gd, test_hazard_field.gd)",
+          "Default run: test_the_ten_clean_scripts_are_clean_at_60/120_ticks_per_second and test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables check the pinned finish hash of the 11 clean scripts per rate (tests/race/test_recorded_scripts.gd:342-343); test_the_three_recovery_scripts_reach_a_validated_finish checks the 3 recovery scripts (lines 461-463); the hash bytes hold finish_tick and finish_fraction (scripts/race/racer_state.gd:52-53); both pass in R1/R2"
+        ],
+        "notes": "SHARED_SECONDS is a run length, not a pin, and its change is the saving the plan lists; its earlier value is kept by the long test."
+      },
+      {
+        "id": "AC6",
+        "requirement": "tools/dev/run_tests -- --self-test-fail still exits non-zero and tools/dev/run_tests -- --filter=tests/race still selects and passes the race suites (outputs recorded).",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md sections 4.4, 5.5 (exit 1, TESTS_SUMMARY suites=87 tests=711 failed=3) and 5.6 (exit 0, suites=12 tests=92 failed=0, complete output)",
+          "Reviewer: --self-test-fail exit 1, fixture_failing.gd tests=4 failed=3, every real suite failed=0, TESTS_SUMMARY suites=87 tests=711 failed=3; --filter=tests/race exit 0, the 8 race suites plus 4 tests/racers suites, TESTS_LONG held_back=3, TESTS_SUMMARY suites=12 tests=92 failed=0 (REVIEW_COMMANDS.md rows 6-7)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC7",
+        "requirement": "git diff --stat shows changes in the scope files only; nothing under scripts/, scenes/, resources/ or assets/ is changed.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --stat: docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, docs/TESTING_GUIDE.md and ten files under tests/ (all in the task scope), plus development/autonomy/HANDOVER.md, RUN_LOG.jsonl and tasks.json (supervisor ledgers, not in the builder's changed_files)",
+          "git status --short --untracked-files=all -- scripts scenes resources assets project.godot export_presets.cfg: empty (REVIEW_COMMANDS.md row 9)",
+          "Untracked: the task evidence folder, its handover and tests/harness/fixtures/fixture_long*.gd(.uid), all inside the scope"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC8",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line; docs/TESTING_GUIDE.md, KI-059 and the new Phase 02 task log with this task's row are updated.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer: tools/dev/import exit 0 with progress lines only; tools/dev/run_tests exit 0 twice with no SCRIPT ERROR: or Parse Error: line, only the three intended ERROR: blocks that TESTING_GUIDE sections 2 and 12.2 document",
+          "docs/TESTING_GUIDE.md: dated update note, section 1 note and time rule of Phase 02, --long row, markers in section 2, static fixtures in section 3, rows in section 4, rule 5, section 9.6 savings paragraph",
+          "docs/KNOWN_ISSUES.md: KI-059 resolved in section E (line 243), new section H Phase 02 register (line 318)",
+          "docs/DEVELOPMENT_STATUS.md line 320: new 'Phase 02 task log' table with the Phase 01 log columns and the 02-test-time-budget row (line 330)"
+        ],
+        "notes": "The 'about 47.5 s' figure in the three docs comes from non-default runs (issue docs-run-time-figure-not-from-default-runs); minor."
+      },
+      {
+        "id": "SCOPE-TESTS-CORE",
+        "requirement": "Task exclusion: no tests/core suite changed; if one is among the ten slowest, a known issue is recorded for 02-flow-meter-boost.",
+        "status": "PASS",
+        "evidence": [
+          "No tests/core file in git diff HEAD --stat",
+          "Reviewer R1/R2: the slowest tests/core suite is test_random_streams.gd at 62 and 59 ms; none is in the ten TESTS_SLOWEST lines"
+        ],
+        "notes": "No known issue was needed."
+      }
+    ],
+    "issues": [
+      {
+        "id": "REV-02-TTB-1",
+        "severity": "minor",
+        "fingerprint": "docs-run-time-figure-not-from-default-runs",
+        "requirement": "AC8 / G7: the documents state the measured default-run time accurately",
+        "actual_evidence": "docs/TESTING_GUIDE.md section 1 note ('takes about 47.5 seconds (run_msec=47543 and 47517 on the final code tree ...)'), the docs/DEVELOPMENT_STATUS.md Phase 02 row ('about 47.5 s instead of 57.4 s') and docs/KNOWN_ISSUES.md section H ('47.5 s after it') quote the per-test evidence tool run (47543) and a --self-test-fail run (47517). The four default runs on the final tree took 47879, 47854, 48154 and 47929 ms (COMMANDS.md 5.3 and 5.8), and the reviewer's took 47718 and 47860 ms.",
+        "expected": "The quoted default-run time comes from default runs (A3/A4, about 48 s), with the tool and --self-test-fail values labelled as such.",
+        "fix_hypothesis": "In the three documents, replace 'about 47.5 s' with about 48 s, citing A3 48154 and A4 47929 (TT section 5.8), and keep 47543/47517 only as labelled supplementary runs. Documentation only; no code change.",
+        "files": [
+          "docs/TESTING_GUIDE.md",
+          "docs/DEVELOPMENT_STATUS.md",
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "development/autonomy/evidence/02-test-time-budget/COMMANDS.md sections 4.4, 5.3, 5.8"
+      },
+      {
+        "id": "REV-02-TTB-2",
+        "severity": "minor",
+        "fingerprint": "suite-times-after-header-mislabels-runs",
+        "requirement": "AC3: SUITE_TIMES.md reports the after times with correct provenance",
+        "actual_evidence": "SUITE_TIMES.md section 2 is headed 'The twenty slowest suites after the task (A1 and A2, the default run after the last edit)', but the source table and COMMANDS.md 5.8 say that A3 and A4 followed the last edit and A1/A2 came before it. The code tree is identical, so the times stay valid.",
+        "expected": "The header names A1/A2 as runs on the final code tree before the last wording edit, or uses A3/A4.",
+        "fix_hypothesis": "Reword the section 2 header of SUITE_TIMES.md, or add an A3/A4 column from COMMANDS.md 5.8. Evidence text only.",
+        "files": [
+          "development/autonomy/evidence/02-test-time-budget/SUITE_TIMES.md"
+        ],
+        "reference": "SUITE_TIMES.md sources table rows A1/A2 and A3/A4"
+      },
+      {
+        "id": "REV-02-TTB-3",
+        "severity": "minor",
+        "fingerprint": "long-tests-wrong-type-path-untested",
+        "requirement": "CLAUDE.md engineering convention: every feature ships with automated tests; TESTING_GUIDE section 5 rule 5 states that a LONG_TESTS constant of another type fails the suite load",
+        "actual_evidence": "tests/harness/runner.gd:97-99 records the load failure 'LONG_TESTS is not a PackedStringArray', but neither test_runner.gd nor any fixture exercises it. The unknown-name path has its self-test (test_a_long_test_that_the_suite_does_not_have_fails_its_load with fixture_long_unknown.gd).",
+        "expected": "A self-test with a fixture whose LONG_TESTS is, for example, an Array or a String shows the load failure and its reason.",
+        "fix_hypothesis": "Add tests/harness/fixtures/fixture_long_wrong_type.gd (const LONG_TESTS: Array = [\"test_x\"] plus one test) and a test in test_runner.gd that calls _check_one_load_failure with 'LONG_TESTS is not a PackedStringArray'; add the row to TESTING_GUIDE section 4. This can be folded into a later harness task (for example PHASE_02 task 10).",
+        "files": [
+          "tests/harness/test_runner.gd",
+          "tests/harness/fixtures/",
+          "docs/TESTING_GUIDE.md"
+        ],
+        "reference": "docs/TESTING_GUIDE.md section 5 rule 5; tests/harness/runner.gd:97-99"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "exit 0; 16 modified (13 task files, 3 supervisor ledgers), untracked task evidence, handover and two fixtures with .uid"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "exit 0; 16 files, 995 insertions, 139 deletions; nothing under scripts/, scenes/, resources/, assets/"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "b3eb72387a1f7c3b6da277898d3b05f30d2b8088"
+      },
+      {
+        "command": "git diff HEAD -- docs/TESTING_GUIDE.md (and tests/harness/report.gd tests/harness/runner.gd tests/run_all.gd, tests/harness/suite.gd, tests/harness/test_runner.gd, tests/race/test_recorded_scripts.gd, tests/race/test_race_simulation.gd, tests/movement/test_free_run.gd tests/movement/test_hazard_run.gd, tests/movement/test_hazard_field.gd)",
+        "outcome": "exit 0; all diffs read in full"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; progress lines only, no SCRIPT ERROR:/Parse Error:/ERROR: line"
+      },
+      {
+        "command": "tools/dev/run_tests (R1)",
+        "outcome": "exit 0; TESTS_LONG held_back=5 included=0; TESTS_DURATION run_msec=47718; TESTS_SUMMARY suites=86 tests=707 failed=0; only the three intended ERROR: blocks"
+      },
+      {
+        "command": "tools/dev/run_tests (R2)",
+        "outcome": "exit 0; TESTS_DURATION run_msec=47860; TESTS_SUMMARY suites=86 tests=707 failed=0"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long",
+        "outcome": "exit 0; TESTS_LONG held_back=0 included=5; run_msec=54457; TESTS_SUMMARY suites=86 tests=712 failed=0"
+      },
+      {
+        "command": "tools/dev/run_tests -- --self-test-fail",
+        "outcome": "exit 1 as intended; fixture_failing.gd tests=4 failed=3; TESTS_SUMMARY suites=87 tests=711 failed=3"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=tests/race",
+        "outcome": "exit 0; 8 race + 4 racers suites; TESTS_LONG held_back=3; run_msec=18787; TESTS_SUMMARY suites=12 tests=92 failed=0"
+      },
+      {
+        "command": "git diff HEAD --stat -G \"[0-9a-f]{16}|3794|PINNED|CASES|_COUNT|FRACTION|_TICK|_SECONDS\" -- tests/",
+        "outcome": "exit 0; harness files (SLOWEST_COUNT), test_race_simulation.gd (SHARED_SECONDS run length), test_recorded_scripts.gd (HASH_INTERVAL_TICKS use); no pin changed per the full diffs"
+      },
+      {
+        "command": "git status --short --untracked-files=all -- scripts scenes resources assets project.godot export_presets.cfg",
+        "outcome": "exit 0; empty"
+      },
+      {
+        "command": "git grep -c \"^func test_\" HEAD -- <six changed suites>",
+        "outcome": "exit 0; 23/5/12/7/14/9 = 70 at HEAD; working tree Grep count 28/6/12/8/15/10 = 79"
+      }
+    ],
+    "reason": "All eight acceptance criteria pass on the reviewed snapshot with current, reproduced evidence. On this snapshot the reviewer ran import (exit 0, no error line), two default runs (47718 and 47860 ms, 707 tests, failed=0), the long run (exit 0, 712 tests), --self-test-fail (exit 1) and --filter=tests/race (exit 0, 92 tests). Reading the full diffs shows the harness prints the per-suite and ten-slowest lines without touching the TESTS_DURATION/INFO/SUMMARY formats, and the harness self-tests check both the new and the old lines. Every moved check survives unchanged in a LONG_TESTS test: the second clean-script runs, the 9 s race of four, the 110 s limit test and the second in-process runs. The default run keeps the pinned finish hashes of all 14 scripts at both rates, and those hashes carry finish_tick and finish_fraction. No pin changed, both tick rates are kept, all 70 old test methods remain, and nothing outside the scope changed. Three minor issues do not fail any criterion: a doc time figure taken from non-default runs, a mislabelled header in SUITE_TIMES, and one untested load-failure branch.",
+    "next_action": "Supervisor: accept 02-test-time-budget against snapshot 33187c466609352c52e7e0f69b9b46bf68cc0dbf and checkpoint. The three minor issues (REV-02-TTB-1 to -3) can go to a small doc and harness follow-up or be folded into a later Phase 02 task (for example 02-phase02-performance or 02-status-docs). Then schedule 02-flow-meter-boost, which records run_msec before and after under the Phase 02 time rule."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -3,7 +3,16 @@ extends "res://tests/harness/suite.gd"
 ## 4.4; docs/TECHNICAL_PLAN.md TD-033): ten clean scripts, one recorded at the speed cap, and
 ## the three recovery scenarios, as data under resources/maps/greybox_scripts/ with times in
 ## seconds. `CleanFinishChecker` applies the definition of a clean finish; this suite runs every
-## clean script twice at each tick rate and asks it for its verdict, and shows what it refuses.
+## clean script at each tick rate and asks it for its verdict, and shows what it refuses.
+##
+## The second run of the definition (the same set-up and inputs give the same state hashes)
+## is the test of the long run `test_a_second_run_of_each_clean_script_gives_the_same_hashes`
+## (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md sections 5 and 9.6): it runs every
+## clean script a second time, for its state hashes alone (`repeat_hashes`). The default run
+## checks one run of each script and rate against everything else of the definition and
+## against its pinned hash at the finish, whose bytes hold the finish tick and the fraction of
+## the racer; tests/race/test_race_determinism.gd runs a race of four of these scripts twice
+## per rate in the default run.
 ##
 ## Re-pinning (docs/TESTING_GUIDE.md section 9.3): the hash at the finish of each script is
 ## pinned per rate. It changes only when the rules of the movement or of the race, a tunable, a
@@ -47,8 +56,18 @@ const PINNED: Dictionary[int, Dictionary] = {
 const NOT_SAME_HASHES: String = "the second run does not give the same state hashes"
 const TOLERANCE: float = 0.000000001
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5).
+const LONG_TESTS: PackedStringArray = [
+	"test_a_second_run_of_each_clean_script_gives_the_same_hashes",
+]
 
-## Twenty races over the whole course at one rate take some seconds.
+## The checker of the first run of each clean script, by `"<script> <rate>"`, kept for the
+## second run of the long run: every test runs on a new instance of the suite, so the checkers
+## are kept by the script (`static`).
+static var _first_runs: Dictionary[String, CleanFinishChecker] = {}
+
+
+## Ten races over the whole course at one rate take some seconds.
 func get_timeout_msec() -> int:
 	return 60000
 
@@ -132,6 +151,33 @@ func test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables() -
 		var at_cap: float = race_setup.course.finish_s / cap
 		check(seconds > at_cap and seconds < at_cap + 1.0,
 				"race time %s s; the course at the cap takes %s s, %s" % [seconds, at_cap, note])
+
+
+## The long run (`LONG_TESTS`): the second run of each of the ten clean scripts and of the
+## script at the speed cap, at both rates, gives the state hashes of its first run, and with them
+## the verdict of `CleanFinishChecker.verdict` is empty. The first run is the one of the tests
+## above when they ran in this process, otherwise it is made here.
+func test_a_second_run_of_each_clean_script_gives_the_same_hashes() -> void:
+	var script_names: PackedStringArray = Kit.CLEAN_SCRIPTS.duplicate()
+	script_names.append(Kit.FAST_SCRIPT)
+	for rate: int in Kit.RATES:
+		for script_name: String in script_names:
+			var note: String = "%s at %d ticks per second" % [script_name, rate]
+			var recording: RaceInputScript = Kit.load_recording(script_name)
+			var checker: CleanFinishChecker = first_run(script_name, rate)
+			var repeat: PackedInt64Array = repeat_hashes(recording, rate)
+			var engine_errors: PackedStringArray = take_engine_errors()
+			# The verdict of `CleanFinishChecker.verdict`, with the hashes of the second run.
+			var verdict: PackedStringArray = checker.problems()
+			if repeat != checker.get_hashes() or repeat.is_empty():
+				verdict.append(NOT_SAME_HASHES)
+			if engine_errors.size() != 0:
+				verdict.append("engine errors: %d" % engine_errors.size())
+			check_eq(verdict, PackedStringArray(), "why the race of %s is not a clean finish"
+					% note)
+			check(checker.get_hashes().size() >= 2 and checker.get_hashes() == repeat,
+					"the second run gives the same %d hashes, %s"
+					% [checker.get_hashes().size(), note])
 
 
 func test_the_three_recovery_scripts_reach_a_validated_finish() -> void:
@@ -254,9 +300,11 @@ func all_scripts() -> PackedStringArray:
 	return names
 
 
-## Runs each script twice at one rate and checks that the checker calls it a clean finish, that
-## its events are those of a clean race, and that its hash at the finish is the pinned one.
-## Returns the checker of the last script.
+## Runs each script once at one rate and checks that the checker finds no problem in the run
+## and the engine logged no error, that its events are those of a clean race, and that its hash
+## at the finish is the pinned one. The second run of the definition is the test of the long
+## run (`test_a_second_run_of_each_clean_script_gives_the_same_hashes`), which takes the
+## checkers kept here. Returns the checker of the last script.
 func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFinishChecker:
 	var checker: CleanFinishChecker = null
 	var pinned: Dictionary = PINNED.get(rate, {})
@@ -265,14 +313,15 @@ func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFin
 		var note: String = "%s at %d ticks per second" % [script_name, rate]
 		var recording: RaceInputScript = Kit.load_recording(script_name)
 		var first: Dictionary = Kit.play(recording, rate)
-		var second: Dictionary = Kit.play(recording, rate)
 		checker = first["checker"]
-		var repeat: CleanFinishChecker = second["checker"]
+		_first_runs[run_key(script_name, rate)] = checker
 		var engine_errors: PackedStringArray = take_engine_errors()
-		check_eq(checker.verdict(repeat, engine_errors.size()), PackedStringArray(),
-				"why the race of %s is not a clean finish" % note)
-		check(checker.get_hashes().size() >= 2 and checker.get_hashes() == repeat.get_hashes(),
-				"the second run gives the same %d hashes, %s"
+		# The verdict of `CleanFinishChecker.verdict` without its second run.
+		var verdict: PackedStringArray = checker.problems()
+		if engine_errors.size() != 0:
+			verdict.append("engine errors: %d" % engine_errors.size())
+		check_eq(verdict, PackedStringArray(), "why the race of %s is not a clean finish" % note)
+		check(checker.get_hashes().size() >= 2, "hashes taken: %d, %s"
 				% [checker.get_hashes().size(), note])
 		var summary: Dictionary = checker.summary()
 		var simulation: RaceSimulation = first["simulation"]
@@ -301,6 +350,44 @@ func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFin
 				% [note, races.get(on_the_way, "every other script")])
 		races[on_the_way] = script_name
 	return checker
+
+
+## The second run of a script (docs/TESTING_GUIDE.md section 9.6, saving 1): the same set-up and
+## inputs without a checker, and the state hash wherever `CleanFinishChecker` takes one: after
+## every `HASH_INTERVAL_TICKS`-th tick, and after the tick in which its racer finished or the
+## race ended, which is the last. A sampling rule that differed from the checker's would give
+## other hashes, so the comparison fails rather than passes on such a difference.
+func repeat_hashes(recording: RaceInputScript, rate: int) -> PackedInt64Array:
+	var race_setup: RaceSetup = Kit.setup_for(recording, rate)
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
+			simulation.get_start_tick())
+	var inputs: Array[InputFrame] = []
+	var hashes: PackedInt64Array = PackedInt64Array()
+	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+	var done: bool = false
+	while not done and simulation.get_tick() < last_tick:
+		player.write_frame(simulation.get_tick(), inputs)
+		for event: RaceEvent in simulation.step(inputs):
+			done = done or event.type == RaceEvents.RACE_ENDED or (
+					event.type == RaceEvents.FINISHED and event.actor_slot == recording.slot)
+		if done or simulation.get_tick() % CleanFinishChecker.HASH_INTERVAL_TICKS == 0:
+			hashes.append(simulation.state_hash())
+	return hashes
+
+
+func run_key(script_name: String, rate: int) -> String:
+	return "%s %d" % [script_name, rate]
+
+
+## The checker of the first run of a clean script at one rate: the one that
+## `check_clean_scripts` kept, or a new run under a checker if no test of this process made it.
+func first_run(script_name: String, rate: int) -> CleanFinishChecker:
+	var key: String = run_key(script_name, rate)
+	if not _first_runs.has(key):
+		var first: Dictionary = Kit.play(Kit.load_recording(script_name), rate)
+		_first_runs[key] = first["checker"]
+	return _first_runs[key]
 
 
 ## One race of a recovery scenario: it runs into its proxy once, recovers, and finishes after

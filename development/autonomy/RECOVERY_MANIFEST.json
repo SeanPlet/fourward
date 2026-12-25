@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T09:11:00Z",
+  "written_at": "2026-12-25T10:14:51Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -91,11 +91,6 @@
       "wait_until": null
     },
     {
-      "id": "02-test-time-budget",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "02-flow-meter-boost",
       "status": "PENDING",
       "wait_until": null
@@ -147,15 +142,15 @@
     }
   ],
   "next_eligible": [
-    "02-test-time-budget"
+    "02-flow-meter-boost"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "a0948a0bbce482248bc603afd5bda19ea7153cc8",
+  "previous_green_commit": "b3eb72387a1f7c3b6da277898d3b05f30d2b8088",
   "remote_verified": {
-    "green": "a0948a0bbce482248bc603afd5bda19ea7153cc8",
-    "wip": "173b56772e042171ec9db02a59e85782ea84ab3a"
+    "green": "b3eb72387a1f7c3b6da277898d3b05f30d2b8088",
+    "wip": "33187c466609352c52e7e0f69b9b46bf68cc0dbf"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

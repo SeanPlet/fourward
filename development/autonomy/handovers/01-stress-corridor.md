@@ -191,7 +191,25 @@ SimulationDriver with recorded scripts at 18 m/s; follow camera; HUD shell; capp
   benchmark with stress preset + `--simulation=off --hud=off` valid result keys simulation/effects/growth/
   memory.process_probe; greybox + `--hud=off` -> exit 1 BENCH_ERROR). Keep total test time < 60 s (was 56 s).
 
-## END OF SESSION 5 STATE (authoritative; read this first)
+## SESSION 6 STATE (authoritative; read this first)
+- Done + verified (COMMANDS.md section 6): import exit 0; full run_tests exit 0 (84/695/0, 56953 ms);
+  re-export release + debug (engine command), 3 exported runs valid=true, copy script exit 0 (files
+  replaced in bench_export/, bench_export_debug/); BenchIndex now puts `context.simulation`/`context.hud`
+  = off into the configuration key + layers cell ("all; HUD off") — checks added to the existing case in
+  tests/benchmark/test_bench_tools.gd (filter run exit 0); three INDEX.md written (8/2/1 configurations).
+- fx layer made independent of racers/track (COMMANDS 6.4): slot anchors in BenchStressActors,
+  CorridorTrack.plan_token + BenchStressCorridor._planned_tokens; layer test covers all 7 layers alone +
+  racers off; full hash still 9ce9234277b4, racers-off now a918bc5bf47c; full run_tests exit 0 (57433 ms).
+- RE-RUNS NEEDED (final code), in order: editor 8 runs same names (keep old layers_racers_off.json? no:
+  overwritten, old facts in COMMANDS 5.7) + compare; captures s01 + s09 both sizes; sheets both sizes;
+  re-export release + debug, 3 exported runs, copy script; 3 indexes.
+- All 18 captures opened in session 6 (descriptions match the list below; s09 must be retaken).
+- REMAINING: (a) CAPTURES.md (VISUAL_REFERENCE_MAP 4.6 fields; open 1280x720 sheet once more);
+  (b) docs: BENCHMARKING (args rows, 5.5 switches addition, section 9 index note, new section 16, files 14),
+  ARCHITECTURE 5, ASSET_LICENSES, KNOWN_ISSUES KI-057+, KI-027 update, DEVELOPMENT_STATUS task log row;
+  (c) final import + run_tests + `git diff --stat HEAD -- project.godot export_presets.cfg`.
+
+## END OF SESSION 5 STATE
 - COMMANDS.md section 5 (5.1-5.9) records everything of session 5 with real outputs. Done and verified:
   editor runs (final code) in `bench_editor/` (8 files incl. scenery_only_representative), final budget
   compare exit 0 (17/0), breach evidence `dev/scenery_only_try1.json` (exit 1) + fix (radiance 128) +

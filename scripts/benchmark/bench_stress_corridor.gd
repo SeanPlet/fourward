@@ -111,8 +111,11 @@ func build(
 	stress_actors.name = "actors"
 	SceneryKit.mark_tier(stress_actors, "A")
 	add_child(stress_actors)
+	var tokens: CorridorTrack = track_kit
+	if tokens == null and layers.has("fx"):
+		tokens = _planned_tokens()
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
-			track_kit, CAMERA_FAR_M)
+			tokens, CAMERA_FAR_M)
 	_note_actors()
 	_particles_at_build = stress_actors.particle_total()
 	stress_actors.advance_to(0.0)
@@ -342,6 +345,18 @@ func _each_segment(root: Node3D, layer: String, from_segment: int, to_segment: i
 				scenery_b.build_crowd(holder, segment, s0, block_length, _counts, generator)
 			"skyline":
 				skyline.build_segment(holder, segment, s0, block_length, _counts, generator)
+
+
+## The tokens of the track without the track (it is switched off): the same streams as
+## `_each_segment` give the same tokens, so the glow of the effects stays where it is with the
+## track on, and the effects layer does not depend on the track layer.
+func _planned_tokens() -> CorridorTrack:
+	var planned: CorridorTrack = CorridorTrack.new(scenery)
+	var layer_index: int = BenchArgs.LAYERS.find("track")
+	for segment: int in range(first_segment, last_segment + 1):
+		planned.plan_token(float(segment) * block_length, block_length,
+				SceneryKit.stream(_seed, [layer_index, segment]))
+	return planned
 
 
 ## The sky, the haze and one directional light with shadows: the base of every run.

@@ -58,6 +58,14 @@ const CONFIGURATION: Dictionary = {
 	"Warm-up s": "run.warmup_seconds",
 	"Measured s": "run.duration_seconds",
 }
+## The switches of the stress corridor (section 16): name -> dotted path. A run with a switch
+## `off` is another configuration and its layers cell says so; a result without them (the
+## greybox corridor) or with them `on` keeps the key and the cell it had before.
+const SWITCHES: Dictionary = {
+	"simulation": "context.simulation",
+	"HUD": "context.hud",
+}
+const SWITCH_OFF: String = "off"
 
 
 ## The tool itself: reads the folder, writes the index and returns
@@ -154,7 +162,26 @@ static func configuration_key(result: Dictionary) -> String:
 		parts.append(_text_at(result, path))
 	for title: String in CONFIGURATION:
 		parts.append(_text_at(result, CONFIGURATION[title]))
+	for name: String in switches_off(result):
+		parts.append("%s=%s" % [name, SWITCH_OFF])
 	return "|".join(parts)
+
+
+## The names of the switches of `SWITCHES` that are off in a result, in table order.
+static func switches_off(result: Dictionary) -> PackedStringArray:
+	var names: PackedStringArray = PackedStringArray()
+	for name: String in SWITCHES:
+		if BenchResult.lookup(result, SWITCHES[name]) == SWITCH_OFF:
+			names.append(name)
+	return names
+
+
+## The layers of a result as a table cell, followed by the switches that are off.
+static func layers_cell(result: Dictionary) -> String:
+	var text: String = BenchResult.layers_text(result)
+	for name: String in switches_off(result):
+		text += "; %s %s" % [name, SWITCH_OFF]
+	return text
 
 
 ## One record per configuration that has at least one valid warm run, in the order of their
@@ -255,8 +282,9 @@ static func build_markdown(folder: String, entries: Array[Dictionary]) -> String
 			+ " (`sorted[ceil(0.5 * N) - 1]`), separately for each column, so it is always a"
 			+ " measured value. A configuration is one machine and engine build, renderer and"
 			+ " driver, viewport size, preset, layers, density, quality profile, render scale,"
-			+ " seed, composition hash, warm-up and measured seconds. A reported configuration"
-			+ " needs at least %d warm runs." % MIN_WARM_RUNS)
+			+ " seed, composition hash, warm-up and measured seconds, and the simulation and"
+			+ " HUD switches of the stress corridor (named in the layers cell when off). A"
+			+ " reported configuration needs at least %d warm runs." % MIN_WARM_RUNS)
 	lines.append("")
 	var records: Array[Dictionary] = aggregate(entries)
 	if records.is_empty():
@@ -301,7 +329,7 @@ static func _run_cells(
 				_text_at(result, "context.rendering_driver")],
 		_text_at(result, "context.root_viewport_size"),
 		_text_at(result, "context.preset"),
-		BenchResult.layers_text(result),
+		layers_cell(result),
 		_text_at(result, "context.density"),
 		quality,
 		_text_at(result, "context.render_scale.applied"),
@@ -328,7 +356,7 @@ static func _aggregate_cells(
 	for title: String in CONFIGURATION:
 		var path: String = CONFIGURATION[title]
 		if path == "context.layers":
-			cells.append(BenchResult.layers_text(result))
+			cells.append(layers_cell(result))
 		elif path == "composition.hash":
 			cells.append("`%s`" % BenchResult.text(result, path).substr(0, 12))
 		else:

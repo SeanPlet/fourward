@@ -394,3 +394,144 @@ Fixed by section 5.4 (Node script + scene).
 — exit 0: `TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0`, `TESTS_DURATION
 run_msec=4887`, `TESTS_SUMMARY suites=1 tests=7 failed=0`. The full default run was not repeated in
 session 5.
+
+## Session 6 (2026-12-25)
+
+Same HEAD `61f2372`, same machine; runs one after the other; exit status 0 unless stated.
+
+### 6.1 Import and the full default run at the start
+
+`tools/dev/import` — exit 0, output as in section 1.2 (no class block: nothing new to register). No
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests` — exit 0. Every one of the 84 suites `failed=0` (among them
+`res://tests/benchmark/test_bench_stress_corridor.gd tests=11` and
+`res://tests/environment/test_corridor_tiers.gd tests=5`), the three expected probe errors of section 2.1,
+ending:
+
+```
+TESTS_DURATION run_msec=56953 since_engine_start_msec=57137
+TESTS_INFO passed=695 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=84 tests=695 failed=0
+```
+
+No `SCRIPT ERROR:` or `Parse Error:` line.
+
+### 6.2 Exported builds made again with the final code
+
+The builds of sections 5.5 and 5.6 were made before the last change of `bench_stress_actors.gd`
+(`_shown_fraction`, section 5.7). Both were exported again with the engine command of A-042 (the wrapper
+was tried once in section 5.5 and denied) and every exported run was repeated; the new files replace the
+session-5 files of the same names in `builds/` and in the evidence folders (the session-5 output lines stay
+in sections 5.5 and 5.6).
+
+`tools/dev/godot --headless --export-release "Windows Desktop" builds/stress_release/stress_release.exe`
+— exit 0; 63.2 KB of output kept by the tool outside the repository; first lines: the banner, the file
+scan, `savepack | Started Packing (102 steps)`, `Storing File: res://.godot/imported/placeholder_racer.glb-...scn`,
+`res://assets/characters/placeholder_racer.glb.import`,
+`res://assets/environments/stress_corridor/crowd_figure.gdshader`, the two budget files, the presets.
+
+`tools/dev/run_build builds/stress_release/stress_release.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --run-kind=warm --label=export-smoke-stress-representative --out=results/smoke_stress_representative.json`:
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=export-smoke-stress-representative preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12299 mean_ms=1.6262 median_ms=1.553 p95_ms=2.207 p99_ms=2.522 max_ms=3.886 low1_fps=366.26 hitch33=0 hitch50=0 cpu_ms=0.4664 gpu_ms=0.8769 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/smoke_stress_representative.json
+```
+
+`tools/dev/run_build builds/stress_release/stress_release.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_heavy --run-kind=warm --label=export-smoke-stress-heavy --out=results/smoke_stress_heavy.json`:
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=export-smoke-stress-heavy preset=stress_heavy layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12425 mean_ms=1.6098 median_ms=1.54 p95_ms=2.205 p99_ms=2.52 max_ms=4.055 low1_fps=358.04 hitch33=0 hitch50=0 cpu_ms=0.4618 gpu_ms=0.9068 draw_calls=267.0 primitives=79264.0 hash=bd729efc1507 out=<outside-res>/smoke_stress_heavy.json
+```
+
+`tools/dev/godot --headless --export-debug "Windows Desktop" builds/stress_debug/stress_debug.exe` — exit 0
+(63.2 KB of output, the same packing lines).
+
+`tools/dev/run_build builds/stress_debug/stress_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --warmup=5 --duration=60 --run-kind=warm --label=export-debug-growth-60s --out=results/growth_60s_representative.json`:
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+BENCH_RESULT valid=true label=export-debug-growth-60s preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=37128 mean_ms=1.6161 median_ms=1.552 p95_ms=2.294 p99_ms=2.646 max_ms=6.465 low1_fps=335.97 hitch33=0 hitch50=0 cpu_ms=0.4512 gpu_ms=0.8841 draw_calls=236.0 primitives=57912.0 hash=9ce9234277b4 out=<outside-res>/growth_60s_representative.json
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-stress-corridor/copy_exported_results.gd` — exit 0 (complete):
+
+```
+SOURCE res://builds/stress_release/results files=2
+COPIED smoke_stress_heavy.json to=bench_export bytes=12863 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_heavy context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=bd729efc15071519931efa43e348ea107a04a686b5c48a4b95b9daaec2e04e6c simulation.state_hash=6bd225caf6707e06 memory.process_probe.process_memory_source=<null> memory.process_probe.figures.os_static_memory_usage=0.0 run.out=<outside-res>/smoke_stress_heavy.json
+COPIED smoke_stress_representative.json to=bench_export bytes=12920 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_representative context.engine_build_type=release context.is_debug_build=false context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff simulation.state_hash=6bd225caf6707e06 memory.process_probe.process_memory_source=<null> memory.process_probe.figures.os_static_memory_usage=0.0 run.out=<outside-res>/smoke_stress_representative.json
+SOURCE res://builds/stress_debug/results files=1
+COPIED growth_60s_representative.json to=bench_export_debug bytes=13062 identical=true sha256_equal=true valid_render_measurement=true context.preset=stress_representative context.engine_build_type=debug context.is_debug_build=true context.is_editor_build=false context.root_viewport_size=[1920.0, 1080.0] composition.hash=9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff simulation.state_hash=5f12ecbf0ae6b52c memory.process_probe.process_memory_source=os_static_memory_usage memory.process_probe.figures.os_static_memory_usage=151564967.0 run.out=<outside-res>/growth_60s_representative.json
+COPY_EXPORTED_RESULTS files=3 failed=0
+```
+
+From the debug file (`bench_export_debug/growth_60s_representative.json`): `simulation` 3900 ticks stepped,
+2 races (1 restart), hits 0, falls 0, `state_hash` 5f12ecbf0ae6b52c at tick 3900 (the value of the editor
+run of 60 s); `effects.particles_min_over_run` = `particles_max_over_run` = `particles_configured` = 376
+over 40,141 samples; `growth` nodes 478 / 478 (+0, tolerance 10), static memory 150,631,247 / 151,522,695
+(+891,448 bytes, tolerance 4 MiB), both within tolerance; `memory.process_probe.figures.os_static_memory_usage`
+151,564,967. The release files have `os_static_memory_usage` 0 and `process_memory_source` null (KI-027).
+
+### 6.3 The index tool keeps the switch runs apart
+
+The first index of `bench_editor/` (`tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-stress-corridor/bench_editor`
+— exit 0, `BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=6 out=...`) put
+`layers_hud_off.json`, `layers_simulation_off.json` and `smoke_stress_representative.json` into one
+configuration: the switches `--simulation` and `--hud` were not part of the configuration of section 5.5,
+so runs of different work would have been aggregated. Changed (additive): `BenchIndex` adds a switch that
+is `off` (`context.simulation`, `context.hud`) to the configuration key and names it in the layers cell
+(`all; HUD off`); a result without the switches or with them `on` keeps its key and cell. Checks added to
+the existing case `test_the_index_lists_every_file_and_aggregates_only_valid_warm_runs` (no new case).
+
+`tools/dev/run_tests -- --filter=bench_tools` — exit 0: `TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0`,
+`TESTS_DURATION run_msec=3883`, `TESTS_SUMMARY suites=1 tests=13 failed=0`.
+
+The three indexes, each `tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-stress-corridor/<folder>` — exit 0:
+
+```
+BENCH_INDEX_OK files=8 valid=8 invalid=0 unreadable=0 warm_configurations=8 out=res://development/autonomy/evidence/01-stress-corridor/bench_editor/INDEX.md
+BENCH_INDEX_OK files=2 valid=2 invalid=0 unreadable=0 warm_configurations=2 out=res://development/autonomy/evidence/01-stress-corridor/bench_export/INDEX.md
+BENCH_INDEX_OK files=1 valid=1 invalid=0 unreadable=0 warm_configurations=1 out=res://development/autonomy/evidence/01-stress-corridor/bench_export_debug/INDEX.md
+```
+
+Every configuration has one warm run (`needs 3`): these are smoke runs, not a baseline.
+
+### 6.4 The effects layer no longer depends on the racers and the track
+
+Found while describing the captures: `layers_racers_off.json` (section 5.7) had 88 particles (2 emitters)
+and the fx-only capture s09 showed ground streaks only, because the boot trails and sparks hung on the
+racer visuals and the token glow read the tokens of the track. So switching the racers or the track off
+changed the content of the effects layer, against "switching one layer off leaves the content of the
+others unchanged". The existing case only switched `crowd` and `facades` off and did not see it. Changed:
+
+- `BenchStressActors`: four slot anchors (`fx_slot_<n>`) placed as `RacerStandIn.show_motion` places a
+  racer; trails and sparks hang on them, with the same local offsets, so the manifest notes of the effects
+  are unchanged.
+- `CorridorTrack.plan_token` (the token without its mesh; the token is the only random draw of a track
+  segment) and `BenchStressCorridor._planned_tokens()` (same streams) give the glow its tokens when the
+  track is off.
+- The case `test_switching_a_layer_off_leaves_the_other_layers_unchanged` now builds each of the seven
+  layers alone and requires its layer hash and instance count to equal those among all seven, and switches
+  the racers off once (all other layer hashes equal).
+
+`tools/dev/import` — exit 0, registered `BenchIndex`, `BenchStressActors`, `BenchStressCorridor`,
+`CorridorTrack`; no `SCRIPT ERROR:` or `Parse Error:` line.
+`tools/dev/run_tests -- --filter=stress_corridor` — exit 0 before the case was changed (`run_msec=4806`)
+and after it: `TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=11 failed=0 skipped=0`,
+`TESTS_DURATION run_msec=4757`, `TESTS_SUMMARY suites=1 tests=11 failed=0`.
+
+`tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --warmup=0.5 --duration=0.5`
+— exit 0, `BENCH_RESULT valid=false reason="headless display server: nothing is rendered" ... layers=track,facades,crowd,skyline,train,racers,fx ... hash=9ce9234277b4 out=-`
+(the full composition is unchanged). The same with `--layers=track,facades,crowd,skyline,train,fx` —
+`... hash=a918bc5bf47c out=-` (was `a67652d4f351` with the reduced effects layer).
+
+`tools/dev/run_tests` — exit 0; all 84 suites `failed=0`, the three expected probe errors, ending
+`TESTS_DURATION run_msec=57433 since_engine_start_msec=57624`, `TESTS_INFO passed=695 skipped=0 engine_warnings=0 filter=<none>`,
+`TESTS_SUMMARY suites=84 tests=695 failed=0`. No `SCRIPT ERROR:` or `Parse Error:` line.

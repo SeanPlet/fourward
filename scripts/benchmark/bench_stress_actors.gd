@@ -50,10 +50,15 @@ var _stand_in_race_ticks: int = 1
 ## The interpolation fraction of the last drawn moment (the stand-in draws with its own).
 var _shown_fraction: float = 1.0
 var _fx_record: Dictionary = {}
+## One node per racer slot that is drawn where the racer is (as `RacerStandIn.show_motion`
+## places a racer); the boot trail and the sparks of that racer hang on it, so the effects layer
+## is the same with the racers layer on or off.
+var _fx_anchors: Array[Node3D] = []
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
-## train layer is off); `track` holds the tokens (or null when the track layer is off).
+## train layer is off); `track` holds the tokens (the track layer, or the tokens planned without
+## it when only the effects need them; null when neither is built).
 func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray,
 		simulation_on: bool, hud_on: bool, train: CourseVisuals, track: CorridorTrack,
 		camera_far: float) -> void:
@@ -83,6 +88,11 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 			visual.set_variant(slot)
 			racers.append(visual)
 	if layers.has("fx"):
+		for slot: int in _slots:
+			var anchor: Node3D = Node3D.new()
+			anchor.name = "fx_slot_%d" % slot
+			add_child(anchor)
+			_fx_anchors.append(anchor)
 		_build_fx(preset)
 	if hud_on:
 		var layer: CanvasLayer = CanvasLayer.new()
@@ -357,6 +367,11 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 		var now: RacerState = current.racer_of_slot(slot)
 		if before != null and now != null:
 			visual.show_racer(_course, before, now, current.tick, fraction)
+	for index: int in _fx_anchors.size():
+		var before_fx: RacerState = previous.racer_of_slot(_slots[index])
+		var now_fx: RacerState = current.racer_of_slot(_slots[index])
+		if before_fx != null and now_fx != null:
+			_place_anchor(_fx_anchors[index], before_fx.motion, now_fx.motion, fraction)
 	var local_before: RacerState = previous.racer_of_slot(_race.local_slot)
 	var local_now: RacerState = current.racer_of_slot(_race.local_slot)
 	if local_before != null and local_now != null:
@@ -369,6 +384,20 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 	if hud != null:
 		hud.show_state(current)
 		hud.advance(frame_seconds)
+
+
+## Puts an anchor where `RacerStandIn.show_motion` draws a racer between two motions: a racer
+## put back along the route is not drawn on the way back.
+func _place_anchor(anchor: Node3D, previous: MotionState, current: MotionState,
+		fraction: float) -> void:
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	if current.route_id != previous.route_id or current.s < previous.s:
+		weight = 1.0
+	var s: float = lerpf(previous.s, current.s, weight)
+	var frame: Transform3D = _course.centerline_transform(current.route_id, s)
+	anchor.transform = Transform3D(frame.basis, _course.to_world(current.route_id, s,
+			lerpf(previous.lateral, current.lateral, weight),
+			lerpf(previous.height, current.height, weight)))
 
 
 func _place_fx(local: RacerState) -> void:
@@ -389,10 +418,11 @@ func _script_ids() -> PackedStringArray:
 	return ids
 
 
-## Four boot trails and four spark emitters on the racers, the ground streaks under the local
-## racer and the glow of the token ahead: fixed amounts, scaled down together to the cap.
+## Four boot trails and four spark emitters on the slot anchors of the racers, the ground
+## streaks under the local racer and the glow of the token ahead: fixed amounts, scaled down
+## together to the cap.
 func _build_fx(preset: BenchPreset) -> void:
-	var count: int = racers.size()
+	var count: int = _fx_anchors.size()
 	var wanted: int = (count * (preset.fx_trail_particles + preset.fx_spark_particles)
 			+ preset.fx_streak_particles + preset.fx_token_glow_particles)
 	var cap_factor: float = minf(1.0, float(preset.fx_particle_cap) / float(maxi(wanted, 1)))
@@ -442,11 +472,11 @@ func _build_fx(preset: BenchPreset) -> void:
 	for index: int in count:
 		var trail_color: Color = RacerVisual.variant_color(_slots[index])
 		trail_color.a = 0.75
-		_add_emitter(racers[index], "trail", trail_amount, 0.6, trail_process, puff,
+		_add_emitter(_fx_anchors[index], "trail", trail_amount, 0.6, trail_process, puff,
 				_particle_material(trail_color, true),
 				AABB(Vector3(-2.0, -1.0, -2.0), Vector3(4.0, 3.0, 16.0)), Vector3(0.0, 0.15, 0.1),
 				index)
-		_add_emitter(racers[index], "sparks", spark_amount, 0.4, spark_process, puff,
+		_add_emitter(_fx_anchors[index], "sparks", spark_amount, 0.4, spark_process, puff,
 				spark_surface, AABB(Vector3(-2.0, -1.0, -2.0), Vector3(4.0, 4.0, 6.0)),
 				Vector3(0.2, 0.05, 0.1), count + index)
 	_streaks = _add_emitter(self, "streaks", streak_amount, 1.5, streak_process, streak_mesh,

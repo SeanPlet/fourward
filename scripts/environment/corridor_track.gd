@@ -230,8 +230,35 @@ func _add_hazard_marks(tier_a: Node3D, layer: String, segment: int, s0: float,
 			DETAIL_RANGE_M, 0.0, PackedColorArray(), kinds)
 
 
+## The token of one segment without its mesh: only `token_points` and `token_s` grow, so that
+## the glow of the effects finds the tokens when the track itself is not built. The token is
+## the only random draw of a segment of the track, so the same stream gives the same token as
+## `build_segment`.
+func plan_token(s0: float, length: float, generator: RandomNumberGenerator) -> void:
+	var place: Dictionary = _token_place(s0, length, generator)
+	if not place.is_empty():
+		token_points.append(place["center"])
+		token_s.append(place["s"])
+
+
 func _add_token(tier_a: Node3D, layer: String, segment: int, s0: float, length: float,
 		generator: RandomNumberGenerator) -> void:
+	var place: Dictionary = _token_place(s0, length, generator)
+	if place.is_empty():
+		return
+	var probe: float = place["s"]
+	var center: Vector3 = place["center"]
+	var basis: Basis = (_course.centerline_transform(0, probe).basis
+			* Basis(Vector3.RIGHT, 0.5 * PI) * Basis.from_scale(TOKEN_SIZE_M))
+	_kit.add_mesh(tier_a, layer, segment, KIND_TOKEN, _kit.unit_cylinder,
+			Transform3D(basis, center),
+			_kit.material("token", Color(1.0, 0.78, 0.18), 1.4), false)
+	token_points.append(center)
+	token_s.append(probe)
+
+
+## Where the token of a segment stands: `{"s", "center"}`, or empty when no lane is free.
+func _token_place(s0: float, length: float, generator: RandomNumberGenerator) -> Dictionary:
 	var at: float = s0 + 0.5 * length + generator.randf_range(-20.0, 20.0)
 	var first_lane: int = generator.randi_range(0, TOKEN_LANES.size() - 1)
 	for attempt: int in 8:
@@ -241,16 +268,12 @@ func _add_token(tier_a: Node3D, layer: String, segment: int, s0: float, length: 
 		for step: int in TOKEN_LANES.size():
 			var lane: int = TOKEN_LANES[posmod(first_lane + step, TOKEN_LANES.size())]
 			if _lane_free(lane, probe):
-				var center: Vector3 = _course.to_world(0, probe, _course.lane_center(lane),
-						TOKEN_HEIGHT_M)
-				var basis: Basis = (_course.centerline_transform(0, probe).basis
-						* Basis(Vector3.RIGHT, 0.5 * PI) * Basis.from_scale(TOKEN_SIZE_M))
-				_kit.add_mesh(tier_a, layer, segment, KIND_TOKEN, _kit.unit_cylinder,
-						Transform3D(basis, center),
-						_kit.material("token", Color(1.0, 0.78, 0.18), 1.4), false)
-				token_points.append(center)
-				token_s.append(probe)
-				return
+				return {
+					"s": probe,
+					"center": _course.to_world(0, probe, _course.lane_center(lane),
+							TOKEN_HEIGHT_M),
+				}
+	return {}
 
 
 func _lane_free(lane: int, s: float) -> bool:

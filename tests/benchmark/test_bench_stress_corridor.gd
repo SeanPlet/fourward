@@ -99,19 +99,27 @@ func test_the_seed_decides_the_hash_and_not_the_counts() -> void:
 
 func test_switching_a_layer_off_leaves_the_other_layers_unchanged() -> void:
 	var full: Dictionary = _representative().composition_record()
-	for layer_off: String in ["crowd", "facades"]:
-		var layers: PackedStringArray = BenchArgs.LAYERS.duplicate()
-		layers.remove_at(layers.find(layer_off))
-		var without: Dictionary = _build("stress_representative", layers, 1.0,
+	# Each of the seven layers alone holds what it holds among all seven, so no layer depends on
+	# another being on (the effects ride on slot anchors and plan the tokens themselves).
+	for layer: String in BenchArgs.LAYERS:
+		var alone: Dictionary = _build("stress_representative", PackedStringArray([layer]), 1.0,
 				SEED).composition_record()
-		for layer: String in BenchArgs.LAYERS:
-			if layer == layer_off:
-				check_eq(without["layer_hashes"][layer], "", "%s is off" % layer)
-				check_eq(without["instances_per_layer"][layer], 0, "no instance of %s" % layer)
-			else:
-				check_eq(without["layer_hashes"][layer], full["layer_hashes"][layer],
-						"%s is the same with %s off" % [layer, layer_off])
+		check_eq(alone["layer_hashes"][layer], full["layer_hashes"][layer],
+				"%s alone is the same as among all layers" % layer)
+		check_eq(alone["instances_per_layer"][layer], full["instances_per_layer"][layer],
+				"instances of %s alone" % layer)
 		_free_owned()
+	var layers: PackedStringArray = BenchArgs.LAYERS.duplicate()
+	layers.remove_at(layers.find("racers"))
+	var without: Dictionary = _build("stress_representative", layers, 1.0,
+			SEED).composition_record()
+	for layer: String in BenchArgs.LAYERS:
+		if layer == "racers":
+			check_eq(without["layer_hashes"][layer], "", "racers are off")
+			check_eq(without["instances_per_layer"][layer], 0, "no racer")
+		else:
+			check_eq(without["layer_hashes"][layer], full["layer_hashes"][layer],
+					"%s is the same with the racers off" % layer)
 
 
 func test_the_race_runs_on_the_simulation_at_the_speed_cap_and_repeats() -> void:

@@ -367,3 +367,127 @@ sizes 387 (racer), 448 (one racer), 1633 (four racers), the version 5, the layou
   `TEST_SUITE_TIME ... msec=1418`.
 
 The full default run was not repeated in session 5 (the supervisor's wrap-up at 77 % context).
+
+## 7. Session 6
+
+### 7.1 Start of session 6
+
+- `tools/dev/import`: exit code 0; no `SCRIPT ERROR:` and no `Parse Error:` line.
+- `tools/dev/run_tests -- --filter=tests/hygiene/`: exit code 0, `TEST_SUITE res://tests/hygiene/test_scripts.gd
+  tests=7 failed=0 skipped=0`, `TESTS_SUMMARY suites=1 tests=7 failed=0` (run_msec=6310).
+
+### 7.2 Safe options with the ramp (`tests/race/test_course_safe_options.gd`)
+
+Every run now moves over the ground of the course with its ramps (`course_ground`, the last argument of
+`step_on_course`), and one run per lane of the ramp (lane 0) starts 1 s before the ramp and ends 3 m beyond the
+first proxy of that lane beyond the lip (the overhead sign of row 680); it must take off (`LAUNCHED`) and pass
+without a hit or a fall, at 12 and at 18 m/s and at 60 and at 120 ticks per second.
+`tools/dev/run_tests -- --filter=tests/race/test_course_safe_options`: exit code 0,
+`TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0`, `msec=1588`.
+
+### 7.3 The camera over the launch (`tests/camera/camera_kit.gd`, new `tests/camera/test_launch_view.gd`)
+
+`tools/dev/run_tests -- --filter=tests/camera/test_launch_view`: exit code 0,
+`TEST_SUITE res://tests/camera/test_launch_view.gd tests=3 failed=0 skipped=0`, `msec=169`.
+
+`tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd` (new evidence tool, not a suite): exit
+code 0. Complete output after the engine banner:
+
+```
+LAUNCH_VIEW_RECORDING speed=12.0 states=182 ramp=50 take_off=80 apex=98 land=121 land_s=656.200
+LAUNCH_VIEW speed=12.0 sequence=1/60 s frames=181 air_frames=42 apex_frames=2 air_margin=0.1926 racer_margin=0.1904 racer_outside=0 apex_m=2.3000 rise_m=0.7098 rise_share=0.3086 overshoot_m=0.0000 rest_m=0.0129 rest_frames=30
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/60 s ground_frames=139 ground_x=0.418..0.425 ground_y=0.512..0.791 surface_outside=0 hazard_frames=107 hazard_outside=0
+LAUNCH_VIEW speed=12.0 sequence=1/120 s frames=361 air_frames=84 apex_frames=4 air_margin=0.1915 racer_margin=0.1904 racer_outside=0 apex_m=2.3000 rise_m=0.7098 rise_share=0.3086 overshoot_m=0.0000 rest_m=0.0129 rest_frames=59
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/120 s ground_frames=277 ground_x=0.418..0.425 ground_y=0.511..0.791 surface_outside=0 hazard_frames=214 hazard_outside=0
+LAUNCH_VIEW speed=12.0 sequence=1/165 s frames=496 air_frames=115 apex_frames=6 air_margin=0.1910 racer_margin=0.1907 racer_outside=0 apex_m=2.3000 rise_m=0.7097 rise_share=0.3086 overshoot_m=0.0000 rest_m=0.0124 rest_frames=80
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/165 s ground_frames=381 ground_x=0.418..0.425 ground_y=0.510..0.790 surface_outside=0 hazard_frames=294 hazard_outside=0
+LAUNCH_VIEW speed=12.0 sequence=irregular frames=196 air_frames=52 apex_frames=2 air_margin=0.1921 racer_margin=0.1921 racer_outside=0 apex_m=2.3000 rise_m=0.7097 rise_share=0.3086 overshoot_m=0.0000 rest_m=0.0105 rest_frames=29
+LAUNCH_VIEW_INFO speed=12.0 sequence=irregular ground_frames=144 ground_x=0.418..0.425 ground_y=0.510..0.788 surface_outside=0 hazard_frames=110 hazard_outside=0
+LAUNCH_VIEW_RECORDING speed=18.0 states=155 ramp=34 take_off=54 apex=71 land=94 land_s=660.200
+LAUNCH_VIEW speed=18.0 sequence=1/60 s frames=154 air_frames=41 apex_frames=2 air_margin=0.1978 racer_margin=0.1894 racer_outside=0 apex_m=2.2995 rise_m=0.7083 rise_share=0.3080 overshoot_m=0.0000 rest_m=0.0135 rest_frames=30
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/60 s ground_frames=113 ground_x=0.418..0.425 ground_y=0.507..0.792 surface_outside=0 hazard_frames=105 hazard_outside=0
+LAUNCH_VIEW speed=18.0 sequence=1/120 s frames=307 air_frames=82 apex_frames=4 air_margin=0.1935 racer_margin=0.1894 racer_outside=0 apex_m=2.2995 rise_m=0.7084 rise_share=0.3081 overshoot_m=0.0000 rest_m=0.0135 rest_frames=59
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/120 s ground_frames=225 ground_x=0.417..0.425 ground_y=0.506..0.792 surface_outside=0 hazard_frames=209 hazard_outside=0
+LAUNCH_VIEW speed=18.0 sequence=1/165 s frames=421 air_frames=113 apex_frames=5 air_margin=0.1909 racer_margin=0.1899 racer_outside=0 apex_m=2.2995 rise_m=0.7084 rise_share=0.3081 overshoot_m=0.0000 rest_m=0.0135 rest_frames=80
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/165 s ground_frames=308 ground_x=0.417..0.425 ground_y=0.505..0.791 surface_outside=0 hazard_frames=287 hazard_outside=0
+LAUNCH_VIEW speed=18.0 sequence=irregular frames=169 air_frames=48 apex_frames=2 air_margin=0.1895 racer_margin=0.1895 racer_outside=0 apex_m=2.2995 rise_m=0.7082 rise_share=0.3080 overshoot_m=0.0000 rest_m=0.0117 rest_frames=31
+LAUNCH_VIEW_INFO speed=18.0 sequence=irregular ground_frames=121 ground_x=0.417..0.425 ground_y=0.506..0.789 surface_outside=0 hazard_frames=116 hazard_outside=0
+```
+
+V2 at the apex (margin >= 0.1 of the height): smallest air margin 0.1895; no frame with the racer outside. V3:
+largest camera lift 0.7098 m = 0.309 of the apex (limit 0.5), overshoot after the landing 0.0000 m (limit 0.05),
+at most 0.0135 m from the rest height from 0.5 s after the landing (limit `SETTLED_M` 0.02). The camera
+parameters are unchanged. For information (no criterion of the task): the surface 10 to 80 m ahead and the
+hazards 2 to 27 m ahead stay inside the frame (V7 readings), and the frames on the ground, the ramp included,
+put the racer at x 0.417 to 0.425 and y 0.505 to 0.792.
+
+The probe was then extended to split the frames on the ground into those on the ramp (drawn above the route
+surface) and those on the flat surface, and run again (`tools/dev/godot --headless -s
+res://tests/camera/launch_view_probe.gd`): exit code 0, every `LAUNCH_VIEW`, `LAUNCH_VIEW_RECORDING` and
+`LAUNCH_VIEW_INFO` line equal to the run above, and the new lines, copied exactly:
+
+```
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/60 s flat_frames=110 flat_y=0.574..0.791 ramp_frames=29 ramp_y=0.512..0.747 ramp_y_min_at_s=647.600
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/120 s flat_frames=218 flat_y=0.574..0.791 ramp_frames=59 ramp_y=0.511..0.747 ramp_y_min_at_s=647.700
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/165 s flat_frames=298 flat_y=0.574..0.790 ramp_frames=83 ramp_y=0.510..0.747 ramp_y_min_at_s=647.782
+LAUNCH_VIEW_BAND speed=12.0 sequence=irregular flat_frames=112 flat_y=0.574..0.788 ramp_frames=32 ramp_y=0.510..0.747 ramp_y_min_at_s=647.759
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/60 s flat_frames=94 flat_y=0.574..0.792 ramp_frames=19 ramp_y=0.507..0.744 ramp_y_min_at_s=647.600
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/120 s flat_frames=186 flat_y=0.574..0.792 ramp_frames=39 ramp_y=0.506..0.745 ramp_y_min_at_s=647.750
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/165 s flat_frames=253 flat_y=0.574..0.791 ramp_frames=55 ramp_y=0.505..0.746 ramp_y_min_at_s=647.818
+LAUNCH_VIEW_BAND speed=18.0 sequence=irregular flat_frames=99 flat_y=0.574..0.789 ramp_frames=22 ramp_y=0.506..0.746 ramp_y_min_at_s=647.723
+```
+
+On the flat surface of the window the racer stays inside the band of V2 (y 0.574 to 0.792, band 0.55 to 0.85);
+on the ramp the top of its head projects up to y 0.505 just before the lip (647.6 to 647.8 m, lip at 648 m), 0.045
+above the band. The task binds V2 for the launch to the margin at the apex, which holds; the ramp band is a
+known issue (docs/KNOWN_ISSUES.md, entry of this task), the camera parameters are unchanged.
+
+### 7.4 The ramp and the marked drop in the course visuals
+
+`scripts/environment/course_visuals.gd`: per lane of the ramp a wedge (`PrismMesh`, `left_to_right` 1, turned a
+quarter about the up axis) from the start to the lip and from the route surface to the lip height, its back face
+the drop at the lip; per lane of the eligible landing surface a flat marking (0 to 0.005 m) from its start to its
+end; readers `ramp_node`, `landing_node`, `launch_node_count`; no collider. `tests/environment/test_course_visuals.gd`:
+new `test_the_ramp_and_the_marked_drop_are_drawn_from_the_launch_data` (bounds of the wedge against the ramp
+data and of the marking against the landing data, the corners of the wedge mesh on or below
+`LaunchRamp.surface_height` with corners at the foot, the foot of the drop and the lip, colours, no collider) and
+the second build keeps the count. The `PrismMesh` members were read in `.godot/engine_docs/doc/classes/PrismMesh.xml`
+and `PrimitiveMesh.get_mesh_arrays` in `PrimitiveMesh.xml`.
+
+- `tools/dev/import`: exit code 0 (`update_scripts_classes | CourseVisuals`); no `SCRIPT ERROR:`, no `Parse Error:`.
+- `tools/dev/run_tests -- --filter=tests/environment/`: exit code 0,
+  `TEST_SUITE res://tests/environment/test_course_visuals.gd tests=9 failed=0 skipped=0` (165 ms),
+  `TESTS_SUMMARY suites=2 tests=14 failed=0`.
+- `tools/dev/run_tests -- --filter=tests/hygiene/`: first exit code 1,
+  `res://scripts/environment/course_visuals.gd:403 has 103 columns (limit 100, a tab counts as 4)`; after the re-wrap
+  of that call exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+### 7.5 `tools/dev/run_tests` (the code of the task complete, before the documents)
+
+Exit code 0. Every `TEST_SUITE` line reported `failed=0`; the three `ERROR:` blocks are the probes of
+`tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one), as in 1.2. Suites of
+this task: `test_trick_landing.gd` 17 tests 1377 ms, `test_launch_ramp.gd` 6 tests 286 ms, `test_launch_view.gd`
+3 tests 185 ms, `test_course_visuals.gd` 9 tests 160 ms, `test_course_safe_options.gd` 3 tests 1517 ms;
+`test_free_run.gd` (1364 ms) and `test_hazard_run.gd` (2283 ms) passed: the pins of `MotionState` hold;
+`test_recorded_scripts.gd` passed: the finish ticks and fractions of the 14 scripts at both rates (`FINISHES`) are
+unchanged. The closing lines, copied exactly:
+
+```
+TESTS_SLOWEST rank=1 msec=6441 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5091 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3684 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3444 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2749 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2449 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2283 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=8 msec=2216 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=2061 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1517 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58376 since_engine_start_msec=58574
+TESTS_INFO passed=809 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=101 tests=809 failed=0
+```
+
+**run_msec after the code of the task: 58376** (101 suites, 809 tests; before the task 58618 at 98 suites and 781
+tests, 1.2; 56105 before the flow work, 5.1).

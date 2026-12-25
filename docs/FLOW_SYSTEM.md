@@ -374,26 +374,29 @@ pins changed (section 8).
   other than the chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not exist, and a last
   qualified transition at or after the restored tick or of an opportunity that the course does not have. A
   refused restore changes nothing.
-- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 4 (2 with task `02-flow-meter-boost`, 3 with task
-  `02-perfect-dodge-slide`, 4 with task `02-powerstep-chain`). A snapshot of an older version is refused with
+- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 5 (2 with task `02-flow-meter-boost`, 3 with task
+  `02-perfect-dodge-slide`, 4 with task `02-powerstep-chain`, 5 with task `02-trick-landing`: the `LaunchState`
+  of each racer, section 16.6). A snapshot of an older version is refused with
   `ERR_INVALID_DATA` and changes nothing; no conversion exists. A snapshot lives only inside one running build: a
   client's replay window (TD-006), a restore in the tests. Nothing stores one on disk or hands one to another
   build, and the recorded scripts hold inputs, not snapshots.
 - **Pins.** Every race pin changed with each layout and was re-pinned by `docs/TESTING_GUIDE.md` section 9.3. The
-  old and new values are in `COMMANDS.md` section 2.3 of the evidence of task `02-flow-meter-boost`, and of version
-  4 in section 4.6 of the evidence of task `02-powerstep-chain`. The pins of `MotionState` (free run, run on a
-  course) are unchanged. The 14 recorded scripts press neither E nor Shift, so their finish ticks and fractions
-  are unchanged at both rates (3794 at 60 ticks per second for the ten clean ones).
+  old and new values are in `COMMANDS.md` section 2.3 of the evidence of task `02-flow-meter-boost`, of version
+  4 in section 4.6 of the evidence of task `02-powerstep-chain`, and of version 5 in sections 5.3 and 6.3 and
+  `repin_first_run.txt` of the evidence of task `02-trick-landing`. The pins of `MotionState` (free run, run on a
+  course) are unchanged. The 14 recorded scripts press neither E nor Shift and none of them reaches the ramp of
+  the marked launch (section 16.2), so their finish ticks and fractions are unchanged at both rates (3794 at 60
+  ticks per second for the ten clean ones).
 
 Tests: `tests/flow/test_flow_state.gd` at both rates:
 - `test_every_flow_field_round_trips_through_the_canonical_bytes`: two filled states round-trip through the bytes
   and `copy_from`, and each of the 13 fields changed alone changes the bytes;
 - `test_the_flow_bytes_refuse_states_that_the_economy_cannot_reach`;
 - `test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes`;
-- `test_a_snapshot_of_version_4_round_trips_with_every_flow_field` (named for version 2 until the later
+- `test_a_snapshot_of_version_5_round_trips_with_every_flow_field` (named for version 2 until the later
   versions): equal bytes and hashes in a new race, and a changed meter changes the hash;
 - `test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key_twice`;
-- `test_snapshots_of_versions_1_to_3_are_refused` (named for version 1 until the later versions): the older
+- `test_snapshots_of_versions_1_to_4_are_refused` (named for version 1 until the later versions): the older
   layouts and labels;
 - `test_restore_refuses_flow_that_does_not_belong_to_the_race`.
 
@@ -423,6 +426,14 @@ Powerstep (task `02-powerstep-chain`, TD-049 item 9), each with the racer as act
 | `powerstep_cashout` | The tier | `mini_turbo` or `flow_only`, then the tier. The multiplier and the ticks of the mini-turbo stand in its log record; a `flow_only` cashout also has the `flow_granted` of its FLOW |
 | `chain_expired` | The charge that was discarded | `gap`, a crash (`minor`, `major`, `fall`), `finished`, or `lockout` / `mini_turbo_active` (a refused release consumed it) |
 | `mini_turbo_ended` | The tier | `expired`, a crash or `finished` |
+
+Two more follow them, of task `02-trick-landing` (TD-050; section 16.5), each with the racer as actor; the grants of
+a trick and of a perfect landing are `perfect_action` events with the tag `trick` or `perfect_landing`:
+
+| Type | `magnitude` | Tag |
+|---|---|---|
+| `skill_missed` | The id of the opportunity whose window a `JUMP_CONTEXT` press of an open launch missed | `trick` (the press came up to the end of the trick window) or `perfect_landing` (after it) |
+| `landing_penalty` | The id of the eligible landing surface | `no_press`, or `outside_window` (a press came before the landing window) |
 
 **Order inside a tick.** The events of a tick follow `RaceEvents.ORDER` type by type (`race_started`,
 `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended`, then the eight above in the order of

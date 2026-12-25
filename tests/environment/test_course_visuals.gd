@@ -2,7 +2,8 @@ extends "res://tests/harness/suite.gd"
 ## Proxy against mesh (docs/TECHNICAL_PLAN.md TD-004; task `01-playable-race-loop`): the greybox
 ## visuals of the course are built from the course data, and the bounds of the mesh of every
 ## hazard are the box of its collision proxy, so what is seen is what is hit. The box comes
-## from a `HazardField` that the test builds itself from `RaceCourse.build_proxies`.
+## from a `HazardField` that the test builds itself from `RaceCourse.build_proxies`. The ramp
+## and the marked drop of the launch (TD-050) are compared with the launch data in the same way.
 ##
 ## Tolerance: `TOLERANCE_M`. The meshes hold 32-bit numbers; at 720 m along the course one step
 ## of such a number is 0.00006 m.
@@ -255,12 +256,63 @@ func test_the_gates_have_colliders_for_the_camera_and_the_hazards_have_none() ->
 	check_eq(_visuals.collider_body().get_child_count(), 3 * gates, "shapes after it")
 
 
+func test_the_ramp_and_the_marked_drop_are_drawn_from_the_launch_data() -> void:
+	# The marked launch (docs/TECHNICAL_PLAN.md TD-050): in each lane of the ramp a wedge with the
+	# bounds of the ramp there, whose top face is the surface that the movement follows and whose
+	# back face is the drop at the lip; over each lane of the eligible landing surface a marking on
+	# the route surface with the bounds of that surface. Neither gets a collider for the camera.
+	_build(RATES[0])
+	var launches: Array[LaunchOpportunity] = _course.opportunity_set.launches
+	if not check_eq(launches.size(), 1, "marked launches of the greybox course"):
+		return
+	var nodes: int = 0
+	for launch: LaunchOpportunity in launches:
+		var ramp: LaunchRamp = launch.ramp
+		for lane: int in ramp.lanes:
+			nodes += 1
+			var note: String = "ramp %d, lane %d" % [ramp.id, lane]
+			var wedge: MeshInstance3D = _visuals.ramp_node(ramp.id, lane)
+			if not check_not_null(wedge, "%s: a wedge" % note):
+				continue
+			_check_box(wedge, _lane_box(lane, ramp.start_s, ramp.lip_s, 0.0, ramp.lip_height_m),
+					false, note)
+			if check(wedge.mesh is PrismMesh, "%s: the wedge is a prism" % note):
+				_check_wedge(wedge, ramp, note)
+			_check_colour(wedge, CourseVisuals.KIND_RAMP, note)
+		for lane: int in launch.landing_lanes:
+			nodes += 1
+			var note: String = "landing surface %d, lane %d" % [launch.landing_id, lane]
+			var mark: MeshInstance3D = _visuals.landing_node(launch.landing_id, lane)
+			if not check_not_null(mark, "%s: a marking" % note):
+				continue
+			_check_box(mark, _lane_box(lane, launch.landing_start_s, launch.landing_end_s, 0.0,
+					CourseVisuals.LANDING_MARK_HEIGHT_M), false, note)
+			check(_world_bounds(mark).end.y < CourseVisuals.LINE_HEIGHT_M,
+					"%s: the marking lies below the top of the lane lines" % note)
+			_check_colour(mark, CourseVisuals.KIND_LANDING, note)
+	check_eq(_visuals.launch_node_count(), nodes, "wedges and markings of the launches")
+	check(_visuals.ramp_node(launches[0].ramp.id, 4) == null and _visuals.landing_node(
+			launches[0].landing_id, 5) == null, "no wedge or marking outside the lanes of the data")
+	check_eq(_visuals.collider_boxes().size(), 3 * (_course.checkpoints.size() + 1),
+			"colliders for the camera: the gates alone, none for the launch")
+	# Their colours differ from each other and from every kind of hazard.
+	var colours: Array[Color] = []
+	for kind: StringName in ALL_KINDS:
+		colours.append(CourseVisuals.COLORS[kind])
+	for kind: StringName in [CourseVisuals.KIND_RAMP, CourseVisuals.KIND_LANDING]:
+		check(not colours.has(CourseVisuals.COLORS[kind]), "%s has a colour of its own" % kind)
+		colours.append(CourseVisuals.COLORS[kind])
+
+
 func test_a_second_build_replaces_the_first() -> void:
 	_build(RATES[0])
 	var children: int = _visuals.get_child_count()
+	var launch_nodes: int = _visuals.launch_node_count()
 	_visuals.build(_course, _config)
 	check_eq(_visuals.get_child_count(), children, "children after a second build")
 	check_eq(_visuals.proxy_count(), _proxies.size(), "visuals after a second build")
+	check(launch_nodes > 0 and _visuals.launch_node_count() == launch_nodes,
+			"wedges and markings after a second build: %d" % _visuals.launch_node_count())
 	_check_bounds(0, 0, "the first proxy after a second build")
 
 
@@ -299,6 +351,58 @@ func _check_box(node: MeshInstance3D, box: PackedFloat64Array, footprint_only: b
 		_compare(problems, "height_min", bounds.position.y, box[HazardField.HEIGHT_MIN])
 		_compare(problems, "height_max", bounds.end.y, box[HazardField.HEIGHT_MAX])
 	check(problems.is_empty(), "%s: %s" % [note, "; ".join(problems)])
+
+
+## The box of one lane from `s0` to `s1` and from `height0` to `height1`, with the bounds of
+## `HazardField`. A lane is the stretch of the lane width around its centre.
+func _lane_box(lane: int, s0: float, s1: float, height0: float,
+		height1: float) -> PackedFloat64Array:
+	var box: PackedFloat64Array = PackedFloat64Array()
+	box.resize(HazardField.BOUND_COUNT)
+	var center: float = _course.lane_center(lane)
+	box[HazardField.S_MIN] = s0
+	box[HazardField.S_MAX] = s1
+	box[HazardField.LATERAL_MIN] = center - 0.5 * _course.lane_width_m
+	box[HazardField.LATERAL_MAX] = center + 0.5 * _course.lane_width_m
+	box[HazardField.HEIGHT_MIN] = height0
+	box[HazardField.HEIGHT_MAX] = height1
+	return box
+
+
+## The wedge against the surface of its ramp: no corner of its mesh lies above the surface of the
+## ramp (`LaunchRamp.surface_height`), and it has corners at the foot of the ramp, at the foot of
+## the drop and at the lip, so its top face is that surface and its back face the drop.
+func _check_wedge(wedge: MeshInstance3D, ramp: LaunchRamp, note: String) -> void:
+	var arrays: Array = (wedge.mesh as PrimitiveMesh).get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if not check(vertices.size() >= 6, "%s: corners of the mesh: %d" % [note, vertices.size()]):
+		return
+	var above: int = 0
+	var foot: int = 0
+	var drop_foot: int = 0
+	var lip: int = 0
+	for vertex: Vector3 in vertices:
+		var world: Vector3 = wedge.global_transform * vertex
+		var s: float = -world.z
+		if world.y > ramp.surface_height(s) + TOLERANCE_M:
+			above += 1
+		var at_start: bool = absf(s - ramp.start_s) <= TOLERANCE_M
+		var at_lip: bool = absf(s - ramp.lip_s) <= TOLERANCE_M
+		if at_start and absf(world.y) <= TOLERANCE_M:
+			foot += 1
+		if at_lip and absf(world.y) <= TOLERANCE_M:
+			drop_foot += 1
+		if at_lip and absf(world.y - ramp.lip_height_m) <= TOLERANCE_M:
+			lip += 1
+	check_eq(above, 0, "%s: corners above the surface of the ramp" % note)
+	check(foot > 0 and drop_foot > 0 and lip > 0, ("%s: corners at the foot of the ramp (%d), at"
+			+ " the foot of the drop (%d) and at the lip (%d)") % [note, foot, drop_foot, lip])
+
+
+func _check_colour(node: MeshInstance3D, kind: StringName, note: String) -> void:
+	var material: StandardMaterial3D = node.mesh.surface_get_material(0)
+	if check_not_null(material, "%s: a material" % note):
+		check_eq(material.albedo_color, CourseVisuals.COLORS[kind], "%s: colour" % note)
 
 
 func _compare(problems: PackedStringArray, bound: String, drawn: float, wanted: float) -> void:

@@ -11,6 +11,7 @@ extends RefCounted
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const PerfectKit := preload("res://tests/flow/perfect_kit.gd")
+const LaunchKit := preload("res://tests/flow/launch_kit.gd")
 const GuardCourse := preload("res://tests/flow/fixtures/guard_course.gd")
 
 const RATES: PackedInt32Array = [60, 120]
@@ -35,6 +36,24 @@ const SPAM_ACTIONS: Dictionary[String, int] = {
 	"jump": InputFrame.JUMP, "jump_context": InputFrame.JUMP_CONTEXT, "slide": InputFrame.SLIDE,
 	"boost": InputFrame.BOOST, "e": InputFrame.POWERSTEP,
 }
+## The record that the skill log keeps for each press of a spam scenario on clear track: none for
+## a jump or a slide that meets no opportunity, a refusal for BOOST below 40 FLOW, an empty chain
+## for a release of E (docs/FLOW_SYSTEM.md sections 5, 10 and 15.5).
+const SPAM_RECORDS: Dictionary[String, String] = {
+	"jump": "", "jump_context": "", "slide": "", "boost": "refused/not_enough_flow",
+	"e": "powerstep_cashout/empty_chain",
+}
+## E2 across the marked launch: JUMP_CONTEXT in every tick or at seeded intervals, or JUMP in
+## every tick, from `LaunchKit.LEAD_M` before the ramp, and JUMP_CONTEXT in every tick from the
+## tick after the take-off. A run ends `FLIGHT_SECONDS` of way beyond the lip, where every flight
+## from the lip has come down (it lasts under one second).
+const LAUNCH_PATTERNS: PackedStringArray = [
+	"jump_context_every_tick", "jump_context_seeded", "jump_every_tick",
+	"jump_context_every_tick_from_take_off",
+]
+const FLIGHT_SECONDS: float = 1.5
+## 01 "FLOW economy": the base cap of a launch group; at combo 0 its multiplier is 1.
+const LAUNCH_CAP: int = 25
 
 
 ## The facts of one run that the definitions judge, and its verdict.
@@ -55,6 +74,14 @@ class Run extends RefCounted:
 	var harms: int = 0
 	var placements: int = 0
 	var lane_changes: int = 0
+	## Ticks with a press, and the `perfect_action` events of a trick and of a perfect landing.
+	var presses: int = 0
+	var tricks: int = 0
+	var landings: int = 0
+	## The records of the skill log (with the ones that a full log dropped), and the kept ones by
+	## "outcome/reason".
+	var records: int = 0
+	var reasons: Dictionary[String, int] = {}
 	## The FLOW state of the racer after the run.
 	var meter: int = 0
 	var combo: int = 0
@@ -74,12 +101,69 @@ class Run extends RefCounted:
 			"perfect": perfect, "qualified": qualified, "combo_steps": combo_steps,
 			"meter": meter, "chain": chain, "ledger": ledger, "attempts": attempts,
 			"lane_changes": lane_changes, "harms": harms, "placements": placements,
-			"bound": bound, "verdict": verdict,
+			"presses": presses, "tricks": tricks, "landings": landings, "records": records,
+			"reasons": reasons, "bound": bound, "verdict": verdict,
 		}
 
 
+## A race placed at its start for a run, made once per course, rate and speed and put back by a
+## restore before each run: the set-up of a race costs more than a run of a few seconds. Tests
+## read these races and their courses and never change them but through a run.
+class PlacedRace extends RefCounted:
+	var simulation: RaceSimulation = null
+	var course: RaceCourse = null
+	var stretches: Array[PackedFloat64Array] = []
+	## The bytes of the race at its start, and (races before a ramp) after its take-off.
+	var placed: PackedByteArray = PackedByteArray()
+	var take_off: PackedByteArray = PackedByteArray()
+
+
+static var _courses: Dictionary[String, RaceCourse] = {}
+static var _clear_races: Dictionary[String, PlacedRace] = {}
+static var _launch_races: Dictionary[String, PlacedRace] = {}
+
+
+## The course of a name of `COURSES`, built once; callers do not change it.
 static func course_of(course_name: String) -> RaceCourse:
-	return GuardCourse.build() if course_name == OPEN_FIXTURE else Kit.load_course()
+	if not _courses.has(course_name):
+		_courses[course_name] = (GuardCourse.build() if course_name == OPEN_FIXTURE
+				else Kit.load_course())
+	return _courses[course_name]
+
+
+## The race of `clear_race` for a course, rate and speed, with the clear stretches of its course;
+## null if it cannot be set up.
+static func clear_race_of(course_name: String, rate: int, speed: float) -> PlacedRace:
+	var key: String = "%s|%d|%s" % [course_name, rate, speed]
+	if not _clear_races.has(key):
+		var placed: PlacedRace = PlacedRace.new()
+		placed.course = course_of(course_name)
+		placed.simulation = clear_race(rate, speed, placed.course)
+		if placed.simulation == null:
+			return null
+		placed.stretches = clear_stretches(placed.course, placed.simulation.get_params())
+		placed.placed = placed.simulation.snapshot()
+		_clear_races[key] = placed
+	var race: PlacedRace = _clear_races[key]
+	return race if race.simulation.restore(race.placed) == OK else null
+
+
+## The race of `LaunchKit.race_before_ramp` for a course, rate and speed: `placed` before the
+## ramp and `take_off` after the tick of its take-off without input; null if either fails.
+static func launch_race_of(course_name: String, rate: int, speed: float) -> PlacedRace:
+	var key: String = "%s|%d|%s" % [course_name, rate, speed]
+	if not _launch_races.has(key):
+		var placed: PlacedRace = PlacedRace.new()
+		placed.course = course_of(course_name)
+		placed.simulation = LaunchKit.race_before_ramp(rate, speed, placed.course)
+		if placed.simulation == null:
+			return null
+		placed.placed = placed.simulation.snapshot()
+		if not LaunchKit.step_to_take_off(placed.simulation, 3 * rate).is_open():
+			return null
+		placed.take_off = placed.simulation.snapshot()
+		_launch_races[key] = placed
+	return _launch_races[key]
 
 
 ## The stretches of a course on which the centre of a racer meets no proxy, stands before no
@@ -227,13 +311,15 @@ static func run_clear(scenario: String, course_name: String, rate: int, speed: f
 	run.rate = rate
 	run.speed = speed
 	run.seeds = seeds
-	var course: RaceCourse = course_of(course_name)
-	var simulation: RaceSimulation = clear_race(rate, speed, course)
-	if simulation == null:
+	var race: PlacedRace = clear_race_of(course_name, rate, speed)
+	if race == null:
 		run.verdict = "fail: the race could not be set up"
 		return run
+	var simulation: RaceSimulation = race.simulation
+	var course: RaceCourse = race.course
+	var dropped: int = simulation.get_skill_log_dropped()
 	var params: MovementParams = simulation.get_params()
-	var stretches: Array[PackedFloat64Array] = clear_stretches(course, params)
+	var stretches: Array[PackedFloat64Array] = race.stretches
 	var stretch: int = 0
 	var racer: RacerState = RacerState.new()
 	var frames: Array[InputFrame] = [InputFrame.new()]
@@ -246,6 +332,7 @@ static func run_clear(scenario: String, course_name: String, rate: int, speed: f
 		frame.tick = simulation.get_tick()
 		frame.pressed = pressed[index]
 		frame.held = held[index]
+		run.presses += 1 if pressed[index] != 0 else 0
 		count_events(run, simulation.step(frames))
 		simulation.copy_racer_to(SLOT, racer)
 		if racer.motion.lane_to != lane_to:
@@ -261,6 +348,7 @@ static func run_clear(scenario: String, course_name: String, rate: int, speed: f
 			lane_to = lane
 	run.seconds = float(run.ticks) * params.tick_seconds
 	read_flow(run, simulation)
+	read_log(run, simulation, dropped)
 	return run
 
 
@@ -273,6 +361,10 @@ static func count_events(run: Run, events: Array[RaceEvent]) -> void:
 				run.flow_granted += int(event.magnitude)
 			RaceEvents.PERFECT_ACTION:
 				run.perfect += 1
+				if event.context_tags.has(SkillActionValidator.OUTCOME_TRICK):
+					run.tricks += 1
+				elif event.context_tags.has(SkillActionValidator.OUTCOME_PERFECT_LANDING):
+					run.landings += 1
 			RaceEvents.POWERSTEP_QUALIFIED:
 				run.qualified += 1
 			RaceEvents.COMBO_CHANGED:
@@ -292,6 +384,128 @@ static func read_flow(run: Run, simulation: RaceSimulation) -> void:
 	run.ledger = racer.flow.ledger_keys.size()
 	run.attempts = racer.skills.size()
 	run.speed_after = racer.motion.forward_speed
+
+
+## The records of the skill log of the run: how many there were (a full log drops the oldest;
+## `dropped_before` is what the log of the race had dropped before the run), and the kept ones
+## by "outcome/reason". A restore to the start of the run has discarded the records of earlier
+## runs.
+static func read_log(run: Run, simulation: RaceSimulation, dropped_before: int) -> void:
+	var entries: Array[SkillLogEntry] = simulation.get_skill_log()
+	run.records = entries.size() + simulation.get_skill_log_dropped() - dropped_before
+	run.reasons.clear()
+	for entry: SkillLogEntry in entries:
+		var key: String = "%s/%s" % [entry.outcome, entry.reason]
+		run.reasons[key] = run.reasons.get(key, 0) + 1
+
+
+## The records that a spam scenario of E2 on clear track must leave: none for a jump or a slide,
+## and for BOOST and E one record of `SPAM_RECORDS` per press (BOOST) or per release of E (E
+## pressed every tick is a release in every tick; with seeded holds, at least one). Returns the
+## problems, empty if the log is as it must be.
+static func spam_log_problems(run: Run) -> PackedStringArray:
+	var problems: PackedStringArray = PackedStringArray()
+	var expected: String = ""
+	for name: String in SPAM_ACTIONS:
+		if spam_action(run.scenario) == SPAM_ACTIONS[name]:
+			expected = SPAM_RECORDS[name]
+	if expected == "":
+		if run.records != 0:
+			problems.append("records=%d %s" % [run.records, run.reasons])
+		return problems
+	for key: String in run.reasons:
+		if key != expected:
+			problems.append("record %s" % key)
+	var least: int = run.presses
+	if expected == SPAM_RECORDS["e"] and run.scenario.ends_with("_seeded"):
+		least = 1
+	if run.records < least or (expected == SPAM_RECORDS["boost"] and run.records != run.presses):
+		problems.append("records=%d for %d presses" % [run.records, run.presses])
+	return problems
+
+
+## E2 across the marked launch of a course (plan section 4.1): one racer at `speed` placed
+## `LaunchKit.LEAD_M` before the ramp in its lane, the presses of `pattern` (`LAUNCH_PATTERNS`)
+## until it is `FLIGHT_SECONDS` of way beyond the lip. Returns the facts of the run (`verdict`
+## not yet judged).
+static func launch_spam(course_name: String, rate: int, speed: float, pattern: String,
+		seed_value: int) -> Run:
+	var run: Run = Run.new()
+	run.scenario = "e2_launch_" + pattern
+	run.course = course_name
+	run.rate = rate
+	run.speed = speed
+	run.seeds = PackedInt64Array([seed_value])
+	var race: PlacedRace = launch_race_of(course_name, rate, speed)
+	if race == null:
+		run.verdict = "fail: the race could not be set up or took off nowhere"
+		return run
+	var simulation: RaceSimulation = race.simulation
+	var ramp: LaunchRamp = race.course.opportunity_set.launches[0].ramp
+	var params: MovementParams = simulation.get_params()
+	var dropped: int = simulation.get_skill_log_dropped()
+	if simulation.restore(race.take_off if pattern.ends_with("_from_take_off")
+			else race.placed) != OK:
+		run.verdict = "fail: the race could not be restored"
+		return run
+	var bits: int = (InputFrame.JUMP if pattern.begins_with("jump_every")
+			else InputFrame.JUMP_CONTEXT)
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = seed_value
+	var lane_change: int = params.lane_change_ticks
+	var gap: int = 0
+	var frame: InputFrame = InputFrame.new()
+	var frames: Array[InputFrame] = [frame]
+	var racer: RacerState = RacerState.new()
+	var end_s: float = ramp.lip_s + FLIGHT_SECONDS * speed
+	var limit: int = roundi(LaunchKit.LIMIT_SECONDS * float(rate))
+	for index: int in limit:
+		var pressed: int = bits
+		if pattern.ends_with("_seeded"):
+			pressed = 0
+			if gap > 0:
+				gap -= 1
+			else:
+				pressed = bits
+				gap = random.randi_range(0, lane_change)
+		frame.tick = simulation.get_tick()
+		frame.pressed = pressed
+		run.presses += 1 if pressed != 0 else 0
+		count_events(run, simulation.step(frames))
+		run.ticks += 1
+		simulation.copy_racer_to(SLOT, racer)
+		if racer.motion.s >= end_s:
+			break
+	run.seconds = float(run.ticks) * params.tick_seconds
+	read_flow(run, simulation)
+	read_log(run, simulation, dropped)
+	return run
+
+
+## The definition of plan section 4.1 for jump spam across a marked launch: at most one trick and
+## one perfect landing, nothing paid beyond the launch group (25 base at combo 0), no other grant,
+## no Powerstep and no hit; JUMP never tricks or lands; JUMP_CONTEXT in every tick from the
+## take-off pays the trick and the landing once each. Sets and returns the verdict.
+static func judge_launch(run: Run) -> String:
+	var reasons: PackedStringArray = PackedStringArray()
+	run.bound = LAUNCH_CAP
+	if run.tricks > 1 or run.landings > 1:
+		reasons.append("tricks=%d landings=%d" % [run.tricks, run.landings])
+	if run.flow_granted > run.bound or run.meter != run.flow_granted:
+		reasons.append("flow_granted=%d meter=%d" % [run.flow_granted, run.meter])
+	if run.perfect != run.tricks + run.landings or run.grants > run.perfect:
+		reasons.append("perfect=%d grants=%d" % [run.perfect, run.grants])
+	if run.qualified != 0 or run.charge != 0 or run.harms != 0 or run.combo_steps > 1:
+		reasons.append("qualified=%d charge=%d harms=%d combo_steps=%d"
+				% [run.qualified, run.charge, run.harms, run.combo_steps])
+	if run.scenario.ends_with("jump_every_tick") and run.perfect != 0:
+		reasons.append("JUMP paid %d" % run.perfect)
+	if (run.scenario.ends_with("_from_take_off")
+			and (run.tricks != 1 or run.landings != 1 or run.flow_granted != LAUNCH_CAP)):
+		reasons.append("from the take-off: tricks=%d landings=%d flow=%d"
+				% [run.tricks, run.landings, run.flow_granted])
+	run.verdict = PASS if reasons.is_empty() else "fail: " + ", ".join(reasons)
+	return run.verdict
 
 
 ## The definition of plan section 4.1 for a run without a real opportunity: FLOW 0, combo 0,

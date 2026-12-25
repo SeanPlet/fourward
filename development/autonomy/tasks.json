@@ -13624,7 +13624,7 @@
       "root": "02-skill-gate-suites",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13640,6 +13640,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:38:00Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Write tests/flow/test_skill_guard_spam.gd (E2) using guard_kit spam_scenarios/run_clear/judge_zero. Then apply time savings 1-3 from the handover (LONG_TESTS for the superseded weave/spam tests, the d"
+        },
+        {
+          "at": "2026-12-25T19:38:00Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13647,10 +13659,103 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md",
+        "development/autonomy/handovers/02-skill-gate-suites.md",
+        "tests/flow/fixtures/guard_course.gd",
+        "tests/flow/guard_kit.gd",
+        "tests/flow/test_skill_guard_weave.gd"
+      ],
       "id": "02-skill-gate-suites",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T19:24:43Z"
+      "lineage_started_at": "2026-12-25T19:24:43Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of 02-skill-gate-suites; I stopped when the supervisor asked. E1 is built and passes. E2 to E5, G3, the guard tool and the docs are still to do.\n\nThe biggest finding: the default run was already at 58050 ms before any change, out of the 60 s budget. The new E1 suite adds about 0.84 s, so the default run is now about 58.9 s. That is an estimate: I did not run the full default run after the change. The rest of the task cannot fit until time is freed. The handover lists the plan: move checks that the new suites take over into the long run (never out of existence), stop the crash suite from playing each script twice, run the E2 default sample on the fixture course only with the full matrix in the long run and the tool, and record the new recovery script at 18 m/s.\n\nNew files, none existing changed:\n- tests/flow/fixtures/guard_course.gd: the open fixture course. Its hazards, opportunities and marked launch all lie beyond the reach of 10 s at 18 m/s.\n- tests/flow/guard_kit.gd: the scenario runner that the suites and the tool will share. It finds the clear stretches of a course, builds the weave and spam inputs, and puts the racer back on the next clear stretch. It counts every FLOW event and applies the \"FLOW 0, combo 0, charge 0, no grant\" definition.\n- tests/flow/test_skill_guard_weave.gd: E1, 3 tests, all pass in 839 ms. It checks the clear-track data, then weaves with and without E held on both courses, at both speeds and both tick rates, for 10 s each.\n\nNo defect has been found yet.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0 before the first change, no SCRIPT ERROR: / Parse Error: line (COMMANDS.md section 1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "before the first change: exit 0, TESTS_SUMMARY suites=101 tests=809 failed=0, TESTS_DURATION run_msec=58050"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_skill_guard_weave",
+            "result": "pass",
+            "evidence": "TEST_SUITE res://tests/flow/test_skill_guard_weave.gd tests=3 failed=0; msec=839"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "first run exit 1 (4 lines over 100 columns in guard_kit.gd), fixed, then TESTS_SUMMARY suites=1 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests (full default run after the session's changes)",
+            "result": "not_run",
+            "evidence": "not run after the new suite was added; estimated ~58.9 s"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "E1 tests of the default run (both courses, 12/18 m/s, 60/120 ticks/s, with/without E, >=10 s)",
+            "status": "pass",
+            "evidence": "test_skill_guard_weave.gd 3 tests pass"
+          },
+          {
+            "criterion": "E2 suites",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "E3 suites",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "E4 tool run and default sample",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "E5 suites",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "skill_guards.jsonl with exit 0 and an injected exit 1",
+            "status": "fail",
+            "evidence": "tool not written yet"
+          },
+          {
+            "criterion": "G3 suites and new recovery script",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "Default run under 60 s",
+            "status": "unverified",
+            "evidence": "58050 ms before; E1 adds ~0.84 s; savings plan in handover"
+          },
+          {
+            "criterion": "Docs (TESTING_GUIDE, FLOW_SYSTEM, task log row)",
+            "status": "fail",
+            "evidence": "not written yet"
+          }
+        ],
+        "next_action": "Write tests/flow/test_skill_guard_spam.gd (E2) using guard_kit spam_scenarios/run_clear/judge_zero. Then apply time savings 1-3 from the handover (LONG_TESTS for the superseded weave/spam tests, the distance check added to E1 with E) and measure the full default run. Continue with E5, E3, E4, G3 (new recovery_skill script via its own tool), the skill_guards.gd tool with an injected failure run, then the docs.",
+        "commit_message": "test(flow): add the E1 empty-weave guard suite with its scenario kit and open fixture course",
+        "evidence": [
+          "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md (before run_msec=58050, timings of candidate checks, E1 suite run, hygiene fix)",
+          "development/autonomy/handovers/02-skill-gate-suites.md (exact state, time-saving plan, remaining work, next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

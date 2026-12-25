@@ -21,6 +21,15 @@ const SPAM_SEED: int = 20261225
 const RIGHT: int = InputFrame.LANE_RIGHT
 const LEFT: int = InputFrame.LANE_LEFT
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5).
+## The weave and the spam with no reachable window: the default run shows them in the guard
+## suites of task 02-skill-gate-suites, tests/flow/test_skill_guard_weave.gd (E1: the weave with
+## and without E, 10 s, both courses, speeds and rates) and tests/flow/test_skill_guard_spam.gd
+## (E2: each action in every tick and at seeded intervals on flat track).
+const LONG_TESTS: PackedStringArray = [
+	"test_weaving_and_action_spam_where_no_window_is_reachable_pay_nothing",
+]
+
 
 func get_timeout_msec() -> int:
 	return 120000

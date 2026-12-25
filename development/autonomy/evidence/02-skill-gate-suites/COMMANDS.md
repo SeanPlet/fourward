@@ -50,3 +50,84 @@ TESTS_SUMMARY suites=1 tests=3 failed=0
 `tools/dev/run_tests -- --filter=tests/hygiene`: first run exit 1 (four lines of
 `tests/flow/guard_kit.gd` over 100 columns: 2, 8, 90, 136); after rewrapping them exit 0,
 `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+## 4. Session 2 baseline (2026-12-25, tree of session 1)
+
+`tools/dev/import`: exit 0, editor start-up progress only (no `SCRIPT ERROR:`, no `Parse Error:`).
+
+`tools/dev/run_tests` (exit 0), last lines:
+
+```
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_weave.gd msec=709
+TESTS_SLOWEST rank=1 msec=6434 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5184 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3726 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3424 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2733 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2477 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2278 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=8 msec=2237 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=1924 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1567 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58940 since_engine_start_msec=59128
+TESTS_INFO passed=812 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=102 tests=812 failed=0
+```
+
+`tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/step_cost_before.log --runs=3`
+(exit 0; the tool wrote `step_cost_before.log`):
+
+```
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=25.06 min=23.45 max=25.81 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=3 usec_per_step_median=88.39 min=86.29 max=88.77 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=3 usec_per_step_median=81.59 min=74.68 max=81.94 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=25.13 min=24.99 max=26.16 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=3 usec_per_step_median=88.53 min=85.99 max=89.44 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=3 usec_per_step_median=76.11 min=75.24 max=78.80 tick_interval_usec=8333
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+The default run has about 1 s left of the 60 s with the E1 suite in it.
+
+## 5. E2 suite and the placed races of the guard kit (session 2)
+
+New `tests/flow/test_skill_guard_spam.gd` (E2: spam on flat track, 2 s per run in the default run;
+spam across the marked launch). First run `tools/dev/run_tests -- --filter=test_skill_guard_spam`:
+exit 1. Every verdict of plan section 4.1 passed; the failures were the press-count floor of the
+suite itself (`e2_jump_seeded pressed in 7 ticks`, floor `ticks / 10` = 12 too high for seeded
+gaps of up to three lane changes), and the suite took `msec=2789` because every run set up a new
+race. Fix: the floor is `ticks / (3 * lane_change + 1)`, and `tests/flow/guard_kit.gd` keeps one
+placed race per course, rate and speed (`PlacedRace`, `clear_race_of`, `launch_race_of`) that a
+restore puts back before each run (the dropped count of the skill log is taken before the run).
+
+`tools/dev/run_tests -- --filter=test_skill_guard` (exit 0):
+
+```
+TEST_SUITE res://tests/flow/test_skill_guard_spam.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_spam.gd msec=1022
+TEST_SUITE res://tests/flow/test_skill_guard_weave.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_weave.gd msec=529
+TESTS_SUMMARY suites=2 tests=5 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/hygiene` (exit 0): `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+## 6. Full default run after E2 and one test moved to the long run (end of session 2)
+
+`tests/flow/test_perfect_rules.gd` got `LONG_TESTS` =
+`test_weaving_and_action_spam_where_no_window_is_reachable_pay_nothing` (its comment names E1 and
+E2 as the default-run proof). `tools/dev/run_tests` (exit 0; a filtered run of the E1 suite
+overlapped its last seconds), last lines:
+
+```
+TEST_SUITE_TIME res://tests/flow/test_perfect_rules.gd msec=351
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_spam.gd msec=1001
+TEST_SUITE_TIME res://tests/flow/test_skill_guard_weave.gd msec=538
+TESTS_LONG held_back=8 included=0
+TESTS_DURATION run_msec=59569 since_engine_start_msec=59758
+TESTS_INFO passed=813 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=103 tests=813 failed=0
+```
+
+Under 60 s with only about 0.4 s to spare: the next suites need the savings of the handover first.

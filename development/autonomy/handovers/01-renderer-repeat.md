@@ -18,6 +18,24 @@ resolved, status row, BENCHMARKING.md if the procedure changed.
   all four configs on it valid (files in builds/renderer_repeat/results/preflight/). Logged COMMANDS.md 1.3-1.5.
 - DO NOT change harness code (scripts/benchmark, scenes) any more: the build must equal the committed code.
 - Runs of the protocol: see COMMANDS.md "part 2" for which are done (each `$` line = one done run).
+  END OF SESSION 1 (context rotate at 75 %): condition A done for forward_plus_d3d12, mobile_d3d12 and
+  forward_plus_vulkan (12 runs, all valid=true, hash 9ce9234277b4), logged in COMMANDS.md 2.1 to 2.3. Files:
+  builds/renderer_repeat/results/<name>.json (12) + preflight/ (4) + captures forward_plus_d3d12.png,
+  mobile_d3d12.png, forward_plus_vulkan.png (not yet opened, not yet copied to evidence).
+- Calls issued together in one tool block ran one after the other (scene-ready times 27 s apart, focus held);
+  check_runs.gd must still verify the whole timeline (no overlap) as in Phase 00.
+- Limit to state in the addendum: session boundary = a pause between A/vulkan and A/compatibility.
+
+## EXACT NEXT ACTION (session 2)
+1. Run A/compatibility_opengl: engine flags `--rendering-driver opengl3 --rendering-method gl_compatibility`,
+   cold1 (with `--clear-shader-cache`), warm1, warm2, warm3 (+ `--capture=results/compatibility_opengl.png`);
+   same user args as the A runs in COMMANDS.md 2.1 (`--preset=stress_representative --quality=high
+   --seed=20261222 --warmup=5 --duration=20 --run-kind=... --label=<name> --out=results/<name>.json`).
+   Log as section 2.4 in COMMANDS.md (same format: `$ <command>` line, then block with device line and the
+   BENCH_RESULT line). Append each block after the last logged block.
+2. Condition B (`--preset=stress_heavy`), the four configs in the same order, sections 2.5-2.8; then C
+   (`--preset=stress_heavy --render-scale=2.0`), sections 2.9-2.12. No captures in B and C.
+3. Then plan steps 4-8 above.
 
 ## Facts already established (do not re-read)
 - Review record for KI-037: `development/autonomy/reviews/REV-00-renderer-selection-1.json`, verdict PASS,

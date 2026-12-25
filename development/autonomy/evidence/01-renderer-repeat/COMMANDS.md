@@ -142,3 +142,67 @@ $ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --resolution 19
 D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
 BENCH_RESULT valid=true label=forward_plus_d3d12_a_representative_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12076 mean_ms=1.6563 median_ms=1.573 p95_ms=2.272 p99_ms=2.655 max_ms=4.26 low1_fps=337.41 hitch33=0 hitch50=0 cpu_ms=0.4692 gpu_ms=0.888 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_d3d12_a_representative_warm3.json
 ```
+
+### 2.2 Condition A, Mobile on D3D12
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-method mobile --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=mobile_d3d12_a_representative_cold1 --out=results/mobile_d3d12_a_representative_cold1.json
+
+```
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=mobile_d3d12_a_representative_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=mobile/d3d12 viewport=1920x1080 frames=15416 mean_ms=1.2974 median_ms=1.241 p95_ms=1.847 p99_ms=2.137 max_ms=3.663 low1_fps=431.37 hitch33=0 hitch50=0 cpu_ms=0.3729 gpu_ms=0.3871 draw_calls=212.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/mobile_d3d12_a_representative_cold1.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=mobile_d3d12_a_representative_warm1 --out=results/mobile_d3d12_a_representative_warm1.json
+
+```
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=mobile_d3d12_a_representative_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=15465 mean_ms=1.2932 median_ms=1.241 p95_ms=1.823 p99_ms=2.093 max_ms=3.441 low1_fps=439.43 hitch33=0 hitch50=0 cpu_ms=0.3737 gpu_ms=0.3876 draw_calls=212.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/mobile_d3d12_a_representative_warm1.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=mobile_d3d12_a_representative_warm2 --out=results/mobile_d3d12_a_representative_warm2.json
+
+```
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=mobile_d3d12_a_representative_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=15422 mean_ms=1.297 median_ms=1.239 p95_ms=1.85 p99_ms=2.157 max_ms=3.971 low1_fps=409.97 hitch33=0 hitch50=0 cpu_ms=0.3747 gpu_ms=0.3889 draw_calls=212.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/mobile_d3d12_a_representative_warm2.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-method mobile --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=mobile_d3d12_a_representative_warm3 --out=results/mobile_d3d12_a_representative_warm3.json --capture=results/mobile_d3d12.png
+
+```
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=mobile_d3d12_a_representative_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=mobile/d3d12 viewport=1920x1080 frames=15362 mean_ms=1.3019 median_ms=1.246 p95_ms=1.865 p99_ms=2.171 max_ms=3.815 low1_fps=421.11 hitch33=0 hitch50=0 cpu_ms=0.3741 gpu_ms=0.3892 draw_calls=212.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/mobile_d3d12_a_representative_warm3.json
+```
+
+### 2.3 Condition A, Forward+ on Vulkan
+
+(The tool ran calls that were issued together one after the other: the first two runs below record scene-ready
+times of 2026-12-25T01:25:52 and 01:26:19, and both kept the window focus. The timeline of every run is checked
+by `check_runs.gd`.)
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver vulkan --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=forward_plus_vulkan_a_representative_cold1 --out=results/forward_plus_vulkan_a_representative_cold1.json
+
+```
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=forward_plus_vulkan_a_representative_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/vulkan viewport=1920x1080 frames=16104 mean_ms=1.2419 median_ms=1.199 p95_ms=1.699 p99_ms=2.01 max_ms=3.789 low1_fps=430.49 hitch33=0 hitch50=0 cpu_ms=0.4486 gpu_ms=0.8635 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_vulkan_a_representative_cold1.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver vulkan --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_a_representative_warm1 --out=results/forward_plus_vulkan_a_representative_warm1.json
+
+```
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=forward_plus_vulkan_a_representative_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=16278 mean_ms=1.2287 median_ms=1.194 p95_ms=1.665 p99_ms=1.92 max_ms=3.72 low1_fps=472.77 hitch33=0 hitch50=0 cpu_ms=0.4444 gpu_ms=0.8691 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_vulkan_a_representative_warm1.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver vulkan --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_a_representative_warm2 --out=results/forward_plus_vulkan_a_representative_warm2.json
+
+```
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=forward_plus_vulkan_a_representative_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=16337 mean_ms=1.2243 median_ms=1.189 p95_ms=1.67 p99_ms=1.933 max_ms=3.085 low1_fps=473.52 hitch33=0 hitch50=0 cpu_ms=0.4404 gpu_ms=0.8662 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_vulkan_a_representative_warm2.json
+```
+
+$ tools/dev/run_build builds/renderer_repeat/renderer_repeat.exe --rendering-driver vulkan --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=forward_plus_vulkan_a_representative_warm3 --out=results/forward_plus_vulkan_a_representative_warm3.json --capture=results/forward_plus_vulkan.png
+
+```
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+BENCH_RESULT valid=true label=forward_plus_vulkan_a_representative_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/vulkan viewport=1920x1080 frames=16273 mean_ms=1.2291 median_ms=1.193 p95_ms=1.682 p99_ms=1.938 max_ms=3.334 low1_fps=469.87 hitch33=0 hitch50=0 cpu_ms=0.445 gpu_ms=0.8729 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_vulkan_a_representative_warm3.json
+```

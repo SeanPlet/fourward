@@ -12,16 +12,19 @@ extends RefCounted
 ## limit; after that a step changes nothing.
 ##
 ## Every FLOW reward is decided inside `step` (docs/FLOW_SYSTEM.md): per racer, `FlowEconomy`
-## judges the BOOST press and a release of E before the movement, the strongest multiplier
-## drives the movement, a hit or a fall applies the crash rules, then `SkillActionValidator`
-## judges and resolves the perfect actions and the Powerstep transitions of the racer and the
-## grants of the tick are decided, the skid, the mini-turbo and the boost run down and a finish
-## resets the transient FLOW state.
+## judges the BOOST press and a release of E before the movement, and a JUMP_CONTEXT press of a
+## racer in the air after a marked launch goes to its windows first (`take_air_press`, 01
+## "Inputs"); the strongest multiplier drives the movement over the ramps of the launches, a hit
+## or a fall applies the crash rules, then `SkillActionValidator` judges and resolves the perfect
+## actions, the Powerstep transitions and the launch of the racer and the grants of the tick are
+## decided, the skid, the mini-turbo and the boost run down and a finish resets the transient FLOW
+## state.
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
 ## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
-## the Powerstep state and the Powerstep flag of an attempt are (TD-049).
-const SNAPSHOT_VERSION: int = 4
+## the Powerstep state and the Powerstep flag of an attempt are (TD-049), 5 since the launch of a
+## racer is (TD-050).
+const SNAPSHOT_VERSION: int = 5
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -44,6 +47,11 @@ var _report: StepReport = StepReport.new()
 var _no_input: InputFrame = InputFrame.new()
 var _flow: FlowEconomy = null
 var _validator: SkillActionValidator = null
+## The ramps of the marked launches of the course for the movement; null without a launch.
+var _ground: GroundProfile = null
+## The input of a racer for its movement in a tick in which a window of its launch took the
+## JUMP_CONTEXT press: the input without that press.
+var _air_input: InputFrame = InputFrame.new()
 var _skill_log: SkillLog = SkillLog.new(1)
 ## The place in `RaceEvents.ORDER` of the type of each `FlowChange.Kind`.
 var _flow_order: PackedInt32Array = PackedInt32Array()
@@ -90,6 +98,7 @@ func setup(race_setup: RaceSetup) -> Error:
 	_flow = FlowEconomy.new(flow_config, race_setup.config, race_setup.race_id, _skill_log)
 	_validator = SkillActionValidator.new(course.opportunity_set, _hazards, _params, _flow,
 			race_setup.config, race_setup.race_id)
+	_ground = _validator.ground()
 	_flow_order = PackedInt32Array()
 	for type: StringName in RaceEvents.FLOW_TYPES:
 		_flow_order.append(RaceEvents.order_of(type))
@@ -209,6 +218,17 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 					input = given
 			_flow.before_movement(flow, input, motion.recovery_ticks_left > 0)
 			multiplier = _scales[index] * _flow.speed_multiplier(flow)
+			# 01 "Inputs": in the air after a marked launch a JUMP_CONTEXT press goes to the
+			# windows of the launch first; a press that one of them took does not reach the
+			# movement, so it buffers no jump.
+			if (racer.launch.launch_id != LaunchState.NONE
+					and (input.pressed & InputFrame.JUMP_CONTEXT) != 0):
+				if _validator.take_air_press(tick, racer.slot, racer.launch, flow):
+					_air_input.tick = input.tick
+					_air_input.pressed = input.pressed & ~InputFrame.JUMP_CONTEXT
+					_air_input.held = input.held
+					input = _air_input
+				_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
 		var s0: float = motion.s
 		# What the validator needs of the motion before the tick (`MotionState.is_protected()`,
 		# inlined: this runs for every racer in every tick).
@@ -217,7 +237,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		var recovery_before: MotionState.Recovery = motion.recovery
 		var anchors: Array[RecoveryAnchor] = _stage_anchors[racer.stage_index]
 		var bits: int = _integrator.step_on_course(motion, input, multiplier, racing_tick,
-				_hazards, anchors, _report)
+				_hazards, anchors, _report, _ground)
 		if (bits & _HARM) != 0:
 			_add_harm(pending, bits, tick, racer.slot)
 			if racing:
@@ -232,6 +252,11 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		if judged:
 			_validator.after_movement(tick, racing_tick, racer.slot, racer.skills, flow, motion,
 					bits, s0, lateral0, protected0)
+		if racing and (racer.launch.launch_id != LaunchState.NONE
+				or (bits & MovementIntegrator.LAUNCHED) != 0):
+			_validator.after_launch(tick, racer.slot, racer.launch, flow, motion, bits, s0,
+					lateral0)
+			_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
 		_decide_queued(racer, racing)
 		if racing:
 			_flow.after_movement(flow)
@@ -243,6 +268,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				pending[1].append(passed)
 			if racer.finished:
 				_flow.finish(flow)
+				if racer.launch.launch_id != LaunchState.NONE:
+					_validator.finish_launch(tick, racer.slot, racer.launch, flow)
+					_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
 				# Finish order inside a tick: the smaller crossing fraction first, then the slot.
 				var place: int = finishers.size()
 				while place > 0 and racer.finish_fraction < finishers[place - 1].finish_fraction:
@@ -319,14 +347,16 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (snapshots of versions 1 to 3 included, TD-047 to TD-049), another match or
+## another version (snapshots of versions 1 to 4 included, TD-047 to TD-050), another match or
 ## race, another countdown, other racers, a stage that the course does not have, a ranking that
 ## is not every racer once, a phase that does not fit the tick, a negative tick or event id, a
 ## FLOW meter above the maximum, a paid key of another race or racer, a skill attempt of an
 ## opportunity that the course does not have or that starts after the tick, a Powerstep charge
 ## other than its chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not
 ## exist, a last qualified transition at or after the tick or of an opportunity that the course
-## does not have, or bytes that end early or go on. The state is then unchanged. The motion of a
+## does not have, an open launch of a ramp that the course does not have or whose take-off or
+## press lies at or after the tick (`LaunchState.read_from` refuses a launch that the validator
+## cannot reach), or bytes that end early or go on. The state is then unchanged. The motion of a
 ## racer is taken as it is (section 4.10 of the architecture). The skill log drops its records of
 ## the restored tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error:
@@ -361,7 +391,8 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 			if (_validator.index_of(skills.opportunity_ids[entry]) < 0
 					or skills.start_ticks[entry] > restored.tick):
 				return ERR_INVALID_DATA
-		if not _powerstep_belongs(racer.flow.powerstep, restored.tick):
+		if (not _powerstep_belongs(racer.flow.powerstep, restored.tick)
+				or not _launch_belongs(racer.launch, restored.tick)):
 			return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
@@ -477,3 +508,18 @@ func _powerstep_belongs(powerstep: PowerstepState, tick: int) -> bool:
 		return true
 	return (powerstep.last_qualified_tick < tick
 			and _validator.index_of(powerstep.last_qualified_id) >= 0)
+
+
+## True if a restored launch fits this race: none is open, or it is the launch of a ramp of the
+## course whose take-off and taken or missed presses lie before `tick`. Its contact tick may lie
+## ahead.
+func _launch_belongs(launch: LaunchState, tick: int) -> bool:
+	if launch.launch_id == LaunchState.NONE:
+		return true
+	if _validator.launch_index_of(launch.launch_id) < 0:
+		return false
+	for past: int in [launch.take_off_tick, launch.trick_tick, launch.landing_tick,
+			launch.missed_tick]:
+		if past >= tick:
+			return false
+	return true

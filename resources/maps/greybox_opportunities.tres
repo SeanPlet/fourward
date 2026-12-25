@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/flow/skill_opportunity_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="2_opportunity"]
+[ext_resource type="Script" path="res://scripts/flow/launch_opportunity.gd" id="3_launch"]
+[ext_resource type="Script" path="res://scripts/movement/launch_ramp.gd" id="4_ramp"]
 
 [sub_resource type="Resource" id="Resource_opportunity_21"]
 script = ExtResource("2_opportunity")
@@ -536,7 +538,28 @@ surfaces = Array[StringName]([&"ground"])
 proxy_ids = PackedInt32Array(314)
 group_id = 314
 
+[sub_resource type="Resource" id="Resource_ramp_1001"]
+script = ExtResource("4_ramp")
+id = 1001
+route_id = 0
+lanes = PackedInt32Array(0)
+start_s = 642.0
+lip_s = 648.0
+lip_height_m = 0.8
+launch_speed_mps = 10.0
+
+[sub_resource type="Resource" id="Resource_launch_1001"]
+script = ExtResource("3_launch")
+ramp = SubResource("Resource_ramp_1001")
+landing_id = 1002
+landing_lanes = PackedInt32Array(0, 1, 2, 3, 4)
+landing_start_s = 648.0
+landing_end_s = 672.0
+trick_offset_seconds = 0.05
+group_id = 1000
+
 [resource]
 script = ExtResource("1_set")
 course_id = &"greybox_01"
 opportunities = Array[ExtResource("2_opportunity")]([SubResource("Resource_opportunity_21"), SubResource("Resource_opportunity_23"), SubResource("Resource_opportunity_30"), SubResource("Resource_opportunity_34"), SubResource("Resource_opportunity_42"), SubResource("Resource_opportunity_61"), SubResource("Resource_opportunity_63"), SubResource("Resource_opportunity_70"), SubResource("Resource_opportunity_74"), SubResource("Resource_opportunity_82"), SubResource("Resource_opportunity_101"), SubResource("Resource_opportunity_102"), SubResource("Resource_opportunity_103"), SubResource("Resource_opportunity_111"), SubResource("Resource_opportunity_123"), SubResource("Resource_opportunity_150"), SubResource("Resource_opportunity_154"), SubResource("Resource_opportunity_161"), SubResource("Resource_opportunity_163"), SubResource("Resource_opportunity_172"), SubResource("Resource_opportunity_191"), SubResource("Resource_opportunity_193"), SubResource("Resource_opportunity_202"), SubResource("Resource_opportunity_210"), SubResource("Resource_opportunity_212"), SubResource("Resource_opportunity_214"), SubResource("Resource_opportunity_230"), SubResource("Resource_opportunity_231"), SubResource("Resource_opportunity_233"), SubResource("Resource_opportunity_234"), SubResource("Resource_opportunity_242"), SubResource("Resource_opportunity_261"), SubResource("Resource_opportunity_263"), SubResource("Resource_opportunity_270"), SubResource("Resource_opportunity_274"), SubResource("Resource_opportunity_282"), SubResource("Resource_opportunity_291"), SubResource("Resource_opportunity_293"), SubResource("Resource_opportunity_310"), SubResource("Resource_opportunity_312"), SubResource("Resource_opportunity_314")])
+launches = Array[ExtResource("3_launch")]([SubResource("Resource_launch_1001")])

@@ -255,3 +255,62 @@ lanes and stretch, trick offset, reward group; `TRICK_ACTION_CODE` 5, `LANDING_A
 
 The full default run was not repeated after 4.2 and 4.3 (the supervisor's wrap-up at 76 % context); the
 tunables are read by nothing yet.
+
+## 5. Session 4
+
+### 5.1 `tools/dev/run_tests` (the tree of session 3, no change since 4.3)
+
+Exit code 0. Every `TEST_SUITE` line reported `failed=0`. The closing lines, copied exactly:
+
+```
+TESTS_SLOWEST rank=1 msec=6348 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5128 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3666 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3182 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2572 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2421 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2239 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=8 msec=2207 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=9 msec=2004 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1466 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=56105 since_engine_start_msec=56301
+TESTS_INFO passed=788 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=99 tests=788 failed=0
+```
+
+**run_msec before the flow work of this task: 56105** (the movement layer of session 2 included).
+
+### 5.2 The judge, the race wiring and the launch of the greybox course
+
+Code: new `scripts/flow/launch_judge.gd` (`LaunchJudge`, owned by `SkillActionValidator`); the launch API and
+outcomes of `skill_action_validator.gd`; `SkillOpportunitySet.launches` and its problems; `FlowChange.Kind`
+`SKILL_MISSED`, `LANDING_PENALTY`; `RaceEvents` `skill_missed`, `landing_penalty`; `RacerState.launch`;
+`RaceSimulation` (snapshot version 5, the ramps for the movement, the airborne press before the movement, the
+launch after it, the finish, the restore check); `RaceCourse._launch_problems`; the writer of the opportunity
+file (`tests/flow/opportunity_author.gd`, `tests/flow/write_opportunities.gd`) keeps the hand-authored launches.
+
+- `tools/dev/import`: exit code 0; it registered `FlowChange`, `LaunchJudge`, `SkillActionValidator`,
+  `SkillOpportunitySet`, `RacerState`, `RaceEvents`, `RaceSimulation`; no `SCRIPT ERROR:`, no `Parse Error:`.
+- `tools/dev/godot --headless -s res://tests/flow/write_opportunities.gd`, run once before the reference line
+  `launches = ...` stood in the file: exit code 0, `OPPORTUNITIES_SUMMARY opportunities=41 not_opportunities=29
+  proxies=70 launches=0`; the file was written back as it is at HEAD (`git diff --stat` of the file: no output),
+  which shows that the writer gives the old file unchanged without launches.
+- The launch added by hand to `resources/maps/greybox_opportunities.tres` (ramp 1001: lane 0, 642 m to the lip at
+  648 m, lip 0.8 m, launch speed 10 m/s; landing surface 1002: lanes 0 to 4, 648 m to 672 m; trick offset
+  0.05 s; group 1000), then the writer again: exit code 0, closing line
+  `OPPORTUNITIES_SUMMARY opportunities=41 not_opportunities=29 proxies=70 launches=1 file=res://resources/maps/greybox_opportunities.tres`,
+  no `OPPORTUNITIES_FAIL`; `git diff` of the file shows only the two `ext_resource` lines, the two
+  sub-resources and the `launches` line: the writer gives the hand-written file back byte for byte.
+- `tools/dev/import`: exit code 0 (`update_scripts_classes | RaceCourse`); no `SCRIPT ERROR:`, no `Parse Error:`.
+
+### 5.3 `tools/dev/run_tests` after 5.2, and the second process of the re-pin
+
+Exit code 1: `TESTS_DURATION run_msec=56518 since_engine_start_msec=56713`,
+`TESTS_SUMMARY suites=99 tests=788 failed=10`. Every failure is a pin of the byte layout (snapshot version 5;
+`LaunchState`, 48 bytes per racer) or a block of `docs/ARCHITECTURE.md`; no finish tick or fraction of the 14
+scripts failed, no script was harmed, and every suite of `tests/movement` passed (the free-run and hazard-run pins
+of `MotionState` hold). The failing lines with old and new values are in `repin_first_run.txt` of this folder.
+`tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` (second process, step 3 of TESTING_GUIDE 9.3):
+exit code 1, `TESTS_SUMMARY suites=1 tests=9 failed=4`, the same 28 new values (listed in `repin_first_run.txt`).
+The pins are not changed yet (session 4 ended by the supervisor's wrap-up).

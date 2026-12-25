@@ -10,7 +10,7 @@ extends RefCounted
 enum Kind {
 	GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
-	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED,
+	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
 }
 
 var kind: Kind = Kind.GRANTED
@@ -19,14 +19,18 @@ var kind: Kind = Kind.GRANTED
 ## FLOW that a crash removed. The two ends: 0. `PERFECT_ACTION`: the id of the opportunity.
 ## `SKID_STARTED`: the lane that the skid changes into. `POWERSTEP_QUALIFIED`: the charge after
 ## the transition. `POWERSTEP_CASHOUT`: the tier cashed out. `CHAIN_EXPIRED`: the charge that was
-## discarded. `MINI_TURBO_ENDED`: the tier of the mini-turbo that ended.
+## discarded. `MINI_TURBO_ENDED`: the tier of the mini-turbo that ended. `SKILL_MISSED`: the id of
+## the opportunity whose window a press missed (the trick or the landing of a launch).
+## `LANDING_PENALTY`: the id of the eligible landing surface.
 var amount: int = 0
 ## Why: a reason of `SkillLog` (for a grant its `REASON_` value; for a crash its recovery; for
 ## an end `expired`, a crash recovery or `finished`; for a combo change `step`, a crash
-## recovery, `overdrive` or `finished`). `PERFECT_ACTION`: its kind, `perfect_dodge` or
-## `perfect_slide`. `SKID_STARTED`: `pressed` or `queued`. `POWERSTEP_QUALIFIED`: the tag of the
-## tier. `POWERSTEP_CASHOUT`: `mini_turbo` or `flow_only`. `CHAIN_EXPIRED`: `gap`, a crash
-## recovery, `finished`, or the refusal of the release that consumed it.
+## recovery, `overdrive` or `finished`). `PERFECT_ACTION`: its kind, `perfect_dodge`,
+## `perfect_slide`, `trick` or `perfect_landing`. `SKID_STARTED`: `pressed` or `queued`.
+## `POWERSTEP_QUALIFIED`: the tag of the tier. `POWERSTEP_CASHOUT`: `mini_turbo` or `flow_only`.
+## `CHAIN_EXPIRED`: `gap`, a crash recovery, `finished`, or the refusal of the release that
+## consumed it. `SKILL_MISSED`: the window that the press missed, `trick` or `perfect_landing`.
+## `LANDING_PENALTY`: `no_press`, or `outside_window` if a press came before the landing window.
 var cause: StringName = &""
 ## `SkillActionId.key()` of a grant; `SkillActionId.INVALID_KEY` otherwise.
 var key: int = SkillActionId.INVALID_KEY

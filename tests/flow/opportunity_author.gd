@@ -77,8 +77,11 @@ static func free_lanes(course: RaceCourse, proxy: CollisionProxy) -> PackedInt32
 
 
 ## The text of the data file of a set: one sub-resource per opportunity, with the id of its
-## opportunity in its own id, so that writing the same set twice gives the same file.
-static func set_text(course_id: StringName, opportunities: Array[SkillOpportunity]) -> String:
+## opportunity in its own id, so that writing the same set twice gives the same file. The marked
+## launches (TD-050) are authored by hand, not derived: the tool hands over those of the file, and
+## each is written as two sub-resources, its ramp and itself, after the opportunities.
+static func set_text(course_id: StringName, opportunities: Array[SkillOpportunity],
+		launches: Array[LaunchOpportunity] = []) -> String:
 	var lines: PackedStringArray = PackedStringArray([
 		"[gd_resource type=\"Resource\" script_class=\"SkillOpportunitySet\" format=3]",
 		"",
@@ -86,8 +89,13 @@ static func set_text(course_id: StringName, opportunities: Array[SkillOpportunit
 				+ "id=\"1_set\"]",
 		"[ext_resource type=\"Script\" path=\"res://scripts/flow/skill_opportunity.gd\" "
 				+ "id=\"2_opportunity\"]",
-		"",
 	])
+	if not launches.is_empty():
+		lines.append("[ext_resource type=\"Script\" "
+				+ "path=\"res://scripts/flow/launch_opportunity.gd\" id=\"3_launch\"]")
+		lines.append("[ext_resource type=\"Script\" "
+				+ "path=\"res://scripts/movement/launch_ramp.gd\" id=\"4_ramp\"]")
+	lines.append("")
 	var references: PackedStringArray = PackedStringArray()
 	for opportunity: SkillOpportunity in opportunities:
 		var sub_id: String = "Resource_opportunity_%d" % opportunity.id
@@ -105,11 +113,39 @@ static func set_text(course_id: StringName, opportunities: Array[SkillOpportunit
 		lines.append("proxy_ids = %s" % int_array_text(opportunity.proxy_ids))
 		lines.append("group_id = %d" % opportunity.group_id)
 		lines.append("")
+	var launch_references: PackedStringArray = PackedStringArray()
+	for launch: LaunchOpportunity in launches:
+		var ramp: LaunchRamp = launch.ramp
+		lines.append("[sub_resource type=\"Resource\" id=\"Resource_ramp_%d\"]" % ramp.id)
+		lines.append("script = ExtResource(\"4_ramp\")")
+		lines.append("id = %d" % ramp.id)
+		lines.append("route_id = %d" % ramp.route_id)
+		lines.append("lanes = %s" % int_array_text(ramp.lanes))
+		lines.append("start_s = %s" % float_text(ramp.start_s))
+		lines.append("lip_s = %s" % float_text(ramp.lip_s))
+		lines.append("lip_height_m = %s" % float_text(ramp.lip_height_m))
+		lines.append("launch_speed_mps = %s" % float_text(ramp.launch_speed_mps))
+		lines.append("")
+		var sub_id: String = "Resource_launch_%d" % ramp.id
+		launch_references.append("SubResource(\"%s\")" % sub_id)
+		lines.append("[sub_resource type=\"Resource\" id=\"%s\"]" % sub_id)
+		lines.append("script = ExtResource(\"3_launch\")")
+		lines.append("ramp = SubResource(\"Resource_ramp_%d\")" % ramp.id)
+		lines.append("landing_id = %d" % launch.landing_id)
+		lines.append("landing_lanes = %s" % int_array_text(launch.landing_lanes))
+		lines.append("landing_start_s = %s" % float_text(launch.landing_start_s))
+		lines.append("landing_end_s = %s" % float_text(launch.landing_end_s))
+		lines.append("trick_offset_seconds = %s" % float_text(launch.trick_offset_seconds))
+		lines.append("group_id = %d" % launch.group_id)
+		lines.append("")
 	lines.append("[resource]")
 	lines.append("script = ExtResource(\"1_set\")")
 	lines.append("course_id = &\"%s\"" % course_id)
 	lines.append("opportunities = Array[ExtResource(\"2_opportunity\")]([%s])"
 			% ", ".join(references))
+	if not launches.is_empty():
+		lines.append("launches = Array[ExtResource(\"3_launch\")]([%s])"
+				% ", ".join(launch_references))
 	return "\n".join(lines) + "\n"
 
 

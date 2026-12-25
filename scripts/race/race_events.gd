@@ -31,7 +31,8 @@ extends RefCounted
 ## The type of task 02-perfect-dodge-slide (docs/FLOW_SYSTEM.md section 14), with the actor:
 ## - `perfect_action`: the grant of a perfect action was accepted in this tick, its clearance
 ##   tick; `magnitude` is the id of the skill opportunity; one tag, its kind: `perfect_dodge` or
-##   `perfect_slide`. The `flow_granted` of the same grant carries the FLOW paid.
+##   `perfect_slide` (since task 02-trick-landing also `trick` and `perfect_landing`, in the tick
+##   of the landing). The `flow_granted` of the same grant carries the FLOW paid.
 ## The types of task 02-powerstep-chain (docs/FLOW_SYSTEM.md section 15), with the actor:
 ## - `skid_started`: a lane change on the ground started with E held; `magnitude` is the lane
 ##   that it changes into; one tag: `pressed`, or `queued` (its first move is in the next tick).
@@ -45,6 +46,16 @@ extends RefCounted
 ##   `gap`, a crash (`minor`, `major`, `fall`), `finished`, or `lockout` or `mini_turbo_active`
 ##   (a release that was refused consumed it).
 ## - `mini_turbo_ended`: `magnitude` is the tier; one tag: `expired`, a crash or `finished`.
+## The types of task 02-trick-landing (docs/FLOW_SYSTEM.md section 16), with the actor; the grants
+## of a trick and of a perfect landing are `perfect_action` events with the tag `trick` or
+## `perfect_landing` and the id of the trick or of the landing surface as `magnitude`:
+## - `skill_missed`: a JUMP_CONTEXT press of an open launch came outside both of its windows;
+##   `magnitude` is the id of the opportunity whose window it missed; one tag: `trick` (it came up
+##   to the end of the trick window) or `perfect_landing` (after it).
+## - `landing_penalty`: a racer came down on the eligible landing surface of a launch without a
+##   perfect landing and lost speed (`FlowConfig.landing_penalty_speed_factor`); `magnitude` is
+##   the id of the landing surface; one tag: `no_press`, or `outside_window` if a press came
+##   before the landing window.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -67,20 +78,22 @@ const POWERSTEP_QUALIFIED: StringName = &"powerstep_qualified"
 const POWERSTEP_CASHOUT: StringName = &"powerstep_cashout"
 const CHAIN_EXPIRED: StringName = &"chain_expired"
 const MINI_TURBO_ENDED: StringName = &"mini_turbo_ended"
+const SKILL_MISSED: StringName = &"skill_missed"
+const LANDING_PENALTY: StringName = &"landing_penalty"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase
-## 01, then the fourteen of Phase 02. Inside one type the events follow the racer slot, and the
+## 01, then the sixteen of Phase 02. Inside one type the events follow the racer slot, and the
 ## events of one racer the order in which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
-	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED,
+	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
-	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED,
+	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
 ]
 
 const TAG_MINOR: StringName = &"minor"

@@ -13284,7 +13284,7 @@
       "root": "02-trick-landing",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13324,6 +13324,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T17:55:01Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-trick-landing.md. Run tools/dev/run_tests in full (expect about 56 s, 788 tests). Then build step 2: SkillOpportunitySet.launches; the validator launch API with "
+        },
+        {
+          "at": "2026-12-25T17:55:02Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13335,11 +13347,19 @@
         "development/autonomy/evidence/02-trick-landing/COMMANDS.md",
         "development/autonomy/handovers/02-trick-landing.md",
         "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "resources/flow/flow_config.tres",
+        "scripts/flow/flow_config.gd",
+        "scripts/flow/launch_opportunity.gd",
+        "scripts/flow/launch_opportunity.gd.uid",
+        "scripts/flow/launch_state.gd",
+        "scripts/flow/launch_state.gd.uid",
         "scripts/movement/ground_profile.gd",
         "scripts/movement/launch_ramp.gd",
         "scripts/movement/launch_ramp.gd.uid",
         "scripts/movement/movement_integrator.gd",
         "tests/architecture/test_interface_document.gd",
+        "tests/data/test_flow_defaults.gd",
         "tests/flow/launch_place_tool.gd",
         "tests/flow/launch_place_tool.gd.uid",
         "tests/movement/test_launch_ramp.gd",
@@ -13350,101 +13370,96 @@
       "lineage_started_at": "2026-12-25T17:04:28Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 built the movement half of the marked launch. It also freed about 3.2 s of the default test run (KI-066), which this task had to do before adding tests.\n\nWhat is built:\n- New `LaunchRamp` resource (scripts/movement): stable id, route, lanes, start and lip positions, lip height, upward launch speed, problem checks.\n- `GroundProfile` now holds ramps (`set_ramps`, `get_ramps`, `ramp_under`, plus the ramp span as two fields).\n- `MovementIntegrator`:\n  - A racer on the ground follows the ramp surface.\n  - Running over the lip on the ground is a launch (new event bit `LAUNCHED`), with the take-off placed inside the tick so the arc is the same parabola at 60 and 120 ticks/s.\n  - Leaving the ramp sideways is an ordinary drop; a jump started on the ramp is an ordinary jump.\n  - A racer coming down on a ramp lands on its surface.\n  - `step_on_course` takes an optional ground profile, of which only the ramps are used.\n- The time saving comes from inlining the per-tick checks of the integrator (`has_pressed`, `_try_jump`, `_try_slide`, `is_changing_lane`, `_move_lateral`, `is_protected`, `body_height`). This changes no arithmetic: the free-run and hazard-run pins of `MotionState` are unchanged.\n- The ARCH section 4 blocks of `GroundProfile`, `LaunchRamp` and `MovementIntegrator` are updated, and `LaunchRamp` is added to the interface test's list.\n- New suite `tests/movement/test_launch_ramp.gd`, 6 tests at both rates and 12/18 m/s: surface following, take-off tick, arc against the formula, the same arc at both rates and in two runs, sideways drop, jump on the ramp, landing on the ramp, flat beside the ramp, ramp problem checks.\n\nTest timing: the default run went from 59215 ms (baseline of this session) to 55986 ms with the new suite included.\n\nStill to build:\n- The FLOW side: `LaunchOpportunity` data, FlowConfig values, `LaunchState` in `RacerState` (snapshot version 5), the judge inside the validator, the JUMP_CONTEXT priority in the race step, and the events.\n- The greybox course data.\n- Visuals, the proxy-against-mesh test and the camera V2/V3 tests.\n- The race re-pin.\n- The documents.\n\nThe handover file has the full design and the ordered next steps.",
+        "summary": "Session 3 of 02-trick-landing, stopped at the supervisor's wrap-up at 76 % context. First I ran the full default run on the session-2 tree: exit 0, 99 suites, 787 tests, 0 failed, run_msec=55994. Then I built two small units, each checked after it was written:\n(1) Two new data classes in scripts/flow. LaunchOpportunity holds the ramp (its id is the trick id), the landing id, lanes and stretch, the trick offset (0.05 s) and the reward group; action codes 5 and 6; trick_id, lands_on, problems. LaunchState holds the six ticks of an open launch (48 bytes) with range-checked read_from. Nothing uses either class yet.\n(2) The launch tunables in FlowConfig: trick_flow 10, perfect_landing_flow 15, trick_window_seconds 0.3 and landing_window_seconds 0.15 (01 pack values), plus the plan value landing_penalty_speed_factor 0.85. They are in the data file and the architecture document's FlowConfig block, with their problems. The defaults table grew to 37 rows and 30 pack values, with a new problems test. TD-050 is started in docs/TECHNICAL_PLAN.md (context, the ramp as ground, the launch data, the plan value and its estimated cost).\nImport and the data, architecture and hygiene filters exit 0. The design refined this session is in the handover: the contact tick is predicted once at take-off, the validator API, the press masking, and the records/events table.\nNot built yet: the judge, the validator and race integration (snapshot version 5), the events, the course data, visuals, camera and launch tests, the re-pin, and most of the docs. So none of the trick/landing acceptance criteria is met yet.",
         "tests": [
           {
-            "command": "tools/dev/run_tests (baseline of session 2, before any code change)",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=98 tests=781 failed=0; TESTS_DURATION run_msec=59215 (COMMANDS.md 3.1)"
+            "evidence": "Session-2 tree (before this session's edits): exit 0, TESTS_SUMMARY suites=99 tests=787 failed=0, TESTS_DURATION run_msec=55994 (COMMANDS.md 4.1)"
           },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit code 0 twice (after the movement change and at the end of session 2), no SCRIPT ERROR or Parse Error line (COMMANDS.md 3.4, 3.9)"
+            "evidence": "Exit 0 after the new classes (registered LaunchOpportunity, LaunchState) and again after the FlowConfig change (registered FlowConfig); no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 4.2, 4.3)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/",
+            "command": "tools/dev/run_tests -- --filter=tests/data/",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=18 tests=163 failed=0; free-run and hazard-run pins unchanged (COMMANDS.md 3.4)"
+            "evidence": "Exit 0, TESTS_SUMMARY suites=6 tests=49 failed=0; test_flow_defaults.gd tests=11 failed=0"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/architecture/",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=31 failed=0 (COMMANDS.md 3.5)"
+            "evidence": "Exit 0, TESTS_SUMMARY suites=3 tests=31 failed=0 (FlowConfig block matches the script)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/test_launch_ramp",
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
             "result": "pass",
-            "evidence": "tests=6 failed=0, 316-336 ms (COMMANDS.md 3.6, 3.8)"
+            "evidence": "First two runs exit 1 (test_flow_defaults.gd:189/:190, then :191 at 101 columns); after the re-wraps exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0"
           },
           {
-            "command": "tools/dev/run_tests (after the movement change)",
-            "result": "fail",
-            "evidence": "TESTS_SUMMARY suites=99 tests=787 failed=1: a 101-column line in tests/movement/test_launch_ramp.gd:221 (hygiene), fixed afterwards; run_msec=55986 (COMMANDS.md 3.7)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/ (after the fix)",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=7 failed=0 (COMMANDS.md 3.8)"
-          },
-          {
-            "command": "tools/dev/run_tests (full run after the hygiene fix)",
+            "command": "tools/dev/run_tests (full, on the final tree of this session)",
             "result": "not_run",
-            "evidence": "not repeated because the supervisor wrapped up the session at 76 % context; first step of session 3"
+            "evidence": "Not repeated after the edits of COMMANDS 4.2 and 4.3 because of the supervisor's wrap-up; the new tunables and classes are read by nothing yet"
           }
         ],
         "self_check": [
           {
-            "criterion": "Greybox course holds one marked launch and landing surface as data with stable ids; structure test; safe options kept",
+            "criterion": "Greybox course holds one marked launch and one landing surface as data with ids, windows and lanes; structure test; safe options at 12 and 18 m/s",
             "status": "fail",
-            "evidence": "LaunchRamp data type and its problem checks exist; no course data or structure test yet"
+            "evidence": "Data classes exist (LaunchOpportunity); the greybox data, the structure test and the safe-option check are not written yet"
           },
           {
-            "criterion": "Trick windows pay 10 after a controlled landing at 12/18 m/s and both rates",
+            "criterion": "Trick 10 base at the first and last tick of the 0.30 s window, both speeds and rates; nothing outside the window, before the landing or after a hit",
             "status": "fail",
-            "evidence": "not built yet (FLOW side pending)"
+            "evidence": "Tunables exist; judge and tests not built"
           },
           {
-            "criterion": "Landing window pays 15 without penalty; otherwise penalty, no reward; flat jumps no penalty",
+            "criterion": "Landing 15 in the last seconds_to_ticks(0.15) ticks with no penalty; landing penalty otherwise; flat jumps free",
             "status": "fail",
-            "evidence": "not built yet"
+            "evidence": "landing_penalty_speed_factor 0.85 is in FlowConfig with TD-050; judge and tests not built"
           },
           {
-            "criterion": "Group caps 25 and 40 at every combo tier",
+            "criterion": "Group caps 25 base and 40 after the multiplier at every tier",
+            "status": "fail",
+            "evidence": "The economy's launch group cap already exists; no launch source and no tests yet"
+          },
+          {
+            "criterion": "Spam guards (E2) and JUMP never tricks",
+            "status": "fail",
+            "evidence": "Not built"
+          },
+          {
+            "criterion": "Priority landing > trick, one action per press, ground JUMP_CONTEXT = jump; ARCH 4.10 and TD entry",
+            "status": "fail",
+            "evidence": "Rule decided in the handover; not implemented or documented in ARCH 4.10 yet"
+          },
+          {
+            "criterion": "Lane change in the trick window completes; launch arc the same in two runs and at both rates",
             "status": "unverified",
-            "evidence": "FlowEconomy already caps LAUNCH groups at 25 and every group at 40; trick and landing grants not wired yet"
+            "evidence": "tests/movement/test_launch_ramp.gd proves the arc is the same in two runs and at both rates in free movement; the trick-window lane change test is not written"
           },
           {
-            "criterion": "Spam and priority rules; JUMP never tricks",
+            "criterion": "Camera V2 at the apex and V3 at the landing; proxy-against-mesh test for the ramp and the drop",
             "status": "fail",
-            "evidence": "not built yet"
+            "evidence": "Not built"
           },
           {
-            "criterion": "Lane change in the trick window; launch arc the same in two runs and at both rates",
+            "criterion": "MotionState pins unchanged; 14 scripts keep their finishes; changed race pins listed",
             "status": "pass",
-            "evidence": "test_launch_ramp.gd checks the arc against the formula, across rates and in repeated runs; the lane change during a launch flight on the course is still to be tested"
+            "evidence": "Full run 4.1 passed with the movement changes, so the free-run and hazard-run pins hold. No race pin has changed yet; the re-pin comes with snapshot version 5"
           },
           {
-            "criterion": "Camera V2/V3 at the apex; proxy-against-mesh covers ramp and drop",
+            "criterion": "Docs, run_msec before and after under 60 s, import and run_tests exit 0 in COMMANDS.md",
             "status": "fail",
-            "evidence": "not built yet"
-          },
-          {
-            "criterion": "MotionState free-run and hazard-run pins unchanged; 14 scripts keep their finish ticks",
-            "status": "pass",
-            "evidence": "movement suites pass (COMMANDS 3.4); race suites passed in the full run 3.7 with no data change"
-          },
-          {
-            "criterion": "Documents, run_msec before and after, import and run_tests exit 0",
-            "status": "fail",
-            "evidence": "run_msec 59215 before and 55986 after recorded; documents and the final clean full run still pending"
+            "evidence": "run_msec before is recorded (58618 at the start of the task, 55994 this session); the docs are only partly written; the final full run has not been done"
           }
         ],
-        "next_action": "Session 3:\n1. Run `tools/dev/run_tests` in full (expect exit 0, about 56 s) and record it as COMMANDS.md 3.9.\n2. Build the FLOW side as designed in the handover: `LaunchOpportunity` in `SkillOpportunitySet.launches`, the FlowConfig values with their TD-050 entry, `LaunchState` in `RacerState` (snapshot version 5), `launch_judge.gd` owned by `SkillActionValidator`, the JUMP_CONTEXT masking in `RaceSimulation.step`, and the events `perfect_action` (tags trick / perfect_landing), `skill_missed` and `landing_penalty`.\n3. Add the tests in tests/flow, starting the racer near the launch through restore so they stay cheap.\n4. Add the greybox course data, visuals, camera tests, the race re-pin and the documents.",
-        "commit_message": "feat(movement): add the launch ramp to the ground profile and save test time in the integrator",
+        "next_action": "Read development/autonomy/handovers/02-trick-landing.md. Run tools/dev/run_tests in full (expect about 56 s, 788 tests). Then build step 2: SkillOpportunitySet.launches; the validator launch API with the judge (take_air_press, after_launch, launch_changes); RacerState.launch and snapshot version 5; the RaceSimulation changes (_ground, press masking, finish, restore checks); the FlowChange and RaceEvents types skill_missed and landing_penalty; and tests/flow/test_trick_landing.gd. After that come the course data, visuals, camera, the re-pin and the docs.",
+        "commit_message": "feat(flow): add launch data classes and trick and landing tunables",
         "evidence": [
-          "development/autonomy/evidence/02-trick-landing/COMMANDS.md (sections 1 to 3.9)",
-          "development/autonomy/handovers/02-trick-landing.md"
+          "development/autonomy/evidence/02-trick-landing/COMMANDS.md sections 4.1 to 4.3 (session 3 commands and outputs)",
+          "development/autonomy/handovers/02-trick-landing.md (refined design, exact state, ordered next actions)"
         ],
         "blocker": null,
         "verdict": null,

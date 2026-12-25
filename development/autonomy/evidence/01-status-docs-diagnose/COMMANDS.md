@@ -53,7 +53,17 @@ So all 14 statements named by S2-I5 (7) and S3-I6 (7) stood in the text that rev
 
 - Session 1: `wc -c development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md` (plan section only, ASCII)
   -> `5603` (below the 6000 characters of `tools/fourward_autonomy/fwa/supervisor.py` line 1474).
-- Session 2: see section 7.
+- Session 2, after the revisions of the plan: `wc -c development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md`
+  printed `6252`, then `6019`, then `5956`, `5980` and, for the final plan part, `5965` (each measured before the
+  evidence part was appended; the file has LF line ends, Grep for `\r` found none, and it is ASCII, so bytes equal
+  characters). `tools/fourward_autonomy/fwa/util.py` line 136 reads the file as UTF-8 text; `supervisor.py` line 1474
+  keeps `diag[:6000]`: the plan with its end marker (5965 characters) was inside. The evidence part was then appended
+  below the marker with an Edit that kept the marker line unchanged.
+- Session 2, after two later edits of the plan (the verifier bullet: a shorter rule for a direct source, bare names,
+  `bad_ref` and `indirect` also over sections 1 to 5; step 5: the renderer-repeat lines and the second renderer
+  row): `head -c 6000 development/autonomy/evidence/01-status-docs-diagnose/DIAGNOSIS.md` prints the whole plan, the
+  line `<!-- END OF THE PART GIVEN TO REPAIR PROMPTS -->`, then `\n## Evidence\n\nEvery item` (24 characters) and
+  stops. So the plan part is 5976 characters and a repair prompt receives all of it with the marker.
 
 ## 5. Read-only checks of session 2
 
@@ -80,7 +90,35 @@ So all 14 statements named by S2-I5 (7) and S3-I6 (7) stood in the text that rev
 | Grep and Read `evidence/01-performance-baseline/` | `COMMANDS.md` 257 (R9 = "No relaxation (section 7 of that document)"), 1124 `DECISION R6 cost_ms=0.962 bound_ms=1.011 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed`, 1147 `RUN_INTEGRITY files=104 problems=0 ...`, 1221 to 1240 the comparison table ending `BENCH_BUDGET_OK limits=17 breaches=0`, 1257 "Zero headroom in 12 rows is expected"; `tables.md` 11 ("all 104 result files"), 36 (p99 2.562), 74 (R6 0.962 ms), 78 to 81 (R9 (1) to (4), "no breach"); `bench/INDEX.md` 124 (E1 `baseline` p99 2.562) |
 | Grep of the unlisted statements (E5) in the documents and in `consistency_check.md` | in the documents: README 3, 4, 35, 56; GAME_DESIGN 48, 49, 92, 142, 150, 172, 210, 227; STATUS 116, 117. In the check: no match except an `F4` inside the colour `#EF4444` (line 52, not a claim) |
 | Grep counts: `\S` and `^\|[-\|: ]+\|\s*$` in `docs/GAME_DESIGN.md` and `README.md` | GAME_DESIGN 189 non-blank lines, 16 `\|---\|` separators plus 7 empty header rows `\| \| \|` (23 matches): 173 units; README 83 non-blank, 3 separators: 80 units |
+| Grep `"reviewed_sha"` in `reviews/REV-01-status-docs-*.json` | line 8 of each: `-1` `11ab6f2c6223...`, `-2` `bac4d8dad281...`, `-3` `b7aff17dfcf5...` (so `11ab6f2c` is the tree of review 1) |
+| Read `evidence/01-renderer-repeat/COMMANDS.md` 800 to 811 | `$ git diff HEAD -- project.godot export_presets.cfg` / "Exit 0, no output: neither file changed."; the numstat shows only `docs/RENDERER_DECISION.md` (436 added, 1 removed) |
+| Grep `files=100 \|files=4 ` and related in `evidence/01-performance-baseline/*.md` | `COMMANDS.md` 1044 `BENCH_INDEX_OK files=100 valid=100 ...bench/INDEX.md`, 1051 `BENCH_INDEX_OK files=4 valid=4 ...bench_debug/INDEX.md`, 1036 "100 release files = 25 configurations ... 4 debug" |
+| Grep `"id": "(REV-)?00-status-docs[^"]*"` in `tasks.json`; Read 3829 to 3840 | only `00-status-docs` (3910), no review task of its own; `status` `PASSED` (3830), `fingerprints` `{}` (3833), `verdicts` `[]` |
+| Read `handovers/01-status-docs.md` 8 to 11 | line 10: "`consistency_check.md` (complete except rendered-run rows depend on CMD 7)"; line 11: "NOT yet done: `docs/DEVELOPMENT_STATUS.md` is still the OLD Phase 00 head" |
+| Grep `^#{1,3} \|^\| KI-0(35\|40\|59\|63) ` in `docs/KNOWN_ISSUES.md` | `## Status values` 111, sections A 138, B 149, C 163, D 197, E 215, F 238, G 248; with `-o`: KI-059 at 191 and KI-063 at 195 (section C), KI-040 at 231 and KI-035 at 236 (section E), KI-059 at 275 and KI-063 at 279 (section G) |
+| Grep `^#{1,3} ` in `docs/DEVELOPMENT_STATUS.md` | `## Phase 00 task log` 173, `## Phase 01 task log` 205, `## Where to look` 320: the head is lines 1 to 172 |
 
 ## 6. Gate checks (session 2)
 
-See section 8 (filled after the runs).
+Run twice: first after the evidence part was appended, then again after the last edit of DIAGNOSIS.md (the later
+edits of plan steps 3 and 5 and of E1, E4, E6 and E7). Both runs gave the same result; the numbers below are of the first run, the second run's
+differ only in the duration.
+
+1. `tools/dev/import` -> exit 0. Output: the banner `Godot Engine v4.8.stable.steam.6b1d9928d -
+   https://godotengine.org`, the steps of `first_scan_filesystem` and `loading_editor_layout`, each ending `[ DONE ]`.
+   No `ERROR:`, `Parse Error:`, `SCRIPT ERROR:` or `WARNING:` line.
+2. `tools/dev/run_tests` -> exit 0. Last lines:
+   ```
+   TESTS_DURATION run_msec=57364 since_engine_start_msec=57551
+   TESTS_INFO passed=703 skipped=0 engine_warnings=0 filter=<none>
+   TESTS_SUMMARY suites=86 tests=703 failed=0
+   ```
+   86 `TEST_SUITE` lines, each `failed=0 skipped=0`. Three `ERROR:` blocks, the probes that tests provoke on purpose:
+   `tests/app/test_scripted_race_runs.gd:190` ("probe error of the error log test"), `:198` ("probe error after the log
+   was removed") and `tests/racers/test_racer_visual.gd:141` (the missing model scene `no_such_racer.tscn`).
+3. After the last edit of DIAGNOSIS.md: `tools/dev/import` -> exit 0, the same output, no error or warning line;
+   `tools/dev/run_tests` -> exit 0, `TESTS_DURATION run_msec=56660 since_engine_start_msec=56844`,
+   `TESTS_INFO passed=703 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=86 tests=703 failed=0`,
+   the same three probe `ERROR:` blocks.
+
+This task changed no game file: its writes are this folder and `development/autonomy/handovers/01-status-docs-diagnose.md`.

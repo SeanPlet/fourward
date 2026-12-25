@@ -598,7 +598,7 @@
       "root": "PLAN-02",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -614,14 +614,73 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T08:46:45Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: follow development/autonomy/handovers/PLAN-02.md section \"Remaining\". (1) Write evidence/PLAN-02/proposed_tasks.json with the 11 tasks of docs/plans/PHASE_02.md section 5, using the pre"
+        },
+        {
+          "at": "2026-12-25T08:46:46Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
-      "lineage_started_at": "2026-12-25T08:38:16Z"
+      "changed_files": [
+        "development/autonomy/evidence/PLAN-02/COMMANDS.md",
+        "development/autonomy/handovers/PLAN-02.md",
+        "docs/plans/PHASE_02.md"
+      ],
+      "lineage_started_at": "2026-12-25T08:38:16Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of PLAN-02 stopped at the supervisor's 76% context signal. The plan document docs/plans/PHASE_02.md is written and complete. It contains: the gate G1-G7 and EXT1; Phase 01 hand-offs with owners; conventions; definitions fixed before measuring (4.1 the E1-E5 zero-FLOW scenarios for G1, 4.2 the safe vs skilled comparison and its pass rule for G2, 4.3 crash/recovery rules for G3, 4.4 starting tunables from 01); a decomposition into 11 tasks with class, major, visual and prerequisites; the ordering graph; the gate evidence map; risks P1-P11; external items; and what is out of scope. The 11 tasks are test-time-budget, flow-meter-boost, perfect-dodge-slide, powerstep-chain, trick-landing, skill-gate-suites, skilled-vs-safe, flow-hud-feedback, flow-audio-cues, phase02-performance and status-docs. Key finding: the default test run already takes 59.2 s of its 60 s limit (KI-059), so the first Phase 02 task must win back test time before any FLOW suite is added. Not done yet: the full proposed_tasks objects (description, scope, acceptance, evidence), the check script run, and a final import/test run after the plan was written. These are left out on purpose to stay inside the context budget. The handover holds exact instructions so a fresh session can finish without re-reading the pack.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, no ERROR / SCRIPT ERROR: / Parse Error: line (evidence/PLAN-02/COMMANDS.md section 1). Run before the plan was written; the plan is under docs/, which has a .gdignore, so the import does not read it."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_DURATION run_msec=59205 (KI-059: 0.8 s under the 60 s limit). The three ERROR blocks are probes that tests trigger on purpose (COMMANDS.md section 2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/PLAN-02/check_proposed_tasks.gd",
+            "result": "not_run",
+            "evidence": "The script and proposed_tasks.json are not written yet; that is step 2 of the handover for session 2."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "docs/plans/PHASE_02.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+            "status": "pass",
+            "evidence": "Sections 5 (decomposition and the reasons for each cut), 6 (ordering graph and prerequisites), 8 (risks P1-P11 with mitigations), 7 (gate-to-evidence map for G1-G7 and EXT1), and 4 (definitions fixed before measurement)."
+          },
+          {
+            "criterion": "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope",
+            "status": "fail",
+            "evidence": "The 11 tasks are decided and summarised in the plan's section 5 table. Their full objects (descriptions, scopes, acceptance criteria, evidence lists) have not been returned yet because the supervisor stopped the session at 76% context. They are left to session 2."
+          }
+        ],
+        "next_action": "Fresh session: follow development/autonomy/handovers/PLAN-02.md section \"Remaining\". (1) Write evidence/PLAN-02/proposed_tasks.json with the 11 tasks of docs/plans/PHASE_02.md section 5, using the prereqs, scope sketch and evidence paths given in the handover. (2) Copy the PLAN-01 check script with PHASE \"02\", run it, and record the output. (3) Run tools/dev/import, then tools/dev/run_tests. (4) Return status complete with the 11 proposed_tasks.",
+        "commit_message": "docs(plan): add phase 02 skill and FLOW plan",
+        "evidence": [
+          "docs/plans/PHASE_02.md",
+          "development/autonomy/evidence/PLAN-02/COMMANDS.md",
+          "development/autonomy/handovers/PLAN-02.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "id": "GATE-02",

@@ -13950,7 +13950,7 @@
       "root": "02-skilled-vs-safe",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13966,6 +13966,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T21:43:03Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start session 2 from the handover. First write tests/flow/skill_run_pilot.gd with deterministic safe and skilled rules, then the recording tool tests/flow/record_skill_runs.gd for skill_safe.tres and "
+        },
+        {
+          "at": "2026-12-25T21:43:03Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13973,10 +13985,94 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md",
+        "development/autonomy/handovers/02-skilled-vs-safe.md",
+        "docs/ARCHITECTURE.md",
+        "scripts/race/input_script_player.gd",
+        "scripts/race/race_input_script.gd",
+        "tests/race/test_recorded_scripts.gd"
+      ],
       "id": "02-skilled-vs-safe",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T21:31:06Z"
+      "lineage_started_at": "2026-12-25T21:31:06Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of 02-skilled-vs-safe. I read the binding material and recorded the baseline: import exit 0; run_tests exit 0 with 107 suites, 817 tests and run_msec 59145, the \"before\" value.\n\nOne finding blocks the skilled script: RaceInputScript could only store presses, but a Powerstep needs E held until the transition qualifies. So I built the prerequisite. RaceInputScript now has hold lists (hold_from_seconds, hold_until_seconds, hold_bits) with hold_count() and validation. InputScriptPlayer now has held_at() and writes InputFrame.held. The bits are down from the tick of a hold's start up to, but not including, the tick of its end, and are also pressed in the first tick, as the real input sampler does. A hold that falls inside one tick counts as a tap. A script with no holds plays exactly as before, so all 15 existing scripts and every pin are unchanged.\n\nI updated both interface blocks in docs/ARCHITECTURE.md and added tests to tests/race/test_recorded_scripts.gd: six hold-fault cases and one new player test at both rates. Verification: the recorded-scripts suite passes 10/10, the architecture suites pass 31/31, import exits 0, and the full run exits 0 with 818 tests, 0 failed, run_msec 59214.\n\nNone of the task's acceptance criteria is met yet. Still to build: the pilots, the recording tool and the two scripts, the comparison kit and tool, the default-run test, experiments 1-3, docs/BALANCE_NOTES.md, the TD entry for the cashout variant and the doc updates. The default run is about 0.8 s below the 60 s limit, so the new default-run test needs a time saving or a lean design; the handover lists the options.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0 before and after the change; no SCRIPT ERROR or Parse Error line"
+          },
+          {
+            "command": "tools/dev/run_tests (baseline, before any change)",
+            "result": "pass",
+            "evidence": "TESTS_DURATION run_msec=59145; TESTS_SUMMARY suites=107 tests=817 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts",
+            "result": "pass",
+            "evidence": "tests=10 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=3 tests=31 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests (after the change)",
+            "result": "pass",
+            "evidence": "TESTS_DURATION run_msec=59214; TESTS_SUMMARY suites=107 tests=818 failed=0"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=<file>",
+            "result": "not_run",
+            "evidence": "the tool does not exist yet"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Safe and skilled scripts exist, written by the logged pilot tool; safe script checked against the opportunity data; both clean at 60 and 120",
+            "status": "fail",
+            "evidence": "not built yet; the script format can now hold E (prerequisite)"
+          },
+          {
+            "criterion": "skill_comparison.jsonl from the one-line command, exit 0",
+            "status": "fail",
+            "evidence": "tool not built yet"
+          },
+          {
+            "criterion": "Default-run test with pinned finish ticks per rate",
+            "status": "fail",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "BALANCE_NOTES.md with the improvement beside the 5-12 % band; experiments 1-3 tables; TD entry for the cashout variant",
+            "status": "fail",
+            "evidence": "not done yet"
+          },
+          {
+            "criterion": "Plan section 4.2 unchanged; human feel unverified (KI-007)",
+            "status": "unverified",
+            "evidence": "PHASE_02.md not edited; the KI-007 statement is still to be written"
+          },
+          {
+            "criterion": "import and run_tests exit 0; run_msec before/after recorded; under 60 s",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests exit 0, 818 tests, 59145 ms before / 59214 ms after"
+          }
+        ],
+        "next_action": "Start session 2 from the handover. First write tests/flow/skill_run_pilot.gd with deterministic safe and skilled rules, then the recording tool tests/flow/record_skill_runs.gd for skill_safe.tres and skill_skilled.tres, and check both scripts clean at 60 and 120 ticks/s. Then build the comparison kit and tool, the lean default-run test (stay under 60 s), experiments 1-3, BALANCE_NOTES and the TD entry. Also owed: the bite run of the hold test.",
+        "commit_message": "feat(race): let recorded input scripts hold the Powerstep modifier",
+        "evidence": [
+          "development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md sections 1 (baseline run_msec 59145) and 2 (hold extension, run_msec 59214, 818 tests)",
+          "development/autonomy/handovers/02-skilled-vs-safe.md (state, facts, plan, time-budget risk, next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

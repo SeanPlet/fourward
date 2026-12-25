@@ -1,4 +1,4 @@
-# Handover: 02-skilled-vs-safe (end of session 1, status partial)
+# Handover: 02-skilled-vs-safe (session 2 checkpoint at 65 % context, status partial)
 
 ## Goal
 G2 of docs/plans/PHASE_02.md 4.2: safe + skilled recorded scripts written by a logged pilot tool,
@@ -7,60 +7,79 @@ finish ticks, 06 experiments 1-3 as logged tool commands, docs/BALANCE_NOTES.md,
 cashout variant, docs (FLOW_SYSTEM, TESTING_GUIDE 9.7 rows, DEVELOPMENT_STATUS task-log row,
 KNOWN_ISSUES KI-007 unverified feel). Plan section 4.2 must stay unchanged.
 
-## Done (session 1; evidence/02-skilled-vs-safe/COMMANDS.md sections 1-2)
-- Baseline: import exit 0; run_tests exit 0, 107 suites / 817 tests, **run_msec 59145 (before)**.
-- Recorded scripts can hold E: scripts/race/race_input_script.gd (`hold_from_seconds`,
-  `hold_until_seconds`, `hold_bits`, `hold_count()`, `_hold_problems`), input_script_player.gd
-  (`_held`, `held_at()`, `frame_at` writes held; first tick of a hold also pressed; hold inside one
-  tick = tap). docs/ARCHITECTURE.md blocks updated. tests/race/test_recorded_scripts.gd: 6 hold faults
-  + new test `test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end`.
-  After: import exit 0; run_tests exit 0, 107 / 818, run_msec 59214.
-- Still owed for it: bite run (MUTATION, e.g. inclusive hold end) recorded in COMMANDS.md.
+## Done
+- Session 1 (evidence COMMANDS.md sections 1-2): baseline run_msec **59145 (before)**; recorded
+  scripts can hold E (race_input_script.gd hold_from/until/bits, input_script_player.gd held_at;
+  ARCHITECTURE blocks; test in tests/race/test_recorded_scripts.gd). After: 107 suites / 818 tests,
+  run_msec 59214. Still owed: bite run (MUTATION: e.g. inclusive hold end in the player) in COMMANDS.
+- Session 2: `tools/dev/import` exit 0 at start (no file changed since session 1). Only reading and
+  design so far; NO new file written yet. Not yet recorded in COMMANDS.md.
 
-## Time budget risk (must solve)
-Default run is at ~59.2 s of 60 s. The new default-run test plays 2 scripts x 2 rates (~0.25 s per
-whole-course race, ~1 s). Find a saving that keeps every proof (TESTING_GUIDE rule 5: move a proof
-behind `--long` only if it stays proven elsewhere), or make the new test reuse one race per script
-and rate (verdict + safe-window check from the same race; repeat-hash check behind LONG_TESTS, as
-test_recorded_scripts does). Record run_msec after; must stay < 60 s.
+## Facts (verified by reading code; do not re-read)
+- Course greybox_01: finish 720, countdown 3 s, checkpoints 190/370/550, start lane slot0 = 2,
+  lane width 2.2, 5 lanes. Proxy id = (row index+1)*10 + lane. Rows (s: cells lanes 0..4):
+  40 ..L.. | 60 .O.O. | 80 B...B | 100 ..O.. | 120 LL.LL | 140 .B.B. | 160 O.L.O | 180 ..B.. |
+  200 L...L | 220 .OOO. | 240 BB... | 260 ...BB | 280 .L.L. | 300 ..G.. | 320 O...O | 340 .B.B. |
+  360 L.O.L | 400 L...L | 420 .O.O. | 424 ..T.. | 460 B.B.B | 480 .L.L. | 500 OO.OO | 520 ..B.. |
+  540 L...L | 560 .B.B. | 580 O.L.O | 600 ..O.. | 620 BB.BB | 640 .LLL. | 680 O.B.O | 700 .L.L.
+- Shapes: L s+-0.2 h0-0.6 (jump); O s+-0.2 h1.0-3.0 (slide, sliding height 0.7); B s+-0.5
+  (lane change only); G s+-2.5 lateral+-1.1 (jump, air 0.6 s); T = B with schedule start 0.5 s,
+  2 s each way, delta -24 m, returns (reach 399.5-424.5, period 4 s). Racer 0.6 x 0.6.
+- Opportunities: slides = every O (22); dodges (19): 30(0->1) 34(4->3) 61(1->0/2) 63(3->2/4)
+  82(2->1/3) 111(1->2) 123(3->2) 161 163 202(2->1/3) 210(0->1) 212(2->1/3) 214(4->3) 242 261 263
+  291(1->2) 293(3->2) 312(2->1/3). Approach = reach start - 12 m, clearance = reach end.
+  Only chain of 2 within 1.8 s: 111 then 123 (hold E through lane change 2->3 between).
+- Launch: ramp lane 0 642-648 (lip 0.8 m, 10 m/s up), landing 648-672 all lanes, group 1000,
+  trick offset 0.05 s, trick window 0.30 s, landing window 0.15 s before contact
+  (LaunchKit.windows / contact_tick). Lane 0: B 290 at 620, O 310 at 680 (slide opportunity).
+- Movement: lane change 0.16 s (10/19 ticks), allowed in any mode except recovery (also air,
+  sliding); slide only from GROUNDED (buffer); LEFT+RIGHT in one tick cancel; 1 queued shift.
+  Speed ease: change = max(|gap|*ease_fraction, min_speed_step) toward 12*multiplier (cap 18).
+  One boost (x1.2 1.5 s) gains ~3.6 m (~0.3 s); Overdrive (x1.25 1.8 s, spends 100) ~5.4 m.
+- Economy: BOOST judged before movement: refused while boost/Overdrive/cooldown(0.5 s)/recovering;
+  >=100 -> Overdrive (resets combo), >=40 -> boost. E release judged in before_movement (held
+  false after modifier_held, or pressed again); release with chain -> mini-turbo (strongest
+  multiplier, no stacking), lockout 1.5 s after it ends; FLOW_ONLY: 8/24/60 FLOW, lockout from
+  cashout. Skid = lane change with E held: commitment x0.97 for 0.3 s after the change completes.
+  E must be held from before the dodge press until its qualification (clearance + change done).
+  Perfect dodge + Powerstep share the group (pays 15 once, one combo step, one charge).
+- APIs: SkillActionValidator.last_safe_offset(id, racing_tick, s, speed, lane, target, horizon);
+  PerfectKit.last_safe(proxy, params, config, action, s, step, racing_tick), opportunity_of,
+  proxy_of, press_of; skill_pilot.gd shows the mid-window rule (press when last <= window/2);
+  record_skill_recovery.gd shows the recording loop (copy_state_to, InputFrame.create(tick, bits,
+  held)); guard_recovery_kit.play_script pattern for facts; skill_guards.gd for arg parsing/exit
+  codes (0 pass, 1 fail, 2 usage) and JSONL; Kit.setup_for/play/run_race; CleanFinishChecker.
+- test_recorded_scripts.gd: `all_scripts()` + test `test_the_folder_holds_fifteen_scripts...`
+  must get the two new names (rename to seventeen); check_clean_scripts asserts Phase-01-only
+  event types, so do NOT put the new scripts there. Safe finish expected = 3794/0.537312303970785
+  (60), 7589/0.0652886996249287 (120) if the safe run never takes the ramp.
 
-## Facts found (no need to re-read)
-- Course: finish 720 m, countdown 3 s, rows every 20 m (40..700 + 420/424), proxy id = (row index+1)
-  *10 + lane. Clean run without multipliers = 3794 / 0.537312303970785 (60), 7589 /
-  0.0652886996249287 (120) -> safe baseline (same for every clean path).
-- 41 opportunities (22 slides, 19 dodges); approach 12 m before reach, clearance at reach end. Only
-  Powerstep chain of 2 within 1.8 s: 111 (240 m, lane 1->2) then 123 (260 m, lane 3->2). Train 202
-  lane 2 moves 424->400 and back (start 0.5 s, 2 s each way). Launch: ramp lane 0 642-648 m,
-  landing 648-672 all lanes (safe run must avoid it: landing penalty x0.85).
-- Formulas to reuse: PerfectKit.last_safe/press_of/opportunity_of/proxy_of (press mid-window as
-  tests/flow/skill_pilot.gd does), LaunchKit.windows/contact_tick, Kit.setup_for/play/run_race,
-  GuardRecoveryKit.play_script pattern for facts, CleanFinishChecker.verdict for clean.
-- Economy: boost x1.2 1.5 s, cooldown 0.5 s; Overdrive at 100 resets combo (avoid pressing BOOST at
-  100 unless intended); mini-turbo does not stack with boost (strongest wins) -> release E in the
-  boost cooldown; commitment x0.97 0.3 s after each skid; speed ease rate 4/s.
-- Robustness for the 60 Hz replay of a 120 Hz recording: presses mid-window; BOOST >= 0.05 s after
-  it becomes legal (FLOW >= 40, no boost, cooldown over); E release >= 0.05 s after qualification.
-- Experiments with other tunables cannot replay the default script open-loop: the tool re-runs the
-  pilot (closed loop, recording rate 120) with that FlowConfig, then plays the result at 60/120 x2.
-
-## Plan (files to create, all in scope)
-1. tests/flow/skill_run_pilot.gd: deterministic safe and skilled rules, no RNG; documented.
-   Safe: home lane 2, early lane change around blockers (before the 0.2 s window by a margin),
-   early slide, jump barricades/gap; never E or Shift; avoid lane 0 at 630-675 m.
-   Skilled: per row pick the opportunity reachable with fewest lane changes (tie: toward lane 2),
-   mid-window press, E held on dodges (chain 111+123), release in boost cooldown, BOOST rule, trick
-   + perfect landing at the launch (be in lane 0 before 642 m).
-2. tests/flow/skill_comparison_kit.gd: record(config, kind) -> RaceInputScript with holds; play with
-   metrics (finish tick+fraction, race s, hashes, hits, FLOW granted/spent, boosts, Overdrives,
-   mini-turbos, share of ticks with multiplier > 1, longest interval, max effective speed); verdict.
-3. tests/flow/record_skill_runs.gd (SceneTree): writes resources/maps/greybox_scripts/skill_safe.tres
-   and skill_skilled.tres (seed 20261216, slot 0, 12 m/s); then add both names to `all_scripts()` of
-   tests/race/test_recorded_scripts.gd and rename its folder test to seventeen (+ race_kit consts).
-4. tests/flow/skill_comparison.gd: `-- --out=<file>` + `--combo-cap= --grace= --boost-threshold=
-   --group-cap= --variant=` (+ experiment 2 scenarios); exit 0 only if 4.2 holds, 1 otherwise,
-   2 for wrong arguments.
-5. tests/flow/test_skilled_vs_safe.gd (default run) + docs + experiments + BALANCE_NOTES + TD entry.
+## Design decided (implement next)
+- tests/flow/skill_run_pilot.gd (no RNG at all):
+  SAFE: home lane 2; per proxy ahead in its lane: B/T -> lane change to nearest free lane (tie:
+  toward lane 2, then lower) when contact ~0.67 s ahead (outside 0.2 s and 0.4 s windows); O ->
+  slide at 0.40 s before its centre (last safe ~0.36 s ahead, outside window by >0.15 s); L, G ->
+  jump at 0.30 s before centre; never E/Shift; never enter lane 0 from 630 to 675 m (ramp).
+  SKILLED: route = DP over opportunity rows ordered by approach_s (one opportunity per row, fewest
+  lane changes, ties: lower id), expected: slide21 dodge30 slide42 dodge61(->0) slide70 dodge82(->1)
+  slide101 dodge111+123(E chain) slide150 dodge161(->2) slide172 dodge202(->1) slide191 dodge212
+  (->1) [lane0] slide230 dodge242(->1) dodge261(->0) slide270 slide282 dodge291 [2->1->0] launch
+  (trick mid window, landing mid window) slide310. Transit: one lane step toward next planned lane
+  when that lane is free (1 m behind to 0.9 s ahead) and not changing lanes; fallback safe answer
+  for unplanned hazards. Press planned action mid-window (last <= half window). E held from
+  ~0.05 s before each dodge press, released 0.05 s after qualification (keep holding across
+  111->123). BOOST >= 0.05 s after it becomes legal (FLOW >= threshold, no boost, cooldown over).
+  Record at 120 Hz closed loop; play at 60/120.
+- tests/flow/record_skill_runs.gd (SceneTree): writes skill_safe.tres, skill_skilled.tres (seed
+  20261216, slot 0, 12 m/s) into resources/maps/greybox_scripts; plays each at 60/120 twice.
+- tests/flow/skill_comparison_kit.gd + skill_comparison.gd (`-- --out=` plus `--combo-cap=
+  --grace= --boost-threshold= --group-cap= --variant= --scenario=`), experiments re-run the
+  pilot with that FlowConfig (closed loop) then play at 60/120 x2.
+- tests/flow/test_skilled_vs_safe.gd: one race per script and rate (verdict + safe-window check
+  from the same race), finish ticks pinned; repeat-hash check in LONG_TESTS. Must find >= 1.5 s of
+  savings elsewhere first or run_msec goes over 60 s.
 
 ## Next action
-Write tests/flow/skill_run_pilot.gd (safe rules first), the recording tool, record, check both
-scripts clean at 60/120 with Kit.play, then the comparison kit and tool.
+Write tests/flow/skill_run_pilot.gd (safe part first), then record_skill_runs.gd, run it, check both
+scripts clean at 60/120; then comparison kit/tool, test, experiments, docs. Log every command in
+evidence COMMANDS.md section 3 onward.

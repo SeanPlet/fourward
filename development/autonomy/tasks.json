@@ -8025,7 +8025,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "dc6b354f002f0db6e1ba375bd5378aede6b0920a",
       "snapshot": "2022217600724703a93c1c48fdb573c6e7683c18",
       "verdicts": [],
       "history": [
@@ -8430,8 +8430,8 @@
       "review_of": null,
       "root": "01-renderer-repeat",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8439,17 +8439,252 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "4ff84b821878b11a34e399a99f46eee6b0f72161",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T01:10:38Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T01:28:59Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: read the handover. Run condition A for Compatibility on OpenGL on builds/renderer_repeat/renderer_repeat.exe: cold1, warm1, warm2, warm3, with --capture=results/compatibility_opengl.png on "
+        },
+        {
+          "at": "2026-12-25T01:28:59Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T02:13:51Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: follow 'SESSION 3: START HERE' in development/autonomy/handovers/01-renderer-repeat.md. Log the closing check_runs re-run in COMMANDS.md section 5. Append TD-043 (confirms TD-026) to docs/T"
+        },
+        {
+          "at": "2026-12-25T02:13:51Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T02:25:43Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T02:36:57Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-renderer-repeat/COMMANDS.md",
+        "development/autonomy/evidence/01-renderer-repeat/bench/INDEX.md",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_a_representative_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_a_representative_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_a_representative_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_a_representative_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_b_heavy_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_b_heavy_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_b_heavy_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_b_heavy_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_c_heavy_scale2_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_c_heavy_scale2_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/compatibility_opengl_c_heavy_scale2_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_a_representative_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_a_representative_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_a_representative_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_a_representative_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_b_heavy_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_b_heavy_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_b_heavy_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_b_heavy_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_c_heavy_scale2_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_c_heavy_scale2_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_d3d12_c_heavy_scale2_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_a_representative_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_a_representative_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_a_representative_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_a_representative_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_b_heavy_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_b_heavy_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_b_heavy_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_b_heavy_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_c_heavy_scale2_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_c_heavy_scale2_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/forward_plus_vulkan_c_heavy_scale2_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_a_representative_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_a_representative_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_a_representative_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_a_representative_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_b_heavy_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_b_heavy_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_b_heavy_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_b_heavy_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_c_heavy_scale2_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_c_heavy_scale2_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_c_heavy_scale2_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/bench/mobile_d3d12_c_heavy_scale2_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/captures/compatibility_opengl.png",
+        "development/autonomy/evidence/01-renderer-repeat/captures/forward_plus_d3d12.png",
+        "development/autonomy/evidence/01-renderer-repeat/captures/forward_plus_vulkan.png",
+        "development/autonomy/evidence/01-renderer-repeat/captures/mobile_d3d12.png",
+        "development/autonomy/evidence/01-renderer-repeat/check_runs.gd",
+        "development/autonomy/evidence/01-renderer-repeat/copy_exported_results.gd",
+        "development/autonomy/evidence/01-renderer-repeat/decision_tables.md",
+        "development/autonomy/evidence/01-renderer-repeat/preflight/preflight_compatibility_opengl.json",
+        "development/autonomy/evidence/01-renderer-repeat/preflight/preflight_forward_plus_d3d12.json",
+        "development/autonomy/evidence/01-renderer-repeat/preflight/preflight_forward_plus_vulkan.json",
+        "development/autonomy/evidence/01-renderer-repeat/preflight/preflight_mobile_d3d12.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/INDEX.md",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/compatibility_opengl_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/compatibility_opengl_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/compatibility_opengl_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/compatibility_opengl_d_heavy_scale2_medium_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_d3d12_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_d3d12_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_d3d12_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_d3d12_d_heavy_scale2_medium_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_vulkan_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_vulkan_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_vulkan_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/forward_plus_vulkan_d_heavy_scale2_medium_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/mobile_d3d12_d_heavy_scale2_medium_cold1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/mobile_d3d12_d_heavy_scale2_medium_warm1.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/mobile_d3d12_d_heavy_scale2_medium_warm2.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary/mobile_d3d12_d_heavy_scale2_medium_warm3.json",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary_tables.gd",
+        "development/autonomy/evidence/01-renderer-repeat/supplementary_tables.md",
+        "development/autonomy/handovers/01-renderer-repeat.md",
+        "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/RENDERER_DECISION.md",
+        "docs/TECHNICAL_PLAN.md",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "tests/benchmark/test_bench_stress_corridor.gd"
+      ],
       "id": "01-renderer-repeat",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-25T01:10:38Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "I repeated the TD-017 renderer comparison on the Phase 01 stress corridor, on an exported release build (builds/renderer_repeat/renderer_repeat.exe, which git ignores). The protocol was 4 configurations x 3 conditions (A stress_representative, B stress_heavy, C stress_heavy with --render-scale=2.0 as a labelled GPU-load proxy) x (1 cold + 3 warm runs) = 48 runs. All 48 count by TD-017 item 3, all are copied byte for byte into the evidence folder and indexed, and all 4 configurations completed every condition on the first attempt. There are 16 more runs of a condition D outside the protocol, where all four configurations do the same listed work.\n\nResult by the 0.83 ms rule: two advantages are material, both in condition C. Mobile on D3D12 is 1.728 ms faster at p99 (2.241 against 3.969 ms) and Compatibility on OpenGL is 0.944 ms faster (3.025 ms). Both meet the four measured conditions of item 6. Neither passes the capability condition: the lightmap bake is unverified on every configuration and no decision on baked light is recorded; the visibility-range fade in motion and the Compatibility colours are also unverified. Forward+ on Vulkan has no material advantage. Item 7 does not apply; had it applied, it would have chosen Mobile.\n\nDecision: Forward+ on D3D12 stays. TD-043 confirms TD-026, and project.godot, export_presets.cfg and tests/project are unchanged.\n\nDocuments: sections 15 to 22 appended to docs/RENDERER_DECISION.md, and its section 13 sentence corrected to name the review record (KI-037 resolved). TD-043 and a note on TD-026 in TECHNICAL_PLAN.md. KNOWN_ISSUES.md: KI-037 moved to resolved, KI-060 new, one sentence added to KI-022; it now counts 60 entries. DEVELOPMENT_STATUS.md: a paragraph and the task-log row. BENCHMARKING.md: notes in 16.1, 16.8 and 16.9.\n\nCode: the capture label has a fourth line naming renderer/driver, build type and engine, with one new test case.\n\nFinal checks: import exit 0; tests exit 0 with 84 suites, 696 tests, 0 failed, 57.2 s of the 60 s limit.\n\nLimits: one machine (the reference PC), the prototype corridor, the exported release build only. Nothing in the documents says the game meets a target of 09.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0; the banner and the first_scan_filesystem / loading_editor_layout progress lines, each ending [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 5.2)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0: TESTS_DURATION run_msec=57239; TESTS_INFO passed=696 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=84 tests=696 failed=0. The only ERROR: blocks are the 3 deliberate probes; no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 5.3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=stress_corridor",
+            "result": "pass",
+            "evidence": "Session 1: TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 (COMMANDS.md 1.3)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/check_runs.gd",
+            "result": "pass",
+            "evidence": "Exit 0: DOCUMENT_CHECK table_rows=53 found_unchanged=53; RUN_INTEGRITY files=48 problems=0 not_counted=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=0.907 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0; CHECK_RUNS_OK (COMMANDS.md 3.3, 5.1, 5.6)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-renderer-repeat/bench",
+            "result": "pass",
+            "evidence": "BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12 (COMMANDS.md 3.2); supplementary: files=16 valid=16 (4.5)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/supplementary_tables.gd",
+            "result": "pass",
+            "evidence": "Second run: SUPPLEMENTARY files=16 problems=0 configurations_with_other_settings=0; SUPPLEMENTARY_OK. The first run failed on a text comparison of the viewport size, which was fixed; both runs are logged in COMMANDS.md 4.5"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "At least 48 valid runs on one build type, every file kept, copied byte for byte and listed by the index tool",
+            "status": "pass",
+            "evidence": "48/48 count on the exported release build (RUN_INTEGRITY not_counted=0); COPY_EXPORTED_RESULTS files=56 failed=0, identical=true sha256_equal=true; BENCH_INDEX_OK files=48 valid=48"
+          },
+          {
+            "criterion": "Each counted run shows the intended method/driver, 1920x1080, VSync off, no cap, a valid measurement, the same seed and the corridor presets; invalid runs listed",
+            "status": "pass",
+            "evidence": "check_runs.gd checks all of these plus build type and user args: problems=0, not_counted=0. No run is invalid, so the list is empty"
+          },
+          {
+            "criterion": "decision_tables.md generated by a logged script, with per-condition warm median and min/max of p99 and 1% low FPS; separate cold tables; exported and editor numbers never mixed",
+            "status": "pass",
+            "evidence": "check_runs.gd (COMMANDS.md 3.3/5.1/5.6). Cold tables are separate. Every number is from the exported build; no editor table exists (item 4 never occurred)"
+          },
+          {
+            "criterion": "The addendum applies TD-017 items 3-9 one by one with the table numbers and states materiality for every candidate",
+            "status": "pass",
+            "evidence": "RENDERER_DECISION.md section 21; DOCUMENT_CHECK table_rows=53 found_unchanged=53"
+          },
+          {
+            "criterion": "Each capability condition of section 12 answered with an evidence path or marked unverified; no candidate needing an unverified capability selected",
+            "status": "pass",
+            "evidence": "Section 22.1: bake, fade in motion and Compat colours unverified; TAA/FSR/SSAO not needed by the look; equal work reported (condition D); capture wrapper answered. No candidate selected"
+          },
+          {
+            "criterion": "A new TD entry confirms or supersedes TD-026; project.godot unchanged",
+            "status": "pass",
+            "evidence": "TD-043 confirms TD-026; git diff HEAD -- project.godot export_presets.cfg is empty"
+          },
+          {
+            "criterion": "Section 13 sentence corrected with the review record path, KI-037 resolved, no other earlier section changed (git diff shown)",
+            "status": "pass",
+            "evidence": "numstat 436/1; the two hunk headers in COMMANDS.md 5.4; KI-037 is in section E"
+          },
+          {
+            "criterion": "Captures of the same moment for each configuration, labelled with configuration and build type",
+            "status": "pass",
+            "evidence": "captures/*.png (4), tick 360, fourth label line 'renderer <method>/<driver> | exported build, release | engine 4.8-stable (official)'"
+          },
+          {
+            "criterion": "No statement says the game meets a target of 09; limits stated",
+            "status": "pass",
+            "evidence": "RENDERER_DECISION.md 15 and 22.3, TD-043 consequences, DEVELOPMENT_STATUS row: one machine, prototype corridor, exported release build"
+          },
+          {
+            "criterion": "export_presets.cfg diff empty; import and run_tests exit 0 without SCRIPT ERROR/Parse Error, both in COMMANDS.md; KNOWN_ISSUES, status row and BENCHMARKING updated",
+            "status": "pass",
+            "evidence": "COMMANDS.md 5.2-5.4; KNOWN_ISSUES header note and counts (60 entries); DEVELOPMENT_STATUS row 10; BENCHMARKING 16.1/16.8/16.9"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, then commit. The next Phase 01 task, 01-performance-baseline, measures on Forward+ on D3D12. Owner recommendation (KI-060): record whether the look bakes its static light into art and textures, or schedule a lightmap bake in a task whose scope holds a project scene. Until one of the two exists, TD-017 item 6 blocks every renderer candidate.",
+        "commit_message": "feat(benchmark): repeat the renderer comparison on the stress corridor and keep Forward+ on D3D12",
+        "evidence": [
+          "development/autonomy/evidence/01-renderer-repeat/COMMANDS.md: every command with its output. 1.x baseline, label, export, preflight; 2.1-2.12 the 48 runs; 3 copy/index/check; 4 condition D; 5 closing checks",
+          "development/autonomy/evidence/01-renderer-repeat/decision_tables.md, written by check_runs.gd from the 48 files. Warm p99 medians A/B/C in ms: F+ D3D12 2.627/2.591/3.969; Mobile 2.157/2.214/2.241; F+ Vulkan 1.933/1.969/4.046; Compat 2.893/2.833/3.025",
+          "development/autonomy/evidence/01-renderer-repeat/bench/INDEX.md (48 files) and supplementary/INDEX.md (16 files)",
+          "development/autonomy/evidence/01-renderer-repeat/captures/{forward_plus_d3d12,mobile_d3d12,forward_plus_vulkan,compatibility_opengl}.png: the same moment (tick 360), each label naming its renderer/driver and 'exported build, release'",
+          "git diff HEAD -- project.godot export_presets.cfg: no output. git diff HEAD --numstat -- docs/RENDERER_DECISION.md project.godot export_presets.cfg tests/project: '436 1 docs/RENDERER_DECISION.md'",
+          "git diff HEAD -U0 -- docs/RENDERER_DECISION.md has two hunks: @@ -620 +620,3 @@ (the section 13 sentence) and @@ -641,0 +644,433 @@ (sections 15-22 appended). 3+433 added and 1 removed match the numstat. Only the 2 KB preview of the 36.1 KB output was read: the tool kept the full output outside the repo and reading it was denied",
+          "docs/RENDERER_DECISION.md sections 15-22 (addendum dated 2026-12-25); docs/TECHNICAL_PLAN.md TD-043; docs/KNOWN_ISSUES.md KI-037 (section E), KI-060 (section C)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -9556,6 +9791,101 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Status: PARTIAL, as the supervisor ordered at 75% context. The session ends early, but every verification step was finished before the return. Commands and outcomes are in development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md and the handover is updated.\n\nAll 11 criteria pass with current evidence I reproduced myself:\n- Import and tests pass: 84 suites, 695 tests, 0 failed, 57.1 s.\n- The greybox hash d95c160cd165 is unchanged.\n- Editor run (representative) and exported release run (heavy) are both valid=true, with the builder's composition hashes and the same state hash 6bd225caf6707e06 at tick 1500, 0 hits.\n- Effects held 376 particles at every sample. Counts per view, heavy doubling, density, seed and layer independence are confirmed by passing tests.\n- The tier test and its negative fixture pass. The budget comparison exits 0 with 17 limits and 0 breaches, and no budget file was edited.\n- KI-027 is handled through the allowed alternative branch: release builds report 0, the debug build reports memory, and the issue stays open.\n- Captures are labelled PROTOTYPE and match their descriptions, and the documents are updated.\n\nMinor observations, none blocking and all already recorded:\n- KI-057: two racers share a lane in 1380 of 3794 ticks and are then drawn in one place.\n- KI-059: the test run has about 2.9 s of headroom to its 60 s limit.\n- Racer animation poses differ slightly between capture runs.\n- The visuals are prototype content only. They are not accepted as final art."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 01-renderer-repeat",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_01.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/RENDERER_DECISION.md",
+        "docs/BENCHMARKING.md"
+      ],
+      "acceptance": [
+        "At least 48 valid runs exist on one build type (four configurations, three conditions, one cold and at least three warm runs each), or the failure of a configuration is documented by TD-017 item 4 with its exact output; every result file is kept, copied byte for byte into the evidence folder and listed by the index tool.",
+        "Each counted run shows in its record the intended rendering method and driver, a 1920x1080 root viewport, VSync off, no frame cap, a valid rendering measurement, the same seed and the presets of the Phase 01 corridor; invalid runs are listed with their reason and are not aggregated.",
+        "decision_tables.md is generated from the result files by a logged script and holds, per condition, the warm-run median and the minimum and maximum of p99 frame time and of 1 % low FPS for each configuration; cold runs stand in tables of their own; exported and editor numbers never share a table.",
+        "The addendum of docs/RENDERER_DECISION.md applies TD-017 items 3 to 9 one by one with the numbers of decision_tables.md and states for every candidate whether its advantage is material by the 0.83 ms rule.",
+        "Each capability condition of docs/RENDERER_DECISION.md section 12 has an answer with an evidence path or is marked unverified; a candidate that needs an unverified capability is not selected.",
+        "A new TD entry confirms or supersedes TD-026; project.godot is unchanged (`git diff` empty), unless item 6 selected a candidate; in that case the diff shows only the keys that the entry names and tests/project asserts them.",
+        "The sentence of docs/RENDERER_DECISION.md section 13 that KI-037 names is corrected with the path of the review record and KI-037 is resolved; no other earlier section of the document is changed (`git diff` shown).",
+        "Captures of the same scenario moment exist for each configuration that ran, labelled with configuration and build type.",
+        "No statement in the changed documents says that the game meets a target of 09; the limits (one machine, prototype corridor, build type) are stated.",
+        "`git diff HEAD -- export_presets.cfg` is empty; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line and both outputs are in COMMANDS.md; docs/KNOWN_ISSUES.md, the task log row of docs/DEVELOPMENT_STATUS.md and, if the procedure changed, docs/BENCHMARKING.md are updated."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "01-renderer-repeat",
+      "root": "01-renderer-repeat",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T02:36:56Z",
+          "sha": "83be16c03550c474b2cc55f82a1cd4253bd049df",
+          "record": "development/autonomy/reviews/REV-01-renderer-repeat-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T02:26:49Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T02:36:56Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:01-renderer-repeat",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-renderer-repeat/COMMANDS.md",
+        "development/autonomy/evidence/REV-01-renderer-repeat/rev_forward_plus_d3d12_c_heavy_scale2.json",
+        "development/autonomy/evidence/REV-01-renderer-repeat/rev_mobile_d3d12_c_heavy_scale2.json",
+        "development/autonomy/handovers/REV-01-renderer-repeat.md"
+      ],
+      "id": "REV-01-renderer-repeat",
+      "phase": "01",
+      "under_review_sha": "83be16c03550c474b2cc55f82a1cd4253bd049df",
+      "under_review_tree": "ce8fd4be00ecde70dab7eb7e7fd9091bd626f9fb",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 01-renderer-repeat and commit its snapshot together with this review's evidence (development/autonomy/evidence/REV-01-renderer-repeat/). The next Phase 01 task, 01-performance-baseline, measures on Forward+ on D3D12. The owner follow-up of KI-060 stays open: record whether static light is baked into art and textures, or schedule a lightmap bake.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All ten acceptance criteria pass, based on evidence I checked myself.\n\n- **Runs and copies:** 48 runs on the exported release build count by TD-017 item 3. All 48 JSON files, the 16 supplementary, the 4 preflight and the 4 captures are byte-identical to the build's results folder, and the index tool lists 48 of 48 as valid.\n- **Tables and rule:** I recomputed from the logged results every number that matters for the decision: all warm p99 and 1% low cells, the nine materiality rows, items 6 and 7, and the reading text. All are correct. The warm tables also match INDEX.md, which a separate tool wrote.\n- **Decision:** the 0.83 ms rule is applied correctly. Mobile (-1.728 ms) and Compatibility (-0.944 ms) are material in condition C only, and both meet the four measured conditions. Neither is selected, because the lightmap bake and the visibility-range fade (plus the colours, for Compatibility) are honestly marked unverified. That follows TD-017 item 6 and RENDERER_DECISION.md section 12.\n- **Documents:** TD-043 confirms TD-026, and project.godot, export_presets.cfg and tests/project are unchanged. Sections 1 to 14 change only in the section 13 sentence, which now names the real PASS review record; KI-037 is resolved.\n- **Captures:** all four show the same moment, each labelled with its own renderer and driver and the build type.\n- **Limits:** they are stated, and no document claims a 09 target is met.\n- **Reproduced by me:** the import, the test run (84 suites, 696 tests, 0 failed, 56.5 s) and the key condition C difference on the exported build (Mobile 1.506 ms ahead, so still material).\n\nOne observation that is not a defect: the task description asked for the visibility-range fade to be judged from a sampled sequence in motion. None was made. The builder says so openly and marks the fade unverified, which AC5 allows, and KI-060 tracks it. The decision does not depend on it, because the unverified bake alone blocks every candidate."
       }
     }
   ],

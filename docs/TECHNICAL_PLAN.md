@@ -809,6 +809,10 @@ TD-011 item 4, TD-017 item 3 and TD-020 for the harness and changes none of them
 _Appended by task `00-renderer-selection` on 2026-12-23. It confirms TD-016 and applies TD-017 unchanged. It
 changes no earlier entry and no setting of `project.godot`._
 
+_Note added by task `01-renderer-repeat` on 2026-12-25 (section 0). The text of this entry is unchanged. **The
+repeat of Phase 01 that item 4 asks for is done and confirms this entry: TD-043** (stress corridor, exported
+release build; Forward+ on D3D12 stays)._
+
 - **Context.** TD-016 kept the existing configuration pending a measured decision, and TD-017 fixed the protocol
   before any measurement existed. Task `00-renderer-selection` measured the four configurations on the greybox
   benchmark corridor (reference PC, editor binary): three conditions, one cold and three warm runs each, 48
@@ -2323,6 +2327,62 @@ file and no earlier entry; TD-027 gains a note (section 0)._
   above).
 - **Links.** TD-020, TD-027, TD-036; D-022; KI-026, KI-030; `docs/BENCHMARKING.md` sections 12 and 15;
   `development/autonomy/evidence/01-input-latency-tick-rate/COMMANDS.md`.
+
+### TD-043 Renderer repeat of Phase 01: Forward+ on D3D12 stays (confirms TD-026)
+
+_Appended by task `01-renderer-repeat` on 2026-12-25. It confirms TD-026 and applies TD-017 unchanged. It
+changes no setting of `project.godot`; TD-026 gains a note (section 0)._
+
+- **Context.** TD-026 item 4 and TD-017 item 10 ask for the repeat of the comparison on the representative
+  corridor of Phase 01, under the conditions of `docs/RENDERER_DECISION.md` section 12; 09 asks for the comparison
+  in "Phase 00/01, using the actual approved visual requirements and a representative stress scene". Task
+  `01-renderer-repeat` measured the four configurations of TD-017 item 1 on the stress corridor
+  (`docs/BENCHMARKING.md` section 16), reference PC, on the exported release build
+  `builds/renderer_repeat/renderer_repeat.exe` (TD-020, TD-042): (A) `--preset=stress_representative`, (B)
+  `--preset=stress_heavy`, (C) `--preset=stress_heavy --render-scale=2.0`, a labelled GPU-load proxy, each with one
+  cold and three warm runs; 48 runs, all valid by item 3. The full record, with the commands, the tables and the
+  application of TD-017 item by item, is the addendum of [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md)
+  (sections 15 to 22).
+- **Decision.** **The project keeps Forward+ on D3D12.** No rendering setting of `project.godot` changes. By
+  TD-017, with the warm-run medians of p99 frame time and the threshold of 0.83 ms:
+  1. Item 4: every configuration started and completed every condition at its first attempt, so all four are
+     eligible and no table of the editor binary exists.
+  2. Forward+ on Vulkan has no material advantage: it is 0.694 ms (A) and 0.622 ms (B) ahead of the incumbent and
+     0.077 ms behind it in C, with overlapping ranges in C.
+  3. Mobile on D3D12 meets the four measured conditions of item 6: in C it has 2.241 ms against 3.969 ms
+     (-1.728 ms; ranges 2.241 to 2.275 and 3.956 to 3.989 ms), the incumbent has no material advantage in A
+     (-0.470 ms) or B (-0.377 ms), and its 1 % low FPS median in C is 414.44 against 242.99.
+  4. Compatibility on OpenGL meets the four measured conditions too: in C it has 3.025 ms against 3.969 ms
+     (-0.944 ms; ranges 3.017 to 3.032 and 3.956 to 3.989 ms), it is behind in A (+0.266 ms) and B (+0.242 ms)
+     without the incumbent's advantage being material, and its 1 % low FPS median in C is 300.27 against 242.99.
+  5. Neither meets the capability condition of item 6: the bake of lightmaps is unverified on every
+     configuration, and no recorded decision says that the look bakes its static light into art and textures
+     (section 12 of the decision document: "Without one of the two, item 6 blocks every candidate again"). The
+     fade of visibility ranges, absent on Mobile and Compatibility, was not judged in motion, and for
+     Compatibility it is unverified that its colours can be matched to the approved look. "A capability marked
+     unverified blocks replacement"; otherwise the incumbent stays.
+  6. Items 7 and 8 do not apply. For the record only: had both qualified, item 7 would have chosen Mobile on
+     D3D12 (condition B median 2.214 ms against 2.833 ms; within 0.83 ms of each other, so the one on D3D12 is
+     preferred, which is again Mobile). Item 9: the incumbent stays on D3D12, the driver of `tools/dev/capture`.
+- **Alternatives.** Selecting Mobile on D3D12 or Compatibility on OpenGL on the measured conditions alone:
+  rejected, the capability condition is part of the rule and was fixed before any number was seen. Treating the
+  bake as settled because 09 also allows baking light into art: not for this task to decide, as in TD-026; the
+  recorded decision that would settle it is named in section 12 of the decision document.
+- **Consequences.** `tests/project/` and `export_presets.cfg` are unchanged, and `tools/dev/capture` keeps
+  matching the project configuration (audit O-7 is not due). Task `01-performance-baseline` measures on Forward+
+  on D3D12. With the same listed work on all four (supplementary condition D, `--quality=medium`, outside the
+  protocol) no configuration differs from the incumbent by 0.83 ms; Mobile leads by 0.726 ms there. The evidence
+  that a replacement needs is still the list of section 12 of the decision document, tracked as KI-060; its
+  triggers still say when the comparison is due again, and the configurations that led the incumbent in some
+  condition are Mobile (A, B, C), Forward+ on Vulkan (A, B) and Compatibility (C). A later task that makes the
+  look or a graphics preset depend on TAA, FSR, SSAO or the engine's fade of visibility ranges thereby decides
+  against Mobile and Compatibility and records it (as TD-026). No conclusion goes beyond the stress corridor of
+  Phase 01, the reference PC and the exported release build, and nothing here says that the game meets a target.
+- **Status.** Decided for Phase 01; confirms TD-026.
+- **Links.** TD-016, TD-017, TD-020, TD-025, TD-026, TD-027, TD-042; 09 "Godot rendering approach";
+  [`docs/RENDERER_DECISION.md`](RENDERER_DECISION.md) sections 12 and 15 to 22; KI-037, KI-060;
+  `development/autonomy/evidence/01-renderer-repeat/` (`COMMANDS.md`, `bench/INDEX.md`, `decision_tables.md`,
+  `supplementary_tables.md`, `captures/`).
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

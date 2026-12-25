@@ -185,15 +185,27 @@ func freeze_at(seconds: float) -> void:
 		layer.add_child(_label)
 
 
-## The three lines of the capture label: the temporary-asset note, what was built, and the
-## moment, seed and size of the picture.
+## The four lines of the capture label: the temporary-asset note, what was built, the moment,
+## seed and size of the picture, and the configuration that drew it.
 func capture_label_text(seconds: float, view: Vector2i) -> String:
-	return "%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s\n%s" % [
+	return "%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s\n%s\n%s" % [
 			LABEL_TEXT, _preset.preset_name, ",".join(_layers),
 			"on" if simulation_enabled else "off", "on" if hud_enabled else "off",
 			"seed %d | race seed %d | scenario %.1f s = tick %d | %dx%d" % [_seed,
 			race.race_seed, seconds, roundi(seconds * float(race.simulation.ticks_per_second)),
-			view.x, view.y]]
+			view.x, view.y], configuration_label()]
+
+
+## The last line of the capture label (added by task 01-renderer-repeat): the rendering method
+## and driver that drew the picture, the build type and the engine, so that the captures of
+## several configurations and builds are told apart by the picture itself.
+static func configuration_label() -> String:
+	return "renderer %s/%s | %s, %s | engine %s" % [
+			RenderingServer.get_current_rendering_method(),
+			RenderingServer.get_current_rendering_driver_name(),
+			"editor binary" if OS.has_feature("editor") else "exported build",
+			"debug" if OS.is_debug_build() else "release",
+			str(Engine.get_version_info().get("string", ""))]
 
 
 func extra_record() -> Dictionary:

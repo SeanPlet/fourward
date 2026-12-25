@@ -16,9 +16,11 @@ const LOG_PATH: String = "res://tests/app/work.tmp/runs.jsonl"
 ## rate: tests/race/test_recorded_scripts.gd pins the same hashes; the finish tick at 60 Hz is
 ## the one of development/autonomy/evidence/01-race-simulation/finish_runs.jsonl. Re-pinned with
 ## that suite by task 02-flow-meter-boost (the FLOW fields of the state, TD-047; before:
-## 60 "23abd347a94d1d27", 120 "4dc96471fd73d8bd"); the finish tick stayed.
+## 60 "23abd347a94d1d27", 120 "4dc96471fd73d8bd") and by task 02-perfect-dodge-slide (the skill
+## attempts of the state, TD-048; before: 60 "1ce34dc4c04bd447", 120 "7dcd4ab95a033868"); the
+## finish tick stayed.
 const HEADLESS_FINAL_HASH: Dictionary[int, String] = {
-	60: "1ce34dc4c04bd447", 120: "7dcd4ab95a033868",
+	60: "0f51264bfd356718", 120: "2e31baba63749bca",
 }
 const HEADLESS_FINISH_TICK: Dictionary[int, int] = {60: 3794}
 const RENDERED_KEYS: PackedStringArray = [

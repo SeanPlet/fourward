@@ -161,3 +161,97 @@ its changed course with `race_kit.load_open_course`, which now sets `opportunity
 
 The full default run, `--filter=tests/flow/`, `--filter=tests/architecture/`, `tests/app` and the new suites
 (not written yet). The supervisor asked for a wrap-up at 75 % context.
+
+## 4. Session 4 (2026-12-25, HEAD cbc269f)
+
+### 4.1 `tools/dev/import` (start of the session, on the tree of session 3)
+
+Exit code 0. Every step ended `[ DONE ]`. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 4.2 `tools/dev/run_tests -- --filter=tests/flow/` (before the edit of `test_flow_state.gd`)
+
+Exit code 1, the two expected failures of the layout of version 3 (old -> new):
+
+```
+TEST_FAIL res://tests/flow/test_flow_state.gd::test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes -- bytes of a racer without FLOW: expected <270> (int) but got <274> (int)
+TEST_FAIL_MORE ... -- a snapshot of one racer at 60: expected <331> (int) but got <335> (int)
+TEST_FAIL_MORE ... -- a snapshot of four racers at 60: expected <1165> (int) but got <1181> (int)
+TEST_FAIL_MORE ... -- a snapshot of one racer at 120: expected <331> (int) but got <335> (int)
+TEST_FAIL_MORE ... -- a snapshot of four racers at 120: expected <1165> (int) but got <1181> (int)
+TEST_FAIL res://tests/flow/test_flow_state.gd::test_a_snapshot_of_version_2_round_trips_with_every_flow_field -- the snapshot has version 2, at 60 ticks per second: expected <2> (int) but got <3> (int)
+TESTS_DURATION run_msec=7518 since_engine_start_msec=7709
+TESTS_INFO passed=32 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=6 tests=34 failed=2
+```
+
+`tests/flow/test_flow_state.gd` then takes the layout of version 3: a racer 221 + 49 + 4 bytes (an empty
+`SkillState` is its s32 count; an attempt adds 26 bytes), snapshots 335 and 1181 bytes, version 3, and the
+test `test_snapshots_of_versions_1_and_2_are_refused` refuses the layouts of versions 1 and 2 under the labels
+1, 2 and 3, and the layout of version 3 under the labels 1 and 2.
+
+### 4.3 `tools/dev/run_tests -- --filter=tests/flow/test_flow_state.gd`
+
+```
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0
+TESTS_DURATION run_msec=4549 since_engine_start_msec=4744
+TESTS_SUMMARY suites=1 tests=9 failed=0
+```
+
+### 4.4 Re-pin of the race (docs/TESTING_GUIDE.md section 9.3), second run of the new values
+
+`tools/dev/run_tests -- --filter=tests/race/test_race_determinism` (exit code 1) and
+`tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts` (exit code 1) printed exactly the "Now"
+values of the table of section 3.6, in a second process: step (3) of the procedure holds. Step (1): the six
+other race suites passed in section 3.6. The values went into `PINNED` of both suites and into
+`HEADLESS_FINAL_HASH` of `tests/app/test_scripted_race_runs.gd` (the hash of `clean_01`: 60 `1ce34dc4c04bd447`
+-> `0f51264bfd356718`, 120 `7dcd4ab95a033868` -> `2e31baba63749bca`). **Reason:** the state of every racer
+holds its skill attempts (`RacerState.skills`, TD-048) and `SNAPSHOT_VERSION` is 3; the hashes of `clean_02`
+and `clean_03`, equal before, now differ because their attempts differ. No movement rule, tunable of
+`resources/movement`, shape, course row or script changed. No other suite pins a race hash (a search of
+`tests/` for 16-digit hex literals finds only these three race files and the movement and core pins, which
+this task does not touch).
+
+### 4.5 `tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=res://development/autonomy/evidence/02-perfect-dodge-slide/script_flow.log`
+
+Exit code 0. The regression anchor (plan section 3 item 4) and the FLOW that the 14 scripts earn. Each script
+at each rate is played on the course with its opportunities and on a copy without them (`same` compares
+both finishes exactly). Full log with every record of the validator: `script_flow.log` of this folder.
+
+| Script | 60: finish tick, fraction | 120: finish tick, fraction | FLOW earned (60 / 120) | Records (60 / 120), all `outside_window` |
+|---|---|---|---|---|
+| clean_01 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 12 / 12 |
+| clean_02 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 8 / 8 |
+| clean_03 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 9 / 9 |
+| clean_04 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 8 / 8 |
+| clean_05 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 12 / 12 |
+| clean_06 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 10 / 10 |
+| clean_07 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 11 / 11 |
+| clean_08 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 6 / 6 |
+| clean_09 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 11 / 11 |
+| clean_10 | 3794, 0.537312303970785 | 7589, 0.0652886996249287 | 0 / 0 | 11 / 11 |
+| clean_18 | 2594, 0.6932809355639913 | 5189, 0.3778992511191939 | 0 / 0 | 7 / 7 |
+| recovery_minor | 3801, 0.57138999135803 | 7603, 0.12940349855054378 | 0 / 0 | 10 / 10 |
+| recovery_major | 3881, 0.805968455983178 | 7762, 0.5979330500495966 | 0 / 0 | 8 / 8 |
+| recovery_fall | 3942, 0.537312303927584 | 7884, 0.06528869961810749 | 0 / 0 | 10 / 10 |
+
+```
+SCRIPT_FLOW_SUMMARY runs=28 same_finish=28 flow_earned_total=0
+```
+
+Every one of the 28 runs finishes with the same tick and fraction with and without the opportunities; the ten
+clean scripts at 60 ticks per second finish at 3794 with the fraction 0.537312303970785, the values of gate G1
+of Phase 01 (`development/autonomy/evidence/GATE-01/finish_runs_gate.jsonl`); `recovery_fall` at 3942 / 7884 as
+recorded by task 01-race-simulation. The pilot of the recordings starts every lane change and slide earlier
+than the perfect window, so the scripts earn **0 FLOW**: every record of the validator is `outside_window`.
+These finishes are now also pinned in `FINISHES` of `tests/race/test_recorded_scripts.gd`.
+
+### 4.6 `tools/dev/run_tests -- --filter=tests/race/` (after the re-pin)
+
+```
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=9 failed=0 skipped=0
+TESTS_LONG held_back=3 included=0
+TESTS_DURATION run_msec=23938 since_engine_start_msec=24131
+TESTS_INFO passed=69 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=8 tests=69 failed=0
+```

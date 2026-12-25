@@ -25,10 +25,12 @@ const SHORT_RACE_SECONDS: float = 4.5
 
 ## Per tick rate: the hash of the last state, and the hash over the hashes of every sample.
 ## Re-pinned by task 02-flow-meter-boost: the state holds the FLOW fields and the snapshot
-## version is 2 (TD-047; old and new values in the COMMANDS.md of its evidence).
+## version is 2 (TD-047). Re-pinned by task 02-perfect-dodge-slide: the state holds the skill
+## attempts and the snapshot version is 3 (TD-048); the four scripts earn no FLOW (old and new
+## values in the COMMANDS.md of each evidence folder).
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "54435adf19bde439", "samples": "4fcedaf61566e702"},
-	120: {"final": "001bd226f3bdc7b1", "samples": "7caffb9430080d27"},
+	60: {"final": "1953cd22b9107822", "samples": "555b4913676235a7"},
+	120: {"final": "48055af67df86fc6", "samples": "5dff3716694844e6"},
 }
 
 ## The two runs of each rate, made once for the tests of this suite: every test runs on a new

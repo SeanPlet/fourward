@@ -981,4 +981,16 @@ $ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resol
 BENCH_RESULT valid=true label=races_debug_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=200081 mean_ms=1.6493 median_ms=1.584 p95_ms=2.328 p99_ms=2.717 max_ms=36.508 low1_fps=327.34 hitch33=1 hitch50=0 cpu_ms=0.4562 gpu_ms=0.9016 draw_calls=239.0 primitives=57818.0 hash=9ce9234277b4 out=<outside-res>/races_debug_cold1.json
 ```
 
-(Session 2 ended here at the supervisor's request; `races_debug_warm1` to `_warm3` follow in session 3.)
+Session 3 (2026-12-25) continues here with the same builds (no export, no harness change in between).
+
+$ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm1 --out=results/races_debug_warm1.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=199266 mean_ms=1.6561 median_ms=1.586 p95_ms=2.341 p99_ms=2.772 max_ms=23.854 low1_fps=314.04 hitch33=0 hitch50=0 cpu_ms=0.4556 gpu_ms=0.8951 draw_calls=239.0 primitives=57821.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm2 --out=results/races_debug_warm2.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=198334 mean_ms=1.6639 median_ms=1.593 p95_ms=2.348 p99_ms=2.783 max_ms=31.54 low1_fps=314.11 hitch33=0 hitch50=0 cpu_ms=0.4577 gpu_ms=0.8997 draw_calls=239.0 primitives=57819.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm2.json
+```

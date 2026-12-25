@@ -8751,7 +8751,7 @@
       "root": "01-performance-baseline",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8779,6 +8779,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T04:24:41Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: run races_debug_warm1-3 on builds/perf_baseline_debug/perf_baseline_debug.exe (one at a time, log in COMMANDS.md 3.26), then copy all results with copy_exported_results.gd, index bench/ and"
+        },
+        {
+          "at": "2026-12-25T04:24:41Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8788,6 +8800,9 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/01-performance-baseline/COMMANDS.md",
+        "development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd",
+        "development/autonomy/evidence/01-performance-baseline/preflight/preflight_debug.json",
+        "development/autonomy/evidence/01-performance-baseline/preflight/preflight_release.json",
         "development/autonomy/handovers/01-performance-baseline.md",
         "scripts/benchmark/bench_corridor.gd",
         "scripts/benchmark/bench_recorder.gd",
@@ -8802,91 +8817,98 @@
       "lineage_started_at": "2026-12-25T02:37:02Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1. Required reading is complete and the plan is in the handover. Step 1 is done: the benchmark harness now writes a per-race record. On the stress corridor a result has a new key `races`. For each race it holds its frames with the frame-time statistics of docs/BENCHMARKING.md section 3.2, hitches over 33 and 50 ms, its first frame and the longest frame that begins in its first 1.0 s (the load stall at each start and restart). It also holds the largest and last snapshot of static memory, video memory, nodes and objects, a completeness flag, and the growth from the first to the last complete race. No existing result path changes; greybox results are unchanged. Covered by the new suite tests/benchmark/test_bench_races.gd (3 hand-computed tests). tools/dev/import exited 0; tools/dev/run_tests -- --filter=tests/benchmark ran 11 suites, 102 tests, 0 failed. No export, no rendered run, no measurement and no document of the deliverable yet. The supervisor asked to stop at 75 % context.",
+        "summary": "Session 2 of the Phase 01 performance baseline. I ran the full test suite. It failed once because a comment in the new test file was 102 columns wide; after splitting the comment, all 699 tests passed (85 suites, 57.2 s). I exported the release and debug builds with the A-042 engine commands; `project.godot` and `export_presets.cfg` are unchanged. Both builds passed a short preflight and write the new per-race `races` key.\n\nBefore any measured run I wrote 12 decision rules (R1–R12) into COMMANDS.md section 2. They cover the share in force, cold/warm runs, the configurations, the recommended profile, the reserved-share decision, the sweep, how budgets are confirmed or refined, the no-relaxation rule, race definitions, the comparison with entry 1, and the hardware statement.\n\nThen I made 105 runs on the exported release build plus 1 on the debug build. Each run was its own process, one at a time, and each exact command and BENCH_RESULT line is logged in COMMANDS.md sections 3.1–3.26. All runs are valid at 1920x1080 (1280x720 for the 720p configuration).\n\nResults (median p99 of 3 warm runs):\n- **Baseline:** 2.562 ms.\n- **Layers one by one:** 1.281 / 1.539 / 1.555 / 1.573 / 1.600 ms for the scenery, then 1.998 ms with racers, 2.000 ms with simulation, 2.431 ms with HUD.\n- **Reserved items:** the four items together cost 0.962 ms (2.562 − 1.600), at most 1.011 ms from the run spreads. That is under 4.165 ms, so the half share is confirmed for the new A-053 entry and the unreserved share stays 4.165 ms.\n- **Profiles and resolution:** medium 2.323 ms, low 2.152 ms (labelled lower-spec proxy), 720p 2.546 ms, render scale 2.0 3.942 ms.\n- **Density sweep:** at render scale 1.0 every point from 0.5 to 64 stays inside (64: 2.976 ms), so capacity is not reached. At render scale 2.0, 0.5–4 stay inside (4: 4.082 ms) and density 8 exceeds (4.167 ms, 0.002 ms over). The budget density is 4.\n- **Races:** 4 runs on the release build, each with 5 complete races. One frame was over 33 ms (39.4 ms in warm run 3) and none over 50 ms.\n- **Debug-build memory:** only the cold run is done.\n\nNo breach of R9 so far.\n\nNot done yet: the three remaining debug-build race runs, copying and indexing the results, check_runs.gd and tables.md, the Phase 01 budget file and its test, the comparison-tool runs, and every document update. The handover lists them in order with exact commands.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; update_scripts_classes registered BenchCorridor, BenchRecorder, BenchStressActors, BenchStressCorridor; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 1.1)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=11 tests=102 failed=0; TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 (COMMANDS.md section 1.1)"
+            "evidence": "exit 0 at the start of session 2; no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 1.2)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "The full run is the first action of the next session; the default run was at about 57.4 s of its 60 s limit (KI-059)"
+            "result": "fail",
+            "evidence": "first attempt exit 1: test_scripts.gd hygiene, tests/benchmark/test_bench_races.gd:14 has 102 columns (COMMANDS.md 1.2)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "after splitting the comment: exit 0, TESTS_SUMMARY suites=85 tests=699 failed=0, run_msec=57180 (COMMANDS.md 1.2). After this only git-ignored builds/, the .gdignore'd evidence folder and the handover changed."
+          },
+          {
+            "command": "git diff HEAD -- project.godot export_presets.cfg",
+            "result": "pass",
+            "evidence": "no output after both exports (COMMANDS.md 1.3)"
           }
         ],
         "self_check": [
           {
-            "criterion": "PERFORMANCE_REPORT.md entry 2 with all tables traceable to indexed result files",
+            "criterion": "Entry 2 of docs/PERFORMANCE_REPORT.md with all tables, open issues and unverified items",
             "status": "fail",
-            "evidence": "not written yet; no measurement made"
+            "evidence": "Not written yet; most of the data is measured (COMMANDS.md section 3)"
           },
           {
-            "criterion": "Gate numbers from an exported release build; editor numbers apart; cold apart from warm",
-            "status": "unverified",
-            "evidence": "no export or run yet"
+            "criterion": "All gate numbers from an exported release build, build type recorded, cold apart from warm",
+            "status": "pass",
+            "evidence": "105 release runs + 1 debug run (labelled memory source); each result records engine_build_type; every configuration has cold1 + warm1-3 (races_debug: cold only so far)"
           },
           {
             "criterion": "tables.md generated by a logged script and checked against entry 2",
             "status": "fail",
-            "evidence": "not done yet"
+            "evidence": "check_runs.gd not written yet"
           },
           {
-            "criterion": "Density sweep by PERFORMANCE_BUDGETS.md sections 5.1 and 6; new dated section keeps the old values",
-            "status": "fail",
-            "evidence": "not done yet"
-          },
-          {
-            "criterion": "Reserved items measured from the layer runs; new assumption entry supersedes A-041",
-            "status": "fail",
-            "evidence": "not done yet; the new entry will be A-053"
-          },
-          {
-            "criterion": "Full race and at least five consecutive races measured; KI-023 updated",
+            "criterion": "Density sweep at render scale 1.0 and 2.0, three warm runs per point, median p99 vs the unreserved share; budget density and rule stated; dated budgets section",
             "status": "unverified",
-            "evidence": "the instrument for it exists now (the races record, tests/benchmark/test_bench_races.gd); no run yet"
+            "evidence": "Sweep done: capacity not reached at 1.0 (0.5-64); 2.0 ends at 8 (4.167 ms > 4.165). Budget density 4 by R7. The dated section is not written yet."
           },
           {
-            "criterion": "Phase 01 budget file, test of its form, and the comparison tool run against it",
+            "criterion": "Reserved-item cost measured from layer runs; A-053 supersedes A-041; 09 targets unchanged",
+            "status": "unverified",
+            "evidence": "Measured: 0.962 ms p99 (bound 1.011); R6 gives confirmation. A-053 not written yet."
+          },
+          {
+            "criterion": "Full race and at least five consecutive races measured, with memory per race and growth; KI-023 updated",
+            "status": "unverified",
+            "evidence": "4 release race runs, each with 5 complete races; debug memory runs: 1 of 4 done; KI-023 not updated yet"
+          },
+          {
+            "criterion": "Phase 01 budget file + form test + comparison tool run",
             "status": "fail",
-            "evidence": "not done yet"
+            "evidence": "Not done yet"
           },
           {
             "criterion": "Comparison with entry 1 made with the comparison tool",
             "status": "fail",
-            "evidence": "not done yet"
+            "evidence": "Not done yet (inputs fixed in R11)"
           },
           {
-            "criterion": "Lower-spec reported unverified with the low profile as a labelled proxy; midrange and profilers not available",
-            "status": "fail",
-            "evidence": "not written yet"
-          },
-          {
-            "criterion": "No budget of section 5.2 or target of section 1 edited; entry 1 unchanged except the KI-036 note",
-            "status": "pass",
-            "evidence": "neither document has been touched in this session"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
-            "status": "pass",
-            "evidence": "neither file was edited; no export has run yet"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with outputs in COMMANDS.md; documents and log row updated",
+            "criterion": "Lower-spec target reported as unverified; low profile labelled as a proxy; midrange and profilers not available",
             "status": "unverified",
-            "evidence": "import exit 0 and the filtered benchmark tests pass (COMMANDS.md 1.1); the full run and the documents are pending"
+            "evidence": "quality_low runs are labelled as the proxy in COMMANDS.md 3.11 and R12; the report is not written yet"
+          },
+          {
+            "criterion": "No 5.2 budget or section 1 target edited; entry 1 changed only by the KI-036 note; no breach left",
+            "status": "pass",
+            "evidence": "No document edited yet; no breach under R9 so far"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty; no claim that targets are met",
+            "status": "pass",
+            "evidence": "Empty diff after the exports (COMMANDS.md 1.3)"
+          },
+          {
+            "criterion": "import and run_tests exit 0 and are logged; BENCHMARKING/KNOWN_ISSUES/task log updated",
+            "status": "unverified",
+            "evidence": "import and run_tests pass and are logged (COMMANDS.md 1.2); the documents are not updated yet"
           }
         ],
-        "next_action": "Follow development/autonomy/handovers/01-performance-baseline.md:\n1. Run the full tools/dev/run_tests and log it as COMMANDS.md 1.2.\n2. Write builds/perf_baseline/README.txt and builds/perf_baseline_debug/README.txt, then export with the engine commands: tools/dev/godot --headless --export-release \"Windows Desktop\" builds/perf_baseline/perf_baseline.exe and the --export-debug equivalent into builds/perf_baseline_debug/. Do not call tools/dev/export (KI-030).\n3. Confirm git diff HEAD -- project.godot export_presets.cfg is empty.\n4. Make a 3 s preflight run of each build and confirm the races key is present.\n5. Write the pre-registered rules into COMMANDS.md section 2.\n6. Run the campaign of the handover's step 5, one rendered run per call.",
-        "commit_message": "feat(benchmark): record per-race frame and memory statistics of the stress corridor",
+        "next_action": "Session 3: run races_debug_warm1-3 on builds/perf_baseline_debug/perf_baseline_debug.exe (one at a time, log in COMMANDS.md 3.26), then copy all results with copy_exported_results.gd, index bench/ and bench_debug/, write check_runs.gd and tables.md, the Phase 01 budget file and its form test, the comparison-tool runs, then the documents (report entry 2, budgets section 8, A-053, BENCHMARKING, KNOWN_ISSUES, DEVELOPMENT_STATUS), then import and run_tests. The handover lists these steps with exact commands.",
+        "commit_message": "feat(benchmark): add per-race record and run the Phase 01 exported-build baseline measurements",
         "evidence": [
-          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md section 1.1 (the harness change, the import and the filtered test run with their real output)",
-          "development/autonomy/handovers/01-performance-baseline.md (facts gathered, the plan fixed for the campaign, exact next action)"
+          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md sections 1.2-1.3 (tests, exports, preflight), section 2 (rules R1-R12 written before the first measured run), sections 3.1-3.26 (106 measured runs, each exact command + BENCH_RESULT line)",
+          "development/autonomy/evidence/01-performance-baseline/preflight/preflight_release.json and preflight_debug.json (byte-identical copies, races key present)",
+          "Result files of the 106 runs: builds/perf_baseline/results/*.json and baseline.png; builds/perf_baseline_debug/results/races_debug_cold1.json (git-ignored, not yet copied into evidence)",
+          "development/autonomy/handovers/01-performance-baseline.md (measured outcomes and ordered next actions)"
         ],
         "blocker": null,
         "verdict": null,

@@ -1,0 +1,291 @@
+{
+  "recorded_at": "2026-12-25T06:20:24Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-01-status-docs",
+    "reviewed_task_id": "01-status-docs",
+    "reviewed_sha": "11ab6f2c6223875a72b9aa278891f44ae9d3a511",
+    "verdict": "NEEDS_FIX",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "COMMANDS.md holds the full output of import, tests, the boot smoke run and the ten-finish command on the final tree, with git rev-parse HEAD and git status --short; the ten-finish log in this task's evidence folder shows ten clean finishes.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs/COMMANDS.md sections 1-5 and 12 (full import, test, BOOT_OK and ten FINISH_RUN outputs; HEAD 71e8c7a; git status --short before and after)",
+          "development/autonomy/evidence/01-status-docs/finish_runs.jsonl: 10 lines, clean true, hashes_equal true",
+          "Reviewer re-run: tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer.jsonl -> FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0, all hashes identical to the builder's"
+        ],
+        "notes": "The outputs in sections 2-5 were taken before the document edits. Only documents changed after that, so these outputs still hold for the final code tree. The section 12 re-runs are abbreviated, and the file says so."
+      },
+      {
+        "id": "AC2",
+        "requirement": "DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G8 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md lines 105-123: rows G1-G8 and EXT1, each with evidence paths, repeatable commands and an open/unverified column",
+          "Glob: sampled G1-G7 paths exist (01-race-simulation finish_runs*.jsonl, five rendered_finish_runs.jsonl, 01-input-latency-tick-rate latency_summary_output.txt/latency/INDEX.md, 01-follow-camera stable_view_report.txt/CAPTURES.md/comparisons, 01-performance-baseline bench/INDEX.md, bench_debug/INDEX.md, tables.md, check_runs.gd, 01-stress-corridor captures and bench_export/INDEX.md, REV-01-* evidence folders, 12 review records, QUALITY_ISSUES.json, BLOCKERS.md, both budget files)",
+          "EXT1 is labelled not measured, external, BLOCKED (KI-003)"
+        ],
+        "notes": "The matrix itself is accurate. The wrong count of opened issues sits in the 'Known issues' paragraph, not in the matrix, and is reported under AC4 as ki-042-missing-from-phase01-opened."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Every count, result or state in the four documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "status": "FAIL",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs/consistency_check.md rows 78-80: input defaults, camera ranges and event types are supported only by docs/TECHNICAL_PLAN.md text (TD-035/TD-037/TD-038/TD-033)",
+          "Counts that the check does not list: STATUS '14 recorded input scripts' and 'four recorded stress scripts', GAME_DESIGN 'nine named clips', README '10 of 16' and 'six other' living documents",
+          "Section 5 backs '21 opened by Phase 01' with 'the ranges'; the KNOWN_ISSUES history shows 22 (see AC4)"
+        ],
+        "notes": "The reviewer checked the missing facts against the data files (project.godot, input_settings.gd, racer_clip_selector.gd, resources/maps, the docs/ glob) and found them correct apart from the opened-issue count. The defect is in how the check is sourced and how complete it is."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/KNOWN_ISSUES.md lists each issue that Phase 01 opened, changed or closed with status, evidence and owning phase; KI-035 is resolved by updated state columns of docs/DEVELOPMENT_ROADMAP.md, which change no deliverable, gate or owning phase.",
+        "status": "FAIL",
+        "evidence": [
+          "git diff a731e76 -U0 -- docs/KNOWN_ISSUES.md (REV evidence known_issues_phase01_diff.txt): the 01-collision-recovery note says 'KI-042 is new (section C) ... 42 entries'; KI-042 was then resolved by 01-race-simulation",
+          "docs/KNOWN_ISSUES.md section G 'Opened by Phase 01 (21)' lists KI-043 to KI-063 only; docs/DEVELOPMENT_STATUS.md line 129 says 'Phase 01 opened 21 entries (KI-043 to KI-063...)'",
+          "The 'changed' list (KI-007, 013, 022, 023, 027, 029, 030, 040, 058, 059) matches the diff since a731e76",
+          "Roadmap diff (roadmap_diff.txt): only state columns, the section 2 intro and the paragraph after the section 3 table changed; KI-035 is in section E with its evidence"
+        ],
+        "notes": "The KI-035 part passes. KI-042 is listed among the closed issues but left out of the opened list, so the count is off by one: 41 entries at the Phase 00 gate plus 22 opened gives 63."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "status": "PASS",
+        "evidence": [
+          "COMMANDS.md sections 2-7: import, run_tests, the filtered run, rendered boot, the race with --quit-after 300, one scripted race, ten finishes headless and rendered, the race capture, both benchmarks and compare_results against both budget files, all exit 0",
+          "README.md lines 43-56: every windowed command is marked desktop",
+          "project.godot input map confirms the README key bindings (A/D/arrows, W/up, Space, S/down)"
+        ],
+        "notes": "The bare 'Play' command (tools/dev/godot) has no end of its own. It was run in its bounded form with --quit-after 300 (section 6.3), which printed the documented SHELL_READY line. That is an acceptable run of it."
+      },
+      {
+        "id": "AC6",
+        "requirement": "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 02 to 10 as built.",
+        "status": "FAIL",
+        "evidence": [
+          "The tunable values match the files: resources/movement/movement_config.tres, simulation_config.tres, camera/follow_camera_config.tres, ui/hud_config.tres, maps/greybox_course.tres, the five obstacles, scripts/input/input_settings.gd; the pack values match 01_FLOW_AND_MOVEMENT.md lines 20-35",
+          "Line 13 says 'a test compares each default with a table that cites its source', but no such test exists for InputSettings or HudConfig (tests/data has movement, camera, simulation, course and obstacle tables only)",
+          "Section 8 says 'the HUD asks for no interaction', but scripts/ui/hud_end_panel.gd builds a Restart button, TECHNICAL_PLAN line 2144 describes it, and captures/g11 shows it",
+          "Section 4 leaves out that the scheduled blocker moves back and forth without end (scheduled_blocker.tres returns = true; TD-031 item 10)"
+        ],
+        "notes": "Nothing of Phases 02 to 10 is described as built, and the deviations carry TD or KI entries. The failure comes from the three inaccurate or overclaiming statements above."
+      },
+      {
+        "id": "AC7",
+        "requirement": "git diff --stat shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md, no budget and no measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "status": "PASS",
+        "evidence": [
+          "git diff --stat HEAD: README.md, docs/DEVELOPMENT_ROADMAP.md, docs/DEVELOPMENT_STATUS.md, docs/KNOWN_ISSUES.md, plus the supervisor ledgers HANDOVER.md, RUN_LOG.jsonl and tasks.json",
+          "git status --short: untracked are only docs/GAME_DESIGN.md, the task's evidence folder and its handover"
+        ],
+        "notes": "The three ledger files are written by the supervisor, not by the builder."
+      },
+      {
+        "id": "AC8",
+        "requirement": "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "status": "PASS",
+        "evidence": [
+          "Grep of the four documents for 'meets ... target', 'is final', 'final art', 'gate passed' and lower-spec claims: every hit is a negation (README:27, STATUS:18/28/43/121/141/308, GAME_DESIGN:195, KNOWN_ISSUES:100)",
+          "EXT1, KI-003 to KI-008 and KI-044 are labelled blocked, external or unverified; the captures carry TEMPORARY ASSET / PROTOTYPE labels (images inspected)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC9",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line after the last edit (output in COMMANDS.md).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer on the current tree: tools/dev/import exit 0, no error line",
+          "Reviewer: tools/dev/run_tests exit 0, TESTS_SUMMARY suites=86 tests=703 failed=0, run_msec=56949, engine_warnings=0, only the three deliberate probe ERROR blocks",
+          "COMMANDS.md section 12 records the builder's post-edit runs (run_msec 57556 and 57417)"
+        ],
+        "notes": "The builder did not re-run import after its very last document-only edits, and COMMANDS.md says so. The reviewer's own runs on the current tree are the current evidence and pass."
+      },
+      {
+        "id": "PRIV",
+        "requirement": "No changed file holds personal data (CLAUDE.md; PHASE_01 convention 7; public remote D-003).",
+        "status": "FAIL",
+        "evidence": [
+          "development/autonomy/handovers/01-status-docs.md line 19 holds the path C:\\Users\\<name>\\AppData\\Local\\Temp\\claude\\...\\bvum0lbvx.output",
+          "git ls-files development/autonomy/handovers: handovers are tracked, so this file will be committed"
+        ],
+        "notes": "The reviewer added this check from the project rules. It is minor: the fix is a one-line redaction."
+      }
+    ],
+    "issues": [
+      {
+        "id": "I1",
+        "severity": "minor",
+        "fingerprint": "ki-042-missing-from-phase01-opened",
+        "requirement": "AC4/AC3, G8: KNOWN_ISSUES lists each issue Phase 01 opened; status counts are accurate",
+        "actual_evidence": "KNOWN_ISSUES section G 'Opened by Phase 01 (21)' lists KI-043 to KI-063. DEVELOPMENT_STATUS line 129 says 'Phase 01 opened 21 entries'. consistency_check section 5 says the same. But git diff a731e76 shows KI-042 was added by 01-collision-recovery ('KI-042 is new ... 42 entries') and resolved by 01-race-simulation.",
+        "expected": "Phase 01 opened 22 entries, KI-042 to KI-063 (41 at the Phase 00 gate plus 22 gives 63). KI-042 should appear in the opened list, marked resolved, section E.",
+        "fix_hypothesis": "Add a KI-042 row to the section G 'Opened' table, change 21 to 22 in KNOWN_ISSUES section G and its header note, DEVELOPMENT_STATUS 'Known issues' paragraph, the new task-log row if it quotes 21, and consistency_check section 5.",
+        "files": [
+          "docs/KNOWN_ISSUES.md",
+          "docs/DEVELOPMENT_STATUS.md",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "reference": "docs/plans/PHASE_01.md section 1 (G8); task acceptance AC4"
+      },
+      {
+        "id": "I2",
+        "severity": "minor",
+        "fingerprint": "game-design-tunable-test-overclaim",
+        "requirement": "AC6, G8: no unverified claims",
+        "actual_evidence": "docs/GAME_DESIGN.md line 13: 'Every tunable below is a typed Resource or a data file, and a test compares each default with a table that cites its source.' No such table test exists for InputSettings (stick_dead_zone, stick_release_ratio, lane_repeat_delay_seconds, lane_repeat_interval_seconds are script defaults) or HudConfig (go_seconds, swap_seconds, speed_digits; tests only check ranges).",
+        "expected": "The sentence names the tunables that are covered (movement, simulation, camera, course, obstacles via tests/data) and says the input and HUD values are not checked against a cited table.",
+        "fix_hypothesis": "Reword line 13, and the input and HUD rows, to state the real coverage. Do not add tests: this is a documents-only task.",
+        "files": [
+          "docs/GAME_DESIGN.md"
+        ],
+        "reference": "tests/data/*.gd; scripts/input/input_settings.gd; resources/ui/hud_config.tres"
+      },
+      {
+        "id": "I3",
+        "severity": "minor",
+        "fingerprint": "game-design-hud-no-interaction-wrong",
+        "requirement": "AC6: describe the systems as built",
+        "actual_evidence": "docs/GAME_DESIGN.md section 8: 'the HUD asks for no interaction'. scripts/ui/hud_end_panel.gd builds a Restart Button (restart_pressed signal), RaceScreen.offer_restart shows it after a race, TECHNICAL_PLAN line 2144 describes it, and captures/g11 shows RESTART. The race-to-race restart is not described in section 5 or 8.",
+        "expected": "Section 8 says the end panel shows FINISH, the time and a Restart button for the playable race (hidden in scripted runs), citing the TD entry. Section 5 mentions the in-place restart.",
+        "fix_hypothesis": "Remove 'asks for no interaction', describe the Restart button and the race-to-race reset with their TD entry and tests (tests/app/test_race_screen.gd).",
+        "files": [
+          "docs/GAME_DESIGN.md"
+        ],
+        "reference": "scripts/ui/hud_end_panel.gd; scripts/app/race_screen.gd; docs/TECHNICAL_PLAN.md lines 2142-2144"
+      },
+      {
+        "id": "I4",
+        "severity": "minor",
+        "fingerprint": "game-design-scheduled-blocker-returns-omitted",
+        "requirement": "AC6: tunable values of each system as built",
+        "actual_evidence": "docs/GAME_DESIGN.md section 4: 'scheduled blocker ... resting 0.5 s, then 24 m towards the start in 2.0 s'. resources/obstacles/scheduled_blocker.tres has returns = true, which TD-031 item 10 defines as 'back and forth without end' and tests/data/test_obstacle_data.gd asserts.",
+        "expected": "The description includes that the blocker moves back and forth without end.",
+        "fix_hypothesis": "Add 'and back again, without end (returns true)' to the hazard-shape sentence.",
+        "files": [
+          "docs/GAME_DESIGN.md"
+        ],
+        "reference": "resources/obstacles/scheduled_blocker.tres; docs/TECHNICAL_PLAN.md line 1219"
+      },
+      {
+        "id": "I5",
+        "severity": "minor",
+        "fingerprint": "consistency-check-incomplete-and-indirect",
+        "requirement": "AC3: every count/result/state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+        "actual_evidence": "consistency_check rows 78-80 support the input defaults, camera ranges and event types only by TECHNICAL_PLAN text ('camera ranges were read from TD-038 item 8, not from MASTER'). Not listed at all: STATUS '14 recorded input scripts' and 'four recorded stress scripts', GAME_DESIGN 'nine named clips', README '10 of 16' and 'six other' living documents. Section 5 backs the opened count with 'the ranges'.",
+        "expected": "Each such statement is listed with its data source: project.godot input map, scripts/input/input_settings.gd, tests/data/test_camera_defaults.gd (MASTER 6 fragments), the RaceEvents/TD source file, a file search of resources/maps/greybox_scripts and stress_scripts, scripts/racers/racer_clip_selector.gd, and the roadmap section 3 table plus the docs/ file search.",
+        "fix_hypothesis": "Add the missing rows and replace the document-only sources with the files above. The reviewer found the facts themselves correct, except I1.",
+        "files": [
+          "development/autonomy/evidence/01-status-docs/consistency_check.md"
+        ],
+        "reference": "Task acceptance AC3"
+      },
+      {
+        "id": "I6",
+        "severity": "minor",
+        "fingerprint": "status-phase00-log-sd-references-stale",
+        "requirement": "G8: DEVELOPMENT_STATUS.md is accurate",
+        "actual_evidence": "The new head defines SD as development/autonomy/evidence/01-status-docs/. The correction table kept above the Phase 00 task log (lines 180-188) still has a 'Present state' column ('The test entry point exists: 14 suites, 142 tests, 0 failed | SD section 3'), and the Phase 00 rows cite 'SD section n' of 00-status-docs. Read now, these resolve to the 01-status-docs log, whose section 3 shows 86 suites and 703 tests.",
+        "expected": "The Phase 00 task log is clearly scoped: 'SD' there means development/autonomy/evidence/00-status-docs/, and 'Present state' means the state at the Phase 00 gate (2026-12-23).",
+        "fix_hypothesis": "Add one dated sentence to the Phase 00 task-log intro that scopes SD and 'Present state' to the Phase 00 gate. Do not rewrite the rows.",
+        "files": [
+          "docs/DEVELOPMENT_STATUS.md"
+        ],
+        "reference": "docs/DEVELOPMENT_STATUS.md lines 9-11 and 173-188"
+      },
+      {
+        "id": "I7",
+        "severity": "minor",
+        "fingerprint": "handover-user-profile-path",
+        "requirement": "No committed file holds personal data (CLAUDE.md; docs/plans/PHASE_01.md convention 7; D-003 public remote)",
+        "actual_evidence": "development/autonomy/handovers/01-status-docs.md line 19 holds the path 'C:\\Users\\<name>\\AppData\\Local\\Temp\\claude\\0c7686f3...\\tasks\\bvum0lbvx.output'. Handovers are tracked by git (git ls-files development/autonomy/handovers), so this will be pushed to the public remote.",
+        "expected": "No user-profile path in a changed file.",
+        "fix_hypothesis": "Replace the path with '%TEMP%\\...\\bvum0lbvx.output' or remove it, since the job has finished and the log is in the evidence folder.",
+        "files": [
+          "development/autonomy/handovers/01-status-docs.md"
+        ],
+        "reference": "CLAUDE.md non-negotiables; development/autonomy/DECISIONS.md D-003"
+      }
+    ],
+    "images_inspected": [
+      "development/autonomy/evidence/01-status-docs/captures/g03_greybox-race_jump_1920x1080.png",
+      "development/autonomy/evidence/01-status-docs/captures/g11_greybox-race_finish_1920x1080.png",
+      "development/autonomy/evidence/01-status-docs/captures/g12_greybox-race_collision-display_1920x1080.png",
+      "development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "71e8c7abd1774bf6cae173e49b3e67bd7e92c057"
+      },
+      {
+        "command": "git status --short",
+        "outcome": "4 scope documents and 3 supervisor ledgers modified; evidence folder, handover and docs/GAME_DESIGN.md untracked"
+      },
+      {
+        "command": "git diff --stat HEAD",
+        "outcome": "7 files; nothing under scripts/, scenes/, resources/, tests/ or assets/; TECHNICAL_PLAN, PERFORMANCE_REPORT and PERFORMANCE_BUDGETS unchanged"
+      },
+      {
+        "command": "git diff HEAD -U0 --output=development/autonomy/evidence/REV-01-status-docs/status_diff_u0.txt -- docs/DEVELOPMENT_STATUS.md",
+        "outcome": "Head rewritten; task-log rows unchanged; intro, one new row and 'Where to look' edited"
+      },
+      {
+        "command": "git diff HEAD --output=development/autonomy/evidence/REV-01-status-docs/known_issues_diff.txt -- docs/KNOWN_ISSUES.md",
+        "outcome": "Header note, KI-059 and KI-040 sentences, KI-063 new, KI-035 moved to E, section G new"
+      },
+      {
+        "command": "git diff a731e76 -U0 --output=development/autonomy/evidence/REV-01-status-docs/known_issues_phase01_diff.txt -- docs/KNOWN_ISSUES.md",
+        "outcome": "KI-042 was opened in Phase 01; the 'changed' list matches"
+      },
+      {
+        "command": "git diff HEAD --output=development/autonomy/evidence/REV-01-status-docs/roadmap_diff.txt -- docs/DEVELOPMENT_ROADMAP.md",
+        "outcome": "Only state cells changed; no deliverable, gate or owning-phase change"
+      },
+      {
+        "command": "git log --format=\"%h %ad %s\" --date=short -60",
+        "outcome": "Commit hashes in the roadmap and STATUS G5 match"
+      },
+      {
+        "command": "git log --format=\"%h %ad %s\" --date=short a731e76 -1",
+        "outcome": "a731e76 2026-12-23 docs(autonomy): accept phase 00 gate"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, no ERROR, Parse Error or SCRIPT ERROR line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=86 tests=703 failed=0; run_msec=56949; engine_warnings=0; only the 3 deliberate probe ERROR blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-01-status-docs/finish_runs_reviewer.jsonl",
+        "outcome": "exit 0; FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60; hashes identical to the builder's log"
+      },
+      {
+        "command": "git ls-files development/autonomy/handovers",
+        "outcome": "Handovers are tracked"
+      },
+      {
+        "command": "git grep -n -c \"Users\" HEAD -- development/autonomy/handovers/01-placeholder-racer-rig.md",
+        "outcome": "1 match: an earlier committed handover holds the same kind of path (pre-existing, outside this task)"
+      },
+      {
+        "command": "git grep (two regex searches)",
+        "outcome": "Denied by the permission rules; not retried, Read and Grep used instead"
+      }
+    ],
+    "reason": "The core of the task holds up under independent reproduction. Import passes, and the full test run gives 86 suites, 703 tests, 0 failed. The headless ten-finish run is 10 of 10 clean with identical hashes. The rendered log matches every stated fact. The matrix rows G1 to G8 and EXT1 point to evidence that exists. Only scope files changed. No document claims a met target, a finished external item or final art. Every GAME_DESIGN tunable value matches the data files.\n\nAC3, AC4 and AC6 still fail on factual accuracy, which is the whole point of a gate-ready documentation task:\n- The Phase 01 opened-issue count is 21 but should be 22, because KI-042 is left out.\n- GAME_DESIGN overclaims test coverage for the input and HUD tunables.\n- GAME_DESIGN says the HUD asks for no interaction, but it has a Restart button.\n- GAME_DESIGN describes the scheduled blocker incompletely.\n- The consistency check leans on other documents in places and misses some counts.\n\nTwo smaller defects remain: stale 'SD' and 'present state' references in the kept Phase 00 log, and a user-profile path in the builder's handover, which will be committed to a public remote. All seven issues are minor documentation fixes. None needs a code, test, decision, budget or measured-value change.",
+    "next_action": "Schedule a focused documentation repair of 01-status-docs for issues I1 to I7. The repair touches only docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, docs/GAME_DESIGN.md, consistency_check.md and the builder's handover. It must re-run tools/dev/import and tools/dev/run_tests after its last edit and record them in COMMANDS.md. Then run a fresh independent re-review against the same criteria."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

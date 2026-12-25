@@ -455,7 +455,7 @@ expires and its boost ends. The tick publishes `flow_granted` (0, 15, `paid`), `
   | `activated` | `boost`, `overdrive` |
   | `crash` | `minor`, `major`, `fall` |
   | `combo_expired` | `grace_ended` |
-  | `powerstep` (section 15.3) | `granted`, `shared`, `meter_full_combo_only`, `outside_window`, `hit`, `not_cleared`, `duplicate`, `no_opportunity`, `airborne`, `protected`, `ledger_full`, `invalid` |
+  | `powerstep` (section 15.3) | `granted`, `shared`, `meter_full_combo_only`, `outside_window`, `hit`, `not_cleared`, `duplicate`, `no_opportunity`, `airborne`, `protected`, `released`, `ledger_full`, `invalid` |
   | `powerstep_cashout` (section 15.5) | `mini_turbo`, `flow_only`, `empty_chain`, `mini_turbo_active`, `lockout` |
   | `chain_expired` (section 15.4) | `gap`, `minor`, `major`, `fall`, `finished` |
 
@@ -746,7 +746,8 @@ is decided inside `RaceSimulation.step`.
   is a skid, whether or not it is matched to an opportunity: `FlowEconomy.start_skid`, event `skid_started` with
   the target lane and the tag `pressed`, or `queued` for a queued shift, which counts from the tick in which it
   starts after the change before it completed. E counts as held when the economy saw it down before the movement
-  of that tick. A lane change in the air with E held is no skid (record `airborne`); one in the tick of a hit or a
+  of that tick; from then on it must stay down until the transition qualifies (section 15.3). A lane change in the
+  air with E held is no skid (record `airborne`); one in the tick of a hit or a
   fall is no skid either (record `hit`). E held without a lane change, Shift alone and a slide with E held start
   nothing: E only modifies lane changes, and normal lane switching never needs it.
 - **The lane change is a normal one.** It takes the same ticks, follows the same lateral path at the same forward
@@ -770,6 +771,17 @@ is decided inside `RaceSimulation.step`.
   / 48) up to and including the last safe initiation, which hold the perfect window. Earlier, it is a safe skid
   without charge (`outside_window`). A hit or a fall before the clearance is `hit`, a change back into a lane of
   the hazard `not_cleared`.
+- **E held up to the qualification** (01 "Perfect actions", the Powerstep row: "Complete qualified transition while
+  modifier held"; TD-049 item 3, amended by task `02-powerstep-chain-fix1-1`). The transition is complete in the
+  tick in which it qualifies (its hazard cleared after its lane change completed), and E must stay down from the
+  tick in which the skid was judged up to and including that tick. A release that the economy judges in any later
+  tick of the attempt (E up, a release and a press inside one tick, or a tap; `FlowEconomy.released()`) ends the
+  Powerstep of every open attempt of the racer in that tick: record `released`, no grant, no charge; pressing E
+  again does not bring it back. The attempt's flag is cleared (`SkillState.powerstep` 0), so its dodge is resolved
+  and paid as one without E: a perfect dodge still pays 15. A release in the qualifying tick counts (it is judged
+  before the movement), so a charge is only ever created while E is down and the next release cashes it out. A
+  release in the tick of the lane change press comes before that lane change and does not count. The bytes keep
+  their layout and values: `SNAPSHOT_VERSION` stays 4.
 - **Paid once.** The grant is +10 base FLOW (`powerstep_flow`) in the reward group of the hazard, keyed (race,
   racer, opportunity, action code 3). Its key enters the ledger and the attempt is the racer's only one on that
   opportunity, so the same hazard after a recovery or a respawn, and a replay after a restore, qualify and pay
@@ -802,7 +814,9 @@ is decided inside `RaceSimulation.step`.
 ### 15.5 The release, the cashout and the lockout
 
 - **A release** is judged in step c: E down in the last tick and up now, or pressed again since (a release and a
-  press inside one tick), or a press shorter than one tick. Every release has a `powerstep_cashout` record.
+  press inside one tick), or a press shorter than one tick. Every release has a `powerstep_cashout` record. It
+  cashes out only the transitions that qualified before it: a transition still running ends as `released`
+  (section 15.3).
 - **Without a chain** it changes nothing (`empty_chain`; 01: "no empty-chain boosts").
 - **With a chain** it consumes the chain and the charge in that tick (01: "On releasing E, consume charge
   immediately; never stack duplicate cashouts") and cashes out its tier: with the default variant the mini-turbo
@@ -853,7 +867,14 @@ the other by the zigzag 2-3-2-3-2 less than 1.8 s apart at 12 to 18 m/s):
   queued shift, a release of E in every round: no charge, no FLOW, no mini-turbo, every skid `no_opportunity`, every
   release `empty_chain`, and less distance than the straight run from the same start);
   `test_a_lane_change_with_e_held_moves_and_meets_hazards_as_a_normal_one` (the same lateral path, lane change ticks
-  and hits as without E); `test_e_held_without_a_lane_change_shift_alone_and_a_slide_start_no_powerstep`.
+  and hits as without E); `test_e_held_without_a_lane_change_shift_alone_and_a_slide_start_no_powerstep`;
+  `test_a_transition_qualifies_only_while_e_stays_down_up_to_its_qualification` (task `02-powerstep-chain-fix1-1`:
+  for a perfect dodge, a queued perfect dodge and a dodge outside the perfect window, E held through against a tap
+  in the press tick, a release during the lane change, after it a tick before the qualification, in the
+  qualifying tick, in the first move of the queued dodge, and a release with a press inside one tick: `released`,
+  no charge, no Powerstep FLOW and no cashout from a later tap, the dodge paid in the tick of its reference; a
+  release with a press in the tick of the lane change press still qualifies; a restore after a release and a
+  replay give the same state and one `released` record).
 - `tests/flow/test_powerstep_chain.gd`: `test_one_to_four_qualified_transitions_give_the_tiers_and_mini_turbos_of_01`
   (x1.08, x1.15 and x1.25 for `seconds_to_ticks` of 0.8, 1.2 and 1.8 s; a fourth transition raises nothing);
   `test_a_gold_step_at_the_speed_cap_and_a_release_while_its_mini_turbo_runs`;

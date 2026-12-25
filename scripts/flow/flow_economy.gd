@@ -12,9 +12,9 @@ extends RefCounted
 ## One tick of one racer: `begin`; `before_movement` (the grace runs down, then the cooldown and
 ## the lockout; a chain whose gap ran out expires; then a BOOST press and a release of E are
 ## judged); `speed_multiplier` for its movement; `crash` if the movement reported a hit or a
-## fall; `start_skid`, `grant` and `add_qualified_transition` as the validator and the sources
-## decide; `after_movement` (the skid, the mini-turbo and the boost count down and may end);
-## `finish` if the racer crossed the finish gate; `changes`.
+## fall; `released`, `start_skid`, `grant` and `add_qualified_transition` as the validator and
+## the sources decide; `after_movement` (the skid, the mini-turbo and the boost count down and
+## may end); `finish` if the racer crossed the finish gate; `changes`.
 
 ## Causes of a change that are no reason of the log: the combo stepped, a boost ran out.
 const CAUSE_STEP: StringName = &"step"
@@ -40,6 +40,8 @@ var _commitment_ticks: int = 1
 var _turbo_ticks: PackedInt32Array = PackedInt32Array()
 var _tick: int = 0
 var _slot: int = 0
+## True once `before_movement` has judged a release of E in the current tick of the racer.
+var _released: bool = false
 var _changes: Array[FlowChange] = []
 
 
@@ -126,6 +128,7 @@ static func tier_tag(tier: int) -> StringName:
 func begin(tick: int, slot: int) -> void:
 	_tick = tick
 	_slot = slot
+	_released = false
 	_changes.clear()
 
 
@@ -133,6 +136,14 @@ func begin(tick: int, slot: int) -> void:
 ## own and is emptied by the next `begin`: read it before.
 func changes() -> Array[FlowChange]:
 	return _changes
+
+
+## True if `before_movement` judged a release of E in the current tick of the racer (`begin`
+## clears it), whatever the release cashed out or was refused: E down in the last tick and up
+## now or pressed again since, or a press of E shorter than one tick. The validator then ends
+## the Powerstep of every attempt of the racer that started before it (TD-049 item 3).
+func released() -> bool:
+	return _released
 
 
 ## Before the movement of the tick, with the input of the racer for it. The grace of the combo
@@ -422,8 +433,10 @@ func _end_boost(flow: FlowComponent, cause: StringName) -> void:
 ## lockout, it is refused and consumes the chain (TD-049). Otherwise it consumes the chain in this
 ## tick and cashes out its tier: the mini-turbo of the tier, which already drives the movement of
 ## this tick, or, with `FLOW_ONLY`, a passive grant of the FLOW of the tier, after which the
-## lockout starts at once. Every release has its record.
+## lockout starts at once. Every release has its record, and `released` is true for the rest of
+## the tick.
 func _release(flow: FlowComponent, locked: bool) -> void:
+	_released = true
 	var powerstep: PowerstepState = flow.powerstep
 	var tier: int = powerstep.charge
 	var opportunity: int = powerstep.last_qualified_id

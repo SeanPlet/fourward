@@ -2751,14 +2751,28 @@ speed sources of TD-045 and the crash rules of TD-046._
   2. **The skid.** Every lane change on the ground (or in a slide) that starts while E is held is a skid
      (`FlowEconomy.start_skid`, event `skid_started`), matched to an opportunity or not, so that the
      commitment is the price of every E-held lane change. E counts as held in the tick in which the lane change
-     starts (a queued shift: in the tick in which it starts, after the change before it completed). A lane change
-     in the air with E held is no skid (01 describes a ground skid; the opportunities of Phase 02 have the
-     surface `ground`), recorded as `airborne`.
+     starts (a queued shift: in the tick in which it starts, after the change before it completed); from then on
+     it must stay down until the transition qualifies (item 3). A lane change in the air with E held is no skid
+     (01 describes a ground skid; the opportunities of Phase 02 have the surface `ground`), recorded as
+     `airborne`.
   3. **The qualified transition.** A skid matched to a live dodge opportunity by the rules of TD-048 item 4 is an
      attempt with the Powerstep flag (`SkillState`). It qualifies when the racer has fully cleared the hazard
      (the clearance boundary of the opportunity) **after** its lane change has completed, if it started inside
-     the challenge window; it is decided in that tick, the clearance tick, after the perfect dodge of the same
-     attempt. Each opportunity qualifies once per racer and race: its key (race, racer, opportunity, action code
+     the challenge window **and E has stayed down from the tick in which its skid was judged up to and including
+     that tick**; it is decided in that tick, the clearance tick, after the perfect dodge of the same attempt.
+     _Amended by task `02-powerstep-chain-fix1-1` (review REV-02-powerstep-chain, ISSUE-1)_: 01 "Perfect
+     actions", the Powerstep row: "Complete qualified transition while modifier held". The completion point is
+     the qualification tick, not the completion of the lane change: a qualified transition (01) is one that
+     clears its hazard **and** completes its lane change, so it is complete only when both have happened. A
+     release that the economy judges in any later tick of the attempt (E up, a release and a press inside one
+     tick, or a tap; `FlowEconomy.released()`) ends its Powerstep in that tick: the record `released`, no grant
+     and no charge, and a press of E afterwards does not bring it back. The flag of the attempt is cleared, so its
+     dodge is resolved and paid as without E (the perfect dodge is unaffected). A release in the qualifying tick
+     counts, because a release is judged before the movement; therefore a charge is only ever created while E is
+     down, and the next release cashes it out. A release in the tick in which the skid is judged comes before
+     the lane change of that tick and does not count. The canonical bytes keep their layout and their values
+     (the flag stays 0 or 1), so the snapshot version stays 4 and no pin changes.
+     Each opportunity qualifies once per racer and race: its key (race, racer, opportunity, action code
      3) enters the ledger, and the attempt is the racer's only one on it, so a repeated approach after a recovery
      or a respawn and a replay after a restore qualify nothing twice. A hit or a fall before the clearance is
      `hit`, a change back into a lane of the hazard `not_cleared`, a skid that matches no opportunity
@@ -2799,7 +2813,8 @@ speed sources of TD-045 and the crash rules of TD-046._
      `skid_started`, `powerstep_qualified`, `powerstep_cashout`, `chain_expired`, `mini_turbo_ended`
      (`docs/ARCHITECTURE.md` section 4.16). Every Powerstep outcome is a record of the skill log: `powerstep`
      (`granted`, `shared`, `meter_full_combo_only`, `outside_window`, `hit`, `not_cleared`, `duplicate`,
-     `no_opportunity`, `airborne`, `protected`, or the economy's `ledger_full` / `invalid`), `powerstep_cashout`
+     `no_opportunity`, `airborne`, `protected`, `released` (item 3), or the economy's `ledger_full` /
+     `invalid`), `powerstep_cashout`
      (`mini_turbo`, `flow_only`, `empty_chain`, `mini_turbo_active`, `lockout`) and `chain_expired` (`gap`, a
      crash, `finished`), each with the tier.
   10. **Layout and version.** `FlowComponent.write_to` writes `PowerstepState` after the boost: `modifier_held`
@@ -2818,12 +2833,18 @@ speed sources of TD-045 and the crash rules of TD-046._
   change would then differ from a normal one. No commitment: rejected, an empty weave with E held would then cost
   exactly nothing, and 01 names a commitment. Keeping the charge of a release refused in the lockout: rejected
   (item 7). Counting the gap from the start of the lane change: rejected, a transition is qualified only when its
-  hazard is cleared, so its time is the clearance tick.
+  hazard is cleared, so its time is the clearance tick. Requiring E only in the tick in which the lane change
+  starts (the first form of item 3): rejected by review REV-02-powerstep-chain, against 01 "Complete qualified
+  transition while modifier held". Requiring E only up to the completion of the lane change: rejected, a
+  release between that completion and the clearance would still qualify with E up and leave a charge that no
+  release cashes out until E is pressed again.
 - **Consequences.** A step judges one more release per racer and tick (a few comparisons; the step cost is in
   `COMMANDS.md` of the evidence and is measured again by task `02-phase02-performance`). Task
   `02-flow-hud-feedback` reads the five events and the state for the sparks, the pips and the GOLD STEP callout;
   task `02-skilled-vs-safe` runs the A/B of the two variants.
-- **Status.** Decided; implemented by task `02-powerstep-chain`.
+- **Status.** Decided; implemented by task `02-powerstep-chain`; item 3 (E held up to the qualification) amended
+  and implemented by task `02-powerstep-chain-fix1-1` (evidence
+  `development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md`).
 - **Links.** TD-028, TD-035, TD-044 to TD-048; `docs/plans/PHASE_02.md` sections 3, 4.1, 4.3 and 4.4;
   `docs/FLOW_SYSTEM.md` section 15; `tests/flow/test_powerstep_rules.gd`, `test_powerstep_chain.gd`,
   `tests/data/test_flow_defaults.gd`.

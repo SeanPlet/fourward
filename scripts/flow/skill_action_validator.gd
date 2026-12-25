@@ -9,9 +9,12 @@ extends RefCounted
 ## action that started inside the perfect window through `FlowEconomy.grant`. A lane change on the
 ## ground with E held is a skid (`FlowEconomy.start_skid`); matched to a dodge opportunity, it
 ## qualifies once its lane change has completed and the racer has cleared the hazard, if it
-## started inside the challenge window: the Powerstep grant shares the reward group of the dodge
-## and the chain gains one charge (`FlowEconomy.add_qualified_transition`). Every outcome is a
-## record of the skill log with its reason. No node, no clock, no random source.
+## started inside the challenge window and E has stayed down since it started (01 "Perfect
+## actions": "Complete qualified transition while modifier held"): the Powerstep grant shares the
+## reward group of the dodge and the chain gains one charge
+## (`FlowEconomy.add_qualified_transition`). A release of E before that ends the Powerstep of the
+## attempt, not its dodge. Every outcome is a record of the skill log with its reason. No node, no
+## clock, no random source.
 ##
 ## The last safe initiation is computed, not fixed: from the racer's position at the start of the
 ## first tick of the action and its forward speed after that tick, held constant, the validator
@@ -45,12 +48,15 @@ const REASON_NOT_CLEARED: StringName = &"not_cleared"
 ## Reasons of a Powerstep record only: qualified, its grant paying nothing because the perfect
 ## dodge of the same hazard paid the group (01 "Prevent double-dipping"); no live dodge
 ## opportunity matches the lane change; it started in the air; it started while the racer was
-## protected after a recovery. A qualified transition is `granted` (or `meter_full_combo_only`);
-## `hit` also stands for a lane change that started in the tick of a hit or a fall.
+## protected after a recovery; E was released after the lane change started and before the
+## transition qualified (TD-049 item 3). A qualified transition is `granted` (or
+## `meter_full_combo_only`); `hit` also stands for a lane change that started in the tick of a
+## hit or a fall.
 const REASON_SHARED: StringName = &"shared"
 const REASON_NO_OPPORTUNITY: StringName = &"no_opportunity"
 const REASON_AIRBORNE: StringName = &"airborne"
 const REASON_PROTECTED: StringName = &"protected"
+const REASON_RELEASED: StringName = &"released"
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -188,11 +194,15 @@ func last_safe_offset(opportunity_id: int, racing_tick: int, s: float, speed: fl
 ## movement; `s0`, `lateral0` and `protected0` are its position along and across the route and
 ## its protection at the start of the tick. `tick` is the race tick, `racing_tick` the race time
 ## in ticks. E counts as held when `flow.powerstep.modifier_held` is, as the economy set it before
-## the movement of this tick.
+## the movement of this tick; a release that the economy judged before the movement
+## (`FlowEconomy.released`) ends the Powerstep of the attempts that started in earlier ticks.
 func after_movement(tick: int, racing_tick: int, slot: int, skills: SkillState,
 		flow: FlowComponent, motion: MotionState, bits: int, s0: float, lateral0: float,
 		protected0: bool) -> void:
 	_changes.clear()
+	# Before the attempts of this tick are added: their lane changes started after the release.
+	if _economy.released():
+		_release_attempts(tick, slot, skills, flow)
 	var lane_change: bool = (bits & MovementIntegrator.LANE_CHANGE_STARTED) != 0
 	var skid: bool = lane_change and flow.powerstep.modifier_held
 	# An action in the tick of a hit or a fall is part of that collision, not an attempt.
@@ -391,16 +401,37 @@ func _lateral_at(boundary: int, delay: int) -> float:
 			* (float(moves) / float(_params.lane_change_ticks)))
 
 
-## Keeps the judged attempt in the state of the racer; `skid` if E was held when it started.
+## Keeps the judged attempt in the state of the racer; `skid` if E was held when it started (its
+## Powerstep is then open until it resolves or E is released).
 func _add(skills: SkillState, index: int, start_tick: int, judged: Vector2i, skid: bool) -> void:
 	var last_safe: int = start_tick + judged.y if judged.y >= 0 else NO_TICK
 	skills.add(_opportunities[index].id, start_tick, last_safe, judged.x, skid)
 
 
-## Resolves the open attempts of the racer after its movement. An attempt with E held waits at
-## the clearance boundary until its lane change has completed (01 "Powerstep": "completes a
-## legitimate lane change"); its perfect dodge and its Powerstep are then decided in one tick, the
-## dodge first, so that the shared reward group pays the higher base once.
+## E was released in this tick: every open attempt whose Powerstep is still open loses it (01
+## "Perfect actions": "Complete qualified transition while modifier held"; TD-049 item 3). Each
+## has its Powerstep record `released` in this tick, which pays and charges nothing; its flag is
+## cleared, so from now on the attempt is resolved as a dodge without E, and its perfect dodge is
+## judged and paid as before.
+func _release_attempts(tick: int, slot: int, skills: SkillState, flow: FlowComponent) -> void:
+	_paid = 0
+	_multiplier = 0
+	var entry: int = skills.resolved.find(0)
+	while entry >= 0:
+		if skills.powerstep[entry] != 0:
+			skills.powerstep[entry] = 0
+			var index: int = index_of(skills.opportunity_ids[entry])
+			if index >= 0:
+				_record_powerstep(tick, slot, _opportunities[index], REASON_RELEASED, flow,
+						skills.start_ticks[entry], skills.last_safe_ticks[entry])
+		entry = skills.resolved.find(0, entry + 1)
+
+
+## Resolves the open attempts of the racer after its movement. An attempt whose Powerstep is open
+## (E held since it started) waits at the clearance boundary until its lane change has completed
+## (01 "Powerstep": "completes a legitimate lane change"); its perfect dodge and its Powerstep are
+## then decided in one tick, the dodge first, so that the shared reward group pays the higher base
+## once.
 func _resolve(tick: int, slot: int, skills: SkillState, flow: FlowComponent,
 		motion: MotionState, bits: int) -> void:
 	var rear: float = motion.s - 0.5 * _params.racer_length
@@ -437,9 +468,10 @@ func _resolve(tick: int, slot: int, skills: SkillState, flow: FlowComponent,
 		entry = skills.resolved.find(0, entry + 1)
 
 
-## The Powerstep of a resolved attempt with E held: `harm` is the reason that ended it before the
-## clearance boundary (`hit` or `not_cleared`), or "" if the racer cleared the hazard after the
-## lane change completed. Then it qualifies if it started inside the challenge window (TD-049).
+## The Powerstep of a resolved attempt with E held since its start: `harm` is the reason that
+## ended it before the clearance boundary (`hit` or `not_cleared`), or "" if the racer cleared the
+## hazard after the lane change completed. Then it qualifies if it started inside the challenge
+## window (TD-049); E is down in this tick, for a release would have ended it first.
 func _resolve_powerstep(tick: int, slot: int, skills: SkillState, entry: int,
 		opportunity: SkillOpportunity, flow: FlowComponent, harm: StringName) -> void:
 	var start: int = skills.start_ticks[entry]

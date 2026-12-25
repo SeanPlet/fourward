@@ -162,17 +162,18 @@ static func run(approach: Dictionary, leads: PackedInt32Array, release_after: in
 	}
 
 
-## Steps the race `count` ticks with E held in the ticks before the offset `held_until`
-## (offsets from now), pressing `presses[offset]` (int to int) in a tick. Returns the events.
+## Steps the race `count` ticks with E held in the ticks from the offset `held_from` up to the
+## offset `held_until`, that one excluded (offsets from now), pressing `presses[offset]` (int to
+## int) in a tick. Returns the events.
 static func play(simulation: RaceSimulation, count: int, presses: Dictionary,
-		held_until: int) -> Array[RaceEvent]:
+		held_until: int, held_from: int = 0) -> Array[RaceEvent]:
 	var events: Array[RaceEvent] = []
 	var frame: InputFrame = InputFrame.new()
 	var inputs: Array[InputFrame] = [frame]
 	for offset: int in count:
 		frame.tick = simulation.get_tick()
 		frame.pressed = presses.get(offset, 0)
-		frame.held = InputFrame.POWERSTEP if offset < held_until else 0
+		frame.held = InputFrame.POWERSTEP if offset >= held_from and offset < held_until else 0
 		events.append_array(simulation.step(inputs))
 	return events
 

@@ -2,7 +2,8 @@ class_name SkillState
 extends RefCounted
 ## The skill attempts of one racer (TD-048): one entry per skill opportunity whose action the
 ## racer has started in this race, with the tick of the start, the last safe initiation and the
-## verdict of `SkillActionValidator`, and whether it is resolved. Part of `RacerState` and of the
+## verdict of `SkillActionValidator`, whether it is resolved and whether its Powerstep is open
+## (TD-049). Part of `RacerState` and of the
 ## canonical bytes, so a restore or a replay judges and resolves every attempt exactly once. The
 ## entries are kept for the whole race: a second action on an opportunity is a `duplicate`.
 
@@ -20,7 +21,8 @@ const EMPTY_BYTES: int = 4
 
 ## Per entry, in the order in which the attempts started: the opportunity id, the race tick of the
 ## first move of the action, the last safe initiation (-1 if none), the verdict, 1 once the
-## attempt is resolved, and 1 if E was held when it started (a Powerstep attempt, TD-049).
+## attempt is resolved, and 1 if E was held when it started and has not been released since (its
+## Powerstep is open, TD-049; the validator sets 0 when E is released before the attempt resolves).
 var opportunity_ids: PackedInt64Array = PackedInt64Array()
 var start_ticks: PackedInt64Array = PackedInt64Array()
 var last_safe_ticks: PackedInt64Array = PackedInt64Array()
@@ -57,7 +59,7 @@ func is_resolved(index: int) -> bool:
 	return resolved[index] != 0
 
 
-## True if E was held when the attempt at `index` started.
+## True if E was held when the attempt at `index` started and has not been released since.
 func is_powerstep(index: int) -> bool:
 	return powerstep[index] != 0
 

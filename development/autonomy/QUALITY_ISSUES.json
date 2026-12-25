@@ -188,6 +188,98 @@
       ],
       "status": "OPEN",
       "recorded_at": "2026-12-25T06:20:24Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I1",
+      "fingerprint": "handover-user-profile-path",
+      "severity": "minor",
+      "requirement": "No committed file holds personal data (CLAUDE.md non-negotiables; docs/plans/PHASE_01.md convention 7; D-003 public remote, home paths redacted)",
+      "reference": "CLAUDE.md; development/autonomy/DECISIONS.md D-003; REV-01-status-docs-1.json I7",
+      "actual_evidence": "development/autonomy/handovers/01-status-docs-fix1-2.md line 10: 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds `C:\\Users\\<owner first name>\\AppData\\...`'. The file is new, under review, and will be committed (handovers are tracked; the remote is public).",
+      "expected": "No user-profile path or owner name in any changed file. The other handover can be referred to by file and line without quoting its path.",
+      "fix_hypothesis": "Rewrite line 10 of the fix1-2 handover as 'Open: development/autonomy/handovers/01-placeholder-racer-rig.md line 280 also holds a user-profile temp path (pre-existing, committed); needs a separate task.' Then Grep all new handovers and evidence files for 'Users[\\\\/]|AppData' and confirm no match.",
+      "files": [
+        "development/autonomy/handovers/01-status-docs-fix1-2.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T06:37:20Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I2",
+      "fingerprint": "status-documents-row-where-to-look-wrong",
+      "severity": "minor",
+      "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+      "reference": "README.md (sections: State, Import/run/test/capture/benchmark, Documents); docs/DEVELOPMENT_STATUS.md line 320",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 51, row 'Documents', evidence cell: \"'Where to look' at the end of the README\". README.md has no 'Where to look' section; it ends with 'Documents'. The 'Where to look' list is at the end of DEVELOPMENT_STATUS.md. The committed row said 'Listed with their purpose in \"Where to look\" at the end of this file'.",
+      "expected": "The cell names a section that exists, for example \"'Where to look' at the end of this file; the README section 'Documents'\".",
+      "fix_hypothesis": "Edit only that cell of line 51.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T06:37:20Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I3",
+      "fingerprint": "status-known-issues-count-section-reference-wrong",
+      "severity": "minor",
+      "requirement": "G8 and AC3: the status count is accurate and sourced; KNOWN_ISSUES is consolidated",
+      "reference": "docs/KNOWN_ISSUES.md lines 102-109 and 126-130",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 127-128 give '63 entries ... (the count of its section \"Count\")'. docs/KNOWN_ISSUES.md has no section 'Count'. Its only body count paragraph, line 126 under 'Status values', reads 'Count on 2026-12-23 (after task 01-sim-core-movement): 6 BLOCKED, 8 UNVERIFIED, 20 OPEN, 7 resolved: 41 entries'. The consolidation by this task left it unchanged. The 63 count is in the header note at lines 102-109.",
+      "expected": "STATUS points to where the 63 count actually stands. The KNOWN_ISSUES body does not present a 41-entry count as the register's count.",
+      "fix_hypothesis": "In STATUS, replace '(the count of its section \"Count\")' with '(the count of its consolidation note of 2026-12-25 at the top of the file)'. In KNOWN_ISSUES line 126, update the paragraph to the 2026-12-25 count (6/9/32/16 = 63), or add 'superseded by the note of 01-status-docs at the top', keeping the dated history.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T06:37:20Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I4",
+      "fingerprint": "status-where-to-look-architecture-design-only-stale",
+      "severity": "minor",
+      "requirement": "G8: docs/DEVELOPMENT_STATUS.md is accurate",
+      "reference": "docs/ARCHITECTURE.md lines 8-21; README.md line 77",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md lines 332-333 ('Where to look'): 'Layout, modules and proposed interfaces (design only): docs/ARCHITECTURE.md'. docs/ARCHITECTURE.md lines 8-21 state that the Phase 00 engineering modules and the Phase 01 simulation, race screen, camera and racer exist, with section 5 giving the state of each module. README.md line 77, rewritten by this task, says 'with the state of each module'. This task edited other lines of the same list but left this one.",
+      "expected": "The line describes ARCHITECTURE.md as it is now, for example 'Layout, layers, systems and interfaces, with the state of each module (section 5)'.",
+      "fix_hypothesis": "Edit that one line of 'Where to look'. Re-read the rest of the list for other Phase 00 wording, such as the RENDERER_DECISION line that omits that the Phase 01 repeat was made (sections 15 to 22).",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T06:37:20Z"
+    },
+    {
+      "review": "REV-01-status-docs",
+      "root": "01-status-docs",
+      "phase": "01",
+      "id": "S2-I5",
+      "fingerprint": "consistency-check-incomplete-and-indirect",
+      "severity": "minor",
+      "requirement": "AC3: every count, result or state in the four documents is in consistency_check.md with its command output or evidence file; nothing supported only by another document",
+      "reference": "Task acceptance AC3; REV-01-status-docs-1.json I5",
+      "actual_evidence": "consistency_check.md row 51 supports 'tools/dev/export call denied to three tasks' (STATUS, README) only by the text of docs/KNOWN_ISSUES.md KI-030. These statements are not listed: STATUS/GAME_DESIGN 'four colour variants'; STATUS 'one preset, Windows Desktop'; GAME_DESIGN section 3 'a lane change takes 10 ticks (0.167 s) and the coyote time 5 ticks (0.083 s)'; GAME_DESIGN section 8 'the HUD costs about as much p99 as the four racers'; README 'about 11 minutes' and 'about 65 s'; STATUS EXT1 'stable 60 FPS, 16.67 ms, 1 % low of at least 50 FPS'.",
+      "expected": "Each listed statement has a row naming its underlying file, for example:\n- the COMMANDS.md of the tasks whose wrapper call was denied (00-performance-baseline, 01-input-latency-tick-rate, 01-stress-corridor)\n- scripts/racers/racer_visual.gd or tests/racers for the four variants\n- export_presets.cfg and tests/benchmark/test_bench_export.gd\n- the rounding table of evidence/01-input-latency-tick-rate (rounding_table.gd output) or the seconds_to_ticks arithmetic\n- the reserved-item rows of evidence/01-performance-baseline/tables.md\n- the wall_seconds of rendered_finish_runs.jsonl and race_run_headless.jsonl\n- 09 or PERFORMANCE_BUDGETS section 1 for the target, as a pack clause",
+      "fix_hypothesis": "Add the missing rows and replace the KI-030-only source with the task evidence files. The reviewer found the facts themselves consistent, so no document text needs to change for this issue.",
+      "files": [
+        "development/autonomy/evidence/01-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T06:37:20Z"
     }
   ]
 }

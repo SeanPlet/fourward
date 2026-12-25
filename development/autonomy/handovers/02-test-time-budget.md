@@ -4,46 +4,45 @@ Goal: default `tools/dev/run_tests` at most 50 s (57.4 s at start), every proof 
 lines + ten slowest; SUITE_TIMES.md (top 20 before/after + reconciliation table); docs (TESTING_GUIDE,
 KI-059, DEVELOPMENT_STATUS new "Phase 02 task log" table with this task's row).
 
-## State (session 2, mid-session; tree passes)
-Session 1: harness lines TEST_SUITE_TIME / TESTS_SLOWEST / TESTS_LONG, `--long` + suite constant
-`LONG_TESTS`, repeat run by hashes only, static plain runs (free/hazard run), failure texts only on
-failure (suite.gd), 110 s test of test_race_simulation in LONG_TESTS. 28 harness tests.
-Session 2 edits (all in scope, no pin/count constant changed):
-- `tests/race/test_recorded_scripts.gd`: default = ONE checked run per clean script and rate (checker
-  kept in `static var _first_runs`, helpers run_key/first_run); LONG test
-  `test_a_second_run_of_each_clean_script_gives_the_same_hashes` (11 scripts x 2 rates).
-- `tests/race/test_race_simulation.gd`: SHARED_SECONDS 9.0 -> 6.0 (+check no recovery/protection at end),
-  helper `check_shared_race(rate, seconds)` returns {end, hit_ticks}; LONG test
-  `test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits` (LONG_SHARED_SECONDS 9.0, >=2 hits).
-  Probe evidence `shared_seconds_probe.gd`: hits of all four at 3.533 s (proxy 12) and 8.65 s (proxy 42),
-  recovered 3.883 s, protection over before 5 s, both rates.
-- `tests/movement/test_hazard_field.gd`: reference search uses `_search_lists` (per-route all/solid/gaps
-  index lists + fixed boxes of unscheduled proxies) and `_boxes_at` per query; check that the lists
-  visit every proxy once. Suite 2932 -> ~2000 ms.
-- `tests/movement/test_free_run.gd` and `test_hazard_run.gd`: in-process second run moved out of
-  check_run into LONG tests `test_a_second_run_of_the_scripted_minute_gives_the_same_hashes` and
-  `test_a_second_run_on_the_course_gives_the_same_hashes_and_trace`; pins stay in default.
+## State at end of session 2: CODE IS FINAL; only evidence + docs remain
+Default run on the final code tree: 47.5 s (test_times tool `run_msec=47543`; `--self-test-fail` run
+47517), 86 suites, 707 tests, failed=0, `TESTS_LONG held_back=5`. Long run `-- --long`: exit 0, 712 tests,
+54862 ms. `--self-test-fail` exit 1; `--filter=tests/race` exit 0 (92 tests). Import exit 0. No pin changed.
+ALL of this is recorded in COMMANDS.md section 4 (sections 1-3 = session 1, incl. the before run 57372).
 
-## Measured in session 2 (outputs to copy into COMMANDS.md; not yet written there)
-- test_times tool at start: `test_times_session2_start.txt`, run_msec=53784, 707 tests.
-- probe output (above). `--filter=tests/race/test_r`: 66 pass, recorded 5971 ms, TESTS_LONG held_back=3;
-  with `--long`: 69 pass, run 22693 ms, included=3.
-- `--filter=tests/movement/test_hazard_field`: 12 pass, 2034 ms.
-- full default run BEFORE free/hazard second-run move: run_msec=48869, 707 tests, failed=0, held_back=3.
-- `--filter=tests/movement/test_h`: 19 pass (held_back=1); `--filter=tests/movement/test_free_run`:
-  5 pass, 1279 ms (held_back=1).
+Changed test files (all in scope): harness report.gd, runner.gd, suite.gd, test_runner.gd (28 tests),
+fixtures/fixture_long.gd + fixture_long_unknown.gd, run_all.gd (`--long`); race/test_recorded_scripts.gd,
+race/test_race_simulation.gd, movement/test_hazard_field.gd, movement/test_free_run.gd,
+movement/test_hazard_run.gd. Evidence tools: test_times.gd, shared_seconds_probe.gd.
 
-## Next actions
-1. `--filter=tests/movement --long` (check the two new long tests pass).
-2. `tools/dev/import`; full default run (expect ~47.7 s); test_times tool -> `test_times_after.txt`.
-3. `tools/dev/run_tests -- --long` full (exit 0); `-- --self-test-fail` (non-zero); `-- --filter=tests/race`.
-4. Two final default runs <= 50000 ms. COMMANDS.md sections 4+ (session 2), SUITE_TIMES.md (top 20
-   before = list below, after = final run; reconciliation table rows: recorded clean 60/120 + fast +
-   new long test; race_simulation overlap + long; 110 s test (session 1); hazard_field reference;
-   free_run check_run + long; hazard_run check_run + long; hazard/free static plain runs; suite.gd).
-5. Docs: TESTING_GUIDE (sec 1 note + `--long` row, sec 2 markers, sec 5 rule 5 LONG_TESTS, 9.6 savings
-   done, Phase 02 time rule; when to run --long), KI-059 resolved with values, DEVELOPMENT_STATUS
-   "Phase 02 task log" table (copy Phase 01 task log columns) + row.
+The five LONG_TESTS (default run holds them back):
+1. test_race_simulation::test_slow_racers_without_input_meet_the_limit_of_the_data_file (session 1; 110 s)
+2. test_race_simulation::test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits (9 s; default
+   test now 6 s + new check "no recovery/protection at the end")
+3. test_recorded_scripts::test_a_second_run_of_each_clean_script_gives_the_same_hashes (11 scripts x 2 rates)
+4. test_free_run::test_a_second_run_of_the_scripted_minute_gives_the_same_hashes
+5. test_hazard_run::test_a_second_run_on_the_course_gives_the_same_hashes_and_trace
+
+## Next actions (session 3)
+1. Write SUITE_TIMES.md: section 1 top 20 before (list below, run 57117); section 2 top 20 after
+   (from the final default run's TEST_SUITE_TIME lines or `test_times_after.txt` TESTS_SLOWEST lines);
+   section 3 reconciliation table, one row per changed/moved test: what it proves, where it lives now
+   (default / long `tools/dev/run_tests -- --long`), old ms (test_times_before.txt or
+   test_times_session2_start.txt) and new ms (test_times_after.txt). Rows: recorded clean 60, clean 120,
+   18 m/s, new long recorded; race_simulation overlap + long two-hits; 110 s test; hazard_field queries;
+   free_run 60/120 + another + long; hazard_run 60/120 + bytes inside + another + long; suite.gd checks.
+2. Docs: TESTING_GUIDE (dated note at the top; section 1 note with 47.5 s + `--long` argument row;
+   section 2 markers TEST_SUITE_TIME / TESTS_SLOWEST / TESTS_LONG; section 5 rule 5: `LONG_TESTS`
+   constant, unknown name = load failure; 9.6 savings done; Phase 02 time rule: every task records
+   run_msec before/after, default < 60 s; a task that changes the simulation or a recorded script runs
+   `-- --long` on its final tree and keeps the output). KI-059 (docs/KNOWN_ISSUES.md line 191): append
+   resolution sentence with 57372 -> ~47.5 s, status RESOLVED (also line 275 register row if needed).
+   DEVELOPMENT_STATUS: new section "## Phase 02 task log" after the Phase 01 task log (before
+   "## Where to look", line ~320), header `| Task id | Date | What now exists | Exact verification
+   commands | Result | Evidence path | Unverified items |` and this task's row.
+3. AFTER the docs: `tools/dev/import`, then two default `tools/dev/run_tests` runs; copy both full
+   outputs into COMMANDS.md section 5 (each must show run_msec <= 50000, failed=0).
+4. `git diff --stat` (scope check), then return status complete.
 
 ## Top 20 suites before (msec, run 57117)
 recorded_scripts 10288; no_tunnelling 5790; recovery 4324; hazard_run 3538; race_simulation 3456;
@@ -53,4 +52,4 @@ hazard_field 2932; free_run 2648; race_determinism 2526; hygiene/test_scripts 21
 app/game_manager 632; app/race_screen 588. No tests/core suite in the top ten (all < 60 ms).
 
 ## Open problems
-- none (tree passes)
+- none (tree passes; only evidence/docs and the two final runs remain)

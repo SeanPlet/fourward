@@ -216,3 +216,99 @@ TESTS_SUMMARY suites=86 tests=707 failed=0
 ```
 
 Not yet under 50 s: work continues in the next session (handover).
+
+## 4. Session 2 (2026-12-25): the further savings and their checks
+
+Outputs copied from the tool results of session 2. Code edits of this session: `test_recorded_scripts.gd`
+(one checked run per clean script and rate; long test of the second run), `test_race_simulation.gd`
+(`SHARED_SECONDS` 9.0 to 6.0; long test with 9.0), `test_hazard_field.gd` (reference search over lists made once
+per rate), `test_free_run.gd` and `test_hazard_run.gd` (in-process second run moved into a long test).
+
+### 4.1 Per-test times at the start of session 2 (evidence tool)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd --
+--out=res://development/autonomy/evidence/02-test-time-budget/test_times_session2_start.txt`: exit code 0, the three
+intended `ERROR:` blocks, last line `TEST_TIMES tests=707 sum_of_tests_msec=51288 run_msec=53784 TESTS_SUMMARY
+suites=86 tests=707 failed=0`. The file lists all 707 tests, the slowest first.
+
+### 4.2 The race of four in one place (probe for `SHARED_SECONDS`)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/shared_seconds_probe.gd`:
+exit code 0. The lines of 60 ticks per second (those of 120 are the same events at the same race seconds: hits at
+tick 784 and 1398, recovered at 826, all four in one place from tick 397, 0.308 s):
+
+```
+PROBE rate=60 start_tick=180 racing_ticks=540 first_row_s=40.0 second_row_s=60.0
+PROBE_AT rate=60 race_seconds=3 s=33.093 speed=12.000 recovery=0 protected=false
+PROBE_EVENT rate=60 tick=392 race_seconds=3.533 type=hit slot=0 magnitude=12.0 s=39.693
+(the same line for the slots 1, 2 and 3)
+PROBE_EVENT rate=60 tick=413 race_seconds=3.883 type=recovered slot=0 magnitude=12.0 s=42.762
+(the same line for the slots 1, 2 and 3)
+PROBE_AT rate=60 race_seconds=4 s=43.840 speed=11.008 recovery=0 protected=true
+PROBE_AT rate=60 race_seconds=5 s=55.686 speed=12.000 recovery=0 protected=false
+PROBE_AT rate=60 race_seconds=6 s=67.686 speed=12.000 recovery=0 protected=false
+PROBE_AT rate=60 race_seconds=8 s=91.686 speed=12.000 recovery=0 protected=false
+PROBE_EVENT rate=60 tick=699 race_seconds=8.650 type=hit slot=0 magnitude=42.0 s=99.686
+(the same line for the slots 1, 2 and 3)
+PROBE_AT rate=60 race_seconds=9 s=102.581 speed=10.418 recovery=1 protected=true
+PROBE_SAME rate=60 all_four_in_one_place_from_tick=199 (0.317 s after the start)
+```
+
+So 6 s hold the first hit of all four, the recovery and the end of the protection; the second hit (8.65 s, proxy
+42) is in the 9 s of the long test.
+
+### 4.3 Filtered runs while working
+
+| Command | Exit | Result |
+|---|---|---|
+| `tools/dev/run_tests -- --filter=tests/race/test_r` | 0 | 7 suites, 66 tests, failed=0; `test_recorded_scripts.gd msec=5971`; `TESTS_LONG held_back=3 included=0`; `run_msec=16573` |
+| `tools/dev/run_tests -- --filter=tests/race/test_r --long` | 0 | 69 tests, failed=0; `test_race_simulation.gd tests=15 ... msec=4401`, `test_recorded_scripts.gd tests=10 ... msec=9576`; `TESTS_LONG held_back=0 included=3`; `run_msec=22693` |
+| `tools/dev/run_tests -- --filter=tests/movement/test_hazard_field` | 0 | 12 tests, failed=0, `msec=2034` |
+| `tools/dev/run_tests` (before the free/hazard second runs moved) | 0 | `TESTS_LONG held_back=3 included=0`, `TESTS_DURATION run_msec=48869 since_engine_start_msec=49058`, `TESTS_SUMMARY suites=86 tests=707 failed=0` |
+| `tools/dev/run_tests -- --filter=tests/movement/test_h` | 0 | 19 tests, failed=0, `TESTS_LONG held_back=1 included=0` |
+| `tools/dev/run_tests -- --filter=tests/movement/test_free_run` | 0 | 5 tests, failed=0, `msec=1279`, `TESTS_LONG held_back=1 included=0` |
+| `tools/dev/run_tests -- --filter=tests/movement --long` | 0 | 18 suites, 165 tests, failed=0; `TESTS_LONG held_back=0 included=2`; `run_msec=24260` |
+
+### 4.4 On the final code tree (no code edit after these)
+
+- `tools/dev/import`: exit code 0, progress lines only, no `SCRIPT ERROR:` or `Parse Error:` line.
+- Per-test times: `tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd
+  -- --out=res://development/autonomy/evidence/02-test-time-budget/test_times_after.txt`: exit code 0, last line
+  `TEST_TIMES tests=707 sum_of_tests_msec=45085 run_msec=47543 TESTS_SUMMARY suites=86 tests=707 failed=0`.
+- **The long run** `tools/dev/run_tests -- --long`: exit code 0, the three intended `ERROR:` blocks, every suite
+  `failed=0`. End of the output:
+
+```
+TESTS_SLOWEST rank=1 msec=9180 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5780 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4467 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=4058 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=3079 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=6 msec=2493 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=7 msec=2146 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=8 msec=2077 suite=res://tests/movement/test_free_run.gd
+TESTS_SLOWEST rank=9 msec=1982 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1630 suite=res://tests/race/test_race_progress.gd
+TESTS_LONG held_back=0 included=5
+TESTS_DURATION run_msec=54862 since_engine_start_msec=55059
+TESTS_INFO passed=712 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=86 tests=712 failed=0
+```
+
+  Suites with long tests in that run: `test_free_run.gd tests=6`, `test_hazard_run.gd tests=8`,
+  `test_race_simulation.gd tests=15`, `test_recorded_scripts.gd tests=10` (default run: 5, 7, 13 and 9).
+- `tools/dev/run_tests -- --self-test-fail`: **exit code 1**; every real suite `failed=0`, then the three
+  `TEST_FAIL` lines and one `TEST_FAIL_MORE` line of `fixture_failing.gd` (`TEST_SUITE
+  res://tests/harness/fixtures/fixture_failing.gd tests=4 failed=3 skipped=0`) and its deliberate `ERROR:` block;
+  `TESTS_LONG held_back=5 included=0`, `TESTS_DURATION run_msec=47517 since_engine_start_msec=47711`, `TESTS_INFO
+  passed=708 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=87 tests=711 failed=3`. (The same
+  with `--filter=tests/harness`: exit code 1, `TESTS_SUMMARY suites=4 tests=43 failed=3`.)
+- `tools/dev/run_tests -- --filter=tests/race`: exit code 0; the eight suites of `tests/race` (and, because the
+  text also matches, the four of `tests/racers`) with `failed=0`; `TESTS_LONG held_back=3 included=0`,
+  `TESTS_DURATION run_msec=18860 since_engine_start_msec=19086`, `TESTS_INFO passed=92 skipped=0 engine_warnings=0
+  filter=tests/race`, `TESTS_SUMMARY suites=12 tests=92 failed=0`.
+- Pins: `git diff --stat -G "[0-9a-f]{16}|3794|PINNED|CASES|_COUNT|FRACTION" -- tests/` lists only
+  `tests/harness/report.gd`, `runner.gd` and `test_runner.gd`, whose only matching lines are the new constant
+  `SLOWEST_COUNT` and its uses: no hash, finish tick, fraction or count constant of a suite changed.
+
+Still to do (next session): the two final default runs after the last edit, SUITE_TIMES.md and the documents.

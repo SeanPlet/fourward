@@ -422,3 +422,42 @@ more). 1.6 s left below 60 s (KI-066).
 `TESTS_DURATION run_msec=30719`, `TESTS_SUMMARY suites=8 tests=72 failed=0` (`test_recorded_scripts.gd` 10 tests,
 `test_race_simulation.gd` 15 tests). No file of `scripts/movement` changed, so `tests/movement` was not run with
 `--long`.
+
+## 8. Session 8 (documents only)
+
+Changes before the runs: two rows of `docs/ARCHITECTURE.md` section 4.10 ("What these interfaces leave open") that
+still named the Powerstep state as open and counted the event types of Phase 02 without this task's five. No file
+under `scripts/`, `tests/` or `resources/` changed in this session.
+
+### 8.1 `tools/dev/import`
+Exit code 0. `first_scan_filesystem` and `loading_editor_layout` each end in `[ DONE ]`; no `SCRIPT ERROR:` and no
+`Parse Error:` line.
+
+### 8.2 `tools/dev/run_tests`
+Exit code 0. No `SCRIPT ERROR:` and no `Parse Error:`; the three deliberate `ERROR:` blocks of section 1 (two probe
+errors of `test_scripted_race_runs.gd`, the missing model of `test_racer_visual.gd`). The suites of this task:
+`test_flow_crash.gd` 4 tests 887 ms, `test_flow_speed.gd` 5 tests 1475 ms, `test_flow_state.gd` 9 tests 220 ms,
+`test_powerstep_chain.gd` 9 tests 582 ms, `test_powerstep_rules.gd` 3 tests 402 ms, `test_flow_defaults.gd` 10 tests
+52 ms, `test_interface_document.gd` 6 tests 85 ms, `test_race_events.gd` 6 tests 602 ms, all `failed=0`. Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=7042 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5640 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4405 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3465 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2709 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2357 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2318 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2314 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=9 msec=2006 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1632 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=58925 since_engine_start_msec=59116
+TESTS_INFO passed=780 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=98 tests=780 failed=0
+```
+
+**`run_msec` on the final tree: 58388 (section 7.5) and 58925 (this run)**, against 58687 before the task (section
+1.2): 1.1 s to 1.6 s left below 60 s (KI-066). The harness does not fail a run above 60 s
+(`tests/harness/runner.gd` only prints `TESTS_DURATION`); the limit is the time rule of `docs/TESTING_GUIDE.md`
+section 1.

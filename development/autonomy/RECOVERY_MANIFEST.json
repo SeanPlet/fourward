@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-24T22:29:25Z",
+  "written_at": "2026-12-25T01:10:26Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -101,11 +101,6 @@
       "wait_until": null
     },
     {
-      "id": "01-stress-corridor",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "01-renderer-repeat",
       "status": "PENDING",
       "wait_until": null
@@ -122,15 +117,15 @@
     }
   ],
   "next_eligible": [
-    "01-stress-corridor"
+    "01-renderer-repeat"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "3226a287a2167e01b67694072379e9d44b77a5ba",
+  "previous_green_commit": "61f2372a06f2e1cca37d861bccdd69efa18db1e4",
   "remote_verified": {
-    "green": "3226a287a2167e01b67694072379e9d44b77a5ba",
-    "wip": "2cf2a79b0ba867c6096d47884c40ba17b4cf1e16"
+    "green": "61f2372a06f2e1cca37d861bccdd69efa18db1e4",
+    "wip": "27fc0eeec57af6d71eaf8d06950ab4c1c229ad64"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

@@ -8017,7 +8017,7 @@
       "review_of": null,
       "root": "01-stress-corridor",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {},
@@ -8025,7 +8025,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "dc6b354f002f0db6e1ba375bd5378aede6b0920a",
       "snapshot": "2022217600724703a93c1c48fdb573c6e7683c18",
       "verdicts": [],
       "history": [
@@ -8112,6 +8112,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T01:10:26Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8424,8 +8430,8 @@
       "review_of": null,
       "root": "01-renderer-repeat",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8435,7 +8441,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T01:10:38Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-01",
       "priority": 0,
       "repair_cycle": 0,
@@ -8443,7 +8456,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "01-renderer-repeat",
-      "phase": "01"
+      "phase": "01",
+      "lineage_started_at": "2026-12-25T01:10:38Z"
     },
     {
       "kind": "build",
@@ -9488,8 +9502,8 @@
       "review_of": "01-stress-corridor",
       "root": "01-stress-corridor",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -9498,16 +9512,59 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T01:10:26Z",
+          "sha": "27fc0eeec57af6d71eaf8d06950ab4c1c229ad64",
+          "record": "development/autonomy/reviews/REV-01-stress-corridor-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T00:58:54Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T01:10:26Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:01-stress-corridor",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md",
+        "development/autonomy/evidence/REV-01-stress-corridor/README.md",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_export_stress_heavy.json",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_stress_representative.json",
+        "development/autonomy/evidence/REV-01-stress-corridor/rev_stress_representative_1920x1080.png",
+        "development/autonomy/handovers/REV-01-stress-corridor.md"
+      ],
       "id": "REV-01-stress-corridor",
-      "phase": "01"
+      "phase": "01",
+      "under_review_sha": "27fc0eeec57af6d71eaf8d06950ab4c1c229ad64",
+      "under_review_tree": "2ba325e419f2fb46a4d8109ce56e5e4a18850398",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: the review checks are complete and support accepting 01-stress-corridor at snapshot 27fc0eeec57af6d71eaf8d06950ab4c1c229ad64; no repair is needed. If policy requires a continuation after a partial return, a fresh reviewer reads development/autonomy/handovers/REV-01-stress-corridor.md and evidence/REV-01-stress-corridor/COMMANDS.md, optionally re-runs tools/dev/run_tests and one rendered stress run, and confirms PASS. After that, task 01-renderer-repeat can be scheduled.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Status: PARTIAL, as the supervisor ordered at 75% context. The session ends early, but every verification step was finished before the return. Commands and outcomes are in development/autonomy/evidence/REV-01-stress-corridor/COMMANDS.md and the handover is updated.\n\nAll 11 criteria pass with current evidence I reproduced myself:\n- Import and tests pass: 84 suites, 695 tests, 0 failed, 57.1 s.\n- The greybox hash d95c160cd165 is unchanged.\n- Editor run (representative) and exported release run (heavy) are both valid=true, with the builder's composition hashes and the same state hash 6bd225caf6707e06 at tick 1500, 0 hits.\n- Effects held 376 particles at every sample. Counts per view, heavy doubling, density, seed and layer independence are confirmed by passing tests.\n- The tier test and its negative fixture pass. The budget comparison exits 0 with 17 limits and 0 breaches, and no budget file was edited.\n- KI-027 is handled through the allowed alternative branch: release builds report 0, the debug build reports memory, and the issue stays open.\n- Captures are labelled PROTOTYPE and match their descriptions, and the documents are updated.\n\nMinor observations, none blocking and all already recorded:\n- KI-057: two racers share a lane in 1380 of 3794 ticks and are then drawn in one place.\n- KI-059: the test run has about 2.9 s of headroom to its 60 s limit.\n- Racer animation poses differ slightly between capture runs.\n- The visuals are prototype content only. They are not accepted as final art."
+      }
     }
   ],
   "phases": {

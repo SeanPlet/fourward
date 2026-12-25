@@ -46,6 +46,17 @@ func tear_down() -> void:
 		_shared = null
 
 
+## Task 01-renderer-repeat: the last line of the capture label names the rendering method and
+## driver, the build type and the engine (no corridor is built for it).
+func test_the_capture_label_names_the_configuration_and_the_build() -> void:
+	var line: String = BenchStressCorridor.configuration_label()
+	check(line.begins_with("renderer %s/%s | " % [RenderingServer.get_current_rendering_method(),
+			RenderingServer.get_current_rendering_driver_name()]), "method and driver: %s" % line)
+	check(line.contains("| editor binary, debug |"), "build type of the test run: %s" % line)
+	check(line.ends_with("engine %s" % str(Engine.get_version_info().get("string", ""))),
+			"engine version: %s" % line)
+
+
 func test_the_representative_preset_gives_the_counts_of_one_view() -> void:
 	var corridor: BenchStressCorridor = _representative()
 	var view: Dictionary = corridor.per_view()

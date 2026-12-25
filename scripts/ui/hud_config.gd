@@ -14,6 +14,13 @@ const CONFIG_PATH: String = "res://resources/ui/hud_config.tres"
 @export var swap_seconds: float = 0.18
 ## Digits of the speed readout; the pitch shows three ("087").
 @export var speed_digits: int = 3
+## How long a skill callout stays, in seconds of frame time (01: "Brief feedback, no giant
+## notifications over hazards"; task 02-flow-hud-feedback). A plan value: at most
+## `CALLOUT_SECONDS_MAX`, so that a callout is gone before the next hazard of the greybox course.
+@export var callout_seconds: float = 1.2
+
+## The longest callout that `problems` accepts.
+const CALLOUT_SECONDS_MAX: float = 2.0
 
 
 static func load_default() -> HudConfig:
@@ -28,4 +35,7 @@ func problems() -> PackedStringArray:
 		found.append("swap_seconds must be 0 to 0.25")
 	if speed_digits < 1:
 		found.append("speed_digits must be at least 1")
+	if (not is_finite(callout_seconds) or callout_seconds <= 0.0
+			or callout_seconds > CALLOUT_SECONDS_MAX):
+		found.append("callout_seconds must be above 0 and at most %.1f" % CALLOUT_SECONDS_MAX)
 	return found

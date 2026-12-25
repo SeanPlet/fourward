@@ -33,7 +33,8 @@ const KEY_SOURCES: Dictionary[StringName, String] = {
 	&"progress": "stage", &"speed": "kmh", &"countdown": "countdown", &"end_title": "ended",
 	&"end_time": "ended",
 }
-const SET_UP_KEYS: Array[StringName] = [&"row_name", &"row_color", &"row_local", &"flow"]
+## The keys of the FLOW panel and of the callouts are checked by tests/ui/test_flow_hud.gd.
+const SET_UP_KEYS: Array[StringName] = [&"row_name", &"row_color", &"row_local"]
 
 var _holder: Control = null
 var _hud: RaceHud = null
@@ -205,8 +206,8 @@ func test_the_texts_never_say_lap_the_module_slot_is_hidden_and_flow_is_empty() 
 	check(flow.visible and flow.is_empty_state(), "the FLOW panel shows its empty state")
 	check_eq(flow.get_texts(), PackedStringArray(["FLOW"]), "texts of the FLOW panel")
 	check_eq(flow.get_segment_count(), UiTheme.measure(&"flow_segments"), "segments")
-	check(not _hud.get_flow_model().has_value(), "the FLOW model has no value")
-	check_null(_hud.get_flow_model().get_value(), "and exposes none")
+	check(_hud.get_flow_model().is_empty(), "before the first grant the FLOW model is empty")
+	check_null(_hud.get_flow_model().get_value(), "and exposes no value")
 	var digits: RegEx = RegEx.create_from_string("[0-9]")
 	for text: String in flow.get_texts():
 		check_null(digits.search(text), "no number in the FLOW panel: %s" % text)
@@ -218,7 +219,14 @@ func test_the_components_take_colours_fonts_and_panels_from_the_theme() -> void:
 	_hud.show_state(_state(4, PackedInt32Array([0, 1, 2, 3])))
 	check(_hud.theme == UiTheme.get_theme(), "the HUD root carries the theme")
 	var panel_types: Array[StringName] = [UiTheme.PANEL, UiTheme.PANEL_RANK_PLATE,
-			UiTheme.PANEL_FLOW, UiTheme.PANEL_SPEED, UiTheme.PANEL_END]
+			UiTheme.PANEL_FLOW, UiTheme.PANEL_SPEED, UiTheme.PANEL_END, UiTheme.PANEL_CALLOUT]
+	# The styles of the theme, and the lit segments of the FLOW panel (a style of the theme with
+	# the cyan-to-purple colour of its place, from the palette of the theme).
+	var styles: Array[StyleBox] = []
+	for style_name: StringName in UiTheme.get_theme().get_stylebox_list(UiTheme.STYLES):
+		styles.append(UiTheme.style(style_name))
+	for index: int in _hud.get_flow_panel().get_segment_count():
+		styles.append(_hud.get_flow_panel().get_lit_style(index))
 	var labels: int = 0
 	for node: Node in _all_nodes(_hud):
 		var path: String = str(_hud.get_path_to(node))
@@ -246,8 +254,8 @@ func test_the_components_take_colours_fonts_and_panels_from_the_theme() -> void:
 			check(panel_types.has((node as PanelContainer).theme_type_variation),
 					"panel type of %s" % path)
 		elif node is Panel:
-			check((node as Panel).get_theme_stylebox(&"panel") == UiTheme.style(&"segment_empty"),
-					"%s is an empty segment of the theme" % path)
+			check(styles.has((node as Panel).get_theme_stylebox(&"panel")),
+					"%s has a style of the theme" % path)
 	check(labels >= 12, "labels checked: %d" % labels)
 
 

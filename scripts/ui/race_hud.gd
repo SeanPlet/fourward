@@ -10,7 +10,10 @@ extends Control
 ## The owner (the race screen) hands over state copies and the event bus of its race; the HUD
 ## reads them and writes no state (layer rule R6). Nodes are made once, when the scene is
 ## instanced, and only updated: each text or value is assigned when its source changed
-## (`HudViewModel`), never rebuilt per frame (09).
+## (`HudViewModel`, `FlowViewModel`, `HudCalloutModel`), never rebuilt per frame (09).
+##
+## Task 02-flow-hud-feedback binds the FLOW panel to the FLOW of the local racer and adds the
+## skill callouts in their reserved region above it (`HudCalloutStack`).
 
 signal restart_pressed
 
@@ -18,6 +21,7 @@ const SCENE_PATH: String = "res://scenes/ui/race_hud.tscn"
 
 var _model: HudViewModel = HudViewModel.new()
 var _flow: FlowViewModel = FlowViewModel.new()
+var _callout_model: HudCalloutModel = HudCalloutModel.new()
 var _log: HudAssignmentLog = HudAssignmentLog.new()
 var _config: HudConfig = null
 var _roster: HudRoster = null
@@ -29,6 +33,7 @@ var _bound: bool = false
 @onready var _rank: HudRankPanel = $Frame/RankPanel
 @onready var _race: HudRacePanel = $Frame/RacePanel
 @onready var _flow_panel: HudFlowPanel = $Frame/FlowPanel
+@onready var _callouts: HudCalloutStack = $Frame/Callouts
 @onready var _speed: HudSpeedPanel = $Frame/SpeedPanel
 @onready var _end: HudEndPanel = $Frame/EndPanel
 @onready var _countdown: HudCountdown = $Frame/Countdown
@@ -44,22 +49,29 @@ func _ready() -> void:
 	_frame.offset_right = -margin
 	_frame.offset_bottom = -margin
 	_end.restart_pressed.connect(func() -> void: restart_pressed.emit())
+	_flow_panel.resized.connect(_place_callouts)
+	_place_callouts()
 
 
-## The course, the tick rate, the presentation tunables and the athletes. Called once, before
-## the first race; the roster may be replaced later with `set_roster`.
+## The course, the tick rate, the presentation tunables and the athletes, and the FLOW tunables
+## of the race (the defaults of `FlowConfig` without them). Called once, before the first race;
+## the roster may be replaced later with `set_roster`.
 func configure(course: RaceCourse, simulation: SimulationConfig, config: HudConfig,
-		roster: HudRoster) -> void:
+		roster: HudRoster, flow: FlowConfig = null) -> void:
 	_config = config
 	_model.configure(course, simulation, config)
+	_flow.configure(flow if flow != null else FlowConfig.new(), _flow_panel.get_segment_count())
+	_callout_model.configure(config.callout_seconds, _callouts.get_row_count())
 	if not _bound:
 		_bound = true
 		_rank.bind(_model, _log, config)
 		_race.bind(_model, _log)
 		_flow_panel.bind(_flow, _log)
+		_callouts.bind(_callout_model, _log)
 		_speed.bind(_model, _log, config)
 		_end.bind(_model, _log)
 		_countdown.bind(_model, _log)
+	_flow_panel.place_marker()
 	set_roster(roster)
 
 
@@ -72,14 +84,20 @@ func set_roster(roster: HudRoster) -> void:
 ## A new race: the event bus that publishes its confirmed events, the slot of the local racer
 ## and the id of the race. The next `show_state` shows every value of it.
 func begin_race(bus: RaceEventBus, local_slot: int, race_id: int) -> void:
-	if _bus != null and _bus.event_confirmed.is_connected(_model.observe_event):
-		_bus.event_confirmed.disconnect(_model.observe_event)
+	var observers: Array[Callable] = [_model.observe_event, _flow.observe_event,
+			_callout_model.observe_event]
+	if _bus != null:
+		for observer: Callable in observers:
+			if _bus.event_confirmed.is_connected(observer):
+				_bus.event_confirmed.disconnect(observer)
 	_bus = bus
 	if _bus != null:
-		_bus.event_confirmed.connect(_model.observe_event)
+		for observer: Callable in observers:
+			_bus.event_confirmed.connect(observer)
 	_local_slot = local_slot
 	_model.begin_race(local_slot, race_id)
-	_flow.clear()
+	_flow.begin_race(local_slot, race_id)
+	_callout_model.begin_race(local_slot, race_id)
 	_rank.begin_race(local_slot)
 	_race.begin_race(_model.get_gate_shares(), _roster.color_of(local_slot) if _roster != null
 			else UiTheme.color(&"white"))
@@ -89,12 +107,13 @@ func begin_race(bus: RaceEventBus, local_slot: int, race_id: int) -> void:
 ## Shows a copy of the race state. Only what changed is assigned.
 func show_state(state: RaceState) -> void:
 	_model.update(state)
-	_flow.update(state, _local_slot)
+	_flow.update(state)
 
 
-## One frame of `frame_seconds`: the rows slide on.
+## One frame of `frame_seconds`: the rows slide on and the callouts run down.
 func advance(frame_seconds: float) -> void:
 	_rank.advance(frame_seconds)
+	_callout_model.advance(frame_seconds)
 
 
 func set_reduced_motion(reduced: bool) -> void:
@@ -112,6 +131,14 @@ func get_view_model() -> HudViewModel:
 
 func get_flow_model() -> FlowViewModel:
 	return _flow
+
+
+func get_callout_model() -> HudCalloutModel:
+	return _callout_model
+
+
+func get_callouts() -> HudCalloutStack:
+	return _callouts
 
 
 func get_config() -> HudConfig:
@@ -165,3 +192,11 @@ func get_panels() -> Dictionary[StringName, Control]:
 
 func get_restart_button() -> Button:
 	return _end.get_restart_button()
+
+
+## The callouts stand above the FLOW panel, `space_m` from it.
+func _place_callouts() -> void:
+	var bottom: float = -(_flow_panel.size.y + float(UiTheme.measure(&"space_m")))
+	if not is_equal_approx(_callouts.offset_bottom, bottom):
+		_callouts.offset_top = bottom
+		_callouts.offset_bottom = bottom

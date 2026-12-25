@@ -67,8 +67,8 @@ bg_color = Color(0.11372549, 0.13725491, 0.21176471, 0.88)
 skew = Vector2(0.16, 0)
 border_width_bottom = 3
 border_color = Color(0.21960784, 0.7411765, 0.972549, 1)
-expand_margin_left = -9.0
-expand_margin_right = -9.0
+expand_margin_left = -13.0
+expand_margin_right = -13.0
 shadow_color = Color(0.06666667, 0.078431375, 0.13725491, 0.45)
 shadow_size = 6
 shadow_offset = Vector2(0, 3)
@@ -167,6 +167,94 @@ skew = Vector2(0.5, 0)
 expand_margin_left = -3.0
 expand_margin_right = -3.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_segment_lit"]
+bg_color = Color(0.21960784, 0.7411765, 0.972549, 1)
+skew = Vector2(0.3, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9607843, 0.96862745, 1, 0.55)
+expand_margin_left = -3.0
+expand_margin_right = -3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_segment_gold"]
+bg_color = Color(0.98039216, 0.8, 0.08235294, 1)
+skew = Vector2(0.3, 0)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.9607843, 0.96862745, 1, 0.85)
+expand_margin_left = -3.0
+expand_margin_right = -3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flow_marker"]
+bg_color = Color(0.9607843, 0.96862745, 1, 1)
+skew = Vector2(0.3, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flow_gold"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06666667, 0.078431375, 0.13725491, 0.92)
+skew = Vector2(0.16, 0)
+border_width_top = 2
+border_width_bottom = 5
+border_color = Color(0.98039216, 0.8, 0.08235294, 1)
+expand_margin_left = -13.0
+expand_margin_right = -13.0
+shadow_color = Color(0.06666667, 0.078431375, 0.13725491, 0.45)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 22.0
+content_margin_bottom = 4.0
+bg_color = Color(0.06666667, 0.078431375, 0.13725491, 0.86)
+skew = Vector2(0.16, 0)
+border_width_left = 4
+border_color = Color(0.9607843, 0.96862745, 1, 1)
+expand_margin_left = -6.0
+expand_margin_right = -6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_dodge"]
+bg_color = Color(0.98039216, 0.8, 0.08235294, 1)
+skew = Vector2(0.6, 0)
+expand_margin_left = -7.0
+expand_margin_right = -7.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_slide"]
+bg_color = Color(0.95686275, 0.23137255, 0.52156866, 1)
+expand_margin_top = -9.0
+expand_margin_bottom = -9.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_trick"]
+bg_color = Color(0.21960784, 0.7411765, 0.972549, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_landing"]
+bg_color = Color(0.7137255, 0.7529412, 0.8235294, 1)
+border_width_bottom = 6
+border_color = Color(0.9607843, 0.96862745, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_gold"]
+bg_color = Color(0.98039216, 0.8, 0.08235294, 1)
+skew = Vector2(-0.6, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9607843, 0.96862745, 1, 1)
+expand_margin_left = -7.0
+expand_margin_right = -7.0
+
 [resource]
 default_font = SubResource("FontVariation_plain")
 default_font_size = 24
@@ -198,6 +286,10 @@ FourwardLayout/constants/speed_panel_width = 300
 FourwardLayout/constants/module_slot_size = 64
 FourwardLayout/constants/end_panel_width = 640
 FourwardLayout/constants/name_size_min = 18
+FourwardLayout/constants/flow_marker_width = 4
+FourwardLayout/constants/callout_rows = 3
+FourwardLayout/constants/callout_width = 400
+FourwardLayout/constants/callout_icon_size = 26
 FourwardFonts/fonts/display = SubResource("FontVariation_display")
 FourwardFonts/fonts/plain = SubResource("FontVariation_plain")
 FourwardStyles/styles/plate = SubResource("StyleBoxFlat_plate")
@@ -210,6 +302,16 @@ FourwardStyles/styles/speed = SubResource("StyleBoxFlat_speed")
 FourwardStyles/styles/end = SubResource("StyleBoxFlat_end")
 FourwardStyles/styles/track = SubResource("StyleBoxFlat_track")
 FourwardStyles/styles/track_fill = SubResource("StyleBoxFlat_track_fill")
+FourwardStyles/styles/segment_lit = SubResource("StyleBoxFlat_segment_lit")
+FourwardStyles/styles/segment_gold = SubResource("StyleBoxFlat_segment_gold")
+FourwardStyles/styles/flow_marker = SubResource("StyleBoxFlat_flow_marker")
+FourwardStyles/styles/flow_gold = SubResource("StyleBoxFlat_flow_gold")
+FourwardStyles/styles/callout = SubResource("StyleBoxFlat_callout")
+FourwardStyles/styles/callout_dodge = SubResource("StyleBoxFlat_callout_dodge")
+FourwardStyles/styles/callout_slide = SubResource("StyleBoxFlat_callout_slide")
+FourwardStyles/styles/callout_trick = SubResource("StyleBoxFlat_callout_trick")
+FourwardStyles/styles/callout_landing = SubResource("StyleBoxFlat_callout_landing")
+FourwardStyles/styles/callout_gold = SubResource("StyleBoxFlat_callout_gold")
 HudCountdown/base_type = &"Label"
 HudCountdown/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
 HudCountdown/colors/font_outline_color = Color(0.06666667, 0.078431375, 0.13725491, 1)
@@ -262,6 +364,26 @@ HudSpeedPanel/base_type = &"PanelContainer"
 HudSpeedPanel/styles/panel = SubResource("StyleBoxFlat_speed")
 HudEndPanel/base_type = &"PanelContainer"
 HudEndPanel/styles/panel = SubResource("StyleBoxFlat_end")
+HudCalloutPanel/base_type = &"PanelContainer"
+HudCalloutPanel/styles/panel = SubResource("StyleBoxFlat_callout")
+HudFlowReady/base_type = &"Label"
+HudFlowReady/colors/font_color = Color(0.21960784, 0.7411765, 0.972549, 1)
+HudFlowReady/font_sizes/font_size = 30
+HudFlowReady/fonts/font = SubResource("FontVariation_display")
+HudFlowGold/base_type = &"Label"
+HudFlowGold/colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
+HudFlowGold/font_sizes/font_size = 30
+HudFlowGold/fonts/font = SubResource("FontVariation_display")
+HudCallout/base_type = &"Label"
+HudCallout/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
+HudCallout/colors/font_outline_color = Color(0.06666667, 0.078431375, 0.13725491, 1)
+HudCallout/constants/outline_size = 6
+HudCallout/font_sizes/font_size = 30
+HudCallout/fonts/font = SubResource("FontVariation_display")
+HudCalloutValue/base_type = &"Label"
+HudCalloutValue/colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
+HudCalloutValue/font_sizes/font_size = 24
+HudCalloutValue/fonts/font = SubResource("FontVariation_display")
 Button/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
 Button/colors/font_focus_color = Color(0.9607843, 0.96862745, 1, 1)
 Button/colors/font_hover_color = Color(0.9607843, 0.96862745, 1, 1)

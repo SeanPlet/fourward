@@ -14286,7 +14286,7 @@
       "root": "02-flow-hud-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14302,6 +14302,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T23:44:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: read tests/ui/test_hud_view_model.gd, tests/ui/test_race_hud.gd, tests/ui/test_ui_theme.gd, scripts/flow/flow_component.gd, boost_state.gd, powerstep_state.gd and scripts/race/race_events.g"
+        },
+        {
+          "at": "2026-12-25T23:44:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14309,10 +14321,90 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md",
+        "development/autonomy/handovers/02-flow-hud-feedback.md"
+      ],
       "id": "02-flow-hud-feedback",
       "phase": "02",
-      "lineage_started_at": "2026-12-25T23:39:14Z"
+      "lineage_started_at": "2026-12-25T23:39:14Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 read all the required material and the existing code for the FLOW HUD task, but nothing of the task is built yet. Read: PHASE_02 plan, FLOW_SYSTEM.md, 01 'HUD and audiovisual feedback', MASTER 6/10/13/14, 08 sections 3/5/6/7, 13 section 3, VISUAL_REFERENCE_MAP, TD-009/010/014/037-040, KI-008/KI-056/KI-064, ARCHITECTURE sections 2-5. Code read: scripts/ui, scripts/app and scripts/camera. The handover holds the facts gathered (class and field names, theme names, event tags, the KI-064 duty, numbering TD-052+ and KI-069+), an ordered plan and the exact next action. I recorded the baseline before any change: tools/dev/import exit 0, tools/dev/run_tests exit 0, run_msec=55781, 108 suites, 823 tests, 0 failed (evidence COMMANDS.md section 1). No game code, test, scene or document was changed. Every acceptance criterion is still open. The session ended at the supervisor's 75% message with no unit left half done.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 1.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_DURATION run_msec=55781; TESTS_SUMMARY suites=108 tests=823 failed=0; only the three deliberate probe ERROR lines (COMMANDS.md section 1.2)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "View-model tests at 60/120 ticks/s (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo, boost/Overdrive, empty state)",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "Update test over 600 frames (instance ids constant, assignments only on change)",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "Callouts only for confirmed events, timed, outside the centre region at three sizes; shape or label as well as colour",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "Effects capped, chain tier from PowerstepState, reduced-effects flag",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "Camera boost FOV and hit shake bounded and frame-interval independent; V2/V7 during boost; offscreen indicators",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "Debug skill read-out in debug builds only, writes no state; tests/architecture passes",
+            "status": "unverified",
+            "evidence": "not built yet"
+          },
+          {
+            "criterion": "KI-056 decided by a TD entry",
+            "status": "unverified",
+            "evidence": "not decided yet"
+          },
+          {
+            "criterion": "Rendered ten-race run with hashes equal to the headless values",
+            "status": "unverified",
+            "evidence": "not run yet"
+          },
+          {
+            "criterion": "Captures and comparison sheets at both sizes with CAPTURES.md",
+            "status": "unverified",
+            "evidence": "not made yet"
+          },
+          {
+            "criterion": "Documents written; run_msec before and after; import and run_tests exit 0",
+            "status": "unverified",
+            "evidence": "before recorded (55781); the after run and the documents are open"
+          }
+        ],
+        "next_action": "Session 2: read tests/ui/test_hud_view_model.gd, tests/ui/test_race_hud.gd, tests/ui/test_ui_theme.gd, scripts/flow/flow_component.gd, boost_state.gd, powerstep_state.gd and scripts/race/race_events.gd. Then rewrite scripts/ui/flow_view_model.gd so it is fed from RaceState copies and confirmed events, with tests/ui/test_flow_view_model.gd at 60 and 120 ticks/s (handover plan step 2). After that, follow plan steps 3 to 7: panel and callouts, capped effects, camera FOV/shake/indicators, debug read-out, KI-056 and KI-064, captures, the rendered ten-race run, documents, final import and tests.",
+        "commit_message": "chore(hud): record the test baseline and handover of the FLOW HUD task",
+        "evidence": [
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md section 1: import and test outputs before any change, run_msec=55781",
+          "development/autonomy/handovers/02-flow-hud-feedback.md: facts gathered, plan steps 1-7, exact next action"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

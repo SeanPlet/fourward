@@ -398,6 +398,110 @@ func _end_boost(flow: FlowComponent, cause: StringName) -> void:
 	_changes.append(FlowChange.create(ended, 0, cause))
 
 
+## A release of E (01 "Powerstep": "Release E to cash out a qualified chain", "no empty-chain
+## boosts", "On releasing E, consume charge immediately; never stack duplicate cashouts").
+## Without a chain it changes nothing. While a mini-turbo runs, or in a tick that began in the
+## lockout, it is refused and consumes the chain (TD-049). Otherwise it consumes the chain in this
+## tick and cashes out its tier: the mini-turbo of the tier, which already drives the movement of
+## this tick, or, with `FLOW_ONLY`, a passive grant of the FLOW of the tier, after which the
+## lockout starts at once. Every release has its record.
+func _release(flow: FlowComponent, locked: bool) -> void:
+	var powerstep: PowerstepState = flow.powerstep
+	var tier: int = powerstep.charge
+	var opportunity: int = powerstep.last_qualified_id
+	var refusal: StringName = &""
+	if powerstep.chain_count == 0:
+		refusal = SkillLog.REASON_EMPTY_CHAIN
+	elif powerstep.turbo_tier > 0:
+		refusal = SkillLog.REASON_MINI_TURBO_ACTIVE
+	elif locked:
+		refusal = SkillLog.REASON_LOCKOUT
+	if refusal != &"":
+		if powerstep.chain_count > 0:
+			_discard_chain(flow, refusal)
+		_log.append(_powerstep_entry(SkillLog.OUTCOME_CASHOUT, refusal, flow, tier, opportunity,
+				0))
+		return
+	_clear_chain(powerstep)
+	if _config.powerstep_cashout_variant == FlowConfig.CashoutVariant.FLOW_ONLY:
+		powerstep.lockout_ticks_left = _lockout_ticks
+		_changes.append(FlowChange.create(FlowChange.Kind.POWERSTEP_CASHOUT, tier,
+				SkillLog.REASON_FLOW_ONLY, SkillActionId.INVALID_KEY, tier_tag(tier)))
+		var key: int = SkillActionId.create(_race_id, _slot, opportunity,
+				SkillOpportunity.CASHOUT_ACTION_CODE).key()
+		var amount: int = _config.powerstep_flow_only_cashout_flow[clampi(tier, 1,
+				_config.powerstep_flow_only_cashout_flow.size()) - 1]
+		var paid: int = grant(flow, SkillEvent.passive(key, amount))
+		var entry: SkillLogEntry = _powerstep_entry(SkillLog.OUTCOME_CASHOUT,
+				SkillLog.REASON_FLOW_ONLY, flow, tier, opportunity, paid)
+		entry.key = key
+		entry.base_flow = amount
+		_log.append(entry)
+		return
+	powerstep.turbo_tier = tier
+	powerstep.turbo_ticks_left = turbo_ticks(tier)
+	_changes.append(FlowChange.create(FlowChange.Kind.POWERSTEP_CASHOUT, tier,
+			SkillLog.REASON_MINI_TURBO, SkillActionId.INVALID_KEY, tier_tag(tier)))
+	var started: SkillLogEntry = _powerstep_entry(SkillLog.OUTCOME_CASHOUT,
+			SkillLog.REASON_MINI_TURBO, flow, tier, opportunity, 0)
+	started.turbo_multiplier = turbo_multiplier(tier)
+	started.turbo_ticks = powerstep.turbo_ticks_left
+	_log.append(started)
+
+
+## The end of the transient Powerstep state at a crash or a finish: the chain is discarded with
+## its record, a running mini-turbo ends and its lockout starts, and the skid ends.
+func _end_powerstep(flow: FlowComponent, cause: StringName) -> void:
+	var powerstep: PowerstepState = flow.powerstep
+	if powerstep.chain_count > 0:
+		_expire_chain(flow, cause)
+	if powerstep.turbo_tier > 0:
+		_end_turbo(flow, cause)
+	powerstep.skid_ticks_left = 0
+
+
+## A chain that ends without a release (its gap ran out, a crash, a finish), with its record.
+func _expire_chain(flow: FlowComponent, cause: StringName) -> void:
+	var tier: int = flow.powerstep.charge
+	var opportunity: int = flow.powerstep.last_qualified_id
+	_discard_chain(flow, cause)
+	_log.append(_powerstep_entry(SkillLog.OUTCOME_CHAIN_EXPIRED, cause, flow, tier, opportunity,
+			0))
+
+
+## Discards the chain and its charge ("discard charge in prototype") and lists the change.
+func _discard_chain(flow: FlowComponent, cause: StringName) -> void:
+	var charge: int = flow.powerstep.charge
+	_clear_chain(flow.powerstep)
+	_changes.append(FlowChange.create(FlowChange.Kind.CHAIN_EXPIRED, charge, cause))
+
+
+static func _clear_chain(powerstep: PowerstepState) -> void:
+	powerstep.chain_count = 0
+	powerstep.charge = 0
+	powerstep.last_qualified_tick = PowerstepState.NONE
+	powerstep.last_qualified_id = PowerstepState.NONE
+
+
+## Ends the running mini-turbo; its lockout starts (01: "once per 1.5 s after prior mini-turbo
+## ends").
+func _end_turbo(flow: FlowComponent, cause: StringName) -> void:
+	var powerstep: PowerstepState = flow.powerstep
+	var tier: int = powerstep.turbo_tier
+	powerstep.turbo_tier = 0
+	powerstep.turbo_ticks_left = 0
+	powerstep.lockout_ticks_left = _lockout_ticks
+	_changes.append(FlowChange.create(FlowChange.Kind.MINI_TURBO_ENDED, tier, cause))
+
+
+func _powerstep_entry(outcome: StringName, reason: StringName, flow: FlowComponent, tier: int,
+		opportunity: int, change: int) -> SkillLogEntry:
+	var entry: SkillLogEntry = _entry(outcome, reason, flow, change)
+	entry.tier = tier
+	entry.opportunity_id = opportunity
+	return entry
+
+
 ## Why a grant is refused before anything is paid, or "" if it is not.
 func _refusal(flow: FlowComponent, event: SkillEvent) -> StringName:
 	var id: SkillActionId = SkillActionId.from_key(event.key)

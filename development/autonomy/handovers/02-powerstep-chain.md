@@ -1,91 +1,75 @@
-# Handover: 02-powerstep-chain (end of session 2; one code change, all checks green)
-
-## Session 2 result (verified)
-- `scripts/race/race_simulation.gd`: the 16 per-type event lists are the member `_pending`, built in `setup`
-  and emptied at the end of each step (no state/byte/event change). Step cost one racer 29.90 -> 25.77 us
-  (60 tps), 28.74 -> 25.54 (120); `tools/dev/import` exit 0 clean; `tools/dev/run_tests` exit 0, 96 suites,
-  766 tests, 0 failed, **run_msec 57561** (was 58687). All in COMMANDS.md section 2 (2.1 to 2.4).
-- Still 2.4 s headroom only: before adding Powerstep suites, cut `tests/movement/test_no_tunnelling.gd`
-  (5723 ms) / `test_recovery.gd` (4297 ms) / `tests/race/test_recorded_scripts.gd` (7553 ms) work without
-  weakening proofs (e.g. move repeated sweeps behind `--long`, as task 02-test-time-budget did), and consider
-  a no-allocation `RaceProgressTracker.rank` (allocates an Array + PackedInt32Array per tick).
+# Handover: 02-powerstep-chain (end of session 3; core code written, NOT yet green)
 
 ## Goal
 Powerstep (task prompt is binding): skid on E-held lane changes, qualified transitions on dodge opportunities,
 chain/tiers/cashout/lockout, shared reward group, mini-turbo speed source, both cashout variants as data,
-events + skill-log reasons, docs (FLOW_SYSTEM, ARCH 4/5, TD-049, task log row), tests at 60 and 120.
+events + skill-log reasons, docs (FLOW_SYSTEM 15, ARCH 4.24 + changed blocks + section 5 row, TD-049, task
+log row), tests at 60 and 120, run_msec under 60 s.
 
-## State (verify with `git status`: only ledger files + this handover + evidence COMMANDS.md changed)
-- Evidence `development/autonomy/evidence/02-powerstep-chain/COMMANDS.md` section 1: import exit 0 clean;
-  run_tests exit 0, 96 suites, 766 tests, **run_msec before = 58687** (1.3 s headroom; KI-066).
-- Session 2 measured the step cost (not yet in COMMANDS.md; add as section 2.1):
-  `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3` exit 0: solo_scripted 60 tps
-  29.90 us/step, four_scripted 96.40, four_no_input 87.42; at 120: 28.74 / 97.63 / 85.38; wrong_replays=0.
-- Everything needed is read (do NOT re-read): 01, 06 exp 2, PHASE_02, FLOW_SYSTEM (sections 0-14), TD-028,
-  TD-044..048, ARCH 4.22/4.23/5, all scripts/flow, race_simulation, racer_state, race_events, race_course,
-  movement_integrator (_advance, _press_lane, _move_lateral, _stumble), hazard_field, race_progress_tracker,
-  flow_kit, perfect_kit, race_kit, opportunity_author, step_cost, hygiene + interface-document suites.
-- Facts: blocker 1 m long x 2 m wide; clearance = row_s + 0.5; lane change 10 ticks (60) / 19 (120); at 18 m/s
-  dodge last safe = 32 ticks after the approach tick (60 tps), so a 0.40 s (24 tick) challenge window fits.
-  `tests/architecture/test_interface_document.gd` compares EVERY public declaration with ARCH section 4 blocks
-  and has an `IMPLEMENTED` list (add `PowerstepState` there + a block in a new ARCH 4.24). Hygiene: tabs,
-  100 columns (tab = 4). No line-count limit.
+## Verified earlier (COMMANDS.md sections 1-2)
+- run_msec before 58687; session 2 step-cost change in race_simulation.gd (`_pending`): run_msec 57561.
 
-## Design (final; write TD-049 with it)
-1. FlowConfig pack group "Pack values (01 Powerstep)": `powerstep_flow` 10, `powerstep_chain_gap_seconds` 1.8,
-   `powerstep_max_transitions` 3, `powerstep_tier_multipliers` [1.08,1.15,1.25], `powerstep_tier_seconds`
-   [0.8,1.2,1.8], `powerstep_lockout_seconds` 1.5. Plan group "Plan values (TD-044, TD-049)":
-   `powerstep_challenge_window_seconds` 0.40 (>= perfect window, checked in problems()),
-   `powerstep_commitment_factor` 0.97, `powerstep_commitment_seconds` 0.30, `powerstep_cashout_variant`
-   (0 mini_turbo_and_flow default, 1 flow_only), `powerstep_flow_only_cashout_flow` [8,24,60] (boost-rate
-   equivalence: 40 FLOW buys 0.2 x 1.5 s = 0.3 speed-s; tiers 0.064/0.18/0.45 speed-s -> 8.53/24/60, floor).
-2. `scripts/flow/powerstep_state.gd` in FlowComponent after `boost`: modifier_held, chain_count (uncapped),
-   charge (0..max), last_qualified_tick (-1), last_qualified_id (-1), turbo_tier (0 none), turbo_ticks_left,
-   lockout_ticks_left, skid_ticks_left, commitment_ticks_left. read_from refuses unreachable states.
-   SNAPSHOT_VERSION 4; restore refuses charge > max / tier > count. Re-pin race pins; MotionState pins unchanged.
-3. Skid = lane change starting on the ground (GROUNDED/SLIDING), E held in the tick of LANE_CHANGE_STARTED
-   (queued: that tick), not in a harm tick; detected by the validator (move its `_opportunities.is_empty()`
-   return after the skid part); `skid_started` event; airborne -> record `airborne`, unmatched -> `no_opportunity`.
-4. Commitment: skid_ticks_left = lct (pressed) / lct+1 (queued); economy after_movement counts down; at 0
-   commitment_ticks_left = C; the factor applies to movements K+1..K+C (never to the lane change itself);
-   renew, never stack; crash/finish clear. speed_multiplier = strongest(boost|overdrive, mini-turbo) x factor.
-5. Attempt: SkillState gains per-entry `powerstep` byte (E held at start). Challenge verdict derived at
-   resolution: last_safe != -1 and last_safe - start < challenge ticks. Horizon = max(perfect, challenge) +
-   lct + slide + 1. An E-held attempt resolves when cleared AND tick >= start + lct - 1 (completion).
-   Qualified -> economy.qualify_powerstep: grants in the tick: dodge 15 first, then Powerstep 10 (key action
-   code 3) -> `shared` 0; one combo step; chain +1, charge = min(charge+1, max); last tick/id set.
-   Rejections logged (outcome `powerstep`): outside_window, hit, not_cleared, duplicate, no_opportunity,
-   airborne, protected.
-6. before_movement: lockout countdown; chain expiry at start of tick last+G+1 (`gap`); BOOST press; release =
-   (W and (not H or P)) or (P and not H); modifier_held = H. Release: charge 0 -> `empty_chain`; turbo
-   running -> `mini_turbo_active`; locked -> `lockout`; refusals with a chain CONSUME it; accepted -> mini-turbo
-   tier (drives this tick) or flow_only passive grant (key opp = last_qualified_id, action code 4) + lockout L.
-   Mini-turbo ends in after_movement of R+D-1 (`mini_turbo_ended` expired) -> lockout L. Crash: discard chain
-   (`chain_expired` minor/major/fall), end turbo (lockout starts), clear skid/commitment. Finish: discard,
-   end turbo (`finished`), lockout 0. E only matters with a lane change; Shift never touches Powerstep.
-7. Events appended (RaceEvents.ORDER/FLOW_TYPES, FlowChange.Kind): skid_started, powerstep_qualified (mag =
-   charge/tier), powerstep_cashout (mag tier; tags), chain_expired (reason), mini_turbo_ended.
+## Session 3: written (only `tools/dev/import` run: exit 0, clean; it does NOT compile every script)
+- First test run (`tools/dev/run_tests -- --filter=test_flow_`) found a parse error (`_add` with 4 args in
+  `_start_slide`), now FIXED. That run went to the background (task id bubx0hskz) and looked stuck in
+  test_flow_crash; it is stopped after 30 min. Its output is not evidence. Re-run everything first.
+- `scripts/flow/flow_config.gd`: enum `CashoutVariant {MINI_TURBO_AND_FLOW, FLOW_ONLY}`,
+  `CASHOUT_VARIANT_COUNT`; pack group "Pack values (01 Powerstep; the Powerstep row of Perfect actions)":
+  powerstep_flow 10, powerstep_chain_gap_seconds 1.8, powerstep_max_transitions 3,
+  powerstep_tier_multipliers [1.08,1.15,1.25], powerstep_tier_seconds [0.8,1.2,1.8], powerstep_lockout_seconds
+  1.5; plan group "Plan values (TD-044, TD-049), not pack values": skill_log_capacity, +
+  powerstep_challenge_window_seconds 0.4, powerstep_commitment_factor 0.97, powerstep_commitment_seconds 0.3,
+  powerstep_cashout_variant 0, powerstep_flow_only_cashout_flow [8,24,60]; `_powerstep_problems()`.
+  `resources/flow/flow_config.tres` writes all. `tests/data/test_flow_defaults.gd` updated (32 rows, 26 pack).
+  TD-049 MUST contain word for word: "| `powerstep_challenge_window_seconds` | 0.4 |",
+  "| `powerstep_commitment_factor` | 0.97 |", "| `powerstep_commitment_seconds` | 0.3 |",
+  "| `powerstep_cashout_variant` | 0 (`MINI_TURBO_AND_FLOW`) |", "| `powerstep_flow_only_cashout_flow` | 8, 24, 60 |".
+- NEW `scripts/flow/powerstep_state.gd` (65 bytes): modifier_held, chain_count, charge, last_qualified_tick,
+  last_qualified_id (NONE -1), turbo_tier, turbo_ticks_left, lockout_ticks_left, skid_ticks_left; MAX_CHAIN
+  4096; has_chain/copy_from/write_to/read_from. In `FlowComponent.powerstep` after `boost`.
+- `flow_change.gd`: kinds SKID_STARTED, POWERSTEP_QUALIFIED, POWERSTEP_CASHOUT, CHAIN_EXPIRED,
+  MINI_TURBO_ENDED; `detail` + `create(..., change_detail = &"")`. `race_events.gd`: 5 types appended to
+  ORDER and FLOW_TYPES, catalogue doc. `skill_log.gd`: OUTCOME_CASHOUT, OUTCOME_CHAIN_EXPIRED, REASON_
+  MINI_TURBO/FLOW_ONLY/EMPTY_CHAIN/MINI_TURBO_ACTIVE/LOCKOUT/GAP. `skill_log_entry.gd`: tier,
+  turbo_multiplier, turbo_ticks. `skill_opportunity.gd`: POWERSTEP_ACTION_CODE 3, CASHOUT_ACTION_CODE 4.
+  `skill_state.gd`: `powerstep` byte per entry (ENTRY_BYTES 27), `add(..., with_powerstep = false)`,
+  `is_powerstep()`.
+- `flow_economy.gd`: `before_movement(flow, input: InputFrame, recovering)`; getters chain_gap_ticks,
+  lockout_ticks, commitment_ticks, turbo_ticks(tier), turbo_multiplier(tier), static tier_tag(tier),
+  TIER_TAGS, CAUSE_PRESSED/QUEUED; `speed_multiplier` = strongest(boost|overdrive, turbo) x
+  `commitment_factor(flow)`; crash/finish -> `_end_powerstep`; after_movement counts skid and turbo;
+  `start_skid(flow, lane_change_ticks_left, target_lane, queued)`; `add_qualified_transition(flow, id)`;
+  `_release` (refusals with a chain consume it + CHAIN_EXPIRED; flow_only = passive grant key (race, slot,
+  last_qualified_id, 4) + lockout at once; mini_turbo record carries multiplier and ticks).
+- `skill_action_validator.gd`: OUTCOME_POWERSTEP, REASON_SHARED/NO_OPPORTUNITY/AIRBORNE/PROTECTED,
+  `challenge_ticks()`, horizon max(window, challenge)+lct+slide+1, skid detection in `after_movement`,
+  `_start_dodge(..., skid)`, `_resolve` (E-held entry waits after clearance until tick >= start+lct-1),
+  `_resolve_powerstep`, `_qualify`, `_powerstep_key`, `_record_powerstep`, `_reject_powerstep`.
+- `race_simulation.gd`: SNAPSHOT_VERSION 4, new before_movement call, `_powerstep_belongs` in restore,
+  event detail tag.
+- `tests/flow/test_flow_state.gd` updated (sizes 400/1441, empty FLOW 114, version 4, layouts 1-3 refused,
+  Powerstep FIELDS/UNREACHABLE, `_without_chain` for restores on the open course).
+- `tests/architecture/test_interface_document.gd`: "PowerstepState" added to IMPLEMENTED (fails until ARCH).
 
-## Facts for item 1 (read in session 2; no need to re-read)
-- `tests/data/test_flow_defaults.gd`: `ROWS` dicts {property, value, file (PACK_01 or PLAN), clause,
-  fragment (must stand word for word in the file), group}; group matched by `contains`: "Pack values" for
-  pack rows, "not pack values" for plan rows (so the plan export group name must keep "not pack values").
-  `test_the_table_is_well_formed` checks `ROWS.size() == 21` (raise by the new rows);
-  `test_the_pack_values_are_the_twenty_of_01` checks 20 pack rows (rename + new count) and that plan rows cite
-  PLAN; `test_values_that_cannot_run_a_race_are_reported` has a `cases` dict + `match` (add the new checks);
-  `test_the_economy_converts_the_durations_once_for_each_rate` (add Powerstep tick getters).
-  `DefaultTable.explicit_value_problems` requires the data file to WRITE every row's value.
-- Plan rows cite TD-049 with fragments like "| `powerstep_challenge_window_seconds` | 0.4 |" (write the TD
-  table so those fragments exist). Pack fragments to cite from 01: "Chain qualified transitions within 1.8 s of
-  each other", "| Powerstep / blue sparks | 1 | +8% for 0.8 s |", "| Hyperstep / purple sparks | 2 | +15% for
-  1.2 s |", "| Overdrive-tier Powerstep / gold sparks | 3 | +25% for 1.8 s |", "Initial charge gain: +10 FLOW
-  per unique qualifying transition", "Limit cashout to once per 1.5 s after prior mini-turbo ends", "Max three
-  qualified transitions, no further mini-turbo increase."
-
-## Next action
-1. Implement design item 1 first (FlowConfig tunables + `resources/flow/flow_config.tres` + rows of
-   `tests/data/test_flow_defaults.gd` + the FlowConfig block of ARCH 4.22): no byte change, testable alone.
-2. Then items 2-7 in one session (PowerstepState changes the bytes: SNAPSHOT_VERSION 4 and the race re-pin of
-   TESTING_GUIDE 9.3 must land together, or the pins fail), then tests (perfect_kit fixture with blockers
-   spaced < 21.6 m; both rates; cheap), docs (FLOW_SYSTEM new section 15, ARCH 4.24 + section 5 row, TD-049,
-   DEVELOPMENT_STATUS task-log row), final import + run_tests (under 60 s), COMMANDS.md section 3+.
+## Next action (in order)
+1. `tools/dev/import`, then `tools/dev/run_tests` (full). Fix errors. Re-pin from the failing-check output:
+   `tests/race/test_race_determinism.gd` PINNED (60 final 1953cd22b9107822 samples 555b4913676235a7; 120 final
+   48055af67df86fc6 samples 5dff3716694844e6), `tests/race/test_recorded_scripts.gd` PINNED (14 x 2),
+   `tests/app/test_scripted_race_runs.gd` HEADLESS_FINAL_HASH (60 0f51264bfd356718, 120 2e31baba63749bca);
+   record old and new values and reason (TD-049 layout) in COMMANDS.md; finish ticks must not change.
+2. ARCH: new section 4.24 with the PowerstepState block (mark "Implemented by task `02-powerstep-chain`") and
+   update the blocks of FlowConfig, FlowComponent, FlowChange, FlowEconomy, SkillLog, SkillLogEntry,
+   SkillOpportunity, SkillState, SkillActionValidator, RaceEvents, RaceSimulation (every public declaration
+   must match; test_interface_document compares them); section 5 row.
+3. New suites (both rates, cheap): `tests/flow/test_powerstep_rules.gd` / `test_powerstep_chain.gd`, fixture:
+   `PerfectKit` open course with rows at 60, 76, 92, 108 m, cells "..B..", "...B.", "..B..", "...B." (ids 12,
+   23, 32, 43), racer placed at s 40 lane 2 at 12/18 m/s; press lane change at `PerfectKit.last_safe(...) -
+   lead` (lead 20 ticks at 60 / 40 at 120 = outside perfect, inside challenge; 4/8 = perfect) with E held;
+   release E to cash out. Cover every acceptance bullet (E1 weave + distance vs straight; tiers 1-4; gap +1
+   tick; hit; fall; lockout; one turbo; shared 15 vs 10; restore/replay; E-held lane change = same ticks and
+   hits; Shift / E without lane change start nothing; seeded speed cap 18 and strongest-remaining; flow_only
+   variant). Keep run_msec under 60 s (57.5 s before; move long sweeps behind `--long` if needed).
+4. Docs: FLOW_SYSTEM section 15 (default variant provisional until 02-skilled-vs-safe), TD-049 (decisions in
+   the design above, plan-value justifications: 0.40 s window fits 32 ticks to the last safe at 18 m/s; 0.97 x
+   0.3 s commitment; flow_only amounts by boost-rate equivalence 40 FLOW = 0.3 speed-s -> 8/24/60), task log
+   row in DEVELOPMENT_STATUS; COMMANDS.md section 3+ with every command and real output.

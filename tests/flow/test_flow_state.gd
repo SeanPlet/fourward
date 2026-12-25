@@ -1,8 +1,9 @@
 extends "res://tests/harness/suite.gd"
-## The FLOW state in the canonical bytes, the snapshot of version 3, restore and replay, the
-## events of a tick and the skill log (docs/FLOW_SYSTEM.md sections 8 to 10; TD-047, TD-048):
-## every FLOW field is part of `RacerState`, of its bytes and of the state hash; a restore and a
-## replay reproduce every hash and pay no key twice; snapshots of versions 1 and 2 are refused;
+## The FLOW state in the canonical bytes, the snapshot of version 4, restore and replay, the
+## events of a tick and the skill log (docs/FLOW_SYSTEM.md sections 8 to 10 and 15; TD-047 to
+## TD-049): every FLOW field, the Powerstep included, is part of `RacerState`, of its bytes and of
+## the state hash; a restore and a replay reproduce every hash and pay no key twice; snapshots of
+## versions 1 to 3 are refused;
 ## the events of a tick follow the catalogue with increasing ids; the skill log is bounded and
 ## part of no hash.
 
@@ -12,15 +13,21 @@ const FlowKit := preload("res://tests/flow/flow_kit.gd")
 const FIELDS: PackedStringArray = [
 	"meter", "combo_count", "grace_ticks_left", "ledger key", "ledger group", "group id",
 	"group kind", "group multiplier", "group base", "group credit", "boost kind", "boost ticks",
-	"cooldown",
+	"cooldown", "modifier held", "chain count", "charge", "last qualified tick",
+	"last qualified id", "turbo tier", "turbo ticks", "lockout", "skid",
 ]
 ## States that no tick of the economy reaches, each made by `_break_flow`.
 const UNREACHABLE: PackedStringArray = [
 	"a negative meter", "a combo without grace", "grace without a combo", "a key that is no key",
 	"a key twice", "a group without a key", "a key of a missing group", "a group twice",
 	"a multiplier below 1", "a negative credit", "a boost without ticks",
-	"ticks without a boost", "a cooldown during a boost",
+	"ticks without a boost", "a cooldown during a boost", "a charge above the chain",
+	"a chain without charge", "a chain without its last tick", "a last id without a chain",
+	"a mini-turbo without ticks", "a lockout during a mini-turbo", "a negative skid",
 ]
+## The bytes of an empty FLOW state and of a Powerstep state (TD-047, TD-049).
+const EMPTY_FLOW_BYTES: int = 114
+const POWERSTEP_BYTES: int = 65
 ## FLOW of a racer that does not belong to the race that restores it.
 const FOREIGN: PackedStringArray = [
 	"a meter above 100", "a key of another racer", "a key of another race",
@@ -79,44 +86,55 @@ func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> vo
 	# docs/ARCHITECTURE.md sections 4.4 and 4.22, TD-047: meter, combo and grace 8 bytes each, the
 	# two counts 4 each, the boost 17; a paid key adds 16 bytes and a reward group 33. A racer was
 	# 221 bytes in Phase 01, a snapshot 282 for one racer and 969 for four; version 2 (TD-047) was
-	# 270, 331 and 1165. TD-048 adds the skill attempts: 4 bytes empty, 26 per attempt.
+	# 270, 331 and 1165. TD-048 adds the skill attempts: 4 bytes empty, 26 per attempt (version 3:
+	# 274, 335, 1181). TD-049 adds the Powerstep state, 65 bytes (a bool and eight s64), and the
+	# Powerstep flag of an attempt (27 bytes per attempt).
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	FlowComponent.new().write_to(writer)
-	check_eq(writer.to_bytes().size(), 49, "bytes of an empty FLOW state")
+	check_eq(writer.to_bytes().size(), EMPTY_FLOW_BYTES, "bytes of an empty FLOW state")
+	var powerstep_writer: CanonicalWriter = CanonicalWriter.new()
+	PowerstepState.new().write_to(powerstep_writer)
+	check_eq(powerstep_writer.to_bytes().size(), POWERSTEP_BYTES, "bytes of a Powerstep state")
+	check_eq(EMPTY_FLOW_BYTES, 49 + POWERSTEP_BYTES, "the FLOW state of TD-047 and the Powerstep")
 	var skills_writer: CanonicalWriter = CanonicalWriter.new()
 	SkillState.new().write_to(skills_writer)
 	check_eq(skills_writer.to_bytes().size(), SkillState.EMPTY_BYTES, "bytes of no skill attempt")
 	check_eq(SkillState.EMPTY_BYTES, 4, "an empty skill state is its count")
 	var attempted: SkillState = SkillState.new()
-	attempted.add(191, 40, 44, SkillState.VERDICT_IN_WINDOW)
+	attempted.add(191, 40, 44, SkillState.VERDICT_IN_WINDOW, true)
 	var attempted_writer: CanonicalWriter = CanonicalWriter.new()
 	attempted.write_to(attempted_writer)
 	check_eq(attempted_writer.to_bytes().size(), 4 + SkillState.ENTRY_BYTES, "one attempt")
-	check_eq(SkillState.ENTRY_BYTES, 26, "an attempt is three s64 and two u8")
-	check_eq(_bytes_of(RacerState.new()).size(), 221 + 49 + 4, "bytes of a racer without FLOW")
+	check_eq(SkillState.ENTRY_BYTES, 27, "an attempt is three s64 and three u8")
+	check_eq(_bytes_of(RacerState.new()).size(), 221 + EMPTY_FLOW_BYTES + 4,
+			"bytes of a racer without FLOW")
 	var filled: FlowComponent = FlowComponent.new()
 	_fill_flow(filled, 0, 1)
 	var filled_writer: CanonicalWriter = CanonicalWriter.new()
 	filled.write_to(filled_writer)
-	check_eq(filled_writer.to_bytes().size(), 49 + 3 * 16 + 2 * 33, "three keys and two groups")
+	check_eq(filled_writer.to_bytes().size(), EMPTY_FLOW_BYTES + 3 * 16 + 2 * 33,
+			"three keys and two groups")
 	for rate: int in FlowKit.RATES:
 		var one: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		var four: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 1, 2, 3]))
-		check_eq(one.snapshot().size(), 335, "a snapshot of one racer at %d" % rate)
-		check_eq(four.snapshot().size(), 1181, "a snapshot of four racers at %d" % rate)
+		check_eq(one.snapshot().size(), 400, "a snapshot of one racer at %d" % rate)
+		check_eq(four.snapshot().size(), 1441, "a snapshot of four racers at %d" % rate)
 
 
-func test_a_snapshot_of_version_3_round_trips_with_every_flow_field() -> void:
+func test_a_snapshot_of_version_4_round_trips_with_every_flow_field() -> void:
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
 		var state: RaceState = FlowKit.Kit.read_state(simulation)
 		_fill_flow(state.racers[0].flow, 0, 0)
+		# The open course has no opportunity that a chain could name (tests/flow/
+		# test_powerstep_rules.gd restores a chain on a course with opportunities).
+		_without_chain(state.racers[0].flow)
 		_fill_flow(state.racers[1].flow, 3, 1)
 		check_eq(FlowKit.Kit.write_state(simulation, state), OK, "the state is accepted, %s" % note)
 		var bytes: PackedByteArray = simulation.snapshot()
-		check_eq(CanonicalReader.new(bytes).read_s32(), 3, "the snapshot has version 3, %s" % note)
-		check_eq(RaceSimulation.SNAPSHOT_VERSION, 3, "the version of the layout")
+		check_eq(CanonicalReader.new(bytes).read_s32(), 4, "the snapshot has version 4, %s" % note)
+		check_eq(RaceSimulation.SNAPSHOT_VERSION, 4, "the version of the layout")
 		var fresh: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
 		check_eq(fresh.restore(bytes), OK, "a race of the same set-up takes it, %s" % note)
 		check_eq(fresh.snapshot(), bytes, "equal bytes, %s" % note)
@@ -162,27 +180,28 @@ func test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key
 		check_eq(duplicates.size(), 3, "the grants sent again are refused, %s" % note)
 
 
-func test_snapshots_of_versions_1_and_2_are_refused() -> void:
-	# TD-047, TD-048: a snapshot is never kept beyond the build that made it, so no conversion
-	# exists; the layout of version 1 (Phase 01, without FLOW) and of version 2 (FLOW without the
-	# skill attempts) are refused under any label and change nothing.
+func test_snapshots_of_versions_1_to_3_are_refused() -> void:
+	# TD-047 to TD-049: a snapshot is never kept beyond the build that made it, so no conversion
+	# exists; the layout of version 1 (Phase 01, without FLOW), of version 2 (FLOW without the
+	# skill attempts) and of version 3 (without the Powerstep) are refused under any label and
+	# change nothing.
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		FlowKit.set_flow(simulation, 0, 55, 3)
 		var hash_before: int = simulation.state_hash()
 		var state: RaceState = FlowKit.Kit.read_state(simulation)
-		for layout: int in [1, 2]:
-			for label: int in [1, 2, 3]:
+		for layout: int in [1, 2, 3]:
+			for label: int in [1, 2, 3, 4]:
 				check_eq(simulation.restore(_old_layout_bytes(state, layout, label)),
 						ERR_INVALID_DATA, "the layout of version %d labelled %d is refused, %s"
 						% [layout, label, note])
-		for label: int in [1, 2]:
+		for label: int in [1, 2, 3]:
 			var relabelled: PackedByteArray = simulation.snapshot()
 			relabelled.encode_s32(0, label)
 			check_eq(CanonicalReader.new(relabelled).read_s32(), label, "the label is %d" % label)
 			check_eq(simulation.restore(relabelled), ERR_INVALID_DATA,
-					"the layout of version 3 labelled as version %d, %s" % [label, note])
+					"the layout of version 4 labelled as version %d, %s" % [label, note])
 		check_eq(simulation.state_hash(), hash_before, "the state is unchanged, %s" % note)
 
 
@@ -195,6 +214,7 @@ func test_restore_refuses_flow_that_does_not_belong_to_the_race() -> void:
 			var state: RaceState = FlowKit.Kit.read_state(simulation)
 			var flow: FlowComponent = state.racers[0].flow
 			_fill_flow(flow, 0, 0)
+			_without_chain(flow)
 			match problem:
 				"a meter above 100":
 					flow.meter = 101
@@ -320,6 +340,16 @@ func _fill_flow(flow: FlowComponent, slot: int, variant: int) -> void:
 		flow.boost.kind = BoostState.Kind.NONE
 		flow.boost.ticks_left = 0
 		flow.boost.cooldown_ticks_left = 12
+	var powerstep: PowerstepState = flow.powerstep
+	powerstep.modifier_held = variant == 0
+	powerstep.chain_count = 4 if variant == 0 else 0
+	powerstep.charge = 3 if variant == 0 else 0
+	powerstep.last_qualified_tick = 9 if variant == 0 else PowerstepState.NONE
+	powerstep.last_qualified_id = 11 if variant == 0 else PowerstepState.NONE
+	powerstep.turbo_tier = 0 if variant == 0 else 2
+	powerstep.turbo_ticks_left = 0 if variant == 0 else 30
+	powerstep.lockout_ticks_left = 7 if variant == 0 else 0
+	powerstep.skid_ticks_left = 5 if variant == 0 else 0
 
 
 ## Changes one field of a state of `_fill_flow` variant 0 to another reachable value.
@@ -352,6 +382,26 @@ func _change_field(flow: FlowComponent, field: String) -> void:
 			flow.boost.ticks_left += 1
 		"cooldown":
 			flow.boost.cooldown_ticks_left += 1
+		"modifier held":
+			flow.powerstep.modifier_held = false
+		"chain count":
+			flow.powerstep.chain_count += 1
+		"charge":
+			flow.powerstep.charge -= 1
+		"last qualified tick":
+			flow.powerstep.last_qualified_tick += 1
+		"last qualified id":
+			flow.powerstep.last_qualified_id += 1
+		"turbo tier":
+			flow.powerstep.turbo_tier = 1
+			flow.powerstep.turbo_ticks_left = 3
+			flow.powerstep.lockout_ticks_left = 0
+		"turbo ticks":
+			flow.powerstep.turbo_ticks_left += 1
+		"lockout":
+			flow.powerstep.lockout_ticks_left += 1
+		"skid":
+			flow.powerstep.skid_ticks_left += 1
 
 
 ## Puts one unreachable value into a state of `_fill_flow` variant 0.
@@ -383,9 +433,33 @@ func _break_flow(flow: FlowComponent, problem: String) -> void:
 			flow.boost.kind = BoostState.Kind.NONE
 		"a cooldown during a boost":
 			flow.boost.cooldown_ticks_left = 3
+		"a charge above the chain":
+			flow.powerstep.charge = flow.powerstep.chain_count + 1
+		"a chain without charge":
+			flow.powerstep.charge = 0
+		"a chain without its last tick":
+			flow.powerstep.last_qualified_tick = PowerstepState.NONE
+		"a last id without a chain":
+			flow.powerstep.chain_count = 0
+			flow.powerstep.charge = 0
+			flow.powerstep.last_qualified_tick = PowerstepState.NONE
+		"a mini-turbo without ticks":
+			flow.powerstep.turbo_tier = 2
+			flow.powerstep.lockout_ticks_left = 0
+		"a lockout during a mini-turbo":
+			flow.powerstep.turbo_tier = 2
+			flow.powerstep.turbo_ticks_left = 5
+		"a negative skid":
+			flow.powerstep.skid_ticks_left = -1
 
 
 func _same_flow(first: FlowComponent, second: FlowComponent) -> bool:
+	var first_writer: CanonicalWriter = CanonicalWriter.new()
+	first.powerstep.write_to(first_writer)
+	var second_writer: CanonicalWriter = CanonicalWriter.new()
+	second.powerstep.write_to(second_writer)
+	if first_writer.to_bytes() != second_writer.to_bytes():
+		return false
 	if (first.meter != second.meter or first.combo_count != second.combo_count
 			or first.grace_ticks_left != second.grace_ticks_left
 			or first.ledger_keys != second.ledger_keys
@@ -403,6 +477,29 @@ func _same_flow(first: FlowComponent, second: FlowComponent) -> bool:
 				or one.credited_flow != two.credited_flow):
 			return false
 	return true
+
+
+## Takes the chain out of a state of `_fill_flow` variant 0, which keeps its mini-turbo lockout.
+func _without_chain(flow: FlowComponent) -> void:
+	flow.powerstep.chain_count = 0
+	flow.powerstep.charge = 0
+	flow.powerstep.last_qualified_tick = PowerstepState.NONE
+	flow.powerstep.last_qualified_id = PowerstepState.NONE
+
+
+## The FLOW state in the layout of versions 2 and 3: without the Powerstep state.
+func _write_flow_without_powerstep(writer: CanonicalWriter, flow: FlowComponent) -> void:
+	writer.write_s64(flow.meter)
+	writer.write_s64(flow.combo_count)
+	writer.write_s64(flow.grace_ticks_left)
+	writer.write_s32(flow.ledger_keys.size())
+	for index: int in flow.ledger_keys.size():
+		writer.write_s64(flow.ledger_keys[index])
+		writer.write_s64(flow.ledger_groups[index])
+	writer.write_s32(flow.groups.size())
+	for group: RewardGroup in flow.groups:
+		group.write_to(writer)
+	flow.boost.write_to(writer)
 
 
 func _bytes_of(racer: RacerState) -> PackedByteArray:
@@ -432,8 +529,9 @@ func _play_tick(simulation: RaceSimulation, index: int, resend: bool) -> void:
 
 
 ## The bytes of a snapshot in an old layout with the version field `label`: version 1 (Phase 01),
-## the racers without their FLOW state; version 2 (TD-047), with FLOW but without the skill
-## attempts.
+## the racers without their FLOW state; version 2 (TD-047), with FLOW without the Powerstep and
+## without the skill attempts; version 3 (TD-048), with FLOW without the Powerstep and the skill
+## attempts of 26 bytes.
 func _old_layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	writer.write_s32(label)
@@ -456,7 +554,16 @@ func _old_layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteA
 		writer.write_f64(racer.finish_fraction)
 		writer.write_bool(racer.did_not_finish)
 		if layout >= 2:
-			racer.flow.write_to(writer)
+			_write_flow_without_powerstep(writer, racer.flow)
+		if layout >= 3:
+			var skills: SkillState = racer.skills
+			writer.write_s32(skills.size())
+			for index: int in skills.size():
+				writer.write_s64(skills.opportunity_ids[index])
+				writer.write_s64(skills.start_ticks[index])
+				writer.write_s64(skills.last_safe_ticks[index])
+				writer.write_u8(skills.verdicts[index])
+				writer.write_u8(skills.resolved[index])
 	writer.write_s32(state.ranking.size())
 	for slot: int in state.ranking:
 		writer.write_s64(slot)

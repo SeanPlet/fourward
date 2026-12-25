@@ -12,14 +12,16 @@ extends RefCounted
 ## limit; after that a step changes nothing.
 ##
 ## Every FLOW reward is decided inside `step` (docs/FLOW_SYSTEM.md): per racer, `FlowEconomy`
-## judges the BOOST press before the movement, the strongest multiplier drives the movement, a
-## hit or a fall applies the crash rules, then `SkillActionValidator` judges and resolves the
-## perfect actions of the racer and the grants of the tick are decided, the boost runs down and a
-## finish resets the transient FLOW state.
+## judges the BOOST press and a release of E before the movement, the strongest multiplier
+## drives the movement, a hit or a fall applies the crash rules, then `SkillActionValidator`
+## judges and resolves the perfect actions and the Powerstep transitions of the racer and the
+## grants of the tick are decided, the skid, the mini-turbo and the boost run down and a finish
+## resets the transient FLOW state.
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
-## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048).
-const SNAPSHOT_VERSION: int = 3
+## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
+## the Powerstep state and the Powerstep flag of an attempt are (TD-049).
+const SNAPSHOT_VERSION: int = 4
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -202,8 +204,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				var given: InputFrame = inputs[racer.slot]
 				if given != null and given.tick == tick:
 					input = given
-			_flow.before_movement(flow, input.has_pressed(InputFrame.BOOST),
-					motion.recovery_ticks_left > 0)
+			_flow.before_movement(flow, input, motion.recovery_ticks_left > 0)
 			multiplier = _scales[index] * _flow.speed_multiplier(flow)
 		var s0: float = motion.s
 		# What the validator needs of the motion before the tick (`MotionState.is_protected()`,
@@ -294,13 +295,16 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (snapshots of versions 1 and 2 included, TD-047, TD-048), another match or
+## another version (snapshots of versions 1 to 3 included, TD-047 to TD-049), another match or
 ## race, another countdown, other racers, a stage that the course does not have, a ranking that
 ## is not every racer once, a phase that does not fit the tick, a negative tick or event id, a
 ## FLOW meter above the maximum, a paid key of another race or racer, a skill attempt of an
-## opportunity that the course does not have or that starts after the tick, or bytes that end
-## early or go on. The state is then unchanged. The motion of a racer is taken as it is (section
-## 4.10 of the architecture). The skill log drops its records of the restored tick and later.
+## opportunity that the course does not have or that starts after the tick, a Powerstep charge
+## other than its chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not
+## exist, a last qualified transition at or after the tick or of an opportunity that the course
+## does not have, or bytes that end early or go on. The state is then unchanged. The motion of a
+## racer is taken as it is (section 4.10 of the architecture). The skill log drops its records of
+## the restored tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error:
 	if not _is_set_up:
 		return ERR_UNCONFIGURED
@@ -332,6 +336,8 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		for entry: int in skills.size():
 			if (_validator.index_of(skills.opportunity_ids[entry]) < 0
 					or skills.start_ticks[entry] > restored.tick):
+				return ERR_INVALID_DATA
+			if not _powerstep_belongs(racer.flow.powerstep, restored.tick):
 				return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
@@ -429,4 +435,19 @@ func _add_flow_events(pending: Array[Array], tick: int, slot: int,
 		var event: RaceEvent = _event(RaceEvents.FLOW_TYPES[change.kind], tick, slot)
 		event.magnitude = float(change.amount)
 		event.context_tags.append(change.cause)
+		if change.detail != &"":
+			event.context_tags.append(change.detail)
 		pending[_flow_order[change.kind]].append(event)
+
+
+## True if a restored Powerstep state fits this race: its charge is its chain up to the most
+## transitions of a tier, its mini-turbo has a tier of the data, and its last qualified transition
+## lies before `tick` and names an opportunity of the course.
+func _powerstep_belongs(powerstep: PowerstepState, tick: int) -> bool:
+	var most: int = _flow.get_config().powerstep_max_transitions
+	if powerstep.charge != mini(powerstep.chain_count, most) or powerstep.turbo_tier > most:
+		return false
+	if not powerstep.has_chain():
+		return true
+	return (powerstep.last_qualified_tick < tick
+			and _validator.index_of(powerstep.last_qualified_id) >= 0)

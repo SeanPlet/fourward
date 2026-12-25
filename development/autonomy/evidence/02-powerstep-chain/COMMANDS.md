@@ -98,3 +98,27 @@ The three `ERROR:` lines are the same deliberate ones as in section 1 (two probe
 **`run_msec` 58687 -> 57561** (-1.1 s; 2.4 s left below 60 s). The movement suites
 (`test_no_tunnelling` 5723, `test_recovery` 4297) do not step a race and need their own savings before the
 Powerstep suites are added.
+
+## 3. Session 3: the Powerstep code written (not yet green)
+
+### 3.1 `tools/dev/import` (after the FlowConfig, PowerstepState, economy, validator and race changes)
+Exit code 0. `first_scan_filesystem`, `update_scripts_classes` (registers FlowChange, FlowComponent,
+FlowConfig, FlowEconomy, PowerstepState, SkillActionValidator, SkillLog, SkillLogEntry, SkillOpportunity,
+SkillState, RaceEvents, RaceSimulation) and `loading_editor_layout` each end in `[ DONE ]`; no `SCRIPT ERROR:`
+and no `Parse Error:` line. The import does not compile every script: see 3.2.
+
+### 3.2 `tools/dev/run_tests -- --filter=test_flow_`
+Not a pass. First lines of the output:
+
+```
+SCRIPT ERROR: Parse Error: Too few arguments for "_add()" call. Expected at least 5 but received 4.
+   at: GDScript::reload (res://scripts/flow/skill_action_validator.gd:229)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://scripts/race/race_simulation.gd:0)
+```
+
+The suites that build a race then failed with `Nonexistent function 'new' in base 'GDScript'`. The call of
+`_add` in `_start_slide` was given its fifth argument (`false`) afterwards; the run had moved to the background
+of the session's tool (it exceeded the 300 s limit of the call, apparently waiting in
+`tests/flow/test_flow_crash.gd` on the broken race) and is no evidence. The next session re-runs import and the
+full suite first.

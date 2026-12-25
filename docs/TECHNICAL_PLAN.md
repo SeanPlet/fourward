@@ -2630,6 +2630,67 @@ snapshot of TD-033 (that entry gains a note, section 0)._
 - **Links.** TD-006, TD-029, TD-033, TD-034, TD-044; `docs/plans/PHASE_02.md` section 3; `docs/FLOW_SYSTEM.md`
   sections 8 to 10; `docs/TESTING_GUIDE.md` section 9.3; `tests/flow/test_flow_state.gd`.
 
+### TD-048 Perfect dodge and perfect slide: authored opportunities, the last safe initiation by sweep, one attempt per opportunity, judged once at the start, snapshot version 3
+
+_Appended by task `02-perfect-dodge-slide` on 2026-12-25. It extends the layout of TD-047 (snapshot version 3)._
+
+- **Context.** 01 "Perfect actions": a perfect dodge is a valid lane change started "within a 0.20 s window before
+  the last safe initiation", a perfect slide one started "in a 0.20 s window before latest safe onset", each 15
+  FLOW, "granted only after successful clearance"; "Timing is evaluated relative to the last safe initiation based
+  on current speed, lane transition duration, jump/slide envelope and obstacle motion"; authors mark opportunities
+  with ids, action, approach trigger, clearance boundary, direction, route and surfaces. Plan section 4.1 (E1 to
+  E3) asks for no FLOW from weaving or spam and no second reward per opportunity; the task asks for a decision on a
+  speed change inside a window.
+- **Decision.**
+  1. **Opportunities are data.** `SkillOpportunity` / `SkillOpportunitySet` under `resources/maps/`, referenced by
+     `RaceCourse.opportunity_set` and checked by `RaceCourse.problems()`. On the greybox course, by the rules of
+     `tests/flow/opportunity_author.gd`: every overhead sign is a slide opportunity and every full blocker with a
+     free lane beside it a dodge opportunity, live 12 m before the reach of its proxy and cleared at its end; the id
+     and the reward group are the id of the proxy. Low barricades and the gap are none (their safe option is a
+     jump; 01 has no perfect jump), nor are blockers without a free lane (`docs/FLOW_SYSTEM.md` section 14.2).
+  2. **The last safe initiation is swept, not fixed.** From the state of the racer at the start of the action (its
+     place before the first tick, its lateral path, its forward speed after the first tick, a running boost
+     included) held at a steady speed, the validator sweeps the same action started 0, 1, 2 ... ticks later
+     against the proxies of the opportunity with `HazardField.sweep_entry` at the race ticks of their schedules; the
+     last start that meets nothing before the clearance boundary is the last safe initiation. The window is the
+     `seconds_to_ticks(0.20)` ticks up to and including it (12 / 24 ticks at 60 / 120 ticks per second). The
+     closed form of `docs/FLOW_SYSTEM.md` section 14.3 is the check of the tests.
+  3. **Judged once at the start; a later speed change does not move the window.** The verdict (in the window,
+     early, late) is decided in the tick in which the action starts and kept in `SkillState`. A change of the
+     speed after that tick (a boost that starts or ends, a hit of another proxy, a slope) neither re-judges it
+     nor moves the window: the movement decides the outcome, so an attempt judged in the window that still clears
+     is paid, and one that then hits pays nothing (`tests/flow/test_perfect_rules.gd`).
+  4. **One attempt per opportunity and racer for the race.** The first action that is matched to a live
+     opportunity is the attempt; a later one on it is `duplicate`. Payment is on the clearance tick through
+     `FlowEconomy.grant` with the key (race, racer, opportunity, action code 1 or 2), so the ledger of TD-047 also
+     refuses a second payment after a restore. An action matched to no opportunity is no attempt; an action in the
+     tick of a hit or a fall, or of a protected racer, is none either.
+  5. **Reasons and events.** Every outcome is a record of the skill log with `granted`, `meter_full_combo_only`,
+     `outside_window`, `hit`, `not_cleared` or `duplicate` (or the economy's `ledger_full` / `invalid`), the
+     opportunity, the start tick and the last safe tick. Each accepted grant publishes one `perfect_action` event
+     (`RaceEvents.ORDER` gains the type after `flow_lost`; `FlowChange.Kind.PERFECT_ACTION`).
+  6. **Layout and version.** `RacerState.write_to` writes `SkillState` after its `FlowComponent`: the number of
+     attempts (s32), and per attempt the opportunity, the start tick and the last safe tick (s64 each), the verdict
+     and the resolved flag (u8 each). A racer without attempts is 274 bytes, a snapshot 335 for one racer and 1,181
+     for four; `SNAPSHOT_VERSION` is 3 and snapshots of versions 1 and 2 are refused. A restore refuses an attempt
+     of an opportunity that the course does not have or that starts after the tick. Every race pin changed and was
+     re-pinned by `docs/TESTING_GUIDE.md` section 9.3; the pins of `MotionState` are unchanged; the 14 Phase 01
+     scripts keep their finish ticks and fractions and earn 0 FLOW (every action of theirs is early).
+- **Alternatives.** A fixed lead time per hazard type: rejected, 01 asks for the current speed, the lane
+  transition, the envelope and the obstacle motion. Judging the verdict again every tick with the current speed:
+  rejected, a boost pressed after a perfect start would take a reward back or give one, and the outcome would
+  depend on later inputs instead of the action; the real sweep already punishes a start that no longer clears.
+  A new attempt after `not_cleared`: rejected, it would pay a weave around one hazard (E1), and the pack pays an
+  opportunity once.
+- **Consequences.** A judgement sweeps at most `window + lane_change_ticks + slide_ticks + 1` ticks (65 at 60, 128
+  at 120 ticks per second) for one proxy and runs only in a tick that starts a matched action; the step and replay
+  costs are measured again by task `02-phase02-performance`. Tasks `02-powerstep-chain` and `02-trick-landing`
+  reuse the opportunity data, the reasons and the last safe initiation.
+- **Status.** Decided; implemented by task `02-perfect-dodge-slide`.
+- **Links.** TD-031, TD-032, TD-033, TD-044, TD-047; `docs/plans/PHASE_02.md` sections 3, 4.1 and 4.4;
+  `docs/FLOW_SYSTEM.md` section 14; `tests/flow/test_perfect_windows.gd`, `test_perfect_rules.gd`,
+  `test_skill_opportunities.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

@@ -255,3 +255,54 @@ TESTS_DURATION run_msec=23938 since_engine_start_msec=24131
 TESTS_INFO passed=69 skipped=0 engine_warnings=0 filter=tests/race/
 TESTS_SUMMARY suites=8 tests=69 failed=0
 ```
+
+### 4.7 `tools/dev/run_tests -- --filter=tests/app/test_scripted_race_runs`
+
+Exit code 0 (the two `ERROR: probe error ...` lines are the expected probes of that suite, see `run_before.txt`).
+
+```
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TESTS_DURATION run_msec=4939 since_engine_start_msec=5131
+TESTS_SUMMARY suites=1 tests=4 failed=0
+```
+
+### 4.8 `tools/dev/run_tests -- --filter=tests/flow/test_perfect_windows.gd` and with `--long`
+
+New suite (helper `tests/flow/perfect_kit.gd`). Both exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=889
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=tests/flow/test_perfect_windows.gd`:
+
+```
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=3518
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+### 4.9 `tools/dev/run_tests -- --filter=tests/flow/test_perfect_rules.gd`
+
+First run: exit code 1, 5 of 7 passed. The three causes were faults of the test, not of the validator: the
+expected meter of the full-meter case was 0 instead of 100; a jump on the tick after the last safe slide meets the
+sign in the same tick (reason `hit`, which is right), so the `not_cleared` case now jumps right after a slide on
+the first tick of the window (the old case is kept, expecting `hit`); the early-slide case placed the racer
+without first restoring the race without attempts (`place` returned 30, `ERR_INVALID_DATA`: an attempt starting
+after the new tick). After the fixes, exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_rules.gd msec=974
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 4.10 Not run in session 4
+
+`tests/flow/test_skill_opportunities.gd` (written, not run), `--filter=tests/architecture/`,
+`--filter=tests/hygiene/`, `--filter=tests/data/`, the full default run and `run_msec` after. `WINDOWS.md` is not
+written yet. The supervisor asked for a wrap-up at 75 % context.

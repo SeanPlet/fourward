@@ -11,10 +11,11 @@ test. Decisions: `docs/TECHNICAL_PLAN.md` TD-044 to TD-047. Plan: `docs/plans/PH
 (plan section 3 item 6): the sources of tasks `02-perfect-dodge-slide`, `02-powerstep-chain` and
 `02-trick-landing`, and the read-out of task `02-flow-hud-feedback`._
 
-**State.** Built, gate pending (Phase 02). **No source of FLOW exists yet.** In this task every grant comes from
-the test entry point of section 11. The playable race of the application runs the economy with the defaults of
-`FlowConfig`, and Shift reaches it, but nothing pays FLOW there, so each press is refused with `not_enough_flow`
-(KI-064).
+**State.** Built, gate pending (Phase 02). **The first sources of FLOW exist: the perfect dodge and the perfect
+slide** of task `02-perfect-dodge-slide` (section 14; TD-048), decided inside `RaceSimulation.step` on the 41
+skill opportunities of the greybox course. The economy itself was proven by grants fed through the test entry
+point of section 11 (task `02-flow-meter-boost`). The playable race of the application runs the economy with the
+defaults of `FlowConfig`; a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there.
 
 ## 0. Where the code is
 
@@ -452,8 +453,11 @@ word in its file. A value that cannot run a race is reported by `FlowConfig.prob
 | `crash_deduction_percent` | 50 | "FLOW economy": "A crash resets combo and removes 50% current FLOW" | `FlowEconomy.crash` | `test_flow_crash.gd` |
 | `token_flow` | 2 | "FLOW economy": "Tokens grant +2 FLOW each (configurable)" | `FlowEconomy.token_event` | `test_flow_combo.gd` (passive gain) |
 | `skill_log_capacity` | 512 | TD-044 item 8 (plan value; the pack gives none) | `SkillLog` | `test_flow_state.gd` (bounded log) |
+| `perfect_dodge_flow` | 15 | "Perfect actions": "Perfect dodge \| Start a valid lane change within a 0.20 s window before the last safe initiation; clear the obstacle fully. \| 15" | `SkillActionValidator` (section 14.4) | `test_perfect_windows.gd`, `test_perfect_rules.gd` |
+| `perfect_slide_flow` | 15 | "Perfect actions": "Perfect slide \| Initiate slide in a 0.20 s window before latest safe onset; remain low until clear. \| 15" | `SkillActionValidator` | `test_perfect_windows.gd`, `test_perfect_rules.gd` |
+| `perfect_window_seconds` | 0.20 s (12 / 24 ticks) | "Perfect actions": "Start a valid lane change within a 0.20 s window before the last safe initiation" | `SkillActionValidator.window_ticks` (section 14.3) | `test_perfect_windows.gd` |
 
-Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 17 pack
+Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 20 pack
 values are the ones of 01, that the cap may fall back to x3 and x2, that invalid values are reported, and that the
 durations are converted once for each rate.
 
@@ -463,10 +467,161 @@ The skill sources and the developer view of FLOW belong to later tasks of Phase 
 
 | Task | What it adds |
 |---|---|
-| `02-perfect-dodge-slide` | Perfect dodge and slide (`SkillOpportunity`, `SkillActionValidator`) |
 | `02-powerstep-chain` | Powerstep: the chain, its charge and its reset by a crash, the mini-turbo as a speed source |
 | `02-trick-landing` | The trick and the landing |
 | `02-flow-hud-feedback` | The FLOW panel, the feedback and the debug read-out of the skill log |
 
-Tokens and draft belong to later phases. Until those tasks land, this document describes an economy that is proven
-by grants fed through section 11.
+Tokens and draft belong to later phases. The perfect dodge and the perfect slide (section 14) are the only sources
+of FLOW in a race until those tasks land.
+
+## 14. Perfect dodge and perfect slide (task `02-perfect-dodge-slide`; TD-048)
+
+01 "Perfect actions": "Track authors mark valid opportunities with unique IDs, expected action, approach trigger,
+clearance boundary, direction, route and eligible surfaces", and "Timing is evaluated relative to the last safe
+initiation based on current speed, lane transition duration, jump/slide envelope and obstacle motion". Code:
+`scripts/flow/skill_opportunity.gd`, `skill_opportunity_set.gd`, `skill_state.gd`, `skill_action_validator.gd`.
+Evidence: `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`).
+
+### 14.1 Place in the tick
+
+Per racer, after the movement and the crash rules of section 1 and before the queued grants of section 11,
+`RaceSimulation.step` hands `SkillActionValidator.after_movement` the movement events of the tick and the place,
+lateral position and protection of the racer at the start of the tick. The validator runs only in a tick that
+started a lane change or a slide, or while the racer has an open attempt. It (1) matches each action that started
+in the tick to a live opportunity, (2) judges a matched action once against its last safe initiation, and (3)
+resolves every open attempt of the racer. An action in the tick of a hit or a fall belongs to that collision and is
+no attempt. An action of a protected racer (after a recovery) is no attempt either.
+
+### 14.2 Authoring of the opportunities
+
+`SkillOpportunity` (a typed Resource): `id` (stable, unique in the course, part of the reward key), `action`
+(`DODGE`: a lane change; `SLIDE`), `route_id` (one route in Phase 02), `approach_s` (live from here on),
+`clearance_s` (fully cleared once the rear of the racer volume, `s - racer_length / 2`, is at or beyond it),
+`lanes` (the lanes of the hazard), `target_lanes` (the direction of a dodge), `surfaces` (`ground` alone in
+Phase 02), `proxy_ids` and `group_id` (the reward group of the hazard clear, 01 "Prevent double-dipping").
+`SkillOpportunitySet` holds the opportunities of one course; `RaceCourse.opportunity_set` refers to it and
+`RaceCourse.problems()` refuses a set for another course, an id twice, a missing proxy or lane, a dodge without a
+direction or into a lane of the hazard, a clearance before the approach, a negative group, another surface, or an
+opportunity off the course.
+
+The file `resources/maps/greybox_opportunities.tres` is written by
+`tools/dev/godot --headless -s res://tests/flow/write_opportunities.gd` from the rules of
+`tests/flow/opportunity_author.gd`, and `tests/flow/test_skill_opportunities.gd` compares it with the rules on
+every run. The rules: the table of 01 names a perfect dodge (a lane change) and a perfect slide, and **no perfect
+jump**. So every overhead sign is a slide opportunity; a full blocker, moving or not, is a dodge opportunity where a
+lane beside it in its row is free, with those lanes as its direction; the id and the reward group are the id of
+its proxy; it is live 12 m before the reach of its proxy (`APPROACH_M`; 0.67 s at the speed cap, more than the
+window, a lane change and the way to the last safe initiation at 12 to 18 m/s, `WINDOWS.md` shows each window
+after it) and cleared at the end of that reach. The greybox course has **41 opportunities**: 22 slides (every
+overhead sign) and 19 dodges (18 full blockers and the scheduled blocker 202). The scheduled blocker leads into
+lanes 1 and 3, where the signs 191 and 193 hang at 420 m: a dodge of 202 that clears it still has to slide under
+the sign, which is an opportunity of its own.
+
+The 29 hazards that are no opportunity:
+
+| Proxy | Reason |
+|---|---|
+| 12 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 50 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 51 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 53 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 54 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 72 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 90 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 94 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 110 | full blocker without a free lane beside it in its row: no single lane change clears it |
+| 124 | full blocker without a free lane beside it in its row: no single lane change clears it |
+| 131 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 133 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 142 | gap: its authored safe option is a jump, and 01 has no perfect jump |
+| 170 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 174 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 180 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 184 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 221 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 223 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 250 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 254 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 272 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 290 | full blocker without a free lane beside it in its row: no single lane change clears it |
+| 294 | full blocker without a free lane beside it in its row: no single lane change clears it |
+| 301 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 302 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 303 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 321 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+| 323 | low barricade: its authored safe option is a jump, and 01 has no perfect jump |
+
+### 14.3 The last safe initiation and the window
+
+The validator computes the last safe initiation from the actual state of the racer when the action starts: its
+place at the start of the first tick of the action, its lateral path, and its forward speed after that tick (a
+running boost included), held constant. It sweeps the racer volume of the same action started 0, 1, 2 ... ticks
+later against the proxies of the opportunity with `HazardField.sweep_entry`, at the race ticks of their schedules
+(the scheduled blocker moves within each tick), the lateral path by the formula of the integrator, a slide low from
+its first tick for `slide_ticks`. The last start that meets no proxy before the clearance boundary is the last safe
+initiation; none (a late action) gives `NO_TICK`. The perfect window is the
+`seconds_to_ticks(perfect_window_seconds)` ticks up to and including it: 12 ticks at 60 and 24 at 120 ticks per
+second. A start further ahead than the window plus a lane change plus a slide is early whatever lies beyond, so the
+sweep looks at most that far.
+
+In closed form (the formula of `tests/flow/perfect_kit.gd`, which the tests compare with the validator): with `t_s`
+the moment, in ticks after the start, at which the front of the racer meets the near face of the proxy (for the
+scheduled blocker solved per tick with the face moving in a straight line in each tick), a dodge out of a blocker
+of half width `w_b` is safe if it starts at most `floor(t_s - (w_b + racer_width / 2) / lane_width x
+lane_change_ticks)` ticks after now (5.91 ticks at 60, 11.23 at 120 for the 1.0 m half width of a blocker), and a
+slide at most `floor(t_s)` ticks after now (a slide is low in its first tick). `WINDOWS.md` of the evidence lists the
+last safe initiation and the window of every opportunity at 12, 15 and 18 m/s and at both rates.
+
+### 14.4 Matching, resolution and the reasons
+
+An action is matched to the first live opportunity, in the order of the clearance boundaries, of its route and
+action: the racer is at or beyond the approach trigger and has not cleared it; a dodge starts in a lane of the
+hazard and leads into a target lane (a queued shift counts from the tick of its first move); a slide starts in a
+lane of the hazard or while changing into one. An action matched to no opportunity is no attempt and is not
+recorded. The first matched action is **the** attempt of the racer on that opportunity for the whole race
+(`SkillState`); every later matched action on it is recorded as `duplicate` and pays nothing.
+
+| Reason | When | FLOW |
+|---|---|---|
+| `granted` | An attempt in the window reaches the clearance boundary unharmed | 15 base, through `FlowEconomy.grant` (combo multiplier, group cap, meter) |
+| `meter_full_combo_only` | The same at a full meter | 0; the combo steps (section 2) |
+| `outside_window` | A safe attempt that started before the window reaches the clearance boundary | 0 |
+| `hit` | A hit or a fall of the racer before the clearance boundary (a late action collides as in Phase 01) | 0 |
+| `not_cleared` | Before the clearance boundary a dodge changes back into a lane of the hazard, or a slide stops being low | 0 |
+| `duplicate` | A second action on an opportunity of an attempt, or a key already paid | 0 |
+| `ledger_full`, `invalid` | The economy refuses the grant (section 4) | 0 |
+
+The grant is decided on the clearance tick and never before it, once per key (race, racer, opportunity, action:
+`SkillActionId` with the action codes 1 and 2), so a repeated approach after a recovery or a respawn, and the same
+ticks replayed after a restore, pay nothing twice. A near miss pays nothing extra (01: "Near-miss reward is part of
+the dodge system, not a duplicate passive payout"). Each record carries the opportunity, the start tick and the last
+safe initiation.
+
+### 14.5 A speed change after the start (TD-048)
+
+The verdict is judged once, in the tick the action starts. A later change of the speed (a boost that starts or
+ends, a hit of another proxy, a slope) does not move the window and is not judged again; the real sweep of the
+movement decides the outcome: an attempt judged in the window that still clears is paid, one that hits pays
+nothing (`test_perfect_rules.gd`: 18 m/s after a start on the last tick hits; 6 m/s after a start on the first tick
+is paid; an action during a boost is judged at its boosted speed).
+
+### 14.6 Events, state and bytes
+
+Each accepted grant (`granted` or `meter_full_combo_only`) publishes one `perfect_action` event in its tick
+(`RaceEvents.PERFECT_ACTION`, section 9): the racer, `magnitude` the opportunity id, the tag `perfect_dodge` or
+`perfect_slide`, for the HUD of task `02-flow-hud-feedback`. The attempts are `RacerState.skills` (`SkillState`:
+per attempt the opportunity, the start tick, the last safe tick, the verdict and whether it is resolved; 4 bytes
+empty plus 26 per attempt), part of the canonical bytes and the state hash; `SNAPSHOT_VERSION` is 3 and snapshots
+of versions 1 and 2 are refused. A restore refuses an attempt of an opportunity that the course does not have or
+that starts after the tick.
+
+### 14.7 Tests and the regression anchor
+
+`tests/flow/test_skill_opportunities.gd` (the data), `test_perfect_windows.gd` (the hand-computed windows of a full
+blocker, the scheduled blocker and a sign at 12 and 18 m/s and both rates; every greybox window at 12, 15 and
+18 m/s; every tick of every window in the long run), `test_perfect_rules.gd` (every reason, one event per grant,
+payment on the clearance tick, at most once per approach, after a recovery, a respawn and a restore, E1 and E2 of
+plan section 4.1, the speed rule). The 14 Phase 01 scripts press neither E nor Shift: their finish ticks and
+fractions are pinned in `FINISHES` of `tests/race/test_recorded_scripts.gd`, and
+`tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=<file>` plays each with and without the
+opportunities (the same finish in all 28 runs; the scripts start every action before its window and earn 0 FLOW).

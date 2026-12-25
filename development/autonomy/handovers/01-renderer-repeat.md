@@ -9,6 +9,30 @@ capability answers of docs/RENDERER_DECISION.md section 12, a dated addendum (ne
 document, a TD-043 entry confirming/superseding TD-026, fix the section 13 sentence named by KI-037, KI-037
 resolved, status row, BENCHMARKING.md if the procedure changed.
 
+## SESSION 3 PROGRESS (2026-12-25)
+- Step 1 DONE: check_runs.gd re-run in session 3 (exit 0, DOCUMENT_CHECK table_rows=53 found_unchanged=53,
+  CHECK_RUNS_OK), logged as COMMANDS.md section 5 / 5.1 (real session-3 output). Section 19.2 rows checked
+  against supplementary_tables.md (match).
+- Step 2 DONE: TD-043 appended in docs/TECHNICAL_PLAN.md before "## 3. Technical approach"; TD-026 gained a
+  note line after its italic header.
+- Step 3 DONE: KNOWN_ISSUES header note (60 entries: 6/9/31/14), KI-022 sentence, KI-060 row (end of C),
+  section D intro (KI-035 and KI-036; KI-037 in E), KI-037 row removed from D and added at end of E. Review
+  record re-verified (PASS, 2026-12-23T01:28:12Z, 197a8df...).
+- Diff facts (for COMMANDS.md 5.x): `git diff HEAD --numstat -- docs/RENDERER_DECISION.md project.godot
+  export_presets.cfg tests/project` -> only `436 1 docs/RENDERER_DECISION.md`; `git diff HEAD -U0 --
+  docs/RENDERER_DECISION.md` hunks `@@ -620 +620,3 @@` (sentence) and `@@ -641,0 +644,433 @@` (addendum);
+  output 36.1 KB persisted, its saved file could not be read (permission denied; not retried).
+- Step 5 DONE: BENCHMARKING.md 16.1 bullet (exported renderer flags), 16.8 "(12 cases)" + label sentence,
+  16.9 dated paragraph (4th label line).
+- Step 6 DONE: `tools/dev/import` exit 0 (no error line); `tools/dev/run_tests` exit 0, `TESTS_SUMMARY
+  suites=84 tests=696 failed=0`, run_msec=57239, engine_warnings=0, only the 3 deliberate probe ERRORs.
+- Step 4 DONE: DEVELOPMENT_STATUS.md paragraph "Since the tenth row below" + task-log row `01-renderer-repeat`.
+- Step 7 DONE: `git diff HEAD -- project.godot export_presets.cfg` empty; numstat `436 1` RENDERER_DECISION.md
+  only; `git diff HEAD --stat` 10 files (3 supervisor files + 7 of this task). COMMANDS.md 5.1-5.6 written
+  (5.6 = final check_runs.gd: DOCUMENT_CHECK 53/53, log_commands=48/48, CHECK_RUNS_OK).
+- TASK COMPLETE (session 3). Only the structured return remains. If a new session starts: verify `git status`,
+  re-run nothing; return status complete with the evidence of COMMANDS.md section 5.
+
 ## SESSION 3: START HERE (end of session 2, context rotation at 79 %)
 DONE and verified: 48 protocol runs (all count), 16 supplementary D runs, copies/indexes, decision_tables.md,
 supplementary_tables.md, captures judged, RENDERER_DECISION.md addendum sections 15-22 + section 13 sentence

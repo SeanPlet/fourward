@@ -720,3 +720,165 @@ SUPPLEMENTARY_OK
 Warm p99 medians (min–max): Forward+ on D3D12 2.885 (2.863–2.902), Mobile on D3D12 2.159 (2.136–2.205),
 Forward+ on Vulkan 2.777 (2.772–2.804), Compatibility on OpenGL 2.913 (2.825–3.094) ms; `not_available` is
 empty for all four, and the recorded `context.quality` is the same on all four.
+
+## 5. Closing checks (session 3, 2026-12-25)
+
+No benchmark was run in session 3, and no file of the harness, the scenes or the build changed after the runs.
+
+### 5.1 The tables stand unchanged in the addendum
+
+After the addendum (sections 15 to 22 of `docs/RENDERER_DECISION.md`) was written in session 2, the check of
+section 3.3 was run again. It now finds the heading `## 15.` and compares every table row that it writes with
+the rows below that heading. The same check had been run once at the end of session 2 with the same result;
+that run was not logged, so it was repeated here and this is its output.
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/check_runs.gd
+
+Exit 0. Output after the banner `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`:
+
+```
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=forward_plus_d3d12_a_representative_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12236 mean_ms=1.6346 median_ms=1.56 p95_ms=2.241 p99_ms=2.622 max_ms=4.02 low1_fps=347.1 hitch33=0 hitch50=0 cpu_ms=0.4657 gpu_ms=0.8773 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_d3d12_a_representative_cold1.json
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=forward_plus_d3d12_a_representative_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12236 mean_ms=1.6346 median_ms=1.56 p95_ms=2.241 p99_ms=2.622 max_ms=4.02 low1_fps=347.1 hitch33=0.0 hitch50=0.0 cpu_ms=0.4657 gpu_ms=0.8773 draw_calls=264.0 primitives=60582.0 hash=9ce9234277b4 out=<outside-res>/forward_plus_d3d12_a_representative_cold1.json
+LARGEST_GAP_BETWEEN_RUNS_S 80.9 forward_plus_vulkan_a_representative_warm3 -> compatibility_opengl_a_representative_cold1
+DOCUMENT_CHECK table_rows=53 found_unchanged=53
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:48,hitch50:48
+RUN_WINDOW first_scene_ready_utc=2026-12-25T01:21:05 last_scene_ready_utc=2026-12-25T01:50:01
+RUN_INTEGRITY files=48 problems=0 not_counted=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=0.907 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0 state_hash_6bd225caf6707e06=48/48 constant_particles=48/48
+CHECK_RUNS_OK
+```
+
+All 53 table rows of `decision_tables.md` stand unchanged below the heading of section 15. The rows of the
+table of section 19.2 were compared by hand with `supplementary_tables.md` (rows 12 to 15): the p99 cells, the
+GPU medians 1.8126, 1.0750, 1.8002 and 1.5046, the differences -0.726, -0.108 and +0.028 and the overlap
+column are the same.
+
+The registers were then written: TD-043 and a note on TD-026 (`docs/TECHNICAL_PLAN.md`); KI-037 resolved,
+KI-060 new and one sentence in KI-022 (`docs/KNOWN_ISSUES.md`); sections 16.1, 16.8 and 16.9 of
+`docs/BENCHMARKING.md`. The review record named by KI-037 was read again (a search of the file with the
+pattern `"(verdict|recorded_at|reviewed_sha)"` by the search tool of the session, not by a shell command; the
+numbers are line numbers):
+
+```
+development/autonomy/reviews/REV-00-renderer-selection-1.json
+2:  "recorded_at": "2026-12-23T01:28:12Z",
+8:    "reviewed_sha": "197a8dfe63edca771e91528c26ea109988e27d42",
+9:    "verdict": "PASS",
+```
+
+### 5.2 Import (after every change of the task)
+
+$ tools/dev/import
+
+Exit 0. Output: the banner `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`, then the
+progress lines of `first_scan_filesystem` (from `Started Project initialization (5 steps)` to `Starting file
+scan...`) and of `loading_editor_layout` (from `Started Loading editor (5 steps)` to `Editor layout ready.`),
+each block ending `[ DONE ]`. No `SCRIPT ERROR:` or `Parse Error:` line, and no other line.
+
+### 5.3 Default test run (after every change of the task)
+
+$ tools/dev/run_tests
+
+Exit 0. Every one of the 84 suites prints `failed=0 skipped=0`, among them
+`TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 skipped=0` and
+`TEST_SUITE res://tests/project/test_project_settings.gd tests=7 failed=0 skipped=0`. The only `ERROR:` blocks
+are the three deliberate probes of earlier suites: `probe error of the error log test` and `probe error after the
+log was removed` (`tests/app/test_scripted_race_runs.gd`), and `RacerVisual: the model scene
+res://scenes/characters/no_such_racer.tscn does not exist; the stand-in box is drawn instead`
+(`tests/racers/test_racer_visual.gd`). No `SCRIPT ERROR:` or `Parse Error:` line. Ending:
+
+```
+TESTS_DURATION run_msec=57239 since_engine_start_msec=57430
+TESTS_INFO passed=696 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=84 tests=696 failed=0
+```
+
+57.2 s of the 60 s limit (57.1 s at the baseline of section 1.2; KI-059). One test more than the baseline: the
+case of section 1.3.
+
+### 5.4 What changed: project files, the decision document, the whole tree
+
+$ git diff HEAD -- project.godot export_presets.cfg
+
+Exit 0, no output: neither file changed.
+
+$ git diff HEAD --numstat -- docs/RENDERER_DECISION.md project.godot export_presets.cfg tests/project
+
+```
+436	1	docs/RENDERER_DECISION.md
+```
+
+`project.godot`, `export_presets.cfg` and `tests/project/` have no change. The decision document has 436 added
+lines and 1 removed line.
+
+$ git diff HEAD -U0 -- docs/RENDERER_DECISION.md
+
+Exit 0. The output (36.1 KB) was kept by the tool in a file outside the repository, and reading that file was
+denied, so only the preview of its first 2 KB was read. The preview holds both hunk headers and the whole first
+hunk:
+
+```
+diff --git a/docs/RENDERER_DECISION.md b/docs/RENDERER_DECISION.md
+index be55ff4..a1d6e94 100644
+--- a/docs/RENDERER_DECISION.md
++++ b/docs/RENDERER_DECISION.md
+@@ -620 +620,3 @@ of item 5, the replacement rule of item 6. On an exported release build as soon
+-- The decision has not been reviewed independently yet.
++- The decision was reviewed independently: `development/autonomy/reviews/REV-00-renderer-selection-1.json`
++  records the verdict PASS of 2026-12-23 for snapshot `197a8df` (sentence corrected by task
++  `01-renderer-repeat` on 2026-12-25, KI-037).
+@@ -641,0 +644,433 @@ res://development/autonomy/evidence/00-renderer-selection/check_runs.gd` rewrite
++
++## 15. Addendum of 2026-12-25: the repeat of Phase 01 on the stress corridor
+```
+
+The first hunk removes 1 line and adds 3; the second adds 433 lines after line 641, the last line of the
+document at HEAD (the end of section 14), and removes none. 3 + 433 = 436 added lines and 1 removed line are
+the numstat above, so these two hunks are the whole diff: **sections 1 to 14 differ only in the sentence of
+section 13 that KI-037 names, and sections 15 to 22 are appended.**
+
+$ git diff HEAD --stat
+
+```
+ development/autonomy/HANDOVER.md              |   2 +-
+ development/autonomy/RUN_LOG.jsonl            |  21 ++
+ development/autonomy/tasks.json               | 225 ++++++++++++-
+ docs/BENCHMARKING.md                          |  19 +-
+ docs/DEVELOPMENT_STATUS.md                    |  13 +
+ docs/KNOWN_ISSUES.md                          |  17 +-
+ docs/RENDERER_DECISION.md                     | 437 +++++++++++++++++++++++++-
+ docs/TECHNICAL_PLAN.md                        |  60 ++++
+ scripts/benchmark/bench_stress_corridor.gd    |  20 +-
+ tests/benchmark/test_bench_stress_corridor.gd |  11 +
+ 10 files changed, 807 insertions(+), 18 deletions(-)
+```
+
+The three files under `development/autonomy/` that are not in this folder (`HANDOVER.md`, `RUN_LOG.jsonl`,
+`tasks.json`) are the supervisor's and were not written by this task. `git status --short --untracked-files=all`
+lists, besides these ten files, only new files of this task: `COMMANDS.md`, `bench/` (`INDEX.md` and 48 result
+files), `captures/` (4), `check_runs.gd`, `copy_exported_results.gd`, `decision_tables.md`, `preflight/` (4),
+`supplementary/` (`INDEX.md` and 16), `supplementary_tables.gd`, `supplementary_tables.md` in this folder, and
+the handover `development/autonomy/handovers/01-renderer-repeat.md`. The import of section 5.2 created no file.
+
+### 5.5 Edits after the test run
+
+After sections 5.2 and 5.3, only `docs/DEVELOPMENT_STATUS.md` (the paragraph and the task-log row), this file
+and the handover were edited. No test reads any of them: a search of `tests/` for `DEVELOPMENT_STATUS`,
+`KNOWN_ISSUES`, `BENCHMARKING.md` and `RENDERER_DECISION` finds them in comments only, and the evidence folder
+is skipped by the importer (`development/.gdignore`). The supervisor runs the import and the tests again.
+
+### 5.6 The check of section 3.3 against this final log
+
+`check_runs.gd` reads this file, so it was run once more after sections 5.1 to 5.5 were written:
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/01-renderer-repeat/check_runs.gd
+
+Exit 0. Output after the banner: the same eight lines as in section 5.1, among them
+
+```
+DOCUMENT_CHECK table_rows=53 found_unchanged=53
+RUN_INTEGRITY files=48 problems=0 not_counted=0 log_result_lines=48/48 log_commands=48/48 min_gap_between_runs_s=0.907 unfocused_runs=0 runs_with_hitch_over_33ms=0 runs_compiling_in_measurement=0 state_hash_6bd225caf6707e06=48/48 constant_particles=48/48
+CHECK_RUNS_OK
+```
+
+It rewrote `decision_tables.md` from the same 48 files, and every one of its 53 table rows is still found
+unchanged in the addendum.

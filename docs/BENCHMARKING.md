@@ -1045,6 +1045,12 @@ task are smoke runs, not a baseline (section 5: one warm run per configuration, 
 - **Editor binary:** `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative [--layers=<list>] [--simulation=off] [--hud=off] --run-kind=warm --label=<label> --out=res://<folder>/<file>.json`;
   `--preset=stress_heavy` likewise. Every argument of section 2 keeps its meaning.
 - **Exported build** (section 12, through the boot hand-over): `tools/dev/run_build builds/<name>/<name>.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative <the same arguments> --out=results/<file>.json`.
+- **Another renderer configuration on an exported build** (_added by task `01-renderer-repeat` on
+  2026-12-25_): engine flags before the `--`, as in `docs/RENDERER_DECISION.md` section 16:
+  `--rendering-method mobile` (Mobile on D3D12), `--rendering-driver vulkan` (Forward+ on Vulkan) or
+  `--rendering-driver opengl3 --rendering-method gl_compatibility` (Compatibility on OpenGL); no flag for the
+  project's Forward+ on D3D12. A cold run adds `--clear-shader-cache` before the `--`. `project.godot` is not
+  edited for this; each record names what ran in `context.rendering_method` and `context.rendering_driver`.
 - **Headless** (composition hash only; the run is `valid=false` because nothing is drawn):
   `tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --warmup=0.5 --duration=0.5`.
 
@@ -1204,14 +1210,16 @@ document was edited. A scenery-only run inside the Phase 00 budgets says nothing
 
 ### 16.8 Tests
 
-- `tests/benchmark/test_bench_stress_corridor.gd` (11 cases): the counts of one view of `stress_representative`;
+- `tests/benchmark/test_bench_stress_corridor.gd` (12 cases): the counts of one view of `stress_representative`;
   `stress_heavy` doubles the six scenery counts and nothing else; `--density` scales the same six; the same
   seed gives the same hash and another seed another hash with equal counts; each of the seven layers alone has
   the layer hash and instance count it has among all seven, and the racers off change no other layer; the race
   runs on the simulation at 18 m/s and gives the same state hash twice; the moving hazard follows the tick
   schedule within 0.001 m at three scenario times; the switches turn the race and the HUD off; the effects
   have fixed amounts within the cap; the switch arguments are read and refused with a greybox preset; one
-  embedded run through the benchmark scene records the race and the switches.
+  embedded run through the benchmark scene records the race and the switches; the last line of the capture
+  label names the rendering method and driver of the running engine, the build type and the engine version
+  (`BenchStressCorridor.configuration_label()`; the twelfth case, added by task `01-renderer-repeat`).
 - `tests/environment/test_corridor_tiers.gd` (5 cases): no node of tier B or C has a collider, a physics body
   or a script (`SceneryTiers.violations`); every collider is tier A solid scenery for the camera alone; every
   crowd chunk lies inside one segment (`SceneryTiers.chunk_violations` over `SceneryKit.chunks()`); the checker
@@ -1231,6 +1239,13 @@ layers, and each of the seven layers alone. The composition sheet
 places the all-layers capture and the track, facades, crowd and skyline captures beside the pitch page
 `17_live_race.png`, for the separation of near, middle and far scenery only. It is not a comparison of art
 with the pitch.
+
+_Added by task `01-renderer-repeat` on 2026-12-25:_ the capture label has a fourth line,
+`renderer <method>/<driver> | <editor binary|exported build>, <debug|release> | engine <version>`
+(`BenchStressCorridor.configuration_label()`), so that the captures of several renderer configurations and
+build types are told apart by the picture itself. The captures of the renderer repeat, one per configuration
+of the same moment on the exported release build, are in
+`development/autonomy/evidence/01-renderer-repeat/captures/` (`docs/RENDERER_DECISION.md` section 20).
 
 ### 16.10 Limits
 

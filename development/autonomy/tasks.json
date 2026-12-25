@@ -10853,7 +10853,7 @@
           "reference": "CLAUDE.md non-negotiables; development/autonomy/DECISIONS.md D-003"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -10870,6 +10870,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T06:26:52Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -10877,9 +10883,55 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix1-2/COMMANDS.md",
+        "development/autonomy/handovers/01-status-docs-fix1-2.md",
+        "development/autonomy/handovers/01-status-docs.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
       "id": "01-status-docs-fix1-2",
-      "phase": "01"
+      "phase": "01",
+      "last_result": {
+        "status": "complete",
+        "summary": "Fixed both review findings. I6: a dated sentence in the Phase 00 task-log intro of docs/DEVELOPMENT_STATUS.md now scopes \"SD\" there to the 00-status-docs evidence folder and \"Present state\" to the Phase 00 gate (2026-12-23). The rows are untouched. I7: the user-profile temp path in the 01-status-docs handover is replaced by %TEMP%\\...\\bvum0lbvx.output. Import and tests pass with 86 suites and 703 tests. Another handover, 01-placeholder-racer-rig.md line 280, also holds a user-profile path. It is outside this task's scope, so I did not edit it.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no ERROR/Parse Error/SCRIPT ERROR lines"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "I6 fixed without rewriting rows",
+            "status": "pass",
+            "evidence": "Sentence added to the intro of the Phase 00 task log in docs/DEVELOPMENT_STATUS.md"
+          },
+          {
+            "criterion": "I7 no user-profile path in the changed handover",
+            "status": "pass",
+            "evidence": "Replaced with %TEMP%\\...\\bvum0lbvx.output; a grep of the handovers folder for Users|AppData found only two other files"
+          },
+          {
+            "criterion": "import and tests exit 0",
+            "status": "pass",
+            "evidence": "COMMANDS.md of this task"
+          }
+        ],
+        "next_action": "Open a separate task to remove the user-profile path at line 280 of development/autonomy/handovers/01-placeholder-racer-rig.md. Then re-review 01-status-docs.",
+        "commit_message": "docs(status): scope Phase 00 log references and drop a user path from a handover",
+        "evidence": [
+          "development/autonomy/evidence/01-status-docs-fix1-2/COMMANDS.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

@@ -2691,6 +2691,140 @@ _Appended by task `02-perfect-dodge-slide` on 2026-12-25. It extends the layout 
   `docs/FLOW_SYSTEM.md` section 14; `tests/flow/test_perfect_windows.gd`, `test_perfect_rules.gd`,
   `test_skill_opportunities.gd`.
 
+### TD-049 Powerstep: the skid and its speed commitment, the qualified transition, the chain, the cashout and its lockout, both cashout variants, snapshot version 4
+
+_Appended by task `02-powerstep-chain` on 2026-12-25. It extends the layout of TD-048 (snapshot version 4), the
+speed sources of TD-045 and the crash rules of TD-046._
+
+- **Context.** 01 "Powerstep — signature drift mechanic": "Hold E and switch lanes near a legitimate challenge to
+  initiate a stylised lateral skid: lean, shoe sparks, motion trail, slight forward speed commitment. Chain
+  qualified transitions within 1.8 s of each other, release E for a mini-turbo. Normal evasive movement remains
+  available while holding E. A direction change can qualify only if the player actually clears a unique upcoming
+  authored hazard or completes a tagged technical route transition, and completes a legitimate lane change in a
+  reachable, configured challenge window. Merely weaving in clear track never gives charge." With the tier table
+  (x1.08 for 0.8 s, x1.15 for 1.2 s, x1.25 for 1.8 s), +10 FLOW per unique qualifying transition, the expiry
+  after a gap of more than 1.8 s, a crash, a respawn or a forced route reset ("discard charge in prototype"), the
+  cashout limit "once per 1.5 s after prior mini-turbo ends", "no empty-chain boosts", "Max three qualified
+  transitions", "On releasing E, consume charge immediately; never stack duplicate cashouts", and the variant
+  "where cashout grants FLOW only if mini-turbo plus FLOW creates runaway effects. Do not enable both benefits
+  without balance testing." 01 "Inputs": "E only modifies lane changes; Shift never starts a Powerstep. Release E
+  to cash out a qualified chain. Normal lane switching never requires E." 01 gives no number for the challenge
+  window or for the commitment; the task asks for both as plan values with a justification, and for a decision
+  on the charge of a release inside the lockout.
+- **Decision.**
+  1. **Plan values.** `FlowConfig` holds them beside the pack values of 01; `tests/data/test_flow_defaults.gd`
+     cites each row of this table word for word:
+
+     | Tunable | Value |
+     |---|---|
+     | `powerstep_challenge_window_seconds` | 0.4 |
+     | `powerstep_commitment_factor` | 0.97 |
+     | `powerstep_commitment_seconds` | 0.3 |
+     | `powerstep_cashout_variant` | 0 (`MINI_TURBO_AND_FLOW`) |
+     | `powerstep_flow_only_cashout_flow` | 8, 24, 60 |
+
+     **Challenge window 0.4 s** (24 / 48 ticks at 60 / 120 ticks per second), measured like the perfect window:
+     the ticks up to and including the last safe initiation of the dodge (TD-048 item 2). It is twice the perfect
+     window and holds it (`FlowConfig.problems()` refuses a shorter one), so a perfect dodge with E held is
+     always also a qualified transition and the shared reward group of 01 can arise; it is wide and teachable
+     (01 "Perfect actions": "Start with wide, teachable time windows"); and it is reachable inside the approach
+     of every dodge opportunity: at the speed cap the approach trigger lies 12 m (40 / 80 ticks) before the reach
+     of the blocker and the last safe initiation 33 / 66 ticks after the trigger, so the window starts 10 / 19
+     ticks after it. A lane change that starts earlier is a safe skid without charge (`outside_window`).
+     **Commitment: the strongest multiplier times 0.97 for 0.3 s after the lane change of the skid completes**
+     (18 / 36 ticks). "Slight": a target 3 % lower, under half of the smallest mini-turbo bonus of 8 %; the eased
+     acceleration (TD-028 item 8) turns it into a loss of roughly 0.1 m per skid at 12 m/s. It makes an empty
+     weave with E held strictly slower than running straight (06: "no empty zigzag advantage";
+     `tests/flow/test_powerstep_rules.gd`), while one qualified transition cashed out at tier 1 still gains
+     about 0.7 m. It starts only after the lane change has completed, so the lane change itself has the ticks,
+     the lateral path and the forward speed of a normal one ("Normal evasive movement remains available while
+     holding E"). A new skid replaces a running one; commitments never stack.
+     **`flow_only` amounts 8, 24 and 60 FLOW**: the FLOW that buys the same speed-time as the mini-turbo of the
+     tier at the exchange rate of a normal boost (40 FLOW for +20 % during 1.5 s, 30 %·s): tier 1 is 8 % x 0.8 s
+     = 6.4 %·s, 8.5 FLOW, rounded down to 8; tier 2 is 15 % x 1.2 s = 18 %·s, 24 FLOW; tier 3 is 25 % x 1.8 s =
+     45 %·s, 60 FLOW. **The default is the tables of 01** (`MINI_TURBO_AND_FLOW`: the mini-turbo, and the +10 of
+     each transition), provisional until task `02-skilled-vs-safe` runs the A/B of 06 experiment 2 and confirms
+     or changes it by a TD entry with the numbers.
+  2. **The skid.** Every lane change on the ground (or in a slide) that starts while E is held is a skid
+     (`FlowEconomy.start_skid`, event `skid_started`), matched to an opportunity or not, so that the
+     commitment is the price of every E-held lane change. E counts as held in the tick in which the lane change
+     starts (a queued shift: in the tick in which it starts, after the change before it completed). A lane change
+     in the air with E held is no skid (01 describes a ground skid; the opportunities of Phase 02 have the
+     surface `ground`), recorded as `airborne`.
+  3. **The qualified transition.** A skid matched to a live dodge opportunity by the rules of TD-048 item 4 is an
+     attempt with the Powerstep flag (`SkillState`). It qualifies when the racer has fully cleared the hazard
+     (the clearance boundary of the opportunity) **after** its lane change has completed, if it started inside
+     the challenge window; it is decided in that tick, the clearance tick, after the perfect dodge of the same
+     attempt. Each opportunity qualifies once per racer and race: its key (race, racer, opportunity, action code
+     3) enters the ledger, and the attempt is the racer's only one on it, so a repeated approach after a recovery
+     or a respawn and a replay after a restore qualify nothing twice. A hit or a fall before the clearance is
+     `hit`, a change back into a lane of the hazard `not_cleared`, a skid that matches no opportunity
+     `no_opportunity`, one of a protected racer `protected`, a second one on an opportunity `duplicate`. Tagged
+     technical route transitions are Phase 03.
+  4. **The shared reward group.** The Powerstep grant (+10 base) goes to the reward group of the hazard, after
+     the perfect dodge of the same attempt (+15). The group pays its highest base once (TD-044 item 4): 15 when
+     the dodge was perfect (the Powerstep record is `shared`), 10 when it was not; the combo steps once; the
+     chain gains one charge.
+  5. **The chain.** A qualified transition adds one to the chain and its charge, at most
+     `powerstep_max_transitions` (3); a fourth raises no tier. The gap is counted between qualification ticks:
+     a chain whose last transition qualified in tick Q expires in tick Q + G + 1 (G = `seconds_to_ticks(1.8)`,
+     108 / 216), before the movement, with the reason `gap`; a transition that qualifies in tick Q + G extends
+     it. A crash (hit or fall; the respawn of a fall is part of it) discards the chain with the reason of its
+     recovery (TD-046), the finish with `finished`. A forced route reset belongs to the route transitions of
+     Phase 03. A discarded chain is never cashed out ("discard charge in prototype").
+  6. **The release and the cashout.** A release of E is judged before the movement of its tick, after the chain
+     gap: E down in the last tick and up now, or pressed again since (a release and a press inside one tick), or
+     a press shorter than one tick. Without a chain it changes nothing (`empty_chain`: "no empty-chain boosts").
+     With one, it consumes the chain and the charge in that tick and cashes out its tier: the mini-turbo of the
+     tier, which drives the movement of that tick and the next `seconds_to_ticks(seconds of the tier)` − 1 ticks
+     (`mini_turbo`), or with `FLOW_ONLY` a passive grant of the FLOW of the tier keyed (race, racer, last qualified
+     opportunity, action code 4), which no replay pays twice, without a combo step (`flow_only`).
+  7. **The lockout, and the charge of a refused release.** The lockout of 1.5 s (K = 90 / 180 ticks) starts when
+     a mini-turbo ends (its last tick, or a crash or the finish), and with `FLOW_ONLY` at the cashout itself: as
+     the boost cooldown of TD-045 item 5, a release in a tick that began in the lockout is refused (`lockout`),
+     and the first tick free of it is K ticks after the first tick without the mini-turbo. A release while a
+     mini-turbo runs is refused too (`mini_turbo_active`), so two mini-turbos never run at once. **A refused
+     release with a chain consumes the chain** and its charge (`chain_expired` with the refusal as reason): 01
+     "On releasing E, consume charge immediately; never stack duplicate cashouts". Keeping the charge would let
+     a player hold a charged chain through the lockout and bank the mini-turbo for later, a stacked cashout by
+     another route.
+  8. **Speed.** The mini-turbo is one more source of the strongest-multiplier rule of TD-045: the movement gets
+     the largest of boost, Overdrive and mini-turbo, capped at 18 m/s by the integrator; when one ends, the
+     strongest remaining one applies from the next tick. The commitment multiplies the strongest one. A crash
+     ends the mini-turbo (plan section 4.3); nothing about it protects from a hit.
+  9. **Events and reasons.** Five types are appended to `RaceEvents.ORDER` after `perfect_action`:
+     `skid_started`, `powerstep_qualified`, `powerstep_cashout`, `chain_expired`, `mini_turbo_ended`
+     (`docs/ARCHITECTURE.md` section 4.16). Every Powerstep outcome is a record of the skill log: `powerstep`
+     (`granted`, `shared`, `meter_full_combo_only`, `outside_window`, `hit`, `not_cleared`, `duplicate`,
+     `no_opportunity`, `airborne`, `protected`, or the economy's `ledger_full` / `invalid`), `powerstep_cashout`
+     (`mini_turbo`, `flow_only`, `empty_chain`, `mini_turbo_active`, `lockout`) and `chain_expired` (`gap`, a
+     crash, `finished`), each with the tier.
+  10. **Layout and version.** `FlowComponent.write_to` writes `PowerstepState` after the boost: `modifier_held`
+      (bool), then the chain, the charge, the last qualified tick and opportunity, the tier and the ticks of the
+      mini-turbo, the lockout and the skid (s64 each): 65 bytes. Each attempt gains its Powerstep flag (u8, 27
+      bytes). A racer without attempts is 339 bytes, a snapshot 400 for one racer and 1,441 for four;
+      `SNAPSHOT_VERSION` is 4 and snapshots of versions 1 to 3 are refused. `PowerstepState.read_from` and
+      `RaceSimulation.restore` refuse a state that the economy cannot reach. Every race pin changed and was
+      re-pinned by `docs/TESTING_GUIDE.md` section 9.3 (old and new values in `COMMANDS.md` section 4.6 of the
+      evidence); the pins of `MotionState` are unchanged; the 14 Phase 01 scripts never hold E and keep their
+      finish ticks and fractions.
+- **Alternatives.** A fixed distance before the hazard as the challenge window: rejected, 01 and TD-048 measure
+  timing from the last safe initiation at the actual speed. A challenge window equal to the perfect window:
+  rejected, then every qualified transition would also be a perfect dodge and the Powerstep alone would never pay
+  its own +10, so the shared group of 01 would be moot. A commitment during the lane change: rejected, the lane
+  change would then differ from a normal one. No commitment: rejected, an empty weave with E held would then cost
+  exactly nothing, and 01 names a commitment. Keeping the charge of a release refused in the lockout: rejected
+  (item 7). Counting the gap from the start of the lane change: rejected, a transition is qualified only when its
+  hazard is cleared, so its time is the clearance tick.
+- **Consequences.** A step judges one more release per racer and tick (a few comparisons; the step cost is in
+  `COMMANDS.md` of the evidence and is measured again by task `02-phase02-performance`). Task
+  `02-flow-hud-feedback` reads the five events and the state for the sparks, the pips and the GOLD STEP callout;
+  task `02-skilled-vs-safe` runs the A/B of the two variants.
+- **Status.** Decided; implemented by task `02-powerstep-chain`.
+- **Links.** TD-028, TD-035, TD-044 to TD-048; `docs/plans/PHASE_02.md` sections 3, 4.1, 4.3 and 4.4;
+  `docs/FLOW_SYSTEM.md` section 15; `tests/flow/test_powerstep_rules.gd`, `test_powerstep_chain.gd`,
+  `tests/data/test_flow_defaults.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

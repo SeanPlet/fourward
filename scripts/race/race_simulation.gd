@@ -361,8 +361,8 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 			if (_validator.index_of(skills.opportunity_ids[entry]) < 0
 					or skills.start_ticks[entry] > restored.tick):
 				return ERR_INVALID_DATA
-			if not _powerstep_belongs(racer.flow.powerstep, restored.tick):
-				return ERR_INVALID_DATA
+		if not _powerstep_belongs(racer.flow.powerstep, restored.tick):
+			return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
 	return OK

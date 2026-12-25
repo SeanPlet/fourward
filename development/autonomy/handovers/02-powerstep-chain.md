@@ -1,48 +1,55 @@
-# Handover: 02-powerstep-chain (end of session 4; NOT yet green; stopped on SUPERVISOR wrap-up)
+# Handover: 02-powerstep-chain (end of session 5; NOT yet green; stopped on SUPERVISOR wrap-up)
 
 ## Goal
 Powerstep (task prompt is binding): skid on E-held lane changes, qualified transitions on dodge opportunities,
 chain/tiers/cashout/lockout, shared reward group, mini-turbo speed source, both cashout variants as data,
-events + skill-log reasons, docs (FLOW_SYSTEM 15, ARCH 4.24 + changed blocks + section 5 row, TD-049, task
-log row), tests at 60 and 120, run_msec under 60 s.
+events + skill-log reasons, docs (FLOW_SYSTEM 15, ARCH 4.24, TD-049, task log row), tests at 60 and 120,
+run_msec under 60 s.
 
-## Verified this session (COMMANDS.md section 4)
-- `tools/dev/import` exit 0, clean. Full `tools/dev/run_tests` on the session 3 code: exit 1, run_msec 59501,
-  767 tests, 12 failed, all with known causes (ARCH, TD-049 rows, pins, event catalogue, held-input test);
-  every flow suite passed; finish ticks/fractions passed.
-- Step cost 29.11 -> 26.24 us (solo, 60) after fast paths; recorded-scripts suite 7957 -> 7109 ms after the
-  lighter checker (same hashes).
+## State (all on disk; COMMANDS.md section 5 has the outputs)
+- Code of scripts/flow + scripts/race complete (sessions 3-4). Session 5: restore fix in
+  `race_simulation.gd` (`_powerstep_belongs` once per racer, was inside the attempts loop).
+- Full run on the session 4 code: run_msec **57613**, 3 failures, all fixed since (filtered runs green):
+  ARCH blocks + NEW section 4.24 (PowerstepState block, tick order, change table) + section 5 row DONE;
+  TD-049 in docs/TECHNICAL_PLAN.md DONE (rows cited by tests/data; decisions 1-10, alternatives).
+- NEW `tests/flow/powerstep_kit.gd` (helper, not yet compiled or used): `chain_course()` (rows 60/76/92/108,
+  ids 12,23,32,43, zigzag targets 3,2,3,2), `setup(course, rate, speed, flow_config)` -> dict (simulation,
+  placed, params, config, flow, economy, s0; racer 14 m before blocker 12 at FIRST_TICK), `lead_of`,
+  `run(approach, leads, release_after, release_delay, after_release, limit, hold, extra)` -> events,
+  qualified ticks, release tick, presses; `play(sim, count, presses, held_until)`, `powerstep_records`,
+  `reasons`, `powerstep`, `set_powerstep(sim, chain, last_tick, last_id, tier, turbo_ticks, held, meter)`.
+  The fixture course of PerfectKit (blocker 12 at 60 m, clear after) suits single-transition tests.
 
-## Session 4 edits (all on disk, NOT yet run as a whole)
-- `scripts/flow/flow_economy.gd`: fast paths in `before_movement` (bit tests; same release rule),
-  `speed_multiplier`, `after_movement`.
-- `scripts/race/race_simulation.gd`: `_pending_count` (counted in `_event`, reset in setup; lists walked only
-  if > 0); NEW `copy_racer_to(slot, target: RacerState) -> bool`, `get_phase() -> RaceState.Phase`.
-- `scripts/race/racer_state.gd`: NEW `copy_progress_from(other)`; `copy_from` uses it.
-- `scripts/race/clean_finish_checker.gd`: `_racer` replaces `_view`; observe uses copy_racer_to/get_phase.
-- Tests: recorded_scripts recovery loop uses copy_racer_to; test_race_events renamed `..._twenty_one_types_...`
-  with the 5 types; test_race_simulation held test (E sets modifier_held, nothing else); re-pins done in
-  test_race_determinism, test_recorded_scripts (28), test_scripted_race_runs (old/new in COMMANDS 4.6).
-- `docs/ARCHITECTURE.md` blocks updated: RacerState (+copy_progress_from, flow comment), RaceSimulation
-  (header, SNAPSHOT_VERSION 4, copy_racer_to, get_phase, restore doc), RaceEvents (5 types, ORDER,
-  FLOW_TYPES), FlowConfig (enum, CASHOUT_VARIANT_COUNT, Powerstep groups), FlowComponent (+powerstep),
-  SkillLogEntry (tier, turbo_multiplier, turbo_ticks), SkillLog (2 outcomes, 6 reasons), FlowChange (kinds,
-  detail, create), FlowEconomy (constants, getters, before_movement(input), commitment_factor, start_skid,
-  add_qualified_transition).
+## Design facts for the tests (from the code)
+- Skid: start_skid sets skid_ticks_left = L + C (queued: 1 + L + C); commitment x0.97 applies in ticks
+  T+L .. T+L+C-1; in a back-to-back weave it applies 1 tick per lane change (so weave+E is strictly but
+  slightly slower than straight); E-held lane change is identical to a normal one until it completes.
+- Qualification at the clearance tick after the lane change completed (dodge record first, then Powerstep:
+  perfect -> dodge 15 + Powerstep `shared` 0; outside perfect but in challenge -> Powerstep `granted` 10).
+- Gap: chain from tick Q expires in before_movement of Q+G+1 (`gap`); release at Q+G cashes out.
+- Release R: turbo drives ticks R..R+D-1, `mini_turbo_ended` in R+D-1; lockout K; release refused in
+  R+D..R+D+K-1 (`lockout`, consumes chain), free at R+D+K. FLOW_ONLY: passive grant 8/24/60 keyed code 4,
+  lockout starts at the cashout.
+- At 18 m/s steady (scale 1.5) a turbo cannot raise speed (cap 18): speed checks at 12 m/s only.
 
 ## Next action (in order)
-1. ARCH still to do: SkillOpportunity block (+POWERSTEP_ACTION_CODE 3, CASHOUT_ACTION_CODE 4), SkillState
-   (ENTRY_BYTES 27, `var powerstep`, `add(..., with_powerstep: bool = false)`, `is_powerstep`),
-   SkillActionValidator (OUTCOME_POWERSTEP, REASON_SHARED/NO_OPPORTUNITY/AIRBORNE/PROTECTED, challenge_ticks),
-   NEW section 4.24 with the PowerstepState block ("Implemented by task `02-powerstep-chain`", every public
-   declaration of scripts/flow/powerstep_state.gd), a "what the task changed" table, section 5 row. Check
-   CleanFinishChecker block (line ~2290) for a `_view` mention. Then `tools/dev/import` and
-   `tools/dev/run_tests -- --filter=test_interface_document` until green.
-2. New suites (both rates, cheap): `tests/flow/test_powerstep_rules.gd`, `test_powerstep_chain.gd` (fixture:
-   PerfectKit open course rows 60/76/92/108 m "..B..", "...B.", "..B..", "...B."; cover every acceptance
-   bullet; seeded speed cap via restore of random boost/turbo states; flow_only variant).
-3. Docs: FLOW_SYSTEM section 15 (default provisional until 02-skilled-vs-safe), TD-049 in TECHNICAL_PLAN with
-   the five rows cited word for word by tests/data/test_flow_defaults.gd, task log row in DEVELOPMENT_STATUS,
-   TESTING_GUIDE note on `copy_racer_to` if useful.
-4. Full `tools/dev/import`, `tools/dev/run_tests` (run_msec under 60 s; before 58687), and
-   `tools/dev/run_tests -- --long`; write outputs to COMMANDS.md section 5+.
+1. Write `tests/flow/test_powerstep_chain.gd` (tiers 1/2/3 by releasing after 1/2/3 qualified events at
+   12 m/s, Gold Step also at 18, 4th no raise; gap G vs G+1 by release timing after one real qualification on
+   the PerfectKit fixture course and by `set_powerstep` last_tick = C-G / C-G-1 with C from a dry run; release
+   consumes on its tick; lockout refusal via chain course 12 release then 23 within lockout; mini_turbo_active
+   via set_powerstep chain+turbo; shared group 15/10 and challenge boundary (lead = challenge-1 vs challenge)
+   using exact placement like PerfectKit.approach with entry challenge+2; respawn/recovery duplicate;
+   restore+replay hashes) and `tests/flow/test_powerstep_rules.gd` (E1 empty weave E held 10 s at 12/18 m/s
+   both rates on the far-opportunity course of test_perfect_rules (rows 460/520/580) reusing its `_weave_press`
+   pattern; s_weave <= s_straight; releases give `empty_chain`; same ticks/lateral as a normal lane change and
+   same hit/clear at last/last+1; E held without lane change and Shift alone start nothing; flow_only variant
+   tests). Keep both cheap (run_msec 57.6 s before them).
+2. Extend `tests/flow/test_flow_crash.gd` (`_restore_with_flow` boosting case: also chain 2 + turbo tier 1
+   via PowerstepState fields, last_qualified_id = first greybox opportunity id, last tick harm_tick-1; expected
+   events then [harm, combo_changed, boost_ended, flow_lost, chain_expired, mini_turbo_ended]) and
+   `tests/flow/test_flow_speed.gd` (`_randomise` random turbo tier/ticks, count MINI_TURBO_ENDED > 0; eased
+   test: turbo 3 + boost, turbo 1 + Overdrive ending first; fast path == rule for turbo tiers and skid).
+3. Docs: docs/FLOW_SYSTEM.md section 15 (+ touch-ups in sections 0, 1, 6, 7 "Not yet here", 8, 9, 10, 12,
+   13; default variant provisional until 02-skilled-vs-safe), DEVELOPMENT_STATUS task log row.
+4. `tools/dev/import`, full `tools/dev/run_tests` (must stay under 60 s; if over, find savings that change no
+   proof), write COMMANDS.md section 6+, step_cost if useful.

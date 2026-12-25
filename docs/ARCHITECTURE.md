@@ -2491,7 +2491,8 @@ Four classes carry the names of 01 "Implementation contracts": `FlowConfig`, `Fl
 is plain data for the canonical bytes), `FlowChange` (a change that becomes an event), and `SkillLog` with
 `SkillLogEntry` ("Each event logs reason for qualification/rejection"). `SkillOpportunity`, `PowerstepState`,
 `SkillActionValidator` and `GrindState` come with the tasks that build their sources (section 5, row "FLOW and
-skills"): `SkillOpportunity` and `SkillActionValidator` with task `02-perfect-dodge-slide` (section 4.23).
+skills"): `SkillOpportunity` and `SkillActionValidator` with task `02-perfect-dodge-slide` (section 4.23),
+`PowerstepState` with task `02-powerstep-chain` (section 4.24).
 
 ```gdscript
 class_name FlowConfig
@@ -3061,6 +3062,10 @@ enum Action { DODGE, SLIDE }
 const ACTION_COUNT: int = 2
 ## The action codes of `SkillActionId` for the reward of each action.
 const ACTION_CODES: PackedInt32Array = [1, 2]
+## Added by task `02-powerstep-chain` (TD-049): the action code of the Powerstep reward of a dodge opportunity,
+## and of the FLOW of a `flow_only` cashout keyed by the last qualified opportunity of its chain.
+const POWERSTEP_ACTION_CODE: int = 3
+const CASHOUT_ACTION_CODE: int = 4
 const SURFACE_GROUND: StringName = &"ground"
 
 ## Stable id, unique in the course; part of the reward key.
@@ -3110,11 +3115,12 @@ func problems(proxy_ids_of_course: PackedInt64Array, lane_count: int) -> PackedS
 ```gdscript
 class_name SkillState
 extends RefCounted
-## Implemented by task `02-perfect-dodge-slide` (TD-048). The skill attempts of one racer: one entry per skill
-## opportunity whose action the racer has started in this race, with the tick of the start, the last safe
-## initiation, the verdict of `SkillActionValidator` and whether it is resolved. Part of `RacerState` and of the
-## canonical bytes, so a restore or a replay judges and resolves every attempt exactly once. The entries are kept
-## for the whole race: a second action on an opportunity is a `duplicate`.
+## Implemented by task `02-perfect-dodge-slide` (TD-048); the Powerstep flag by task `02-powerstep-chain`
+## (TD-049). The skill attempts of one racer: one entry per skill opportunity whose action the racer has started
+## in this race, with the tick of the start, the last safe initiation, the verdict of `SkillActionValidator`,
+## whether it is resolved and whether E was held when it started. Part of `RacerState` and of the canonical
+## bytes, so a restore or a replay judges and resolves every attempt exactly once. The entries are kept for the
+## whole race: a second action on an opportunity is a `duplicate`.
 
 ## Bound of the entries; `read_from` refuses more.
 const MAX_ENTRIES: int = 4096
@@ -3124,57 +3130,70 @@ const VERDICT_COUNT: int = 3
 const VERDICT_IN_WINDOW: int = 0
 const VERDICT_LATE: int = 2
 ## The bytes of one entry and of an empty state.
-const ENTRY_BYTES: int = 26
+const ENTRY_BYTES: int = 27
 const EMPTY_BYTES: int = 4
 
 ## Per entry, in the order in which the attempts started: the opportunity id, the race tick of the first move of
-## the action, the last safe initiation (-1 if none), the verdict, and 1 once the attempt is resolved.
+## the action, the last safe initiation (-1 if none), the verdict, 1 once the attempt is resolved, and 1 if E was
+## held when it started (a Powerstep attempt, TD-049).
 var opportunity_ids: PackedInt64Array = PackedInt64Array()
 var start_ticks: PackedInt64Array = PackedInt64Array()
 var last_safe_ticks: PackedInt64Array = PackedInt64Array()
 var verdicts: PackedByteArray = PackedByteArray()
 var resolved: PackedByteArray = PackedByteArray()
+var powerstep: PackedByteArray = PackedByteArray()
 
 func size() -> int
 
 ## The entry of an opportunity, or -1.
 func index_of(opportunity_id: int) -> int
 
-## Appends an unresolved attempt. Returns its index, or -1 if the state is full.
-func add(opportunity_id: int, start_tick: int, last_safe_tick: int, verdict: int) -> int
+## Appends an unresolved attempt; `with_powerstep` if E was held when it started. Returns its index, or -1 if the
+## state is full.
+func add(opportunity_id: int, start_tick: int, last_safe_tick: int, verdict: int,
+		with_powerstep: bool = false) -> int
 
 func is_resolved(index: int) -> bool
+
+## True if E was held when the attempt at `index` started.
+func is_powerstep(index: int) -> bool
 
 func copy_from(other: SkillState) -> void
 
 ## Appends the state in the canonical byte layout: the number of entries (s32), then per entry the opportunity
-## id, the start tick and the last safe tick (s64 each), the verdict (u8) and the resolved flag (u8).
+## id, the start tick and the last safe tick (s64 each), the verdict, the resolved flag and the Powerstep flag
+## (u8 each).
 func write_to(writer: CanonicalWriter) -> void
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a state that the validator
 ## cannot reach: more than `MAX_ENTRIES` entries, a negative opportunity id or start tick, an opportunity that
 ## stands twice, a last safe tick that is neither -1 nor at or after the start, a verdict that does not exist, a
-## late verdict with a last safe tick, an in-window one without, or a resolved flag other than 0 and 1.
+## late verdict with a last safe tick, an in-window one without, or a resolved or Powerstep flag other than 0 and
+## 1.
 func read_from(reader: CanonicalReader) -> bool
 ```
 
 ```gdscript
 class_name SkillActionValidator
 extends RefCounted
-## Implemented by task `02-perfect-dodge-slide`. Perfect dodge and perfect slide (01 "Perfect actions";
-## docs/FLOW_SYSTEM.md section 14; TD-048). Inside `RaceSimulation.step`, after the movement of a racer and the
-## crash rules, it matches the lane changes and slides that the racer started in the tick to the live skill
-## opportunities of the course, judges each matched action once against its last safe initiation, and resolves
-## every open attempt of the racer: a hit or a fall ends it unpaid; the clearance boundary pays an action that
-## started inside the perfect window through `FlowEconomy.grant`. Every outcome is a record of the skill log with
-## its reason. No node, no clock, no random source.
+## Implemented by task `02-perfect-dodge-slide`; the Powerstep transition by task `02-powerstep-chain` (TD-049).
+## Perfect dodge, perfect slide and the qualified transition of a Powerstep (01 "Perfect actions", "Powerstep";
+## docs/FLOW_SYSTEM.md sections 14 and 15; TD-048, TD-049). Inside `RaceSimulation.step`, after the movement of a
+## racer and the crash rules, it matches the lane changes and slides that the racer started in the tick to the
+## live skill opportunities of the course, judges each matched action once against its last safe initiation, and
+## resolves every open attempt of the racer: a hit or a fall ends it unpaid; the clearance boundary pays an
+## action that started inside the perfect window through `FlowEconomy.grant`. A lane change on the ground with E
+## held is a skid (`FlowEconomy.start_skid`); matched to a dodge opportunity, it qualifies once its lane change has
+## completed and the racer has cleared the hazard, if it started inside the challenge window: the Powerstep grant
+## shares the reward group of the dodge and the chain gains one charge (`FlowEconomy.add_qualified_transition`).
+## Every outcome is a record of the skill log with its reason. No node, no clock, no random source.
 ##
 ## The last safe initiation is computed, not fixed: from the racer's position at the start of the first tick of
 ## the action and its forward speed after that tick, held constant, the validator sweeps the racer volume of the
 ## action started 0, 1, 2 ... ticks later against the proxies of the opportunity with `HazardField.sweep_entry`,
 ## at the race ticks of their schedules. The last start that meets no proxy before the clearance boundary is the
 ## last safe initiation; the perfect window is the `seconds_to_ticks(perfect_window_seconds)` ticks up to and
-## including it.
+## including it, the challenge window of a Powerstep the `seconds_to_ticks(powerstep_challenge_window_seconds)`.
 
 ## The verdict of a matched action. Appended to, never renumbered: `SkillState` holds it.
 enum Verdict { IN_WINDOW, EARLY, LATE }
@@ -3184,16 +3203,27 @@ const NO_TICK: int = -1
 const OUTCOME_PERFECT_DODGE: StringName = &"perfect_dodge"
 const OUTCOME_PERFECT_SLIDE: StringName = &"perfect_slide"
 const OUTCOMES: Array[StringName] = [OUTCOME_PERFECT_DODGE, OUTCOME_PERFECT_SLIDE]
-## Reasons of a record: paid; accepted at a full meter, combo progress only; a second action on the opportunity,
-## or a key already paid; safe outside the window; harmed (a hit or a fall) before the clearance boundary; no
-## longer low, or back in a lane of the hazard, before it. A grant that the economy refuses for a full ledger or
-## as invalid keeps the economy's reason.
+## The outcome of a record of a lane change with E held (TD-049).
+const OUTCOME_POWERSTEP: StringName = &"powerstep"
+## Reasons of a record: paid (`granted`); accepted at a full meter, combo progress only; a second action on the
+## opportunity, or a key already paid; safe outside the window; harmed (a hit or a fall) before the clearance
+## boundary; no longer low, or back in a lane of the hazard, before it. A grant that the economy refuses for a
+## full ledger or as invalid keeps the economy's reason.
 const REASON_GRANTED: StringName = &"granted"
 const REASON_METER_FULL_COMBO_ONLY: StringName = &"meter_full_combo_only"
 const REASON_DUPLICATE: StringName = &"duplicate"
 const REASON_OUTSIDE_WINDOW: StringName = &"outside_window"
 const REASON_HIT: StringName = &"hit"
 const REASON_NOT_CLEARED: StringName = &"not_cleared"
+## Reasons of a Powerstep record only: qualified, its grant paying nothing because the perfect dodge of the same
+## hazard paid the group (01 "Prevent double-dipping"); no live dodge opportunity matches the lane change; it
+## started in the air; it started while the racer was protected after a recovery. A qualified transition is
+## `granted` (or `meter_full_combo_only`); `hit` also stands for a lane change that started in the tick of a hit
+## or a fall.
+const REASON_SHARED: StringName = &"shared"
+const REASON_NO_OPPORTUNITY: StringName = &"no_opportunity"
+const REASON_AIRBORNE: StringName = &"airborne"
+const REASON_PROTECTED: StringName = &"protected"
 
 ## `economy` is the economy of the race; the validator pays through it and writes into its log. A null set means
 ## a course without opportunities.
@@ -3202,6 +3232,9 @@ func _init(opportunity_set: SkillOpportunitySet, hazards: HazardField, params: M
 
 ## The perfect window in ticks for the rate of the race: nearest tick, at least one.
 func window_ticks() -> int
+
+## The challenge window of a Powerstep in ticks: nearest tick, at least one (TD-049).
+func challenge_ticks() -> int
 
 ## How many ticks ahead a judgement in the race looks at most.
 func horizon_ticks() -> int
@@ -3228,7 +3261,8 @@ func last_safe_offset(opportunity_id: int, racing_tick: int, s: float, speed: fl
 
 ## One tick of one racer, after its movement and the crash rules. `bits` are the events of the movement; `s0`,
 ## `lateral0` and `protected0` are its position along and across the route and its protection at the start of
-## the tick. `tick` is the race tick, `racing_tick` the race time in ticks.
+## the tick. `tick` is the race tick, `racing_tick` the race time in ticks. E counts as held when
+## `flow.powerstep.modifier_held` is, as the economy set it before the movement of this tick.
 func after_movement(tick: int, racing_tick: int, slot: int, skills: SkillState,
 		flow: FlowComponent, motion: MotionState, bits: int, s0: float, lateral0: float,
 		protected0: bool) -> void
@@ -3252,12 +3286,103 @@ What the task changed in classes of earlier sections:
 | `FlowConfig` | `perfect_dodge_flow`, `perfect_slide_flow` (15 each) and `perfect_window_seconds` (0.2) (section 4.22) | 01 "Perfect actions" |
 | `SkillLogEntry` | `opportunity_id`, `start_tick`, `last_safe_tick` (section 4.22) | A record of the validator names its opportunity and its timing |
 
+### 4.24 Powerstep: the chain, the cashout and the mini-turbo of task `02-powerstep-chain`
+
+The decision is TD-049 (the skid and its speed commitment, the qualified transition on a dodge opportunity, the
+challenge window, the chain with its gap and tiers, the cashout and its lockout, the shared reward group, the
+mini-turbo as a speed source, both cashout variants as data, snapshot version 4). The rules as built, with their
+clauses of 01 and their tests, are [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md) section 15. `PowerstepState` carries
+the name of 01 "Implementation contracts" ("PowerstepState"); it lives in `scripts/flow` (layer S, R12), refers to
+`scripts/core` only, and is plain data: `FlowEconomy` changes it inside `RaceSimulation.step`, as it changes the
+rest of `FlowComponent`. The rules stay in `FlowEconomy` (release, cashout, lockout, chain gap, mini-turbo, skid)
+and in `SkillActionValidator` (the skid start, the qualified transition), so that the state is the canonical
+bytes and nothing more. E is the `POWERSTEP` bit of `InputFrame.held` (TD-035); a release is the step from down
+to up between two ticks, or a press of E in a tick in which it was already down (released and pressed again in
+one tick) or in which it is up again (a tap shorter than one tick).
+
+```gdscript
+class_name PowerstepState
+extends RefCounted
+## Implemented by task `02-powerstep-chain` (TD-049). The Powerstep of one racer (01 "Powerstep — signature drift
+## mechanic"; docs/FLOW_SYSTEM.md section 15): whether E was down in the last tick, the chain of qualified
+## transitions and its charge, the running mini-turbo, the lockout of the next cashout and the running skid with
+## its speed commitment. Part of `FlowComponent` and of the canonical bytes. `FlowEconomy` changes it inside
+## `RaceSimulation.step`; presentation reads a copy and never writes.
+
+## The value of `last_qualified_tick` and `last_qualified_id` without a chain.
+const NONE: int = -1
+## Bound of the chain; `read_from` refuses more. A chain needs one opportunity per transition.
+const MAX_CHAIN: int = 4096
+
+## True if E (`InputFrame.POWERSTEP`) was down in the last tick of the racer: a release is the step from down
+## to up.
+var modifier_held: bool = false
+## Qualified transitions of the running chain; 0 without a chain.
+var chain_count: int = 0
+## The tier that a cashout gives now: `chain_count`, at most `FlowConfig.powerstep_max_transitions`.
+var charge: int = 0
+## The race tick of the last qualified transition of the chain, and its opportunity; `NONE` without a chain.
+var last_qualified_tick: int = NONE
+var last_qualified_id: int = NONE
+## The tier of the running mini-turbo (1 Powerstep, 2 Hyperstep, 3 Gold Step), 0 without one, and its ticks
+## still to come, the current one included.
+var turbo_tier: int = 0
+var turbo_ticks_left: int = 0
+## Ticks at whose start a cashout is still refused because a mini-turbo ended; 0 when none remain.
+var lockout_ticks_left: int = 0
+## Ticks of the running skid: those of its lane change up to the tick that completes it, then those of its
+## speed commitment. The commitment applies while 0 < `skid_ticks_left` <= `FlowEconomy.commitment_ticks()`.
+var skid_ticks_left: int = 0
+
+## True while a chain holds charge.
+func has_chain() -> bool
+
+func copy_from(other: PowerstepState) -> void
+
+## Appends the state in the canonical byte layout: `modifier_held` (bool), then the eight counts in the order
+## above (s64 each).
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a state that the economy
+## cannot reach: a negative count, a chain longer than `MAX_CHAIN`, a charge above the chain or a chain without
+## charge, a chain without its last tick and opportunity or those without a chain, a mini-turbo without ticks or
+## ticks without one, or a lockout while a mini-turbo runs. The bound of the charge and of the tier is the
+## race's (`RaceSimulation.restore`).
+func read_from(reader: CanonicalReader) -> bool
+```
+
+One tick of one racer since this task (TD-044 item 2 with TD-048 and TD-049): `begin`; `before_movement` with the
+input (the grace, the cooldown and the lockout run down; a chain whose gap ran out expires; a BOOST press and a
+release of E are judged, so a cashout drives the movement of its own tick); the movement with
+`speed_multiplier` (the strongest of boost, Overdrive and mini-turbo, times the commitment of a skid); `crash`
+for a hit or a fall (it also discards the chain, ends the mini-turbo and the skid); the validator (a skid starts
+with its lane change; an attempt with E held is resolved once its lane change has completed, the perfect dodge
+before the Powerstep, so the shared group pays the higher base once); the queued grants; `after_movement` of the
+economy (the skid, the mini-turbo and the boost count down); `finish` (the whole Powerstep state is reset).
+
+What the task changed in classes of earlier sections:
+
+| Class | Change | Why |
+|---|---|---|
+| `FlowComponent` | Gains `powerstep: PowerstepState`, written after the boost (section 4.22) | 01 "Implementation contracts" names `PowerstepState`; plan section 3 item 2 puts Powerstep in the canonical bytes |
+| `FlowConfig` | `CashoutVariant`, `CASHOUT_VARIANT_COUNT`, six pack values of 01 "Powerstep" and five plan values of TD-049 (section 4.22) | 01 "Powerstep"; 06 experiment 2; the challenge window and the commitment have no number in 01 |
+| `FlowEconomy` | `before_movement(flow, input, recovering)` judges a release of E; `chain_gap_ticks`, `lockout_ticks`, `commitment_ticks`, `turbo_ticks`, `turbo_multiplier`, `tier_tag`, `commitment_factor`, `start_skid`, `add_qualified_transition`; the mini-turbo in `active_multipliers` and `speed_multiplier`; `crash` and `finish` discard the chain (section 4.22) | 01 "Powerstep", "Boost and Overdrive" (the strongest multiplier); plan section 4.3 |
+| `FlowChange` | `Kind.SKID_STARTED`, `POWERSTEP_QUALIFIED`, `POWERSTEP_CASHOUT`, `CHAIN_EXPIRED`, `MINI_TURBO_ENDED`; `detail` and its argument of `create` (section 4.22) | The five Powerstep events; a cashout carries its variant and its tier |
+| `SkillLog`, `SkillLogEntry` | Outcomes `powerstep_cashout`, `chain_expired`; reasons `mini_turbo`, `flow_only`, `empty_chain`, `mini_turbo_active`, `lockout`, `gap`; `tier`, `turbo_multiplier`, `turbo_ticks` (section 4.22) | Every release and every discarded chain has its record with a reason (plan section 3 item 3) |
+| `SkillOpportunity` | `POWERSTEP_ACTION_CODE` 3, `CASHOUT_ACTION_CODE` 4 (section 4.23) | The keys of the Powerstep grant and of a `flow_only` cashout (01 "Prevent double-dipping") |
+| `SkillState` | The Powerstep flag of an attempt, `is_powerstep`, `add(..., with_powerstep)`; 27 bytes per attempt (section 4.23) | A restore or a replay resolves the Powerstep of an attempt exactly once |
+| `SkillActionValidator` | The skid, the qualified transition, the challenge window, `OUTCOME_POWERSTEP` and four reasons (section 4.23) | 01 "Powerstep": a transition qualifies only on a unique upcoming authored hazard that the racer clears |
+| `RaceSimulation` | `SNAPSHOT_VERSION` 4; `restore` refuses a Powerstep state that does not fit the race; `copy_racer_to`, `get_phase` (section 4.6) | TD-049; `CleanFinishChecker` reads the motion and the progress of one racer per tick without copying the whole state |
+| `RacerState` | `copy_progress_from` (section 4.4) | The part of `copy_from` that `copy_racer_to` needs |
+| `RaceEvents` | `SKID_STARTED`, `POWERSTEP_QUALIFIED`, `POWERSTEP_CASHOUT`, `CHAIN_EXPIRED`, `MINI_TURBO_ENDED` appended to `ORDER` and `FLOW_TYPES` (section 4.16) | 01 "Implementation contracts": each event logs its reason; the HUD of task `02-flow-hud-feedback` reads them |
+| `CleanFinishChecker` | `observe` reads the racer through `RaceSimulation.copy_racer_to` (section 4.16) | The same checks for less work per tick; no hash changes |
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-25 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
-`01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline`, `02-flow-meter-boost` and
-`02-perfect-dodge-slide`; KI-032).
+`01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline`, `02-flow-meter-boost`,
+`02-perfect-dodge-slide` and `02-powerstep-chain`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -3272,9 +3397,10 @@ corridor of the benchmark harness with the prototype environment kit of tiers A,
 prototype, not the art of Phase 08), which all stay **built,
 gate pending** until the Phase 01 gate passes. Task `01-performance-baseline` added the per-race record of
 the benchmark recorder (row "Benchmark harness"). Phase 02 is running: its second task, `02-flow-meter-boost`,
-built the FLOW economy inside the simulation, and task `02-perfect-dodge-slide` its first skill sources, the
-perfect dodge and the perfect slide of `SkillActionValidator` on authored skill opportunities (row "FLOW and
-skills"), **built, gate pending** until the Phase 02 gate passes. **Every other module is not implemented.** A state other
+built the FLOW economy inside the simulation, task `02-perfect-dodge-slide` its first skill sources, the
+perfect dodge and the perfect slide of `SkillActionValidator` on authored skill opportunities, and task
+`02-powerstep-chain` the Powerstep (row "FLOW and skills"), **built, gate pending** until the Phase 02 gate
+passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
@@ -3300,7 +3426,7 @@ this table first builds what the folder holds.
 | Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | **built, gate pending** for the greybox course and for the prototype kit of the stress corridor: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `CourseVisuals` builds tier A greybox from the `RaceCourse` data (surface with the gap cut out, lane lines, edges, start line, checkpoints, finish gate, one visual with its own shape and colour per kind of hazard, the scheduled blocker moved by race tick); `tests/environment/test_course_visuals.gd` compares the box of every proxy with the bounds of its visual mesh. Since task `01-follow-camera` (evidence `development/autonomy/evidence/01-follow-camera/`; section 4.19) `CourseVisuals` also builds the colliders that the camera avoids: one static body `TierAColliders` on physics layer 2 with a box per gate post and gate beam; hazards have none on purpose (TD-038 item 6), and the same suite checks both facts. The representative stress corridor with fake skyline and crowd tiers: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`docs/BENCHMARKING.md` section 16; `CAPTURES.md`): a performance prototype with the techniques of 09, not the art of Phase 08, built for the benchmark harness (row "Benchmark harness"), whose scripts it does not name (R9). `CourseVisuals` builds its static or its moving part alone (`build_static`, `build_moving`); `SceneryKit` (shared unit meshes and materials, `MultiMesh` chunks with visibility ranges, the manifest of counts, chunks and layer hashes, the tier mark `scenery_tier`, seeded streams); `SceneryTextures` (four detail textures generated at build time, no file); `CorridorTrack` (tier A: railings, hazard silhouettes, tokens, the checkpoint and finish gantry `scenes/track_segments/corridor_gantry.tscn` with its camera collider on physics layer 2, the train of the scheduled moving hazard); `CorridorScenery` (tier B: facade shells, overhead structures, banners, trees, stands, the near crowd in one `MultiMesh` chunk per group and segment with the shader `assets/environments/stress_corridor/crowd_figure.gdshader`; tier C far crowd cards); `CorridorSkyline` (tier C: towers in two depth layers, the bounded far plane, sky and fog); `SceneryTiers` (the checker of rule R11 and of the crowd chunks). `tests/environment/test_corridor_tiers.gd` proves that no tier B or C node has a collider, a physics body or a script, that every collider is tier A for the camera alone and that no crowd chunk spans two segments, with the negative fixture `tests/environment/fixtures/tier_violation.tscn`. `scenes/maps` is not created. Everything of Phase 08 is not implemented |
 | Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | **built, gate pending** for its first tool: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: the module `DebugTools` (`scenes/debug/debug_tools.tscn`), loaded by path where `OS.is_debug_build()` is true and nowhere else, with the read-only collision display `CollisionDisplay` drawn from the proxy data (key F3). Its second tool: task `01-input-latency-tick-rate`, evidence `development/autonomy/evidence/01-input-latency-tick-rate/`: the read-only state read-out `StateReadout` (key F4; `scripts/debug/state_readout.gd`): the tick settings of the race, every duration tunable of the movement in seconds as the data holds it and in the effective ticks of the active rate (`MovementParams`) with the time those ticks last, the frame statistics of the last 240 frames and the tick counters of the driver; `tests/debug/test_state_readout.gd` shows the rows at the active rate, that a refresh leaves the state hash unchanged and that a shell without a debug build has no debug module. The latency instrument is **not** a debug tool (row "Benchmark harness"; TD-014). A tool that changes a race waits for the request interface of the host (Phase 05) |
 | Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Its third fixture: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (`CAPTURES.md`, `captures/`): `scenes/capture/racer_capture.tscn` saves 14 captures of the placeholder racer (front, side, rear, one key pose per clip, the four colour variants, the rear view in a real race on the shell and race screen) at 1920x1080 and at 1280x720, each labelled TEMPORARY ASSET; since that task the labels of the two earlier fixtures read "TEMPORARY ASSET: placeholder racer and greybox course blocks". Its fourth fixture: task `01-hud-shell`, evidence `development/autonomy/evidence/01-hud-shell/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/hud_capture.tscn` plays races of one, two and four racers on the real shell and race screen, every racer on a recorded script (`RaceScreen.start_race` with rival scripts), and saves nine HUD captures (countdown 3, GO, one and two racers, four racers before and after a rank swap, a long name, a major recovery, the finish) at 1920x1080, 1280x720 and the ultrawide 2560x1080, and three comparison sheets beside `17_live_race.png` and the live-race pictures of pitch pages 2 and 6, each labelled in-engine with temporary assets. Its fifth fixture: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/stress_corridor_sheet.tscn` (script `scripts/capture/stress_corridor_sheet.gd`) puts captures of the stress corridor, which the benchmark scene takes with `--capture` (all layers, the scenery-only layers and each layer alone, labelled PROTOTYPE with temporary assets, at 1920x1080 and 1280x720), beside `17_live_race.png` in one composition sheet per size, for the separation of near, middle and far scenery only. Later tasks add the fixtures of their captures |
-| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. **Built, gate pending** for the perfect dodge and perfect slide of SkillActionValidator: task `02-perfect-dodge-slide`, evidence `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`, `script_flow.log`; TD-048; section 4.23; `docs/FLOW_SYSTEM.md` section 14): `SkillOpportunity` and `SkillOpportunitySet` as course data (`resources/maps/greybox_opportunities.tres`, 41 opportunities: 22 overhead signs to slide under, 19 blockers to dodge, the scheduled blocker included; every other hazard listed with its reason), the last safe initiation by a swept formula at the racer's actual speed and the perfect window of `seconds_to_ticks(0.20)` ticks up to it, `SkillActionValidator` inside `RaceSimulation.step` (matching, one verdict per attempt, payment of 15 base FLOW through `FlowEconomy.grant` on the clearance tick, a reason for every outcome in the skill log, one `perfect_action` event per grant), `SkillState` in `RacerState` and in the canonical bytes (snapshot version 3). Not implemented: Powerstep, trick, landing, tokens, the FLOW panel, audio and effects |
+| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. **Built, gate pending** for the perfect dodge and perfect slide of SkillActionValidator: task `02-perfect-dodge-slide`, evidence `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`, `script_flow.log`; TD-048; section 4.23; `docs/FLOW_SYSTEM.md` section 14): `SkillOpportunity` and `SkillOpportunitySet` as course data (`resources/maps/greybox_opportunities.tres`, 41 opportunities: 22 overhead signs to slide under, 19 blockers to dodge, the scheduled blocker included; every other hazard listed with its reason), the last safe initiation by a swept formula at the racer's actual speed and the perfect window of `seconds_to_ticks(0.20)` ticks up to it, `SkillActionValidator` inside `RaceSimulation.step` (matching, one verdict per attempt, payment of 15 base FLOW through `FlowEconomy.grant` on the clearance tick, a reason for every outcome in the skill log, one `perfect_action` event per grant), `SkillState` in `RacerState` and in the canonical bytes (snapshot version 3). **Built, gate pending** for the Powerstep of FlowComponent and SkillActionValidator: task `02-powerstep-chain`, evidence `development/autonomy/evidence/02-powerstep-chain/` (`COMMANDS.md`; TD-049; section 4.24; `docs/FLOW_SYSTEM.md` section 15): `PowerstepState` in `FlowComponent` and in the canonical bytes (snapshot version 4), the skid of a lane change with E held and its speed commitment, the qualified transition on a dodge opportunity inside the challenge window after a full clearance, one per opportunity, sharing the reward group of the perfect dodge, the chain with its 1.8 s gap and its tiers (Powerstep, Hyperstep, Gold Step), the release of E with its cashout and its lockout, the mini-turbo as a source of the strongest-multiplier rule, both cashout variants as data (`mini_turbo_and_flow` the provisional default until task `02-skilled-vs-safe`), five Powerstep events and a reason for every outcome in the skill log. Not implemented: trick, landing, tokens, the FLOW panel, audio and effects |
 | Audio | AudioManager | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
 | Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
 | AI | AIController | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |

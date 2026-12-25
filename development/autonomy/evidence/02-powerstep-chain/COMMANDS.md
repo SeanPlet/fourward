@@ -221,3 +221,41 @@ stay (their checks passed in 4.2).
 | scripted race runs | 60 | 0f51264bfd356718 | 4e4a315fb6b0fe1f |
 | scripted race runs | 120 | 2e31baba63749bca | 1eeab2c978ad15c5 (clean_01 at 120) |
 | clean_01 .. clean_10, clean_18, recovery x3 | 60, 120 | the values of HEAD | the 28 values of `PINNED` in `tests/race/test_recorded_scripts.gd` (as printed by 4.2) |
+
+## 5. Session 5 (not yet green as a whole)
+
+### 5.1 `tools/dev/import`
+Exit code 0. `first_scan_filesystem`, `update_scripts_classes` (FlowEconomy, CleanFinishChecker, RacerState,
+RaceSimulation) and `loading_editor_layout` each end in `[ DONE ]`; no `SCRIPT ERROR:` and no `Parse Error:`.
+
+### 5.2 `tools/dev/run_tests` (session 4 code with the re-pins, plus the restore fix of 5.4; ARCH and TD-049 not yet written)
+Exit code 1. No `SCRIPT ERROR:` and no `Parse Error:`. Three failed tests, all owned by this task and fixed in 5.3:
+`test_interface_document` (2: the SkillOpportunity, SkillState and SkillActionValidator blocks; the missing
+PowerstepState block) and `test_flow_defaults::test_every_cited_fragment_stands_in_its_source` (the TD-049 rows).
+**Every re-pinned check passed**: `test_race_determinism`, `test_recorded_scripts` (finish ticks, fractions and
+the 28 hashes), `test_scripted_race_runs`, `test_race_events`, `test_race_simulation`, and every flow suite. Last
+lines:
+
+```
+TESTS_SLOWEST rank=1 msec=6841 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5669 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4465 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3562 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2661 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2365 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=7 msec=2302 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2299 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=9 msec=1967 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1679 suite=res://tests/race/test_course_safe_options.gd
+TESTS_DURATION run_msec=57613 since_engine_start_msec=57804
+TESTS_INFO passed=764 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=767 failed=3
+```
+
+### 5.3 After the ARCH blocks, section 4.24 and TD-049
+`tools/dev/run_tests -- --filter=test_interface_document`: exit 0, `TESTS_SUMMARY suites=1 tests=6 failed=0`.
+`tools/dev/run_tests -- --filter=test_flow_defaults`: exit 0, `TESTS_SUMMARY suites=1 tests=10 failed=0`.
+
+### 5.4 Restore fix (not yet covered by a full run)
+`RaceSimulation.restore` checked `_powerstep_belongs` inside the loop over the skill attempts, so a racer without
+attempts was never checked; the check now runs once per racer.

@@ -12944,7 +12944,7 @@
       "root": "02-powerstep-chain",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12996,6 +12996,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T15:01:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-powerstep-chain.md and continue from 'Next action'. First finish the architecture blocks (SkillOpportunity, SkillState, SkillActionValidator, the new PowerstepSt"
+        },
+        {
+          "at": "2026-12-25T15:01:12Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -13006,6 +13018,7 @@
       "changed_files": [
         "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
         "development/autonomy/handovers/02-powerstep-chain.md",
+        "docs/ARCHITECTURE.md",
         "resources/flow/flow_config.tres",
         "scripts/flow/flow_change.gd",
         "scripts/flow/flow_component.gd",
@@ -13018,66 +13031,78 @@
         "scripts/flow/skill_log_entry.gd",
         "scripts/flow/skill_opportunity.gd",
         "scripts/flow/skill_state.gd",
+        "scripts/race/clean_finish_checker.gd",
         "scripts/race/race_events.gd",
         "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "tests/app/test_scripted_race_runs.gd",
         "tests/architecture/test_interface_document.gd",
         "tests/data/test_flow_defaults.gd",
-        "tests/flow/test_flow_state.gd"
+        "tests/flow/test_flow_state.gd",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_race_events.gd",
+        "tests/race/test_race_simulation.gd",
+        "tests/race/test_recorded_scripts.gd"
       ],
       "id": "02-powerstep-chain",
       "phase": "02",
       "lineage_started_at": "2026-12-25T13:51:12Z",
       "last_result": {
         "status": "partial",
-        "summary": "I wrote the Powerstep simulation code, but nothing is verified yet: the full test suite has not run, and the pins, documents and new suites are still to do. The supervisor stopped the session at 75% context.\n\nWritten:\n- **Tunables:** new values in `FlowConfig` and `flow_config.tres`. The pack values are a 1.8 s chain gap, three tiers (x1.08 for 0.8 s, x1.15 for 1.2 s, x1.25 for 1.8 s), at most 3 transitions, +10 base FLOW and a 1.5 s lockout. The plan values for TD-049 are a 0.40 s challenge window, a 0.97 speed commitment for 0.3 s, and the cashout variant: `mini_turbo_and_flow` by default, or `flow_only` granting 8, 24 or 60 FLOW. `tests/data/test_flow_defaults.gd` checks them with problem cases.\n- **State:** new `PowerstepState` (65 bytes) inside `FlowComponent`. Skill attempts gain a Powerstep flag and the snapshot version is now 4. A restore refuses an unreachable chain, mini-turbo or lockout state.\n- **Rules in `FlowEconomy`:** releasing E is detected from the held/pressed bits, chains expire on the gap, and the cashout consumes the charge on its tick. A release with no chain does nothing; a release during the lockout or a running mini-turbo is refused and consumes the charge. Also the mini-turbo as the strongest speed source with its lockout, the skid speed commitment, and the crash and finish resets.\n- **Rules in `SkillActionValidator`:** a lane change on the ground with E held is a skid. Every rejection is logged with its reason (no opportunity, airborne, protected, duplicate, hit, not cleared, outside the window). A qualification waits until the lane change completes and the hazard is cleared. The shared reward group pays the higher base once (15 or 10), with one combo step and one chain charge.\n- **Events and log:** five new event types appended, plus tier, multiplier and duration fields on skill-log records.\n\nChecked so far: `tools/dev/import` exits 0 with no error lines, but it does not compile every script. A filtered test run then found a parse error in the validator, which I fixed. That run timed out into the background (it looked stuck in the crash suite on the broken race), so it is no evidence. The handover has the exact state and next steps.",
+        "summary": "Stopped at the supervisor's wrap-up request (context 76 %). The task is not finished and has not passed a full test run yet. The Powerstep code from session 3 now compiles and imports cleanly. A full test run on that code (before this session's edits) exited 1: 767 tests, 12 failed, run_msec 59501. All 12 failures come from work this task still owns: the architecture document blocks, the missing TD-049 rows, the hash pins, the event-catalogue list, and one Phase 01 check that held input changes nothing, which no longer holds now that holding E is recorded as the Powerstep modifier. Every FLOW suite passed, and every finish tick and fraction check passed.\n\nBecause the run was at 59.5 s of the 60 s budget, I cut test time without changing what any test proves:\n- Fast paths in the per-tick FLOW code: one racer's step went from 29.11 to 26.24 µs at 60 ticks/s.\n- The race walks its event lists only in ticks that made an event.\n- The clean-finish checker now copies only its racer's motion and progress each tick, through the new `RaceSimulation.copy_racer_to` and `get_phase`. The recorded-scripts suite went from 7957 to 7109 ms with identical hashes.\n\nI re-pinned the determinism, recorded-script and scripted-race hashes to the values the failing checks printed (old and new values in COMMANDS.md 4.6). I updated the two Phase 01 tests (event catalogue, held input) and most of the changed blocks in `docs/ARCHITECTURE.md`. These edits have not been run yet.\n\nStill to do: the rest of the architecture document (SkillOpportunity, SkillState and SkillActionValidator blocks, the new PowerstepState section 4.24, the section 5 row), the Powerstep test suites, the FLOW_SYSTEM section, the TD-049 entry, the task log row, and the final import, default run and long run.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes (PowerstepState registered) and loading_editor_layout each end in [ DONE ]; no SCRIPT ERROR or Parse Error line (COMMANDS.md 3.1)."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_flow_",
-            "result": "fail",
-            "evidence": "Parse Error: Too few arguments for \"_add()\" call (skill_action_validator.gd:229), then dependent compile errors. Fixed afterwards; the run exceeded the 300 s limit and went to the background, so it is no evidence (COMMANDS.md 3.2)."
+            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes, loading_editor_layout each [ DONE ]; no SCRIPT ERROR or Parse Error (COMMANDS.md 4.1). Run before this session's edits."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "The full suite has not been run since the change; the race pins are known to need re-pinning (byte layout version 4)."
+            "result": "fail",
+            "evidence": "Exit 1 on the session 3 code (before this session's edits): TESTS_DURATION run_msec=59501; TESTS_SUMMARY suites=96 tests=767 failed=12. All failures have known causes (architecture blocks, TD-049 rows, pins, catalogue, held-input test); all flow suites passed (COMMANDS.md 4.2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --runs=3",
+            "result": "pass",
+            "evidence": "Exit 0 both times; solo step at 60 ticks/s 29.11 -> 26.24 us after the fast paths; wrong_replays=0 (COMMANDS.md 4.3, 4.4)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_recorded_scripts",
+            "result": "fail",
+            "evidence": "Exit 1 both times, only because the pins were not yet updated (same new hashes both times); suite 7957 -> 7109 ms after the lighter checker (COMMANDS.md 4.5). Pins have been updated since; not re-run."
           }
         ],
         "self_check": [
           {
             "criterion": "tests/data checks Powerstep defaults against 01 and the TD entry",
-            "status": "unverified",
-            "evidence": "Rows written; TD-049 text with the cited table cells not yet written; not run."
-          },
-          {
-            "criterion": "Empty zigzag, tiers, resets, shared group, input rules, speed cap, both variants tests",
             "status": "fail",
-            "evidence": "Suites not yet written."
+            "evidence": "Rows exist in tests/data/test_flow_defaults.gd; TD-049 is not written yet, so the citation test fails"
           },
           {
-            "criterion": "MotionState pins unchanged; race pins re-pinned with old/new values; Phase 01 finish ticks kept",
-            "status": "unverified",
-            "evidence": "Movement code is unchanged; race pins are not re-pinned yet."
-          },
-          {
-            "criterion": "Docs FLOW_SYSTEM, ARCH 4/5, TD-049, task log row",
+            "criterion": "Empty zigzags, tiers, resets, shared group, input rules, speed cap, both variants tested at both rates",
             "status": "fail",
-            "evidence": "Not yet written."
+            "evidence": "Code exists; the Powerstep suites are not written yet"
           },
           {
-            "criterion": "import and run_tests exit 0 without SCRIPT ERROR/Parse Error; run_msec under 60 s",
+            "criterion": "MotionState pins unchanged; race pins re-pinned with old/new values; 14 scripts keep finish ticks",
             "status": "unverified",
-            "evidence": "Import clean; full run_tests not run after the fix."
+            "evidence": "Finish-tick checks passed in the run of COMMANDS 4.2; re-pins edited (COMMANDS 4.6) but not yet run"
+          },
+          {
+            "criterion": "Docs (FLOW_SYSTEM, ARCH 4 and 5, TD entry, task log row) written",
+            "status": "fail",
+            "evidence": "ARCH partly updated; the rest not written"
+          },
+          {
+            "criterion": "run_msec before/after recorded and under 60 s; import and run_tests exit 0",
+            "status": "fail",
+            "evidence": "Before 58687; last full run 59501 with 12 failures; this session's time savings not yet measured in a full run"
           }
         ],
-        "next_action": "1. Run tools/dev/import, then tools/dev/run_tests (full) and fix any errors.\n2. Re-pin test_race_determinism, test_recorded_scripts (14 scripts × 2 rates) and test_scripted_race_runs, recording old and new values in COMMANDS.md; finish ticks and fractions must stay the same.\n3. Update ARCH: a new 4.24 PowerstepState block, the changed class blocks and the section 5 row.\n4. Write tests/flow/test_powerstep_*.gd at both rates using the fixture in the handover.\n5. Write FLOW_SYSTEM section 15, TD-049 with the cited table cells, and the DEVELOPMENT_STATUS task-log row.\n6. Keep run_msec under 60 s.",
-        "commit_message": "feat(flow): add Powerstep state, chain, cashout and skid rules to the simulation (wip)",
+        "next_action": "Read development/autonomy/handovers/02-powerstep-chain.md and continue from 'Next action'. First finish the architecture blocks (SkillOpportunity, SkillState, SkillActionValidator, the new PowerstepState section 4.24, the section 5 row) and run tools/dev/import, then tools/dev/run_tests -- --filter=test_interface_document. Then write the Powerstep suites, FLOW_SYSTEM section 15, TD-049 and the task log row. Finish with the full default run (under 60 s) and the --long run.",
+        "commit_message": "feat(flow): add the Powerstep state, chain and cashout to the simulation (wip)",
         "evidence": [
-          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 1-3",
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md sections 1-4",
           "development/autonomy/handovers/02-powerstep-chain.md"
         ],
         "blocker": null,

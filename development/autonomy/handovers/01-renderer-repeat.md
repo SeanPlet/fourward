@@ -28,7 +28,21 @@ resolved, status row, BENCHMARKING.md if the procedure changed.
 
 ## Session 2 progress (2026-12-25)
 - Conditions A (all 4 configs) and B (all 4 configs) DONE: 32 runs, all valid=true, logged COMMANDS.md 2.4-2.8
-  (A hash 9ce9234277b4, B hash bd729efc1507). Next: condition C sections 2.9-2.12 (same order).
+  (A hash 9ce9234277b4, B hash bd729efc1507).
+- Condition C DONE for all 4 (COMMANDS.md 2.9-2.12). ALL 48 RUNS DONE, all printed valid=true.
+- Step 4 DONE (not yet logged in COMMANDS.md section 3!): evidence `copy_exported_results.gd` (56 files
+  identical: bench/ 48, captures/ 4, preflight/ 4; supplementary/ skipped as missing); index
+  `BENCH_INDEX_OK files=48 valid=48 invalid=0 unreadable=0 warm_configurations=12`; `check_runs.gd` ->
+  decision_tables.md, `CHECK_RUNS_OK`, RUN_INTEGRITY problems=0 not_counted=0 log 48/48 48/48, min gap 0.907 s,
+  largest gap 80.9 s (A vulkan warm3 -> A compat cold1 = session boundary), state hash 48/48, particles 48/48,
+  window 01:21:05..01:50:01 UTC. Re-run copy script after supplementary runs (idempotent).
+- RESULT (exported release): item 5 material: Mobile C -1.728 ms (2.241 vs 3.969) and Compatibility C -0.944
+  ms (3.025 vs 3.969), both for the candidate; nothing else material; Vulkan none (A -0.694, B -0.622, C
+  +0.077). Item 6 four measured conditions hold for Mobile AND Compatibility; capability condition blocks both
+  (lightmap bake unverified on all). Item 7 hypothetical: B medians Mobile 2.214 vs Compat 2.833 -> Mobile.
+  Item 10 leads: Mobile A,B,C; Vulkan A,B; Compat C.
+- Observation to explain in the addendum (equal-work question): at render scale 2.0 Mobile GPU 1.21 ms vs
+  Forward+ D3D12 2.75 ms (Mobile may not do the same work; check RENDERER_DECISION.md equal-work notes).
 
 ## EXACT NEXT ACTION (session 1 plan, steps 1-2 now done except C)
 1. Run A/compatibility_opengl: engine flags `--rendering-driver opengl3 --rendering-method gl_compatibility`,

@@ -1,0 +1,95 @@
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "Phase 01 stress corridor scene budgets",
+	"provisional": true,
+	"source": "docs/PERFORMANCE_BUDGETS.md section 8. Each count is the largest value that any warm run of the stress corridor (preset stress_representative, the high profile, the exported release build) at density 4 recorded (development/autonomy/evidence/01-performance-baseline/bench/density_4_scale1_warm1.json to _warm3.json and density_4_scale2_warm1.json to _warm3.json; the two memory limits come from the three runs at render scale 1.0). Density 4 is the highest density of the sweep at which the median warm p99 frame time of that point and of every lower point stayed inside the unreserved share at 1920x1080 and at render scale 2.0; density 8 at render scale 2.0 did not. Nothing is extrapolated.",
+	"applies_to": "A valid rendering measurement of the stress corridor on the reference PC, on an exported release build, with a 1920x1080 root viewport, render scale 1.0, VSync off and no frame cap, with the high profile. The tool does not check these conditions; it prints them. A run at render scale 2.0 holds larger render targets and breaches the two memory limits by construction.",
+	"note": "Provisional: the corridor holds four placeholder racers, the HUD shell and no audio, card effects or networking; the final athletes and the content of later phases confirm or refine each limit by the same method. Counts that --density did not change in the Phase 01 sweep (materials, mesh surfaces, texture memory, lights, particles, nodes, colliders) are the values present in every run that stayed inside the share; no capacity was established for them. The Phase 00 limits stay in budget_phase00_greybox_scene.json; the frame-time targets of 09 are in budget_09_reference_targets.json. A prototype corridor that passes says nothing about the finished game. No limit is relaxed to pass a gate.",
+	"limits": [
+		{
+			"metric": "frame_time_ms.p99",
+			"max": 4.165,
+			"note": "The unreserved share in force: one half of the 8.33 ms frame budget of 09 (A-041, confirmed on the measured cost of the reserved items by A-053). The derivation judges the median of three warm runs; the tool checks one run"
+		},
+		{
+			"metric": "render_counts.draw_calls.mean",
+			"max": 267,
+			"note": "Draw calls in a frame, mean of a run. Changes with --density. Refined (Phase 00: 397)"
+		},
+		{
+			"metric": "render_counts.draw_calls.max",
+			"max": 285,
+			"note": "Draw calls in a frame, highest snapshot. Changes with --density. Refined (Phase 00: 414)"
+		},
+		{
+			"metric": "render_counts.primitives.mean",
+			"max": 116552,
+			"note": "Primitives in a frame as the engine monitor counts them, mean of a run. Changes with --density. Refined (Phase 00: 209811)"
+		},
+		{
+			"metric": "render_counts.primitives.max",
+			"max": 135392,
+			"note": "Primitives in a frame, highest snapshot. Changes with --density. Refined (Phase 00: 236420)"
+		},
+		{
+			"metric": "render_counts.objects.mean",
+			"max": 346,
+			"note": "Objects in a frame, mean of a run. Changes with --density. Refined (Phase 00: 1887)"
+		},
+		{
+			"metric": "composition.distinct_materials",
+			"max": 55,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 38"
+		},
+		{
+			"metric": "composition.mesh_surfaces",
+			"max": 268,
+			"note": "Not varied by the Phase 01 sweep. Refined (Phase 00: 3020)"
+		},
+		{
+			"metric": "memory.texture_bytes.max",
+			"max": 310738944,
+			"note": "First measured budget. Render targets, engine textures and the four small generated scenery textures (57344 bytes at full size): the corridor loads no texture file. Not varied by the Phase 01 sweep. Render scale 1.0. Phase 00: 330371072"
+		},
+		{
+			"metric": "memory.video_bytes.max",
+			"max": 394166272,
+			"note": "Video memory as the engine reports it. Changes with --density. Render scale 1.0. Confirmed (Phase 00: 377622528)"
+		},
+		{
+			"metric": "composition.lights",
+			"max": 1,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 1"
+		},
+		{
+			"metric": "composition.shadow_casting_lights",
+			"max": 1,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 1"
+		},
+		{
+			"metric": "composition.particle_emitters",
+			"max": 10,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 9"
+		},
+		{
+			"metric": "composition.particle_count",
+			"max": 376,
+			"note": "First measured budget. Sum of the emitter amounts. Not varied by the Phase 01 sweep. Phase 00: 352"
+		},
+		{
+			"metric": "nodes.count.max",
+			"max": 482,
+			"note": "Nodes in the scene tree, highest snapshot. Not varied by the Phase 01 sweep. Refined (Phase 00: 3241)"
+		},
+		{
+			"metric": "colliders.collision_shapes",
+			"max": 12,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 159"
+		},
+		{
+			"metric": "colliders.physics_bodies",
+			"max": 4,
+			"note": "First measured budget. Not varied by the Phase 01 sweep. Phase 00: 13"
+		}
+	]
+}

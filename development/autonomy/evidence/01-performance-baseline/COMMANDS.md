@@ -1155,3 +1155,207 @@ highest 135,392 / 236,420, objects in a frame 346 / 1,887, mesh surfaces 268 / 3
 310,738,944 / 330,371,072, nodes 482 / 3,241, collision shapes 12 / 159, physics bodies 4 / 13; confirmed
 (V1 >= V0) are materials 55 / 38, video memory 394,166,272 / 377,622,528, lights 1 / 1, shadow-casting lights
 1 / 1, emitters 10 / 9, particles 376 / 352. The script states the outcome per row in `tables.md`.
+
+## Session 4 (2026-12-25)
+
+Repository HEAD `e98fd6108978`; the working tree holds the changes of sessions 1 to 3 (`git status` at the start:
+the five harness scripts modified, `tests/benchmark/test_bench_races.gd` and this folder untracked, the three
+supervisor ledgers modified).
+
+### 7.1 The Phase 01 budget file and the test of its form
+
+Written: `resources/benchmark/budget_phase01_stress_corridor.json` (schema `fourward.benchmark.budget/1`, name
+"Phase 01 stress corridor scene budgets", `provisional` true, 17 upper limits in the order of the Phase 00 file:
+`frame_time_ms.p99` max 4.165, the unreserved share in force (R6), then the 16 values `BUDGET_V1` of section 6)
+and `tests/benchmark/test_bench_budget_phase01.gd` (4 tests: it loads, is usable and provisional and names its
+derivation; it limits the rows of the Phase 00 file in their order with upper limits only, and the Phase 00 file
+keeps its 17 limits; the frame-time limit is one half of 8.33 ms and every other limit is a whole positive count
+with a note; a synthetic result has every metric and an invalid result breaches every limit). The Phase 00 file
+is unchanged.
+
+`tools/dev/import` — exit 0; the banner `Godot Engine v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem`
+`[ DONE ]`, `loading_editor_layout` `[ DONE ]`; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+`tools/dev/run_tests -- --filter=tests/benchmark` — exit 0:
+
+```
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase01.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=6117 since_engine_start_msec=6297
+TESTS_INFO passed=106 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=12 tests=106 failed=0
+```
+
+### 7.2 `check_runs.gd` with the budget file (second run)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd` — exit 0.
+The output equals that of section 6 line for line (the same `DECISION` and `BUDGET_V1` lines, the same
+`RUN_INTEGRITY` line) except one line:
+
+```
+BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true
+```
+
+`tables.md` now also holds the rows "R9 (4)" (3 of 3 warm `baseline` runs inside all 17 limits) and the table
+"Runs against the budget files".
+
+### 7.3 The comparison tool against the budget files
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json`
+— exit 0:
+
+```
+BENCH_BUDGET result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.562    +1.603      ok
+render_counts.draw_calls.mean            max 267        264        +3      ok
+render_counts.draw_calls.max             max 285        277        +8      ok
+render_counts.primitives.mean         max 116552      60582    +55970      ok
+render_counts.primitives.max          max 135392      68500    +66892      ok
+render_counts.objects.mean               max 346        343        +3      ok
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394166272         0      ok
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        482         0      ok
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_OK limits=17 breaches=0
+```
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_09_reference_targets.json`
+— exit 0:
+
+```
+BENCH_BUDGET result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  613.49   +493.49      ok
+frame_time_ms.one_percent_low_fps   min 90  346.78   +256.78      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+```
+
+Zero headroom in 12 rows is expected: the representative composition holds the same materials, surfaces, lights,
+emitters, nodes and colliders at every density (they do not change with `--density`), and its memory equals that
+of density 4 at render scale 1.0. These limits are what was present, not a capacity (R8).
+
+### 7.4 The comparison tool: entry 2 against entry 1 (R11)
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm2.json --b=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json`
+— exit 0 (both exported release builds of the official 4.8.stable template; the scene differs):
+
+```
+BENCH_COMPARE a=res://development/autonomy/evidence/00-performance-baseline/bench_exported/exported_high_warm2.json b=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json
+a: label=exported_high_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=14199 hash=d95c160cd165
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+condition differs: preset: representative -> stress_representative
+condition differs: composition_hash: d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad -> 9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms     1.4086       1.63      +0.2214   +15.72
+frame_time_ms.median                                    ms      1.383      1.558       +0.175   +12.65
+frame_time_ms.p95                                       ms      1.667      2.217        +0.55   +32.99
+frame_time_ms.p99                                       ms      1.888      2.562       +0.674    +35.7
+frame_time_ms.max                                       ms       3.07      4.547       +1.477   +48.11
+frame_time_ms.mean_fps                                 FPS     709.95     613.49       -96.46   -13.59
+frame_time_ms.one_percent_low_fps                      FPS     474.48     346.78       -127.7   -26.91
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4645     0.4637      -0.0008    -0.17
+render_cpu_ms.p95                                       ms      0.539      0.576       +0.037    +6.86
+render_gpu_ms.mean                                      ms      0.828     0.8864      +0.0584    +7.05
+render_gpu_ms.p95                                       ms      0.842      0.901       +0.059    +7.01
+physics.time_ms.max                                     ms      0.311      0.048       -0.263   -84.57
+render_counts.draw_calls.mean                        calls        308        264          -44   -14.29
+render_counts.draw_calls.max                         calls        324        277          -47   -14.51
+render_counts.primitives.mean                   primitives      58874      60582        +1708     +2.9
+render_counts.primitives.max                    primitives      64856      68500        +3644    +5.62
+render_counts.objects.mean                         objects        683        343         -340   -49.78
+nodes.count.max                                      nodes       1225        482         -743   -60.65
+colliders.collision_shapes                          shapes        159         12         -147   -92.45
+colliders.physics_bodies                            bodies         13          4           -9   -69.23
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  377622528  394166272    +16543744    +4.38
+memory.texture_bytes.max                             bytes  330371072  310738944    -19632128    -5.94
+memory.buffer_bytes.max                              bytes   28031960   30453828     +2421868    +8.64
+pipeline_compilations.during_warmup.total        pipelines         37         74          +37     +100
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms     43.853    107.224      +63.371  +144.51
+startup.first_frame_ms                                  ms     45.888     51.497       +5.609   +12.22
+startup.worst_warmup_frame_ms                           ms      29.42      22.94        -6.48   -22.03
+BENCH_COMPARE_OK metrics=31 condition_differences=2
+```
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm2.json --b=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json`
+— exit 0 (entry 1's editor-binary baseline, a debug build of the Steam 4.8.stable, against the exported release
+build of entry 2: scene and build both differ):
+
+```
+BENCH_COMPARE a=res://development/autonomy/evidence/00-performance-baseline/bench/quality_high_warm2.json b=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json
+a: label=quality_high_warm2 renderer=forward_plus/d3d12 build=debug viewport=1920x1080 preset=representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=13981 hash=d95c160cd165
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+condition differs: engine: 4.8-stable (steam) -> 4.8-stable (official)
+condition differs: build: debug -> release
+condition differs: preset: representative -> stress_representative
+condition differs: composition_hash: d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad -> 9ce9234277b45d79eb1ff3ff5b938c49cef72abd9157ff6d0a56c8992b1614ff
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms     1.4306       1.63      +0.1994   +13.94
+frame_time_ms.median                                    ms      1.384      1.558       +0.174   +12.57
+frame_time_ms.p95                                       ms       1.71      2.217       +0.507   +29.65
+frame_time_ms.p99                                       ms      2.128      2.562       +0.434   +20.39
+frame_time_ms.max                                       ms      3.372      4.547       +1.175   +34.85
+frame_time_ms.mean_fps                                 FPS     698.99     613.49        -85.5   -12.23
+frame_time_ms.one_percent_low_fps                      FPS      411.9     346.78       -65.12   -15.81
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.5081     0.4637      -0.0444    -8.74
+render_cpu_ms.p95                                       ms      0.584      0.576       -0.008    -1.37
+render_gpu_ms.mean                                      ms     0.8194     0.8864       +0.067    +8.18
+render_gpu_ms.p95                                       ms      0.834      0.901       +0.067    +8.03
+physics.time_ms.max                                     ms      0.284      0.048       -0.236    -83.1
+render_counts.draw_calls.mean                        calls        308        264          -44   -14.29
+render_counts.draw_calls.max                         calls        324        277          -47   -14.51
+render_counts.primitives.mean                   primitives      58867      60582        +1715    +2.91
+render_counts.primitives.max                    primitives      64856      68500        +3644    +5.62
+render_counts.objects.mean                         objects        683        343         -340   -49.78
+nodes.count.max                                      nodes       1225        482         -743   -60.65
+colliders.collision_shapes                          shapes        159         12         -147   -92.45
+colliders.physics_bodies                            bodies         13          4           -9   -69.23
+memory.static_bytes.max                              bytes  137133380          0   -137133380     -100
+memory.video_bytes.max                               bytes  377622528  394166272    +16543744    +4.38
+memory.texture_bytes.max                             bytes  330371072  310738944    -19632128    -5.94
+memory.buffer_bytes.max                              bytes   28031960   30453828     +2421868    +8.64
+pipeline_compilations.during_warmup.total        pipelines         37         74          +37     +100
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms     48.188    107.224      +59.036  +122.51
+startup.first_frame_ms                                  ms     47.288     51.497       +4.209     +8.9
+startup.worst_warmup_frame_ms                           ms     31.807      22.94       -8.867   -27.88
+BENCH_COMPARE_OK metrics=31 condition_differences=4
+```
+
+Reading (R11): in the first comparison only the scene differs (same release template, same machine, same
+conditions), so each delta there is the effect of the changed scene, within the run-to-run spread of one run per
+side; the medians of three runs per side are in the table "Entry 2 against entry 1" of `tables.md`. In the second
+the build differs as well. `memory.static_bytes.max` reads 0 in every release build (KI-027), so its -100 % in the
+second comparison is the build, not the scene; the physics time falls in both comparisons, so it comes from the
+scene (12 collision shapes and 4 bodies instead of 159 and 13). No editor-binary number enters a table of entry 2.

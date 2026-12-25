@@ -46,6 +46,43 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, new K
   review of this entry | Not done yet"): `development/autonomy/reviews/REV-00-performance-baseline-1.json`,
   verdict PASS, reviewed_sha 7daf8f9f02cb9bfc6179f8a00c8c2e8e13cbfb3a, recorded_at 2026-12-23T06:09:36Z.
 
+## SESSION 4 progress (logged in COMMANDS.md section 7)
+- 7.1 DONE: `resources/benchmark/budget_phase01_stress_corridor.json` (17 limits) + `tests/benchmark/
+  test_bench_budget_phase01.gd` (4 tests); import exit 0; run_tests filter benchmark exit 0 (12 suites, 106).
+- 7.2 DONE: check_runs.gd re-run: `BUDGET_FILE_CHECK limits=17 equal_to_the_runs=17 provisional=true`, OK.
+  tables.md gains R9 (4) row (line 81) and table "Runs against the budget files" (lines 233-240).
+- 7.3/7.4 DONE: compare tool vs both budget files (exit 0, 0 breaches) and R11 both pairs (exit 0).
+- DONE in docs/PERFORMANCE_REPORT.md: dated KI-036 note after entry 1 section 14 table; `# Entry 2` sections
+  1-9 written (1 scope, 2 hardware, 3 method, 4 baseline 4.1 metrics + 4.2 rules table, 5 layers 5.1-5.3,
+  6 profiles, 7 resolution, 8 sweep 8.1-8.3, 9 cold runs). File ends with section 9's last bullet
+  ("...so the start of race 1 is inside their numbers (section 11).").
+- NEXT (exact): append to the report sections 10-15, copying tables.md rows verbatim:
+  10 scene budgets (tables.md lines 204-240: budgets, memory by render scale, runs against budget files) +
+  the 17-limit tool output code block from COMMANDS 7.3; 11 races: 11.1 release warm (lines 242-279),
+  11.2 release cold (281-302), 11.3 debug warm (304-333), 11.4 debug cold (335-350), 11.5 frames over 33 ms
+  (352-357); 12 hazard check (359-365); 13 entry 1 comparison (367-392) + tool summary from COMMANDS 7.4
+  (scene vs build: release/release delta = scene; editor comparison adds build: static mem -100 % is the
+  build, KI-027; build effect on greybox from the two `a` columns: p99 2.128 editor vs 1.888 release);
+  14 open issues (KI-029 margin 0.083/0.002, KI-061, KI-062, KI-043 hitch 39.422/36.508 in race-1 first
+  second, KI-027, not-varied rows zero headroom/KI-058, HUD 0.431 ms CPU-side); 15 unverified table (09 target
+  not claimed; lower-spec BLOCKED KI-003, low = proxy 2.152; midrange KI-004; profilers KI-006; network
+  Phase 05; championship Phase 06; scene-change loading Phase 09; RAM release KI-027; growth w/o instrument
+  KI-061; reserve 3.203 ms A-053; first launch; other load; high = faithful preset; tools/dev/export KI-030;
+  units KI-025; review of entry 2 not done). Then a preamble sentence (NOT line 8) that budgets section 8
+  cites entry 2. Then PERFORMANCE_BUDGETS `## 8.` (dated; 8.1 method, 8.2 reserved share + reserved-items
+  table rows, 8.3 sweep summary rows + budget density 4, 8.4 budget table rows + confirmed/refined lists +
+  result files, 8.5 memory table, 8.6 budget file + runs-against table + command, 8.7 in force/provisional,
+  8.8 no relaxation with R9 rows incl. header `| Rule | What it judges | Measured | Outcome |`). Then run
+  check_runs.gd (expect DOCUMENT_CHECK rows_not_in_tables=0, CHECK_RUNS_OK). Then TECHNICAL_PLAN A-053 after
+  A-052 (line 87) + A-041 gains " **Superseded by A-053**"; BENCHMARKING 16.11 `races` key (keys: noted,
+  complete, first_complete, last_complete, start_window_seconds 1.0, growth_first_to_last_complete
+  <series>_<max|last>, per_race[]: race, begun_seconds, from_start, complete, first_sample, frames, seconds,
+  frame_time_ms, first_frame_ms, start_window_frames, start_window_max_ms, snapshots, static_memory_bytes /
+  video_memory_bytes / node_count / object_count {max,last}) + section 4 table row + 16.8 test lists;
+  KNOWN_ISSUES (header note + KI-023, KI-029, KI-036 -> section E, KI-043, KI-058, KI-059, new KI-061, KI-062;
+  count before: 6 BLOCKED, 9 UNVERIFIED, 31 OPEN, 14 resolved, 60); ARCHITECTURE harness row sentence;
+  DEVELOPMENT_STATUS Phase 01 task log row. Then tools/dev/import, tools/dev/run_tests; log COMMANDS section 8.
+
 ## STATE at the end of session 3 (stopped by the supervisor at 83 % context; status partial)
 - `check_runs.gd` WRITTEN and RUN: exit 0, `CHECK_RUNS_OK`, files 104, problems 0, log 104/104, machine
   104/104; `tables.md` written; logged in COMMANDS.md section 6 with the V1 values and per-row outcome.

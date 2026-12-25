@@ -8751,7 +8751,7 @@
       "root": "01-performance-baseline",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -8791,6 +8791,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T05:02:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: read development/autonomy/handovers/01-performance-baseline.md. Then:\n(1) Write resources/benchmark/budget_phase01_stress_corridor.json. It has 17 limits: p99 4.165 plus the 16 V1 values li"
+        },
+        {
+          "at": "2026-12-25T05:02:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-01",
@@ -8800,9 +8812,120 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/01-performance-baseline/COMMANDS.md",
+        "development/autonomy/evidence/01-performance-baseline/bench/INDEX.md",
+        "development/autonomy/evidence/01-performance-baseline/bench/baseline_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/baseline_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/baseline_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale2_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale2_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale2_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_0p5_scale2_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_16_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_16_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_16_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_16_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_1_scale2_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_1_scale2_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_1_scale2_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_1_scale2_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale2_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale2_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale2_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_2_scale2_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_32_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_32_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_32_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_32_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale2_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale2_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale2_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_4_scale2_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_64_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_64_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_64_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_64_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale1_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale1_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale1_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale1_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale2_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale2_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale2_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/density_8_scale2_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_1_track_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_1_track_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_1_track_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_1_track_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_2_facades_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_2_facades_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_2_facades_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_2_facades_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_3_crowd_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_3_crowd_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_3_crowd_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_3_crowd_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_4_skyline_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_4_skyline_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_4_skyline_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_4_skyline_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_5_train_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_5_train_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_5_train_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_5_train_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_6_racers_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_6_racers_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_6_racers_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_6_racers_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_7_simulation_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_7_simulation_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_7_simulation_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_7_simulation_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_8_hud_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_8_hud_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_8_hud_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/layers_8_hud_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_low_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_low_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_low_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_low_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_medium_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_medium_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_medium_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/quality_medium_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/races_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/races_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/races_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/races_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/res_720p_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/res_720p_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/res_720p_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench/res_720p_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/bench_debug/INDEX.md",
+        "development/autonomy/evidence/01-performance-baseline/bench_debug/races_debug_cold1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench_debug/races_debug_warm1.json",
+        "development/autonomy/evidence/01-performance-baseline/bench_debug/races_debug_warm2.json",
+        "development/autonomy/evidence/01-performance-baseline/bench_debug/races_debug_warm3.json",
+        "development/autonomy/evidence/01-performance-baseline/captures/baseline.png",
+        "development/autonomy/evidence/01-performance-baseline/check_runs.gd",
         "development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd",
+        "development/autonomy/evidence/01-performance-baseline/instrument_memory_replay.gd",
+        "development/autonomy/evidence/01-performance-baseline/memory_replay/instrument_memory_replay.json",
         "development/autonomy/evidence/01-performance-baseline/preflight/preflight_debug.json",
         "development/autonomy/evidence/01-performance-baseline/preflight/preflight_release.json",
+        "development/autonomy/evidence/01-performance-baseline/tables.md",
         "development/autonomy/handovers/01-performance-baseline.md",
         "scripts/benchmark/bench_corridor.gd",
         "scripts/benchmark/bench_recorder.gd",
@@ -8817,98 +8940,53 @@
       "lineage_started_at": "2026-12-25T02:37:02Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 of the Phase 01 performance baseline. I ran the full test suite. It failed once because a comment in the new test file was 102 columns wide; after splitting the comment, all 699 tests passed (85 suites, 57.2 s). I exported the release and debug builds with the A-042 engine commands; `project.godot` and `export_presets.cfg` are unchanged. Both builds passed a short preflight and write the new per-race `races` key.\n\nBefore any measured run I wrote 12 decision rules (R1–R12) into COMMANDS.md section 2. They cover the share in force, cold/warm runs, the configurations, the recommended profile, the reserved-share decision, the sweep, how budgets are confirmed or refined, the no-relaxation rule, race definitions, the comparison with entry 1, and the hardware statement.\n\nThen I made 105 runs on the exported release build plus 1 on the debug build. Each run was its own process, one at a time, and each exact command and BENCH_RESULT line is logged in COMMANDS.md sections 3.1–3.26. All runs are valid at 1920x1080 (1280x720 for the 720p configuration).\n\nResults (median p99 of 3 warm runs):\n- **Baseline:** 2.562 ms.\n- **Layers one by one:** 1.281 / 1.539 / 1.555 / 1.573 / 1.600 ms for the scenery, then 1.998 ms with racers, 2.000 ms with simulation, 2.431 ms with HUD.\n- **Reserved items:** the four items together cost 0.962 ms (2.562 − 1.600), at most 1.011 ms from the run spreads. That is under 4.165 ms, so the half share is confirmed for the new A-053 entry and the unreserved share stays 4.165 ms.\n- **Profiles and resolution:** medium 2.323 ms, low 2.152 ms (labelled lower-spec proxy), 720p 2.546 ms, render scale 2.0 3.942 ms.\n- **Density sweep:** at render scale 1.0 every point from 0.5 to 64 stays inside (64: 2.976 ms), so capacity is not reached. At render scale 2.0, 0.5–4 stay inside (4: 4.082 ms) and density 8 exceeds (4.167 ms, 0.002 ms over). The budget density is 4.\n- **Races:** 4 runs on the release build, each with 5 complete races. One frame was over 33 ms (39.4 ms in warm run 3) and none over 50 ms.\n- **Debug-build memory:** only the cold run is done.\n\nNo breach of R9 so far.\n\nNot done yet: the three remaining debug-build race runs, copying and indexing the results, check_runs.gd and tables.md, the Phase 01 budget file and its test, the comparison-tool runs, and every document update. The handover lists them in order with exact commands.",
+        "summary": "Session 3 of 01-performance-baseline. Every measurement is now done. The three remaining runs (races_debug_warm1..3 on the exported debug build, 330 s each) are logged, which makes 104 runs, all valid at the first attempt. All 107 files were copied byte for byte (SHA-256 checked) and indexed: bench/INDEX.md holds 100 release files and bench_debug/INDEX.md holds 4 debug files.\n\nTwo findings came out of the data:\n(1) On the debug build, static memory grows by 4,445,596 B from the first complete race to the last. That is above the 4 MiB tolerance of R10. A control experiment (instrument_memory_replay.gd) replays only the recorder's own sample buffers and reproduces 4,430,300 B of that growth, in the same per-race steps. That leaves 15,296 B: 13,268 B at the first restart, then about 0.7 KB per race. By R10 this is to be recorded as an instrument defect (KI-061). Node and object counts did not grow.\n(2) hazard_visual_error_m reads 0.166674 m in runs that stepped one tick after the interval. on_measure_end measures after finish_interval(), so the drawn train is compared with a state one tick ahead (10 m/s = 0.1667 m per tick). This is an instrument artefact (KI-062). The harness was not changed because the builds are frozen.\n\nThe new script check_runs.gd checks every run against the rules R1-R4, the log, the timeline and the machine record, applies R5-R11 and writes tables.md. Its first run exited 0 with CHECK_RUNS_OK: 104/104 files, 0 problems, every command and result line in the log exactly once, the same machine record in all files, no overlap between runs.\n\nDecisions:\n- R5: the recommended profile is high.\n- R6: the four reserved items cost 0.962 ms (bound 1.011 ms), so the half share is confirmed and the unreserved share stays 4.165 ms.\n- R7: at render scale 1.0 the sweep never exceeded the share up to density 64 (capacity not reached). At render scale 2.0, density 4 stays inside (4.082 ms) and density 8 exceeds (4.167 ms). The budget density is 4.\n- R8: the V1 budget values were computed. Draw calls, primitives, objects in a frame, mesh surfaces, texture memory, nodes and colliders are refined downward. Materials, video memory, lights, shadow-casting lights, emitters and particles are confirmed.\n\nNo breach of R9 so far.\n\nStill to do: the budget file and its form test, the compare-tool runs, all the documents (report entry 2, budgets section 8, A-053, BENCHMARKING, KNOWN_ISSUES, DEVELOPMENT_STATUS, TESTING_GUIDE), and the final import and full test run.",
         "tests": [
           {
+            "command": "tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm1|2|3 --out=results/races_debug_warmN.json (three separate calls)",
+            "result": "pass",
+            "evidence": "exit 0 each; valid=true; max_ms 23.854 / 31.54 / 26.463; hitch33=0 (COMMANDS.md 3.26)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd -- --new",
+            "result": "pass",
+            "evidence": "COPY_EXPORTED_RESULTS files=107 copied=0 unchanged=107 failed=0"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-performance-baseline/bench (and bench_debug)",
+            "result": "pass",
+            "evidence": "BENCH_INDEX_OK files=100 valid=100 warm_configurations=25; files=4 valid=4"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/instrument_memory_replay.gd",
+            "result": "pass",
+            "evidence": "REPLAY_DONE runs=4 failed=0; race 5 recorded_growth=4445596 replayed_growth=4430300 unexplained=15296 in all four runs"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd",
+            "result": "pass",
+            "evidence": "RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104 same_machine_record=104/104; CHECK_RUNS_OK"
+          },
+          {
             "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "exit 0 at the start of session 2; no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 1.2)"
+            "result": "not_run",
+            "evidence": "Last run in session 2 (exit 0). Must be re-run in session 4 after the documents and the budget file are written."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "first attempt exit 1: test_scripts.gd hygiene, tests/benchmark/test_bench_races.gd:14 has 102 columns (COMMANDS.md 1.2)"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "after splitting the comment: exit 0, TESTS_SUMMARY suites=85 tests=699 failed=0, run_msec=57180 (COMMANDS.md 1.2). After this only git-ignored builds/, the .gdignore'd evidence folder and the handover changed."
-          },
-          {
-            "command": "git diff HEAD -- project.godot export_presets.cfg",
-            "result": "pass",
-            "evidence": "no output after both exports (COMMANDS.md 1.3)"
+            "result": "not_run",
+            "evidence": "Last run in session 2 (exit 0, 699 tests, 57.2 s). Must be re-run in session 4 after the new budget form test is added."
           }
         ],
-        "self_check": [
-          {
-            "criterion": "Entry 2 of docs/PERFORMANCE_REPORT.md with all tables, open issues and unverified items",
-            "status": "fail",
-            "evidence": "Not written yet; most of the data is measured (COMMANDS.md section 3)"
-          },
-          {
-            "criterion": "All gate numbers from an exported release build, build type recorded, cold apart from warm",
-            "status": "pass",
-            "evidence": "105 release runs + 1 debug run (labelled memory source); each result records engine_build_type; every configuration has cold1 + warm1-3 (races_debug: cold only so far)"
-          },
-          {
-            "criterion": "tables.md generated by a logged script and checked against entry 2",
-            "status": "fail",
-            "evidence": "check_runs.gd not written yet"
-          },
-          {
-            "criterion": "Density sweep at render scale 1.0 and 2.0, three warm runs per point, median p99 vs the unreserved share; budget density and rule stated; dated budgets section",
-            "status": "unverified",
-            "evidence": "Sweep done: capacity not reached at 1.0 (0.5-64); 2.0 ends at 8 (4.167 ms > 4.165). Budget density 4 by R7. The dated section is not written yet."
-          },
-          {
-            "criterion": "Reserved-item cost measured from layer runs; A-053 supersedes A-041; 09 targets unchanged",
-            "status": "unverified",
-            "evidence": "Measured: 0.962 ms p99 (bound 1.011); R6 gives confirmation. A-053 not written yet."
-          },
-          {
-            "criterion": "Full race and at least five consecutive races measured, with memory per race and growth; KI-023 updated",
-            "status": "unverified",
-            "evidence": "4 release race runs, each with 5 complete races; debug memory runs: 1 of 4 done; KI-023 not updated yet"
-          },
-          {
-            "criterion": "Phase 01 budget file + form test + comparison tool run",
-            "status": "fail",
-            "evidence": "Not done yet"
-          },
-          {
-            "criterion": "Comparison with entry 1 made with the comparison tool",
-            "status": "fail",
-            "evidence": "Not done yet (inputs fixed in R11)"
-          },
-          {
-            "criterion": "Lower-spec target reported as unverified; low profile labelled as a proxy; midrange and profilers not available",
-            "status": "unverified",
-            "evidence": "quality_low runs are labelled as the proxy in COMMANDS.md 3.11 and R12; the report is not written yet"
-          },
-          {
-            "criterion": "No 5.2 budget or section 1 target edited; entry 1 changed only by the KI-036 note; no breach left",
-            "status": "pass",
-            "evidence": "No document edited yet; no breach under R9 so far"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty; no claim that targets are met",
-            "status": "pass",
-            "evidence": "Empty diff after the exports (COMMANDS.md 1.3)"
-          },
-          {
-            "criterion": "import and run_tests exit 0 and are logged; BENCHMARKING/KNOWN_ISSUES/task log updated",
-            "status": "unverified",
-            "evidence": "import and run_tests pass and are logged (COMMANDS.md 1.2); the documents are not updated yet"
-          }
-        ],
-        "next_action": "Session 3: run races_debug_warm1-3 on builds/perf_baseline_debug/perf_baseline_debug.exe (one at a time, log in COMMANDS.md 3.26), then copy all results with copy_exported_results.gd, index bench/ and bench_debug/, write check_runs.gd and tables.md, the Phase 01 budget file and its form test, the comparison-tool runs, then the documents (report entry 2, budgets section 8, A-053, BENCHMARKING, KNOWN_ISSUES, DEVELOPMENT_STATUS), then import and run_tests. The handover lists these steps with exact commands.",
-        "commit_message": "feat(benchmark): add per-race record and run the Phase 01 exported-build baseline measurements",
+        "self_check": null,
+        "next_action": "Session 4: read development/autonomy/handovers/01-performance-baseline.md. Then:\n(1) Write resources/benchmark/budget_phase01_stress_corridor.json. It has 17 limits: p99 4.165 plus the 16 V1 values listed in the handover and in COMMANDS.md section 6.\n(2) Add a form test in tests/benchmark/.\n(3) Re-run check_runs.gd and expect BUDGET_FILE_CHECK equal_to_the_runs=17.\n(4) Run the compare tool on bench/baseline_warm2.json against the Phase 01 budget file and against the 09 targets file. Run the two R11 comparisons with entry 1. Log every command and its output.\n(5) Write the documents: report entry 2 with its tables copied from tables.md, the dated KI-036 note in entry 1, PERFORMANCE_BUDGETS section 8, A-053, BENCHMARKING 16.11, the KNOWN_ISSUES updates (KI-023, KI-029, KI-036, KI-059, new KI-061 and KI-062, counts), the DEVELOPMENT_STATUS row and TESTING_GUIDE.\n(6) Re-run check_runs.gd for DOCUMENT_CHECK, then tools/dev/import and tools/dev/run_tests, and log both.",
+        "commit_message": "test(benchmark): record the Phase 01 corridor runs and check them against the rules",
         "evidence": [
-          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md sections 1.2-1.3 (tests, exports, preflight), section 2 (rules R1-R12 written before the first measured run), sections 3.1-3.26 (106 measured runs, each exact command + BENCH_RESULT line)",
-          "development/autonomy/evidence/01-performance-baseline/preflight/preflight_release.json and preflight_debug.json (byte-identical copies, races key present)",
-          "Result files of the 106 runs: builds/perf_baseline/results/*.json and baseline.png; builds/perf_baseline_debug/results/races_debug_cold1.json (git-ignored, not yet copied into evidence)",
-          "development/autonomy/handovers/01-performance-baseline.md (measured outcomes and ordered next actions)"
+          "development/autonomy/evidence/01-performance-baseline/COMMANDS.md sections 3.26 (debug race runs), 4 (copy and index), 5 (memory control experiment, hazard artefact), 6 (check_runs output and V1 values)",
+          "development/autonomy/evidence/01-performance-baseline/bench/INDEX.md (100 release files)",
+          "development/autonomy/evidence/01-performance-baseline/bench_debug/INDEX.md (4 debug files)",
+          "development/autonomy/evidence/01-performance-baseline/tables.md (generated by check_runs.gd)",
+          "development/autonomy/evidence/01-performance-baseline/memory_replay/instrument_memory_replay.json"
         ],
         "blocker": null,
         "verdict": null,

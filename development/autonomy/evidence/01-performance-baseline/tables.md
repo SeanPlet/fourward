@@ -78,7 +78,7 @@ MiB = bytes / 1048576. The unreserved share in force is 4.165 ms (rules R3 and R
 | R9 (1) | `baseline` stays inside the unreserved share | 2.562 ms | inside |
 | R9 (2) | The budget density is at least 1 | 4 | yes |
 | R9 (3) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 1.6300 ms, 1 % low 346.78 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
-| R9 (4) | Representative results against `budget_phase01_stress_corridor.json` | not checked: the budget file does not exist yet | open |
+| R9 (4) | Representative results against `budget_phase01_stress_corridor.json` | 3 of 3 warm `baseline` runs inside all 17 limits | no breach |
 | R10, release | Node and object growth from the first to the last complete race, largest of the four runs | nodes 0, objects 0 | inside 10 nodes |
 | R10, debug build | Static memory growth from the first to the last complete race (last snapshot), against 4 MiB | 4,445,596 to 4,445,596 bytes in the four runs | **beyond 4 MiB: recorded as a defect of the instrument (KI-061)**; the recorder's own storage, replayed, grows by 4,430,300 to 4,430,300 bytes; 15,296 to 15,296 bytes are left |
 
@@ -229,6 +229,15 @@ MiB = bytes / 1048576. The unreserved share in force is 4.165 ms (rules R3 and R
 | `memory.video_bytes.max` | 394,166,272 (375.9 MiB) | 1,182,613,504 (1127.8 MiB) | 394,166,272 (375.9 MiB) | 1,182,613,504 (1127.8 MiB) |
 | `memory.texture_bytes.max` | 310,738,944 (296.3 MiB) | 1,028,669,440 (981.0 MiB) | 310,738,944 (296.3 MiB) | 1,028,669,440 (981.0 MiB) |
 | `memory.buffer_bytes.max` | 30,663,108 (29.2 MiB) | 101,165,508 (96.5 MiB) | 30,453,828 (29.0 MiB) | 100,956,228 (96.3 MiB) |
+
+## Runs against the budget files, exported release build
+
+| Runs | Budget file | Runs checked | Runs inside every limit | Limits breached |
+|---|---|---|---|---|
+| `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 3 | none |
+| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 3 | none |
+| `density_4_scale2` warm runs (render scale 2.0) | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.texture_bytes.max`, `memory.video_bytes.max` |
+| `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
 
 ## Race runs, whole run, warm runs, exported release build
 

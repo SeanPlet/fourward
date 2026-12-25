@@ -220,7 +220,50 @@ stay (their checks passed in 4.2).
 | determinism samples | 120 | 5dff3716694844e6 | 3a81e42ec39242c8 |
 | scripted race runs | 60 | 0f51264bfd356718 | 4e4a315fb6b0fe1f |
 | scripted race runs | 120 | 2e31baba63749bca | 1eeab2c978ad15c5 (clean_01 at 120) |
-| clean_01 .. clean_10, clean_18, recovery x3 | 60, 120 | the values of HEAD | the 28 values of `PINNED` in `tests/race/test_recorded_scripts.gd` (as printed by 4.2) |
+| clean_01 .. clean_10, clean_18, recovery x3 | 60, 120 | the 28 old values in section 4.7 | the 28 new values in section 4.7 |
+
+### 4.7 The 28 re-pinned values of `tests/race/test_recorded_scripts.gd` (added by repair task 02-powerstep-chain-fix1-1)
+Added by the repair of review REV-02-powerstep-chain (ISSUE-2 `repin-evidence-omits-28-script-pin-values`); a
+record only, no code change. Old: `PINNED` as committed at HEAD f08ff9a (`git show
+HEAD:tests/race/test_recorded_scripts.gd`). New: `PINNED` in the working tree, which the full runs of 7.5 and 8.2
+pass and which the repair left unchanged (its runs are in
+`development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md`). Reason, the same for every row: the
+canonical bytes hold `PowerstepState` (65 bytes) in every `FlowComponent` and the Powerstep byte of every skill
+attempt, and `SNAPSHOT_VERSION` is 4 (TD-049). The scripts never hold E, so no skid starts; their finish ticks and
+fractions (`FINISHES`) are unchanged and pass at both rates.
+
+| Pin | Rate | Old (HEAD f08ff9a) | New (`PINNED` now) |
+|---|---|---|---|
+| clean_01 | 60 | 0f51264bfd356718 | 4e4a315fb6b0fe1f |
+| clean_02 | 60 | 588277e947f7c70a | 111b55dbe6304446 |
+| clean_03 | 60 | 18d37ba2ecd8d175 | 3a08f316f80290b2 |
+| clean_04 | 60 | 298e2b360846468e | 73c06cf0e1aa52db |
+| clean_05 | 60 | 7a844b5deccea397 | 6e6687979b9d76bd |
+| clean_06 | 60 | 2a3d572e0b82ab95 | 226698ac8566d7a9 |
+| clean_07 | 60 | 6ea9671e718f3176 | 4e57fcc05f9662a9 |
+| clean_08 | 60 | 1d3e188e1414d98a | 1b265bdafc19b4c8 |
+| clean_09 | 60 | 606474d64aa9d79b | 4ffd3ba99d307672 |
+| clean_10 | 60 | 5ab8be15054b27b6 | 4729f982e7f4d56b |
+| clean_18 | 60 | 490e819d2eb00488 | 5def680eed54e166 |
+| recovery_minor | 60 | 1c2ae10e3596a3e2 | 2cff07b744e1a940 |
+| recovery_major | 60 | 733c7a0d7ec1dfa3 | 2c92d03c6f33a7ba |
+| recovery_fall | 60 | 2de171b3eff2f685 | 0fa63f89037adc1f |
+| clean_01 | 120 | 2e31baba63749bca | 1eeab2c978ad15c5 |
+| clean_02 | 120 | 219bbfc4e6cb953d | 5780b1d9bc30b5bc |
+| clean_03 | 120 | 509354bd5db34a86 | 3fcd5a6be45f517f |
+| clean_04 | 120 | 126d53d3f91e7824 | 0840574983e0fc82 |
+| clean_05 | 120 | 564efcfcb4e4ff49 | 28783436bf8db989 |
+| clean_06 | 120 | 1101371f8e5b1b33 | 13112cab40cde7d9 |
+| clean_07 | 120 | 3ec5b5a1f601e2fa | 305ec7810e47f1db |
+| clean_08 | 120 | 56018d98f8ada1ac | 14b6d949f8a549ed |
+| clean_09 | 120 | 681c1ec22a66e264 | 314ccdded7ef0716 |
+| clean_10 | 120 | 15e89b5cafe31bc3 | 5654ec0230388457 |
+| clean_18 | 120 | 51ee4468e404e423 | 4c38be866153c650 |
+| recovery_minor | 120 | 3f04eb42c49acf1f | 5489370f57e85f66 |
+| recovery_major | 120 | 3778428b44fbc3d5 | 6bf360fa6422ca11 |
+| recovery_fall | 120 | 3fcc5354b5d0f8c5 | 50ca3c7c4899809f |
+
+All 28 values changed. The rows of clean_01 agree with the `scripted race runs` rows of 4.6.
 
 ## 5. Session 5 (not yet green as a whole)
 

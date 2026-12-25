@@ -41,7 +41,7 @@ const RECOVERIES: Dictionary[String, Dictionary] = {
 ## run of tests/flow/script_flow.gd, in the COMMANDS.md of each evidence folder). Re-pinned by
 ## task 02-powerstep-chain: the state holds the Powerstep state and the Powerstep flag of each
 ## attempt, and the snapshot version is 4 (TD-049); the scripts never hold E, so no skid starts
-## and every finish stays (old and new values in its COMMANDS.md).
+## and every finish stays (old and new values of the 28 pins in section 4.7 of its COMMANDS.md).
 const PINNED: Dictionary[int, Dictionary] = {
 	60: {
 		"clean_01": "4e4a315fb6b0fe1f", "clean_02": "111b55dbe6304446",

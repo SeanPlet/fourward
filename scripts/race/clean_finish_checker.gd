@@ -22,7 +22,8 @@ var _params: MovementParams = null
 var _tracker: RaceProgressTracker = null
 ## The solid proxies of the course alone: a racer in the air above a gap overlaps nothing.
 var _solids: HazardField = null
-var _view: RaceState = RaceState.new()
+## The copy of the motion and the progress of the racer after the last observed step.
+var _racer: RacerState = RacerState.new()
 var _previous_s: float = 0.0
 var _was_recovering: bool = false
 var _done: bool = false
@@ -56,17 +57,19 @@ func _init(race_setup: RaceSetup, slot: int) -> void:
 	_solids = HazardField.new(solids, race_setup.config)
 
 
-## Looks at the race after one step. `events` is what that step returned.
+## Looks at the race after one step. `events` is what that step returned. It copies the motion
+## and the progress of its racer alone (`RaceSimulation.copy_racer_to`), not the whole state.
 func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:
 	if _done:
 		return
-	simulation.copy_state_to(_view)
-	var racer: RacerState = _view.racer_of_slot(_slot)
-	if racer == null:
+	var racer: RacerState = _racer
+	if not simulation.copy_racer_to(_slot, racer):
 		return
-	var tick: int = _view.tick - 1
+	var next_tick: int = simulation.get_tick()
+	var start_tick: int = simulation.get_start_tick()
+	var tick: int = next_tick - 1
 	var motion: MotionState = racer.motion
-	if tick < _view.start_tick:
+	if tick < start_tick:
 		_countdown_ticks += 1
 	else:
 		_racing_ticks += 1
@@ -79,7 +82,7 @@ func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:
 		_was_recovering = recovering
 		if motion.s <= _previous_s:
 			_stalled_ticks += 1
-		if _solids.overlap_at(motion.route_id, _view.tick - _view.start_tick, motion.s,
+		if _solids.overlap_at(motion.route_id, next_tick - start_tick, motion.s,
 				motion.lateral, motion.height, 0.5 * _params.racer_length,
 				0.5 * _params.racer_width,
 				_params.body_height(motion.low_profile)) != HazardField.NONE:
@@ -89,8 +92,8 @@ func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:
 		_finished = true
 		_finish_tick = racer.finish_tick
 		_finish_fraction = racer.finish_fraction
-	_done = _finished or _view.phase == RaceState.Phase.ENDED
-	if _done or _view.tick % HASH_INTERVAL_TICKS == 0:
+	_done = _finished or simulation.get_phase() == RaceState.Phase.ENDED
+	if _done or next_tick % HASH_INTERVAL_TICKS == 0:
 		_hashes.append(simulation.state_hash())
 
 

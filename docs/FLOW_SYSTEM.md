@@ -11,18 +11,27 @@ test. Decisions: `docs/TECHNICAL_PLAN.md` TD-044 to TD-047. Plan: `docs/plans/PH
 (plan section 3 item 6): the sources of tasks `02-perfect-dodge-slide`, `02-powerstep-chain` and
 `02-trick-landing`, and the read-out of task `02-flow-hud-feedback`._
 
-**State.** Built, gate pending (Phase 02). **The first sources of FLOW exist: the perfect dodge and the perfect
-slide** of task `02-perfect-dodge-slide` (section 14; TD-048), decided inside `RaceSimulation.step` on the 41
-skill opportunities of the greybox course. The economy itself was proven by grants fed through the test entry
-point of section 11 (task `02-flow-meter-boost`). The playable race of the application runs the economy with the
-defaults of `FlowConfig`; a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there.
+_Extended by task `02-powerstep-chain` on 2026-12-25: section 15 (Powerstep: the skid, the qualified transition,
+the chain, the cashout, the lockout and both cashout variants; TD-049) and the Powerstep lines of sections 0, 1,
+3, 6 to 10, 12 and 13. Its outputs are in `development/autonomy/evidence/02-powerstep-chain/COMMANDS.md`._
+
+**State.** Built, gate pending (Phase 02). **Three sources of FLOW exist: the perfect dodge and the perfect
+slide** of task `02-perfect-dodge-slide` (section 14; TD-048) **and the Powerstep** of task `02-powerstep-chain`
+(section 15; TD-049), decided inside `RaceSimulation.step` on the 41 skill opportunities of the greybox course.
+The economy itself was proven by grants fed through the test entry point of section 11 (task
+`02-flow-meter-boost`). The playable race of the application runs the economy with the defaults of `FlowConfig`;
+a player who dodges or slides on the last 0.20 s before a hazard now earns FLOW there, and a dodge with E held in
+the last 0.40 s before it charges a Powerstep chain that a release of E cashes out. **The default cashout variant
+(the mini-turbo of 01) is provisional** until task `02-skilled-vs-safe` runs the A/B of 06 experiment 2 (section
+15.6).
 
 ## 0. Where the code is
 
 | Part | Where | Notes |
 |---|---|---|
 | The rules | `scripts/flow/flow_economy.gd` (`FlowEconomy`) | Built once per race at set-up, with the durations converted once for the tick rate of the race |
-| The FLOW state of one racer | `scripts/flow/flow_component.gd` (`FlowComponent`), `reward_group.gd` (`RewardGroup`), `boost_state.gd` (`BoostState`) | `RacerState.flow`; part of the canonical bytes and of the state hash (section 8) |
+| The FLOW state of one racer | `scripts/flow/flow_component.gd` (`FlowComponent`), `reward_group.gd` (`RewardGroup`), `boost_state.gd` (`BoostState`), `powerstep_state.gd` (`PowerstepState`, section 15) | `RacerState.flow`; part of the canonical bytes and of the state hash (section 8) |
+| The skill sources | `scripts/flow/skill_action_validator.gd` (`SkillActionValidator`), `skill_opportunity.gd`, `skill_opportunity_set.gd`, `skill_state.gd` | The perfect actions (section 14) and the qualified transitions of the Powerstep (section 15) |
 | One grant | `scripts/flow/skill_event.gd` (`SkillEvent`) | Plain data that a source hands to the economy |
 | One change for an event | `scripts/flow/flow_change.gd` (`FlowChange`) | The race turns each into a `RaceEvent` (section 9) |
 | The skill log | `scripts/flow/skill_log.gd` (`SkillLog`), `skill_log_entry.gd` (`SkillLogEntry`) | Part of no state and of no hash (section 10) |
@@ -41,13 +50,13 @@ Each racer, in slot order, inside the racer loop of `RaceSimulation.step` (TD-03
 | Step | What happens | Code |
 |---|---|---|
 | a | The grace of the combo runs down by one tick. When it reaches 0 the combo expires (section 2) | `FlowEconomy.before_movement` |
-| b | The common cooldown runs down by one tick | `before_movement` |
-| c | A BOOST press is judged (section 5) | `before_movement` |
-| d | The movement runs with the speed scale of the racer times its strongest active multiplier (section 6) | `MovementIntegrator.step_on_course` |
+| b | The common cooldown and the Powerstep lockout run down by one tick; a Powerstep chain whose gap ran out expires (section 15.4) | `before_movement` |
+| c | A BOOST press is judged (section 5), then a release of E (section 15.5) | `before_movement` |
+| d | The movement runs with the speed scale of the racer times its strongest active multiplier, times the speed commitment of a skid while it applies (sections 6 and 15.2) | `MovementIntegrator.step_on_course` |
 | e | If this movement reports a hit or a fall, the crash rules apply (section 7) | `FlowEconomy.crash` |
-| f | The grants of the tick for this racer are decided, in the order of submission (sections 2 to 4) | `FlowEconomy.grant` |
-| g | A running boost or Overdrive counts down. In its last tick it ends, and the cooldown starts | `FlowEconomy.after_movement` |
-| h | If the racer crossed the finish gate in this tick, its transient FLOW state is reset (section 7) | `FlowEconomy.finish` |
+| f | The validator judges the skill actions of the tick and resolves the open attempts: a skid starts, a perfect action or a qualified transition is granted (sections 14 and 15). Then the queued grants of the test entry point for this racer are decided, in the order of submission (sections 2 to 4) | `SkillActionValidator.after_movement`, `FlowEconomy.grant` |
+| g | The skid counts down. A running mini-turbo counts down; in its last tick it ends and the lockout starts. A running boost or Overdrive counts down; in its last tick it ends, and the cooldown starts | `FlowEconomy.after_movement` |
+| h | If the racer crossed the finish gate in this tick, its transient FLOW state is reset (sections 7 and 15.4) | `FlowEconomy.finish` |
 
 A grant is decided after the movement because a source of Phase 02 rewards a clearance that the movement of the
 tick decides. 01 "Perfect actions": "Rewards are granted only after successful clearance/landing, not at button
@@ -138,6 +147,9 @@ opportunities." And: "One race-local meter, 0–100."
   of 10 pays 10, 15 and 0 (`capped`): 25 in all. A single launch base of 30 pays 25. At x2 the trick and the landing
   pay 20 and 20: the group cap of 40 comes before the launch cap of 50. At x5 a single base-15 grant pays 40
   (`capped`), and the next grant of its group pays 0. At 95 FLOW a base-10 grant pays 5 (`meter_full`).
+- **The Powerstep in the race** (section 15.3). The validator decides the perfect dodge of an attempt before its
+  Powerstep, in the same tick and group: when both qualify the group pays 15 and then 0 (`shared`), with one combo
+  step; when only the Powerstep qualifies it pays 10.
 
 Tests: `tests/flow/test_flow_caps_ledger.gd` at both rates. `test_a_hazard_group_pays_its_highest_base_once_and_steps_the_combo_once`
 covers the highest base and the one combo step. `test_a_group_never_pays_more_than_40_after_the_multiplier` covers
@@ -233,12 +245,13 @@ not unrestricted multiplication; cap effective forward speed at supported maximu
 remaining legal effect applies".
 
 - **Strongest multiplier.** `FlowEconomy.active_multipliers(flow)` lists the multipliers of the FLOW sources that
-  are active in the tick: `boost_multiplier` (x1.20) of a boost, or `overdrive_multiplier` (x1.25) of an Overdrive.
-  Task `02-powerstep-chain` adds the mini-turbo. `FlowEconomy.strongest_multiplier` takes the largest value, or 1.0
-  if none is above 1.0; a value that is not a finite number counts as none. Sources never multiply with each
-  other. `FlowEconomy.speed_multiplier(flow)` gives the same value without building the list. The list is built
-  from the state in every tick, so when the strongest source ends, the strongest remaining one applies from the
-  next tick on.
+  are active in the tick: `boost_multiplier` (x1.20) of a boost, or `overdrive_multiplier` (x1.25) of an Overdrive,
+  and the mini-turbo of a Powerstep cashout (x1.08, x1.15 or x1.25 by its tier; section 15.5).
+  `FlowEconomy.strongest_multiplier` takes the largest value, or 1.0 if none is above 1.0; a value that is not a
+  finite number counts as none. Sources never multiply with each other. `FlowEconomy.speed_multiplier(flow)` gives
+  the same value without building the list, times the speed commitment of a skid while it applies (x0.97,
+  `FlowEconomy.commitment_factor`; section 15.2). The list is built from the state in every tick, so when the
+  strongest source ends, the strongest remaining one applies from the next tick on.
 - **The cap.** The race hands `scale × strongest` to `MovementIntegrator.step_on_course`. `scale` is the racer's
   value of `RaceSetup.speed_scales`: a test value, no FLOW source, empty meaning 1.0. The integrator is unchanged
   from Phase 01. Its target speed is `min(base_speed × multiplier, speed_cap)` with `speed_cap_mps` 18 m/s of
@@ -261,7 +274,15 @@ run 200 seeded random sequences of grants and BOOST presses per rate, from rando
 eight speed scales; the speed stays at or below 18 m/s and the meter inside 0 to 100.
 `test_long_random_sequences_never_exceed_the_cap` (behind `--long`) runs 1,000 sequences of 2 s per rate. The
 former users of `speed_multipliers` pass: `tests/race/test_race_simulation.gd`, `test_race_progress.gd` and
-`test_recorded_scripts.gd`.
+`test_recorded_scripts.gd`. Since task `02-powerstep-chain` the first test also checks written-out values of a
+mini-turbo of each tier beside each boost kind and of the commitment, and the fast path against
+`strongest_multiplier(active_multipliers) × commitment_factor` for all 48 combinations of boost kind, tier 0 to 3
+and skid ticks 0, 1, C and C + 1; the random starts also draw a mini-turbo of tier 0 to 3 part of the way
+through, a lockout without one and a skid, and the sequences must see a `mini_turbo_ended`;
+`test_a_mini_turbo_beside_a_boost_eases_to_the_strongest_and_then_to_the_one_left` follows every tick of a Gold
+Step mini-turbo with half its ticks beside a fresh boost (x1.25, then x1.2, then x1) and of a tier-1 mini-turbo
+beside an Overdrive with 20 ticks left (x1.25, then x1.08, then x1), at the scales 1.0 and 1.4, with each end
+event in the last tick of its source.
 
 ## 7. Crash, finish, race restart and rematch (TD-046)
 
@@ -284,12 +305,21 @@ Powerstep chain and its charge, and ends a running boost or mini-turbo; there is
 - **Rounding.** With 50 %, 81 keeps 40 and loses 41; 1 keeps 0; 0 loses nothing (no `flow_lost`, but the crash is
   still logged). The rounding never keeps more than half, so a crash never costs less than the 50 % of 01, and the
   arithmetic is exact at both rates.
-- **Not yet here.** The Powerstep chain and its charge join this rule with task `02-powerstep-chain`.
+- **The Powerstep** (task `02-powerstep-chain`, TD-049). In the same step e the chain and its charge are
+  discarded (`chain_expired` with the charge, and a `chain_expired` record of the log), a running mini-turbo ends
+  (`mini_turbo_ended` with its tier) and its lockout starts, and a running skid ends with its commitment; each
+  event carries the tag of the recovery. The order of the events is the catalogue's: the hit or the fall,
+  `combo_changed`, `boost_ended`, `flow_lost`, `chain_expired`, `mini_turbo_ended`. A respawn belongs to its fall
+  and discards nothing more. An open Powerstep attempt ends as `hit` (section 15.3), and a lane change with E held
+  in the tick of the hit starts no skid and is recorded as `hit`.
 - **A press in the tick of a hit** is judged before the hit (step c before step e): the boost starts, spends its
-  FLOW and ends in the same tick.
+  FLOW and ends in the same tick. A release of E in that tick is also judged first: its mini-turbo starts and the
+  crash ends it in the same tick, and its lockout starts.
 - **Finish.** In step h of the tick in which the racer crosses the finish gate: the combo and its grace become 0
   (`combo_changed` 0, tag `finished`), a running boost or Overdrive ends with the tag `finished`, and the cooldown
-  is cleared. The meter, the ledger and the groups are kept: they are facts of the race that results may show.
+  is cleared. The chain is discarded and a running mini-turbo ends, both with the tag `finished`; the lockout and
+  the skid are cleared and E counts as up. The meter, the ledger and the groups are kept: they are facts of the
+  race that results may show.
 - **Race restart and rematch.** A new race is a new `RaceSimulation.setup`, as the restart of the race screen and
   every race of a match are. Every racer starts with an empty FLOW state (meter 0, combo 0, empty ledger and
   groups, no boost, no cooldown), and the skill log is empty. Nothing of FLOW carries into the next race, as the
@@ -302,7 +332,13 @@ catalogue order, each tagged with the recovery. The meter keeps 40, the combo is
 cooldown started. Until the recovery and its protection are over there is no further hit and no second deduction,
 also at the respawn of a fall. A press in the cooldown is refused, and without a boost a press in the recovery is
 refused as `recovering`. `test_the_deduction_keeps_the_floor_of_half_the_meter` checks the meters 0, 1, 2, 3, 39,
-40, 81, 99 and 100. The Phase 01 recovery suite `tests/movement/test_recovery.gd` passes unchanged. The three
+40, 81, 99 and 100. Since task `02-powerstep-chain` the racer with the boost also has a chain of two qualified
+transitions (the last one in the tick before the hit, on an opportunity of the course) and a mini-turbo of tier 1:
+the tick of the hit or fall adds `chain_expired` (2) and `mini_turbo_ended` (1), both tagged with the recovery;
+after it the chain, the charge, the mini-turbo and the skid are 0 and the lockout is `seconds_to_ticks(1.5)`;
+the chain is logged as `chain_expired` with the recovery; a tap of E in the recovery is recorded as
+`powerstep_cashout` / `empty_chain` and starts nothing. The Phase 01 recovery suite
+`tests/movement/test_recovery.gd` passes unchanged. The three
 recovery scripts of `tests/race/test_recorded_scripts.gd` keep their finish ticks and fractions; only their hash
 pins changed (section 8).
 
@@ -312,10 +348,15 @@ pins changed (section 8).
   - the meter, the combo and the grace (s64 each);
   - the number of ledger entries (s32), then for each its key and its group (s64 each);
   - the number of groups (s32), then for each its id (s64), kind (u8), multiplier, base and credit (s64 each);
-  - the boost: kind (u8), ticks left and cooldown ticks left (s64 each).
+  - the boost: kind (u8), ticks left and cooldown ticks left (s64 each);
+  - since task `02-powerstep-chain` (TD-049 item 10), the `PowerstepState`: `modifier_held` (bool), then the
+    chain, the charge, the last qualified tick and opportunity, the tier and the ticks of the mini-turbo, the
+    lockout and the skid (s64 each): 65 bytes.
 
-  An empty FLOW state is 49 bytes. A racer is then 270 bytes (221 in Phase 01), and a snapshot is 331 bytes for
-  one racer and 1,165 for four. Each paid key adds 16 bytes and each group 33.
+  An empty FLOW state was 49 bytes with task `02-flow-meter-boost` (a racer of 270 bytes, 221 in Phase 01; a
+  snapshot of 331 bytes for one racer and 1,165 for four). With the attempts of section 14.6 and the Powerstep it
+  is 114 bytes: a racer without attempts is 339 bytes, and a snapshot is 400 bytes for one racer and 1,441 for
+  four. Each paid key adds 16 bytes, each group 33 and each attempt 27.
 - **Every FLOW field is in the state hash.** `RaceSimulation.state_hash()` hashes the bytes of `snapshot()`, so
   the hash covers the meter, the combo, the grace, the ledger, the groups and the boost.
 - **Reading.** `FlowComponent.read_from` refuses bytes that end early, and every state that the economy cannot
@@ -324,17 +365,24 @@ pins changed (section 8).
   - more than 4,096 entries, a key that is no `SkillActionId` key or stands twice;
   - a group that stands twice or that no key names, or an entry of a missing group;
   - a kind that does not exist, a multiplier below 1 or a negative amount;
-  - a running boost without ticks, ticks without a boost, or a cooldown during a boost.
+  - a running boost without ticks, ticks without a boost, or a cooldown during a boost;
+  - a negative Powerstep count, a chain above `PowerstepState.MAX_CHAIN` (4,096), a charge above the chain or a
+    chain without charge, a chain without its last tick and opportunity or those without a chain, a mini-turbo
+    without ticks or ticks without one, or a lockout while a mini-turbo runs.
 
-  `RaceSimulation.restore` also refuses a meter above `meter_max_flow`, and a key of another race or racer. A
+  `RaceSimulation.restore` also refuses a meter above `meter_max_flow`, a key of another race or racer, a charge
+  other than the chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not exist, and a last
+  qualified transition at or after the restored tick or of an opportunity that the course does not have. A
   refused restore changes nothing.
-- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 2. A snapshot of version 1 (the layout of Phase 01 without
-  FLOW) is refused with `ERR_INVALID_DATA` and changes nothing; no conversion exists. A snapshot lives only inside
-  one running build: a client's replay window (TD-006), a restore in the tests. Nothing stores one on disk or hands
-  one to another build, and the recorded scripts hold inputs, not snapshots.
-- **Pins.** Every race pin changed with the layout and was re-pinned by `docs/TESTING_GUIDE.md` section 9.3. The
-  old and new values are in `COMMANDS.md` section 2.3 of the evidence. The pins of `MotionState` (free run, run on
-  a course) are unchanged. The 14 recorded scripts press neither E nor Shift, so their finish ticks and fractions
+- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 4 (2 with task `02-flow-meter-boost`, 3 with task
+  `02-perfect-dodge-slide`, 4 with task `02-powerstep-chain`). A snapshot of an older version is refused with
+  `ERR_INVALID_DATA` and changes nothing; no conversion exists. A snapshot lives only inside one running build: a
+  client's replay window (TD-006), a restore in the tests. Nothing stores one on disk or hands one to another
+  build, and the recorded scripts hold inputs, not snapshots.
+- **Pins.** Every race pin changed with each layout and was re-pinned by `docs/TESTING_GUIDE.md` section 9.3. The
+  old and new values are in `COMMANDS.md` section 2.3 of the evidence of task `02-flow-meter-boost`, and of version
+  4 in section 4.6 of the evidence of task `02-powerstep-chain`. The pins of `MotionState` (free run, run on a
+  course) are unchanged. The 14 recorded scripts press neither E nor Shift, so their finish ticks and fractions
   are unchanged at both rates (3794 at 60 ticks per second for the ten clean ones).
 
 Tests: `tests/flow/test_flow_state.gd` at both rates:
@@ -342,11 +390,11 @@ Tests: `tests/flow/test_flow_state.gd` at both rates:
   and `copy_from`, and each of the 13 fields changed alone changes the bytes;
 - `test_the_flow_bytes_refuse_states_that_the_economy_cannot_reach`;
 - `test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes`;
-- `test_a_snapshot_of_version_2_round_trips_with_every_flow_field`: equal bytes and hashes in a new race, and a
-  changed meter changes the hash;
+- `test_a_snapshot_of_version_4_round_trips_with_every_flow_field` (named for version 2 until the later
+  versions): equal bytes and hashes in a new race, and a changed meter changes the hash;
 - `test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key_twice`;
-- `test_a_snapshot_of_version_1_is_refused`: the version 1 layout, the version 1 layout labelled 2, and the version
-  2 layout labelled 1;
+- `test_snapshots_of_versions_1_to_3_are_refused` (named for version 1 until the later versions): the older
+  layouts and labels;
 - `test_restore_refuses_flow_that_does_not_belong_to_the_race`.
 
 ## 9. Events (TD-047 item 5)
@@ -364,6 +412,17 @@ Eight types are appended to `RaceEvents.ORDER` after the seven of Phase 01. Each
 | `overdrive_started` | The FLOW spent | `overdrive` |
 | `overdrive_ended` | 0 | `expired`, a crash (`minor`, `major`, `fall`) or `finished` |
 | `flow_lost` | The FLOW that a crash took | `minor`, `major` or `fall` |
+
+Six more types follow them: `perfect_action` of task `02-perfect-dodge-slide` (section 14.6) and the five of the
+Powerstep (task `02-powerstep-chain`, TD-049 item 9), each with the racer as actor:
+
+| Type | `magnitude` | Tags |
+|---|---|---|
+| `skid_started` | The lane that the skid changes into | `pressed`, or `queued` (its first move is in the next tick) |
+| `powerstep_qualified` | The charge after the transition: the tier of a release now | The tier: `powerstep`, `hyperstep` or `gold_step` |
+| `powerstep_cashout` | The tier | `mini_turbo` or `flow_only`, then the tier. The multiplier and the ticks of the mini-turbo stand in its log record; a `flow_only` cashout also has the `flow_granted` of its FLOW |
+| `chain_expired` | The charge that was discarded | `gap`, a crash (`minor`, `major`, `fall`), `finished`, or `lockout` / `mini_turbo_active` (a refused release consumed it) |
+| `mini_turbo_ended` | The tier | `expired`, a crash or `finished` |
 
 **Order inside a tick.** The events of a tick follow `RaceEvents.ORDER` type by type (`race_started`,
 `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended`, then the eight above in the order of
@@ -384,8 +443,9 @@ expires and its boost ends. The tick publishes `flow_granted` (0, 15, `paid`), `
 
 01 "Implementation contracts": "Each event logs reason for qualification/rejection."
 
-- **One plain record** (`SkillLogEntry`) for every grant, every refused grant, every BOOST press, every crash and
-  every expiry of a combo. It holds the tick, the slot, the key and the group of a grant, the outcome, the reason,
+- **One plain record** (`SkillLogEntry`) for every grant, every refused grant, every BOOST press, every crash,
+  every expiry of a combo, every perfect action and Powerstep outcome, every release of E and every chain that
+  ends without a release. It holds the tick, the slot, the key and the group of a grant, the outcome, the reason,
   the base, the multiplier, the FLOW change, and the meter and the combo after the record.
 
   | Outcome | Reasons |
@@ -395,6 +455,13 @@ expires and its boost ends. The tick publishes `flow_granted` (0, 15, `paid`), `
   | `activated` | `boost`, `overdrive` |
   | `crash` | `minor`, `major`, `fall` |
   | `combo_expired` | `grace_ended` |
+  | `powerstep` (section 15.3) | `granted`, `shared`, `meter_full_combo_only`, `outside_window`, `hit`, `not_cleared`, `duplicate`, `no_opportunity`, `airborne`, `protected`, `released`, `ledger_full`, `invalid` |
+  | `powerstep_cashout` (section 15.5) | `mini_turbo`, `flow_only`, `empty_chain`, `mini_turbo_active`, `lockout` |
+  | `chain_expired` (section 15.4) | `gap`, `minor`, `major`, `fall`, `finished` |
+
+  A Powerstep record also holds the opportunity, the start tick, the last safe initiation and the tier (the charge
+  after it); a cashout record holds the tier, the last qualified opportunity and, for `mini_turbo`, the multiplier
+  and the ticks of the mini-turbo.
 
 - **Bounded.** `skill_log_capacity` records (512, a plan value of TD-044). When the log is full, the newest record
   replaces the oldest and `RaceSimulation.get_skill_log_dropped()` grows.
@@ -456,10 +523,22 @@ word in its file. A value that cannot run a race is reported by `FlowConfig.prob
 | `perfect_dodge_flow` | 15 | "Perfect actions": "Perfect dodge \| Start a valid lane change within a 0.20 s window before the last safe initiation; clear the obstacle fully. \| 15" | `SkillActionValidator` (section 14.4) | `test_perfect_windows.gd`, `test_perfect_rules.gd` |
 | `perfect_slide_flow` | 15 | "Perfect actions": "Perfect slide \| Initiate slide in a 0.20 s window before latest safe onset; remain low until clear. \| 15" | `SkillActionValidator` | `test_perfect_windows.gd`, `test_perfect_rules.gd` |
 | `perfect_window_seconds` | 0.20 s (12 / 24 ticks) | "Perfect actions": "Start a valid lane change within a 0.20 s window before the last safe initiation" | `SkillActionValidator.window_ticks` (section 14.3) | `test_perfect_windows.gd` |
+| `powerstep_flow` | 10 | "Powerstep": "Initial charge gain: +10 FLOW per unique qualifying transition" | `SkillActionValidator` (section 15.3) | `test_powerstep_chain.gd` |
+| `powerstep_chain_gap_seconds` | 1.8 s (108 / 216 ticks) | "Powerstep": "Chain qualified transitions within 1.8 s of each other" | `FlowEconomy.before_movement` (section 15.4) | `test_powerstep_chain.gd` (1.8 s and one tick more) |
+| `powerstep_max_transitions` | 3 | "Powerstep": "Max three qualified transitions, no further mini-turbo increase." | `FlowEconomy.add_qualified_transition` | `test_powerstep_chain.gd` (a fourth transition) |
+| `powerstep_tier_multipliers` | 1.08, 1.15, 1.25 | "Powerstep": the tier table ("+8% for 0.8 s", "+15% for 1.2 s", "+25% for 1.8 s") | `FlowEconomy.turbo_multiplier` (sections 6, 15.5) | `test_powerstep_chain.gd`, `test_flow_speed.gd` |
+| `powerstep_tier_seconds` | 0.8, 1.2, 1.8 s (48, 72, 108 / 96, 144, 216 ticks) | "Powerstep": the tier table | `FlowEconomy.turbo_ticks` | `test_powerstep_chain.gd` |
+| `powerstep_lockout_seconds` | 1.5 s (90 / 180 ticks) | "Powerstep": "Limit cashout to once per 1.5 s after prior mini-turbo ends" | `before_movement`, the end of a mini-turbo (section 15.5) | `test_powerstep_chain.gd` (lockout and its first free tick) |
+| `powerstep_challenge_window_seconds` | 0.40 s (24 / 48 ticks) | TD-049 item 1 (plan value; 01 names a "configured challenge window" without a number) | `SkillActionValidator.challenge_ticks` (section 15.3) | `test_powerstep_chain.gd` (window edges) |
+| `powerstep_commitment_factor` | 0.97 | TD-049 item 1 (plan value for "slight forward speed commitment") | `FlowEconomy.speed_multiplier`, `commitment_factor` (section 15.2) | `test_powerstep_rules.gd`, `test_flow_speed.gd` |
+| `powerstep_commitment_seconds` | 0.3 s (18 / 36 ticks) | TD-049 item 1 (plan value) | `FlowEconomy.start_skid`, `commitment_ticks` | `test_powerstep_rules.gd` |
+| `powerstep_cashout_variant` | `MINI_TURBO_AND_FLOW` (0), **provisional** | TD-049 item 1 (01: the variant "where cashout grants FLOW only"; 06 experiment 2) | `FlowEconomy` release (section 15.6) | `test_powerstep_chain.gd` (both variants) |
+| `powerstep_flow_only_cashout_flow` | 8, 24, 60 | TD-049 item 1 (plan values: the speed-time of each tier at the exchange rate of a boost) | The `FLOW_ONLY` cashout (section 15.6) | `test_powerstep_chain.gd` |
 
-Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 20 pack
-values are the ones of 01, that the cap may fall back to x3 and x2, that invalid values are reported, and that the
-durations are converted once for each rate.
+Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 26 pack
+values are the ones of 01, that the cap may fall back to x3 and x2, that the plan values of the Powerstep cite
+TD-049 and fit its rules (a challenge window at least the perfect window, a commitment factor above 0 and below 1),
+that invalid values are reported, and that the durations are converted once for each rate.
 
 ## 13. What is not built yet
 
@@ -467,12 +546,14 @@ The skill sources and the developer view of FLOW belong to later tasks of Phase 
 
 | Task | What it adds |
 |---|---|
-| `02-powerstep-chain` | Powerstep: the chain, its charge and its reset by a crash, the mini-turbo as a speed source |
 | `02-trick-landing` | The trick and the landing |
-| `02-flow-hud-feedback` | The FLOW panel, the feedback and the debug read-out of the skill log |
+| `02-flow-hud-feedback` | The FLOW panel, the feedback (the sparks, the pips and the GOLD STEP callout of the Powerstep included) and the debug read-out of the skill log |
+| `02-flow-audio-cues` | The sounds of the FLOW events, the Powerstep ones included |
+| `02-skilled-vs-safe` | The A/B of the two cashout variants (06 experiment 2), which confirms or changes the provisional default by a TD entry |
 
-Tokens and draft belong to later phases. The perfect dodge and the perfect slide (section 14) are the only sources
-of FLOW in a race until those tasks land.
+Tokens and draft belong to later phases; tagged technical route transitions of the Powerstep belong to Phase 03,
+its athlete animation to Phase 07. The perfect dodge, the perfect slide (section 14) and the Powerstep (section 15)
+are the only sources of FLOW in a race until those tasks land.
 
 ## 14. Perfect dodge and perfect slide (task `02-perfect-dodge-slide`; TD-048)
 
@@ -631,3 +712,184 @@ for each of the 41 opportunities, each direction of a dodge (52 pairs of lanes: 
 both sides), at 12, 15 and 18 m/s and at both rates the last safe initiation of the validator and of the formula,
 the window, and the movement integrator clearing the hazard on every tick of the window and one tick before it and
 hitting it one tick after it (312 rows, every row holds; `docs/TESTING_GUIDE.md` section 9.7).
+
+## 15. Powerstep (task `02-powerstep-chain`; TD-049)
+
+01 "Powerstep — signature drift mechanic": "Hold E and switch lanes near a legitimate challenge to initiate a
+stylised lateral skid: lean, shoe sparks, motion trail, slight forward speed commitment. Chain qualified
+transitions within 1.8 s of each other, release E for a mini-turbo. Normal evasive movement remains available while
+holding E." 01 "Inputs": "E only modifies lane changes; Shift never starts a Powerstep. Release E to cash out a
+qualified chain. Normal lane switching never requires E." Code: `scripts/flow/powerstep_state.gd`
+(`PowerstepState`, in `FlowComponent.powerstep`), `flow_economy.gd` (the chain, the release, the mini-turbo, the
+lockout, the skid and its commitment), `skill_action_validator.gd` (the skid start and the qualified transition),
+`flow_config.gd` (the tunables of section 12). Decision: TD-049. Evidence:
+`development/autonomy/evidence/02-powerstep-chain/COMMANDS.md`. The sparks, the pips and the GOLD STEP callout are
+task `02-flow-hud-feedback`, the sounds task `02-flow-audio-cues`, the athlete animation Phase 07, the tagged
+technical route transitions Phase 03 and cards Phase 06.
+
+Tick counts below are for 60 / 120 ticks per second: a lane change takes L = 10 / 19 ticks, the commitment C = 18 /
+36, the chain gap G = 108 / 216, the lockout K = 90 / 180, and the mini-turbo of tier 1, 2 and 3 D = 48, 72, 108 /
+96, 144, 216 ticks.
+
+### 15.1 Place in the tick
+
+In the steps of section 1: step b runs the lockout down and expires a chain whose gap ran out; step c judges a
+release of E after the BOOST press; step d moves the racer with the strongest multiplier of boost, Overdrive and
+mini-turbo, times the commitment of a skid; step e discards the chain and ends the mini-turbo at a crash; in step f
+the validator starts a skid and judges and resolves the attempts, the perfect dodge of an attempt before its
+Powerstep; step g counts the skid and the mini-turbo down; step h resets the Powerstep at the finish. Every reward
+is decided inside `RaceSimulation.step`.
+
+### 15.2 The skid and its speed commitment
+
+- **The skid.** A lane change on the ground (or in a slide) that starts while E (`InputFrame.POWERSTEP`) is held
+  is a skid, whether or not it is matched to an opportunity: `FlowEconomy.start_skid`, event `skid_started` with
+  the target lane and the tag `pressed`, or `queued` for a queued shift, which counts from the tick in which it
+  starts after the change before it completed. E counts as held when the economy saw it down before the movement
+  of that tick; from then on it must stay down until the transition qualifies (section 15.3). A lane change in the
+  air with E held is no skid (record `airborne`); one in the tick of a hit or a
+  fall is no skid either (record `hit`). E held without a lane change, Shift alone and a slide with E held start
+  nothing: E only modifies lane changes, and normal lane switching never needs it.
+- **The lane change is a normal one.** It takes the same ticks, follows the same lateral path at the same forward
+  speed and meets the same hazards as without E ("Normal evasive movement remains available while holding E").
+- **The commitment.** After the lane change of the skid has completed, the strongest multiplier is multiplied by
+  `powerstep_commitment_factor` (0.97) for `powerstep_commitment_seconds` (0.3 s, C ticks): for a lane change
+  pressed in tick T, in the ticks T + L to T + L + C − 1. A new skid replaces a running one, so commitments never
+  stack. An empty weave with E held is therefore strictly slower than running straight (06: "no empty zigzag
+  advantage"). The integrator's cap and eased acceleration are unchanged (section 6).
+
+### 15.3 The qualified transition and the shared reward group
+
+- **Matching.** A skid is matched to a live dodge opportunity by the rules of section 14.4; the attempt carries the
+  Powerstep flag (`SkillState.powerstep`). A skid that matches no opportunity is recorded as `no_opportunity`, one
+  of a protected racer as `protected`, a second one on an opportunity as `duplicate`.
+- **Qualified.** 01: the transition qualifies "only if the player actually clears a unique upcoming authored hazard
+  [...] and completes a legitimate lane change in a reachable, configured challenge window". The attempt is
+  resolved when the rear of the racer is at or beyond the clearance boundary **and** its lane change has
+  completed (with E held the clearance tick may therefore come one tick later than without). It qualifies if it
+  started inside the challenge window: the `seconds_to_ticks(powerstep_challenge_window_seconds)` ticks (0.4 s, 24
+  / 48) up to and including the last safe initiation, which hold the perfect window. Earlier, it is a safe skid
+  without charge (`outside_window`). A hit or a fall before the clearance is `hit`, a change back into a lane of
+  the hazard `not_cleared`.
+- **E held up to the qualification** (01 "Perfect actions", the Powerstep row: "Complete qualified transition while
+  modifier held"; TD-049 item 3, amended by task `02-powerstep-chain-fix1-1`). The transition is complete in the
+  tick in which it qualifies (its hazard cleared after its lane change completed), and E must stay down from the
+  tick in which the skid was judged up to and including that tick. A release that the economy judges in any later
+  tick of the attempt (E up, a release and a press inside one tick, or a tap; `FlowEconomy.released()`) ends the
+  Powerstep of every open attempt of the racer in that tick: record `released`, no grant, no charge; pressing E
+  again does not bring it back. The attempt's flag is cleared (`SkillState.powerstep` 0), so its dodge is resolved
+  and paid as one without E: a perfect dodge still pays 15. A release in the qualifying tick counts (it is judged
+  before the movement), so a charge is only ever created while E is down and the next release cashes it out. A
+  release in the tick of the lane change press comes before that lane change and does not count. The bytes keep
+  their layout and values: `SNAPSHOT_VERSION` stays 4.
+- **Paid once.** The grant is +10 base FLOW (`powerstep_flow`) in the reward group of the hazard, keyed (race,
+  racer, opportunity, action code 3). Its key enters the ledger and the attempt is the racer's only one on that
+  opportunity, so the same hazard after a recovery or a respawn, and a replay after a restore, qualify and pay
+  nothing twice.
+- **The shared reward group** (01: "Within same hazard clear, Powerstep and perfect dodge/slide share a reward
+  group: grant highest eligible base FLOW, increment combo once, while Powerstep may gain one chain charge"). The
+  perfect dodge of the same attempt is decided first. A qualified Powerstep that is also a perfect dodge pays 15
+  base once (its own record is `shared`), with one combo step and one charge; outside the perfect window it pays 10
+  (`granted`), with one combo step and one charge. At a full meter it pays nothing and still charges
+  (`meter_full_combo_only`). A qualified transition publishes `powerstep_qualified` with the charge after it.
+
+### 15.4 The chain, its gap and its resets
+
+| Qualified transitions | Tier (tag) | Mini-turbo |
+|---|---|---|
+| 1 | Powerstep (`powerstep`, blue sparks) | x1.08 for 0.8 s (48 / 96 ticks) |
+| 2 | Hyperstep (`hyperstep`, purple sparks) | x1.15 for 1.2 s (72 / 144 ticks) |
+| 3 or more | Gold Step (`gold_step`, gold sparks) | x1.25 for 1.8 s (108 / 216 ticks) |
+
+- **The chain.** Each qualified transition adds one to `chain_count` and to the charge, at most
+  `powerstep_max_transitions` (3): a fourth raises no tier (01: "Max three qualified transitions, no further
+  mini-turbo increase").
+- **The gap.** Counted between qualification ticks: a chain whose last transition qualified in tick Q extends with a
+  transition that qualifies by tick Q + G and expires in step b of tick Q + G + 1, with `chain_expired` and the
+  reason `gap`; a release in that tick finds no chain.
+- **Resets** ("discard charge in prototype"). A hit or a fall (its respawn included) discards the chain and its
+  charge with the reason of its recovery (section 7), the finish with `finished`. A forced route reset belongs to
+  the route transitions of Phase 03. A discarded chain is never cashed out.
+
+### 15.5 The release, the cashout and the lockout
+
+- **A release** is judged in step c: E down in the last tick and up now, or pressed again since (a release and a
+  press inside one tick), or a press shorter than one tick. Every release has a `powerstep_cashout` record. It
+  cashes out only the transitions that qualified before it: a transition still running ends as `released`
+  (section 15.3).
+- **Without a chain** it changes nothing (`empty_chain`; 01: "no empty-chain boosts").
+- **With a chain** it consumes the chain and the charge in that tick (01: "On releasing E, consume charge
+  immediately; never stack duplicate cashouts") and cashes out its tier: with the default variant the mini-turbo
+  of the tier, which drives the movement of the release tick R and of the ticks up to R + D − 1, with
+  `powerstep_cashout` (tag `mini_turbo` and the tier). It ends in step g of tick R + D − 1 (`mini_turbo_ended`,
+  `expired`), and a crash or the finish ends it earlier.
+- **The lockout** (01: "Limit cashout to once per 1.5 s after prior mini-turbo ends"). When a mini-turbo ends, the
+  lockout of K ticks starts: a release in a tick that began in it is refused (`lockout`), from R + D to
+  R + D + K − 1 for a mini-turbo that ran out, and the first free tick is R + D + K. A release while a mini-turbo
+  runs is refused (`mini_turbo_active`), so two mini-turbos never run at once.
+- **A refused release with a chain consumes it** (`chain_expired` with the refusal as its tag; TD-049 item 7).
+  Keeping the charge would let a player hold a charged chain through the lockout and bank the mini-turbo, a stacked
+  cashout by another route.
+- **Speed.** The mini-turbo is one more source of the strongest-multiplier rule of section 6: never multiplied with
+  a boost or an Overdrive, capped at 18 m/s, and when it ends the strongest remaining source applies from the next
+  tick. Nothing about it protects from a hit.
+
+### 15.6 The two cashout variants (01; 06 experiment 2)
+
+01: "Compare simplified variant where cashout grants FLOW only if mini-turbo plus FLOW creates runaway effects. Do
+not enable both benefits without balance testing." Both are data (`FlowConfig.powerstep_cashout_variant`):
+
+| Variant | A cashout gives | Lockout |
+|---|---|---|
+| `MINI_TURBO_AND_FLOW` (0, **the default, provisional**) | The mini-turbo of the tier (section 15.4); each qualified transition has paid its +10 (the tables of 01) | K ticks from the end of the mini-turbo |
+| `FLOW_ONLY` (1) | A passive grant of `powerstep_flow_only_cashout_flow` (8, 24 or 60 FLOW by tier: the speed-time of the mini-turbo at the exchange rate of a boost, TD-049 item 1), keyed (race, racer, last qualified opportunity, action code 4), clipped at the top of the meter, without a combo step; no mini-turbo; `powerstep_cashout` has the tag `flow_only` and a `flow_granted` follows | K ticks from the cashout: a release at R is followed by refusals in R + 1 to R + K, and R + K + 1 is free |
+
+**The default is provisional.** It stays the tables of 01 until task `02-skilled-vs-safe` runs the A/B of 06
+experiment 2 and confirms or changes it by a TD entry with the numbers.
+
+### 15.7 Events, state and bytes
+
+The five events of section 9 (`skid_started`, `powerstep_qualified`, `powerstep_cashout`, `chain_expired`,
+`mini_turbo_ended`) follow `perfect_action` in `RaceEvents.ORDER`; the records of section 10 give every
+rejection its reason. `PowerstepState` holds whether E was down in the last tick, the chain, the charge, the tick
+and opportunity of the last qualified transition, the tier and ticks of the mini-turbo, the lockout and the skid:
+65 bytes after the boost in `FlowComponent.write_to` (section 8); each attempt gains its Powerstep flag (one
+byte). `SNAPSHOT_VERSION` is 4. Presentation reads a copy and never writes.
+
+### 15.8 Tests
+
+All at 60 and at 120 ticks per second, on the fixture course of `tests/flow/perfect_kit.gd` and the chain course
+of the helper `tests/flow/powerstep_kit.gd` (four full blockers 16 m apart in alternating lanes, dodged one after
+the other by the zigzag 2-3-2-3-2 less than 1.8 s apart at 12 to 18 m/s):
+
+- `tests/flow/test_powerstep_rules.gd`: `test_an_empty_weave_with_e_held_gives_no_charge_no_flow_and_no_distance`
+  (E1 of plan section 4.1: 10 s of clear track at 12 and 18 m/s, every lane pair, back to back and with the
+  queued shift, a release of E in every round: no charge, no FLOW, no mini-turbo, every skid `no_opportunity`, every
+  release `empty_chain`, and less distance than the straight run from the same start);
+  `test_a_lane_change_with_e_held_moves_and_meets_hazards_as_a_normal_one` (the same lateral path, lane change ticks
+  and hits as without E); `test_e_held_without_a_lane_change_shift_alone_and_a_slide_start_no_powerstep`;
+  `test_a_transition_qualifies_only_while_e_stays_down_up_to_its_qualification` (task `02-powerstep-chain-fix1-1`:
+  for a perfect dodge, a queued perfect dodge and a dodge outside the perfect window, E held through against a tap
+  in the press tick, a release during the lane change, after it a tick before the qualification, in the
+  qualifying tick, in the first move of the queued dodge, and a release with a press inside one tick: `released`,
+  no charge, no Powerstep FLOW and no cashout from a later tap, the dodge paid in the tick of its reference; a
+  release with a press in the tick of the lane change press still qualifies; a restore after a release and a
+  replay give the same state and one `released` record).
+- `tests/flow/test_powerstep_chain.gd`: `test_one_to_four_qualified_transitions_give_the_tiers_and_mini_turbos_of_01`
+  (x1.08, x1.15 and x1.25 for `seconds_to_ticks` of 0.8, 1.2 and 1.8 s; a fourth transition raises nothing);
+  `test_a_gold_step_at_the_speed_cap_and_a_release_while_its_mini_turbo_runs`;
+  `test_a_chain_lives_1_8_s_and_one_tick_more_discards_it_and_its_charge`;
+  `test_a_hit_discards_the_chain_and_its_charge_and_a_later_release_gives_nothing`;
+  `test_a_release_inside_the_lockout_gives_no_mini_turbo_and_the_first_free_tick_does`;
+  `test_a_perfect_dodge_and_a_powerstep_of_one_hazard_share_one_reward_group` (15 once with one combo step and one
+  charge; 10 outside the perfect window; the edges of the challenge window);
+  `test_the_same_hazard_after_a_respawn_or_a_recovery_qualifies_no_second_time`;
+  `test_a_restore_and_a_replay_qualify_and_pay_nothing_twice`;
+  `test_the_flow_only_variant_grants_flow_instead_of_a_mini_turbo` (tiers 1 to 3, its lockout, a replay).
+- `tests/flow/test_flow_crash.gd` (a minor hit, a major hit and a fall with its respawn discard a chain and end a
+  mini-turbo; section 7), `test_flow_speed.gd` (the mini-turbo and the commitment in the strongest-multiplier rule;
+  section 6), `test_flow_state.gd` (the bytes and the refusals of `PowerstepState`, version 4) and
+  `tests/data/test_flow_defaults.gd` (section 12).
+- The race pins changed with version 4 and were re-pinned (old and new values in `COMMANDS.md` section 4.6 of the
+  evidence); the pins of `MotionState` are unchanged; the 14 Phase 01 scripts never hold E and keep their finish
+  ticks and fractions at both rates.

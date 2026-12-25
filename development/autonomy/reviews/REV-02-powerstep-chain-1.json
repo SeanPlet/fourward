@@ -1,0 +1,209 @@
+{
+  "recorded_at": "2026-12-25T16:22:57Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-powerstep-chain",
+    "reviewed_task_id": "02-powerstep-chain",
+    "reviewed_sha": "e63e3625a3b8268b24b35f9a038c503b8c1feea7",
+    "verdict": "NEEDS_FIX",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "tests/data checks the Powerstep defaults against 01 (gap 1.8 s; x1.08/0.8 s, x1.15/1.2 s, x1.25/1.8 s; three transitions at most; +10; lockout 1.5 s) and the challenge window and speed commitment against their TD entry.",
+        "status": "PASS",
+        "evidence": [
+          "tests/data/test_flow_defaults.gd rows lines 90-121: pack rows cite PACK_01 fragments (+10, 1.8 s gap, max three, tier table, 1.5 s lockout); plan rows cite TD-049 table rows (challenge window 0.4, commitment 0.97 / 0.3 s, variant, flow_only 8/24/60)",
+          "docs/TECHNICAL_PLAN.md TD-049 item 1 table (line ~2718)",
+          "Reviewer run tools/dev/run_tests: test_flow_defaults.gd tests=10 failed=0 (script defaults, data file explicit values, citations, tick conversion at 60/120)"
+        ],
+        "notes": "Both the script defaults and resources/flow/flow_config.tres are compared; citation fragments are verified to stand in their sources."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Empty zigzags with E held at 12 and 18 m/s, both rates, every lane pair, back-to-back and queued, >= 10 s clear track: charge and FLOW stay 0, release of E gives no mini-turbo; an empty weave with E held covers no more distance than running straight.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_powerstep_rules.gd::test_an_empty_weave_with_e_held_gives_no_charge_no_flow_and_no_distance (8 directed lane pairs, pressed and queued skids, a release per round finds empty_chain, no qualified/cashout/mini_turbo_ended/flow_granted events, weave_s < straight_s)",
+          "Reviewer run: test_powerstep_rules.gd tests=3 failed=0"
+        ],
+        "notes": "Opportunities moved beyond the reach of 10 s at 18 m/s; the commitment (x0.97 for 0.3 s after each E-held lane change) makes the weave strictly shorter."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Three valid distinct transitions within 1.8 s give Gold Step with x1.25 for seconds_to_ticks(1.8); one and two give x1.08/0.8 s and x1.15/1.2 s; a fourth does not raise the tier; both rates.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_powerstep_chain.gd::test_one_to_four_qualified_transitions_give_the_tiers_and_mini_turbos_of_01 (charges 1,2,3,3; record multiplier/ticks; mini_turbo_ended at R+D-1; speed follows the eased approach to the tier multiplier for exactly D ticks)",
+          "test_a_gold_step_at_the_speed_cap_and_a_release_while_its_mini_turbo_runs (18 m/s)",
+          "Reviewer run: test_powerstep_chain.gd tests=9 failed=0"
+        ],
+        "notes": "scripts/flow/flow_economy.gd add_qualified_transition caps charge at powerstep_max_transitions."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Resets: gap 1.8 s + 1 tick discards chain and charge; hit, fall and respawn discard them; release consumes charge on its tick; second release inside lockout gives no mini-turbo; no two mini-turbos at once.",
+        "status": "PASS",
+        "evidence": [
+          "test_powerstep_chain.gd::test_a_chain_lives_1_8_s_and_one_tick_more_discards_it_and_its_charge (cashout at Q+G, expiry at Q+G+1 with reason gap, later release empty_chain)",
+          "test_a_hit_discards_the_chain_and_its_charge_and_a_later_release_gives_nothing",
+          "tests/flow/test_flow_crash.gd (minor, major, fall with respawn: chain_expired + mini_turbo_ended in the harm tick, lockout started)",
+          "test_a_release_inside_the_lockout_gives_no_mini_turbo_and_the_first_free_tick_does (edge R+D+K-1 refused, R+D+K cashed)",
+          "Gold Step test: release while the mini-turbo runs refused (mini_turbo_active), one mini_turbo_ended",
+          "Reviewer run: all pass"
+        ],
+        "notes": "TD-049 item 7 decides that a refused release consumes the chain, as the task prompt allows."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Shared group: Powerstep + perfect dodge pays 15 once, one combo step, one charge; outside the perfect window pays 10; same hazard after recovery/respawn qualifies no second time; snapshot restore with replay pays nothing twice.",
+        "status": "PASS",
+        "evidence": [
+          "test_powerstep_chain.gd::test_a_perfect_dodge_and_a_powerstep_of_one_hazard_share_one_reward_group (15/shared, 10/granted, challenge-window edges, combo 1, one group)",
+          "test_the_same_hazard_after_a_respawn_or_a_recovery_qualifies_no_second_time (duplicate records, nothing paid)",
+          "test_a_restore_and_a_replay_qualify_and_pay_nothing_twice (5 restore points, equal hashes)",
+          "Reviewer run: pass"
+        ],
+        "notes": "Powerstep key action code 3 in the ledger; the dodge is resolved before the Powerstep in the same tick."
+      },
+      {
+        "id": "AC6",
+        "requirement": "A lane change with E held takes the same ticks as a normal one and avoids the same hazards; E held without a lane change and Shift alone never start a Powerstep.",
+        "status": "PASS",
+        "evidence": [
+          "test_powerstep_rules.gd::test_a_lane_change_with_e_held_moves_and_meets_hazards_as_a_normal_one (same lateral path, moving ticks, hits; on-time, one tick late, queued)",
+          "test_e_held_without_a_lane_change_shift_alone_and_a_slide_start_no_powerstep",
+          "scripts/movement/movement_integrator.gd: lane changes cannot be reversed by input (presses queue), so the completion check in the validator is sound",
+          "Reviewer run: pass"
+        ],
+        "notes": "The commitment applies only after the lane change completes."
+      },
+      {
+        "id": "AC7",
+        "requirement": "Under seeded random combinations of mini-turbo, boost and Overdrive the effective speed never exceeds 18 m/s; when the mini-turbo ends the strongest remaining source applies.",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_flow_speed.gd::_check_random_sequences (seeded starts with mini-turbo tier 0-3, boost/Overdrive/cooldown, lockout, skid, scales 0.8-1.5; above_cap == 0; mini_turbo_ended seen)",
+          "test_a_mini_turbo_beside_a_boost_eases_to_the_strongest_and_then_to_the_one_left (Gold Step + boost -> 1.2 -> 1; Overdrive + tier 1 -> 1.08 -> 1)",
+          "48-combination fast-path check of speed_multiplier",
+          "Reviewer run: test_flow_speed.gd tests=5 failed=0"
+        ],
+        "notes": "Long variant run by the builder (COMMANDS 7.2/7.6), not re-run by the reviewer."
+      },
+      {
+        "id": "AC8",
+        "requirement": "Both cashout variants selectable by data with tests; FLOW_SYSTEM.md marks the default provisional until 02-skilled-vs-safe.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/flow/flow_config.gd CashoutVariant {MINI_TURBO_AND_FLOW, FLOW_ONLY}, powerstep_flow_only_cashout_flow [8,24,60]",
+          "test_powerstep_chain.gd::test_the_flow_only_variant_grants_flow_instead_of_a_mini_turbo (tiers 1-3, lockout from the cashout, replay pays once); default variant covered by the tier tests",
+          "docs/FLOW_SYSTEM.md lines 25, 535, 830, 833 mark the default provisional"
+        ],
+        "notes": "Consistent with PHASE_02.md section 5 'Cashout variant'."
+      },
+      {
+        "id": "AC9",
+        "requirement": "MotionState free-run and hazard-run pins unchanged; changed race pins listed with old and new values and the reason; 14 Phase 01 scripts keep finish ticks and fractions at both rates.",
+        "status": "FAIL",
+        "evidence": [
+          "git status: no file under tests/movement changed; test_free_run.gd and test_hazard_run.gd pass in the reviewer run",
+          "FINISHES of tests/race/test_recorded_scripts.gd unchanged; test_recorded_scripts.gd 9 tests pass",
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md 4.6: values listed for 6 pins only; the 28 recorded-script pins appear as 'the values of HEAD' -> 'the 28 values of PINNED' without values (4.2 points back to 4.6)"
+        ],
+        "notes": "Movement pins and finishes pass. Only the evidence listing fails: TESTING_GUIDE 9.3 step 4 requires the evidence to record old and new values, and the test comment claims COMMANDS.md has them. The previous task listed all 28. Issue repin-evidence-omits-28-script-pin-values."
+      },
+      {
+        "id": "AC10",
+        "requirement": "FLOW_SYSTEM.md, ARCHITECTURE sections 4 and 5, the TD entry and the task log row written; run_msec before/after recorded and default run under 60 s; import and run_tests exit 0 without SCRIPT ERROR / Parse Error, outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md section 15 (lines 716-875)",
+          "docs/ARCHITECTURE.md 4.24 (line 3289), PowerstepState block (3306), section 5 row (3402); test_interface_document.gd passes",
+          "docs/TECHNICAL_PLAN.md TD-049 (line 2694)",
+          "docs/DEVELOPMENT_STATUS.md line 333 task-log row",
+          "COMMANDS.md 1.2 run_msec 58687 before; 7.5 58388 and 8.2 58925 after; 8.1 import",
+          "Reviewer: tools/dev/import exit 0, no error lines; tools/dev/run_tests exit 0, 98 suites, 780 tests, failed=0, run_msec=58698"
+        ],
+        "notes": "About 1.3 s margin to 60 s (KI-066 records it)."
+      },
+      {
+        "id": "REF-01-POWERSTEP-HOLD",
+        "requirement": "01 'Perfect actions', Powerstep row: 'Complete qualified transition while modifier held'; 01 'Powerstep': 'Hold E and switch lanes ... release E for a mini-turbo'.",
+        "status": "FAIL",
+        "evidence": [
+          "development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd and probe_release_timing.log: case B (E down only in the press tick, up 9/18 ticks before the lane change completes) at 60 and 120 still qualifies: record 'granted', +10 FLOW, chain 1, charge 1; a later separate tap cashes out a tier-1 mini-turbo",
+          "scripts/flow/skill_action_validator.gd _resolve_powerstep/_qualify do not read flow.powerstep.modifier_held; TD-049 item 2 and FLOW_SYSTEM 15.2 require E only at the start of the lane change"
+        ],
+        "notes": "The task prompt item 3 restated the rule as 'E is held when the lane change starts', but the approved reference requires the transition to be completed while the modifier is held. Not covered by any test."
+      }
+    ],
+    "issues": [
+      {
+        "id": "ISSUE-1",
+        "severity": "major",
+        "fingerprint": "powerstep-qualifies-without-modifier-held-at-completion",
+        "requirement": "01 'Perfect actions' Powerstep row: 'Complete qualified transition while modifier held.' (also 01 'Powerstep': 'Hold E and switch lanes ... release E for a mini-turbo')",
+        "actual_evidence": "Probe probe_release_timing.gd (log in development/autonomy/evidence/REV-02-powerstep-chain/): on the fixture course at 12 m/s, a dodge started one tick before the perfect window with E down only in its press tick (E up from offset 15/27, the lane change completes at offset 23/44) qualifies at offset 40/78 with E up. The Powerstep record is 'granted', 10 FLOW is paid, chain_count 1 and charge 1, at both 60 and 120 ticks/s. Releasing E after the lane change but before the clearance (case C) gives the same result. A release in the qualifying tick (case D) finds an empty chain, then the charge is created with E up and stranded until a new tap. SkillActionValidator._resolve_powerstep/_qualify never check flow.powerstep.modifier_held.",
+        "expected": "A transition qualifies (pays the Powerstep +10 in the shared group and gains a charge) only if E is still held when the qualified transition completes. A transition whose E was released earlier is recorded with its own rejection reason and gives no charge. The perfect dodge of the same attempt is unaffected. The rule and the exact completion point (lane-change completion or hazard clearance) are decided in TD-049 and FLOW_SYSTEM 15.",
+        "fix_hypothesis": "In SkillActionValidator, track per attempt whether E stayed down from the start through the completion point, for example by clearing a 'held' flag in the economy's release handling or by checking flow.powerstep.modifier_held at each tick until the qualification tick. Reject the Powerstep with a new reason such as 'released' when E was released earlier; the dodge resolution stays unchanged. Then: update TD-049 items 2/3 and FLOW_SYSTEM 15.3/15.5, and add tests at 60 and 120 for a tap at the start, a release before completion and a release in the qualifying tick (no charge, no Powerstep FLOW, the perfect dodge still paid). Re-run import and run_tests and record run_msec. If the canonical state changes (for example a new attempt flag), apply the snapshot-version and re-pin procedure.",
+        "files": [
+          "scripts/flow/skill_action_validator.gd",
+          "scripts/flow/flow_economy.gd",
+          "scripts/flow/skill_state.gd",
+          "tests/flow/test_powerstep_chain.gd",
+          "tests/flow/test_powerstep_rules.gd",
+          "docs/TECHNICAL_PLAN.md",
+          "docs/FLOW_SYSTEM.md"
+        ],
+        "reference": "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md, 'Perfect actions' table, Powerstep row; 'Powerstep — signature drift mechanic'"
+      },
+      {
+        "id": "ISSUE-2",
+        "severity": "minor",
+        "fingerprint": "repin-evidence-omits-28-script-pin-values",
+        "requirement": "AC9: changed race pins are listed with old and new values and the reason (docs/TESTING_GUIDE.md section 9.3 step 4: the evidence records the old values, the new values and the reason).",
+        "actual_evidence": "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md 4.6 gives values for only 6 pins (determinism and scripted race runs). The 28 recorded-script pins (clean_01..clean_10, clean_18 and recovery x3, at 60 and 120) appear only as 'the values of HEAD' -> 'the 28 values of PINNED ... (as printed by 4.2)'. Section 4.2 refers back to 4.6, so no value is ever written. The comment in tests/race/test_recorded_scripts.gd claims '(old and new values in its COMMANDS.md)'. The previous task's COMMANDS.md 3.6 listed all 28.",
+        "expected": "A table in the task evidence with each of the 28 recorded-script pins, its old value (as at HEAD f08ff9a) and its new value (as now in PINNED), plus the reason. That makes the test comment true.",
+        "fix_hypothesis": "Append to COMMANDS.md 4.6, or a new section, the 28 rows with old values from `git show HEAD:tests/race/test_recorded_scripts.gd` and new values from the current PINNED. They are documentation only; no code changes.",
+        "files": [
+          "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
+          "tests/race/test_recorded_scripts.gd"
+        ],
+        "reference": "docs/TESTING_GUIDE.md section 9.3; task acceptance AC9"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Branch dev/fourward-autonomy; 33 modified files and 10 untracked paths, as the task scope lists"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "f08ff9affef88e81e0ca13bf956ddfdb438295b7"
+      },
+      {
+        "command": "git diff HEAD -- <code, tests, docs of the task>",
+        "outcome": "Inspected the PowerstepState, FlowEconomy, SkillActionValidator, RaceSimulation, RacerState, FlowComponent, FlowConfig, SkillState and event/log diffs, plus the test diffs (re-pins, state layout, speed, crash)"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR / Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=98 tests=780 failed=0; TESTS_DURATION run_msec=58698; engine_warnings=0; only the 3 deliberate ERROR probe blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd",
+        "outcome": "Exit 0. At 60 and 120, a transition with E released before the lane change completed (tap at start) still qualifies: granted, +10 FLOW, chain 1, charge 1. Log saved as probe_release_timing.log"
+      }
+    ],
+    "reason": "The code meets most of the task, and my run reproduces it: import exits 0, and run_tests exits 0 with 98 suites, 780 tests, 0 failed and run_msec 58698. AC1-AC8 and AC10 pass on code inspection and the passing suites, and the default cashout variant is marked provisional. Two defects remain. First (major): a probe I ran shows that a lane change with E held only in its press tick still qualifies, paying +10 FLOW and a chain charge, although E was up when the transition completed. This contradicts 01's Powerstep rule 'Complete qualified transition while modifier held', and no test covers it. Second (minor, AC9): the re-pin evidence lists old and new values for only 6 of the 34 changed race pins, and the test comment wrongly says COMMANDS.md has them all.",
+    "next_action": "Schedule a focused repair of 02-powerstep-chain for ISSUE-1 (require E held through the completion of a qualified transition; decide the completion point in TD-049; tests at 60/120 for a tap, an early release and a release in the qualifying tick) and ISSUE-2 (add the 28 old/new recorded-script pin values to COMMANDS.md). Then re-run import and run_tests, record run_msec (<60 s), and send the work to a fresh independent re-review."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

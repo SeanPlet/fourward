@@ -1,0 +1,32 @@
+Command: tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd
+Exit code: 0 (no SCRIPT ERROR / Parse Error). Reviewed snapshot e63e3625a3b8268b24b35f9a038c503b8c1feea7 (working tree over HEAD f08ff9a).
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PROBE rate=60 case=A_held_through press_offset=14 held_until=44 qualified_offset=40 e_held_when_qualified=true powerstep_records=["granted"] cashout_records=[] chain=1 charge=1 modifier_held=true meter=10
+PROBE_AFTER rate=60 case=A_held_through second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=60 case=B_tap_at_start press_offset=14 held_until=15 qualified_offset=40 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=60 case=B_tap_at_start second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=60 case=C_released_before_clearance press_offset=14 held_until=26 qualified_offset=40 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=60 case=C_released_before_clearance second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=60 case=D_released_in_qualifying_tick press_offset=14 held_until=40 qualified_offset=40 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=60 case=D_released_in_qualifying_tick second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=120 case=A_held_through press_offset=26 held_until=81 qualified_offset=78 e_held_when_qualified=true powerstep_records=["granted"] cashout_records=[] chain=1 charge=1 modifier_held=true meter=10
+PROBE_AFTER rate=120 case=A_held_through second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=120 case=B_tap_at_start press_offset=26 held_until=27 qualified_offset=78 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=120 case=B_tap_at_start second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=120 case=C_released_before_clearance press_offset=26 held_until=47 qualified_offset=78 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=120 case=C_released_before_clearance second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=120 case=D_released_in_qualifying_tick press_offset=26 held_until=78 qualified_offset=78 e_held_when_qualified=false powerstep_records=["granted"] cashout_records=["empty_chain"] chain=1 charge=1 modifier_held=false meter=10
+PROBE_AFTER rate=120 case=D_released_in_qualifying_tick second_tap_cashouts=1 tier=1 turbo_tier=1
+
+Reading (reviewer): fixture course, full blocker 12, 12 m/s; the lane change starts one tick before the perfect
+window (inside the 0.4 s challenge window). Lane change L = 10 / 19 ticks, so at 60 ticks/s it completes at
+offset 14 + 10 - 1 = 23 and at 120 at 26 + 19 - 1 = 44.
+- B: E was down only in the press tick (released at offset 15 / 27, i.e. 9 / 18 ticks before the lane change
+  completed). The release found an empty chain; the transition then still qualified at offset 40 / 78 with E up:
+  record "granted", +10 FLOW paid, chain 1, charge 1. A later separate tap of E cashes out a tier-1 mini-turbo.
+- C: E held through the completed lane change, released before the hazard was cleared: same result.
+- D: E released in the very tick of the qualification (the release is judged before the movement, the
+  qualification after it): empty_chain, then the charge is created with E up and is stranded until a new tap.
+01 "Perfect actions", Powerstep row: "Complete qualified transition while modifier held." Case B contradicts it.

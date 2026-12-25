@@ -1,8 +1,9 @@
 class_name SkillLog
 extends RefCounted
 ## The bounded skill log of one race (docs/plans/PHASE_02.md section 3 item 3): one plain record
-## for every grant and every refusal, every BOOST press, every crash deduction and every expiry
-## of a combo, each with a reason. Read by tests and by the debug read-out. It is part of no
+## for every grant and every refusal, every BOOST press, every crash deduction, every expiry of
+## a combo, every release of E and every expiry of a Powerstep chain, each with a reason. Read by
+## tests and by the debug read-out. It is part of no
 ## state, no snapshot and no hash. When it is full, a new record replaces the oldest one and
 ## `dropped_count` grows. A restore discards the records of the ticks that it undoes.
 
@@ -13,6 +14,10 @@ const OUTCOME_REFUSED: StringName = &"refused"
 const OUTCOME_ACTIVATED: StringName = &"activated"
 const OUTCOME_CRASH: StringName = &"crash"
 const OUTCOME_COMBO_EXPIRED: StringName = &"combo_expired"
+## A release of E (docs/FLOW_SYSTEM.md section 15): a cashout, or its refusal.
+const OUTCOME_CASHOUT: StringName = &"powerstep_cashout"
+## A Powerstep chain and its charge were discarded without a cashout.
+const OUTCOME_CHAIN_EXPIRED: StringName = &"chain_expired"
 
 ## Reasons of a grant: paid in full; less because the group had paid part of it already; less
 ## because of a group cap; less or nothing because the meter was full.
@@ -42,6 +47,17 @@ const REASON_MAJOR: StringName = &"major"
 const REASON_FALL: StringName = &"fall"
 ## Reason of an expiry.
 const REASON_GRACE_ENDED: StringName = &"grace_ended"
+## Reasons of a release of E: a cashout that started the mini-turbo of its tier, or that granted
+## FLOW instead (`FlowConfig.CashoutVariant`); refused without a chain, while a mini-turbo runs,
+## or in a tick that began in the lockout (the last two consume the chain, TD-049).
+const REASON_MINI_TURBO: StringName = &"mini_turbo"
+const REASON_FLOW_ONLY: StringName = &"flow_only"
+const REASON_EMPTY_CHAIN: StringName = &"empty_chain"
+const REASON_MINI_TURBO_ACTIVE: StringName = &"mini_turbo_active"
+const REASON_LOCKOUT: StringName = &"lockout"
+## Reason of the expiry of a chain whose last qualified transition is more than the chain gap
+## old (a crash and a finish give their own reasons).
+const REASON_GAP: StringName = &"gap"
 
 var _capacity: int = 1
 ## A ring: `_size` records from `_first` on, wrapping at `_capacity`.

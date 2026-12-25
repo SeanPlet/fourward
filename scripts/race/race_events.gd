@@ -32,6 +32,19 @@ extends RefCounted
 ## - `perfect_action`: the grant of a perfect action was accepted in this tick, its clearance
 ##   tick; `magnitude` is the id of the skill opportunity; one tag, its kind: `perfect_dodge` or
 ##   `perfect_slide`. The `flow_granted` of the same grant carries the FLOW paid.
+## The types of task 02-powerstep-chain (docs/FLOW_SYSTEM.md section 15), with the actor:
+## - `skid_started`: a lane change on the ground started with E held; `magnitude` is the lane
+##   that it changes into; one tag: `pressed`, or `queued` (its first move is in the next tick).
+## - `powerstep_qualified`: a transition qualified; `magnitude` is the charge after it, the tier
+##   of a release now; one tag, the tier: `powerstep`, `hyperstep` or `gold_step`.
+## - `powerstep_cashout`: a release of E cashed out a chain; `magnitude` is the tier; two tags:
+##   `mini_turbo` or `flow_only`, then the tier. The multiplier and the ticks of the mini-turbo
+##   are those of the tier (`FlowEconomy.turbo_multiplier`, `turbo_ticks`) and stand in its
+##   record of the skill log; a `flow_only` cashout has the `flow_granted` of its FLOW.
+## - `chain_expired`: a chain and its charge were discarded; `magnitude` is the charge; one tag:
+##   `gap`, a crash (`minor`, `major`, `fall`), `finished`, or `lockout` or `mini_turbo_active`
+##   (a release that was refused consumed it).
+## - `mini_turbo_ended`: `magnitude` is the tier; one tag: `expired`, a crash or `finished`.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -49,18 +62,25 @@ const OVERDRIVE_STARTED: StringName = &"overdrive_started"
 const OVERDRIVE_ENDED: StringName = &"overdrive_ended"
 const FLOW_LOST: StringName = &"flow_lost"
 const PERFECT_ACTION: StringName = &"perfect_action"
+const SKID_STARTED: StringName = &"skid_started"
+const POWERSTEP_QUALIFIED: StringName = &"powerstep_qualified"
+const POWERSTEP_CASHOUT: StringName = &"powerstep_cashout"
+const CHAIN_EXPIRED: StringName = &"chain_expired"
+const MINI_TURBO_ENDED: StringName = &"mini_turbo_ended"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase
-## 01, then the nine of Phase 02. Inside one type the events follow the racer slot, and the
+## 01, then the fourteen of Phase 02. Inside one type the events follow the racer slot, and the
 ## events of one racer the order in which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
-	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION,
+	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
+	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
-	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION,
+	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
+	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED,
 ]
 
 const TAG_MINOR: StringName = &"minor"

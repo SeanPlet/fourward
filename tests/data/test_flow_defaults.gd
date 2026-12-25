@@ -4,10 +4,10 @@ extends "res://tests/harness/suite.gd"
 ## the value of the data file resources/flow/flow_config.tres are both compared, and every
 ## `fragment` must stand in its `file`, so a citation cannot go stale unnoticed.
 ##
-## Pack values come from 01 "FLOW economy" and "Boost and Overdrive" and are not changed without
-## the owner. The plan value is a bound that the simulation needs and the pack does not give; it
-## is recorded in TD-044 and may be tuned by a later task, which then changes this table and that
-## entry together.
+## Pack values come from 01 "FLOW economy", "Boost and Overdrive", "Perfect actions" and
+## "Powerstep" and are not changed without the owner. A plan value is one that the simulation
+## needs and the pack does not give; it is recorded in TD-044 or TD-049 and may be tuned by a
+## later task, which then changes this table and that entry together.
 
 const DefaultTable := preload("res://tests/data/default_table.gd")
 
@@ -17,10 +17,18 @@ const PLAN: String = "res://docs/TECHNICAL_PLAN.md"
 const ECONOMY: String = "01 \"FLOW economy\""
 const BOOST: String = "01 \"Boost and Overdrive\""
 const PERFECT: String = "01 \"Perfect actions\""
+const POWERSTEP: String = "01 \"Powerstep — signature drift mechanic\""
 const PACK_GROUP: String = "Pack values"
 const PLAN_GROUP: String = "not pack values"
 ## Where each combo tier starts: x1 at 0 prior events, x2 at 3, x3 at 6, x4 at 9, x5 at 12.
 const TIER_STARTS: PackedInt32Array = [0, 3, 6, 9, 12]
+## The chain tiers of 01 "Powerstep": three rows of its table, which one fragment holds.
+const TIER_TABLE: String = ("| Powerstep / blue sparks | 1 | +8% for 0.8 s | | Hyperstep / purple "
+		+ "sparks | 2 | +15% for 1.2 s | | Overdrive-tier Powerstep / gold sparks | 3 | +25% for "
+		+ "1.8 s |")
+const TIER_MULTIPLIERS: PackedFloat64Array = [1.08, 1.15, 1.25]
+const TIER_SECONDS: PackedFloat64Array = [0.8, 1.2, 1.8]
+const FLOW_ONLY_CASHOUT: PackedInt32Array = [8, 24, 60]
 
 const ROWS: Array[Dictionary] = [
 	{"property": "meter_max_flow", "value": 100, "file": PACK_01, "clause": ECONOMY,
@@ -79,14 +87,44 @@ const ROWS: Array[Dictionary] = [
 		"fragment": ("Start a valid lane change within a 0.20 s window before the last safe "
 				+ "initiation"),
 		"group": PACK_GROUP},
+	{"property": "powerstep_flow", "value": 10, "file": PACK_01, "clause": POWERSTEP,
+		"fragment": "Initial charge gain: +10 FLOW per unique qualifying transition",
+		"group": PACK_GROUP},
+	{"property": "powerstep_chain_gap_seconds", "value": 1.8, "file": PACK_01,
+		"clause": POWERSTEP, "fragment": "Chain qualified transitions within 1.8 s of each other",
+		"group": PACK_GROUP},
+	{"property": "powerstep_max_transitions", "value": 3, "file": PACK_01, "clause": POWERSTEP,
+		"fragment": "Max three qualified transitions, no further mini-turbo increase.",
+		"group": PACK_GROUP},
+	{"property": "powerstep_tier_multipliers", "value": TIER_MULTIPLIERS, "file": PACK_01,
+		"clause": POWERSTEP, "fragment": TIER_TABLE, "group": PACK_GROUP},
+	{"property": "powerstep_tier_seconds", "value": TIER_SECONDS, "file": PACK_01,
+		"clause": POWERSTEP, "fragment": TIER_TABLE, "group": PACK_GROUP},
+	{"property": "powerstep_lockout_seconds", "value": 1.5, "file": PACK_01, "clause": POWERSTEP,
+		"fragment": "Limit cashout to once per 1.5 s after prior mini-turbo ends",
+		"group": PACK_GROUP},
 	{"property": "skill_log_capacity", "value": 512, "file": PLAN, "clause": "TD-044",
 		"fragment": "| `skill_log_capacity` | 512 |", "group": PLAN_GROUP},
+	{"property": "powerstep_challenge_window_seconds", "value": 0.4, "file": PLAN,
+		"clause": "TD-049", "fragment": "| `powerstep_challenge_window_seconds` | 0.4 |",
+		"group": PLAN_GROUP},
+	{"property": "powerstep_commitment_factor", "value": 0.97, "file": PLAN, "clause": "TD-049",
+		"fragment": "| `powerstep_commitment_factor` | 0.97 |", "group": PLAN_GROUP},
+	{"property": "powerstep_commitment_seconds", "value": 0.3, "file": PLAN, "clause": "TD-049",
+		"fragment": "| `powerstep_commitment_seconds` | 0.3 |", "group": PLAN_GROUP},
+	{"property": "powerstep_cashout_variant",
+		"value": FlowConfig.CashoutVariant.MINI_TURBO_AND_FLOW, "file": PLAN, "clause": "TD-049",
+		"fragment": "| `powerstep_cashout_variant` | 0 (`MINI_TURBO_AND_FLOW`) |",
+		"group": PLAN_GROUP},
+	{"property": "powerstep_flow_only_cashout_flow", "value": FLOW_ONLY_CASHOUT, "file": PLAN,
+		"clause": "TD-049", "fragment": "| `powerstep_flow_only_cashout_flow` | 8, 24, 60 |",
+		"group": PLAN_GROUP},
 ]
 
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 21, "rows")
+	check_eq(ROWS.size(), 32, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -114,7 +152,7 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 			"citations that were not found")
 
 
-func test_the_pack_values_are_the_twenty_of_01() -> void:
+func test_the_pack_values_are_the_twenty_six_of_01() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -123,7 +161,20 @@ func test_the_pack_values_are_the_twenty_of_01() -> void:
 		else:
 			check_eq(row["file"], PLAN, "%s, a plan value, cites the technical plan"
 					% row["property"])
-	check_eq(pack_rows.size(), 20, "pack values: %s" % ", ".join(pack_rows))
+	check_eq(pack_rows.size(), 26, "pack values: %s" % ", ".join(pack_rows))
+
+
+func test_the_powerstep_plan_values_cite_td_049_and_fit_the_rules() -> void:
+	# TD-049: the challenge window holds the perfect window, so that a perfect dodge with E held
+	# is always also a qualified transition; the commitment slows and never speeds up.
+	var config: FlowConfig = FlowConfig.new()
+	check(config.powerstep_challenge_window_seconds >= config.perfect_window_seconds,
+			"the challenge window holds the perfect window")
+	check(config.powerstep_commitment_factor > 0.0 and config.powerstep_commitment_factor < 1.0,
+			"the commitment is a slight reduction")
+	for row: Dictionary in ROWS:
+		if str(row["property"]).begins_with("powerstep_") and row["group"] == PLAN_GROUP:
+			check_eq(row["clause"], "TD-049", "%s cites TD-049" % row["property"])
 
 
 func test_the_values_can_run_a_race_and_the_cap_falls_back_to_x3_and_x2() -> void:
@@ -151,6 +202,17 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 		"boost_seconds": "boost_seconds must be a finite number",
 		"perfect_dodge_flow": "perfect_dodge_flow and perfect_slide_flow must not be negative",
 		"perfect_window_seconds": "perfect_window_seconds must be positive",
+		"powerstep_flow": "powerstep_flow must not be negative",
+		"powerstep_chain_gap_seconds": "powerstep_chain_gap_seconds and powerstep_lockout_seconds",
+		"powerstep_max_transitions": "powerstep_max_transitions must be at least 1",
+		"powerstep_tier_multipliers": "powerstep_tier_multipliers must be at least 1",
+		"powerstep_tier_seconds": "powerstep_tier_multipliers and powerstep_tier_seconds must be",
+		"powerstep_tier_seconds_zero": "powerstep_tier_seconds must be positive",
+		"powerstep_flow_only_cashout_flow": "need one value per tier",
+		"powerstep_challenge_window_seconds": "must be at least perfect_window_seconds",
+		"powerstep_commitment_factor": "powerstep_commitment_factor must be above 0",
+		"powerstep_commitment_seconds": "powerstep_commitment_seconds must be positive",
+		"powerstep_cashout_variant": "powerstep_cashout_variant does not exist",
 	}
 	for property: String in cases:
 		var config: FlowConfig = FlowConfig.new()
@@ -177,7 +239,33 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 				config.perfect_dodge_flow = -1
 			"perfect_window_seconds":
 				config.perfect_window_seconds = 0.0
+			"powerstep_flow":
+				config.powerstep_flow = -1
+			"powerstep_chain_gap_seconds":
+				config.powerstep_chain_gap_seconds = 0.0
+			"powerstep_max_transitions":
+				config.powerstep_max_transitions = 0
+			"powerstep_tier_multipliers":
+				config.powerstep_tier_multipliers = PackedFloat64Array([1.08, 0.9, 1.25])
+			"powerstep_tier_seconds":
+				config.powerstep_tier_seconds = PackedFloat64Array([0.8, NAN, 1.8])
+			"powerstep_tier_seconds_zero":
+				config.powerstep_tier_seconds = PackedFloat64Array([0.8, 0.0, 1.8])
+			"powerstep_flow_only_cashout_flow":
+				config.powerstep_flow_only_cashout_flow = PackedInt32Array([8, 24])
+			"powerstep_challenge_window_seconds":
+				config.powerstep_challenge_window_seconds = 0.1
+			"powerstep_commitment_factor":
+				config.powerstep_commitment_factor = 1.1
+			"powerstep_commitment_seconds":
+				config.powerstep_commitment_seconds = 0.0
+			"powerstep_cashout_variant":
+				config.set("powerstep_cashout_variant", FlowConfig.CASHOUT_VARIANT_COUNT)
 		check_contains("; ".join(config.problems()), cases[property], "%s is checked" % property)
+	# Both cashout variants are valid data (01; 06 experiment 2).
+	var flow_only: FlowConfig = FlowConfig.new()
+	flow_only.powerstep_cashout_variant = FlowConfig.CashoutVariant.FLOW_ONLY
+	check_eq(flow_only.problems(), PackedStringArray(), "the variant flow_only is valid data")
 
 
 func test_the_economy_converts_the_durations_once_for_each_rate() -> void:
@@ -192,3 +280,15 @@ func test_the_economy_converts_the_durations_once_for_each_rate() -> void:
 		check_eq(economy.cooldown_ticks(), simulation.seconds_to_ticks(0.5),
 				"cooldown at %d" % rate)
 		check_eq(economy.grace_ticks(), 5 * rate, "5 s is %d ticks at %d" % [5 * rate, rate])
+		check_eq(economy.chain_gap_ticks(), simulation.seconds_to_ticks(1.8),
+				"chain gap at %d" % rate)
+		check_eq(economy.lockout_ticks(), simulation.seconds_to_ticks(1.5),
+				"cashout lockout at %d" % rate)
+		check_eq(economy.commitment_ticks(), simulation.seconds_to_ticks(0.3),
+				"speed commitment at %d" % rate)
+		var tier_seconds: PackedFloat64Array = [0.8, 1.2, 1.8]
+		for tier: int in range(1, 4):
+			check_eq(economy.turbo_ticks(tier), simulation.seconds_to_ticks(tier_seconds[tier - 1]),
+					"mini-turbo of tier %d at %d" % [tier, rate])
+		check_eq(economy.turbo_ticks(0), 0, "no tier 0")
+		check_eq(economy.turbo_ticks(4), 0, "no tier 4")

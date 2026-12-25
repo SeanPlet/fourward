@@ -1,0 +1,32 @@
+Command: tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-powerstep-chain/probe_release_timing.gd
+Exit code: 0 (no SCRIPT ERROR / Parse Error). Re-run by the reviewer in review session 2 on snapshot
+568a1f8256963675f94cdd3f3bb98fc10819a1ce (after repair task 02-powerstep-chain-fix1-1); the probe script is unchanged
+since session 1.
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PROBE rate=60 case=A_held_through press_offset=14 held_until=44 qualified_offset=40 e_held_when_qualified=true powerstep_records=["granted"] cashout_records=[] chain=1 charge=1 modifier_held=true meter=10
+PROBE_AFTER rate=60 case=A_held_through second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=60 case=B_tap_at_start press_offset=14 held_until=15 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=60 case=B_tap_at_start second_tap_cashouts=0 tier=0 turbo_tier=0
+PROBE rate=60 case=C_released_before_clearance press_offset=14 held_until=26 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=60 case=C_released_before_clearance second_tap_cashouts=0 tier=0 turbo_tier=0
+PROBE rate=60 case=D_released_in_qualifying_tick press_offset=14 held_until=40 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=60 case=D_released_in_qualifying_tick second_tap_cashouts=0 tier=0 turbo_tier=0
+PROBE rate=120 case=A_held_through press_offset=26 held_until=81 qualified_offset=78 e_held_when_qualified=true powerstep_records=["granted"] cashout_records=[] chain=1 charge=1 modifier_held=true meter=10
+PROBE_AFTER rate=120 case=A_held_through second_tap_cashouts=1 tier=1 turbo_tier=1
+PROBE rate=120 case=B_tap_at_start press_offset=26 held_until=27 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=120 case=B_tap_at_start second_tap_cashouts=0 tier=0 turbo_tier=0
+PROBE rate=120 case=C_released_before_clearance press_offset=26 held_until=47 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=120 case=C_released_before_clearance second_tap_cashouts=0 tier=0 turbo_tier=0
+PROBE rate=120 case=D_released_in_qualifying_tick press_offset=26 held_until=78 qualified_offset=-1 e_held_when_qualified=n/a powerstep_records=["released"] cashout_records=["empty_chain"] chain=0 charge=0 modifier_held=false meter=0
+PROBE_AFTER rate=120 case=D_released_in_qualifying_tick second_tap_cashouts=0 tier=0 turbo_tier=0
+
+Reading (reviewer, session 2): compared with probe_release_timing.log of session 1 (snapshot e63e362), case A (E
+held through the qualification) is unchanged: granted, +10 FLOW, chain 1, and a later tap cashes out tier 1. Cases
+B (tap in the press tick), C (released after the lane change, before the clearance) and D (released in the
+qualifying tick) now give the Powerstep record "released", no qualification, chain 0, charge 0, meter 0 (the dodge
+starts one tick before the perfect window, so it pays nothing itself), and a later tap cashes out nothing: no
+stranded charge. Same at 60 and 120 ticks per second. This matches 01 "Perfect actions", Powerstep row: "Complete
+qualified transition while modifier held", and TD-049 item 3 as amended. Identical to the builder's
+development/autonomy/evidence/02-powerstep-chain-fix1-1/probe_release_timing_after_fix.log.

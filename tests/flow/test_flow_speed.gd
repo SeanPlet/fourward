@@ -1,9 +1,11 @@
 extends "res://tests/harness/suite.gd"
-## The speed sources of 01 "Boost and Overdrive" (docs/FLOW_SYSTEM.md section 6; TD-045): the
-## effective forward speed is the movement speed times the strongest active multiplier, capped at
-## the 18 m/s of `MovementConfig`; when the strongest source ends, the strongest remaining one
-## applies; a change of the multiplier changes the target speed, which the eased acceleration of
-## Phase 01 approaches unchanged, up and down. Every case at 60 and at 120 ticks per second.
+## The speed sources of 01 "Boost and Overdrive" (docs/FLOW_SYSTEM.md sections 6 and 15; TD-045,
+## TD-049): the effective forward speed is the movement speed times the strongest active
+## multiplier of a boost, an Overdrive and a Powerstep mini-turbo, times the speed commitment of a
+## skid while it applies, capped at the 18 m/s of `MovementConfig`; when the strongest source
+## ends, the strongest remaining one applies; a change of the multiplier changes the target
+## speed, which the eased acceleration of Phase 01 approaches unchanged, up and down. Every case
+## at 60 and at 120 ticks per second.
 
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
 
@@ -54,6 +56,54 @@ func test_the_strongest_active_multiplier_applies_and_the_next_one_when_it_ends(
 			check_eq(economy.speed_multiplier(flow),
 					FlowEconomy.strongest_multiplier(economy.active_multipliers(flow)),
 					"the fast path equals the rule, kind %d at %d" % [kind, rate])
+		_check_turbo_and_skid(economy, rate)
+
+
+## The mini-turbo of each tier (01: x1.08, x1.15, x1.25) beside each boost kind, and the speed
+## commitment of a skid (TD-049: x0.97 while 0 < skid ticks <= the commitment ticks): written-out
+## values, then the fast path of `speed_multiplier` against the rule for every combination.
+func _check_turbo_and_skid(economy: FlowEconomy, rate: int) -> void:
+	var commitment: int = economy.commitment_ticks()
+	# [boost kind, turbo tier, skid ticks left, expected multiplier]
+	var written: Array[Array] = [
+		[BoostState.Kind.NONE, 1, 0, 1.08], [BoostState.Kind.NONE, 2, 0, 1.15],
+		[BoostState.Kind.NONE, 3, 0, 1.25], [BoostState.Kind.BOOST, 1, 0, 1.2],
+		[BoostState.Kind.BOOST, 3, 0, 1.25], [BoostState.Kind.OVERDRIVE, 2, 0, 1.25],
+		[BoostState.Kind.NONE, 0, 1, 0.97], [BoostState.Kind.BOOST, 0, commitment, 1.2 * 0.97],
+		[BoostState.Kind.NONE, 2, commitment, 1.15 * 0.97],
+		[BoostState.Kind.OVERDRIVE, 3, commitment + 1, 1.25],
+	]
+	var flow: FlowComponent = FlowComponent.new()
+	for case: Array in written:
+		_set_sources(flow, case[0], case[1], economy)
+		flow.powerstep.skid_ticks_left = case[2]
+		check_eq(economy.speed_multiplier(flow), case[3], "kind %d, tier %d, skid %d at %d"
+				% [case[0], case[1], case[2], rate])
+	var mismatches: int = 0
+	var combinations: int = 0
+	for kind: BoostState.Kind in [BoostState.Kind.NONE, BoostState.Kind.BOOST,
+			BoostState.Kind.OVERDRIVE]:
+		for tier: int in 4:
+			_set_sources(flow, kind, tier, economy)
+			for skid: int in [0, 1, commitment, commitment + 1]:
+				flow.powerstep.skid_ticks_left = skid
+				var rule: float = (FlowEconomy.strongest_multiplier(economy.active_multipliers(
+						flow)) * economy.commitment_factor(flow))
+				mismatches += 1 if economy.speed_multiplier(flow) != rule else 0
+				combinations += 1
+	check_eq(combinations, 48, "every combination is tried at %d" % rate)
+	check_eq(mismatches, 0, "the fast path equals the rule with a mini-turbo and a skid at %d"
+			% rate)
+
+
+## A boost of `kind` and a mini-turbo of `tier` (none if 0) in `flow`, each with its full ticks.
+func _set_sources(flow: FlowComponent, kind: BoostState.Kind, tier: int,
+		economy: FlowEconomy) -> void:
+	flow.boost.kind = kind
+	flow.boost.ticks_left = (economy.boost_ticks() if kind == BoostState.Kind.BOOST
+			else economy.overdrive_ticks() if kind == BoostState.Kind.OVERDRIVE else 0)
+	flow.powerstep.turbo_tier = tier
+	flow.powerstep.turbo_ticks_left = economy.turbo_ticks(tier)
 
 
 func test_the_race_speed_eases_to_base_times_scale_times_the_multiplier_under_the_cap() -> void:
@@ -93,6 +143,81 @@ func test_the_race_speed_eases_to_base_times_scale_times_the_multiplier_under_th
 						"back to the scaled base speed after the end, %s" % note)
 
 
+## A Gold Step mini-turbo (x1.25) with half its ticks to go beside a fresh boost (x1.2): x1.25,
+## then x1.2 once the mini-turbo ends, then x1; a Powerstep mini-turbo (x1.08) beside an Overdrive
+## (x1.25) with 20 ticks to go: x1.25, then x1.08 once the Overdrive ends, then x1. Each source
+## ends in its last tick with its event, and the speed follows the eased approach in every tick.
+func test_a_mini_turbo_beside_a_boost_eases_to_the_strongest_and_then_to_the_one_left() -> void:
+	for rate: int in FlowKit.RATES:
+		var economy: FlowEconomy = FlowKit.economy(rate)
+		var linger: int = FlowKit.Kit.load_simulation(rate).seconds_to_ticks(1.5)
+		@warning_ignore("integer_division")
+		var half_gold: int = economy.turbo_ticks(3) / 2
+		# [boost kind, its ticks, turbo tier, its ticks, the multiplier while both run, the one of
+		# the source left, the end of the shorter source, the end of the longer one]
+		var cases: Array[Array] = [
+			[BoostState.Kind.BOOST, economy.boost_ticks(), 3, half_gold, 1.25, 1.2,
+					RaceEvents.MINI_TURBO_ENDED, RaceEvents.BOOST_ENDED],
+			[BoostState.Kind.OVERDRIVE, 20, 1, economy.turbo_ticks(1), 1.25, 1.08,
+					RaceEvents.OVERDRIVE_ENDED, RaceEvents.MINI_TURBO_ENDED],
+		]
+		for scale: float in [1.0, 1.4]:
+			for case: Array in cases:
+				_check_two_sources(rate, scale, case, linger)
+
+
+## One case of the test above: a race of one racer at its steady speed with the two sources put
+## in through a restore, stepped without input until `linger` ticks after the longer source.
+func _check_two_sources(rate: int, scale: float, case: Array, linger: int) -> void:
+	var kind: BoostState.Kind = case[0]
+	var boost_ticks: int = case[1]
+	var tier: int = case[2]
+	var turbo_ticks: int = case[3]
+	var note: String = "scale %s, %s and tier %d at %d ticks per second" % [scale,
+			"Overdrive" if kind == BoostState.Kind.OVERDRIVE else "boost", tier, rate]
+	var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]), null,
+			PackedFloat64Array([scale]))
+	var params: MovementParams = simulation.get_params()
+	var steady: float = minf(params.base_speed * scale, params.speed_cap)
+	var state: RaceState = FlowKit.Kit.read_state(simulation)
+	var flow: FlowComponent = state.racers[0].flow
+	state.racers[0].motion.forward_speed = steady
+	flow.boost.kind = kind
+	flow.boost.ticks_left = boost_ticks
+	flow.powerstep.turbo_tier = tier
+	flow.powerstep.turbo_ticks_left = turbo_ticks
+	if FlowKit.Kit.write_state(simulation, state) != OK:
+		fail("the two sources are refused, %s" % note)
+		return
+	var shorter: int = mini(boost_ticks, turbo_ticks)
+	var longer: int = maxi(boost_ticks, turbo_ticks)
+	var end_types: Array[StringName] = [case[6], case[7]]
+	# Each end event of the two sources as "type@index of the tick".
+	var ends: PackedStringArray = PackedStringArray()
+	var expected: float = steady
+	var mismatches: int = 0
+	var highest: float = 0.0
+	var view: RacerState = RacerState.new()
+	for index: int in longer + linger:
+		var factor: float = case[4] if index < shorter else (case[5] if index < longer else 1.0)
+		expected = _eased(expected, minf(params.base_speed * (scale * factor), params.speed_cap),
+				params)
+		for event: RaceEvent in FlowKit.step_pressed(simulation, 0, 0):
+			if end_types.has(event.type):
+				ends.append("%s@%d" % [event.type, index])
+		simulation.copy_racer_to(0, view)
+		mismatches += 1 if view.motion.forward_speed != expected else 0
+		highest = maxf(highest, view.motion.forward_speed)
+	check_eq(mismatches, 0, "ticks off the eased approach, %s" % note)
+	check(highest <= params.speed_cap, "at most the cap, %s" % note)
+	check_eq(ends, PackedStringArray(["%s@%d" % [case[6], shorter - 1],
+			"%s@%d" % [case[7], longer - 1]]),
+			"each source ends once, in its last tick, the shorter first, %s" % note)
+	check_eq(view.motion.forward_speed, steady, "back to the steady speed, %s" % note)
+	check(not view.flow.boost.is_active() and view.flow.powerstep.turbo_tier == 0,
+			"no source is left, %s" % note)
+
+
 func test_random_sequences_at_60_ticks_per_second_never_exceed_the_cap() -> void:
 	_check_random_sequences(60, SEQUENCES, SEQUENCE_SECONDS)
 
@@ -108,9 +233,9 @@ func test_long_random_sequences_never_exceed_the_cap() -> void:
 
 
 ## `count` sequences at one rate, each from its own seed and with one racer: a race of a drawn
-## speed scale, a random start (speed, FLOW, combo and boost, put in through a restore), then a
-## random BOOST press and a random grant in some ticks. In every tick the racer stays at or below
-## the cap and its meter inside 0 to 100.
+## speed scale, a random start (speed, FLOW, combo, boost, mini-turbo, lockout and skid, put in
+## through a restore), then a random BOOST press and a random grant in some ticks. In every tick
+## the racer stays at or below the cap and its meter inside 0 to 100.
 func _check_random_sequences(rate: int, count: int, seconds: float) -> void:
 	var note: String = "%d sequences at %d ticks per second" % [count, rate]
 	var races: Array[RaceSimulation] = []
@@ -131,6 +256,7 @@ func _check_random_sequences(rate: int, count: int, seconds: float) -> void:
 	var meter_outside: int = 0
 	var counts: Dictionary[StringName, int] = {
 		RaceEvents.BOOST_STARTED: 0, RaceEvents.OVERDRIVE_STARTED: 0, RaceEvents.FLOW_GRANTED: 0,
+		RaceEvents.MINI_TURBO_ENDED: 0,
 	}
 	for sequence: int in count:
 		generator.seed = SEED + 1000003 * rate + sequence
@@ -165,9 +291,20 @@ func _check_random_sequences(rate: int, count: int, seconds: float) -> void:
 
 
 ## A random but valid start for one racer: speed 0 to the cap, FLOW 0 to 100, a combo with its
-## grace, and no boost, a boost, an Overdrive or a cooldown, part of the way through.
+## grace, no boost, a boost, an Overdrive or a cooldown, part of the way through, and a mini-turbo
+## of tier 1 to 3 part of the way through or none, a lockout only without one, and a skid in its
+## lane change or its speed commitment or none (TD-049).
 func _randomise(racer: RacerState, generator: RandomNumberGenerator, params: MovementParams,
 		economy: FlowEconomy) -> void:
+	var powerstep: PowerstepState = racer.flow.powerstep
+	var tier: int = generator.randi_range(0, 3)
+	powerstep.turbo_tier = tier
+	powerstep.turbo_ticks_left = (generator.randi_range(1, economy.turbo_ticks(tier)) if tier > 0
+			else 0)
+	powerstep.lockout_ticks_left = (generator.randi_range(0, economy.lockout_ticks()) if tier == 0
+			else 0)
+	powerstep.skid_ticks_left = generator.randi_range(0, params.lane_change_ticks
+			+ economy.commitment_ticks())
 	racer.motion.forward_speed = generator.randf_range(0.0, params.speed_cap)
 	var flow: FlowComponent = racer.flow
 	flow.meter = generator.randi_range(0, 100)

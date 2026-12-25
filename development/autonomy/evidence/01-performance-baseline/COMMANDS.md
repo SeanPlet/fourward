@@ -966,3 +966,19 @@ $ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1
 ```
 BENCH_RESULT valid=true label=races_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=211649 mean_ms=1.5592 median_ms=1.501 p95_ms=2.152 p99_ms=2.517 max_ms=28.926 low1_fps=349.08 hitch33=0 hitch50=0 cpu_ms=0.4363 gpu_ms=0.9067 draw_calls=239.0 primitives=57821.0 hash=9ce9234277b4 out=<outside-res>/races_warm2.json
 ```
+
+$ tools/dev/run_build builds/perf_baseline/perf_baseline.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm3 --out=results/races_warm3.json
+
+```
+BENCH_RESULT valid=true label=races_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=212218 mean_ms=1.555 median_ms=1.494 p95_ms=2.143 p99_ms=2.514 max_ms=39.422 low1_fps=349.09 hitch33=1 hitch50=0 cpu_ms=0.432 gpu_ms=0.9085 draw_calls=239.0 primitives=57822.0 hash=9ce9234277b4 out=<outside-res>/races_warm3.json
+```
+
+### 3.26 `races_debug` (exported debug build: the labelled memory source of R10, KI-027)
+
+$ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=cold --label=races_debug_cold1 --out=results/races_debug_cold1.json
+
+```
+BENCH_RESULT valid=true label=races_debug_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=200081 mean_ms=1.6493 median_ms=1.584 p95_ms=2.328 p99_ms=2.717 max_ms=36.508 low1_fps=327.34 hitch33=1 hitch50=0 cpu_ms=0.4562 gpu_ms=0.9016 draw_calls=239.0 primitives=57818.0 hash=9ce9234277b4 out=<outside-res>/races_debug_cold1.json
+```
+
+(Session 2 ended here at the supervisor's request; `races_debug_warm1` to `_warm3` follow in session 3.)

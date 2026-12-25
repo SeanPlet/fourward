@@ -105,14 +105,44 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, other
   `density_32_scale1` (3.19; 2.625). `density_64_scale1` (3.20; 2.976; scale 1.0 = capacity not reached, logged).
   Logged: `density_0p5_scale2` (3.21; 3.897), `density_2_scale2` (3.22; 3.983), `density_4_scale2` (3.23;
   4.082, inside), `density_8_scale2` (3.24; 4.167 EXCEEDS by 0.002) -> sweep done, **budget density 4**.
-  IN PROGRESS `races` (3.25: release build, `--warmup=0 --duration=330`): cold1 (5 complete races, max 28.2 ms)
-  and warm1 logged; NEXT warm2, warm3 (append to 3.25), then `races_debug` (3.26:
-  `builds/perf_baseline_debug/perf_baseline_debug.exe`, same args, labels `races_debug_<kind>`, cold1+warm1-3).
-- Context budget: stop reading non-essential files; documents to write later need only Grep for anchors.
-  Note: density 2 gives the composition hash `bd729efc1507` (= `stress_heavy`).
-  Rule: log each configuration right after its 4th run; never invent output (re-run if a line is lost).
+  `races` (3.25) DONE and logged: cold1, warm1-3 (warm3 has 1 hitch > 33 ms, 39.422 ms: find its race in the
+  per-race record). `races_debug` (3.26): **cold1 DONE and logged** (1 hitch > 33 ms, 36.508 ms).
+- Note: density 2 gives the composition hash `bd729efc1507` (= `stress_heavy`). Rule: log each run right after
+  it; never invent output (re-run if a line is lost). Each run = its own tool call, never two at once.
 
-## Next action
-Continue the runs of COMMANDS.md section 3 in the order of R4 (log each `$` command + output after each
-configuration), then copy (`--new`), index `bench/` and `bench_debug/`, write `check_runs.gd` (data-driven on the
-R4 configurations; model `01-renderer-repeat/check_runs.gd`), then the documents (plan step 7).
+## Session 2 ended at the supervisor's request (context 75%), status partial
+Measured outcomes so far (all exported release build, medians of 3 warm runs, p99 ms):
+- baseline 2.562 (2.497-2.599), mean 1.630; reserved cost (R6) = 2.562 - 1.600 (`layers_5_train`) = 0.962
+  (bound 1.011) -> A-053 **confirms** the half share; unreserved share stays 4.165 ms. Recommended profile high.
+- Layers L1..L8: 1.281, 1.539, 1.555, 1.573, 1.600, 1.998 (+racers 0.398), 2.000 (+sim 0.002), 2.431 (+HUD
+  0.431); baseline +fx 0.131. medium 2.323, low 2.152 (lower-spec PROXY), 720p 2.546 (CPU-bound frame: GPU
+  0.52 vs 0.88 ms, same frame time), render scale 2.0 3.942.
+- Sweep scale 1.0: d0.5 2.545, d1 2.562, d2 2.553, d4 2.575, d8 2.515, d16 2.599, d32 2.625, d64 2.976 ->
+  capacity not reached. Scale 2.0: d0.5 3.897, d1 3.942, d2 3.983, d4 4.082, d8 4.167 (exceeds by 0.002) ->
+  **budget density 4** (same as Phase 00). No breach of R9 so far (baseline inside; budget density >= 1).
+- Races (release): 5 complete races per run (races begin 0, 63.25, ..., 316.26 s); restart first frames ~5-6
+  ms; race-1 start window max 26.9-28.9 ms (pipeline compile with no warm-up); no hitch > 50 ms.
+
+## Next actions (session 3, in this order)
+1. `races_debug_warm1`, `_warm2`, `_warm3` on `builds/perf_baseline_debug/perf_baseline_debug.exe` with
+   `--resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high
+   --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warmN
+   --out=results/races_debug_warmN.json`; append each to COMMANDS.md 3.26 (remove the "Session 2 ended" line).
+2. Copy: `tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd`
+   (all sources; output is long, ~110 lines: log a summary + the final COPY_EXPORTED_RESULTS line).
+3. Index `bench/` and `bench_debug/` with `scripts/benchmark/tools/index_results.gd -- --dir=<folder>` (Grep
+   `index_results` in `development/autonomy/evidence/01-renderer-repeat/COMMANDS.md` for the exact form).
+4. Write `check_runs.gd` in the evidence folder (data-driven on the R4 configurations; model
+   `01-renderer-repeat/check_runs.gd`: check conditions + user args + each `$` command and BENCH_RESULT line
+   exactly once in COMMANDS.md; compute R5-R10 from the files) -> `tables.md` (baseline with every 09
+   statistic, layers + reserved cost, quality/resolution/scale, sweep at both scales, budget values V1 at density
+   4 vs V0 of PERFORMANCE_BUDGETS 5.2, race tables per race + growth, debug memory per race, entry-1 medians).
+   Once entry 2 exists, check that its table rows equal tables.md rows (`_check_document`).
+5. Budget file `resources/benchmark/budget_phase01_stress_corridor.json` (schema `fourward.benchmark.budget/1`,
+   p99 limit 4.165 + V1 of every row) + form test under `tests/benchmark/`; compare tool on `baseline_warm2`
+   against it and against `budget_09_reference_targets.json`; R11 comparisons (entry 1
+   `00-performance-baseline/bench_exported/exported_high_warm2.json` and `bench/quality_high_warm2.json`).
+6. Documents: report entry 2 (+ dated KI-036 note in entry 1 section 14 only), PERFORMANCE_BUDGETS new dated
+   section 8, TECHNICAL_PLAN A-053 (+ "Superseded by A-053" at A-041), BENCHMARKING (16.11 `races` key + section
+   4 row), KNOWN_ISSUES (KI-023, KI-029, KI-036, KI-059 sentence, counts), DEVELOPMENT_STATUS log row,
+   TESTING_GUIDE if it lists suites. Then `tools/dev/import`, `tools/dev/run_tests`; log both.

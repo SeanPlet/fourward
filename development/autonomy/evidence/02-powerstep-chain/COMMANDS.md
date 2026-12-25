@@ -264,3 +264,61 @@ attempts was never checked; the check now runs once per racer.
 First run: exit code 1, `test_scripts_are_indented_with_tabs_and_stay_inside_100_columns` listed 11 lines of the
 helper over 100 columns. After rewrapping: exit code 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`. No suite uses
 the helper yet.
+
+## 6. Session 6
+
+### 6.1 `tools/dev/import` (session 5 code as on disk)
+Exit code 0. `first_scan_filesystem` and `loading_editor_layout` each end in `[ DONE ]`; no `SCRIPT ERROR:` and
+no `Parse Error:` line.
+
+### 6.2 `tools/dev/run_tests` (session 5 code as on disk, before any session 6 edit)
+Exit code 0. No `SCRIPT ERROR:` and no `Parse Error:`; the three deliberate `ERROR:` blocks of section 1. The
+first full green run of the task code (the re-pins of 4.6, ARCH, TD-049 and the restore fix of 5.4 included).
+Last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=6835 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5721 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=4315 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3537 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2683 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2365 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=7 msec=2329 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=2320 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1913 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=10 msec=1603 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=7 included=0
+TESTS_DURATION run_msec=57250 since_engine_start_msec=57444
+TESTS_INFO passed=767 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=96 tests=767 failed=0
+```
+
+### 6.3 `tools/dev/run_tests -- --filter=test_powerstep_chain` (first run of the new suite)
+Exit code 1: 8 of 9 passed. The one failure was an expectation of the test, not of the code:
+
+```
+TEST_FAIL res://tests/flow/test_powerstep_chain.gd::test_a_perfect_dodge_and_a_powerstep_of_one_hazard_share_one_reward_group -- on the clearance tick, E held, one tick before the perfect window at 120 ticks per second: expected <442> (int) but got <443> (int)
+TEST_FAIL_MORE res://tests/flow/test_powerstep_chain.gd::test_a_perfect_dodge_and_a_powerstep_of_one_hazard_share_one_reward_group -- on the clearance tick, E held, in the first tick of the challenge window at 120 ticks per second: expected <442> (int) but got <443> (int)
+TEST_SUITE res://tests/flow/test_powerstep_chain.gd tests=9 failed=1 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_powerstep_chain.gd msec=714
+```
+
+The clearance tick of the test was computed at the steady speed; a skid started early has its whole speed
+commitment (x0.97 for 0.3 s) before the clearance, so the racer reaches the clearance boundary one tick later at
+120 ticks per second. The check now compares the tick of the qualified transition with the tick in which the race
+resolved the dodge of the same attempt (and that tick with the steady-speed clearance tick as a lower bound).
+
+### 6.4 `tools/dev/run_tests -- --filter=test_powerstep_` (both new suites)
+Exit code 0:
+
+```
+TEST_SUITE res://tests/flow/test_powerstep_chain.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_powerstep_chain.gd msec=693
+TEST_SUITE res://tests/flow/test_powerstep_rules.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_powerstep_rules.gd msec=454
+TESTS_DURATION run_msec=5708 since_engine_start_msec=5904
+TESTS_INFO passed=12 skipped=0 engine_warnings=0 filter=test_powerstep_
+TESTS_SUMMARY suites=2 tests=12 failed=0
+```
+
+The two suites add about 1.15 s; the full run is not yet repeated with them (expected near 58.4 s, under 60 s).

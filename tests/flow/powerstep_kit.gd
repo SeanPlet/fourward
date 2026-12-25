@@ -29,6 +29,9 @@ const PLACE_AHEAD_M: float = 14.0
 ## The value of `lead_of` once the front of the racer has passed the near face.
 const PASSED: int = -1000000
 const NO_TICK: int = -1
+## The perfect window (01 "Perfect actions") and the challenge window of a Powerstep (TD-049).
+const WINDOW_SECONDS: float = 0.2
+const CHALLENGE_SECONDS: float = 0.4
 
 
 ## The chain course with its opportunities, derived by the authoring rules.
@@ -86,11 +89,16 @@ static func lead_of(proxy: CollisionProxy, params: MovementParams, s: float,
 ## `hold`) until the release: `release_delay` ticks (at least 1) after the tick of the
 ## `release_after`-th `powerstep_qualified` event; no release if `release_after` is 0 or less.
 ## The run ends `after_release` ticks after the release tick. Every tick also presses `extra`.
+## With `snapshot_delay` above 0, a snapshot is taken at the start of the tick that lies
+## `snapshot_delay` ticks after each `powerstep_qualified` event, before that tick is stepped,
+## and the run ends once there is one for every blocker of `leads`.
 ## Returns `events`, the race ticks `qualified` of the qualified transitions, `release` (the
-## race tick of the release, or `NO_TICK`) and `presses` (the race tick of each dodge).
+## race tick of the release, or `NO_TICK`), `presses` (the race tick of each dodge), `first`
+## (the race tick of the first step), `speeds` (the forward speed at the start of each stepped
+## tick, then the one after the last) and `snapshots`.
 static func run(approach: Dictionary, leads: PackedInt32Array, release_after: int,
 		release_delay: int, after_release: int, limit: int, hold: bool = true,
-		extra: int = 0) -> Dictionary:
+		extra: int = 0, snapshot_delay: int = 0) -> Dictionary:
 	var simulation: RaceSimulation = approach["simulation"]
 	var course: RaceCourse = approach["course"]
 	var params: MovementParams = simulation.get_params()
@@ -101,16 +109,27 @@ static func run(approach: Dictionary, leads: PackedInt32Array, release_after: in
 	var next: int = 0
 	var qualified: PackedInt64Array = PackedInt64Array()
 	var presses: PackedInt64Array = PackedInt64Array()
+	var speeds: PackedFloat64Array = PackedFloat64Array()
+	var snapshot_ticks: PackedInt64Array = PackedInt64Array()
+	var snapshots: Array[PackedByteArray] = []
 	var release: int = NO_TICK
 	var events: Array[RaceEvent] = []
-	var inputs: Array[InputFrame] = [null]
+	# One frame for every tick: the race reads it inside `step` and keeps nothing of it.
+	var frame: InputFrame = InputFrame.new()
+	var inputs: Array[InputFrame] = [frame]
+	var first: int = simulation.get_tick()
 	for index: int in limit:
 		var tick: int = simulation.get_tick()
 		if release != NO_TICK and tick >= release + after_release:
 			break
+		if snapshots.size() < snapshot_ticks.size() and tick == snapshot_ticks[snapshots.size()]:
+			snapshots.append(simulation.snapshot())
+			if snapshots.size() == leads.size():
+				break
 		simulation.copy_racer_to(SLOT, racer)
 		var pressed: int = extra
 		var motion: MotionState = racer.motion
+		speeds.append(motion.forward_speed)
 		while next < proxies.size():
 			var lead: int = lead_of(proxies[next], params, motion.s, motion.forward_speed)
 			if lead == PASSED:
@@ -123,15 +142,24 @@ static func run(approach: Dictionary, leads: PackedInt32Array, release_after: in
 				next += 1
 			break
 		var down: bool = hold and (release == NO_TICK or tick < release)
-		inputs[0] = InputFrame.create(tick, pressed, InputFrame.POWERSTEP if down else 0)
+		frame.tick = tick
+		frame.pressed = pressed
+		frame.held = InputFrame.POWERSTEP if down else 0
 		var stepped: Array[RaceEvent] = simulation.step(inputs)
 		for event: RaceEvent in stepped:
 			if event.type == RaceEvents.POWERSTEP_QUALIFIED:
 				qualified.append(event.tick)
+				if snapshot_delay > 0:
+					snapshot_ticks.append(event.tick + snapshot_delay)
 				if qualified.size() == release_after:
 					release = event.tick + maxi(1, release_delay)
 		events.append_array(stepped)
-	return {"events": events, "qualified": qualified, "release": release, "presses": presses}
+	simulation.copy_racer_to(SLOT, racer)
+	speeds.append(racer.motion.forward_speed)
+	return {
+		"events": events, "qualified": qualified, "release": release, "presses": presses,
+		"first": first, "speeds": speeds, "snapshots": snapshots,
+	}
 
 
 ## Steps the race `count` ticks with E held in the ticks before the offset `held_until`
@@ -139,11 +167,12 @@ static func run(approach: Dictionary, leads: PackedInt32Array, release_after: in
 static func play(simulation: RaceSimulation, count: int, presses: Dictionary,
 		held_until: int) -> Array[RaceEvent]:
 	var events: Array[RaceEvent] = []
-	var inputs: Array[InputFrame] = [null]
+	var frame: InputFrame = InputFrame.new()
+	var inputs: Array[InputFrame] = [frame]
 	for offset: int in count:
-		var pressed: int = presses.get(offset, 0)
-		var held: int = InputFrame.POWERSTEP if offset < held_until else 0
-		inputs[0] = InputFrame.create(simulation.get_tick(), pressed, held)
+		frame.tick = simulation.get_tick()
+		frame.pressed = presses.get(offset, 0)
+		frame.held = InputFrame.POWERSTEP if offset < held_until else 0
 		events.append_array(simulation.step(inputs))
 	return events
 
@@ -167,8 +196,10 @@ static func powerstep(simulation: RaceSimulation) -> PowerstepState:
 
 
 ## Puts a Powerstep state into the racer through a restore: a chain of `chain` transitions whose
-## last one qualified in race tick `last_tick` on `last_id` (none if `chain` is 0), and a
-## mini-turbo of `tier` with `turbo_ticks` to go (none if 0). Returns the error of the restore.
+## last one qualified in race tick `last_tick` on `last_id` (none if `chain` is 0), a mini-turbo
+## of `tier` with `turbo_ticks` to go (none if 0), E down in the last tick if `held`, and
+## `meter` FLOW if it is not negative. The lockout and the skid stay as the race has them.
+## Returns the error of the restore.
 static func set_powerstep(simulation: RaceSimulation, chain: int, last_tick: int,
 		last_id: int, tier: int = 0, turbo_ticks: int = 0, held: bool = false,
 		meter: int = -1) -> Error:
@@ -180,8 +211,44 @@ static func set_powerstep(simulation: RaceSimulation, chain: int, last_tick: int
 	powerstep_state.last_qualified_id = last_id if chain > 0 else PowerstepState.NONE
 	powerstep_state.turbo_tier = tier
 	powerstep_state.turbo_ticks_left = turbo_ticks if tier > 0 else 0
-	powerstep_state.lockout_ticks_left = 0
 	powerstep_state.modifier_held = held
 	if meter >= 0:
 		state.racers[0].flow.meter = meter
 	return Kit.write_state(simulation, state)
+
+
+## A lead, in ticks before the last safe initiation by `lead_of`, in the middle between the end
+## of the perfect window and the end of the challenge window of the rate of `approach` (01: 0.2 s;
+## TD-049: 0.4 s): a dodge started there is no perfect dodge and qualifies a Powerstep.
+static func granted_lead(approach: Dictionary) -> int:
+	var config: SimulationConfig = approach["config"]
+	var window: int = config.seconds_to_ticks(WINDOW_SECONDS)
+	var challenge: int = config.seconds_to_ticks(CHALLENGE_SECONDS)
+	@warning_ignore("integer_division")
+	return (window + challenge) / 2
+
+
+## One tick of the eased approach of `MovementIntegrator` (TD-028) towards `target`.
+static func eased(old_speed: float, target: float, params: MovementParams) -> float:
+	var old: float = clampf(old_speed, 0.0, params.speed_cap)
+	var gap: float = target - old
+	var change: float = maxf(absf(gap) * params.ease_fraction, params.min_speed_step)
+	if gap > 0.0:
+		return minf(old + change, target)
+	if gap < 0.0:
+		return maxf(old - change, target)
+	return target
+
+
+## How many ticks of `speeds` (as `run` returns them) leave the eased approach, in the `ticks`
+## ticks from index `from` on, to the target of a race of speed scale `scale` with the speed
+## multiplier `multiplier` (the base speed times both, under the cap, as the race and the
+## movement compute it), and after them to the target without it, up to the end of `speeds`.
+static func off_eased(speeds: PackedFloat64Array, from: int, ticks: int, scale: float,
+		multiplier: float, params: MovementParams) -> int:
+	var off: int = 0
+	for index: int in range(from, speeds.size() - 1):
+		var factor: float = multiplier if index < from + ticks else 1.0
+		var target: float = minf(params.base_speed * (scale * factor), params.speed_cap)
+		off += 1 if speeds[index + 1] != eased(speeds[index], target, params) else 0
+	return off

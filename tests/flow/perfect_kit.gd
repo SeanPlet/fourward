@@ -64,16 +64,17 @@ static func params_of(rate: int) -> MovementParams:
 
 ## One approach of an opportunity of `course` (in the middle lane): a race at `speed` whose racer
 ## is placed so that the last safe initiation by the formula lies the window plus two ticks
-## ahead, with `meter` FLOW. Keys: `simulation`, `placed` (its snapshot), `opportunity`,
-## `course`, `speed`, `s0`,
+## ahead (`lead` plus two ticks if `lead` is not negative), with `meter` FLOW. Keys:
+## `simulation`, `placed` (its snapshot), `opportunity`, `course`, `speed`, `s0`,
 ## `tick0` (the racing tick of the place), `step` (metres per tick), `window`, `last` (the last
 ## safe initiation, ticks after `tick0`), `clearance` (the tick after `tick0` that reaches the
 ## clearance boundary), `origin` (the race tick of `tick0`) and `press`.
 static func approach(course: RaceCourse, rate: int, speed: float, opportunity_id: int,
-		meter: int = 0) -> Dictionary:
+		meter: int = 0, lead: int = -1) -> Dictionary:
 	var config: SimulationConfig = Kit.load_simulation(rate)
 	var params: MovementParams = params_of(rate)
 	var window: int = config.seconds_to_ticks(WINDOW_SECONDS)
+	var ahead: int = lead if lead >= 0 else window
 	var proxy: CollisionProxy = proxy_of(course, opportunity_id)
 	var opportunity: SkillOpportunity = opportunity_of(course, opportunity_id)
 	var step: float = speed * params.tick_seconds
@@ -83,7 +84,7 @@ static func approach(course: RaceCourse, rate: int, speed: float, opportunity_id
 	var tick0: int = FIRST_TICK
 	if proxy.schedule != null:
 		tick0 = proxy.schedule.start_tick(config) + SCHEDULE_LEAD
-	var s0: float = start_for_entry(proxy, config, float(window + 2) + clear + OFFSET, step,
+	var s0: float = start_for_entry(proxy, config, float(ahead + 2) + clear + OFFSET, step,
 			tick0, half_length)
 	var simulation: RaceSimulation = race(rate, speed, course)
 	place(simulation, course, s0, MIDDLE_LANE, speed, tick0, meter)

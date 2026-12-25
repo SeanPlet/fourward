@@ -1,4 +1,4 @@
-# Handover: 02-powerstep-chain (end of session 5; NOT yet green; stopped on SUPERVISOR wrap-up)
+# Handover: 02-powerstep-chain (end of session 6; stopped on SUPERVISOR wrap-up; NOT yet complete)
 
 ## Goal
 Powerstep (task prompt is binding): skid on E-held lane changes, qualified transitions on dodge opportunities,
@@ -6,51 +6,38 @@ chain/tiers/cashout/lockout, shared reward group, mini-turbo speed source, both 
 events + skill-log reasons, docs (FLOW_SYSTEM 15, ARCH 4.24, TD-049, task log row), tests at 60 and 120,
 run_msec under 60 s.
 
-## State (all on disk; COMMANDS.md section 5 has the outputs)
-- Code of scripts/flow + scripts/race complete (sessions 3-4). Session 5: restore fix in
-  `race_simulation.gd` (`_powerstep_belongs` once per racer, was inside the attempts loop).
-- Full run on the session 4 code: run_msec **57613**, 3 failures, all fixed since (filtered runs green):
-  ARCH blocks + NEW section 4.24 (PowerstepState block, tick order, change table) + section 5 row DONE;
-  TD-049 in docs/TECHNICAL_PLAN.md DONE (rows cited by tests/data; decisions 1-10, alternatives).
-- NEW `tests/flow/powerstep_kit.gd` (helper; passes the hygiene suite, COMMANDS 5.5; not yet used by a
-  suite, so its code has not run): `chain_course()` (rows 60/76/92/108,
-  ids 12,23,32,43, zigzag targets 3,2,3,2), `setup(course, rate, speed, flow_config)` -> dict (simulation,
-  placed, params, config, flow, economy, s0; racer 14 m before blocker 12 at FIRST_TICK), `lead_of`,
-  `run(approach, leads, release_after, release_delay, after_release, limit, hold, extra)` -> events,
-  qualified ticks, release tick, presses; `play(sim, count, presses, held_until)`, `powerstep_records`,
-  `reasons`, `powerstep`, `set_powerstep(sim, chain, last_tick, last_id, tier, turbo_ticks, held, meter)`.
-  The fixture course of PerfectKit (blocker 12 at 60 m, clear after) suits single-transition tests.
-
-## Design facts for the tests (from the code)
-- Skid: start_skid sets skid_ticks_left = L + C (queued: 1 + L + C); commitment x0.97 applies in ticks
-  T+L .. T+L+C-1; in a back-to-back weave it applies 1 tick per lane change (so weave+E is strictly but
-  slightly slower than straight); E-held lane change is identical to a normal one until it completes.
-- Qualification at the clearance tick after the lane change completed (dodge record first, then Powerstep:
-  perfect -> dodge 15 + Powerstep `shared` 0; outside perfect but in challenge -> Powerstep `granted` 10).
-- Gap: chain from tick Q expires in before_movement of Q+G+1 (`gap`); release at Q+G cashes out.
-- Release R: turbo drives ticks R..R+D-1, `mini_turbo_ended` in R+D-1; lockout K; release refused in
-  R+D..R+D+K-1 (`lockout`, consumes chain), free at R+D+K. FLOW_ONLY: passive grant 8/24/60 keyed code 4,
-  lockout starts at the cashout.
-- At 18 m/s steady (scale 1.5) a turbo cannot raise speed (cap 18): speed checks at 12 m/s only.
+## State (all on disk; COMMANDS.md sections 6.1-6.4 have the outputs)
+- Code of scripts/flow + scripts/race complete. ARCH 4.24 + section 5 row and TD-049 written.
+- Session 6 start: import exit 0; full run exit 0, 767 tests, 0 failed, **run_msec 57250** (COMMANDS 6.2).
+- `tests/flow/powerstep_kit.gd`: `run` (one reused InputFrame; returns `first`, `speeds`, `snapshots`; param
+  `snapshot_delay`), `set_powerstep` keeps lockout and skid, `granted_lead`, `eased`, `off_eased`.
+- `tests/flow/perfect_kit.gd`: `approach(..., meter = 0, lead = -1)`.
+- NEW `tests/flow/test_powerstep_chain.gd` (9 tests) and `tests/flow/test_powerstep_rules.gd` (3 tests):
+  **both pass** (`--filter=test_powerstep_`: 12 tests, 0 failed; 693 ms + 454 ms). They cover acceptance
+  bullets 2 (E1 weave, distance), 3 (tiers), 4 (gap, hit, release consumes, lockout + edge, mini_turbo_active),
+  5 (shared group 15/10, challenge edges, duplicates after respawn/recovery, replay), 6 (input rules),
+  8 (flow_only tiers 1/2/3, its lockout from the cashout: refused R+1..R+K, free R+K+1, replay).
 
 ## Next action (in order)
-1. Write `tests/flow/test_powerstep_chain.gd` (tiers 1/2/3 by releasing after 1/2/3 qualified events at
-   12 m/s, Gold Step also at 18, 4th no raise; gap G vs G+1 by release timing after one real qualification on
-   the PerfectKit fixture course and by `set_powerstep` last_tick = C-G / C-G-1 with C from a dry run; release
-   consumes on its tick; lockout refusal via chain course 12 release then 23 within lockout; mini_turbo_active
-   via set_powerstep chain+turbo; shared group 15/10 and challenge boundary (lead = challenge-1 vs challenge)
-   using exact placement like PerfectKit.approach with entry challenge+2; respawn/recovery duplicate;
-   restore+replay hashes) and `tests/flow/test_powerstep_rules.gd` (E1 empty weave E held 10 s at 12/18 m/s
-   both rates on the far-opportunity course of test_perfect_rules (rows 460/520/580) reusing its `_weave_press`
-   pattern; s_weave <= s_straight; releases give `empty_chain`; same ticks/lateral as a normal lane change and
-   same hit/clear at last/last+1; E held without lane change and Shift alone start nothing; flow_only variant
-   tests). Keep both cheap (run_msec 57.6 s before them).
-2. Extend `tests/flow/test_flow_crash.gd` (`_restore_with_flow` boosting case: also chain 2 + turbo tier 1
-   via PowerstepState fields, last_qualified_id = first greybox opportunity id, last tick harm_tick-1; expected
-   events then [harm, combo_changed, boost_ended, flow_lost, chain_expired, mini_turbo_ended]) and
-   `tests/flow/test_flow_speed.gd` (`_randomise` random turbo tier/ticks, count MINI_TURBO_ENDED > 0; eased
-   test: turbo 3 + boost, turbo 1 + Overdrive ending first; fast path == rule for turbo tiers and skid).
-3. Docs: docs/FLOW_SYSTEM.md section 15 (+ touch-ups in sections 0, 1, 6, 7 "Not yet here", 8, 9, 10, 12,
-   13; default variant provisional until 02-skilled-vs-safe), DEVELOPMENT_STATUS task log row.
-4. `tools/dev/import`, full `tools/dev/run_tests` (must stay under 60 s; if over, find savings that change no
-   proof), write COMMANDS.md section 6+, step_cost if useful.
+1. Extend `tests/flow/test_flow_crash.gd` `_restore_with_flow(boosting=true)`: also chain 2 (charge 2,
+   last_qualified_tick harm_tick-1, last_qualified_id = race_setup.course.opportunity_set.opportunities[0].id)
+   and turbo tier 1 (30 ticks), modifier_held false; expected types then [harm, combo_changed, boost_ended,
+   flow_lost, chain_expired, mini_turbo_ended], all tagged [cause]; after: chain 0, charge 0, turbo 0, lockout
+   = seconds_to_ticks(1.5), skid 0; in the recovery window press POWERSTEP (pressed bit, not held) at index 1 ->
+   one `empty_chain` cashout record, no POWERSTEP_CASHOUT event.
+2. Extend `tests/flow/test_flow_speed.gd`: fast path == `strongest_multiplier(active_multipliers) *
+   commitment_factor` for kinds x tiers 0-3 x skid {0, 1, C, C+1}; `_randomise` adds turbo tier 0-3 with ticks
+   1..turbo_ticks(tier), skid 0..L+C, lockout only without turbo; count MINI_TURBO_ENDED > 0; new eased test at
+   scales 1.0 and 1.4, both rates: turbo 3 (ticks turbo_ticks(3)/2) + boost (boost_ticks) -> x1.25 then x1.2
+   then x1; turbo 1 (turbo_ticks(1)) + Overdrive (20 ticks) -> x1.25 then x1.08 then x1; check end events.
+3. Docs: docs/FLOW_SYSTEM.md section 15 (rules as built, tick timings above, both variants, default
+   provisional until 02-skilled-vs-safe; touch-ups in sections 0, 1, 6, 7, 8, 9, 10, 12, 13; tests list);
+   DEVELOPMENT_STATUS Phase 02 task log row; TD-049 item 1: reword "still gains about 0.7 m" as an estimate
+   from the eased acceleration (not measured).
+4. `tools/dev/import`, full `tools/dev/run_tests` (must stay < 60 s; the new suites add ~1.15 s on 57.25 s),
+   COMMANDS.md section 7 with both outputs and run_msec after; then return complete.
+
+## Design facts (from the code)
+- L = 10 / 19, C = 18 / 36, G = 108 / 216, K = 90 / 180, D = 48/72/108 (60) and 96/144/216 (120).
+- Skid pressed at T: commitment x0.97 in T+L .. T+L+C-1; the clearance tick may come one tick later with E held.
+- Gap: chain from Q expires at Q+G+1. Release R: turbo R..R+D-1; lockout refused R+D..R+D+K-1.

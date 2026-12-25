@@ -1,15 +1,16 @@
 class_name FlowConfig
 extends Resource
-## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive";
-## docs/TECHNICAL_PLAN.md TD-007, TD-044). Data: resources/flow/flow_config.tres. FLOW is a
-## whole number of points. Durations are in seconds; `FlowEconomy` converts them once for one
-## tick rate. tests/data/test_flow_defaults.gd compares every value with a table that cites its
-## source; docs/FLOW_SYSTEM.md says where each value is used.
+## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive", "Perfect
+## actions"; docs/TECHNICAL_PLAN.md TD-007, TD-044, TD-048). Data:
+## resources/flow/flow_config.tres. FLOW is a whole number of points. Durations are in seconds;
+## `FlowEconomy` and `SkillActionValidator` convert them once for one tick rate.
+## tests/data/test_flow_defaults.gd compares every value with a table that cites its source;
+## docs/FLOW_SYSTEM.md says where each value is used.
 
 ## Largest number of records that a skill log may be given.
 const SKILL_LOG_CAPACITY_LIMIT: int = 65536
 
-@export_group("Pack values (01 FLOW economy; Boost and Overdrive)")
+@export_group("Pack values (01 FLOW economy; Boost and Overdrive; Perfect actions)")
 ## One race-local meter, from 0 to this value.
 @export var meter_max_flow: int = 100
 ## Where each combo tier starts, as a number of prior qualifying events: x1 from the first

@@ -43,12 +43,13 @@ func get_timeout_msec() -> int:
 	return 30000
 
 
-func test_the_catalogue_holds_the_fifteen_types_in_the_order_of_a_tick() -> void:
-	# The seven of Phase 01, then the eight that task 02-flow-meter-boost appended (TD-047).
+func test_the_catalogue_holds_the_sixteen_types_in_the_order_of_a_tick() -> void:
+	# The seven of Phase 01, then the eight that task 02-flow-meter-boost appended (TD-047) and
+	# the one of task 02-perfect-dodge-slide (TD-048).
 	var expected: PackedStringArray = [
 		"race_started", "checkpoint_passed", "hit", "fell", "recovered", "finished", "race_ended",
 		"flow_granted", "combo_changed", "combo_expired", "boost_started", "boost_ended",
-		"overdrive_started", "overdrive_ended", "flow_lost",
+		"overdrive_started", "overdrive_ended", "flow_lost", "perfect_action",
 	]
 	var order: PackedStringArray = PackedStringArray()
 	for type: StringName in RaceEvents.ORDER:

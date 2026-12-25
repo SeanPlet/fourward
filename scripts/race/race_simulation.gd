@@ -13,15 +13,18 @@ extends RefCounted
 ##
 ## Every FLOW reward is decided inside `step` (docs/FLOW_SYSTEM.md): per racer, `FlowEconomy`
 ## judges the BOOST press before the movement, the strongest multiplier drives the movement, a
-## hit or a fall applies the crash rules, then the grants of the tick are decided, the boost runs
-## down and a finish resets the transient FLOW state.
+## hit or a fall applies the crash rules, then `SkillActionValidator` judges and resolves the
+## perfect actions of the racer and the grants of the tick are decided, the boost runs down and a
+## finish resets the transient FLOW state.
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
-## FLOW state is part of `RacerState` (TD-047).
-const SNAPSHOT_VERSION: int = 2
+## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048).
+const SNAPSHOT_VERSION: int = 3
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
+## The events of a movement that may start a perfect action.
+const _ACTIONS: int = MovementIntegrator.LANE_CHANGE_STARTED | MovementIntegrator.SLIDE_STARTED
 
 var _is_set_up: bool = false
 var _setup_problems: PackedStringArray = PackedStringArray()
@@ -38,6 +41,7 @@ var _limit_ticks: int = 0
 var _report: StepReport = StepReport.new()
 var _no_input: InputFrame = InputFrame.new()
 var _flow: FlowEconomy = null
+var _validator: SkillActionValidator = null
 var _skill_log: SkillLog = SkillLog.new(1)
 ## The place in `RaceEvents.ORDER` of the type of each `FlowChange.Kind`.
 var _flow_order: PackedInt32Array = PackedInt32Array()
@@ -77,6 +81,8 @@ func setup(race_setup: RaceSetup) -> Error:
 			else FlowConfig.new())
 	_skill_log = SkillLog.new(flow_config.skill_log_capacity)
 	_flow = FlowEconomy.new(flow_config, race_setup.config, race_setup.race_id, _skill_log)
+	_validator = SkillActionValidator.new(course.opportunity_set, _hazards, _params, _flow,
+			race_setup.config, race_setup.race_id)
 	_flow_order = PackedInt32Array()
 	for type: StringName in RaceEvents.FLOW_TYPES:
 		_flow_order.append(RaceEvents.order_of(type))
@@ -195,6 +201,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 					motion.recovery_ticks_left > 0)
 			multiplier = _scales[index] * _flow.speed_multiplier(flow)
 		var s0: float = motion.s
+		# What the validator needs of the motion before the tick.
+		var lateral0: float = motion.lateral
+		var protected0: bool = motion.is_protected()
 		var recovery_before: MotionState.Recovery = motion.recovery
 		var anchors: Array[RecoveryAnchor] = _stage_anchors[racer.stage_index]
 		var bits: int = _integrator.step_on_course(motion, input, multiplier, racing_tick,
@@ -208,6 +217,11 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			recovered.magnitude = float(_report.proxy_id)
 			recovered.context_tags.append(_recovery_tag(recovery_before))
 			pending[4].append(recovered)
+		var judged: bool = (racing and ((bits & _ACTIONS) != 0
+				or racer.skills.resolved.has(0)))
+		if judged:
+			_validator.after_movement(tick, racing_tick, racer.slot, racer.skills, flow, motion,
+					bits, s0, lateral0, protected0)
 		_decide_queued(racer, racing)
 		if racing:
 			_flow.after_movement(flow)
@@ -226,7 +240,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				finishers.insert(place, racer)
 			else:
 				unfinished += 1
-		_add_flow_events(pending, tick, racer.slot)
+		_add_flow_events(pending, tick, racer.slot, _flow.changes())
+		if judged:
+			_add_flow_events(pending, tick, racer.slot, _validator.changes())
 	_refuse_queued(tick, SkillLog.REASON_NO_SUCH_RACER)
 	_state.ranking = RaceProgressTracker.rank(_state.racers)
 	for passed: RaceEvent in pending[1]:
@@ -269,12 +285,13 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (a snapshot of version 1 included, TD-047), another match or race, another
-## countdown, other racers, a stage that the course does not have, a ranking that is not every
-## racer once, a phase that does not fit the tick, a negative tick or event id, a FLOW meter
-## above the maximum, a paid key of another race or racer, or bytes that end early or go on. The
-## state is then unchanged. The motion of a racer is taken as it is (section 4.10 of the
-## architecture). The skill log drops its records of the restored tick and later.
+## another version (snapshots of versions 1 and 2 included, TD-047, TD-048), another match or
+## race, another countdown, other racers, a stage that the course does not have, a ranking that
+## is not every racer once, a phase that does not fit the tick, a negative tick or event id, a
+## FLOW meter above the maximum, a paid key of another race or racer, a skill attempt of an
+## opportunity that the course does not have or that starts after the tick, or bytes that end
+## early or go on. The state is then unchanged. The motion of a racer is taken as it is (section
+## 4.10 of the architecture). The skill log drops its records of the restored tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error:
 	if not _is_set_up:
 		return ERR_UNCONFIGURED
@@ -301,6 +318,11 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		for key: int in racer.flow.ledger_keys:
 			var id: SkillActionId = SkillActionId.from_key(key)
 			if id.race_id != restored.race_id or id.racer_slot != racer.slot:
+				return ERR_INVALID_DATA
+		var skills: SkillState = racer.skills
+		for entry: int in skills.size():
+			if (_validator.index_of(skills.opportunity_ids[entry]) < 0
+					or skills.start_ticks[entry] > restored.tick):
 				return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
@@ -389,9 +411,9 @@ func _refuse_queued(tick: int, reason: StringName) -> void:
 	_queued_events.clear()
 
 
-## The events of the FLOW changes of one racer in this tick.
-func _add_flow_events(pending: Array[Array], tick: int, slot: int) -> void:
-	var changes: Array[FlowChange] = _flow.changes()
+## The events of FLOW changes of one racer in this tick.
+func _add_flow_events(pending: Array[Array], tick: int, slot: int,
+		changes: Array[FlowChange]) -> void:
 	if changes.is_empty():
 		return
 	for change: FlowChange in changes:

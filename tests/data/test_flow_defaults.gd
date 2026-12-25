@@ -16,6 +16,7 @@ const PACK_01: String = "res://Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEME
 const PLAN: String = "res://docs/TECHNICAL_PLAN.md"
 const ECONOMY: String = "01 \"FLOW economy\""
 const BOOST: String = "01 \"Boost and Overdrive\""
+const PERFECT: String = "01 \"Perfect actions\""
 const PACK_GROUP: String = "Pack values"
 const PLAN_GROUP: String = "not pack values"
 ## Where each combo tier starts: x1 at 0 prior events, x2 at 3, x3 at 6, x4 at 9, x5 at 12.
@@ -66,6 +67,18 @@ const ROWS: Array[Dictionary] = [
 		"fragment": "A crash resets combo and removes 50% current FLOW", "group": PACK_GROUP},
 	{"property": "token_flow", "value": 2, "file": PACK_01, "clause": ECONOMY,
 		"fragment": "Tokens grant +2 FLOW each (configurable)", "group": PACK_GROUP},
+	{"property": "perfect_dodge_flow", "value": 15, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Perfect dodge | Start a valid lane change within a 0.20 s window before "
+				+ "the last safe initiation; clear the obstacle fully. | 15 |"),
+		"group": PACK_GROUP},
+	{"property": "perfect_slide_flow", "value": 15, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Perfect slide | Initiate slide in a 0.20 s window before latest safe "
+				+ "onset; remain low until clear. | 15 |"),
+		"group": PACK_GROUP},
+	{"property": "perfect_window_seconds", "value": 0.2, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("Start a valid lane change within a 0.20 s window before the last safe "
+				+ "initiation"),
+		"group": PACK_GROUP},
 	{"property": "skill_log_capacity", "value": 512, "file": PLAN, "clause": "TD-044",
 		"fragment": "| `skill_log_capacity` | 512 |", "group": PLAN_GROUP},
 ]
@@ -73,7 +86,7 @@ const ROWS: Array[Dictionary] = [
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 18, "rows")
+	check_eq(ROWS.size(), 21, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -101,7 +114,7 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 			"citations that were not found")
 
 
-func test_the_pack_values_are_the_seventeen_of_01() -> void:
+func test_the_pack_values_are_the_twenty_of_01() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -110,7 +123,7 @@ func test_the_pack_values_are_the_seventeen_of_01() -> void:
 		else:
 			check_eq(row["file"], PLAN, "%s, a plan value, cites the technical plan"
 					% row["property"])
-	check_eq(pack_rows.size(), 17, "pack values: %s" % ", ".join(pack_rows))
+	check_eq(pack_rows.size(), 20, "pack values: %s" % ", ".join(pack_rows))
 
 
 func test_the_values_can_run_a_race_and_the_cap_falls_back_to_x3_and_x2() -> void:
@@ -136,6 +149,8 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 		"crash_deduction_percent": "crash_deduction_percent must be 0 to 100",
 		"skill_log_capacity": "skill_log_capacity must be 1 to",
 		"boost_seconds": "boost_seconds must be a finite number",
+		"perfect_dodge_flow": "perfect_dodge_flow and perfect_slide_flow must not be negative",
+		"perfect_window_seconds": "perfect_window_seconds must be positive",
 	}
 	for property: String in cases:
 		var config: FlowConfig = FlowConfig.new()
@@ -158,6 +173,10 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 				config.skill_log_capacity = 0
 			"boost_seconds":
 				config.boost_seconds = NAN
+			"perfect_dodge_flow":
+				config.perfect_dodge_flow = -1
+			"perfect_window_seconds":
+				config.perfect_window_seconds = 0.0
 		check_contains("; ".join(config.problems()), cases[property], "%s is checked" % property)
 
 

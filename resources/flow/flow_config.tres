@@ -21,4 +21,7 @@ overdrive_seconds = 1.8
 boost_cooldown_seconds = 0.5
 crash_deduction_percent = 50
 token_flow = 2
+perfect_dodge_flow = 15
+perfect_slide_flow = 15
+perfect_window_seconds = 0.2
 skill_log_capacity = 512

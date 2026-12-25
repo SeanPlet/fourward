@@ -8,8 +8,12 @@ extends RefCounted
 
 ## Bound of the entries; `read_from` refuses more.
 const MAX_ENTRIES: int = 4096
-## The verdicts of `SkillActionValidator.Verdict`.
+## The verdicts of `SkillActionValidator.Verdict`: their number, and the two that `read_from`
+## checks against the last safe tick. (Plain numbers: `scripts/flow` keeps the state apart from
+## the rules.)
 const VERDICT_COUNT: int = 3
+const VERDICT_IN_WINDOW: int = 0
+const VERDICT_LATE: int = 2
 ## The bytes of one entry and of an empty state.
 const ENTRY_BYTES: int = 26
 const EMPTY_BYTES: int = 4
@@ -72,8 +76,9 @@ func write_to(writer: CanonicalWriter) -> void:
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a state that
 ## the validator cannot reach: more than `MAX_ENTRIES` entries, a negative opportunity id or start
-## tick, an opportunity that stands twice, a last safe tick below -1, a verdict that does not exist
-## or a resolved flag other than 0 and 1.
+## tick, an opportunity that stands twice, a last safe tick that is neither -1 nor at or after the
+## start, a verdict that does not exist, a late verdict with a last safe tick, an in-window one
+## without, or a resolved flag other than 0 and 1.
 func read_from(reader: CanonicalReader) -> bool:
 	var count: int = reader.read_s32()
 	if reader.has_error() or count < 0 or count > MAX_ENTRIES:
@@ -89,8 +94,11 @@ func read_from(reader: CanonicalReader) -> bool:
 		var safe: int = reader.read_s64()
 		var verdict: int = reader.read_u8()
 		var flag: int = reader.read_u8()
-		if (reader.has_error() or id < 0 or start < 0 or safe < -1 or ids.has(id)
-				or verdict >= VERDICT_COUNT or flag > 1):
+		if (reader.has_error() or id < 0 or start < 0 or (safe != -1 and safe < start)
+				or ids.has(id) or verdict >= VERDICT_COUNT or flag > 1):
+			return false
+		if ((verdict == VERDICT_LATE and safe != -1)
+				or (verdict == VERDICT_IN_WINDOW and safe == -1)):
 			return false
 		ids.append(id)
 		starts.append(start)

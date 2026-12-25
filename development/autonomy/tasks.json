@@ -12621,7 +12621,7 @@
       "root": "02-perfect-dodge-slide",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12649,6 +12649,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T12:20:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3, in this order:\n1. Run `tools/dev/import` and fix any errors in the two new scripts.\n2. Add the 3 rows to `tests/data/test_flow_defaults.gd` and the 3 values to `resources/flow/flow_config.t"
+        },
+        {
+          "at": "2026-12-25T12:20:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12658,82 +12670,52 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md",
+        "development/autonomy/evidence/02-perfect-dodge-slide/run_before.txt",
         "development/autonomy/handovers/02-perfect-dodge-slide.md",
+        "docs/ARCHITECTURE.md",
+        "scripts/flow/flow_config.gd",
+        "scripts/flow/skill_action_validator.gd",
+        "scripts/flow/skill_log_entry.gd",
         "scripts/flow/skill_opportunity.gd",
         "scripts/flow/skill_opportunity.gd.uid",
         "scripts/flow/skill_opportunity_set.gd",
-        "scripts/flow/skill_opportunity_set.gd.uid"
+        "scripts/flow/skill_opportunity_set.gd.uid",
+        "scripts/flow/skill_state.gd"
       ],
       "id": "02-perfect-dodge-slide",
       "phase": "02",
       "lineage_started_at": "2026-12-25T11:52:47Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 (stopped by the supervisor at 76% context). Read the binding documents and code: plan sections 3/4.1/4.4, 01, FLOW_SYSTEM.md, ARCHITECTURE 4.x/5, TD-033/044-047, the race simulation, movement integrator, hazard field, course data, flow scripts and test kits. Fixed the full design in the handover. In short: the opportunity data lives in resources/maps/greybox_opportunities.tres, referenced by RaceCourse and written by a tool from the proxies. Blockers and the scheduled blocker that have a free adjacent lane become dodge opportunities, and overhead signs become slide opportunities. Low barricades, the gap and blockers 110/124/290/294 are not opportunities and will be listed with reasons. The window is judged once, in the tick the action starts, by a hypothetical sweep with HazardField.sweep_entry at the held forward speed; that rule becomes TD-048. A SkillState in RacerState holds the pending and resolved attempts, which moves the snapshot to version 3 and means all race pins must be re-pinned. Reason codes are granted, meter_full_combo_only, duplicate, outside_window, hit and not_cleared, and a new perfect_action event is appended. Implemented so far: two standalone typed Resources, scripts/flow/skill_opportunity.gd (SkillOpportunity) and scripts/flow/skill_opportunity_set.gd (SkillOpportunitySet), both with problems() checks. Nothing references them yet, so game behaviour is unchanged. Import is clean, and the architecture and hygiene suites pass with them. The validator, SkillState, FlowConfig values, race wiring, data file, suites, WINDOWS.md, re-pins and documents are not done.",
+        "summary": "Session 2 of 02-perfect-dodge-slide; I stopped when the supervisor asked for a wrap-up at 79% context. The edits of this session were neither imported nor tested, and one existing suite is expected to fail until the next session continues.\n\nWhat happened this session:\n- **Baseline time.** `tools/dev/import` exited 0. A full `tools/dev/run_tests` on the session-1 tree exited 0: 93 suites, 752 tests, 0 failed, **run_msec=55389**. That leaves about 4.6 s under the 60 s limit, so new default suites must be lean and long sweeps go behind `--long` or into a tool. The output is kept in `run_before.txt` and `COMMANDS.md` section 2.\n- **Design settled.** The handover records it in full: the window formula (TD-048), matching rules, the reasons, the state layout (snapshot version 3) and the `perfect_action` event.\n- **Code written:**\n  - `SkillState` (new): the racer's attempts in its canonical bytes.\n  - `SkillActionValidator` (new): matching, a swept-geometry judgement of the last safe initiation, resolution with reasons and payment through `FlowEconomy.grant`.\n  - Three `FlowConfig` pack values from 01: 15, 15 and 0.20 s.\n  - Three `SkillLogEntry` fields.\n  - The `ARCHITECTURE.md` section 4.22 blocks for `FlowConfig` and `SkillLogEntry`.\n\nThe game does not reference any of this yet. The validator's line that publishes the `perfect_action` event is taken out until `FlowChange.Kind.PERFECT_ACTION` exists.\n\nStill to do: the wiring into `RaceSimulation` with re-pins, the opportunity data and its writer tool, every new suite, `WINDOWS.md`, the documents, and run_msec after.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; update_scripts_classes registered SkillOpportunity and SkillOpportunitySet; every step [ DONE ]; no SCRIPT ERROR / Parse Error line"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=31 failed=0 (run_msec=5362)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=7 failed=0 (run_msec=5397)"
+            "evidence": "Exit 0 on the session-1 tree, before the session-2 edits; no SCRIPT ERROR or Parse Error line (COMMANDS.md 2.1)"
           },
           {
             "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Run before the session-2 edits: TESTS_SUMMARY suites=93 tests=752 failed=0; TESTS_DURATION run_msec=55389 (run_before.txt)"
+          },
+          {
+            "command": "tools/dev/import (after the session-2 edits)",
             "result": "not_run",
-            "evidence": "The full default run was not made in session 1, because the supervisor asked for a wrap-up. It is the first action of session 2 and gives the run_msec before value."
+            "evidence": "Wrap-up requested at 79% context"
+          },
+          {
+            "command": "tools/dev/run_tests (after the session-2 edits)",
+            "result": "not_run",
+            "evidence": "tests/data/test_flow_defaults.gd is expected to fail until 3 rows and the .tres values are added (handover, first actions of session 3)"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "SkillOpportunity is a typed Resource; every hazard is an opportunity or listed with its reason; data test of ids/proxies/groups",
-            "status": "fail",
-            "evidence": "The resource exists and imports. The course data, the FLOW_SYSTEM listing and the data test are not written yet."
-          },
-          {
-            "criterion": "Hand-computed windows at 12/18 m/s, 60/120 ticks for a blocker, the scheduled blocker and an overhead sign",
-            "status": "fail",
-            "evidence": "Not implemented yet"
-          },
-          {
-            "criterion": "No impossible window; WINDOWS.md from a logged tool run",
-            "status": "fail",
-            "evidence": "Not implemented yet"
-          },
-          {
-            "criterion": "Payment only after clearance; one reward per opportunity id; E1/E2/E3",
-            "status": "fail",
-            "evidence": "Not implemented yet"
-          },
-          {
-            "criterion": "Reasons in the skill log and one event per grant",
-            "status": "fail",
-            "evidence": "Not implemented yet"
-          },
-          {
-            "criterion": "MotionState pins unchanged; race pins re-pinned with reasons; 14 scripts keep finish ticks and fractions",
-            "status": "unverified",
-            "evidence": "No behaviour change yet. The movement and race code are untouched in this session."
-          },
-          {
-            "criterion": "Docs, TD entry, task log row; run_msec before/after; import and run_tests exit 0",
-            "status": "fail",
-            "evidence": "Import passes. The docs and run_msec are pending, and the full test run was not made."
-          }
-        ],
-        "next_action": "Session 2. First run the full tools/dev/run_tests and record run_msec before. Then implement SkillState and SkillActionValidator as in the handover design. Add the three new FlowConfig pack values (perfect_dodge_flow 15, perfect_slide_flow 15, perfect_window_seconds 0.20) with their data-test rows, RaceCourse.opportunity_set, RacerState.skills and the RaceSimulation wiring (SNAPSHOT_VERSION 3, perfect_action event). Write the opportunity tool and data file. Then add the suites, the WINDOWS.md tool run, the re-pins with old and new values, and the docs (FLOW_SYSTEM, ARCHITECTURE 4.22 blocks and section 5, TD-048, the task log row).",
-        "commit_message": "feat(flow): add the SkillOpportunity and SkillOpportunitySet resources",
+        "self_check": null,
+        "next_action": "Session 3, in this order:\n1. Run `tools/dev/import` and fix any errors in the two new scripts.\n2. Add the 3 rows to `tests/data/test_flow_defaults.gd` and the 3 values to `resources/flow/flow_config.tres`.\n3. Append `FlowChange.Kind.PERFECT_ACTION` and `RaceEvents.PERFECT_ACTION`, put the event line back in `SkillActionValidator._grant`, and update the event catalogue test and the ARCHITECTURE section 4.16 block.\n4. Add `RaceCourse.opportunity_set`: problems are checked at the end, `race_kit.load_open_course` sets it to null, `test_race_determinism` short_race_hash sets it to null, and test_course_data LAYOUT_PROPERTIES gains it.\n5. Add `RacerState.skills` and wire `RaceSimulation` (SNAPSHOT_VERSION 3, re-pins with old and new values).\n6. Write the tool that writes the opportunity data file `resources/maps/greybox_opportunities.tres`.\n7. Write the suites and `WINDOWS.md`, then the documents and run_msec after.\n\nEvery step is detailed in `development/autonomy/handovers/02-perfect-dodge-slide.md`.",
+        "commit_message": "feat(flow): add SkillState, SkillActionValidator and the perfect action tunables",
         "evidence": [
-          "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md (section 1: import, architecture and hygiene outputs)",
-          "development/autonomy/handovers/02-perfect-dodge-slide.md (decided design and exact next steps)"
+          "development/autonomy/evidence/02-perfect-dodge-slide/run_before.txt",
+          "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md"
         ],
         "blocker": null,
         "verdict": null,

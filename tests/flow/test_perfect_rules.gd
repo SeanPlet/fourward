@@ -144,7 +144,8 @@ func test_repeated_lane_changes_and_slides_in_one_approach_pay_at_most_once() ->
 		var step: float = slide["step"]
 		var slide_simulation: RaceSimulation = slide["simulation"]
 		var s_early: float = overhead.approach_s + PerfectKit.OFFSET * step
-		check_eq(slide_simulation.restore(slide["placed"]), OK, "a race without attempts, %s" % note)
+		check_eq(slide_simulation.restore(slide["placed"]), OK,
+				"a race without attempts, %s" % note)
 		check_eq(PerfectKit.place(slide_simulation, course, s_early, PerfectKit.MIDDLE_LANE, 12.0,
 				PerfectKit.FIRST_TICK, 0), OK, "placed at the approach trigger, %s" % note)
 		var proxy: CollisionProxy = PerfectKit.proxy_of(course, PerfectKit.OVERHEAD)
@@ -156,8 +157,8 @@ func test_repeated_lane_changes_and_slides_in_one_approach_pay_at_most_once() ->
 		events = PerfectKit.play(slide_simulation, last + 20, {0: InputFrame.SLIDE,
 				last: InputFrame.SLIDE})
 		_expect(slide_simulation, events, 0, [SkillActionValidator.REASON_NOT_CLEARED,
-				SkillActionValidator.REASON_DUPLICATE], 0, "an early slide and one in the window, %s"
-				% note)
+				SkillActionValidator.REASON_DUPLICATE], 0,
+				"an early slide and one in the window, %s" % note)
 		check_eq(Kit.events_of(events, RaceEvents.HIT).size(), 0, "the second slide clears, %s"
 				% note)
 
@@ -344,8 +345,9 @@ func _with_speed_after(approach: Dictionary, start: int, speed: float) -> Array[
 
 
 ## Checks the records of the validator from `from` on: their reasons, that each grant (paid or at
-## a full meter) has one `perfect_action` event in its tick with the opportunity and the kind,
-## that no other event of that type exists, and the meter. Returns the records checked.
+## a full meter) has one `perfect_action` event in its tick with the opportunity and the kind and
+## a `flow_granted` event in the same tick with the FLOW that it paid, that no other event of the
+## first type exists, and the meter. Returns the records checked.
 func _expect(simulation: RaceSimulation, events: Array[RaceEvent], from: int,
 		reasons: Array[StringName], meter: int, note: String) -> Array[SkillLogEntry]:
 	var records: Array[SkillLogEntry] = PerfectKit.perfect_records(simulation)
@@ -353,6 +355,7 @@ func _expect(simulation: RaceSimulation, events: Array[RaceEvent], from: int,
 	var found: PackedStringArray = PackedStringArray()
 	var grants: int = 0
 	var perfect: Array[RaceEvent] = Kit.events_of(events, RaceEvents.PERFECT_ACTION)
+	var granted: Array[RaceEvent] = Kit.events_of(events, RaceEvents.FLOW_GRANTED)
 	for record: SkillLogEntry in records:
 		found.append(String(record.reason))
 		var grant: bool = (record.reason == SkillActionValidator.REASON_GRANTED
@@ -368,6 +371,12 @@ func _expect(simulation: RaceSimulation, events: Array[RaceEvent], from: int,
 					and event.context_tags == [record.outcome]):
 				matching += 1
 		check_eq(matching, 1, "one event of the grant, %s" % note)
+		var paid: int = 0
+		for event: RaceEvent in granted:
+			if event.tick == record.tick and int(event.magnitude) == record.flow_change:
+				paid += 1
+		check(paid >= 1, "a flow_granted event of %d in the tick of the grant, %s"
+				% [record.flow_change, note])
 	check_eq(found, PackedStringArray(reasons), "the reasons, %s" % note)
 	check_eq(perfect.size(), grants, "perfect action events, %s" % note)
 	check_eq(FlowKit.racer(simulation).flow.meter, meter, "the meter, %s" % note)

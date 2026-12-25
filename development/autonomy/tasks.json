@@ -12621,7 +12621,7 @@
       "root": "02-perfect-dodge-slide",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -12673,6 +12673,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T13:09:08Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow the handover development/autonomy/handovers/02-perfect-dodge-slide.md. Steps: (1) run tools/dev/import, then run_tests --filter=tests/flow/ and fix test_skill_opportunities if needed; (2) write"
+        },
+        {
+          "at": "2026-12-25T13:09:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -12683,9 +12695,12 @@
       "changed_files": [
         "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md",
         "development/autonomy/evidence/02-perfect-dodge-slide/run_before.txt",
+        "development/autonomy/evidence/02-perfect-dodge-slide/script_flow.log",
         "development/autonomy/evidence/02-perfect-dodge-slide/write_opportunities.log",
         "development/autonomy/handovers/02-perfect-dodge-slide.md",
         "docs/ARCHITECTURE.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/flow/flow_config.tres",
         "resources/maps/greybox_course.tres",
         "resources/maps/greybox_opportunities.tres",
@@ -12704,94 +12719,134 @@
         "scripts/race/race_events.gd",
         "scripts/race/race_simulation.gd",
         "scripts/race/racer_state.gd",
+        "tests/app/test_scripted_race_runs.gd",
         "tests/data/test_course_data.gd",
         "tests/data/test_flow_defaults.gd",
         "tests/flow/opportunity_author.gd",
         "tests/flow/opportunity_author.gd.uid",
+        "tests/flow/perfect_kit.gd",
+        "tests/flow/script_flow.gd",
+        "tests/flow/test_flow_state.gd",
+        "tests/flow/test_perfect_rules.gd",
+        "tests/flow/test_perfect_windows.gd",
+        "tests/flow/test_skill_opportunities.gd",
         "tests/flow/write_opportunities.gd",
         "tests/flow/write_opportunities.gd.uid",
         "tests/race/race_kit.gd",
         "tests/race/test_race_determinism.gd",
         "tests/race/test_race_events.gd",
-        "tests/race/test_race_simulation.gd"
+        "tests/race/test_race_simulation.gd",
+        "tests/race/test_recorded_scripts.gd"
       ],
       "id": "02-perfect-dodge-slide",
       "phase": "02",
       "lineage_started_at": "2026-12-25T11:52:47Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 wired perfect dodge and slide into the race, but the work is not finished. The validator now runs inside RaceSimulation.step, after the crash rules and before the queued grants. Its rewrite fixes three things: a slide's lateral path is now taken from the state after the tick, a slide also matches the lane it is changing into, and the race no longer reads a stale event list. FlowConfig has its three pack values (15, 15, 0.20 s) in the script, the data file and the defaults test. FlowChange and RaceEvents gained `perfect_action`. RaceCourse has `opportunity_set` with problem checks, RacerState carries `skills` in the canonical bytes, and SNAPSHOT_VERSION is 3. The authoring tool wrote 41 opportunities for the greybox course: 22 slides and 19 dodges, including the moving blocker 202. The other 29 proxies are not opportunities: 24 low barricades and the gap (their safe option is a jump), and blockers 110, 124, 290 and 294 (no free lane beside them). All three imports exited 0 with no script or parse errors. The race suites pass except for hash pins: 63 passed and 6 failed. Every failure is a pinned hash, expected because the byte layout changed on purpose; no finish tick, fraction or clean check failed. Still open: the re-pins, the snapshot-size and version tests, the architecture interface blocks, the new suites (hand-computed windows, reasons, E1/E2/E3), WINDOWS.md, the docs and TD-048, and the full run with run_msec after.",
+        "summary": "Session 4 of 02-perfect-dodge-slide, stopped at the supervisor's wrap-up request (75 % context). The validator wired in during sessions 1 to 3 is now covered by tests, the race pins are re-pinned and most documents are written.\n\nDone and tested this session:\n- **Snapshot layout v3:** `tests/flow/test_flow_state.gd` now expects 274 bytes per racer and 335 / 1181 bytes per snapshot. It refuses the v1 and v2 layouts under any label.\n- **Race re-pin (TESTING_GUIDE 9.3):** a second process printed exactly the new values from session 3. I updated `PINNED` in `test_race_determinism.gd` and `test_recorded_scripts.gd`, and `HEADLESS_FINAL_HASH` in `tests/app/test_scripted_race_runs.gd`. The reason is that each racer's state now holds its skill attempts. The movement pins are untouched.\n- **Regression anchor:** a new `FINISHES` table pins the finish tick and fraction of all 14 scripts at both rates. The new tool `tests/flow/script_flow.gd` plays each script with and without the opportunities: all 28 runs finish identically. The ten clean scripts at 60 Hz finish at 3794 / 0.537312303970785, the same as GATE-01. The scripts earn 0 FLOW, because every action they take is `outside_window`.\n- **New suites, all passing:**\n  - `tests/flow/perfect_kit.gd`: a fixture course and the tests' own last-safe-initiation formula, including the moving face of the scheduled blocker.\n  - `test_perfect_windows.gd`: hand-computed windows for a blocker, the scheduled blocker and a sign at 12 and 18 m/s and both rates. Starts on the first and last window tick are paid 15 on the clearance tick, one tick earlier is `outside_window`, one tick later hits. Every greybox opportunity at 12, 15 and 18 m/s matches the formula, its window lies after the approach trigger, and the integrator clears from the window edges. A long test sweeps every window tick.\n  - `test_perfect_rules.gd`: every reason, one event per grant, payment only on the clearance tick, at most one reward per approach, no second reward after a recovery, a respawn or a restore with replay, E1/E2 spam for 10 s paying 0, and the speed-change rule.\n- **Documents written:** `docs/FLOW_SYSTEM.md` section 14 (authoring, window formula, reasons, and the 29 hazards that are not opportunities, each with its reason), plus three tunable rows, and TD-048 in `docs/TECHNICAL_PLAN.md`.\n\nNot done yet:\n- `tests/flow/test_skill_opportunities.gd` is written but has not been run.\n- Still open: the ARCHITECTURE section 4 and 5 blocks with the IMPLEMENTED list, `WINDOWS.md` and its tool, the TESTING_GUIDE re-pin paragraph, the DEVELOPMENT_STATUS row, and the full `tools/dev/run_tests` with `run_msec` after.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Three runs in session 3 (start, after the wiring, after the new data file): exit 0, every step [ DONE ], no SCRIPT ERROR or Parse Error line (COMMANDS.md 3.1, 3.2, 3.5)"
+            "evidence": "Exit 0 at session start, every step [ DONE ], no SCRIPT ERROR / Parse Error (COMMANDS 4.1)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/data/",
-            "result": "fail",
-            "evidence": "Run before the course referenced the opportunity set: 46 passed, 1 failed (test_course_data: greybox_course.tres did not write opportunity_set yet; fixed afterwards but not re-run). test_flow_defaults passes with 21 rows (COMMANDS.md 3.3)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/flow/write_opportunities.gd",
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_flow_state.gd",
             "result": "pass",
-            "evidence": "exit 0; OPPORTUNITIES_SUMMARY opportunities=41 not_opportunities=29 proxies=70 (write_opportunities.log)"
+            "evidence": "tests=9 failed=0 run_msec=4549 (COMMANDS 4.3)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/race/",
-            "result": "fail",
-            "evidence": "63 passed, 6 failed; every failure is a hash pin changed by the new layout (SNAPSHOT_VERSION 3, RacerState.skills); no finish tick, fraction or clean check failed; old and new values in COMMANDS.md 3.6; the re-pin is still to do"
+            "result": "pass",
+            "evidence": "suites=8 tests=69 failed=0 run_msec=23938 after the re-pin (COMMANDS 4.6)"
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/run_tests -- --filter=tests/app/test_scripted_race_runs",
+            "result": "pass",
+            "evidence": "tests=4 failed=0 (COMMANDS 4.7)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=res://development/autonomy/evidence/02-perfect-dodge-slide/script_flow.log",
+            "result": "pass",
+            "evidence": "SCRIPT_FLOW_SUMMARY runs=28 same_finish=28 flow_earned_total=0 (COMMANDS 4.5)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_perfect_windows.gd",
+            "result": "pass",
+            "evidence": "tests=2 failed=0 msec=889; with --long tests=3 failed=0 msec=3518 (COMMANDS 4.8)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_perfect_rules.gd",
+            "result": "pass",
+            "evidence": "tests=7 failed=0 msec=974 after three test fixes (COMMANDS 4.9)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_skill_opportunities.gd",
             "result": "not_run",
-            "evidence": "Full default run not made in session 3 (supervisor wrap-up at 75 % context)"
+            "evidence": "written, not run before the wrap-up"
+          },
+          {
+            "command": "tools/dev/run_tests (full default run, run_msec after)",
+            "result": "not_run",
+            "evidence": "next session"
           }
         ],
         "self_check": [
           {
-            "criterion": "SkillOpportunity is a typed Resource; every hazard is an opportunity or listed with its reason; a data test checks ids, proxies and groups",
+            "criterion": "SkillOpportunity typed Resource; every hazard an opportunity or listed with reason; data test of unique/stable ids, proxies, groups",
             "status": "unverified",
-            "evidence": "The Resource and the 41 authored opportunities exist, and the tool lists the 29 non-opportunities with reasons; the data test and the FLOW_SYSTEM.md table are not written yet"
+            "evidence": "Resource and FLOW_SYSTEM 14.2 table written; test_skill_opportunities.gd written but not run"
           },
           {
-            "criterion": "Hand-computed windows at 12/18 m/s and 60/120 ticks/s for a blocker, the moving blocker and an overhead, with the first, last, one-before and one-after cases",
-            "status": "unverified",
-            "evidence": "Suite not written yet"
+            "criterion": "Hand-computed windows at 12/18 m/s and 60/120 for blocker, scheduled blocker, overhead with first/last paid 15 on clearance tick, before = outside_window, after = hit",
+            "status": "pass",
+            "evidence": "test_perfect_windows.gd test_hand_computed_windows... passes (COMMANDS 4.8)"
           },
           {
-            "criterion": "No impossible window; WINDOWS.md from a logged tool run",
-            "status": "unverified",
-            "evidence": "Sweep and tool not written yet"
-          },
-          {
-            "criterion": "Payment only after clearance; one reward per opportunity id; E1/E2/E3; reasons and events tested",
-            "status": "unverified",
-            "evidence": "Implemented in skill_action_validator.gd; tests not written yet"
-          },
-          {
-            "criterion": "MotionState pins unchanged; race pins re-pinned with old and new values; the 14 scripts keep finish ticks and fractions; their FLOW recorded",
+            "criterion": "No impossible window for every opportunity at 12/15/18 and both rates; WINDOWS.md from a logged tool run",
             "status": "fail",
-            "evidence": "Race hash pins fail as expected (COMMANDS.md 3.6) and are not yet re-pinned; no finish tick or fraction check failed"
+            "evidence": "The default and long tests pass (every window tick swept); WINDOWS.md and its tool are not written yet"
           },
           {
-            "criterion": "Docs, TD entry, task log row; run_msec after under 60 s; import and run_tests exit 0",
-            "status": "unverified",
-            "evidence": "Docs and the full run not done yet"
+            "criterion": "Payment only after clearance; in-window action followed by a hit pays nothing",
+            "status": "pass",
+            "evidence": "test_perfect_rules.gd test_a_grant_comes_on_the_clearance_tick..., not_cleared+hit and speed-change cases"
+          },
+          {
+            "criterion": "One reward per opportunity id incl. recovery, respawn, restore+replay",
+            "status": "pass",
+            "evidence": "test_perfect_rules.gd repeated/duplicate/restore tests pass"
+          },
+          {
+            "criterion": "E1/E2 10 s at 12 and 18 m/s both rates pay 0",
+            "status": "pass",
+            "evidence": "test_weaving_and_action_spam_where_no_window_is_reachable_pay_nothing passes"
+          },
+          {
+            "criterion": "Every reason in the skill log; one event per grant with id and kind",
+            "status": "pass",
+            "evidence": "test_every_reason_is_in_the_skill_log_and_each_grant_emits_one_event passes"
+          },
+          {
+            "criterion": "MotionState pins unchanged; race pins re-pinned with old/new and reason; 14 scripts keep finish ticks/fractions; FLOW earned recorded",
+            "status": "pass",
+            "evidence": "COMMANDS 3.6, 4.4, 4.5; FINISHES pinned; tests/race 69 pass; movement suites not rerun this session (no movement code changed)"
+          },
+          {
+            "criterion": "Docs FLOW_SYSTEM, ARCHITECTURE 4 and 5, TD entry, task log row; run_msec before/after < 60 s; import and run_tests exit 0",
+            "status": "fail",
+            "evidence": "FLOW_SYSTEM and TD-048 written; ARCHITECTURE, the task log row, the full run and run_msec after are still open"
           }
         ],
-        "next_action": "Follow the handover's next actions in order. First run tools/dev/import, then the tests/data and tests/flow filters, and update the test_flow_state sizes and version (racer 274 bytes; snapshot 335 bytes for one racer and 1181 for four; version 3). Then re-pin the race hashes by TESTING_GUIDE 9.3, keeping the finish ticks and recording the FLOW each of the 14 scripts earns. After that: the architecture interface blocks and the IMPLEMENTED list, the lean suites (data, hand-computed windows, rules with E1/E2/E3) plus the LONG sweep, the windows tool and WINDOWS.md, the docs and TD-048, and finally the full run with run_msec after.",
-        "commit_message": "feat(flow): wire the skill action validator and author the greybox skill opportunities",
+        "next_action": "Follow the handover development/autonomy/handovers/02-perfect-dodge-slide.md. Steps: (1) run tools/dev/import, then run_tests --filter=tests/flow/ and fix test_skill_opportunities if needed; (2) write the ARCHITECTURE 4.22/4.23 and section 5 blocks and update IMPLEMENTED in tests/architecture/test_interface_document.gd, then run the architecture, hygiene and data suites; (3) write tests/flow/windows_tool.gd and use it to produce WINDOWS.md; (4) add the TESTING_GUIDE 9.3 re-pin paragraph and the DEVELOPMENT_STATUS task log row; (5) run the full import and run_tests and record run_msec after (must stay under 60 s).",
+        "commit_message": "test(flow): re-pin race hashes for skill state and add perfect window and rules suites",
         "evidence": [
-          "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md (sections 1 to 3.8)",
+          "development/autonomy/evidence/02-perfect-dodge-slide/COMMANDS.md sections 4.1-4.10",
+          "development/autonomy/evidence/02-perfect-dodge-slide/script_flow.log (28 runs, every validator record)",
           "development/autonomy/evidence/02-perfect-dodge-slide/write_opportunities.log",
-          "development/autonomy/evidence/02-perfect-dodge-slide/run_before.txt (run_msec before = 55389)",
-          "development/autonomy/handovers/02-perfect-dodge-slide.md"
+          "development/autonomy/evidence/02-perfect-dodge-slide/run_before.txt (run_msec before = 55389)"
         ],
-        "blocker": {
-          "kind": "permission",
-          "detail": "An edit to tests/camera/camera_kit.gd was denied because tests/camera/ is outside the write scope. It was not needed: that kit builds its changed course with race_kit.load_open_course, which now sets opportunity_set to null. Nothing is blocked."
-        },
+        "blocker": null,
         "verdict": null,
         "reason": null
       }

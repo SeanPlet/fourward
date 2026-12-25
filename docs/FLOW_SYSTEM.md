@@ -609,7 +609,8 @@ is paid; an action during a boost is judged at its boosted speed).
 
 Each accepted grant (`granted` or `meter_full_combo_only`) publishes one `perfect_action` event in its tick
 (`RaceEvents.PERFECT_ACTION`, section 9): the racer, `magnitude` the opportunity id, the tag `perfect_dodge` or
-`perfect_slide`, for the HUD of task `02-flow-hud-feedback`. The attempts are `RacerState.skills` (`SkillState`:
+`perfect_slide`, for the HUD of task `02-flow-hud-feedback`; the `flow_granted` event of the same grant, in the
+same tick, carries the FLOW paid. The attempts are `RacerState.skills` (`SkillState`:
 per attempt the opportunity, the start tick, the last safe tick, the verdict and whether it is resolved; 4 bytes
 empty plus 26 per attempt), part of the canonical bytes and the state hash; `SNAPSHOT_VERSION` is 3 and snapshots
 of versions 1 and 2 are refused. A restore refuses an attempt of an opportunity that the course does not have or
@@ -618,10 +619,15 @@ that starts after the tick.
 ### 14.7 Tests and the regression anchor
 
 `tests/flow/test_skill_opportunities.gd` (the data), `test_perfect_windows.gd` (the hand-computed windows of a full
-blocker, the scheduled blocker and a sign at 12 and 18 m/s and both rates; every greybox window at 12, 15 and
-18 m/s; every tick of every window in the long run), `test_perfect_rules.gd` (every reason, one event per grant,
+blocker, the scheduled blocker and a sign at 12 and 18 m/s and both rates; every greybox window, each direction
+of a dodge, at 12, 15 and 18 m/s; every tick of every window in the long run), `test_perfect_rules.gd` (every reason, one event per grant,
 payment on the clearance tick, at most once per approach, after a recovery, a respawn and a restore, E1 and E2 of
 plan section 4.1, the speed rule). The 14 Phase 01 scripts press neither E nor Shift: their finish ticks and
 fractions are pinned in `FINISHES` of `tests/race/test_recorded_scripts.gd`, and
 `tools/dev/godot --headless -s res://tests/flow/script_flow.gd -- --out=<file>` plays each with and without the
 opportunities (the same finish in all 28 runs; the scripts start every action before its window and earn 0 FLOW).
+`tools/dev/godot --headless -s res://tests/flow/windows_tool.gd -- --out=<file>` writes the tables of `WINDOWS.md`:
+for each of the 41 opportunities, each direction of a dodge (52 pairs of lanes: 11 blockers have a free lane on
+both sides), at 12, 15 and 18 m/s and at both rates the last safe initiation of the validator and of the formula,
+the window, and the movement integrator clearing the hazard on every tick of the window and one tick before it and
+hitting it one tick after it (312 rows, every row holds; `docs/TESTING_GUIDE.md` section 9.7).

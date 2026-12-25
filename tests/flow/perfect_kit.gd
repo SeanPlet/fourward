@@ -206,12 +206,28 @@ static func clearance_tick(clearance_s: float, s0: float, step: float, half_leng
 	return ceili((clearance_s + half_length - s0) / step) - 1
 
 
-## The press that starts the action of an opportunity from `lane` (a dodge: towards the first of
-## its target lanes).
-static func press_of(opportunity: SkillOpportunity, lane: int) -> int:
+## The (lane, target lane) pairs of the actions of an opportunity: a slide in each of its lanes
+## (its own lane as the target); a dodge from each lane of the hazard into each target lane next
+## to it.
+static func lane_pairs(opportunity: SkillOpportunity) -> Array[Vector2i]:
+	var pairs: Array[Vector2i] = []
+	for lane: int in opportunity.lanes:
+		if opportunity.action == SkillOpportunity.Action.SLIDE:
+			pairs.append(Vector2i(lane, lane))
+			continue
+		for target: int in opportunity.target_lanes:
+			if absi(target - lane) == 1:
+				pairs.append(Vector2i(lane, target))
+	return pairs
+
+
+## The press that starts the action of an opportunity from `lane` (a dodge: towards
+## `target_lane`, or towards the first of its target lanes if `target_lane` is negative).
+static func press_of(opportunity: SkillOpportunity, lane: int, target_lane: int = -1) -> int:
 	if opportunity.action == SkillOpportunity.Action.SLIDE:
 		return InputFrame.SLIDE
-	return InputFrame.LANE_RIGHT if opportunity.target_lanes[0] > lane else InputFrame.LANE_LEFT
+	var target: int = target_lane if target_lane >= 0 else opportunity.target_lanes[0]
+	return InputFrame.LANE_RIGHT if target > lane else InputFrame.LANE_LEFT
 
 
 ## Steps the race `count` ticks; `presses` maps a tick offset (int) to the press of that tick
@@ -235,10 +251,12 @@ static func perfect_records(simulation: RaceSimulation) -> Array[SkillLogEntry]:
 
 
 ## Runs one action by the movement integrator on `field` from the place of `place`: the press of
-## the action in the tick `start` ticks after `tick0`, then no input until the rear of the racer
-## is past the clearance boundary. Returns the movement events of all ticks together.
+## the action (a dodge: towards `target_lane`, as `press_of`) in the tick `start` ticks after
+## `tick0`, then no input until the rear of the racer is past the clearance boundary. Returns the
+## movement events of all ticks together.
 static func sweep(opportunity: SkillOpportunity, field: HazardField, params: MovementParams,
-		s0: float, lane: int, speed: float, tick0: int, start: int) -> int:
+		s0: float, lane: int, speed: float, tick0: int, start: int,
+		target_lane: int = -1) -> int:
 	var integrator: MovementIntegrator = MovementIntegrator.new(params)
 	var motion: MotionState = MotionState.new()
 	motion.route_id = opportunity.route_id
@@ -248,7 +266,7 @@ static func sweep(opportunity: SkillOpportunity, field: HazardField, params: Mov
 	motion.lane_to = lane
 	motion.forward_speed = speed
 	var anchors: Array[RecoveryAnchor] = []
-	var press: int = press_of(opportunity, lane)
+	var press: int = press_of(opportunity, lane, target_lane)
 	var bits: int = 0
 	var tick: int = 0
 	var limit: int = start + 20 * params.ticks_per_second

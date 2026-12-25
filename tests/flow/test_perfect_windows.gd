@@ -125,11 +125,12 @@ func _check_hand_window(course: RaceCourse, rate: int, speed: float, opportunity
 
 
 ## Every opportunity of the greybox course at 12, 15 and 18 m/s and both rates, for a racer that
-## stands in the first lane of the hazard just after the approach trigger at the racing tick at
-## which a racer at that speed from the start would be there.
+## stands in a lane of the hazard just after the approach trigger at the racing tick at which a
+## racer at that speed from the start would be there; a dodge into each of its target lanes.
 func _check_course_windows(every_tick: bool) -> void:
 	var course: RaceCourse = Kit.load_course()
 	var found: int = 0
+	var pairs: int = 0
 	for rate: int in PerfectKit.RATES:
 		var config: SimulationConfig = Kit.load_simulation(rate)
 		var params: MovementParams = PerfectKit.params_of(rate)
@@ -138,36 +139,51 @@ func _check_course_windows(every_tick: bool) -> void:
 				HazardField.new(course.build_proxies(), config), params, FlowKit.economy(rate),
 				config, Kit.RACE_ID)
 		check_eq(validator.window_ticks(), window, "the window of the validator at %d" % rate)
+		check_eq(validator.opportunity_count(), 41, "the opportunities of the course at %d" % rate)
 		for index: int in validator.opportunity_count():
 			var opportunity: SkillOpportunity = validator.opportunity_at(index)
-			var proxy: CollisionProxy = PerfectKit.proxy_of(course, opportunity.proxy_ids[0])
-			var field: HazardField = PerfectKit.field_of(course, opportunity, config)
-			var lane: int = opportunity.lanes[0]
-			var dodge: bool = opportunity.action == SkillOpportunity.Action.DODGE
-			var target: int = opportunity.target_lanes[0] if dodge else lane
-			for speed: float in COURSE_SPEEDS:
-				var note: String = ("opportunity %d at %s m/s and %d ticks per second"
-						% [opportunity.id, speed, rate])
-				var step: float = speed * params.tick_seconds
-				var s0: float = opportunity.approach_s + PerfectKit.OFFSET * step
-				var tick0: int = floori(s0 / step)
-				var last: int = validator.last_safe_offset(opportunity.id, tick0, s0, speed, lane,
-						target, 100000)
-				check_eq(last, PerfectKit.last_safe(proxy, params, config, opportunity.action, s0,
-						step, tick0), "the validator gives the window of the formula, %s" % note)
-				check(last - window + 1 >= 0, "the window (last safe %d) lies after the approach, %s"
-						% [last, note])
-				found += 1
-				var starts: Array[int] = [last - window + 1, last, last + 1]
-				if every_tick:
-					starts.assign(range(last - window + 1, last + 2))
-				var lead: int = maxi(0, last - window - 1)
-				for start: int in starts:
-					var bits: int = PerfectKit.sweep(opportunity, field, params, s0 + step * lead,
-							lane, speed, tick0 + lead, start - lead)
-					check_eq((bits & HARM) != 0, start > last, "harmed when started %d ticks after "
-							% start + "the approach (last safe %d), %s" % [last, note])
-	check_eq(found, 41 * 3 * 2, "windows checked")
+			for pair: Vector2i in PerfectKit.lane_pairs(opportunity):
+				pairs += 1
+				found += _check_pair(course, config, params, window, validator, opportunity,
+						pair, every_tick)
+	check(pairs > 41 * 2, "a dodge with two directions is checked in both: %d pairs" % pairs)
+	check_eq(found, pairs * COURSE_SPEEDS.size(), "windows checked")
+
+
+## One opportunity from the lane `pair.x` into the lane `pair.y` (a slide: its own lane) at every
+## speed of `COURSE_SPEEDS`. Returns the windows checked.
+func _check_pair(course: RaceCourse, config: SimulationConfig, params: MovementParams,
+		window: int, validator: SkillActionValidator, opportunity: SkillOpportunity,
+		pair: Vector2i, every_tick: bool) -> int:
+	var rate: int = config.ticks_per_second
+	var proxy: CollisionProxy = PerfectKit.proxy_of(course, opportunity.proxy_ids[0])
+	var field: HazardField = PerfectKit.field_of(course, opportunity, config)
+	var lane: int = pair.x
+	var target: int = pair.y
+	var found: int = 0
+	for speed: float in COURSE_SPEEDS:
+		var note: String = ("opportunity %d from lane %d to %d at %s m/s and %d ticks per second"
+				% [opportunity.id, lane, target, speed, rate])
+		var step: float = speed * params.tick_seconds
+		var s0: float = opportunity.approach_s + PerfectKit.OFFSET * step
+		var tick0: int = floori(s0 / step)
+		var last: int = validator.last_safe_offset(opportunity.id, tick0, s0, speed, lane, target,
+				100000)
+		check_eq(last, PerfectKit.last_safe(proxy, params, config, opportunity.action, s0, step,
+				tick0), "the validator gives the window of the formula, %s" % note)
+		check(last - window + 1 >= 0,
+				"the window (last safe %d) lies after the approach, %s" % [last, note])
+		found += 1
+		var starts: Array[int] = [last - window + 1, last, last + 1]
+		if every_tick:
+			starts.assign(range(last - window + 1, last + 2))
+		var lead: int = maxi(0, last - window - 1)
+		for start: int in starts:
+			var bits: int = PerfectKit.sweep(opportunity, field, params, s0 + step * lead, lane,
+					speed, tick0 + lead, start - lead, target)
+			check_eq((bits & HARM) != 0, start > last, "harmed when started %d ticks after "
+					% start + "the approach (last safe %d), %s" % [last, note])
+	return found
 
 
 func _reasons(records: Array[SkillLogEntry]) -> PackedStringArray:

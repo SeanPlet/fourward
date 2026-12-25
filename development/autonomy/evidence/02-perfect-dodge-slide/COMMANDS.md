@@ -306,3 +306,163 @@ TESTS_SUMMARY suites=1 tests=7 failed=0
 `tests/flow/test_skill_opportunities.gd` (written, not run), `--filter=tests/architecture/`,
 `--filter=tests/hygiene/`, `--filter=tests/data/`, the full default run and `run_msec` after. `WINDOWS.md` is not
 written yet. The supervisor asked for a wrap-up at 75 % context.
+
+## 5. Session 5 (2026-12-25, HEAD cbc269f)
+
+### 5.1 `tools/dev/import` (start of the session, on the tree of session 4)
+
+Exit code 0. Every step ended `[ DONE ]`. No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 5.2 `tools/dev/run_tests -- --filter=tests/flow/`
+
+Exit code 0; the first run of `test_skill_opportunities.gd` passes.
+
+```
+TEST_SUITE res://tests/flow/test_flow_boost.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_caps_ledger.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_combo.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_crash.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_flow_state.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/flow/test_skill_opportunities.gd tests=5 failed=0 skipped=0
+TESTS_LONG held_back=2 included=0
+TESTS_DURATION run_msec=9500 since_engine_start_msec=9690
+TESTS_INFO passed=48 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=9 tests=48 failed=0
+```
+
+### 5.3 `tools/dev/run_tests -- --filter=tests/architecture/` (before the edit of the document)
+
+Exit code 1, the expected differences of the blocks of five changed classes (one test, 11 lines):
+
+```
+TEST_FAIL res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script -- RacerState (res://scripts/race/racer_state.gd): only in the script: var skills: SkillState = SkillState.new()
+TEST_FAIL_MORE ... -- RaceSimulation (res://scripts/race/race_simulation.gd): only in the document: const SNAPSHOT_VERSION: int = 2
+TEST_FAIL_MORE ... -- RaceSimulation (res://scripts/race/race_simulation.gd): only in the script: const SNAPSHOT_VERSION: int = 3
+TEST_FAIL_MORE ... -- RaceEvents (res://scripts/race/race_events.gd): only in the document: const ORDER: ... OVERDRIVE_ENDED, FLOW_LOST]
+TEST_FAIL_MORE ... -- RaceEvents (res://scripts/race/race_events.gd): only in the document: const FLOW_TYPES: ... OVERDRIVE_ENDED, FLOW_LOST]
+TEST_FAIL_MORE ... -- RaceEvents (res://scripts/race/race_events.gd): only in the script: const PERFECT_ACTION: StringName = &"perfect_action"
+TEST_FAIL_MORE ... -- RaceEvents (res://scripts/race/race_events.gd): only in the script: const ORDER: ... FLOW_LOST, PERFECT_ACTION]
+TEST_FAIL_MORE ... -- RaceEvents (res://scripts/race/race_events.gd): only in the script: const FLOW_TYPES: ... FLOW_LOST, PERFECT_ACTION]
+TEST_FAIL_MORE ... -- RaceCourse (res://scripts/race/race_course.gd): only in the script: @export var opportunity_set: SkillOpportunitySet = null
+TEST_FAIL_MORE ... -- FlowChange (res://scripts/flow/flow_change.gd): only in the document: enum Kind {GRANTED, ... OVERDRIVE_ENDED, FLOW_LOST}
+TEST_FAIL_MORE ... -- FlowChange (res://scripts/flow/flow_change.gd): only in the script: enum Kind {GRANTED, ... FLOW_LOST, PERFECT_ACTION}
+TESTS_DURATION run_msec=5739 since_engine_start_msec=5933
+TESTS_INFO passed=30 skipped=0 engine_warnings=0 filter=tests/architecture/
+TESTS_SUMMARY suites=3 tests=31 failed=1
+```
+
+Then `docs/ARCHITECTURE.md` took the five blocks (sections 4.4, 4.6, 4.16, 4.22), the new section 4.23 with the
+blocks of `SkillOpportunity`, `SkillOpportunitySet`, `SkillState` and `SkillActionValidator`, the step order
+and the table of changed classes, and section 5 (state paragraph, row "FLOW and skills"). The four classes
+were appended to `IMPLEMENTED` of `tests/architecture/test_interface_document.gd`. `_expect` of
+`tests/flow/test_perfect_rules.gd` now also checks the `flow_granted` event of each grant in its tick.
+
+### 5.4 `tools/dev/run_tests -- --filter=tests/architecture/` (after the edit)
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
+TESTS_DURATION run_msec=5812 since_engine_start_msec=6000
+TESTS_INFO passed=31 skipped=0 engine_warnings=0 filter=tests/architecture/
+TESTS_SUMMARY suites=3 tests=31 failed=0
+```
+
+### 5.5 `tools/dev/run_tests -- --filter=tests/flow/test_perfect_rules.gd` (with the `flow_granted` check)
+
+```
+TEST_SUITE res://tests/flow/test_perfect_rules.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=5292 since_engine_start_msec=5486
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 5.6 `tools/dev/run_tests -- --filter=tests/data/`
+
+```
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_flow_defaults.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_movement_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_obstacle_data.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_simulation_defaults.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=4705 since_engine_start_msec=4897
+TESTS_INFO passed=47 skipped=0 engine_warnings=0 filter=tests/data/
+TESTS_SUMMARY suites=6 tests=47 failed=0
+```
+
+### 5.7 `tools/dev/run_tests -- --filter=tests/hygiene/`
+
+First run: exit code 1, four lines of 101 columns (limit 100):
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/flow/script_flow.gd:70 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... -- res://tests/flow/test_perfect_rules.gd:147 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... -- res://tests/flow/test_perfect_rules.gd:159 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... -- res://tests/flow/test_perfect_windows.gd:158 has 101 columns (limit 100, a tab counts as 4)
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+The four lines were wrapped (no other change). Second run, exit code 0:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=5685 since_engine_start_msec=5878
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=tests/hygiene/
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 5.8 `tools/dev/godot --headless -s res://tests/flow/windows_tool.gd -- --out=res://development/autonomy/evidence/02-perfect-dodge-slide/WINDOWS.md`
+
+New tool `tests/flow/windows_tool.gd` (acceptance criterion "No impossible window"; deliverable 5). For every
+opportunity of the greybox course at 12, 15 and 18 m/s and at 60 and 120 ticks per second it computes the last
+safe initiation with `SkillActionValidator.last_safe_offset` and with the formula `last_safe` of
+`tests/flow/perfect_kit.gd`, the window of `seconds_to_ticks(0.20)` ticks up to it, and runs the action through
+the movement integrator one tick before the window, on every tick of it and one tick after it. Exit code 0.
+Full output (two tables of 123 rows, one row per opportunity and speed): `WINDOWS.md` of this folder.
+
+```
+WINDOWS_RATE rate=60 window=12 opportunities=41 rows=123 holds=123
+WINDOWS_RATE rate=120 window=24 opportunities=41 rows=123 holds=123
+WINDOWS_SUMMARY rows=246 holds=246
+```
+
+Every one of the 246 windows has 12 (60) or 24 (120) ticks, lies after its approach trigger, equals the
+formula, and clears its hazard on every tick; the tick before the window clears (safe, `outside_window`) and the
+tick after the last safe initiation hits. Example rows (60 ticks per second): the overhead sign 21 at 12 m/s,
+last safe 58 ticks after the approach, window racing ticks 286 to 297; the scheduled blocker 202 at 18 m/s,
+last safe 40, window 1321 to 1332 (22.0167 to 22.2000 s of race time).
+
+That first run checked each dodge into its first target lane only. A dodge into the other free lane beside a
+blocker is also an action inside the window, so `tests/flow/perfect_kit.gd` gained `lane_pairs` (every lane of the
+hazard with every target lane next to it) and an optional target lane for `press_of` and `sweep`, and the tool
+and `_check_course_windows` of `tests/flow/test_perfect_windows.gd` now check every pair. Second run of the same
+command, exit code 0, `WINDOWS.md` rewritten (two tables of 156 rows):
+
+```
+WINDOWS_RATE rate=60 window=12 opportunities=41 lane_pairs=52 rows=156 holds=156
+WINDOWS_RATE rate=120 window=24 opportunities=41 lane_pairs=52 rows=156 holds=156
+WINDOWS_SUMMARY rows=312 holds=312
+```
+
+52 pairs: 22 slides, 8 dodges with one direction and 11 with two. Every one of the 312 windows holds.
+
+### 5.9 `tools/dev/run_tests -- --long --filter=tests/flow/test_perfect_windows.gd` and without `--long`
+
+Both exit code 0, after the extension to every direction:
+
+```
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=4800
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+```
+TEST_SUITE res://tests/flow/test_perfect_windows.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_perfect_windows.gd msec=1128
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```

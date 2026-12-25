@@ -67,7 +67,8 @@ func _initialize() -> void:
 			print(line)
 			lines.append(line)
 			for detail: String in _details:
-				lines.append("SCRIPT_FLOW_RECORD script=%s rate=%d %s" % [script_name, rate, detail])
+				lines.append("SCRIPT_FLOW_RECORD script=%s rate=%d %s"
+						% [script_name, rate, detail])
 	var summary: String = ("SCRIPT_FLOW_SUMMARY runs=%d same_finish=%d flow_earned_total=%d"
 			% [runs, same, earned])
 	print(summary)

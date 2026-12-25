@@ -70,43 +70,55 @@ func check(condition: bool, message: String = "") -> bool:
 
 
 ## Same type and same value. `String` and `StringName` count as one type; `int` and `float` do not.
+## The failure texts below are built only for a check that fails: a passing check costs no
+## formatting of its values (a suite that makes many checks would spend seconds on it).
 func check_eq(actual: Variant, expected: Variant, message: String = "") -> bool:
 	var passed: bool = values_match(actual, expected)
-	var text: String = "expected %s but got %s" % [describe(expected), describe(actual)]
-	_record.add_check(passed, _with_note(text, message))
+	var text: String = ""
+	if not passed:
+		text = "expected %s but got %s" % [describe(expected), describe(actual)]
+	_record.add_check(passed, _with_note(text, message) if not passed else "")
 	return passed
 
 
 func check_ne(actual: Variant, unexpected: Variant, message: String = "") -> bool:
 	var passed: bool = not values_match(actual, unexpected)
-	var text: String = "expected a value other than %s" % describe(unexpected)
-	_record.add_check(passed, _with_note(text, message))
+	var text: String = ""
+	if not passed:
+		text = "expected a value other than %s" % describe(unexpected)
+	_record.add_check(passed, _with_note(text, message) if not passed else "")
 	return passed
 
 
 func check_near(actual: float, expected: float, tolerance: float, message: String = "") -> bool:
 	var passed: bool = absf(actual - expected) <= tolerance
-	var text: String = "expected %s within %s but got %s" % [expected, tolerance, actual]
-	_record.add_check(passed, _with_note(text, message))
+	var text: String = ""
+	if not passed:
+		text = "expected %s within %s but got %s" % [expected, tolerance, actual]
+	_record.add_check(passed, _with_note(text, message) if not passed else "")
 	return passed
 
 
 func check_null(value: Variant, message: String = "") -> bool:
 	var passed: bool = value == null
-	_record.add_check(passed, _with_note("expected null but got %s" % describe(value), message))
+	var text: String = "" if passed else "expected null but got %s" % describe(value)
+	_record.add_check(passed, _with_note(text, message) if not passed else "")
 	return passed
 
 
 func check_not_null(value: Variant, message: String = "") -> bool:
 	var passed: bool = value != null
-	_record.add_check(passed, _with_note("expected a value but got null", message))
+	_record.add_check(passed, _with_note("expected a value but got null", message)
+			if not passed else "")
 	return passed
 
 
 func check_contains(text: String, fragment: String, message: String = "") -> bool:
 	var passed: bool = text.contains(fragment)
-	var failure: String = "expected %s to contain %s" % [describe(text), describe(fragment)]
-	_record.add_check(passed, _with_note(failure, message))
+	var failure: String = ""
+	if not passed:
+		failure = "expected %s to contain %s" % [describe(text), describe(fragment)]
+	_record.add_check(passed, _with_note(failure, message) if not passed else "")
 	return passed
 
 

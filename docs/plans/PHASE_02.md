@@ -154,7 +154,7 @@ are bounded work under existing interfaces (O); task 11 is documentation (S). Ev
 | 5 | `02-trick-landing` | F0 | yes | no | 3 | One marked ramp launch, trick and landing windows, landing penalty, `JUMP_CONTEXT` priority |
 | 6 | `02-skill-gate-suites` | F1 | yes | no | 4, 5 | Consolidated G1 and G3 suites and their logged tool run |
 | 7 | `02-skilled-vs-safe` | F1 | yes | no | 6 | Safe and skilled scripts, comparison tool (G2), 06 experiments 1 to 3, `docs/BALANCE_NOTES.md` |
-| 8 | `02-flow-hud-feedback` | F2 | yes | yes | 4, 5 | FLOW panel, callouts, pips, trails and sparks, boost FOV, shake, offscreen indicators, debug skill log, KI-056; captures beside pitch pages 2 and 6 |
+| 8 | `02-flow-hud-feedback` | F2 | yes | yes | 4, 5 | FLOW panel, callouts, pips, trails and sparks, boost FOV, shake, offscreen indicators, debug skill log, KI-056; captures C05 to C07 (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) beside `17_live_race.png` and pitch pages 2, 6 and 7 |
 | 9 | `02-flow-audio-cues` | O | yes | no | 4, 5 | `scripts/audio`: AudioManager with generated original cues for perfect actions, combo tiers, boost, Overdrive |
 | 10 | `02-phase02-performance` | F2 | yes | no | 7, 8, 9 | Entry 3 of `docs/PERFORMANCE_REPORT.md` on an exported release build; FLOW effects in the stress corridor; KI-061, KI-062 |
 | 11 | `02-status-docs` | S | no | no | 10 | Gate-ready status with a matrix for G1 to G7 and EXT1, consolidated known issues, `docs/GAME_DESIGN.md`, roadmap |
@@ -169,8 +169,13 @@ Why these cuts:
   reuses the dodge clearance, the trick reuses the reward groups.
 - **6 and 7 own the gate claims** G1/G3 and G2 with one tool each, after all sources exist, so the reviewer reads
   each claim in one place; defects they find are fixed inside them.
-- **8 is the one visual task** (HUD normal and Overdrive against pages 2 and 6, 13 section 3); **9** keeps audio
-  separate so a visual review is not mixed with sound; **10** measures last, on final tunables and effects.
+- **8 is the one visual task** (HUD normal, Powerstep and Overdrive against pages 2, 6 and 7: captures C05 to
+  C07, whose first evidence `docs/VISUAL_REFERENCE_MAP.md` section 3.3 gives to Phase 02; 13 section 3); **9**
+  keeps audio separate so a visual review is not mixed with sound; **10** measures last, on final tunables and
+  effects.
+- **Cashout variant.** 01 asks to compare a FLOW-only cashout and not to enable both benefits without balance
+  testing. Task 4 builds both variants as data with the tables of 01 as a provisional default; task 7 runs the
+  A/B (06 experiment 2) and confirms or changes the default by a TD entry with the numbers, before the gate.
 
 ## 6. Ordering
 

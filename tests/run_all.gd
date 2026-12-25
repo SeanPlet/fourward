@@ -7,6 +7,12 @@ extends SceneTree
 ##                                              (proves the non-zero exit code)
 ##   tools/dev/run_tests -- --self-test-errors  also the fixtures with a script error and with a
 ##                                              parse error (their error lines are intended)
+##   tools/dev/run_tests -- --long              the long run: also the tests that a suite names
+##                                              in its constant `LONG_TESTS` (whole-race checks
+##                                              moved out of the default run; TESTING_GUIDE 5)
+## Each suite prints `TEST_SUITE` and then `TEST_SUITE_TIME <suite path> msec=<n>`; after the
+## suites come the ten slowest (`TESTS_SLOWEST rank=<n> msec=<n> suite=<path>`) and, if a
+## selected suite has tests of the long run, `TESTS_LONG held_back=<n> included=<n>`.
 ## The last line is `TESTS_SUMMARY suites=<n> tests=<n> failed=<n>`. The exit code is 0 only if
 ## nothing failed and at least one test ran.
 
@@ -17,6 +23,7 @@ const UserArgsScript := preload("res://scripts/app/user_args.gd")
 const ARG_FILTER: String = "filter"
 const ARG_SELF_TEST_FAIL: String = "self-test-fail"
 const ARG_SELF_TEST_ERRORS: String = "self-test-errors"
+const ARG_LONG: String = "long"
 const FAILING_FIXTURES: PackedStringArray = ["res://tests/harness/fixtures/fixture_failing.gd"]
 const ERROR_FIXTURES: PackedStringArray = [
 	"res://tests/harness/fixtures/fixture_script_error.gd",
@@ -31,7 +38,7 @@ func _initialize() -> void:
 func _main() -> void:
 	var arguments: UserArgsScript = UserArgsScript.new(OS.get_cmdline_user_args())
 	var usage_errors: PackedStringArray = arguments.problems()
-	var known: PackedStringArray = [ARG_FILTER, ARG_SELF_TEST_FAIL, ARG_SELF_TEST_ERRORS]
+	var known: PackedStringArray = [ARG_FILTER, ARG_SELF_TEST_FAIL, ARG_SELF_TEST_ERRORS, ARG_LONG]
 	for unknown: String in arguments.unknown_names(known):
 		usage_errors.append("unknown argument: --%s" % unknown)
 	for stray: String in arguments.positional():
@@ -55,5 +62,6 @@ func _main() -> void:
 		suite_paths.append_array(ERROR_FIXTURES)
 	var runner: Runner = Runner.new(self)
 	runner.filter = arguments.get_text(ARG_FILTER)
+	runner.long_run = arguments.has(ARG_LONG)
 	var report: Report = await runner.run(suite_paths)
 	quit(report.exit_code())

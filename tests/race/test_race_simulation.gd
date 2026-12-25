@@ -40,6 +40,18 @@ const BROKEN_STATES: PackedStringArray = [
 ]
 
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md sections
+## 5 and 9.6, saving 3). The slow racers step the 110 s of the data file. The default run shows
+## the limit by two tests of this suite: the same end at a short limit
+##   test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished
+## and the ticks of the limit of the data file
+##   test_the_countdown_and_the_limit_follow_the_data_of_the_course
+## and tests/data/test_course_data.gd holds its 110 s.
+const LONG_TESTS: PackedStringArray = [
+	"test_slow_racers_without_input_meet_the_limit_of_the_data_file",
+]
+
+
 ## The limit test and the overlap test compare states after every tick of some seconds.
 func get_timeout_msec() -> int:
 	return 30000

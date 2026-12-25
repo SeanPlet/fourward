@@ -94,8 +94,9 @@ const PINNED: Dictionary[int, Dictionary] = {
 	120: {"final": "0c0e0251c7a581f8", "trace": "745abe7469193600"},
 }
 
-## The plain run of each rate, made once for the tests of this suite that read it.
-var _plain_runs: Dictionary[int, Dictionary] = {}
+## The plain run of each rate, made once for the tests of this suite that read it: every test
+## runs on a new instance of the suite, so the runs are kept by the script (`static`).
+static var _plain_runs: Dictionary[int, Dictionary] = {}
 
 
 ## A run of 5400 ticks on the course with a hash over its trace takes about a second.

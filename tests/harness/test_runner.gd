@@ -10,6 +10,11 @@ const AsyncFixture := preload("res://tests/harness/fixtures/fixture_async.gd")
 
 const FIXTURES: String = "res://tests/harness/fixtures/"
 const FAILING: String = "fixture_failing.gd"
+## The formats of the time lines (docs/TESTING_GUIDE.md section 2). The duration line keeps the
+## format that the supervisor and earlier evidence read.
+const SUITE_TIME_PATTERN: String = "^TEST_SUITE_TIME (res://\\S+\\.gd) msec=(\\d+)$"
+const SLOWEST_PATTERN: String = "^TESTS_SLOWEST rank=(\\d+) msec=(\\d+) suite=(res://\\S+\\.gd)$"
+const DURATION_PATTERN: String = "^TESTS_DURATION run_msec=\\d+ since_engine_start_msec=\\d+$"
 
 var _runner: Runner = null
 var _report: Report = null
@@ -242,20 +247,155 @@ func test_tests_run_while_the_root_window_is_inside_the_tree() -> void:
 func test_the_last_lines_of_a_run_are_duration_info_and_summary() -> void:
 	await _run_fixtures(["fixture_passing.gd"])
 	var count: int = _runner.lines.size()
-	if check(count >= 4, "a run reports at least four lines"):
-		check_eq(_runner.lines[count - 4],
-				"TEST_SUITE " + FIXTURES + "fixture_passing.gd tests=2 failed=0 skipped=0")
-		check(_runner.lines[count - 3].begins_with("TESTS_DURATION run_msec="), "duration line")
+	var suite: String = FIXTURES + "fixture_passing.gd"
+	if check_eq(count, 6, "suite, its time, the slowest list, duration, info and summary"):
+		check_eq(_runner.lines[count - 6], "TEST_SUITE " + suite + " tests=2 failed=0 skipped=0")
+		var time: RegExMatch = _match(SUITE_TIME_PATTERN, _runner.lines[count - 5])
+		if check_not_null(time, "the time line of the suite: " + _runner.lines[count - 5]):
+			check_eq(time.get_string(1), suite, "the time line names the suite")
+			check_eq(_runner.lines[count - 4], "TESTS_SLOWEST rank=1 msec=%s suite=%s"
+					% [time.get_string(2), suite], "the list of the slowest suites")
+		check_not_null(_match(DURATION_PATTERN, _runner.lines[count - 3]),
+				"duration line: " + _runner.lines[count - 3])
 		check_eq(_runner.lines[count - 2],
 				"TESTS_INFO passed=2 skipped=0 engine_warnings=0 filter=<none>")
 		check_eq(_runner.lines[count - 1], _report.summary_line())
+		check_eq(_runner.lines[count - 1], "TESTS_SUMMARY suites=1 tests=2 failed=0")
 
 
-func _run_fixtures(names: PackedStringArray, filter_text: String = "", drain: int = 0) -> void:
+func test_each_suite_that_ran_a_test_reports_its_duration_after_its_suite_line() -> void:
+	var names: PackedStringArray = ["fixture_passing.gd", "fixture_not_a_suite.gd",
+			"fixture_async.gd", "fixture_skip.gd"]
+	await _run_fixtures(names)
+	var suite_lines: PackedStringArray = _lines_starting_with("TEST_SUITE ")
+	var time_lines: PackedStringArray = _lines_starting_with("TEST_SUITE_TIME ")
+	check_eq(suite_lines.size(), 3, "the suite that failed to load has no TEST_SUITE line")
+	check_eq(time_lines.size(), 3, "nor a time line")
+	var timed: PackedStringArray = PackedStringArray()
+	for index: int in _runner.lines.size():
+		var time: RegExMatch = _match(SUITE_TIME_PATTERN, _runner.lines[index])
+		if time == null:
+			continue
+		timed.append(time.get_string(1))
+		check(index > 0 and _runner.lines[index - 1].begins_with(
+				"TEST_SUITE %s tests=" % time.get_string(1)),
+				"the time line of %s follows its TEST_SUITE line" % time.get_string(1))
+		var position: int = _report.timed_suite_paths.find(time.get_string(1))
+		if check(position >= 0, "the report holds the time of %s" % time.get_string(1)):
+			check_eq(int(time.get_string(2)), Report.to_msec(_report.timed_suite_usec[position]),
+					"the printed milliseconds are those of the report")
+	check_eq(timed, PackedStringArray([FIXTURES + "fixture_passing.gd",
+			FIXTURES + "fixture_async.gd", FIXTURES + "fixture_skip.gd"]), "suites in run order")
+	check_eq(_report.timed_suite_paths, timed, "the report keeps them in the same order")
+	for line: String in time_lines:
+		check_not_null(_match(SUITE_TIME_PATTERN, line), "format of " + line)
+
+
+func test_the_slowest_suites_stand_between_the_suites_and_the_duration_line() -> void:
+	await _run_fixtures(["fixture_passing.gd", "fixture_async.gd", "fixture_skip.gd"])
+	var slowest: PackedStringArray = _lines_starting_with("TESTS_SLOWEST ")
+	check_eq(slowest.size(), 3, "one line per suite when fewer than ten ran")
+	if slowest.is_empty():
+		return
+	var first_slowest: int = _runner.lines.find(slowest[0])
+	var last_time: int = -1
+	for index: int in _runner.lines.size():
+		if _runner.lines[index].begins_with("TEST_SUITE"):
+			last_time = index
+	check_eq(first_slowest, last_time + 1, "the list follows the last line of a suite")
+	check(_runner.lines[first_slowest + slowest.size()].begins_with("TESTS_DURATION "),
+			"the duration line follows the list")
+	var previous_msec: int = -1
+	var listed: PackedStringArray = PackedStringArray()
+	for rank: int in slowest.size():
+		var entry: RegExMatch = _match(SLOWEST_PATTERN, slowest[rank])
+		if not check_not_null(entry, "format of " + slowest[rank]):
+			continue
+		check_eq(int(entry.get_string(1)), rank + 1, "ranks count from 1")
+		var msec: int = int(entry.get_string(2))
+		check(previous_msec < 0 or msec <= previous_msec, "the slowest first: " + slowest[rank])
+		previous_msec = msec
+		listed.append(entry.get_string(3))
+		check(_runner.lines.has("TEST_SUITE_TIME %s msec=%d" % [entry.get_string(3), msec]),
+				"the listed time is the time line of " + entry.get_string(3))
+	listed.sort()
+	var expected: PackedStringArray = _report.timed_suite_paths.duplicate()
+	expected.sort()
+	check_eq(listed, expected, "every suite that ran is listed once")
+	check_not_null(_match(DURATION_PATTERN, _line_with("TESTS_DURATION ")), "duration format")
+	check_eq(_line_with("TESTS_INFO "),
+			"TESTS_INFO passed=5 skipped=1 engine_warnings=0 filter=<none>", "info format")
+	check_eq(_last_line(), "TESTS_SUMMARY suites=3 tests=6 failed=0", "summary format")
+
+
+func test_the_list_of_the_slowest_holds_ten_suites_slowest_first_ties_by_path() -> void:
+	var report: Report = Report.new()
+	var usec: PackedInt64Array = [5000, 120000, 999, 7000, 120000, 64000, 1500, 30000, 2000, 2999,
+			88000, 4000]
+	for index: int in usec.size():
+		report.add_suite_time("res://tests/area/test_%02d.gd" % index, usec[index])
+	var lines: PackedStringArray = report.slowest_lines()
+	check_eq(Report.SLOWEST_COUNT, 10, "the run lists ten suites")
+	check_eq(lines, PackedStringArray([
+		"TESTS_SLOWEST rank=1 msec=120 suite=res://tests/area/test_01.gd",
+		"TESTS_SLOWEST rank=2 msec=120 suite=res://tests/area/test_04.gd",
+		"TESTS_SLOWEST rank=3 msec=88 suite=res://tests/area/test_10.gd",
+		"TESTS_SLOWEST rank=4 msec=64 suite=res://tests/area/test_05.gd",
+		"TESTS_SLOWEST rank=5 msec=30 suite=res://tests/area/test_07.gd",
+		"TESTS_SLOWEST rank=6 msec=7 suite=res://tests/area/test_03.gd",
+		"TESTS_SLOWEST rank=7 msec=5 suite=res://tests/area/test_00.gd",
+		"TESTS_SLOWEST rank=8 msec=4 suite=res://tests/area/test_11.gd",
+		"TESTS_SLOWEST rank=9 msec=2 suite=res://tests/area/test_09.gd",
+		"TESTS_SLOWEST rank=10 msec=2 suite=res://tests/area/test_08.gd",
+	]), "ten lines; equal microseconds in path order; milliseconds rounded down")
+	check_eq(report.slowest_lines(0), PackedStringArray(), "a list of none")
+	check_eq(Report.new().slowest_lines(), PackedStringArray(), "a run without a suite lists none")
+	check_eq(Report.suite_time_line("res://tests/area/test_00.gd", 1999),
+			"TEST_SUITE_TIME res://tests/area/test_00.gd msec=1", "the line of one suite")
+
+
+func test_the_tests_of_the_long_run_are_held_back_unless_the_run_is_long() -> void:
+	var long_fixture: String = FIXTURES + "fixture_long.gd"
+	await _run_fixtures(["fixture_long.gd", "fixture_passing.gd"])
+	check_eq(_report.test_count(), 3, "tests of the default run")
+	check_null(_report.find_record("test_runs_only_in_the_long_run"), "the long test did not run")
+	check_not_null(_report.find_record("test_runs_in_every_run"), "the other test of its suite ran")
+	check_eq(_report.exit_code(), 0, "exit code of the default run")
+	check_eq(_line_with("TEST_SUITE " + long_fixture),
+			"TEST_SUITE %s tests=1 failed=0 skipped=0" % long_fixture, "its suite line")
+	var count: int = _runner.lines.size()
+	if check(count >= 4, "lines of the default run"):
+		check_eq(_runner.lines[count - 4], "TESTS_LONG held_back=1 included=0",
+				"the line of the long tests stands before the duration line")
+		check_eq(_runner.lines[count - 1], "TESTS_SUMMARY suites=2 tests=3 failed=0")
+	await _run_fixtures(["fixture_long.gd", "fixture_passing.gd"], "", 0, true)
+	check_eq(_report.test_count(), 4, "tests of the long run")
+	check_not_null(_report.find_record("test_runs_only_in_the_long_run"), "the long test ran")
+	check_eq(_report.exit_code(), 0, "exit code of the long run")
+	check_eq(_line_with("TESTS_LONG "), "TESTS_LONG held_back=0 included=1", "long run")
+	check_eq(_last_line(), "TESTS_SUMMARY suites=2 tests=4 failed=0")
+	# A filter that selects the long test alone selects nothing without --long.
+	await _run_fixtures(["fixture_long.gd"], "test_runs_only_in_the_long_run")
+	check_eq(_report.test_count(), 0, "a filtered default run")
+	check_eq(_line_with("TESTS_LONG "), "TESTS_LONG held_back=1 included=0", "filtered run")
+	check_eq(_report.exit_code(), 1, "no test was selected")
+	await _run_fixtures(["fixture_passing.gd"], "", 0, true)
+	check_eq(_line_with("TESTS_LONG "), "", "no line when no selected suite has long tests")
+
+
+func test_a_long_test_that_the_suite_does_not_have_fails_its_load() -> void:
+	await _run_fixtures(["fixture_long_unknown.gd"])
+	_check_one_load_failure("fixture_long_unknown.gd",
+			"LONG_TESTS names test_that_does_not_exist, which is no test of the suite")
+
+
+func _run_fixtures(names: PackedStringArray, filter_text: String = "", drain: int = 0,
+		long: bool = false) -> void:
 	_runner = Runner.new(scene_tree())
 	_runner.quiet = true
 	_runner.filter = filter_text
 	_runner.drain_frames = drain
+	_runner.long_run = long
 	var paths: PackedStringArray = PackedStringArray()
 	for fixture_name: String in names:
 		paths.append(FIXTURES + fixture_name)
@@ -270,6 +410,10 @@ func _check_one_load_failure(fixture_name: String, reason: String) -> void:
 	check_eq(_line_with("TEST_FAIL "), "TEST_FAIL %s%s::<load> -- suite failed to load: %s"
 			% [FIXTURES, fixture_name, reason])
 	check_eq(_last_line(), "TESTS_SUMMARY suites=1 tests=0 failed=1")
+
+
+func _match(pattern: String, text: String) -> RegExMatch:
+	return RegEx.create_from_string(pattern).search(text)
 
 
 func _last_line() -> String:

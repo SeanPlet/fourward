@@ -12,9 +12,14 @@ const TESTS_ROOT: String = "res://tests"
 const SUITE_FILE_PREFIX: String = "test_"
 const TEST_METHOD_PREFIX: String = "test_"
 const DEFAULT_DRAIN_FRAMES: int = 1
+## The constant of a suite that names its tests of the long run (docs/TESTING_GUIDE.md section 5).
+const LONG_TESTS_CONSTANT: String = "LONG_TESTS"
 
 ## Only tests whose `<suite path>::<test method>` contains this text run. Empty: all.
 var filter: String = ""
+## The long run (`-- --long`): also the tests that a suite lists in its constant `LONG_TESTS`.
+## Without it they are held back, and the run says how many (`TESTS_LONG`).
+var long_run: bool = false
 ## A quiet run prints nothing; its lines are still collected in `lines` (used by the self-tests).
 var quiet: bool = false
 ## Frames waited after the last test of each suite before its suite objects are released. A check
@@ -60,6 +65,10 @@ func run(suite_paths: PackedStringArray) -> Report:
 	_collect_outside_errors(report, "after the last test")
 	OS.remove_logger(capture)
 	report.engine_warnings = capture.warning_count()
+	for line: String in report.slowest_lines(Report.SLOWEST_COUNT):
+		_emit(line)
+	if report.long_held_back + report.long_included > 0:
+		_emit(report.long_line())
 	if report.test_count() == 0 and report.failed_count() == 0:
 		report.run_problems.append("no test was selected")
 	for problem: String in report.run_problems:
@@ -75,22 +84,46 @@ func run(suite_paths: PackedStringArray) -> Report:
 	return report
 
 
+## Prints `TEST_SUITE` and, after it, `TEST_SUITE_TIME` for a suite that ran at least one test.
 func _run_suite(path: String, report: Report) -> void:
+	var started_usec: int = Time.get_ticks_usec()
 	var script: GDScript = _load_suite(path, report)
 	if script == null:
 		return
 	var selected: PackedStringArray = PackedStringArray()
-	var declared: int = 0
+	var declared: PackedStringArray = PackedStringArray()
+	var long_tests: PackedStringArray = PackedStringArray()
+	var listed: Variant = script.get_script_constant_map().get(LONG_TESTS_CONSTANT, null)
+	if listed != null and typeof(listed) != TYPE_PACKED_STRING_ARRAY:
+		_load_failure(report, path, "%s is not a PackedStringArray" % LONG_TESTS_CONSTANT)
+		return
+	if listed != null:
+		long_tests = PackedStringArray(listed)
+	var held_back: int = 0
+	var included: int = 0
 	for info: Dictionary in script.get_script_method_list():
 		var method_name: String = str(info["name"])
-		if not method_name.begins_with(TEST_METHOD_PREFIX) or selected.has(method_name):
+		if not method_name.begins_with(TEST_METHOD_PREFIX) or declared.has(method_name):
 			continue
-		declared += 1
-		if filter == "" or (path + "::" + method_name).contains(filter):
-			selected.append(method_name)
-	if declared == 0:
+		declared.append(method_name)
+		if filter != "" and not (path + "::" + method_name).contains(filter):
+			continue
+		if long_tests.has(method_name):
+			if not long_run:
+				held_back += 1
+				continue
+			included += 1
+		selected.append(method_name)
+	if declared.is_empty():
 		_load_failure(report, path, "it has no method whose name starts with test_")
 		return
+	for long_name: String in long_tests:
+		if not declared.has(long_name):
+			_load_failure(report, path, "%s names %s, which is no test of the suite"
+					% [LONG_TESTS_CONSTANT, long_name])
+			return
+	report.long_held_back += held_back
+	report.long_included += included
 	if selected.is_empty():
 		return
 	report.suite_paths.append(path)
@@ -114,6 +147,9 @@ func _run_suite(path: String, report: Report) -> void:
 			CaseRecord.Status.SKIPPED:
 				skipped += 1
 	_emit("TEST_SUITE %s tests=%d failed=%d skipped=%d" % [path, selected.size(), failed, skipped])
+	var suite_usec: int = Time.get_ticks_usec() - started_usec
+	report.add_suite_time(path, suite_usec)
+	_emit(Report.suite_time_line(path, suite_usec))
 
 
 func _load_suite(path: String, report: Report) -> GDScript:

@@ -43,6 +43,11 @@ const PINNED_FREE_MOVEMENT: Dictionary[int, Dictionary] = {
 }
 
 
+## The run of the unchanged script at each rate, made once for the tests of this suite that read
+## it: every test runs on a new instance of the suite, so the runs are kept by the script.
+static var _plain_runs: Dictionary[int, Dictionary] = {}
+
+
 ## Two runs of 7200 ticks with a hash over every state take about a second.
 func get_timeout_msec() -> int:
 	return 30000
@@ -87,16 +92,15 @@ func test_another_script_gives_another_hash() -> void:
 			break
 	check_eq(changed_entries, 1, "presses of the script that were changed")
 	for rate: int in Fixture.RATES:
-		var plain: Dictionary = run_once(rate, build_script())
+		var plain: Dictionary = plain_run(rate)
 		var changed: Dictionary = run_once(rate, changed_script)
 		check_ne(changed["trace"], plain["trace"],
 				"trace hash after one press was changed, at %d ticks per second" % rate)
 
 
 func check_run(rate: int) -> void:
-	var script: Array[Dictionary] = build_script()
-	var first: Dictionary = run_once(rate, script)
-	var second: Dictionary = run_once(rate, script)
+	var first: Dictionary = plain_run(rate)
+	var second: Dictionary = run_once(rate, build_script())
 	var note: String = "at %d ticks per second" % rate
 	check_eq(second["final"], first["final"], "hash of the last state, second run, %s" % note)
 	check_eq(second["trace"], first["trace"], "hash of all ticks, second run, %s" % note)
@@ -130,6 +134,13 @@ func check_run(rate: int) -> void:
 	var metres: float = first["s"]
 	check(metres > 400.0 and metres < 18.0 * RUN_SECONDS, "metres covered: %s, %s"
 			% [metres, note])
+
+
+## The first run of the unchanged script at one rate, made once per rate.
+func plain_run(rate: int) -> Dictionary:
+	if not _plain_runs.has(rate):
+		_plain_runs[rate] = run_once(rate, build_script())
+	return _plain_runs[rate]
 
 
 ## The script of the run: entries `{seconds, pressed}` and `{seconds, multiplier}`, in order of

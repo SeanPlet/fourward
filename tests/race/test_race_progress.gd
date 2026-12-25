@@ -19,7 +19,9 @@ const SHORT_LIMIT_SECONDS: float = 16.0
 ## The shares of a tick after which the racers of the finish tests reach the gate.
 const SHARES: PackedFloat64Array = [0.125, 0.5, 0.875]
 const TOLERANCE: float = 0.000000001
-## The racers of the ranking test: the slowest starts ahead, the fastest behind.
+## The speed scales of the racers of the ranking test (`RaceSetup.speed_scales`, which replaced
+## `speed_multipliers` with the same meaning, TD-045): the slowest starts ahead, the fastest
+## behind.
 const MULTIPLIERS: PackedFloat64Array = [0.7, 1.0, 1.2, 1.5]
 const STAGGER_M: PackedFloat64Array = [45.0, 30.0, 15.0, 0.0]
 ## The racers of the ranking test on the greybox course. Slot 0 gets no input: it runs into the
@@ -271,7 +273,7 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
 	for rate: int in Kit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = open_setup(rate, PackedInt32Array([0, 1, 2, 3]))
-		race_setup.speed_multipliers = MULTIPLIERS
+		race_setup.speed_scales = MULTIPLIERS
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
 			continue
@@ -351,7 +353,7 @@ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_cou
 	for rate: int in Kit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
-		race_setup.speed_multipliers = COURSE_MULTIPLIERS
+		race_setup.speed_scales = COURSE_MULTIPLIERS
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
 			continue

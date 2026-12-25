@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-25T10:14:51Z",
+  "written_at": "2026-12-25T11:52:42Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -91,11 +91,6 @@
       "wait_until": null
     },
     {
-      "id": "02-flow-meter-boost",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "02-perfect-dodge-slide",
       "status": "PENDING",
       "wait_until": null
@@ -142,15 +137,15 @@
     }
   ],
   "next_eligible": [
-    "02-flow-meter-boost"
+    "02-perfect-dodge-slide"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "b3eb72387a1f7c3b6da277898d3b05f30d2b8088",
+  "previous_green_commit": "afd5ddbfef4550f4b83ac4c8979c93c79e4d57c3",
   "remote_verified": {
-    "green": "b3eb72387a1f7c3b6da277898d3b05f30d2b8088",
-    "wip": "33187c466609352c52e7e0f69b9b46bf68cc0dbf"
+    "green": "afd5ddbfef4550f4b83ac4c8979c93c79e4d57c3",
+    "wip": "ddb069ce28b64ca83492a5629df9c9354def75aa"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

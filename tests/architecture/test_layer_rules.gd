@@ -58,7 +58,19 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/race/race_input_script.gd",
 	"res://scripts/race/input_script_player.gd",
 	"res://scripts/race/clean_finish_checker.gd",
+	"res://scripts/flow/flow_config.gd",
+	"res://scripts/flow/boost_state.gd",
+	"res://scripts/flow/reward_group.gd",
+	"res://scripts/flow/flow_component.gd",
+	"res://scripts/flow/skill_event.gd",
+	"res://scripts/flow/skill_log_entry.gd",
+	"res://scripts/flow/skill_log.gd",
+	"res://scripts/flow/flow_change.gd",
+	"res://scripts/flow/flow_economy.gd",
 ]
+## R12: the order of the simulation folders (ARCHITECTURE section 3.1); a folder refers only to
+## the folders before it.
+const SIMULATION_ORDER: PackedStringArray = ["core", "movement", "flow", "race"]
 
 
 ## The scans read every simulation script character by character.
@@ -104,6 +116,18 @@ func test_no_simulation_script_breaks_r1_or_r2() -> void:
 		fail(finding)
 	check_eq(findings.size(), 0, "findings of R1 and R2 in %d simulation scripts"
 			% scripts.size())
+
+
+func test_no_simulation_folder_refers_to_a_later_one() -> void:
+	# R12, task 02-flow-meter-boost: scripts/flow refers to core and movement only, and race may
+	# refer to flow.
+	for folder: String in SIMULATION_ORDER:
+		check_eq(LAYERS.get(folder, ""), Scan.SIMULATION,
+				"scripts/%s is a simulation folder" % folder)
+	var findings: PackedStringArray = Scan.order_findings(ROOT, SIMULATION_ORDER)
+	for finding: String in findings:
+		fail(finding)
+	check_eq(findings.size(), 0, "findings of R12 in %s" % ", ".join(SIMULATION_ORDER))
 
 
 func test_no_script_of_the_racer_visuals_writes_simulation_state() -> void:

@@ -4,7 +4,8 @@ _Written by task `00-technical-plan` on 2026-12-22 at repository HEAD `f5c0906` 
 the repository held no game code. Updated by task `01-sim-core-movement` on 2026-12-23 at HEAD `b71c817`
 (KI-032), by task `01-collision-recovery`, by task `01-race-simulation` on 2026-12-24 at HEAD `d44dec7`, by
 task `01-playable-race-loop` on 2026-12-24 at HEAD `87a509f`, by task `01-follow-camera` on 2026-12-24 at
-HEAD `a162213`, and by task `01-placeholder-racer-rig` on 2026-12-24 at HEAD `9ca7e9c`.
+HEAD `a162213`, by task `01-placeholder-racer-rig` on 2026-12-24 at HEAD `9ca7e9c`, and by task
+`02-flow-meter-boost` on 2026-12-25 at HEAD `afd5ddb` (the FLOW economy: section 4.22).
 **Status: the three engineering modules of Phase 00 exist (test harness, boot scene, benchmark harness), and
 so does the simulation code of Phase 01: the core types in `scripts/core`, the movement of one racer with
 collision and recovery in `scripts/movement`, and the race in `scripts/race` (course, progress, events and
@@ -16,7 +17,9 @@ section 6 (section 4.19; TD-038); it replaced the simple chase camera of the tas
 `01-placeholder-racer-rig` the racer of that screen is a temporary rigged figure made by a Blender script and
 imported by the editor, posed by the clip that its simulation state chooses (section 4.20; TD-039); it
 replaced the box of the stand-in racer, and the athletes of Phase 07 replace it. The texts of that screen
-are temporary stand-ins that a later task of Phase 01 replaces. Every other module is planned.** Section 5
+are temporary stand-ins that a later task of Phase 01 replaces. Since task `02-flow-meter-boost` the FLOW
+economy of 01 (meter, combo, reward groups, ledger, boost and Overdrive) runs inside the race, in `scripts/flow`
+(section 4.22); no skill source feeds it yet. Every other module is planned.** Section 5
 gives the state of each module with the task id and the evidence path. Nothing in this document is
 implemented unless section 5 says so._
 
@@ -61,13 +64,13 @@ decisions of the technical plan need (TD-014, TD-018, TD-019). "Proposed" marks 
 | Path | Source | Content | State on 2026-12-24 (tasks `01-playable-race-loop`, `01-follow-camera` and `01-placeholder-racer-rig`) |
 |---|---|---|---|
 | `project.godot`, `icon.svg`, `icon.svg.import`, `new_script.gd`, `new_script.gd.uid`, `.editorconfig` | Original project, commit `d8ccdcf` | Preserved by plan section 7.2: five files stay byte-identical; `project.godot` only gains lines | Exist. `project.godot` has gained the decided additions (TD-010, TD-012, TD-021, and the section `[input]` with the ten actions of TD-035); the suite `tests/project` asserts both facts |
-| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `app`, `benchmark`, `boot`, `camera`, `capture`, `core`, `debug`, `environment`, `input`, `movement`, `race`, `racers` |
+| `scripts/` | MASTER 15 | All GDScript of the game, one folder per module (section 1.2) | Exists: `app`, `benchmark`, `boot`, `camera`, `capture`, `core`, `debug`, `environment`, `input`, `movement`, `race`, `racers`; since task `02-flow-meter-boost` (2026-12-25) also `flow` |
 | `scenes/` | MASTER 15 | Scene files (section 1.3) | Exists: `app`, `benchmark`, `boot`, `capture`, `characters`, `debug`, `race` |
-| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `camera`, `maps`, `movement`, `obstacles` |
+| `resources/` | MASTER 15 | Typed data as text resources (section 1.3) | Exists: `benchmark`, `camera`, `maps`, `movement`, `obstacles`; since task `02-flow-meter-boost` also `flow` |
 | `assets/` | MASTER 15 | Authored files that the game loads: models, textures, audio (section 1.3) | Exists: `characters`, with `placeholder_racer.glb` and its `.import` file (TD-039) |
 | `asset_sources/` | Proposed (TD-019) | Generator scripts and other sources of authored assets, `asset_sources/<category>/<asset>/`. An empty `.gdignore` keeps the engine from importing the folder | Exists, with its empty `.gdignore`: `characters/placeholder_racer`, the generator of the placeholder racer and its report (TD-039) |
 | `addons/` | MASTER 15 | Third-party add-ons. None is installed and none is planned. A Steam binding supplied by the owner would be placed here (KI-005) | Does not exist |
-| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `app`, `architecture`, `benchmark`, `boot`, `camera`, `capture`, `core`, `data`, `debug`, `environment`, `hygiene`, `input`, `movement`, `project`, `race`, `racers` |
+| `tests/` | MASTER 15; plan 7.1 | `tests/run_all.gd`, `tests/harness/`, suites `tests/<area>/test_*.gd` | Exists: the harness and the areas `app`, `architecture`, `benchmark`, `boot`, `camera`, `capture`, `core`, `data`, `debug`, `environment`, `hygiene`, `input`, `movement`, `project`, `race`, `racers`; since task `02-flow-meter-boost` also `flow` |
 | `docs/` | MASTER 15 | The living documents (`docs/DEVELOPMENT_ROADMAP.md` section 3). It has a `.gdignore`: nothing in it can be a game resource | Exists |
 | `development/` | 11 section D | Task ledger, decisions, handovers and evidence. It has a `.gdignore` | Exists |
 | `tools/` | Phase 00-A | The command wrappers and the supervisor. Protected | Exists |
@@ -119,7 +122,8 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scenes/ui` | Proposed | Shared interface components and the HUD | 01 |
 | `scenes/broadcast` | Proposed | Captions, commentator identities, broadcast graphics | 09 |
 | `scenes/debug`, `scenes/capture` | Proposed (TD-014) | Developer tools (`debug_tools.tscn`, loaded by path in a debug build alone); capture scenes (`race_capture.tscn`, `camera_capture.tscn` since task `01-follow-camera`, and `racer_capture.tscn` since task `01-placeholder-racer-rig`) | 01 |
-| `resources/movement` | MASTER 15 | The tunables of 01: `SimulationConfig`, `MovementConfig`, `FlowConfig` data | 01 |
+| `resources/movement` | MASTER 15 | The tunables of 01: `SimulationConfig`, `MovementConfig` data. `FlowConfig` data is in `resources/flow` (row below) | 01 |
+| `resources/flow` | Proposed (task `02-flow-meter-boost`: "FlowConfig, a typed Resource with its data file under resources/flow/") | The tunables of the FLOW economy: `FlowConfig` data, `flow_config.tres` (TD-044) | 02 |
 | `resources/camera` | Proposed (task `01-follow-camera`; `docs/plans/PHASE_01.md` section 4.3: "Its parameters are a typed Resource") | The tunables of the follow camera: `FollowCameraConfig` data, `follow_camera_config.tres` (TD-038) | 01 |
 | `resources/match_settings` | MASTER 15 | Championship and match tunables: points, targets, timers, offer weights, network rates | 05 |
 | `resources/characters` | MASTER 15 | Athlete definitions: name, colour, emblem, visual. No gameplay value: all baselines are identical | 07 |
@@ -426,7 +430,10 @@ block of `NetTransport` is still **proposed**: the class does not exist and is i
 that touches a decision is a new `TD` entry, any other change is made in this section by the task that makes
 it. The refinements of task `01-sim-core-movement` are listed in section 4.13, those of task
 `01-collision-recovery` in section 4.15, those of task `01-race-simulation` in section 4.17, those of task
-`01-playable-race-loop` in section 4.18.
+`01-playable-race-loop` in section 4.18. **Since 2026-12-25** task `02-flow-meter-boost` implemented the nine
+classes of `scripts/flow` (section 4.22: `FlowConfig`, `BoostState`, `RewardGroup`, `FlowComponent`,
+`SkillEvent`, `SkillLogEntry`, `SkillLog`, `FlowChange`, `FlowEconomy`) and changed the blocks of `RacerState`,
+`RaceSetup`, `RaceSimulation` and `RaceEvents`; section 4.22 lists those changes.
 
 The blocks are GDScript as it is written under TD-012. Each block is one script file. A function is shown by
 its signature only, without a body. `NetTransport` is the only class designed as abstract.
@@ -545,9 +552,9 @@ zone and repeat are its settings, 01).
 ```gdscript
 class_name RacerState
 extends RefCounted
-## Implemented by task `01-race-simulation`. Authoritative state of one racer after one tick: its motion, and
-## its progress along the stages of the course (TD-005). Presentation reads a copy and never writes. Every
-## field is part of the canonical bytes.
+## Implemented by task `01-race-simulation`; `flow` by task `02-flow-meter-boost` (TD-047). Authoritative state
+## of one racer after one tick: its motion, its progress along the stages of the course (TD-005) and its FLOW.
+## Presentation reads a copy and never writes. Every field is part of the canonical bytes.
 
 ## The value of `finish_tick` while the racer has not finished.
 const NO_TICK: int = -1
@@ -570,11 +577,13 @@ var finish_tick: int = NO_TICK
 var finish_fraction: float = 0.0
 ## True if the race ended before the racer finished (the hard limit of 04).
 var did_not_finish: bool = false
+## Meter, combo and grace, the ledger of paid rewards, the reward groups and the boost (section 4.22).
+var flow: FlowComponent = FlowComponent.new()
 
 func copy_from(other: RacerState) -> void
 
 ## Appends the state in the canonical byte layout (section 4.11): the fields in the order above, the motion
-## as `MotionState.write_to` writes it.
+## as `MotionState.write_to` writes it and the FLOW state as `FlowComponent.write_to` writes it.
 func write_to(writer: CanonicalWriter) -> void
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value that a field
@@ -583,7 +592,8 @@ func read_from(reader: CanonicalReader) -> bool
 ```
 
 Phase 02 adds the FLOW fields, Phase 03 the rail fields and Phase 06 the module fields, in this class or in a
-component object that it owns.
+component object that it owns. **Phase 02 (task `02-flow-meter-boost`, TD-047):** the FLOW fields are the
+component `flow`, a `FlowComponent` of `scripts/flow` (section 4.22).
 
 **Refinement by task `01-sim-core-movement` (TD-028 item 1).** The motion fields of this block, from `route_id`
 to `lane_change_ticks_done`, are implemented as the class `MotionState` in `scripts/movement` (section 4.12):
@@ -604,6 +614,11 @@ fields. No value `FINISHED` was appended to `MotionState.Mode`: that a racer has
 `finished`, and a finished racer runs out with the speed multiplier 0 and takes no input. `stage_entry_tick`
 (the tie-breaker of the ranking, TD-005) and `did_not_finish` (the hard limit of 04) are new. The state of a
 racer is 221 bytes: 8 of the slot, 163 of the motion and 50 of the progress.
+
+**Refinement by task `02-flow-meter-boost` (TD-047).** `RacerState` holds the FLOW state of the racer as the
+component `flow` (section 4.22), written after `did_not_finish`. With an empty FLOW state (meter 0, no combo, an
+empty ledger, no group, no boost) the state of a racer is 270 bytes: the 221 above and 49 of FLOW; every paid key
+adds 16 bytes and every reward group 33 (`tests/flow/test_flow_state.gd`).
 
 ```gdscript
 class_name RaceState
@@ -658,6 +673,9 @@ func to_bytes() -> PackedByteArray
 
 A snapshot of a race (`RaceSimulation.snapshot`) is the four bytes of `SNAPSHOT_VERSION` and these bytes: 282
 bytes for one racer and 969 for four (measured, `step_cost.log` of the evidence of task `01-race-simulation`).
+**Since task `02-flow-meter-boost` (TD-047)** `SNAPSHOT_VERSION` is 2 and, with empty FLOW states, a snapshot
+is 331 bytes for one racer and 1,165 for four (`tests/flow/test_flow_state.gd`); a snapshot of version 1 is
+refused.
 
 ### 4.5 Events
 
@@ -727,9 +745,10 @@ Phase 01 produces a `PREDICTED` event; the reading above stays to be confirmed i
 ```gdscript
 class_name RaceSetup
 extends RefCounted
-## Implemented by task `01-race-simulation`. Everything a race needs before its first tick.
-## Equal set-ups and equal inputs give equal races (TD-004). `RaceSimulation.setup` converts what it needs
-## once; a later change of these objects does not reach a race that is running.
+## Implemented by task `01-race-simulation`; `flow` and `speed_scales` by task `02-flow-meter-boost` (TD-044,
+## TD-045). Everything a race needs before its first tick. Equal set-ups and equal inputs give equal races
+## (TD-004). `RaceSimulation.setup` converts or copies what it needs once; a later change of these objects does
+## not reach a race that is running.
 
 var match_id: int = 0
 var race_id: int = 0
@@ -743,9 +762,13 @@ var movement: MovementConfig = null
 var course: RaceCourse = null
 ## The slots of the racers, 0 to 3, in rising order: one to four.
 var racer_slots: PackedInt32Array = PackedInt32Array()
-## The strongest speed multiplier of each racer (01), in the order of `racer_slots`; empty means 1.0 for
-## everyone. Phase 02 replaces it by the FLOW state of the racer.
-var speed_multipliers: PackedFloat64Array = PackedFloat64Array()
+## The tunables of the FLOW economy. Null means the defaults of `FlowConfig`, which
+## tests/data/test_flow_defaults.gd shows to equal resources/flow/flow_config.tres.
+var flow: FlowConfig = null
+## A scale of the base speed of each racer, in the order of `racer_slots`; empty means 1.0 for everyone. It is
+## no FLOW source: the strongest active multiplier of the racer applies on top of it, and the speed cap to the
+## product (TD-045). Tests give racers different speeds with it.
+var speed_scales: PackedFloat64Array = PackedFloat64Array()
 
 ## Reasons why no race can be set up from these values. Empty when one can.
 func problems() -> PackedStringArray
@@ -754,19 +777,26 @@ func problems() -> PackedStringArray
 Phase 01 added the typed tunables (`MovementConfig`) and the hand-authored course (`RaceCourse`, section 4.16)
 to `RaceSetup`; Phase 04 replaces the course by the manifest; Phase 06 adds the validated card set of each
 racer. `problems()` reports a missing or unusable part, a number of racers other than one to four, slots that
-are not 0 to 3 in rising order, a slot without a start lane, multipliers that do not fit the racers, and a
-course whose lanes are not the lanes of the movement tunables.
+are not 0 to 3 in rising order, a slot without a start lane, FLOW tunables with a problem (`FlowConfig.problems`),
+speed scales that do not fit the racers or are negative or not finite, and a course whose lanes are not the
+lanes of the movement tunables. **Phase 02 (task `02-flow-meter-boost`, TD-045):** the field
+`speed_multipliers` of Phase 01, which stood in for the strongest multiplier of 01 until FLOW existed, is
+replaced as this section announced: the strongest multiplier now comes from the FLOW state of each racer, and
+the per-racer value that the tests of `tests/race` need for racers of different speed is `speed_scales`, which
+keeps the meaning that they used (a scale of the base speed) and is no FLOW source.
 
 ```gdscript
 class_name RaceSimulation
 extends RefCounted
-## Implemented by task `01-race-simulation`. The authoritative race: no node, no clock, no global random
-## source. The host steps it once per tick. A client steps its own copy to predict and to replay after a
-## correction. A step reads the state, the data converted at set-up and the inputs it is given, and nothing
-## else (R3).
+## Implemented by task `01-race-simulation`; the FLOW economy inside the step, `get_flow_config`, the skill log
+## and `submit_skill_event` by task `02-flow-meter-boost` (TD-044 to TD-047). The authoritative race: no node, no
+## clock, no global random source. The host steps it once per tick. A client steps its own copy to predict and to
+## replay after a correction. A step reads the state, the data converted at set-up and the inputs it is given, and
+## nothing else (R3). Every FLOW reward is decided inside `step` (docs/FLOW_SYSTEM.md).
 
-## The first value of the bytes of `snapshot()`. It changes with the byte layout.
-const SNAPSHOT_VERSION: int = 1
+## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the FLOW state is part
+## of `RacerState` (TD-047).
+const SNAPSHOT_VERSION: int = 2
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
 ## (`get_setup_problems`).
@@ -787,6 +817,21 @@ func get_limit_ticks() -> int
 ## The tunables of the movement as this race converted them at set-up; null before it.
 func get_params() -> MovementParams
 
+## The tunables of the FLOW economy of this race (a copy made at set-up); null before it.
+func get_flow_config() -> FlowConfig
+
+## Copies of the records of the skill log, oldest first. The log is part of no state and no hash; a restore
+## discards the records of the ticks that it undoes.
+func get_skill_log() -> Array[SkillLogEntry]
+
+## Records of the skill log that newer ones have replaced because the log was full.
+func get_skill_log_dropped() -> int
+
+## The test entry point of the FLOW economy: queues a grant for the racer of `slot`, which the next `step`
+## decides after the movement of that racer, in the order of submission. It is refused there if the race is not
+## racing, the racer has finished or the race has no such racer. No request of a client reaches it (TD-044).
+func submit_skill_event(slot: int, event: SkillEvent) -> void
+
 ## Advances exactly one tick. `inputs[slot]` is the input of that racer for the tick being simulated; a
 ## missing entry, null, or a frame of another tick is no input. Returns the events of this tick in the order
 ## of `RaceEvents.ORDER`.
@@ -800,10 +845,12 @@ func copy_state_to(target: RaceState) -> void
 func snapshot() -> PackedByteArray
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED` before a set-up,
-## and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race: another version, another match or
-## race, another countdown, other racers, a stage that the course does not have, a ranking that is not every
-## racer once, a phase that does not fit the tick, a negative tick or event id, or bytes that end early or go
-## on. The state is then unchanged. The motion of a racer is taken as it is (section 4.10).
+## and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race: another version (a snapshot of
+## version 1 included, TD-047), another match or race, another countdown, other racers, a stage that the course
+## does not have, a ranking that is not every racer once, a phase that does not fit the tick, a negative tick or
+## event id, a FLOW state that `FlowComponent.read_from` refuses, a FLOW meter above the maximum, a paid key of
+## another race or racer, or bytes that end early or go on. The state is then unchanged. The motion of a racer is
+## taken as it is (section 4.10). The skill log drops its records of the restored tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error
 
 ## Project-owned integer hash of the bytes of `snapshot()`; the determinism tests compare it.
@@ -821,9 +868,15 @@ tick, in this order:
    with its input, its speed multiplier, the race time `tick - get_start_tick()` and the anchors of its
    stage. The racers are moved one after the other in the order of `racer_slots`, and each step reads the
    state of its own racer only: racers do not block each other, and the order changes no result. A finished
-   racer gets no input and the multiplier 0, so it runs out behind the gate.
+   racer gets no input and the multiplier 0, so it runs out behind the gate. **Since task
+   `02-flow-meter-boost` (TD-044 item 2)** the FLOW part of the tick of each racer surrounds its movement:
+   before it the grace of the combo and the cooldown run down and a BOOST press is judged; the multiplier of
+   the movement is the racer's speed scale times its strongest active multiplier (TD-045); a hit or a fall
+   that the movement reports applies the crash rules (TD-046); then the grants of the tick are decided in the
+   order of submission, and a running boost counts down (docs/FLOW_SYSTEM.md section 1).
 3. `RaceProgressTracker.advance` applies the movement of the tick to the progress of the racer: gates in
-   order, stage, mapped progress, the finish with its fraction (section 4.16).
+   order, stage, mapped progress, the finish with its fraction (section 4.16). A finish resets the transient
+   FLOW state of the racer (TD-046).
 4. The ranking is computed, then the events of the tick are numbered and returned in the order of
    `RaceEvents.ORDER`.
 5. The race ends (`Phase.ENDED`, event `race_ended`) in the tick in which the last racer finishes, with the
@@ -1074,7 +1127,7 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 | The tick rate (60 proposed; 120 the alternative) | Phase 01, by measurement (TD-002) |
 | The moment of tick 0, and the host clock for phase deadlines | **Tick 0: decided by task `01-race-simulation` (TD-033).** Tick 0 is the first tick of the countdown; the first racing tick has the number `seconds_to_ticks(countdown_seconds)` (section 4.1). **Open for Phase 05:** the start of the countdown on a shared future tick, the finish grace, and the host clock for phase deadlines |
 | The semantics of `JUMP` and `JUMP_CONTEXT` under the priority list of 01 | **Phase 01: decided by task `01-sim-core-movement` (TD-028 item 3).** `JUMP` and `JUMP_CONTEXT` both start a normal jump, and both in one tick give one jump. **Open for Phase 02:** the contextual priority list of 01 "Inputs" for `JUMP_CONTEXT` (grind hop, pre-landing technique, trick window, card-based additional jump) |
-| The fields of FLOW, rails and modules in `RacerState` | Phases 02, 03, 06 |
+| The fields of FLOW, rails and modules in `RacerState` | **FLOW: decided by task `02-flow-meter-boost` (TD-047):** the component `RacerState.flow` (sections 4.4 and 4.22). **Open:** the Powerstep state (task `02-powerstep-chain`), the rail fields (Phase 03), the module fields (Phase 06) |
 | The fields that `RacerState` holds beside its `MotionState`, and the blocks of `RaceState`, `RaceSetup` and `RaceSimulation` | **Decided by task `01-race-simulation` (TD-033):** sections 4.4, 4.6 and 4.17 |
 | The values that collision and recovery append to `MotionState.Mode` and to the events of `MovementIntegrator` | **Decided by task `01-collision-recovery` (TD-031).** `Mode.RECOVERING`; the enum `MotionState.Recovery`; the events `HIT_MINOR`, `HIT_MAJOR`, `FELL`, `RECOVERY_ENDED` and `PROTECTION_ENDED` (sections 4.12 and 4.14). **Open for later phases:** the values of rails, breakables and attacks |
 | The format of a network snapshot (the canonical bytes, or a reduced message built from them) | Phase 05 |
@@ -1082,8 +1135,8 @@ signal message_received(peer_id: int, channel: Channel, payload: PackedByteArray
 | What a racer below the surface does | **Decided by task `01-collision-recovery` (TD-031 item 6).** On a course (`step_on_course`) a racer in the air that has come down to the surface where there is no ground, or is below it, and has no coyote time left has fallen: it is placed at a recovery anchor in that tick (section 4.14). In free movement (`step`) there are no anchors: it keeps falling, and it does not land on ground that it reaches from below |
 | How a hit, a fall and the end of a recovery become race events, which anchors a racer may use (the checkpoint rule of TD-005), and the validation of a course (ids, anchors, no proxy between a gap and the anchor that serves it) | **Decided by task `01-race-simulation` (TD-033).** The events `hit`, `fell` and `recovered` (section 4.16); a racer may use the anchors that do not lie beyond the gate that ends its stage; `RaceCourse.problems()` and `HazardField.problems()` refuse a course at set-up |
 | A state remembers one spent proxy. A racer that falls into a gap, is then hit by another proxy between its anchor and that gap, and reaches the gap again falls again (KI-042) | **Decided by task `01-race-simulation`:** `RaceCourse.problems()` refuses a course with a proxy between a gap and the anchor that serves it, so no race is set up on one (section 4.16). The state still remembers one spent proxy |
-| The values of `RaceEvent.type` (the event catalogue of 07 as data) | **Phase 01: the seven types of `RaceEvents` (section 4.16), task `01-race-simulation`.** Phase 02 onward append theirs; Phase 09 completes the catalogue of 07 |
-| Range checks on a restored `RaceState`. `RaceSimulation.restore` checks the version, the match, the race, the countdown, the racers and their slots, the stage of each racer, the ranking, the phase against the tick, and the signs of the tick and of the event id. It accepts every other value: a progress outside 0 to 1, a finish tick in the future, a `MotionState` as the row above describes | Phase 05, with the snapshot format |
+| The values of `RaceEvent.type` (the event catalogue of 07 as data) | **Phase 01: the seven types of `RaceEvents` (section 4.16), task `01-race-simulation`.** **Phase 02: task `02-flow-meter-boost` appended the eight FLOW types after them (TD-047).** Later tasks append theirs; Phase 09 completes the catalogue of 07 |
+| Range checks on a restored `RaceState`. `RaceSimulation.restore` checks the version, the match, the race, the countdown, the racers and their slots, the stage of each racer, the ranking, the phase against the tick, and the signs of the tick and of the event id; since task `02-flow-meter-boost` also every FLOW state (`FlowComponent.read_from` refuses each state that the economy cannot reach; `restore` refuses a meter above the maximum and a paid key of another race or racer, TD-047). It accepts every other value: a progress outside 0 to 1, a finish tick in the future, a `MotionState` as the row above describes | Phase 05, with the snapshot format |
 | The finish order of racers whose crossing fractions differ only by rounding (racers at the same speed that took the same number of hits finish in one tick at positions that agree to many digits) | Open. The rule (tick, fraction, slot) is deterministic on one machine and is what TD-005 decides; whether fractions are compared with a tolerance is for Phase 05 or 06 to decide with the results screen |
 
 ### 4.11 Canonical bytes, hash and random streams
@@ -1885,15 +1938,17 @@ Each is recorded in the block it concerns. The rules are the decision TD-031; no
 Decisions: TD-005 (track-local progress along stages), TD-033 (tick 0, countdown, hard limit, events, the
 rules below) and TD-034 (determinism of a race and its cost). The six classes of this section and the five of
 sections 4.4, 4.6 and 4.7 live in `scripts/race` and refer to `scripts/core` and `scripts/movement` only
-(R12). No class is a node and none reads a clock. Data: `resources/maps/greybox_course.tres` and the 14
+(R12); since task `02-flow-meter-boost` also to `scripts/flow` (section 4.22), the folder between them. No class
+is a node and none reads a clock. Data: `resources/maps/greybox_course.tres` and the 14
 recorded input scripts in `resources/maps/greybox_scripts/`.
 
 ```gdscript
 class_name RaceEvents
 extends RefCounted
-## Implemented by task `01-race-simulation`. The event catalogue of Phase 01 (TD-033): the first values of
-## `RaceEvent.type` and the tags of their `context_tags`, as data of the simulation layer. A later phase
-## appends its types and never renames one, because logs and commentary rules hold these keys.
+## Implemented by task `01-race-simulation`; the eight FLOW types and `FLOW_TYPES` by task `02-flow-meter-boost`
+## (TD-047). The event catalogue (TD-033): the values of `RaceEvent.type` and the tags of their `context_tags`,
+## as data of the simulation layer. A later phase appends its types and never renames one, because logs and
+## commentary rules hold these keys.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -1902,10 +1957,26 @@ const FELL: StringName = &"fell"
 const RECOVERED: StringName = &"recovered"
 const FINISHED: StringName = &"finished"
 const RACE_ENDED: StringName = &"race_ended"
-## Every type of Phase 01, in the order in which the events of one tick are published. Inside one type the
-## events follow the racer slot; `finished` follows the finish order.
+const FLOW_GRANTED: StringName = &"flow_granted"
+const COMBO_CHANGED: StringName = &"combo_changed"
+const COMBO_EXPIRED: StringName = &"combo_expired"
+const BOOST_STARTED: StringName = &"boost_started"
+const BOOST_ENDED: StringName = &"boost_ended"
+const OVERDRIVE_STARTED: StringName = &"overdrive_started"
+const OVERDRIVE_ENDED: StringName = &"overdrive_ended"
+const FLOW_LOST: StringName = &"flow_lost"
+## Every type, in the order in which the events of one tick are published: the seven of Phase 01, then the
+## eight of Phase 02. Inside one type the events follow the racer slot, and the events of one racer the order in
+## which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
+	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
+	OVERDRIVE_ENDED, FLOW_LOST,
+]
+## The type of each `FlowChange.Kind`, in the order of that enum.
+const FLOW_TYPES: Array[StringName] = [
+	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
+	OVERDRIVE_ENDED, FLOW_LOST,
 ]
 
 const TAG_MINOR: StringName = &"minor"
@@ -1930,6 +2001,18 @@ visible to all. Ids start at `RaceSetup.first_event_id` and rise by one per even
 | `recovered` | In which the recovery ended (minor 0.35 s, major 1.2 s, fall 1.5 s after it started, in ticks) | the racer | Id of the proxy that caused the recovery | 0 | one of `minor`, `major`, `fall` |
 | `finished` | That crossed the finish gate | the racer | Race time in seconds: (race tick + crossing fraction) times the tick length | Its finishing place | none |
 | `race_ended` | In which the last racer finished, or the last tick of the hard limit | none (-1) | 0 | 0 | `all_finished` or `time_limit` |
+| `flow_granted` | In which a grant was accepted (TD-044) | the racer | FLOW paid (0 at a full meter) | 0 | the reason: `paid`, `shared`, `capped` or `meter_full` |
+| `combo_changed` | In which the combo stepped, or was reset by a crash, an Overdrive or the finish | the racer | The combo after the change | 0 | `step`, `minor`, `major`, `fall`, `overdrive` or `finished` |
+| `combo_expired` | In which the grace of the combo ran out | the racer | The combo that expired | 0 | `expired` |
+| `boost_started` | Of the BOOST press that started a normal boost | the racer | FLOW spent (40) | 0 | `boost` |
+| `boost_ended` | In which the boost ran out, or a crash or the finish ended it | the racer | 0 | 0 | `expired`, `minor`, `major`, `fall` or `finished` |
+| `overdrive_started` | Of the BOOST press that started an Overdrive | the racer | FLOW spent (100) | 0 | `overdrive` |
+| `overdrive_ended` | In which the Overdrive ran out, or a crash or the finish ended it | the racer | 0 | 0 | `expired`, `minor`, `major`, `fall` or `finished` |
+| `flow_lost` | Of a hit or a fall that took FLOW (TD-046) | the racer | FLOW lost | 0 | `minor`, `major` or `fall` |
+
+The eight FLOW types follow the seven of Phase 01 in `ORDER`, so inside a tick a hit comes before the reset of
+the combo, the end of the boost and the loss of FLOW that it causes (`tests/flow/test_flow_crash.gd`), and the
+FLOW events of one racer keep the order in which they happened (`tests/flow/test_flow_state.gd`).
 
 ```gdscript
 class_name RaceCourse
@@ -2340,11 +2423,443 @@ What the task changed in classes of earlier sections:
 | `boot.gd` | `RUN_TARGETS` holds `latency` (`res://scenes/benchmark/latency_probe.tscn`) | The instrument is started through the boot hand-over, in the editor binary and in an exported build (TD-036, TD-042) |
 | `DebugTools` | Creates the `StateReadout` in `attach`, toggles it with F4 (`set_state_readout_visible`, `is_state_readout_visible`, `get_state_readout`) and tells it the race screen when the screen changes | Item 6 of the task definition |
 
+### 4.22 FLOW: the economy of task `02-flow-meter-boost`
+
+The decisions are TD-044 (the economy inside the step, reward groups, ledger, skill log), TD-045 (speed sources),
+TD-046 (crash, finish, restart) and TD-047 (bytes, snapshot version 2, events). The rules as built, each with its
+clause of 01, its tunable and its test, are [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md). The nine classes live in
+`scripts/flow`, layer S between `scripts/movement` and `scripts/race` (R12): they refer to `scripts/core` and
+`scripts/movement` only, and `scripts/race` refers to them. None is a node, none reads a clock or a device and
+none draws a random number. Data: `resources/flow/flow_config.tres`.
+
+Four classes carry the names of 01 "Implementation contracts": `FlowConfig`, `FlowComponent`, `BoostState` and
+`SkillEvent`. Five more are equivalents that split what 01 names: `RewardGroup` (the "per-opportunity family" of
+"Prevent double-dipping"), `FlowEconomy` (the rules, kept apart from the state they change, so that the state
+is plain data for the canonical bytes), `FlowChange` (a change that becomes an event), and `SkillLog` with
+`SkillLogEntry` ("Each event logs reason for qualification/rejection"). `SkillOpportunity`, `PowerstepState`,
+`SkillActionValidator` and `GrindState` come with the tasks that build their sources (section 5, row "FLOW and
+skills").
+
+```gdscript
+class_name FlowConfig
+extends Resource
+## Implemented by task `02-flow-meter-boost`. Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost
+## and Overdrive"; TD-007, TD-044). Data: resources/flow/flow_config.tres. FLOW is a whole number of points.
+## Durations are in seconds; `FlowEconomy` converts them once for one tick rate. tests/data/test_flow_defaults.gd
+## compares every value with a table that cites its source.
+
+## Largest number of records that a skill log may be given.
+const SKILL_LOG_CAPACITY_LIMIT: int = 65536
+
+@export_group("Pack values (01 FLOW economy; Boost and Overdrive)")
+## One race-local meter, from 0 to this value.
+@export var meter_max_flow: int = 100
+## Where each combo tier starts, as a number of prior qualifying events: x1 from the first entry, x2 from the
+## second, and so on.
+@export var combo_tier_starts: PackedInt32Array = PackedInt32Array([0, 3, 6, 9, 12])
+## The highest combo multiplier. 01 names x3 and x2 as the safer fallbacks.
+@export var combo_multiplier_cap: int = 5
+## A combo expires this long after its last qualifying event, in race time.
+@export var combo_grace_seconds: float = 5.0
+## The per-hazard total after the multiplier: the most that one reward group pays.
+@export var group_cap_flow: int = 40
+## The shared base gain of a launch/landing group, before the multiplier.
+@export var launch_group_base_cap_flow: int = 25
+## A normal boost needs this much FLOW and spends `boost_spend_flow`.
+@export var boost_threshold_flow: int = 40
+@export var boost_spend_flow: int = 40
+## Speed multiplier of a normal boost, and how long it lasts.
+@export var boost_multiplier: float = 1.2
+@export var boost_seconds: float = 1.5
+## Overdrive needs a meter this full and spends `overdrive_spend_flow`.
+@export var overdrive_threshold_flow: int = 100
+@export var overdrive_spend_flow: int = 100
+## Speed multiplier of Overdrive, and how long it lasts.
+@export var overdrive_multiplier: float = 1.25
+@export var overdrive_seconds: float = 1.8
+## The common cooldown after a boost or an Overdrive ends.
+@export var boost_cooldown_seconds: float = 0.5
+## The share of the current FLOW, in percent, that a crash removes.
+@export var crash_deduction_percent: int = 50
+## FLOW of one token. No token exists before Phase 04.
+@export var token_flow: int = 2
+
+@export_group("Plan values (TD-044), not pack values")
+## Records that the skill log of a race keeps; when it is full the oldest record goes.
+@export var skill_log_capacity: int = 512
+
+## Reasons why these values cannot run a race. Empty when they can. A duration that is not a finite number is
+## reported alone.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name BoostState
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. The boost of one racer (01 "Boost and Overdrive"): which boost runs,
+## how many ticks it still lasts, and how many ticks of the common cooldown after it remain. Part of
+## `FlowComponent` and of the canonical bytes.
+
+## `NONE`: no boost runs. Appended to, never renumbered: the canonical bytes hold the value.
+enum Kind { NONE, BOOST, OVERDRIVE }
+
+const KIND_COUNT: int = 3
+
+var kind: Kind = Kind.NONE
+## Ticks of the running boost still to come, the current one included; 0 without a boost.
+var ticks_left: int = 0
+## Ticks at whose start a press is still refused because a boost ended; 0 when none remain.
+var cooldown_ticks_left: int = 0
+
+## True while a boost or an Overdrive runs.
+func is_active() -> bool
+
+func copy_from(other: BoostState) -> void
+
+## Appends the state in the canonical byte layout: the kind (u8), then the two counts (s64).
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a state that the economy
+## cannot reach: a kind that does not exist, a negative count, a running boost without ticks or ticks without
+## a boost, or a cooldown while a boost runs.
+func read_from(reader: CanonicalReader) -> bool
+```
+
+```gdscript
+class_name RewardGroup
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. One reward group of 01 "Prevent double-dipping": the grants of one
+## hazard clear or of one launch share it. The combo steps once per group, and every grant of the group is
+## multiplied by the tier of its first grant. Part of `FlowComponent` and of the canonical bytes.
+
+## `HAZARD`: the grants of one hazard clear (Powerstep and a perfect dodge or slide); the group pays its highest
+## base once. `LAUNCH`: a ramp trick and its landing; the group pays the sum of their bases up to
+## `FlowConfig.launch_group_base_cap_flow`. Every group pays at most `FlowConfig.group_cap_flow` after the
+## multiplier. Appended to, never renumbered.
+enum Kind { HAZARD, LAUNCH }
+
+const KIND_COUNT: int = 2
+
+## The id that the course gives the opportunity family, from 0.
+var group_id: int = 0
+var kind: Kind = Kind.HAZARD
+## The combo multiplier of the first grant: the tier before the combo stepped for this group.
+var multiplier: int = 1
+## `HAZARD`: the highest base of its grants. `LAUNCH`: the sum of their bases, before the cap.
+var base_flow: int = 0
+## FLOW that the group has credited after the multiplier and the caps: what it paid, and what a full meter cut
+## off. A later grant of the group pays only what exceeds it.
+var credited_flow: int = 0
+
+static func create(id: int, group_kind: Kind, tier: int) -> RewardGroup
+
+func copy_from(other: RewardGroup) -> void
+
+## Appends the group in the canonical byte layout: id (s64), kind (u8), multiplier, base and credit (s64).
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a value that a field cannot
+## have: a kind that does not exist, a negative id or amount, a multiplier below 1.
+func read_from(reader: CanonicalReader) -> bool
+```
+
+```gdscript
+class_name FlowComponent
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. The FLOW state of one racer after one tick (01 "FLOW economy",
+## "Boost and Overdrive"): the meter, the combo and its grace, the ledger of paid reward keys with the reward
+## group of each, the reward groups paid from, and the boost. Part of `RacerState` and of the canonical bytes,
+## so a restore or a replay can never pay a key twice. `FlowEconomy` changes it inside `RaceSimulation.step`;
+## presentation reads a copy and never writes.
+
+## Bound of the ledger and of the groups: a grant beyond it is refused, and `read_from` refuses more (TD-044).
+const MAX_LEDGER_ENTRIES: int = 4096
+## The group of a passive grant in the ledger: it belongs to no reward group.
+const NO_GROUP: int = -1
+
+## 0 to `FlowConfig.meter_max_flow`.
+var meter: int = 0
+## Qualifying events since the combo started: one per reward group.
+var combo_count: int = 0
+## Ticks until the combo expires: above 0 exactly while `combo_count` is.
+var grace_ticks_left: int = 0
+## The paid reward keys (`SkillActionId.key()`) in the order of payment, and the reward group of each
+## (`NO_GROUP` for a passive grant).
+var ledger_keys: PackedInt64Array = PackedInt64Array()
+var ledger_groups: PackedInt64Array = PackedInt64Array()
+## The reward groups of the ledger, in the order of their first grant.
+var groups: Array[RewardGroup] = []
+var boost: BoostState = BoostState.new()
+
+## True if the reward of this key has been paid in this race.
+func has_key(key: int) -> bool
+
+## The reward group with this id, or null if no grant of it has been paid.
+func group_of(group_id: int) -> RewardGroup
+
+func copy_from(other: FlowComponent) -> void
+
+## Appends the state in the canonical byte layout: the meter, the combo, the grace, the ledger (its length,
+## then each key with its group), the groups (their count, then each group) and the boost. Empty: 49 bytes.
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false if the bytes end early or hold a state that the economy
+## cannot reach (TD-047 item 2).
+func read_from(reader: CanonicalReader) -> bool
+```
+
+```gdscript
+class_name SkillEvent
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. One grant that a FLOW source hands to the economy (01
+## "Implementation contracts"): the stable identity of the reward, its reward group and its base FLOW. Plain
+## data, decided inside `RaceSimulation.step` by a source of the simulation; `FlowEconomy.grant` decides what it
+## pays.
+
+## `SKILL`: a qualifying skill action; it is multiplied by the combo tier and steps the combo once per reward
+## group. `PASSIVE`: a token or draft gain; never multiplied and never a change of the combo (01). Appended to,
+## never renumbered.
+enum Kind { SKILL, PASSIVE }
+
+const KIND_COUNT: int = 2
+
+## `SkillActionId.key()` of the reward: race, racer, opportunity and action.
+var key: int = SkillActionId.INVALID_KEY
+## The reward group of the opportunity, from 0; `FlowComponent.NO_GROUP` for a passive grant.
+var group_id: int = FlowComponent.NO_GROUP
+var group_kind: RewardGroup.Kind = RewardGroup.Kind.HAZARD
+## FLOW before the multiplier and the caps.
+var base_flow: int = 0
+var kind: Kind = Kind.SKILL
+
+## A qualifying skill action of a reward group.
+static func skill(reward_key: int, group: int, kind_of_group: RewardGroup.Kind,
+		base: int) -> SkillEvent
+
+## A passive gain, such as a token: no group, no multiplier, no combo.
+static func passive(reward_key: int, base: int) -> SkillEvent
+```
+
+```gdscript
+class_name SkillLogEntry
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. One plain record of the skill log (`SkillLog`): a grant, a refused
+## grant, a BOOST press, a crash or the expiry of a combo, with its outcome, its reason and the amounts. Part of
+## no state and of no hash.
+
+var tick: int = 0
+var slot: int = 0
+## `SkillActionId.key()` of a grant; `SkillActionId.INVALID_KEY` for every other record.
+var key: int = SkillActionId.INVALID_KEY
+## The reward group of a grant; `FlowComponent.NO_GROUP` for every other record.
+var group_id: int = FlowComponent.NO_GROUP
+## One of the `OUTCOME_` values of `SkillLog`.
+var outcome: StringName = &""
+## One of the `REASON_` values of `SkillLog`.
+var reason: StringName = &""
+## The base FLOW of a grant, before the multiplier and the caps.
+var base_flow: int = 0
+## The combo multiplier that a skill grant used; 1 for a passive grant, 0 for other records.
+var multiplier: int = 0
+## FLOW that the record added (a grant, positive) or took (a boost, an Overdrive, a crash: negative); else 0.
+var flow_change: int = 0
+## The meter and the combo after the record.
+var meter_after: int = 0
+var combo_after: int = 0
+
+func copy_from(other: SkillLogEntry) -> void
+```
+
+```gdscript
+class_name SkillLog
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. The bounded skill log of one race (`docs/plans/PHASE_02.md`
+## section 3 item 3; TD-044 item 7): one plain record for every grant and every refusal, every BOOST press,
+## every crash deduction and every expiry of a combo, each with a reason. Read by tests and by the debug
+## read-out. Part of no state, no snapshot and no hash. When it is full, a new record replaces the oldest one and
+## `dropped_count` grows. A restore discards the records of the ticks that it undoes.
+
+## What a record is.
+const OUTCOME_GRANTED: StringName = &"granted"
+const OUTCOME_REFUSED: StringName = &"refused"
+## A BOOST press that started a boost or an Overdrive.
+const OUTCOME_ACTIVATED: StringName = &"activated"
+const OUTCOME_CRASH: StringName = &"crash"
+const OUTCOME_COMBO_EXPIRED: StringName = &"combo_expired"
+
+## Reasons of a grant: paid in full; less because the group had paid part of it already; less because of a
+## group cap; less or nothing because the meter was full.
+const REASON_PAID: StringName = &"paid"
+const REASON_SHARED: StringName = &"shared"
+const REASON_CAPPED: StringName = &"capped"
+const REASON_METER_FULL: StringName = &"meter_full"
+## Reasons of a refused grant.
+const REASON_DUPLICATE: StringName = &"duplicate"
+const REASON_INVALID: StringName = &"invalid"
+const REASON_WRONG_RACER: StringName = &"wrong_racer"
+const REASON_LEDGER_FULL: StringName = &"ledger_full"
+const REASON_FINISHED: StringName = &"finished"
+const REASON_NOT_RACING: StringName = &"not_racing"
+const REASON_NO_SUCH_RACER: StringName = &"no_such_racer"
+## Reasons of a BOOST press.
+const REASON_BOOST: StringName = &"boost"
+const REASON_OVERDRIVE: StringName = &"overdrive"
+const REASON_NOT_ENOUGH_FLOW: StringName = &"not_enough_flow"
+const REASON_BOOST_ACTIVE: StringName = &"boost_active"
+const REASON_OVERDRIVE_ACTIVE: StringName = &"overdrive_active"
+const REASON_COOLDOWN: StringName = &"cooldown"
+const REASON_RECOVERING: StringName = &"recovering"
+## Reasons of a crash: the recovery that it starts.
+const REASON_MINOR: StringName = &"minor"
+const REASON_MAJOR: StringName = &"major"
+const REASON_FALL: StringName = &"fall"
+## Reason of an expiry.
+const REASON_GRACE_ENDED: StringName = &"grace_ended"
+
+## A capacity below 1 counts as 1.
+func _init(capacity: int) -> void
+
+func capacity() -> int
+
+## Records held now.
+func size() -> int
+
+## Records that a newer one has replaced since the log was made or cleared.
+func dropped_count() -> int
+
+## Keeps the record (the log owns it from now on).
+func append(entry: SkillLogEntry) -> void
+
+## Copies of the records held, oldest first.
+func entries() -> Array[SkillLogEntry]
+
+## Removes the records of this tick and of every later tick, newest first.
+func discard_from_tick(tick: int) -> void
+
+func clear() -> void
+```
+
+```gdscript
+class_name FlowChange
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. One change of the FLOW state of a racer in the current tick, which
+## the race publishes as an event (`RaceEvents`, section 4.16). `FlowEconomy` lists them in the order in which
+## they happen; the race sorts them by the order of the catalogue.
+
+## The kinds in the order of their event types in `RaceEvents.FLOW_TYPES`. Appended to, never renumbered.
+enum Kind {
+	GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
+	OVERDRIVE_ENDED, FLOW_LOST,
+}
+
+var kind: Kind = Kind.GRANTED
+## The FLOW paid; the combo after the change; the combo that expired; the FLOW spent; the FLOW that a crash
+## removed; 0 for an end.
+var amount: int = 0
+## Why: a reason of `SkillLog`, or `FlowEconomy.CAUSE_STEP` or `FlowEconomy.CAUSE_EXPIRED`.
+var cause: StringName = &""
+## `SkillActionId.key()` of a grant; `SkillActionId.INVALID_KEY` otherwise.
+var key: int = SkillActionId.INVALID_KEY
+
+static func create(change_kind: Kind, change_amount: int, change_cause: StringName,
+		reward_key: int = SkillActionId.INVALID_KEY) -> FlowChange
+```
+
+```gdscript
+class_name FlowEconomy
+extends RefCounted
+## Implemented by task `02-flow-meter-boost`. The rules of the FLOW economy (01 "FLOW economy", "Boost and
+## Overdrive"; docs/FLOW_SYSTEM.md; TD-044 to TD-047): grants, the combo and its grace, boost and Overdrive, the
+## strongest speed multiplier, the crash rules and the finish. It changes the `FlowComponent` of one racer at a
+## time inside `RaceSimulation.step`, keeps a record of every grant, refusal, BOOST press, crash and expiry in the
+## skill log, and lists the changes that the race publishes as events. No node, no clock, no random source. A
+## race builds one at set-up, with the durations converted once for its tick rate.
+##
+## One tick of one racer (TD-044 item 2): `begin`; `before_movement`; `speed_multiplier` for its movement;
+## `crash` if the movement reported a hit or a fall; `grant` for each grant of the tick; `after_movement`;
+## `finish` if the racer crossed the finish gate; `changes`.
+
+## Causes of a change that are no reason of the log: the combo stepped, a boost ran out.
+const CAUSE_STEP: StringName = &"step"
+const CAUSE_EXPIRED: StringName = &"expired"
+
+## `config` must have no problems; the economy keeps a copy, so a later change of it does not reach the race.
+## Without `skill_log` the economy keeps a log of its own.
+func _init(config: FlowConfig, simulation: SimulationConfig, race_id: int,
+		skill_log: SkillLog = null) -> void
+
+func get_config() -> FlowConfig
+
+func get_log() -> SkillLog
+
+## The durations in ticks for the rate of the race: nearest tick, at least one.
+func grace_ticks() -> int
+
+func boost_ticks() -> int
+
+func overdrive_ticks() -> int
+
+func cooldown_ticks() -> int
+
+## Starts the FLOW part of the tick of one racer: what follows is recorded for this tick and slot.
+func begin(tick: int, slot: int) -> void
+
+## The changes since `begin`, in the order in which they happened. Emptied by the next `begin`.
+func changes() -> Array[FlowChange]
+
+## Before the movement: the grace runs down and the combo expires at 0; the cooldown runs down; then a BOOST
+## press starts a boost or an Overdrive, or is refused with its reason (TD-045 item 5).
+func before_movement(flow: FlowComponent, boost_pressed: bool, recovering: bool) -> void
+
+## The multipliers of the FLOW speed sources of the racer that are active now. Task 02-powerstep-chain adds
+## the mini-turbo.
+func active_multipliers(flow: FlowComponent) -> PackedFloat64Array
+
+## The strongest active speed multiplier of the racer (01): 1.0 without one. The movement caps the speed.
+func speed_multiplier(flow: FlowComponent) -> float
+
+## The strongest of the multipliers, and 1.0 if none is above it. A value that is not a finite number counts
+## as none. Sources never multiply with each other (01).
+static func strongest_multiplier(active: PackedFloat64Array) -> float
+
+## The combo multiplier for this many prior qualifying events: the tier of 01, at most the cap.
+func tier_multiplier(prior_events: int) -> int
+
+## A hit or a fall (TD-046): the combo is reset, a running boost or Overdrive ends and its cooldown starts, and
+## the meter keeps `floor(meter * (100 - crash_deduction_percent) / 100)`.
+func crash(flow: FlowComponent, cause: StringName) -> void
+
+## One grant of the current tick (TD-044 items 3 to 5). Returns the FLOW that it paid.
+func grant(flow: FlowComponent, event: SkillEvent) -> int
+
+## Records a grant that pays nothing for a reason that the caller decided. `flow` may be null.
+func refuse(event: SkillEvent, reason: StringName, flow: FlowComponent) -> void
+
+## After the movement and the grants: a running boost counts down, and in its last tick it ends and its
+## cooldown starts.
+func after_movement(flow: FlowComponent) -> void
+
+## The racer crossed the finish gate (TD-046 item 3): combo, grace, boost and cooldown are reset; the meter stays.
+func finish(flow: FlowComponent) -> void
+
+## A passive grant of one token of `FlowConfig.token_flow` (no token exists before Phase 04).
+func token_event(reward_key: int) -> SkillEvent
+```
+
+What the task changed in classes of earlier sections:
+
+| Class | Change | Why |
+|---|---|---|
+| `RacerState` | Gains `flow: FlowComponent`, written after `did_not_finish` (section 4.4) | Plan section 3 item 2: FLOW, combo, boost and the ledger are part of the state and its bytes (TD-047) |
+| `RaceSetup` | Gains `flow: FlowConfig`; `speed_scales` replaces `speed_multipliers` (section 4.6) | TD-044, TD-045 |
+| `RaceSimulation` | `SNAPSHOT_VERSION` 2; the FLOW part of the tick (TD-044 item 2); `get_flow_config()`, `get_skill_log()`, `get_skill_log_dropped()`, `submit_skill_event()`; `restore` checks the FLOW state (section 4.6) | TD-044 to TD-047 |
+| `RaceEvents` | Eight FLOW types appended to `ORDER`; `FLOW_TYPES` (section 4.16) | TD-047 |
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-25 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
-`01-input-latency-tick-rate`, `01-stress-corridor` and `01-performance-baseline`; KI-032).
+`01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline` and `02-flow-meter-boost`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -2358,7 +2873,9 @@ hand-over verified in an exported release build; TD-041, TD-042), its ninth the 
 corridor of the benchmark harness with the prototype environment kit of tiers A, B and C (a performance
 prototype, not the art of Phase 08), which all stay **built,
 gate pending** until the Phase 01 gate passes. Task `01-performance-baseline` added the per-race record of
-the benchmark recorder (row "Benchmark harness"). **Every other module is not implemented.** A state other
+the benchmark recorder (row "Benchmark harness"). Phase 02 is running: its second task, `02-flow-meter-boost`,
+built the FLOW economy inside the simulation (row "FLOW and skills"), **built, gate pending** until the Phase 02
+gate passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
@@ -2384,7 +2901,7 @@ this table first builds what the folder holds.
 | Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | **built, gate pending** for the greybox course and for the prototype kit of the stress corridor: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `CourseVisuals` builds tier A greybox from the `RaceCourse` data (surface with the gap cut out, lane lines, edges, start line, checkpoints, finish gate, one visual with its own shape and colour per kind of hazard, the scheduled blocker moved by race tick); `tests/environment/test_course_visuals.gd` compares the box of every proxy with the bounds of its visual mesh. Since task `01-follow-camera` (evidence `development/autonomy/evidence/01-follow-camera/`; section 4.19) `CourseVisuals` also builds the colliders that the camera avoids: one static body `TierAColliders` on physics layer 2 with a box per gate post and gate beam; hazards have none on purpose (TD-038 item 6), and the same suite checks both facts. The representative stress corridor with fake skyline and crowd tiers: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`docs/BENCHMARKING.md` section 16; `CAPTURES.md`): a performance prototype with the techniques of 09, not the art of Phase 08, built for the benchmark harness (row "Benchmark harness"), whose scripts it does not name (R9). `CourseVisuals` builds its static or its moving part alone (`build_static`, `build_moving`); `SceneryKit` (shared unit meshes and materials, `MultiMesh` chunks with visibility ranges, the manifest of counts, chunks and layer hashes, the tier mark `scenery_tier`, seeded streams); `SceneryTextures` (four detail textures generated at build time, no file); `CorridorTrack` (tier A: railings, hazard silhouettes, tokens, the checkpoint and finish gantry `scenes/track_segments/corridor_gantry.tscn` with its camera collider on physics layer 2, the train of the scheduled moving hazard); `CorridorScenery` (tier B: facade shells, overhead structures, banners, trees, stands, the near crowd in one `MultiMesh` chunk per group and segment with the shader `assets/environments/stress_corridor/crowd_figure.gdshader`; tier C far crowd cards); `CorridorSkyline` (tier C: towers in two depth layers, the bounded far plane, sky and fog); `SceneryTiers` (the checker of rule R11 and of the crowd chunks). `tests/environment/test_corridor_tiers.gd` proves that no tier B or C node has a collider, a physics body or a script, that every collider is tier A for the camera alone and that no crowd chunk spans two segments, with the negative fixture `tests/environment/fixtures/tier_violation.tscn`. `scenes/maps` is not created. Everything of Phase 08 is not implemented |
 | Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | **built, gate pending** for its first tool: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: the module `DebugTools` (`scenes/debug/debug_tools.tscn`), loaded by path where `OS.is_debug_build()` is true and nowhere else, with the read-only collision display `CollisionDisplay` drawn from the proxy data (key F3). Its second tool: task `01-input-latency-tick-rate`, evidence `development/autonomy/evidence/01-input-latency-tick-rate/`: the read-only state read-out `StateReadout` (key F4; `scripts/debug/state_readout.gd`): the tick settings of the race, every duration tunable of the movement in seconds as the data holds it and in the effective ticks of the active rate (`MovementParams`) with the time those ticks last, the frame statistics of the last 240 frames and the tick counters of the driver; `tests/debug/test_state_readout.gd` shows the rows at the active rate, that a refresh leaves the state hash unchanged and that a shell without a debug build has no debug module. The latency instrument is **not** a debug tool (row "Benchmark harness"; TD-014). A tool that changes a race waits for the request interface of the host (Phase 05) |
 | Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Its third fixture: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (`CAPTURES.md`, `captures/`): `scenes/capture/racer_capture.tscn` saves 14 captures of the placeholder racer (front, side, rear, one key pose per clip, the four colour variants, the rear view in a real race on the shell and race screen) at 1920x1080 and at 1280x720, each labelled TEMPORARY ASSET; since that task the labels of the two earlier fixtures read "TEMPORARY ASSET: placeholder racer and greybox course blocks". Its fourth fixture: task `01-hud-shell`, evidence `development/autonomy/evidence/01-hud-shell/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/hud_capture.tscn` plays races of one, two and four racers on the real shell and race screen, every racer on a recorded script (`RaceScreen.start_race` with rival scripts), and saves nine HUD captures (countdown 3, GO, one and two racers, four racers before and after a rank swap, a long name, a major recovery, the finish) at 1920x1080, 1280x720 and the ultrawide 2560x1080, and three comparison sheets beside `17_live_race.png` and the live-race pictures of pitch pages 2 and 6, each labelled in-engine with temporary assets. Its fifth fixture: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/stress_corridor_sheet.tscn` (script `scripts/capture/stress_corridor_sheet.gd`) puts captures of the stress corridor, which the benchmark scene takes with `--capture` (all layers, the scenery-only layers and each layer alone, labelled PROTOTYPE with temporary assets, at 1920x1080 and 1280x720), beside `17_live_race.png` in one composition sheet per size, for the separation of near, middle and far scenery only. Later tasks add the fixtures of their captures |
-| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | not implemented |
+| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. Not implemented: every skill source (SkillActionValidator, Powerstep, trick, landing, tokens), the FLOW panel, audio and effects |
 | Audio | AudioManager | `scripts/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | not implemented |
 | Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
 | AI | AIController | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |

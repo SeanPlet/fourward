@@ -24,9 +24,11 @@ const HASH_INTERVAL_TICKS: int = CleanFinishChecker.HASH_INTERVAL_TICKS
 const SHORT_RACE_SECONDS: float = 4.5
 
 ## Per tick rate: the hash of the last state, and the hash over the hashes of every sample.
+## Re-pinned by task 02-flow-meter-boost: the state holds the FLOW fields and the snapshot
+## version is 2 (TD-047; old and new values in the COMMANDS.md of its evidence).
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "6bc9e1efe0d7b5e4", "samples": "2714efda04ce03df"},
-	120: {"final": "5038ff0b10357d6d", "samples": "586762fff1c8f973"},
+	60: {"final": "54435adf19bde439", "samples": "4fcedaf61566e702"},
+	120: {"final": "001bd226f3bdc7b1", "samples": "7caffb9430080d27"},
 }
 
 ## The two runs of each rate, made once for the tests of this suite: every test runs on a new

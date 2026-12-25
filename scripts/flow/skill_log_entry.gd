@@ -1,0 +1,39 @@
+class_name SkillLogEntry
+extends RefCounted
+## One plain record of the skill log (`SkillLog`): a grant, a refused grant, a BOOST press, a
+## crash or the expiry of a combo, with its outcome, its reason and the amounts. Part of no state
+## and of no hash.
+
+var tick: int = 0
+var slot: int = 0
+## `SkillActionId.key()` of a grant; `SkillActionId.INVALID_KEY` for every other record.
+var key: int = SkillActionId.INVALID_KEY
+## The reward group of a grant; `FlowComponent.NO_GROUP` for every other record.
+var group_id: int = FlowComponent.NO_GROUP
+## One of the `OUTCOME_` values of `SkillLog`.
+var outcome: StringName = &""
+## One of the `REASON_` values of `SkillLog`.
+var reason: StringName = &""
+## The base FLOW of a grant, before the multiplier and the caps.
+var base_flow: int = 0
+## The combo multiplier that a skill grant used; 1 for a passive grant, 0 for other records.
+var multiplier: int = 0
+## FLOW that the record added (a grant) or took (a boost, an Overdrive, a crash); 0 otherwise.
+var flow_change: int = 0
+## The meter and the combo after the record.
+var meter_after: int = 0
+var combo_after: int = 0
+
+
+func copy_from(other: SkillLogEntry) -> void:
+	tick = other.tick
+	slot = other.slot
+	key = other.key
+	group_id = other.group_id
+	outcome = other.outcome
+	reason = other.reason
+	base_flow = other.base_flow
+	multiplier = other.multiplier
+	flow_change = other.flow_change
+	meter_after = other.meter_after
+	combo_after = other.combo_after

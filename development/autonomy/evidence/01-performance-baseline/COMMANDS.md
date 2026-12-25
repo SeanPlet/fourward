@@ -1359,3 +1359,24 @@ side; the medians of three runs per side are in the table "Entry 2 against entry
 the build differs as well. `memory.static_bytes.max` reads 0 in every release build (KI-027), so its -100 % in the
 second comparison is the build, not the scene; the physics time falls in both comparisons, so it comes from the
 scene (12 collision shapes and 4 bodies instead of 159 and 13). No editor-binary number enters a table of entry 2.
+
+### 7.5 The documents and the document check
+
+Written: `docs/PERFORMANCE_REPORT.md` entry 2 (sections 1 to 15; every table copied row by row from `tables.md`;
+the open issues and the unverified items are lists, so that every table row of the entry is a row of
+`tables.md`), the dated note of KI-036 below the table of entry 1 section 14 (no other line of entry 1
+changed), one added line in the preamble; `docs/PERFORMANCE_BUDGETS.md` section 8 (appended after section 7;
+sections 1 to 7 unchanged).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd` — exit 0
+(third run). The output equals that of section 7.2 line for line except the document check:
+
+```
+DOCUMENT_CHECK tables_rows=271 found_in_entry_2=271 document_rows=318 budgets_section_lines=167 rows_not_in_tables=0
+...
+RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104 same_machine_record=104/104 min_gap_between_runs_s=2.942
+CHECK_RUNS_OK
+```
+
+Every one of the 271 table rows of `tables.md` (header rows included) stands in entry 2 unchanged, and none of
+the 318 table rows of entry 2 (271) and of section 8 of the budgets document (47) is missing from `tables.md`.

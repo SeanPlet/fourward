@@ -269,6 +269,7 @@ every result holds with a value that is not `null`; `BenchResult.problems_of` re
 | `memory.process_probe` (every run, since task `01-stress-corridor`) | The memory experiment of KI-027: `figures` (`os_static_memory_usage`, `os_static_memory_peak_usage`, `performance_memory_static`, `performance_memory_static_max`, `performance_message_buffer_max`, `os_memory_info`, `rendering_video_mem_used`, `rendering_device_memory_total`), `meaning` (what each figure counts), `process_memory_source` (the name of the first engine-allocator figure that is not 0, else `null`), `is_debug_build` (section 16.6) |
 | `simulation` (stress corridor only) | With the race on: `enabled` true, `ticks_per_second`, `ticks_stepped` (over every race of the run), `ticks_after_interval`, `dropped_ticks_last_race`, `races`, `restarts`, `hits`, `falls`, `hash_tick`, `state_hash`, `state_hash_race_tick`, `race_seed`, `course_id`, `speed_mps`, `local_slot`, `scripts`; with `--simulation=off`: `enabled` false, `stand_in`, `ticks_per_second`, `stand_in_race_ticks`; in both: `hazard_visual_error_m`, `hazard_tolerance_m` (section 16.4) |
 | `effects` (stress corridor only) | `cap`, `wanted`, `cap_factor`, `per_emitter`, `emitters_configured`, `particles_configured`, `boot_trails`, `spark_emitters`, `ground_streaks`, `token_glows`, `emitters_built`, `particles_built`, `particles_at_build`, `particles_at_measure_end`, `particles_min_over_run`, `particles_max_over_run`, `particle_samples`, `constant` (section 16.5) |
+| `races` (stress corridor only, since task `01-performance-baseline`) | The per-race record: `start_window_seconds`, `noted`, `complete`, `first_complete`, `last_complete`, `growth_first_to_last_complete`, `per_race` (section 16.11) |
 
 - **Size.** A result is about 9 KB: statistics and a coarse histogram. With `--raw-samples` it grows with the
   number of frames (51 KB for 1525 frames, which is roughly 28 bytes per frame), so raw samples are for short
@@ -288,6 +289,8 @@ every result holds with a value that is not `null`; `BenchResult.problems_of` re
   fields `corridor` and `fx_token_glow_particles`, and for the stress corridor `per_view` (the counts of one
   view, section 16.2), `generated_textures`, `generated_texture_bytes` and the corridor fields of section 16.
   `BenchResult.REQUIRED` is unchanged, so older results stay complete.
+- **Addition of task `01-performance-baseline`** (additive, TD-014 item 4): the key `races` (section 16.11),
+  written when a race was noted, so only by the stress corridor. `BenchResult.REQUIRED` is unchanged.
 
 ## 5. Procedure
 
@@ -1258,3 +1261,38 @@ of the same moment on the exported release build, are in
   racers in one lane are drawn in one place; they do not collide with each other, the race stays clean, and
   the capture tick shows four lanes.
 - Process RAM of an exported release build is not available from the engine (KI-027, section 16.6).
+
+### 16.11 The per-race record (`races`)
+
+_Added by task `01-performance-baseline` on 2026-12-25 (the full race and the consecutive races of 09;
+KI-023)._ After each advance of the warm-up and of the measured interval the benchmark notes a race that began
+(`BenchRecorder.note_race_start`); at the start of the measured interval it notes the race in progress, with
+`from_start` true only if that race began at or after the start of the interval. `BenchRecorder.races_record()`
+writes the key `races` when a race was noted (the stress corridor; the greybox corridor has none):
+
+- `noted`, `complete` (a race is complete when it began at or after the start of the interval and a later race
+  began inside it), `first_complete`, `last_complete`, `start_window_seconds` (1.0);
+- `per_race[]`: `race`, `begun_seconds`, `from_start`, `complete`, `first_sample`, `frames`, `seconds`,
+  `frame_time_ms` (the statistics of section 3.2 over the frames of that race), `first_frame_ms`,
+  `start_window_frames` and `start_window_max_ms` (the longest frame that begins inside the first 1.0 s of the
+  race), `snapshots`, and for `static_memory_bytes`, `video_memory_bytes`, `node_count` and `object_count` the
+  largest and the last snapshot of the race (`max`, `last`);
+- `growth_first_to_last_complete`: `<series>_max` and `<series>_last`, the value of the last complete race minus
+  that of the first.
+
+Run it with `--warmup=0` and a duration that holds the races wanted: race 1 is then measured from its
+countdown, and a race of four on the stress course lasts 3794 ticks (63.23 s), so `--duration=330` holds five
+complete races. The static memory reads 0 in a release build (KI-027): run the exported debug build for memory.
+**The record counts the recorder's own storage** (24 bytes per frame and the snapshot series), which grows with
+the run: in the runs of task `01-performance-baseline` it explains 4,430,300 of the 4,445,596 bytes of growth
+from race 1 to race 5 (KI-061; `docs/PERFORMANCE_REPORT.md` entry 2 section 11.3). Tests:
+`tests/benchmark/test_bench_races.gd` (3 cases, frames and windows computed by hand).
+
+### 16.12 The Phase 01 budget file
+
+`resources/benchmark/budget_phase01_stress_corridor.json` (task `01-performance-baseline`;
+`docs/PERFORMANCE_BUDGETS.md` section 8) holds the 17 limits of the stress corridor at its budget density 4, for
+a 1920x1080 root viewport at render scale 1.0 on the exported release build with the `high` profile. Check a
+result with the comparison tool of section 9 and `--budget=res://resources/benchmark/budget_phase01_stress_corridor.json`;
+`tests/benchmark/test_bench_budget_phase01.gd` (4 cases) checks its form. The Phase 00 file stays for the greybox
+corridor.

@@ -56,6 +56,43 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, new K
   1-9 written (1 scope, 2 hardware, 3 method, 4 baseline 4.1 metrics + 4.2 rules table, 5 layers 5.1-5.3,
   6 profiles, 7 resolution, 8 sweep 8.1-8.3, 9 cold runs). File ends with section 9's last bullet
   ("...so the start of race 1 is inside their numbers (section 11).").
+## STATE at the end of session 4 (stopped by the supervisor at 75 % context; status partial)
+- ALSO DONE in session 4 (after checkpoint 3): TECHNICAL_PLAN A-053 appended after A-052; A-041 row ends
+  ". **Superseded by A-053** |"; one added line after "It is A-041." BENCHMARKING: section 4 table row `races`
+  + bullet "Addition of task `01-performance-baseline`"; new 16.11 (per-race record) and 16.12 (Phase 01 budget
+  file) at the end of the file. NOT yet logged in COMMANDS.md (log these doc edits in section 8).
+- **NEXT ACTION (session 5), in this order:**
+  1. KNOWN_ISSUES.md (line refs: header notes end line 89; KI-023 line 150; KI-029 154; KI-043 156; KI-058 168;
+     KI-059 169; section C ends at KI-060 line 170; KI-036 line 186 in section D -> move to section E with
+     evidence = entry 1 dated note; find section E with Grep "^## E"): add header note "_Updated by task
+     `01-performance-baseline` on 2026-12-25 at HEAD `e98fd61`..._" with count AFTER: 6 BLOCKED, 9 UNVERIFIED,
+     32 OPEN, 15 resolved = 62 entries (before 6/9/31/14 = 60; KI-036 resolved, KI-061 + KI-062 new OPEN).
+     KI-023: race/consecutive races/start+restart stalls/memory per race now measured (entry 2 section 11;
+     restarts <= 6.483 ms, race-1 first second 26.919-39.422 ms, release growth nodes 0 objects 0 VRAM
+     +131,072 B once); stays OPEN for network rates (Phase 05), championship (06), scene-change loading (09).
+     KI-029: Phase 01 margin d4 inside by 0.083 ms, d8 exceeds by 0.002 ms (4.136-4.199), stays OPEN.
+     KI-043: sentence on 39.422 ms (races_warm3) and 36.508 ms (races_debug_cold1), both race-1 first second.
+     KI-058: Phase 01 texture row refined to 310,738,944 = present value, first measured budget, no capacity.
+     KI-059: new full-run duration (from step 4 below). NEW KI-061 (section C): per-race memory record holds
+     recorder storage (4,430,300 of 4,445,596 B; 15,296 B left; replay on editor binary; follow-up: exclude or
+     pre-size buffers, re-run races_debug on a new debug export). NEW KI-062: hazard check after
+     finish_interval() in 9 runs with ticks_after_interval 1 (0.166661-0.166674 m) + network.status text says
+     "not applicable in Phase 00"; follow-up harness fix + test.
+  2. ARCHITECTURE.md section 5: add `01-performance-baseline` to the task list (line ~2345) and one sentence to
+     the "Benchmark harness" row (per-race record `races`, BENCHMARKING 16.11; budget file 16.12; evidence path).
+  3. DEVELOPMENT_STATUS.md: one row in the "Phase 01 task log" table (Grep "Phase 01 task log"); TESTING_GUIDE
+     only if it lists benchmark suites (Grep test_bench_races).
+  4. `tools/dev/import`, then `tools/dev/run_tests` (full); `git diff HEAD -- project.godot export_presets.cfg`
+     (must be empty); `git diff HEAD --stat`. Log all in COMMANDS.md section 8 with real output (and the doc
+     edits list). Re-run check_runs.gd once more (expect CHECK_RUNS_OK, DOCUMENT_CHECK unchanged).
+  5. Return complete with proposed follow-up tasks for KI-061 and KI-062.
+- DONE (checkpoint 3): report entry 2 complete (sections 1-15, open issues/unverified as LISTS), preamble line,
+  PERFORMANCE_BUDGETS section 8 (8.1-8.8); check_runs.gd 3rd run: DOCUMENT_CHECK tables_rows=271
+  found_in_entry_2=271 document_rows=318 rows_not_in_tables=0, CHECK_RUNS_OK; logged COMMANDS 7.5.
+  NEXT: TECHNICAL_PLAN A-053 (+A-041 note), BENCHMARKING 16.11 + section 4 row + 16.8 suites, KNOWN_ISSUES,
+  ARCHITECTURE row, DEVELOPMENT_STATUS log row, then import + run_tests, COMMANDS section 8, handover, return.
+- (older) DONE (checkpoint 2): report sections 10-13 appended (file now ends with section 13's last paragraph
+  "...entry 1 section 11 compares the two builds on one scene."). Remaining of the item below: 14, 15, preamble.
 - NEXT (exact): append to the report sections 10-15, copying tables.md rows verbatim:
   10 scene budgets (tables.md lines 204-240: budgets, memory by render scale, runs against budget files) +
   the 17-limit tool output code block from COMMANDS 7.3; 11 races: 11.1 release warm (lines 242-279),

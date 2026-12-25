@@ -495,6 +495,49 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T10:14:50Z",
       "closed_at": "2026-12-25T10:14:51Z"
+    },
+    {
+      "review": "REV-02-powerstep-chain",
+      "root": "02-powerstep-chain",
+      "phase": "02",
+      "id": "ISSUE-1",
+      "fingerprint": "powerstep-qualifies-without-modifier-held-at-completion",
+      "severity": "major",
+      "requirement": "01 'Perfect actions' Powerstep row: 'Complete qualified transition while modifier held.' (also 01 'Powerstep': 'Hold E and switch lanes ... release E for a mini-turbo')",
+      "reference": "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md, 'Perfect actions' table, Powerstep row; 'Powerstep — signature drift mechanic'",
+      "actual_evidence": "Probe probe_release_timing.gd (log in development/autonomy/evidence/REV-02-powerstep-chain/): on the fixture course at 12 m/s, a dodge started one tick before the perfect window with E down only in its press tick (E up from offset 15/27, the lane change completes at offset 23/44) qualifies at offset 40/78 with E up. The Powerstep record is 'granted', 10 FLOW is paid, chain_count 1 and charge 1, at both 60 and 120 ticks/s. Releasing E after the lane change but before the clearance (case C) gives the same result. A release in the qualifying tick (case D) finds an empty chain, then the charge is created with E up and stranded until a new tap. SkillActionValidator._resolve_powerstep/_qualify never check flow.powerstep.modifier_held.",
+      "expected": "A transition qualifies (pays the Powerstep +10 in the shared group and gains a charge) only if E is still held when the qualified transition completes. A transition whose E was released earlier is recorded with its own rejection reason and gives no charge. The perfect dodge of the same attempt is unaffected. The rule and the exact completion point (lane-change completion or hazard clearance) are decided in TD-049 and FLOW_SYSTEM 15.",
+      "fix_hypothesis": "In SkillActionValidator, track per attempt whether E stayed down from the start through the completion point, for example by clearing a 'held' flag in the economy's release handling or by checking flow.powerstep.modifier_held at each tick until the qualification tick. Reject the Powerstep with a new reason such as 'released' when E was released earlier; the dodge resolution stays unchanged. Then: update TD-049 items 2/3 and FLOW_SYSTEM 15.3/15.5, and add tests at 60 and 120 for a tap at the start, a release before completion and a release in the qualifying tick (no charge, no Powerstep FLOW, the perfect dodge still paid). Re-run import and run_tests and record run_msec. If the canonical state changes (for example a new attempt flag), apply the snapshot-version and re-pin procedure.",
+      "files": [
+        "scripts/flow/skill_action_validator.gd",
+        "scripts/flow/flow_economy.gd",
+        "scripts/flow/skill_state.gd",
+        "tests/flow/test_powerstep_chain.gd",
+        "tests/flow/test_powerstep_rules.gd",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/FLOW_SYSTEM.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T16:22:57Z"
+    },
+    {
+      "review": "REV-02-powerstep-chain",
+      "root": "02-powerstep-chain",
+      "phase": "02",
+      "id": "ISSUE-2",
+      "fingerprint": "repin-evidence-omits-28-script-pin-values",
+      "severity": "minor",
+      "requirement": "AC9: changed race pins are listed with old and new values and the reason (docs/TESTING_GUIDE.md section 9.3 step 4: the evidence records the old values, the new values and the reason).",
+      "reference": "docs/TESTING_GUIDE.md section 9.3; task acceptance AC9",
+      "actual_evidence": "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md 4.6 gives values for only 6 pins (determinism and scripted race runs). The 28 recorded-script pins (clean_01..clean_10, clean_18 and recovery x3, at 60 and 120) appear only as 'the values of HEAD' -> 'the 28 values of PINNED ... (as printed by 4.2)'. Section 4.2 refers back to 4.6, so no value is ever written. The comment in tests/race/test_recorded_scripts.gd claims '(old and new values in its COMMANDS.md)'. The previous task's COMMANDS.md 3.6 listed all 28.",
+      "expected": "A table in the task evidence with each of the 28 recorded-script pins, its old value (as at HEAD f08ff9a) and its new value (as now in PINNED), plus the reason. That makes the test comment true.",
+      "fix_hypothesis": "Append to COMMANDS.md 4.6, or a new section, the 28 rows with old values from `git show HEAD:tests/race/test_recorded_scripts.gd` and new values from the current PINNED. They are documentation only; no code changes.",
+      "files": [
+        "development/autonomy/evidence/02-powerstep-chain/COMMANDS.md",
+        "tests/race/test_recorded_scripts.gd"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-25T16:22:57Z"
     }
   ]
 }

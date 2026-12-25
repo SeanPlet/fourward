@@ -14121,8 +14121,8 @@
       "review_of": "02-powerstep-chain",
       "root": "02-powerstep-chain",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14132,7 +14132,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T16:12:12Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "supervisor:02-powerstep-chain",
       "priority": 8,
       "repair_cycle": 0,
@@ -14140,7 +14147,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-02-powerstep-chain",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "e63e3625a3b8268b24b35f9a038c503b8c1feea7",
+      "under_review_tree": "1ee3a84169ca8a3585606d2743fc4b068ba78df0"
     }
   ],
   "phases": {

@@ -11633,7 +11633,7 @@
           "reference": "Acceptance criterion AC3 of 01-status-docs"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -11662,6 +11662,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-25T08:01:13Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-01-status-docs",
@@ -11670,12 +11676,23 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/check_minus_row.md",
         "development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd",
         "development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
         "development/autonomy/evidence/01-status-docs-fix3-2/skeleton_0.md",
+        "development/autonomy/evidence/01-status-docs-fix3-2/skeleton_1.md",
         "development/autonomy/evidence/01-status-docs-fix3-2/sources_GD.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/sources_KI.txt",
         "development/autonomy/evidence/01-status-docs-fix3-2/sources_RM.txt",
         "development/autonomy/evidence/01-status-docs-fix3-2/sources_ST.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_1.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_2.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_3.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_control.txt",
+        "development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+        "development/autonomy/evidence/01-status-docs/consistency_check.md",
         "development/autonomy/handovers/01-status-docs-fix3-2.md",
         "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md"
@@ -11683,40 +11700,75 @@
       "id": "01-status-docs-fix3-2",
       "phase": "01",
       "last_result": {
-        "status": "partial",
-        "summary": "Not finished: consistency_check.md has no section 9 yet and COVERAGE_OK was never reached. Done: the claim-coverage tool, the diff file and the keyed sources for README, GAME_DESIGN and STATUS. Not done: the sources file for KNOWN_ISSUES, section 9 itself and the negative control. Not run this session: import, tests, boot smoke and the ten-finish command; the supervisor runs import and tests after the session. The tool (claim_coverage.gd) computes the population from the diff and rules. First skeleton run: 476 units, 431 without a source. It also builds the section 9 rows from keyed sources files and verifies them. While sourcing I found that PERFORMANCE_REPORT entry 2 section 14 item 6 says twelve of seventeen limits have no headroom. The comparison of baseline_warm2.json with the budget file shows eleven; I re-ran compare_results and it printed 17 limits, 11 with headroom 0. I corrected STATUS (G7 row and the 01-status-docs task-log row) and KNOWN_ISSUES (KI-063 entry, section G row title and note, header note). The report itself is not edited. Still to do: consistency_check section 3 row (twelve to eleven) and findings F-7 and F-8. Open pointer error: the section G row KI-042 cites section 5.5 of the race-simulation log, but that section is step cost. The handover has the exact next steps.",
+        "status": "complete",
+        "summary": "I closed the population behind S3-I6. consistency_check.md now has section 9, a machine-verified coverage index of every non-blank line of README.md, docs/GAME_DESIGN.md, docs/DEVELOPMENT_STATUS.md (head plus added lines) and the lines added to docs/KNOWN_ISSUES.md. The tool claim_coverage.gd reports 476 units and 310 rows. Missing, stale, token-gap, todo, bad-ref and indirect counts are all 0, and it prints COVERAGE_OK. A copy of the check without one row exits 1 with missing=1. The tool proves coverage, not that a source says what its row says; that still needs a reviewer's reading. The 52 no-claim rows are headings and table headers; 12 carry a section or phase number. While sourcing rows I found that PERFORMANCE_REPORT entry 2 section 14 item 6 says twelve of 17 limits have no headroom, but the rerun comparison shows eleven. My documents already say eleven. I recorded it as a second statement of KI-063 and as F-8, and did not edit the report. The remaining edits are in the check: sections 1 to 5 now cite direct sources, F-7 and F-8 are added, and the section 9 intro has the rule, the commands and the final result. I did not edit the four documents this session. The final tree passes import, 86 suites / 703 tests / 0 failed, the headless boot smoke run, and ten clean finishes.",
         "tests": [
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=skeleton --diff=res://development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt --out=res://development/autonomy/evidence/01-status-docs-fix3-2/skeleton_0.md",
-            "result": "pass",
-            "evidence": "SKELETON units=476 rows=476 todo=431 bad_keys=0 diff_stale=0 (no sources given; the tool runs)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
-            "result": "pass",
-            "evidence": "BENCH_BUDGET_OK limits=17 breaches=0; 11 of the 17 rows have headroom 0"
-          },
-          {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "not run this session; the supervisor runs it"
+            "result": "pass",
+            "evidence": "exit 0; only progress lines, no ERROR:/Parse Error:/SCRIPT ERROR: line (COMMANDS.md section 7)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "not run this session; the supervisor runs it"
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=86 tests=703 failed=0; TESTS_INFO passed=703 skipped=0 engine_warnings=0; run_msec=56821"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt --out=res://development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+            "result": "pass",
+            "evidence": "COVERAGE units=476 rows=310 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=52 dup=0; COVERAGE_OK"
+          },
+          {
+            "command": "claim_coverage.gd --mode=verify --check=res://development/autonomy/evidence/01-status-docs-fix3-2/check_minus_row.md (negative control)",
+            "result": "pass",
+            "evidence": "exit 1, MISSING RM:8, missing=1 rows=309 (the control is expected to fail)"
           }
         ],
-        "self_check": null,
-        "next_action": "Follow the handover, \"Remaining steps\". (1) Check the KI-042 evidence pointer in the section G row of docs/KNOWN_ISSUES.md and fix it if wrong. (2) Write sources_KI.txt using the unit line numbers listed in the handover. (3) Fix section 3 of consistency_check.md (twelve to eleven) and add F-7 and F-8 to section 8. (4) Append `## 9. Coverage index` with its intro and the ROWS-BEGIN/ROWS-END markers. (5) Re-make the diff after the last document edit. (6) Run skeleton with all four sources files and `--out` set to the check. (7) Run verify until COVERAGE_OK and fix any BAD_REF, INDIRECT or MISSING. (8) Run the negative control with `--mode=control`, then verify the copy and confirm it exits 1. (9) Write the fix3-2 COMMANDS.md, which holds the file searches, ls, Greps and compare output (cited as sections 1 to 5). (10) Run import, run_tests, the boot smoke run and the ten-finish command, and record git rev-parse HEAD and git status --short. Return complete only after COVERAGE_OK.",
-        "commit_message": "docs(status): add claim-coverage tool and sources, correct the headroom count of the stress budget",
+        "self_check": [
+          {
+            "criterion": "S3-I6: a row with a file or command source for every number and state of the four documents' text",
+            "status": "pass",
+            "evidence": "Section 9 of consistency_check.md covers all 476 units; the tool prints COVERAGE_OK with every gap at 0"
+          },
+          {
+            "criterion": "Coverage does not depend on a reviewer's sampling (machine-checked, with a negative control)",
+            "status": "pass",
+            "evidence": "claim_coverage.gd verify; the copy without row RM:8 exits 1 with missing=1"
+          },
+          {
+            "criterion": "Documents and files outside the scope unchanged by this repair",
+            "status": "pass",
+            "evidence": "Only the check, this task's evidence folder and the handover were edited this session; git diff --stat lists the lineage's earlier changes only"
+          },
+          {
+            "criterion": "import and run_tests exit 0 on the final tree",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 7"
+          },
+          {
+            "criterion": "Whether each source says what its row claims",
+            "status": "unverified",
+            "evidence": "Rows were read against cited lines when written; the tool checks coverage, tokens, path existence and directness, not semantics"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, then commit. The independent review of the 01-status-docs lineage can run again. Any later edit of the four documents must re-make docs_diff_u0.txt and run claim_coverage.gd skeleton and verify until COVERAGE_OK. Open item: KI-063 now records two wrong statements of PERFORMANCE_REPORT entry 2 (section 12 has no build column; section 14 item 6 says twelve limits, the table shows eleven); the report stays unedited.",
+        "commit_message": "docs(status): index every claim line of the status documents with machine-checked coverage\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
         "evidence": [
-          "development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd",
-          "development/autonomy/evidence/01-status-docs-fix3-2/docs_diff_u0.txt",
-          "development/autonomy/evidence/01-status-docs-fix3-2/sources_GD.txt",
-          "development/autonomy/evidence/01-status-docs-fix3-2/sources_RM.txt",
-          "development/autonomy/evidence/01-status-docs-fix3-2/sources_ST.txt",
-          "development/autonomy/handovers/01-status-docs-fix3-2.md"
+          "development/autonomy/evidence/01-status-docs-fix3-2/COMMANDS.md (sections 1-7)",
+          "development/autonomy/evidence/01-status-docs-fix3-2/verify_final.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/verify_control.txt",
+          "development/autonomy/evidence/01-status-docs-fix3-2/finish_runs.jsonl",
+          "development/autonomy/evidence/01-status-docs/consistency_check.md section 9 and F-7, F-8"
         ],
         "blocker": null,
         "verdict": null,

@@ -994,3 +994,164 @@ $ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resol
 ```
 BENCH_RESULT valid=true label=races_debug_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=198334 mean_ms=1.6639 median_ms=1.593 p95_ms=2.348 p99_ms=2.783 max_ms=31.54 low1_fps=314.11 hitch33=0 hitch50=0 cpu_ms=0.4577 gpu_ms=0.8997 draw_calls=239.0 primitives=57819.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm2.json
 ```
+
+$ tools/dev/run_build builds/perf_baseline_debug/perf_baseline_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm3 --out=results/races_debug_warm3.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=200243 mean_ms=1.648 median_ms=1.583 p95_ms=2.326 p99_ms=2.711 max_ms=26.463 low1_fps=327.26 hitch33=0 hitch50=0 cpu_ms=0.4557 gpu_ms=0.9001 draw_calls=239.0 primitives=57818.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm3.json
+```
+
+All runs of R4 are done; every run printed `valid=true`, none had to be repeated.
+
+## 4. Copy and index (session 3)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd`
+— exit 0 (the script exits 1 if any copy is not byte-identical or nothing was found). Its 30.9 KB of output was
+kept by the tool outside the repository and is not read back (reading such a file was denied, section 1.3);
+its first lines:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/perf_baseline/results *.json files=100 -> bench
+COPIED baseline_cold1.json bytes=14033 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_representative run_kind=cold races.complete=0.0
+COPIED baseline_warm1.json bytes=14036 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_representative run_kind=warm races.complete=0.0
+...
+```
+
+The second call checks every copy against its source by SHA-256 and copies nothing (all 107 unchanged):
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd -- --new`
+— exit 0:
+
+```
+SOURCE res://builds/perf_baseline/results *.json files=100 -> bench
+SOURCE res://builds/perf_baseline/results *.png files=1 -> captures
+SOURCE res://builds/perf_baseline_debug/results *.json files=4 -> bench_debug
+SOURCE res://builds/perf_baseline/results/preflight *.json files=1 -> preflight
+SOURCE res://builds/perf_baseline_debug/results/preflight *.json files=1 -> preflight
+COPY_EXPORTED_RESULTS files=107 copied=0 unchanged=107 failed=0
+```
+
+100 release files = 25 configurations of R4 (all but `races_debug`) times one cold and three warm runs; 4 debug
+files = `races_debug`. The build type, renderer and validity of each file are checked again by `check_runs.gd`
+(section 5).
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-performance-baseline/bench`
+— exit 0:
+
+```
+BENCH_INDEX_OK files=100 valid=100 invalid=0 unreadable=0 warm_configurations=25 out=res://development/autonomy/evidence/01-performance-baseline/bench/INDEX.md
+```
+
+`tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/01-performance-baseline/bench_debug`
+— exit 0:
+
+```
+BENCH_INDEX_OK files=4 valid=4 invalid=0 unreadable=0 warm_configurations=1 out=res://development/autonomy/evidence/01-performance-baseline/bench_debug/INDEX.md
+```
+
+## 5. What grows from race to race: a control experiment (session 3)
+
+Reading the four `races_debug` files (`races.growth_first_to_last_complete`) gave the same static-memory growth
+from race 1 to race 5 in all four runs: **4,445,596 bytes, above the 4 MiB tolerance (4,194,304 bytes) of R10**,
+with node and object counts constant (growth 0) and video memory +131,072 bytes. Per race (warm1, `last`
+snapshot): 151,572,905, 152,949,441, 154,176,865, 155,836,621, 156,018,501 and 156,019,233 bytes in race 6 —
+steps of +1.38, +1.23, +1.66 and +0.18 MB, then flat. Identical steps in four runs with different frame counts
+point to the capacity steps of growing arrays. The benchmark recorder keeps every frame sample of the measured
+interval (`frame_times_usec`, `_render_cpu_ms`, `_render_gpu_ms`: 24 bytes per frame) and one value of 14 series
+per 0.25 s snapshot, so its own storage grows with the run. That is a hypothesis until measured; the control
+experiment `instrument_memory_replay.gd` (this folder) appends exactly the recorder's elements, race by race,
+for the frames and snapshots each race recorded, and reads the static monitor where the recorder reads it:
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/instrument_memory_replay.gd`
+— exit 0 (editor binary, a debug build: the monitor reads 0 in a release build; headless is right here because
+the experiment allocates arrays and renders nothing):
+
+```
+REPLAY races_debug_cold1 race=1 frames=38304 snapshots=253 recorded_growth=0 replayed_growth=0 unexplained=0
+REPLAY races_debug_cold1 race=2 frames=38359 snapshots=253 recorded_growth=1376536 replayed_growth=1363268 unexplained=13268
+REPLAY races_debug_cold1 race=3 frames=38500 snapshots=253 recorded_growth=2603960 replayed_growth=2590008 unexplained=13952
+REPLAY races_debug_cold1 race=4 frames=38333 snapshots=253 recorded_growth=4263716 replayed_growth=4249064 unexplained=14652
+REPLAY races_debug_cold1 race=5 frames=38456 snapshots=253 recorded_growth=4445596 replayed_growth=4430300 unexplained=15296
+REPLAY races_debug_cold1 race=6 frames=8129 snapshots=56 recorded_growth=4446328 replayed_growth=4430300 unexplained=16028
+REPLAY races_debug_warm1 race=1 frames=38315 snapshots=253 recorded_growth=0 replayed_growth=0 unexplained=0
+REPLAY races_debug_warm1 race=2 frames=38432 snapshots=253 recorded_growth=1376536 replayed_growth=1363268 unexplained=13268
+REPLAY races_debug_warm1 race=3 frames=37547 snapshots=253 recorded_growth=2603960 replayed_growth=2590008 unexplained=13952
+REPLAY races_debug_warm1 race=4 frames=38426 snapshots=253 recorded_growth=4263716 replayed_growth=4249064 unexplained=14652
+REPLAY races_debug_warm1 race=5 frames=38381 snapshots=253 recorded_growth=4445596 replayed_growth=4430300 unexplained=15296
+REPLAY races_debug_warm1 race=6 frames=8165 snapshots=56 recorded_growth=4446328 replayed_growth=4430300 unexplained=16028
+REPLAY races_debug_warm2 race=1 frames=38294 snapshots=253 recorded_growth=0 replayed_growth=0 unexplained=0
+REPLAY races_debug_warm2 race=2 frames=38279 snapshots=253 recorded_growth=1376536 replayed_growth=1363268 unexplained=13268
+REPLAY races_debug_warm2 race=3 frames=38392 snapshots=253 recorded_growth=2603960 replayed_growth=2590008 unexplained=13952
+REPLAY races_debug_warm2 race=4 frames=37045 snapshots=253 recorded_growth=4263716 replayed_growth=4249064 unexplained=14652
+REPLAY races_debug_warm2 race=5 frames=38239 snapshots=253 recorded_growth=4445596 replayed_growth=4430300 unexplained=15296
+REPLAY races_debug_warm2 race=6 frames=8085 snapshots=56 recorded_growth=4446328 replayed_growth=4430300 unexplained=16028
+REPLAY races_debug_warm3 race=1 frames=38483 snapshots=253 recorded_growth=0 replayed_growth=0 unexplained=0
+REPLAY races_debug_warm3 race=2 frames=38595 snapshots=253 recorded_growth=1376536 replayed_growth=1363268 unexplained=13268
+REPLAY races_debug_warm3 race=3 frames=38274 snapshots=253 recorded_growth=2603960 replayed_growth=2590008 unexplained=13952
+REPLAY races_debug_warm3 race=4 frames=38241 snapshots=253 recorded_growth=4263716 replayed_growth=4249064 unexplained=14652
+REPLAY races_debug_warm3 race=5 frames=38514 snapshots=253 recorded_growth=4445596 replayed_growth=4430300 unexplained=15296
+REPLAY races_debug_warm3 race=6 frames=8136 snapshots=56 recorded_growth=4446328 replayed_growth=4430300 unexplained=16028
+REPLAY_DONE runs=4 failed=0 out=res://development/autonomy/evidence/01-performance-baseline/memory_replay/instrument_memory_replay.json
+```
+
+Reading: the recorder's own storage, replayed alone, grows by 4,430,300 of the 4,445,596 bytes, in the same steps
+as the runs. What it does not explain is 15,296 bytes from race 1 to race 5 (13,268 bytes at the first restart,
+then 644 to 700 bytes per race), the same in all four runs. By R10 the recorded growth is beyond the tolerance
+and is recorded as a defect: a defect of the instrument (its per-race memory record includes its own sample
+storage), not excused and entered in `docs/KNOWN_ISSUES.md`; the 15,296 bytes that are left are the growth that
+the corridor's process shows beside the instrument, inside the tolerance. The replay runs on the editor binary,
+not on the exported debug template (both are debug builds of 4.8.stable; its allocator counts are not checked
+against the template), and it spreads the snapshots evenly over the frames of a race.
+
+A second, separate observation from the same reading: `simulation.hazard_visual_error_m` is 0.166674 m in race
+runs (tolerance 0.001 m) where `simulation.ticks_after_interval` is 1. `BenchStressCorridor.on_measure_end` calls
+`finish_interval()`, which steps the missing tick, before it measures the error, so the drawn train is compared
+with a state one tick ahead: the train moves 600 m in 60 s (`resources/maps/stress_corridor_course.tres`), 0.1667 m
+per tick at 60 ticks per second. `check_runs.gd` (section 6) lists the error and the extra ticks of every run.
+
+## 6. Checks, decisions and tables (session 3)
+
+`check_runs.gd` (this folder) checks every run against its configuration (R1 to R4), the log, the timeline and
+the machine record, applies R5 to R11 and writes `tables.md`. First run (before the budget file and entry 2):
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/01-performance-baseline/check_runs.gd` — exit 0:
+
+```
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=baseline_cold1 ... hitch33=0 hitch50=0 ...
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=baseline_cold1 ... hitch33=0.0 hitch50=0.0 ...
+DECISION R6 cost_ms=0.962 bound_ms=1.011 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=64 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+BUDGET_V1 render_counts.draw_calls.mean=267
+BUDGET_V1 render_counts.draw_calls.max=285
+BUDGET_V1 render_counts.primitives.mean=116552
+BUDGET_V1 render_counts.primitives.max=135392
+BUDGET_V1 render_counts.objects.mean=346
+BUDGET_V1 composition.distinct_materials=55
+BUDGET_V1 composition.mesh_surfaces=268
+BUDGET_V1 memory.texture_bytes.max=310738944
+BUDGET_V1 memory.video_bytes.max=394166272
+BUDGET_V1 composition.lights=1
+BUDGET_V1 composition.shadow_casting_lights=1
+BUDGET_V1 composition.particle_emitters=10
+BUDGET_V1 composition.particle_count=376
+BUDGET_V1 nodes.count.max=482
+BUDGET_V1 colliders.collision_shapes=12
+BUDGET_V1 colliders.physics_bodies=4
+BUDGET_FILE_CHECK skipped: file not found
+DOCUMENT_CHECK skipped: res://docs/PERFORMANCE_REPORT.md has no heading # Entry 2 yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:104,hitch50:104
+RUN_WINDOW first_scene_ready_utc=2026-12-25T02:57:31 last_scene_ready_utc=2026-12-25T04:36:29
+RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104 same_machine_record=104/104 min_gap_between_runs_s=2.942
+CHECK_RUNS_OK
+```
+
+(The two diagnosis lines are shortened at `...` only; the one difference is that a whole number read back from
+JSON prints with a decimal point, counted by `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY`.) Against section 5.2 (V0):
+refined (V1 < V0) are draw calls mean 267 / 397 and highest 285 / 414, primitives mean 116,552 / 209,811 and
+highest 135,392 / 236,420, objects in a frame 346 / 1,887, mesh surfaces 268 / 3,020, texture memory
+310,738,944 / 330,371,072, nodes 482 / 3,241, collision shapes 12 / 159, physics bodies 4 / 13; confirmed
+(V1 >= V0) are materials 55 / 38, video memory 394,166,272 / 377,622,528, lights 1 / 1, shadow-casting lights
+1 / 1, emitters 10 / 9, particles 376 / 352. The script states the outcome per row in `tables.md`.

@@ -103,8 +103,10 @@ test, full race + 5 consecutive races, KI updates (KI-023, KI-029, KI-036, other
   `builds/perf_baseline/results/` (copy later with `--new`). Logged also: `density_2_scale1` (3.15; 2.553),
   `density_4_scale1` (3.16; 2.575), `density_8_scale1` (3.17; 2.515), `density_16_scale1` (3.18; 2.599).
   `density_32_scale1` (3.19; 2.625). `density_64_scale1` (3.20; 2.976; scale 1.0 = capacity not reached, logged).
-  NEXT: scale 2.0 sweep, sections 3.21+: `density_0p5_scale2`, `density_2_scale2`, 4, ... until a point's
-  median warm p99 exceeds 4.165 (run that point in full), then `races` (release), `races_debug` (debug build).
+  Logged: `density_0p5_scale2` (3.21; 3.897), `density_2_scale2` (3.22; 3.983), `density_4_scale2` (3.23;
+  4.082, inside), `density_8_scale2` (3.24; 4.167 EXCEEDS by 0.002) -> sweep done, **budget density 4**.
+  NEXT: `races` (3.25: release build, `--warmup=0 --duration=330`, cold1 + warm1-3, ~5.6 min each), then
+  `races_debug` (3.26: `builds/perf_baseline_debug/perf_baseline_debug.exe`, same args, cold1 + warm1-3).
 - Context budget: stop reading non-essential files; documents to write later need only Grep for anchors.
   Note: density 2 gives the composition hash `bd729efc1507` (= `stress_heavy`).
   Rule: log each configuration right after its 4th run; never invent output (re-run if a line is lost).

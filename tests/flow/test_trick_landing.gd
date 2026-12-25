@@ -43,6 +43,17 @@ const HIT_LANDING_FROM: float = 140.0
 const FINISH: String = "finish"
 const FINISH_S: float = 110.0
 
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5).
+## JUMP_CONTEXT spam across the launch: the default run shows it in the guard suite of task
+## 02-skill-gate-suites, tests/flow/test_skill_guard_spam.gd (E2 across the marked launch of the
+## open fixture course and of the greybox course, at both speeds and rates: JUMP_CONTEXT in every
+## tick and at seeded intervals from before the ramp give one trick and one landing at most and
+## 25 FLOW at most, JUMP in every tick pays nothing, and JUMP_CONTEXT in every tick from the
+## take-off pays one trick and one landing, 25 FLOW).
+const LONG_TESTS: PackedStringArray = [
+	"test_jump_context_spam_across_the_launch_gives_one_trick_and_one_landing",
+]
+
 static var _flights: Dictionary[String, Flight] = {}
 
 

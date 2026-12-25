@@ -18,6 +18,9 @@ const MOMENT_SECONDS: float = 0.05
 const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.tres"
 const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
 
+## One copy of each data file, made at its first use (`_master_of`).
+static var _masters: Dictionary[String, Resource] = {}
+
 var simulation: SimulationConfig = null
 var config: MovementConfig = null
 var params: MovementParams = null
@@ -51,14 +54,23 @@ func _init(ticks_per_second: int, ground_profile: GroundProfile = null,
 	place(params.middle_lane(), true)
 
 
-## A copy of the movement tunables of the data file that a test may change.
+## A copy of the movement tunables of the data file that a test may change, made from one copy
+## that this helper keeps: `load` parses the file again whenever nothing holds what it returned.
 static func load_movement_config() -> MovementConfig:
-	return (load(MOVEMENT_CONFIG_PATH) as MovementConfig).duplicate() as MovementConfig
+	return _master_of(MOVEMENT_CONFIG_PATH).duplicate() as MovementConfig
 
 
-## A copy of the tick settings of the data file that a test may change.
+## A copy of the tick settings of the data file that a test may change (as above).
 static func load_simulation_config() -> SimulationConfig:
-	return (load(SIMULATION_CONFIG_PATH) as SimulationConfig).duplicate() as SimulationConfig
+	return _master_of(SIMULATION_CONFIG_PATH).duplicate() as SimulationConfig
+
+
+## The copy of the data file at `path` that the copies of this helper are made from; it is never
+## handed out.
+static func _master_of(path: String) -> Resource:
+	if not _masters.has(path):
+		_masters[path] = (load(path) as Resource).duplicate()
+	return _masters[path]
 
 
 ## Puts the racer on the ground at the start of the route, in the centre of `lane`.

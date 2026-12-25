@@ -13291,7 +13291,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "a42fd72631a522b87ca3103427b471ff83ad9736",
       "snapshot": "3d9a7c782d91601cc746ea0f6813ee3f8559da70",
       "verdicts": [],
       "history": [
@@ -13623,8 +13623,8 @@
       "review_of": null,
       "root": "02-skill-gate-suites",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -13632,17 +13632,258 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "e0308bd1a7dc55fa0052efe0c28395262d650c96",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-25T19:24:43Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:38:00Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Write tests/flow/test_skill_guard_spam.gd (E2) using guard_kit spam_scenarios/run_clear/judge_zero. Then apply time savings 1-3 from the handover (LONG_TESTS for the superseded weave/spam tests, the d"
+        },
+        {
+          "at": "2026-12-25T19:38:00Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T19:51:51Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-skill-gate-suites.md first. Add LONG_TESTS to tests/flow/test_trick_landing.gd for test_jump_and_jump_context_spam_on_flat_track_for_10_s_pays_nothing (E2 covers"
+        },
+        {
+          "at": "2026-12-25T19:51:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T20:09:15Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover's \"Session 3 result\" section. Then write tests/flow/test_skill_guard_boost.gd, which runs BoostKit.run_scenario over Guard.RATES x Guard.COURSES x Guard.SPEEDS x BoostKit.SCENARIOS w"
+        },
+        {
+          "at": "2026-12-25T20:09:15Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T20:34:21Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Run tools/dev/import, then a full tools/dev/run_tests, and record run_msec as COMMANDS.md section 13. If it is above 58.5 s, move the overlapping FLOW tests to LONG_TESTS (the handover lists them). Th"
+        },
+        {
+          "at": "2026-12-25T20:34:21Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T20:56:04Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Run `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl` (timeout 600000) and fix any issue found. Then"
+        },
+        {
+          "at": "2026-12-25T20:56:05Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T21:17:23Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-25T21:31:02Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md",
+        "development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl",
+        "development/autonomy/evidence/02-skill-gate-suites/skill_guards_injected.jsonl",
+        "development/autonomy/evidence/02-skill-gate-suites/step_cost_before.log",
+        "development/autonomy/handovers/02-skill-gate-suites.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TESTING_GUIDE.md",
+        "resources/maps/greybox_scripts/recovery_skill.tres",
+        "tests/flow/fixtures/guard_course.gd",
+        "tests/flow/fixtures/guard_course.gd.uid",
+        "tests/flow/flow_kit.gd",
+        "tests/flow/guard_boost_kit.gd",
+        "tests/flow/guard_boost_kit.gd.uid",
+        "tests/flow/guard_fuzz_kit.gd",
+        "tests/flow/guard_fuzz_kit.gd.uid",
+        "tests/flow/guard_kit.gd",
+        "tests/flow/guard_kit.gd.uid",
+        "tests/flow/guard_recovery_kit.gd",
+        "tests/flow/guard_recovery_kit.gd.uid",
+        "tests/flow/guard_repeat_kit.gd",
+        "tests/flow/guard_repeat_kit.gd.uid",
+        "tests/flow/record_skill_recovery.gd",
+        "tests/flow/record_skill_recovery.gd.uid",
+        "tests/flow/skill_guards.gd",
+        "tests/flow/skill_guards.gd.uid",
+        "tests/flow/skill_pilot.gd",
+        "tests/flow/skill_pilot.gd.uid",
+        "tests/flow/test_perfect_rules.gd",
+        "tests/flow/test_powerstep_chain.gd",
+        "tests/flow/test_recovery_with_flow.gd",
+        "tests/flow/test_recovery_with_flow.gd.uid",
+        "tests/flow/test_skill_guard_boost.gd",
+        "tests/flow/test_skill_guard_boost.gd.uid",
+        "tests/flow/test_skill_guard_fuzz.gd",
+        "tests/flow/test_skill_guard_fuzz.gd.uid",
+        "tests/flow/test_skill_guard_repeat.gd",
+        "tests/flow/test_skill_guard_repeat.gd.uid",
+        "tests/flow/test_skill_guard_spam.gd",
+        "tests/flow/test_skill_guard_spam.gd.uid",
+        "tests/flow/test_skill_guard_weave.gd",
+        "tests/flow/test_skill_guard_weave.gd.uid",
+        "tests/flow/test_trick_landing.gd",
+        "tests/movement/movement_fixture.gd",
+        "tests/race/race_kit.gd",
+        "tests/race/setup_cost_probe.gd",
+        "tests/race/setup_cost_probe.gd.uid",
+        "tests/race/test_recorded_scripts.gd"
+      ],
       "id": "02-skill-gate-suites",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-25T19:24:43Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Gate criteria G1 (E1-E5 of plan 4.1) and G3 (plan 4.3) are proven by six new suites in the default run and by one logged run of the guard tool tests/flow/skill_guards.gd. The tool wrote skill_guards.jsonl with the one-line command of the description: exit 0, 304 lines, all pass. That includes 2,000 random 5 s sequences on clear track per tick rate, all FLOW 0, and 96 whole-course runs, each at or below its bound. With --inject=paid_weave the tool exits 1 with one failing line; without --out it exits 2. G3: crash deductions with FLOW, combo, chain and boost active; protection; a respawn re-opens no paid opportunity and skips no checkpoint; the three Phase 01 recovery scripts plus the new recovery_skill script reach a validated finish with equal hashes on a repeat at both rates. No defect of the game was found (no file under scripts/ changed, no TD entry); the defects of the test kits were fixed after recorded failing runs. In session 6, guard_fuzz_kit.run_course was made to count lane changes and read the skill log, and the tool was re-run for the final log. Documents: TESTING_GUIDE (9.1, 9.3, 9.6, 9.7, new 9.8, rule 5), FLOW_SYSTEM section 17, KNOWN_ISSUES (KI-066, register row) and the DEVELOPMENT_STATUS task-log row. Final checks: import exit 0; default run exit 0, 817 tests, run_msec 58814 (58050 before); long run exit 0, 829 tests.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; editor start-up progress only, no SCRIPT ERROR: or Parse Error: line (COMMANDS.md section 18)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_LONG held_back=12 included=0; TESTS_DURATION run_msec=58814; TESTS_INFO passed=817; TESTS_SUMMARY suites=107 tests=817 failed=0; only the three deliberate probe ERROR: blocks (COMMANDS.md section 18)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_LONG held_back=0 included=12; run_msec=93982; TESTS_SUMMARY suites=107 tests=829 failed=0 (COMMANDS.md section 18)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; SKILL_GUARDS_SUMMARY lines=304 passed=304 failed=0 e4_clear_sequences_per_rate {60:2000,120:2000} e4_course_runs=96 msec=89904 verdict=pass (COMMANDS.md section 16)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-skill-gate-suites/skill_guards_injected.jsonl --inject=paid_weave",
+            "result": "pass",
+            "evidence": "Expected failure observed: exit code 1, one SKILL_GUARDS_FAIL line e1_weave_paid_injected (flow_granted=15, grants=1, combo_steps=1), summary lines=305 failed=1 (COMMANDS.md section 17)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --inject=paid_weave",
+            "result": "pass",
+            "evidence": "Expected exit code 2 observed: SKILL_GUARDS_ERROR --out is required (COMMANDS.md section 17)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_skill_guard_fuzz",
+            "result": "pass",
+            "evidence": "exit 0; tests=2 failed=0, msec=474 after the run_course change (COMMANDS.md section 16)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=18 tests=87 failed=0, held_back=7 (COMMANDS.md section 17)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "E1: empty weave with and without E, every lane pair, back-to-back and queued shift, >=10 s, both courses, 12/18 m/s, both rates gives FLOW 0, combo 0, charge 0, no grant (default-run tests)",
+            "status": "pass",
+            "evidence": "tests/flow/test_skill_guard_weave.gd (3 tests) in the default run, exit 0; tool lines e1_weave/e1_weave_e_held all pass"
+          },
+          {
+            "criterion": "E2: JUMP, JUMP_CONTEXT, SLIDE, BOOST, E every tick and seeded on flat track give FLOW 0 and no grant; jump spam across the launch at most one trick and one landing",
+            "status": "pass",
+            "evidence": "tests/flow/test_skill_guard_spam.gd (2 tests) default run; tool e2_* and e2_launch_* lines all pass"
+          },
+          {
+            "criterion": "E3: same hazard after each recovery kind and respawn, and replay after restore, give no second reward",
+            "status": "pass",
+            "evidence": "tests/flow/test_skill_guard_repeat.gd default run; tool e3_repeat_after_recovery lines show duplicate for every outcome, e3_replay_after_restore one payment per source"
+          },
+          {
+            "criterion": "E4: >=2,000 seeded 5 s sequences on clear track per rate with FLOW 0, whole-course runs at or below bound; smaller sample in default run",
+            "status": "pass",
+            "evidence": "skill_guards.jsonl e4_clear_sequences_per_rate {60:2000,120:2000}, failed 0; 96 e4_course lines pass; tests/flow/test_skill_guard_fuzz.gd in the default run"
+          },
+          {
+            "criterion": "E5: Shift below 40, empty-chain cashout and second cashout inside 1.5 s change neither speed nor FLOW",
+            "status": "pass",
+            "evidence": "tests/flow/test_skill_guard_boost.gd default run; tool e5_* 48 lines pass (speed_ticks_differing 0, meter_changes 0)"
+          },
+          {
+            "criterion": "skill_guards.jsonl written by the one-line command; summary and exit 0 in COMMANDS.md; exit 1 shown on an injected failure",
+            "status": "pass",
+            "evidence": "COMMANDS.md sections 16 (exit 0, summary) and 17 (inject exit 1, no --out exit 2)"
+          },
+          {
+            "criterion": "G3: minor hit, major hit, fall with FLOW, combo, chain, boost: combo 0, FLOW halved once by documented rounding, chain and charge discarded, boost/mini-turbo ends; protection; respawn re-opens nothing and skips no checkpoint (both rates)",
+            "status": "pass",
+            "evidence": "tests/flow/test_recovery_with_flow.gd (3 default tests) exit 0 at 60 and 120 ticks/s"
+          },
+          {
+            "criterion": "Three Phase 01 recovery scripts and the new recovery script reach a validated finish with equal hashes on a repeat at both rates; Phase 01 recovery suites pass unchanged",
+            "status": "pass",
+            "evidence": "Long test test_a_second_run_of_each_recovery_script_gives_the_same_hashes passed in the --long run; tool g3_recovery_script 8 lines hashes_equal true; test_recovery.gd and test_recorded_scripts.gd pass"
+          },
+          {
+            "criterion": "Every defect found fixed with a failing-before test recorded in COMMANDS.md; TD entry or known issue written",
+            "status": "pass",
+            "evidence": "No defect of the game was found, so no TD entry was needed; each kit defect has its failing run in COMMANDS.md (sections 3, 5, 8, 9, 11, 14, 16) and is listed in FLOW_SYSTEM 17.5"
+          },
+          {
+            "criterion": "TESTING_GUIDE and FLOW_SYSTEM describe the suites and the tool; task log row; run_msec before/after; default run < 60 s; import and run_tests exit 0 without SCRIPT ERROR/Parse Error, outputs in COMMANDS.md",
+            "status": "pass",
+            "evidence": "TESTING_GUIDE 9.7/9.8, FLOW_SYSTEM 17, DEVELOPMENT_STATUS row; run_msec 58050 before, 58814 after; COMMANDS.md section 18"
+          }
+        ],
+        "next_action": "None inside this task. The supervisor runs godot_import and godot_tests; the next Phase 02 task (02-skilled-vs-safe) can build on the guard kits. KI-066 stays open (1.19 s left below 60 s).",
+        "commit_message": "test(flow): add skill guard suites and guard tool for G1 and recovery with FLOW for G3",
+        "evidence": [
+          "development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md sections 1-19: every command with its real output, run_msec before 58050 (section 1) and after 58814 (section 18)",
+          "development/autonomy/evidence/02-skill-gate-suites/skill_guards.jsonl: 304 scenario lines + summary, all pass, from the one-line command; E4 clear lines show 500 sequences each (2,000 per rate) with flow_granted 0; 96 whole-course lines with bound and flow_granted <= bound; 8 g3_recovery_script lines with hashes_equal true",
+          "development/autonomy/evidence/02-skill-gate-suites/skill_guards_injected.jsonl: the injected run, exit 1, one failing line",
+          "Default run held_back=12 tests: four moved to --long by this task with LONG_TESTS comments naming the guard suite; the Phase 01 recovery suites (tests/movement/test_recovery.gd, recovery tests of test_recorded_scripts.gd) pass unchanged",
+          "docs/FLOW_SYSTEM.md section 17 (each guard as applied and where proven; 17.5 lists the defects found, all in test kits, each with its failing run in COMMANDS.md)",
+          "docs/TESTING_GUIDE.md sections 9.7 (tool command, arguments, output, exit codes) and 9.8 (the suites)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -14861,6 +15102,101 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "I checked every acceptance criterion against the snapshot's diff, the code, the tests and my own runs. First I confirmed that the working tree is snapshot 90f85fce. The launch is authored data with stable ids, and the course validates it. Movement over the ramp is deterministic and stays on one parabola at both tick rates. The trick and landing windows, payments, landing penalty, group caps, spam guards and airborne JUMP_CONTEXT priority are all decided inside RaceSimulation.step. Tests at 60 and 120 ticks/s and at 12 and 18 m/s check them against windows the test kit computes from the 01 formulas. My probe covered two gaps: JUMP-only spam on flat track for 10 s pays 0, and a hit in the landing tick itself pays nothing. The camera keeps V2 at the apex (0.1895 against 0.1) and V3 for the landing, and I reproduced both numbers. The visuals test checks the ramp and the drop against the launch data. The MotionState pins and the 14 scripts' finishes are unchanged, and all 34 re-pinned race values match the documented old-to-new list. The docs and TD-050 are complete. My import and default run are clean: 809 tests, 0 failed, 57.9 s. Two minor findings remain, both non-blocking: KI-067 (head-top above the V2 band on the ramp, outside AC8's apex scope) and the missing same-tick landing-hit case in the suite."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 02-skill-gate-suites",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/TESTING_GUIDE.md"
+      ],
+      "acceptance": [
+        "E1: on the open fixture course and on clear stretches of the greybox course, at 12 and at 18 m/s and at both rates, lane changes with and without E held, every lane pair, back-to-back and with the queued shift, for at least 10 s give FLOW 0, combo 0, Powerstep charge 0 and no skill grant (tests of the default run).",
+        "E2: JUMP, JUMP_CONTEXT, SLIDE, BOOST and E pressed every tick and at seeded intervals on flat track give FLOW 0 and no grant; jump spam across the marked launch gives at most one trick and one landing (tests).",
+        "E3: the same hazard approached again after each recovery kind and after a respawn, and the same ticks replayed after a snapshot restore, give no second reward for any source (tests).",
+        "E4: skill_guards.jsonl shows at least 2,000 seeded random sequences of 5 s on clear track per tick rate with FLOW 0, and every whole-course run with a granted total at or below its computed bound; the default run holds a smaller seeded sample of the same checks.",
+        "E5: Shift below 40 FLOW, a cashout of an empty chain and a second cashout inside 1.5 s change neither speed nor FLOW (tests).",
+        "skill_guards.jsonl was written by the one-line command of the description; its summary and exit code 0 are in COMMANDS.md, and exit code 1 is shown once on an injected failure (for example a fixture that pays an empty weave).",
+        "G3: for a minor hit, a major hit and a fall with FLOW, combo, chain and boost active, the combo becomes 0, FLOW is halved once by the documented rounding, chain and charge are discarded and the boost or mini-turbo ends; protection prevents a repeated hit; a respawn re-opens no paid opportunity and skips no checkpoint (tests at both rates).",
+        "The three Phase 01 recovery scripts and the new recovery script with skill actions reach a validated finish with equal hashes on a repeat at both rates; the Phase 01 recovery suites pass unchanged.",
+        "Every defect found is fixed with a test that failed before the fix (recorded in COMMANDS.md), and its TD entry or known issue is written.",
+        "docs/TESTING_GUIDE.md and docs/FLOW_SYSTEM.md describe the suites and the tool, and the task log row is written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "02-skill-gate-suites",
+      "root": "02-skill-gate-suites",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-25T21:31:02Z",
+          "sha": "46de5498dc418a064af42f25a8958672c1692244",
+          "record": "development/autonomy/reviews/REV-02-skill-gate-suites-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-25T21:18:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-25T21:31:02Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:02-skill-gate-suites",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-skill-gate-suites/REVIEW_LOG.md",
+        "development/autonomy/evidence/REV-02-skill-gate-suites/skill_guards_injected_rev.jsonl",
+        "development/autonomy/evidence/REV-02-skill-gate-suites/skill_guards_rev.jsonl",
+        "development/autonomy/handovers/REV-02-skill-gate-suites.md"
+      ],
+      "id": "REV-02-skill-gate-suites",
+      "phase": "02",
+      "under_review_sha": "46de5498dc418a064af42f25a8958672c1692244",
+      "under_review_tree": "e1b8eb52234531b6d1524f681a27e545a6a60241",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 02-skill-gate-suites at snapshot 46de5498 and checkpoint it. 02-skilled-vs-safe can build on the guard kits; re-run the guard tool there if any tunable changes. Before or in the next task that adds tests, find a saving in the default run (KI-066, about 1.2-1.4 s headroom). The same-tick landing-hit test (REV-02-trick-landing I2) remains an optional addition for the gate review.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion passes on current evidence that I reproduced myself. Import is clean. The default run exits 0 with 817 tests in 58.6 s, under the 60 s limit. The long run exits 0 with 829 tests. My run of the guard tool exits 0 with 304 of 304 lines passing, and lines 1-304 are byte-identical to the builder's skill_guards.jsonl. The injected run exits 1 with exactly one failing line, and a run without --out exits 2.\n\nReading the code confirms the E1-E5 definitions of plan 4.1 and the crash definition of 4.3 are applied as written, on both courses, both speeds and both tick rates. The weave covers every neighbouring lane pair, back to back and with queued shifts that actually execute. E3 uses real hits and falls with real FLOW, and replays check the state hash on every tick. E5 compares each test run against a control run tick by tick. In G3, protection works because the racer really passes through the proxy, and a respawn re-flies the paid launch for no payment.\n\nNo game code changed. The Phase 01 recovery suites and test_flow_crash are unchanged and pass. The four tests moved to the long run are covered by equivalent default-run guard suites. The documents and the task-log row are complete.\n\nNon-blocking observations: random input rarely approaches the E4 whole-course bound, which the documents state; KI-066 leaves only about 1.2-1.4 s of headroom; and the optional same-tick landing-hit case carried from REV-02-trick-landing was not added. It is not an acceptance criterion of this task and is already closed."
       }
     }
   ],

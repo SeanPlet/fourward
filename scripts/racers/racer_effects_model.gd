@@ -73,6 +73,11 @@ var _trail_next: int = 0
 var _accent_birth: PackedFloat64Array = PackedFloat64Array()
 var _accent_place: Array[Transform3D] = []
 var _accent_next: int = 0
+## The birth of the newest particle of each pool (`NO_TIME`: none): when it is dead, every older
+## one is too, and a frame skips the pool (09: no work for an effect that shows nothing).
+var _spark_newest: float = NO_TIME
+var _trail_newest: float = NO_TIME
+var _accent_newest: float = NO_TIME
 ## What the last frame showed.
 var _spark_tier_now: int = 0
 var _trail_now: TrailSource = TrailSource.NONE
@@ -137,6 +142,8 @@ func advance(drawn_seconds: float, place: Transform3D, motion: MotionState,
 	_pips_lit = charge
 	_emit_sparks(place, motion, skidding)
 	_emit_trail(place, motion.forward_speed)
+	if not _pips_shown:
+		return
 	for index: int in RacerEffectsConfig.PIP_COUNT:
 		_pip_place[index] = Transform3D(place.basis, place * Vector3(
 				(float(index) - 1.0) * _config.pip_spacing_m, _config.pip_height_m,
@@ -186,9 +193,24 @@ func get_lit_pips() -> int:
 	return _pips_lit
 
 
-## The place of pip 0, 1 or 2 (from the left).
+## The place of pip 0, 1 or 2 (from the left) in the last frame that showed the pips.
 func get_pip_place(index: int) -> Transform3D:
 	return _pip_place[index]
+
+
+## False when no particle of the effect can be alive at the moment drawn last: its newest one is
+## dead (or there is none), so every older one is too. True for the pips while they are shown.
+func has_live(effect: StringName) -> bool:
+	match effect:
+		EFFECT_SPARKS:
+			return _fade(_spark_newest, _config.spark_seconds) > 0.0
+		EFFECT_TRAIL:
+			return _fade(_trail_newest, _config.trail_seconds) > 0.0
+		EFFECT_ACCENT:
+			return _fade(_accent_newest, _config.trail_seconds) > 0.0
+		EFFECT_PIPS:
+			return _pips_shown
+	return false
 
 
 ## The particles of an effect alive at the moment drawn last.
@@ -301,6 +323,7 @@ func _emit_sparks(place: Transform3D, motion: MotionState, skidding: bool) -> vo
 		var slot: int = _spark_next % cap
 		_spark_next = (slot + 1) % cap
 		_spark_birth[slot] = minf(float(clock) / rate, _now)
+		_spark_newest = maxf(_spark_newest, _spark_birth[slot])
 		_spark_origin[slot] = place * Vector3(shoe, _config.shoe_height_m, 0.0)
 		_spark_velocity[slot] = place.basis * (direction * speed)
 		_spark_tier[slot] = _spark_tier_now
@@ -318,6 +341,7 @@ func _emit_trail(place: Transform3D, forward_speed: float) -> void:
 			length))
 	for clock: int in range(first, target + 1):
 		var born: float = minf(float(clock) * interval, _now)
+		_trail_newest = maxf(_trail_newest, born)
 		for side: int in STREAKS:
 			var offset: float = _config.trail_spacing_m * (0.5 if side == 0 else -0.5)
 			var slot: int = _trail_next
@@ -330,6 +354,7 @@ func _emit_trail(place: Transform3D, forward_speed: float) -> void:
 			var slot: int = _accent_next
 			_accent_next = (slot + 1) % _config.accent_cap
 			_accent_birth[slot] = born
+			_accent_newest = maxf(_accent_newest, born)
 			_accent_place[slot] = Transform3D(place.basis * Basis.from_scale(Vector3(
 					_config.accent_width_m, 1.0, length)), place * Vector3(0.0,
 					_config.accent_height_m, 0.0))
@@ -342,6 +367,9 @@ func _clear_pools() -> void:
 	_spark_next = 0
 	_trail_next = 0
 	_accent_next = 0
+	_spark_newest = NO_TIME
+	_trail_newest = NO_TIME
+	_accent_newest = NO_TIME
 
 
 func _fade(birth: float, life: float) -> float:

@@ -115,63 +115,78 @@ func get_instance_cap(node_name: String) -> int:
 	return holder.multimesh.instance_count
 
 
+## Fills the instances from the model. A pool without a live particle is skipped, and a count is
+## handed to the multimesh only when it changed: a frame without effects costs next to nothing.
 func _draw_model() -> void:
 	if not _built:
 		return
-	var size: float = _config.spark_size_m
 	var drawn: PackedInt32Array = PackedInt32Array([0, 0, 0])
-	for index: int in _model.get_spark_capacity():
-		var fade: float = _model.spark_fade(index)
-		if fade <= 0.0:
-			continue
-		var tier: int = clampi(_model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1
-		var spark_scale: float = size * (0.5 + 0.5 * fade)
-		_sparks[tier].set_instance_transform(drawn[tier], Transform3D(
-				Basis.from_scale(Vector3.ONE * spark_scale), _model.spark_position(index)))
-		_sparks[tier].set_instance_color(drawn[tier], _with_alpha(_tier_colors[tier], fade))
-		drawn[tier] += 1
+	if _model.has_live(RacerEffectsModel.EFFECT_SPARKS):
+		var size: float = _config.spark_size_m
+		for index: int in _model.get_spark_capacity():
+			var fade: float = _model.spark_fade(index)
+			if fade <= 0.0:
+				continue
+			var tier: int = clampi(_model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1
+			var spark_scale: float = size * (0.5 + 0.5 * fade)
+			_sparks[tier].set_instance_transform(drawn[tier], Transform3D(
+					Basis.from_scale(Vector3.ONE * spark_scale), _model.spark_position(index)))
+			_sparks[tier].set_instance_color(drawn[tier], _with_alpha(_tier_colors[tier], fade))
+			drawn[tier] += 1
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
-		_sparks[tier].visible_instance_count = drawn[tier]
+		_show_count(_sparks[tier], drawn[tier])
 	_draw_pips()
 	var streaks: int = 0
-	for index: int in _model.get_trail_capacity():
-		var fade: float = _model.trail_fade(index)
-		if fade <= 0.0:
-			continue
-		_trail.set_instance_transform(streaks, _model.trail_place(index))
-		_trail.set_instance_color(streaks, _with_alpha(source_color(_model.trail_source(index)),
-				fade))
-		streaks += 1
-	_trail.visible_instance_count = streaks
+	if _model.has_live(RacerEffectsModel.EFFECT_TRAIL):
+		for index: int in _model.get_trail_capacity():
+			var fade: float = _model.trail_fade(index)
+			if fade <= 0.0:
+				continue
+			_trail.set_instance_transform(streaks, _model.trail_place(index))
+			_trail.set_instance_color(streaks, _with_alpha(
+					source_color(_model.trail_source(index)), fade))
+			streaks += 1
+	_show_count(_trail, streaks)
 	var bands: int = 0
-	for index: int in _model.get_accent_capacity():
-		var fade: float = _model.accent_fade(index)
-		if fade <= 0.0:
-			continue
-		_accent.set_instance_transform(bands, _model.accent_place(index))
-		_accent.set_instance_color(bands, _with_alpha(_model.get_accent_color(), 0.8 * fade))
-		bands += 1
-	_accent.visible_instance_count = bands
+	if _model.has_live(RacerEffectsModel.EFFECT_ACCENT):
+		for index: int in _model.get_accent_capacity():
+			var fade: float = _model.accent_fade(index)
+			if fade <= 0.0:
+				continue
+			_accent.set_instance_transform(bands, _model.accent_place(index))
+			_accent.set_instance_color(bands, _with_alpha(_model.get_accent_color(), 0.8 * fade))
+			bands += 1
+	_show_count(_accent, bands)
 
 
 func _draw_pips() -> void:
-	var lit: int = _model.get_lit_pips() if _model.are_pips_shown() else 0
+	if not _model.are_pips_shown():
+		for shape: int in RacerEffectsConfig.TIER_COUNT:
+			_show_count(_pips_lit[shape], 0)
+		_show_count(_pips_unlit, 0)
+		return
+	var lit: int = _model.get_lit_pips()
 	var tier: int = clampi(lit, 1, RacerEffectsConfig.TIER_COUNT) - 1
 	var pip_basis: Basis = Basis.from_scale(Vector3.ONE * _config.pip_size_m)
 	var unlit: int = 0
 	for shape: int in RacerEffectsConfig.TIER_COUNT:
-		_pips_lit[shape].visible_instance_count = lit if shape == tier else 0
+		_show_count(_pips_lit[shape], lit if shape == tier else 0)
 	for index: int in RacerEffectsConfig.PIP_COUNT:
 		var place: Transform3D = _model.get_pip_place(index)
 		var transform_of: Transform3D = Transform3D(place.basis * pip_basis, place.origin)
 		if index < lit:
 			_pips_lit[tier].set_instance_transform(index, transform_of)
 			_pips_lit[tier].set_instance_color(index, _tier_colors[tier])
-		elif _model.are_pips_shown():
+		else:
 			_pips_unlit.set_instance_transform(unlit, transform_of)
 			_pips_unlit.set_instance_color(unlit, _unlit_color)
 			unlit += 1
-	_pips_unlit.visible_instance_count = unlit
+	_show_count(_pips_unlit, unlit)
+
+
+static func _show_count(multimesh: MultiMesh, count: int) -> void:
+	if multimesh.visible_instance_count != count:
+		multimesh.visible_instance_count = count
 
 
 ## The colour of the sparks and the lit pips of a tier (1 to 3).

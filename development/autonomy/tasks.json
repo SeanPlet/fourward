@@ -14286,7 +14286,7 @@
       "root": "02-flow-hud-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14338,6 +14338,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T00:48:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 5, in this order:\n1. Run `tools/dev/import`, then the full `tools/dev/run_tests`, and record the result in COMMANDS.md section 6. If `run_msec` is near or above 59 s, trim `tests/camera/test_b"
+        },
+        {
+          "at": "2026-12-26T00:48:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14359,9 +14371,15 @@
         "scripts/app/game_manager.gd",
         "scripts/app/race_screen.gd",
         "scripts/app/scripted_race_runs.gd",
+        "scripts/camera/follow_camera.gd",
         "scripts/camera/follow_camera_config.gd",
         "scripts/camera/follow_camera_model.gd",
+        "scripts/camera/offscreen_indicators.gd",
+        "scripts/camera/offscreen_indicators.gd.uid",
         "scripts/capture/hud_capture.gd",
+        "scripts/debug/debug_tools.gd",
+        "scripts/debug/skill_readout.gd",
+        "scripts/debug/skill_readout.gd.uid",
         "scripts/racers/racer_effects.gd",
         "scripts/racers/racer_effects.gd.uid",
         "scripts/racers/racer_effects_config.gd",
@@ -14369,6 +14387,8 @@
         "scripts/racers/racer_effects_model.gd",
         "scripts/racers/racer_effects_model.gd.uid",
         "scripts/ui/flow_view_model.gd",
+        "scripts/ui/hud_boost_overlay.gd",
+        "scripts/ui/hud_boost_overlay.gd.uid",
         "scripts/ui/hud_callout_model.gd",
         "scripts/ui/hud_callout_model.gd.uid",
         "scripts/ui/hud_callout_row.gd",
@@ -14377,16 +14397,26 @@
         "scripts/ui/hud_callout_stack.gd.uid",
         "scripts/ui/hud_config.gd",
         "scripts/ui/hud_flow_panel.gd",
+        "scripts/ui/hud_offscreen_marker.gd",
+        "scripts/ui/hud_offscreen_marker.gd.uid",
+        "scripts/ui/hud_offscreen_markers.gd",
+        "scripts/ui/hud_offscreen_markers.gd.uid",
         "scripts/ui/race_hud.gd",
         "scripts/ui/ui_theme.gd",
         "tests/app/test_race_screen.gd",
+        "tests/camera/camera_kit.gd",
+        "tests/camera/test_boost_view.gd",
+        "tests/camera/test_boost_view.gd.uid",
         "tests/data/test_camera_defaults.gd",
+        "tests/debug/test_state_readout.gd",
         "tests/racers/test_racer_effects.gd",
         "tests/racers/test_racer_effects.gd.uid",
         "tests/ui/test_flow_hud.gd",
         "tests/ui/test_flow_hud.gd.uid",
         "tests/ui/test_flow_view_model.gd",
         "tests/ui/test_flow_view_model.gd.uid",
+        "tests/ui/test_hud_feedback.gd",
+        "tests/ui/test_hud_feedback.gd.uid",
         "tests/ui/test_hud_view_model.gd",
         "tests/ui/test_race_hud.gd",
         "tests/ui/test_ui_theme.gd"
@@ -14396,55 +14426,111 @@
       "lineage_started_at": "2026-12-25T23:39:14Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 of task 02-flow-hud-feedback stopped at the supervisor's 76 % wrap-up. The FLOW panel and callouts (session 2) and KI-064 were already done. This session built the Powerstep, boost and Overdrive effects and started the camera feedback.\n\nEffects (step 4): new RacerEffectsConfig with data file assets/effects/racer_effects.tres, RacerEffectsModel and RacerEffects.\n- Every effect is a pool of fixed size, so it can never exceed its configured cap. The pools are filled on a clock of drawn race time, and each spark's direction comes from a generator seeded with the racer and the emission number.\n- The sparks, the three pips and the trail show the chain tier read from PowerstepState by both shape and colour: tier 1 is a cyan cube, tier 2 a purple prism, tier 3 a gold diamond; unlit pips are rings.\n- Boost and Overdrive trails lie flat behind the shoes. An Overdrive adds an accent band in the athlete's colour.\n- Reduced effects removes the trail and accent and lowers the spark cap; the pips stay.\n- RaceScreen now draws the effects every frame.\n- New suite tests/racers/test_racer_effects.gd: 3 tests, 375 ms. Over the skilled script's 60 s race, with an Overdrive injected, the most alive at once were sparks 19 of 24, pips 3 of 3, trail 20 of 20 and accent 13 of 20.\n\nCamera (step 5, in progress): FollowCameraModel now has the boost field of view as a third damped spring, advanced in the same two parts as the other springs so it does not depend on the frame interval. It also has a hit shake that is a pure function of drawn time since the hit, plus a reduced_effects flag. The new methods are follow_racers, fov_offset_of, note_hit, get_fov_offset and get_shake_offset; the new follow_states parameters are optional, so existing callers are unchanged. Seven new config values are in the data file and recorded as TD-052 in docs/TECHNICAL_PLAN.md, and the camera defaults test now cites them in 21 rows.\n\nAll suites touched this session pass: racers, camera, app, data, architecture and hygiene. The data run (camera defaults table) and the hygiene run (one line of 101 columns) each failed first and passed after the fixes recorded in COMMANDS.md 4.5. The full default run was not repeated this session; the last full run (session 2) was 56 863 ms.\n\nStill to do:\n- Camera: wire the FollowCamera node and RaceScreen (hit events from the bus), add the new camera test suite, then the offscreen indicators.\n- HUD speed lines and the Overdrive flash.\n- The debug skill read-out.\n- KI-056: decided to keep the current drawing (reason in the handover); the TD entry and a driver test are still to write.\n- Captures C05 to C07, the rendered ten-race run, and the documents.",
+        "summary": "Session 4 of 02-flow-hud-feedback stopped at the supervisor's 75 % wrap-up. Everything written so far imports cleanly, and every test area it touches passes when run on its own. Four things are not done yet: the full default test run, KI-056, the documents, and the captures with the rendered ten-race run.\n\nWhat this session built:\n(1) Camera node: passes through the boost field-of-view change (`follow_racers`), the hit shake (`note_hit`) and `reduced_effects`.\n(2) Race screen: calls `follow_racers`. A confirmed `hit` of the shown racer shakes the camera. Reduced effects or reduced motion each remove the shake, the flash, the speed lines and the non-essential racer effects. Offscreen indicators are placed every frame.\n(3) New pure `OffscreenIndicators` in scripts/camera. A rival inside the view gets no indicator. One outside gets an indicator on the inset rectangle of the picture, and one behind the camera gets it on the bottom edge.\n(4) New HUD layers, with no colour literals:\n   - `HudOffscreenMarker(s)`: three fixed arrows in the athlete colour with the athlete name, kept clear of the corner panels, assigned only when their source changes.\n   - `HudBoostOverlay`: speed lines capped by data (16 of at most 32), always outside the centre corridor, cyan in a boost and gold in an Overdrive; plus a brief gold edge flash when the local racer's Overdrive starts.\n   - Data and theme: new `HudConfig` values with checks, the theme measure `marker_size`, the style `overdrive_flash` and the type `HudMarker`.\n(5) Camera tests: `camera_kit` gained feedback replays, and the new `tests/camera/test_boost_view.gd` uses a real boost and Overdrive from an open race. It checks V4 with field of view and shake at 1/60, 1/165 s and the irregular sequence against 1/120 s; widening and shake stay within the data; reduced flags remove them; V2, V5 and V7 hold during boost and Overdrive at 12 and 18 m/s.\n(6) New `tests/ui/test_hud_feedback.gd` for the indicators, speed lines, flash, reduced flags and config checks.\n(7) New race-screen integration test with a real hit.\n(8) Debug skill read-out `SkillReadout` (F5): FLOW, chain charge, speed sources, approach timing of the attempts, and skill-log records with outcome, reason and approach. It is checked with the debug-build check injected true and false, and the state hash does not change.\n\nThe main risk for the next session is the 60 s limit of the default test run. It was 56.9 s at the end of session 2, and the new suites and per-frame HUD work add roughly 1.5–2 s. The full run must be measured first.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 (run twice); registered RacerEffects, RacerEffectsConfig, RacerEffectsModel, RaceScreen, FollowCameraConfig, FollowCameraModel; no SCRIPT ERROR or Parse Error line"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/racers/",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=5 tests=26 failed=0; RACER_EFFECTS_CAPS seconds=60.00 most={sparks 19, pips 3, trail 20, accent 13} caps={24, 3, 20, 20}"
+            "evidence": "exit 0 twice in session 4; registered OffscreenIndicators, HudBoostOverlay, HudOffscreenMarker(s), RaceHud, UiTheme, RaceScreen, FollowCamera, DebugTools, SkillReadout; no SCRIPT ERROR / Parse Error (COMMANDS.md 5.1, 5.6)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=res://tests/camera/",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=4 tests=29 failed=0 after the camera model changes"
+            "evidence": "first run exit 1 (2 wrong readings in the new test_boost_view: boost run n-1 states; minor window has no Overdrive), corrected without changing limits; second run exit 0: suites=5 tests=34 failed=0, test_boost_view 803 ms (COMMANDS.md 5.2-5.3)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=res://tests/app/",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=5 tests=47 failed=0; only ERROR lines are the two deliberate probes"
+            "evidence": "suites=5 tests=48 failed=0; new race-screen feedback test passed first run (COMMANDS.md 5.4)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/data/",
+            "command": "tools/dev/run_tests -- --filter=res://tests/ui/",
             "result": "pass",
-            "evidence": "first run exit 1 (camera defaults table lacked the 7 new values; 180-degree case gave two messages), fixed; second run TESTS_SUMMARY suites=6 tests=49 failed=0"
+            "evidence": "suites=6 tests=29 failed=0; new test_hud_feedback.gd 5 tests 275 ms (COMMANDS.md 5.5)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/debug/",
+            "result": "pass",
+            "evidence": "suites=2 tests=6 failed=0 (COMMANDS.md 5.6)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=res://tests/architecture/",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=31 failed=0"
+            "evidence": "suites=3 tests=31 failed=0 (COMMANDS.md 5.7)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=res://tests/hygiene/",
             "result": "pass",
-            "evidence": "first run exit 1 (racer_effects_model.gd:3 had 101 columns), rewrapped; second run TESTS_SUMMARY suites=1 tests=7 failed=0"
+            "evidence": "first run exit 1 (test_state_readout.gd:79 had 101 columns), fixed; second run suites=1 tests=7 failed=0 (COMMANDS.md 5.7)"
           },
           {
             "command": "tools/dev/run_tests (full default run)",
             "result": "not_run",
-            "evidence": "not repeated in session 3; the last full run (session 2) was exit 0, 110 suites, 829 tests, run_msec=56863"
+            "evidence": "Not repeated in session 4; last full run (session 2) was run_msec=56863, 110 suites, 829 tests, 0 failed. Must be measured first in session 5."
           }
         ],
-        "self_check": null,
-        "next_action": "Read the handover. Wire FollowCamera.follow_racers, note_hit and reduced_effects through the node and RaceScreen (bus HIT event of the shown slot -> note_hit(event.tick + 1)). Extend tests/camera/camera_kit.gd with a feedback replay (FOV schedule through fov_offset_of plus a hit at the minor mark) and write tests/camera/test_boost_view.gd (V4 at 1/60, 1/165 and irregular against 1/120; V2/V7 in boost and Overdrive at 12 and 18 m/s; shake bounded and off with reduced flags). Then build the offscreen indicators, the HUD speed lines and Overdrive flash, the debug skill read-out, the KI-056 TD with its driver test, the captures, the rendered run and the documents.",
-        "commit_message": "feat(flow-hud): add capped Powerstep, boost and Overdrive effects and the camera boost FOV and hit shake",
+        "self_check": [
+          {
+            "criterion": "View-model tests at 60/120 tps: value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo, boost/Overdrive, empty state",
+            "status": "pass",
+            "evidence": "tests/ui/test_flow_view_model.gd green (COMMANDS.md 2.3, 5.5)"
+          },
+          {
+            "criterion": "600-frame update test: same node ids, assignments only on source change",
+            "status": "pass",
+            "evidence": "FLOW_HUD_ASSIGNMENTS line, test_flow_hud.gd green (COMMANDS.md 2.3, 5.5)"
+          },
+          {
+            "criterion": "Callouts only for confirmed events, documented duration, outside centre at 3 sizes, shape/label per state",
+            "status": "pass",
+            "evidence": "tests/ui/test_flow_hud.gd green"
+          },
+          {
+            "criterion": "Effects: tier from PowerstepState, caps over a 60 s scripted race, reduced flag",
+            "status": "pass",
+            "evidence": "RACER_EFFECTS_CAPS line (COMMANDS.md 4.3); HUD speed lines/flash caps and reduced flags in test_hud_feedback.gd (5.5)"
+          },
+          {
+            "criterion": "Camera: FOV/shake bounded and frame-interval independent (V4); V2/V7 during boost/Overdrive at 12/18 m/s; indicators only for rivals outside view",
+            "status": "pass",
+            "evidence": "tests/camera/test_boost_view.gd and tests/ui/test_hud_feedback.gd green (COMMANDS.md 5.3, 5.5)"
+          },
+          {
+            "criterion": "Debug skill read-out shows the listed values, writes no state, debug builds only; tests/architecture passes",
+            "status": "pass",
+            "evidence": "tests/debug/test_state_readout.gd::_check_skill_readout, architecture 31 tests green (COMMANDS.md 5.6-5.7)"
+          },
+          {
+            "criterion": "KI-056 decided by a TD entry and tested",
+            "status": "fail",
+            "evidence": "decision recorded in the handover only; TD-055 and the test not yet written"
+          },
+          {
+            "criterion": "Rendered ten-race run with ten clean finishes matching headless hashes",
+            "status": "unverified",
+            "evidence": "not run yet"
+          },
+          {
+            "criterion": "Captures and comparison sheets at both sizes, CAPTURES.md",
+            "status": "unverified",
+            "evidence": "not made yet"
+          },
+          {
+            "criterion": "No colour literal in new HUD scripts/scenes; ASSET_LICENSES rows; project.godot diff empty",
+            "status": "unverified",
+            "evidence": "colour scan green (test_ui_theme covers the new files); ASSET_LICENSES rows not yet written; project.godot not touched but diff not checked this session"
+          },
+          {
+            "criterion": "Docs (FLOW_SYSTEM, ARCHITECTURE 5, TDs, KNOWN_ISSUES, task log); run_msec before/after under 60 s; import and run_tests exit 0",
+            "status": "fail",
+            "evidence": "only TD-052 written; full run not repeated in session 4"
+          }
+        ],
+        "next_action": "Session 5, in this order:\n1. Run `tools/dev/import`, then the full `tools/dev/run_tests`, and record the result in COMMANDS.md section 6. If `run_msec` is near or above 59 s, trim `tests/camera/test_boost_view.gd` (fewer frame sequences in its V2/V7 test) or move whole-race parts to LONG_TESTS, without weakening any limit.\n2. KI-056: add a synthetic-frame-sequence test to `tests/app/test_simulation_driver.gd`, write TD-055 (keep the current drawing), and update KNOWN_ISSUES (KI-056 and KI-064 resolved).\n3. Write the documents: TD-052 item 4, TD-053, TD-054; the FLOW_SYSTEM feedback section; ARCHITECTURE section 5 rows; ASSET_LICENSES rows; DEVELOPMENT_STATUS and the task log row.\n4. Make the captures C05–C07, each callout, and reduced effects on/off at 1920x1080 and 1280x720, with comparison sheets and CAPTURES.md.\n5. Do the rendered ten-race run, writing `rendered_finish_runs.jsonl` to the evidence folder.\n6. Finish with a full import and test run, and confirm `git diff HEAD -- project.godot` is empty.",
+        "commit_message": "feat(hud): add boost camera feedback, offscreen indicators, speed lines and the debug skill read-out",
         "evidence": [
-          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 4.1-4.5 (session 3 commands and outputs)",
-          "development/autonomy/handovers/02-flow-hud-feedback.md (state, decisions, exact next action)"
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 1-5 (session 4: 5.1-5.7)",
+          "development/autonomy/handovers/02-flow-hud-feedback.md (End of session 4 + Exact next action (session 5))"
         ],
         "blocker": null,
         "verdict": null,

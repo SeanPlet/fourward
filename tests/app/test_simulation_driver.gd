@@ -6,6 +6,19 @@ extends "res://tests/harness/suite.gd"
 ## every rate of the race kit.
 
 const Kit := preload("res://tests/race/race_kit.gd")
+const CameraKit := preload("res://tests/camera/camera_kit.gd")
+
+## KI-056 (TD-055): lane changes on the open course, the first `LANE_LEAD_TICKS` after the start
+## and then one every `LANE_PRESS_SECONDS` plus one tick (so that they start at both parities of
+## the ticks of a frame of two ticks).
+const LANE_PRESSES: int = 4
+const LANE_LEAD_TICKS: int = 10
+const LANE_PRESS_SECONDS: float = 0.25
+## Below this the drawn lateral counts as unchanged; below `ZERO_FRACTION` of a tick a fraction is
+## a boundary of the frame time (the rest of a sum of binary fractions; 1.7 microseconds at 60
+## ticks per second), at which the first tick moves the drawn racer by less than that.
+const DRAWN_EPSILON_M: float = 0.000001
+const ZERO_FRACTION: float = 0.0001
 
 var _driver: SimulationDriver = null
 var _provided: PackedInt32Array = PackedInt32Array()
@@ -15,6 +28,9 @@ var _bytes_after: Dictionary[int, PackedByteArray] = {}
 var _keep_bytes: bool = false
 var _confirmed: Array[RaceEvent] = []
 var _press_tick: int = -1
+## The ticks of the lane presses of the KI-056 test, and the lateral position before each.
+var _lane_presses: PackedInt32Array = PackedInt32Array()
+var _lateral_before: Dictionary[int, float] = {}
 
 
 func set_up() -> void:
@@ -257,6 +273,123 @@ func test_in_the_tree_the_driver_advances_itself_only_with_auto_advance() -> voi
 	check(_driver.get_frame_count() >= 2, "frames with auto_advance: %d"
 			% _driver.get_frame_count())
 	scene_tree().root.remove_child(_driver)
+
+
+## KI-056, decided by TD-055: the racer stays drawn between the states of the last two ticks at
+## the fraction of the frame, and no tick is drawn before the frame time has reached it. A frame
+## drawn at fraction 0 shows the state before its last tick, so a lane change whose first tick is
+## the last tick of such a frame is seen in the next frame; a frame whose time ends further into
+## a tick, or that steps another tick after the first one, draws it at once. Never later: the next
+## frame has time left over in the accumulator. Synthetic frame sequences of the camera kit (1/60,
+## 1/120, 1/165 s and the seeded irregular one) at both tick rates; the racer is drawn by the
+## drawing code of the race screen (`RacerStandIn.show_motion`). The feel is judged with KI-007.
+func test_ki_056_a_lane_change_is_drawn_in_the_frame_of_its_first_tick_or_the_next() -> void:
+	var stand_in: RacerStandIn = RacerStandIn.new()
+	# One open course and one set of tunables for every run; the races only read them.
+	var course: RaceCourse = Kit.load_open_course(PackedFloat64Array([40.0]), 80.0)
+	course.countdown_seconds = 0.1
+	var movement: MovementConfig = Kit.load_movement()
+	# Per rate and sequence: the lane changes drawn one frame after the frame of their first tick.
+	var later: Dictionary[String, int] = {}
+	var at_once: int = 0
+	for rate: int in Kit.RATES:
+		var config: SimulationConfig = Kit.load_simulation(rate)
+		for sequence: String in CameraKit.SEQUENCES:
+			var note: String = "%d Hz, %s" % [rate, sequence]
+			var race_setup: RaceSetup = RaceSetup.new()
+			race_setup.match_id = Kit.MATCH_ID
+			race_setup.race_id = Kit.RACE_ID
+			race_setup.race_seed = Kit.RACE_SEED
+			race_setup.config = config
+			race_setup.movement = movement
+			race_setup.course = course
+			race_setup.racer_slots = PackedInt32Array([0])
+			var lags: PackedInt32Array = _lane_change_lags(stand_in, race_setup, sequence, note)
+			check_eq(lags.size(), LANE_PRESSES, "%s: lane changes that were drawn" % note)
+			later[note] = lags.count(1)
+			at_once += lags.count(0)
+	var total_later: int = 0
+	for note: String in later:
+		total_later += later[note]
+	print("KI_056_LANE_FRAMES lane_changes=%d seen_at_once=%d one_frame_later=%d by_sequence=%s"
+			% [at_once + total_later, at_once, total_later, str(later)])
+	# Both cases occur: a frame of exactly one tick is drawn at fraction 0, one of 1/165 s seldom.
+	check(at_once > 0 and total_later > 0, "both cases were met: %d and %d" % [at_once,
+			total_later])
+	stand_in.free()
+
+
+## Plays the open course with `LANE_PRESSES` lane presses in frames of `sequence` and gives, for
+## each lane change, the frames between the frame that stepped its first tick and the first frame
+## that draws it away from where it was; checks every frame against the rule of TD-055.
+func _lane_change_lags(stand_in: RacerStandIn, race_setup: RaceSetup, sequence: String,
+		note: String) -> PackedInt32Array:
+	var lags: PackedInt32Array = PackedInt32Array()
+	var config: SimulationConfig = race_setup.config
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	if not check_not_null(simulation, "%s: the open race is set up" % note):
+		return lags
+	_lane_presses.clear()
+	_lateral_before.clear()
+	var spacing: int = config.seconds_to_ticks(LANE_PRESS_SECONDS) + 1
+	for press: int in LANE_PRESSES:
+		_lane_presses.append(simulation.get_start_tick() + LANE_LEAD_TICKS + press * spacing)
+	_driver.start(simulation, config, _provide_lane_presses)
+	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+	generator.seed = CameraKit.IRREGULAR_SEED
+	var stepped_in: Dictionary[int, int] = {}
+	var stepped_fraction: Dictionary[int, float] = {}
+	var stepped_last: Dictionary[int, bool] = {}
+	var seen_in: Dictionary[int, int] = {}
+	var zero_frames_off: int = 0
+	var last_press: int = _lane_presses[_lane_presses.size() - 1]
+	var frame: int = 0
+	while (seen_in.size() < LANE_PRESSES and _driver.is_running()
+			and simulation.get_tick() < last_press + 4 * spacing):
+		var first_tick: int = simulation.get_tick()
+		_driver.advance(CameraKit.next_interval(sequence, generator))
+		var previous: MotionState = _driver.get_previous_state().racers[0].motion
+		var current: MotionState = _driver.get_current_state().racers[0].motion
+		var fraction: float = _driver.get_interpolation_fraction()
+		stand_in.show_motion(race_setup.course, previous, current, fraction)
+		var drawn: float = stand_in.get_drawn_lateral()
+		if fraction == 0.0 and absf(drawn - previous.lateral) > DRAWN_EPSILON_M:
+			zero_frames_off += 1
+		for press: int in _lane_presses:
+			if press >= first_tick and press < simulation.get_tick():
+				stepped_in[press] = frame
+				stepped_fraction[press] = fraction
+				stepped_last[press] = press == simulation.get_tick() - 1
+			if (stepped_in.has(press) and not seen_in.has(press)
+					and absf(drawn - _lateral_before.get(press, drawn)) > DRAWN_EPSILON_M):
+				seen_in[press] = frame
+		frame += 1
+	check_eq(zero_frames_off, 0, "%s: frames at fraction 0 that drew past the tick before" % note)
+	for press: int in _lane_presses:
+		if not check(seen_in.has(press) and stepped_in.has(press),
+				"%s: the lane change of tick %d was drawn" % [note, press]):
+			continue
+		var lag: int = seen_in[press] - stepped_in[press]
+		var at_boundary: bool = stepped_last[press] and stepped_fraction[press] < ZERO_FRACTION
+		var what: String = ("%s: the lane change of tick %d, stepped as the last tick: %s, at the"
+				+ " fraction %.12f, drawn %d frames later") % [note, press, stepped_last[press],
+				stepped_fraction[press], lag]
+		check(lag == 0 or (lag == 1 and at_boundary), what)
+		if stepped_last[press] and stepped_fraction[press] == 0.0:
+			check_eq(lag, 1, what)
+		lags.append(lag)
+	return lags
+
+
+func _provide_lane_presses(tick: int, inputs: Array[InputFrame]) -> void:
+	if not _lane_presses.has(tick):
+		return
+	var motion: MotionState = _driver.get_current_state().racers[0].motion
+	_lateral_before[tick] = motion.lateral
+	var button: int = (InputFrame.LANE_RIGHT
+			if motion.lane_from < _driver.get_simulation().get_params().lane_count - 1
+			else InputFrame.LANE_LEFT)
+	inputs.append(InputFrame.create(tick, button, button))
 
 
 func _race(rate: int) -> RaceSimulation:

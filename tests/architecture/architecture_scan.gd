@@ -82,31 +82,60 @@ const CLASS_NAME_PATTERN: String = "(?m)^class_name\\s+([A-Za-z_][A-Za-z0-9_]*)"
 const GENERATOR_NEW_PATTERN: String = "(?<![A-Za-z0-9_])RandomNumberGenerator\\s*\\.\\s*new\\b"
 const BACKTICKED_PATTERN: String = "`([^`]+)`"
 
+## `split_source` and `identifiers` are pure functions of their text, and the scans of the suites
+## read the same scripts several times: each text is split, and each code read for identifiers,
+## once per run (task 02-flow-hud-feedback: the time of the default run). The results are only
+## read, never changed, by the scans and the suites.
+static var _split_cache: Dictionary[String, Dictionary] = {}
+static var _identifier_cache: Dictionary[String, Array] = {}
+static var _mark_patterns: Dictionary[String, RegEx] = {}
+## The marks of `_split` in code (a comment or a quote) and inside a string of each quote (a
+## backslash, a line break, the quote).
+const CODE_MARKS_PATTERN: String = "[#\"']"
+const DOUBLE_QUOTED_MARKS_PATTERN: String = "[\\\\\\n\"]"
+const SINGLE_QUOTED_MARKS_PATTERN: String = "[\\\\\\n']"
+
 
 ## Splits GDScript source into `{"code": String, "strings": Array[Dictionary]}`. `code` is the
 ## source without its comments and with the content of every string literal replaced by spaces;
 ## line breaks stay, so a line number of `code` is a line number of the file. Each entry of
 ## `strings` is `{"line": int, "text": String}`: one string literal and the line it starts on.
 static func split_source(source: String) -> Dictionary:
+	if _split_cache.has(source):
+		return _split_cache[source]
+	var parts: Dictionary = _split(source)
+	_split_cache[source] = parts
+	return parts
+
+
+## The split jumps from one mark to the next (a comment or a quote; inside a string a backslash,
+## a line break or its quote) and counts the line breaks between them, instead of reading every
+## character in GDScript.
+static func _split(source: String) -> Dictionary:
 	var pieces: PackedStringArray = PackedStringArray()
 	var strings: Array[Dictionary] = []
 	var length: int = source.length()
+	var marks: RegEx = _marks(CODE_MARKS_PATTERN)
 	var index: int = 0
 	var copied_to: int = 0
 	var line: int = 1
+	var counted_to: int = 0
 	while index < length:
-		var character: int = source.unicode_at(index)
-		if character == NEWLINE:
-			line += 1
-			index += 1
-		elif character == HASH:
+		var hit: RegExMatch = marks.search(source, index)
+		if hit == null:
+			break
+		index = hit.get_start()
+		if index > counted_to:
+			line += source.count("\n", counted_to, index)
+			counted_to = index
+		if source.unicode_at(index) == HASH:
 			var comment_end: int = source.find("\n", index)
 			if comment_end < 0:
 				comment_end = length
 			pieces.append(source.substr(copied_to, index - copied_to))
 			copied_to = comment_end
 			index = comment_end
-		elif character == DOUBLE_QUOTE or character == SINGLE_QUOTE:
+		else:
 			var quote: String = source.substr(index, 1)
 			var delimiter: String = quote
 			if source.substr(index, 3) == quote.repeat(3):
@@ -117,20 +146,33 @@ static func split_source(source: String) -> Dictionary:
 			strings.append({"line": line, "text": text})
 			pieces.append(source.substr(copied_to, start - copied_to))
 			pieces.append(_blank(text))
-			line += text.count("\n")
 			copied_to = end
 			index = end
 			if source.substr(end, delimiter.length()) == delimiter:
 				index = end + delimiter.length()
-		else:
-			index += 1
 	pieces.append(source.substr(copied_to))
 	return {"code": "".join(pieces), "strings": strings}
+
+
+## The compiled pattern of a mark pattern, made once.
+static func _marks(pattern: String) -> RegEx:
+	if not _mark_patterns.has(pattern):
+		_mark_patterns[pattern] = RegEx.create_from_string(pattern)
+	return _mark_patterns[pattern]
 
 
 ## Every identifier of code that `split_source` has cleaned, in order:
 ## `{"name": String, "line": int, "after_dot": bool}`.
 static func identifiers(code: String) -> Array[Dictionary]:
+	if _identifier_cache.has(code):
+		var cached: Array[Dictionary] = _identifier_cache[code]
+		return cached
+	var found: Array[Dictionary] = _identifiers(code)
+	_identifier_cache[code] = found
+	return found
+
+
+static func _identifiers(code: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var pattern: RegEx = RegEx.create_from_string(IDENTIFIER_PATTERN)
 	var line: int = 1
@@ -633,8 +675,14 @@ static func _string_end(source: String, start: int, delimiter: String) -> int:
 	var length: int = source.length()
 	var quote: int = delimiter.unicode_at(0)
 	var multi_line: bool = delimiter.length() == 3
+	var marks: RegEx = _marks(DOUBLE_QUOTED_MARKS_PATTERN if quote == DOUBLE_QUOTE
+			else SINGLE_QUOTED_MARKS_PATTERN)
 	var index: int = start
 	while index < length:
+		var hit: RegExMatch = marks.search(source, index)
+		if hit == null:
+			return length
+		index = hit.get_start()
 		var character: int = source.unicode_at(index)
 		if character == BACKSLASH:
 			index += 2

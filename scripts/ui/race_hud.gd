@@ -149,10 +149,14 @@ func set_reduced_effects(reduced: bool) -> void:
 ## rival in slot `slots[i]`. They keep out of the corner panels and of the callouts.
 func show_markers(slots: PackedInt32Array,
 		placements: Array[OffscreenIndicators.Placement]) -> void:
-	var rects: Array[Rect2] = []
-	for panel: Control in [_rank, _race, _flow_panel, _callouts, _speed]:
-		rects.append(Rect2(panel.global_position - _markers.global_position, panel.size))
-	_markers.set_keep_out(rects)
+	var any_shown: bool = false
+	for placement: OffscreenIndicators.Placement in placements:
+		any_shown = any_shown or (placement != null and placement.shown)
+	if any_shown:
+		var rects: Array[Rect2] = []
+		for panel: Control in [_rank, _race, _flow_panel, _callouts, _speed]:
+			rects.append(Rect2(panel.global_position - _markers.global_position, panel.size))
+		_markers.set_keep_out(rects)
 	_markers.show_placements(slots, placements)
 
 

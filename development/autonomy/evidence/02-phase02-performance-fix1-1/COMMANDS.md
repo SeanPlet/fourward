@@ -1808,3 +1808,381 @@ alpha-blended, double-sided material, and `cast_shadow` is already off. A candid
 `.godot/engine_docs/doc/classes/MultiMesh.xml` line 87). The GPU part under the proxy (alpha-blended quads, the trail
 of the followed racer near the camera in `captures/baseline.png`) is not separated; no profiler (KI-006). These are
 candidates for the follow-up task, not measurements.
+
+## 11. Session 7 (2026-12-26): the KI-071 change and its diagnostic (no run of a campaign)
+
+Why: R20 recorded the gate as blocked (R9 item 3 at `density_4_scale2`, R19 at `density_4_scale1`; KI-071). R9 says
+that a breach is fixed inside the scope of the task (effect caps, update rules, simulation cost) and measured
+again, or the gate stays blocked. This session made the update of the FLOW effects cheaper (an update rule; no cap,
+clock, count or simulation value changes) and checked with a diagnostic build, before any new campaign, whether
+the change brings the two points inside. The campaign that measures it follows the rules of section 12.
+
+### 11.1 The change
+
+- `scripts/racers/racer_effects_model.gd`: `write_instances(tier_colors, source_colors)` writes the instance data of
+  the live sparks (one buffer per tier), streaks and bands into buffers of the model, `STRIDE` = 16 floats per
+  instance (a `Transform3D` in the layout of `MultiMesh.buffer`, then the colour), with the values that the getters
+  of each particle give (`spark_position`, `trail_place`, ...); a streak or band that keeps its instance from the
+  frame before only gets its alpha again. Read by `get_spark_data`, `get_sparks_written`, `get_trail_data`,
+  `get_trail_written`, `get_accent_data`, `get_accent_written`. Emission, clocks, pools, caps and the per-particle
+  getters are unchanged.
+- `scripts/racers/racer_effects.gd`: `_draw_model` hands each multimesh that draws sparks, streaks or bands one
+  buffer per frame (`MultiMesh.buffer`) instead of two calls of the rendering server per instance; the pips keep
+  their calls per instance; `_add_instances` writes the colour of instance 0 once, so that the rendering server
+  keeps the data on the CPU too and bounds the multimesh by its drawn instances, as with the calls per instance.
+- `tests/racers/test_racer_effects.gd`: `check_instance_data` (the written data equals, float for float, the rows
+  built from the getters, which the drawing handed over before) every 300 frames of the scripted 60 s race, after
+  each tier case and after the Overdrive case; the drawn streaks and bands are the instances written.
+- `tests/racers/probe_effects_cost.gd`: a rendered probe (not a suite): four `RacerEffects` with the benchmark
+  effects at their caps (a skid of charge 1, then 2 with a boost, then 3 with an Overdrive, 1/450 s per frame),
+  `show_frame` of the four timed per frame; at four frames the drawn count, the data and the bounds of every
+  multimesh are hashed.
+
+### 11.2 The probe before and after the change (editor binary, rendered, D3D12)
+
+$ tools/dev/capture res://tests/racers/probe_effects_cost.gd --disable-vsync -- --label=before_ki071
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+EFFECTS_CHECKPOINT label=before_ki071 frame=400 drawn=[96, 0, 0, 4, 0, 0, 8, 80, 0] data_hash=94f5aae4 bounds_hash=3bc1b35f
+EFFECTS_CHECKPOINT label=before_ki071 frame=1250 drawn=[0, 96, 0, 0, 8, 0, 4, 80, 0] data_hash=9d560719 bounds_hash=d5727e2c
+EFFECTS_CHECKPOINT label=before_ki071 frame=2350 drawn=[0, 0, 96, 0, 0, 12, 0, 80, 80] data_hash=2c4ccef4 bounds_hash=bfc7757
+EFFECTS_CHECKPOINT label=before_ki071 frame=3290 drawn=[0, 0, 96, 0, 0, 12, 0, 80, 80] data_hash=68ec31c2 bounds_hash=907f774b
+EFFECTS_COST label=before_ki071 racers=4 frames=3000 mean_usec=569.1 median_usec=518 p99_usec=1049 max_usec=1826 engine=4.8-stable (steam) debug_build=true
+```
+
+$ tools/dev/capture res://tests/racers/probe_effects_cost.gd --disable-vsync -- --label=after_ki071
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+EFFECTS_CHECKPOINT label=after_ki071 frame=400 drawn=[96, 0, 0, 4, 0, 0, 8, 80, 0] data_hash=94f5aae4 bounds_hash=3bc1b35f
+EFFECTS_CHECKPOINT label=after_ki071 frame=1250 drawn=[0, 96, 0, 0, 8, 0, 4, 80, 0] data_hash=9d560719 bounds_hash=d5727e2c
+EFFECTS_CHECKPOINT label=after_ki071 frame=2350 drawn=[0, 0, 96, 0, 0, 12, 0, 80, 80] data_hash=2c4ccef4 bounds_hash=bfc7757
+EFFECTS_CHECKPOINT label=after_ki071 frame=3290 drawn=[0, 0, 96, 0, 0, 12, 0, 80, 80] data_hash=68ec31c2 bounds_hash=907f774b
+EFFECTS_COST label=after_ki071 racers=4 frames=3000 mean_usec=244.0 median_usec=273 p99_usec=377 max_usec=703 engine=4.8-stable (steam) debug_build=true
+```
+
+Both exit 0. At all four frames the drawn counts, the hash of the drawn data and the hash of the bounds are equal:
+the renderer receives the same instances. The four racers' `show_frame` costs 244.0 µs instead of 569.1 µs on the
+mean of 3000 frames and 377 instead of 1049 µs at p99 (editor binary, which runs scripts slower than a release
+build; a probe, not a measurement of a table).
+
+### 11.3 Tests
+
+- `tools/dev/run_tests -- --filter=effects` (before the new check was added): exit 0, `TESTS_SUMMARY suites=4 tests=6
+  failed=0` (`test_bench_flow_corridor.gd` 443 ms, `test_racer_effects.gd` 358 ms, `test_boost_view.gd` 327 ms,
+  `test_bench_stress_corridor.gd` 196 ms).
+- `tools/dev/run_tests -- --filter=test_racer_effects` (with the new check): exit 0, `TEST_SUITE
+  res://tests/racers/test_racer_effects.gd tests=3 failed=0 skipped=0`, `msec=364`, `TESTS_SUMMARY suites=1 tests=3
+  failed=0`.
+- `tools/dev/run_tests`: exit 0, `TESTS_LONG held_back=16 included=0`, `TESTS_DURATION run_msec=59656
+  since_engine_start_msec=59848`, `TESTS_INFO passed=866 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY
+  suites=118 tests=866 failed=0`; slowest `test_recorded_scripts.gd` 5456 ms; `test_racer_effects.gd` 269 ms. The
+  only `ERROR:` blocks are the three deliberate probes (`test_scripted_race_runs.gd` twice, `test_racer_visual.gd`
+  once), as in section 10; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+### 11.4 The diagnostic build and its runs (not a campaign; no table)
+
+`builds/diag_ki071/README.txt` written first.
+
+`tools/dev/godot --headless --export-release "Windows Desktop" builds/diag_ki071/diag_ki071.exe` — exit 0; 88.8 KB
+of output kept by the tool outside the repository; its first lines: the banner `Godot Engine
+v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem` `[ DONE ]`, `update_scripts_classes | RacerEffects`,
+`update_scripts_classes | RacerEffectsModel`, `savepack | Started Packing (102 steps)`, `Storing File:
+res://.godot/imported/placeholder_racer.glb-22919fcd79cb4d47cf7c6d7d96599d20.scn`, `...-racer_effects.res`,
+`res://assets/environments/stress_corridor/crowd_figure.gdshader`, `...-feedback_cues.res`.
+
+The arguments are those of `density_4_scale2` and `density_4_scale1` (warm runs; files in `results/diag_ki071/`):
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s2_warm1 --out=results/diag_ki071/diag_ki071_d4s2_warm1.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6158 mean_ms=3.2483 median_ms=3.17 p95_ms=3.759 p99_ms=4.08 max_ms=6.37 low1_fps=231.09 hitch33=0 hitch50=0 cpu_ms=0.516 gpu_ms=2.7927 draw_calls=282.0 primitives=118750.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s2_warm1.json
+```
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s2_warm2 --out=results/diag_ki071/diag_ki071_d4s2_warm2.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6116 mean_ms=3.2703 median_ms=3.195 p95_ms=3.756 p99_ms=4.011 max_ms=4.981 low1_fps=233.41 hitch33=0 hitch50=0 cpu_ms=0.5194 gpu_ms=2.8119 draw_calls=282.0 primitives=118750.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s2_warm2.json
+```
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s2_warm3 --out=results/diag_ki071/diag_ki071_d4s2_warm3.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6074 mean_ms=3.2932 median_ms=3.218 p95_ms=3.767 p99_ms=4.064 max_ms=5.328 low1_fps=231.95 hitch33=0 hitch50=0 cpu_ms=0.5218 gpu_ms=2.8334 draw_calls=282.0 primitives=118750.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s2_warm3.json
+```
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s1_warm1 --out=results/diag_ki071/diag_ki071_d4s1_warm1.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s1_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9901 mean_ms=2.0203 median_ms=1.954 p95_ms=2.753 p99_ms=3.216 max_ms=5.233 low1_fps=273.09 hitch33=0 hitch50=0 cpu_ms=0.5173 gpu_ms=0.9535 draw_calls=282.0 primitives=118750.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s1_warm1.json
+```
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s1_warm2 --out=results/diag_ki071/diag_ki071_d4s1_warm2.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s1_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9918 mean_ms=2.0168 median_ms=1.939 p95_ms=2.77 p99_ms=3.262 max_ms=5.149 low1_fps=271.34 hitch33=0 hitch50=0 cpu_ms=0.5147 gpu_ms=0.9542 draw_calls=282.0 primitives=118745.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s1_warm2.json
+```
+
+$ tools/dev/run_build builds/diag_ki071/diag_ki071.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=diag_ki071_d4s1_warm3 --out=results/diag_ki071/diag_ki071_d4s1_warm3.json
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=diag_ki071_d4s1_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9896 mean_ms=2.0212 median_ms=1.953 p95_ms=2.757 p99_ms=3.247 max_ms=5.515 low1_fps=269.72 hitch33=0 hitch50=0 cpu_ms=0.5152 gpu_ms=0.9575 draw_calls=282.0 primitives=118743.0 hash=ac8c13d58936 out=<outside-res>/diag_ki071_d4s1_warm3.json
+```
+
+(Each was printed by the build as `BENCH_RESULT ...`; its first word is written `DIAG_RESULT (printed as
+BENCH_RESULT)` here, as in section 5.18, so that no tables script counts it.) All six exit 0. Copied:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/copy_exported_results.gd -- --only=diag_ki071
+SOURCE res://builds/diag_ki071/results/diag_ki071 *.json files=6 -> diag_ki071
+COPIED diag_ki071_d4s1_warm1.json bytes=22601 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=warm density=4.0 flow_fx=on audio=on audio.driver=WASAPI flow.tunables=res://resources/benchmark/stress_flow_config.tres flow_effects.config=res://resources/benchmark/stress_racer_effects.tres flow_effects.constant=true simulation.hits=0.0 simulation.state_hash=6269d44a609a07bb recorder_storage.within_reserve=true races.complete=0.0 effects_at_cap=9/9
+COPIED diag_ki071_d4s1_warm2.json bytes=22599 identical=true sha256_equal=true [...the same facts...] effects_at_cap=9/9
+COPIED diag_ki071_d4s1_warm3.json bytes=22601 identical=true sha256_equal=true [...] effects_at_cap=9/9
+COPIED diag_ki071_d4s2_warm1.json bytes=22634 identical=true sha256_equal=true [...] effects_at_cap=9/9
+COPIED diag_ki071_d4s2_warm2.json bytes=22641 identical=true sha256_equal=true [...] effects_at_cap=9/9
+COPIED diag_ki071_d4s2_warm3.json bytes=22635 identical=true sha256_equal=true [...] effects_at_cap=9/9
+COPY_EXPORTED_RESULTS files=6 copied=6 unchanged=0 failed=0
+```
+
+Exit 0 (the tool gained the sources of section 12 at the same time; `[...]`: every file printed the same facts as the
+first, `simulation.state_hash=6269d44a609a07bb` and `simulation.hits=0.0` included). What the diagnostic shows
+(medians of three warm runs; campaign 1 of this repair from tables.md and section 5.18):
+
+| Density 4 | p99 ms | mean ms | render GPU ms | render CPU ms | draw calls | primitives |
+|---|---|---|---|---|---|---|
+| render scale 2.0, campaign 1 (`density_4_scale2`) | 4.202 (4.173–4.384) | 3.3886 | 2.9202 | 0.5195 | 282 | 118,750 |
+| render scale 2.0, campaign 1 build without the FLOW effects (5.18) | 4.019 (3.963–4.085) | 3.2889 | 2.8141 | 0.485 | 270 | 116,732 |
+| render scale 2.0, diagnostic build with the change | 4.064 (4.011–4.080) | 3.2703 | 2.8119 | 0.5194 | 282 | 118,750 |
+| render scale 1.0, campaign 1 (`density_4_scale1`) | 4.041 (3.733–4.305) | 2.1968 | 0.9584 | 0.5371 | 282 | 118,750 |
+| render scale 1.0, diagnostic build with the change | 3.247 (3.216–3.262) | 2.0203 | 0.9542 | 0.5152 | 282 | 118,750 |
+
+With the change both points are below 4.165 ms in every warm run (render scale 2.0 by 0.101 ms at the median; render
+scale 1.0 by 0.918 ms), with the same draw calls, primitives, effects at their caps (9/9) and end hash. The render GPU
+time at render scale 2.0 with the FLOW effects is now at the level measured without them (2.8119 against 2.8141
+ms): the 0.11 ms of section 5.18 came with the update by calls per instance, not with the drawn pixels; which part
+of the renderer spent it (uploads of the many dirty multimeshes, their bounds, or waits) is not separated (no
+profiler, KI-006): unverified. The diagnostic judges nothing: these runs come from a build of no campaign, in
+another session, and enter no table. They decide only that the change is worth a campaign; section 12 sets its
+rules before it is exported.
+
+## 12. The rule of the second repair campaign, written before its export and its first measured run
+
+Written on 2026-12-26 in session 7, after section 11 and before any build of this campaign was exported or any run
+of it was measured. R1 to R14 (`EV3/COMMANDS.md` section 7) and R16 to R20 (section 3) apply unchanged unless R21
+changes them. Nothing below changes a target, a budget or a number of sections 1 to 8 of
+`docs/PERFORMANCE_BUDGETS.md`, a limit of the Phase 00 or Phase 01 budget files, a count of the corridor, a preset or a
+metric definition.
+
+**R21 The second repair campaign.**
+1. Why: section 11 changed code of the game (`scripts/racers/racer_effects.gd`, `racer_effects_model.gd`) after the
+   export of R16 item 2, so by that item both builds are exported again and every run is repeated. The 112 result
+   files of the first repair campaign (`bench/`, `bench_debug/`, `preflight/`, `captures/`) stay unchanged; entry 3
+   quotes them only as the superseded first repair campaign, beside the superseded first campaign of EV3. The
+   diagnostic runs (`diag/` of section 5.18, `diag_ki071/` of section 11) enter no table.
+2. Builds: `builds/perf_phase02_fix2/perf_phase02_fix2.exe` (release) and
+   `builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe` (debug, the labelled memory source of R10), exported
+   from this tree after the last change of the harness, the game and their data and before the first measured run,
+   with the engine command of A-042 (as for R16: `tools/dev/export` was denied to this repair). The freeze of R16
+   item 2 applies to them: if a file of the harness, the game or their data must change after this export, both
+   builds are exported again and every run is repeated.
+3. Files: as R16 item 4, into the folders `bench2/`, `bench2_debug/`, `preflight2/` and `captures2/` of this folder
+   (the sources of `copy_exported_results.gd` named in section 11.4). The labels and `--out=results/<label>.json`
+   of R16 stay as they are (each build writes into its own `results/` folder).
+4. Log: every run of this campaign is logged once in section 13 of this log (`$ <command>` and its `BENCH_RESULT`
+   line), in the form of section 5. Because the labels repeat those of section 5, the tables script pairs the
+   files of `bench2/` and `bench2_debug/` with the lines of section 13 alone.
+5. Plan, order, conditions, validity, configurations and run counts: R16 item 5 with R4, R7, R10, R18 and R19,
+   unchanged: the sweeps follow R7 (at render scale 2.0 up to the first point that does not stay inside or density
+   64; at render scale 1.0 up to the last density run at render scale 2.0); the budget density is that of R7 in
+   this campaign; `races_d<bd>` runs at it, decided from the two sweeps of this campaign before it runs.
+6. The Phase 02 budget file: derived again by R18 from the warm runs of this campaign at its budget density, as the
+   first measured budget of Phase 02; the values derived from the first repair campaign stay visible in section 9
+   of `docs/PERFORMANCE_BUDGETS.md` as superseded. The limits of the Phase 00 and Phase 01 files and sections 1 to 8
+   of that document are not touched.
+7. The step cost of R11 (a) is measured again after the rendered runs of this campaign
+   (`--out=<EV>/step_cost2.log`).
+8. Tools: `check_runs.gd`, `compose_docs.gd`, `compare_batch.gd` and the templates of this folder are adapted to
+   the new folders, builds and log section before their first run on this campaign; their outputs on the first
+   repair campaign stay in sections 8 to 10 of this log.
+9. Verdict: R20 on this campaign alone. If the gate is blocked again, it is recorded as blocked with the evidence
+   of this campaign and the repair reports partial or blocked, not complete. No limit, budget, target or count of
+   the corridor is changed to pass.
+
+## 13. The second repair campaign (R21): builds, preflight and the measured runs
+
+### 13.0 Session 7: the builds and the preflight
+
+`builds/perf_phase02_fix2/README.txt` and `builds/perf_phase02_fix2_debug/README.txt` written first (folders of
+their own, no `override.cfg`). No file of the harness, the game or their data was changed after section 11; the
+last edits before the export were this log, `copy_exported_results.gd` of this folder and the two READMEs.
+
+`tools/dev/godot --headless --export-release "Windows Desktop" builds/perf_phase02_fix2/perf_phase02_fix2.exe` —
+exit 0; 88.4 KB of output kept by the tool outside the repository; its first lines: the banner `Godot Engine
+v4.8.stable.steam.6b1d9928d`, `first_scan_filesystem` `[ DONE ]`, `savepack | Started Packing (102 steps)`, `Storing
+File: res://.godot/imported/placeholder_racer.glb-22919fcd79cb4d47cf7c6d7d96599d20.scn`, `...-racer_effects.res`,
+`res://assets/environments/stress_corridor/crowd_figure.gdshader`, `...-feedback_cues.res`,
+`res://resources/benchmark/budget_09_reference_targets.json`, `budget_phase00_greybox_scene.json`,
+`budget_phase01_stress_corridor.json`, `budget_phase02_flow_additions.json` (packed as data; only the comparison
+tool of the editor binary reads a budget file, so the Phase 02 file derived after the runs (R21 item 6) changes no
+run, as in section 4).
+
+`tools/dev/godot --headless --export-debug "Windows Desktop" builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe`
+— exit 0; 88.4 KB kept outside the repository; the same first lines.
+
+Files (`ls -la builds/perf_phase02_fix2 builds/perf_phase02_fix2_debug`): `perf_phase02_fix2.exe` 104,544,768 bytes,
+`perf_phase02_fix2.pck` 2,495,744, `README.txt` 510; `perf_phase02_fix2_debug.exe` 98,569,728,
+`perf_phase02_fix2_debug.console.exe` 193,225, `perf_phase02_fix2_debug.pck` 2,495,744, `README.txt` 419 (all
+2026-12-26 14:25). `git diff HEAD --stat -- project.godot export_presets.cfg` — exit 0, no output.
+
+Preflight (not measurements; files in `preflight2/`, no table):
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=3 --run-kind=warm --label=preflight_release --out=results/preflight/preflight_release.json
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+PREFLIGHT_RESULT (printed as BENCH_RESULT) valid=true label=preflight_release preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=1402 mean_ms=2.1404 median_ms=1.755 p95_ms=3.079 p99_ms=4.758 max_ms=57.337 low1_fps=49.43 hitch33=1 hitch50=1 cpu_ms=0.5314 gpu_ms=1.0288 draw_calls=265.0 primitives=54288.0 hash=9ce9234277b4 out=<outside-res>/preflight_release.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=3 --run-kind=warm --label=preflight_debug --out=results/preflight/preflight_debug.json
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+PREFLIGHT_RESULT (printed as BENCH_RESULT) valid=true label=preflight_debug preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=1327 mean_ms=2.2608 median_ms=1.882 p95_ms=3.321 p99_ms=6.476 max_ms=36.364 low1_fps=51.29 hitch33=1 hitch50=0 cpu_ms=0.5526 gpu_ms=1.0402 draw_calls=265.0 primitives=54288.0 hash=9ce9234277b4 out=<outside-res>/preflight_debug.json
+```
+
+(The first word of each line is written `PREFLIGHT_RESULT (printed as BENCH_RESULT)` here, so that the tables
+script, which pairs the `BENCH_RESULT` lines of section 13 with the files of `bench2/` and `bench2_debug/`, does not
+count them; the first 3 s include the start, hence the hitch.) Copied:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/copy_exported_results.gd -- --only=preflight2
+SOURCE res://builds/perf_phase02_fix2/results/preflight *.json files=1 -> preflight2
+COPIED preflight_release.json bytes=22263 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=warm density=1.0 flow_fx=on audio=on audio.driver=WASAPI flow.tunables=res://resources/benchmark/stress_flow_config.tres flow_effects.config=res://resources/benchmark/stress_racer_effects.tres flow_effects.constant=true simulation.hits=0.0 simulation.state_hash=00ccb8d9a693900b recorder_storage.within_reserve=true races.complete=0.0 effects_at_cap=0/9
+SOURCE res://builds/perf_phase02_fix2_debug/results/preflight *.json files=1 -> preflight2
+COPIED preflight_debug.json bytes=22385 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=debug is_debug_build=true is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=warm density=1.0 flow_fx=on audio=on audio.driver=WASAPI flow.tunables=res://resources/benchmark/stress_flow_config.tres flow_effects.config=res://resources/benchmark/stress_racer_effects.tres flow_effects.constant=true simulation.hits=0.0 simulation.state_hash=00ccb8d9a693900b recorder_storage.within_reserve=true races.complete=0.0 effects_at_cap=0/9
+COPY_EXPORTED_RESULTS files=2 copied=2 unchanged=0 failed=0
+```
+
+Exit 0. Both builds carry the benchmark tunables and effects and end the 3 s run with the state hash of the first
+repair campaign's preflight (`00ccb8d9a693900b`, section 4).
+
+### 13.1 The measured runs (exported release build `perf_phase02_fix2` unless stated)
+
+Each run: `$ <command>` and its `BENCH_RESULT` line, once, in the order of R16 item 5. Command form as section 5 with
+the executable `builds/perf_phase02_fix2/perf_phase02_fix2.exe` (cold runs add `--clear-shader-cache` before ` --`).
+Every run below exited 0 and printed, before that line, the banner `Godot Engine v4.8.stable.official.6b1d9928d -
+https://godotengine.org` and the device line `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce
+RTX 3080 Ti`, and nothing else, unless a deviation is stated at the run.
+
+#### 13.1.1 `baseline`
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=baseline_cold1 --out=results/baseline_cold1.json
+
+```
+BENCH_RESULT valid=true label=baseline_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=9962 mean_ms=2.0077 median_ms=1.939 p95_ms=2.751 p99_ms=3.152 max_ms=5.725 low1_fps=280.76 hitch33=0 hitch50=0 cpu_ms=0.5121 gpu_ms=0.8804 draw_calls=278.0 primitives=62590.0 hash=9ce9234277b4 out=<outside-res>/baseline_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm1 --out=results/baseline_warm1.json
+
+```
+BENCH_RESULT valid=true label=baseline_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9904 mean_ms=2.0196 median_ms=1.953 p95_ms=2.763 p99_ms=3.193 max_ms=5.067 low1_fps=278.24 hitch33=0 hitch50=0 cpu_ms=0.5141 gpu_ms=0.8873 draw_calls=278.0 primitives=62590.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm2 --out=results/baseline_warm2.json
+
+```
+BENCH_RESULT valid=true label=baseline_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9893 mean_ms=2.0217 median_ms=1.961 p95_ms=2.741 p99_ms=3.1 max_ms=5.224 low1_fps=285.0 hitch33=0 hitch50=0 cpu_ms=0.5164 gpu_ms=0.8911 draw_calls=278.0 primitives=62590.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=baseline_warm3 --out=results/baseline_warm3.json --capture=results/baseline.png
+
+```
+BENCH_RESULT valid=true label=baseline_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=9773 mean_ms=2.0465 median_ms=1.969 p95_ms=2.824 p99_ms=3.294 max_ms=8.307 low1_fps=259.96 hitch33=0 hitch50=0 cpu_ms=0.5277 gpu_ms=0.893 draw_calls=278.0 primitives=62590.0 hash=9ce9234277b4 out=<outside-res>/baseline_warm3.json
+```
+
+#### 13.1.2 `p01_composition`
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=p01_composition_cold1 --out=results/p01_composition_cold1.json
+
+```
+BENCH_RESULT valid=true label=p01_composition_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12091 mean_ms=1.6543 median_ms=1.573 p95_ms=2.296 p99_ms=2.691 max_ms=5.784 low1_fps=317.97 hitch33=0 hitch50=0 cpu_ms=0.4686 gpu_ms=0.8851 draw_calls=265.0 primitives=60604.0 hash=9ce9234277b4 out=<outside-res>/p01_composition_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=p01_composition_warm1 --out=results/p01_composition_warm1.json
+
+```
+BENCH_RESULT valid=true label=p01_composition_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12026 mean_ms=1.6631 median_ms=1.58 p95_ms=2.3 p99_ms=2.686 max_ms=5.748 low1_fps=329.2 hitch33=0 hitch50=0 cpu_ms=0.4701 gpu_ms=0.8887 draw_calls=265.0 primitives=60604.0 hash=9ce9234277b4 out=<outside-res>/p01_composition_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=p01_composition_warm2 --out=results/p01_composition_warm2.json
+
+```
+BENCH_RESULT valid=true label=p01_composition_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12029 mean_ms=1.6628 median_ms=1.586 p95_ms=2.291 p99_ms=2.651 max_ms=4.696 low1_fps=338.4 hitch33=0 hitch50=0 cpu_ms=0.4706 gpu_ms=0.8926 draw_calls=265.0 primitives=60604.0 hash=9ce9234277b4 out=<outside-res>/p01_composition_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=p01_composition_warm3 --out=results/p01_composition_warm3.json
+
+```
+BENCH_RESULT valid=true label=p01_composition_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11951 mean_ms=1.6737 median_ms=1.581 p95_ms=2.304 p99_ms=2.752 max_ms=29.113 low1_fps=270.72 hitch33=0 hitch50=0 cpu_ms=0.4703 gpu_ms=0.8939 draw_calls=265.0 primitives=60604.0 hash=9ce9234277b4 out=<outside-res>/p01_composition_warm3.json
+```
+
+#### 13.1.3 `layers_1_track`
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --layers=track --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=layers_1_track_cold1 --out=results/layers_1_track_cold1.json
+
+```
+BENCH_RESULT valid=true label=layers_1_track_cold1 preset=stress_flow layers=track density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=23519 mean_ms=0.8504 median_ms=0.816 p95_ms=1.096 p99_ms=1.301 max_ms=2.579 low1_fps=671.07 hitch33=0 hitch50=0 cpu_ms=0.1983 gpu_ms=0.6082 draw_calls=62.0 primitives=28567.0 hash=802bc7782097 out=<outside-res>/layers_1_track_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_1_track_warm1 --out=results/layers_1_track_warm1.json
+
+```
+BENCH_RESULT valid=true label=layers_1_track_warm1 preset=stress_flow layers=track density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=23605 mean_ms=0.8473 median_ms=0.815 p95_ms=1.098 p99_ms=1.275 max_ms=2.206 low1_fps=704.27 hitch33=0 hitch50=0 cpu_ms=0.1964 gpu_ms=0.6147 draw_calls=62.0 primitives=28567.0 hash=802bc7782097 out=<outside-res>/layers_1_track_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_1_track_warm2 --out=results/layers_1_track_warm2.json
+
+```
+BENCH_RESULT valid=true label=layers_1_track_warm2 preset=stress_flow layers=track density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=23633 mean_ms=0.8463 median_ms=0.815 p95_ms=1.097 p99_ms=1.254 max_ms=1.812 low1_fps=733.55 hitch33=0 hitch50=0 cpu_ms=0.1948 gpu_ms=0.623 draw_calls=62.0 primitives=28567.0 hash=802bc7782097 out=<outside-res>/layers_1_track_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_1_track_warm3 --out=results/layers_1_track_warm3.json
+
+```
+BENCH_RESULT valid=true label=layers_1_track_warm3 preset=stress_flow layers=track density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=23394 mean_ms=0.8549 median_ms=0.823 p95_ms=1.11 p99_ms=1.264 max_ms=2.056 low1_fps=714.41 hitch33=0 hitch50=0 cpu_ms=0.1995 gpu_ms=0.6253 draw_calls=62.0 primitives=28567.0 hash=802bc7782097 out=<outside-res>/layers_1_track_warm3.json
+```
+
+#### 13.1.4 `layers_2_facades`
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --layers=track,facades --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=layers_2_facades_cold1 --out=results/layers_2_facades_cold1.json
+
+```
+BENCH_RESULT valid=true label=layers_2_facades_cold1 preset=stress_flow layers=track,facades density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=19535 mean_ms=1.0238 median_ms=0.979 p95_ms=1.381 p99_ms=1.572 max_ms=2.243 low1_fps=589.75 hitch33=0 hitch50=0 cpu_ms=0.2415 gpu_ms=0.7966 draw_calls=102.0 primitives=44079.0 hash=6a8ae9196e84 out=<outside-res>/layers_2_facades_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track,facades --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_2_facades_warm1 --out=results/layers_2_facades_warm1.json
+
+```
+BENCH_RESULT valid=true label=layers_2_facades_warm1 preset=stress_flow layers=track,facades density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=19005 mean_ms=1.0524 median_ms=0.999 p95_ms=1.418 p99_ms=1.685 max_ms=2.482 low1_fps=538.94 hitch33=0 hitch50=0 cpu_ms=0.2482 gpu_ms=0.806 draw_calls=103.0 primitives=44079.0 hash=6a8ae9196e84 out=<outside-res>/layers_2_facades_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track,facades --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_2_facades_warm2 --out=results/layers_2_facades_warm2.json
+
+```
+BENCH_RESULT valid=true label=layers_2_facades_warm2 preset=stress_flow layers=track,facades density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=19179 mean_ms=1.0428 median_ms=0.999 p95_ms=1.412 p99_ms=1.579 max_ms=2.538 low1_fps=565.52 hitch33=0 hitch50=0 cpu_ms=0.2411 gpu_ms=0.8144 draw_calls=103.0 primitives=44079.0 hash=6a8ae9196e84 out=<outside-res>/layers_2_facades_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --layers=track,facades --simulation=off --hud=off --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=layers_2_facades_warm3 --out=results/layers_2_facades_warm3.json
+
+```
+BENCH_RESULT valid=true label=layers_2_facades_warm3 preset=stress_flow layers=track,facades density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=19139 mean_ms=1.045 median_ms=1.004 p95_ms=1.41 p99_ms=1.546 max_ms=2.319 low1_fps=581.66 hitch33=0 hitch50=0 cpu_ms=0.2445 gpu_ms=0.8203 draw_calls=103.0 primitives=44079.0 hash=6a8ae9196e84 out=<outside-res>/layers_2_facades_warm3.json
+```

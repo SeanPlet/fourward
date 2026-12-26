@@ -42,6 +42,10 @@ const MIN_SEGMENT_M: float = 0.05
 ## Segments overlap by this share of the way between two of them.
 const SEGMENT_OVERLAP: float = 1.1
 const NO_TIME: float = -INF
+## Floats of one instance in the instance data (`write_instances`): a `Transform3D` in the layout
+## of `MultiMesh.buffer` (basis.x.x, basis.y.x, basis.z.x, origin.x, then the same for y and z),
+## then the colour.
+const STRIDE: int = 16
 
 ## True: no trail and no accent, and fewer sparks (MASTER 14: "reduced flashes/FX").
 var reduced_effects: bool = false:
@@ -84,6 +88,25 @@ var _trail_now: TrailSource = TrailSource.NONE
 var _pips_shown: bool = false
 var _pips_lit: int = 0
 var _pip_place: Array[Transform3D] = []
+## The instance data of the frame drawn last (`write_instances`; KI-071): one buffer per tier of
+## the sparks, one for the streaks and one for the bands, each with the cap of its pool, and how
+## many instances of each were written.
+var _spark_data: Array[PackedFloat32Array] = []
+var _trail_data: PackedFloat32Array = PackedFloat32Array()
+var _accent_data: PackedFloat32Array = PackedFloat32Array()
+var _spark_written: PackedInt32Array = PackedInt32Array([0, 0, 0])
+var _trail_written: int = 0
+var _accent_written: int = 0
+## The particle (pool index and birth) that each written streak or band instance holds: one that
+## holds the same instance as in the frame before keeps its transform and colour and only gets its
+## fade again. Cleared with the pools.
+var _trail_held_index: PackedInt32Array = PackedInt32Array()
+var _trail_held_birth: PackedFloat64Array = PackedFloat64Array()
+var _accent_held_index: PackedInt32Array = PackedInt32Array()
+var _accent_held_birth: PackedFloat64Array = PackedFloat64Array()
+## The colour index of each band (all 0) and its one colour, the athlete colour.
+var _accent_source: PackedInt32Array = PackedInt32Array()
+var _accent_colors: Array[Color] = []
 
 
 ## Takes the tunables, the seed of the racer and the colour of its athlete (the accent of an
@@ -102,6 +125,21 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	_accent_birth.resize(config.accent_cap)
 	_accent_place.resize(config.accent_cap)
 	_pip_place.resize(RacerEffectsConfig.PIP_COUNT)
+	_spark_data.resize(RacerEffectsConfig.TIER_COUNT)
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		var data: PackedFloat32Array = PackedFloat32Array()
+		data.resize(config.spark_cap * STRIDE)
+		_spark_data[tier] = data
+	_trail_data.resize(config.trail_cap * STRIDE)
+	_accent_data.resize(config.accent_cap * STRIDE)
+	_trail_held_index.resize(config.trail_cap)
+	_trail_held_birth.resize(config.trail_cap)
+	_accent_held_index.resize(config.accent_cap)
+	_accent_held_birth.resize(config.accent_cap)
+	_accent_source.resize(config.accent_cap)
+	_accent_source.fill(0)
+	_accent_colors.clear()
+	_accent_colors.append(accent)
 	reset()
 
 
@@ -370,6 +408,133 @@ func _clear_pools() -> void:
 	_spark_newest = NO_TIME
 	_trail_newest = NO_TIME
 	_accent_newest = NO_TIME
+	_trail_held_index.fill(-1)
+	_accent_held_index.fill(-1)
+
+
+## Writes the instance data of the live particles of the moment drawn last (KI-071): the sparks of
+## tier N into `get_spark_data(N)`, the streaks into `get_trail_data()`, the bands into
+## `get_accent_data()`, each in the order of its pool, `STRIDE` floats per instance, with the
+## values that the getters of each particle give (`spark_position`, `trail_place`, ...): a spark is
+## a cube of `spark_size_m` times 0.5 + 0.5 x its fade in the colour of its tier (`tier_colors`,
+## tiers 1 to 3), a streak has the colour of its source (`source_colors` by `TrailSource`), a
+## band the athlete colour at 0.8 of its fade; the fade is the alpha.
+func write_instances(tier_colors: Array[Color], source_colors: Array[Color]) -> void:
+	_write_sparks(tier_colors)
+	_trail_written = 0
+	if has_live(EFFECT_TRAIL):
+		_trail_written = _write_flat(_trail_birth, _trail_place, _trail_source, source_colors,
+				1.0, _trail_data, _trail_held_index, _trail_held_birth)
+	_accent_written = 0
+	if has_live(EFFECT_ACCENT):
+		_accent_written = _write_flat(_accent_birth, _accent_place, _accent_source,
+				_accent_colors, 0.8, _accent_data, _accent_held_index, _accent_held_birth)
+
+
+## The instance data of the sparks of a tier (1 to 3), and how many `write_instances` wrote.
+func get_spark_data(tier: int) -> PackedFloat32Array:
+	return _spark_data[clampi(tier, 1, RacerEffectsConfig.TIER_COUNT) - 1]
+
+
+func get_sparks_written(tier: int) -> int:
+	return _spark_written[clampi(tier, 1, RacerEffectsConfig.TIER_COUNT) - 1]
+
+
+func get_trail_data() -> PackedFloat32Array:
+	return _trail_data
+
+
+func get_trail_written() -> int:
+	return _trail_written
+
+
+func get_accent_data() -> PackedFloat32Array:
+	return _accent_data
+
+
+func get_accent_written() -> int:
+	return _accent_written
+
+
+func _write_sparks(tier_colors: Array[Color]) -> void:
+	_spark_written.fill(0)
+	if not has_live(EFFECT_SPARKS):
+		return
+	var size: float = _config.spark_size_m
+	var life: float = _config.spark_seconds
+	for index: int in _spark_birth.size():
+		var birth: float = _spark_birth[index]
+		if birth == NO_TIME or birth > _now:
+			continue
+		var fade: float = maxf(0.0, 1.0 - (_now - birth) / life)
+		if fade <= 0.0:
+			continue
+		var tier: int = clampi(_spark_tier[index], 1, RacerEffectsConfig.TIER_COUNT) - 1
+		var spark_scale: float = size * (0.5 + 0.5 * fade)
+		# As `spark_position`.
+		var age: float = maxf(_now - birth, 0.0)
+		var position: Vector3 = (_spark_origin[index] + _spark_velocity[index] * age
+				+ Vector3.DOWN * (0.5 * _config.spark_gravity_mps2 * age * age))
+		var color: Color = tier_colors[tier]
+		var data: PackedFloat32Array = _spark_data[tier]
+		var base: int = _spark_written[tier] * STRIDE
+		# The basis is the scale alone: the other six floats stay 0 from `configure`.
+		data[base] = spark_scale
+		data[base + 3] = position.x
+		data[base + 5] = spark_scale
+		data[base + 7] = position.y
+		data[base + 10] = spark_scale
+		data[base + 11] = position.z
+		data[base + 12] = color.r
+		data[base + 13] = color.g
+		data[base + 14] = color.b
+		data[base + 15] = clampf(fade, 0.0, 1.0)
+		_spark_written[tier] += 1
+
+
+## Writes the live particles of a pool of flat streaks or bands into `data` and returns how many.
+## A particle that holds the same instance as in the frame before (`held_index`, `held_birth`)
+## keeps its transform and colour; every instance gets its alpha.
+func _write_flat(births: PackedFloat64Array, places: Array[Transform3D],
+		sources: PackedInt32Array, colors: Array[Color], alpha_scale: float,
+		data: PackedFloat32Array, held_index: PackedInt32Array,
+		held_birth: PackedFloat64Array) -> int:
+	var life: float = _config.trail_seconds
+	var written: int = 0
+	for index: int in births.size():
+		var birth: float = births[index]
+		if birth == NO_TIME or birth > _now:
+			continue
+		var fade: float = maxf(0.0, 1.0 - (_now - birth) / life)
+		if fade <= 0.0:
+			continue
+		var base: int = written * STRIDE
+		if held_index[written] != index or held_birth[written] != birth:
+			held_index[written] = index
+			held_birth[written] = birth
+			var place: Transform3D = places[index]
+			var column_x: Vector3 = place.basis.x
+			var column_y: Vector3 = place.basis.y
+			var column_z: Vector3 = place.basis.z
+			data[base] = column_x.x
+			data[base + 1] = column_y.x
+			data[base + 2] = column_z.x
+			data[base + 3] = place.origin.x
+			data[base + 4] = column_x.y
+			data[base + 5] = column_y.y
+			data[base + 6] = column_z.y
+			data[base + 7] = place.origin.y
+			data[base + 8] = column_x.z
+			data[base + 9] = column_y.z
+			data[base + 10] = column_z.z
+			data[base + 11] = place.origin.z
+			var color: Color = colors[sources[index]]
+			data[base + 12] = color.r
+			data[base + 13] = color.g
+			data[base + 14] = color.b
+		data[base + 15] = clampf(alpha_scale * fade, 0.0, 1.0)
+		written += 1
+	return written
 
 
 func _fade(birth: float, life: float) -> float:

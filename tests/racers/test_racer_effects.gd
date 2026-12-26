@@ -5,6 +5,8 @@ extends "res://tests/harness/suite.gd"
 ## colour; no effect ever holds more particles than its cap, over the scripted race of the skilled
 ## script on the greybox course (with an Overdrive added) and over long irregular frames; and the
 ## reduced-effects flag removes the trails and the accent and keeps the pips and a few sparks.
+## The instance data that the model writes for the drawing (`RacerEffectsModel.write_instances`;
+## KI-071) holds, float for float, the transform and colour that the getters of each particle give.
 
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
 const Kit := preload("res://tests/race/race_kit.gd")
@@ -19,6 +21,13 @@ const FILL_OPPORTUNITIES: PackedInt32Array = [9101, 9102, 9103]
 const FILL_FLOW: int = 40
 const SEED: int = 20261226
 const ACCENT: Color = Color(0.9, 0.2, 0.3)
+## Every this many frames of the scripted race the instance data is written and checked.
+const DATA_EVERY_FRAMES: int = 300
+const TIER_COLORS: Array[Color] = [Color(0.1, 0.8, 0.9), Color(0.6, 0.2, 0.9),
+		Color(1.0, 0.8, 0.1)]
+## By `RacerEffectsModel.TrailSource`: none, tiers 1 to 3, boost, Overdrive.
+const SOURCE_COLORS: Array[Color] = [Color(0.4, 0.4, 0.4), Color(0.1, 0.8, 0.9),
+		Color(0.6, 0.2, 0.9), Color(1.0, 0.8, 0.1), Color(0.0, 0.9, 1.0), Color(1.0, 0.85, 0.0)]
 
 
 func test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s() -> void:
@@ -79,6 +88,9 @@ func test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s() 
 		tiers[model.get_spark_tier()] = true
 		sources[model.get_trail_source()] = true
 		lit_most = maxi(lit_most, model.get_lit_pips())
+		if posmod(frame, DATA_EVERY_FRAMES) == DATA_EVERY_FRAMES - 1:
+			model.write_instances(TIER_COLORS, SOURCE_COLORS)
+			check_instance_data(model, TIER_COLORS, SOURCE_COLORS, "frame %d" % frame)
 	var seconds: float = float(states[1].tick - first_tick) * tick_seconds
 	check_eq(over_cap, PackedStringArray(), "frames with an effect above its cap")
 	check(seconds >= RACE_SECONDS - 0.5 or states[1].phase == RaceState.Phase.ENDED,
@@ -137,6 +149,7 @@ func test_sparks_pips_and_trails_show_the_tier_of_the_powerstep_state() -> void:
 				effects.show_frame(time, Transform3D.IDENTITY, motion, flow)
 			var note: String = "charge %d, %s" % [charge, "skid" if skid else "no skid"]
 			var model: RacerEffectsModel = effects.get_model()
+			check_drawn_data(effects, note)
 			check_eq(model.get_spark_tier(), charge, "%s: spark tier" % note)
 			for tier: int in RacerEffectsConfig.TIER_COUNT:
 				var drawn: int = effects.get_drawn_count(RacerEffects.SPARK_NAMES[tier])
@@ -184,6 +197,10 @@ func test_sparks_pips_and_trails_show_the_tier_of_the_powerstep_state() -> void:
 	check(effects.get_drawn_count("Trail") > 0 and effects.get_drawn_count("Accent") > 0,
 			"an Overdrive draws its streaks (%d) and its accent band (%d)" % [
 			effects.get_drawn_count("Trail"), effects.get_drawn_count("Accent")])
+	check_drawn_data(effects, "an Overdrive")
+	check_eq([effects.get_drawn_count("Trail"), effects.get_drawn_count("Accent")], [
+			effects.get_model().get_trail_written(), effects.get_model().get_accent_written()],
+			"the drawn streaks and bands are the instances written")
 	check_eq(effects.get_model().get_accent_color(), ACCENT, "the accent is the athlete colour")
 	effects.free()
 
@@ -235,3 +252,60 @@ static func place_of(course: RaceCourse, motion: MotionState) -> Transform3D:
 	var frame: Transform3D = course.centerline_transform(motion.route_id, motion.s)
 	return Transform3D(frame.basis, course.to_world(motion.route_id, motion.s, motion.lateral,
 			motion.height))
+
+
+## `check_instance_data` with the colours of a drawn `RacerEffects`, which wrote its model's
+## instance data in its last frame.
+func check_drawn_data(effects: RacerEffects, note: String) -> void:
+	var tier_colors: Array[Color] = []
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		tier_colors.append(effects.tier_color(tier + 1))
+	var source_colors: Array[Color] = []
+	for source: int in RacerEffectsModel.TrailSource.size():
+		source_colors.append(effects.source_color(source as RacerEffectsModel.TrailSource))
+	check_instance_data(effects.get_model(), tier_colors, source_colors, note)
+
+
+## The instance data that `RacerEffectsModel.write_instances` wrote last equals, instance by
+## instance, the transform and colour that the getters of each live particle give (the drawing
+## before KI-071 handed these to the multimeshes): the same floats, not near ones.
+func check_instance_data(model: RacerEffectsModel, tier_colors: Array[Color],
+		source_colors: Array[Color], note: String) -> void:
+	var stride: int = RacerEffectsModel.STRIDE
+	var size: float = model.get_config().spark_size_m
+	var sparks: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(),
+			PackedFloat32Array()]
+	for index: int in model.get_spark_capacity():
+		var fade: float = model.spark_fade(index)
+		if fade > 0.0:
+			var tier: int = clampi(model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1
+			sparks[tier].append_array(instance_row(Transform3D(Basis.from_scale(Vector3.ONE
+					* (size * (0.5 + 0.5 * fade))), model.spark_position(index)),
+					tier_colors[tier], fade))
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		check_eq(model.get_spark_data(tier + 1).slice(0, model.get_sparks_written(tier + 1)
+				* stride), sparks[tier], "%s: sparks of tier %d" % [note, tier + 1])
+	var streaks: PackedFloat32Array = PackedFloat32Array()
+	for index: int in model.get_trail_capacity():
+		var fade: float = model.trail_fade(index)
+		if fade > 0.0:
+			streaks.append_array(instance_row(model.trail_place(index),
+					source_colors[model.trail_source(index)], fade))
+	check_eq(model.get_trail_data().slice(0, model.get_trail_written() * stride), streaks,
+			"%s: streaks" % note)
+	var bands: PackedFloat32Array = PackedFloat32Array()
+	for index: int in model.get_accent_capacity():
+		var fade: float = model.accent_fade(index)
+		if fade > 0.0:
+			bands.append_array(instance_row(model.accent_place(index), model.get_accent_color(),
+					0.8 * fade))
+	check_eq(model.get_accent_data().slice(0, model.get_accent_written() * stride), bands,
+			"%s: bands" % note)
+
+
+## One instance as `MultiMesh.buffer` holds it: the transform, then the colour with an alpha.
+static func instance_row(place: Transform3D, color: Color, alpha: float) -> PackedFloat32Array:
+	var basis: Basis = place.basis
+	return PackedFloat32Array([basis.x.x, basis.y.x, basis.z.x, place.origin.x, basis.x.y,
+			basis.y.y, basis.z.y, place.origin.y, basis.x.z, basis.y.z, basis.z.z,
+			place.origin.z, color.r, color.g, color.b, clampf(alpha, 0.0, 1.0)])

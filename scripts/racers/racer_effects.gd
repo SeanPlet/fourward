@@ -2,7 +2,9 @@ class_name RacerEffects
 extends Node3D
 ## Draws the FLOW effects of one racer (`RacerEffectsModel`; task 02-flow-hud-feedback; TD-053):
 ## one `MultiMeshInstance3D` per shape, each with as many instances as the cap of its effect, made
-## once in `configure` and only filled per frame. The sparks of the three tiers have three shapes
+## once in `configure` and only filled per frame: the sparks, streaks and bands by one buffer per
+## multimesh from the instance data of the model (`RacerEffectsModel.write_instances`; KI-071),
+## the pips instance by instance. The sparks of the three tiers have three shapes
 ## (a square, a triangle, a diamond), the lit pips the shape of their tier and the unlit pips a
 ## ring, so a tier differs by shape as well as by colour (01: "tier colour plus shape/label
 ## communicates state"). The streaks of a trail and the accent band of an Overdrive lie flat
@@ -24,6 +26,8 @@ var _pips_unlit: MultiMesh = null
 var _trail: MultiMesh = null
 var _accent: MultiMesh = null
 var _tier_colors: Array[Color] = []
+## The colour of a trail by `RacerEffectsModel.TrailSource` (`source_color`).
+var _source_colors: Array[Color] = []
 ## The colours of the palette of the theme, read in `configure` (no colour is written here).
 var _boost_color: Color
 var _overdrive_color: Color
@@ -42,6 +46,9 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	_boost_color = UiTheme.color(config.boost_color)
 	_overdrive_color = UiTheme.color(config.overdrive_color)
 	_unlit_color = UiTheme.color(config.unlit_color)
+	_source_colors.clear()
+	for source: int in RacerEffectsModel.TrailSource.size():
+		_source_colors.append(source_color(source as RacerEffectsModel.TrailSource))
 	if _built:
 		return
 	_built = true
@@ -117,45 +124,26 @@ func get_instance_cap(node_name: String) -> int:
 
 ## Fills the instances from the model. A pool without a live particle is skipped, and a count is
 ## handed to the multimesh only when it changed: a frame without effects costs next to nothing.
+## The sparks, streaks and bands are written by the model (`RacerEffectsModel.write_instances`)
+## and handed over as one buffer per multimesh that draws any (KI-071: two calls of the rendering
+## server per instance and frame cost about 0.4 ms of each frame with four racers at their caps).
 func _draw_model() -> void:
 	if not _built:
 		return
-	var drawn: PackedInt32Array = PackedInt32Array([0, 0, 0])
-	if _model.has_live(RacerEffectsModel.EFFECT_SPARKS):
-		var size: float = _config.spark_size_m
-		for index: int in _model.get_spark_capacity():
-			var fade: float = _model.spark_fade(index)
-			if fade <= 0.0:
-				continue
-			var tier: int = clampi(_model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1
-			var spark_scale: float = size * (0.5 + 0.5 * fade)
-			_sparks[tier].set_instance_transform(drawn[tier], Transform3D(
-					Basis.from_scale(Vector3.ONE * spark_scale), _model.spark_position(index)))
-			_sparks[tier].set_instance_color(drawn[tier], _with_alpha(_tier_colors[tier], fade))
-			drawn[tier] += 1
+	_model.write_instances(_tier_colors, _source_colors)
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
-		_show_count(_sparks[tier], drawn[tier])
+		var drawn: int = _model.get_sparks_written(tier + 1)
+		if drawn > 0:
+			_sparks[tier].buffer = _model.get_spark_data(tier + 1)
+		_show_count(_sparks[tier], drawn)
 	_draw_pips()
-	var streaks: int = 0
-	if _model.has_live(RacerEffectsModel.EFFECT_TRAIL):
-		for index: int in _model.get_trail_capacity():
-			var fade: float = _model.trail_fade(index)
-			if fade <= 0.0:
-				continue
-			_trail.set_instance_transform(streaks, _model.trail_place(index))
-			_trail.set_instance_color(streaks, _with_alpha(
-					source_color(_model.trail_source(index)), fade))
-			streaks += 1
+	var streaks: int = _model.get_trail_written()
+	if streaks > 0:
+		_trail.buffer = _model.get_trail_data()
 	_show_count(_trail, streaks)
-	var bands: int = 0
-	if _model.has_live(RacerEffectsModel.EFFECT_ACCENT):
-		for index: int in _model.get_accent_capacity():
-			var fade: float = _model.accent_fade(index)
-			if fade <= 0.0:
-				continue
-			_accent.set_instance_transform(bands, _model.accent_place(index))
-			_accent.set_instance_color(bands, _with_alpha(_model.get_accent_color(), 0.8 * fade))
-			bands += 1
+	var bands: int = _model.get_accent_written()
+	if bands > 0:
+		_accent.buffer = _model.get_accent_data()
 	_show_count(_accent, bands)
 
 
@@ -213,6 +201,11 @@ func _add_instances(node_name: String, mesh: Mesh, count: int) -> MultiMesh:
 	multimesh.mesh = mesh
 	multimesh.instance_count = count
 	multimesh.visible_instance_count = 0
+	# One instance written through its own call: the rendering server then keeps the data on the
+	# CPU as well, and bounds the multimesh by its drawn instances after a whole buffer is handed
+	# over, as after the calls per instance (without it, by all its instances).
+	if count > 0:
+		multimesh.set_instance_color(0, Color(0.0, 0.0, 0.0, 0.0))
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true

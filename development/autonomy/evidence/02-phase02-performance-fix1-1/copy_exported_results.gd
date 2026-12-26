@@ -18,6 +18,11 @@ extends SceneTree
 const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
 const RELEASE: String = "res://builds/perf_phase02_fix/results"
 const DEBUG: String = "res://builds/perf_phase02_fix_debug/results"
+## Session 7 (COMMANDS.md sections 11 and 12): the diagnostic build of the KI-071 change and the
+## builds of the second repair campaign (R21).
+const DIAG_KI071: String = "res://builds/diag_ki071/results/diag_ki071"
+const RELEASE2: String = "res://builds/perf_phase02_fix2/results"
+const DEBUG2: String = "res://builds/perf_phase02_fix2_debug/results"
 ## [source folder, file extension, target folder below EV].
 const SOURCES: Array[Array] = [
 	[RELEASE, ".json", "bench"],
@@ -27,6 +32,14 @@ const SOURCES: Array[Array] = [
 	[DEBUG + "/preflight", ".json", "preflight"],
 	# Diagnostic runs (COMMANDS.md section 5.18): kept as evidence, they enter no table.
 	[RELEASE + "/diag", ".json", "diag"],
+	# Diagnostic runs of the KI-071 change (COMMANDS.md section 11): no table either.
+	[DIAG_KI071, ".json", "diag_ki071"],
+	# The second repair campaign (R21 of COMMANDS.md section 12).
+	[RELEASE2, ".json", "bench2"],
+	[RELEASE2, ".png", "captures2"],
+	[DEBUG2, ".json", "bench2_debug"],
+	[RELEASE2 + "/preflight", ".json", "preflight2"],
+	[DEBUG2 + "/preflight", ".json", "preflight2"],
 ]
 const FACTS: PackedStringArray = [
 	"valid_render_measurement", "context.engine_build_type", "context.is_debug_build",

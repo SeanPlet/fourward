@@ -28,7 +28,9 @@ const KNOWN: PackedStringArray = [
 ]
 ## Switches added by task 01-stress-corridor, outside the fixed interface of `KNOWN`: they apply
 ## to the stress corridor only (docs/BENCHMARKING.md section 16.3).
-const SWITCH_NAMES: PackedStringArray = ["simulation", "hud"]
+## `flow-fx` and `audio` were added by task 02-phase02-performance (section 16.13); without them the
+## preset decides (`BenchPreset.flow_effects`, `BenchPreset.audio_cues`).
+const SWITCH_NAMES: PackedStringArray = ["simulation", "hud", "flow-fx", "audio"]
 const SWITCH_VALUES: PackedStringArray = ["on", "off"]
 const PRESET_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const LABEL_CHARACTERS: String = (
@@ -57,6 +59,12 @@ var simulation_on: bool = true
 var hud_on: bool = true
 ## True if `--simulation` or `--hud` was given; a greybox preset refuses both.
 var switches_given: bool = false
+## `--flow-fx=on|off` and `--audio=on|off` (task 02-phase02-performance): whether each was given, and
+## its value; a switch that was not given leaves the choice to the preset.
+var flow_fx_given: bool = false
+var flow_fx_on: bool = false
+var audio_given: bool = false
+var audio_on: bool = false
 ## Everything that is wrong with the arguments. A run starts only if this is empty.
 var problems: PackedStringArray = PackedStringArray()
 ## The arguments as a result file stores them: a path outside `res://` keeps its file name only.
@@ -93,6 +101,10 @@ func _init(user_args: UserArgs) -> void:
 			problems.append("--raw-samples takes no value")
 	simulation_on = _read_choice(user_args, "simulation", "on", SWITCH_VALUES) == "on"
 	hud_on = _read_choice(user_args, "hud", "on", SWITCH_VALUES) == "on"
+	flow_fx_given = user_args.has("flow-fx")
+	flow_fx_on = _read_choice(user_args, "flow-fx", "off", SWITCH_VALUES) == "on"
+	audio_given = user_args.has("audio")
+	audio_on = _read_choice(user_args, "audio", "off", SWITCH_VALUES) == "on"
 	for switch_name: String in SWITCH_NAMES:
 		if user_args.has(switch_name):
 			switches_given = true
@@ -109,6 +121,16 @@ func is_valid() -> bool:
 
 func has_layer(layer: String) -> bool:
 	return layers.has(layer)
+
+
+## The FLOW effects of the run: `--flow-fx` if it was given, else the choice of the preset.
+func flow_fx_for(preset_choice: bool) -> bool:
+	return flow_fx_on if flow_fx_given else preset_choice
+
+
+## The feedback cues of the run: `--audio` if it was given, else the choice of the preset.
+func audio_for(preset_choice: bool) -> bool:
+	return audio_on if audio_given else preset_choice
 
 
 ## True for a text of 1 to 64 characters that are all in `allowed`.

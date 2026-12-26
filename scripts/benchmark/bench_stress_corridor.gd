@@ -33,6 +33,9 @@ const STRESS_TIERS: Dictionary = {
 
 var simulation_enabled: bool = true
 var hud_enabled: bool = true
+## The FLOW effects and the feedback cues (task 02-phase02-performance; `--flow-fx`, `--audio`).
+var flow_effects_enabled: bool = false
+var audio_enabled: bool = false
 var race: BenchStressRace = null
 var scenery: SceneryKit = null
 var track_visuals: CourseVisuals = null
@@ -63,7 +66,7 @@ func build(
 	_layers = layers
 	_density = density
 	_seed = composition_seed
-	race = BenchStressRace.load_default()
+	race = BenchStressRace.load_from(preset.race_path)
 	var course: RaceCourse = race.course
 	scenery = SceneryKit.new(course)
 	block_length = preset.view_length_m
@@ -114,6 +117,8 @@ func build(
 	var tokens: CorridorTrack = track_kit
 	if tokens == null and layers.has("fx"):
 		tokens = _planned_tokens()
+	stress_actors.flow_effects_enabled = flow_effects_enabled
+	stress_actors.audio_enabled = audio_enabled
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
 			tokens, CAMERA_FAR_M)
 	_note_actors()
@@ -162,12 +167,21 @@ func races_begun() -> int:
 	return stress_actors.races_begun()
 
 
+## The beginning of the measured interval: the step times of the race are counted from here.
+func on_measure_begin(_seconds: float) -> void:
+	stress_actors.begin_measure()
+
+
+## The end of the measured interval. The moving hazard is checked first, at the drawn moment of
+## the last measured frame: `finish_interval` may step a tick more, after which the race state is
+## one tick ahead of the drawing (KI-062, fixed by task 02-phase02-performance).
 func on_measure_end(_seconds: float) -> void:
+	_hazard_error_at_end = stress_actors.hazard_error_m()
+	stress_actors.end_measure()
 	stress_actors.finish_interval()
 	_particles_at_end = stress_actors.particle_total()
 	_sample_particles()
 	_sampling_particles = false
-	_hazard_error_at_end = stress_actors.hazard_error_m()
 
 
 func freeze_at(seconds: float) -> void:
@@ -194,9 +208,11 @@ func freeze_at(seconds: float) -> void:
 ## The four lines of the capture label: the temporary-asset note, what was built, the moment,
 ## seed and size of the picture, and the configuration that drew it.
 func capture_label_text(seconds: float, view: Vector2i) -> String:
-	return "%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s\n%s\n%s" % [
+	return ("%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s"
+			+ " | FLOW fx %s | audio %s\n%s\n%s") % [
 			LABEL_TEXT, _preset.preset_name, ",".join(_layers),
 			"on" if simulation_enabled else "off", "on" if hud_enabled else "off",
+			"on" if flow_effects_enabled else "off", "on" if audio_enabled else "off",
 			"seed %d | race seed %d | scenario %.1f s = tick %d | %dx%d" % [_seed,
 			race.race_seed, seconds, roundi(seconds * float(race.simulation.ticks_per_second)),
 			view.x, view.y], configuration_label()]
@@ -227,7 +243,12 @@ func extra_record() -> Dictionary:
 	var simulation: Dictionary = stress_actors.simulation_record()
 	simulation["hazard_visual_error_m"] = snappedf(_hazard_error_at_end, 0.000001)
 	simulation["hazard_tolerance_m"] = BenchStressActors.HAZARD_TOLERANCE_M
-	return {"simulation": simulation, "effects": effects}
+	# Added by task 02-phase02-performance (docs/BENCHMARKING.md section 16.13).
+	simulation["hazard_checked"] = "before the ticks stepped after the measured interval"
+	return {
+		"simulation": simulation, "effects": effects, "flow": stress_actors.flow_record(),
+		"flow_effects": stress_actors.flow_effects_record(), "audio": stress_actors.audio_record(),
+	}
 
 
 func composition_record() -> Dictionary:
@@ -264,6 +285,9 @@ func composition_record() -> Dictionary:
 			"speed_m_per_s": race.movement.base_speed_mps,
 			"simulation": simulation_enabled,
 			"hud": hud_enabled,
+			"flow_effects": flow_effects_enabled,
+			"audio": audio_enabled,
+			"race_path": race.resource_path,
 		},
 		"per_view": per_view(),
 		"generated_textures": Array(scenery.textures.generated_names()),

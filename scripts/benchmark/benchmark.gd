@@ -69,8 +69,8 @@ func _ready() -> void:
 		_finish(1, "BENCH_ERROR the preset or the quality profile is not a valid resource")
 		return
 	if _args.switches_given and not preset.is_stress():
-		_finish(1, "BENCH_ERROR --simulation and --hud apply to a stress preset only, not to"
-				+ " the preset \"%s\" (docs/BENCHMARKING.md section 16.3)" % _args.preset)
+		_finish(1, "BENCH_ERROR --simulation, --hud, --flow-fx and --audio apply to a stress preset"
+				+ " only, not to the preset \"%s\" (docs/BENCHMARKING.md section 16.3)" % _args.preset)
 		return
 	_started_utc = Time.get_datetime_string_from_system(true)
 	var viewport: Viewport = get_viewport()
@@ -85,6 +85,8 @@ func _ready() -> void:
 		var stress: BenchStressCorridor = BenchStressCorridor.new()
 		stress.simulation_enabled = _args.simulation_on
 		stress.hud_enabled = _args.hud_on
+		stress.flow_effects_enabled = _args.flow_fx_for(preset.flow_effects)
+		stress.audio_enabled = _args.audio_for(preset.audio_cues)
 		_corridor = stress
 	else:
 		_corridor = BenchCorridor.new()
@@ -173,6 +175,7 @@ func get_corridor() -> BenchCorridor:
 func _begin_measure(now_usec: int) -> void:
 	_measure_start_usec = now_usec
 	_recorder.begin_measure(now_usec)
+	_corridor.on_measure_begin(float(now_usec - _start_usec) / 1000000.0)
 	_phase = Phase.MEASURE
 	if _races_seen > 0:
 		var scenario: float = float(now_usec - _start_usec) / 1000000.0
@@ -305,6 +308,14 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	var stress: bool = _corridor is BenchStressCorridor
 	context["simulation"] = ("on" if _args.simulation_on else "off") if stress else "not_built"
 	context["hud"] = ("on" if _args.hud_on else "off") if stress else "not_built"
+	# Added by task 02-phase02-performance (docs/BENCHMARKING.md section 16.13).
+	if stress:
+		var stress_corridor: BenchStressCorridor = _corridor as BenchStressCorridor
+		context["flow_fx"] = "on" if stress_corridor.flow_effects_enabled else "off"
+		context["audio"] = "on" if stress_corridor.audio_enabled else "off"
+	else:
+		context["flow_fx"] = "not_built"
+		context["audio"] = "not_built"
 	result["context"] = context
 	result["network"] = {
 		"status": BenchResult.NOT_APPLICABLE,

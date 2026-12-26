@@ -14,12 +14,37 @@ extends Node3D
 const LOCAL_LABEL: String = "local"
 ## Tolerance of the moving hazard: its visual and its proxy agree within this many metres.
 const HAZARD_TOLERANCE_M: float = 0.001
+## The FLOW effects of one racer by node name (`RacerEffects`), in the order of the record.
+const FLOW_EFFECT_NODES: PackedStringArray = [
+	"SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1", "PipsTier2", "PipsTier3",
+	"PipsUnlit", "Trail", "Accent",
+]
+## The events of the FLOW record (task 02-phase02-performance), counted per racer slot.
+const FLOW_EVENTS: Dictionary = {
+	"flow_grants": RaceEvents.FLOW_GRANTED, "perfect_actions": RaceEvents.PERFECT_ACTION,
+	"powerstep_qualified": RaceEvents.POWERSTEP_QUALIFIED,
+	"mini_turbos": RaceEvents.POWERSTEP_CASHOUT, "boosts": RaceEvents.BOOST_STARTED,
+	"overdrives": RaceEvents.OVERDRIVE_STARTED,
+}
+## The step time of one tick is counted in bins of 1 microsecond up to this many; the last bin
+## holds every longer step. Made once: the record does not grow with the run (KI-061).
+const STEP_BINS: int = 8192
+## The offscreen indicator of a rival points at this height above its feet and stands this share
+## of the view inside the edges (as `RaceScreen`).
+const MARKER_HEIGHT_M: float = 1.0
+const MARKER_INSET: Vector2 = Vector2(0.025, 0.045)
 
 var camera: FollowCamera = null
 var racers: Array[RacerVisual] = []
 var hud: RaceHud = null
 var driver: SimulationDriver = null
 var emitters: Array[GPUParticles3D] = []
+## Task 02-phase02-performance: the FLOW effects of every racer and the feedback cues. Set before
+## `build`.
+var flow_effects_enabled: bool = false
+var audio_enabled: bool = false
+var flow_effects: Array[RacerEffects] = []
+var audio: AudioManager = null
 
 var _race: BenchStressRace = null
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -54,6 +79,34 @@ var _fx_record: Dictionary = {}
 ## places a racer); the boot trail and the sparks of that racer hang on it, so the effects layer
 ## is the same with the racers layer on or off.
 var _fx_anchors: Array[Node3D] = []
+## The FLOW record: event counts per slot over the run and in race 1.
+var _flow_counts: Dictionary = {}
+var _flow_counts_race_1: Dictionary = {}
+var _flow_meter_max: Dictionary = {}
+## The multimeshes of the FLOW effects ([racer][effect]), their caps at the build, and the most
+## instances drawn per effect: of all racers together in one frame, and of one racer.
+var _effect_meshes: Array[Array] = []
+var _effect_caps_at_build: PackedInt32Array = PackedInt32Array()
+var _effect_drawn_max: PackedInt32Array = PackedInt32Array()
+var _effect_drawn_max_racer: PackedInt32Array = PackedInt32Array()
+var _effect_frames: int = 0
+## The feedback cues over the run (the manager counts per race only).
+var _audio_problems: PackedStringArray = PackedStringArray()
+var _cues_played: int = 0
+var _cues_dropped: int = 0
+var _cue_counts: Dictionary = {}
+var _voices_max: int = 0
+## The step time of each tick inside the measured interval (`begin_measure`, `end_measure`): from
+## the end of the inputs of the tick to its first confirmed event, or to its end if it had none.
+var _measuring: bool = false
+var _step_started_usec: int = -1
+var _step_bins: PackedInt32Array = PackedInt32Array()
+var _step_count: int = 0
+var _step_sum_usec: int = 0
+var _step_max_usec: int = 0
+var _measured_frames: int = 0
+var _marker_slots: PackedInt32Array = PackedInt32Array()
+var _marker_places: Array[OffscreenIndicators.Placement] = []
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
@@ -80,6 +133,9 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 	driver.auto_advance = false
 	add_child(driver)
 	driver.tick_completed.connect(_on_tick_completed)
+	# The step timer listens first, before the HUD and the cues (they connect in `begin_race`).
+	_bus.event_confirmed.connect(_on_first_event)
+	_step_bins.resize(STEP_BINS)
 	if layers.has("racers"):
 		for slot: int in _slots:
 			var visual: RacerVisual = RacerVisual.new()
@@ -102,7 +158,21 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 		hud.name = "hud"
 		layer.add_child(hud)
 		hud.configure(_course, _config, HudConfig.load_default(),
-				load(HudRoster.PLACEHOLDER_PATH) as HudRoster)
+				load(HudRoster.PLACEHOLDER_PATH) as HudRoster, _race.flow)
+	if flow_effects_enabled:
+		_build_flow_effects()
+	if audio_enabled:
+		audio = AudioManager.new()
+		audio.name = "audio"
+		add_child(audio)
+		_audio_problems = audio.configure(AudioCueSet.load_default(),
+				_race.flow if _race.flow != null else FlowConfig.new())
+		audio.cue_played.connect(_on_cue_played)
+		audio.cue_dropped.connect(_on_cue_dropped)
+	for slot: int in _slots:
+		_flow_counts[slot] = _zero_counts()
+		_flow_counts_race_1[slot] = _zero_counts()
+		_flow_meter_max[slot] = 0
 	_start_race()
 
 
@@ -218,6 +288,8 @@ func simulation_record() -> Dictionary:
 		"speed_mps": _race.movement.base_speed_mps,
 		"local_slot": _race.local_slot,
 		"scripts": _script_ids(),
+		# Added by task 02-phase02-performance: the cost of the race inside the drawn frames.
+		"step_usec": step_record(),
 	}
 
 
@@ -291,6 +363,7 @@ func _start_race() -> void:
 		camera.reset()
 		if hud != null:
 			hud.begin_race(_bus, _race.local_slot, _setup.race_id)
+		_begin_feedback()
 		return
 	var first_event: int = _bus.last_event_id() + 1 if _races > 1 else 0
 	_setup = _race.make_setup(first_event)
@@ -305,6 +378,17 @@ func _start_race() -> void:
 	camera.reset()
 	if hud != null:
 		hud.begin_race(_bus, _race.local_slot, _setup.race_id)
+	_begin_feedback()
+
+
+## The FLOW effects start again for the new race, seeded by the race and the slot as on the race
+## screen, and the cues hear the bus of the race.
+func _begin_feedback() -> void:
+	for index: int in flow_effects.size():
+		flow_effects[index].configure(RacerEffectsConfig.load_default(),
+				_race.race_seed + _slots[index], RacerVisual.variant_color(_slots[index]))
+	if audio != null:
+		audio.begin_race(_bus, _race.local_slot, _setup.race_id)
 
 
 func _make_players(simulation: RaceSimulation) -> Array[InputScriptPlayer]:
@@ -322,15 +406,36 @@ func _configure_racers(params: MovementParams) -> void:
 func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
 	for player: InputScriptPlayer in _players:
 		player.write_frame(tick, inputs)
+	# The driver steps the simulation right after this call (SimulationDriver).
+	_step_started_usec = Time.get_ticks_usec() if _measuring else -1
+
+
+## The first confirmed event of a tick ends its step time (the bus publishes after the step).
+func _on_first_event(_event: RaceEvent) -> void:
+	_end_step()
+
+
+func _end_step() -> void:
+	if _step_started_usec < 0:
+		return
+	var spent: int = maxi(Time.get_ticks_usec() - _step_started_usec, 0)
+	_step_started_usec = -1
+	_step_bins[mini(spent, STEP_BINS - 1)] += 1
+	_step_count += 1
+	_step_sum_usec += spent
+	_step_max_usec = maxi(_step_max_usec, spent)
 
 
 func _on_tick_completed(_tick: int) -> void:
+	_end_step()
 	_global_ticks += 1
 	for event: RaceEvent in driver.get_tick_events():
 		if event.type == RaceEvents.HIT:
 			_hits += 1
 		elif event.type == RaceEvents.FELL:
 			_falls += 1
+		else:
+			_count_flow_event(event)
 	if _global_ticks == _hash_target:
 		_hash_text = SimHash.to_hex(_simulation.state_hash())
 		_hash_race_tick = _simulation.get_tick()
@@ -381,15 +486,30 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 	var local_before: RacerState = previous.racer_of_slot(_race.local_slot)
 	var local_now: RacerState = current.racer_of_slot(_race.local_slot)
 	if local_before != null and local_now != null:
-		camera.follow_states(local_before.motion, local_now.motion, fraction,
-				_config.tick_seconds(), frame_seconds)
+		if flow_effects_enabled:
+			# The boost field of view and the shake of task 02-flow-hud-feedback (RaceScreen).
+			camera.follow_racers(local_before, local_now, previous.tick, fraction,
+					_config.tick_seconds(), frame_seconds)
+		else:
+			camera.follow_states(local_before.motion, local_now.motion, fraction,
+					_config.tick_seconds(), frame_seconds)
 		_place_fx(local_now)
+	if not flow_effects.is_empty():
+		_show_flow_effects(previous, current, fraction)
 	if _train != null:
 		_train.set_race_tick(previous.tick - previous.start_tick,
 				current.tick - current.start_tick, fraction)
 	if hud != null:
 		hud.show_state(current)
 		hud.advance(frame_seconds)
+		if flow_effects_enabled:
+			_show_markers(previous, current, fraction)
+	if audio != null:
+		audio.show_state(current)
+		audio.advance(frame_seconds)
+		_voices_max = maxi(_voices_max, audio.get_active_voices())
+	if _measuring:
+		_measured_frames += 1
 
 
 ## Puts an anchor where `RacerStandIn.show_motion` draws a racer between two motions: a racer
@@ -543,3 +663,251 @@ func _particle_material(color: Color, billboard: bool) -> StandardMaterial3D:
 	if billboard:
 		made.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	return made
+
+
+## The step times are counted from here (the measured interval begins).
+func begin_measure() -> void:
+	_step_bins.fill(0)
+	_step_count = 0
+	_step_sum_usec = 0
+	_step_max_usec = 0
+	_measured_frames = 0
+	_measuring = true
+
+
+func end_measure() -> void:
+	_measuring = false
+	_step_started_usec = -1
+
+
+## The FLOW part of a result (task 02-phase02-performance): per racer slot, the events of the FLOW
+## economy over the run and in race 1, and the highest meter after a grant.
+func flow_record() -> Dictionary:
+	var per_racer: Dictionary = {}
+	for slot: int in _slots:
+		per_racer[str(slot)] = {
+			"run": (_flow_counts.get(slot, {}) as Dictionary).duplicate(),
+			"race_1": (_flow_counts_race_1.get(slot, {}) as Dictionary).duplicate(),
+			"meter_max_after_grant": _flow_meter_max.get(slot, 0),
+		}
+	var totals: Dictionary = _zero_counts()
+	for slot: int in _slots:
+		var counts: Dictionary = _flow_counts.get(slot, {})
+		for key: String in totals:
+			totals[key] = int(totals[key]) + int(counts.get(key, 0))
+	return {
+		"tunables": "defaults of FlowConfig" if _race.flow == null else _race.flow.resource_path,
+		"events": FLOW_EVENTS.duplicate(),
+		"per_racer": per_racer,
+		"run_totals": totals,
+	}
+
+
+## The FLOW effects part of a result: per effect the instances made for each racer (its cap), their
+## sum over the racers at the build and at the end (constant: made once), and the most instances
+## drawn in one frame, of all racers together and of one racer.
+func flow_effects_record() -> Dictionary:
+	if flow_effects.is_empty():
+		return {"enabled": flow_effects_enabled, "racers": 0}
+	var at_end: PackedInt32Array = _effect_totals()
+	var effects: Dictionary = {}
+	var constant: bool = true
+	var instances: int = 0
+	for index: int in FLOW_EFFECT_NODES.size():
+		var name_of: String = FLOW_EFFECT_NODES[index]
+		constant = constant and at_end[index] == _effect_caps_at_build[index]
+		instances += at_end[index]
+		effects[name_of] = {
+			"cap_per_racer": flow_effects[0].get_instance_cap(name_of),
+			"instances_at_build": _effect_caps_at_build[index],
+			"instances_at_end": at_end[index],
+			"drawn_max_all_racers": _effect_drawn_max[index],
+			"drawn_max_one_racer": _effect_drawn_max_racer[index],
+		}
+	return {
+		"enabled": flow_effects_enabled,
+		"racers": flow_effects.size(),
+		"nodes": flow_effects.size() * (FLOW_EFFECT_NODES.size() + 1),
+		"instances": instances,
+		"constant": constant,
+		"frames_sampled": _effect_frames,
+		"effects": effects,
+		"camera": "follow_racers (boost field of view and shake)",
+		"hud_markers": hud != null,
+	}
+
+
+## The feedback cues part of a result, over the whole run.
+func audio_record() -> Dictionary:
+	if audio == null:
+		return {"enabled": audio_enabled}
+	return {
+		"enabled": true,
+		"driver": AudioManager.get_audio_driver(),
+		"voice_cap": audio.get_voice_cap(),
+		"configure_problems": Array(_audio_problems),
+		"cues_played": _cues_played,
+		"cues_dropped": _cues_dropped,
+		"voices_max": _voices_max,
+		"cues_by_id": _cue_counts.duplicate(),
+		"local_slot": _race.local_slot,
+	}
+
+
+## The step times of the measured interval: per tick (microseconds, nearest-rank percentiles of the
+## bins of 1 microsecond) and per drawn frame.
+func step_record() -> Dictionary:
+	var record: Dictionary = {
+		"ticks": _step_count, "frames": _measured_frames, "sum_usec": _step_sum_usec,
+		"max_usec": _step_max_usec, "bin_usec": 1, "bins": STEP_BINS,
+		"over_last_bin": _step_bins[STEP_BINS - 1],
+		"method": "from the end of the inputs of a tick to its first confirmed event, or to its"
+				+ " end without one (BenchStressActors)",
+	}
+	record["mean_usec"] = snappedf(float(_step_sum_usec) / float(maxi(_step_count, 1)), 0.001)
+	record["mean_per_frame_usec"] = snappedf(float(_step_sum_usec)
+			/ float(maxi(_measured_frames, 1)), 0.001)
+	for percent: int in [50, 95, 99]:
+		record["p%d_usec" % percent] = _step_percentile(float(percent) / 100.0)
+	return record
+
+
+func _step_percentile(share: float) -> int:
+	if _step_count <= 0:
+		return -1
+	var rank: int = maxi(ceili(share * float(_step_count)), 1)
+	var seen: int = 0
+	for bin: int in STEP_BINS:
+		seen += _step_bins[bin]
+		if seen >= rank:
+			return bin
+	return STEP_BINS - 1
+
+
+func _zero_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for key: String in FLOW_EVENTS:
+		counts[key] = 0
+	return counts
+
+
+func _count_flow_event(event: RaceEvent) -> void:
+	for key: String in FLOW_EVENTS:
+		if event.type != FLOW_EVENTS[key]:
+			continue
+		var counts: Dictionary = _flow_counts.get(event.actor_slot, {})
+		if counts.is_empty():
+			return
+		counts[key] = int(counts[key]) + 1
+		if _races == 1:
+			var first: Dictionary = _flow_counts_race_1[event.actor_slot]
+			first[key] = int(first[key]) + 1
+		if key == "flow_grants":
+			var racer: RacerState = driver.get_current_state().racer_of_slot(event.actor_slot)
+			if racer != null:
+				_flow_meter_max[event.actor_slot] = maxi(int(_flow_meter_max[event.actor_slot]),
+						int(racer.flow.meter))
+		return
+
+
+func _on_cue_played(cue_id: StringName, tier: int, _voice: int) -> void:
+	_cues_played += 1
+	var key: String = "%s/%d" % [cue_id, tier]
+	_cue_counts[key] = int(_cue_counts.get(key, 0)) + 1
+
+
+func _on_cue_dropped(_cue_id: StringName, _tier: int) -> void:
+	_cues_dropped += 1
+
+
+## One `RacerEffects` per racer slot, made once (its multimeshes hold the caps of its effects).
+func _build_flow_effects() -> void:
+	for slot: int in _slots:
+		var effects: RacerEffects = RacerEffects.new()
+		effects.name = "flow_fx_%d" % slot
+		add_child(effects)
+		effects.configure(RacerEffectsConfig.load_default(), _race.race_seed + slot,
+				RacerVisual.variant_color(slot))
+		flow_effects.append(effects)
+		var meshes: Array = []
+		for node_name: String in FLOW_EFFECT_NODES:
+			var holder: MultiMeshInstance3D = effects.get_node(node_name) as MultiMeshInstance3D
+			meshes.append(holder.multimesh)
+		_effect_meshes.append(meshes)
+	_effect_caps_at_build = _effect_totals()
+	_effect_drawn_max.resize(FLOW_EFFECT_NODES.size())
+	_effect_drawn_max_racer.resize(FLOW_EFFECT_NODES.size())
+
+
+## The instances made per effect, summed over the racers.
+func _effect_totals() -> PackedInt32Array:
+	var totals: PackedInt32Array = PackedInt32Array()
+	totals.resize(FLOW_EFFECT_NODES.size())
+	for meshes: Array in _effect_meshes:
+		for index: int in meshes.size():
+			totals[index] += (meshes[index] as MultiMesh).instance_count
+	return totals
+
+
+## The FLOW effects of every racer at the drawn moment (as `RaceScreen.refresh_view`), then the
+## most instances drawn per effect.
+func _show_flow_effects(previous: RaceState, current: RaceState, fraction: float) -> void:
+	var drawn_seconds: float = ((float(previous.tick - previous.start_tick) + fraction)
+			* _config.tick_seconds())
+	var sums: PackedInt32Array = PackedInt32Array()
+	sums.resize(FLOW_EFFECT_NODES.size())
+	for index: int in flow_effects.size():
+		var before: RacerState = previous.racer_of_slot(_slots[index])
+		var now: RacerState = current.racer_of_slot(_slots[index])
+		if before == null or now == null:
+			continue
+		flow_effects[index].show_frame(drawn_seconds, _racer_place(before.motion, now.motion,
+				fraction), now.motion, now.flow)
+		var meshes: Array = _effect_meshes[index]
+		for effect: int in meshes.size():
+			var count: int = (meshes[effect] as MultiMesh).visible_instance_count
+			sums[effect] += count
+			if count > _effect_drawn_max_racer[effect]:
+				_effect_drawn_max_racer[effect] = count
+	for effect: int in sums.size():
+		if sums[effect] > _effect_drawn_max[effect]:
+			_effect_drawn_max[effect] = sums[effect]
+	_effect_frames += 1
+
+
+## Where a racer is drawn between two motions (as `_place_anchor`): the frame of the centre line
+## at the place of the racer.
+func _racer_place(previous: MotionState, current: MotionState, fraction: float) -> Transform3D:
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	if current.route_id != previous.route_id or current.s < previous.s:
+		weight = 1.0
+	var s: float = lerpf(previous.s, current.s, weight)
+	var frame: Transform3D = _course.centerline_transform(current.route_id, s)
+	return Transform3D(frame.basis, _course.to_world(current.route_id, s,
+			lerpf(previous.lateral, current.lateral, weight),
+			lerpf(previous.height, current.height, weight)))
+
+
+## The offscreen indicators of the three rivals of the local racer (as `RaceScreen._show_markers`).
+func _show_markers(previous: RaceState, current: RaceState, fraction: float) -> void:
+	_marker_slots.clear()
+	_marker_places.clear()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	if view.y <= 0.0:
+		return
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	for racer: RacerState in current.racers:
+		if racer.slot == _race.local_slot:
+			continue
+		var before: RacerState = previous.racer_of_slot(racer.slot)
+		var motion: MotionState = racer.motion
+		var place: Vector3 = _course.to_world(motion.route_id, motion.s, motion.lateral,
+				maxf(motion.height, 0.0) + MARKER_HEIGHT_M)
+		if before != null and before.motion.route_id == motion.route_id:
+			place = place.lerp(_course.to_world(motion.route_id, before.motion.s,
+					before.motion.lateral, maxf(before.motion.height, 0.0) + MARKER_HEIGHT_M),
+					1.0 - weight)
+		_marker_slots.append(racer.slot)
+		_marker_places.append(OffscreenIndicators.locate(camera.global_transform, camera.fov,
+				view.x / view.y, place, MARKER_INSET))
+	hud.show_markers(_marker_slots, _marker_places)

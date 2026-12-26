@@ -115,6 +115,12 @@ func on_measure_end(_seconds: float) -> void:
 	pass
 
 
+## Called once when the measured interval begins, at this scenario time (task
+## 02-phase02-performance). The greybox corridor has nothing to start.
+func on_measure_begin(_seconds: float) -> void:
+	pass
+
+
 ## The number of races begun since the build (added by task 01-performance-baseline for the
 ## per-race record of a result). The greybox corridor has no race: 0.
 func races_begun() -> int:

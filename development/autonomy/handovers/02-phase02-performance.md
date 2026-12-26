@@ -79,9 +79,10 @@ remove the "Session 4 ended here" note's claim only by adding a new session-5 li
   8 4.249 (first exceed -> s2 ends; last s2 density 8). Logged 9.15-9.17; 9.18 heading written (s1 sweep).
 - s1 sweep done (0p5 3.062, 2 3.048, 4 3.011, 8 3.133; all inside), logged 9.18. Budget density = 4 (as P01).
 - races_cold1 (max 34.947, hitch33=1) and races_warm1 (max 30.709, hitch33=0) done, logged 9.19.
-- NEXT RUN: races_warm2 (release, `--warmup=0 --duration=330 --run-kind=warm --label=races_warm2
-  --out=results/races_warm2.json`, timeout 600000), races_warm3, then races_debug on
-  builds/perf_phase02_debug/perf_phase02_debug.exe (cold1 + warm1-3, labels races_debug_*), section 9.20.
+- races_warm2 (max 31.354), races_warm3 (max 31.77) done, logged 9.19; heading 9.20 written.
+- NEXT RUN: races_debug_cold1 on builds/perf_phase02_debug/perf_phase02_debug.exe (`--clear-shader-cache`,
+  `--warmup=0 --duration=330 --run-kind=cold --label=races_debug_cold1 --out=results/races_debug_cold1.json`,
+  timeout 600000), then races_debug_warm1-3 (files land in builds/perf_phase02_debug/results/).
 
 ## Next action
 1. (done) COMMANDS.md section 8.

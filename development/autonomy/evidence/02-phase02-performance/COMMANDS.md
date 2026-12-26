@@ -1117,3 +1117,17 @@ $ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x108
 ```
 BENCH_RESULT valid=true label=races_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=181629 mean_ms=1.8169 median_ms=1.729 p95_ms=2.524 p99_ms=2.99 max_ms=30.709 low1_fps=296.76 hitch33=0 hitch50=0 cpu_ms=0.4654 gpu_ms=0.8963 draw_calls=248.0 primitives=58147.0 hash=9ce9234277b4 out=<outside-res>/races_warm1.json
 ```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm2 --out=results/races_warm2.json
+
+```
+BENCH_RESULT valid=true label=races_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=181974 mean_ms=1.8134 median_ms=1.726 p95_ms=2.52 p99_ms=2.992 max_ms=31.354 low1_fps=291.82 hitch33=0 hitch50=0 cpu_ms=0.4671 gpu_ms=0.8952 draw_calls=248.0 primitives=58151.0 hash=9ce9234277b4 out=<outside-res>/races_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm3 --out=results/races_warm3.json
+
+```
+BENCH_RESULT valid=true label=races_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=181556 mean_ms=1.8176 median_ms=1.728 p95_ms=2.536 p99_ms=3.019 max_ms=31.77 low1_fps=293.5 hitch33=0 hitch50=0 cpu_ms=0.4662 gpu_ms=0.8972 draw_calls=248.0 primitives=58149.0 hash=9ce9234277b4 out=<outside-res>/races_warm3.json
+```
+
+### 9.20 `races_debug` (the exported debug build; memory of the process per race, KI-027, KI-061)

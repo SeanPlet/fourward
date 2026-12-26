@@ -1,0 +1,219 @@
+diff --git a/README.md b/README.md
+index e29d690..1dfa7f8 100644
+--- a/README.md
++++ b/README.md
+@@ -12,20 +12,28 @@ Fourward is a 4-player sports-racing runner set in a professional racing league,
+ 
+-## State on 2026-12-25
++## State on 2026-12-26
+ 
+-Phase 00 (repository audit) is accepted. Phase 01 (runner fundamentals) has written all its deliverables and waits for
+-its independent gate review. **A greybox race can be played and there is no finished game yet.** One racer runs a
+-720 m greybox course in five lanes with lane change, jump and slide, five kinds of hazard, three recoveries, a
+-countdown, checkpoints and a finish, under a follow camera, with a temporary rigged racer and a pitch-style HUD shell.
+-The simulation is the project's own deterministic, tick-based code (60 ticks per second); a headless command runs ten
+-different recorded scripts to ten clean finishes. A stress corridor with fake skyline and crowd tiers and a performance
+-baseline on an exported release build exist for the reference PC. The design as built is
+-[`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md); what is verified, with the exact commands, is in
++Phase 00 (repository audit) and Phase 01 (runner fundamentals) are accepted. Phase 02 (skill and FLOW) has written all
++its deliverables and waits for its independent gate review; **its performance gate is not passed** (see below).
++**A greybox race with a skill loop can be played and there is no finished game yet.** One racer runs a 720 m greybox
++course in five lanes with lane change, jump and slide, five kinds of hazard, one marked ramp, three recoveries, a
++countdown, checkpoints and a finish, under a follow camera, with a temporary rigged racer and a pitch-style HUD. A
++perfect dodge or slide, a Powerstep (E held on a lane change) and the one trick and landing earn FLOW; a combo
++multiplies it; Shift spends it on a boost or, at 100 FLOW, an Overdrive. The FLOW panel, callouts, effects, camera
++feedback and synthesised sound cues show it. The simulation is the project's own deterministic, tick-based code (60
++ticks per second); a headless command runs ten different recorded scripts to ten clean finishes, a guard tool checks
++that weaving and action spam earn no FLOW, and a comparison tool checks that a skilled run beats a safe run. A stress
++corridor with fake skyline and crowd tiers and performance entries 2 (Phase 01) and 3 (Phase 02, with FLOW) on an
++exported release build exist for the reference PC. The design as built is [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md);
++the FLOW rules are [`docs/FLOW_SYSTEM.md`](docs/FLOW_SYSTEM.md); what is verified, with the exact commands, is in
+ [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
+ 
+-The limits are as important. There is no FLOW, boost, AI, rival (except recorded scripts), network, menu, audio, athlete
+-or Metro Madness; the racer, the course and the corridor are temporary or prototype assets, and the HUD uses the engine
+-font. No number says that the game meets a performance target of the specification: the numbers are of a prototype
+-corridor on one machine (the reference PC), and lower-spec or midrange hardware, device and display latency, how the
+-game feels, physical controllers, Steam and licensed fonts are external, blocked or unverified. What is blocked,
+-unverified or open is in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
++The limits are as important. There is no AI, rival (except recorded scripts), network, menu, music, voice, athlete,
++rail, card or Metro Madness; the racer, the course, the corridor, the HUD shapes and the effects are temporary or
++prototype assets, the HUD uses the engine font, and the cues are synthesised by project code. **The performance gate of
++Phase 02 is recorded as not passed** (one peak of draw calls of the FLOW effects at density 4 under the render-scale 2.0
++proxy: 287 against the Phase 01 limit of 285; KI-071, deferred by decision D-030), and no number says that the game
++meets a performance target of the specification: the numbers are of a prototype corridor on one machine (the reference
++PC). Lower-spec or midrange hardware, device and display latency, **how the skill loop, the Powerstep, the timing
++windows, the feedback and the sounds feel**, physical controllers, Steam and licensed fonts are external, blocked or
++unverified. What is blocked, unverified or open is in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
+ 
+@@ -37,4 +45,4 @@ scripts. A command marked **desktop** opens a window and needs an unlocked deskt
+ the tests and the tools find their classes through the class cache that the import writes. Each command below was run
+-once by task `01-status-docs` on 2026-12-25; the outputs are in
+-`development/autonomy/evidence/01-status-docs/COMMANDS.md` (section 6 and 7).
++once by task `02-status-docs` on 2026-12-26; the outputs are in
++`development/autonomy/evidence/02-status-docs/COMMANDS.md`.
+ 
+@@ -43,5 +51,5 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+ | **Import** | `tools/dev/import` | Exit code 0 and no `ERROR:`, `Parse Error:` or `SCRIPT ERROR:` line |
+-| **Test**: everything (86 suites, 703 tests, about 57 s) | `tools/dev/run_tests` | Exit code 0 and the last line `TESTS_SUMMARY suites=<n> tests=<n> failed=0`. Three `ERROR:` blocks are probes that tests provoke on purpose |
++| **Test**: everything (118 suites, 868 tests, about 60 s: 59.754 s, 60.209 s and 59.766 s in three runs of task `02-status-docs`, on the limit of 60 s, KI-066) | `tools/dev/run_tests` | Exit code 0 and the last line `TESTS_SUMMARY suites=<n> tests=<n> failed=0`. Three `ERROR:` blocks are probes that tests provoke on purpose |
+ | Test: one folder, suite or test | `tools/dev/run_tests -- --filter=tests/project` | The same for the selected tests (`suites=2 tests=10 failed=0`) |
+-| **Play** the greybox race (**desktop**) | `tools/dev/godot` | A window with the race: countdown of 3 s, then run. Keys: A/D or left/right arrows change lane, W or up arrow or Space jumps, S or down arrow slides. Prints `SHELL_READY screen=race mode=local ...`. It has no end by itself: close the window |
++| **Play** the greybox race (**desktop**) | `tools/dev/godot` | A window with the race: countdown of 3 s, then run. Keys: A/D or left/right arrows change lane, W or up arrow jumps, **Space** is the contextual jump (a jump on the ground; over the marked ramp at 642 to 648 m in lane 0 it is the trick in the air and the clean landing just before the ground), S or down arrow slides, **E held while you change lane** is a Powerstep skid, releasing E cashes a charged chain out, **Shift** spends 40 FLOW or more on a boost (at 100 FLOW an Overdrive). FLOW comes from a lane change or slide started in the last 0.20 s before the last safe moment to dodge a hazard. In a debug build F3 shows the collision display, F4 the state read-out and F5 the skill read-out. Prints `SHELL_READY screen=race mode=local ...`. It has no end by itself: close the window. How it feels is unverified (KI-007) |
+ | Start the race and let the engine end it after 300 frames (**desktop**) | `tools/dev/godot --resolution 1920x1080 --quit-after 300` | Exit code 0 and `SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=greybox_01`. No key was pressed: a race played by a person was not done by the task |
+@@ -50,2 +58,4 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+ | Ten clean finishes, rendered in the race screen (**desktop**, about 11 minutes, nothing else beside it) | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://<folder>/rendered_finish_runs.jsonl` | Ten `RACE_RUN` lines and `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0`; read the output file if the summary is not shown |
++| **Skill guards** (zero FLOW from weaving and action spam; about 80 s) | `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://<folder>/skill_guards.jsonl` | One `SKILL_GUARDS_SUMMARY` line with `"verdict":"pass"` and `"failed":0` (304 lines on the final tree); exit code 0 only on a pass. `-- --inject=paid_weave` is a control that must fail |
++| **Skilled run against safe run** (gate G2) | `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://<folder>/skill_comparison.jsonl` | One `SKILL_COMPARISON_SUMMARY` line with `"verdict":"pass"`; the skilled run finishes earlier at 60 and 120 ticks per second (about 9.7 % at both on the final tree); exit code 0 only on a pass |
+ | Boot scene, headless, 120 frames | `tools/dev/godot --headless -- --smoke-frames=120` | Exit code 0 and one `BOOT_OK` line |
+@@ -53,5 +63,7 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+ | **Capture** twelve shots of the greybox race (**desktop**) | `tools/dev/capture res://scenes/capture/race_capture.tscn --resolution 1920x1080 -- --out-dir=res://<folder>/captures` | Twelve `RACE_CAPTURE_SHOT` lines, then `RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0`. Each image is labelled as temporary asset |
++| **Capture** the FLOW feedback: 15 shots and 6 comparison sheets (**desktop**) | `tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://<folder>/flow_captures --cmp-dir=res://<folder>/flow_comparisons --commit=<text> --log=res://<folder>/flow_capture.log` | `FLOW_CAPTURE_SHOT` lines and one `FLOW_CAPTURE_RESULT` line (see COMMANDS.md of task `02-status-docs` for the result). Temporary assets and shapes |
+ | **Benchmark**: the stress corridor, one run (**desktop**; 5 s warm-up and 20 s measured) | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_representative --run-kind=warm --label=<text> --out=res://<folder>/stress.json` | Exit code 0 and one `BENCH_RESULT valid=true ...` line. On the editor binary this is a smoke run, not a reported configuration |
++| Benchmark: the stress corridor with FLOW, the FLOW effects and the cues, one run (**desktop**) | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_flow --run-kind=warm --label=<text> --out=res://<folder>/stress_flow.json` | One `BENCH_RESULT` line. On the editor binary a smoke run, not a reported configuration. The reported numbers are entry 3 of `docs/PERFORMANCE_REPORT.md`, whose gate is **not passed** (KI-071) |
+ | Benchmark: the greybox corridor of Phase 00, one run (**desktop**) | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=representative --quality=high --run-kind=warm --label=<text> --out=res://<folder>/greybox.json` | `BENCH_RESULT valid=true ...` with composition hash `d95c160cd165` |
+-| Benchmark: a result against a budget file | `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://<folder>/stress.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json` | `BENCH_BUDGET_OK limits=17 breaches=0` and exit code 0; on a breach `BENCH_BUDGET_BREACH` and exit code 1 (the Phase 00 file is `budget_phase00_greybox_scene.json`) |
++| Benchmark: a result against a budget file | `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://<folder>/stress.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json` | `BENCH_BUDGET_OK limits=17 breaches=0` and exit code 0 when every limit holds; otherwise `BENCH_BUDGET_BREACH` and exit code 1 (the Phase 00 file is `budget_phase00_greybox_scene.json`). **Since Phase 02 the Phase 01 file has no room for the items of Phase 02** (KI-069): in the run of task `02-status-docs` the `stress_representative` result read `BENCH_BUDGET_BREACH limits=17 breaches=2` (`memory.video_bytes.max` by 131,072 bytes and `nodes.count.max` 507 against 482) and the `stress_flow` result `breaches=8`; the editor binary is a smoke run and no limit was changed |
+ 
+@@ -64,3 +76,3 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+   export command and `tools/dev/run_build` are described in `docs/BENCHMARKING.md` section 12.
+-- The last recorded results of these commands are the table "Final verification of Phase 01" in
++- The last recorded results of these commands are the table "Final verification of Phase 02" in
+   [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md). Test details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
+@@ -69,3 +81,3 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+ 
+-The living documents of `MASTER_PROMPT.md` section 16 that exist (10 of 16, this file included):
++The living documents of `MASTER_PROMPT.md` section 16 that exist (12 of 16, this file included):
+ 
+@@ -80,6 +92,8 @@ The living documents of `MASTER_PROMPT.md` section 16 that exist (10 of 16, this
+ | [`docs/PERFORMANCE_BUDGETS.md`](docs/PERFORMANCE_BUDGETS.md) | The frame-time targets of the specification and the scene budgets |
+-| [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | Measurements. Entry 1 is the Phase 00 baseline, entry 2 the Phase 01 baseline of the stress corridor |
++| [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | Measurements. Entry 1 is the Phase 00 baseline, entry 2 the Phase 01 baseline of the stress corridor, entry 3 the Phase 02 measurement with FLOW (its gate is not passed, KI-071) |
++| [`docs/FLOW_SYSTEM.md`](docs/FLOW_SYSTEM.md) | The FLOW economy, the skill rules and the feedback as built, with tunables, clauses and tests |
++| [`docs/BALANCE_NOTES.md`](docs/BALANCE_NOTES.md) | The measured comparison of a safe and a skilled run, and the FLOW experiments of 06 |
+ | [`docs/ASSET_LICENSES.md`](docs/ASSET_LICENSES.md) | The licence register |
+ 
+-The six other living documents are owned by later phases and do not exist yet.
++The four other living documents are owned by later phases and do not exist yet.
+ [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md) section 3 names the owning phase of each.
+@@ -90,3 +104,3 @@ Further documents:
+ |---|---|
+-| [`docs/plans/PHASE_00.md`](docs/plans/PHASE_00.md), [`docs/plans/PHASE_01.md`](docs/plans/PHASE_01.md) | The plans of Phases 00 and 01 and their gate criteria |
++| [`docs/plans/PHASE_00.md`](docs/plans/PHASE_00.md), [`docs/plans/PHASE_01.md`](docs/plans/PHASE_01.md), [`docs/plans/PHASE_02.md`](docs/plans/PHASE_02.md) | The plans of Phases 00 to 02 and their gate criteria |
+ | [`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) | The audit of the engine, the tools, the original project and the repository |
+diff --git a/docs/DEVELOPMENT_ROADMAP.md b/docs/DEVELOPMENT_ROADMAP.md
+index b25215f..29cf72d 100644
+--- a/docs/DEVELOPMENT_ROADMAP.md
++++ b/docs/DEVELOPMENT_ROADMAP.md
+@@ -37,7 +37,7 @@ counted as passed. The technical approach of each phase is in `docs/TECHNICAL_PL
+ 
+-| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-25 |
++| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-26 |
+ |---|---|---|---|---|
+ | 00 Repository audit | "Inspect installed engine, dependencies, existing work, input map, version control and licensing; create technical plan and docs, select reference hardware/renderer, record baseline and performance budgets." | "Existing project preserved; executable baseline or new clean project; assumptions recorded; repeatable benchmark plan and profiling setup." | The lower-spec measurement (KI-003) | Passed: the gate `GATE-00` was accepted on 2026-12-23 (commit `a731e76`; section 2) |
+-| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | In progress: `PLAN-01` and the eleven build tasks 1 to 11 are passed, each major build with an independent review; task 12 (`01-status-docs`) was running on 2026-12-25; `GATE-01` is pending (`docs/DEVELOPMENT_STATUS.md`, row G5) |
+-| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Not started |
++| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | Passed: the gate `GATE-01` was accepted (commit `a0948a0`, "accept phase 01 gate") |
++| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Built, gate pending on 2026-12-26: `PLAN-02` and the build tasks 1 to 9 are passed, each with a PASS review record; task 10 (`02-phase02-performance`) reads `PASSED` in the ledger and has its reviews `REV-02-phase02-performance-1` (NEEDS_FIX) and `-2` (PASS), and its last repair `02-phase02-performance-fix1-2` passed the checks and awaits the lineage re-review (`development/autonomy/tasks.json`); task 11 (`02-status-docs`) wrote the gate-ready documents; `GATE-02` is pending. **Its performance criterion G6 is not passed** (KI-071, deferred by D-030). See the matrix of `docs/DEVELOPMENT_STATUS.md` |
+ | 03 Advanced traversal | "Grinding, transfers, drafting, routes and technical shortcuts; start with 5–8 authored segments." | "Safe baseline and technical route finish; no checkpoint skip or impossible input." | Player judgement of the routes (KI-007) | Not started |
+@@ -109,6 +109,6 @@ changes the subject updates the document in the same task.
+ 
+-| # | Document | Path | Owning phase | Later updates | State on 2026-12-25 |
++| # | Document | Path | Owning phase | Later updates | State on 2026-12-26 |
+ |---:|---|---|---|---|---|
+ | 1 | README | `README.md` | 00 (written by the setup session; extended by task `00-status-docs`) | Final pass in 10 | Exists |
+-| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built) |
++| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built; extended by task `02-status-docs` with the systems of Phase 02) |
+ | 3 | ARCHITECTURE | `docs/ARCHITECTURE.md` | 00 (task `00-technical-plan`) | Every task that builds or changes a module | Exists (design; the state column of its section 5 is kept by the tasks that build a module) |
+@@ -119,5 +119,5 @@ changes the subject updates the document in the same task.
+ | 8 | TRACK_SEGMENT_GUIDE | `docs/TRACK_SEGMENT_GUIDE.md` | 03 | 04 (generation and validation), 08 (the final segment set) | Does not exist |
+-| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Does not exist |
++| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Exists (created by task `02-flow-meter-boost`, extended by every task of Phase 02) |
+ | 10 | BROADCAST_AND_COMMENTARY | `docs/BROADCAST_AND_COMMENTARY.md` | 09 | 10 | Does not exist |
+-| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Does not exist |
++| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Exists (created by task `02-skilled-vs-safe`) |
+ | 12 | ASSET_LICENSES | `docs/ASSET_LICENSES.md` | 00 (task `00-repo-audit`) | Every task that adds an asset, before first use (TD-019) | Exists |
+@@ -125,4 +125,4 @@ changes the subject updates the document in the same task.
+ | 14 | KNOWN_ISSUES | `docs/KNOWN_ISSUES.md` | 00 (task `00-repo-audit`; consolidated by task `00-status-docs`) | Every task that finds or closes an issue | Exists |
+-| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 and 2) |
+-| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8) |
++| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 to 3; entry 3 is the Phase 02 measurement with FLOW, whose gate is not passed, KI-071) |
++| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8; Phase 02 additions in its section 9) |
+ 
+@@ -132,3 +132,3 @@ Further project documents that are not in the list of MASTER 16: `docs/REPOSITOR
+ `00-renderer-selection`), which exist, and one `docs/plans/PHASE_nn.md` for each later phase (`PHASE_01.md` exists
+-since 2026-12-23; the others do not exist yet).
++since 2026-12-23 and `PHASE_02.md` since 2026-12-25; the others do not exist yet).
+ 
+diff --git a/docs/KNOWN_ISSUES.md b/docs/KNOWN_ISSUES.md
+index dca4362..a8d173a 100644
+--- a/docs/KNOWN_ISSUES.md
++++ b/docs/KNOWN_ISSUES.md
+@@ -11,2 +11,12 @@ no gameplay bugs to list._
+ 
++_**Consolidated for the Phase 02 gate by task `02-status-docs` on 2026-12-26 at repository HEAD `10729bc1cef6`.**
++Phase 02 opened eight entries (KI-064 to KI-071; KI-070 is already resolved), closed six (KI-056, KI-059, KI-061, KI-062,
++KI-063, KI-070) and changed others; this task found one more (KI-072) and closed KI-065 with evidence. Section I below
++is the register of Phase 02 with each entry's present status, evidence and owning phase; section H is the record by
++task and is not rewritten. **Count on 2026-12-26:** 6 BLOCKED (section A), 9 UNVERIFIED (section B), 34 OPEN
++(sections C and D), 23 resolved (section E): 72 entries. The open items that weigh most for the gate are KI-071 (the
++performance gate of Phase 02 is not passed; deferred by D-030), KI-066 (the default test run sits on its limit of 60 s:
++59.754 s, 60.209 s and 59.766 s in three runs of this task; no test failed) and the external and unverified items KI-003, KI-004, KI-007, KI-008 and KI-044. Nothing is closed
++without the evidence of its row._
++
+ _Updated by task `01-sim-core-movement` on 2026-12-23 at repository HEAD `b71c817`: KI-032, KI-033 and KI-034
+@@ -325,3 +335,3 @@ by task `01-renderer-repeat` on 2026-12-25, and so does KI-036, repaired by task
+ | KI-046 | Review observations for the Phase 07 plan, and three scratch files | The rest of the former entry KI-040, whose `UserArgs` part is resolved (section E). Named by review records as non-blocking: row 07 of the technical plan's section 3 does not name the sequence V01, and Interface has no phase 07 although 05 lists character selection for Phase 07 (`REV-00-technical-plan-2.json`); three scratch files in the evidence folder of `00-benchmark-harness` (`REV-00-benchmark-harness-1.json`; not re-checked) | None for Phase 01. Each is a point that a later plan must decide | OPEN | The Phase 07 plan takes V01 from `docs/VISUAL_REFERENCE_MAP.md` section 3.3 and adds 07 to Interface if the selection screen changes then | Phase 07 |
+-| KI-065 | `docs/GAME_DESIGN.md` names a field that no longer exists | Found by task `02-flow-meter-boost`. Line 162 of `docs/GAME_DESIGN.md` (the deviations of the race) says "`RaceSetup.speed_multipliers` stands in for "the strongest multiplier" of 01", with the reason "FLOW does not exist" and the entry TD-033 item 3. Since that task FLOW exists, the strongest multiplier comes from the FLOW state of the racer, and `RaceSetup.speed_scales`, a scale of the base speed that is no FLOW source, replaces the field (TD-045; TD-033 has a note that says so, by the register rule of section 0 of the technical plan). The document is outside the write scope of that task and was not edited | A reader of the design document alone takes a test field for the speed rule of the game. No code, test, decision or value is affected | OPEN | The task that updates `docs/GAME_DESIGN.md` for Phase 02 replaces the row with the speed rule as built (`docs/FLOW_SYSTEM.md` section 6) | Phase 02 (task `02-status-docs`) |
++| KI-072 | A statement of `docs/FLOW_SYSTEM.md` is behind the tree | Found by task `02-status-docs` (2026-12-26) while it checked the design document against the tree. The table of section 13 ("What is not built yet") still lists task `02-flow-audio-cues` as adding "The sounds of the FLOW events, the Powerstep ones included", but the cues are built (`scripts/audio`, `tests/audio/test_audio_cues.gd`; `development/autonomy/evidence/02-flow-audio-cues/CUES.md`). The header notes of the file name the extensions of the tasks up to `02-flow-hud-feedback` and none of `02-flow-audio-cues`; the only mentions of the sounds are that table row and the sentence of section 19 that says they are a later task (line 1267 on 2026-12-26). The file is outside the write scope of this task and was not edited | A reader of that file alone takes the sounds for unbuilt, although section 19 and the row agree with each other. No code, test, decision or value is affected | OPEN | The next task with `docs/FLOW_SYSTEM.md` in scope marks the row of section 13 as done on 2026-12-26 and names the audio cues in its header, with a link to `docs/GAME_DESIGN.md` section 15 | Phase 03 (the next task that extends `docs/FLOW_SYSTEM.md`) |
+ 
+@@ -355,2 +365,3 @@ These entries are done or verified. They are not open issues; what remains of ea
+ | KI-070 | The voices at once of a full race exceeded the limit of the Phase 02 budget file | Found by task `02-phase02-performance` (its `COMMANDS.md` section 17.1): its Phase 02 budget file limited `audio.voices_max` to 4, the largest value of its six warm runs of 20 s at its budget density 4, and all eight of its race runs of 330 s reached 5 voices at once (`audio.voices_max max 4 5 -1 BREACH`, exit status 1 on each warm release race run); the task recorded it as a finding. The row stood in section C as OPEN | **Resolved on 2026-12-26** by repair task `02-phase02-performance-fix1-1` (review finding REV-02-PERF-1). Its rule R18, written before its export and its first measured run, takes each limit of the Phase 02 file from the warm runs at the budget density *including* full races at it (`races_d<bd>`, 330 s); the budget density of the repair is 2, so the three warm runs of `races_d2` count with the six of 20 s. `audio.voices_max` is 5 (the 20 s runs give 4, the race runs 5, at density 1 and 2 and in both builds, of the cap of 8; no cue dropped), and the 15 warm runs of `baseline`, of density 2 at both render scales, of `races` and of `races_d2` are all inside the file (`BENCH_BUDGET_OK limits=23 breaches=0`). Evidence: `development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md` sections 3, 9.2 (`BUDGET_V2 audio.voices_max=5 largest_20s=4 largest_races=5`; `PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23`), 9.3 and 9.4; `docs/PERFORMANCE_REPORT.md` entry 3 sections 4.4 and 10.3; `docs/PERFORMANCE_BUDGETS.md` section 9. **Derived again in its second repair campaign** (2026-12-26, builds `perf_phase02_fix2`; rule R21 of its `COMMANDS.md` section 12): the budget density is 0.5, so the three warm runs of `races_d0p5` count with the six of 20 s at density 0.5; `audio.voices_max` stays 5 (`BUDGET_V2 audio.voices_max=5 largest_20s=4 largest_races=5`), the 23 limits keep their values, and the 15 warm runs of `baseline`, of density 0.5 at both render scales, of `races` and of `races_d0p5` are all inside the file (`compare_results2.log`; its `COMMANDS.md` sections 14.1 to 14.3); entry 3 and section 9 now hold these runs | Voices beyond 5 are unverified: another sequence of FLOW events could overlap more cues (entry 3 section 15). The file is provisional; the next derivation confirms or refines it in a new dated section |
++| KI-065 | `docs/GAME_DESIGN.md` named a field that no longer exists | Opened by task `02-flow-meter-boost`: the row of the race deviations said "`RaceSetup.speed_multipliers` stands in for the strongest multiplier of 01" because FLOW did not exist; since that task `RaceSetup.speed_scales` and the FLOW state decide the speed (TD-045) | **Resolved by task `02-status-docs` on 2026-12-26.** The row of section 5 of `docs/GAME_DESIGN.md` now states the speed rule as built (the strongest active FLOW source times the `speed_scales` entry, capped at 18 m/s; TD-045), and sections 10 to 12 describe the FLOW state. Evidence: `development/autonomy/evidence/02-status-docs/consistency_check.md` (the row of KI-065) | none |
+ 
+@@ -450 +461,45 @@ row KI-059 there says OPEN, and this register is its update.
+ | `02-phase02-performance-fix1-2` (decision D-029; its third repair campaign, rule R22) | 2026-12-26 | none | none | KI-071 (the per-item cost under the render-scale 2.0 proxy isolated: drawing all eight drawn items 0.0226 ms of render GPU time, the tail made by the main thread; the FLOW effects animated on the GPU and written at births and deaths only; R9 item 3 holds, budget density 4; the gate still not passed, now by R19 item 3: the highest draw calls of `density_4_scale1_warm3` 287 after the additions against 285; still OPEN, deferred by D-030), KI-029 (R22: close points decided by the median of nine warm runs; density 4 inside by 0.074 ms), KI-043 (five frames over 33 ms, all at the start of race 1; none in the middle of a race), KI-066 (59943, 60059 and 59945; still OPEN) | `EV/02-phase02-performance-fix1-2/COMMANDS.md`, `tables3.md`, `bench3/INDEX.md`, `bench3_debug/INDEX.md`, `compare_results3.log`, `run_tests_session7.log`; `docs/PERFORMANCE_REPORT.md` entry 3 addendum; `docs/PERFORMANCE_BUDGETS.md` section 9 |
++| `02-status-docs` | 2026-12-26 | KI-072 (a statement of `docs/FLOW_SYSTEM.md` is behind the tree; section D) | KI-065 (`docs/GAME_DESIGN.md` named a field that no longer exists): the row of section 5 of the design document states the speed rule as built | KI-066 (the default run took `run_msec=59754` in the first run of this task, `run_msec=60209` in the next (0.209 s over the limit) and `run_msec=59766` in a third, on trees that differed only by document edits; no test failed; still OPEN; see section I), KI-069 (smoke runs on the editor binary against the Phase 01 budget file: the `stress_representative` result reads 2 breaches, `memory.video_bytes.max` by 131,072 bytes and `nodes.count.max` 507 against 482, and the `stress_flow` result 8; the items of Phase 02 that the entry names; no limit changed; still OPEN) | `EV/02-status-docs/COMMANDS.md`, `consistency_check.md` |
++
++## I. Phase 02 register (consolidated by task `02-status-docs`, 2026-12-26)
++
++Every entry that Phase 02 opened, closed or changed, with its **present** status, the section of its row, the evidence
++and the owning phase. **EV** is `development/autonomy/evidence/`. Nothing is listed as closed without the evidence of its
++row in section E. The state of the Phase 02 gate criteria is in the matrix of `docs/DEVELOPMENT_STATUS.md`.
++
++**Opened by Phase 02 (9 including KI-072, found by this task):**
++
++| ID | Present status | Section | Evidence | Owning phase |
++|---|---|---|---|---|
++| KI-064 the races take the FLOW tunables from the script, not from the data file (opened by `02-flow-meter-boost`) | OPEN: done for the race screen, the scripted runs and the FLOW race of the corridor; not done for the Phase 01 race of the corridor and `scripts/benchmark/latency_cost.gd` | C | `tests/app/test_race_screen.gd` (`test_the_races_take_the_flow_data_file`); `tests/benchmark/test_bench_flow_corridor.gd`; `EV/02-flow-hud-feedback/COMMANDS.md` section 3 | Phase 03 (the next task with `scripts/benchmark` in scope) |
++| KI-065 `docs/GAME_DESIGN.md` named a field that no longer exists | RESOLVED by `02-status-docs` | E | `docs/GAME_DESIGN.md` section 5, the row on the speed rule; `EV/02-status-docs/consistency_check.md` | Phase 02 |
++| KI-066 default test run close to 60 s again | OPEN: `run_msec=59754` in the first run of this task (0.246 s under the limit of 60 s), `run_msec=60209` in its next run (0.209 s over it; `EV/02-status-docs/COMMANDS.md` section 3) and `run_msec=59766` in a third (its section 8.1); the run after the last edit is its section 12; the runner does not enforce the limit and no test failed; earlier tasks recorded 60.0, 60.059 and 60.4 s in single runs too; the task that added tests last saved nothing | C | `EV/02-status-docs/COMMANDS.md`; `EV/02-skilled-vs-safe/COMMANDS.md` (56.4 s on its final tree); `EV/02-phase02-performance-fix1-2/run_tests_session7.log`; `docs/TESTING_GUIDE.md` section 1 | Phase 03 (the first task that adds a suite makes a saving first; the owner named in the row of section C, task `02-trick-landing`, is past) |
++| KI-067 the head of the racer above the ground band of V2 on the ramp | OPEN | C | `tests/camera/launch_view_probe.gd`; `EV/02-trick-landing/COMMANDS.md` section 7.3 | Phase 02 gate review; Phase 03 |
++| KI-068 a typed constant dictionary of packed arrays read back other numbers | OPEN | C | `EV/02-trick-landing/COMMANDS.md` section 6.4 | Any task with `tests/` in scope |
++| KI-069 the Phase 01 budget file has no room for the items of Phase 02 | OPEN | C | `docs/PERFORMANCE_REPORT.md` entry 3 sections 4.6 and 10; `EV/02-phase02-performance-fix1-2/tables3.md` | Phase 03 (the next performance task derives the budgets again) |
++| KI-070 the voices at once of a full race exceeded the limit of the Phase 02 budget file | RESOLVED by `02-phase02-performance-fix1-1` (the limit now comes from full races at the budget density) | E | `EV/02-phase02-performance-fix1-1/COMMANDS.md` | Phase 02 |
++| KI-071 the performance gate of Phase 02 is recorded as blocked | OPEN, **deferred by D-030**: R19 item 3: the highest draw calls of `density_4_scale1_warm3` 311, of which the additions account for 24, so 287 against the Phase 01 limit of 285; R9 items 1 to 4 hold. No limit, budget, target or count was changed | C | `EV/02-phase02-performance-fix1-2/tables3.md`, `COMMANDS.md` section 9.9; `docs/PERFORMANCE_REPORT.md` entry 3 addendum | Phase 02 gate review; a follow-up performance task (fewer, steadier draw calls of the FLOW effects) |
++| KI-072 a statement of `docs/FLOW_SYSTEM.md` is behind the tree | OPEN | D | `docs/FLOW_SYSTEM.md` section 13 (the row of `02-flow-audio-cues`) against `scripts/audio/` and `tests/audio/test_audio_cues.gd` | Phase 03 (the next task that extends `docs/FLOW_SYSTEM.md`) |
++
++**Closed by Phase 02 (the rows are in section E):**
++
++| ID | Closed by | Evidence | Owning phase |
++|---|---|---|---|
++| KI-059 the default test run was close to its limit of 60 s | `02-test-time-budget`: 57.4 s before, 47.5 s after (it rose again, KI-066) | `EV/02-test-time-budget/COMMANDS.md`, `SUITE_TIMES.md` | Phase 02 |
++| KI-056 a lane change can be drawn one frame later than a jump or a slide | `02-flow-hud-feedback`: decided by TD-055 (the drawing stays), pinned by the driver test of synthetic frame sequences; the feel stays with KI-007 | `tests/app/test_simulation_driver.gd` (the `KI_056_LANE_FRAMES` line of the test output: 32 lane changes, 18 seen at once, 14 one frame later); `EV/02-flow-hud-feedback/COMMANDS.md` | Phase 02 |
++| KI-061, KI-062, KI-063 follow-ups of the Phase 01 performance baseline | `02-phase02-performance`, measured again by its repairs | `EV/02-phase02-performance/COMMANDS.md`; `docs/PERFORMANCE_REPORT.md` entry 3 | Phase 02 |
++| KI-065 | `02-status-docs` (see above) | | Phase 02 |
++| KI-070 | `02-phase02-performance-fix1-1` (see above) | | Phase 02 |
++
++**Changed by Phase 02 (the entry stays in its section):**
++
++| ID | Change | Evidence |
++|---|---|---|
++| KI-007 human playtests (A, BLOCKED) | The time of 06 experiment 1 is now measured by a scripted pilot (9.73 % at 60 ticks per second); the cues and the effects were tested without a person. **How the skill loop, Powerstep, the windows, the feedback and the sounds feel and sound is unverified** | `docs/BALANCE_NOTES.md` section 5; `EV/02-flow-audio-cues/CUES.md` |
++| KI-069 (C) | Two smoke runs of task `02-status-docs` on the editor binary against `budget_phase01_stress_corridor.json`: `stress_representative` 2 breaches of 17 (`memory.video_bytes.max` 394,297,344 against 394,166,272; `nodes.count.max` 507 against 482), `stress_flow` 8 breaches of 17 (draw calls mean 279 and max 304, objects mean 404, distinct materials 79, mesh surfaces 304, texture bytes, video bytes, nodes 556); p99 3.207 and 2.803 ms inside 4.165 ms. They are the additions of Phase 02 that the entry names; no limit was changed | `EV/02-status-docs/COMMANDS.md` |
++| KI-022, KI-023, KI-027, KI-029, KI-043 (C) | Rendered runs worked (KI-022); a full race and five races with FLOW were measured (KI-023); still no RAM figure for a release build (KI-027); the margin at density 4 inside by 0.074 ms under the proxy by the median of nine (KI-029); five frames over 33 ms, all at the start of race 1 (KI-043) | `docs/PERFORMANCE_REPORT.md` entry 3; `EV/02-phase02-performance-fix1-2/COMMANDS.md` |
++| KI-030 (B) | The wrapper `tools/dev/export` was denied again to a worker | `EV/02-phase02-performance/COMMANDS.md` |
++
++**Unchanged and still external or unverified (reported as such, never as done):** KI-003 and KI-004 (lower-spec and
++midrange hardware), KI-005 (Steam), KI-006 (profilers), KI-008 (licensed fonts, recorded voices and music; the cues are
++original and synthesised), KI-044 (physical controllers).

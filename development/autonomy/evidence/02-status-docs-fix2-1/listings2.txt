@@ -1,0 +1,48 @@
+More listings and searches of task 02-status-docs-fix2-1 (2026-12-27). Each block names the tool call.
+
+== 1. `ls docs/plans resources/maps/greybox_scripts` (Bash) ==
+docs/plans: PHASE_00.md PHASE_01.md PHASE_02.md   (no plan after PHASE_02)
+resources/maps/greybox_scripts (17 files): clean_01 clean_02 clean_03 clean_04 clean_05 clean_06 clean_07 clean_08
+clean_09 clean_10 clean_18 recovery_fall recovery_major recovery_minor recovery_skill skill_safe skill_skilled (.tres)
+
+== 2. Grep `(?i)powerstep|boost|shift` in resources/maps/greybox_scripts, files with matches (Grep) ==
+3 files: skill_skilled.tres, skill_safe.tres, recovery_skill.tres.  17 - 3 = 14 Phase 01 scripts press neither E nor Shift.
+(tests/race/test_recorded_scripts.gd line 46: "the ramp lies where no script goes, so every finish stays"; the ramp is
+in lane 0 at 642 to 648 m, resources/maps/greybox_opportunities.tres lines 545 to 549.)
+
+== 3. Grep `60000|60_000|TIME_LIMIT|time_limit` in tests/harness (count) ==
+No matches (0 occurrences in 0 files): the runner enforces no limit of 60 s.
+
+== 4. Ledger development/autonomy/tasks.json: status lines (Grep of `^      "(id|root|status)"`) ==
+In a task block the lines `root` and `status` come before `id`. Statuses: 02-test-time-budget 12027 PASSED;
+02-flow-meter-boost 12285 PASSED; 02-perfect-dodge-slide 12623 PASSED; 02-powerstep-chain 12946 PASSED;
+02-trick-landing 13286 PASSED; 02-skill-gate-suites 13626 PASSED; 02-skilled-vs-safe 13952 PASSED;
+02-flow-hud-feedback 14288 PASSED; 02-flow-audio-cues 14733 PASSED; 02-phase02-performance 14996 PASSED;
+02-status-docs 15477 REVIEW today (the task was PENDING at HEAD and RUNNING while the documents were written:
+tasks_diff_u0.txt lines 8 to 11 show PENDING -> REVIEW in the working tree); PLAN-02 600 PASSED; GATE-02 747 PENDING;
+PLAN-03 798, GATE-03 847, PLAN-04 898 ... PENDING (lines 747 to 1579 are the PENDING plans and gates of Phases 02 to 10).
+
+== 5. Glob of the evidence folder of 02-status-docs (this task) ==
+captures/ g01 .. g12 = 12 greybox race shots (1920x1080);
+flow_captures/: c05 x8 (flow-empty, callout-perfect-slide, flow-below-40, callout-perfect-dodge, flow-ready,
+boost-active, callout-clean-landing, callout-trick), c07 x3 (overdrive-ready, overdrive-active,
+overdrive-active-reduced), c06 x4 (powerstep-tier-1, powerstep-tier-2, gold-step, gold-step-reduced) = 15 shots;
+flow_comparisons/: cmp_c05_17-live-race, cmp_c05_page-02, cmp_c05_page-06, cmp_c06_page-07, cmp_c07_page-07,
+cmp_c07_page-06 = 6 comparison sheets. 15 + 6 = 21.
+
+== 6. The image `02-status-docs/flow_captures/c07_flow-hud_overdrive-active_1920x1080.png`, opened with Read in this task ==
+Shows: the FLOW panel with "0 / 100", ten segments with a marker after the fourth and the gold status line
+"OVERDRIVE"; the callout "PERFECT DODGE" above it; a wide orange-red trail band behind the racer; thin gold lines at the
+edges (speed lines); the three arrows BOLT, VEX and ECHO at the bottom; the rank panel "1ST / 4" with four rows, "RACE 1",
+"00:33.266" and a progress bar, the speed "053 KM/H"; the banner at the top: "IN-ENGINE | TEMPORARY ASSETS: placeholder
+racer, greybox, engine font, first effects | not final art". Other images were not opened.
+
+== 7. Resource and source facts read in this task (Read/Grep) ==
+resources/flow/flow_config.tres lines 7 to 43: the 37 tunables (meter_max_flow 100 .. landing_penalty_speed_factor 0.85).
+resources/movement/movement_config.tres line 8: speed_cap_mps = 18.0.
+tests/flow/opportunity_author.gd line 18: const APPROACH_M: float = 12.0 (live from APPROACH_M before the reach).
+scripts/race/race_simulation.gd line 27: const SNAPSHOT_VERSION: int = 5.
+resources/audio/feedback_cues.tres lines 255 (peak = 0.7), 260 (sample_rate = 44100), 261 (voice_cap = 8), 262 (bus = &"Master").
+scripts/audio/audio_cue.gd line 13: enum Priority { SKILL, ALERT, HAZARD }.
+scripts/audio/audio_cue_synth.gd line 10: "16-bit signed mono".
+development/autonomy/evidence/02-flow-audio-cues/CUES.md line 12: streams=18.

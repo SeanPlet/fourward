@@ -1,0 +1,24 @@
+Quoted fragments of docs/GAME_DESIGN.md sections 10 to 15 against the pack (task 02-status-docs-fix2-1, 2026-12-27)
+
+Tool calls: Grep of `"[^"|]{8,}"` (-o) in docs/GAME_DESIGN.md listed every quoted fragment; one Grep with the alternation of
+the 33 fragments of sections 10 to 15, case-sensitive, over Fourward_Development_Pack_V5_3/*.md (-o) found each of them.
+Result: all fragments found verbatim. Locations:
+
+01_FLOW_AND_MOVEMENT.md:38 "slight forward speed commitment", "configured challenge window"
+01_FLOW_AND_MOVEMENT.md:46 "Limit cashout to once per 1.5 s", "no empty-chain boosts", "Compare simplified variant where cashout grants FLOW only"
+01_FLOW_AND_MOVEMENT.md:49 "Track authors mark valid opportunities with unique IDs", "Calculate timing relative to the last safe initiation based on current speed, lane transition duration, jump/slide envelope and obstacle motion"
+01_FLOW_AND_MOVEMENT.md:55 "One press during a marked ramp/drop trick window (initial 0.30 s); credit after controlled landing"
+01_FLOW_AND_MOVEMENT.md:56 "Press Space in last 0.15 s before eligible surface contact; land safely"
+01_FLOW_AND_MOVEMENT.md:58 "Complete qualified transition while modifier held"
+01_FLOW_AND_MOVEMENT.md:61 "a small landing penalty"
+01_FLOW_AND_MOVEMENT.md:70 "One race-local meter, 0-100" (with the pack's en dash), "Tokens grant +2 FLOW each", "Combo grace initially 5 s", "A crash resets combo and removes 50% current FLOW"
+01_FLOW_AND_MOVEMENT.md:72 "Prevent double-dipping", "Per-hazard total FLOW after multiplier capped at 40", "No reward when meter full except combo progress"
+01_FLOW_AND_MOVEMENT.md:75 "Shift activates a boost only when enough FLOW ... reset combo", "Initial common post-boost cooldown 0.5 s", "No passive invulnerability or automatic obstacle clearing"
+01_FLOW_AND_MOVEMENT.md:77 "strongest active speed multiplier, not unrestricted multiplication; cap effective forward speed", "avoid stacking durations by repeated triggers"
+01_FLOW_AND_MOVEMENT.md:80 "tier colour plus shape/label communicates state", "Brief feedback, no giant notifications over hazards", "Reduced flashes, effects, speed lines, camera shake"
+05_IMPLEMENTATION_PHASES.md:9 "one trick/landing opportunity", "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works" (and its part "skilled baseline run")
+08_APPROVED_ART_AND_UI.md:70 "real rank/speed/FLOW binding"
+MASTER_PROMPT.md:105 "slight boost FOV", "unobtrusive offscreen indicators"
+
+The one quotation that was not verbatim (section 15, Pack clauses, "reduced flashes, effects, speed lines and camera shake")
+now reads "Reduced flashes, effects, speed lines, camera shake" (01_FLOW_AND_MOVEMENT.md line 80).

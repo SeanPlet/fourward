@@ -1,0 +1,697 @@
+diff --git a/README.md b/README.md
+index e29d690..c499c3a 100644
+--- a/README.md
++++ b/README.md
+@@ -13 +13 @@ Fourward is a 4-player sports-racing runner set in a professional racing league,
+-## State on 2026-12-25
++## State on 2026-12-26
+@@ -15,8 +15,13 @@ Fourward is a 4-player sports-racing runner set in a professional racing league,
+-Phase 00 (repository audit) is accepted. Phase 01 (runner fundamentals) has written all its deliverables and waits for
+-its independent gate review. **A greybox race can be played and there is no finished game yet.** One racer runs a
+-720 m greybox course in five lanes with lane change, jump and slide, five kinds of hazard, three recoveries, a
+-countdown, checkpoints and a finish, under a follow camera, with a temporary rigged racer and a pitch-style HUD shell.
+-The simulation is the project's own deterministic, tick-based code (60 ticks per second); a headless command runs ten
+-different recorded scripts to ten clean finishes. A stress corridor with fake skyline and crowd tiers and a performance
+-baseline on an exported release build exist for the reference PC. The design as built is
+-[`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md); what is verified, with the exact commands, is in
++Phase 00 (repository audit) and Phase 01 (runner fundamentals) are accepted. Phase 02 (skill and FLOW) has written all
++its deliverables and waits for its independent gate review; **its performance gate is not passed** (see below).
++**A greybox race with a skill loop can be played and there is no finished game yet.** One racer runs a 720 m greybox
++course in five lanes with lane change, jump and slide, five kinds of hazard, one marked ramp, three recoveries, a
++countdown, checkpoints and a finish, under a follow camera, with a temporary rigged racer and a pitch-style HUD. A
++perfect dodge or slide, a Powerstep (E held on a lane change) and the one trick and landing earn FLOW; a combo
++multiplies it; Shift spends it on a boost or, at 100 FLOW, an Overdrive. The FLOW panel, callouts, effects, camera
++feedback and synthesised sound cues show it. The simulation is the project's own deterministic, tick-based code (60
++ticks per second); a headless command runs ten different recorded scripts to ten clean finishes, a guard tool checks
++that weaving and action spam earn no FLOW, and a comparison tool checks that a skilled run beats a safe run. A stress
++corridor with fake skyline and crowd tiers and performance entries 2 (Phase 01) and 3 (Phase 02, with FLOW) on an
++exported release build exist for the reference PC. The design as built is [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md);
++the FLOW rules are [`docs/FLOW_SYSTEM.md`](docs/FLOW_SYSTEM.md); what is verified, with the exact commands, is in
+@@ -25,6 +30,9 @@ baseline on an exported release build exist for the reference PC. The design as
+-The limits are as important. There is no FLOW, boost, AI, rival (except recorded scripts), network, menu, audio, athlete
+-or Metro Madness; the racer, the course and the corridor are temporary or prototype assets, and the HUD uses the engine
+-font. No number says that the game meets a performance target of the specification: the numbers are of a prototype
+-corridor on one machine (the reference PC), and lower-spec or midrange hardware, device and display latency, how the
+-game feels, physical controllers, Steam and licensed fonts are external, blocked or unverified. What is blocked,
+-unverified or open is in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
++The limits are as important. There is no AI, rival (except recorded scripts), network, menu, music, voice, athlete,
++rail, card or Metro Madness; the racer, the course, the corridor, the HUD shapes and the effects are temporary or
++prototype assets, the HUD uses the engine font, and the cues are synthesised by project code. **The performance gate of
++Phase 02 is recorded as not passed** (one peak of draw calls of the FLOW effects at density 4 under the render-scale 2.0
++proxy: 287 against the Phase 01 limit of 285; KI-071, deferred by decision D-030), and no number says that the game
++meets a performance target of the specification: the numbers are of a prototype corridor on one machine (the reference
++PC). Lower-spec or midrange hardware, device and display latency, **how the skill loop, the Powerstep, the timing
++windows, the feedback and the sounds feel**, physical controllers, Steam and licensed fonts are external, blocked or
++unverified. What is blocked, unverified or open is in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
+@@ -38,2 +46,2 @@ the tests and the tools find their classes through the class cache that the impo
+-once by task `01-status-docs` on 2026-12-25; the outputs are in
+-`development/autonomy/evidence/01-status-docs/COMMANDS.md` (section 6 and 7).
++once by task `02-status-docs` on 2026-12-26; the outputs are in
++`development/autonomy/evidence/02-status-docs/COMMANDS.md`.
+@@ -44 +52 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+-| **Test**: everything (86 suites, 703 tests, about 57 s) | `tools/dev/run_tests` | Exit code 0 and the last line `TESTS_SUMMARY suites=<n> tests=<n> failed=0`. Three `ERROR:` blocks are probes that tests provoke on purpose |
++| **Test**: everything (118 suites, 868 tests, about 60 s: 59.754 s, 60.209 s, 59.766 s and 59.868 s in four runs of task `02-status-docs` (the fourth, 59.868 s, is the run after its last edit), on the limit of 60 s, KI-066) | `tools/dev/run_tests` | Exit code 0 and the last line `TESTS_SUMMARY suites=<n> tests=<n> failed=0`. Three `ERROR:` blocks are probes that tests provoke on purpose |
+@@ -46 +54 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+-| **Play** the greybox race (**desktop**) | `tools/dev/godot` | A window with the race: countdown of 3 s, then run. Keys: A/D or left/right arrows change lane, W or up arrow or Space jumps, S or down arrow slides. Prints `SHELL_READY screen=race mode=local ...`. It has no end by itself: close the window |
++| **Play** the greybox race (**desktop**) | `tools/dev/godot` | A window with the race: countdown of 3 s, then run. Keys: A/D or left/right arrows change lane, W or up arrow jumps, **Space** is the contextual jump (a jump on the ground; over the marked ramp at 642 to 648 m in lane 0 it is the trick in the air and the clean landing just before the ground), S or down arrow slides, **E held while you change lane** is a Powerstep skid, releasing E cashes a charged chain out, **Shift** spends 40 FLOW or more on a boost (at 100 FLOW an Overdrive). FLOW comes from a lane change or slide started in the last 0.20 s before the last safe moment to dodge a hazard. In a debug build F3 shows the collision display, F4 the state read-out and F5 the skill read-out. Prints `SHELL_READY screen=race mode=local ...`. It has no end by itself: close the window. How it feels is unverified (KI-007) |
+@@ -50,0 +59,2 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
++| **Skill guards** (zero FLOW from weaving and action spam; about 80 s) | `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://<folder>/skill_guards.jsonl` | One `SKILL_GUARDS_SUMMARY` line with `"verdict":"pass"` and `"failed":0` (304 lines on the final tree); exit code 0 only on a pass. `-- --inject=paid_weave` is a control that must fail |
++| **Skilled run against safe run** (gate G2) | `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://<folder>/skill_comparison.jsonl` | One `SKILL_COMPARISON_SUMMARY` line with `"verdict":"pass"`; the skilled run finishes earlier at 60 and 120 ticks per second (about 9.7 % at both on the final tree); exit code 0 only on a pass |
+@@ -53,0 +64 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
++| **Capture** the FLOW feedback: 15 shots and 6 comparison sheets (**desktop**) | `tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://<folder>/flow_captures --cmp-dir=res://<folder>/flow_comparisons --commit=<text> --log=res://<folder>/flow_capture.log` | `FLOW_CAPTURE_SHOT` lines and one `FLOW_CAPTURE_RESULT` line (see COMMANDS.md of task `02-status-docs` for the result). Temporary assets and shapes |
+@@ -54,0 +66 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
++| Benchmark: the stress corridor with FLOW, the FLOW effects and the cues, one run (**desktop**) | `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_flow --run-kind=warm --label=<text> --out=res://<folder>/stress_flow.json` | One `BENCH_RESULT` line. On the editor binary a smoke run, not a reported configuration. The reported numbers are entry 3 of `docs/PERFORMANCE_REPORT.md`, whose gate is **not passed** (KI-071) |
+@@ -56 +68 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+-| Benchmark: a result against a budget file | `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://<folder>/stress.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json` | `BENCH_BUDGET_OK limits=17 breaches=0` and exit code 0; on a breach `BENCH_BUDGET_BREACH` and exit code 1 (the Phase 00 file is `budget_phase00_greybox_scene.json`) |
++| Benchmark: a result against a budget file | `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://<folder>/stress.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json` | `BENCH_BUDGET_OK limits=17 breaches=0` and exit code 0 when every limit holds; otherwise `BENCH_BUDGET_BREACH` and exit code 1 (the Phase 00 file is `budget_phase00_greybox_scene.json`). **Since Phase 02 the Phase 01 file has no room for the items of Phase 02** (KI-069): in the run of task `02-status-docs` the `stress_representative` result read `BENCH_BUDGET_BREACH limits=17 breaches=2` (`memory.video_bytes.max` by 131,072 bytes and `nodes.count.max` 507 against 482) and the `stress_flow` result `breaches=8`; the editor binary is a smoke run and no limit was changed |
+@@ -65 +77 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+-- The last recorded results of these commands are the table "Final verification of Phase 01" in
++- The last recorded results of these commands are the table "Final verification of Phase 02" in
+@@ -70 +82 @@ once by task `01-status-docs` on 2026-12-25; the outputs are in
+-The living documents of `MASTER_PROMPT.md` section 16 that exist (10 of 16, this file included):
++The living documents of `MASTER_PROMPT.md` section 16 that exist (12 of 16, this file included):
+@@ -81 +93,3 @@ The living documents of `MASTER_PROMPT.md` section 16 that exist (10 of 16, this
+-| [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | Measurements. Entry 1 is the Phase 00 baseline, entry 2 the Phase 01 baseline of the stress corridor |
++| [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | Measurements. Entry 1 is the Phase 00 baseline, entry 2 the Phase 01 baseline of the stress corridor, entry 3 the Phase 02 measurement with FLOW (its gate is not passed, KI-071) |
++| [`docs/FLOW_SYSTEM.md`](docs/FLOW_SYSTEM.md) | The FLOW economy, the skill rules and the feedback as built, with tunables, clauses and tests |
++| [`docs/BALANCE_NOTES.md`](docs/BALANCE_NOTES.md) | The measured comparison of a safe and a skilled run, and the FLOW experiments of 06 |
+@@ -84 +98 @@ The living documents of `MASTER_PROMPT.md` section 16 that exist (10 of 16, this
+-The six other living documents are owned by later phases and do not exist yet.
++The four other living documents are owned by later phases and do not exist yet.
+@@ -91 +105 @@ Further documents:
+-| [`docs/plans/PHASE_00.md`](docs/plans/PHASE_00.md), [`docs/plans/PHASE_01.md`](docs/plans/PHASE_01.md) | The plans of Phases 00 and 01 and their gate criteria |
++| [`docs/plans/PHASE_00.md`](docs/plans/PHASE_00.md), [`docs/plans/PHASE_01.md`](docs/plans/PHASE_01.md), [`docs/plans/PHASE_02.md`](docs/plans/PHASE_02.md) | The plans of Phases 00 to 02 and their gate criteria |
+diff --git a/docs/DEVELOPMENT_ROADMAP.md b/docs/DEVELOPMENT_ROADMAP.md
+index b25215f..29cf72d 100644
+--- a/docs/DEVELOPMENT_ROADMAP.md
++++ b/docs/DEVELOPMENT_ROADMAP.md
+@@ -38 +38 @@ counted as passed. The technical approach of each phase is in `docs/TECHNICAL_PL
+-| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-25 |
++| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-26 |
+@@ -41,2 +41,2 @@ counted as passed. The technical approach of each phase is in `docs/TECHNICAL_PL
+-| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | In progress: `PLAN-01` and the eleven build tasks 1 to 11 are passed, each major build with an independent review; task 12 (`01-status-docs`) was running on 2026-12-25; `GATE-01` is pending (`docs/DEVELOPMENT_STATUS.md`, row G5) |
+-| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Not started |
++| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | Passed: the gate `GATE-01` was accepted (commit `a0948a0`, "accept phase 01 gate") |
++| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Built, gate pending on 2026-12-26: `PLAN-02` and the build tasks 1 to 9 are passed, each with a PASS review record; task 10 (`02-phase02-performance`) reads `PASSED` in the ledger and has its reviews `REV-02-phase02-performance-1` (NEEDS_FIX) and `-2` (PASS), and its last repair `02-phase02-performance-fix1-2` passed the checks and awaits the lineage re-review (`development/autonomy/tasks.json`); task 11 (`02-status-docs`) wrote the gate-ready documents; `GATE-02` is pending. **Its performance criterion G6 is not passed** (KI-071, deferred by D-030). See the matrix of `docs/DEVELOPMENT_STATUS.md` |
+@@ -110 +110 @@ changes the subject updates the document in the same task.
+-| # | Document | Path | Owning phase | Later updates | State on 2026-12-25 |
++| # | Document | Path | Owning phase | Later updates | State on 2026-12-26 |
+@@ -113 +113 @@ changes the subject updates the document in the same task.
+-| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built) |
++| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built; extended by task `02-status-docs` with the systems of Phase 02) |
+@@ -120 +120 @@ changes the subject updates the document in the same task.
+-| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Does not exist |
++| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Exists (created by task `02-flow-meter-boost`, extended by every task of Phase 02) |
+@@ -122 +122 @@ changes the subject updates the document in the same task.
+-| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Does not exist |
++| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Exists (created by task `02-skilled-vs-safe`) |
+@@ -126,2 +126,2 @@ changes the subject updates the document in the same task.
+-| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 and 2) |
+-| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8) |
++| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 to 3; entry 3 is the Phase 02 measurement with FLOW, whose gate is not passed, KI-071) |
++| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8; Phase 02 additions in its section 9) |
+@@ -133 +133 @@ Further project documents that are not in the list of MASTER 16: `docs/REPOSITOR
+-since 2026-12-23; the others do not exist yet).
++since 2026-12-23 and `PHASE_02.md` since 2026-12-25; the others do not exist yet).
+diff --git a/docs/DEVELOPMENT_STATUS.md b/docs/DEVELOPMENT_STATUS.md
+index 989a7bd..e7ea0d5 100644
+--- a/docs/DEVELOPMENT_STATUS.md
++++ b/docs/DEVELOPMENT_STATUS.md
+@@ -2,0 +3,170 @@
++_Gate-ready form for Phase 02, written by task `02-status-docs` on 2026-12-26 on the branch `dev/fourward-autonomy`.
++The task ran at repository HEAD `10729bc1cef6` (the commit of task `02-phase02-performance-fix1-2`); the working tree
++held only the supervisor's three ledger files and this task's files when it began (SD2 section 1). This file closes
++Phase 02 (skill and FLOW) for its acceptance gate `GATE-02`. The head of this file for Phase 01 is kept below, in the
++section "Record of the Phase 01 gate"; the Phase 00 and Phase 01 task logs and the Phase 02 task log are not
++rewritten._
++
++**How to read this file.** **SD2** is the evidence folder of this task,
++`development/autonomy/evidence/02-status-docs/`; "SD2 section n" is section n of its command log `COMMANDS.md`, which
++holds each exact command with the output it printed. **EV** is `development/autonomy/evidence/`. A statement in this
++file is backed in one of three ways: by a command of that log ("this task"), by an evidence file that this task read
++and names ("read"), or by the named evidence of the task that recorded it ("not re-run"). `SD2 consistency_check.md`
++lists each count, result and state of the five changed documents with its source. Everything else is labelled
++unverified, blocked, external or inherited. **This file states no gate result.** The verdict belongs to the independent
++gate review. **Every performance number in this file is a number of a prototype corridor with temporary assets on the
++reference PC and the build named beside it. No statement here says that the game meets a performance target of 09, and
++the performance criterion G6 of this phase is recorded as NOT passed (KI-071, deferred by decision D-030).**
++
++## Summary
++
++| Area | State on 2026-12-26 | Evidence |
++|---|---|---|
++| Phase 02: skill and FLOW | `PLAN-02` and the build tasks 1 to 10 have written their deliverables; task 11 is this one. Tasks 1 to 9 are `PASSED` in the ledger, each major build with a PASS review record (`REV-02-*`; `02-powerstep-chain`, `02-trick-landing` and `02-flow-audio-cues` needed a repair or a second review). Task 10, `02-phase02-performance`, reads `PASSED` in the ledger (read from `tasks.json`) and has `REV-02-phase02-performance-1` (NEEDS_FIX) and `-2` (PASS, at `ebbf65c`); its two further repairs `-fix1-1` and `-fix1-2` (decision D-029) passed the checks, and `-fix1-2` awaits the lineage re-review. This task, `02-status-docs`, was `RUNNING` while this file was written; `GATE-02` is `PENDING` | Row G4 of the matrix; `development/autonomy/tasks.json`, `reviews/REV-02-*` |
++| The game | **A greybox race with a skill loop can be played, and it is not a game yet.** One racer runs a 720 m greybox course in five lanes; a perfect dodge or slide, a Powerstep (E held on a lane change), the one trick and landing earn FLOW, a combo multiplies it, and Shift spends it on a boost or an Overdrive. The FLOW panel, five callouts, the Powerstep, boost and Overdrive effects, the boost field of view, the hit shake, offscreen indicators and 18 synthesised cues show it. There is no AI, no rival that is not a recorded script, no network, no menu, no music or voice, no athlete, no production art and no map beyond the greybox course. **Nobody has played the skill loop: how it feels and sounds is unverified (KI-007)** | "What exists"; `docs/GAME_DESIGN.md` sections 10 to 15 |
++| Simulation | The FLOW economy and every skill rule are decided inside the project's own deterministic simulation (`RaceSimulation.step`, `SNAPSHOT_VERSION` 5). The ten-finish command printed ten clean finishes on the final tree, each at tick 3794 as before Phase 02 (the 14 Phase 01 scripts press neither E nor Shift) | Rows G1 to G3; SD2 section 5 |
++| Skill gate criteria | G1 guards: 304 of 304 lines pass (`SKILL_GUARDS_SUMMARY`, verdict pass), and a control with a paid empty weave injected fails. G2: the skilled run finishes 9.73 % earlier than the safe run at both rates (verdict pass). G3: the recovery suites with FLOW pass | Rows G1 to G3 |
++| Performance | Entry 3 of `docs/PERFORMANCE_REPORT.md` measures the stress corridor with FLOW on an exported release build. **The gate G6 is not passed**: under the render-scale 2.0 proxy the corridor stays inside its budget up to density 4, and one peak of draw calls at density 4 reads 287 against the Phase 01 limit of 285 after the Phase 02 additions are subtracted (read; not re-run). No limit, budget or target was changed. The lower-spec target is not measured (external, KI-003) | Rows G6 and EXT1; KI-071; `development/autonomy/DEFERRED.md` |
++| Tests | 118 suites, 868 tests, 0 failed, 0 skipped, 0 engine warnings. **The run time sits on the limit of 60 s (KI-066): the runs of this task read `run_msec=59754` (its first run), `60209` (SD2 section 3, over the limit by 0.209 s) `59766` (SD2 section 8.1) and `59868` (0.132 s under; the run after the last edit, SD2 sections 12 and 13).** The tests did not fail and the command exited 0; the limit of 60 s is a rule of `docs/TESTING_GUIDE.md` section 1 that the runner does not enforce | Row G5; SD2 sections 3 and 12 |
++| Phases 03 to 10 | Not started. Their tasks are `PENDING` in the ledger; no phase plan after `docs/plans/PHASE_02.md` exists | `development/autonomy/tasks.json`; `docs/plans/` |
++| Verified this task | `tools/dev/import` exit 0; `tools/dev/run_tests` `TESTS_SUMMARY suites=118 tests=868 failed=0`; boot smoke run `BOOT_OK`; ten finishes ten of ten clean (headless and rendered); the guard tool and the comparison tool pass; each README command run once | "Final verification of Phase 02" |
++
++## What exists
++
++Added by Phase 02; what Phase 00 and Phase 01 built is in the record below and unchanged.
++
++| What | Where | State and proof |
++|---|---|---|
++| FLOW economy | `scripts/flow` (layer S between `movement` and `race`), data `resources/flow/flow_config.tres` | `tests/flow` (19 suites, 92 tests) and `tests/data/test_flow_defaults.gd` (11 tests); `docs/FLOW_SYSTEM.md`; `docs/GAME_DESIGN.md` section 10 |
++| Skill sources | Perfect dodge and slide on 41 authored opportunities (`resources/maps/greybox_opportunities.tres`), Powerstep with both cashout variants as data, one marked launch with the trick and the perfect landing (a ramp of the ground profile) | `tests/flow`, `tests/movement/test_launch_ramp.gd`; `docs/GAME_DESIGN.md` sections 11 to 13 |
++| Boost and Overdrive | `BoostState`, strongest multiplier under the cap of 18 m/s | `tests/flow/test_flow_boost.gd`, `test_flow_speed.gd`; section 12 |
++| Exploit guards and the comparison | Guard suites E1 to E5, recovery with FLOW, safe and skilled scripts, the tools `tests/flow/skill_guards.gd` and `skill_comparison.gd`, `docs/BALANCE_NOTES.md` | Rows G1 to G3; section 14 |
++| Feedback | FLOW panel, callouts, effects (`scripts/racers/racer_effects*.gd`), boost field of view, shake, offscreen indicators, skill read-out (F5, debug builds) | `tests/ui`, `tests/racers`, `tests/camera`; captures of task `02-flow-hud-feedback` and of this task; section 15. **Temporary shapes, colours and sizes, engine font** |
++| Audio | `scripts/audio`: `AudioManager`, `AudioCueSynth`, a capped voice pool, 18 cues synthesised at run time from `resources/audio/feedback_cues.tres`; no audio file, nothing recorded or downloaded | `tests/audio`, `tests/data/test_audio_cue_defaults.gd`; `EV/02-flow-audio-cues/CUES.md`. **What a person hears is unverified (KI-007)** |
++| Test harness | Per-suite durations in the output, a long run behind `-- --long` (16 suites held back), the default run | SD2 section 3 (`TESTS_LONG held_back=16 included=0`); `docs/TESTING_GUIDE.md` |
++| Benchmark harness | The preset `stress_flow`, the FLOW race and effects of the corridor, `resources/benchmark/budget_phase02_flow_additions.json` | Entry 3 of `docs/PERFORMANCE_REPORT.md`; `docs/BENCHMARKING.md` section 16.13 |
++| Documents | `README.md`, `docs/FLOW_SYSTEM.md`, `docs/BALANCE_NOTES.md`, `docs/GAME_DESIGN.md` (sections 10 to 15 new; section 16 is the former closing section 10, renumbered and brought up to date), the plan `docs/plans/PHASE_02.md` | "Where to look"; 12 of the 16 living documents of MASTER 16 exist (`docs/DEVELOPMENT_ROADMAP.md` section 3) |
++| **What does not exist** | AI, rivals other than recorded scripts, rails, slipstream, tokens on the course, cards, networking, menus, music, voices, the four athletes, Metro Madness, a Steam binding | Nothing of Phases 03 to 10 is built. Steam: KI-005 |
++
++## Verified environment
++
++| Item | Value | How it is known |
++|---|---|---|
++| Engine | Godot `4.8.stable.steam.6b1d9928d`; the result files record `4.8-stable (steam)` and the build type `debug` for the editor binary | This task: the banner of every run (SD2) and `SD2/stress.json` |
++| Renderer and driver | Forward+ on D3D12 (`D3D12 12_0 - Forward+`) on the device NVIDIA GeForce RTX 3080 Ti | This task: the rendered runs (SD2 section 8) |
++| Reference PC | `Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz`, NVIDIA GeForce RTX 3080 Ti, Windows `10.0.19045`; the rendered runs use a 1920x1080 window | This task: the context record of `SD2/stress.json`. The other hardware figures (12 logical cores, memory, driver, 2560x1440 at 165.08 Hz) are from the Phase 01 record below and were not read again |
++| Exported builds and templates | Entry 3 was measured on exported release and debug builds named in it (`perf_phase02_fix3` for the last campaign) | **Not re-run by this task**; `builds/` is git-ignored; `tools/dev/export` was denied again to a worker (KI-030) |
++| Blender, ffmpeg, Steam binding, Git, Python, Claude Code | As in the Phase 01 record | **Not re-run by this task** (KI-005, KI-010, KI-011) |
++
++**Not available on this machine:** lower-spec hardware, a representative midrange PC agreed with the owner, Steam
++multiplayer with real accounts, platform profilers, physical controllers, human playtesters, a listener for the cues and
++licensed fonts. These items are external or blocked (`docs/KNOWN_ISSUES.md` KI-003 to KI-008, KI-044), reported as
++unverified and never claimed as done.
++
++## Final verification of Phase 02
++
++Run by this task from the repository root on 2026-12-26, each command as its own call, at HEAD `10729bc1cef6`
++(`git rev-parse HEAD`). The tree held, besides the supervisor's ledgers, only this task's documents, evidence and
++handover. The complete output of every command is in SD2 `COMMANDS.md`.
++
++| # | Check | Exact command | Result | Log |
++|---|---|---|---|---|
++| 1 | Import | `tools/dev/import` | Exit status 0; `first_scan_filesystem` and `loading_editor_layout` reached DONE; no `SCRIPT ERROR:` or `Parse Error:` line | SD2 section 2; again after the last edit: SD2 section 12 |
++| 2 | Automated tests | `tools/dev/run_tests` | Exit status 0. `TESTS_SUMMARY suites=118 tests=868 failed=0`, `TESTS_INFO passed=868 skipped=0 engine_warnings=0`, `TESTS_DURATION run_msec=60209` (other runs of this task: 59754, 59766 (SD2 section 8.1) and 59868 (SD2 sections 12 and 13, after the last edit); all four sit on the limit of 60 s, KI-066), `TESTS_LONG held_back=16 included=0`. Three `ERROR:` blocks are probes that tests provoke on purpose. No `SCRIPT ERROR:` or `Parse Error:` line | SD2 section 3; again after the last edit: SD2 section 12 |
++| 3 | Boot run, headless | `tools/dev/godot --headless -- --smoke-frames=120` | Exit 0. `BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none` | SD2 section 4 |
++| 4 | Ten finishes, headless | `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl` | Exit 0. Ten `FINISH_RUN` lines, each `clean` true with 0 hits, falls, recoveries, stalled ticks, overlap ticks and engine errors and `hashes_equal` true; `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60`; every line `finish_tick` 3794 and `finish_fraction` 0.537312303970785 | SD2 section 5; `SD2/finish_runs.jsonl` |
++| 5 | Ten finishes, rendered (needs an unlocked desktop) | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-status-docs/rendered_finish_runs.jsonl` | Exit 0. `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=253 nodes_most=253 node_growth=0 max_ticks_in_frame=4 dropped_ticks=0 time_scale=1.0 display=Windows`; the final hashes equal those of row 4; `max_ticks_in_frame` 4 in race 1 only. A run of the loop, not a performance or feel measurement | SD2 section 9; `SD2/rendered_finish_runs.jsonl` |
++| 6 | Skill guards (G1) | `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_guards.jsonl` | Exit 0. `SKILL_GUARDS_SUMMARY` `"verdict":"pass"`, `"passed":304`, `"failed":0`, `"lines":304`, seed 20261226, 2,000 clear sequences per rate, 96 course runs | SD2 section 6; `SD2/skill_guards.jsonl` |
++| 7 | Skill comparison (G2) | `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_comparison.jsonl` | Exit 0. `SKILL_COMPARISON_SUMMARY` `"verdict":"pass"`; improvement 9.7317 % at 60 and 9.7277 % at 120 ticks per second (target band of 06: 5 to 12 %) | SD2 section 7; `SD2/skill_comparison.jsonl` |
++| 8 | Guard control | `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_guards_injected.jsonl --inject=paid_weave` | Exit 1, as it must: the injected paid empty weave grants 15 FLOW and the line `e1_weave_paid_injected` fails; `"failed":1`, `"passed":304`, `"verdict":"fail"` | SD2 section 10; `SD2/skill_guards_injected.jsonl` |
++| 9 | The README commands | Each command of `README.md`, run once | Filtered tests `suites=2 tests=10 failed=0`; the race screen `SHELL_READY screen=race mode=local ...`; one scripted race `clean=1`, finish tick 3794; rendered boot `BOOT_OK ... drawn=119 root=1920x1080`; race capture `RACE_CAPTURE_RESULT shots=12 saved=12 failed_checks=0`; FLOW capture `FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0`; the three benchmark smoke runs `BENCH_RESULT valid=true` for `stress_representative`, `stress_flow` and the greybox corridor `representative` (p99 2.076 ms, SD2 section 8.9). **Their comparison against the Phase 01 budget file ended in `BENCH_BUDGET_BREACH`, 2 of 17 limits for the first and 8 of 17 for the second (KI-069), exit 1.** The benchmark runs are smoke runs on the editor binary, not reported configurations | SD2 section 8 |
++| 10 | State of the tree | `git rev-parse HEAD`, `git status --short`, `git diff --stat` | `10729bc1cef6cdf5a8b37e5b7bc7ca638d8ef3a3`; before the first edit only the three ledger files of the supervisor and this task's folder; after the last edit see SD2 sections 1 and 13 | SD2 sections 1 and 13 |
++
++## Captures and linked documents
++
++- Captured by this task: the twelve greybox race shots in `SD2/captures/`, the 15 FLOW shots in `SD2/flow_captures/`
++  and the six comparison sheets with the approved references in `SD2/flow_comparisons/` (1920x1080). Opened and
++  described: `c07_flow-hud_overdrive-active_1920x1080.png` shows the FLOW panel with 0 / 100 and the gold OVERDRIVE status
++  line, the PERFECT DODGE callout above it, a wide orange trail band behind the racer, thin gold speed lines at the edges,
++  the three offscreen arrows BOLT, VEX and ECHO at the bottom, the rank, race, time and speed panels, and the banner
++  "TEMPORARY ASSETS: placeholder racer, greybox, engine font, first effects | not final art". **Temporary assets, labelled
++  in every image; the other shots were not opened by this task.**
++- Earlier captures, not opened again: `EV/02-flow-hud-feedback/CAPTURES.md` (the captures and comparisons of the
++  feedback task), and the Phase 01 captures named in the record below.
++- Performance: [`docs/PERFORMANCE_REPORT.md`](PERFORMANCE_REPORT.md) entry 3 and its addendum; budgets
++  [`docs/PERFORMANCE_BUDGETS.md`](PERFORMANCE_BUDGETS.md) section 9; benchmark procedure
++  [`docs/BENCHMARKING.md`](BENCHMARKING.md) section 16.13; tests [`docs/TESTING_GUIDE.md`](TESTING_GUIDE.md).
++- Design as built: [`docs/GAME_DESIGN.md`](GAME_DESIGN.md); FLOW rules: [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md); balance:
++  [`docs/BALANCE_NOTES.md`](BALANCE_NOTES.md); known issues: [`docs/KNOWN_ISSUES.md`](KNOWN_ISSUES.md) (section I is the
++  Phase 02 register); roadmap: [`docs/DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md); plan:
++  [`docs/plans/PHASE_02.md`](plans/PHASE_02.md).
++
++## Gate-readiness matrix
++
++One row for each of the seven acceptance criteria of `GATE-02` and one for its external criterion, in the words of
++`docs/plans/PHASE_02.md` section 1 (the definitions G1 to G3 are those of its section 4). Each row names what is on
++record, the evidence paths, commands that a reviewer can repeat from the repository root, and what stays open or
++unverified. **No row states a verdict.** A reviewer who repeats a run that writes a file gives it an `--out` path of
++the reviewer's own.
++
++| # | Criterion | What is on record | Evidence | Commands a reviewer can repeat | Open or unverified |
++|---|---|---|---|---|---|
++| G1 | Empty weaving and repeated action spam award zero FLOW (automated tests), by the definition of section 4.1 | The guards E1 to E5 as suites of the default run (`tests/flow/test_skill_guard_weave.gd` 3 tests, `_spam` 2, `_repeat` 1, `_fuzz` 2, `_boost` 1, all passing in this task's run) and as one tool run: `SKILL_GUARDS_SUMMARY verdict=pass passed=304 failed=0` (this task), over the greybox course and an open fixture, at 12 and 18 m/s and both tick rates, with 2,000 seeded 5 s sequences per rate and 96 whole-course runs; a control with a paid empty weave injected fails (`failed=1`, exit 1; this task) | `SD2/skill_guards.jsonl`, `SD2/skill_guards_injected.jsonl`; `EV/02-skill-gate-suites/COMMANDS.md`, `skill_guards.jsonl`; `EV/REV-02-skill-gate-suites`, `development/autonomy/reviews/REV-02-skill-gate-suites-1.json`; `docs/FLOW_SYSTEM.md` section 17 | `tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=<file>`<br>`tools/dev/run_tests -- --filter=tests/flow` | The pilot and the fuzz are scripts, not people; a guard proves the definition of section 4.1 on these courses and sequences, not every possible input. The tool takes about 80 s and is not in the default run |
++| G2 | A skilled baseline run beats a safe run (automated comparison), by the definition of section 4.2 | The comparison tool exits 0 with `verdict=pass`: the safe run finishes clean in 60.242 s (tick 3794 at 60 ticks per second) with FLOW 0, the skilled run clean in 54.380 s (tick 3442), 9.7317 % earlier; at 120 ticks per second 9.7277 % (ticks 7589 and 6885); `g2_pass` true, `g2_problems` empty and `same_as_committed` true; the largest effective speed 14.4 m/s against the cap of 18 (this task). The improvement lies inside the 06 band of 5 to 12 %. `tests/flow/test_skilled_vs_safe.gd` (5 tests) is in the default run | `SD2/skill_comparison.jsonl`; `EV/02-skilled-vs-safe/`; `docs/BALANCE_NOTES.md` sections 3 to 5; TD-051; `reviews/REV-02-skilled-vs-safe-1.json` | `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=<file>`<br>`tools/dev/run_tests -- --filter=tests/flow/test_skilled_vs_safe.gd` | **How the loop feels is unverified** (KI-007). One pilot policy, one course, one seed, no cards, no AI (`docs/BALANCE_NOTES.md` section 5). Balance findings with proposals, none applied: Powerstep has no measurable time value on this course; combo tiers x4 and x5 never change a grant; a boost threshold of 80 gives no boost; baseline uptime under a multiplier is 60.2 % |
++| G3 | Collision recovery works (automated test), by the definition of section 4.3 | The Phase 01 recovery suites pass unchanged (`tests/movement/test_recovery.gd` 14 tests, `test_lane_change_hits.gd` 6, `test_sweep_cases.gd` 5, `test_no_tunnelling.gd` 5); the FLOW deductions for each recovery kind with FLOW, combo, chain and boost active are in `tests/flow/test_flow_crash.gd` (4) and `test_recovery_with_flow.gd` (3); the three Phase 01 recovery scripts and one recovery script with skill actions reach a validated finish (`test_recorded_scripts.gd` 10 tests; the guard scenario `g3_recovery_script`, 8 lines, passes); the ten clean finishes keep tick 3794 (this task) | `SD2/finish_runs.jsonl`, `SD2/skill_guards.jsonl`; `EV/02-skill-gate-suites/COMMANDS.md`; `docs/FLOW_SYSTEM.md` sections 7 and 17.3 | `tools/dev/run_tests -- --filter=tests/flow`<br>`tools/dev/run_tests -- --filter=tests/movement`<br>`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=<file>` | The camera of a recovery is the Phase 01 state (KI-050 to KI-052). Whether a recovery feels fair is unverified (KI-007) |
++| G4 | All phase tasks PASSED with independent review; no open critical or major issue for this phase | **Tasks** (ledger; commit; review record): `PLAN-02` PASSED (`b3eb723`); `02-test-time-budget` `afd5ddb` (`REV-02-test-time-budget-1` PASS); `02-flow-meter-boost` `cbc269f` (`-1` PASS); `02-perfect-dodge-slide` `f08ff9a` (`-1` PASS); `02-powerstep-chain` `c67ebbd` (`-1` NEEDS_FIX, then the repair `02-powerstep-chain-fix1-1`, `-2` PASS); `02-trick-landing` `a42fd72` (`-1` and `-2` PASS); `02-skill-gate-suites` `aba8860` (`-1` PASS); `02-skilled-vs-safe` `ed9cab9` (`-1` PASS); `02-flow-hud-feedback` `a23db22` (`-1` PASS); `02-flow-audio-cues` `0f4f098` (`-1` and `-2` PASS). **`02-phase02-performance`**: `-1` NEEDS_FIX, `-2` PASS (at `ebbf65c`); its repairs `-fix1-1` and `-fix1-2` (D-029) passed the checks and `-fix1-2` (commit `10729bc`) **awaits the lineage re-review; no review record after it exists**. `02-status-docs` (this task, class S): not `PASSED` while this file was written. **Issues:** `development/autonomy/QUALITY_ISSUES.json` held 36 issues at HEAD `10729bc`, all `CLOSED_BY_PASSING_REVIEW` (`git grep -c` at HEAD: 36 of 36 `status` lines). The reviews of this task add issues of their own (`REV-02-SD-1` to `-7`, `REV-02-SD2-1` to `-4`, `REV-02-SD3-1` and `-2`: 13 entries, all `OPEN`, when this line was written); they stay `OPEN` until this task passes its review, and then the supervisor closes them, so the gate snapshot holds more than 36 closed issues; `development/autonomy/BLOCKERS.md` has one entry (the G6 block of `-fix1-1`, 2026-12-26); `development/autonomy/DEFERRED.md` has one OPEN item (G6, task `-fix1-2`). `docs/KNOWN_ISSUES.md` holds 72 entries: 6 BLOCKED, 9 UNVERIFIED, 34 OPEN, 23 resolved; whether KI-071 or KI-066 weighs as major is for the gate review to judge | `development/autonomy/tasks.json`; the `REV-02-*` records; `QUALITY_ISSUES.json`; `BLOCKERS.md`; `DEFERRED.md`; `SD2/consistency_check.md` | `ls development/autonomy/reviews`<br>`git log --oneline -20` | **Open: the lineage re-review of `02-phase02-performance-fix1-2`, the review of this task and the performance gate G6 (KI-071).** The task row `02-phase02-performance` in the ledger is not shown here as passed beyond what the ledger says |
++| G5 | Godot import and automated tests pass on the gate snapshot; the default test run stays under 60 s | `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0, `TESTS_SUMMARY suites=118 tests=868 failed=0`, `engine_warnings=0`, `TESTS_DURATION run_msec=60209` (this task, SD2 section 3; other runs of this task read 59754, 59766 and, after the last edit, 59868: SD2 sections 12 and 13). The supervisor runs both checks again after the session, and its run is the authoritative one | SD2 sections 2, 3 and 12; `docs/TESTING_GUIDE.md` section 1 | `tools/dev/import`<br>`tools/dev/run_tests` | **The run time of the default run is on the limit of 60 s (KI-066, OPEN): three runs of this task were 0.246 s, 0.234 s and, after the last edit, 0.132 s under it, one 0.209 s over it; no test failed and the command exits 0 either way, because the runner does not enforce the limit (no limit in `tests/harness`, Grep).** Whether a run of 60.2 s breaks the criterion "stays under 60 s" is for the gate review to read. The gate snapshot is the commit that the supervisor makes of this task |
++| G6 | Performance measured for this phase on an exported release build and recorded in `docs/PERFORMANCE_REPORT.md` against `docs/PERFORMANCE_BUDGETS.md`; no unresolved regression and no relaxed budget | Entry 3 (and its addendum) measures the stress corridor with the FLOW simulation, effects and cues on exported builds, in three repair campaigns (read, not re-run). **Result: not passed.** R9 items 1 to 4 hold (under the render-scale 2.0 proxy every point up to density 4 is inside 4.165 ms; the median of nine at density 1 reads 3.955 ms), and R19 item 3 leaves one row: the highest draw calls of `density_4_scale1_warm3`, 311, of which the additions account for 24, so 287 against the Phase 01 limit of 285. No limit, budget, target, statistic or count was changed; the gap is recorded as OPEN and deferred (D-030) | `docs/PERFORMANCE_REPORT.md` entry 3 and addendum; `docs/PERFORMANCE_BUDGETS.md` section 9; `EV/02-phase02-performance-fix1-2/tables3.md`, `COMMANDS.md` section 9.9; `development/autonomy/DEFERRED.md`; KI-071 | This task ran two smoke runs on the editor binary (not reported configurations): `stress_representative` p99 2.803 ms and `stress_flow` p99 3.207 ms inside 4.165 ms, with 2 and 8 of 17 limits of the Phase 01 file breached (KI-069; SD2 section 8).<br>`tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<file> --budget=res://resources/benchmark/budget_phase01_stress_corridor.json`<br>`tools/dev/run_tests -- --filter=tests/benchmark` | **The measured target is not met; no document says that it is.** Next fix: fewer and steadier draw calls of the FLOW effects (for example nine multimeshes per racer as three, 36 to 12 for four racers) with new builds and every run repeated by the rules R16 to R22, or the gate review decides how R19 item 3 reads a row of a peak snapshot (KI-071). The lower-spec target is not measured (EXT1) |
++| G7 | `docs/DEVELOPMENT_STATUS.md` accurate; no unverified claims; no future-backlog scope, extra maps or modes | This file's head was rewritten by this task. Each statement names a command of SD2 `COMMANDS.md`, a file that this task read, or the evidence of the task that recorded it; what is not verified is labelled. `SD2/consistency_check.md` lists every count, result and state of the five changed documents with its source. The task log rows of the build tasks are not rewritten. `docs/GAME_DESIGN.md` describes nothing of Phases 03 to 10 as built | `SD2/consistency_check.md`; the task log below | `tools/dev/run_tests` (the hygiene and architecture suites)<br>The commands of the final verification above | A statement of another document that this task found wrong is not edited and is an entry: KI-072. The Phase 01 record below is dated 2026-12-25 and is not the present state |
++| EXT1 | External: lower-spec hardware measurement (KI-003), human feel of the skill loop (KI-007) | **Not measured. Unverified, external, BLOCKED.** The reference PC is the only machine; no number in the documents is a lower-spec result; the render-scale 2.0 proxy is a labelled proxy. Nobody has played the skill loop: the feel of Powerstep, the timing windows (0.20 s, 0.15 s, 0.30 s, the chain gap 1.8 s), the feedback and the sounds is unverified (KI-007); physical controllers (KI-044) and licensed fonts, recorded voices and music (KI-008) are not available | `docs/KNOWN_ISSUES.md` KI-003, KI-004, KI-007, KI-008, KI-044; `docs/BALANCE_NOTES.md` section 5; `docs/plans/PHASE_02.md` section 9 | None on this machine. On a lower-spec machine: the procedure of `docs/BENCHMARKING.md`. For the feel: a playtest of `tools/dev/godot` (README) | Unblocked by a lower-spec machine and a person who runs the benchmark, and by human players. The same criterion is external for gates 08 and 10 |
++
++## Known issues and external dependencies
++
++The complete list is [`docs/KNOWN_ISSUES.md`](KNOWN_ISSUES.md), consolidated by this task: 72 entries, of which 6 are
++BLOCKED, 9 UNVERIFIED and 34 OPEN, and 23 are resolved and kept for the record. Phase 02 opened 8 entries (KI-064 to
++KI-071; KI-070 already resolved), closed 6 (KI-056, KI-059, KI-061, KI-062, KI-063, KI-070) and this task found KI-072
++and closed KI-065 (section I of that file is the register of Phase 02). The entries that a gate reviewer is most likely
++to weigh are KI-071 (the performance gate is not passed), KI-066 (the default test run sits on its limit of 60 s: 59.754 s, 60.209 s, 59.766 s and 59.868 s in four runs of task `02-status-docs`, the last of them after its last edit), KI-069
++(the Phase 01 budget file has no room for the items of Phase 02), KI-064 (the Phase 01 race of the corridor and the
++latency cost tool still take the script's FLOW tunables), KI-067 (the head of the racer above the ground band of V2 on
++the ramp) and the external and unverified items below.
++
++**External dependencies.** A worker can supply none of them. Each is reported as blocked, unverified or open, and none is
++claimed as done.
++
++| Dependency | State | What it holds back | Entry |
++|---|---|---|---|
++| Lower-spec hardware; a midrange PC agreed with the owner | BLOCKED: the reference PC is the only machine | The lower-spec target of 09 cannot be measured; every result is a reference-PC result | KI-003, KI-004; row EXT1 |
++| Human playtests; physical controllers | BLOCKED | The feel of the skill loop, the timing windows, the feedback and the sounds; a controller in hand | KI-007, KI-044 |
++| Steam binding, platform profilers | BLOCKED | The Steam adapter; independent confirmation of render-time units | KI-005, KI-006 |
++| Licensed fonts, music, voice recordings | BLOCKED | The HUD uses the engine font; the cues are synthesised by project code | KI-008 |
++| An unlocked desktop | Needed by every rendered run; it was unlocked for the rendered runs of this task | Captures and benchmarks stop while it is locked; a headless run is never substituted | KI-022 |
++| Owner decisions | Open: the large-file strategy, a licence file, the origin of the reference images, the look that bakes light | Binary assets above 25 MB; the published terms; any renderer replacement | KI-020, KI-021, KI-009, KI-060 |
++| Usage limits and the end of the mission | The mission expires on 2027-01-03 at 23:59 SAST (D-014); no scope or quality is cut to finish sooner (D-016) | How many phases can be finished | `development/autonomy/DECISIONS.md` |
++
++## Next steps
++
++1. **The gate review `GATE-02`.** An independent session reviews the phase against the criteria of the matrix above.
++   `GATE-02` is `PENDING`. This file does not anticipate its verdict. It will find G6 recorded as not passed (KI-071).
++2. **Follow-ups that Phase 02 leaves open, none started:** KI-071 (fewer, steadier draw calls of the FLOW effects, new
++   builds, every run repeated by R16 to R22; or the gate review's reading of R19 item 3); KI-066 (a saving in the
++   default test run before the next suite is added); KI-069 (derive the corridor budgets again with the FLOW items);
++   KI-064 (the Phase 01 race of the corridor and `latency_cost.gd`); KI-072 (a stale row of `docs/FLOW_SYSTEM.md`);
++   KI-067 and KI-068.
++3. **Phase 03, advanced traversal.** Its plan task is `PENDING`. Rails, transfers, slipstream and perfect route
++   transitions, the grind hop and the GRIND callout, and the technical routes of the Powerstep belong to it; the
++   centreline function changes for curves.
++4. **What Phase 02 hands on:** the feel of the skill loop and of the sounds is judged by people (KI-007); the balance
++   findings of `docs/BALANCE_NOTES.md` section 4 (Powerstep time value, uptime, inert combo tiers) wait for a playtest
++   and a TD entry before any tunable moves; final HUD art, display type and effects are Phase 09 (KI-008).
++5. **Phases 04 to 10** follow in the order of 05. Nothing of `10_FUTURE_BACKLOG.md` is planned or started, and the
++   approved scope stays one map, Metro Madness.
++
++## Record of the Phase 01 gate (2026-12-25; accepted; not rewritten)
++
++The sections below are the head of this file as task `01-status-docs` wrote it for `GATE-01` (accepted, commit
++`a0948a0`). **They are a dated record, not the present state:** in them "this task" and "SD" mean task
++`01-status-docs` and its evidence folder `development/autonomy/evidence/01-status-docs/`, "Phases 02 to 10: not
++started" was true on 2026-12-25, and the counts (86 suites, 703 tests, 63 known issues) are those of that day. Other
++documents cite its rows G1 to G8; they cite this record.
++
+@@ -20 +190 @@ statement here says that the game meets a performance target of 09.**
+-## Summary
++### Summary at the Phase 01 gate (record)
+@@ -33 +203 @@ statement here says that the game meets a performance target of 09.**
+-## What exists
++### What existed at the Phase 01 gate (record)
+@@ -54 +224 @@ statement here says that the game meets a performance target of 09.**
+-## Verified environment
++### Verified environment at the Phase 01 gate (record)
+@@ -72 +242 @@ claimed as done.
+-## Final verification of Phase 01
++### Final verification of Phase 01 (record)
+@@ -74 +244 @@ claimed as done.
+-Run by this task from the repository root on 2026-12-25, each command as its own call, at HEAD `71e8c7abd177`. The
++Run by task `01-status-docs` from the repository root on 2026-12-25, each command as its own call, at HEAD `71e8c7abd177`. The
+@@ -88 +258 @@ and 12). The complete output of every command is in SD `COMMANDS.md`.
+-## Captures and linked documents
++### Captures and linked documents at the Phase 01 gate (record)
+@@ -90 +260 @@ and 12). The complete output of every command is in SD `COMMANDS.md`.
+-- Captured by this task: the twelve greybox race shots in `SD/captures/` (1920x1080; `g03` opened and described in SD
++- Captured by task `01-status-docs`: the twelve greybox race shots in `SD/captures/` (1920x1080; `g03` opened and described in SD
+@@ -105 +275 @@ and 12). The complete output of every command is in SD `COMMANDS.md`.
+-## Gate-readiness matrix
++### Gate-readiness matrix of Phase 01 (record)
+@@ -125 +295 @@ own. Paths with the prefix `EV/` are in `development/autonomy/evidence/`.
+-## Known issues and external dependencies
++### Known issues and external dependencies at the Phase 01 gate (record)
+@@ -152 +322 @@ claimed as done.
+-## Next steps
++### Next steps at the Phase 01 gate (record)
+@@ -343,0 +514 @@ every row gives `run_msec` of the default run before and after its task; the def
++| `02-status-docs` | 2026-12-26 | **The documents of Phase 02 in gate-ready form; no code, test, decision, tunable, budget or measured value changed.** This file's head (summary, what exists, environment, final verification, captures, gate-readiness matrix G1 to G7 and EXT1, known issues, next steps; the Phase 01 head is kept as a record), `docs/KNOWN_ISSUES.md` (72 entries, the register of section I, KI-065 closed, KI-072 opened), `README.md`, `docs/GAME_DESIGN.md` (sections 10 to 15 new), the state columns of `docs/DEVELOPMENT_ROADMAP.md` | `tools/dev/import`; `tools/dev/run_tests`; `tools/dev/godot --headless -- --smoke-frames=120`; the ten-finish, guard (with a control), and comparison commands; each README command once (full list in the final-verification table above) | Import exit 0; `TESTS_SUMMARY suites=118 tests=868 failed=0` with `run_msec=60209` (0.209 s over the limit of 60 s; 59754, 59766 and, after the last edit, 59868 in three other runs; KI-066); boot `BOOT_OK`; ten of ten clean finishes at tick 3794; guards 304 of 304 pass and the control fails; comparison pass at 9.73 %; **G6 stays not passed (KI-071)**. The run after the last edit: SD2 section 12 | `development/autonomy/evidence/02-status-docs/` (`COMMANDS.md`, `consistency_check.md`, the jsonl files, captures) | Everything labelled in the matrix: feel and sound (KI-007), lower-spec hardware (KI-003, KI-004), controllers (KI-044), fonts (KI-008); the performance numbers of entry 3 are read, not re-run; the lineage re-review of `02-phase02-performance-fix1-2` and the gate review are not done |
+@@ -348,3 +519,4 @@ every row gives `run_msec` of the default run before and after its task; the def
+-- The evidence of the Phase 01 gate documents (**SD**): `development/autonomy/evidence/01-status-docs/`, starting at
+-  `COMMANDS.md` and `consistency_check.md` (the Phase 00 gate: `development/autonomy/evidence/00-status-docs/`). Review verdict records: `development/autonomy/reviews/`. Task
+-  ledger: `development/autonomy/tasks.json`.
++- The evidence of the Phase 02 gate documents (**SD2**): `development/autonomy/evidence/02-status-docs/`, starting at
++  `COMMANDS.md` and `consistency_check.md`. The Phase 01 gate documents (**SD**):
++  `development/autonomy/evidence/01-status-docs/` (the Phase 00 gate: `development/autonomy/evidence/00-status-docs/`).
++  Review verdict records: `development/autonomy/reviews/`. Task ledger: `development/autonomy/tasks.json`.
+@@ -352 +524,2 @@ every row gives `run_msec` of the default run before and after its task; the def
+-  measurements in `docs/PERFORMANCE_REPORT.md` (entry 1 is the Phase 00 baseline of the greybox corridor, entry 2 the Phase 01 baseline of the stress corridor).
++  measurements in `docs/PERFORMANCE_REPORT.md` (entry 1 is the Phase 00 baseline of the greybox corridor, entry 2 the
++  Phase 01 baseline of the stress corridor, entry 3 the Phase 02 measurement with FLOW on exported builds).
+@@ -354 +527,2 @@ every row gives `run_msec` of the default run before and after its task; the def
+-- Phase plans: `docs/plans/PHASE_00.md`, `docs/plans/PHASE_01.md`. The systems as built: `docs/GAME_DESIGN.md`.
++- Phase plans: `docs/plans/PHASE_00.md`, `docs/plans/PHASE_01.md`, `docs/plans/PHASE_02.md`. The systems as built:
++  `docs/GAME_DESIGN.md`. The FLOW rules: `docs/FLOW_SYSTEM.md`; balance findings: `docs/BALANCE_NOTES.md`.
+diff --git a/docs/GAME_DESIGN.md b/docs/GAME_DESIGN.md
+index 9b3c8b7..b074722 100644
+--- a/docs/GAME_DESIGN.md
++++ b/docs/GAME_DESIGN.md
+@@ -4,4 +4,8 @@ _First version, written by task `01-status-docs` on 2026-12-25 at repository HEA
+-gate. It describes **only what exists after Phase 01**, as built, and each system names its tests or evidence. Nothing
+-of Phases 02 to 10 is described as built: FLOW, Powerstep, perfect actions, tricks, boost, rails, slipstream, cards,
+-AI, athletes, networking, menus, audio and Metro Madness do not exist. Later phases add their systems here, each with
+-the clauses it implements and its deliberate deviations (`docs/DEVELOPMENT_ROADMAP.md` section 3)._
++gate. **Extended by task `02-status-docs` on 2026-12-26 at repository HEAD `10729bc1cef6` with the systems of Phase 02
++(sections 10 to 15), the paragraph on tests of defaults before section 0 and sections 0, 2, 3, 5, 6, 7, 8 and 9
++brought up to date; section 16 is the former closing section 10, renumbered and updated.** It describes **only what exists after
++Phase 02**, as built, and each system names its tests or evidence. Nothing of Phases 03 to 10 is described as built:
++rails, slipstream, tokens on the course, cards, AI, athletes, networking, menus, music, voices and Metro Madness do not
++exist. Later phases add their systems here, each with the clauses it implements and its deliberate deviations
++(`docs/DEVELOPMENT_ROADMAP.md` section 3). The FLOW rules in full, with the test of each, are
++[`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md); the balance measurements are [`docs/BALANCE_NOTES.md`](BALANCE_NOTES.md)._
+@@ -15 +19,2 @@ or a data file. A test compares the defaults with a table that cites their sourc
+-(`test_camera_defaults.gd`), the **course** (`test_course_data.gd`) and the **hazard shapes** (`test_obstacle_data.gd`).
++(`test_camera_defaults.gd`), the **course** (`test_course_data.gd`), the **hazard shapes** (`test_obstacle_data.gd`), the **FLOW economy and the skill
++rules** (`test_flow_defaults.gd`) and the **cues** (`test_audio_cue_defaults.gd`).
+@@ -23,4 +28,8 @@ One greybox race, alone: a 3 s countdown, then a run of 720 m over a straight co
+-hazard, three checkpoints and a finish gate, seen from a follow camera, with a temporary rigged racer and a HUD
+-shell. Rivals exist only as recorded input scripts in tests, the HUD tests and the stress corridor. It is a base for
+-mechanics, timing and performance measurements, **not** a representation of the finished look or feel. Its assets are
+-temporary (MASTER 1A) and every capture of it carries that label.
++hazard, one marked ramp, three checkpoints and a finish gate, seen from a follow camera, with a temporary rigged
++racer and a HUD. **Since Phase 02 the race has a skill loop: a perfect dodge or slide, a Powerstep (E held on a lane
++change) and the one trick and landing earn FLOW, a combo multiplies it, and Shift spends FLOW on a boost or, at 100,
++an Overdrive** (sections 10 to 15). The FLOW panel, the callouts, the effects, the camera feedback and the first
++synthesised cues show it. Rivals exist only as recorded input scripts in tests, the HUD tests and the stress corridor.
++It is a base for mechanics, timing and performance measurements, **not** a representation of the finished look or
++feel, and nobody has played the skill loop: its feel is unverified (KI-007). Its assets are temporary (MASTER 1A) and
++every capture of it carries that label.
+@@ -49 +58 @@ gameplay result (TD-004), and the determinism of Jolt itself is unverified (KI-0
+-| Defaults (TD-035) | Lane: A/D or arrows, left stick, D-pad. Jump: W or up arrow. Contextual jump: Space, controller A. Slide: S or down arrow, controller B. Powerstep E / left bumper, boost Shift / right trigger, active card Q / X, standings Tab / Y, options Esc / Menu: the last five are in the map with their bits or signals and **do nothing yet** (Phase 02 and later) |
++| Defaults (TD-035) | Lane: A/D or arrows, left stick, D-pad. Jump: W or up arrow. Contextual jump: Space, controller A. Slide: S or down arrow, controller B. Powerstep E / left bumper and boost Shift / right trigger **act since Phase 02** (sections 11 and 12); active card Q / X, standings Tab / Y and options Esc / Menu are in the map with their bits or signals and **do nothing yet** (Phase 06, 09 and 10) |
+@@ -58 +67 @@ Deviations and limits:
+-| `JUMP` and `JUMP_CONTEXT` both start a normal jump; the airborne priority list of 01 is not built | The contextual actions it ranks do not exist before Phase 02 | TD-028 item 3 |
++| `JUMP` and `JUMP_CONTEXT` both start a normal jump on the ground. In the air over the one marked launch `JUMP_CONTEXT` goes first to the landing window, then to the trick window (section 13); the grind hop (Phase 03) and the card jump (Phase 06) of the priority list of 01 do not exist and take nothing | The contextual actions that exist are the trick and the landing | TD-028 item 3, TD-050 |
+@@ -69 +78 @@ Deviations and limits:
+-| Tests and evidence | `tests/movement` (18 suites, 163 tests), `tests/data/test_movement_defaults.gd` (table with the pack clause of each value) |
++| Tests and evidence | `tests/movement` (19 suites, 169 tests), `tests/data/test_movement_defaults.gd` (table with the pack clause of each value) |
+@@ -91,2 +100,3 @@ opposite lane presses in one tick cancel; the lateral position of each tick is c
+-change ends exactly on the lane centre; the jump is an exact parabola with its apex at `jump_apex_m`; boosts are an
+-argument of the integrator and are always 1 in Phase 01.
++change ends exactly on the lane centre; the jump is an exact parabola with its apex at `jump_apex_m`; the speed multiplier is an
++argument of the integrator, 1 in Phase 01 and, since Phase 02, the strongest active FLOW source (section 12). The one
++ramp of the greybox course is ground that the racer follows and leaves at the lip (section 13).
+@@ -153 +163 @@ Tunables and data (`resources/maps/greybox_course.tres`, TD-033):
+-| Events | `race_started`, `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended` |
++| Events | `race_started`, `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended`; since Phase 02 also the FLOW events of section 10 |
+@@ -162 +172 @@ Deviations and limits:
+-| `RaceSetup.speed_multipliers` stands in for "the strongest multiplier" of 01 | FLOW does not exist | TD-033 item 3 |
++| The speed of a racer is the strongest active FLOW source times its `RaceSetup.speed_scales` entry, capped at 18 m/s (`RaceSetup.speed_multipliers` of Phase 01 was replaced; the entry of KI-065 is closed by this row) | The strongest-multiplier rule of 01 needs the FLOW state (section 12) | TD-045 (supersedes TD-033 item 3) |
+@@ -173 +183 @@ Deviations and limits:
+-| Tests and evidence | `tests/camera` (3 suites, 26 tests: V2 to V7), `tests/data/test_camera_defaults.gd` (V1); `development/autonomy/evidence/01-follow-camera/` (`stable_view_report.txt`, captures, framing comparison with `17_live_race.png`) |
++| Tests and evidence | `tests/camera` (5 suites, 34 tests: V2 to V7 and, since Phase 02, the boost view and the launch view), `tests/data/test_camera_defaults.gd` (V1); `development/autonomy/evidence/01-follow-camera/` (`stable_view_report.txt`, captures, framing comparison with `17_live_race.png`) |
+@@ -196 +206,2 @@ Deviations and limits:
+-| No camera shake and no boost field of view | They need FLOW (Phase 02) and will obey the reduced-motion flag | TD-038 item 7 |
++| Boost field of view (+1.5 degrees in a boost, +3.0 in an Overdrive) and a hit shake (0.06 m over 0.35 s) are built in Phase 02 and obey the reduced-motion flag; offscreen indicators for rivals outside the view are built; the values are in section 15 | Fulfils TD-038 item 7 | TD-052 |
++| On the ramp of the marked launch the head of the racer projects above the ground band of V2 | Found by the launch probe of task `02-trick-landing`; judged with the feel work of the camera | KI-067 |
+@@ -203 +214 @@ section 7: "use temporary models"). **It is a temporary asset, is not compared w
+-(MASTER 1A). Tests: `tests/racers` (4 suites, 23 tests). Limits: KI-053, KI-054, KI-055.
++(MASTER 1A). Tests: `tests/racers` (5 suites, 28 tests; the fifth, `test_racer_effects.gd`, is the FLOW effects of section 15). Limits: KI-053, KI-054, KI-055.
+@@ -210,3 +221,3 @@ section 7: "use temporary models"). **It is a temporary asset, is not compared w
+-| Built | One `Theme` (`resources/ui/fourward_theme.tres`); view models fed by state copies and confirmed events; rank panel with ordered rows, race label, time, a slim progress bar with checkpoint ticks, speed in km/h, the countdown, an end panel (FINISH, the time and, in the playable race, a Restart button), and the FLOW panel in its **empty state** (it shows no invented number) |
+-| Tunables (`resources/ui/hud_config.tres`) | `go_seconds` 1.0; `swap_seconds` 0.18; `speed_digits` 3 |
+-| Tests and evidence | `tests/ui` (3 suites, 19 tests); `development/autonomy/evidence/01-hud-shell/` (captures at 1920x1080, 1280x720 and 2560x1080, comparison sheets with pitch pages 2 and 6 and `17_live_race.png`) |
++| Built | One `Theme` (`resources/ui/fourward_theme.tres`); view models fed by state copies and confirmed events; rank panel with ordered rows, race label, time, a slim progress bar with checkpoint ticks, speed in km/h, the countdown, an end panel (FINISH, the time and, in the playable race, a Restart button), and the FLOW panel, which **since Phase 02 is bound to the FLOW state** (section 15) and keeps its empty state, with no invented number, until the first grant |
++| Tunables (`resources/ui/hud_config.tres`) | `go_seconds` 1.0; `swap_seconds` 0.18; `speed_digits` 3; since Phase 02 `callout_seconds` 1.2 (at most 2.0) and `speed_line_count` 16 (at most 32) |
++| Tests and evidence | `tests/ui` (6 suites, 29 tests; the FLOW suites are in section 15); `development/autonomy/evidence/01-hud-shell/` (captures at 1920x1080, 1280x720 and 2560x1080, comparison sheets with pitch pages 2 and 6 and `17_live_race.png`) |
+@@ -215 +226 @@ Deviations and limits: the font is the engine font, emboldened and slanted, beca
+-(KI-008); there are no portraits, module icons or FLOW values (Phases 02, 07 and 09). The one control is the **Restart button** of the end panel: after a race of the playable game
++(KI-008); there are no portraits or module icons (Phases 07 and 09). The one control is the **Restart button** of the end panel: after a race of the playable game
+@@ -229,5 +240,6 @@ scripted mode offers none). The HUD costs about as much p99 as the four racers i
+-disabled in normal production clients. Read-only: a collision display (F3) and a state read-out with frame
+-statistics (F4), loaded only in a debug build (`OS.is_debug_build()`, `scripts/debug/debug_tools.gd`; TD-036,
+-TD-014). The two keys are the whole of the tunables. The rest of the clause (force start and finish, set points,
+-spawn obstacles, cards, upgrades, speed, checkpoint teleport, AI, simulated latency and loss, network statistics,
+-seed and manifest regeneration, Flow and skill event logs, combo reset) is not built: the tools that change the
++disabled in normal production clients. Read-only: a collision display (F3), a state read-out with frame
++statistics (F4) and, since Phase 02, a skill read-out (F5: FLOW, combo, boost, Powerstep, speed sources, approach
++timing and the skill log; section 15), loaded only in a debug build (`OS.is_debug_build()`,
++`scripts/debug/debug_tools.gd`; TD-036, TD-014). The three keys are the whole of the tunables. The rest of the clause
++(force start and finish, set points, spawn obstacles, cards, upgrades, speed, checkpoint teleport, AI, simulated
++latency and loss, network statistics, seed and manifest regeneration, a combo reset) is not built: the tools that change the
+@@ -237 +249,191 @@ Tests: `tests/debug` (`test_collision_display.gd`, `test_state_readout.gd`).
+-## 10. What is measured, and where it stops
++## 10. FLOW meter, combo and crash (Phase 02)
++
++| | |
++|---|---|
++| Pack clauses | 01 "FLOW economy" ("One race-local meter, 0–100", the combo tiers, "Combo grace initially 5 s", "A crash resets combo and removes 50% current FLOW", "Tokens grant +2 FLOW each"), "Prevent double-dipping" (the stable `(race, player, opportunity, action)` key, the reward group of one hazard clear, "Per-hazard total FLOW after multiplier capped at 40", the shared launch/landing cap of 25, "No reward when meter full except combo progress"); 01 "Implementation contracts" (every reward decided from ticks and inputs, never from a client claim) |
++| Built | `scripts/flow` (layer S between `movement` and `race`): `FlowConfig`, `FlowComponent` (meter, combo, grace, the ledger of paid keys), `FlowEconomy` (the rules, one per race, durations converted once for the tick rate), `RewardGroup`, `SkillLog`. The FLOW part of a tick runs inside `RaceSimulation.step` for each racer in slot order; the FLOW state is part of `RacerState`, of the canonical bytes and of the snapshot, so a restore or a replay cannot pay a key twice (`SNAPSHOT_VERSION` is 5: it rose with the layouts of the meter, the dodge and slide, the Powerstep and the launch) |
++| Tests and evidence | `tests/flow/test_flow_state.gd`, `test_flow_combo.gd`, `test_flow_caps_ledger.gd`, `test_flow_crash.gd`, `test_recovery_with_flow.gd`; `tests/data/test_flow_defaults.gd` (every value below against a table that cites its clause); `docs/FLOW_SYSTEM.md` sections 1 to 4, 7 to 10 |
++
++Tunables (`resources/flow/flow_config.tres`; class `FlowConfig`):
++
++| Tunable | Value | Source |
++|---|---|---|
++| `meter_max_flow` | 100 | pack, 01 |
++| `combo_tier_starts`, `combo_multiplier_cap` | 0, 3, 6, 9, 12 (multipliers x1 to x5); cap 5 (data may set x3 or x2) | pack, 01 |
++| `combo_grace_seconds` | 5.0 s (300 ticks at 60 per second) | pack, 01 |
++| `group_cap_flow`, `launch_group_base_cap_flow` | 40 after the multiplier; 25 base | pack, 01 |
++| `crash_deduction_percent` | 50 | pack, 01 |
++| `token_flow` | 2 | pack, 01 (the rule is proven by a unit test; **no token exists on any course**, Phase 04) |
++| `skill_log_capacity` | 512 | plan value (the pack gives no bound of the log) |
++
++Rules as built: the multiplier is that of the tier before the increment; a grant is clipped at the top of the meter and
++at 40 after the multiplier; at a full meter a grant pays no FLOW and still steps the combo; a key that is in the ledger
++pays nothing again, whether the cause is a repeat after a recovery, a restore or a replay. **Crash** means every hit and
++every fall: it resets the combo, removes 50 % of the current FLOW once per recovery (the respawn of a fall deducts no
++second time), discards the Powerstep chain and its charge, and ends a running boost or mini-turbo, which starts the
++cooldown; there is no invulnerability from boosting. The finish and a new race reset the transient FLOW state.
++
++Deviations and limits:
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| A grant is decided after the movement of its tick, and the FLOW part of a tick has its own fixed order | The pack gives no place of FLOW inside a tick; the sources reward a clearance that the movement decides | TD-044 item 2 |
++| The log of skill decisions is bounded (512) and part of no hash | Plain data for tests and the read-out; the pack asks only that each event logs its reason | TD-044 items 7 and 8 |
++| Every hit and every fall is a crash (minor ones included); a crash also ends a running boost or mini-turbo, which starts the cooldown; the meter keeps the floor of half of its value (81 keeps 40; 1 keeps 0), so a crash never costs less than 50 % | A plan rule of `docs/plans/PHASE_02.md` section 4.3; the pack names a crash and the 50 % without these details, and FLOW is a whole number | TD-046 items 1 and 2 |
++| FLOW events and snapshot versions 2 to 5 | The canonical bytes carry the FLOW state; the events are on the race event bus | TD-047, TD-048, TD-049, TD-050 |
++| Tokens and the passive-gain rule have no source | Tokens belong to Phase 04 | `docs/plans/PHASE_02.md` section 10 |
++
++## 11. Perfect dodge, perfect slide and Powerstep (Phase 02)
++
++| | |
++|---|---|
++| Pack clauses | 01 "Perfect actions" (the dodge and slide rows: a valid action in a 0.20 s window before the last safe initiation, the obstacle cleared fully, 15 FLOW; "Track authors mark valid opportunities with unique IDs"; "Calculate timing relative to the last safe initiation based on current speed, lane transition duration, jump/slide envelope and obstacle motion"), 01 "Powerstep" (E held on a lane change, +10 per unique qualified transition, the chain of 1.8 s, the tiers, the cashout on release, "Limit cashout to once per 1.5 s", "no empty-chain boosts", "Compare simplified variant where cashout grants FLOW only") and "Prevent double-dipping" (one reward group for a Powerstep and a perfect dodge of the same hazard) |
++| Built | `SkillOpportunity` (a typed Resource: stable id, action, approach and clearance, lanes, reward group), `SkillOpportunitySet`, `SkillState` (one attempt per opportunity), `SkillActionValidator` (the last safe initiation by sweep, the window, the matching, the reasons); the Powerstep of `FlowEconomy` and `PowerstepState`. The greybox course has **41 opportunities**: 22 slides (every overhead sign) and 19 dodges (`resources/maps/greybox_opportunities.tres`) |
++| Tests and evidence | `tests/flow/test_skill_opportunities.gd`, `test_perfect_windows.gd` (hand-computed windows at 12 and 18 m/s, both rates), `test_perfect_rules.gd`, `test_powerstep_rules.gd`, `test_powerstep_chain.gd`; `development/autonomy/evidence/02-perfect-dodge-slide/WINDOWS.md`; `docs/FLOW_SYSTEM.md` sections 14 and 15 |
++
++Tunables (`flow_config.tres`):
++
++| Tunable | Value | Source |
++|---|---|---|
++| `perfect_dodge_flow`, `perfect_slide_flow` | 15, 15 | pack, 01 |
++| `perfect_window_seconds` | 0.20 s (12 ticks at 60, 24 at 120) | pack, 01 |
++| `powerstep_flow` | 10 per unique qualified transition | pack, 01 |
++| `powerstep_chain_gap_seconds` | 1.8 s | pack, 01 |
++| `powerstep_max_transitions` | 3 | pack, 01 |
++| `powerstep_tier_multipliers`, `powerstep_tier_seconds` | x1.08 for 0.8 s, x1.15 for 1.2 s, x1.25 for 1.8 s (Powerstep, Hyperstep, Gold Step) | pack, 01 |
++| `powerstep_lockout_seconds` | 1.5 s after the mini-turbo ends | pack, 01 |
++| `powerstep_challenge_window_seconds` | 0.40 s | plan value (01 names a "configured challenge window" without a number) |
++| `powerstep_commitment_factor`, `powerstep_commitment_seconds` | 0.97 for 0.3 s after the lane change of a skid | plan values ("slight forward speed commitment") |
++| `powerstep_cashout_variant` | `MINI_TURBO_AND_FLOW` (the default of 01), confirmed by the A/B of 06 experiment 2 | TD-051 |
++| `powerstep_flow_only_cashout_flow` | 8, 24, 60 (the other variant, kept as data) | plan values |
++
++Rules as built: a perfect action is judged once, when it starts, against the last safe initiation computed from the
++actual speed, lane path and obstacle motion, and it pays only after the rear of the racer has cleared the hazard; the
++first matched action on an opportunity is the racer's only attempt on it for the whole race. A Powerstep skid is a lane
++change that starts with E held; it is a normal lane change that then costs a small speed commitment, so an empty weave
++with E held is slower than running straight. It qualifies only on a dodge opportunity, started inside the challenge
++window, with E held up to the tick in which it qualifies; it pays 10, or 15 once if it is also a perfect dodge (one
++reward group, one combo step, one chain charge). A release of E cashes the chain out as a mini-turbo of its tier; a
++release without a chain changes nothing, and one inside the lockout or while a mini-turbo runs is refused with its reason.
++
++Deviations and limits:
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| 01 has **no perfect jump**: the 29 hazards that are low barricades, a gap, or a full blocker with no free lane beside it are no opportunity | The table of 01 names a perfect dodge and a perfect slide only | TD-048 |
++| An opportunity is live from 12 m before the reach of its hazard (`APPROACH_M`) | A plan value that holds more than the window, a lane change and the way to the last safe initiation at 12 to 18 m/s | TD-048 |
++| The challenge window of 0.40 s, the commitment (0.97 for 0.3 s) and the three FLOW-only values are plan values | 01 gives none of them | TD-049 item 1 |
++| E must stay down from the skid up to the tick of qualification; a later release ends that Powerstep and the dodge is paid as one without E | 01: "Complete qualified transition while modifier held" | TD-049 item 3 (amended by task `02-powerstep-chain-fix1-1`) |
++| A release that is refused while a chain exists consumes the chain | Keeping it would let a player bank a mini-turbo through the lockout | TD-049 item 7 |
++| **Powerstep has no measurable time value on the greybox course**: the chain finishes 0.06 points behind perfect dodges without E (`docs/BALANCE_NOTES.md` section 3.2) | A balance finding with proposals; no tunable changed; the feel is unverified | TD-051, KI-007 |
++| Route transitions of the Powerstep (technical routes) and its athlete animation are not built | Phase 03 and Phase 07 | `docs/plans/PHASE_02.md` section 10 |
++
++## 12. Boost, Overdrive and the speed sources (Phase 02)
++
++| | |
++|---|---|
++| Pack clauses | 01 "Boost and Overdrive" ("Shift activates a boost only when enough FLOW and no boost/cooldown is active. Normal boost: 40–99 FLOW, spend 40, +20% speed for 1.5 s. Full 100: activate Overdrive, spend all 100, +25% for 1.8 s, reset combo", "Initial common post-boost cooldown 0.5 s", "strongest active speed multiplier, not unrestricted multiplication; cap effective forward speed", "avoid stacking durations by repeated triggers", "No passive invulnerability or automatic obstacle clearing"); MASTER 6 (speed cap 18 m/s) |
++| Built | `BoostState`, the boost rules of `FlowEconomy`; `FlowEconomy.strongest_multiplier` over the active sources (boost, Overdrive, mini-turbo); `RaceSetup.speed_scales`; the cap and the eased acceleration of the integrator |
++| Tests and evidence | `tests/flow/test_flow_boost.gd`, `test_flow_speed.gd`, `test_flow_crash.gd`, `test_skill_guard_boost.gd`; `docs/FLOW_SYSTEM.md` sections 5 and 6 |
++
++Tunables (`flow_config.tres`): `boost_threshold_flow` 40, `boost_spend_flow` 40, `boost_multiplier` 1.2,
++`boost_seconds` 1.5 s, `overdrive_threshold_flow` 100, `overdrive_spend_flow` 100, `overdrive_multiplier` 1.25,
++`overdrive_seconds` 1.8 s, `boost_cooldown_seconds` 0.5 s; every one is a pack value of 01. The speed cap stays 18 m/s
++(`movement_config.tres`).
++
++Rules as built: a press of Shift is judged before the movement of its tick and is refused with a logged reason while
++a boost, an Overdrive or the cooldown runs, during a recovery, and below 40 FLOW (a refusal changes neither speed nor
++FLOW); at 100 FLOW the press is an Overdrive and resets the combo; from 40 to 99 it is a boost that keeps it. Sources
++never multiply: the strongest one sets the target speed, the integrator eases towards it, and the speed never exceeds
++18 m/s. Repeated presses never extend a duration, and a boost protects from no hit.
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| A press in a recovery is refused | A plan rule; the pack names none | TD-045 item 5 |
++| A change of the multiplier changes the target speed, never the speed of a tick | The eased acceleration of 01 | TD-028 item 8, TD-045 item 3 |
++| The largest effective speed of every configuration measured is 14.4 m/s (boost) or 15.0 m/s (Overdrive) | Measured by the comparison tool, not a rule: the cap of 18 m/s is never approached | `docs/BALANCE_NOTES.md` section 3.3 |
++| Uptime under a multiplier is high on the baseline run: 60.2 % of the racing ticks, at most 2.27 s in a row | A watch item for playtests, not a defect; no tunable changed | `docs/BALANCE_NOTES.md` section 3.3, proposal 2 |
++
++## 13. The marked launch: trick and landing (Phase 02)
++
++| | |
++|---|---|
++| Pack clauses | 01 "Perfect actions" (aerial trick: "One press during a marked ramp/drop trick window (initial 0.30 s); credit after controlled landing", 10; perfect landing: "Press Space in last 0.15 s before eligible surface contact; land safely", 15, with "a small landing penalty" without it), 01 "Inputs" (the airborne priority of `JUMP_CONTEXT`), "Prevent double-dipping" (the shared launch group cap 25) |
++| Built | `LaunchRamp`, `LaunchOpportunity` and `LaunchJudge`: one ramp at 642 to 648 m in lane 0 of the greybox course (lip 0.8 m, take-off 10 m/s upward) and an eligible landing surface from 648 to 672 m; `LaunchState` in `RacerState` |
++| Tests and evidence | `tests/movement/test_launch_ramp.gd`, `tests/flow/test_trick_landing.gd` (16 tests), `tests/camera/test_launch_view.gd`; `docs/FLOW_SYSTEM.md` section 16; `development/autonomy/evidence/02-trick-landing/` |
++
++Tunables (`flow_config.tres`): `trick_flow` 10, `perfect_landing_flow` 15, `trick_window_seconds` 0.30 s (18 ticks at
++60), `landing_window_seconds` 0.15 s (9 ticks) (pack values); `landing_penalty_speed_factor` 0.85 and the trick offset
++after the take-off of 0.05 s (plan values).
++
++Rules as built: running over the lip on the ground is a launch; the trick is one press in its window, credited only
++after a controlled landing, and the perfect landing one press in the last 0.15 s before contact on the eligible
++surface; one press is used by one action, and a press both windows would take is the landing's. Without a perfect
++landing the racer keeps 0.85 of its forward speed; a landing elsewhere pays and costs nothing; a hit or a fall during
++the launch closes it unpaid. An ordinary jump on flat track opens no launch.
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| The penalty factor 0.85 and the trick offset 0.05 s are plan values | 01 names "a small landing penalty" without a number | TD-050 item 3 |
++| One launch in one race; the ramp stands in lane 0 where none of the 14 recorded Phase 01 scripts reaches, so their finish ticks are unchanged | The deliverable asks for "one trick/landing opportunity" | TD-050 |
++| The grind hop and the card jump of the priority list are not built | Phase 03 and Phase 06 | TD-050 |
++| The head of the racer on the ramp lies above the ground band of V2 | Judged with the camera feel work | KI-067 |
++| The trick animation of the athlete is not built | Phase 07 | `docs/plans/PHASE_02.md` section 10 |
++
++## 14. Exploit guards and the skilled run (Phase 02, gate criteria G1 to G3)
++
++| | |
++|---|---|
++| Pack clauses | 05 gate of Phase 02 ("Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works"); 01 "Prevent double-dipping"; 06 experiments 1 to 3 |
++| Built | Test kits and two tools, no game code: the guard suites E1 to E5 of `docs/plans/PHASE_02.md` section 4.1 (empty weave with and without E held, action spam every tick and at seeded intervals, repeated opportunity after a recovery and a restore, seeded fuzz of 5 s sequences, empty boosts), recovery with FLOW (section 4.3), a safe and a skilled recorded script for the greybox course, and the comparison tool |
++| Tests and evidence | `tests/flow/test_skill_guard_weave.gd`, `test_skill_guard_spam.gd`, `test_skill_guard_repeat.gd`, `test_skill_guard_fuzz.gd`, `test_skill_guard_boost.gd`, `test_recovery_with_flow.gd`, `test_skilled_vs_safe.gd`; tools `tests/flow/skill_guards.gd` and `tests/flow/skill_comparison.gd`; logs `skill_guards.jsonl` and `skill_comparison.jsonl` in `development/autonomy/evidence/02-skill-gate-suites/`, `02-skilled-vs-safe/` and `02-status-docs/` |
++
++As measured by the comparison tool on the final tree of this task (`development/autonomy/evidence/02-status-docs/skill_comparison.jsonl`):
++the safe run finishes clean at 60.242 s with FLOW 0, no boost and no perfect action; the skilled run finishes clean at
++54.380 s at 60 ticks per second, an improvement of 9.73 %, which lies inside the target band of 06 (5 to 12 %); at 120
++ticks per second the improvement is 9.73 % as well. The skilled run makes 19 boosts and spends 760 of the 775 FLOW it
++earns; its largest effective speed is 14.4 m/s. These are the numbers of one scripted pilot on one course and one seed,
++not a statement about players: whether the skill loop feels good is unverified (KI-007).
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| The skilled run is a recorded script pressed by a pilot tool, not an AI or a person | 05 asks for a "skilled baseline run"; scripts are the plan's definition | `docs/plans/PHASE_02.md` section 4.2, TD-051 |
++| Combo tiers x4 and x5 never change a grant under the per-hazard cap of 40; a boost threshold of 80 gives no boost on this course; a grace below 2.5 s leaves the band | Balance findings with proposals, no tunable changed | `docs/BALANCE_NOTES.md` sections 3.3 and 4 |
++| The logs count the perfect actions by kind but not the FLOW granted per source | A `flow_granted` event carries the reason, not the source | `docs/BALANCE_NOTES.md` section 5 |
++
++## 15. Feedback: the FLOW panel, callouts, effects, camera, cues and the read-out (Phase 02)
++
++| | |
++|---|---|
++| Pack clauses | 01 "HUD and audiovisual feedback" (the FLOW meter shows value, ready state, Overdrive state and combo tier; PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING and GOLD STEP text; "Brief feedback, no giant notifications over hazards"; Powerstep sparks and a small three-pip feedback; "tier colour plus shape/label communicates state"; reduced flashes, effects, speed lines and camera shake), 01 "Developer HUD", 08 section 5 (FLOW bottom left) and section 7 ("real rank/speed/FLOW binding"), MASTER 6 (the "slight boost FOV" and the "unobtrusive offscreen indicators"; the camera shake and its reduction are the item "Reduced flashes, effects, speed lines, camera shake" of 01 "HUD and audiovisual feedback" above), MASTER 10 and 13 (original audio) |
++| Built | `FlowViewModel` and `HudFlowPanel`; `HudCalloutModel` with its stack and rows; `HudBoostOverlay`; `RacerEffectsModel` and `RacerEffects` (sparks, pips, trails, accent band); the field-of-view spring and the shake of `FollowCameraModel`; `OffscreenIndicators` and the HUD markers; `SkillReadout` (F5, debug builds); `AudioManager` with `AudioCueSynth`, a capped voice pool and 18 synthesised cues. All of it reads copies of the race state and confirmed events and writes no simulation state |
++| Tests and evidence | `tests/ui/test_flow_view_model.gd`, `test_flow_hud.gd`, `test_hud_feedback.gd`; `tests/racers/test_racer_effects.gd`; `tests/camera/test_boost_view.gd`; `tests/audio/test_audio_cues.gd`; `tests/data/test_audio_cue_defaults.gd`; `tests/app/test_simulation_driver.gd` (KI-056); `development/autonomy/evidence/02-flow-hud-feedback/` (`CAPTURES.md`, captures) and `02-flow-audio-cues/CUES.md`; `docs/FLOW_SYSTEM.md` section 19 |
++
++Tunables and values:
++
++| Tunable | Value | Source |
++|---|---|---|
++| FLOW panel | ten segments, a marker after the fourth; "READY" from 40, "OVERDRIVE READY" at 100; width 512 px on a canvas of 1080 | plan values (TD-054) |
++| Callouts | five (PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING, GOLD STEP), each with its own label and shape; at most three at once; `callout_seconds` 1.2 (at most 2.0) | pack text; plan values |
++| Effect caps | sparks 24 (6 with reduced effects), trail 20, accent band 20, pips 3 | plan values (TD-053) |
++| Screen | `speed_line_count` 16 (at most 32); an edge flash of 0.3 s at the start of an Overdrive | plan values |
++| Camera | `boost_fov_degrees` 1.5, `overdrive_fov_degrees` 3.0, `fov_rate` 6.0; shake 0.06 m for 0.35 s at 17 and 23 Hz | plan values (TD-052); the base field of view 62 degrees stays inside the pack range |
++| Cues | 18 streams made at run time from `resources/audio/feedback_cues.tres`, 44,100 Hz, 16-bit mono, every peak at most 0.70 of full scale, priorities SKILL, ALERT and HAZARD, `voice_cap` 8, default bus `Master` | plan values (TD-056) |
++
++Rules as built: the panel stays in its empty state until the first grant of the race; a refused grant publishes no
++event, so it shows no callout and plays no cue; the effects are fixed pools that replace their oldest particle; the
++reduced-effects and reduced-motion flags turn off the shake, the flash, the speed lines, the trails, the accent band
++and the widening of the field of view, and cap the sparks, while the pips, the panel and the callouts stay.
++
++Deviations and limits:
++
++| Deviation or limit | Why | Entry |
++|---|---|---|
++| Every shape, colour and size of the panel, the callouts and the effects is **temporary**; the font is the engine font | Final HUD art and display type belong to Phase 09 and KI-008 | TD-054, KI-008 |
++| The sounds are synthesised by project code; no recording, no music, no voice exists | Licensed or recorded audio cannot be obtained; the cues are original | TD-056, KI-008, `docs/ASSET_LICENSES.md` |
++| What a person hears or sees is unverified; the cues are tested headless and ran with the real driver in a rendered race that began no cue | No human playtest | KI-007 |
++| A lane change is drawn in the frame of its first tick or the next; the drawing stays as it is | A decision, not a defect: it follows the interpolation of TD-002 | TD-055 (closes KI-056) |
++| The GRIND callout, slipstream feedback and the host/prediction mismatch of the developer HUD are not built | Phase 03 and Phase 05 | `docs/plans/PHASE_02.md` section 10 |
++| The performance gate of Phase 02 is **not passed**: under the render-scale 2.0 proxy the FLOW corridor stays inside its budget up to density 4, and one peak of draw calls at density 4 exceeds the Phase 01 limit (287 against 285 after the additions) | Recorded and deferred by D-030; the effects are to be drawn with fewer, steadier draw calls | KI-071, `docs/PERFORMANCE_REPORT.md` entry 3 |
++
++## 16. What is measured, and where it stops
+@@ -240,3 +442,5 @@ The delay from input to the first drawn frame that shows it, the cost of a step
+-of the stress corridor were measured on the reference PC (rows G2 and G4 of the gate-readiness matrix in
+-`docs/DEVELOPMENT_STATUS.md`). Not measured and not claimed: device and display latency, how anything feels,
+-lower-spec or midrange hardware, a controller in hand.
++of the stress corridor were measured on the reference PC (Phase 01; `docs/PERFORMANCE_REPORT.md` entry 2); entry 3
++measures the stress corridor with the FLOW simulation, effects and cues on an exported release build, and the gate
++that it serves is not passed (KI-071). The balance numbers of section 14 are those of one scripted pilot. Not measured
++and not claimed: device and display latency, how anything feels or sounds, lower-spec or midrange hardware, a
++controller in hand.
+diff --git a/docs/KNOWN_ISSUES.md b/docs/KNOWN_ISSUES.md
+index dca4362..21d353e 100644
+--- a/docs/KNOWN_ISSUES.md
++++ b/docs/KNOWN_ISSUES.md
+@@ -11,0 +12,10 @@ no gameplay bugs to list._
++_**Consolidated for the Phase 02 gate by task `02-status-docs` on 2026-12-26 at repository HEAD `10729bc1cef6`.**
++Phase 02 opened eight entries (KI-064 to KI-071; KI-070 is already resolved), closed six (KI-056, KI-059, KI-061, KI-062,
++KI-063, KI-070) and changed others; this task found one more (KI-072) and closed KI-065 with evidence. Section I below
++is the register of Phase 02 with each entry's present status, evidence and owning phase; section H is the record by
++task and is not rewritten. **Count on 2026-12-26:** 6 BLOCKED (section A), 9 UNVERIFIED (section B), 34 OPEN
++(sections C and D), 23 resolved (section E): 72 entries. The open items that weigh most for the gate are KI-071 (the
++performance gate of Phase 02 is not passed; deferred by D-030), KI-066 (the default test run sits on its limit of 60 s:
++59.754 s, 60.209 s, 59.766 s and 59.868 s in four runs of task `02-status-docs`, the last of them after its last edit; no test failed) and the external and unverified items KI-003, KI-004, KI-007, KI-008 and KI-044. Nothing is closed
++without the evidence of its row._
++
+@@ -302,2 +312,2 @@ human playtests KI-007.
+-| KI-064 | The races of the application take the FLOW tunables from the script, not from the data file | Found by task `02-flow-meter-boost` (TD-044, consequences). `RaceSetup.flow` carries the tunables of the FLOW economy, and null means the defaults of `FlowConfig`. None of the four scripts that build a race outside the tests sets it: `scripts/app/race_screen.gd` (the playable race, line 98), `scripts/app/scripted_race_runs.gd` (line 159), `scripts/benchmark/bench_stress_race.gd` (line 42) and `scripts/benchmark/latency_cost.gd` (line 48). They are outside the write scope of that task. Today the defaults equal `resources/flow/flow_config.tres` value for value (`tests/data/test_flow_defaults.gd` compares both with the same table), so every race behaves as the data file says. No source of FLOW exists yet, so a press of Shift in the playable race is refused with `not_enough_flow` (`docs/FLOW_SYSTEM.md`) | A later edit of the data file alone, as a tuning pass would make it, would change the tests and not the game | OPEN | A task with `scripts/app` (and, for the benchmark, `scripts/benchmark`) in its scope loads `resources/flow/flow_config.tres` into `RaceSetup.flow` where the movement tunables are loaded, with a test that the race takes the data file. **Updated by task `02-flow-hud-feedback` on 2026-12-26: done for the application.** `GameManager` loads the data file (`FLOW_CONFIG_PATH`, its `problems()` checked in `_build_context`) into `AppContext.flow_config`; `RaceScreen.start_local_race` and `ScriptedRaceRuns.setup_for` set `race_setup.flow` from it, and the HUD takes the same `FlowConfig` for its thresholds. Test: `test_the_races_take_the_flow_data_file` in `tests/app/test_race_screen.gd` (`development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md` section 3). The two benchmark scripts are outside that task's scope and still set no `RaceSetup.flow`, so the entry stays OPEN for them. **Updated by task `02-phase02-performance` on 2026-12-26: done for the FLOW race of the stress corridor.** `BenchStressRace` (`scripts/benchmark/bench_stress_race.gd`) has a field `flow` (null means the defaults of `FlowConfig`, as in Phase 01) that it sets into `RaceSetup.flow` and whose `problems()` it checks; the FLOW race `resources/benchmark/stress_flow_race.tres` of the preset `stress_flow` (the preset of the FLOW corridor of `docs/PERFORMANCE_REPORT.md` entry 3) sets it to `resources/flow/flow_config.tres` (test: `test_the_flow_preset_and_race_add_only_the_flow` in `tests/benchmark/test_bench_flow_corridor.gd`, which also checks that the Phase 01 race keeps null). The Phase 01 race of the corridor (`resources/benchmark/stress_race.tres` of the preset `stress_representative`) and `scripts/benchmark/latency_cost.gd` were not changed, so that the tree stays the one of the measured builds; the entry stays OPEN for those two, owned by the next task with `scripts/benchmark` in its scope (at the latest the performance task of Phase 03). **Updated by repair task `02-phase02-performance-fix1-1` on 2026-12-26:** the FLOW race of the corridor now sets `flow` to the benchmark tunables `resources/benchmark/stress_flow_config.tres`, which differ from `resources/flow/flow_config.tres` only by `powerstep_chain_gap_seconds` 11.0 (so that the dodges of the course, 40 m or more apart, chain up to charge 3), and its new field `effects` to `resources/benchmark/stress_racer_effects.tres` (faster spark and trail clocks, the shipped caps), so that every FLOW effect reaches its cap (`docs/BENCHMARKING.md` section 16.13); `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` in `tests/benchmark/test_bench_flow_corridor.gd` checks both differences. The game's data files are not changed, and the entry stays OPEN for the Phase 01 race of the corridor and `scripts/benchmark/latency_cost.gd` | Phase 02 (task `02-phase02-performance` for the benchmark scripts; the race screen and the scripted runs are done by task `02-flow-hud-feedback`) |
+-| KI-066 | Default test run close to 60 s again | After task `02-perfect-dodge-slide` the default run takes `run_msec=58850` on its final tree (four runs of the final code: 58798, 58690, 58403 and 58850), 1.2 s to 1.6 s below the time rule of Phase 02 (`docs/TESTING_GUIDE.md` section 1); before the task it took 55389. About 2 s are the three new suites of `tests/flow` (`test_perfect_rules.gd`, `test_perfect_windows.gd`, `test_skill_opportunities.gd`), about 1 s more is spent in the race suites (the validator in the racer tick, the bigger state). Runs of the same tree vary by about 2 s (task `02-test-time-budget`). **After task `02-powerstep-chain` (2026-12-25):** 58687 before the task; 58388 and 58925 on its final tree (98 suites, 780 tests; 58983 in a run of session 7 that failed one hygiene check), 1.1 s to 1.6 s below 60 s. The task saved about 1.1 s by building the event lists of a step once (`scripts/race/race_simulation.gd`) and about 0.85 s in `test_recorded_scripts.gd` by a checker that copies one racer per tick instead of the whole state (7957 to 7109 ms in a filtered run; the suite took 8.1 s in the default run before the task and 6.8 to 7.0 s on its final tree), and spent them on its two new suites (about 1.0 s) and the extended suites of `tests/flow`. The harness prints the duration and fails no run above 60 s, so a slow run is seen only by reading `TESTS_DURATION` (`development/autonomy/evidence/02-powerstep-chain/COMMANDS.md` sections 2, 4.5, 7.5 and 8.2). **After repair task `02-powerstep-chain-fix1-1` (2026-12-25):** 58728 before the repair; 58781 after its code change (a run that failed one hygiene check, since fixed) and 58946 on its final tree (98 suites, 781 tests), 1.05 s below 60 s. The repair added one test (`tests/flow/test_powerstep_rules.gd`, 497 ms for its 4 tests in the final run against 400 ms for 3 before) and no saving (`development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md` sections 1.2 and 3.3). **After task `02-trick-landing` (2026-12-25):** 58618 and 59215 before the task (98 suites, 781 tests); the task wrote the checks of the common tick of `MovementIntegrator._advance` out instead of calling them (no change of arithmetic; the pins of `MotionState` hold), which took the default run from 59215 to 55986 with the first new suite included (about 3.2 s; `test_no_tunnelling.gd` 5722 ms in the default run before, 5163 ms in a filtered run after, `test_recovery.gd` 4390 and 4096 ms), and spent it on its new and extended suites (`test_trick_landing.gd` 1.4 s, the bigger state of version 5 in the race suites, the camera, visuals and safe-option runs of the launch): 58376 on the tree of its code (101 suites, 809 tests), 1.6 s below 60 s; on its final tree (documents written) 59542 in the run right after the import and 58700 in a second run, 0.46 s and 1.3 s below 60 s, the largest difference being `test_bench_corridor.gd` (1489 and 747 ms) (`development/autonomy/evidence/02-trick-landing/COMMANDS.md` sections 1.2, 3.1, 3.7, 7.5, 8.4 and 8.5). **After task `02-skill-gate-suites` (2026-12-25):** 58050 before the task (101 suites, 809 tests); the task added six suites of `tests/flow` (E1 to E5 and the recovery with FLOW, 4.5 s together in the final run) and paid for them by test helpers only, no check removed: `tests/race/race_kit.gd`, `tests/flow/flow_kit.gd` and `tests/movement/movement_fixture.gd` keep one master copy of each data file and hand out copies of it, because a `load` of a file that nothing holds parses it again (about 2.7 ms of every race set-up; 3.8 s of the default run, 60036 to 56260 on the same tests); the guard suites restore placed races instead of setting up new ones; four tests whose statements the guard suites show in the default run moved to the long run (now twelve long tests). 58940, 59569, 59318 and 60036 on the way (the last before the master copies, the only run above 60 s), 58047 in session 5, and **58814 on its final tree (107 suites, 817 tests), 1.19 s below 60 s**; the long run 93982 (829 tests) (`development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md` sections 1, 4, 6, 7, 10, 13 and 18). **After task `02-skilled-vs-safe` (2026-12-26):** 59145 before the task (107 suites, 817 tests); its suite `tests/flow/test_skilled_vs_safe.gd` (about 1.1 s; two more tests long) and one test of the holds took the run to 60358, over 60 s; six savings with the same arithmetic and the same results to the bit, every pin unchanged (the progress tracker, the input script player and `CanonicalWriter` written out, the queued grants and FLOW events of `RaceSimulation.step` handled only when present, the overlap query of `CleanFinishChecker` only inside the merged reach of a solid proxy, the counters of the comparison kit in locals; `test_recorded_scripts.gd` 6.3 to 5.5 s) gave 56070, and **56377 on its final tree (108 suites, 823 tests), 3.6 s below 60 s**; the long run 98160 (837 tests) (`development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md` sections 1, 5 and 9). **After task `02-flow-hud-feedback` (2026-12-26):** 55781 before the task (108 suites, 823 tests); its five new suites (`tests/ui/test_flow_view_model.gd`, `test_flow_hud.gd`, `test_hud_feedback.gd`, `tests/racers/test_racer_effects.gd`, `tests/camera/test_boost_view.gd`), the extended suites of the race screen, the driver (KI-056) and the debug read-out, and the effects, indicators and FLOW panel that every race screen of the capture suites now draws took it to 59220 (113 suites, 843 tests); savings that keep every check (pools without a live particle skipped, keep-out rects only for a shown indicator, cached splits of the architecture scan, the V2, V5 and V7 frames of the boost view in two of the four frame sequences, all four kept without the feedback in `test_stable_view.gd`) gave 58310 and **58734 with the KI-056 test (113 suites, 844 tests), 1.27 s below 60 s**; with the suite of the FLOW capture fixture (`tests/capture/test_flow_capture.gd`, 184 ms; its whole-fixture run is a long test), the course seam test of `tests/app/test_game_manager.gd` and the spread of the offscreen indicators, **58309 and 58603 (after the last edit) on its final tree (114 suites, 847 tests), 1.4 s to 1.7 s below 60 s** (`development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md` sections 1.2, 3.3, 6.1, 6.2, 6.4, 6.5, 10.2 and 10.5). **After task `02-flow-audio-cues` (2026-12-26):** 58695 before the task (114 suites, 847 tests); 58973 once on the way (a run that failed one hygiene check, since fixed); **58822 on its final tree (116 suites, 857 tests), 1.18 s below 60 s, and 59222 and 59064 in two runs after its last document edits (no code change), 0.78 s and 0.94 s below 60 s**; its suites `tests/audio/test_audio_cues.gd` (about 0.46 s, the synthesis of the cue bank about 0.11 s once per process) and `tests/data/test_audio_cue_defaults.gd` (42 ms) and the audio checks of the race screen; no saving (`development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md` sections 1.2, 3.8, 4.7, 5.2 and 5.3). **After task `02-phase02-performance` (2026-12-26):** 59010 before the task (116 suites, 857 tests); its suites `tests/benchmark/test_bench_flow_corridor.gd` (4 tests, 314 ms) and `test_bench_budget_phase02.gd` (2 tests, 15 ms) and one more test each in `test_bench_races.gd` (KI-061) and `test_bench_stress_corridor.gd` (KI-062; 1094 ms before the task, 1161 ms after); 59193 and 59448 on the way, **59403 on its final code tree (118 suites, 865 tests), 0.60 s below 60 s, and 59573 after the edits of the registers, 0.43 s below 60 s** (no suite reads a document that the task changed); no saving; the long run 105999 (881 tests) (`development/autonomy/evidence/02-phase02-performance/COMMANDS.md` sections 1.2, 4, 6 and 17.4 to 17.6). **After its repair `02-phase02-performance-fix1-1` (2026-12-26):** the tree before the repair is the one of the run above (59573); the repair added one test (`test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` in `tests/benchmark/test_bench_flow_corridor.gd`; the suite took 331 ms) and the pilot mode and the recorder changes of `tests/flow/skill_run_pilot.gd` and `tests/benchmark/record_stress_flow_scripts.gd`, which no suite of the default run plays; 59660 once on the way (a run that failed one hygiene check, since fixed) and **59773, 59846 and 59525 on its final tree (118 suites, 866 tests), 0.23 s, 0.15 s and 0.48 s below 60 s**; the new test takes 3 ms (`test_times_session6.txt` of its evidence folder, a timed run of 59708 by the tool of task `02-test-time-budget`), so the margin is that of the tree before and of the variation between runs; no saving; the long run 106496 (882 tests) (`development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md` sections 2.3 and 10). **Second repair campaign of the same task (2026-12-26):** the change of KI-071 extended the checks inside the three tests of `tests/racers/test_racer_effects.gd` (275 ms in the final run), so the count stays 118 suites and 866 tests: 59656 on the tree of that change (its `COMMANDS.md` section 11.3); on the final tree 59835 in a run that failed one hygiene check (a line of 102 columns in `tests/benchmark/test_bench_budget_phase02.gd`, since fixed with the same checks) and **59508 after the fix, 0.49 s below 60 s**; no saving; the long run 106566 (882 tests) (`run_tests_session10.log` of its evidence folder; its `COMMANDS.md` section 14.7). Repair task `02-phase02-performance-fix1-2` (2026-12-26; 868 tests, failed 0 in each run): 59943 after its change of the FLOW effects and the markers (session 4), **60059 in session 5 on the same frozen tree, 59 ms above 60 s** (no test changed in between), and 59945 on its final tree (session 7; `run_tests_session7.log` of its evidence folder; its `COMMANDS.md` sections 5.4, 8.2 and 9.8); no test was shortened | A later run of this tree, or the next task that adds tests, may exceed 60 s | OPEN | A saving of the default run in or before the next Phase 02 task that adds tests (task `02-trick-landing`), by the method of task `02-test-time-budget` (keep every proof; candidates: `test_recorded_scripts.gd` 7.0 s, `test_no_tunnelling.gd` 5.6 s, `test_recovery.gd` 4.4 s, `test_race_determinism.gd` 3.5 s; task `02-powerstep-chain` found no saving inside its scope that keeps every proof without changing the shared helpers of `tests/movement`) | Phase 02 (task `02-trick-landing`) |
++| KI-064 | The races of the application take the FLOW tunables from the script, not from the data file | Found by task `02-flow-meter-boost` (TD-044, consequences). `RaceSetup.flow` carries the tunables of the FLOW economy, and null means the defaults of `FlowConfig`. None of the four scripts that build a race outside the tests sets it: `scripts/app/race_screen.gd` (the playable race, line 98), `scripts/app/scripted_race_runs.gd` (line 159), `scripts/benchmark/bench_stress_race.gd` (line 42) and `scripts/benchmark/latency_cost.gd` (line 48). They are outside the write scope of that task. Today the defaults equal `resources/flow/flow_config.tres` value for value (`tests/data/test_flow_defaults.gd` compares both with the same table), so every race behaves as the data file says. No source of FLOW exists yet, so a press of Shift in the playable race is refused with `not_enough_flow` (`docs/FLOW_SYSTEM.md`) | A later edit of the data file alone, as a tuning pass would make it, would change the tests and not the game | OPEN | A task with `scripts/app` (and, for the benchmark, `scripts/benchmark`) in its scope loads `resources/flow/flow_config.tres` into `RaceSetup.flow` where the movement tunables are loaded, with a test that the race takes the data file. **Updated by task `02-flow-hud-feedback` on 2026-12-26: done for the application.** `GameManager` loads the data file (`FLOW_CONFIG_PATH`, its `problems()` checked in `_build_context`) into `AppContext.flow_config`; `RaceScreen.start_local_race` and `ScriptedRaceRuns.setup_for` set `race_setup.flow` from it, and the HUD takes the same `FlowConfig` for its thresholds. Test: `test_the_races_take_the_flow_data_file` in `tests/app/test_race_screen.gd` (`development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md` section 3). The two benchmark scripts are outside that task's scope and still set no `RaceSetup.flow`, so the entry stays OPEN for them. **Updated by task `02-phase02-performance` on 2026-12-26: done for the FLOW race of the stress corridor.** `BenchStressRace` (`scripts/benchmark/bench_stress_race.gd`) has a field `flow` (null means the defaults of `FlowConfig`, as in Phase 01) that it sets into `RaceSetup.flow` and whose `problems()` it checks; the FLOW race `resources/benchmark/stress_flow_race.tres` of the preset `stress_flow` (the preset of the FLOW corridor of `docs/PERFORMANCE_REPORT.md` entry 3) sets it to `resources/flow/flow_config.tres` (test: `test_the_flow_preset_and_race_add_only_the_flow` in `tests/benchmark/test_bench_flow_corridor.gd`, which also checks that the Phase 01 race keeps null). The Phase 01 race of the corridor (`resources/benchmark/stress_race.tres` of the preset `stress_representative`) and `scripts/benchmark/latency_cost.gd` were not changed, so that the tree stays the one of the measured builds; the entry stays OPEN for those two, owned by the next task with `scripts/benchmark` in its scope (at the latest the performance task of Phase 03). **Updated by repair task `02-phase02-performance-fix1-1` on 2026-12-26:** the FLOW race of the corridor now sets `flow` to the benchmark tunables `resources/benchmark/stress_flow_config.tres`, which differ from `resources/flow/flow_config.tres` only by `powerstep_chain_gap_seconds` 11.0 (so that the dodges of the course, 40 m or more apart, chain up to charge 3), and its new field `effects` to `resources/benchmark/stress_racer_effects.tres` (faster spark and trail clocks, the shipped caps), so that every FLOW effect reaches its cap (`docs/BENCHMARKING.md` section 16.13); `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` in `tests/benchmark/test_bench_flow_corridor.gd` checks both differences. The game's data files are not changed, and the entry stays OPEN for the Phase 01 race of the corridor and `scripts/benchmark/latency_cost.gd`. **Owner after the register of task `02-status-docs` (2026-12-26):** Phase 03, the next task with `scripts/benchmark` in its scope (section I) | Phase 03 (the next task with `scripts/benchmark` in scope, for the Phase 01 race of the corridor and `latency_cost.gd`; the race screen and the scripted runs were done by task `02-flow-hud-feedback` and the FLOW race of the corridor by `02-phase02-performance`, so the Phase 02 owner named before is past) |
++| KI-066 | Default test run close to 60 s again | After task `02-perfect-dodge-slide` the default run takes `run_msec=58850` on its final tree (four runs of the final code: 58798, 58690, 58403 and 58850), 1.2 s to 1.6 s below the time rule of Phase 02 (`docs/TESTING_GUIDE.md` section 1); before the task it took 55389. About 2 s are the three new suites of `tests/flow` (`test_perfect_rules.gd`, `test_perfect_windows.gd`, `test_skill_opportunities.gd`), about 1 s more is spent in the race suites (the validator in the racer tick, the bigger state). Runs of the same tree vary by about 2 s (task `02-test-time-budget`). **After task `02-powerstep-chain` (2026-12-25):** 58687 before the task; 58388 and 58925 on its final tree (98 suites, 780 tests; 58983 in a run of session 7 that failed one hygiene check), 1.1 s to 1.6 s below 60 s. The task saved about 1.1 s by building the event lists of a step once (`scripts/race/race_simulation.gd`) and about 0.85 s in `test_recorded_scripts.gd` by a checker that copies one racer per tick instead of the whole state (7957 to 7109 ms in a filtered run; the suite took 8.1 s in the default run before the task and 6.8 to 7.0 s on its final tree), and spent them on its two new suites (about 1.0 s) and the extended suites of `tests/flow`. The harness prints the duration and fails no run above 60 s, so a slow run is seen only by reading `TESTS_DURATION` (`development/autonomy/evidence/02-powerstep-chain/COMMANDS.md` sections 2, 4.5, 7.5 and 8.2). **After repair task `02-powerstep-chain-fix1-1` (2026-12-25):** 58728 before the repair; 58781 after its code change (a run that failed one hygiene check, since fixed) and 58946 on its final tree (98 suites, 781 tests), 1.05 s below 60 s. The repair added one test (`tests/flow/test_powerstep_rules.gd`, 497 ms for its 4 tests in the final run against 400 ms for 3 before) and no saving (`development/autonomy/evidence/02-powerstep-chain-fix1-1/COMMANDS.md` sections 1.2 and 3.3). **After task `02-trick-landing` (2026-12-25):** 58618 and 59215 before the task (98 suites, 781 tests); the task wrote the checks of the common tick of `MovementIntegrator._advance` out instead of calling them (no change of arithmetic; the pins of `MotionState` hold), which took the default run from 59215 to 55986 with the first new suite included (about 3.2 s; `test_no_tunnelling.gd` 5722 ms in the default run before, 5163 ms in a filtered run after, `test_recovery.gd` 4390 and 4096 ms), and spent it on its new and extended suites (`test_trick_landing.gd` 1.4 s, the bigger state of version 5 in the race suites, the camera, visuals and safe-option runs of the launch): 58376 on the tree of its code (101 suites, 809 tests), 1.6 s below 60 s; on its final tree (documents written) 59542 in the run right after the import and 58700 in a second run, 0.46 s and 1.3 s below 60 s, the largest difference being `test_bench_corridor.gd` (1489 and 747 ms) (`development/autonomy/evidence/02-trick-landing/COMMANDS.md` sections 1.2, 3.1, 3.7, 7.5, 8.4 and 8.5). **After task `02-skill-gate-suites` (2026-12-25):** 58050 before the task (101 suites, 809 tests); the task added six suites of `tests/flow` (E1 to E5 and the recovery with FLOW, 4.5 s together in the final run) and paid for them by test helpers only, no check removed: `tests/race/race_kit.gd`, `tests/flow/flow_kit.gd` and `tests/movement/movement_fixture.gd` keep one master copy of each data file and hand out copies of it, because a `load` of a file that nothing holds parses it again (about 2.7 ms of every race set-up; 3.8 s of the default run, 60036 to 56260 on the same tests); the guard suites restore placed races instead of setting up new ones; four tests whose statements the guard suites show in the default run moved to the long run (now twelve long tests). 58940, 59569, 59318 and 60036 on the way (the last before the master copies, the only run above 60 s), 58047 in session 5, and **58814 on its final tree (107 suites, 817 tests), 1.19 s below 60 s**; the long run 93982 (829 tests) (`development/autonomy/evidence/02-skill-gate-suites/COMMANDS.md` sections 1, 4, 6, 7, 10, 13 and 18). **After task `02-skilled-vs-safe` (2026-12-26):** 59145 before the task (107 suites, 817 tests); its suite `tests/flow/test_skilled_vs_safe.gd` (about 1.1 s; two more tests long) and one test of the holds took the run to 60358, over 60 s; six savings with the same arithmetic and the same results to the bit, every pin unchanged (the progress tracker, the input script player and `CanonicalWriter` written out, the queued grants and FLOW events of `RaceSimulation.step` handled only when present, the overlap query of `CleanFinishChecker` only inside the merged reach of a solid proxy, the counters of the comparison kit in locals; `test_recorded_scripts.gd` 6.3 to 5.5 s) gave 56070, and **56377 on its final tree (108 suites, 823 tests), 3.6 s below 60 s**; the long run 98160 (837 tests) (`development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md` sections 1, 5 and 9). **After task `02-flow-hud-feedback` (2026-12-26):** 55781 before the task (108 suites, 823 tests); its five new suites (`tests/ui/test_flow_view_model.gd`, `test_flow_hud.gd`, `test_hud_feedback.gd`, `tests/racers/test_racer_effects.gd`, `tests/camera/test_boost_view.gd`), the extended suites of the race screen, the driver (KI-056) and the debug read-out, and the effects, indicators and FLOW panel that every race screen of the capture suites now draws took it to 59220 (113 suites, 843 tests); savings that keep every check (pools without a live particle skipped, keep-out rects only for a shown indicator, cached splits of the architecture scan, the V2, V5 and V7 frames of the boost view in two of the four frame sequences, all four kept without the feedback in `test_stable_view.gd`) gave 58310 and **58734 with the KI-056 test (113 suites, 844 tests), 1.27 s below 60 s**; with the suite of the FLOW capture fixture (`tests/capture/test_flow_capture.gd`, 184 ms; its whole-fixture run is a long test), the course seam test of `tests/app/test_game_manager.gd` and the spread of the offscreen indicators, **58309 and 58603 (after the last edit) on its final tree (114 suites, 847 tests), 1.4 s to 1.7 s below 60 s** (`development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md` sections 1.2, 3.3, 6.1, 6.2, 6.4, 6.5, 10.2 and 10.5). **After task `02-flow-audio-cues` (2026-12-26):** 58695 before the task (114 suites, 847 tests); 58973 once on the way (a run that failed one hygiene check, since fixed); **58822 on its final tree (116 suites, 857 tests), 1.18 s below 60 s, and 59222 and 59064 in two runs after its last document edits (no code change), 0.78 s and 0.94 s below 60 s**; its suites `tests/audio/test_audio_cues.gd` (about 0.46 s, the synthesis of the cue bank about 0.11 s once per process) and `tests/data/test_audio_cue_defaults.gd` (42 ms) and the audio checks of the race screen; no saving (`development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md` sections 1.2, 3.8, 4.7, 5.2 and 5.3). **After task `02-phase02-performance` (2026-12-26):** 59010 before the task (116 suites, 857 tests); its suites `tests/benchmark/test_bench_flow_corridor.gd` (4 tests, 314 ms) and `test_bench_budget_phase02.gd` (2 tests, 15 ms) and one more test each in `test_bench_races.gd` (KI-061) and `test_bench_stress_corridor.gd` (KI-062; 1094 ms before the task, 1161 ms after); 59193 and 59448 on the way, **59403 on its final code tree (118 suites, 865 tests), 0.60 s below 60 s, and 59573 after the edits of the registers, 0.43 s below 60 s** (no suite reads a document that the task changed); no saving; the long run 105999 (881 tests) (`development/autonomy/evidence/02-phase02-performance/COMMANDS.md` sections 1.2, 4, 6 and 17.4 to 17.6). **After its repair `02-phase02-performance-fix1-1` (2026-12-26):** the tree before the repair is the one of the run above (59573); the repair added one test (`test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` in `tests/benchmark/test_bench_flow_corridor.gd`; the suite took 331 ms) and the pilot mode and the recorder changes of `tests/flow/skill_run_pilot.gd` and `tests/benchmark/record_stress_flow_scripts.gd`, which no suite of the default run plays; 59660 once on the way (a run that failed one hygiene check, since fixed) and **59773, 59846 and 59525 on its final tree (118 suites, 866 tests), 0.23 s, 0.15 s and 0.48 s below 60 s**; the new test takes 3 ms (`test_times_session6.txt` of its evidence folder, a timed run of 59708 by the tool of task `02-test-time-budget`), so the margin is that of the tree before and of the variation between runs; no saving; the long run 106496 (882 tests) (`development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md` sections 2.3 and 10). **Second repair campaign of the same task (2026-12-26):** the change of KI-071 extended the checks inside the three tests of `tests/racers/test_racer_effects.gd` (275 ms in the final run), so the count stays 118 suites and 866 tests: 59656 on the tree of that change (its `COMMANDS.md` section 11.3); on the final tree 59835 in a run that failed one hygiene check (a line of 102 columns in `tests/benchmark/test_bench_budget_phase02.gd`, since fixed with the same checks) and **59508 after the fix, 0.49 s below 60 s**; no saving; the long run 106566 (882 tests) (`run_tests_session10.log` of its evidence folder; its `COMMANDS.md` section 14.7). Repair task `02-phase02-performance-fix1-2` (2026-12-26; 868 tests, failed 0 in each run): 59943 after its change of the FLOW effects and the markers (session 4), **60059 in session 5 on the same frozen tree, 59 ms above 60 s** (no test changed in between), and 59945 on its final tree (session 7; `run_tests_session7.log` of its evidence folder; its `COMMANDS.md` sections 5.4, 8.2 and 9.8); no test was shortened. **Document task `02-status-docs` (2026-12-26; 118 suites, 868 tests, failed 0 in each run; the trees differed only by document edits):** 59754, 60209 (209 ms over 60 s), 59766 and **59868 after its last edit, 132 ms below 60 s** (`development/autonomy/evidence/02-status-docs/COMMANDS.md` sections 3, 8.1, 12 and 13). **Repair task `02-status-docs-fix1-1` (2026-12-26, same tree but for its edits of the documents and of `consistency_check.md`):** the runs, with the one after its last edit, are in `development/autonomy/evidence/02-status-docs-fix1-1/COMMANDS.md` section 4. The register of section I is the present one | A later run of this tree, or the next task that adds tests, may exceed 60 s | OPEN | A saving of the default run in the first Phase 03 task that adds tests, or before it in the next task with `tests/` in scope, by the method of task `02-test-time-budget` (keep every proof; candidates: `test_recorded_scripts.gd` 7.0 s, `test_no_tunnelling.gd` 5.6 s, `test_recovery.gd` 4.4 s, `test_race_determinism.gd` 3.5 s; task `02-powerstep-chain` found no saving inside its scope that keeps every proof without changing the shared helpers of `tests/movement`). The owner of the first writing of this row, task `02-trick-landing`, is past, and the Phase 02 tasks that followed it did not save (section I of this file has the present register) | Phase 03 (section I; formerly Phase 02, task `02-trick-landing`) |
+@@ -326 +336 @@ by task `01-renderer-repeat` on 2026-12-25, and so does KI-036, repaired by task
+-| KI-065 | `docs/GAME_DESIGN.md` names a field that no longer exists | Found by task `02-flow-meter-boost`. Line 162 of `docs/GAME_DESIGN.md` (the deviations of the race) says "`RaceSetup.speed_multipliers` stands in for "the strongest multiplier" of 01", with the reason "FLOW does not exist" and the entry TD-033 item 3. Since that task FLOW exists, the strongest multiplier comes from the FLOW state of the racer, and `RaceSetup.speed_scales`, a scale of the base speed that is no FLOW source, replaces the field (TD-045; TD-033 has a note that says so, by the register rule of section 0 of the technical plan). The document is outside the write scope of that task and was not edited | A reader of the design document alone takes a test field for the speed rule of the game. No code, test, decision or value is affected | OPEN | The task that updates `docs/GAME_DESIGN.md` for Phase 02 replaces the row with the speed rule as built (`docs/FLOW_SYSTEM.md` section 6) | Phase 02 (task `02-status-docs`) |
++| KI-072 | A statement of `docs/FLOW_SYSTEM.md` is behind the tree | Found by task `02-status-docs` (2026-12-26) while it checked the design document against the tree. The table of section 13 ("What is not built yet") still lists task `02-flow-audio-cues` as adding "The sounds of the FLOW events, the Powerstep ones included", but the cues are built (`scripts/audio`, `tests/audio/test_audio_cues.gd`; `development/autonomy/evidence/02-flow-audio-cues/CUES.md`). The header notes of the file name the extensions of the tasks up to `02-flow-hud-feedback` and none of `02-flow-audio-cues`; the only mentions of the sounds are that table row and the sentence of section 19 that says they are a later task (line 1267 on 2026-12-26). The file is outside the write scope of this task and was not edited | A reader of that file alone takes the sounds for unbuilt, although section 19 and the row agree with each other. No code, test, decision or value is affected | OPEN | The next task with `docs/FLOW_SYSTEM.md` in scope marks the row of section 13 as done on 2026-12-26 and names the audio cues in its header, with a link to `docs/GAME_DESIGN.md` section 15 | Phase 03 (the next task that extends `docs/FLOW_SYSTEM.md`) |
+@@ -355,0 +366 @@ These entries are done or verified. They are not open issues; what remains of ea
++| KI-065 | `docs/GAME_DESIGN.md` named a field that no longer exists | Opened by task `02-flow-meter-boost`: the row of the race deviations said "`RaceSetup.speed_multipliers` stands in for the strongest multiplier of 01" because FLOW did not exist; since that task `RaceSetup.speed_scales` and the FLOW state decide the speed (TD-045) | **Resolved by task `02-status-docs` on 2026-12-26.** The row of section 5 of `docs/GAME_DESIGN.md` now states the speed rule as built (the strongest active FLOW source times the `speed_scales` entry, capped at 18 m/s; TD-045), and sections 10 to 12 describe the FLOW state. Evidence: `development/autonomy/evidence/02-status-docs/consistency_check.md` (the row of KI-065) | none |
+@@ -450,0 +462,44 @@ row KI-059 there says OPEN, and this register is its update.
++| `02-status-docs` | 2026-12-26 | KI-072 (a statement of `docs/FLOW_SYSTEM.md` is behind the tree; section D) | KI-065 (`docs/GAME_DESIGN.md` named a field that no longer exists): the row of section 5 of the design document states the speed rule as built | KI-066 (the default run took `run_msec=59754` in the first run of this task, `run_msec=60209` in the next (0.209 s over the limit) and `run_msec=59766` in a third and `run_msec=59868` in a fourth, the run after its last edit (0.132 s under the limit), on trees that differed only by document edits; no test failed; still OPEN; see section I), KI-069 (smoke runs on the editor binary against the Phase 01 budget file: the `stress_representative` result reads 2 breaches, `memory.video_bytes.max` by 131,072 bytes and `nodes.count.max` 507 against 482, and the `stress_flow` result 8; the items of Phase 02 that the entry names; no limit changed; still OPEN) | `EV/02-status-docs/COMMANDS.md`, `consistency_check.md` |
++
++## I. Phase 02 register (consolidated by task `02-status-docs`, 2026-12-26)
++
++Every entry that Phase 02 opened, closed or changed, with its **present** status, the section of its row, the evidence
++and the owning phase. **EV** is `development/autonomy/evidence/`. Nothing is listed as closed without the evidence of its
++row in section E. The state of the Phase 02 gate criteria is in the matrix of `docs/DEVELOPMENT_STATUS.md`.
++
++**Opened by Phase 02 (9 including KI-072, found by this task):**
++
++| ID | Present status | Section | Evidence | Owning phase |
++|---|---|---|---|---|
++| KI-064 the races take the FLOW tunables from the script, not from the data file (opened by `02-flow-meter-boost`) | OPEN: done for the race screen, the scripted runs and the FLOW race of the corridor; not done for the Phase 01 race of the corridor and `scripts/benchmark/latency_cost.gd` | C | `tests/app/test_race_screen.gd` (`test_the_races_take_the_flow_data_file`); `tests/benchmark/test_bench_flow_corridor.gd`; `EV/02-flow-hud-feedback/COMMANDS.md` section 3 | Phase 03 (the next task with `scripts/benchmark` in scope) |
++| KI-065 `docs/GAME_DESIGN.md` named a field that no longer exists | RESOLVED by `02-status-docs` | E | `docs/GAME_DESIGN.md` section 5, the row on the speed rule; `EV/02-status-docs/consistency_check.md` | Phase 02 |
++| KI-066 default test run close to 60 s again | OPEN: `run_msec=59754` in the first run of this task (0.246 s under the limit of 60 s), `run_msec=60209` in its next run (0.209 s over it; `EV/02-status-docs/COMMANDS.md` section 3), `run_msec=59766` in a third (its section 8.1) and `run_msec=59868` in a fourth, the run after the last edit (0.132 s under the limit; its sections 12 and 13); the runs of the repair task `02-status-docs-fix1-1` are in `EV/02-status-docs-fix1-1/COMMANDS.md`; the runner does not enforce the limit and no test failed; earlier tasks recorded 60.0, 60.059 and 60.4 s in single runs too; the task that added tests last saved nothing | C | `EV/02-status-docs/COMMANDS.md`; `EV/02-skilled-vs-safe/COMMANDS.md` (56.4 s on its final tree); `EV/02-phase02-performance-fix1-2/run_tests_session7.log`; `docs/TESTING_GUIDE.md` section 1 | Phase 03 (the first task that adds a suite makes a saving first; the owner named in the row of section C, task `02-trick-landing`, is past) |
++| KI-067 the head of the racer above the ground band of V2 on the ramp | OPEN | C | `tests/camera/launch_view_probe.gd`; `EV/02-trick-landing/COMMANDS.md` section 7.3 | Phase 02 gate review; Phase 03 |
++| KI-068 a typed constant dictionary of packed arrays read back other numbers | OPEN | C | `EV/02-trick-landing/COMMANDS.md` section 6.4 | Any task with `tests/` in scope |
++| KI-069 the Phase 01 budget file has no room for the items of Phase 02 | OPEN | C | `docs/PERFORMANCE_REPORT.md` entry 3 sections 4.6 and 10; `EV/02-phase02-performance-fix1-2/tables3.md` | Phase 03 (the next performance task derives the budgets again) |
++| KI-070 the voices at once of a full race exceeded the limit of the Phase 02 budget file | RESOLVED by `02-phase02-performance-fix1-1` (the limit now comes from full races at the budget density) | E | `EV/02-phase02-performance-fix1-1/COMMANDS.md` | Phase 02 |
++| KI-071 the performance gate of Phase 02 is recorded as blocked | OPEN, **deferred by D-030**: R19 item 3: the highest draw calls of `density_4_scale1_warm3` 311, of which the additions account for 24, so 287 against the Phase 01 limit of 285; R9 items 1 to 4 hold. No limit, budget, target or count was changed | C | `EV/02-phase02-performance-fix1-2/tables3.md`, `COMMANDS.md` section 9.9; `docs/PERFORMANCE_REPORT.md` entry 3 addendum | Phase 02 gate review; a follow-up performance task (fewer, steadier draw calls of the FLOW effects) |
++| KI-072 a statement of `docs/FLOW_SYSTEM.md` is behind the tree | OPEN | D | `docs/FLOW_SYSTEM.md` section 13 (the row of `02-flow-audio-cues`) against `scripts/audio/` and `tests/audio/test_audio_cues.gd` | Phase 03 (the next task that extends `docs/FLOW_SYSTEM.md`) |
++
++**Closed by Phase 02 (the rows are in section E):**
++
++| ID | Closed by | Evidence | Owning phase |
++|---|---|---|---|
++| KI-059 the default test run was close to its limit of 60 s | `02-test-time-budget`: 57.4 s before, 47.5 s after (it rose again, KI-066) | `EV/02-test-time-budget/COMMANDS.md`, `SUITE_TIMES.md` | Phase 02 |
++| KI-056 a lane change can be drawn one frame later than a jump or a slide | `02-flow-hud-feedback`: decided by TD-055 (the drawing stays), pinned by the driver test of synthetic frame sequences; the feel stays with KI-007 | `tests/app/test_simulation_driver.gd` (the `KI_056_LANE_FRAMES` line of the test output: 32 lane changes, 18 seen at once, 14 one frame later); `EV/02-flow-hud-feedback/COMMANDS.md` | Phase 02 |
++| KI-061, KI-062, KI-063 follow-ups of the Phase 01 performance baseline | `02-phase02-performance`, measured again by its repairs | `EV/02-phase02-performance/COMMANDS.md`; `docs/PERFORMANCE_REPORT.md` entry 3 | Phase 02 |
++| KI-065 | `02-status-docs` (see above) | | Phase 02 |
++| KI-070 | `02-phase02-performance-fix1-1` (see above) | | Phase 02 |
++
++**Changed by Phase 02 (the entry stays in its section):**
++
++| ID | Change | Evidence |
++|---|---|---|
++| KI-007 human playtests (A, BLOCKED) | The time of 06 experiment 1 is now measured by a scripted pilot (9.73 % at 60 ticks per second); the cues and the effects were tested without a person. **How the skill loop, Powerstep, the windows, the feedback and the sounds feel and sound is unverified** | `docs/BALANCE_NOTES.md` section 5; `EV/02-flow-audio-cues/CUES.md` |
++| KI-069 (C) | Two smoke runs of task `02-status-docs` on the editor binary against `budget_phase01_stress_corridor.json`: `stress_representative` 2 breaches of 17 (`memory.video_bytes.max` 394,297,344 against 394,166,272; `nodes.count.max` 507 against 482), `stress_flow` 8 breaches of 17 (draw calls mean 279 and max 304, objects mean 404, distinct materials 79, mesh surfaces 304, texture bytes, video bytes, nodes 556); p99 3.207 and 2.803 ms inside 4.165 ms. They are the additions of Phase 02 that the entry names; no limit was changed | `EV/02-status-docs/COMMANDS.md` |
++| KI-022, KI-023, KI-027, KI-029, KI-043 (C) | Rendered runs worked (KI-022); a full race and five races with FLOW were measured (KI-023); still no RAM figure for a release build (KI-027); the margin at density 4 inside by 0.074 ms under the proxy by the median of nine (KI-029); five frames over 33 ms, all at the start of race 1 (KI-043) | `docs/PERFORMANCE_REPORT.md` entry 3; `EV/02-phase02-performance-fix1-2/COMMANDS.md` |
++| KI-030 (B) | The wrapper `tools/dev/export` was denied again to a worker | `EV/02-phase02-performance/COMMANDS.md` |
++
++**Unchanged and still external or unverified (reported as such, never as done):** KI-003 and KI-004 (lower-spec and
++midrange hardware), KI-005 (Steam), KI-006 (profilers), KI-008 (licensed fonts, recorded voices and music; the cues are
++original and synthesised), KI-044 (physical controllers).

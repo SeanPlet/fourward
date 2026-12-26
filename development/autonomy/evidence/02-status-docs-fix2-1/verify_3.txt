@@ -1,0 +1,3 @@
+UNITS_PER_DOC RM=39 GD=180 ST=157 KI=45 RD=10
+COVERAGE units=431 rows=162 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0
+COVERAGE_OK

@@ -1,0 +1,13 @@
+Grep `^\| KI-\d+ \||^## [A-I]\. ` of docs/KNOWN_ISSUES.md (line numbers of the working tree, 2026-12-27; Grep tool, -o)
+
+A heading 259; rows 263 to 268 = KI-003 .. KI-008 = 6 (BLOCKED)
+B heading 270; rows 274 to 282 = KI-009, 010, 011, 012, 013, 028, 030, 044, 055 = 9 (UNVERIFIED)
+C heading 284; rows 288 to 317 = KI-018 .. 025, 027, 029, 031, 043, 045, 047 .. 054, 057, 058, 060, 064, 066 .. 069, 071 = 30 (OPEN)
+D heading 319; rows 333 to 336 = KI-039, 041, 046, 072 = 4 (OPEN)
+E heading 338; rows 344 to 366 = KI-001, 002, 015, 016, 032, 033, 034, 042, 017, 038, 040, 014, 026, 037, 036, 035, 059,
+  056, 061, 062, 063, 070, 065 = 23 (resolved)
+F heading 368; G heading 378; H heading 440; I heading 464; section I rows KI-065 and KI-070 at 491 and 492 repeat section E
+  rows and are not counted twice.
+6 + 9 + 30 + 4 + 23 = 72 entries; OPEN = C + D = 34.
+Phase 02 opened KI-064 .. KI-071 (8 entries) and this lineage's task found KI-072; closed (section E): KI-056, 059, 061,
+062, 063, 065, 070 (KI-065 by 02-status-docs, KI-070 by 02-phase02-performance-fix1-1).

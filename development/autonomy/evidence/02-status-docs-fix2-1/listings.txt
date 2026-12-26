@@ -1,0 +1,48 @@
+Listings and searches of task 02-status-docs-fix2-1 (2026-12-27). Each block names the tool call that produced it.
+
+== 1. `ls docs scripts` (Bash) ==
+docs:
+ARCHITECTURE.md
+ART_ASSET_PLAN.md
+ASSET_LICENSES.md
+BALANCE_NOTES.md
+BENCHMARKING.md
+DEVELOPMENT_ROADMAP.md
+DEVELOPMENT_STATUS.md
+FLOW_SYSTEM.md
+GAME_DESIGN.md
+KNOWN_ISSUES.md
+PERFORMANCE_BUDGETS.md
+PERFORMANCE_REPORT.md
+RENDERER_DECISION.md
+REPOSITORY_AUDIT.md
+TECHNICAL_PLAN.md
+TESTING_GUIDE.md
+VISUAL_REFERENCE_MAP.md
+plans
+
+scripts:
+app audio benchmark boot camera capture core debug environment flow input movement race racers ui
+
+Reading: the 16 living documents of MASTER section 16 (Fourward_Development_Pack_V5_3/MASTER_PROMPT.md line 186) that
+exist as files are 12 (GAME_DESIGN, DEVELOPMENT_STATUS, KNOWN_ISSUES, DEVELOPMENT_ROADMAP, ARCHITECTURE, TESTING_GUIDE,
+FLOW_SYSTEM, BALANCE_NOTES, BENCHMARKING, PERFORMANCE_REPORT, PERFORMANCE_BUDGETS, TECHNICAL_PLAN); no file named
+MULTIPLAYER_SETUP, UPGRADE_CATALOG, TRACK_SEGMENT_GUIDE or BROADCAST_AND_COMMENTARY exists (4 missing). 12 + 4 = 16.
+`scripts/` holds no folder for AI, network, menus, rails, cards or athletes.
+
+== 2. Grep `\bmeets?\b` in the five changed documents (file:line, only the matching word) ==
+README.md:35
+docs/DEVELOPMENT_STATUS.md: lines 18, 188, 198, 291, 371 (twice), 372, 449, 470, 486 (twice), 506, 510, 511, 512, 513
+docs/KNOWN_ISSUES.md: lines 110, 196, 210, 229, 311
+docs/GAME_DESIGN.md and docs/DEVELOPMENT_ROADMAP.md: no match
+(Read in context in this task: README line 35 and STATUS line 18 and 188 are negations "no number says that the game
+meets a performance target"; the others are the Phase 00 and Phase 01 records or the renderer candidates.)
+
+== 3. Grep `^## ` of docs/GAME_DESIGN.md (headings, line numbers of the working tree) ==
+24 0. What the player gets today; 36 1. Time and determinism; 51 2. Input; 71 3. Movement; 112 4. Collision and recovery;
+146 5. Race, course and finish; 176 6. Camera; 208 7. Racer visual (temporary); 215 8. HUD shell; 235 9. Debug tools;
+248 10. FLOW meter, combo and crash (Phase 02); 285 11. Perfect dodge, perfect slide and Powerstep (Phase 02);
+330 12. Boost, Overdrive and the speed sources (Phase 02); 356 13. The marked launch: trick and landing (Phase 02);
+382 14. Exploit guards and the skilled run (Phase 02, gate criteria G1 to G3); 403 15. Feedback: the FLOW panel, callouts,
+effects, camera, cues and the read-out (Phase 02); 438 16. What is measured, and where it stops
+(These line numbers are those before the header edit of this task, which added one line.)

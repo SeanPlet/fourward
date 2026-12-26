@@ -1,0 +1,38 @@
+Reviewer checks of the ten-race logs, review session 2, 2026-12-26, working tree of snapshot
+b16461a6587b794f0c7269ce9b6b82e6f82dead8 on HEAD a23db224b7b5.
+
+== 1. The builder's compare tool ==
+Command: tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd
+Exit code 0. The tool was read in full first: per line it checks that the rendered line begins with the whole
+headless line, that every headless key has an equal value, and the rendered additions (clean, hashes_equal, empty
+problems, race_index, 1920x1080, time scale 1, not headless, frames drawn, no dropped tick, no engine error, equal
+node counts, a real audio driver that is not "Dummy", audio_cues 0). Last line verbatim:
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[253] most_ticks_in_one_frame=3 audio_drivers=["WASAPI"]
+
+== 2. The reviewer's own headless ten finishes ==
+Command: tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer_s2.jsonl
+Exit code 0. Last line verbatim:
+FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer_s2.jsonl
+
+Compared by the reviewer, line by line, with development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl:
+| script | finish_tick | final_hash (both) | samples_hash (both) | rendered audio_driver | rendered audio_cues |
+|---|---|---|---|---|---|
+| clean_01 | 3794 | 5bf99f830121033b | 632435e182139ce6 | WASAPI | 0 |
+| clean_02 | 3794 | 1d14a8b930b40b5e | 50ee03286a1e098f | WASAPI | 0 |
+| clean_03 | 3794 | 16afa0d14374fc52 | 78c45a4560767548 | WASAPI | 0 |
+| clean_04 | 3794 | 389a67b085e59260 | 13b8f8e64b2ecfef | WASAPI | 0 |
+| clean_05 | 3794 | 6ff6a463f83d12d7 | 31ec18b6cf7f7958 | WASAPI | 0 |
+| clean_06 | 3794 | 15c248c7cb67aeca | 616b60cd029e7cbb | WASAPI | 0 |
+| clean_07 | 3794 | 0c62edef116b2367 | 69231bb0c3d9790b | WASAPI | 0 |
+| clean_08 | 3794 | 72531e7715607686 | 7744ecb18d7c6c4b | WASAPI | 0 |
+| clean_09 | 3794 | 1dc35ee440c8a2f8 | 04d3f388de70231a | WASAPI | 0 |
+| clean_10 | 3794 | 013ab044684fedc8 | 5f4913d5c2e7362a | WASAPI | 0 |
+All ten pairs are equal. finish_fraction 0.537312303970785 in every line of both logs.
+
+== 3. The rendered log belongs to the final game code ==
+File times (ls --time-style=full-iso, SAST): scripts/audio/*.gd at most 04:52:51, resources/audio/feedback_cues.tres
+04:51:02, scripts/app/race_screen.gd 04:51:13, scripts/app/scripted_race_runs.gd 04:51:27; the rendered log
+rendered_finish_runs.jsonl 05:13:08 (a run of about eleven minutes, so started near 05:02). Later changes are tests and
+documents only. The node count 253 is 9 more than the 244 of task 02-flow-hud-feedback: the AudioManager node and its
+8 players (voice_cap). The 3 ticks in one frame of race 1 were also in the 02-flow-hud-feedback run (its
+RACE_RUNS_SUMMARY max_ticks_in_frame=3), so they are not a regression.

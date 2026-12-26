@@ -31,7 +31,8 @@ const R9_ALLOWED_PATHS: Dictionary[String, String] = {
 ## R6: the presentation folders whose scripts the state-write scan reads, and the scripts whose
 ## top-level fields are the simulation state. `scripts/app` is not read: it fills the set-up of
 ## a race (`RaceSetup.match_id`), whose names are those of state fields but which is no state.
-const R6_FOLDERS: PackedStringArray = ["racers"]
+## `audio` since task 02-flow-audio-cues: the AudioManager reads state copies and events only.
+const R6_FOLDERS: PackedStringArray = ["racers", "audio"]
 const STATE_SCRIPTS: PackedStringArray = [
 	"scripts/movement/motion_state.gd", "scripts/race/racer_state.gd", "scripts/race/race_state.gd",
 ]
@@ -144,6 +145,23 @@ func test_no_script_of_the_racer_visuals_writes_simulation_state() -> void:
 	for finding: String in findings:
 		fail(finding)
 	check_eq(findings.size(), 0, "findings of R6 in %d scripts of scripts/racers" % scripts.size())
+
+
+func test_no_script_of_the_audio_writes_simulation_state() -> void:
+	# Task 02-flow-audio-cues: scripts/audio is a presentation folder (layer P of LAYERS) whose
+	# scripts the R6 scan reads; the scan of every folder of R6_FOLDERS is the test above.
+	check_eq(LAYERS.get("audio", ""), Scan.PRESENTATION, "scripts/audio is a presentation folder")
+	check(R6_FOLDERS.has("audio"), "scripts/audio is scanned for writes of simulation state")
+	var scripts: PackedStringArray = Scan.script_paths(ROOT.path_join("scripts/audio"))
+	for path: String in ["res://scripts/audio/audio_manager.gd",
+			"res://scripts/audio/audio_cue_router.gd", "res://scripts/audio/audio_voice_pool.gd",
+			"res://scripts/audio/audio_cue_synth.gd", "res://scripts/audio/audio_cue_bank.gd",
+			"res://scripts/audio/audio_cue.gd", "res://scripts/audio/audio_cue_set.gd"]:
+		check(scripts.has(path), "%s was scanned" % path)
+	var findings: PackedStringArray = Scan.state_write_findings(ROOT, ["audio"], STATE_SCRIPTS)
+	for finding: String in findings:
+		fail(finding)
+	check_eq(findings.size(), 0, "findings of R6 in %d scripts of scripts/audio" % scripts.size())
 
 
 func test_no_networking_script_breaks_r5() -> void:

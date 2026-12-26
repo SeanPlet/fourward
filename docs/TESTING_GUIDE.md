@@ -99,6 +99,13 @@ variant in TD-051. The outputs of that task are in `development/autonomy/evidenc
 **SVS** in section 9: `COMMANDS.md`, `skill_comparison.jsonl` and `experiments/e1.jsonl` to `e3.jsonl`. No other
 section was changed._
 
+_Updated by task `02-flow-audio-cues` on 2026-12-26 (Phase 02): a last note under the table of section 1 (the time of
+the default run before and after the task), the scan of R6 in section 9.5 (`scripts/audio`), the two keys of the
+scripted mode and the run of that task in rule 4 of section 10.2, the rows `tests/app` and the new row `tests/audio`
+of section 10.4, and the new section 16 (the suite of the feedback cues and the report tool). Decision TD-056. The
+outputs of that task are in `development/autonomy/evidence/02-flow-audio-cues/`, called **FAC**: `COMMANDS.md`,
+`CUES.md`, `rendered_finish_runs.jsonl` and `finish_runs.jsonl`. No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -219,6 +226,16 @@ asked only where the racer meets the merged reach of a solid proxy, `CanonicalWr
 the counters of the comparison kit kept in locals (**SVS** section 5). On its final tree the default run prints
 `TESTS_SUMMARY suites=108 tests=823 failed=0` with `TESTS_LONG held_back=14` and takes `run_msec=56377`, 3.6 s below
 60 s; the long run has 837 tests and took `run_msec=98160` (**SVS** section 9).
+
+On 2026-12-26 task `02-flow-audio-cues` found the default run at `run_msec=58695` (114 suites, 847 tests; **FAC**
+section 1.2). Its suites `tests/audio/test_audio_cues.gd` (7 tests, about 0.46 s, of which the synthesis of the cue
+bank takes about 0.11 s once per process) and `tests/data/test_audio_cue_defaults.gd` (2 tests, 42 ms) and the audio
+checks of `tests/app/test_race_screen.gd` added about 0.5 s; no saving was made. One run on the way took 58973 and
+failed a hygiene check, since fixed (**FAC** sections 3.8 and 3.9). On its final tree the default run prints
+`TESTS_SUMMARY suites=116 tests=857 failed=0` with `TESTS_LONG held_back=15` and takes `run_msec=58822`, 1.18 s below
+60 s (**FAC** section 4.7), and 59222 and 59064 in two runs after the last document edits, 0.78 s and 0.94 s below 60 s
+(**FAC** sections 5.2 and 5.3). The long run was not run: the task changes no simulation code, tunable, course or
+recorded script.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -814,7 +831,8 @@ but in `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options
 - **R6 for the racer visuals** (added by task `01-placeholder-racer-rig`; TD-039 item 4). The fields of the
   simulation state are read from the top-level `var` lines of the scripts in `STATE_SCRIPTS` of
   `test_layer_rules.gd` (`MotionState`, `RacerState`, `RaceState`). A script of a folder in `R6_FOLDERS`
-  (today `racers` alone) fails if it assigns to a member of such a name after a dot (also with an index
+  (`racers`, and since task `02-flow-audio-cues` `audio`, whose fixture is
+  `fixtures/r6_state_writes/scripts/audio/plays_cues.gd`) fails if it assigns to a member of such a name after a dot (also with an index
   behind it: `state.racers[0] = racer`), or calls a method that writes a state (`copy_from`, `read_from`,
   `reset_to_lane`, `set`, `set_indexed`, `set_deferred`); a write without a dot is one to the script's own
   member and is not found. The function is `state_write_findings` of `architecture_scan.gd`, and its fixture is
@@ -1034,7 +1052,9 @@ of section 10.1 is the second half. What it does:
   (frames in which the driver advanced the race), `ticks`, `max_ticks_in_frame`, `max_ticks_frame_end_tick`
   (the ticks stepped when the first frame with that many ticks was over), `dropped_ticks` (whole ticks that
   a long frame did not step, TD-037 item 9), `frames_drawn`, `nodes_at_start`, `nodes_at_end`, `viewport`,
-  `time_scale`, `display`, `driver` and `wall_seconds`.
+  `time_scale`, `display`, `driver` and `wall_seconds`. Since task `02-flow-audio-cues` two more (sixteen):
+  `audio_driver` (the audio driver of the engine, `AudioServer.get_driver_name()`)
+  and `audio_cues` (the feedback cues that the `AudioManager` of the race screen began in the race; TD-056).
 - A race is **not clean** if the checker has a problem, if the engine logged an error during the race (each
   is printed as `RACE_RUNS_ENGINE_ERROR <script>: <text>`), if the time scale is not 1, if a rendered run
   drew no frame (a locked desktop or a minimised window), or if its hashes equal those of an earlier race of
@@ -1070,7 +1090,13 @@ Rules for the run:
    every race (7 more: the nodes of the model), 10427 to 10438 frames per race, at most 2 ticks in one frame
    (in the first race only; that frame ended at tick 2 of its countdown) and no dropped tick (RIG sections
    5.2 and 5.3, with the whole console output). A run that a session does not see to its end is no evidence:
-   the first try of that task was stopped with its session after five races and was run again.
+   the first try of that task was stopped with its session after five races and was run again. The run of
+   task `02-flow-audio-cues` on 2026-12-26, with the `AudioManager` in the race screen: ten clean races with
+   `finish_tick` 3794 and `finish_fraction` 0.537312303970785, every hash pair equal to the headless log of the
+   same tree (`COMPARE_RESULT lines=10 equal_lines=10 problems=0`), 253 nodes at the start and the end of every
+   race, 10428 to 10438 frames per race, at most 3 ticks in one frame (in the first race only; that frame ended
+   at tick 3 of its countdown) and no dropped tick; `audio_driver` `WASAPI` and `audio_cues` 0 in every line (the
+   clean scripts earn no cue) (FAC sections 4.1 to 4.3).
 5. **The log is no frame-time measurement** and no latency measurement: those are the benchmark
    (`docs/BENCHMARKING.md`) and task `01-input-latency-tick-rate`.
 6. After a change of the course, of a tunable, of a rule or of a recorded script the headless command of
@@ -1116,7 +1142,8 @@ ticks, checks that the state it draws is the named one, waits two frames and sav
 
 | Area | Suites, tests | What it proves | Helpers in the folder (not suites) |
 |---|---|---|---|
-| `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text (since task `01-hud-shell` the HUD of the screen instead: it is shown from the first tick of its race with the rank, race label, time and speed of that race, and after the race the end panel shows FINISH with the finish time, at which the time of the HUD stops; the texts themselves are tested in `tests/ui`, section 13.2); a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`). Since task `02-flow-hud-feedback`: KI-056 by synthetic frame sequences (1/60, 1/120, 1/165 s and the seeded irregular one, at 60 and at 120 ticks per second): a lane change is drawn in the frame that steps its first tick, or one frame later only when that tick is the last one the frame steps and the frame ends at a fraction below 1e-4, and a frame at fraction 0 draws the previous tick (`test_ki_056_a_lane_change_is_drawn_in_the_frame_of_its_first_tick_or_the_next`, line `KI_056_LANE_FRAMES`; TD-055); the races of the shell take the FLOW data file (`test_race_screen.gd`, KI-064), the race screen hands confirmed hits, FLOW and reduced flags to the camera, the effects and the HUD, and a `course_override` is the course of the context and of the race (`test_game_manager.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
+| `tests/app` | 5, 46 (45 before task `01-follow-camera`) | `UserArgs` (`test_user_args.gd`, 14 tests, moved from `tests/boot`). `SimulationDriver` with synthetic frame times and no wall clock: frames of half a tick step one tick every second frame, a frame of one second steps `max_ticks_per_frame` ticks and drops the rest, the fraction stays from 0 to 1, previous and current state are the last two ticks, the provider is asked once per tick (`test_simulation_driver.gd`). The shell: the typed context, the race screen, the debug module only where the injected check says debug build, the default of that check, refused arguments (`test_game_manager.gd`). The real race screen with injected key events: a press is in the `InputFrame` of the first tick stepped after it and the lane change, jump, contextual jump or slide starts in that tick (L2); the menu context produces no action; standings and options never set a bit; racer and camera are drawn between the last two ticks; the countdown text (since task `01-hud-shell` the HUD of the screen instead: it is shown from the first tick of its race with the rank, race label, time and speed of that race, and after the race the end panel shows FINISH with the finish time, at which the time of the HUD stops; the texts themselves are tested in `tests/ui`, section 13.2); a restart from the button without a new node; and since task `01-follow-camera` the follow camera on the screen: it has the tunables of the context, follows a lane change smoothly on the interval that the owner of the driver hands to `refresh_view`, stands still in a frame without time, takes the reduced-motion flag of the context, and starts a new race with a cut (`test_race_screen.gd`, 11 tests). The scripted mode on the real shell, headless: one race, clean, with the finish tick and hash of the headless run; the set-up; what cannot start; `EngineErrorLog` (`test_scripted_race_runs.gd`). Since task `02-flow-hud-feedback`: KI-056 by synthetic frame sequences (1/60, 1/120, 1/165 s and the seeded irregular one, at 60 and at 120 ticks per second): a lane change is drawn in the frame that steps its first tick, or one frame later only when that tick is the last one the frame steps and the frame ends at a fraction below 1e-4, and a frame at fraction 0 draws the previous tick (`test_ki_056_a_lane_change_is_drawn_in_the_frame_of_its_first_tick_or_the_next`, line `KI_056_LANE_FRAMES`; TD-055); the races of the shell take the FLOW data file (`test_race_screen.gd`, KI-064), the race screen hands confirmed hits, FLOW and reduced flags to the camera, the effects and the HUD, and a `course_override` is the course of the context and of the race (`test_game_manager.gd`). Since task `02-flow-audio-cues`: the race screen holds its `AudioManager` with the voices of the cue data, and the Overdrive and each hit of its racer begin their cue once (`test_race_screen.gd`); a line of the scripted mode has the keys `audio_driver` (the driver of the process) and `audio_cues` (0 for a clean script, which earns no FLOW and is hit by nothing; `test_scripted_race_runs.gd`) | none; the scripted suite writes into `tests/app/work.tmp` and removes the folder |
+| `tests/audio` | 1, 7 since task `02-flow-audio-cues` (new) | The feedback cues: section 16 | the tool `cue_report.gd` (section 16) |
 | `tests/input` | 2, 20 | `RaceInputSampler` with injected events (L1): a press shorter than one tick reaches exactly one `InputFrame`; two presses of one action inside one frame reach two consecutive ticks; a held key and a key echo double nothing; axis noise inside the dead zone presses nothing, and noise around it never repeats a lane press; dead zone and repeat are settings; every default binding of TD-035 sets the bit of its action and no other; standings and options leave as signals (`test_race_input_sampler.gd`). The two input contexts: in the menu Space presses the focused control and starts no jump, in the race it is a jump and presses no control (`test_input_contexts.gd`) | `input_kit.gd`: builds key, button and axis events, injects them, taps a key, and releases every binding of a list of actions |
 | `tests/camera` | 3, 26 since task `01-follow-camera` (before it 1, 4: the suite of the temporary chase camera, which that task handed to the supervisor for deletion with the camera; while the file exists the folder has 4 suites and 30 tests) | The follow camera of MASTER 6 and the stable-view criteria V1 to V7 of `docs/plans/PHASE_01.md` section 4.3: section 11.2 | `camera_kit.gd`; the tool `stable_view_report.gd` (section 11.2) |
 | `tests/racers` | 4, 23 since task `01-placeholder-racer-rig` (1, 5 before it) | The stand-in racer: its box is the racer volume that the collision uses, a sliding racer is as low as its sliding volume, it is drawn between the states of the last two ticks, and a racer that was put back appears at its new place (`test_racer_stand_in.gd`). Since task `01-placeholder-racer-rig`: the imported placeholder racer, the clip selector and the racer visual (section 12.2) | none |
@@ -1558,3 +1585,19 @@ about 6 seconds; PB section 7.1).
 What these suites do not show: the values of the budget file, which come from logged runs and which the
 task's evidence script `check_runs.gd` compares with the result files (`BUDGET_FILE_CHECK`, PB section 7.2),
 and any measured number, which comes from rendered runs of an exported build only.
+
+## 16. The feedback cues: suite and report tool (from task `02-flow-audio-cues`)
+
+_Added by task `02-flow-audio-cues` on 2026-12-26. Decision: `docs/TECHNICAL_PLAN.md` TD-056; the module is
+`docs/ARCHITECTURE.md` section 5, row "Audio". The outputs are in **FAC**._
+
+| Tool or suite | Command | Result |
+|---|---|---|
+| `tests/audio/test_audio_cues.gd` (7 tests) | `tools/dev/run_tests -- --filter=tests/audio` | Headless, on an `AudioManager` in the tree with the data of `resources/audio/feedback_cues.tres` and a `RaceEventBus`: the data has no problem and holds every listed cue; every stream is 16-bit mono without a loop at the rate of the data, with the length of its notes and a peak below full scale (at most `AudioCue.PEAK_MAX`, 0.9); a second generation of three streams gives the same bytes and another noise seed other bytes; a cap of 0 or a flat combo pitch is refused. Every listed confirmed event of the local racer plays its cue exactly once (perfect dodge, perfect slide, trick, clean landing, Powerstep, Hyperstep, Gold Step, cashout, combo tier 1, boost, Overdrive, a minor and a major hit), READY and OVERDRIVE READY come once each from state copies whose FLOW crosses 40 and 100, and nothing plays for other types, another racer, another race, a prediction or the state of another race. A real refused grant (the same reward key twice through `RaceSimulation.submit_skill_event`) and repeated or older event ids play nothing. The combo ratios rise strictly, the streams of tiers 1 to 5 cross zero strictly more often, a climbing combo plays each tier once in order, and after a crash or the end of the grace it begins at tier 1. Every stream has its own bytes, and Powerstep, Hyperstep and Gold Step have one, two and four notes. Under 100 skill events in one tick the playing voices never exceed the cap; a hit plays in a pool full of skill cues at its own volume, no voice is ducked, a skill cue is dropped rather than take the voice of a hit, and every voice is free once its cue played out. The skilled script of G2 at 60 ticks per second with the manager on the bus of its events and the state copy of every tick gives the finish tick, the hash at the finish and the digest of the hash samples of `PINS` in `tests/flow/test_skilled_vs_safe.gd` (the race without audio), and its 11 dodges, 10 slides, trick and landing play their cues once each. About 0.5 s in the default run (FAC) |
+| `tests/data/test_audio_cue_defaults.gd` (2 tests) | `tools/dev/run_tests -- --filter=tests/data/test_audio_cue_defaults` | The data file holds the plan values of TD-056 item 6 (`sample_rate` 44100, `voice_cap` 8, `bus` `Master`, the five combo ratios, each 0, 2, 4, 5 or 7 semitones above tier 1 within 1e-12), writes each of them explicitly and cites a fragment that stands in the technical plan (the helper `default_table.gd` of section 9.4); every listed cue is in the data in the order of `AudioCueSet.REQUIRED_CUES`, names its event, and has the priority of TD-056 (`hit` HAZARD, `ready` and `overdrive_ready` ALERT, every other cue SKILL) |
+| The report of the cues | `tools/dev/godot --headless -s res://tests/audio/cue_report.gd` (no arguments; it writes no file) | Makes the bank twice in its process and prints one Markdown row per stream: key, event, priority, seconds, samples, sample rate, peak as a share and in dBFS, the level with the volume of the player, the SHA-256 of the first build and whether the second build is equal; then `CUE_SET streams=<n> digest=<SHA-256 over the row hashes> build_usec_1=<n> build_usec_2=<n>` and `CUE_RESULT problems=<n>`. Exit code 0 only if the data has no problem, both builds are equal and every peak lies below full scale. Run it in two processes: equal digests are the two generations of `CUES.md` |
+
+What the suite and the tool do not show: what a person hears, whether the levels are balanced against each other and
+against the later music, and whether a cue is pleasant or clear in a race (KI-007). Headless runs use the dummy audio
+driver: a player that "plays" there mixes nothing. The rendered scripted race of section 10.2 runs with the real
+driver of the PC and logs its name (`audio_driver`), but its clean scripts begin no cue.

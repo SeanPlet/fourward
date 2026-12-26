@@ -131,6 +131,13 @@ func test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud() 
 		return
 	_step_ticks(2)
 	_screen.refresh_view(tick)
+	# Task 02-flow-audio-cues: the screen made the AudioManager, which heard the confirmed events of
+	# its bus: the Overdrive and the hit of the local racer each began their cue.
+	var audio: AudioManager = _screen.get_audio()
+	if check(audio != null and audio.get_parent() == _screen, "the screen holds the audio"):
+		check_eq(audio.get_voice_cap(), AudioCueSet.load_default().voice_cap, "voices of the audio")
+		check_eq(audio.get_count_of("overdrive"), 1, "the Overdrive cue")
+		check_eq(audio.get_count_of("hit"), hits.size(), "a cue for each hit of the racer")
 	var model: FollowCameraModel = camera.get_model()
 	check(model.get_shake_offset() != Vector2.ZERO, "the hit shakes the camera")
 	context.reduced_effects = true

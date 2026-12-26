@@ -252,6 +252,31 @@ verified, loaded by the fixture in the runs of FHF 9.4 and by `tests/app/test_ga
 expand margins -8 of the `callout` style and the measure `flow_panel_width` 512 of session 8) are text of the
 project as well.
 
+### 2.9 The feedback cues: synthesised at run time, no audio file (task `02-flow-audio-cues`)
+
+_Added by task `02-flow-audio-cues` on 2026-12-26, before the first use of the cues (rules 2, 7 and 8 of section
+5). Evidence: `development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md` (**FAC**) and `CUES.md`._
+
+**The cues are synthesised at run time.** No audio file exists: nothing is written to `assets/audio`, no generator
+under `asset_sources/audio` writes one, and nothing was recorded, downloaded or taken from the engine, Blender or a
+third party (risk P9 of `docs/plans/PHASE_02.md`). `AudioCueSynth` (`scripts/audio/audio_cue_synth.gd`) computes the
+16-bit samples of every cue in memory from the numbers of one data file, when the first race screen of a process is
+ready (TD-056). Sample rate, length, peak and the SHA-256 of the samples of every stream from two generations are in
+`CUES.md`.
+
+| Field | Cue data | The made streams (in memory only) | Logs and tools |
+|---|---|---|---|
+| Path | `resources/audio/feedback_cues.tres` (the engine writes no `.import` for it) | None: 18 `AudioStreamWAV` objects of `AudioCueBank`, never saved | `development/autonomy/evidence/02-flow-audio-cues/`: `COMMANDS.md`, `CUES.md`, `rendered_finish_runs.jsonl`, `finish_runs.jsonl`, the copy of the compare tool `compare_finish_logs.gd`; the report tool `tests/audio/cue_report.gd` (prints, writes no file) |
+| What it is | The recipe of the 14 feedback cues (`AudioCueSet`, `AudioCue`): notes in hertz, glide, harmonic amplitudes, noise share and seed, envelope, peak and player volume; sample rate, voice cap, bus and the combo-tier pitch ratios | Short tones and noise bursts for the perfect dodge, perfect slide, trick, clean landing, Powerstep tiers 1, 2 and Gold Step, cashout, five combo tiers, boost, Overdrive, READY, OVERDRIVE READY and a hit | The record of the runs of the task |
+| Origin | Original work: written by the worker of task `02-flow-audio-cues` | Computed by project code (additive sine harmonics, a seeded linear congruential noise generator, envelopes) from the cue data; no sample of any other origin | Written by the engine runs of FAC and by the worker |
+| Source files | None | The cue data and `scripts/audio/audio_cue_synth.gd` | None |
+| Licence | Project's own work; no licence file exists for the project (section 2.4, KI-021) | Project's own output | Project's own work |
+| Attribution | None needed | None needed | None needed |
+| Ships | Yes: the race screen loads it in every build | Made in every build at run time; nothing extra ships | No: evidence under `development/` (`.gdignore`) and a test tool |
+| Placeholder | **Yes, temporary**: the first feedback cues of Phase 02; the final audio and music are Phase 10 | The same | Not an asset |
+| Status | verified: loaded and checked (`problems()`) by `tests/audio/test_audio_cues.gd` in every test run | verified: two generations give the same bytes (`CUES.md`); peaks below full scale; what a person hears is unverified (KI-007) | verified: the files are in the folder |
+| Added | 2026-12-26, task `02-flow-audio-cues`, the commit of that task | the same | the same |
+
 ## 3. The engine and what it bundles
 
 ### 3.1 Godot Engine

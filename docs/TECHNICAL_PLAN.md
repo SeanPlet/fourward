@@ -3205,6 +3205,65 @@ entry and no setting of the project file._
   stays unverified (KI-007).
 - **Links.** KI-056; KI-007; TD-002; TD-041; `docs/plans/PHASE_01.md` section 4.2 (L3).
 
+### TD-056 The first feedback cues: run-time synthesis, a capped pool of voices, hazard priority, the default bus
+
+_Appended by task `02-flow-audio-cues` on 2026-12-26 (docs/plans/PHASE_02.md sections 3, 8 and 10; risk P9).
+Changes no other entry and no setting of the project file._
+
+- **Context.** MASTER section 10 asks for "distinct audio for perfect actions, rising pitch for combo tiers",
+  MASTER section 13 for event-driven sounds that never set the timing of an input and for hazard sounds that are
+  prioritised, and docs/ARCHITECTURE.md section 2.2 for "pooled, capped playback of event-driven sounds; ducking that
+  never suppresses hazard sounds". No sound may be downloaded or recorded (risk P9), and the buses of MASTER section
+  14 and music are Phases 09 and 10.
+- **Decision.**
+  1. *Synthesis at run time, no file.* Every cue is a recipe of numbers (`AudioCue`: notes in hertz played one after
+     another, a glide per note, harmonic amplitudes, a share of white noise from a seeded 31-bit linear congruential
+     generator through a one-pole filter, attack, exponential decay, an end fade, the peak of the samples and the
+     volume of the player), data in `resources/audio/feedback_cues.tres` (`AudioCueSet`). `AudioCueSynth` makes
+     16-bit mono `AudioStreamWAV` data from it; it reads no clock, no global random function and no engine state, so
+     every generation gives the same bytes. The peak of every cue is at most 0.9 of full scale (`AudioCue.PEAK_MAX`).
+     `AudioCueBank` makes the 18 streams of the set (13 cues and the combo cue once per tier) once per process and
+     content of the set (110 to 120 ms on the reference PC at 44 100 Hz, measured by `tests/audio/cue_report.gd`),
+     when the first race screen is ready, never inside a race. No file is written to `assets/audio`, so
+     `docs/ASSET_LICENSES.md` records the cues as synthesised at run time.
+  2. *Which cue answers what.* `AudioCueRouter` plays a cue only for a confirmed event of the local racer of the
+     race (`perfect_action` by tag, `powerstep_qualified` by tier, `powerstep_cashout`, `boost_started`,
+     `overdrive_started`, `hit`, and `combo_changed` with the tag `step` when it raises the tier of the combo), and the
+     readiness chimes READY and OVERDRIVE READY when the readiness of the state copy of a frame becomes one of them
+     (`FlowViewModel.status_of`). A refused grant publishes no event; an id that is not above the last one taken plays
+     nothing, at the bus and again at the router. The combo cue is one recipe raised per tier by the ratios
+     `combo_tier_ratios` (0, 2, 4, 5 and 7 semitones above tier 1), which `AudioCueSet.problems` requires to rise
+     strictly. The three Powerstep tiers have one, two and four notes.
+  3. *Pool and priority.* `AudioManager` holds exactly `voice_cap` players (8), made once; `AudioVoicePool` assigns a
+     voice to each cue for its playing time, counted in drawn frame time. A cue takes a free voice; with every voice
+     busy it takes the oldest voice of the lowest priority that is not above its own (priorities SKILL < ALERT <
+     HAZARD; a hit is HAZARD, the readiness chimes ALERT), else it is dropped. A hit is therefore never dropped in
+     favour of a skill cue, and a skill cue never takes the voice of a hit. **Nothing is ducked**: no cue changes the
+     volume of another, so no hazard sound is suppressed; ducking comes with the buses of Phase 09.
+  4. *Bus.* Every player plays on `Master`, the default bus of the engine (`AudioCueSet.bus`); no bus is created at
+     run time and `project.godot` is unchanged. The buses of MASTER section 14 and music are Phase 09 and 10 work.
+  5. *Layers.* `scripts/audio` is presentation (layer P, docs/ARCHITECTURE.md section 1.2); it reads confirmed events
+     and state copies and writes no simulation state (R6, scanned by `tests/architecture`). A cue begins after the
+     tick that confirmed its fact, so no cue can set the timing of an input (MASTER section 13).
+  6. *Plan values of `AudioCueSet`* (the pack names the effects, not numbers; `tests/data/test_audio_cue_defaults.gd`
+     compares the data file with this table):
+
+     | Value | Plan value | Why |
+     |---|---|---|
+     | `sample_rate` | 44100 | The common rate of the mixer; every harmonic of the cues stays below its Nyquist frequency |
+     | `voice_cap` | 8 | More than the cues of one tick of a skilled race (a perfect action, its combo tier, a readiness chime, a cashout and a hit at once) and few players |
+     | `bus` | `Master` | The default bus of the engine until the buses of MASTER section 14 (Phases 09 and 10) |
+     | `combo_tier_ratios` | 1, 2^(2/12), 2^(4/12), 2^(5/12), 2^(7/12) | Tier 1 and a major second, a major third, a perfect fourth and a perfect fifth above it: strictly rising |
+
+     The priorities: `hit` is HAZARD, `ready` and `overdrive_ready` ALERT, every other cue SKILL.
+- **Status.** Decided and tested: `tests/audio/test_audio_cues.gd` (data, synthesis, binding of every event, refused
+  and repeated grants, combo pitch, Powerstep tiers, the pool under 100 events in one tick with a hit, and a skilled
+  race with audio that gives the pinned hashes of the same race without it); evidence
+  `development/autonomy/evidence/02-flow-audio-cues/` (`COMMANDS.md`, `CUES.md`, `rendered_finish_runs.jsonl`). What a
+  person hears, the balance of the levels and whether the cues are pleasant are unverified (KI-007).
+- **Links.** MASTER sections 10, 13 and 14; 01 "HUD and audiovisual feedback"; docs/ARCHITECTURE.md sections 2.2 and
+  5 (row "Audio"); docs/ASSET_LICENSES.md; TD-053; TD-054; KI-007.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

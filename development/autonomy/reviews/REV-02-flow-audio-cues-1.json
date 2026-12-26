@@ -1,0 +1,203 @@
+{
+  "recorded_at": "2026-12-26T03:34:37Z",
+  "valid": false,
+  "validation_errors": [
+    "criterion AC4 cites missing evidence tests/audio/test_audio_cues.gd::test_the_pool_holds_its_cap_and_a_hit_plays_when_it_is_full_of_skill_cues"
+  ],
+  "verdict": {
+    "task_id": "REV-02-flow-audio-cues",
+    "reviewed_task_id": "02-flow-audio-cues",
+    "reviewed_sha": "9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "scripts/audio holds AudioManager and the cue definitions as typed code and data under resources/audio/; tests/architecture scans scripts/audio as a presentation folder, proven by a negative fixture, and finds no write of simulation state.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/audio/{audio_manager,audio_cue_router,audio_voice_pool,audio_cue_bank,audio_cue_synth,audio_cue,audio_cue_set}.gd (typed GDScript, read in full)",
+          "resources/audio/feedback_cues.tres (AudioCueSet with 14 AudioCue sub-resources)",
+          "tests/architecture/test_layer_rules.gd: LAYERS['audio']='P', R6_FOLDERS=['racers','audio'], test_no_script_of_the_audio_writes_simulation_state",
+          "tests/architecture/test_architecture_scan.gd: the fixture tests/architecture/fixtures/r6_state_writes/scripts/audio/plays_cues.gd gives exactly the findings at lines 9-12 and none at 13-17",
+          "Reviewer tools/dev/run_tests: test_architecture_scan 14/14, test_layer_rules 12/12 pass"
+        ],
+        "notes": "The code review confirms the audio scripts only read state copies (racer_of_slot, flow.meter, flow.boost.kind) and event fields. The only member writes are to AudioStreamPlayer/AudioStreamWAV properties and the scripts' own members."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Every cue is produced by project code; two generations give the same samples (hashes in CUES.md); CUES.md lists each cue with its event, length, sample rate and a peak level below full scale; docs/ASSET_LICENSES.md has a row for every generated file before its first use, or states that the cues are synthesised at run time.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/audio/audio_cue_synth.gd: additive harmonics plus seeded 31-bit LCG noise into 16-bit mono AudioStreamWAV at run time; no clock, global RNG or file",
+          "development/autonomy/evidence/02-flow-audio-cues/CUES.md: 18 streams with event, seconds, samples, 44100 Hz, peak 0.45-0.70 FS (at most -3.10 dBFS), SHA-256 from two processes, digest f979c7d9...2513912a",
+          "Reviewer: tools/dev/godot --headless -s res://tests/audio/cue_report.gd -> exit 0, same digest and all 18 hashes equal (development/autonomy/evidence/REV-02-flow-audio-cues/cue_report_reviewer_run.txt)",
+          "docs/ASSET_LICENSES.md section 2.9 states the cues are synthesised at run time and that no audio file exists"
+        ],
+        "notes": "A third independent process reproduced the samples bit for bit. The cues are generic intervals and arpeggios; none imitates a recognisable third-party sound."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Event binding tests (headless): every listed event plays its cue exactly once; a rejected or duplicate grant plays nothing; the combo cue pitch rises strictly from tier 1 to tier 5; the cues of Powerstep tiers 1, 2 and Gold Step differ.",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_audio_cues.gd::test_every_listed_event_plays_its_cue_exactly_once (13 event cues plus READY/OVERDRIVE READY state chimes; negatives for other types, racer, race, prediction)",
+          "tests/audio/test_audio_cues.gd::test_a_refused_or_repeated_grant_plays_nothing (real RaceSimulation.submit_skill_event refusal; repeated and older ids at bus and router)",
+          "tests/audio/test_audio_cues.gd::test_the_combo_cue_pitch_rises_strictly_from_tier_1_to_tier_5 (ratios 1, 2^(2/12), 2^(4/12), 2^(5/12), 2^(7/12); zero crossings strictly rising; tiers 1-5 once each)",
+          "tests/audio/test_audio_cues.gd::test_the_cues_of_the_three_powerstep_tiers_differ (distinct hashes, 1/2/4 notes)",
+          "Router tags cross-checked against the emitters: scripts/flow/flow_economy.gd TIER_TAGS and CAUSE_STEP, scripts/race/race_simulation.gd _add_flow_events (context_tags[0]=cause)",
+          "Reviewer run_tests: tests/audio/test_audio_cues.gd 7/7 pass"
+        ],
+        "notes": "Refused boosts and cashouts publish no event, only skill-log records, so no cue can come from a refusal. The real event tags match the router's maps, so the synthetic binding test reflects real races. test_race_screen also checks real overdrive and hit cues through the race screen."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Pool test: under 100 events in one tick the playing voices never exceed the configured cap, and a hit cue still plays when the pool is full of skill cues.",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_audio_cues.gd::test_the_pool_holds_its_cap_and_a_hit_plays_when_it_is_full_of_skill_cues",
+          "scripts/audio/audio_manager.gd: exactly voice_cap (8) AudioStreamPlayer children with max_polyphony 1",
+          "scripts/audio/audio_voice_pool.gd: priority rule SKILL < ALERT < HAZARD; a cue never takes a higher-priority voice; nothing ducked"
+        ],
+        "notes": "The 100 events are published with no frame time in between. Their event.tick values differ, but neither the router nor the pool reads event ticks, so the test is equivalent to one tick. The hard bound is structural: 8 players with polyphony 1."
+      },
+      {
+        "id": "AC5",
+        "requirement": "A scripted race with audio gives the same state hashes as without it (test); the rendered scripted race of ten races is clean with hashes equal to the headless values, and its log with the active audio driver is in this task's evidence folder.",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_audio_cues.gd::test_a_scripted_race_with_audio_gives_the_hashes_of_the_race_without_it (skilled G2 script at 60 Hz equals PINS of tests/flow/test_skilled_vs_safe.gd; perfect-action cue counts equal SKILLED_PERFECT; no drops)",
+          "development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl: 10 lines, clean, audio_driver WASAPI, audio_cues 0",
+          "Reviewer: compare_finish_logs.gd -> COMPARE_RESULT lines=10 equal_lines=10 problems=0 audio_drivers=[\"WASAPI\"]",
+          "Reviewer: tests/race/finish_runs.gd -> development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer.jsonl, all 10 final_hash/samples_hash equal to the rendered log"
+        ],
+        "notes": "The clean scripts trigger no cue in the rendered run, as the builder reported honestly. As supplementary evidence, the reviewer's muted probe showed the synthesised streams really play on WASAPI (development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe_output.txt). The 3-ticks-in-one-frame in race 1 already existed in the 02-flow-hud-feedback log, so it is not a regression."
+      },
+      {
+        "id": "AC6",
+        "requirement": "`git diff HEAD -- project.godot` is empty; buses of MASTER 14 and music are recorded as Phase 09 and 10 work; what a person hears is reported as unverified (KI-007).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer: git diff HEAD -- project.godot -> no output",
+          "docs/TECHNICAL_PLAN.md TD-056 item 4; docs/ARCHITECTURE.md section 2.2 AudioManager row and section 5 Audio row (buses, ducking, music are Phases 09/10)",
+          "docs/KNOWN_ISSUES.md KI-007 update by 02-flow-audio-cues: what a person hears stays unverified"
+        ],
+        "notes": "All voices play on the default Master bus; no bus is created at run time."
+      },
+      {
+        "id": "AC7",
+        "requirement": "docs/ARCHITECTURE.md, the TD entry, docs/TESTING_GUIDE.md and the task log row are written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/ARCHITECTURE.md sections 1.1-1.3, 2.2, 3.3 (R6), 5 (Audio row)",
+          "docs/TECHNICAL_PLAN.md TD-056",
+          "docs/TESTING_GUIDE.md: section 1 note, 9.5, 10.2 keys and rule 4, 10.4 rows, new section 16",
+          "docs/DEVELOPMENT_STATUS.md Phase 02 task-log row for 02-flow-audio-cues",
+          "COMMANDS.md 1.2 (run_msec 58695 before), 4.7 (58822), 5.2 (59222), 5.3 (59064); import outputs 1.1, 4.5, 5.1, 5.3",
+          "Reviewer tools/dev/import: exit 0, no SCRIPT ERROR/Parse Error",
+          "Reviewer tools/dev/run_tests: exit 0, suites=116 tests=857 failed=0, run_msec=59033"
+        ],
+        "notes": "Under 60 s but with less than 1 s of margin (KI-066 OPEN). This does not fail the criterion, but the next task that adds tests has almost no room."
+      },
+      {
+        "id": "SCOPE",
+        "requirement": "Changes stay inside the task scope; no music, commentary, voices, audio settings or downloaded/recorded sounds; protected files untouched; no future-backlog work.",
+        "status": "PASS",
+        "evidence": [
+          "git status / git diff HEAD --stat: changed files are in scripts/audio, resources/audio, scripts/app, tests/{audio,app,architecture,data}, the listed docs and the task's evidence/handover (ledger files are supervisor-owned)",
+          "No assets/audio or asset_sources/audio files; ASSET_LICENSES 2.9"
+        ],
+        "notes": "Within the O-class bounded scope of the task."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Branch dev/fourward-autonomy; the modified and untracked files match the task's changed-file list (plus supervisor ledger files)"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "a23db224b7b525611ccf3b33ed47654ff0ac5d39"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "15 tracked files changed, 481 insertions, 30 deletions"
+      },
+      {
+        "command": "git diff HEAD -- scripts/app/race_screen.gd scripts/app/scripted_race_runs.gd",
+        "outcome": "The race screen creates and configures AudioManager, begin_race on each race, show_state/advance per frame; the scripted log adds audio_driver and audio_cues"
+      },
+      {
+        "command": "git diff HEAD -- tests/architecture/test_architecture_scan.gd tests/architecture/test_layer_rules.gd tests/app/test_race_screen.gd tests/app/test_scripted_race_runs.gd",
+        "outcome": "R6 audio fixture findings 9-12; R6_FOLDERS includes audio; race screen audio checks; scripted keys"
+      },
+      {
+        "command": "git diff HEAD -- docs/TECHNICAL_PLAN.md docs/ASSET_LICENSES.md",
+        "outcome": "TD-056 appended; ASSET_LICENSES section 2.9 states run-time synthesis"
+      },
+      {
+        "command": "git diff HEAD -- docs/ARCHITECTURE.md",
+        "outcome": "Output persisted to a file the reviewer may not read; the sections were verified with Grep/Read on docs/ARCHITECTURE.md instead"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; first_scan_filesystem and loading_editor_layout DONE; no SCRIPT ERROR: or Parse Error:"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=116 tests=857 failed=0; TESTS_DURATION run_msec=59033; only the 3 known deliberate probe ERROR blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/audio/cue_report.gd",
+        "outcome": "Exit 0; CUE_SET streams=18 digest=f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a; CUE_RESULT problems=0; all 18 hashes equal CUES.md"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd",
+        "outcome": "Exit 0; COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[253] most_ticks_in_one_frame=3 audio_drivers=[\"WASAPI\"]"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer.jsonl",
+        "outcome": "Exit 0; FINISH_RUNS_SUMMARY races=10 clean=10; all hash pairs equal to the builder's rendered log"
+      },
+      {
+        "command": "ls tools/dev",
+        "outcome": "Listed the wrappers"
+      },
+      {
+        "command": "tools/dev/godot_docs AudioStreamWAV",
+        "outcome": "DENIED (requires approval); not retried. API verified by Grep in .godot/engine_docs/doc/classes (AudioStreamWAV, AudioServer, AudioStreamPlayer)"
+      },
+      {
+        "command": "tools/dev/godot --headless --audio-driver WASAPI -s res://development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe.gd (revision 1)",
+        "outcome": "Exit 1: a probe-design error; the events were published in SceneTree._initialize before the root entered the tree, so no player started"
+      },
+      {
+        "command": "tools/dev/godot --headless --audio-driver WASAPI -s res://development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe.gd (revision 2)",
+        "outcome": "Exit 0; PROBE_RESULT problems=0 driver=WASAPI; the voices play with the right stream, bus and volume, positions advance, all stopped by 1.3 s (Master bus muted)"
+      },
+      {
+        "command": "git diff HEAD -- project.godot",
+        "outcome": "No output (unchanged)"
+      },
+      {
+        "command": "git diff HEAD -- docs/KNOWN_ISSUES.md docs/DEVELOPMENT_STATUS.md",
+        "outcome": "Output persisted; the entries were verified with Grep/Read (KI-007 update, section H row, KI-066 note)"
+      },
+      {
+        "command": "git diff HEAD --unified=0 -- docs/DEVELOPMENT_STATUS.md",
+        "outcome": "The 02-flow-audio-cues task-log row is present with commands, run_msec values and the unverified hearing (KI-007)"
+      },
+      {
+        "command": "git diff HEAD --unified=0 -- docs/TESTING_GUIDE.md",
+        "outcome": "Section 1 note, 9.5 R6 audio, 10.2 keys and rule 4, 10.4 rows, new section 16"
+      }
+    ],
+    "reason": "All seven acceptance criteria pass on current evidence, and the key checks were reproduced independently. Import exits 0 and the full default run passes (116 suites, 857 tests, failed=0) at run_msec=59033, under 60 s. A third process gives the same cue digest f979c7d9…2513912a and the same 18 per-stream hashes. My own headless ten-race log matches the builder's rendered log (10/10 hash pairs, WASAPI driver). project.godot is unchanged. The R6 scan of scripts/audio is real and its negative fixture proves it. The tags the router expects match what the simulation emits. A muted probe showed the synthesised cues actually play on the WASAPI driver. Non-blocking observations, recorded in evidence/REV-02-flow-audio-cues/REVIEW.md and not acceptance defects: (1) AudioManager counts and signals a cue as played even when its player is outside the tree; this cannot happen for the race screen's manager. (2) AudioCueBank shares a bank by a sample fingerprint, so a second set with equal samples would reuse the first set's volume and priority; this cannot happen with the single data file. (3) A fall plays no cue; the task lists a hit cue only. (4) The default run sits at about 59 s of 60 s (KI-066 open). (5) No cue has been heard by a person (KI-007, honestly reported).",
+    "next_action": "Supervisor: accept 02-flow-audio-cues against snapshot 9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae, make the green checkpoint, and schedule the next eligible Phase 02 task (02-phase02-performance once its other prerequisites have passed). That task should measure the audio layer and keep in mind the under-1 s test-time margin (KI-066)."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

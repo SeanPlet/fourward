@@ -1,0 +1,37 @@
+Reviewer rendered reproduction (REV-02-flow-audio-cues, review session 2), 2026-12-26, working tree of snapshot
+b16461a6587b794f0c7269ce9b6b82e6f82dead8 on HEAD a23db224b7b5. Started as a background command on the desktop of
+the reference PC; no other engine process ran beside it (TESTING_GUIDE 10.2 rule 2). The reviewer read the whole
+console output when it ended (rule 4).
+
+Command: tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/rendered_finish_runs_reviewer.jsonl
+Exit code 0. First lines and summary verbatim (the ten RACE_RUN lines are the lines of
+rendered_finish_runs_reviewer.jsonl in this folder):
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=253 nodes_most=253 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/REV-02-flow-audio-cues/rendered_finish_runs_reviewer.jsonl
+
+Per race (read from the ten RACE_RUN lines):
+| race | script | final_hash | samples_hash | frames (all drawn) | max ticks/frame | dropped | nodes | audio_driver | audio_cues |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | clean_01 | 5bf99f830121033b | 632435e182139ce6 | 10427 | 3 | 0 | 253/253 | WASAPI | 0 |
+| 2 | clean_02 | 1d14a8b930b40b5e | 50ee03286a1e098f | 10435 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 3 | clean_03 | 16afa0d14374fc52 | 78c45a4560767548 | 10436 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 4 | clean_04 | 389a67b085e59260 | 13b8f8e64b2ecfef | 10436 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 5 | clean_05 | 6ff6a463f83d12d7 | 31ec18b6cf7f7958 | 10435 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 6 | clean_06 | 15c248c7cb67aeca | 616b60cd029e7cbb | 10436 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 7 | clean_07 | 0c62edef116b2367 | 69231bb0c3d9790b | 10435 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 8 | clean_08 | 72531e7715607686 | 7744ecb18d7c6c4b | 10435 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 9 | clean_09 | 1dc35ee440c8a2f8 | 04d3f388de70231a | 10434 | 1 | 0 | 253/253 | WASAPI | 0 |
+| 10 | clean_10 | 013ab044684fedc8 | 5f4913d5c2e7362a | 10437 | 1 | 0 | 253/253 | WASAPI | 0 |
+Every race: clean=true, hashes_equal=true, problems [], engine_errors 0, finish_tick 3794, finish_fraction
+0.537312303970785, 1920x1080, time scale 1.0, display Windows, driver d3d12, wall time about 63.25 s.
+
+Reading: every final_hash and samples_hash equals the builder's rendered log
+(development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl), the builder's headless log and the
+reviewer's headless log (finish_runs_reviewer_s2.jsonl). An independent rendered run with the AudioManager in the race
+screen, on the real WASAPI driver, therefore reproduces the builder's evidence for AC5. The clean scripts begin no cue
+(audio_cues 0), as the builder reported; the cues themselves were shown to play on WASAPI by the muted probe
+(real_driver_probe_output_s2.txt). What a person hears stays unverified (KI-007).

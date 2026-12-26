@@ -364,16 +364,23 @@ BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus roo
 
 ## 5. Ten finishes: `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl` (exit 0)
 
-The ten `FINISH_RUN` lines are in `finish_runs.jsonl` of this folder (each line is the same text as printed). Their
-shared fields: `course` greybox_01, `tick_rate` 60, `base_speed_mps` 12.0, `start_tick` 180, `finish_tick` 3794,
-`finish_fraction` 0.537312303970785, `race_seconds` 60.242288538399514, `checkpoints` 3, `hits` 0, `falls` 0,
-`recoveries` 0, `stalled_ticks` 0, `overlap_ticks` 0, `engine_errors` 0, `hash_samples` 64, `hashes_equal` true,
-`problems` [], `clean` true. They differ only in `script` (clean_01 to clean_10), `seed` (20261201 to 20261210),
-`final_hash` and `samples_hash`. Printed `final_hash` values: 5bf99f830121033b, 1d14a8b930b40b5e, 16afa0d14374fc52,
-389a67b085e59260, 6ff6a463f83d12d7, 15c248c7cb67aeca, 0c62edef116b2367, 72531e7715607686, 1dc35ee440c8a2f8,
-013ab044684fedc8. The last line:
+The full stdout, as printed (session 2). Task 02-status-docs-fix1-2 ran the same command again with `--out` pointing at
+its own evidence folder: the ten `FINISH_RUN` lines were character for character the same as the lines of
+`finish_runs.jsonl` of this folder; only the `out=` path of the summary line differs.
 
 ```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+FINISH_RUN {"script":"clean_01","course":"greybox_01","seed":20261201,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"5bf99f830121033b","samples_hash":"632435e182139ce6","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_02","course":"greybox_01","seed":20261202,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1d14a8b930b40b5e","samples_hash":"50ee03286a1e098f","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_03","course":"greybox_01","seed":20261203,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"16afa0d14374fc52","samples_hash":"78c45a4560767548","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_04","course":"greybox_01","seed":20261204,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"389a67b085e59260","samples_hash":"13b8f8e64b2ecfef","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_05","course":"greybox_01","seed":20261205,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"6ff6a463f83d12d7","samples_hash":"31ec18b6cf7f7958","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_06","course":"greybox_01","seed":20261206,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"15c248c7cb67aeca","samples_hash":"616b60cd029e7cbb","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_07","course":"greybox_01","seed":20261207,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"0c62edef116b2367","samples_hash":"69231bb0c3d9790b","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_08","course":"greybox_01","seed":20261208,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"72531e7715607686","samples_hash":"7744ecb18d7c6c4b","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_09","course":"greybox_01","seed":20261209,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"1dc35ee440c8a2f8","samples_hash":"04d3f388de70231a","hashes_equal":true,"problems":[],"clean":true}
+FINISH_RUN {"script":"clean_10","course":"greybox_01","seed":20261210,"tick_rate":60,"base_speed_mps":12.0,"start_tick":180,"finish_tick":3794,"finish_fraction":0.537312303970785,"race_seconds":60.242288538399514,"checkpoints":3,"hits":0,"falls":0,"recoveries":0,"stalled_ticks":0,"overlap_ticks":0,"engine_errors":0,"hash_samples":64,"final_hash":"013ab044684fedc8","samples_hash":"5f4913d5c2e7362a","hashes_equal":true,"problems":[],"clean":true}
 FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl
 ```
 
@@ -387,14 +394,18 @@ SKILL_GUARDS_SUMMARY {"by_scenario":{"e1_weave":8,"e1_weave_e_held":8,"e2_boost_
 
 ## 7. Skill comparison (G2): `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_comparison.jsonl` (exit 0)
 
-The line `SKILL_COMPARISON` is in `skill_comparison.jsonl` (long; its decisive fields): `g2_pass` true, `g2_problems` [],
-`same_as_committed` true, `met` true; at 60 ticks per second `improvement_percent` 9.731716703021288, `in_band` true
-(band 5.0 to 12.0), `safe_finish_tick` 3794, `skilled_finish_tick` 3442, `safe_seconds` 60.242288538399514,
-`skilled_seconds` 54.37967968242581; at 120: `improvement_percent` 9.727692075103645, `safe_finish_tick` 7589,
-`skilled_finish_tick` 6885; skilled: `boosts` 19, `cashouts` 10, `combo_max` 22, `flow_granted` 775, `flow_spent` 760,
-`effective_speed_mps` 14.400000000000546, `clean` true; safe: `flow_granted` 0, `boosts` 0, `clean` true. The last line:
+The full stdout, as printed. The `SKILL_COMPARISON` line below is from the run of task 02-status-docs-fix1-2 (`--out`
+pointing at its own evidence folder, `02-status-docs-fix1-2/skill_comparison.jsonl`); it carries no path, and it is the
+same text as the line of `skill_comparison.jsonl` of this folder (checked on the two `hash_digest` values of the
+skilled run, 79a1c8f4388fe996 and 77cb7067bcdd0ca4, and on the decisive fields: `g2_pass` true, `same_as_committed`
+true, `improvement_percent` 9.731716703021288 at 60 and 9.727692075103645 at 120). The summary line below is the one
+of the session-2 run of this folder (`msec` 1932; the fix1-2 run printed `msec` 1957 and its own `--out` path, all other
+fields the same).
 
 ```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SKILL_COMPARISON {"candidate":"skill_skilled","candidate_entries":59,"candidate_holds":10,"configuration":"baseline","expectation":"g2","experiment":0,"g2_pass":true,"g2_problems":[],"line":"configuration","met":true,"problems":[],"rates":{"120":{"band":[5.0,12.0],"improvement_percent":9.727692075103645,"in_band":true,"safe_finish_fraction":0.0652886996249287,"safe_finish_tick":7589,"safe_seconds":60.24221073916354,"saved_seconds":5.860176759940849,"skilled_finish_fraction":0.8440775067232819,"skilled_finish_tick":6885,"skilled_seconds":54.38203397922269},"60":{"band":[5.0,12.0],"improvement_percent":9.731716703021288,"in_band":true,"safe_finish_fraction":0.537312303970785,"safe_finish_tick":3794,"safe_seconds":60.242288538399514,"saved_seconds":5.862608855973704,"skilled_finish_fraction":0.780780945548513,"skilled_finish_tick":3442,"skilled_seconds":54.37967968242581}},"route":[],"safe":{"120":{"boost_share":0.0,"boosts":0,"cashout_tiers":[],"cashouts":0,"clean":true,"combo_max":0,"effective_speed_mps":12.000000000002728,"falls":0,"final_hash":"4d840a1989cc141a","finish_fraction":0.0652886996249287,"finish_tick":7589,"flow_granted":0,"flow_only_cashouts":0,"flow_spent":0,"hash_digest":"3cc8516ca671f0eb","hits":0,"longest_multiplier_seconds":0.0,"meter_end":0,"mini_turbos":0,"multiplier_share":0.0,"overdrives":0,"perfect":{},"qualified":0,"race_seconds":60.24221073916354,"skids":0},"60":{"boost_share":0.0,"boosts":0,"cashout_tiers":[],"cashouts":0,"clean":true,"combo_max":0,"effective_speed_mps":12.000000000002728,"falls":0,"final_hash":"1eaa28e77639e601","finish_fraction":0.537312303970785,"finish_tick":3794,"flow_granted":0,"flow_only_cashouts":0,"flow_spent":0,"hash_digest":"40c822af366732d6","hits":0,"longest_multiplier_seconds":0.0,"meter_end":0,"mini_turbos":0,"multiplier_share":0.0,"overdrives":0,"perfect":{},"qualified":0,"race_seconds":60.242288538399514,"skids":0}},"same_as_committed":true,"settings":{"name":"baseline"},"skilled":{"120":{"boost_share":0.5197670855041373,"boosts":19,"cashout_tiers":[1,1,1,2,1,1,1,1,1,1],"cashouts":10,"clean":true,"combo_max":22,"effective_speed_mps":14.400000000000546,"falls":0,"final_hash":"4e1006288edd1ca3","finish_fraction":0.8440775067232819,"finish_tick":6885,"flow_granted":775,"flow_only_cashouts":0,"flow_spent":760,"hash_digest":"77cb7067bcdd0ca4","hits":0,"longest_multiplier_seconds":2.2583333333333333,"meter_end":15,"mini_turbos":10,"multiplier_share":0.6019000919399325,"overdrives":0,"perfect":{"perfect_dodge":11,"perfect_landing":1,"perfect_slide":10,"trick":1},"qualified":11,"race_seconds":54.38203397922269,"skids":12},"60":{"boost_share":0.5197670855041373,"boosts":19,"cashout_tiers":[1,1,1,2,1,1,1,1,1,1],"cashouts":10,"clean":true,"combo_max":22,"effective_speed_mps":14.400000000000546,"falls":0,"final_hash":"066966f02f83f9b3","finish_fraction":0.780780945548513,"finish_tick":3442,"flow_granted":775,"flow_only_cashouts":0,"flow_spent":760,"hash_digest":"79a1c8f4388fe996","hits":0,"longest_multiplier_seconds":2.2666666666666666,"meter_end":15,"mini_turbos":10,"multiplier_share":0.6022065583818572,"overdrives":0,"perfect":{"perfect_dodge":11,"perfect_landing":1,"perfect_slide":10,"trick":1},"qualified":11,"race_seconds":54.37967968242581,"skids":12}}}
 SKILL_COMPARISON_SUMMARY {"arguments":["--out=res://development/autonomy/evidence/02-status-docs/skill_comparison.jsonl"],"configurations":["baseline"],"exit_code":0,"experiment":0,"failed":0,"lines":9,"msec":1932,"passed":1,"summary":"skill_comparison","verdict":"pass"}
 ```
 
@@ -455,8 +466,31 @@ evidence folder and its handover (section 13).
 
 ## 12. FINAL `tools/dev/import` and `tools/dev/run_tests`, after the last edit of a document (both exit 0)
 
-`tools/dev/import`: the same output as section 2 (`first_scan_filesystem` and `loading_editor_layout` reached
-`DONE`; exit 0; no `SCRIPT ERROR:` and no `Parse Error:` line).
+`tools/dev/import`, full output as printed (ANSI colour codes left out), exit 0, no `SCRIPT ERROR:` and no
+`Parse Error:` line. It was run after the last edit of a document of fix1-1 and again, with this same output, in
+fix1-2 (the documents of fix1-2 did not change after it):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
 
 `tools/dev/run_tests`:
 
@@ -776,3 +810,14 @@ $ git diff --stat
 HEAD did not move: the task commits nothing (only the supervisor commits). Of the run times of the default test run
 in this task, `run_msec` was 59754 (session 1), 60209 (section 3), 59766 (section 8.1) and **59868 (section 12, the run
 after the last edit of a document)**.
+
+## 14. Repair 02-status-docs-fix1-2 (REV-02-SD-6, REV-02-SD-7)
+
+Only this file changed in fix1-2 (sections 5, 7 and 12 now print the full output; SD-6: the three mentions of the
+GAME_DESIGN section range in `docs/DEVELOPMENT_STATUS.md` already read "sections 10 to 15 new" after fix1-1, checked
+with Grep on lines 26, 48 and 514). Commands run in fix1-2, evidence in `development/autonomy/evidence/02-status-docs-fix1-2/`:
+`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=...fix1-2/finish_runs.jsonl` (exit 0,
+`races=10 clean=10 not_clean=0`), `tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=...fix1-2/skill_comparison.jsonl`
+(exit 0, `verdict":"pass"`), `tools/dev/import` (exit 0) and `tools/dev/run_tests` (exit 0, `suites=118 tests=868
+failed=0`, `run_msec=59910`, no `SCRIPT ERROR:` and no `Parse Error:` line). `run_msec` 59910 is a fifth value of the
+default run, under the 60 s limit of the time rule, as KI-066 describes.

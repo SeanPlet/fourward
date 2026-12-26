@@ -18535,7 +18535,7 @@
           "reference": "docs/KNOWN_ISSUES.md lines 312-313 and section I"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -18552,6 +18552,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-26T21:52:21Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-02-status-docs",
@@ -18559,9 +18565,85 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/02-status-docs-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md",
+        "development/autonomy/handovers/02-status-docs-fix1-1.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "02-status-docs-fix1-1",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "complete",
+        "summary": "All five review defects are repaired in documents only. One source gap is left: the KI-043 \"five frames over 33 ms\" claim has no primary source I could find, and is labelled \"carried, not re-checked\". SD-4: README, the KNOWN_ISSUES header, section H and section I rows, and the STATUS head, rows 2 and G5 and task-log row now name all four runs of 02-status-docs (59754, 60209, 59766, 59868), the last as the run after its last edit. SD-5: the section C owner cells of KI-064 and KI-066 now say Phase 03, and KI-066 has a dated note with the 02-status-docs runs and a pointer to this task's COMMANDS.md. SD-2: GAME_DESIGN section 10 has a deviation row for the crash rule, citing TD-046 items 1 and 2. SD-3: the section 11 quote is now verbatim from 01 line 49, and the shake is cited to 01 \"HUD and audiovisual feedback\" instead of MASTER 6. SD-1: consistency_check.md rows 4, 6 and 36 now use the recording tasks' evidence files, and rows 54 to 91 add file and line sources for the claims the review listed. During the coverage pass I also corrected STATUS \"sections 10 to 16 new\" to \"10 to 15 new, 16 renumbered\". After the last edit, tools/dev/import exit 0 and tools/dev/run_tests exit 0 (118 suites, 868 tests, failed 0, run_msec=59789). The boot smoke run printed BOOT_OK.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 twice (before the edits and after the last edit); both steps DONE; no SCRIPT ERROR or Parse Error line"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Two runs; both exit 0 and TESTS_SUMMARY suites=118 tests=868 failed=0, engine_warnings=0. run_msec=59692 before the last edit and 59789 after it (0.211 s under 60 s)"
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus root=64x64 canvas=1920x1920 canvas_scale=0.0333 capture=none"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "REV-02-SD-1 consistency check has a primary-source row for each named claim",
+            "status": "pass",
+            "evidence": "Rows 54 to 91 added with file and line sources; rows 4, 6 and 36 replaced with recording-task evidence. Row 82 (KI-043 'five frames over 33 ms') has no primary source and is labelled carried, not re-checked."
+          },
+          {
+            "criterion": "REV-02-SD-2 TD-046 deviation row in GAME_DESIGN section 10",
+            "status": "pass",
+            "evidence": "Row added; consistency_check row 84"
+          },
+          {
+            "criterion": "REV-02-SD-3 verbatim quote and shake citation",
+            "status": "pass",
+            "evidence": "Section 11 quote matches 01 line 49; section 15 cites the shake to 01; consistency_check rows 85 and 86"
+          },
+          {
+            "criterion": "REV-02-SD-4 all four runs named",
+            "status": "pass",
+            "evidence": "Grep of 'three runs' in the five documents finds only benchmark-sweep and Phase 00 sentences; row 89"
+          },
+          {
+            "criterion": "REV-02-SD-5 section C owners and runs current",
+            "status": "pass",
+            "evidence": "KI-064 and KI-066 section C cells say Phase 03; dated note added; rows 87 and 88"
+          },
+          {
+            "criterion": "Only scope files changed; no code, test, budget or measured value changed",
+            "status": "pass",
+            "evidence": "git diff --stat lists only README, STATUS, ROADMAP, GAME_DESIGN, KNOWN_ISSUES and the supervisor ledgers; the repair edited no ROADMAP cell"
+          },
+          {
+            "criterion": "import and run_tests exit 0 after the last edit",
+            "status": "pass",
+            "evidence": "EV 02-status-docs-fix1-1/COMMANDS.md sections 3 and 4"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, commit, and send the repair to independent re-review.",
+        "commit_message": "docs(status): repair Phase 02 status docs after review REV-02-status-docs",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs-fix1-1/COMMANDS.md",
+          "development/autonomy/evidence/02-status-docs/consistency_check.md rows 54-91",
+          "development/autonomy/handovers/02-status-docs-fix1-1.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "repair",
@@ -18632,8 +18714,8 @@
           "reference": "Acceptance criteria AC1 and AC9"
         }
       ],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -18643,7 +18725,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T21:53:31Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "review:REV-02-status-docs",
       "priority": 9,
       "repair_cycle": 0,

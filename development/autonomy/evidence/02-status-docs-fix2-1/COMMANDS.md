@@ -254,3 +254,111 @@ git rev-parse HEAD
 ```
 
 `git status --short`: see section 10 (taken after the last edit).
+
+## 8. Content check of the sources of the coverage index (session 2)
+
+The tool checks that a cited file exists; it does not read the claim. Claims of the sources that this session checked
+against the primary file:
+
+- STATUS G1 "at 12 and 18 m/s ... 5 s sequences": `tests/flow/guard_kit.gd:19` `const SPEEDS: PackedFloat64Array = [12.0, 18.0]`;
+  `tests/flow/guard_fuzz_kit.gd:22` `const CLEAR_SECONDS: float = 5.0`; `tests/flow/skill_guards.gd:35` `const PAIR_SECONDS: float = 5.0`
+  (the first source text cited files that do not hold those values; `sources_ST1.txt` ST:114 was corrected).
+- STATUS G6 "nine multimeshes per racer": `scripts/racers/racer_effects.gd:87-108` builds 3 spark + 3 lit pip + 1 unlit pip
+  + 1 trail + 1 accent multimeshes (`TIER_COUNT` 3); `development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md:499`
+  "FLOW effects: MultiMeshes ... 36" for four racers (9 x 4). The proposal "as three, 36 to 12" is arithmetic of a
+  proposal, not a measurement; `sources_ST1.txt` ST:119 was corrected.
+- STATUS review records: the `verdict` and `reviewed_sha` lines of `development/autonomy/reviews/REV-02-*.json` were read:
+  `REV-02-powerstep-chain-1` and `REV-02-phase02-performance-1` NEEDS_FIX; `REV-02-phase02-performance-2` PASS with
+  `reviewed_sha` `ebbf65c945ea261926bb84b869d82241feec85af`; `-test-time-budget-1`, `-flow-meter-boost-1`,
+  `-perfect-dodge-slide-1`, `-powerstep-chain-2`, `-trick-landing-1`, `-trick-landing-2`, `-skill-gate-suites-1`,
+  `-skilled-vs-safe-1`, `-flow-hud-feedback-1`, `-flow-audio-cues-1`, `-flow-audio-cues-2` PASS. `sources_ST1.txt` ST:117 names this.
+- No STATUS, README, GAME_DESIGN, KNOWN_ISSUES or ROADMAP text was changed in this session (the documents were final after session 1).
+
+## 9. Coverage index runs (session 2)
+
+All commands from the repository root; `FX` = `development/autonomy/evidence/02-status-docs-fix2-1`.
+
+```text
+tools/dev/godot --headless -s res://FX/claim_coverage.gd -- --mode=skeleton --diff=res://FX/docs_diff_u0.txt --sources=res://FX/sources_RM_RD.txt,...sources_ST1.txt,...sources_ST2.txt,...sources_GD.txt,...sources_KI.txt --check=res://FX/none.md --out=res://development/autonomy/evidence/02-status-docs/consistency_check.md
+SOURCES_PIPE_IN_SOURCE KI:336
+SKELETON units=431 rows=162 todo=0 bad_keys=0 diff_stale=0
+(exit 0; the line SOURCES_PIPE_IN_SOURCE is a notice of the tool that the source text of KI:336 holds a pipe character, which the tool replaces by "/" in the table cell, `claim_coverage.gd` lines 300-302; the row was written and verified)
+
+tools/dev/godot --headless -s res://FX/claim_coverage.gd -- --mode=verify --diff=res://FX/docs_diff_u0.txt --out=res://FX/verify_4.txt
+UNITS_PER_DOC RM=39 GD=180 ST=157 KI=45 RD=10
+COVERAGE units=431 rows=162 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0
+COVERAGE_OK
+(exit 0; the same verify after the edits of rows 82 and 86 of consistency_check.md: FX/verify_3.txt before them, FX/verify_4.txt after)
+
+NEGATIVE CONTROL: the same verify against FX/check_minus_row.md (a copy of the consistency check with the row of RM:54 removed)
+tools/dev/godot --headless -s res://FX/claim_coverage.gd -- --mode=verify --diff=res://FX/docs_diff_u0.txt --check=res://FX/check_minus_row.md --out=res://FX/verify_control_2.txt
+MISSING RM:54
+UNITS_PER_DOC RM=39 GD=180 ST=157 KI=45 RD=10
+COVERAGE units=431 rows=161 diff_stale=0 missing=1 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0
+(exit 1: the tool reports the gap and the Bash tool shows the non-zero exit code; earlier output of the control: FX/verify_control.txt)
+```
+
+The fifth value of the default run, `run_msec=59160` (section 6), is not named in the documents: KI-066 names the four
+runs of `02-status-docs` (59754, 60209, 59766, 59868) and the 59910 of `02-status-docs-fix1-2`.
+
+## 10. Tree after the last edit (before the final import and test run of section 11)
+
+```text
+git status --short
+ M README.md
+ M development/autonomy/HANDOVER.md
+ M development/autonomy/QUALITY_ISSUES.json
+ M development/autonomy/RUN_LOG.jsonl
+ M development/autonomy/tasks.json
+ M docs/DEVELOPMENT_ROADMAP.md
+ M docs/DEVELOPMENT_STATUS.md
+ M docs/GAME_DESIGN.md
+ M docs/KNOWN_ISSUES.md
+?? development/autonomy/evidence/02-status-docs-fix1-1/
+?? development/autonomy/evidence/02-status-docs-fix1-2/
+?? development/autonomy/evidence/02-status-docs-fix2-1/
+?? development/autonomy/evidence/02-status-docs/
+?? development/autonomy/evidence/REV-02-status-docs/
+?? development/autonomy/handovers/02-status-docs-fix1-1.md
+?? development/autonomy/handovers/02-status-docs-fix1-2.md
+?? development/autonomy/handovers/02-status-docs-fix2-1.md
+?? development/autonomy/handovers/02-status-docs.md
+?? development/autonomy/handovers/REV-02-status-docs.md
+?? development/autonomy/reports/DAILY-2026-12-27.md
+?? development/autonomy/reviews/REV-02-status-docs-1.json
+?? development/autonomy/reviews/REV-02-status-docs-2.json
+
+git diff --stat
+ README.md                                |  64 ++-
+ development/autonomy/HANDOVER.md         |   8 +-
+ development/autonomy/QUALITY_ISSUES.json | 204 +++++++
+ development/autonomy/RUN_LOG.jsonl       |  47 ++
+ development/autonomy/tasks.json          | 920 ++++++++++++++++++++++++++++++-
+ docs/DEVELOPMENT_ROADMAP.md              |  20 +-
+ docs/DEVELOPMENT_STATUS.md               | 204 ++++++-
+ docs/GAME_DESIGN.md                      | 268 +++++++--
+ docs/KNOWN_ISSUES.md                     |  61 +-
+ 9 files changed, 1699 insertions(+), 97 deletions(-)
+```
+
+No file under `scripts/`, `scenes/`, `resources/`, `tests/` or `assets/`, no `docs/TECHNICAL_PLAN.md`, `docs/PERFORMANCE_REPORT.md`
+or `docs/PERFORMANCE_BUDGETS.md` is in the list. The ledger files (`HANDOVER.md`, `QUALITY_ISSUES.json`, `RUN_LOG.jsonl`,
+`tasks.json`) are written by the supervisor, not by this task.
+
+## 11. Final import and tests of session 2 (after the last edit of any file; exit 0 each, no `SCRIPT ERROR:` or `Parse Error:` line)
+
+`tools/dev/import`: exit 0; the output was the editor start-up progress (`first_scan_filesystem` and `loading_editor_layout`,
+both `DONE`), no error line.
+
+`tools/dev/run_tests`: exit 0. The summary lines of the output (the `ERROR:` lines are the push_error probes of
+`test_scripted_race_runs.gd` and `test_racer_visual.gd`, which the suites expect; see section 6):
+
+```text
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59401 since_engine_start_msec=59586
+TESTS_INFO passed=868 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=868 failed=0
+```
+
+`run_msec=59401` is the sixth value of the default run of this lineage (section 9 lists the others); it is not named in
+the documents. The documents were not edited in this session after the last run of section 6.

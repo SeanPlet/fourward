@@ -81,9 +81,64 @@ check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autono
 - Open risk to check when the recorder runs: whether all four racers converge to one route (needed so that the
   sums of the four reach 4 x cap); if not, adjust (e.g. chain gap, or route choices) and record why.
 
+- Session 2: first-campaign scripts copied (Read+Write; `cp` is DENIED) to EVF/first_campaign_scripts/.
+  Recorder run once: RECORD_SUMMARY failed=0, all 9 EFFECTS_CHECK at_cap in window 300..1500 (log
+  EVF/record_stress_flow_scripts.log). All 4 racers same timeline: charge 1/2/3 at ticks 561/933/1066,
+  Overdrive 1070, boosts 1804/2205/2339/3274 (outside window), 1 hold, 1 mini-turbo at race end; per racer
+  25 grants, 9 qualified, 4 boosts, 1 Overdrive; TOGETHER end_hash 60/s 7ed1c014114a235f, 120/s 66eac293bf2ec681.
+  stress_flow_race.tres now flow=stress_flow_config.tres, effects=stress_racer_effects.tres.
+  test_bench_flow_corridor.gd: new test (benchmark tunables differ only by chain gap / spark+trail clocks),
+  record checks config + drawable totals [96,96,96,4,8,12,12,80,80]. Hygiene (100 columns) fixed.
+  Default run before the hygiene fix: 866 tests, 1 failed (hygiene only), run_msec=59660 (tight vs 60 s).
+
+- EVF/COMMANDS.md sections 2 (recorder, tests, tool copy) and 3 (rules R16-R20, written BEFORE export/runs)
+  DONE. EV3 tools copied byte for byte to EVF (copy_first_campaign_tools.gd): check_runs.gd, compose_docs.gd,
+  entry3_template.md, budgets9_template.md (not yet adapted). Rules: R16 campaign (builds perf_phase02_fix +
+  perf_phase02_fix_debug, results/<label>.json, EVF/bench + bench_debug + preflight + captures, order), R17 all
+  9 effects at cap in every FLOW-fx run, R18 = R8 + races_d<bd> (--density=<bd> --warmup=0 --duration=330,
+  scale 1, 1 cold + 3 warm) and R12(d) widened (Phase 02 file on warm baseline, density_<bd>_scale1/2, races,
+  races_d<bd>), R19 = R15 method replaces R9 item 5 (d4_p01_composition, d4_layers_9_fx, d4_layers_10_flow_fx
+  in bench/, run after the sweeps), R20 gate verdict.
+
+- Builds EXPORTED (tools/dev/export DENIED; A-042 engine command used, exit 0): builds/perf_phase02_fix/
+  perf_phase02_fix.exe + builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe (READMEs written). NO harness/
+  game/data change allowed after this export (R16 item 2) - except docs, evidence tools, budget file (output only).
+  Preflight both valid, copied (EVF/copy_exported_results.gd written; prints flow.tunables, flow_effects.config,
+  effects_at_cap=n/9). EVF/COMMANDS.md section 4 (export+preflight) and section 5 header written.
+- Measured runs DONE and LOGGED (EVF/COMMANDS.md 5.1-5.6, each `$ cmd` + BENCH_RESULT block): baseline (4; p99
+  ~3.40-3.55 ms, mean ~2.14, draw_calls 278, primitives 62590, end hash 6269d44a609a07bb, effects_at_cap 9/9),
+  p01_composition (4), layers_1_track .. layers_9_fx (4 each; logged to 5.11) = 44 runs.
+  Four runs per message run sequentially (start times 27 s apart; noted in 5.2). Copied to EVF/bench so far:
+  baseline x4 + p01_composition x4 only (copy tool `-- --only=bench --new` copies the rest later).
+- NEXT logged section number: 5.12 (`layers_10_flow_fx`, extra `--audio=off`). Append after the last BENCH block.
+- Not done yet: rest of runs; adapt EVF/check_runs.gd (EV->EVF consts, RELEASE_BUILD/DEBUG_BUILD -> perf_phase02_fix
+  paths, R15_IDS configs into bench/ without `r15/` prefix in _command + folder, add races_d4 config (density 4,
+  warmup 0, duration 330; PROBLEM if budget density != 4), R17 check in _check_record (drawn_max_all_racers ==
+  drawable_all_racers and measured_frames_at_cap_all_racers > 0), R18 (_v2 values incl. races_d<bd>, show 20 s
+  and race maxima separately), R19 tables/titles (rename R15 -> R19), table header texts); index; step_cost;
+  compare_results (R12 a-d, R19 item 2); templates + compose; budget file; KNOWN_ISSUES (KI-070 outcome, section
+  G cells KI-061..063, REV-02-PERF-5); BENCHMARKING; DEVELOPMENT_STATUS row; final import + run_tests.
+
 ## Exact next action
-Run `tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd` (it REWRITES
-resources/maps/stress_scripts/stress_flow_0..3.tres) and fix errors; iterate tunables (chain gap in
-stress_flow_config.tres) until RECORD_SUMMARY failed=0 and all 9 EFFECTS_CHECK at_cap. Then set
-stress_flow_race.tres `flow` -> stress_flow_config.tres and `effects` -> stress_racer_effects.tres; update
-tests/benchmark/test_bench_flow_corridor.gd (expects flow_config.tres ~line 69); log in EVF/COMMANDS.md section 2.
+Session 2 ended at the supervisor's 75 % instruction after layers_9_fx (44 runs measured and logged; builds
+unchanged since export; no harness edit since). Remaining configurations and their extras (beside the common
+`--preset=stress_flow ... --quality=high`; NEVER change any harness/game/data file before they are all run):
+layers_10_flow_fx `--audio=off`; quality_medium `--quality=medium` (instead of high); quality_low
+`--quality=low`; res_720p engine `--resolution 1280x720`; density_1_scale2 `--render-scale=2.0`; sweep scale 2:
+density_0p5_scale2 `--density=0.5 --render-scale=2.0`, density_2_scale2, density_4_scale2, density_8_scale2
+(stop after the first point whose median warm p99 > 4.165 ms, run that point in full; continue 16, 32, 64 if
+inside); sweep scale 1: density_0p5_scale1 `--density=0.5`, density_2_scale1, density_4_scale1,
+density_8_scale1 (up to the last density run at scale 2; stop at its own first exceeding point); then R19:
+d4_p01_composition `--preset=stress_representative --density=4`, d4_layers_9_fx `--density=4 --flow-fx=off
+--audio=off`, d4_layers_10_flow_fx `--density=4 --audio=off`; then races `--warmup=0 --duration=330`,
+races_d4 `--density=4 --warmup=0 --duration=330` (if budget density is 4; else races_d<bd>), races_debug (debug
+exe builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe, `--warmup=0 --duration=330`). Extra order in the
+command line: `--preset=X [extra] --quality=... --seed=20261222 --warmup=.. --duration=.. --run-kind=.. --label=..
+--out=results/<label>.json` (see check_runs.gd _args/_command). Each run logged in EVF/COMMANDS.md section 5
+as `$ <exact cmd>` line + fenced BENCH_RESULT line (check_runs.gd requires each exactly once). Command form
+(cold adds `--clear-shader-cache` before ` --`):
+`tools/dev/run_build builds/perf_phase02_fix/perf_phase02_fix.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow [extra] --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=<cold|warm> --label=<cfg>_<cold1|warm1..3> --out=results/<label>.json`
+(baseline_warm3 adds ` --capture=results/baseline.png`). Extras per EV3 COMMANDS.md section 7 R4 table.
+Order: baseline, p01_composition, layers_1..10, quality_medium, quality_low, res_720p (engine --resolution
+1280x720), density_1_scale2, sweep scale 2 (0.5,2,4,8 ...), sweep scale 1, d4_p01_composition, d4_layers_9_fx,
+d4_layers_10_flow_fx, races, races_d<bd>, races_debug (debug exe), then step_cost (R11 a).

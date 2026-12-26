@@ -9,7 +9,8 @@
 [ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_1.tres" id="7_s1"]
 [ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_2.tres" id="8_s2"]
 [ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_3.tres" id="9_s3"]
-[ext_resource type="Resource" path="res://resources/flow/flow_config.tres" id="10_flow"]
+[ext_resource type="Resource" path="res://resources/benchmark/stress_flow_config.tres" id="10_flow"]
+[ext_resource type="Resource" path="res://resources/benchmark/stress_racer_effects.tres" id="11_effects"]
 
 [resource]
 script = ExtResource("1_race")
@@ -21,3 +22,4 @@ match_id = 1
 race_id = 1
 race_seed = 20261225
 flow = ExtResource("10_flow")
+effects = ExtResource("11_effects")

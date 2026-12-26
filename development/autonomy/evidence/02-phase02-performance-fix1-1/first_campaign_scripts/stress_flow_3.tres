@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_a2qf6"]
+
+[resource]
+script = ExtResource("1_a2qf6")
+script_id = &"stress_flow_3"
+description = "Slot 3, start in lane 1. Skilled pilot of G2: perfect slides and dodges, Powerstep with the chain and its cashout, the meter saved for the Overdrive."
+course_id = &"stress_corridor_01"
+slot = 3
+race_seed = 20261225
+recorded_speed_mps = 18.0
+times_seconds = PackedFloat64Array(4, 4.166666666666667, 6.058333333333334, 6.4, 8.283333333333333, 10.325, 12.233333333333333, 14.458333333333334, 14.8, 16.633333333333333, 19.016666666666666, 22.558333333333334, 24.466666666666665, 26.8, 31.133333333333333, 31.475, 33.475, 33.641666666666666, 35.583333333333336, 35.925, 37.75833333333333, 41.25833333333333, 41.425, 43.36666666666667, 51.15, 53.49166666666667, 53.69166666666667, 53.85, 55.6)
+pressed = PackedInt32Array(16, 1, 2, 2, 16, 2, 1, 1, 64, 4, 16, 2, 2, 16, 1, 2, 16, 1, 1, 64, 4, 16, 1, 2, 1, 16, 2, 2, 1)
+hold_from_seconds = PackedFloat64Array(6.008333333333334, 12.183333333333334, 14.408333333333333, 24.416666666666668, 31.083333333333332, 35.53333333333333, 43.31666666666667, 51.1, 55.55)
+hold_until_seconds = PackedFloat64Array(6.4, 12.575, 14.8, 24.808333333333334, 31.475, 35.925, 43.708333333333336, 51.49166666666667, 55.94166666666667)
+hold_bits = PackedInt32Array(32, 32, 32, 32, 32, 32, 32, 32, 32)

@@ -20,12 +20,16 @@ const PATH: String = "res://resources/benchmark/stress_race.tres"
 @export var race_id: int = 1
 @export var race_seed: int = 20261225
 ## The FLOW tunables of the race (task 02-phase02-performance; KI-064): null means the defaults of
-## `FlowConfig`, as in Phase 01. The FLOW race of the corridor sets resources/flow/flow_config.tres.
+## `FlowConfig`, as in Phase 01. The FLOW race of the corridor (resources/benchmark/
+## stress_flow_race.tres) sets resources/benchmark/stress_flow_config.tres: the shipped values
+## of resources/flow/flow_config.tres with a chain gap that lets the far dodges of this course
+## chain to charge 3 (task 02-phase02-performance-fix1-1, REV-02-PERF-3; the first campaign
+## used the shipped file).
 @export var flow: FlowConfig = null
-## The tunables of the FLOW effects of the racers (task 02-phase02-performance-fix1-1, REV-02-PERF-3):
-## null means the shipped ones (assets/effects/racer_effects.tres). The FLOW race of the corridor sets
-## resources/benchmark/stress_racer_effects.tres, whose spark and trail clocks fill every pool to its
-## cap (the caps themselves are the shipped ones).
+## The tunables of the FLOW effects of the racers (task 02-phase02-performance-fix1-1,
+## REV-02-PERF-3): null means the shipped ones (assets/effects/racer_effects.tres). The FLOW
+## race of the corridor sets resources/benchmark/stress_racer_effects.tres, whose spark and
+## trail clocks fill every pool to its cap (the caps themselves are the shipped ones).
 @export var effects: RacerEffectsConfig = null
 
 

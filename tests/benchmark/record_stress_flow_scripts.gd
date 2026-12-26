@@ -48,8 +48,8 @@ const RACE_SEED: int = 20261225
 ## state of the effects together.
 const BOOST_PLAN: PackedInt32Array = [100, 0]
 const PLAN_TEXT: String = (" Skilled pilot of G2: perfect slides and dodges, Powerstep chained"
-		+ " through the slides to the last dodge within the chain gap and its cashout, BOOST first at"
-		+ " a full meter (Overdrive), then at the boost threshold.")
+		+ " through the slides to the last dodge within the chain gap and its cashout, BOOST"
+		+ " first at a full meter (Overdrive), then at the boost threshold.")
 const PLANS: Array[Dictionary] = [
 	{"id": "stress_flow_0", "slot": 0, "text": "Slot 0, start in lane 2." + PLAN_TEXT},
 	{"id": "stress_flow_1", "slot": 1, "text": "Slot 1, start in lane 0." + PLAN_TEXT},
@@ -183,7 +183,8 @@ func check_effects(recordings: Array[RaceInputScript]) -> int:
 		var in_window: bool = previous.tick >= WINDOW_TICKS.x and previous.tick < WINDOW_TICKS.y
 		for frame: int in FRAMES_PER_TICK:
 			var fraction: float = float(frame) / float(FRAMES_PER_TICK)
-			var drawn: float = (float(previous.tick - previous.start_tick) + fraction) * tick_seconds
+			var drawn: float = ((float(previous.tick - previous.start_tick) + fraction)
+					* tick_seconds)
 			var sums: PackedInt32Array = PackedInt32Array()
 			sums.resize(EFFECT_NAMES.size())
 			for index: int in slots.size():

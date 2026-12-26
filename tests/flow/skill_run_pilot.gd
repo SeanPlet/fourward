@@ -59,10 +59,10 @@ enum Kind { SAFE, SKILLED, SAFE_E }
 ## What the skilled pilot does with E (06 experiment 2): E on every planned dodge with the chain,
 ## E on every planned dodge and a release after each, never E, or E on every planned dodge
 ## released only after its chain has expired (no cashout; lane changes with E held are allowed
-## then). `CHAIN_THROUGH` (task 02-phase02-performance-fix1-1, the stress corridor only; never a G2
-## run): as `CHAIN`, but a dodge chains into the next planned DODGE within the chain gap, and E stays
-## down through the planned slides and the lane changes between them (`inside`). Appended to, never
-## renumbered.
+## then). `CHAIN_THROUGH` (task 02-phase02-performance-fix1-1, the stress corridor only; never a
+## G2 run): as `CHAIN`, but a dodge chains into the next planned DODGE within the chain gap, and E
+## stays down through the planned slides and the lane changes between them (`inside`). Appended
+## to, never renumbered.
 enum PowerstepUse { CHAIN, SINGLE, OFF, HOLD, CHAIN_THROUGH }
 
 enum Step { SLIDE, DODGE, LAUNCH }

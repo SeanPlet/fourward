@@ -16976,7 +16976,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -16992,6 +16992,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T08:35:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/02-phase02-performance-fix1-1.md. Then run `tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd` and iterate until RECO"
+        },
+        {
+          "at": "2026-12-26T08:35:17Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-02-phase02-performance",
@@ -16999,9 +17011,55 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md",
+        "development/autonomy/handovers/02-phase02-performance-fix1-1.md",
+        "resources/benchmark/stress_flow_config.tres",
+        "resources/benchmark/stress_racer_effects.tres",
+        "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_race.gd",
+        "tests/benchmark/record_stress_flow_scripts.gd",
+        "tests/flow/skill_run_pilot.gd"
+      ],
       "id": "02-phase02-performance-fix1-1",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of the repair. I stopped at the supervisor's 76 % context instruction. I found the root cause of REV-02-PERF-3 by reading the code, and started the fix. No measurement has been made yet.\n\nWhy the effects never reached their caps:\n- **Sparks:** the shipped effects data (assets/effects/racer_effects.tres) emits 60 sparks per second with a 0.3 s life. That allows at most 18 alive, below the cap of 24. This is the 18 of 24 per racer in every result file.\n- **Accent:** a 0.033 s interval with a 0.4 s life gives 13 alive at most, below the cap of 20.\n- **Pips:** by design, a charge of N lights N pips in the multimesh of tier N, so PipsTier1 can show 1 and PipsTier2 can show 2.\n- **Tiers:** the tier comes from the Powerstep charge, not the combo (this corrects the cause stated in REV-02-PERF-4). With the shipped 1.8 s chain gap, none of the dodges on the course (109.5, 220.5, 260.5 m and so on) can chain. The pilot also ends a chain at any slide between two dodges.\n- **Counting:** the drawn count is summed over the four racers in one frame, so a cap is only reached when all four show the effect at once.\n\nWhat I added (all inactive until the FLOW race resource points at it):\n- Two benchmark-only data files: resources/benchmark/stress_flow_config.tres (chain gap 11 s) and resources/benchmark/stress_racer_effects.tres (sparks at 100 per second, trail interval 0.016 s; the caps are unchanged).\n- An `effects` field on BenchStressRace. The stress actors use it, and the result file now records the effects config and, per effect, the drawable cap, `at_cap` and the measured frames at the cap.\n- An appended pilot mode, `PowerstepUse.CHAIN_THROUGH`, and a per-spend `boost_plan`. The defaults are unchanged, so the G2 runs should behave as before; I have not run the G2 suites to confirm this.\n- The recorder now uses these and has a headless check that every effect reaches its cap inside the measured window, failing otherwise.\n\nChecks so far: import exits 0, and a parse check of the recorder and pilot exits 0. Not yet done:\n- run the recorder;\n- point the FLOW race at the new data;\n- write the new pre-registered rules, re-export the builds and re-run the whole campaign;\n- write entry 3 and budgets section 9 again, and update KNOWN_ISSUES (section G, KI-070);\n- run the final import and test checks.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 after the BenchStressRace/BenchStressActors edits; update_scripts_classes BenchStressActors, BenchStressRace; no SCRIPT ERROR or Parse Error line (EVF/COMMANDS.md 1.2)"
+          },
+          {
+            "command": "tools/dev/godot --headless --check-only -s res://tests/benchmark/record_stress_flow_scripts.gd",
+            "result": "pass",
+            "evidence": "Exit 0, only the engine banner printed (EVF/COMMANDS.md 1.3)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run this session; the supervisor's configured run is authoritative"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd",
+            "result": "not_run",
+            "evidence": "Next session's first action; it rewrites resources/maps/stress_scripts/stress_flow_0..3.tres"
+          }
+        ],
+        "self_check": null,
+        "next_action": "Fresh session: read development/autonomy/handovers/02-phase02-performance-fix1-1.md. Then run `tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd` and iterate until RECORD_SUMMARY failed=0 and all 9 EFFECTS_CHECK lines say at_cap. Check that the four racers reach each state together. Next, point resources/benchmark/stress_flow_race.tres at stress_flow_config.tres and stress_racer_effects.tres and update tests/benchmark/test_bench_flow_corridor.gd. Write the new pre-registered rules in EVF/COMMANDS.md: R8 budgets including full races at the budget density, Phase 01 breaches accounted at the judged density with the R9 item 5 table kept beside, and the effects-at-cap checks. Then export new release and debug builds and re-run the whole plan, including the d4 configurations and races_d4. Finally rebuild tables, entry 3 and budgets section 9, update KNOWN_ISSUES (section G, KI-070), BENCHMARKING and DEVELOPMENT_STATUS, and run import and run_tests.",
+        "commit_message": "fix(benchmark): add stress tunables and chained FLOW scripts so the effects can reach their caps",
+        "evidence": [
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md section 1.1: root cause of REV-02-PERF-3 with code references (racer_effects_model.gd _emit_sparks/_count and lines 136-142, racer_effects.gd _draw_pips, skill_run_pilot.gd route, dodge clearances of stress_corridor_opportunities.tres, measured window = ticks 300..1500)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md sections 1.2-1.3: code changes, import and parse-check outputs",
+          "development/autonomy/handovers/02-phase02-performance-fix1-1.md: full plan, state and exact next action"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

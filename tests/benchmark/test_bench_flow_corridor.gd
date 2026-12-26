@@ -12,6 +12,9 @@ const Writer := preload("res://tests/benchmark/write_stress_opportunities.gd")
 const Author := preload("res://tests/flow/opportunity_author.gd")
 const FRAME_SECONDS: float = 1.0 / 60.0
 const SEED: int = 20261222
+const SHIPPED_FLOW_PATH: String = "res://resources/flow/flow_config.tres"
+const BENCH_FLOW_PATH: String = "res://resources/benchmark/stress_flow_config.tres"
+const BENCH_EFFECTS_PATH: String = "res://resources/benchmark/stress_racer_effects.tres"
 ## Held back from the default run (docs/TESTING_GUIDE.md): a race of 12 s with the HUD.
 const LONG_TESTS: PackedStringArray = ["test_a_flow_race_feeds_the_effects_the_hud_and_the_cues"]
 
@@ -66,7 +69,8 @@ func test_the_flow_preset_and_race_add_only_the_flow() -> void:
 	if not check_not_null(race, "the FLOW race loads"):
 		return
 	check_eq(race.problems(), PackedStringArray(), "the FLOW race has no problem")
-	check_eq(race.flow.resource_path, "res://resources/flow/flow_config.tres", "shipped tunables")
+	check_eq(race.flow.resource_path, BENCH_FLOW_PATH, "the benchmark FLOW tunables")
+	check_eq(race.effects_config().resource_path, BENCH_EFFECTS_PATH, "the benchmark effects")
 	check_eq(race.course.resource_path, Writer.COURSE_PATH, "the stress course")
 	var ids: PackedStringArray = PackedStringArray()
 	for recording: RaceInputScript in race.scripts:
@@ -76,6 +80,34 @@ func test_the_flow_preset_and_race_add_only_the_flow() -> void:
 			"stress_flow_3"]), "the four FLOW scripts")
 	check_eq(race.slots(), PackedInt32Array([0, 1, 2, 3]), "slots 0 to 3")
 	check_null(BenchStressRace.load_default().flow, "the Phase 01 race keeps the FLOW defaults")
+	check_null(BenchStressRace.load_default().effects, "the Phase 01 race keeps its effects")
+
+
+## The benchmark tunables of the FLOW race (task 02-phase02-performance-fix1-1, REV-02-PERF-3) are
+## the shipped files with only the values that let the effects of the corridor reach their caps:
+## the chain gap of the FLOW tunables, the spark and trail clocks of the effects (the caps stay).
+func test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks() -> void:
+	var shipped_flow: FlowConfig = load(SHIPPED_FLOW_PATH) as FlowConfig
+	var bench_flow: FlowConfig = load(BENCH_FLOW_PATH) as FlowConfig
+	if not check_not_null(bench_flow, "the benchmark FLOW tunables load"):
+		return
+	check_eq(_differing(shipped_flow, bench_flow), PackedStringArray([
+			"powerstep_chain_gap_seconds"]), "only the chain gap differs")
+	check_eq(bench_flow.problems(), PackedStringArray(), "the benchmark FLOW tunables are valid")
+	var shipped_effects: RacerEffectsConfig = RacerEffectsConfig.load_default()
+	var bench_effects: RacerEffectsConfig = load(BENCH_EFFECTS_PATH) as RacerEffectsConfig
+	if not check_not_null(bench_effects, "the benchmark effects load"):
+		return
+	check_eq(_differing(shipped_effects, bench_effects), PackedStringArray(["spark_rate_hz",
+			"spark_idle_rate_hz", "trail_interval_seconds"]), "only the clocks differ, no cap")
+	check_eq(bench_effects.problems(), PackedStringArray(), "the benchmark effects are valid")
+	# Every pool can fill: sparks born per life at least the cap, trail and accent segments too.
+	check(bench_effects.spark_idle_rate_hz * bench_effects.spark_seconds
+			>= float(bench_effects.spark_cap), "the sparks can fill their cap without a skid")
+	check(bench_effects.trail_seconds / bench_effects.trail_interval_seconds
+			>= float(bench_effects.accent_cap), "the accent can fill its cap")
+	check(2.0 * bench_effects.trail_seconds / bench_effects.trail_interval_seconds
+			>= float(bench_effects.trail_cap), "the trail (two streaks a segment) can fill its cap")
 
 
 func test_the_flow_and_audio_switches_decide_over_the_preset() -> void:
@@ -105,6 +137,14 @@ func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
 	for name_of: String in BenchStressActors.FLOW_EFFECT_NODES:
 		caps += 4 * int(effects["effects"][name_of]["cap_per_racer"])
 	check_eq(effects["instances"], caps, "every instance of every cap is made")
+	check_eq(effects["config"], BENCH_EFFECTS_PATH, "the effects of the FLOW race are recorded")
+	var drawable: PackedInt32Array = PackedInt32Array()
+	for name_of: String in BenchStressActors.FLOW_EFFECT_NODES:
+		drawable.append(int(effects["effects"][name_of]["drawable_all_racers"]))
+	# Per racer: sparks 24 of each tier, lit pips 1, 2 and 3 of tiers 1 to 3, 3 unlit, trail and
+	# accent 20 (RacerEffects._draw_pips lights as many pips as the charge).
+	check_eq(drawable, PackedInt32Array([96, 96, 96, 4, 8, 12, 12, 80, 80]),
+			"what the four racers can show at once, by effect")
 	var audio: Dictionary = record["audio"]
 	check(bool(audio["enabled"]) and int(audio["voice_cap"]) > 0, "the cues with their voices")
 	check_eq(audio["configure_problems"], [], "the cue set configures")
@@ -134,6 +174,19 @@ func test_a_flow_race_feeds_the_effects_the_hud_and_the_cues() -> void:
 	check(bool(record["phase02_additions"]["hud_feedback_fed"]), "the HUD feedback is fed")
 	check(int(record["phase02_additions"]["hud_feedback"]["nodes"]) > 0, "feedback nodes counted")
 	check_eq(record["simulation"]["hits"], 0, "no hit")
+
+
+## The stored script variables whose values differ between two resources of one class.
+static func _differing(first: Resource, second: Resource) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for property: Dictionary in first.get_property_list():
+		var usage: int = int(property["usage"])
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE == 0 or usage & PROPERTY_USAGE_STORAGE == 0:
+			continue
+		var key: String = property["name"]
+		if first.get(key) != second.get(key):
+			found.append(key)
+	return found
 
 
 func _make(flow_fx: bool, audio: bool, hud: bool) -> BenchStressCorridor:

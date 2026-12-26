@@ -1328,11 +1328,10 @@ func _budget_tables(lines: PackedStringArray) -> void:
 			PackedStringArray(["Run", "Limit", "Limit value", "Value", "Phase 02 additions of the row",
 			"Value − additions", "Accounted for"]))
 	for item: Dictionary in _accounting:
-		var memory: bool = str(item["metric"]).begins_with("memory.")
-		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % item["metric"],
-				_grouped(item["limit"]) if not str(item["metric"]).begins_with("frame") else "%.3f" % item["limit"],
-				_grouped(item["value"]), _signed(item["additions"], "%.0f") if not memory
-				else _grouped(item["additions"]), _grouped(item["rest"]),
+		var metric: String = item["metric"]
+		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % metric,
+				_shown(item["limit"], metric), _shown(item["value"], metric),
+				_added(item["additions"], metric), _shown(item["rest"], metric),
 				"yes" if item["accounted"] else "**no**"])))
 	_r15_tables(lines)
 	var at_1: String = _sweep_id(_budget_density, 1.0)
@@ -1358,7 +1357,10 @@ func _budget_tables(lines: PackedStringArray) -> void:
 	var budget: Dictionary = BenchCompare.load_budget(BUDGET_FILE)
 	var targets: Dictionary = BenchCompare.load_budget(TARGETS_09)
 	var phase02: Dictionary = BenchCompare.load_budget(PHASE02_BUDGET)
-	for id: String in ["p01_composition", "d4_p01_composition", "baseline", at_1, at_2]:
+	# R12 (b) and R19 item 2: the Phase 01 file on the Phase 01 composition at density 1 and 4, on
+	# `baseline` and on density 4 at both render scales (the density of the Phase 01 file).
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline", "density_4_scale1",
+			"density_4_scale2"]:
 		checks.append(["`%s` warm runs" % id, id, budget, "`budget_phase01_stress_corridor.json`"])
 	checks.append(["`baseline` warm runs", "baseline", targets, "`budget_09_reference_targets.json`"])
 	if not phase02.has("load_error"):
@@ -1389,10 +1391,11 @@ func _r15_tables(lines: PackedStringArray) -> void:
 			PackedStringArray(["Run", "Limit", "Limit value", "Value", "Phase 02 additions of the row",
 			"Value − additions", "Accounted for"]))
 	for item: Dictionary in _r15_p01:
-		var memory: bool = str(item["metric"]).begins_with("memory.")
-		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % item["metric"],
-				_grouped(item["limit"]), _grouped(item["value"]), _amount(item["additions"], memory),
-				_grouped(item["rest"]), "yes" if item["accounted"] else "**no**"])))
+		var metric: String = item["metric"]
+		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % metric,
+				_shown(item["limit"], metric), _shown(item["value"], metric),
+				_added(item["additions"], metric), _shown(item["rest"], metric),
+				"yes" if item["accounted"] else "**no**"])))
 	_header(lines, "R19 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4",
 			PackedStringArray(["Run", "Limit", "Limit value", "Value",
 			"FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`)",
@@ -1400,11 +1403,12 @@ func _r15_tables(lines: PackedStringArray) -> void:
 			"Cues (`density_4_scale1` − `d4_layers_10_flow_fx`)", "HUD growth (R9 item 5)",
 			"Additions at density 4", "Value − additions", "Accounted for"]))
 	for item: Dictionary in _r15_d4:
-		var memory: bool = str(item["metric"]).begins_with("memory.")
-		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % item["metric"],
-				_grouped(item["limit"]), _grouped(item["value"]), _amount(item["race"], memory),
-				_amount(item["flow_fx"], memory), _amount(item["cues"], memory),
-				_amount(item["hud"], memory), _amount(item["additions"], memory), _grouped(item["rest"]),
+		var metric: String = item["metric"]
+		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % metric,
+				_shown(item["limit"], metric), _shown(item["value"], metric),
+				_added(item["race"], metric), _added(item["flow_fx"], metric),
+				_added(item["cues"], metric), _added(item["hud"], metric),
+				_added(item["additions"], metric), _shown(item["rest"], metric),
 				"yes" if item["accounted"] else "**no**"])))
 	var rows: Array = [
 		["The FLOW race with its FLOW panel fed", "layers_9_fx", "p01_composition", "d4_layers_9_fx",
@@ -1473,6 +1477,19 @@ func _r15_tables(lines: PackedStringArray) -> void:
 
 static func _amount(value: float, memory: bool) -> String:
 	return _grouped(value) if memory else _signed(value, "%.0f")
+
+
+## A value of an accounting row: a frame time in ms with three decimals, anything else grouped.
+## (Session 4 of the repair: the p99 rows had printed 4.305 ms as "4"; no verdict changes.)
+static func _shown(value: float, metric: String) -> String:
+	return "%.3f" % value if metric.begins_with("frame_time_ms.") else _grouped(value)
+
+
+## An addition of an accounting row: a frame time in ms, memory in bytes, a count signed.
+static func _added(value: float, metric: String) -> String:
+	if metric.begins_with("frame_time_ms."):
+		return _signed(value, "%.3f")
+	return _amount(value, metric.begins_with("memory."))
 
 
 func _race_tables(lines: PackedStringArray) -> void:

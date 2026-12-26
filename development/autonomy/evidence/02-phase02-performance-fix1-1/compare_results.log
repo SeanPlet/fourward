@@ -1,0 +1,1060 @@
+# Output of the comparison tool, task 02-phase02-performance-fix1-1
+
+Written by compare_batch.gd of this folder: for each argument list, the command it stands for,
+every line that BenchCompare.run returned for it (the function that compare_results.gd prints),
+and its exit code (0 compared or inside, 1 budget breach, 2 refused). Do not edit by hand.
+
+## 1. R12 (a) entry 2 baseline_warm2 against baseline_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json
+a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9373 hash=9ce9234277b4
+condition differs: preset: stress_representative -> stress_flow
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms       1.63     2.1339      +0.5039   +30.91
+frame_time_ms.median                                    ms      1.558      2.056       +0.498   +31.96
+frame_time_ms.p95                                       ms      2.217      2.958       +0.741   +33.42
+frame_time_ms.p99                                       ms      2.562      3.546       +0.984   +38.41
+frame_time_ms.max                                       ms      4.547      5.911       +1.364      +30
+frame_time_ms.mean_fps                                 FPS     613.49     468.63      -144.86   -23.61
+frame_time_ms.one_percent_low_fps                      FPS     346.78     242.62      -104.16   -30.04
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4637     0.5228      +0.0591   +12.75
+render_cpu_ms.p95                                       ms      0.576      0.688       +0.112   +19.44
+render_gpu_ms.mean                                      ms     0.8864     0.8864            0        0
+render_gpu_ms.p95                                       ms      0.901      0.901            0        0
+physics.time_ms.max                                     ms      0.048      0.065       +0.017   +35.42
+render_counts.draw_calls.mean                        calls        264        278          +14     +5.3
+render_counts.draw_calls.max                         calls        277        304          +27    +9.75
+render_counts.primitives.mean                   primitives      60582      62590        +2008    +3.31
+render_counts.primitives.max                    primitives      68500      71050        +2550    +3.72
+render_counts.objects.mean                         objects        343        404          +61   +17.78
+nodes.count.max                                      nodes        482        566          +84   +17.43
+colliders.collision_shapes                          shapes         12         12            0        0
+colliders.physics_bodies                            bodies          4          4            0        0
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  394166272  403865600     +9699328    +2.46
+memory.texture_bytes.max                             bytes  310738944  311001088      +262144    +0.08
+memory.buffer_bytes.max                              bytes   30453828   30524748       +70920    +0.23
+pipeline_compilations.during_warmup.total        pipelines         74         75           +1    +1.35
+pipeline_compilations.during_measurement.total   pipelines          0          2           +2        -
+startup.composition_build_ms                            ms    107.224    199.463      +92.239   +86.02
+startup.first_frame_ms                                  ms     51.497     53.173       +1.676    +3.25
+startup.worst_warmup_frame_ms                           ms      22.94     24.414       +1.474    +6.43
+BENCH_COMPARE_OK metrics=31 condition_differences=1
+exit status 0
+
+## 2. R12 (a) entry 2 baseline_warm2 against p01_composition_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm2.json
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm2.json
+a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+b: label=p01_composition_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12145 hash=9ce9234277b4
+conditions: the same in both runs
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms       1.63     1.6469      +0.0169    +1.04
+frame_time_ms.median                                    ms      1.558      1.573       +0.015    +0.96
+frame_time_ms.p95                                       ms      2.217      2.286       +0.069    +3.11
+frame_time_ms.p99                                       ms      2.562      2.613       +0.051    +1.99
+frame_time_ms.max                                       ms      4.547      4.239       -0.308    -6.77
+frame_time_ms.mean_fps                                 FPS     613.49      607.2        -6.29    -1.03
+frame_time_ms.one_percent_low_fps                      FPS     346.78     356.89       +10.11    +2.92
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4637     0.4683      +0.0046    +0.99
+render_cpu_ms.p95                                       ms      0.576      0.579       +0.003    +0.52
+render_gpu_ms.mean                                      ms     0.8864     0.8926      +0.0062     +0.7
+render_gpu_ms.p95                                       ms      0.901      0.907       +0.006    +0.67
+physics.time_ms.max                                     ms      0.048      0.065       +0.017   +35.42
+render_counts.draw_calls.mean                        calls        264        265           +1    +0.38
+render_counts.draw_calls.max                         calls        277        278           +1    +0.36
+render_counts.primitives.mean                   primitives      60582      60604          +22    +0.04
+render_counts.primitives.max                    primitives      68500      68522          +22    +0.03
+render_counts.objects.mean                         objects        343        344           +1    +0.29
+nodes.count.max                                      nodes        482        517          +35    +7.26
+colliders.collision_shapes                          shapes         12         12            0        0
+colliders.physics_bodies                            bodies          4          4            0        0
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  394166272  394297344      +131072    +0.03
+memory.texture_bytes.max                             bytes  310738944  310738944            0        0
+memory.buffer_bytes.max                              bytes   30453828   30454860        +1032        0
+pipeline_compilations.during_warmup.total        pipelines         74         74            0        0
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms    107.224    106.538       -0.686    -0.64
+startup.first_frame_ms                                  ms     51.497       53.2       +1.703    +3.31
+startup.worst_warmup_frame_ms                           ms      22.94     35.647      +12.707   +55.39
+BENCH_COMPARE_OK metrics=31 condition_differences=0
+exit status 0
+
+## 3. R12 (b), R19 item 2: Phase 01 file on p01_composition_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=p01_composition_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=11998 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.596    +1.569      ok
+render_counts.draw_calls.mean            max 267        265        +2      ok
+render_counts.draw_calls.max             max 285        278        +7      ok
+render_counts.primitives.mean         max 116552      60604    +55948      ok
+render_counts.primitives.max          max 135392      68522    +66870      ok
+render_counts.objects.mean               max 346        344        +2      ok
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=2
+exit status 1
+
+## 4. R12 (b), R19 item 2: Phase 01 file on p01_composition_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=p01_composition_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12145 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.613    +1.552      ok
+render_counts.draw_calls.mean            max 267        265        +2      ok
+render_counts.draw_calls.max             max 285        278        +7      ok
+render_counts.primitives.mean         max 116552      60604    +55948      ok
+render_counts.primitives.max          max 135392      68522    +66870      ok
+render_counts.objects.mean               max 346        344        +2      ok
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=2
+exit status 1
+
+## 5. R12 (b), R19 item 2: Phase 01 file on p01_composition_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm3.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=p01_composition_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12153 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.626    +1.539      ok
+render_counts.draw_calls.mean            max 267        265        +2      ok
+render_counts.draw_calls.max             max 285        278        +7      ok
+render_counts.primitives.mean         max 116552      60604    +55948      ok
+render_counts.primitives.max          max 135392      68522    +66870      ok
+render_counts.objects.mean               max 346        344        +2      ok
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=2
+exit status 1
+
+## 6. R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=d4_p01_composition_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=4 quality=high render_scale=1 run_kind=warm frames=12054 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.615     +1.55      ok
+render_counts.draw_calls.mean            max 267        268        -1  BREACH
+render_counts.draw_calls.max             max 285        286        -1  BREACH
+render_counts.primitives.mean         max 116552     116492       +60      ok
+render_counts.primitives.max          max 135392     135414       -22  BREACH
+render_counts.objects.mean               max 346        347        -1  BREACH
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=6
+exit status 1
+
+## 7. R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=d4_p01_composition_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=4 quality=high render_scale=1 run_kind=warm frames=11975 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165       2.62    +1.545      ok
+render_counts.draw_calls.mean            max 267        268        -1  BREACH
+render_counts.draw_calls.max             max 285        286        -1  BREACH
+render_counts.primitives.mean         max 116552     116492       +60      ok
+render_counts.primitives.max          max 135392     135414       -22  BREACH
+render_counts.objects.mean               max 346        347        -1  BREACH
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=6
+exit status 1
+
+## 8. R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/d4_p01_composition_warm3.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=d4_p01_composition_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=4 quality=high render_scale=1 run_kind=warm frames=12043 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.646    +1.519      ok
+render_counts.draw_calls.mean            max 267        268        -1  BREACH
+render_counts.draw_calls.max             max 285        286        -1  BREACH
+render_counts.primitives.mean         max 116552     116492       +60      ok
+render_counts.primitives.max          max 135392     135414       -22  BREACH
+render_counts.objects.mean               max 346        347        -1  BREACH
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=6
+exit status 1
+
+## 9. R12 (b), R19 item 2: Phase 01 file on baseline_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=baseline_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9266 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      3.475     +0.69      ok
+render_counts.draw_calls.mean            max 267        278       -11  BREACH
+render_counts.draw_calls.max             max 285        304       -19  BREACH
+render_counts.primitives.mean         max 116552      62590    +53962      ok
+render_counts.primitives.max          max 135392      71050    +64342      ok
+render_counts.objects.mean               max 346        404       -58  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=8
+exit status 1
+
+## 10. R12 (b), R19 item 2: Phase 01 file on baseline_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9373 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      3.546    +0.619      ok
+render_counts.draw_calls.mean            max 267        278       -11  BREACH
+render_counts.draw_calls.max             max 285        304       -19  BREACH
+render_counts.primitives.mean         max 116552      62590    +53962      ok
+render_counts.primitives.max          max 135392      71050    +64342      ok
+render_counts.objects.mean               max 346        404       -58  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=8
+exit status 1
+
+## 11. R12 (b), R19 item 2: Phase 01 file on baseline_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=baseline_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9426 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      3.398    +0.767      ok
+render_counts.draw_calls.mean            max 267        278       -11  BREACH
+render_counts.draw_calls.max             max 285        304       -19  BREACH
+render_counts.primitives.mean         max 116552      62590    +53962      ok
+render_counts.primitives.max          max 135392      71050    +64342      ok
+render_counts.objects.mean               max 346        404       -58  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=8
+exit status 1
+
+## 12. R12 (b), R19 item 2: Phase 01 file on density_4_scale1_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale1_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=1 run_kind=warm frames=9105 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      4.041    +0.124      ok
+render_counts.draw_calls.mean            max 267        282       -15  BREACH
+render_counts.draw_calls.max             max 285        307       -22  BREACH
+render_counts.primitives.mean         max 116552     118743     -2191  BREACH
+render_counts.primitives.max          max 135392     138022     -2630  BREACH
+render_counts.objects.mean               max 346        407       -61  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=10
+exit status 1
+
+## 13. R12 (b), R19 item 2: Phase 01 file on density_4_scale1_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale1_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=1 run_kind=warm frames=8486 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      4.305     -0.14  BREACH
+render_counts.draw_calls.mean            max 267        282       -15  BREACH
+render_counts.draw_calls.max             max 285        307       -22  BREACH
+render_counts.primitives.mean         max 116552     118750     -2198  BREACH
+render_counts.primitives.max          max 135392     138022     -2630  BREACH
+render_counts.objects.mean               max 346        407       -61  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=11
+exit status 1
+
+## 14. R12 (b), R19 item 2: Phase 01 file on density_4_scale1_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale1_warm3.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale1_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=1 run_kind=warm frames=9218 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      3.733    +0.432      ok
+render_counts.draw_calls.mean            max 267        282       -15  BREACH
+render_counts.draw_calls.max             max 285        307       -22  BREACH
+render_counts.primitives.mean         max 116552     118750     -2198  BREACH
+render_counts.primitives.max          max 135392     138022     -2630  BREACH
+render_counts.objects.mean               max 346        407       -61  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=10
+exit status 1
+
+## 15. R12 (b), R19 item 2: Phase 01 file on density_4_scale2_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale2_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=2 run_kind=warm frames=5884 hash=ac8c13d58936
+metric                                     limit       value    headroom  status
+---------------------------------  -------------  ----------  ----------  ------
+frame_time_ms.p99                      max 4.165       4.384      -0.219  BREACH
+render_counts.draw_calls.mean            max 267         282         -15  BREACH
+render_counts.draw_calls.max             max 285         307         -22  BREACH
+render_counts.primitives.mean         max 116552      118745       -2193  BREACH
+render_counts.primitives.max          max 135392      138022       -2630  BREACH
+render_counts.objects.mean               max 346         408         -62  BREACH
+composition.distinct_materials            max 55          91         -36  BREACH
+composition.mesh_surfaces                max 268         304         -36  BREACH
+memory.texture_bytes.max           max 310738944  1028931584  -718192640  BREACH
+memory.video_bytes.max             max 394166272  1192312832  -798146560  BREACH
+composition.lights                         max 1           1           0      ok
+composition.shadow_casting_lights          max 1           1           0      ok
+composition.particle_emitters             max 10          10           0      ok
+composition.particle_count               max 376         376           0      ok
+nodes.count.max                          max 482         566         -84  BREACH
+colliders.collision_shapes                max 12          12           0      ok
+colliders.physics_bodies                   max 4           4           0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=11
+exit status 1
+
+## 16. R12 (b), R19 item 2: Phase 01 file on density_4_scale2_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale2_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=2 run_kind=warm frames=5903 hash=ac8c13d58936
+metric                                     limit       value    headroom  status
+---------------------------------  -------------  ----------  ----------  ------
+frame_time_ms.p99                      max 4.165       4.202      -0.037  BREACH
+render_counts.draw_calls.mean            max 267         282         -15  BREACH
+render_counts.draw_calls.max             max 285         307         -22  BREACH
+render_counts.primitives.mean         max 116552      118750       -2198  BREACH
+render_counts.primitives.max          max 135392      138022       -2630  BREACH
+render_counts.objects.mean               max 346         407         -61  BREACH
+composition.distinct_materials            max 55          91         -36  BREACH
+composition.mesh_surfaces                max 268         304         -36  BREACH
+memory.texture_bytes.max           max 310738944  1028931584  -718192640  BREACH
+memory.video_bytes.max             max 394166272  1192312832  -798146560  BREACH
+composition.lights                         max 1           1           0      ok
+composition.shadow_casting_lights          max 1           1           0      ok
+composition.particle_emitters             max 10          10           0      ok
+composition.particle_count               max 376         376           0      ok
+nodes.count.max                          max 482         566         -84  BREACH
+colliders.collision_shapes                max 12          12           0      ok
+colliders.physics_bodies                   max 4           4           0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=11
+exit status 1
+
+## 17. R12 (b), R19 item 2: Phase 01 file on density_4_scale2_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_4_scale2_warm3.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=density_4_scale2_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=4 quality=high render_scale=2 run_kind=warm frames=5918 hash=ac8c13d58936
+metric                                     limit       value    headroom  status
+---------------------------------  -------------  ----------  ----------  ------
+frame_time_ms.p99                      max 4.165       4.173      -0.008  BREACH
+render_counts.draw_calls.mean            max 267         282         -15  BREACH
+render_counts.draw_calls.max             max 285         307         -22  BREACH
+render_counts.primitives.mean         max 116552      118750       -2198  BREACH
+render_counts.primitives.max          max 135392      138022       -2630  BREACH
+render_counts.objects.mean               max 346         407         -61  BREACH
+composition.distinct_materials            max 55          91         -36  BREACH
+composition.mesh_surfaces                max 268         304         -36  BREACH
+memory.texture_bytes.max           max 310738944  1028931584  -718192640  BREACH
+memory.video_bytes.max             max 394166272  1192312832  -798146560  BREACH
+composition.lights                         max 1           1           0      ok
+composition.shadow_casting_lights          max 1           1           0      ok
+composition.particle_emitters             max 10          10           0      ok
+composition.particle_count               max 376         376           0      ok
+nodes.count.max                          max 482         566         -84  BREACH
+colliders.collision_shapes                max 12          12           0      ok
+colliders.physics_bodies                   max 4           4           0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=11
+exit status 1
+
+## 18. R12 (c): 09 targets on baseline_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=baseline_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9266 hash=9ce9234277b4
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  463.25   +343.25      ok
+frame_time_ms.one_percent_low_fps   min 90  247.33   +157.33      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+exit status 0
+
+## 19. R12 (c): 09 targets on baseline_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9373 hash=9ce9234277b4
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  468.63   +348.63      ok
+frame_time_ms.one_percent_low_fps   min 90  242.62   +152.62      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+exit status 0
+
+## 20. R12 (c): 09 targets on baseline_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=baseline_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9426 hash=9ce9234277b4
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  471.25   +351.25      ok
+frame_time_ms.one_percent_low_fps   min 90  263.51   +173.51      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+exit status 0
+
+## 21. R12 (d), R18: Phase 02 file on baseline_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=baseline_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9266 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 22. R12 (d), R18: Phase 02 file on baseline_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9373 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 23. R12 (d), R18: Phase 02 file on baseline_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=baseline_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9426 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 24. R12 (d), R18: Phase 02 file on density_2_scale1_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale1_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=9356 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 25. R12 (d), R18: Phase 02 file on density_2_scale1_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale1_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=9435 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 26. R12 (d), R18: Phase 02 file on density_2_scale1_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm3.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale1_warm3.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale1_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=9519 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 27. R12 (d), R18: Phase 02 file on density_2_scale2_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale2_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=2 run_kind=warm frames=6045 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 28. R12 (d), R18: Phase 02 file on density_2_scale2_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale2_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=2 run_kind=warm frames=6024 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 29. R12 (d), R18: Phase 02 file on density_2_scale2_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm3.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/density_2_scale2_warm3.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=density_2_scale2_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=2 run_kind=warm frames=6021 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      4        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 30. R12 (d), R18: Phase 02 file on races_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=163178 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 31. R12 (d), R18: Phase 02 file on races_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=162582 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 32. R12 (d), R18: Phase 02 file on races_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm3.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_warm3.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=162556 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 33. R12 (d), R18: Phase 02 file on races_d2_warm1
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_d2_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=160790 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 34. R12 (d), R18: Phase 02 file on races_d2_warm2
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_d2_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=161811 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0
+
+## 35. R12 (d), R18: Phase 02 file on races_d2_warm3
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm3.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm3.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_d2_warm3 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=161729 hash=bd729efc1507
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+exit status 0

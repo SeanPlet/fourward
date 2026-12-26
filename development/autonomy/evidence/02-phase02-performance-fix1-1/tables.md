@@ -1,9 +1,9 @@
-# Tables of task 02-phase02-performance
+# Tables of task 02-phase02-performance-fix1-1 (the repair campaign of entry 3)
 
-Written by `check_runs.gd` from the 100 result files of `bench/` (exported release build
-`builds/perf_phase02/perf_phase02.exe`), the 12 of `bench_r15/` (the runs of rule R15 on the same
-build) and the 4 of `bench_debug/` (exported debug build
-`builds/perf_phase02_debug/perf_phase02_debug.exe`, the labelled memory source), the warm result
+Written by `check_runs.gd` from the 108 result files of `bench/` (exported release build
+`builds/perf_phase02_fix/perf_phase02_fix.exe`; the 12 runs of rule R19 among them) and the 4 of
+`bench_debug/` (exported debug build
+`builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe`, the labelled memory source), the warm result
 files of entry 2 in `../01-performance-baseline/bench/` and the two `step_cost.log` files. Do not
 edit by hand. Each warm cell is `median (min–max)` of the warm runs of one configuration (nearest
 rank, so a measured value); cold runs stand in tables of their own; the only numbers of the editor
@@ -195,7 +195,9 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.202 ms | **breach** |
 | R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 2.1339 ms, 1 % low 247.33 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
 | R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row | 61 breaches reported by the tool; 10 not accounted for | **breach of a Phase 01 quantity** |
-| R15 (section 13) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 31 breaches, 1 not accounted for | **a breach of a Phase 01 quantity stands** |
+| R19 (section 3; replaces R9 (5)) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 31 breaches, 1 not accounted for | **a breach of a Phase 01 quantity stands** |
+| R17 | Every FLOW effect drawn at what the four racers can show at once, inside the measured interval, in every run with the FLOW effects on | checked per run (a miss stops the tables) | every effect at its cap in every such run |
+| R20 | The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool) | breaches: R9.3 density_4_scale2, R19 a Phase 01 quantity grew | **blocked** |
 | R10, release | Node growth from the first to the last complete race, largest of the four runs | 0 nodes | inside 10 nodes |
 | R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,776 to 15,776 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
 
@@ -360,7 +362,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1_warm1` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 262,144 | 310,738,944 | yes |
 | `density_4_scale1_warm1` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
 | `density_4_scale1_warm1` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
-| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4.165 | 4 | +0 | 4 | **no** |
+| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4.165 | 4.305 | +0.000 | 4.305 | **no** |
 | `density_4_scale1_warm2` | `render_counts.draw_calls.mean` | 267 | 282 | +14 | 268 | **no** |
 | `density_4_scale1_warm2` | `render_counts.draw_calls.max` | 285 | 307 | +26 | 281 | yes |
 | `density_4_scale1_warm2` | `render_counts.primitives.mean` | 116,552 | 118,750 | +2051 | 116,699 | **no** |
@@ -382,7 +384,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
 | `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
 
-## R15 item 2: the tool's breaches of the Phase 01 budget file by `d4_p01_composition` (the Phase 01 composition at density 4), with its Phase 02 additions as in R9 item 5
+## R19 item 2: the tool's breaches of the Phase 01 budget file by `d4_p01_composition` (the Phase 01 composition at density 4), with its Phase 02 additions as in R9 item 5
 
 | Run | Limit | Limit value | Value | Phase 02 additions of the row | Value − additions | Accounted for |
 |---|---|---|---|---|---|---|
@@ -405,7 +407,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `d4_p01_composition_warm3` | `memory.video_bytes.max` | 394,166,272 | 394,297,344 | 131,072 | 394,166,272 | yes |
 | `d4_p01_composition_warm3` | `nodes.count.max` | 482 | 517 | +35 | 482 | yes |
 
-## R15 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4
+## R19 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4
 
 | Run | Limit | Limit value | Value | FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`) | FLOW effects (`d4_layers_10_flow_fx` − `d4_layers_9_fx`) | Cues (`density_4_scale1` − `d4_layers_10_flow_fx`) | HUD growth (R9 item 5) | Additions at density 4 | Value − additions | Accounted for |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -419,7 +421,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1_warm1` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
 | `density_4_scale1_warm1` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 0 | 9,568,256 | 0 | 131,072 | 9,699,328 | 394,166,272 | yes |
 | `density_4_scale1_warm1` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
-| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4 | 4 | +0 | +0 | +0 | +0 | +0 | 4 | **no** |
+| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4.165 | 4.305 | +0.000 | +0.000 | +0.000 | +0.000 | +0.000 | 4.305 | **no** |
 | `density_4_scale1_warm2` | `render_counts.draw_calls.mean` | 267 | 282 | +2 | +12 | +0 | +3 | +17 | 265 | yes |
 | `density_4_scale1_warm2` | `render_counts.draw_calls.max` | 285 | 307 | +2 | +19 | +0 | +3 | +24 | 283 | yes |
 | `density_4_scale1_warm2` | `render_counts.primitives.mean` | 116,552 | 118,750 | +247 | +2011 | +0 | +48 | +2306 | 116,444 | yes |
@@ -441,7 +443,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 0 | 9,568,256 | 0 | 131,072 | 9,699,328 | 394,166,272 | yes |
 | `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
 
-## What the FLOW items add at density 1 and at density 4 (R15), differences of the medians of warm runs, exported release build
+## What the FLOW items add at density 1 and at density 4 (R19), differences of the medians of warm runs, exported release build
 
 | Item | Medians compared at density 1 | Medians compared at density 4 | Primitives: density 1 / density 4 | Objects in frame: density 1 / density 4 | Draw calls: density 1 / density 4 | Highest draw calls: density 1 / density 4 | Highest primitives: density 1 / density 4 | p99 ms: density 1 / density 4 | Frame mean ms: density 1 / density 4 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -451,7 +453,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | All Phase 02 items of the FLOW corridor | `baseline` − `p01_composition` | `density_4_scale1` − `d4_p01_composition` | +1986 / +2258 | +60 / +60 | +13 / +14 | +26 / +21 | +2528 / +2608 | +0.862 / +1.421 | +0.4870 / +0.5360 |
 | The Phase 01 composition from entry 2 to entry 3 | `p01_composition` − entry 2 `baseline` | `d4_p01_composition` − entry 2 `density_4_scale1` | +22 / +22 | +1 / +1 | +1 / +1 | +1 / +1 | +22 / +22 | +0.051 / +0.045 | +0.0169 / +0.0234 |
 
-## The configurations of R15 beside their density-1 counterparts and entry 2, warm runs, exported release builds
+## The configurations of R19 beside their density-1 counterparts and entry 2, warm runs, exported release builds
 
 | Configuration | Density | Warm runs | Frame mean ms | p99 ms | Render CPU ms | Render GPU ms | Draw calls | Highest draw calls | Primitives | Highest primitives | Objects in frame | Nodes | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -466,33 +468,33 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1` | 4 | 3 | 2.1968 (2.1700–2.3570) | 4.041 (3.733–4.305) | 0.5371 (0.5347–0.5776) | 0.9584 (0.9583–0.9587) | 282 (282–282) | 307 (307–307) | 118750 (118743–118750) | 138022 (138022–138022) | 407 (407–407) | 566 (566–566) | 385.2 (385.2–385.2) |
 | entry 2 `density_4_scale1` | 4 | 3 | 1.6374 (1.6254–1.7196) | 2.575 (2.561–3.123) | 0.4620 (0.4611–0.4838) | 0.9563 (0.9550–0.9570) | 267 (267–267) | 285 (285–285) | 116470 (116470–116470) | 135392 (135392–135392) | 346 (346–346) | 482 (482–482) | 375.9 (375.9–375.9) |
 
-## The quantities that Phase 02 adds (R8): largest value of the warm runs at the budget density 2
+## The quantities that Phase 02 adds (R18): largest value of the warm runs at the budget density 2
 
-| Quantity | Path in the result | First measured budget: largest of the warm runs of `density_2_scale1` and `density_2_scale2` | `baseline` (density 1) | The same at every density of the sweep |
-|---|---|---|---|---|
-| FLOW effects: nodes | `flow_effects.nodes` | 40 | 40 | yes |
-| FLOW effects: MultiMesh instances of all effects | `flow_effects.instances` | 496 | 496 | yes |
-| FLOW effect `SparksTier1`: instances at the end of the run | `flow_effects.effects.SparksTier1.instances_at_end` | 96 | 96 | yes |
-| FLOW effect `SparksTier2`: instances at the end of the run | `flow_effects.effects.SparksTier2.instances_at_end` | 96 | 96 | yes |
-| FLOW effect `SparksTier3`: instances at the end of the run | `flow_effects.effects.SparksTier3.instances_at_end` | 96 | 96 | yes |
-| FLOW effect `PipsTier1`: instances at the end of the run | `flow_effects.effects.PipsTier1.instances_at_end` | 12 | 12 | yes |
-| FLOW effect `PipsTier2`: instances at the end of the run | `flow_effects.effects.PipsTier2.instances_at_end` | 12 | 12 | yes |
-| FLOW effect `PipsTier3`: instances at the end of the run | `flow_effects.effects.PipsTier3.instances_at_end` | 12 | 12 | yes |
-| FLOW effect `PipsUnlit`: instances at the end of the run | `flow_effects.effects.PipsUnlit.instances_at_end` | 12 | 12 | yes |
-| FLOW effect `Trail`: instances at the end of the run | `flow_effects.effects.Trail.instances_at_end` | 80 | 80 | yes |
-| FLOW effect `Accent`: instances at the end of the run | `flow_effects.effects.Accent.instances_at_end` | 80 | 80 | yes |
-| FLOW effects: MultiMeshes | `phase02_additions.flow_effects.multimeshes` | 36 | 36 | yes |
-| FLOW effects: mesh surfaces | `phase02_additions.flow_effects.mesh_surfaces` | 36 | 36 | yes |
-| FLOW effects: distinct materials | `phase02_additions.flow_effects.distinct_materials` | 36 | 36 | yes |
-| HUD layer: nodes | `phase02_additions.hud_layer.nodes` | 96 | 96 | yes |
-| HUD feedback (callouts, boost overlay, offscreen markers): nodes | `phase02_additions.hud_feedback.nodes` | 28 | 28 | yes |
-| Cues: nodes (the AudioManager and its voices) | `phase02_additions.audio.nodes` | 9 | 9 | yes |
-| Cues: voice cap | `audio.voice_cap` | 8 | 8 | yes |
-| Cues: voices playing at once, highest | `audio.voices_max` | 5 | 4 | no |
-| All additions: nodes | `phase02_additions.total.nodes` | 77 | 77 | yes |
-| All additions: MultiMesh instances | `phase02_additions.total.multimesh_instances` | 496 | 496 | yes |
-| All additions: mesh surfaces | `phase02_additions.total.mesh_surfaces` | 36 | 36 | yes |
-| All additions: distinct materials | `phase02_additions.total.distinct_materials` | 36 | 36 | yes |
+| Quantity | Path in the result | First measured budget: largest of the nine warm runs of `density_2_scale1`, `density_2_scale2` and `races_d2` | Largest of the six 20 s runs | Largest of the three race runs (330 s) | `baseline` (density 1) | `races` (density 1) | The same in every warm run of the sweep |
+|---|---|---|---|---|---|---|---|
+| FLOW effects: nodes | `flow_effects.nodes` | 40 | 40 | 40 | 40 | 40 | yes |
+| FLOW effects: MultiMesh instances of all effects | `flow_effects.instances` | 496 | 496 | 496 | 496 | 496 | yes |
+| FLOW effect `SparksTier1`: instances at the end of the run | `flow_effects.effects.SparksTier1.instances_at_end` | 96 | 96 | 96 | 96 | 96 | yes |
+| FLOW effect `SparksTier2`: instances at the end of the run | `flow_effects.effects.SparksTier2.instances_at_end` | 96 | 96 | 96 | 96 | 96 | yes |
+| FLOW effect `SparksTier3`: instances at the end of the run | `flow_effects.effects.SparksTier3.instances_at_end` | 96 | 96 | 96 | 96 | 96 | yes |
+| FLOW effect `PipsTier1`: instances at the end of the run | `flow_effects.effects.PipsTier1.instances_at_end` | 12 | 12 | 12 | 12 | 12 | yes |
+| FLOW effect `PipsTier2`: instances at the end of the run | `flow_effects.effects.PipsTier2.instances_at_end` | 12 | 12 | 12 | 12 | 12 | yes |
+| FLOW effect `PipsTier3`: instances at the end of the run | `flow_effects.effects.PipsTier3.instances_at_end` | 12 | 12 | 12 | 12 | 12 | yes |
+| FLOW effect `PipsUnlit`: instances at the end of the run | `flow_effects.effects.PipsUnlit.instances_at_end` | 12 | 12 | 12 | 12 | 12 | yes |
+| FLOW effect `Trail`: instances at the end of the run | `flow_effects.effects.Trail.instances_at_end` | 80 | 80 | 80 | 80 | 80 | yes |
+| FLOW effect `Accent`: instances at the end of the run | `flow_effects.effects.Accent.instances_at_end` | 80 | 80 | 80 | 80 | 80 | yes |
+| FLOW effects: MultiMeshes | `phase02_additions.flow_effects.multimeshes` | 36 | 36 | 36 | 36 | 36 | yes |
+| FLOW effects: mesh surfaces | `phase02_additions.flow_effects.mesh_surfaces` | 36 | 36 | 36 | 36 | 36 | yes |
+| FLOW effects: distinct materials | `phase02_additions.flow_effects.distinct_materials` | 36 | 36 | 36 | 36 | 36 | yes |
+| HUD layer: nodes | `phase02_additions.hud_layer.nodes` | 96 | 96 | 96 | 96 | 96 | yes |
+| HUD feedback (callouts, boost overlay, offscreen markers): nodes | `phase02_additions.hud_feedback.nodes` | 28 | 28 | 28 | 28 | 28 | yes |
+| Cues: nodes (the AudioManager and its voices) | `phase02_additions.audio.nodes` | 9 | 9 | 9 | 9 | 9 | yes |
+| Cues: voice cap | `audio.voice_cap` | 8 | 8 | 8 | 8 | 8 | yes |
+| Cues: voices playing at once, highest | `audio.voices_max` | 5 | 4 | 5 | 4 | 5 | no |
+| All additions: nodes | `phase02_additions.total.nodes` | 77 | 77 | 77 | 77 | 77 | yes |
+| All additions: MultiMesh instances | `phase02_additions.total.multimesh_instances` | 496 | 496 | 496 | 496 | 496 | yes |
+| All additions: mesh surfaces | `phase02_additions.total.mesh_surfaces` | 36 | 36 | 36 | 36 | 36 | yes |
+| All additions: distinct materials | `phase02_additions.total.distinct_materials` | 36 | 36 | 36 | 36 | 36 | yes |
 
 ## Runs against the budget files (the tool's own verdict), exported release build
 
@@ -501,13 +503,14 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.video_bytes.max`, `nodes.count.max` |
 | `d4_p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.max`, `render_counts.objects.mean`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
-| `density_2_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
-| `density_2_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max`, `frame_time_ms.p99` |
+| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max`, `frame_time_ms.p99` |
+| `density_4_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `frame_time_ms.p99`, `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
 | `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `density_2_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `density_2_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 0 | `audio.voices_max` |
+| `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `races_d2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 
 ## Race runs, whole run, warm runs, exported release build
 

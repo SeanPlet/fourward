@@ -1,5 +1,6 @@
 extends SceneTree
-## Evidence tool of task 02-phase02-performance (session 7). Composes entry 3 of
+## Evidence tool of task 02-phase02-performance (session 7), copied for its repair
+## 02-phase02-performance-fix1-1, which reads the templates and `tables.md` of its own folder. Composes entry 3 of
 ## docs/PERFORMANCE_REPORT.md and section 9 of docs/PERFORMANCE_BUDGETS.md from a template of prose
 ## and the tables of `tables.md`, so that every table row of both stands there exactly as
 ## `check_runs.gd` wrote it. A template line `{{TABLE <title>}}` is replaced by the table under the
@@ -8,9 +9,9 @@ extends SceneTree
 ## byte (checked by SHA-256 after the write); the composed part replaces everything from that line
 ## to the end of the file, or is appended after one empty line when the heading is not there yet.
 ## It writes nothing but the two documents.
-## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd
 
-const EV: String = "res://development/autonomy/evidence/02-phase02-performance"
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
 ## [document, heading of the composed part, template].
 const JOBS: Array = [
 	["res://docs/PERFORMANCE_REPORT.md", "# Entry 3", EV + "/entry3_template.md"],

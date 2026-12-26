@@ -26,7 +26,8 @@ func test_the_budget_loads_is_provisional_and_names_its_derivation() -> void:
 	for key: String in ["source", "applies_to", "note"]:
 		check(str(budget.get(key, "")).length() > 0, "it states its %s" % key)
 	check_contains(str(budget.get("source", "")), "section 9", "it names its derivation")
-	check_contains(str(budget.get("source", "")), "density 4", "it names the budget density")
+	# The repair campaign of task 02-phase02-performance-fix1-1 (rule R18): budget density 2.
+	check_contains(str(budget.get("source", "")), "density 2", "it names the budget density")
 
 
 func test_it_limits_only_the_phase02_additions_with_whole_upper_limits() -> void:

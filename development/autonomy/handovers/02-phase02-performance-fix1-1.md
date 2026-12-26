@@ -184,8 +184,61 @@ check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autono
   density_4_scale2 4.202 + R19). No R17 problem. EVF/tables.md exists (from that run; rerun after the edits).
 - Expected PROBLEMs until regenerated: Phase 02 budget file voices_max 4 (must become 5 by R18) and document rows.
 
-## Exact next action
-(Session 4) 1. Rerun check_runs.gd (tables.md). 2. Rewrite resources/benchmark/budget_phase02_flow_additions.json
+## Session 4 progress
+- check_runs.gd rerun (exit 1: only the document rows of the first campaign + voices 4 vs 5). Then: budget file
+  rewritten (density 2, voices_max 5, R18 text, EVF files); test_bench_budget_phase02.gd "density 4" -> "density 2".
+- check_runs.gd edits (display only, no verdict): `_shown`/`_added` (p99 rows printed 4.305 as "4");
+  "Runs against the budget files" Phase 01 rows = p01_composition, d4_p01_composition, baseline,
+  density_4_scale1, density_4_scale2 (R12 b + R19 item 2). NOT rerun since these edits.
+- EVF/compare_batch.gd written + run: 35 runs (R12 a 2, b/R19.2 15, c 3, d/R18 15) -> EVF/compare_results.log;
+  exit0=20 exit1=15 (all Phase 01 file) exit2=0; Phase 02 file OK on all 15 (voices 5). Direct tool runs:
+  races_d2_warm1 vs Phase 02 OK (exit 0); density_4_scale1_warm2 vs Phase 01 BREACH 11 (p99 4.305) exit 1.
+  NOT yet logged in EVF/COMMANDS.md (next: section 9 "session 4").
+- Probe of the default Phase 00 composition: `tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn --
+  --warmup=0.5 --duration=1 --label=probe_default --out=res://<EVF>/probe/probe_default.json` -> hash
+  d95c160cd165c54f... (json line 326), simulation/hud/flow_fx/audio not_built. NOT yet logged in COMMANDS.md.
+- Direct tool run R12 (a) baseline_warm2 vs EV2 baseline_warm2: identical to compare_results.log run 1 (exit 0).
+- EVF/entry3_template.md WRITTEN (session 4; full new prose, gate BLOCKED, sections 1-15 + 1.1 first campaign).
+  It still holds 5 inline placeholders to fill from the next check_runs output: {{RUN_INTEGRITY}} (section 1
+  Runs), {{SAME_MACHINE}} (section 2), {{RUN_WINDOW}} and {{MIN_GAP}} (section 3), {{PHASE02_CHECK}} (10.3).
+  Also fix in 10.1 "Two of them were run again" -> "Three of them (runs 1, 13 and 33 of the log)".
+- EVF/budgets9_template.md NOT yet rewritten (still the first campaign's: R15, density 4, voices 4, 1.310 ms):
+  rewrite for: R16-R20, build perf_phase02_fix, 112 runs, R6 1.783 (bound 1.934, 2.382 reserve), budget density 2
+  (d2s2 inside by 0.069, d4s2 exceeds by 0.037 = R9.3 breach, gate BLOCKED), table title "The quantities that
+  Phase 02 adds (R18): largest value of the warm runs at the budget density 2", voices 5 (20 s 4, races 5),
+  files EVF/bench density_2_scale1/2 + races_d2 warm1..3, 9.8 first campaign superseded (prose only: tables must be
+  rows of EVF/tables.md). Keep {{TABLE}} lines with exact titles of EVF/tables.md.
+- compose_docs.gd of EVF: still EV = EV3 path! Change const EV to EVF path (and header comment) before running.
+
+## Session 4 end state (supervisor 76 %; status partial)
+- DONE after the 72 % note: budgets9_template.md rewritten (R16-R20, density 2, voices 5, gate blocked, 9.8
+  first campaign); compose_docs.gd EV -> EVF; compose (1st); check_runs rerun: R6 1.783, R7 bd 2, BUDGET_V2
+  voices 5, R9_5 61/10, R19 18/0 + 31/1 breach_stands, R20 gate=blocked, PHASE02_FILE_CHECK 23/23 equal,
+  DOCUMENT_CHECK rows_not_in_tables=10 (all stale rows of the old tables.md, fixed by recomposing),
+  RUN_WINDOW 2026-12-26T08:50:41..10:56:33, RUN_INTEGRITY files=112 problems=10 not_counted=0 log 112/112
+  commands 112/112 same_machine 112/112 min_gap_between_runs_s=-0.198 (check tolerates -1.0 s; pre-existing
+  rule; NOT examined: which pair, why; entry 3 now says so, sections 3 and 15). Placeholders filled; compose (2nd)
+  exit 0 (PERFORMANCE_REPORT kept_equal true, 1417 lines; BUDGETS kept_equal true, 203 lines).
+- DONE at the checkpoint after the structured output (status partial returned): check_runs after the 2nd compose
+  -> exit 0, `DOCUMENT_CHECK tables_rows=557 found_in_entry_3=557 document_rows=623 budgets_section_lines=204
+  rows_not_in_tables=0`, `RUN_INTEGRITY files=112 problems=0 not_counted=0 ... min_gap_between_runs_s=-0.198`,
+  `CHECK_RUNS_OK`, R20 gate=blocked, PHASE02_FILE_CHECK 23/23.
+- NOT done: EVF/COMMANDS.md section 9 log of session 4 (all commands above with outputs: check_runs x2, compare_batch,
+  3 direct compare runs, probe, compose x2); KNOWN_ISSUES; BENCHMARKING; DEVELOPMENT_STATUS; import; run_tests.
+
+## Exact next action (from session 4, at 72 % context; items 1-3 DONE except the final check_runs)
+1. Rewrite EVF/budgets9_template.md (see above). 2. compose_docs.gd: const EV -> EVF. 3. Run compose_docs.gd
+(tables.md of the last check_runs run, before the p99 display fix), then check_runs.gd (regenerates tables.md;
+read RUN_INTEGRITY/RUN_WINDOW/min gap/same_machine/PHASE02_FILE_CHECK), fill the 5 placeholders, compose again,
+check_runs again -> DOCUMENT_CHECK rows_not_in_tables=0, CHECK_RUNS_OK expected (exit 0) unless a gate PROBLEM.
+4. Log EVF/COMMANDS.md section 9 (session 4: check_runs reruns, budget file, display fix, compare_batch 35 runs +
+3 direct runs, probe, compose, DOCUMENT_CHECK). 5. KNOWN_ISSUES: KI-070 resolved (voices 5 by R18,
+REV-02-PERF-1); new KI: Phase 02 performance gate BLOCKED (R9.3 d4s2 4.202 > 4.165; R19 p99 row; diag 5.18);
+section G cells of KI-061..063 -> resolved (REV-02-PERF-5); BENCHMARKING (benchmark tunables of the FLOW race,
+R17 record fields); DEVELOPMENT_STATUS row (gate blocked). 6. tools/dev/import, tools/dev/run_tests (run_msec <
+60 s), `git diff HEAD --stat -- project.godot export_presets.cfg` empty. 7. Report status partial (gate blocked),
+propose follow-up task (lower GPU cost of FLOW effects at caps under the proxy; re-export; repeat every run).
+(Old, session 4 start) 1. Rerun check_runs.gd (tables.md). 2. Rewrite resources/benchmark/budget_phase02_flow_additions.json
 from the BUDGET_V2 values (R18; voices_max 5; keep its format, look at the file first; tests/benchmark/
 test_bench_budget_phase02.gd may pin values -> update). 3. Comparisons (EV3 COMMANDS.md section 14 forms):
 R12 a (EV2 baseline_warm2 vs bench baseline_warm2 and p01_composition_warm2), b (Phase 01 file on warm runs of

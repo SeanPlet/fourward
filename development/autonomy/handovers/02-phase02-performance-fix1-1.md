@@ -226,6 +226,71 @@ check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autono
 - NOT done: EVF/COMMANDS.md section 9 log of session 4 (all commands above with outputs: check_runs x2, compare_batch,
   3 direct compare runs, probe, compose x2); KNOWN_ISSUES; BENCHMARKING; DEVELOPMENT_STATUS; import; run_tests.
 
+## Session 5 progress
+- `tools/dev/import` exit 0, no error line. check_runs rerun (exit 0, CHECK_RUNS_OK, R20 gate=blocked).
+- check_runs.gd: display-only `RUN_GAP_SMALLEST` line (pair d4_p01_composition_cold1 -> _warm1, gap -0.198 s =
+  whole-second resolution of run.started_utc); rerun exit 0. entry3_template.md: sections 3 and 15 sentences on the
+  gap (explained, no longer "not examined"); KI-071 cited in section 14 item 1 and section 15; TESTING_GUIDE added to
+  the list of updated docs in section 1. compose_docs.gd run once (exit 0; before the TESTING_GUIDE edit) -> MUST
+  compose again + check_runs again at the end.
+- DONE (session 5, supervisor 65 % checkpoint): EVF/COMMANDS.md section 9 written (9.1 session-4 edits, 9.2
+  check_runs output incl. RUN_GAP_SMALLEST, 9.3 compare_batch 35 runs exit0=20 exit1=15, 9.4 three direct
+  compare runs (EV2 baseline vs baseline_warm2 exit 0; races_d2_warm1 vs Phase 02 file OK exit 0;
+  density_4_scale1_warm2 vs Phase 01 file BREACH 11 exit 1), 9.5 probe hash d95c160cd165..., exit 0).
+  entry3_template.md also lists docs/TESTING_GUIDE.md in section 1 (compose NOT yet rerun after that edit).
+- KNOWN_ISSUES DONE so far: header note of the repair (count 6/9/34 OPEN/22 resolved = 71; names KI-071 new,
+  KI-070 resolved, G labelled snapshot, KI-022/023/027/029/043/064/066/069 one sentence each); KI-022, KI-023,
+  KI-027, KI-029 sentences appended.
+- KNOWN_ISSUES STILL TO DO: KI-043 (repair race runs: >33 ms 33.285/39.155/45.104 release races_cold1/warm1/warm3,
+  33.724 races_debug_warm1, 34.962 races_d2_warm3; none >50; no restart/20 s run >33); KI-064 (FLOW race now
+  flow=resources/benchmark/stress_flow_config.tres (only powerstep_chain_gap_seconds 11.0 differs), effects=
+  stress_racer_effects.tres; test test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks; stays
+  OPEN for stress_race.tres + latency_cost.gd); KI-066 (repair: no default run before its first change; tree before =
+  first campaign 59573; 59660 on the way (866 tests, 1 hygiene fail, fixed); final = next run_tests); KI-069 (R19
+  replaces R15: d4_p01 18/0, density_4_scale1 31/1 p99 4.305 -> breach stands, gate blocked KI-071; first-campaign
+  "no breach" superseded); MOVE KI-070 row from section C to E (resolved: R18 incl. races_d2, voices 5, 15 runs OK
+  vs Phase 02 file, EVF COMMANDS 3 + 9.3; remains: voices beyond 5 unverified); NEW KI-071 row in section C (gate
+  blocked: R9.3 d4s2 4.202 (4.173-4.384) > 4.165; diag without FLOW fx 4.019 (~0.18 ms p99, ~0.11 GPU); R19 p99
+  density_4_scale1_warm2 4.305; unblock: task lowering cost of FLOW fx at caps under proxy, keep hashes, re-export,
+  repeat every run by R16-R20, or gate review; owning Phase 02); KI-061 (E: repair 15,776 bytes, steps 13,724 then
+  684/708/660, race 6 -241,312), KI-062 (E: repair 96 files with train, 12 one tick after (8 release, 4 debug)
+  0.000000-0.000007 m), KI-063 (E: entry 3 section 12 of the repair names the build); section G: dated-snapshot
+  note under the heading + header "Status on 2026-12-25" (do NOT rewrite rows; section H says rows not rewritten);
+  section H row for the repair (opened KI-071; closed KI-070; changed the list above).
+- UPDATE (later in session 5): KNOWN_ISSUES COMPLETE (all items above done: KI-043/064/066/069 sentences, KI-070
+  moved to E, KI-071 in C, KI-061..063 E sentences, section G snapshot note + header "Status on 2026-12-25",
+  section H row). `tools/dev/run_tests` run once: exit 0, `TESTS_SUMMARY suites=118 tests=866 failed=0`,
+  `run_msec=59773`, TESTS_LONG held_back=16 (log it in COMMANDS.md section 10).
+- BENCHMARKING DONE (session 5): one dated bullet "Repair `02-phase02-performance-fix1-1`" appended at the end of
+  section 16.13 (benchmark tunables, `effects` field, CHAIN_THROUGH + boost plan, 3802 ticks, R17 record keys,
+  voices 5). Session 5 ended at the supervisor's 75 % instruction (status partial).
+- EXACT NEXT ACTION (session 6), in this order: (1) TESTING_GUIDE: append a paragraph after the one of task
+  `02-phase02-performance` (line ~240-252): repair run times (tree before = 59573; 59660 on the way, hygiene fail
+  fixed; final 59773, 118 suites, 866 tests, failed=0, held_back=16; one new test in test_bench_flow_corridor.gd,
+  suite 331 ms; no saving; KI-066). (2) DEVELOPMENT_STATUS: append a NEW row `02-phase02-performance-fix1-1` after
+  the `02-phase02-performance` row (line ~340; do not rewrite that row): what exists (repair of REV-02-PERF-1..5:
+  benchmark tunables, effects at caps R17, rules R16-R20, new builds perf_phase02_fix(+_debug), 112 runs, entry 3
+  rewritten, budgets section 9, budget file voices 5 density 2, KNOWN_ISSUES KI-070 resolved/KI-071 new, section G
+  snapshot note, BENCHMARKING bullet); commands; results (gate BLOCKED: R9.3 d4s2 4.202>4.165, R19 p99 4.305;
+  R6 1.783; budget density 2; baseline p99 3.475; Phase 02 file 15/15 OK; probe d95c160cd165; run_msec 59773);
+  evidence EVF; unverified (lower-spec/midrange unverified KI-003/004, cost split of FLOW fx under proxy, voices >5,
+  cues heard KI-007, RAM release KI-027, not reviewed). (3) `tools/dev/godot --headless -s
+  res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd` (template changed: TESTING_GUIDE
+  in section 1 list) then check_runs.gd (expect CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0). (4)
+  `tools/dev/import`, `tools/dev/run_tests`, `git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md
+  docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg` (expect 204 0 / 1442+ 1 / nothing). (5) EVF
+  COMMANDS.md section 10: session 5 import (exit 0, no error line), run_tests output summary (above), KNOWN_ISSUES/
+  BENCHMARKING edits, compose/check_runs/import/run_tests/git diff of session 6. (6) Return status partial (gate
+  BLOCKED by R9.3 + R19, KI-071) with the follow-up task proposal (lower cost of FLOW fx at caps under the proxy;
+  re-export; repeat every run by R16-R20).
+- (old) THEN: BENCHMARKING (section 16.13: benchmark tunables of the FLOW race + R17 record fields drawable_per_racer,
+  drawable_all_racers, at_cap, measured_frames_at_cap_all_racers, flow_effects.config); TESTING_GUIDE paragraph
+  (repair run times); DEVELOPMENT_STATUS new row `02-phase02-performance-fix1-1` (gate BLOCKED; do not rewrite the
+  first-campaign row); compose_docs.gd + check_runs.gd (expect CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0);
+  tools/dev/import; tools/dev/run_tests (<60 s); `git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md
+  docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg` (was 204 0 / 1442 1 / nothing); log all in EVF
+  COMMANDS.md section 10; return status partial (gate blocked), propose follow-up task.
+
 ## Exact next action (from session 4, at 72 % context; items 1-3 DONE except the final check_runs)
 1. Rewrite EVF/budgets9_template.md (see above). 2. compose_docs.gd: const EV -> EVF. 3. Run compose_docs.gd
 (tables.md of the last check_runs run, before the p99 display fix), then check_runs.gd (regenerates tables.md;

@@ -1668,8 +1668,11 @@ FLOW layers in section 16.13. In short:
   applied render scale, viewport and window size, seed, warm-up, duration, label, run kind and build type as the
   configuration says; `valid_render_measurement` true; the window had the focus at the start and at the end of
   the measured interval and in every snapshot; the same machine record in all files; no two runs overlapped in
-  time beyond the 1 s tolerance of the check (the smallest gap between the recorded end of one run and the
-  recorded start of the next is -0.198 s; not examined further, section 15); each command and each `BENCH_RESULT` line stands exactly once in the log; and, where the items
+  time beyond the 1 s tolerance of the check (the smallest gap between the computed end of one run and the
+  computed start of the next is -0.198 s, from `d4_p01_composition_cold1` to `_warm1`, whose scene-ready times
+  `run.started_utc` are recorded to the whole second, 09:48:04 and 09:48:30: each computed time can lie up to 1 s
+  before the true one, which is why the check tolerates 1 s; `RUN_GAP_SMALLEST`, the log section 9); each command
+  and each `BENCH_RESULT` line stands exactly once in the log; and, where the items
   run, the FLOW record (no hit, no fall, one end hash per configuration, the benchmark tunables and effects), the
   effects constant at their caps and drawn at what the racers can show (R17), the driver of the cues and the
   recorder inside its reserve (KI-061). No run outside the race runs had a frame above 33 ms in its measured
@@ -2822,7 +2825,7 @@ BENCH_COMPARE_OK metrics=31 condition_differences=1
 
 Lists, not tables: every table of this entry is a table of `EV/tables.md`.
 
-1. **The performance gate of Phase 02 is blocked** (section 4.6; R9 item 3 and R19). Under the proxy at density 4
+1. **The performance gate of Phase 02 is blocked** (section 4.6; R9 item 3 and R19; KI-071). Under the proxy at density 4
    the FLOW effects at their caps add about 0.18 ms of p99, about 0.11 ms of it render GPU time, where the
    corridor has 0.146 ms of margin without them. Proposed follow-up: a task that lowers the GPU cost of the FLOW
    effects at their caps inside the scope of the effects (what they draw at once and how: the transparent
@@ -2858,7 +2861,7 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
 
 ## 15. Unverified, blocked, or not applicable yet
 
-- **The performance gate of Phase 02:** **BLOCKED** (section 4.6; section 14 item 1).
+- **The performance gate of Phase 02:** **BLOCKED** (section 4.6; section 14 item 1; KI-071).
 - **The game meeting the 120 FPS target of 09** (8.33 ms, 1 % low of at least 90 FPS) on the reference PC: **not
   claimed**. The prototype corridor with FLOW stays inside both numbers on the reference PC with the release build
   (section 4.6, R9 item 4); the finished game has athletes, card effects, networking and production art that this
@@ -2884,8 +2887,10 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
   **unverified assumption** (A-053). Phases 05, 07 and 09 measure those items.
 - **A player's first launch with an empty driver cache:** **unverified** (section 9).
 - **Other load on the machine during the runs:** **unverified.** A worker cannot see other processes; every run had
-  the focus, and no two runs overlapped beyond the 1 s tolerance of the check. Why the smallest recorded gap
-  between two runs is -0.198 s was not examined: **unverified**.
+  the focus, and no two runs overlapped beyond the 1 s tolerance of the check. The smallest computed gap between
+  two runs (-0.198 s) lies inside the whole-second resolution of the recorded start time (section 3); the runs
+  were started one after the other, and consecutive scene-ready times lie about one run length apart (26 to 27 s
+  for the runs of 20 s; the log sections 5.2 and 9).
 - **Whether `high` is the "visually faithful recommended preset" of 09:** **unverified** (the visual gates of
   Phase 08).
 - **Export through `tools/dev/export`:** **not run** (denied; KI-030); the engine command of A-042 was used.

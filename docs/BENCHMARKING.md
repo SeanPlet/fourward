@@ -1359,6 +1359,21 @@ Additions only; every earlier argument, preset, record key and metric keeps its 
   the effects, the HUD and the cues), `test_bench_races.gd` (the reserved storage is used, trimmed and counted),
   `test_bench_stress_corridor.gd` (the hazard is checked before the ticks after the interval),
   `test_bench_result.gd` (the network statuses), `test_bench_budget_phase02.gd` (the form of the file).
+- **Repair `02-phase02-performance-fix1-1` (2026-12-26; where it differs from the bullets above, this bullet holds):**
+  the FLOW race names benchmark tunables kept under `resources/benchmark/`, so that every FLOW effect is drawn at its
+  cap: `flow` = `stress_flow_config.tres` (equal to `resources/flow/flow_config.tres` except
+  `powerstep_chain_gap_seconds` 11.0, so that the dodges of the course chain up to charge 3) and the new field
+  `effects` of `BenchStressRace` = `stress_racer_effects.tres` (equal to `assets/effects/racer_effects.tres` except
+  `spark_rate_hz` and `spark_idle_rate_hz` 100 and `trail_interval_seconds` 0.016; the caps unchanged; null means
+  `RacerEffectsConfig.load_default()`). The game's data files are not changed. The four scripts were recorded again
+  with the pilot mode `CHAIN_THROUGH` and the boost plan `[100, 0]`: per race each racer earns 25 grants (16 perfect
+  actions, 9 qualified Powersteps) and makes 1 mini-turbo, 4 boosts and 1 Overdrive; a race lasts 3802 ticks; the
+  recorder prints `EFFECTS_CHECK` lines (a headless model of the drawn counts, not a measurement). New record keys
+  under `flow_effects`: `config` (the effects resource) and per effect `drawable_per_racer`, `drawable_all_racers`,
+  `at_cap` and `measured_frames_at_cap_all_racers` (a Powerstep charge of N lights N pips of tier N, so the four racers
+  can show 4, 8 and 12 lit pips of tiers 1 to 3). The budget file holds `audio.voices_max` 5, from the warm runs at the
+  budget density 2 including full races (`races_d2`; KI-070 resolved). New test:
+  `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks`.
 - **Limits:** the cues play through the desktop's audio driver (WASAPI on the reference PC, `Dummy` in a headless
   run); what a person hears is not judged. The combo of the recorded scripts stays at tier 1, so the sparks and
   pips of tiers 2 and 3 are built and counted but never drawn.

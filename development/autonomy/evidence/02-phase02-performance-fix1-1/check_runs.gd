@@ -204,6 +204,8 @@ var _accounting: Array[Dictionary] = []
 ## R15 item 2 (the breaches of `d4_p01_composition`) and item 3 (those of `density_4_scale1`).
 var _r15_p01: Array[Dictionary] = []
 var _r15_d4: Array[Dictionary] = []
+## The pair of consecutive runs with the smallest gap (`_check_timeline`; display only).
+var _min_gap_pair: String = ""
 
 
 func _initialize() -> void:
@@ -241,6 +243,7 @@ func _initialize() -> void:
 	if not _timeline.is_empty():
 		print("RUN_WINDOW first_scene_ready_utc=%s last_scene_ready_utc=%s" % [
 				_timeline[0]["started"], _timeline[_timeline.size() - 1]["started"]])
+		print("RUN_GAP_SMALLEST %s" % _min_gap_pair)
 	print("RUN_INTEGRITY files=%d problems=%d not_counted=%d log_result_lines=%d/%d" % [
 			_files, _problems.size(), _invalid.size(), _log_results, _files]
 			+ " log_commands=%d/%d same_machine_record=%d/%d min_gap_between_runs_s=%.3f" % [
@@ -534,12 +537,20 @@ func _check_logged_headline(name: String, result: Dictionary) -> void:
 
 ## The smallest gap in seconds between the end of a run and the engine start of the next one.
 ## Start times have a resolution of one second, so only a gap below -1 s counts as an overlap.
+## Session 5 (display only): the pair with the smallest gap is printed as RUN_GAP_SMALLEST.
 func _check_timeline() -> float:
 	_timeline.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["ready"]) < int(b["ready"]))
 	var min_gap: float = INF
 	for index: int in range(1, _timeline.size()):
 		var gap: float = float(_timeline[index]["start"]) - float(_timeline[index - 1]["end"])
+		if gap < min_gap:
+			_min_gap_pair = ("gap_s=%.3f earlier=%s earlier_started_utc=%s earlier_end_computed=%.3f"
+					+ " later=%s later_started_utc=%s later_start_computed=%.3f"
+					+ " started_utc_resolution_s=1") % [gap, _timeline[index - 1]["name"],
+					_timeline[index - 1]["started"], float(_timeline[index - 1]["end"]),
+					_timeline[index]["name"], _timeline[index]["started"],
+					float(_timeline[index]["start"])]
 		min_gap = minf(min_gap, gap)
 		if gap < -1.0:
 			_problems.append("%s overlaps %s by %.1f s" % [

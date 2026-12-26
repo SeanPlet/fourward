@@ -73,7 +73,12 @@ remove the "Session 4 ended here" note's claim only by adding a new session-5 li
 ## Session 5 (2026-12-26)
 - Runs layers_6 warm2/3, layers_7..layers_10 (cold1+warm1-3) done, all valid; logged COMMANDS.md 9.8-9.12.
   Medians p99: l6 1.903, l7 1.951, l8 2.531, l9 2.715, l10 3.022 (baseline 3.000).
-- NEXT RUN: quality_medium_cold1 (`--quality=medium`), then quality_low, res_720p, density_1_scale2, sweeps.
+- quality_medium (p99 med 2.796), quality_low (2.669) and res_720p_cold1 done, all valid; logged 9.13-9.15.
+  Recommended profile (R5) = high (baseline 3.000 <= 4.165): sweeps run on high.
+- res_720p (p99 med 3.097), density_1_scale2 (3.927), sweep s2: 0p5 3.915, 2 4.000, 4 4.131 (inside),
+  8 4.249 (first exceed -> s2 ends; last s2 density 8). Logged 9.15-9.17; 9.18 heading written (s1 sweep).
+- NEXT RUN: density_0p5_scale1_cold1 (`--density=0.5`, render scale 1.0), then 2, 4, 8 (stop at first
+  exceed), then races (release, `--warmup=0 --duration=330`, timeout 600000), races_debug (debug build).
 
 ## Next action
 1. (done) COMMANDS.md section 8.

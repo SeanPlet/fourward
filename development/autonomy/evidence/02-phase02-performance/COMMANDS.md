@@ -794,3 +794,212 @@ $ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x108
 ```
 BENCH_RESULT valid=true label=layers_10_flow_fx_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10613 mean_ms=1.8847 median_ms=1.789 p95_ms=2.584 p99_ms=3.013 max_ms=4.749 low1_fps=301.77 hitch33=0 hitch50=0 cpu_ms=0.4892 gpu_ms=0.8985 draw_calls=271.0 primitives=60875.0 hash=9ce9234277b4 out=<outside-res>/layers_10_flow_fx_warm3.json
 ```
+
+### 9.13 `quality_medium`
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=quality_medium_cold1 --out=results/quality_medium_cold1.json
+
+```
+BENCH_RESULT valid=true label=quality_medium_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=11916 mean_ms=1.6785 median_ms=1.591 p95_ms=2.34 p99_ms=2.73 max_ms=4.809 low1_fps=331.88 hitch33=0 hitch50=0 cpu_ms=0.4043 gpu_ms=0.5966 draw_calls=231.0 primitives=44999.0 hash=9ce9234277b4 out=<outside-res>/quality_medium_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_medium_warm1 --out=results/quality_medium_warm1.json
+
+```
+BENCH_RESULT valid=true label=quality_medium_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11904 mean_ms=1.6803 median_ms=1.591 p95_ms=2.338 p99_ms=2.747 max_ms=4.869 low1_fps=329.25 hitch33=0 hitch50=0 cpu_ms=0.4057 gpu_ms=0.599 draw_calls=231.0 primitives=44997.0 hash=9ce9234277b4 out=<outside-res>/quality_medium_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_medium_warm2 --out=results/quality_medium_warm2.json
+
+```
+BENCH_RESULT valid=true label=quality_medium_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11810 mean_ms=1.6935 median_ms=1.599 p95_ms=2.376 p99_ms=2.796 max_ms=5.421 low1_fps=312.69 hitch33=0 hitch50=0 cpu_ms=0.4108 gpu_ms=0.6006 draw_calls=231.0 primitives=44996.0 hash=9ce9234277b4 out=<outside-res>/quality_medium_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=medium --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_medium_warm3 --out=results/quality_medium_warm3.json
+
+```
+BENCH_RESULT valid=true label=quality_medium_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=medium render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=11811 mean_ms=1.6934 median_ms=1.593 p95_ms=2.369 p99_ms=2.914 max_ms=4.73 low1_fps=298.42 hitch33=0 hitch50=0 cpu_ms=0.4097 gpu_ms=0.6013 draw_calls=231.0 primitives=45001.0 hash=9ce9234277b4 out=<outside-res>/quality_medium_warm3.json
+```
+
+### 9.14 `quality_low` (the proxy on the reference PC, not lower-spec hardware)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=low --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=quality_low_cold1 --out=results/quality_low_cold1.json
+
+```
+BENCH_RESULT valid=true label=quality_low_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=low render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12738 mean_ms=1.5702 median_ms=1.48 p95_ms=2.21 p99_ms=2.637 max_ms=4.583 low1_fps=337.35 hitch33=0 hitch50=0 cpu_ms=0.3599 gpu_ms=0.4111 draw_calls=205.0 primitives=36214.0 hash=9ce9234277b4 out=<outside-res>/quality_low_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=low --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_low_warm1 --out=results/quality_low_warm1.json
+
+```
+BENCH_RESULT valid=true label=quality_low_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=low render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12796 mean_ms=1.563 median_ms=1.473 p95_ms=2.202 p99_ms=2.669 max_ms=4.661 low1_fps=326.44 hitch33=0 hitch50=0 cpu_ms=0.3588 gpu_ms=0.4109 draw_calls=205.0 primitives=36209.0 hash=9ce9234277b4 out=<outside-res>/quality_low_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=low --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_low_warm2 --out=results/quality_low_warm2.json
+
+```
+BENCH_RESULT valid=true label=quality_low_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=low render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12764 mean_ms=1.5671 median_ms=1.473 p95_ms=2.214 p99_ms=2.662 max_ms=4.465 low1_fps=331.9 hitch33=0 hitch50=0 cpu_ms=0.3602 gpu_ms=0.4093 draw_calls=205.0 primitives=36209.0 hash=9ce9234277b4 out=<outside-res>/quality_low_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=low --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=quality_low_warm3 --out=results/quality_low_warm3.json
+
+```
+BENCH_RESULT valid=true label=quality_low_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=low render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12747 mean_ms=1.5691 median_ms=1.476 p95_ms=2.225 p99_ms=2.69 max_ms=4.393 low1_fps=333.89 hitch33=0 hitch50=0 cpu_ms=0.3609 gpu_ms=0.413 draw_calls=205.0 primitives=36207.0 hash=9ce9234277b4 out=<outside-res>/quality_low_warm3.json
+```
+
+### 9.15 `res_720p` (engine flag `--resolution 1280x720`)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1280x720 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=res_720p_cold1 --out=results/res_720p_cold1.json
+
+```
+BENCH_RESULT valid=true label=res_720p_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1280x720 frames=10239 mean_ms=1.9534 median_ms=1.835 p95_ms=2.718 p99_ms=3.373 max_ms=5.126 low1_fps=260.95 hitch33=0 hitch50=0 cpu_ms=0.5064 gpu_ms=0.5536 draw_calls=271.0 primitives=60879.0 hash=9ce9234277b4 out=<outside-res>/res_720p_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1280x720 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=res_720p_warm1 --out=results/res_720p_warm1.json
+
+```
+BENCH_RESULT valid=true label=res_720p_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1280x720 frames=10485 mean_ms=1.9075 median_ms=1.81 p95_ms=2.605 p99_ms=3.059 max_ms=5.115 low1_fps=288.69 hitch33=0 hitch50=0 cpu_ms=0.4942 gpu_ms=0.5452 draw_calls=271.0 primitives=60874.0 hash=9ce9234277b4 out=<outside-res>/res_720p_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1280x720 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=res_720p_warm2 --out=results/res_720p_warm2.json
+
+```
+BENCH_RESULT valid=true label=res_720p_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1280x720 frames=10491 mean_ms=1.9064 median_ms=1.808 p95_ms=2.617 p99_ms=3.097 max_ms=4.937 low1_fps=282.71 hitch33=0 hitch50=0 cpu_ms=0.4944 gpu_ms=0.5456 draw_calls=271.0 primitives=60874.0 hash=9ce9234277b4 out=<outside-res>/res_720p_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1280x720 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=res_720p_warm3 --out=results/res_720p_warm3.json
+
+```
+BENCH_RESULT valid=true label=res_720p_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1280x720 frames=10014 mean_ms=1.9974 median_ms=1.872 p95_ms=2.834 p99_ms=3.568 max_ms=5.4 low1_fps=244.17 hitch33=0 hitch50=0 cpu_ms=0.518 gpu_ms=0.562 draw_calls=271.0 primitives=60874.0 hash=9ce9234277b4 out=<outside-res>/res_720p_warm3.json
+```
+
+### 9.16 `density_1_scale2` (the render-scale 2.0 proxy)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=density_1_scale2_cold1 --out=results/density_1_scale2_cold1.json
+
+```
+BENCH_RESULT valid=true label=density_1_scale2_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=6303 mean_ms=3.1736 median_ms=3.103 p95_ms=3.655 p99_ms=3.877 max_ms=5.798 low1_fps=246.35 hitch33=0 hitch50=0 cpu_ms=0.494 gpu_ms=2.7238 draw_calls=271.0 primitives=60879.0 hash=9ce9234277b4 out=<outside-res>/density_1_scale2_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_1_scale2_warm1 --out=results/density_1_scale2_warm1.json
+
+```
+BENCH_RESULT valid=true label=density_1_scale2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6277 mean_ms=3.1865 median_ms=3.107 p95_ms=3.676 p99_ms=3.906 max_ms=5.14 low1_fps=244.14 hitch33=0 hitch50=0 cpu_ms=0.4905 gpu_ms=2.7325 draw_calls=271.0 primitives=60879.0 hash=9ce9234277b4 out=<outside-res>/density_1_scale2_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_1_scale2_warm2 --out=results/density_1_scale2_warm2.json
+
+```
+BENCH_RESULT valid=true label=density_1_scale2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6252 mean_ms=3.1996 median_ms=3.118 p95_ms=3.68 p99_ms=3.945 max_ms=5.483 low1_fps=241.96 hitch33=0 hitch50=0 cpu_ms=0.496 gpu_ms=2.7444 draw_calls=271.0 primitives=60878.0 hash=9ce9234277b4 out=<outside-res>/density_1_scale2_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_1_scale2_warm3 --out=results/density_1_scale2_warm3.json
+
+```
+BENCH_RESULT valid=true label=density_1_scale2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6242 mean_ms=3.2045 median_ms=3.125 p95_ms=3.684 p99_ms=3.927 max_ms=5.332 low1_fps=240.31 hitch33=0 hitch50=0 cpu_ms=0.4986 gpu_ms=2.7472 draw_calls=271.0 primitives=60874.0 hash=9ce9234277b4 out=<outside-res>/density_1_scale2_warm3.json
+```
+
+### 9.17 The sweep at render scale 2.0 (R7; profile `high` by R5)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=density_0p5_scale2_cold1 --out=results/density_0p5_scale2_cold1.json
+
+```
+BENCH_RESULT valid=true label=density_0p5_scale2_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=6386 mean_ms=3.1321 median_ms=3.056 p95_ms=3.608 p99_ms=3.88 max_ms=5.001 low1_fps=246.26 hitch33=0 hitch50=0 cpu_ms=0.4915 gpu_ms=2.6838 draw_calls=271.0 primitives=51528.0 hash=1d31deb282f3 out=<outside-res>/density_0p5_scale2_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm1 --out=results/density_0p5_scale2_warm1.json
+
+```
+BENCH_RESULT valid=true label=density_0p5_scale2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6357 mean_ms=3.1462 median_ms=3.069 p95_ms=3.641 p99_ms=3.915 max_ms=5.514 low1_fps=242.74 hitch33=0 hitch50=0 cpu_ms=0.4982 gpu_ms=2.6993 draw_calls=271.0 primitives=51579.0 hash=1d31deb282f3 out=<outside-res>/density_0p5_scale2_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm2 --out=results/density_0p5_scale2_warm2.json
+
+```
+BENCH_RESULT valid=true label=density_0p5_scale2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6327 mean_ms=3.1612 median_ms=3.083 p95_ms=3.659 p99_ms=3.91 max_ms=5.175 low1_fps=239.65 hitch33=0 hitch50=0 cpu_ms=0.4931 gpu_ms=2.702 draw_calls=271.0 primitives=51579.0 hash=1d31deb282f3 out=<outside-res>/density_0p5_scale2_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=0.5 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_0p5_scale2_warm3 --out=results/density_0p5_scale2_warm3.json
+
+```
+BENCH_RESULT valid=true label=density_0p5_scale2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=0.5 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6320 mean_ms=3.165 median_ms=3.089 p95_ms=3.658 p99_ms=3.953 max_ms=5.801 low1_fps=235.03 hitch33=0 hitch50=0 cpu_ms=0.5018 gpu_ms=2.7052 draw_calls=271.0 primitives=51577.0 hash=1d31deb282f3 out=<outside-res>/density_0p5_scale2_warm3.json
+```
+
+(Density 1 at render scale 2.0 is `density_1_scale2`, section 9.16.)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=density_2_scale2_cold1 --out=results/density_2_scale2_cold1.json
+
+```
+BENCH_RESULT valid=true label=density_2_scale2_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=6128 mean_ms=3.2642 median_ms=3.188 p95_ms=3.753 p99_ms=3.989 max_ms=5.175 low1_fps=238.37 hitch33=0 hitch50=0 cpu_ms=0.4982 gpu_ms=2.7998 draw_calls=274.0 primitives=79646.0 hash=bd729efc1507 out=<outside-res>/density_2_scale2_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm1 --out=results/density_2_scale2_warm1.json
+
+```
+BENCH_RESULT valid=true label=density_2_scale2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6113 mean_ms=3.2722 median_ms=3.198 p95_ms=3.745 p99_ms=3.999 max_ms=5.307 low1_fps=236.78 hitch33=0 hitch50=0 cpu_ms=0.4987 gpu_ms=2.8049 draw_calls=274.0 primitives=79592.0 hash=bd729efc1507 out=<outside-res>/density_2_scale2_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm2 --out=results/density_2_scale2_warm2.json
+
+```
+BENCH_RESULT valid=true label=density_2_scale2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6109 mean_ms=3.2743 median_ms=3.196 p95_ms=3.756 p99_ms=4.0 max_ms=5.558 low1_fps=236.55 hitch33=0 hitch50=0 cpu_ms=0.4961 gpu_ms=2.8085 draw_calls=274.0 primitives=79643.0 hash=bd729efc1507 out=<outside-res>/density_2_scale2_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=2 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_2_scale2_warm3 --out=results/density_2_scale2_warm3.json
+
+```
+BENCH_RESULT valid=true label=density_2_scale2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=2.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6097 mean_ms=3.2804 median_ms=3.196 p95_ms=3.783 p99_ms=4.076 max_ms=5.376 low1_fps=229.85 hitch33=0 hitch50=0 cpu_ms=0.5001 gpu_ms=2.8077 draw_calls=274.0 primitives=79646.0 hash=bd729efc1507 out=<outside-res>/density_2_scale2_warm3.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=density_4_scale2_cold1 --out=results/density_4_scale2_cold1.json
+
+```
+BENCH_RESULT valid=true label=density_4_scale2_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=5969 mean_ms=3.3509 median_ms=3.275 p95_ms=3.821 p99_ms=4.122 max_ms=5.196 low1_fps=231.81 hitch33=0 hitch50=0 cpu_ms=0.5026 gpu_ms=2.8693 draw_calls=274.0 primitives=116942.0 hash=ac8c13d58936 out=<outside-res>/density_4_scale2_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm1 --out=results/density_4_scale2_warm1.json
+
+```
+BENCH_RESULT valid=true label=density_4_scale2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5965 mean_ms=3.3529 median_ms=3.276 p95_ms=3.843 p99_ms=4.131 max_ms=6.215 low1_fps=227.84 hitch33=0 hitch50=0 cpu_ms=0.4955 gpu_ms=2.8775 draw_calls=274.0 primitives=116896.0 hash=ac8c13d58936 out=<outside-res>/density_4_scale2_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm2 --out=results/density_4_scale2_warm2.json
+
+```
+BENCH_RESULT valid=true label=density_4_scale2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5962 mean_ms=3.3547 median_ms=3.281 p95_ms=3.832 p99_ms=4.111 max_ms=5.827 low1_fps=231.94 hitch33=0 hitch50=0 cpu_ms=0.4972 gpu_ms=2.8739 draw_calls=274.0 primitives=116941.0 hash=ac8c13d58936 out=<outside-res>/density_4_scale2_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_4_scale2_warm3 --out=results/density_4_scale2_warm3.json
+
+```
+BENCH_RESULT valid=true label=density_4_scale2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5962 mean_ms=3.3548 median_ms=3.274 p95_ms=3.849 p99_ms=4.144 max_ms=5.643 low1_fps=227.22 hitch33=0 hitch50=0 cpu_ms=0.5 gpu_ms=2.8813 draw_calls=274.0 primitives=116896.0 hash=ac8c13d58936 out=<outside-res>/density_4_scale2_warm3.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=density_8_scale2_cold1 --out=results/density_8_scale2_cold1.json
+
+```
+BENCH_RESULT valid=true label=density_8_scale2_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=5749 mean_ms=3.4789 median_ms=3.401 p95_ms=3.977 p99_ms=4.246 max_ms=5.783 low1_fps=223.58 hitch33=0 hitch50=0 cpu_ms=0.5013 gpu_ms=2.9939 draw_calls=275.0 primitives=192872.0 hash=fcabf82d8622 out=<outside-res>/density_8_scale2_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm1 --out=results/density_8_scale2_warm1.json
+
+```
+BENCH_RESULT valid=true label=density_8_scale2_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5740 mean_ms=3.4846 median_ms=3.408 p95_ms=3.965 p99_ms=4.212 max_ms=5.848 low1_fps=226.6 hitch33=0 hitch50=0 cpu_ms=0.4962 gpu_ms=2.9972 draw_calls=275.0 primitives=192995.0 hash=fcabf82d8622 out=<outside-res>/density_8_scale2_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm2 --out=results/density_8_scale2_warm2.json
+
+```
+BENCH_RESULT valid=true label=density_8_scale2_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5724 mean_ms=3.4944 median_ms=3.416 p95_ms=3.994 p99_ms=4.249 max_ms=4.835 low1_fps=226.01 hitch33=0 hitch50=0 cpu_ms=0.4981 gpu_ms=3.0065 draw_calls=275.0 primitives=192754.0 hash=fcabf82d8622 out=<outside-res>/density_8_scale2_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=8 --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=density_8_scale2_warm3 --out=results/density_8_scale2_warm3.json
+
+```
+BENCH_RESULT valid=true label=density_8_scale2_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=8.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=5717 mean_ms=3.4986 median_ms=3.421 p95_ms=3.997 p99_ms=4.262 max_ms=5.446 low1_fps=224.77 hitch33=0 hitch50=0 cpu_ms=0.5012 gpu_ms=3.0057 draw_calls=275.0 primitives=192990.0 hash=fcabf82d8622 out=<outside-res>/density_8_scale2_warm3.json
+```
+
+Density 8 is the first point at render scale 2.0 whose warm p99 median (4.249 ms) is above 4.165 ms: by R7 the sweep
+at render scale 2.0 ends here (run in full). The sweep at render scale 1.0 runs 0.5, 2, 4 and 8.
+
+### 9.18 The sweep at render scale 1.0 (density 1 is `baseline`, section 9.1)

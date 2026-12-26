@@ -18,11 +18,20 @@ const MEASURES_08: Dictionary[StringName, int] = {
 }
 const DISPLAY_TYPES: Array[StringName] = [
 	&"HudCountdown", &"HudDisplayXL", &"HudDisplayL", &"HudDisplayM", &"HudDisplayS",
-	&"HudRankOrdinal", &"HudRowName", &"HudRowNameLocal",
+	&"HudRankOrdinal", &"HudRowName", &"HudRowNameLocal", &"HudFlowReady", &"HudFlowGold",
+	&"HudCallout", &"HudCalloutValue", &"HudMarker",
 ]
 const PLAIN_TYPES: Array[StringName] = [&"HudPlainM", &"HudPlainS"]
 const PANEL_STYLES: Array[StringName] = [
-	&"plate", &"rank_plate", &"row", &"local_row", &"flow", &"speed", &"end",
+	&"plate", &"rank_plate", &"row", &"local_row", &"flow", &"speed", &"end", &"flow_gold",
+	&"callout",
+]
+## The HUD files of task 02-flow-hud-feedback that the colour scan must reach.
+const FLOW_HUD_FILES: PackedStringArray = [
+	"res://scripts/ui/flow_view_model.gd", "res://scripts/ui/hud_flow_panel.gd",
+	"res://scripts/ui/hud_callout_model.gd", "res://scripts/ui/hud_callout_row.gd",
+	"res://scripts/ui/hud_callout_stack.gd", "res://scripts/ui/hud_boost_overlay.gd",
+	"res://scripts/ui/hud_offscreen_marker.gd", "res://scripts/ui/hud_offscreen_markers.gd",
 ]
 ## The folders of the HUD whose scripts and scenes may hold no colour: the colours are in the
 ## theme (resources/ui), the athlete colours in the roster data (resources/ui).
@@ -116,7 +125,7 @@ func test_the_panels_are_slanted_dark_plates_with_thin_accents() -> void:
 			check(UiTheme.overhang(box, height) <= 1.0, "%s reaches %.1f px beyond its %.0f px"
 					% [style_name, UiTheme.overhang(box, height), height])
 	for variation: StringName in [UiTheme.PANEL, UiTheme.PANEL_RANK_PLATE, UiTheme.PANEL_FLOW,
-			UiTheme.PANEL_SPEED, UiTheme.PANEL_END]:
+			UiTheme.PANEL_SPEED, UiTheme.PANEL_END, UiTheme.PANEL_CALLOUT]:
 		check_eq(UiTheme.get_theme().get_type_variation_base(variation), &"PanelContainer",
 				"base of %s" % variation)
 
@@ -162,6 +171,8 @@ func test_no_hud_script_or_scene_holds_a_colour_literal() -> void:
 	check(scanned.has("res://scripts/ui/race_hud.gd") and scanned.has(
 			"res://scenes/ui/race_hud.tscn") and scanned.size() >= 15,
 			"HUD files scanned: %d" % scanned.size())
+	for path: String in FLOW_HUD_FILES:
+		check(scanned.has(path), "the scan reaches %s" % path)
 	check_eq(findings, PackedStringArray(), "colour literals in HUD scripts and scenes")
 	# The scan finds what it looks for.
 	for sample: String in ["var c: Color = Color(1, 0, 0)", "x = Color.RED", "Color.html(\"x\")",

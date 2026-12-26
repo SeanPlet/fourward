@@ -1,10 +1,10 @@
 extends "res://tests/harness/suite.gd"
-## The numbers and texts of the race HUD and its view models (scripts/ui/hud_format.gd,
-## hud_view_model.gd, flow_view_model.gd; task 01-hud-shell), headless and without nodes, on
-## state copies and events made by hand: the rank texts for one to four racers, the ranking of
-## the rows, the time from ticks at 60 and at 120 ticks per second, km/h from m/s, the progress
-## from the stages of the real course, the countdown from ticks, the end of the race from
-## confirmed events, and a FLOW model without a value until a source is set.
+## The numbers and texts of the race HUD and its view model (scripts/ui/hud_format.gd,
+## hud_view_model.gd; task 01-hud-shell), headless and without nodes, on state copies and events
+## made by hand: the rank texts for one to four racers, the ranking of the rows, the time from
+## ticks at 60 and at 120 ticks per second, km/h from m/s, the progress from the stages of the
+## real course, the countdown from ticks and the end of the race from confirmed events. The FLOW
+## model of task 02-flow-hud-feedback has its own suite, tests/ui/test_flow_view_model.gd.
 
 const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
 const ORDINALS: PackedStringArray = ["1ST", "2ND", "3RD", "4TH"]
@@ -223,31 +223,6 @@ func test_the_race_label_reads_race_and_the_end_comes_from_confirmed_events() ->
 	model.begin_race(0, RACE_ID)
 	model.observe_event(_event(RaceEvents.FINISHED, 0, 3.0 * (1.0 / 60.0), RACE_ID))
 	check_eq(model.get_finish_ms(), 50, "three ticks at 60")
-
-
-func test_the_flow_model_exposes_no_value_until_a_source_is_set() -> void:
-	var model: FlowViewModel = FlowViewModel.new()
-	var changes: Array[int] = [0]
-	model.changed.connect(func() -> void: changes[0] += 1)
-	var state: RaceState = _state(1, PackedInt32Array([0]), 100, 180)
-	model.update(state, 0)
-	check(not model.has_source(), "no source in Phase 01")
-	check(not model.has_value(), "no value without a source")
-	check_null(model.get_value(), "the value is null without a source")
-	check_eq(changes[0], 0, "no change without a source")
-	# Phase 02 hands over a source; the value then comes from it and from nowhere else.
-	model.set_source(func(_seen: RaceState, slot: int) -> float: return 40.0 + float(slot))
-	check(not model.has_value(), "a source gives a value at the next update")
-	model.update(state, 0)
-	check(model.has_value(), "a value from the source")
-	check_eq(model.get_value(), 40.0, "the value of the source")
-	model.update(state, 0)
-	check_eq(changes[0], 1, "an unchanged value is no change")
-	model.clear()
-	check(not model.has_value(), "a new race forgets the value")
-	model.set_source(Callable())
-	model.update(state, 0)
-	check(not model.has_value() and not model.has_source(), "without a source again")
 
 
 func _rate(ticks_per_second: int) -> SimulationConfig:

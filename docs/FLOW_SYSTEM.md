@@ -29,6 +29,11 @@ their pilot, the comparison tool and its result) and the cashout lines of sectio
 by TD-051. No rule of sections 1 to 17 changed. Its outputs are in
 `development/autonomy/evidence/02-skilled-vs-safe/COMMANDS.md`; the balance numbers in `docs/BALANCE_NOTES.md`._
 
+_Extended by task `02-flow-hud-feedback` on 2026-12-26: section 19 (the feedback: the FLOW panel, the callouts, the
+Powerstep, boost and Overdrive effects, the camera feedback, the reduced flags and the developer read-out; TD-052 to
+TD-055) and the row of section 13. No rule of sections 1 to 18 changed. Its outputs are in
+`development/autonomy/evidence/02-flow-hud-feedback/`._
+
 **State.** Built, gate pending (Phase 02). **Five sources of FLOW exist: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
 (section 15; TD-049) **and the aerial trick and the perfect landing** of the one marked launch of task
@@ -579,7 +584,7 @@ The skill sources and the developer view of FLOW belong to later tasks of Phase 
 
 | Task | What it adds |
 |---|---|
-| `02-flow-hud-feedback` | The FLOW panel, the feedback (the sparks, the pips and the GOLD STEP callout of the Powerstep included) and the debug read-out of the skill log |
+| `02-flow-hud-feedback` | Done on 2026-12-26: the FLOW panel, the callouts, the effects (the sparks, the pips and the GOLD STEP callout of the Powerstep included), the camera feedback and the debug read-out of the skill log; section 19 |
 | `02-flow-audio-cues` | The sounds of the FLOW events, the Powerstep ones included |
 | `02-skilled-vs-safe` | Done on 2026-12-26: the A/B of the two cashout variants (06 experiment 2) confirmed the default (TD-051); section 18 |
 
@@ -1249,3 +1254,123 @@ are its long tests. Re-pinning: the head of that suite.
 - The pilot is not a player: "safe" and "skilled" are its two rule sets on one course and one seed. The human feel
   of 06 experiment 1 and of the Powerstep is unverified (KI-007; plan section 9, EXT1).
 - No AI racer exists yet; the uptime measures are of one racer alone (`docs/BALANCE_NOTES.md` section 5).
+
+## 19. Feedback: the FLOW panel, the callouts, the effects, the camera and the read-out (task `02-flow-hud-feedback`)
+
+01 "HUD and audiovisual feedback": "FLOW meter shows value, ready state, Overdrive state and combo tier. Contextual
+text: PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING, GRIND, GOLD STEP ... Brief feedback, no giant notifications
+over hazards ... Powerstep sparks show charge, small optional three-pip feedback ... Local character colour remains
+identity; tier colour plus shape/label communicates state ... Reduced flashes, effects, speed lines, camera shake".
+Decisions: TD-052 (camera), TD-053 (effects), TD-054 (panel and callouts), TD-055 (KI-056). Everything of this section
+is presentation: it reads copies of the race state (the two state copies of `SimulationDriver`) and confirmed events
+(`RaceEventBus.event_confirmed`), writes no simulation state (rule R6) and decides no reward. The sounds are task
+`02-flow-audio-cues`; final HUD art and final effects are Phase 09, the licensed display type KI-008, athlete
+poses, portraits and emblems Phase 07. All shapes, colours and sizes here are TEMPORARY. The outputs of the task
+are in `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md`, `CAPTURES.md`).
+
+### 19.1 Where the code is
+
+| Part | Where | Reads |
+|---|---|---|
+| FLOW panel | `scripts/ui/flow_view_model.gd` (`FlowViewModel`), `scripts/ui/hud_flow_panel.gd` (`HudFlowPanel`) | The `FlowComponent` of the local racer in each state copy; confirmed `flow_granted` |
+| Callouts | `scripts/ui/hud_callout_model.gd` (`HudCalloutModel`), `hud_callout_stack.gd`, `hud_callout_row.gd` | Confirmed `perfect_action`, `powerstep_qualified` and `flow_granted` of the local racer |
+| Speed lines and the Overdrive flash | `scripts/ui/hud_boost_overlay.gd` (`HudBoostOverlay`) | The boost kind of the local racer; confirmed `overdrive_started` |
+| Offscreen indicators | `scripts/camera/offscreen_indicators.gd` (`OffscreenIndicators`), `scripts/ui/hud_offscreen_markers.gd`, `hud_offscreen_marker.gd` | The drawn camera; each rival between its last two states |
+| Effects of the shown racer | `scripts/racers/racer_effects_model.gd` (`RacerEffectsModel`), `racer_effects.gd` (`RacerEffects`), `racer_effects_config.gd`; data `assets/effects/racer_effects.tres` | `PowerstepState` and `BoostState` of the shown racer, its motion |
+| Camera | `scripts/camera/follow_camera_model.gd` (the field-of-view spring and the shake), `follow_camera_config.gd`; data `resources/camera/follow_camera_config.tres` | The boost kind of the shown racer; confirmed `hit` |
+| Developer read-out | `scripts/debug/skill_readout.gd` (`SkillReadout`, key F5; debug builds only) | The skill log, `SkillState`, `FlowComponent`, `PowerstepState` |
+| Wiring | `scripts/ui/race_hud.gd` (`RaceHud.configure(..., flow)`), `scripts/app/race_screen.gd` (`refresh_view`) | The FLOW tunables of the race: `AppContext.flow_config`, loaded from `resources/flow/flow_config.tres` (KI-064) |
+
+### 19.2 The FLOW panel (08 section 5; TD-054 items 1 to 4)
+
+- **Empty state** until the first grant of the race: a confirmed `flow_granted` of the local racer, or a state copy
+  that holds FLOW, a combo or a running boost. The panel then shows its title and unlit segments and no number, so it
+  never shows a value that the state does not hold.
+- **Value** as "64 / 100" (the meter of the state and `meter_max_flow`).
+- **Segments.** Ten, so that both thresholds lie on a segment boundary; a marker stands after the fourth. A segment
+  lights only for a whole tenth that the value holds (`FlowViewModel.lit_of`: 39 lights three, 40 four, 100 ten).
+  Lit segments run from cyan to purple; at a full meter or a running Overdrive the panel takes its gold style.
+- **Status line.** READY from `boost_threshold_flow` (40; not at 39), OVERDRIVE READY from
+  `overdrive_threshold_flow` (100), BOOST or OVERDRIVE while one runs (a running one comes first).
+- **Combo.** "COMBO N" with the combo count of the state, and the tier "×N" beside the title: the multiplier of the
+  next qualifying event, by the rule of `FlowEconomy.tier_multiplier` (section 2). Both are empty without a combo.
+- **Updates.** The view model emits `meter_changed`, `status_changed` and `combo_changed` only when a value of the
+  group changed, after it took every value of the state, and the panel assigns a text, a style or a segment only
+  then; its nodes are made once (09).
+
+### 19.3 The callouts (01; MASTER 10; TD-054 item 5)
+
+| Callout | Confirmed event and tag | Shape (theme style) |
+|---|---|---|
+| PERFECT DODGE | `perfect_action`, `perfect_dodge` (section 14) | slanted bar (`callout_dodge`) |
+| PERFECT SLIDE | `perfect_action`, `perfect_slide` (section 14) | flat bar (`callout_slide`) |
+| TRICK | `perfect_action`, `trick` (section 16) | disc (`callout_trick`) |
+| CLEAN LANDING | `perfect_action`, `perfect_landing` (section 16) | grounded box (`callout_landing`) |
+| GOLD STEP | `powerstep_qualified`, `gold_step` (section 15) | outlined bar slanted the other way (`callout_gold`) |
+
+A refused grant publishes no event (section 10), so it never shows a callout. The FLOW shown with a callout ("+15
+FLOW") is the sum of the `flow_granted` events of the local racer in the tick of its event, which come before it in
+the order of the catalogue; the first callout of a tick takes it, and a second one of the same tick (a Gold Step
+that shared the reward group of a perfect dodge, section 15.3) shows its label alone. A callout lasts
+`HudConfig.callout_seconds` (1.2 s of frame time, at most 2.0); at most three are shown, the newest at the bottom,
+in the reserved region above the FLOW panel, outside the centre corridor x 0.25 to 0.75, y 0.20 to 0.80 at 1920x1080,
+1280x720 and ultrawide. Each kind has its own label and shape as well as its colour; the athlete colour is not used
+for a state. GRIND comes with the rails of Phase 03.
+
+### 19.4 Powerstep, boost and Overdrive effects (01 "Powerstep", "Boost and Overdrive"; TD-053)
+
+- **Sparks** leave the shoes while a skid runs (`PowerstepState.skid_ticks_left`) and more slowly while the chain
+  holds charge. Their tier is the charge (at least 1 in a skid): tier 1 Powerstep a cyan cube, tier 2 Hyperstep a
+  purple prism, tier 3 Gold Step a gold diamond.
+- **Pips:** three behind the heels while a skid runs or charge is held, as many lit as the charge (in the shape and
+  colour of its tier), the others dim rings.
+- **Trails:** two flat streaks behind the shoes, by priority Overdrive (gold), boost (cyan), mini-turbo (its tier),
+  skid (the tier of its sparks); an Overdrive adds the accent band in the colour of the athlete.
+- **Caps:** each effect is a ring pool of fixed size (sparks 24, 6 with reduced effects; trail 20; accent 20; pips 3);
+  a new particle replaces the oldest. Births follow clocks of the drawn race time, and each spark direction comes from
+  a generator seeded with the racer and its clock tick, so the same race drawn at other frame intervals gives the
+  same sparks.
+- **Screen:** speed lines in the outer band of the picture while a boost (cyan) or an Overdrive (gold) of the local
+  racer runs (`HudConfig.speed_line_count` 16, at most 32), and a gold edge flash of 0.3 s when its Overdrive starts.
+
+### 19.5 Camera (MASTER 6; TD-052)
+
+The field of view widens by `boost_fov_degrees` (1.5) in a boost and `overdrive_fov_degrees` (3.0) in an Overdrive
+through a critically damped spring advanced in the two parts of a frame (V4: independent of the frame interval). A
+confirmed `hit` of the shown racer starts a shake of `shake_amplitude_m` (0.06 m) over `shake_seconds` (0.35 s), a
+function of drawn time alone. Offscreen indicators (an arrow in the athlete colour with the athlete name) stand on
+the edge of the picture for rivals outside the view only. Indicators on the same edge are spread along it so that
+no two arrows and names lie on each other (rivals behind the camera all point to nearly one place of the bottom
+edge; found in the captures of the task, TD-054 changes). The FLOW panel is 512 px wide on the canvas of 1080, the
+width its widest state needs (`OVERDRIVE READY` with a combo of three digits).
+
+### 19.6 Reduced motion and reduced effects (MASTER 14; TD-053 item 5)
+
+`AppContext.reduced_effects` or `AppContext.reduced_motion` turns off the shake, the flash, the speed lines, the
+trails and the accent band, and caps the sparks at their reduced cap; the pips stay, because they show the charge.
+Reduced motion also turns off the widening of the field of view. The callouts and the FLOW panel are information
+and stay.
+
+### 19.7 The developer read-out (01 "Developer HUD"; TD-014; rule R9)
+
+`SkillReadout` (F5 in a debug build; the debug module is loaded by path in debug builds only) lists, for the racer on
+the race screen: its FLOW, combo and grace, its boost or Overdrive with the ticks left and the cooldown; the Powerstep
+chain (charge, chain count, the last qualifying transition and its opportunity, E held, skid, lockout); the active
+speed sources and the strongest one as the movement takes it; the approach timing of its skill attempts (per
+opportunity id the tick of the first move, the last safe initiation, the margin and the verdict); and the newest
+records of the skill log with the outcome and reason of each grant, refusal and activation. It refreshes every ten
+frames and writes nothing of a race. The host/prediction mismatch of 01 is Phase 05.
+
+### 19.8 Tests
+
+| Statement | Suite |
+|---|---|
+| Value, segments, READY at 40 and not at 39, OVERDRIVE READY at 100, combo count and tier, boost and Overdrive follow scripted states at 60 and 120 ticks per second; the empty state before the first grant | `tests/ui/test_flow_view_model.gd` |
+| 600 frames with grants, a boost and an Overdrive: node ids unchanged, a text assigned only on a frame whose source changed (`FLOW_HUD_ASSIGNMENTS`); each callout only for its confirmed event, never for a refusal, gone after its duration, outside the centre at three sizes, its own shape and label | `tests/ui/test_flow_hud.gd` |
+| Indicators shown if and only if the rival is outside the view; speed lines at their cap and outside the centre; the flash brief and local only; reduced flags | `tests/ui/test_hud_feedback.gd` |
+| Spark, pip and trail tiers from `PowerstepState`; each effect at or below its cap over a scripted race of 60 s (`RACER_EFFECTS_CAPS`); the reduced flag | `tests/racers/test_racer_effects.gd` |
+| The widening and the shake bounded by data and independent of the frame interval (1/60, 1/165 s and the irregular sequence against 1/120 s); V2, V5 and V7 during boost and Overdrive at 12 and 18 m/s; reduced flags | `tests/camera/test_boost_view.gd` |
+| The race screen hands the feedback to the camera and the HUD; the races take the FLOW data file | `tests/app/test_race_screen.gd` |
+| KI-056: a lane change is drawn in the frame of its first tick or the next (TD-055) | `tests/app/test_simulation_driver.gd` |
+| The read-out lists its values, changes no hash and exists in a debug build only | `tests/debug/test_state_readout.gd` |
+| No colour literal in the new HUD files | `tests/ui/test_ui_theme.gd` |

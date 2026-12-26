@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="RaceCourse" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="1_d520q"]
+[ext_resource type="Script" path="res://scripts/flow/launch_opportunity.gd" id="2_qpyv6"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="3_bq1ui"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity_set.gd" id="4_iu2w7"]
+[ext_resource type="Script" path="res://scripts/race/race_course.gd" id="5_cc74g"]
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="6_1ofrh"]
+[ext_resource type="Resource" path="res://resources/obstacles/low_barricade.tres" id="7_0ljm2"]
+[ext_resource type="Resource" path="res://resources/obstacles/overhead_sign.tres" id="8_vphpx"]
+[ext_resource type="Resource" path="res://resources/obstacles/full_blocker.tres" id="9_cghud"]
+[ext_resource type="Resource" path="res://resources/obstacles/gap.tres" id="10_p3iwp"]
+[ext_resource type="Resource" path="res://resources/obstacles/scheduled_blocker.tres" id="11_foxod"]
+
+[sub_resource type="Resource" id="Resource_hu12y"]
+script = ExtResource("3_bq1ui")
+id = 12
+approach_s = 47.5
+clearance_s = 60.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+proxy_ids = PackedInt32Array(12)
+group_id = 12
+
+[sub_resource type="Resource" id="Resource_3v3ii"]
+script = ExtResource("3_bq1ui")
+id = 23
+approach_s = 63.5
+clearance_s = 76.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+proxy_ids = PackedInt32Array(23)
+group_id = 23
+
+[sub_resource type="Resource" id="Resource_j5ixn"]
+script = ExtResource("3_bq1ui")
+id = 32
+approach_s = 79.5
+clearance_s = 92.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+proxy_ids = PackedInt32Array(32)
+group_id = 32
+
+[sub_resource type="Resource" id="Resource_pj860"]
+script = ExtResource("3_bq1ui")
+id = 43
+approach_s = 95.5
+clearance_s = 108.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+proxy_ids = PackedInt32Array(43)
+group_id = 43
+
+[sub_resource type="Resource" id="Resource_i7wt7"]
+script = ExtResource("4_iu2w7")
+course_id = &"flow_capture_chain"
+opportunities = Array[ExtResource("3_bq1ui")]([SubResource("Resource_hu12y"), SubResource("Resource_3v3ii"), SubResource("Resource_j5ixn"), SubResource("Resource_pj860")])
+
+[resource]
+script = ExtResource("5_cc74g")
+course_id = &"flow_capture_chain"
+route_length_m = 640.0
+finish_s = 600.0
+checkpoints = PackedFloat64Array(250, 400)
+start_lanes = PackedInt32Array(2, 1, 3, 0)
+shape_keys = PackedStringArray("L", "O", "B", "G", "T")
+shapes = Array[ExtResource("6_1ofrh")]([ExtResource("7_0ljm2"), ExtResource("8_vphpx"), ExtResource("9_cghud"), ExtResource("10_p3iwp"), ExtResource("11_foxod")])
+row_s = PackedFloat64Array(60, 76, 92, 108)
+row_cells = PackedStringArray("..B..", "...B.", "..B..", "...B.")
+opportunity_set = SubResource("Resource_i7wt7")

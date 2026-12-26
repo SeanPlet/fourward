@@ -32,9 +32,19 @@ const TYPE_PLAIN_S: StringName = &"HudPlainS"
 const TYPE_RANK_ORDINAL: StringName = &"HudRankOrdinal"
 const TYPE_ROW_NAME: StringName = &"HudRowName"
 const TYPE_ROW_NAME_LOCAL: StringName = &"HudRowNameLocal"
+## The readiness texts of the FLOW panel (task 02-flow-hud-feedback): READY and BOOST in cyan,
+## OVERDRIVE READY and OVERDRIVE in the gold of the full meter; and the skill callouts with the
+## FLOW that they paid.
+const TYPE_FLOW_READY: StringName = &"HudFlowReady"
+const TYPE_FLOW_GOLD: StringName = &"HudFlowGold"
+const TYPE_CALLOUT: StringName = &"HudCallout"
+const TYPE_CALLOUT_VALUE: StringName = &"HudCalloutValue"
+## The names of the rivals beside their offscreen indicators: small, white with an ink outline.
+const TYPE_MARKER: StringName = &"HudMarker"
 const TYPE_SCALE: Array[StringName] = [
 	TYPE_COUNTDOWN, TYPE_DISPLAY_XL, TYPE_DISPLAY_L, TYPE_DISPLAY_M, TYPE_DISPLAY_S,
 	TYPE_PLAIN_M, TYPE_PLAIN_S, TYPE_RANK_ORDINAL, TYPE_ROW_NAME, TYPE_ROW_NAME_LOCAL,
+	TYPE_FLOW_READY, TYPE_FLOW_GOLD, TYPE_CALLOUT, TYPE_CALLOUT_VALUE, TYPE_MARKER,
 ]
 ## Panel variations of the theme.
 const PANEL: StringName = &"HudPanel"
@@ -42,6 +52,7 @@ const PANEL_RANK_PLATE: StringName = &"HudRankPlate"
 const PANEL_FLOW: StringName = &"HudFlowPanel"
 const PANEL_SPEED: StringName = &"HudSpeedPanel"
 const PANEL_END: StringName = &"HudEndPanel"
+const PANEL_CALLOUT: StringName = &"HudCalloutPanel"
 
 static var _theme: Theme = null
 

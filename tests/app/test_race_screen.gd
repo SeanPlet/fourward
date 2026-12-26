@@ -10,6 +10,7 @@ extends "res://tests/harness/suite.gd"
 ## Tick counts come from `SimulationConfig` and from the state; none is written here.
 
 const InputKit := preload("res://tests/input/input_kit.gd")
+const RaceKit := preload("res://tests/race/race_kit.gd")
 
 const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const SCRIPT_PATH: String = "res://resources/maps/greybox_scripts/clean_01.tres"
@@ -48,6 +49,101 @@ func tear_down() -> void:
 	if _shell != null:
 		_shell.free()
 		_shell = null
+
+
+## KI-064 (task 02-flow-hud-feedback): the shell loads the FLOW data file once, and the playable
+## race and the scripted runs take that copy.
+func test_the_races_take_the_flow_data_file() -> void:
+	var context: AppContext = _shell.get_context()
+	if not check_not_null(context.flow_config, "the shell loads the FLOW tunables"):
+		return
+	check_eq(context.flow_config.resource_path, GameManager.FLOW_CONFIG_PATH, "from the data file")
+	check_eq(_screen.start_local_race(), OK, "the playable race starts")
+	check(_screen.get_setup().flow == context.flow_config, "the playable race takes it")
+	var recording: RaceInputScript = load(
+			"res://resources/maps/greybox_scripts/clean_01.tres") as RaceInputScript
+	check(ScriptedRaceRuns.setup_for(recording, context).flow == context.flow_config,
+			"a scripted run takes it")
+
+
+## Task 02-flow-hud-feedback: the screen hands the FLOW state of its racer to the camera (the
+## widening of an Overdrive) and to the HUD (speed lines, the flash), a confirmed hit of its racer
+## to the camera shake, the reduced flags to the camera, the effects and the HUD, and a rival
+## outside the view to the offscreen indicators. FLOW and the place of the rival are set through
+## a restore of the race (test entry point); the hit is a real one, in the start lane.
+func test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud() -> void:
+	var context: AppContext = _shell.get_context()
+	var race_setup: RaceSetup = RaceSetup.new()
+	race_setup.match_id = RaceScreen.LOCAL_MATCH_ID
+	race_setup.race_id = _screen.get_race_number() + 1
+	race_setup.race_seed = RaceScreen.LOCAL_RACE_SEED
+	race_setup.first_event_id = _screen.get_event_bus().last_event_id() + 1
+	race_setup.config = context.simulation_config
+	race_setup.movement = context.movement_config
+	race_setup.course = context.course
+	race_setup.flow = context.flow_config
+	race_setup.racer_slots = PackedInt32Array([0, 1])
+	if not check_eq(_screen.start_race(race_setup), OK, "a race of two racers starts"):
+		return
+	var hits: PackedInt32Array = PackedInt32Array()
+	_screen.get_event_bus().event_confirmed.connect(func(event: RaceEvent) -> void:
+			if event.type == RaceEvents.HIT and event.actor_slot == 0:
+				hits.append(event.tick))
+	_run_up()
+	var tick: float = _config.tick_seconds()
+	_screen.refresh_view(tick)
+	var hud: RaceHud = _screen.get_hud()
+	var markers: HudOffscreenMarkers = hud.get_markers()
+	check_eq(markers.get_shown_markers().size(), 0, "the rival beside the racer is in the view")
+	# The rival 25 m back: behind the camera, so its indicator stands on the bottom edge.
+	var simulation: RaceSimulation = _driver.get_simulation()
+	var state: RaceState = RaceKit.read_state(simulation)
+	state.racer_of_slot(1).motion.s -= 25.0
+	state.racer_of_slot(0).flow.meter = 100
+	check_eq(RaceKit.write_state(simulation, state), OK, "restore with the rival back and 100 FLOW")
+	InputKit.inject(InputKit.key(KEY_SHIFT, true))
+	_step_ticks(1)
+	InputKit.inject(InputKit.key(KEY_SHIFT, false))
+	_step_ticks(1)
+	_screen.refresh_view(tick)
+	var shown: Array[HudOffscreenMarker] = markers.get_shown_markers()
+	if check_eq(shown.size(), 1, "one indicator for the rival behind"):
+		check(shown[0].get_fill() == hud.get_roster().color_of(1), "in the colour of its athlete")
+		check(shown[0].get_center().y > 0.8 * markers.size.y and shown[0].get_direction().y > 0.0,
+				"on the bottom edge, pointing down: %s" % shown[0].get_center())
+	var overlay: HudBoostOverlay = hud.get_boost_overlay()
+	check(_motion_flow().boost.kind == BoostState.Kind.OVERDRIVE, "the press started an Overdrive")
+	check(overlay.is_running() and overlay.get_flash().visible, "speed lines and the flash run")
+	var camera: FollowCamera = _screen.get_camera()
+	var config: FollowCameraConfig = camera.get_config()
+	for index: int in _config.seconds_to_ticks(1.2):
+		_step_ticks(1)
+		_screen.refresh_view(tick)
+	check(camera.fov > config.vertical_fov_degrees + 0.9 * config.overdrive_fov_degrees
+			and camera.fov <= config.vertical_fov_degrees + config.overdrive_fov_degrees + 0.000001,
+			"the Overdrive widens the view to %.4f degrees" % camera.fov)
+	check(not overlay.get_flash().visible, "the flash is brief")
+	# On along the start lane to its first hazard: a real hit shakes the camera.
+	var limit: int = _config.seconds_to_ticks(20.0)
+	while hits.is_empty() and limit > 0:
+		limit -= _step_ticks(1)
+	if not check(not hits.is_empty(), "the racer hits the hazard of its lane"):
+		return
+	_step_ticks(2)
+	_screen.refresh_view(tick)
+	var model: FollowCameraModel = camera.get_model()
+	check(model.get_shake_offset() != Vector2.ZERO, "the hit shakes the camera")
+	context.reduced_effects = true
+	_screen.refresh_view(tick)
+	check(model.get_shake_offset() == Vector2.ZERO and camera.reduced_effects,
+			"no shake with reduced effects")
+	check(overlay.is_reduced() and not overlay.is_running(), "no speed lines with reduced effects")
+	check(_screen.get_effects().is_reduced_effects(), "the effects are reduced")
+	context.reduced_effects = false
+	context.reduced_motion = true
+	_screen.refresh_view(tick)
+	check(model.get_shake_offset() == Vector2.ZERO and overlay.is_reduced()
+			and _screen.get_effects().is_reduced_effects(), "reduced motion takes them away too")
 
 
 func test_a_lane_press_is_in_the_frame_of_the_next_tick_and_the_change_starts_in_it() -> void:
@@ -345,3 +441,7 @@ func _press_and_step(event: InputEvent) -> InputFrame:
 
 func _motion() -> MotionState:
 	return _driver.get_current_state().racer_of_slot(_screen.get_racer_slot()).motion
+
+
+func _motion_flow() -> FlowComponent:
+	return _driver.get_current_state().racer_of_slot(_screen.get_racer_slot()).flow

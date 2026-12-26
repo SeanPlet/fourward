@@ -25,14 +25,23 @@ const BACKWARD_EPSILON_M: float = 0.000001
 const LATERAL_EPSILON_M: float = 0.000001
 
 ## True: the camera makes no motion that the view does not need. It keeps its height in a
-## jump and in a slide; it still follows across the route, because the racer must stay in the
-## picture.
+## jump and in a slide, keeps its field of view in a boost and does not shake; it still follows
+## across the route, because the racer must stay in the picture.
 var reduced_motion: bool = false
+## True: no shake (MASTER 14: "camera shake", "reduced flashes/FX"; task 02-flow-hud-feedback).
+var reduced_effects: bool = false
 
 var _config: FollowCameraConfig = null
 var _course: RaceCourse = null
 var _lateral: DampedSpring = DampedSpring.new()
 var _lift: DampedSpring = DampedSpring.new()
+## The widening of the field of view in degrees (Phase 02: boost and Overdrive).
+var _fov: DampedSpring = DampedSpring.new()
+## The race tick of the state that showed the last hit, and the moment that the last frame drew,
+## in ticks of the race (`NAN`: none). The shake is a function of the time between them.
+var _hit_tick: float = NAN
+var _drawn_tick: float = NAN
+var _tick_seconds: float = 0.0
 var _has_view: bool = false
 var _cut: bool = false
 ## Where the racer was drawn in the last frame, in track-local coordinates.
@@ -51,9 +60,36 @@ func get_config() -> FollowCameraConfig:
 	return _config
 
 
-## Forgets the view: the next frame is a cut to the rest pose behind the racer.
+## Forgets the view and the last hit: the next frame is a cut to the rest pose behind the racer.
 func reset() -> void:
 	_has_view = false
+	_hit_tick = NAN
+
+
+## One rendered frame from the racer states of the last two ticks: `follow_states` with the
+## widening of the field of view of their FLOW state (`fov_offset_of`) and the drawn moment,
+## `previous_tick` (the tick of `previous`) plus the fraction, for the shake.
+func follow_racers(previous: RacerState, current: RacerState, previous_tick: int,
+		fraction: float, tick_seconds: float, frame_seconds: float) -> void:
+	follow_states(previous.motion, current.motion, fraction, tick_seconds, frame_seconds,
+			fov_offset_of(previous.flow), fov_offset_of(current.flow),
+			float(previous_tick) + clampf(fraction, 0.0, 1.0))
+
+
+## The widening of the field of view that a FLOW state asks for: an Overdrive, a boost, or none.
+func fov_offset_of(flow: FlowComponent) -> float:
+	match flow.boost.kind:
+		BoostState.Kind.OVERDRIVE:
+			return _config.overdrive_fov_degrees
+		BoostState.Kind.BOOST:
+			return _config.boost_fov_degrees
+	return 0.0
+
+
+## A hit of the racer: the race tick of the first state that shows it (the tick of its `hit`
+## event plus one). The camera shakes from the moment that the frames draw that state.
+func note_hit(state_tick: float) -> void:
+	_hit_tick = state_tick
 
 
 ## One rendered frame from the states of the last two ticks, as the simulation driver keeps
@@ -61,9 +97,14 @@ func reset() -> void:
 ## `frame_seconds` the time since the frame before. The racer is taken between the two states
 ## as it is drawn. If the step from `previous` to `current` put the racer somewhere (another
 ## route, back along the route, or sideways faster than `placement_lateral_speed_mps`), the
-## camera cuts to its place at `current`.
+## camera cuts to its place at `current`. `previous_fov` and `current_fov` are the widening of
+## the field of view that each state asks for, taken between them like the racer; `drawn_tick`
+## is the drawn moment in race ticks (for the shake; `NAN`: no shake).
 func follow_states(previous: MotionState, current: MotionState, fraction: float,
-		tick_seconds: float, frame_seconds: float) -> void:
+		tick_seconds: float, frame_seconds: float, previous_fov: float = 0.0,
+		current_fov: float = 0.0, drawn_tick: float = NAN) -> void:
+	_drawn_tick = drawn_tick
+	_tick_seconds = tick_seconds
 	var weight: float = clampf(fraction, 0.0, 1.0)
 	var placed: bool = (current.route_id != previous.route_id or current.s < previous.s
 			or absf(current.lateral - previous.lateral)
@@ -75,20 +116,22 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 		# The frame began before this pair of states was the current one: the racer first came
 		# to the place of `previous`, in the time before the tick boundary.
 		advance(previous.route_id, previous.s, previous.lateral, previous.height,
-				1.0 if previous.low_profile else 0.0, false, frame_seconds - into_tick)
+				1.0 if previous.low_profile else 0.0, false, frame_seconds - into_tick,
+				previous_fov)
 		var boundary_cut: bool = _cut
 		advance(current.route_id, lerpf(previous.s, current.s, weight),
 				lerpf(previous.lateral, current.lateral, weight),
 				lerpf(previous.height, current.height, weight),
 				lerpf(1.0 if previous.low_profile else 0.0,
-				1.0 if current.low_profile else 0.0, weight), false, into_tick)
+				1.0 if current.low_profile else 0.0, weight), false, into_tick,
+				lerpf(previous_fov, current_fov, weight))
 		_cut = _cut or boundary_cut
 		return
 	advance(current.route_id, lerpf(previous.s, current.s, weight),
 			lerpf(previous.lateral, current.lateral, weight),
 			lerpf(previous.height, current.height, weight),
 			lerpf(1.0 if previous.low_profile else 0.0, 1.0 if current.low_profile else 0.0,
-			weight), placed, frame_seconds)
+			weight), placed, frame_seconds, lerpf(previous_fov, current_fov, weight))
 
 
 ## One step of the camera to the racer state that the frame draws: route, metres along it,
@@ -97,23 +140,27 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 ## state of the call before. The camera cuts if `placed` is true, on its first frame, on
 ## another route, if the racer is further back than before, and if it moved sideways faster
 ## than `placement_lateral_speed_mps`. In a frame without time the camera keeps its place
-## behind the racer and the smoothing does not move.
+## behind the racer and the smoothing does not move. `fov_offset` is the widening of the field
+## of view that the drawn state asks for (none with reduced motion).
 func advance(route_id: int, s: float, lateral: float, height: float, low_share: float,
-		placed: bool, frame_seconds: float) -> void:
+		placed: bool, frame_seconds: float, fov_offset: float = 0.0) -> void:
 	var seconds: float = 0.0
 	if is_finite(frame_seconds) and frame_seconds > 0.0:
 		seconds = frame_seconds
 	var lateral_target: float = lateral * _config.lateral_follow_share
 	var lift_target: float = _lift_target(height, low_share)
+	var fov_target: float = 0.0 if reduced_motion else fov_offset
 	_cut = (placed or not _has_view or route_id != _route_id or s < _s - BACKWARD_EPSILON_M
 			or absf(lateral - _racer_lateral)
 			> _config.placement_lateral_speed_mps * seconds + LATERAL_EPSILON_M)
 	if _cut:
 		_lateral.snap(lateral_target)
 		_lift.snap(lift_target)
+		_fov.snap(fov_target)
 	elif seconds > 0.0:
 		_lateral.follow(lateral_target, _config.lateral_rate, seconds)
 		_lift.follow(lift_target, _config.vertical_rate, seconds)
+		_fov.follow(fov_target, _config.fov_rate, seconds)
 	_has_view = true
 	_route_id = route_id
 	_s = s
@@ -136,13 +183,35 @@ func get_transform() -> Transform3D:
 	# The camera looks against its own z axis, which is the direction of travel of the frame.
 	var pitched: Basis = frame.basis * Basis(Vector3.RIGHT,
 			-deg_to_rad(_config.pitch_down_degrees))
-	return Transform3D(pitched, origin)
+	var shake: Vector2 = get_shake_offset()
+	return Transform3D(pitched, origin + pitched.x * shake.x + pitched.y * shake.y)
 
 
-## The vertical field of view in degrees. A data value in Phase 01; the boost change of Phase
-## 02 starts from it.
+## The vertical field of view in degrees: the data value, widened while a boost or an Overdrive
+## runs (through its spring).
 func get_fov() -> float:
-	return _config.vertical_fov_degrees
+	return _config.vertical_fov_degrees + _fov.position
+
+
+## The widening of the field of view in degrees.
+func get_fov_offset() -> float:
+	return _fov.position
+
+
+## The offset of the shake across (x) and up (y) in metres, in the axes of the camera: zero
+## without a hit, before it is drawn, after `shake_seconds`, and with reduced motion or reduced
+## effects. A function of the drawn time since the hit alone: `shake_amplitude_m` times
+## (1 - t / T)^2, times a sine of each frequency, so it starts and ends at zero.
+func get_shake_offset() -> Vector2:
+	if reduced_motion or reduced_effects or is_nan(_hit_tick) or is_nan(_drawn_tick):
+		return Vector2.ZERO
+	var since: float = (_drawn_tick - _hit_tick) * _tick_seconds
+	if since <= 0.0 or since >= _config.shake_seconds:
+		return Vector2.ZERO
+	var envelope: float = _config.shake_amplitude_m * pow(1.0 - since / _config.shake_seconds,
+			2.0)
+	return Vector2(sin(TAU * _config.shake_frequency_hz * since),
+			sin(TAU * _config.shake_vertical_frequency_hz * since)) * envelope
 
 
 ## The point that the camera keeps in sight: `focus_height_m` above the feet of the racer as

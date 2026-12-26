@@ -22,6 +22,12 @@ var reduced_motion: bool = false:
 		reduced_motion = value
 		if _model != null:
 			_model.reduced_motion = value
+## True: no shake after a hit (`FollowCameraModel.reduced_effects`).
+var reduced_effects: bool = false:
+	set(value):
+		reduced_effects = value
+		if _model != null:
+			_model.reduced_effects = value
 
 var _config: FollowCameraConfig = null
 var _model: FollowCameraModel = null
@@ -40,6 +46,7 @@ func configure(config: FollowCameraConfig, course: RaceCourse) -> void:
 	_config = config
 	_model = FollowCameraModel.new(config, course)
 	_model.reduced_motion = reduced_motion
+	_model.reduced_effects = reduced_effects
 	_avoidance = FollowCameraAvoidance.new(config)
 	fov = config.vertical_fov_degrees
 
@@ -74,6 +81,24 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 		return
 	_model.follow_states(previous, current, fraction, tick_seconds, frame_seconds)
 	_place(frame_seconds)
+
+
+## One rendered frame from the racer states of the last two ticks, with the feedback of Phase 02
+## (`FollowCameraModel.follow_racers`): the widening of the field of view in a boost or an
+## Overdrive and the shake after a hit. `previous_tick` is the race tick of `previous`.
+func follow_racers(previous: RacerState, current: RacerState, previous_tick: int,
+		fraction: float, tick_seconds: float, frame_seconds: float) -> void:
+	if _model == null:
+		return
+	_model.follow_racers(previous, current, previous_tick, fraction, tick_seconds, frame_seconds)
+	_place(frame_seconds)
+
+
+## A hit of the shown racer, by the race tick of the first state that shows it
+## (`FollowCameraModel.note_hit`).
+func note_hit(state_tick: int) -> void:
+	if _model != null:
+		_model.note_hit(float(state_tick))
 
 
 func _place(frame_seconds: float) -> void:

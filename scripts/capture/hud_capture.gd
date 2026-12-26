@@ -595,8 +595,12 @@ func _measure(planned: Dictionary, size: Vector2i) -> Dictionary:
 	_expect(problems, "end shown", end_panel.visible, state.phase == RaceState.Phase.ENDED)
 	_expect(problems, "module slot hidden", speed_panel.get_module_slot().is_visible_in_tree(),
 			false)
-	_expect(problems, "flow empty", hud.get_flow_panel().is_empty_state()
-			and not hud.get_flow_model().has_value(), true)
+	# The FLOW panel shows the FLOW of the state (task 02-flow-hud-feedback), or its empty state.
+	var flow_model: FlowViewModel = hud.get_flow_model()
+	_expect(problems, "flow value", flow_model.get_value(),
+			null if flow_model.is_empty() else racer.flow.meter)
+	_expect(problems, "flow text", hud.get_flow_panel().get_value_text(),
+			flow_model.get_value_text())
 	var end_text: String = ""
 	if end_panel.visible:
 		end_text = (end_panel.get_title_text() + " " + end_panel.get_time_text()).strip_edges()

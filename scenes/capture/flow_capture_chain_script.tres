@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_aff3w"]
+
+[resource]
+script = ExtResource("1_aff3w")
+script_id = &"flow_capture_chain"
+description = "Capture data of task 02-flow-hud-feedback: E held, the four blockers of the chain course dodged 2-3-2-3, E released 0.6 s after the Gold Step (make_chain_capture.gd)"
+course_id = &"flow_capture_chain"
+race_seed = 20261226
+times_seconds = PackedFloat64Array(4.766666666666667, 6.116666666666666, 7.45, 8.75)
+pressed = PackedInt32Array(2, 1, 2, 1)
+hold_from_seconds = PackedFloat64Array(0)
+hold_until_seconds = PackedFloat64Array(8.6)
+hold_bits = PackedInt32Array(32)

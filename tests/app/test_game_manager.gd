@@ -12,6 +12,7 @@ const RACE_SCREEN_PATH: String = "res://scenes/race/race_screen.tscn"
 const DEBUG_SCENE_FOLDER: String = "res://scenes/debug/"
 const DEBUG_SCRIPT_FOLDER: String = "res://scripts/debug/"
 const TOGETHER: String = "--script-runs=<n> and --out=<file>.jsonl are given together or not at all"
+const CHAIN_COURSE_PATH: String = "res://scenes/capture/flow_capture_chain_course.tres"
 
 var _shell: GameManager = null
 var _finish_count: int = 0
@@ -130,6 +131,29 @@ func test_a_refused_shell_writes_no_file() -> void:
 	_check_refused(["--script-runs=0", "--out=" + path],
 			"--script-runs needs a whole number from 1 to 10, got 0")
 	check(not FileAccess.file_exists(path), "no log file was written")
+
+
+## The seam of the FLOW capture fixture (`GameManager.course_override`; task 02-flow-hud-feedback):
+## a shell given a course builds its context with it and races and draws that course; without it
+## the shell takes the data file (the first test).
+func test_a_course_override_is_the_course_of_the_context_and_of_the_race() -> void:
+	var course: RaceCourse = load(CHAIN_COURSE_PATH) as RaceCourse
+	if not check_not_null(course, "%s loads as a RaceCourse" % CHAIN_COURSE_PATH):
+		return
+	if not _start_shell([], false, false):
+		return
+	_shell.course_override = course
+	scene_tree().root.add_child(_shell)
+	var context: AppContext = _shell.get_context()
+	if not check_not_null(context, "the shell has a context"):
+		return
+	check(context.course == course, "the course of the context is the override")
+	check_eq(context.course.course_id, &"flow_capture_chain", "course")
+	var screen: RaceScreen = _shell.get_race_screen()
+	if not check_not_null(screen, "the shell shows the race screen"):
+		return
+	check(screen.get_course() == course, "the race screen races the override")
+	check(screen.get_driver().is_running(), "the race is running")
 
 
 ## Instantiates the shell as an embedded node whose debug-build check gives the stated answer.

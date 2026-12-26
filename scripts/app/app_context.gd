@@ -14,10 +14,17 @@ var movement_config: MovementConfig = null
 var course: RaceCourse = null
 ## The tunables of the follow camera, as the data file holds them (TD-038).
 var camera_config: FollowCameraConfig = null
+## The FLOW tunables of every race of the shell, as resources/flow/flow_config.tres holds them
+## (KI-064; task 02-flow-hud-feedback): the race set-ups and the HUD take this one copy.
+var flow_config: FlowConfig = null
 ## Local preference (MASTER 6 and 14): the camera makes no motion that the view does not
 ## need. It never reaches the simulation (layer rule R7). A field of the context until the
 ## SettingsManager of Phase 09 owns the preferences.
 var reduced_motion: bool = false
+## Local preference (MASTER 14; 01: "Reduced flashes, effects, speed lines, camera shake"): no
+## camera shake, flashes, speed lines or other effects that carry no information. Presentation
+## only (R7), like `reduced_motion`.
+var reduced_effects: bool = false
 ## Local input preferences, and which input context is active (TD-037).
 var input_settings: InputSettings = null
 var input_contexts: InputContextState = null

@@ -10,7 +10,13 @@ extends Control
 ## The owner (the race screen) hands over state copies and the event bus of its race; the HUD
 ## reads them and writes no state (layer rule R6). Nodes are made once, when the scene is
 ## instanced, and only updated: each text or value is assigned when its source changed
-## (`HudViewModel`), never rebuilt per frame (09).
+## (`HudViewModel`, `FlowViewModel`, `HudCalloutModel`), never rebuilt per frame (09).
+##
+## Task 02-flow-hud-feedback binds the FLOW panel to the FLOW of the local racer and adds the
+## skill callouts in their reserved region above it (`HudCalloutStack`), the speed lines and the
+## Overdrive flash under the panels (`HudBoostOverlay`, off with reduced effects or reduced
+## motion) and the offscreen indicators of the rivals (`HudOffscreenMarkers`), whose places the
+## race screen computes from its camera.
 
 signal restart_pressed
 
@@ -18,17 +24,23 @@ const SCENE_PATH: String = "res://scenes/ui/race_hud.tscn"
 
 var _model: HudViewModel = HudViewModel.new()
 var _flow: FlowViewModel = FlowViewModel.new()
+var _callout_model: HudCalloutModel = HudCalloutModel.new()
 var _log: HudAssignmentLog = HudAssignmentLog.new()
 var _config: HudConfig = null
 var _roster: HudRoster = null
 var _bus: RaceEventBus = null
 var _local_slot: int = 0
 var _bound: bool = false
+var _reduced_motion: bool = false
+var _reduced_effects: bool = false
 
+@onready var _overlay: HudBoostOverlay = $BoostOverlay
+@onready var _markers: HudOffscreenMarkers = $Markers
 @onready var _frame: Control = $Frame
 @onready var _rank: HudRankPanel = $Frame/RankPanel
 @onready var _race: HudRacePanel = $Frame/RacePanel
 @onready var _flow_panel: HudFlowPanel = $Frame/FlowPanel
+@onready var _callouts: HudCalloutStack = $Frame/Callouts
 @onready var _speed: HudSpeedPanel = $Frame/SpeedPanel
 @onready var _end: HudEndPanel = $Frame/EndPanel
 @onready var _countdown: HudCountdown = $Frame/Countdown
@@ -44,42 +56,60 @@ func _ready() -> void:
 	_frame.offset_right = -margin
 	_frame.offset_bottom = -margin
 	_end.restart_pressed.connect(func() -> void: restart_pressed.emit())
+	_flow_panel.resized.connect(_place_callouts)
+	_place_callouts()
 
 
-## The course, the tick rate, the presentation tunables and the athletes. Called once, before
-## the first race; the roster may be replaced later with `set_roster`.
+## The course, the tick rate, the presentation tunables and the athletes, and the FLOW tunables
+## of the race (the defaults of `FlowConfig` without them). Called once, before the first race;
+## the roster may be replaced later with `set_roster`.
 func configure(course: RaceCourse, simulation: SimulationConfig, config: HudConfig,
-		roster: HudRoster) -> void:
+		roster: HudRoster, flow: FlowConfig = null) -> void:
 	_config = config
 	_model.configure(course, simulation, config)
+	_flow.configure(flow if flow != null else FlowConfig.new(), _flow_panel.get_segment_count())
+	_callout_model.configure(config.callout_seconds, _callouts.get_row_count())
+	_overlay.configure(config)
 	if not _bound:
 		_bound = true
+		_markers.bind(_log)
 		_rank.bind(_model, _log, config)
 		_race.bind(_model, _log)
 		_flow_panel.bind(_flow, _log)
+		_callouts.bind(_callout_model, _log)
 		_speed.bind(_model, _log, config)
 		_end.bind(_model, _log)
 		_countdown.bind(_model, _log)
+	_flow_panel.place_marker()
 	set_roster(roster)
 
 
 func set_roster(roster: HudRoster) -> void:
 	_roster = roster
 	_rank.set_roster(roster)
+	_markers.set_roster(roster)
 	_race.begin_race(_model.get_gate_shares(), roster.color_of(_local_slot))
 
 
 ## A new race: the event bus that publishes its confirmed events, the slot of the local racer
 ## and the id of the race. The next `show_state` shows every value of it.
 func begin_race(bus: RaceEventBus, local_slot: int, race_id: int) -> void:
-	if _bus != null and _bus.event_confirmed.is_connected(_model.observe_event):
-		_bus.event_confirmed.disconnect(_model.observe_event)
+	var observers: Array[Callable] = [_model.observe_event, _flow.observe_event,
+			_callout_model.observe_event, _overlay.observe_event]
+	if _bus != null:
+		for observer: Callable in observers:
+			if _bus.event_confirmed.is_connected(observer):
+				_bus.event_confirmed.disconnect(observer)
 	_bus = bus
 	if _bus != null:
-		_bus.event_confirmed.connect(_model.observe_event)
+		for observer: Callable in observers:
+			_bus.event_confirmed.connect(observer)
 	_local_slot = local_slot
 	_model.begin_race(local_slot, race_id)
-	_flow.clear()
+	_flow.begin_race(local_slot, race_id)
+	_callout_model.begin_race(local_slot, race_id)
+	_overlay.begin_race(local_slot)
+	_markers.clear()
 	_rank.begin_race(local_slot)
 	_race.begin_race(_model.get_gate_shares(), _roster.color_of(local_slot) if _roster != null
 			else UiTheme.color(&"white"))
@@ -89,16 +119,45 @@ func begin_race(bus: RaceEventBus, local_slot: int, race_id: int) -> void:
 ## Shows a copy of the race state. Only what changed is assigned.
 func show_state(state: RaceState) -> void:
 	_model.update(state)
-	_flow.update(state, _local_slot)
+	_flow.update(state)
+	_overlay.show_state(state)
 
 
-## One frame of `frame_seconds`: the rows slide on.
+## One frame of `frame_seconds`: the rows slide on, the callouts run down, the speed lines move
+## and the flash fades.
 func advance(frame_seconds: float) -> void:
 	_rank.advance(frame_seconds)
+	_callout_model.advance(frame_seconds)
+	_overlay.advance(frame_seconds)
 
 
+## Reduced motion: the rows swap without sliding, and no speed line and no flash is drawn.
 func set_reduced_motion(reduced: bool) -> void:
 	_rank.set_reduced_motion(reduced)
+	_reduced_motion = reduced
+	_overlay.set_reduced(_reduced_motion or _reduced_effects)
+
+
+## Reduced effects (MASTER 14: "Reduced flashes, effects, speed lines"): no speed line and no
+## flash is drawn.
+func set_reduced_effects(reduced: bool) -> void:
+	_reduced_effects = reduced
+	_overlay.set_reduced(_reduced_motion or _reduced_effects)
+
+
+## The offscreen indicators of the rivals: `placements[i]` (`OffscreenIndicators.locate`) of the
+## rival in slot `slots[i]`. They keep out of the corner panels and of the callouts.
+func show_markers(slots: PackedInt32Array,
+		placements: Array[OffscreenIndicators.Placement]) -> void:
+	var any_shown: bool = false
+	for placement: OffscreenIndicators.Placement in placements:
+		any_shown = any_shown or (placement != null and placement.shown)
+	if any_shown:
+		var rects: Array[Rect2] = []
+		for panel: Control in [_rank, _race, _flow_panel, _callouts, _speed]:
+			rects.append(Rect2(panel.global_position - _markers.global_position, panel.size))
+		_markers.set_keep_out(rects)
+	_markers.show_placements(slots, placements)
 
 
 ## Shows or hides the restart button of the end panel; a shown button takes the focus.
@@ -112,6 +171,24 @@ func get_view_model() -> HudViewModel:
 
 func get_flow_model() -> FlowViewModel:
 	return _flow
+
+
+func get_callout_model() -> HudCalloutModel:
+	return _callout_model
+
+
+func get_callouts() -> HudCalloutStack:
+	return _callouts
+
+
+## The speed lines and the Overdrive flash.
+func get_boost_overlay() -> HudBoostOverlay:
+	return _overlay
+
+
+## The offscreen indicators of the rivals.
+func get_markers() -> HudOffscreenMarkers:
+	return _markers
 
 
 func get_config() -> HudConfig:
@@ -165,3 +242,11 @@ func get_panels() -> Dictionary[StringName, Control]:
 
 func get_restart_button() -> Button:
 	return _end.get_restart_button()
+
+
+## The callouts stand above the FLOW panel, `space_m` from it.
+func _place_callouts() -> void:
+	var bottom: float = -(_flow_panel.size.y + float(UiTheme.measure(&"space_m")))
+	if not is_equal_approx(_callouts.offset_bottom, bottom):
+		_callouts.offset_top = bottom
+		_callouts.offset_bottom = bottom

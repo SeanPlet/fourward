@@ -163,6 +163,7 @@ static func setup_for(recording: RaceInputScript, context: AppContext) -> RaceSe
 	race_setup.config = context.simulation_config
 	race_setup.movement = movement
 	race_setup.course = context.course
+	race_setup.flow = context.flow_config
 	race_setup.racer_slots = PackedInt32Array([recording.slot])
 	return race_setup
 

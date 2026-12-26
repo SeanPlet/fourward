@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_catalog")
 locale = "en"
-keys = PackedStringArray("HUD_ORDINAL_1", "HUD_ORDINAL_2", "HUD_ORDINAL_3", "HUD_ORDINAL_4", "HUD_RANK_OF", "HUD_RANK", "HUD_RACE", "HUD_KMH", "HUD_FLOW", "HUD_GO", "HUD_FINISH", "HUD_TIME_LIMIT", "HUD_RESTART")
-texts = PackedStringArray("1ST", "2ND", "3RD", "4TH", "/ {count}", "{place} {of}", "RACE {index}", "KM/H", "FLOW", "GO", "FINISH", "TIME LIMIT", "RESTART")
+keys = PackedStringArray("HUD_ORDINAL_1", "HUD_ORDINAL_2", "HUD_ORDINAL_3", "HUD_ORDINAL_4", "HUD_RANK_OF", "HUD_RANK", "HUD_RACE", "HUD_KMH", "HUD_FLOW", "HUD_GO", "HUD_FINISH", "HUD_TIME_LIMIT", "HUD_RESTART", "HUD_FLOW_VALUE", "HUD_FLOW_TIER", "HUD_FLOW_COMBO", "HUD_FLOW_READY", "HUD_FLOW_OVERDRIVE_READY", "HUD_FLOW_BOOST", "HUD_FLOW_OVERDRIVE", "HUD_CALLOUT_PERFECT_DODGE", "HUD_CALLOUT_PERFECT_SLIDE", "HUD_CALLOUT_TRICK", "HUD_CALLOUT_CLEAN_LANDING", "HUD_CALLOUT_GOLD_STEP", "HUD_CALLOUT_FLOW")
+texts = PackedStringArray("1ST", "2ND", "3RD", "4TH", "/ {count}", "{place} {of}", "RACE {index}", "KM/H", "FLOW", "GO", "FINISH", "TIME LIMIT", "RESTART", "{value} / {max}", "×{tier}", "COMBO {count}", "READY", "OVERDRIVE READY", "BOOST", "OVERDRIVE", "PERFECT DODGE", "PERFECT SLIDE", "TRICK", "CLEAN LANDING", "GOLD STEP", "+{flow} FLOW")

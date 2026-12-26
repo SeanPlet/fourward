@@ -180,6 +180,24 @@ func test_the_moving_hazard_follows_the_tick_schedule() -> void:
 		last_z = train.position.z
 
 
+## KI-062 (task 02-phase02-performance): when the race steps a tick after the measured interval,
+## the moving hazard is still checked at the drawn moment of the last measured frame.
+func test_the_hazard_is_checked_before_the_ticks_after_the_interval() -> void:
+	var corridor: BenchStressCorridor = _build("stress_representative",
+			PackedStringArray(["train"]), 1.0, SEED)
+	corridor.set_interval(0.0, 0.5)
+	# 29 frames of 1/60 s: the clock stands before the 30th tick, which the hash needs.
+	_advance(corridor, 0.0, 29.0 * FRAME_SECONDS + 0.001)
+	corridor.on_measure_end(0.5)
+	var record: Dictionary = corridor.extra_record()["simulation"]
+	check(int(record["ticks_after_interval"]) >= 1, "a tick was stepped after the interval: %s"
+			% record["ticks_after_interval"])
+	check(float(record["hazard_visual_error_m"]) <= BenchStressActors.HAZARD_TOLERANCE_M,
+			"the car was checked before that tick: %s m" % record["hazard_visual_error_m"])
+	check_eq(record["hazard_checked"], "before the ticks stepped after the measured interval",
+			"the record says when")
+
+
 func test_the_switches_turn_the_race_and_the_hud_off() -> void:
 	check_null(_representative().stress_actors.hud, "--hud=off builds no HUD")
 	var corridor: BenchStressCorridor = _build("stress_representative",

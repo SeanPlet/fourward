@@ -53,6 +53,17 @@ const SCENERY_COUNTS: PackedStringArray = [
 ## Particles of the glow of the token ahead (stress corridor only; the greybox has none).
 @export var fx_token_glow_particles: int = 0
 
+@export_group("FLOW (task 02-phase02-performance; stress corridor only)")
+## The race of the corridor (`BenchStressRace`); empty: resources/benchmark/stress_race.tres, the
+## race of Phase 01.
+@export var race_path: String = ""
+## The FLOW effects of task 02-flow-hud-feedback on all four racers (sparks, pips, trails, the
+## accent of an Overdrive) and the boost field of view and shake of the camera, when `--flow-fx`
+## is not given. Off keeps the corridor of Phase 01.
+@export var flow_effects: bool = false
+## The feedback cues of task 02-flow-audio-cues (`AudioManager`), when `--audio` is not given.
+@export var audio_cues: bool = false
+
 
 static func path_of(name_of_preset: String) -> String:
 	return "%s/preset_%s.tres" % [FOLDER, name_of_preset]
@@ -88,6 +99,11 @@ func describe() -> Dictionary:
 	# Added by task 01-stress-corridor; the greybox presets keep the defaults.
 	record["corridor"] = corridor
 	record["fx_token_glow_particles"] = fx_token_glow_particles
+	# Added by task 02-phase02-performance, for a stress preset only: a greybox record is unchanged.
+	if is_stress():
+		record["race_path"] = race_path
+		record["flow_effects"] = flow_effects
+		record["audio_cues"] = audio_cues
 	return record
 
 

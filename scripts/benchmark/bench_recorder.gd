@@ -48,6 +48,14 @@ const RACE_START_WINDOW_SECONDS: float = 1.0
 const RACE_SERIES: PackedStringArray = [
 	"static_memory_bytes", "video_memory_bytes", "node_count", "object_count",
 ]
+## KI-061 (task 02-phase02-performance): the storage of the measured interval is made once, before
+## the first frame (`reserve`), for this many frames per second and one snapshot per
+## `SNAPSHOT_INTERVAL_USEC`, plus the slack below, so that the memory snapshots of the interval do
+## not hold the recorder's own growth. It is trimmed to what was used when the interval ends;
+## `storage_record` says whether any sample had to be appended beyond it.
+const FRAME_RATE_BOUND: int = 2000
+const RESERVE_SLACK_FRAMES: int = 64
+const RESERVE_SLACK_SNAPSHOTS: int = 8
 
 var frame_times_usec: PackedInt64Array = PackedInt64Array()
 
@@ -77,6 +85,15 @@ var _focused_at_end: bool = false
 var _races: Array[Dictionary] = []
 ## The race index of each snapshot (0 when no race was noted).
 var _snapshot_races: PackedInt32Array = PackedInt32Array()
+## KI-061: the samples written so far, the storage reserved for them, and the samples appended
+## beyond the reserved storage (0 when it was enough, or when nothing was reserved).
+var _frames_used: int = 0
+var _snapshots_used: int = 0
+var _reserved_frames: int = 0
+var _reserved_snapshots: int = 0
+var _frames_beyond: int = 0
+var _snapshots_beyond: int = 0
+var _reserve_seconds: float = 0.0
 
 
 ## Call when the scene is ready: starts the render-time measurement of the viewport.
@@ -86,6 +103,40 @@ func start(viewport: RID) -> void:
 	_pipelines_at_start = _pipeline_counts()
 	for series: String in SNAPSHOT_MONITORS:
 		_series[series] = []
+
+
+## KI-061: makes the storage of a measured interval of `duration_seconds` now, after `start` and
+## before the first frame, so that no sample of the interval allocates. Without this call the
+## storage grows sample by sample, as before.
+func reserve(duration_seconds: float) -> void:
+	_reserve_seconds = maxf(duration_seconds, 0.0)
+	_reserved_frames = ceili(_reserve_seconds * float(FRAME_RATE_BOUND)) + RESERVE_SLACK_FRAMES
+	_reserved_snapshots = (ceili(_reserve_seconds * 1000000.0 / float(SNAPSHOT_INTERVAL_USEC))
+			+ RESERVE_SLACK_SNAPSHOTS)
+	frame_times_usec.resize(_reserved_frames)
+	_render_cpu_ms.resize(_reserved_frames)
+	_render_gpu_ms.resize(_reserved_frames)
+	for series: String in SNAPSHOT_MONITORS:
+		(_series[series] as Array).resize(_reserved_snapshots)
+	_snapshot_races.resize(_reserved_snapshots)
+
+
+## KI-061: what was reserved, what was used, and what had to be appended beyond the reserve.
+func storage_record() -> Dictionary:
+	return {
+		"reserved": _reserved_frames > 0,
+		"reserved_for_seconds": _reserve_seconds,
+		"frame_rate_bound": FRAME_RATE_BOUND,
+		"reserved_frames": _reserved_frames,
+		"reserved_snapshots": _reserved_snapshots,
+		"frames_used": _frames_used,
+		"snapshots_used": _snapshots_used,
+		"frames_beyond_reserve": _frames_beyond,
+		"snapshots_beyond_reserve": _snapshots_beyond,
+		"within_reserve": _reserved_frames > 0 and _frames_beyond == 0 and _snapshots_beyond == 0,
+		"note": "made before the first frame and trimmed at the end of the measured interval"
+				+ " (KI-061); a sample beyond the reserve is appended and counted here",
+	}
 
 
 ## Switches the render-time measurement off again.
@@ -115,10 +166,20 @@ func begin_measure(now_usec: int) -> void:
 
 
 func add_measured_frame(delta_usec: int, now_usec: int) -> void:
-	frame_times_usec.append(delta_usec)
-	_render_cpu_ms.append(RenderingServer.viewport_get_measured_render_time_cpu(_viewport)
+	var cpu_ms: float = (RenderingServer.viewport_get_measured_render_time_cpu(_viewport)
 			+ RenderingServer.get_frame_setup_time_cpu())
-	_render_gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(_viewport))
+	var gpu_ms: float = RenderingServer.viewport_get_measured_render_time_gpu(_viewport)
+	if _frames_used < frame_times_usec.size():
+		frame_times_usec[_frames_used] = delta_usec
+		_render_cpu_ms[_frames_used] = cpu_ms
+		_render_gpu_ms[_frames_used] = gpu_ms
+	else:
+		frame_times_usec.append(delta_usec)
+		_render_cpu_ms.append(cpu_ms)
+		_render_gpu_ms.append(gpu_ms)
+		if _reserved_frames > 0:
+			_frames_beyond += 1
+	_frames_used += 1
 	if not DisplayServer.window_can_draw():
 		_frames_without_draw += 1
 	if now_usec >= _next_snapshot_usec:
@@ -137,13 +198,14 @@ func note_race_start(race_index: int, begun_seconds: float, from_start: bool) ->
 		"race": race_index,
 		"begun_seconds": begun_seconds,
 		"from_start": from_start,
-		"first_sample": frame_times_usec.size(),
+		"first_sample": _frames_used,
 	})
 
 
 func end_measure(now_usec: int) -> void:
 	_measure_end_usec = now_usec
 	_take_snapshot()
+	_trim()
 	_pipelines_at_end = _pipeline_counts()
 	_frames_drawn = Engine.get_frames_drawn() - _frames_drawn_at_measure
 	_physics_ticks = Engine.get_physics_frames() - _physics_ticks_at_measure
@@ -380,14 +442,39 @@ static func _sum(samples: PackedInt64Array) -> int:
 
 
 func _take_snapshot() -> void:
+	var index: int = _snapshots_used
+	var inside: bool = index < _snapshot_races.size()
 	for series: String in SNAPSHOT_MONITORS:
 		var source: Array = SNAPSHOT_MONITORS[series]
 		var monitor: Performance.Monitor = source[0]
 		var factor: float = source[1]
-		_series[series].append(Performance.get_monitor(monitor) * factor)
-	_snapshot_races.append(0 if _races.is_empty() else int(_races.back()["race"]))
+		var samples: Array = _series[series]
+		if inside:
+			samples[index] = Performance.get_monitor(monitor) * factor
+		else:
+			samples.append(Performance.get_monitor(monitor) * factor)
+	var race: int = 0 if _races.is_empty() else int(_races.back()["race"])
+	if inside:
+		_snapshot_races[index] = race
+	else:
+		_snapshot_races.append(race)
+		if _reserved_snapshots > 0:
+			_snapshots_beyond += 1
+	_snapshots_used += 1
 	if not DisplayServer.window_is_focused():
 		_unfocused_snapshots += 1
+
+
+## KI-061: the reserved storage is cut to the samples of the interval, after its last snapshot.
+func _trim() -> void:
+	if frame_times_usec.size() > _frames_used:
+		frame_times_usec.resize(_frames_used)
+		_render_cpu_ms.resize(_frames_used)
+		_render_gpu_ms.resize(_frames_used)
+	if _snapshot_races.size() > _snapshots_used:
+		for series: String in SNAPSHOT_MONITORS:
+			(_series[series] as Array).resize(_snapshots_used)
+		_snapshot_races.resize(_snapshots_used)
 
 
 func _summary(series: String, step: float) -> Dictionary:

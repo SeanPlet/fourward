@@ -5,6 +5,10 @@ extends "res://tests/harness/suite.gd"
 ## colour; no effect ever holds more particles than its cap, over the scripted race of the skilled
 ## script on the greybox course (with an Overdrive added) and over long irregular frames; and the
 ## reduced-effects flag removes the trails and the accent and keeps the pips and a few sparks.
+## The instance data that the model writes for the drawing (`RacerEffectsModel.write_instances`;
+## KI-071) holds, float for float, what each live particle was born with, and the shaders that
+## move and fade it get the tunables and the drawn moment; a frame without births or deaths hands
+## no instance data over.
 
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
 const Kit := preload("res://tests/race/race_kit.gd")
@@ -19,6 +23,13 @@ const FILL_OPPORTUNITIES: PackedInt32Array = [9101, 9102, 9103]
 const FILL_FLOW: int = 40
 const SEED: int = 20261226
 const ACCENT: Color = Color(0.9, 0.2, 0.3)
+## Every this many frames of the scripted race the instance data is written and checked.
+const DATA_EVERY_FRAMES: int = 300
+const TIER_COLORS: Array[Color] = [Color(0.1, 0.8, 0.9), Color(0.6, 0.2, 0.9),
+		Color(1.0, 0.8, 0.1)]
+## By `RacerEffectsModel.TrailSource`: none, tiers 1 to 3, boost, Overdrive.
+const SOURCE_COLORS: Array[Color] = [Color(0.4, 0.4, 0.4), Color(0.1, 0.8, 0.9),
+		Color(0.6, 0.2, 0.9), Color(1.0, 0.8, 0.1), Color(0.0, 0.9, 1.0), Color(1.0, 0.85, 0.0)]
 
 
 func test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s() -> void:
@@ -79,6 +90,9 @@ func test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s() 
 		tiers[model.get_spark_tier()] = true
 		sources[model.get_trail_source()] = true
 		lit_most = maxi(lit_most, model.get_lit_pips())
+		if posmod(frame, DATA_EVERY_FRAMES) == DATA_EVERY_FRAMES - 1:
+			model.write_instances(TIER_COLORS, SOURCE_COLORS)
+			check_instance_data(model, TIER_COLORS, SOURCE_COLORS, "frame %d" % frame)
 	var seconds: float = float(states[1].tick - first_tick) * tick_seconds
 	check_eq(over_cap, PackedStringArray(), "frames with an effect above its cap")
 	check(seconds >= RACE_SECONDS - 0.5 or states[1].phase == RaceState.Phase.ENDED,
@@ -137,6 +151,7 @@ func test_sparks_pips_and_trails_show_the_tier_of_the_powerstep_state() -> void:
 				effects.show_frame(time, Transform3D.IDENTITY, motion, flow)
 			var note: String = "charge %d, %s" % [charge, "skid" if skid else "no skid"]
 			var model: RacerEffectsModel = effects.get_model()
+			check_drawn_data(effects, note)
 			check_eq(model.get_spark_tier(), charge, "%s: spark tier" % note)
 			for tier: int in RacerEffectsConfig.TIER_COUNT:
 				var drawn: int = effects.get_drawn_count(RacerEffects.SPARK_NAMES[tier])
@@ -184,6 +199,10 @@ func test_sparks_pips_and_trails_show_the_tier_of_the_powerstep_state() -> void:
 	check(effects.get_drawn_count("Trail") > 0 and effects.get_drawn_count("Accent") > 0,
 			"an Overdrive draws its streaks (%d) and its accent band (%d)" % [
 			effects.get_drawn_count("Trail"), effects.get_drawn_count("Accent")])
+	check_drawn_data(effects, "an Overdrive")
+	check_eq([effects.get_drawn_count("Trail"), effects.get_drawn_count("Accent")], [
+			effects.get_model().get_trail_written(), effects.get_model().get_accent_written()],
+			"the drawn streaks and bands are the instances written")
 	check_eq(effects.get_model().get_accent_color(), ACCENT, "the accent is the athlete colour")
 	effects.free()
 
@@ -235,3 +254,262 @@ static func place_of(course: RaceCourse, motion: MotionState) -> Transform3D:
 	var frame: Transform3D = course.centerline_transform(motion.route_id, motion.s)
 	return Transform3D(frame.basis, course.to_world(motion.route_id, motion.s, motion.lateral,
 			motion.height))
+
+
+## The sparks, streaks and bands are drawn by shaders that move and fade what each instance holds
+## (KI-071): the materials get the tunables and the race time of the drawn moment, the place that
+## an instance holds and the arithmetic of the spark shader give the place of `spark_position`,
+## the bounds of the sparks reach as far as a spark flies, and a frame in which no particle is
+## born or dies hands no instance data over.
+func test_the_shaders_get_the_drawn_moment_and_frames_without_births_or_deaths_hand_nothing_over(
+		) -> void:
+	var config: RacerEffectsConfig = RacerEffectsConfig.load_default()
+	var effects: RacerEffects = RacerEffects.new()
+	scene_tree().root.add_child(effects)
+	effects.configure(config, SEED, ACCENT)
+	var model: RacerEffectsModel = effects.get_model()
+	var reach: float = (config.spark_speed_mps * config.spark_seconds
+			+ 0.5 * config.spark_gravity_mps2 * config.spark_seconds * config.spark_seconds)
+	var spark_material: ShaderMaterial = null
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		var holder: MultiMeshInstance3D = effects.get_node(RacerEffects.SPARK_NAMES[tier])
+		spark_material = holder.material_override as ShaderMaterial
+		check(spark_material != null and spark_material.shader == RacerEffects.SPARK_SHADER,
+				"%s draws with the spark shader" % holder.name)
+		check(holder.multimesh.use_custom_data, "%s holds custom data" % holder.name)
+		check(holder.extra_cull_margin >= reach, "%s: bounds grow by %.3f m (the reach %.3f m)"
+				% [holder.name, holder.extra_cull_margin, reach])
+		var pips: MultiMeshInstance3D = effects.get_node(RacerEffects.PIP_NAMES[tier])
+		check(pips.material_override is StandardMaterial3D and not pips.multimesh.use_custom_data,
+				"%s keeps its standard material" % pips.name)
+	check_eq([spark_material.get_shader_parameter(&"life"),
+			spark_material.get_shader_parameter(&"gravity"),
+			spark_material.get_shader_parameter(&"reference_age")], [config.spark_seconds,
+			config.spark_gravity_mps2, 0.5 * config.spark_seconds], "spark tunables")
+	var fade_material: ShaderMaterial = null
+	for node_name: String in ["Trail", "Accent"]:
+		var holder: MultiMeshInstance3D = effects.get_node(node_name)
+		fade_material = holder.material_override as ShaderMaterial
+		check(fade_material != null and fade_material.shader == RacerEffects.FADE_SHADER
+				and holder.multimesh.use_custom_data, "%s draws with the fade shader" % node_name)
+	check_eq(fade_material.get_shader_parameter(&"life"), config.trail_seconds, "trail life")
+	var motion: MotionState = MotionState.new()
+	motion.forward_speed = 18.0
+	var flow: FlowComponent = FlowComponent.new()
+	flow.powerstep.chain_count = 3
+	flow.powerstep.charge = 3
+	flow.powerstep.skid_ticks_left = 10
+	flow.boost.kind = BoostState.Kind.OVERDRIVE
+	var time: float = 0.0
+	for frame: int in 90:
+		time += 1.0 / 240.0
+		effects.show_frame(time, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * time)),
+				motion, flow)
+	check_eq([spark_material.get_shader_parameter(&"now"),
+			fade_material.get_shader_parameter(&"now")], [time, time], "the drawn moment")
+	check(effects.get_drawn_count("SparksTier3") > 0 and effects.get_drawn_count("Trail") > 0
+			and effects.get_drawn_count("Accent") > 0, "sparks, streaks and bands are drawn")
+	check_drawn_data(effects, "the Overdrive of 90 frames")
+	var gravity: float = config.spark_gravity_mps2
+	var reference_age: float = model.get_spark_reference_age()
+	var worst: float = 0.0
+	for index: int in model.get_spark_capacity():
+		if model.spark_fade(index) > 0.0:
+			var age: float = maxf(time - model.spark_birth(index), 0.0)
+			var drawn: Vector3 = (model.spark_reference(index) + model.spark_velocity(index)
+					* (age - reference_age) + Vector3.DOWN * (0.5 * gravity
+					* (age * age - reference_age * reference_age)))
+			worst = maxf(worst, drawn.distance_to(model.spark_position(index)))
+	check(worst < 0.000001, "the spark shader places each spark at spark_position: %.9f m off"
+			% worst)
+	# The same moment again, then a moment before the next birth and the next death.
+	var versions: Array = _versions(model)
+	var counts: Array = _drawn_counts(effects)
+	effects.show_frame(time, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * time)),
+			motion, flow)
+	check_eq([_versions(model), _drawn_counts(effects)], [versions, counts],
+			"the same moment hands nothing over")
+	var quiet: float = time + 0.5 * (_next_change(model, config, time) - time)
+	effects.show_frame(quiet, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * quiet)),
+			motion, flow)
+	check_eq([_versions(model), _drawn_counts(effects)], [versions, counts],
+			"a frame without births or deaths hands nothing over")
+	check_eq(spark_material.get_shader_parameter(&"now"), quiet, "the drawn moment moves on")
+	var later: float = quiet + 0.05
+	effects.show_frame(later, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * later)),
+			motion, flow)
+	check(_versions(model) != versions, "births hand the instance data over: %s, then %s"
+			% [str(versions), str(_versions(model))])
+	check_drawn_data(effects, "after the births")
+	effects.free()
+
+
+## KI-071: when a ring was full at its last write, a write after births visits the born particles
+## alone; its instance data is the data of the pass over the whole pool (that of a model that
+## writes once, at the end) and that of each live particle, also while the tiers, the sources and
+## the bands change.
+func test_full_rings_write_the_born_particles_alone_with_the_data_of_the_whole_pass() -> void:
+	# The clocks of the benchmark effects (resources/benchmark/stress_racer_effects.tres): every
+	# ring is full while the Overdrive runs.
+	var config: RacerEffectsConfig = (RacerEffectsConfig.load_default().duplicate()
+			as RacerEffectsConfig)
+	config.spark_rate_hz = 100.0
+	config.spark_idle_rate_hz = 100.0
+	config.trail_interval_seconds = 0.016
+	check_eq(config.problems(), PackedStringArray(), "problems of the effects data")
+	var effects: RacerEffects = RacerEffects.new()
+	scene_tree().root.add_child(effects)
+	effects.configure(config, SEED, ACCENT)
+	var model: RacerEffectsModel = effects.get_model()
+	var whole: RacerEffectsModel = RacerEffectsModel.new()
+	whole.configure(config, SEED, ACCENT)
+	var motion: MotionState = MotionState.new()
+	motion.forward_speed = 18.0
+	var flow: FlowComponent = FlowComponent.new()
+	flow.powerstep.chain_count = 3
+	flow.powerstep.charge = 3
+	flow.powerstep.skid_ticks_left = 10
+	flow.boost.kind = BoostState.Kind.OVERDRIVE
+	var time: float = 0.0
+	var born_writes: int = 0
+	for frame: int in 240:
+		if frame == 160:
+			# The Overdrive ends and the chain falls to tier 2: the sparks of two tiers, the
+			# streaks of two sources, and the bands die.
+			flow.boost.kind = BoostState.Kind.NONE
+			flow.powerstep.charge = 2
+		time += 1.0 / 240.0
+		var place: Transform3D = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * time))
+		effects.show_frame(time, place, motion, flow)
+		whole.advance(time, place, motion, flow)
+		if frame == 159:
+			born_writes = model.get_born_writes()
+			check_eq([effects.get_drawn_count("SparksTier3"), effects.get_drawn_count("Trail"),
+					effects.get_drawn_count("Accent")], [config.spark_cap, config.trail_cap,
+					config.accent_cap], "the rings are full in the Overdrive")
+		if posmod(frame, 16) == 15:
+			check_drawn_data(effects, "frame %d" % frame)
+	check(born_writes > 40, "writes of the born particles alone in the Overdrive: %d"
+			% born_writes)
+	check(model.get_born_writes() > born_writes, "and after the change: %d"
+			% model.get_born_writes())
+	var tier_colors: Array[Color] = []
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		tier_colors.append(effects.tier_color(tier + 1))
+	var source_colors: Array[Color] = []
+	for source: int in RacerEffectsModel.TrailSource.size():
+		source_colors.append(effects.source_color(source as RacerEffectsModel.TrailSource))
+	whole.write_instances(tier_colors, source_colors)
+	check_eq(whole.get_born_writes(), 0, "the model that writes once passes over the pools")
+	var stride: int = RacerEffectsModel.STRIDE
+	for tier: int in range(1, RacerEffectsConfig.TIER_COUNT + 1):
+		check_eq([model.get_sparks_written(tier), model.get_spark_data(tier).slice(0,
+				model.get_sparks_written(tier) * stride)], [whole.get_sparks_written(tier),
+				whole.get_spark_data(tier).slice(0, whole.get_sparks_written(tier) * stride)],
+				"sparks of tier %d as the whole pass" % tier)
+	check_eq([model.get_trail_written(), model.get_trail_data().slice(0,
+			model.get_trail_written() * stride)], [whole.get_trail_written(),
+			whole.get_trail_data().slice(0, whole.get_trail_written() * stride)],
+			"streaks as the whole pass")
+	check_eq([model.get_accent_written(), model.get_accent_data().slice(0,
+			model.get_accent_written() * stride)], [whole.get_accent_written(),
+			whole.get_accent_data().slice(0, whole.get_accent_written() * stride)],
+			"bands as the whole pass")
+	print("RACER_EFFECTS_BORN_WRITES overdrive=%d total=%d" % [born_writes,
+			model.get_born_writes()])
+	effects.free()
+
+
+## The versions of the instance data: the sparks of the tiers 1 to 3, the streaks, the bands.
+static func _versions(model: RacerEffectsModel) -> Array:
+	return [model.get_spark_version(1), model.get_spark_version(2), model.get_spark_version(3),
+			model.get_trail_version(), model.get_accent_version()]
+
+
+static func _drawn_counts(effects: RacerEffects) -> Array:
+	var counts: Array = []
+	for node_name: String in ["SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1",
+			"PipsTier2", "PipsTier3", "PipsUnlit", "Trail", "Accent"]:
+		counts.append(effects.get_drawn_count(node_name))
+	return counts
+
+
+## The first moment after `now` at which a spark or a trail segment is born or a live particle dies.
+static func _next_change(model: RacerEffectsModel, config: RacerEffectsConfig, now: float
+		) -> float:
+	var next: float = minf((floorf(now * config.spark_rate_hz) + 1.0) / config.spark_rate_hz,
+			(floorf(now / config.trail_interval_seconds) + 1.0) * config.trail_interval_seconds)
+	for index: int in model.get_spark_capacity():
+		if model.spark_fade(index) > 0.0:
+			next = minf(next, model.spark_birth(index) + config.spark_seconds)
+	for index: int in model.get_trail_capacity():
+		if model.trail_fade(index) > 0.0:
+			next = minf(next, model.trail_birth(index) + config.trail_seconds)
+	for index: int in model.get_accent_capacity():
+		if model.accent_fade(index) > 0.0:
+			next = minf(next, model.accent_birth(index) + config.trail_seconds)
+	return next
+
+
+## `check_instance_data` with the colours of a drawn `RacerEffects`, which wrote its model's
+## instance data in its last frame.
+func check_drawn_data(effects: RacerEffects, note: String) -> void:
+	var tier_colors: Array[Color] = []
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		tier_colors.append(effects.tier_color(tier + 1))
+	var source_colors: Array[Color] = []
+	for source: int in RacerEffectsModel.TrailSource.size():
+		source_colors.append(effects.source_color(source as RacerEffectsModel.TrailSource))
+	check_instance_data(effects.get_model(), tier_colors, source_colors, note)
+
+
+## The instance data that `RacerEffectsModel.write_instances` wrote last equals, instance by
+## instance in the order of each pool, what each live particle holds (KI-071: the shaders move
+## and fade it): a spark its place at the reference age (`spark_reference`) at the scale
+## `spark_size_m`, the colour of its tier with alpha 1, its velocity and birth; a streak its place,
+## the colour of its source with alpha 1 and its birth; a band its place, the athlete colour with
+## alpha 0.8 and its birth. The same floats, not near ones.
+func check_instance_data(model: RacerEffectsModel, tier_colors: Array[Color],
+		source_colors: Array[Color], note: String) -> void:
+	var stride: int = RacerEffectsModel.STRIDE
+	var size: float = model.get_config().spark_size_m
+	var sparks: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(),
+			PackedFloat32Array()]
+	for index: int in model.get_spark_capacity():
+		if model.spark_fade(index) > 0.0:
+			var tier: int = clampi(model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1
+			var velocity: Vector3 = model.spark_velocity(index)
+			sparks[tier].append_array(instance_row(Transform3D(Basis.from_scale(Vector3.ONE
+					* size), model.spark_reference(index)), tier_colors[tier], 1.0,
+					PackedFloat32Array([velocity.x, velocity.y, velocity.z,
+					model.spark_birth(index)])))
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		check_eq(model.get_spark_data(tier + 1).slice(0, model.get_sparks_written(tier + 1)
+				* stride), sparks[tier], "%s: sparks of tier %d" % [note, tier + 1])
+	var streaks: PackedFloat32Array = PackedFloat32Array()
+	for index: int in model.get_trail_capacity():
+		if model.trail_fade(index) > 0.0:
+			streaks.append_array(instance_row(model.trail_place(index),
+					source_colors[model.trail_source(index)], 1.0,
+					PackedFloat32Array([0.0, 0.0, 0.0, model.trail_birth(index)])))
+	check_eq(model.get_trail_data().slice(0, model.get_trail_written() * stride), streaks,
+			"%s: streaks" % note)
+	var bands: PackedFloat32Array = PackedFloat32Array()
+	for index: int in model.get_accent_capacity():
+		if model.accent_fade(index) > 0.0:
+			bands.append_array(instance_row(model.accent_place(index), model.get_accent_color(),
+					0.8, PackedFloat32Array([0.0, 0.0, 0.0, model.accent_birth(index)])))
+	check_eq(model.get_accent_data().slice(0, model.get_accent_written() * stride), bands,
+			"%s: bands" % note)
+
+
+## One instance as `MultiMesh.buffer` holds it: the transform, the colour with an alpha, then the
+## custom data.
+static func instance_row(place: Transform3D, color: Color, alpha: float,
+		custom: PackedFloat32Array) -> PackedFloat32Array:
+	var basis: Basis = place.basis
+	var row: PackedFloat32Array = PackedFloat32Array([basis.x.x, basis.y.x, basis.z.x,
+			place.origin.x, basis.x.y, basis.y.y, basis.z.y, place.origin.y, basis.x.z, basis.y.z,
+			basis.z.z, place.origin.z, color.r, color.g, color.b, alpha])
+	row.append_array(custom)
+	return row

@@ -59,8 +59,11 @@ enum Kind { SAFE, SKILLED, SAFE_E }
 ## What the skilled pilot does with E (06 experiment 2): E on every planned dodge with the chain,
 ## E on every planned dodge and a release after each, never E, or E on every planned dodge
 ## released only after its chain has expired (no cashout; lane changes with E held are allowed
-## then). Appended to, never renumbered.
-enum PowerstepUse { CHAIN, SINGLE, OFF, HOLD }
+## then). `CHAIN_THROUGH` (task 02-phase02-performance-fix1-1, the stress corridor only; never a
+## G2 run): as `CHAIN`, but a dodge chains into the next planned DODGE within the chain gap, and E
+## stays down through the planned slides and the lane changes between them (`inside`). Appended
+## to, never renumbered.
+enum PowerstepUse { CHAIN, SINGLE, OFF, HOLD, CHAIN_THROUGH }
 
 enum Step { SLIDE, DODGE, LAUNCH }
 
@@ -95,6 +98,14 @@ var powerstep_use: PowerstepUse = PowerstepUse.CHAIN
 ## threshold of the tunables (a normal boost at 40), the Overdrive threshold saves for Overdrive
 ## (06 experiment 3).
 var boost_at_flow: int = 0
+## The FLOW at which each spend is pressed, in their order, the last one for every later spend (as
+## `boost_at_flow`: 0 or less is the boost threshold); empty: `boost_at_flow` for all (task
+## 02-phase02-performance-fix1-1: an Overdrive first, then boosts).
+var boost_plan: PackedInt32Array = PackedInt32Array()
+## The lane in which the route starts and to which the safe rules return: `HOME_LANE` unless
+## `_init` is given another (task 02-phase02-performance: the racers of the stress corridor start
+## in lanes 2, 0, 3 and 1; tests/benchmark/record_stress_flow_scripts.gd). The G2 runs keep 2.
+var home_lane: int = HOME_LANE
 
 var _course: RaceCourse = null
 var _params: MovementParams = null
@@ -118,13 +129,15 @@ var _ramp_lane: int = -1
 var _ramp_from: float = INF
 var _ramp_to: float = -INF
 var _weave_after: int = -1
+var _spends: int = 0
 
 
 func _init(pilot_kind: Kind, course: RaceCourse, params: MovementParams,
 		simulation: SimulationConfig, flow: FlowConfig,
-		use: PowerstepUse = PowerstepUse.CHAIN) -> void:
+		use: PowerstepUse = PowerstepUse.CHAIN, home: int = HOME_LANE) -> void:
 	kind = pilot_kind
 	powerstep_use = use
+	home_lane = home
 	_course = course
 	_params = params
 	_config = simulation
@@ -178,7 +191,7 @@ func route() -> Array[Dictionary]:
 	var costs: PackedInt32Array = PackedInt32Array()
 	costs.resize(lanes)
 	costs.fill(SKIP_COST * 100000)
-	costs[HOME_LANE] = 0
+	costs[home_lane] = 0
 	var paths: Array[Array] = []
 	var clears: PackedFloat64Array = PackedFloat64Array()
 	for lane: int in lanes:
@@ -225,8 +238,26 @@ func route() -> Array[Dictionary]:
 			chained = (int(after["type"]) == Step.DODGE and float(after["clearance"])
 					- float(step["clearance"]) <= _flow.powerstep_chain_gap_seconds
 					* _params.base_speed - CHAIN_MARGIN_M)
+		elif dodge and powerstep_use == PowerstepUse.CHAIN_THROUGH:
+			var next: int = _next_dodge(steps, index)
+			if next > index and (float(steps[next]["clearance"]) - float(step["clearance"])
+					<= _flow.powerstep_chain_gap_seconds * _params.base_speed - CHAIN_MARGIN_M):
+				chained = true
+				for between: int in range(index + 1, next):
+					steps[between]["inside"] = true
 		step["chain"] = chained
 	return steps
+
+
+## The index of the next planned dodge after `index`, or -1 (none, or a launch comes first).
+static func _next_dodge(steps: Array[Dictionary], index: int) -> int:
+	for later: int in range(index + 1, steps.size()):
+		var type: int = steps[later]["type"]
+		if type == Step.DODGE:
+			return later
+		if type == Step.LAUNCH:
+			return -1
+	return -1
 
 
 ## The options of the route by row: the opportunities of one row of the course (the row of their
@@ -301,8 +332,8 @@ func _decide_safe(race_tick: int, motion: MotionState) -> int:
 	if answer != 0 or motion.is_changing_lane() or motion.mode != MotionState.Mode.GROUNDED:
 		return answer
 	var lane: int = motion.lane_to
-	if lane != HOME_LANE:
-		var toward: int = lane + (1 if HOME_LANE > lane else -1)
+	if lane != home_lane:
+		var toward: int = lane + (1 if home_lane > lane else -1)
 		if _is_free(toward, motion.s, motion.s + speed * ENTER_SECONDS, true):
 			return _lane_bits(lane, toward)
 	elif kind == Kind.SAFE_E:
@@ -315,13 +346,13 @@ func _weave(race_tick: int, motion: MotionState, speed: float) -> int:
 	if race_tick < _weave_after:
 		return 0
 	var until: float = motion.s + speed * WEAVE_FREE_SECONDS
-	if not _is_free(HOME_LANE, motion.s, until, true):
+	if not _is_free(home_lane, motion.s, until, true):
 		return 0
 	for side: int in [-1, 1]:
-		if _is_free(HOME_LANE + side, motion.s, until, true):
+		if _is_free(home_lane + side, motion.s, until, true):
 			_weave_after = race_tick + _config.seconds_to_ticks(WEAVE_FREE_SECONDS
 					+ WEAVE_GAP_SECONDS)
-			return _lane_bits(HOME_LANE, HOME_LANE + side)
+			return _lane_bits(home_lane, home_lane + side)
 	return 0
 
 
@@ -382,8 +413,8 @@ func _track_e(race_tick: int, flow: FlowComponent) -> void:
 			_release_tick = race_tick + _margin
 	elif chain > _last_chain and _held != 0 and _release_tick < 0:
 		var step: Dictionary = _plan[_step] if _step < _plan.size() else {}
-		var chained: bool = (not step.is_empty() and bool(step.get("chain", false))
-				and int(step["type"]) == Step.DODGE)
+		var chained: bool = ((not step.is_empty() and bool(step.get("chain", false))
+				and int(step["type"]) == Step.DODGE) or bool(step.get("inside", false)))
 		# The step that qualified may already be behind: the chain flag of the dodge that E is
 		# held for decides, which is the current step until its clearance.
 		if not chained:
@@ -543,7 +574,8 @@ func _transit(motion: MotionState, speed: float) -> int:
 		return 0
 	if _held != 0 and powerstep_use != PowerstepUse.HOLD:
 		var previous: Dictionary = _plan[_step - 1] if _step > 0 else {}
-		if previous.is_empty() or not bool(previous.get("chain", false)):
+		if previous.is_empty() or not (bool(previous.get("chain", false))
+				or bool(previous.get("inside", false))):
 			return 0
 	var toward: int = lane + (1 if target > lane else -1)
 	var own: PackedInt32Array = PackedInt32Array()
@@ -559,7 +591,10 @@ func _transit(motion: MotionState, speed: float) -> int:
 
 ## BOOST `margin` ticks after it became legal (see the head of the file), at `boost_at_flow`.
 func _boost(race_tick: int, motion: MotionState, flow: FlowComponent) -> int:
-	var at: int = boost_at_flow if boost_at_flow > 0 else _flow.boost_threshold_flow
+	var wanted: int = boost_at_flow
+	if not boost_plan.is_empty():
+		wanted = boost_plan[mini(_spends, boost_plan.size() - 1)]
+	var at: int = wanted if wanted > 0 else _flow.boost_threshold_flow
 	var legal: bool = (flow.meter >= maxi(at, _flow.boost_threshold_flow)
 			and flow.boost.kind == BoostState.Kind.NONE and flow.boost.cooldown_ticks_left == 0
 			and motion.recovery_ticks_left == 0 and flow.powerstep.turbo_tier == 0)
@@ -571,6 +606,7 @@ func _boost(race_tick: int, motion: MotionState, flow: FlowComponent) -> int:
 	if race_tick < _legal_since + _margin:
 		return 0
 	_legal_since = -1
+	_spends += 1
 	return InputFrame.BOOST
 
 
@@ -626,7 +662,7 @@ func _is_free(lane: int, s: float, until_s: float, safe: bool,
 ## lower one. -1 if there is none.
 func _nearest_free_lane(lane: int, s: float, speed: float, safe: bool) -> int:
 	var first_side: int = -1
-	if lane < HOME_LANE:
+	if lane < home_lane:
 		first_side = 1
 	for distance: int in range(1, _params.lane_count):
 		for side: int in [first_side, -first_side]:

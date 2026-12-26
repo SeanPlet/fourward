@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RacerEffectsConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/racers/racer_effects_config.gd" id="1_effects"]
+
+[resource]
+script = ExtResource("1_effects")
+spark_cap = 24
+reduced_spark_cap = 6
+trail_cap = 20
+accent_cap = 20
+spark_rate_hz = 100.0
+spark_idle_rate_hz = 100.0
+spark_seconds = 0.3
+spark_speed_mps = 2.4
+spark_gravity_mps2 = 6.0
+spark_size_m = 0.09
+shoe_height_m = 0.08
+shoe_offset_m = 0.16
+trail_interval_seconds = 0.016
+trail_seconds = 0.4
+trail_width_m = 0.12
+trail_spacing_m = 0.32
+trail_height_m = 0.03
+accent_width_m = 0.7
+accent_height_m = 0.02
+pip_size_m = 0.14
+pip_spacing_m = 0.24
+pip_behind_m = 0.55
+pip_height_m = 0.12
+tier_colors = Array[StringName]([&"cyan", &"purple", &"yellow"])
+boost_color = &"cyan"
+overdrive_color = &"yellow"
+unlit_color = &"secondary"

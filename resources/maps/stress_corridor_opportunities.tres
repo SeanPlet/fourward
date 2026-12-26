@@ -1,0 +1,347 @@
+[gd_resource type="Resource" script_class="SkillOpportunitySet" format=3]
+
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="2_opportunity"]
+
+[sub_resource type="Resource" id="Resource_opportunity_21"]
+script = ExtResource("2_opportunity")
+id = 21
+action = 1
+route_id = 0
+approach_s = 57.8
+clearance_s = 70.2
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(21)
+group_id = 21
+
+[sub_resource type="Resource" id="Resource_opportunity_23"]
+script = ExtResource("2_opportunity")
+id = 23
+action = 1
+route_id = 0
+approach_s = 57.8
+clearance_s = 70.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(23)
+group_id = 23
+
+[sub_resource type="Resource" id="Resource_opportunity_30"]
+script = ExtResource("2_opportunity")
+id = 30
+action = 0
+route_id = 0
+approach_s = 96.5
+clearance_s = 109.5
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array(1)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(30)
+group_id = 30
+
+[sub_resource type="Resource" id="Resource_opportunity_52"]
+script = ExtResource("2_opportunity")
+id = 52
+action = 1
+route_id = 0
+approach_s = 134.8
+clearance_s = 147.2
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(52)
+group_id = 52
+
+[sub_resource type="Resource" id="Resource_opportunity_70"]
+script = ExtResource("2_opportunity")
+id = 70
+action = 0
+route_id = 0
+approach_s = 207.5
+clearance_s = 220.5
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array(1)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(70)
+group_id = 70
+
+[sub_resource type="Resource" id="Resource_opportunity_73"]
+script = ExtResource("2_opportunity")
+id = 73
+action = 0
+route_id = 0
+approach_s = 207.5
+clearance_s = 220.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(73)
+group_id = 73
+
+[sub_resource type="Resource" id="Resource_opportunity_82"]
+script = ExtResource("2_opportunity")
+id = 82
+action = 0
+route_id = 0
+approach_s = 247.5
+clearance_s = 260.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(82)
+group_id = 82
+
+[sub_resource type="Resource" id="Resource_opportunity_101"]
+script = ExtResource("2_opportunity")
+id = 101
+action = 1
+route_id = 0
+approach_s = 327.8
+clearance_s = 340.2
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(101)
+group_id = 101
+
+[sub_resource type="Resource" id="Resource_opportunity_103"]
+script = ExtResource("2_opportunity")
+id = 103
+action = 1
+route_id = 0
+approach_s = 327.8
+clearance_s = 340.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(103)
+group_id = 103
+
+[sub_resource type="Resource" id="Resource_opportunity_120"]
+script = ExtResource("2_opportunity")
+id = 120
+action = 0
+route_id = 0
+approach_s = 427.5
+clearance_s = 440.5
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array(1)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(120)
+group_id = 120
+
+[sub_resource type="Resource" id="Resource_opportunity_122"]
+script = ExtResource("2_opportunity")
+id = 122
+action = 0
+route_id = 0
+approach_s = 427.5
+clearance_s = 440.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(122)
+group_id = 122
+
+[sub_resource type="Resource" id="Resource_opportunity_133"]
+script = ExtResource("2_opportunity")
+id = 133
+action = 1
+route_id = 0
+approach_s = 467.8
+clearance_s = 480.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(133)
+group_id = 133
+
+[sub_resource type="Resource" id="Resource_opportunity_151"]
+script = ExtResource("2_opportunity")
+id = 151
+action = 0
+route_id = 0
+approach_s = 547.5
+clearance_s = 560.5
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array(0, 2)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(151)
+group_id = 151
+
+[sub_resource type="Resource" id="Resource_opportunity_153"]
+script = ExtResource("2_opportunity")
+id = 153
+action = 0
+route_id = 0
+approach_s = 547.5
+clearance_s = 560.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(153)
+group_id = 153
+
+[sub_resource type="Resource" id="Resource_opportunity_160"]
+script = ExtResource("2_opportunity")
+id = 160
+action = 1
+route_id = 0
+approach_s = 587.8
+clearance_s = 600.2
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(160)
+group_id = 160
+
+[sub_resource type="Resource" id="Resource_opportunity_163"]
+script = ExtResource("2_opportunity")
+id = 163
+action = 1
+route_id = 0
+approach_s = 587.8
+clearance_s = 600.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(163)
+group_id = 163
+
+[sub_resource type="Resource" id="Resource_opportunity_172"]
+script = ExtResource("2_opportunity")
+id = 172
+action = 0
+route_id = 0
+approach_s = 627.5
+clearance_s = 640.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(172)
+group_id = 172
+
+[sub_resource type="Resource" id="Resource_opportunity_191"]
+script = ExtResource("2_opportunity")
+id = 191
+action = 1
+route_id = 0
+approach_s = 727.8
+clearance_s = 740.2
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(191)
+group_id = 191
+
+[sub_resource type="Resource" id="Resource_opportunity_193"]
+script = ExtResource("2_opportunity")
+id = 193
+action = 1
+route_id = 0
+approach_s = 727.8
+clearance_s = 740.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(193)
+group_id = 193
+
+[sub_resource type="Resource" id="Resource_opportunity_200"]
+script = ExtResource("2_opportunity")
+id = 200
+action = 0
+route_id = 0
+approach_s = 767.5
+clearance_s = 780.5
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array(1)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(200)
+group_id = 200
+
+[sub_resource type="Resource" id="Resource_opportunity_203"]
+script = ExtResource("2_opportunity")
+id = 203
+action = 0
+route_id = 0
+approach_s = 767.5
+clearance_s = 780.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(203)
+group_id = 203
+
+[sub_resource type="Resource" id="Resource_opportunity_231"]
+script = ExtResource("2_opportunity")
+id = 231
+action = 0
+route_id = 0
+approach_s = 907.5
+clearance_s = 920.5
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array(0, 2)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(231)
+group_id = 231
+
+[sub_resource type="Resource" id="Resource_opportunity_233"]
+script = ExtResource("2_opportunity")
+id = 233
+action = 0
+route_id = 0
+approach_s = 907.5
+clearance_s = 920.5
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array(2, 4)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(233)
+group_id = 233
+
+[sub_resource type="Resource" id="Resource_opportunity_240"]
+script = ExtResource("2_opportunity")
+id = 240
+action = 1
+route_id = 0
+approach_s = 947.8
+clearance_s = 960.2
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(240)
+group_id = 240
+
+[sub_resource type="Resource" id="Resource_opportunity_244"]
+script = ExtResource("2_opportunity")
+id = 244
+action = 1
+route_id = 0
+approach_s = 947.8
+clearance_s = 960.2
+lanes = PackedInt32Array(4)
+target_lanes = PackedInt32Array()
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(244)
+group_id = 244
+
+[sub_resource type="Resource" id="Resource_opportunity_252"]
+script = ExtResource("2_opportunity")
+id = 252
+action = 0
+route_id = 0
+approach_s = 987.5
+clearance_s = 1000.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+surfaces = Array[StringName]([&"ground"])
+proxy_ids = PackedInt32Array(252)
+group_id = 252
+
+[resource]
+script = ExtResource("1_set")
+course_id = &"stress_corridor_01"
+opportunities = Array[ExtResource("2_opportunity")]([SubResource("Resource_opportunity_21"), SubResource("Resource_opportunity_23"), SubResource("Resource_opportunity_30"), SubResource("Resource_opportunity_52"), SubResource("Resource_opportunity_70"), SubResource("Resource_opportunity_73"), SubResource("Resource_opportunity_82"), SubResource("Resource_opportunity_101"), SubResource("Resource_opportunity_103"), SubResource("Resource_opportunity_120"), SubResource("Resource_opportunity_122"), SubResource("Resource_opportunity_133"), SubResource("Resource_opportunity_151"), SubResource("Resource_opportunity_153"), SubResource("Resource_opportunity_160"), SubResource("Resource_opportunity_163"), SubResource("Resource_opportunity_172"), SubResource("Resource_opportunity_191"), SubResource("Resource_opportunity_193"), SubResource("Resource_opportunity_200"), SubResource("Resource_opportunity_203"), SubResource("Resource_opportunity_231"), SubResource("Resource_opportunity_233"), SubResource("Resource_opportunity_240"), SubResource("Resource_opportunity_244"), SubResource("Resource_opportunity_252")])

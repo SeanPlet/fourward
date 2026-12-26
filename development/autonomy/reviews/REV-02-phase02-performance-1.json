@@ -1,0 +1,261 @@
+{
+  "recorded_at": "2026-12-26T08:18:48Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-phase02-performance",
+    "reviewed_task_id": "02-phase02-performance",
+    "reviewed_sha": "24ce2b50d486d6c3e4768f4ac5c52dc6ca3aa8c3",
+    "verdict": "NEEDS_FIX",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "docs/PERFORMANCE_REPORT.md has an entry 3 with the sections of entry 2; every number is traceable to an indexed result file of an exported release build (the build type is recorded in each result); editor numbers, if any, stand in separate labelled tables, and cold runs stand apart from warm runs.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md headings: entry 3 sections 1-15 (lines 1480-2770) carry the same titles as entry 2 (lines 678-1427)",
+          "development/autonomy/evidence/02-phase02-performance/bench/baseline_warm1.json line 859 context.engine_build_type=release; regen run: RUN_INTEGRITY files=116 problems=0 same_machine_record=116/116",
+          "Entry 3 section 5.4 has a separate table labelled 'Headless editor binary (R11 a; not frame times, not the exported build)'; cold runs are in section 9 and in separate cold tables in 11.2 and 11.4",
+          "bench/INDEX.md, bench_r15/INDEX.md, bench_debug/INDEX.md exist"
+        ],
+        "notes": "Traceability was confirmed by reproducing tables.md (see AC2). Entry 3 section 1 contains an inaccurate sentence about effects at caps, filed as minor issue 4; it does not affect traceability."
+      },
+      {
+        "id": "AC2",
+        "requirement": "tables.md is generated from the result files by a logged script, and a check shows that each table row of entry 3 equals its row there.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-phase02-performance/regen_tables.gd -> exit 0, CHECK_RUNS_OK, DOCUMENT_CHECK tables_rows=559 found_in_entry_3=559 document_rows=623 rows_not_in_tables=0",
+          "cmp development/autonomy/evidence/02-phase02-performance/tables.md development/autonomy/evidence/REV-02-phase02-performance/tables_regen.md -> identical (exit 0, no output)"
+        ],
+        "notes": "Reproduced independently. My wrapper ran the builder's check_runs.gd unchanged except for redirecting its output into my folder, and the regenerated tables are byte-identical."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The corridor runs with the FLOW simulation and effects: each result records FLOW grants, boosts, Overdrives and mini-turbos per racer, the particle total per effect (constant at its cap), the audio voices, the hits (0) and the end hash, which is equal in two runs with the same seed.",
+        "status": "FAIL",
+        "evidence": [
+          "bench/baseline_warm1.json: flow.per_racer counts, simulation.hits 0, state_hash 028697a037b13db5 (identical in every run of each configuration, entry 3 section 4.2), audio.voices_max 4",
+          "bench/baseline_warm1.json lines 460-522: SparksTier2/3 and PipsTier2/3 drawn_max_all_racers 0; SparksTier1 72 of 96 (18 of 24 per racer); Accent 26 of 80; PipsTier1 4 of 12",
+          "scripts/racers/racer_effects_model.gd:136-142: the spark and pip tier is powerstep.charge; the scripts make 9 qualified Powersteps and 8 mini-turbos per race (COMMANDS.md section 5), so the charge never exceeds 1",
+          "Task build item 1: '... so that sparks, trails, callouts, the boost field of view and the cues run up to their caps'"
+        ],
+        "notes": "The record fields exist and the end hash repeats. But only the allocated MultiMesh instance counts are constant at the cap; the effects themselves never run at their caps. Tier-2/3 sparks and pips are never drawn, and tier-1 sparks and accents stay below their caps. See issue flow-effects-not-driven-to-caps."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Layer runs with and without the FLOW effects and with and without audio give their measured cost; the step and replay costs with FLOW at both rates are recorded beside the Phase 01 numbers and labelled as headless editor-binary numbers.",
+        "status": "PASS",
+        "evidence": [
+          "Entry 3 sections 5.1-5.3: layers_9_fx (FLOW effects off, audio off), layers_10_flow_fx (effects on, audio off), baseline (both on); FLOW effects +0.307 ms p99, cues -0.022 ms",
+          "Entry 3 section 5.4: solo_flow/four_flow STEP_COST and REPLAY_COST at 60 and 120 ticks/s beside the 01-race-simulation numbers, labelled 'Headless editor binary'; development/autonomy/evidence/02-phase02-performance/step_cost.log"
+        ],
+        "notes": "The measured FLOW-effects cost is below the effect caps (see AC3)."
+      },
+      {
+        "id": "AC5",
+        "requirement": "A full race and at least five consecutive races are measured: hitches over 33 and over 50 ms, the longest frame at each start and restart, and memory per race with the growth from the first race to the last.",
+        "status": "PASS",
+        "evidence": [
+          "Entry 3 sections 11.1-11.5 (PERFORMANCE_REPORT.md lines 2461-2598): per race and per run hitches over 33/50 ms, longest frame in the first 1.0 s of races 1-6, video memory/nodes/objects per race (release), static memory per race (debug), growth from race 1 to race 5 (15,440 bytes debug; 0 nodes)",
+          "bench/races_*.json, bench_debug/races_debug_*.json"
+        ],
+        "notes": "One frame over 33 ms (34.947 ms, start of race 1 in races_cold1); none over 50 ms."
+      },
+      {
+        "id": "AC6",
+        "requirement": "The comparison tool is run against entry 2 and against resources/benchmark/budget_phase01_stress_corridor.json, with output and exit code recorded; no budget and no target of docs/PERFORMANCE_BUDGETS.md is edited (git diff shows a dated section and additions only); if a breach remains, the gate is recorded as blocked and the task does not report complete.",
+        "status": "FAIL",
+        "evidence": [
+          "COMMANDS.md 14.1 (entry 2 comparisons, exit 0) and 14.2 (Phase 01 file, exit 1 per run): output and exit codes recorded",
+          "git diff HEAD -- docs/PERFORMANCE_BUDGETS.md: additions only (new section 9), sections 1-8 unchanged",
+          "COMMANDS.md 17.1: compare_results.gd on races_warm1..3 against budget_phase02_flow_additions.json -> audio.voices_max max 4 value 5 BREACH, BENCH_BUDGET_BREACH, exit 1; PERFORMANCE_BUDGETS.md 9.6 declares the 9.4 values in force",
+          "COMMANDS.md section 7 R9 item 5 (written before the runs): anything not accounted for is 'a breach of a Phase 01 quantity', to be fixed and re-measured or the gate recorded as blocked; regen output DECISION R9_5 tool_breaches=60 not_accounted_for=5; R15 (section 13) was written after this outcome and discharges the 5",
+          "Builder claims status complete; the gate is not recorded as blocked"
+        ],
+        "notes": "The tool runs and the additions-only diff are fine. But a breach of a budget this task puts in force remains (KI-070). The pre-registered R9 verdict is also overturned by a rule written after its outcome. See issues 1 and 2."
+      },
+      {
+        "id": "AC7",
+        "requirement": "KI-061, KI-062 and KI-063 are resolved with evidence or updated with the reason; entry 2 changes only by dated notes; the existing presets keep their meaning and the default Phase 00 greybox composition hash still starts with d95c160cd165.",
+        "status": "PASS",
+        "evidence": [
+          "Entry 3 section 11.3 (KI-061: recorder reserve, debug growth 15,440 bytes read directly), section 12 (KI-062 check order, all runs within 0.001 m, split by build for KI-063)",
+          "PERFORMANCE_REPORT.md lines 1461-1474: dated note after entry 2; the only removed line is in the preamble (lines 8-10), outside entry 2 (builder numstat 1345/1)",
+          "COMMANDS.md 17.2: headless probe of the default preset, hash=d95c160cd165, flow_fx/audio not_built; p01_composition keeps composition hash 9ce9234277b4",
+          "Default test run passes (865 tests)"
+        ],
+        "notes": "I did not re-run the default-hash probe; the evidence is the builder's logged output. KNOWN_ISSUES section G still shows KI-061/062/063 as OPEN (minor issue 5)."
+      },
+      {
+        "id": "AC8",
+        "requirement": "git diff HEAD -- project.godot export_presets.cfg is empty; the lower-spec and midrange targets are reported as unverified; no changed document says that the game meets a target.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD -- project.godot export_presets.cfg -> no output",
+          "Entry 3 section 15 (lines 2770-2802): lower-spec 'unverified, external, BLOCKED' (KI-003), midrange 'unverified, BLOCKED' (KI-004), the 120 FPS target 'not claimed'",
+          "PERFORMANCE_BUDGETS.md 9.7 and entry 3 sections 1 and 4.6 limit statements to the prototype corridor, reference PC and build"
+        ],
+        "notes": "The documents I read make no target claim."
+      },
+      {
+        "id": "AC9",
+        "requirement": "docs/BENCHMARKING.md, docs/KNOWN_ISSUES.md and the task log row are updated; run_msec before and after is recorded and the default run stays under 60 s; tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line, with both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --stat: BENCHMARKING.md +66, KNOWN_ISSUES.md 38 lines, DEVELOPMENT_STATUS.md +1, TESTING_GUIDE.md +14",
+          "COMMANDS.md 1.2 run_msec before 59010; 17.4/17.5 after 59403/59573; import and test outputs in 17.4-17.5",
+          "Reproduced: tools/dev/import exit 0 with no error line; tools/dev/run_tests exit 0, suites=118 tests=865 failed=0, run_msec=59590"
+        ],
+        "notes": "Margin under 60 s is about 0.4 s (KI-066)."
+      }
+    ],
+    "issues": [
+      {
+        "id": "REV-02-PERF-1",
+        "severity": "major",
+        "fingerprint": "phase02-voices-budget-breached-by-race-runs",
+        "requirement": "AC6: if a breach remains, the gate is recorded as blocked and the task does not report complete; 09 benchmark step 4; PERFORMANCE_BUDGETS.md section 7",
+        "actual_evidence": "budget_phase02_flow_additions.json (created by this task, declared in force in PERFORMANCE_BUDGETS.md 9.6) limits audio.voices_max to 4. All 8 race result files read 5, and compare_results.gd on races_warm1..3 prints 'audio.voices_max max 4 5 -1 BREACH', BENCH_BUDGET_BREACH, exit 1 (COMMANDS.md 17.1). The task still reports complete and calls this 'a finding, not a regression' (KI-070).",
+        "expected": "No budget put in force by the task is breached by the task's own representative full-race measurement. Otherwise the performance gate is recorded as blocked and the task does not report complete.",
+        "fix_hypothesis": "Derive the voices limit by the written rule (largest value of any warm run at the budget density, which includes full-race warm runs at density 4). Write the rule before the new runs, run races at --density=4 on the exported release build, and update the Phase 02 file and section 9.4 from those runs, keeping the 20 s values visible. If the limit cannot be derived without a post-hoc change, record the performance gate as blocked and report partial, not complete.",
+        "files": [
+          "resources/benchmark/budget_phase02_flow_additions.json",
+          "docs/PERFORMANCE_BUDGETS.md",
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/KNOWN_ISSUES.md",
+          "development/autonomy/evidence/02-phase02-performance/check_runs.gd"
+        ],
+        "reference": "development/autonomy/evidence/02-phase02-performance/COMMANDS.md section 17.1; docs/PERFORMANCE_BUDGETS.md 9.4-9.7"
+      },
+      {
+        "id": "REV-02-PERF-2",
+        "severity": "major",
+        "fingerprint": "r9-item5-breach-discharged-by-post-hoc-r15",
+        "requirement": "AC6 and the task's item 4: a breach is fixed and re-measured or the performance gate is recorded as blocked. The task's own R9 (written before the runs) says anything not accounted for is a breach of a Phase 01 quantity.",
+        "actual_evidence": "Regeneration: DECISION R9_5 tool_breaches=60 not_accounted_for=5 (density_4_scale1 primitives.mean in all 3 warm runs, objects.mean in 2). R15 (COMMANDS.md section 13) was written after this outcome. It adds a new kind of addition (the FLOW race's view change, +117 primitives at density 4) and declares 'no breach', and the gate is not recorded as blocked. The builder refused a post-hoc change for KI-070 ('no rule is changed after its numbers are seen') but used one here.",
+        "expected": "The breach verdict rests on rules written before the outcome they judge. Otherwise the gate is recorded as blocked with the evidence and the task does not report complete.",
+        "fix_hypothesis": "Write R15's accounting (additions measured at the judged density, including the FLOW race) as a new rule before a fresh set of runs. Re-run density_4_scale1, d4_p01_composition, d4_layers_9_fx and d4_layers_10_flow_fx on the same exported build (one cold, three warm each) and judge by that rule. Keep R9 item 5's table unchanged beside it. Otherwise record the performance gate as blocked pending the gate review.",
+        "files": [
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
+          "development/autonomy/evidence/02-phase02-performance/check_runs.gd",
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/PERFORMANCE_BUDGETS.md",
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "COMMANDS.md sections 7 (R9) and 13 (R15); entry 3 sections 4.6 and 10.2"
+      },
+      {
+        "id": "REV-02-PERF-3",
+        "severity": "major",
+        "fingerprint": "flow-effects-not-driven-to-caps",
+        "requirement": "Task build item 1: the corridor's FLOW scripts drive 'sparks, trails, callouts, the boost field of view and the cues ... up to their caps' (benchmark tunables allowed under resources/benchmark/). AC3: particle total per effect at its cap. 09: measure the strongest combined effects and reserve headroom for them.",
+        "actual_evidence": "Every result file: SparksTier2/3 and PipsTier2/3 drawn_max 0; SparksTier1 at most 72/96 (18/24 per racer); Accent 26/80; PipsTier1 4/12 (bench/baseline_warm1.json lines 460-522; entry 3 section 4.3). Tier is powerstep.charge (scripts/racers/racer_effects_model.gd:136-142). The recorded scripts cash out every chain at charge 1 (9 qualified, 8 mini-turbos per race) with the shipped resources/flow/flow_config.tres. So the FLOW-effects cost (+0.307 ms p99), the budget-density margin under the proxy (0.034 ms at density 4) and the section 9.4 budgets are all measured below the effect caps.",
+        "expected": "In the measured interval every FLOW effect, including tier-2/3 sparks and pips, reaches its cap, and the cost is measured there.",
+        "fix_hypothesis": "Make the stress scripts reach Powerstep charge 2 and 3. Either chain at the closely spaced rows (s=109/128/147 m), or add a benchmark-only FlowConfig under resources/benchmark/ whose chain gap fits the corridor's 40 m row spacing. Then confirm drawn_max equals the cap per effect in the result files and re-measure layers_10_flow_fx, baseline, the density-4 sweep points at both render scales and the race runs.",
+        "files": [
+          "tests/benchmark/record_stress_flow_scripts.gd",
+          "resources/maps/stress_scripts/stress_flow_0.tres",
+          "resources/maps/stress_scripts/stress_flow_1.tres",
+          "resources/maps/stress_scripts/stress_flow_2.tres",
+          "resources/maps/stress_scripts/stress_flow_3.tres",
+          "resources/benchmark/stress_flow_race.tres",
+          "docs/PERFORMANCE_REPORT.md",
+          "docs/PERFORMANCE_BUDGETS.md"
+        ],
+        "reference": "tasks.json 02-phase02-performance description item 1; entry 3 sections 4.3, 14 item 5, 15"
+      },
+      {
+        "id": "REV-02-PERF-4",
+        "severity": "minor",
+        "fingerprint": "entry3-scope-claims-effects-at-caps-and-wrong-tier-source",
+        "requirement": "G7 and the task: no unverified or inaccurate claims in changed documents",
+        "actual_evidence": "PERFORMANCE_REPORT.md entry 3 section 1 (around lines 1510-1511) says 'The FLOW effects ... run at their caps (sparks and pips in three tiers, ...)'. Section 4.3 (lines 1794-1796) and section 14 item 5 (line 2752) contradict this, saying no tier-2/3 spark or pip was drawn. Both attribute this to 'the combo ... stays at tier 1', but the tier comes from the Powerstep charge (racer_effects_model.gd:136-142), and combo tier 2 was reached (cue combo_tier/2 played).",
+        "expected": "The scope says what was measured. The cause names the Powerstep charge.",
+        "fix_hypothesis": "Correct the sentences in entry3_template.md and re-compose (compose_docs.gd, then the check_runs.gd DOCUMENT_CHECK), or fix them as part of the repair of issue 3.",
+        "files": [
+          "docs/PERFORMANCE_REPORT.md",
+          "development/autonomy/evidence/02-phase02-performance/entry3_template.md"
+        ],
+        "reference": "scripts/racers/racer_effects_model.gd:136-142"
+      },
+      {
+        "id": "REV-02-PERF-5",
+        "severity": "minor",
+        "fingerprint": "known-issues-section-g-stale-status",
+        "requirement": "AC9 and AC7: KNOWN_ISSUES updated and consistent",
+        "actual_evidence": "docs/KNOWN_ISSUES.md lines 362-364 (section G table) still list KI-061, KI-062 and KI-063 as OPEN. The task's header note says they are resolved and stand in section E. The builder's handover lists 'section G rows of KI-061..063 status' as a step, then says 'G not rewritten'.",
+        "expected": "The register shows one status per issue, or the section G table is plainly labelled as a dated snapshot.",
+        "fix_hypothesis": "Update the section G status cells of KI-061..063 (with this task as the reference), or add a dated note that section G is a snapshot.",
+        "files": [
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "development/autonomy/handovers/02-phase02-performance.md lines 52 and 61"
+      }
+    ],
+    "images_inspected": [
+      "development/autonomy/evidence/02-phase02-performance/captures/baseline.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Matches the task's changed-file list; unchanged after all my runs"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "0f4f098661e720d166e7da1e10c9f52aaa86adb9"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "26 tracked files changed, 3050 insertions, 64 deletions"
+      },
+      {
+        "command": "git diff HEAD -- project.godot export_presets.cfg",
+        "outcome": "No output (empty)"
+      },
+      {
+        "command": "git diff HEAD -- docs/PERFORMANCE_BUDGETS.md",
+        "outcome": "Additions only: new section 9 dated 2026-12-26"
+      },
+      {
+        "command": "git diff HEAD -- tests/flow/skill_run_pilot.gd resources/maps/stress_corridor_course.tres",
+        "outcome": "Additive: home_lane parameter (default HOME_LANE), opportunity_set reference"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0, no SCRIPT ERROR or Parse Error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=118 tests=865 failed=0; TESTS_DURATION run_msec=59590"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-phase02-performance/regen_tables.gd",
+        "outcome": "Exit 0; DECISION R9_5 tool_breaches=60 not_accounted_for=5; DECISION R15 ... outcome=no_phase01_quantity_grew; PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23; DOCUMENT_CHECK tables_rows=559 found_in_entry_3=559 document_rows=623 rows_not_in_tables=0; RUN_INTEGRITY files=116 problems=0; CHECK_RUNS_OK"
+      },
+      {
+        "command": "cmp development/autonomy/evidence/02-phase02-performance/tables.md development/autonomy/evidence/REV-02-phase02-performance/tables_regen.md",
+        "outcome": "Identical (exit 0, no output)"
+      },
+      {
+        "command": "git diff HEAD --unified=0 --stat=200 -- docs/PERFORMANCE_REPORT.md docs/KNOWN_ISSUES.md docs/BENCHMARKING.md docs/DEVELOPMENT_STATUS.md docs/TESTING_GUIDE.md",
+        "outcome": "5 files, 1453 insertions, 12 deletions (output persisted; head read)"
+      },
+      {
+        "command": "git diff HEAD -- docs/KNOWN_ISSUES.md",
+        "outcome": "Header note of the task read; full output persisted, not fully read"
+      },
+      {
+        "command": "mkdir -p development/autonomy/evidence/REV-02-phase02-performance",
+        "outcome": "DENIED by permissions (no approval surface); used the Write tool instead"
+      }
+    ],
+    "reason": "partial (returned at the supervisor's context-limit instruction, session 1); the verdict already rests on verified defects. What I reproduced: import and the default test run pass (865 tests, run_msec 59590), and tables.md regenerates byte-identical from the 116 result files with DOCUMENT_CHECK rows_not_in_tables=0. Entry 3 has the sections of entry 2, separate editor-binary and cold tables, and complete race measurements. The capture matches its description. Three major defects block acceptance. (1) A budget this task puts in force, audio.voices_max=4 in budget_phase02_flow_additions.json, is breached by every full-race run (tool exit 1), yet the task reports complete, contrary to AC6. (2) The \"no breach\" verdict depends on R15, written after the pre-registered R9 item 5 had counted 5 unaccounted Phase 01 breaches, which R9 says must be fixed or block the gate. (3) The stress corridor never drives the FLOW effects to their caps: tier-2/3 sparks and pips are never drawn and tier-1 sparks reach 18 of 24 per racer, so the effect cost and the 0.034 ms budget-density margin are measured below the caps. Two minor accuracy and register issues are also filed.",
+    "next_action": "Supervisor: this review is returned as PARTIAL at your context instruction, with verdict NEEDS_FIX on verified evidence (handover: development/autonomy/handovers/REV-02-phase02-performance.md). Schedule a repair of 02-phase02-performance for REV-02-PERF-1 to -5. It must pre-register any new rule before its runs, drive the FLOW effects to their caps, derive the voices limit from warm runs at the budget density including a full race, and re-measure on the exported release build. If those cannot be done without a post-hoc rule, record the Phase 02 performance gate as blocked and report partial. A fresh review session follows the repair.",
+    "blocked_reason": "Not blocked. Returned as partial only at the supervisor's context instruction; the remaining optional checks (what KNOWN_ISSUES section G is, a re-run of the default-hash probe) are listed in the handover."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

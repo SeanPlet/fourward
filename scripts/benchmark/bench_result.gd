@@ -5,7 +5,15 @@ extends RefCounted
 ## JSON; values are addressed by dotted paths such as `frame_time_ms.p99`.
 
 const SCHEMA: String = "fourward.benchmark.result/1"
+## The `network.status` of the result files written before task 02-phase02-performance; still
+## a valid status, so that every earlier file stays complete.
 const NOT_APPLICABLE: String = "not applicable in Phase 00"
+## The `network.status` written since task 02-phase02-performance (KI-062): it names the phase
+## that adds networking.
+const NOT_APPLICABLE_BEFORE_NETWORKING: String = (
+		"not applicable before Phase 05: no networking exists yet")
+## Every status that a complete result may hold.
+const NETWORK_STATUSES: PackedStringArray = [NOT_APPLICABLE, NOT_APPLICABLE_BEFORE_NETWORKING]
 ## Every result holds a value that is not null at each of these paths.
 const REQUIRED: PackedStringArray = [
 	"schema", "valid_render_measurement", "invalid_reasons",
@@ -150,8 +158,8 @@ static func problems_of(result: Dictionary) -> PackedStringArray:
 	for path: String in NETWORK_RATES:
 		if not has_path(result, path):
 			problems.append("missing entry: %s" % path)
-	if text(result, "network.status") != NOT_APPLICABLE:
-		problems.append("network.status is not \"%s\"" % NOT_APPLICABLE)
+	if not NETWORK_STATUSES.has(text(result, "network.status")):
+		problems.append("network.status is not \"%s\"" % "\" or \"".join(NETWORK_STATUSES))
 	var valid: Variant = lookup(result, "valid_render_measurement")
 	var reasons: Variant = lookup(result, "invalid_reasons")
 	if typeof(valid) != TYPE_BOOL:

@@ -237,6 +237,53 @@ failed a hygiene check, since fixed (**FAC** sections 3.8 and 3.9). On its final
 (**FAC** sections 5.2 and 5.3). The long run was not run: the task changes no simulation code, tunable, course or
 recorded script.
 
+On 2026-12-26 task `02-phase02-performance` found the default run at `run_msec=59010` (116 suites, 857 tests; its
+`COMMANDS.md` section 1.2, in `development/autonomy/evidence/02-phase02-performance/`). Its suites
+`tests/benchmark/test_bench_flow_corridor.gd` (4 tests in the default run, about 0.31 s, and one long test: the
+skill opportunities of the stress course, the preset `stress_flow` and its FLOW race beside `stress_representative`,
+the switches `--flow-fx` and `--audio`, and what a FLOW corridor and a FLOW race record) and
+`tests/benchmark/test_bench_budget_phase02.gd` (2 tests, 15 ms: the form of
+`resources/benchmark/budget_phase02_flow_additions.json`), one more test each in `test_bench_races.gd` (the reserved
+storage of the recorder, KI-061) and `test_bench_stress_corridor.gd` (the hazard checked before the tick after the
+interval, KI-062), and the new `network.status` in `test_bench_result.gd` added about 0.4 s; no saving was made. On
+its final tree the default run prints `TESTS_SUMMARY suites=118 tests=865 failed=0` with `TESTS_LONG held_back=16`
+and takes `run_msec=59403` and `59573`, 0.60 s and 0.43 s below 60 s (KI-066); the long run has 881 tests and took
+`run_msec=105999` (its `COMMANDS.md` sections 17.4 to 17.6). The commands and records of the FLOW corridor are
+`docs/BENCHMARKING.md` section 16.13.
+
+On 2026-12-26 the repair `02-phase02-performance-fix1-1` (review REV-02-phase02-performance) made no default run
+before its first change: its tree before is the final tree of task `02-phase02-performance` above
+(`run_msec=59573`). One run on the way took 59660 and failed a hygiene check (nine lines over 100 columns in files of
+the repair), since fixed (section 2.3 of its `COMMANDS.md`, in
+`development/autonomy/evidence/02-phase02-performance-fix1-1/`). Its one new test,
+`test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` of
+`tests/benchmark/test_bench_flow_corridor.gd`, takes 3 ms (`test_times_session6.txt` of that folder, written by the
+tool of task `02-test-time-budget`); no saving was made. On its final tree the default run prints
+`TESTS_SUMMARY suites=118 tests=866 failed=0` with `TESTS_LONG held_back=16` and takes `run_msec=59773`, `59846` and
+`59525`, 0.23 s, 0.15 s and 0.48 s below 60 s: the margin is that of the tree before and of the variation between
+runs, not of the repair (KI-066). Because the repair rewrote the four recorded scripts of the FLOW race and added benchmark tunables,
+it ran the long run on its final tree: `TESTS_SUMMARY suites=118 tests=882 failed=0`,
+`TESTS_LONG held_back=0 included=16`, `run_msec=106496` (section 10 of its `COMMANDS.md`). Its second repair
+campaign changed `scripts/racers/racer_effects.gd` and `scripts/racers/racer_effects_model.gd` (KI-071) and extended
+the checks inside the three tests of `tests/racers/test_racer_effects.gd` (no new test; 275 ms in the final run).
+The default run took `run_msec=59656` on the tree of that change (section 11.3 of its `COMMANDS.md`); on the final
+tree it took 59835 in a run that failed one hygiene check (a line of 102 columns in
+`tests/benchmark/test_bench_budget_phase02.gd`, since fixed with the same checks) and then `run_msec=59508` with
+`TESTS_SUMMARY suites=118 tests=866 failed=0`, 0.49 s below 60 s; the long run took `run_msec=106566` with
+`TESTS_SUMMARY suites=118 tests=882 failed=0` (`run_tests_session10.log` of that folder; section 14.7 of its
+`COMMANDS.md`). No saving was made (KI-066).
+
+On 2026-12-26 the follow-up repair `02-phase02-performance-fix1-2` (decision D-029) changed the FLOW effects again
+(they are animated on the GPU; KI-071) and added two tests to `tests/racers/test_racer_effects.gd` (the shader
+tunables, custom data and bounds with the frames that hand nothing over, and the write of the born particles alone at
+full rings, which checks every 16th frame; 5 tests, 310 ms in the final run), and it extended the checks inside the
+tests of `tests/benchmark/test_bench_flow_corridor.gd` for its diagnostic arguments (no new test; 355 ms). The
+default run took `run_msec=59943` after the change (section 5.4 of its `COMMANDS.md`), 60059 on the same tree in a
+later session (59 ms above 60 s, no test changed; section 8.2) and 59945 on its final tree with `TESTS_SUMMARY
+suites=118 tests=868 failed=0` (`run_tests_session7.log` of
+`development/autonomy/evidence/02-phase02-performance-fix1-2/`; section 9.8). No saving was made, and the long run was
+not made (KI-066).
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`

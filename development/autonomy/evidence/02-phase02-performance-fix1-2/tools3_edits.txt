@@ -1,0 +1,449 @@
+Edits that make_tools3.gd applies to the tools of the second repair campaign (EVF1 = ../02-phase02-performance-fix1-1)
+to write the tools of the third repair campaign into this folder (R22 items 3 to 5 with R21 item 8). Each REPLACE
+must find its text exactly the given number of times and each RANGE its two marker lines once, or nothing is written.
+
+@@@ FILE check_runs.gd
+@@@ RANGE
+## Evidence script of task 02-phase02-performance-fix1-1, the second repair campaign (R21 of
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
+@@@ WITH
+## Evidence script of task 02-phase02-performance-fix1-2, the third repair campaign (R22 of COMMANDS.md
+## section 6.2), written by `make_tools3.gd` of this folder from the script of the second repair campaign
+## (`../02-phase02-performance-fix1-1/check_runs.gd`, whose output stays in `tables2.md` there) with the
+## edits of `tools3_edits.txt`; rules R1 to R14 of EV3/COMMANDS.md section 7, R16 to R21 of the earlier
+## repair and R22 apply. It reads the 140 result files of `bench3/` (exported release build
+## `perf_phase02_fix3`) and the 4 of `bench3_debug/` (exported debug build), each copied byte for byte
+## from its build folder; checks every run against the conditions of its configuration and against the
+## others (one machine record, no overlap in time); checks that section 7 of COMMANDS.md quotes each
+## command and each `BENCH_RESULT` line exactly once (preflight lines are quoted as `PREFLIGHT_RESULT`);
+## checks the FLOW record of each run (no hit, effects constant, every FLOW effect at its cap by R17, the
+## recorder inside its reserve, one end hash per configuration); checks the close points of R22 item 6
+## against the block-1 medians; applies R5 to R11 with R18, R19 and R22; prints the verdict of R20; and
+## writes the tables of the entry 3 addendum of docs/PERFORMANCE_REPORT.md and of section 9 of
+## docs/PERFORMANCE_BUDGETS.md into `tables3.md`. Once the addendum is composed from it, every table row
+## of it and of that section must be a row of `tables3.md`. It reads files of this repository only and
+## writes nothing but `tables3.md`.
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd
+@@@ END
+@@@ REPLACE 1
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
+@@@ WITH
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-2"
+@@@ END
+@@@ REPLACE 1
+const ENTRY_HEADING: String = "# Entry 3"
+@@@ WITH
+## R22: this campaign is reported in a dated addendum after entry 3 (entry 3 itself is not rewritten).
+const ENTRY_HEADING: String = "# Entry 3 addendum"
+@@@ END
+@@@ REPLACE 1
+const STEP_LOG: String = EV + "/step_cost2.log"
+@@@ WITH
+const STEP_LOG: String = EV + "/step_cost3.log"
+@@@ END
+@@@ REPLACE 1
+## R21 item 3: the folders of this campaign; item 4: the log section whose lines are paired with them.
+@@@ WITH
+## R22 item 3: the folders of this campaign; item 4: the log section whose lines are paired with them.
+@@@ END
+@@@ REPLACE 1
+const BENCH: String = "bench2"
+@@@ WITH
+const BENCH: String = "bench3"
+@@@ END
+@@@ REPLACE 1
+const BENCH_DEBUG: String = "bench2_debug"
+@@@ WITH
+const BENCH_DEBUG: String = "bench3_debug"
+@@@ END
+@@@ REPLACE 1
+const LOG_SECTION: String = "## 13. "
+@@@ WITH
+const LOG_SECTION: String = "## 7. "
+@@@ END
+@@@ REPLACE 1
+const TABLES: String = "tables2.md"
+@@@ WITH
+const TABLES: String = "tables3.md"
+@@@ END
+@@@ REPLACE 1
+const RELEASE_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe"
+@@@ WITH
+const RELEASE_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix3/perf_phase02_fix3.exe"
+@@@ END
+@@@ REPLACE 1
+const DEBUG_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe"
+@@@ WITH
+const DEBUG_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix3_debug/perf_phase02_fix3_debug.exe"
+@@@ END
+@@@ REPLACE 1
+const RACES_BD: float = 0.5
+@@@ WITH
+const RACES_BD: float = 4.0
+@@@ END
+@@@ REPLACE 1
+const KINDS: PackedStringArray = ["cold1", "warm1", "warm2", "warm3"]
+@@@ WITH
+const KINDS: PackedStringArray = ["cold1", "warm1", "warm2", "warm3"]
+## R22 item 6 (COMMANDS.md section 6.2): the close points of this campaign, the points judged by R9
+## items 1 to 3 whose block-1 median warm p99 lies from 3.669 to 4.661 ms (section 7.1); each has six
+## more warm runs, `_warm4` to `_warm9` (blocks 2 and 3), and is decided by the median of all nine.
+## `_check_close_points` derives the list again from the files and reports any difference.
+const CLOSE_POINTS: PackedStringArray = ["density_1_scale2", "density_0p5_scale2", "density_2_scale2",
+		"density_4_scale2"]
+const EXTRA_KINDS: PackedStringArray = ["warm4", "warm5", "warm6", "warm7", "warm8", "warm9"]
+const BLOCK1_WARM: PackedStringArray = ["warm1", "warm2", "warm3"]
+const CLOSE_LOW_MS: float = 3.669
+const CLOSE_HIGH_MS: float = 4.661
+@@@ END
+@@@ REPLACE 1
+## The sweep of the second repair campaign: at render scale 2.0 density 1 is the first point that does
+## not stay inside (COMMANDS.md section 13.1.16), so both sweeps end there (R7).
+const SWEEP: PackedFloat64Array = [0.5, 1.0]
+@@@ WITH
+## The sweeps of the third repair campaign (R7 with R22 item 7): at render scale 2.0 density 8 is the
+## first point that does not stay inside and is not close (COMMANDS.md section 7.1.20); at render scale
+## 1.0 the sweep runs up to density 8, the last density run at render scale 2.0.
+const SWEEP: PackedFloat64Array = [0.5, 1.0, 2.0, 4.0, 8.0]
+@@@ END
+@@@ REPLACE 1
+	["density_0p5_scale1", "density_0p5_scale1"],
+	["density_0p5_scale2", "density_0p5_scale2"], ["density_1_scale2", "density_1_scale2"],
+	# The Phase 01 composition at density 4 beside entry 2's density 4 (also the source of the entry-2
+	# row of the R19 tables; `density_4_scale1` itself was not run in this campaign).
+	["d4_p01_composition", "density_4_scale1"],
+@@@ WITH
+	["density_0p5_scale1", "density_0p5_scale1"], ["density_2_scale1", "density_2_scale1"],
+	["density_4_scale1", "density_4_scale1"], ["density_8_scale1", "density_8_scale1"],
+	["density_0p5_scale2", "density_0p5_scale2"], ["density_1_scale2", "density_1_scale2"],
+	["density_2_scale2", "density_2_scale2"], ["density_4_scale2", "density_4_scale2"],
+	["density_8_scale2", "density_8_scale2"],
+	# The Phase 01 composition at density 4 beside entry 2's density 4 (also the source of the entry-2
+	# row of the R19 tables).
+	["d4_p01_composition", "density_4_scale1"],
+@@@ END
+@@@ REPLACE 1
+## (`density_4_scale1` was not run in this campaign: R7 ended the sweep at density 1.)
+const ACCOUNTED: Array = [["p01_composition", false], ["baseline", true]]
+@@@ WITH
+const ACCOUNTED: Array = [["p01_composition", false], ["baseline", true], ["density_4_scale1", true]]
+@@@ END
+@@@ REPLACE 1
+var _v2_races: Dictionary = {}
+@@@ WITH
+var _v2_races: Dictionary = {}
+## R22 item 7: the largest values of the extra warm runs of a close point at the budget density, shown
+## beside the budget (NAN when the budget density has no close point).
+var _v2_extra: Dictionary = {}
+@@@ END
+@@@ REPLACE 1
+		for kind: String in KINDS:
+			_files += 1
+			_read_run(config, kind)
+		if not _cold.has(config["id"]) or (_warm[config["id"]] as Array).size() < 3:
+			_problems.append("%s: fewer than one cold and three valid warm runs" % config["id"])
+@@@ WITH
+		for kind: String in _kinds(config["id"]):
+			_files += 1
+			_read_run(config, kind)
+		if not _cold.has(config["id"]) or (_warm[config["id"]] as Array).size() < _kinds(
+				config["id"]).size() - 1:
+			_problems.append("%s: fewer than one cold and %d valid warm runs" % [config["id"],
+					_kinds(config["id"]).size() - 1])
+@@@ END
+@@@ REPLACE 1
+	_end_2 = _sweep_end(2.0, SWEEP, 64.0)
+@@@ WITH
+	_check_close_points()
+	_end_2 = _sweep_end(2.0, SWEEP, 64.0)
+@@@ END
+@@@ REPLACE 1
+	# the largest value of all nine.
+	for row: Array in _phase02_rows():
+		var runs: Array = (_warm[_sweep_id(_budget_density, 1.0)] as Array).duplicate()
+		runs.append_array(_warm[_sweep_id(_budget_density, 2.0)])
+		_v2_20s[row[1]] = _high(_values(runs, row[1]))
+		_v2_races[row[1]] = _high(_values(_warm[_races_bd()], row[1]))
+		_v2[row[1]] = maxf(float(_v2_20s[row[1]]), float(_v2_races[row[1]]))
+@@@ WITH
+	# the largest value of all nine. By R22 item 7 the six are the block-1 runs; the extra warm runs of
+	# a close point at the budget density are shown beside them (`_v2_extra`), not used for the budget.
+	for row: Array in _phase02_rows():
+		var runs: Array = _block1(_sweep_id(_budget_density, 1.0))
+		runs.append_array(_block1(_sweep_id(_budget_density, 2.0)))
+		var extra: Array = _extra(_sweep_id(_budget_density, 1.0))
+		extra.append_array(_extra(_sweep_id(_budget_density, 2.0)))
+		_v2_20s[row[1]] = _high(_values(runs, row[1]))
+		_v2_races[row[1]] = _high(_values(_warm[_races_bd()], row[1]))
+		_v2[row[1]] = maxf(float(_v2_20s[row[1]]), float(_v2_races[row[1]]))
+		_v2_extra[row[1]] = _high(_values(extra, row[1])) if not extra.is_empty() else NAN
+@@@ END
+@@@ REPLACE 1
+		print("BUDGET_V2 %s=%s largest_20s=%s largest_races=%s" % [row[1],
+				BenchResult.number_text(_v2[row[1]]), BenchResult.number_text(_v2_20s[row[1]]),
+				BenchResult.number_text(_v2_races[row[1]])])
+@@@ WITH
+		print("BUDGET_V2 %s=%s largest_20s=%s largest_races=%s largest_extra_warm=%s" % [row[1],
+				BenchResult.number_text(_v2[row[1]]), BenchResult.number_text(_v2_20s[row[1]]),
+				BenchResult.number_text(_v2_races[row[1]]), BenchResult.number_text(_v2_extra[row[1]])])
+@@@ END
+@@@ REPLACE 1
+## R18: the configuration of the race runs at the budget density (`races_d0p5` in this campaign).
+@@@ WITH
+## R18: the configuration of the race runs at the budget density (`races_d4` in this campaign).
+@@@ END
+@@@ REPLACE 1
+## R8: the quantities that Phase 02 adds, [title, path].
+@@@ WITH
+## R22 item 6: the runs of a configuration, the extra warm runs of a close point included.
+static func _kinds(id: String) -> PackedStringArray:
+	var kinds: PackedStringArray = KINDS.duplicate()
+	if CLOSE_POINTS.has(id):
+		kinds.append_array(EXTRA_KINDS)
+	return kinds
+
+
+## R22 items 6 and 7: the block-1 warm runs of a configuration (`_warm1` to `_warm3`), the runs that
+## decide whether a point is close and the runs that R18 names.
+func _block1(id: String) -> Array:
+	var runs: Array = []
+	for run: Dictionary in _warm[id]:
+		if BLOCK1_WARM.has(str(_names[run]).trim_prefix(id + "_")):
+			runs.append(run)
+	return runs
+
+
+## R22 item 6: the extra warm runs of a close point (`_warm4` to `_warm9`; none for any other point).
+func _extra(id: String) -> Array:
+	var runs: Array = []
+	for run: Dictionary in _warm[id]:
+		if EXTRA_KINDS.has(str(_names[run]).trim_prefix(id + "_")):
+			runs.append(run)
+	return runs
+
+
+## R22 item 6: every point judged by R9 items 1 to 3 is close exactly when the median of its block-1
+## warm p99 lies from 3.669 to 4.661 ms; a close point is decided by the median of all its warm p99
+## (`_med` reads every warm run of a configuration, the extra ones included).
+func _check_close_points() -> void:
+	var judged: PackedStringArray = ["baseline", "p01_composition"]
+	for scale: float in [1.0, 2.0]:
+		for density: float in SWEEP:
+			if density <= 4.0 and not judged.has(_sweep_id(density, scale)):
+				judged.append(_sweep_id(density, scale))
+	for id: String in judged:
+		var block1: float = BenchStats.median_of(_values(_block1(id), "frame_time_ms.p99"))
+		var close: bool = block1 >= CLOSE_LOW_MS and block1 <= CLOSE_HIGH_MS
+		if close != CLOSE_POINTS.has(id):
+			_problems.append("R22: %s has a block-1 median warm p99 of %.3f ms (close %s), the list says %s"
+					% [id, block1, str(close), str(CLOSE_POINTS.has(id))])
+		var all: float = _med(id, "frame_time_ms.p99")
+		print(("DECISION R22 point=%s block1_median_ms=%.3f close=%s warm_runs=%d median_of_all_ms=%.3f"
+				+ " verdict=%s") % [id, block1, str(close), (_warm[id] as Array).size(), all,
+				"inside" if all <= _unreserved else "outside"])
+
+
+## R8: the quantities that Phase 02 adds, [title, path].
+@@@ END
+@@@ REPLACE 1
+	# Item 3 needs `density_4_scale1`, which this campaign did not run (R7 ended its sweeps at density
+	# 1); then no breach of it is listed and the tables say so.
+@@@ WITH
+	# Item 3: the breaches of `density_4_scale1`, run in this campaign.
+@@@ END
+@@@ RANGE
+		"# Tables of task 02-phase02-performance-fix1-1 (the second repair campaign, R21, of entry 3)",
+		"unreserved share in force is %.3f ms (rules R3 and R6)." % _unreserved,
+@@@ WITH
+		"# Tables of task 02-phase02-performance-fix1-2 (the third repair campaign, R22, of the entry 3 addendum)",
+		"",
+		"Written by `check_runs.gd` from the 140 result files of `bench3/` (exported release build",
+		"`builds/perf_phase02_fix3/perf_phase02_fix3.exe`; the 12 runs of rule R19 and the 24 extra warm runs",
+		"of the close points of rule R22 among them) and the 4 of `bench3_debug/` (exported debug build",
+		"`builds/perf_phase02_fix3_debug/perf_phase02_fix3_debug.exe`, the labelled memory source), the warm",
+		"result files of entry 2 in `../01-performance-baseline/bench/`, `step_cost3.log` of this folder and",
+		"the `step_cost.log` of Phase 01. Those of the earlier repair campaigns stay in",
+		"`../02-phase02-performance-fix1-1/tables.md` and `tables2.md`. Do not edit by hand. Each warm cell is",
+		"`median (min–max)` of the warm runs of one configuration (nearest rank, so a measured value; nine runs",
+		"for each close point of R22, three for every other configuration); cold runs stand in tables of their",
+		"own; the only numbers of the editor binary are those of the table labelled \"headless editor binary\".",
+		"MiB = bytes / 1048576. The unreserved share in force is %.3f ms (rules R3 and R6)." % _unreserved,
+@@@ END
+@@@ REPLACE 1
+			_density_label(_end_2["last_inside"])], "**budget density %s**" % _density_label(_budget_density)])))
+@@@ WITH
+			_density_label(_end_2["last_inside"])], "**budget density %s**" % _density_label(_budget_density)])))
+	for id: String in CLOSE_POINTS:
+		var block1: float = BenchStats.median_of(_values(_block1(id), "frame_time_ms.p99"))
+		lines.append(_row(PackedStringArray(["R22 (6), `%s`" % id,
+				"A close point (block-1 median warm p99 from %.3f to %.3f ms) is decided by the median of all its nine warm p99 values"
+				% [CLOSE_LOW_MS, CLOSE_HIGH_MS],
+				"block 1: %.3f ms; all nine: %s" % [block1, _cell(id, "frame_time_ms.p99", "%.3f")],
+				_against(_med(id, "frame_time_ms.p99"))])))
+@@@ END
+@@@ REPLACE 1
+by the warm runs of `p01_composition` and `baseline`, less the Phase 02 additions of the same row (`density_4_scale1` was not run: R7 ended the sweeps at density 1)",
+@@@ WITH
+by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row measured at density 1 (generated beside R19 by the unchanged method; the verdict is that of R19, item 4)",
+@@@ END
+@@@ REPLACE 1
+not run in this campaign (R7 ended the sweeps at density 1), so item 3 has no run to judge"
+@@@ WITH
+%d breaches reported by the tool, %d not accounted for by the additions measured at density 4"
+@@@ END
+@@@ REPLACE 1
+% [_r15_p01.size(), _open(_r15_p01)], r15_outcome])))
+@@@ WITH
+% [_r15_p01.size(), _open(_r15_p01), _r15_d4.size(), _open(_r15_d4)], r15_outcome])))
+@@@ END
+@@@ REPLACE 1
+"Largest of the six 20 s runs", "Largest of the three race runs (330 s)",
+@@@ WITH
+"Largest of the six 20 s runs", "Largest of the three race runs (330 s)",
+			"Largest of the extra warm runs of a close point at the budget density (R22, beside)",
+@@@ END
+@@@ REPLACE 1
+				"%.0f" % _v2_20s[path], "%.0f" % _v2_races[path],
+@@@ WITH
+				"%.0f" % _v2_20s[path], "%.0f" % _v2_races[path],
+				"%.0f" % _v2_extra[path] if is_finite(float(_v2_extra[path])) else "none",
+@@@ END
+@@@ REPLACE 1
+	# `baseline` (density 4 of the FLOW corridor was not run in this campaign: R7 ended the sweeps at 1).
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline"]:
+@@@ WITH
+	# `baseline` and on density 4 of the FLOW corridor at both render scales (every warm run, R22 item 7).
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline", "density_4_scale1",
+			"density_4_scale2"]:
+@@@ END
+@@@ REPLACE 1
+with the additions measured at density 4 (not run in this campaign: R7 ended the sweeps at density 1, so the table has no row)",
+@@@ WITH
+with the additions measured at density 4",
+@@@ END
+@@@ REPLACE 1
+			# A density-4 cell needs both configurations; `density_4_scale1` was not run in this
+			# campaign (R7 ended the sweeps at density 1), so its cells say so.
+@@@ WITH
+			# A density-4 cell needs both configurations (both were run in this campaign).
+@@@ END
+@@@ REPLACE 1
+		["entry 2 `density_4_scale1`", "density_4_scale1", 4, true],
+@@@ WITH
+		["`density_4_scale1`", "density_4_scale1", 4, false],
+		["entry 2 `density_4_scale1`", "density_4_scale1", 4, true],
+@@@ END
+@@@ FILE compose_docs.gd
+@@@ RANGE
+## Evidence tool of task 02-phase02-performance (session 7), copied for its repair
+## `entry3_template.md` and `budgets9_template.md` stay as they were composed in its sessions 4 to 6.
+@@@ WITH
+## Evidence tool of task 02-phase02-performance (session 7), copied for its repairs; this copy of task
+## 02-phase02-performance-fix1-2 (the third repair campaign, R22) was written by `make_tools3.gd` of this
+## folder from that of 02-phase02-performance-fix1-1 with the edits of `tools3_edits.txt`. Composes the
+## entry 3 addendum of docs/PERFORMANCE_REPORT.md and section 9 of docs/PERFORMANCE_BUDGETS.md from a
+## template of prose and the tables of `tables3.md`, so that every table row of both stands there exactly
+## as `check_runs.gd` wrote it. A template line `{{TABLE <title>}}` is replaced by the table under the
+## heading `## <title>` of `tables3.md` (header, separator and rows, unchanged); every other line is
+## copied. The part of a document before the first line that begins with its heading stays byte for
+## byte (checked by SHA-256 after the write): so entry 3 and everything before it stay as they are. The
+## composed part replaces everything from that line to the end of the file, or is appended after one
+## empty line when the heading is not there yet. It writes nothing but the two documents.
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compose_docs.gd
+## The earlier repair campaigns' `tables.md`, `tables2.md` and templates stay in
+## `../02-phase02-performance-fix1-1/`, as they were composed there.
+@@@ END
+@@@ REPLACE 1
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
+@@@ WITH
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-2"
+@@@ END
+@@@ REPLACE 1
+const TABLES: String = EV + "/tables2.md"
+@@@ WITH
+const TABLES: String = EV + "/tables3.md"
+@@@ END
+@@@ REPLACE 1
+	["res://docs/PERFORMANCE_REPORT.md", "# Entry 3", EV + "/entry3_template2.md"],
+	["res://docs/PERFORMANCE_BUDGETS.md", "## 9.", EV + "/budgets9_template2.md"],
+@@@ WITH
+	["res://docs/PERFORMANCE_REPORT.md", "# Entry 3 addendum", EV + "/entry3_addendum_template.md"],
+	["res://docs/PERFORMANCE_BUDGETS.md", "## 9.", EV + "/budgets9_template3.md"],
+@@@ END
+@@@ FILE compare_batch.gd
+@@@ RANGE
+## Evidence tool of task 02-phase02-performance-fix1-1 (rules R12 and R18 to R19 of COMMANDS.md
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compare_batch.gd
+@@@ WITH
+## Evidence tool of task 02-phase02-performance-fix1-2 (rules R12, R18, R19 and R22), written by
+## `make_tools3.gd` of this folder from that of 02-phase02-performance-fix1-1 with the edits of
+## `tools3_edits.txt`: the result files of `bench3/` (the third repair campaign), the output in
+## `compare_results3.log` (the earlier campaigns' outputs stay in `../02-phase02-performance-fix1-1/`).
+## The budget density of R7 is 4, so R12 (d) and R18 read `density_4_scale1`, `density_4_scale2` and
+## `races_d4`; R12 (b) reads density 4 at both render scales as well. By R22 item 7 every warm run of a
+## named configuration is compared, the extra warm runs (`_warm4` to `_warm9`) of a close point included.
+## Runs the comparison tool's own function, `BenchCompare.run` (all that
+## scripts/benchmark/tools/compare_results.gd does is print its lines and exit with its exit code),
+## once per argument list below, in this order, and writes for each the command it stands for, every
+## line it returned, unchanged, and its exit code into `compare_results3.log` of this folder. It prints
+## one line per run (the exit code, the verdict line and the names of the limits breached) and a
+## summary. It reads files of this repository only and writes nothing but that log.
+## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compare_batch.gd
+@@@ END
+@@@ REPLACE 1
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
+@@@ WITH
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-2"
+@@@ END
+@@@ REPLACE 1
+const BENCH: String = "bench2"
+@@@ WITH
+const BENCH: String = "bench3"
+@@@ END
+@@@ REPLACE 1
+const LOG: String = "compare_results2.log"
+@@@ WITH
+const LOG: String = "compare_results3.log"
+@@@ END
+@@@ REPLACE 1
+const WARM: PackedStringArray = ["warm1", "warm2", "warm3"]
+@@@ WITH
+const WARM: PackedStringArray = ["warm1", "warm2", "warm3"]
+## R22 item 6: the close points, with the extra warm runs `_warm4` to `_warm9`.
+const CLOSE_POINTS: PackedStringArray = ["density_1_scale2", "density_0p5_scale2", "density_2_scale2",
+		"density_4_scale2"]
+const EXTRA_WARM: PackedStringArray = ["warm4", "warm5", "warm6", "warm7", "warm8", "warm9"]
+@@@ END
+@@@ REPLACE 1
+		"# Output of the comparison tool, task 02-phase02-performance-fix1-1, second repair campaign (R21)",
+@@@ WITH
+		"# Output of the comparison tool, task 02-phase02-performance-fix1-2, third repair campaign (R22)",
+@@@ END
+@@@ REPLACE 1
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline"]:
+		for kind: String in WARM:
+@@@ WITH
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline", "density_4_scale1",
+			"density_4_scale2"]:
+		for kind: String in _warm_kinds(id):
+@@@ END
+@@@ REPLACE 1
+	for id: String in ["baseline", "density_0p5_scale1", "density_0p5_scale2", "races", "races_d0p5"]:
+		for kind: String in WARM:
+@@@ WITH
+	for id: String in ["baseline", "density_4_scale1", "density_4_scale2", "races", "races_d4"]:
+		for kind: String in _warm_kinds(id):
+@@@ END
+@@@ REPLACE 1
+static func _budget_args(id: String, kind: String, budget: String) -> PackedStringArray:
+@@@ WITH
+## Every warm run of a configuration (R22 item 7).
+static func _warm_kinds(id: String) -> PackedStringArray:
+	var kinds: PackedStringArray = WARM.duplicate()
+	if CLOSE_POINTS.has(id):
+		kinds.append_array(EXTRA_WARM)
+	return kinds
+
+
+static func _budget_args(id: String, kind: String, budget: String) -> PackedStringArray:
+@@@ END

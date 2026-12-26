@@ -16,6 +16,12 @@ on the editor binary only; in an exported build it is **not verified** and the `
 12 stays the only verified way there until task `01-input-latency-tick-rate` has recorded the result (KI-026).
 The interface of section 2, the formulas, the result file and every stored result are unchanged._
 
+_Updated by task `02-phase02-performance` on 2026-12-26 (additions only): the FLOW layers of the stress corridor,
+the switches `--flow-fx` and `--audio` (section 2), the preset `stress_flow` with its FLOW race, the new record
+keys, the reserved storage of the recorder (KI-061) and the order of the hazard check (KI-062) are in section
+16.13. Every earlier argument, preset and metric keeps its meaning; the default greybox composition keeps its
+hash `d95c160cd165...`. Measured use: `docs/PERFORMANCE_REPORT.md` entry 3._
+
 Short names: **MASTER** is `MASTER_PROMPT.md`; **01**, **05**, **09** and **13** are documents of
 `Fourward_Development_Pack_V5_3/`; **the plan** is `docs/plans/PHASE_00.md`; **TD-nnn** and **A-nnn** are
 entries of `docs/TECHNICAL_PLAN.md`; **D-nnn** is an entry of `development/autonomy/DECISIONS.md`; **the log** is
@@ -57,6 +63,8 @@ User arguments follow the `--` of the engine command line. The names are fixed (
 | `--raw-samples` | No value | off | Also stores the per-frame samples (section 4) |
 | `--simulation=<on\|off>` | `on` or `off` | `on` | Stress corridor only (section 16, since task `01-stress-corridor`): `off` replaces the race on the real simulation by a kinematic stand-in (every racer in its start lane at the race speed); with a greybox preset the argument is refused (`BENCH_ERROR`) |
 | `--hud=<on\|off>` | `on` or `off` | `on` | Stress corridor only (section 16): `off` builds no HUD shell; refused with a greybox preset |
+| `--flow-fx=<on\|off>` | `on` or `off` | the preset decides: on in `stress_flow`, off in every other preset | Stress corridor only (section 16.13, since task `02-phase02-performance`): `on` builds the FLOW effects of the racers at their caps and feeds the HUD's FLOW feedback (callouts, boost overlay, offscreen markers) and the boost view of the camera; refused with a greybox preset |
+| `--audio=<on\|off>` | `on` or `off` | the preset decides: on in `stress_flow`, off in every other preset | Stress corridor only (section 16.13): `on` builds the cues (`AudioManager`, voice cap 8) and plays them on the FLOW events; refused with a greybox preset |
 
 Number limits are inclusive. `--out` and `--capture` accept `res://`, `user://`, relative and absolute paths;
 a result stores a path outside `res://` without its folder (section 4).
@@ -1288,6 +1296,10 @@ the run: in the runs of task `01-performance-baseline` it explains 4,430,300 of 
 from race 1 to race 5 (KI-061; `docs/PERFORMANCE_REPORT.md` entry 2 section 11.3). Tests:
 `tests/benchmark/test_bench_races.gd` (3 cases, frames and windows computed by hand).
 
+_Note of 2026-12-26 (task `02-phase02-performance`): the recorder now makes its storage before the first frame,
+so the record no longer holds its own growth (KI-061 resolved; section 16.13). A race of four with FLOW lasts
+3798 ticks (63.30 s); `--duration=330` still holds five complete races._
+
 ### 16.12 The Phase 01 budget file
 
 `resources/benchmark/budget_phase01_stress_corridor.json` (task `01-performance-baseline`;
@@ -1296,3 +1308,125 @@ a 1920x1080 root viewport at render scale 1.0 on the exported release build with
 result with the comparison tool of section 9 and `--budget=res://resources/benchmark/budget_phase01_stress_corridor.json`;
 `tests/benchmark/test_bench_budget_phase01.gd` (4 cases) checks its form. The Phase 00 file stays for the greybox
 corridor.
+
+### 16.13 The FLOW layers (task `02-phase02-performance`, 2026-12-26)
+
+Additions only; every earlier argument, preset, record key and metric keeps its meaning.
+
+- **Preset `stress_flow`** (`resources/benchmark/preset_stress_flow.tres`): every count of `stress_representative`,
+  with the FLOW race (`race_path` = `resources/benchmark/stress_flow_race.tres`), the FLOW effects and the cues on.
+  The FLOW race runs the four recorded scripts `resources/maps/stress_scripts/stress_flow_0.tres` to
+  `stress_flow_3.tres` on the stress course with its 26 opportunities (`resources/maps/stress_corridor_opportunities.tres`,
+  referred to by `resources/maps/stress_corridor_course.tres`), with the FLOW tunables of
+  `resources/flow/flow_config.tres` (KI-064). Per race each racer earns 25 grants of FLOW and makes 8 mini-turbos;
+  racers 0 and 2 boost 7 times, racers 1 and 3 save for 2 Overdrives. A race lasts 3798 ticks at 60 ticks per
+  second, with no hit and no fall, alone and together, at 60 and 120 ticks per second. The Phase 01 race of
+  `stress_representative` keeps its motion in every tick on the course with the opportunities (its state hash
+  differs from tick 409 on).
+- **Tools** (editor binary, `tools/dev/godot --headless -s res://tests/benchmark/<tool>.gd`):
+  `write_stress_opportunities.gd` writes the opportunity set from the proxies of the course (26 opportunities;
+  20 proxies are none, among them the three moving cars); `record_stress_flow_scripts.gd` records the four scripts
+  with the pilot `tests/flow/skill_run_pilot.gd` (`home_lane`) and checks them (`RECORD_SUMMARY scripts=4
+  failed=0`), and checks that the Phase 01 race keeps its movement (`PHASE01_CHECK`).
+- **Switches:** `--flow-fx` and `--audio` (section 2) decide over the preset; without them the preset decides.
+  Entry 3 runs `layers_9_fx` with `--flow-fx=off --audio=off` and `layers_10_flow_fx` with `--audio=off`. With
+  `--flow-fx=off` the HUD's FLOW panel is still fed when the simulation and the HUD run; its callouts and boost
+  overlay are not.
+- **New record keys:** `flow` (FLOW events per racer: grants, perfect actions, qualified Powersteps, mini-turbos,
+  boosts, Overdrives), `flow_effects` (nodes, instances, and per effect its cap, instances at the build and at the
+  end, drawn at once; `constant`), `audio` (driver, voice cap, `voices_max`, cues played and dropped),
+  `phase02_additions` (census of the HUD layer, the HUD feedback, the FLOW effects, the cues and their total: nodes,
+  MultiMeshes, instances, mesh surfaces, distinct materials), `recorder_storage` (KI-061), `simulation.step_usec`
+  (each tick stepped inside a drawn frame: mean, 99th percentile and longest per tick, mean per drawn frame; fixed
+  bins), and `context.flow_fx` and `context.audio` (`not_built` in a greybox run). `network.status` now reads "not
+  applicable before Phase 05: no networking exists yet"; the text of earlier files stays valid.
+- **KI-061 (resolved):** `BenchRecorder.reserve(duration)` makes the storage of the measured interval before the
+  first frame, for 2000 frames per second (`FRAME_RATE_BOUND`) plus 64 frames and one snapshot per 0.25 s plus 8,
+  and trims it when the interval ends; `recorder_storage.within_reserve` says whether a sample had to be appended
+  beyond it. The per-race memory record (section 16.11) therefore no longer holds the recorder's growth.
+- **KI-062 (resolved):** `BenchStressCorridor.on_measure_end` reads `simulation.hazard_visual_error_m` before
+  `finish_interval()` steps a tick after the interval.
+- **Step cost:** `tests/race/step_cost.gd` adds the workloads `solo_flow` and `four_flow` on
+  `stress_flow_race.tres` at 60 and 120 ticks per second (`STEP_COST workload=...` with the FLOW counts of an
+  untimed race, `REPLAY_COST workload=...`); headless editor-binary numbers, not frame times.
+- **Budget file:** `resources/benchmark/budget_phase02_flow_additions.json` (`docs/PERFORMANCE_BUDGETS.md` section
+  9) holds 23 limits of the quantities that Phase 02 adds, for a valid rendering measurement of `stress_flow` on
+  the exported release build with the `high` profile. Its limit of `audio.voices_max` (4) comes from 20 s runs; a
+  race run of 330 s reaches 5 (KI-070). The counts of the corridor stay limited by the Phase 01 file of section
+  16.12, which holds no room for the Phase 02 items (KI-069).
+- **Tests:** `tests/benchmark/test_bench_flow_corridor.gd` (4 cases: the FLOW preset and race add only the FLOW;
+  the switches decide over the preset; a FLOW corridor records its effects, cues and additions; a FLOW race feeds
+  the effects, the HUD and the cues), `test_bench_races.gd` (the reserved storage is used, trimmed and counted),
+  `test_bench_stress_corridor.gd` (the hazard is checked before the ticks after the interval),
+  `test_bench_result.gd` (the network statuses), `test_bench_budget_phase02.gd` (the form of the file).
+- **Repair `02-phase02-performance-fix1-1` (2026-12-26; where it differs from the bullets above, this bullet holds):**
+  the FLOW race names benchmark tunables kept under `resources/benchmark/`, so that every FLOW effect is drawn at its
+  cap: `flow` = `stress_flow_config.tres` (equal to `resources/flow/flow_config.tres` except
+  `powerstep_chain_gap_seconds` 11.0, so that the dodges of the course chain up to charge 3) and the new field
+  `effects` of `BenchStressRace` = `stress_racer_effects.tres` (equal to `assets/effects/racer_effects.tres` except
+  `spark_rate_hz` and `spark_idle_rate_hz` 100 and `trail_interval_seconds` 0.016; the caps unchanged; null means
+  `RacerEffectsConfig.load_default()`). The game's data files are not changed. The four scripts were recorded again
+  with the pilot mode `CHAIN_THROUGH` and the boost plan `[100, 0]`: per race each racer earns 25 grants (16 perfect
+  actions, 9 qualified Powersteps) and makes 1 mini-turbo, 4 boosts and 1 Overdrive; a race lasts 3802 ticks; the
+  recorder prints `EFFECTS_CHECK` lines (a headless model of the drawn counts, not a measurement). New record keys
+  under `flow_effects`: `config` (the effects resource) and per effect `drawable_per_racer`, `drawable_all_racers`,
+  `at_cap` and `measured_frames_at_cap_all_racers` (a Powerstep charge of N lights N pips of tier N, so the four racers
+  can show 4, 8 and 12 lit pips of tiers 1 to 3). The budget file holds `audio.voices_max` 5, from the warm runs at the
+  budget density 2 including full races (`races_d2`; KI-070 resolved). New test:
+  `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks`. **Its second repair campaign**
+  (rule R21 of its `COMMANDS.md` section 12): after the change of KI-071 (the FLOW effects hand each MultiMesh one
+  instance buffer per frame; what is drawn is unchanged) every run was repeated on the builds `perf_phase02_fix2`
+  and `perf_phase02_fix2_debug`, into `bench2/` and `bench2_debug/` of its evidence folder. The budget density is
+  0.5 there, so the race runs at the budget density are `races_d0p5` (`--density=0.5 --warmup=0 --duration=330`);
+  the budget file keeps its 23 limits (`audio.voices_max` 5), and entry 3 and section 9 of
+  `docs/PERFORMANCE_BUDGETS.md` are composed from its `tables2.md`.
+- **Limits:** the cues play through the desktop's audio driver (WASAPI on the reference PC, `Dummy` in a headless
+  run); what a person hears is not judged. The tier of the sparks and lit pips is the Powerstep charge of the
+  racer (`scripts/racers/racer_effects_model.gd`), not the combo: with the scripts of the repair the four racers
+  reach charge 3 inside the measured interval, so the sparks and pips of all three tiers are drawn at their caps
+  (R17); with the scripts of task `02-phase02-performance` every chain cashed out at charge 1, so no spark or pip of
+  tier 2 or 3 was drawn (sentence corrected on 2026-12-26 by the repair, REV-02-PERF-4).
+
+### 16.14 The Phase 02 diagnostics (task `02-phase02-performance-fix1-2`, 2026-12-26)
+
+Three arguments for finding what a Phase 02 item costs in a stress run (KI-071). They are additions: they stand
+outside `BenchArgs.KNOWN` and the switches of section 2, no preset sets them, and without them a run, its record and
+its hash are as before. They apply to a stress preset only; with a greybox preset the run stops with `BENCH_ERROR
+--phase02-off applies to a stress preset only ...` or `BENCH_ERROR --part-costs and --phase02-toggle apply to a stress
+preset only ...` (exit 1). An unknown part name is refused with the list of the parts, and a part named by both
+`--phase02-off` and `--phase02-toggle` is refused. A run with any of them is a diagnostic run: no table of entry 3
+reads one, and the gate does not judge one.
+
+- **`--phase02-off=<csv>`** (`BenchArgs.PHASE02_PARTS`): `sparks`, `pips`, `trail`, `accent`, `flow_panel`,
+  `callouts`, `boost_overlay`, `markers`, `camera_feedback`. The named parts are not drawn and everything else runs as
+  without the argument: the FLOW effects of a hidden part are still simulated and their instances still handed over
+  (`BenchStressActors.PHASE02_EFFECT_PARTS` names the nodes of each racer: `SparksTier1` to `SparksTier3`, `PipsTier1`
+  to `PipsTier3` and `PipsUnlit`, `Trail`, `Accent`); the four HUD parts hide the FLOW panel, the callouts, the boost
+  overlay and the offscreen markers; `camera_feedback` makes the camera follow without the boost field of view and
+  the shake (`follow_states` instead of `follow_racers`). Record key `phase02_off` (only when a part is named): the
+  parts, `camera_feedback`, the hidden nodes and a note.
+- **`--part-costs`** (no value): the stress corridor reads `Time.get_ticks_usec()` at the start of each measured
+  frame's `advance_to` and after each of its parts (`BenchStressActors.PART_NAMES`: `simulation`, `racers`,
+  `anchors`, `camera`, `fx_place`, `flow_effects`, `train`, `hud_state`, `hud_advance`, `markers`, `audio`). The
+  storage is made before the first frame for 2000 frames per second of the measured interval plus 64 (as
+  `BenchRecorder.reserve`; a frame beyond it is appended and counted). Record key `part_costs`: the frames, the
+  reserve, and for each part, for the sum of the parts, for the whole frame (from the start of one `advance_to` to the
+  start of the next) and for the rest of the frame (the whole minus the parts: the engine, the rendering and the wait
+  for the GPU, the physics, the other nodes) the mean, the nearest-rank p50 and p99, the maximum and the mean over the
+  slowest 1 % of the frames (`PART_SLOWEST_SHARE`), in microseconds per frame. Main-thread times only: the GPU time
+  of a part is not in them.
+- **`--phase02-toggle=<csv>`** (`BenchArgs.PHASE02_TOGGLE_PARTS`: the eight drawn parts of `--phase02-off`, without
+  `camera_feedback`): the named parts are drawn in the even blocks of `BenchStressActors.TOGGLE_BLOCK_FRAMES` (64)
+  measured frames and hidden in the odd ones, so that one run holds both states; measured frame k (from 0; sample k
+  of `--raw-samples` is taken at its start) is drawn with the parts hidden when floor(k / 64) is odd, and the parts
+  are drawn again after the measured interval. The render GPU time of the parts is compared between the two kinds of
+  block from the per-frame samples of `--raw-samples`. Record key `phase02_toggle`: the parts, `block_frames`, the
+  nodes, the number of switches and the rule.
+- **Context keys:** `context.phase02_off`, `context.part_costs` and `context.phase02_toggle`, only in a run that gave
+  the argument.
+- **Use in the repair:** the evidence folder `development/autonomy/evidence/02-phase02-performance-fix1-2/` of the
+  task holds the diagnostic builds and runs (`diag_gpu02/`, `diag_gpu02b/`), the analysis script `analyze_diag.gd`
+  (per-frame samples; `--toggle` for the toggle blocks) and the per-item table of its `COMMANDS.md` section 4.6.
+- **Tests:** `tests/benchmark/test_bench_flow_corridor.gd` checks the parsing of the three arguments (the parts, the
+  refusals, the overlap), that `--phase02-off` hides the named nodes of a built FLOW corridor, and `toggle_at` and
+  `part_costs_record` on it.

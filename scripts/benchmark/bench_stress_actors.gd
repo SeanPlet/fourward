@@ -14,12 +14,67 @@ extends Node3D
 const LOCAL_LABEL: String = "local"
 ## Tolerance of the moving hazard: its visual and its proxy agree within this many metres.
 const HAZARD_TOLERANCE_M: float = 0.001
+## The FLOW effects of one racer by node name (`RacerEffects`), in the order of the record.
+const FLOW_EFFECT_NODES: PackedStringArray = [
+	"SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1", "PipsTier2", "PipsTier3",
+	"PipsUnlit", "Trail", "Accent",
+]
+## The events of the FLOW record (task 02-phase02-performance), counted per racer slot.
+const FLOW_EVENTS: Dictionary = {
+	"flow_grants": RaceEvents.FLOW_GRANTED, "perfect_actions": RaceEvents.PERFECT_ACTION,
+	"powerstep_qualified": RaceEvents.POWERSTEP_QUALIFIED,
+	"mini_turbos": RaceEvents.POWERSTEP_CASHOUT, "boosts": RaceEvents.BOOST_STARTED,
+	"overdrives": RaceEvents.OVERDRIVE_STARTED,
+}
+## The step time of one tick is counted in bins of 1 microsecond up to this many; the last bin
+## holds every longer step. Made once: the record does not grow with the run (KI-061).
+const STEP_BINS: int = 8192
+## The offscreen indicator of a rival points at this height above its feet and stands this share
+## of the view inside the edges (as `RaceScreen`).
+const MARKER_HEIGHT_M: float = 1.0
+const MARKER_INSET: Vector2 = Vector2(0.025, 0.045)
+## The nodes of each racer's FLOW effects that a part of `--phase02-off` hides (task
+## 02-phase02-performance-fix1-2; `BenchArgs.PHASE02_PARTS`).
+const PHASE02_EFFECT_PARTS: Dictionary = {
+	"sparks": ["SparksTier1", "SparksTier2", "SparksTier3"],
+	"pips": ["PipsTier1", "PipsTier2", "PipsTier3", "PipsUnlit"],
+	"trail": ["Trail"],
+	"accent": ["Accent"],
+}
+## `--part-costs` (the same task; section 16.14): the parts of `advance_to` that are timed on the
+## main thread in each measured frame, in the order in which they run.
+const PART_NAMES: PackedStringArray = [
+	"simulation", "racers", "anchors", "camera", "fx_place", "flow_effects", "train",
+	"hud_state", "hud_advance", "markers", "audio",
+]
+## The storage of the part costs is made for this many frames per second of the measured
+## interval, plus the slack (as `BenchRecorder.reserve`); a frame beyond it is appended and counted.
+const PART_FRAME_RATE_BOUND: int = 2000
+const PART_RESERVE_SLACK_FRAMES: int = 64
+## The share of the frames that the record calls the slowest (by the time from the start of one
+## `advance_to` to the start of the next).
+const PART_SLOWEST_SHARE: float = 0.01
+## `--phase02-toggle`: the toggled parts are drawn in the even blocks of this many measured frames
+## and hidden in the odd ones.
+const TOGGLE_BLOCK_FRAMES: int = 64
 
 var camera: FollowCamera = null
 var racers: Array[RacerVisual] = []
 var hud: RaceHud = null
 var driver: SimulationDriver = null
 var emitters: Array[GPUParticles3D] = []
+## Task 02-phase02-performance: the FLOW effects of every racer and the feedback cues. Set before
+## `build`.
+var flow_effects_enabled: bool = false
+var audio_enabled: bool = false
+var flow_effects: Array[RacerEffects] = []
+var audio: AudioManager = null
+## Task 02-phase02-performance-fix1-2: the parts of Phase 02 that are not drawn (`--phase02-off`).
+## Set before `build`.
+var phase02_off: PackedStringArray = PackedStringArray()
+## `--part-costs` and `--phase02-toggle` (the same task). Set before `build`.
+var part_costs: bool = false
+var phase02_toggle: PackedStringArray = PackedStringArray()
 
 var _race: BenchStressRace = null
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -54,6 +109,63 @@ var _fx_record: Dictionary = {}
 ## places a racer); the boot trail and the sparks of that racer hang on it, so the effects layer
 ## is the same with the racers layer on or off.
 var _fx_anchors: Array[Node3D] = []
+## The FLOW record: event counts per slot over the run and in race 1.
+var _flow_counts: Dictionary = {}
+var _flow_counts_race_1: Dictionary = {}
+var _flow_meter_max: Dictionary = {}
+## The multimeshes of the FLOW effects ([racer][effect]), their caps at the build, and the most
+## instances drawn per effect: of all racers together in one frame, and of one racer.
+var _effect_meshes: Array[Array] = []
+var _effect_caps_at_build: PackedInt32Array = PackedInt32Array()
+var _effect_drawn_max: PackedInt32Array = PackedInt32Array()
+var _effect_drawn_max_racer: PackedInt32Array = PackedInt32Array()
+var _effect_frames: int = 0
+## Task 02-phase02-performance-fix1-1 (REV-02-PERF-3): per effect the most instances that the racers
+## can show at once, summed over the racers (the instances made, except the lit pips of a tier: a
+## charge of N lights N of the three, `RacerEffects._draw_pips`), and the frames of the measured
+## interval in which all racers together showed that many.
+var _effect_drawable_total: PackedInt32Array = PackedInt32Array()
+var _effect_frames_at_cap: PackedInt32Array = PackedInt32Array()
+## The feedback cues over the run (the manager counts per race only).
+var _audio_problems: PackedStringArray = PackedStringArray()
+var _cues_played: int = 0
+var _cues_dropped: int = 0
+var _cue_counts: Dictionary = {}
+var _voices_max: int = 0
+## The step time of each tick inside the measured interval (`begin_measure`, `end_measure`): from
+## the end of the inputs of the tick to its first confirmed event, or to its end if it had none.
+var _measuring: bool = false
+var _step_started_usec: int = -1
+var _step_bins: PackedInt32Array = PackedInt32Array()
+var _step_count: int = 0
+var _step_sum_usec: int = 0
+var _step_max_usec: int = 0
+var _measured_frames: int = 0
+var _marker_slots: PackedInt32Array = PackedInt32Array()
+var _marker_places: Array[OffscreenIndicators.Placement] = []
+## `--phase02-off`: whether the camera shows the feedback of Phase 02, and the nodes hidden.
+var _camera_feedback: bool = true
+var _phase02_hidden: PackedStringArray = PackedStringArray()
+## `--part-costs`: the microseconds of each part per measured frame (row = frame, column = part of
+## `PART_NAMES`), the time from the start of a frame's `advance_to` to the start of the next (-1
+## while unknown), the rows used and appended beyond the reserve, and the frame being timed (-1
+## when none is).
+var _part_usec: PackedInt32Array = PackedInt32Array()
+var _part_interval_usec: PackedInt32Array = PackedInt32Array()
+var _part_frames: int = 0
+var _part_frames_beyond: int = 0
+var _part_reserved_frames: int = 0
+var _part_row: int = -1
+var _part_mark_usec: int = 0
+var _part_last_row: int = -1
+var _part_last_start_usec: int = 0
+## `--phase02-toggle`: the toggled nodes, their names, whether they are hidden now, and how often
+## they were switched.
+var _toggle_3d: Array[Node3D] = []
+var _toggle_2d: Array[CanvasItem] = []
+var _toggle_names: PackedStringArray = PackedStringArray()
+var _toggle_hidden: bool = false
+var _toggle_switches: int = 0
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
@@ -80,6 +192,9 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 	driver.auto_advance = false
 	add_child(driver)
 	driver.tick_completed.connect(_on_tick_completed)
+	# The step timer listens first, before the HUD and the cues (they connect in `begin_race`).
+	_bus.event_confirmed.connect(_on_first_event)
+	_step_bins.resize(STEP_BINS)
 	if layers.has("racers"):
 		for slot: int in _slots:
 			var visual: RacerVisual = RacerVisual.new()
@@ -102,7 +217,23 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 		hud.name = "hud"
 		layer.add_child(hud)
 		hud.configure(_course, _config, HudConfig.load_default(),
-				load(HudRoster.PLACEHOLDER_PATH) as HudRoster)
+				load(HudRoster.PLACEHOLDER_PATH) as HudRoster, _race.flow)
+	if flow_effects_enabled:
+		_build_flow_effects()
+	if audio_enabled:
+		audio = AudioManager.new()
+		audio.name = "audio"
+		add_child(audio)
+		_audio_problems = audio.configure(AudioCueSet.load_default(),
+				_race.flow if _race.flow != null else FlowConfig.new())
+		audio.cue_played.connect(_on_cue_played)
+		audio.cue_dropped.connect(_on_cue_dropped)
+	apply_phase02_off()
+	collect_phase02_toggle()
+	for slot: int in _slots:
+		_flow_counts[slot] = _zero_counts()
+		_flow_counts_race_1[slot] = _zero_counts()
+		_flow_meter_max[slot] = 0
 	_start_race()
 
 
@@ -115,17 +246,25 @@ func set_hash_target(ticks: int) -> void:
 ## Moves everything to this scenario time: the driver steps the ticks that are due (or the
 ## stand-in follows the tick clock), then racers, camera, train, effects and HUD are drawn.
 func advance_to(seconds: float) -> void:
+	if _measuring:
+		if part_costs:
+			_part_start(Time.get_ticks_usec())
+		if not (_toggle_3d.is_empty() and _toggle_2d.is_empty()):
+			toggle_at(_measured_frames)
 	var frame_seconds: float = maxf(seconds - _seconds, 0.0)
 	_seconds = seconds
 	if _simulation_on:
 		if not driver.is_running():
 			_start_race()
 		driver.advance(frame_seconds)
+		_part_mark(0)
 		_show(driver.get_previous_state(), driver.get_current_state(),
 				driver.get_interpolation_fraction(), frame_seconds)
 	else:
 		var fraction: float = _stand_in_at(seconds)
+		_part_mark(0)
 		_show(_stand_in_previous, _stand_in_current, fraction, frame_seconds)
+	_part_row = -1
 
 
 ## After the measured interval: steps on, tick by tick, until the hash target is reached when
@@ -218,6 +357,8 @@ func simulation_record() -> Dictionary:
 		"speed_mps": _race.movement.base_speed_mps,
 		"local_slot": _race.local_slot,
 		"scripts": _script_ids(),
+		# Added by task 02-phase02-performance: the cost of the race inside the drawn frames.
+		"step_usec": step_record(),
 	}
 
 
@@ -291,6 +432,7 @@ func _start_race() -> void:
 		camera.reset()
 		if hud != null:
 			hud.begin_race(_bus, _race.local_slot, _setup.race_id)
+		_begin_feedback()
 		return
 	var first_event: int = _bus.last_event_id() + 1 if _races > 1 else 0
 	_setup = _race.make_setup(first_event)
@@ -305,6 +447,25 @@ func _start_race() -> void:
 	camera.reset()
 	if hud != null:
 		hud.begin_race(_bus, _race.local_slot, _setup.race_id)
+	_begin_feedback()
+
+
+## The FLOW effects start again for the new race, seeded by the race and the slot as on the race
+## screen, and the cues hear the bus of the race. With the FLOW effects off, the HUD shows no
+## callout, no speed line and no flash: its callouts and its overlay do not hear the race (the
+## standings and the FLOW panel do), as in a corridor without FLOW.
+func _begin_feedback() -> void:
+	if hud != null and not flow_effects_enabled:
+		for observer: Callable in [hud.get_callout_model().observe_event,
+				hud.get_boost_overlay().observe_event]:
+			if _bus.event_confirmed.is_connected(observer):
+				_bus.event_confirmed.disconnect(observer)
+		hud.set_reduced_effects(true)
+	for index: int in flow_effects.size():
+		flow_effects[index].configure(_race.effects_config(),
+				_race.race_seed + _slots[index], RacerVisual.variant_color(_slots[index]))
+	if audio != null:
+		audio.begin_race(_bus, _race.local_slot, _setup.race_id)
 
 
 func _make_players(simulation: RaceSimulation) -> Array[InputScriptPlayer]:
@@ -322,15 +483,36 @@ func _configure_racers(params: MovementParams) -> void:
 func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
 	for player: InputScriptPlayer in _players:
 		player.write_frame(tick, inputs)
+	# The driver steps the simulation right after this call (SimulationDriver).
+	_step_started_usec = Time.get_ticks_usec() if _measuring else -1
+
+
+## The first confirmed event of a tick ends its step time (the bus publishes after the step).
+func _on_first_event(_event: RaceEvent) -> void:
+	_end_step()
+
+
+func _end_step() -> void:
+	if _step_started_usec < 0:
+		return
+	var spent: int = maxi(Time.get_ticks_usec() - _step_started_usec, 0)
+	_step_started_usec = -1
+	_step_bins[mini(spent, STEP_BINS - 1)] += 1
+	_step_count += 1
+	_step_sum_usec += spent
+	_step_max_usec = maxi(_step_max_usec, spent)
 
 
 func _on_tick_completed(_tick: int) -> void:
+	_end_step()
 	_global_ticks += 1
 	for event: RaceEvent in driver.get_tick_events():
 		if event.type == RaceEvents.HIT:
 			_hits += 1
 		elif event.type == RaceEvents.FELL:
 			_falls += 1
+		else:
+			_count_flow_event(event)
 	if _global_ticks == _hash_target:
 		_hash_text = SimHash.to_hex(_simulation.state_hash())
 		_hash_race_tick = _simulation.get_tick()
@@ -373,23 +555,50 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 		var now: RacerState = current.racer_of_slot(slot)
 		if before != null and now != null:
 			visual.show_racer(_course, before, now, current.tick, fraction)
+	_part_mark(1)
 	for index: int in _fx_anchors.size():
 		var before_fx: RacerState = previous.racer_of_slot(_slots[index])
 		var now_fx: RacerState = current.racer_of_slot(_slots[index])
 		if before_fx != null and now_fx != null:
 			_place_anchor(_fx_anchors[index], before_fx.motion, now_fx.motion, fraction)
+	_part_mark(2)
 	var local_before: RacerState = previous.racer_of_slot(_race.local_slot)
 	var local_now: RacerState = current.racer_of_slot(_race.local_slot)
 	if local_before != null and local_now != null:
-		camera.follow_states(local_before.motion, local_now.motion, fraction,
-				_config.tick_seconds(), frame_seconds)
+		if flow_effects_enabled and _camera_feedback:
+			# The boost field of view and the shake of task 02-flow-hud-feedback (RaceScreen).
+			camera.follow_racers(local_before, local_now, previous.tick, fraction,
+					_config.tick_seconds(), frame_seconds)
+		else:
+			camera.follow_states(local_before.motion, local_now.motion, fraction,
+					_config.tick_seconds(), frame_seconds)
+		_part_mark(3)
 		_place_fx(local_now)
+	else:
+		_part_mark(3)
+	_part_mark(4)
+	if not flow_effects.is_empty():
+		_show_flow_effects(previous, current, fraction)
+	_part_mark(5)
 	if _train != null:
 		_train.set_race_tick(previous.tick - previous.start_tick,
 				current.tick - current.start_tick, fraction)
+	_part_mark(6)
 	if hud != null:
 		hud.show_state(current)
+		_part_mark(7)
 		hud.advance(frame_seconds)
+		_part_mark(8)
+		if flow_effects_enabled:
+			_show_markers(previous, current, fraction)
+	_part_mark(9)
+	if audio != null:
+		audio.show_state(current)
+		audio.advance(frame_seconds)
+		_voices_max = maxi(_voices_max, audio.get_active_voices())
+	_part_mark(10)
+	if _measuring:
+		_measured_frames += 1
 
 
 ## Puts an anchor where `RacerStandIn.show_motion` draws a racer between two motions: a racer
@@ -543,3 +752,544 @@ func _particle_material(color: Color, billboard: bool) -> StandardMaterial3D:
 	if billboard:
 		made.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	return made
+
+
+## The step times are counted from here (the measured interval begins).
+func begin_measure() -> void:
+	_step_bins.fill(0)
+	_step_count = 0
+	_step_sum_usec = 0
+	_step_max_usec = 0
+	_measured_frames = 0
+	_measuring = true
+	_part_frames = 0
+	_part_frames_beyond = 0
+	_part_last_row = -1
+	_part_usec.fill(0)
+	_part_interval_usec.fill(-1)
+
+
+func end_measure() -> void:
+	_measuring = false
+	_step_started_usec = -1
+	_part_row = -1
+	if _toggle_hidden:
+		_set_toggled_hidden(false)
+
+
+## The FLOW part of a result (task 02-phase02-performance): per racer slot, the events of the FLOW
+## economy over the run and in race 1, and the highest meter after a grant.
+func flow_record() -> Dictionary:
+	var per_racer: Dictionary = {}
+	for slot: int in _slots:
+		per_racer[str(slot)] = {
+			"run": (_flow_counts.get(slot, {}) as Dictionary).duplicate(),
+			"race_1": (_flow_counts_race_1.get(slot, {}) as Dictionary).duplicate(),
+			"meter_max_after_grant": _flow_meter_max.get(slot, 0),
+		}
+	var totals: Dictionary = _zero_counts()
+	for slot: int in _slots:
+		var counts: Dictionary = _flow_counts.get(slot, {})
+		for key: String in totals:
+			totals[key] = int(totals[key]) + int(counts.get(key, 0))
+	return {
+		"tunables": "defaults of FlowConfig" if _race.flow == null else _race.flow.resource_path,
+		"events": FLOW_EVENTS.duplicate(),
+		"per_racer": per_racer,
+		"run_totals": totals,
+	}
+
+
+## The FLOW effects part of a result: per effect the instances made for each racer (its cap), their
+## sum over the racers at the build and at the end (constant: made once), and the most instances
+## drawn in one frame, of all racers together and of one racer.
+func flow_effects_record() -> Dictionary:
+	if flow_effects.is_empty():
+		return {"enabled": flow_effects_enabled, "racers": 0}
+	var at_end: PackedInt32Array = _effect_totals()
+	var effects: Dictionary = {}
+	var constant: bool = true
+	var instances: int = 0
+	for index: int in FLOW_EFFECT_NODES.size():
+		var name_of: String = FLOW_EFFECT_NODES[index]
+		constant = constant and at_end[index] == _effect_caps_at_build[index]
+		instances += at_end[index]
+		effects[name_of] = {
+			"cap_per_racer": flow_effects[0].get_instance_cap(name_of),
+			"instances_at_build": _effect_caps_at_build[index],
+			"instances_at_end": at_end[index],
+			"drawn_max_all_racers": _effect_drawn_max[index],
+			"drawn_max_one_racer": _effect_drawn_max_racer[index],
+			"drawable_per_racer": drawable_per_racer(name_of,
+					flow_effects[0].get_instance_cap(name_of)),
+			"drawable_all_racers": _effect_drawable_total[index],
+			"at_cap": _effect_drawn_max[index] >= _effect_drawable_total[index],
+			"measured_frames_at_cap_all_racers": _effect_frames_at_cap[index],
+		}
+	return {
+		"enabled": flow_effects_enabled,
+		"config": _race.effects_config().resource_path,
+		"racers": flow_effects.size(),
+		"nodes": flow_effects.size() * (FLOW_EFFECT_NODES.size() + 1),
+		"instances": instances,
+		"constant": constant,
+		"frames_sampled": _effect_frames,
+		"effects": effects,
+		"camera": "follow_racers (boost field of view and shake)",
+		"hud_markers": hud != null,
+	}
+
+
+## What Phase 02 added to the built tree, counted by `BenchCensus` per part and together: the
+## feedback nodes of the HUD (in every HUD of the race at this commit; fed only with the FLOW
+## effects on), the FLOW effects of the racers and the cue players. They are part of the
+## composition record of the run as well; this record names them so that the part of Phase 01
+## can be told apart (task 02-phase02-performance).
+func phase02_additions_record() -> Dictionary:
+	var feedback: Array[Node] = []
+	if hud != null:
+		feedback = [hud.get_boost_overlay(), hud.get_markers(), hud.get_callouts()]
+	var effects: Array[Node] = []
+	for node: RacerEffects in flow_effects:
+		effects.append(node)
+	var cues: Array[Node] = []
+	if audio != null:
+		cues.append(audio)
+	var all: Array[Node] = []
+	all.append_array(feedback)
+	all.append_array(effects)
+	all.append_array(cues)
+	var hud_layer: Array[Node] = []
+	if hud != null:
+		hud_layer.append(hud.get_parent())
+	return {
+		"hud_feedback": BenchCensus.count_all(feedback),
+		# The whole HUD layer (its canvas layer and the HUD): what it holds beyond the HUD layer
+		# of Phase 01 is what Phase 02 added to the HUD, the feedback and the FLOW panel.
+		"hud_layer": BenchCensus.count_all(hud_layer),
+		"flow_effects": BenchCensus.count_all(effects),
+		"audio": BenchCensus.count_all(cues),
+		"total": BenchCensus.count_all(all),
+		"hud_feedback_fed": hud != null and flow_effects_enabled,
+		"parts": "hud_feedback: hud/BoostOverlay, hud/Markers, hud/Frame/Callouts; flow_effects:"
+				+ " flow_fx_<slot>; audio: the AudioManager and its voices",
+	}
+
+
+## The feedback cues part of a result, over the whole run.
+func audio_record() -> Dictionary:
+	if audio == null:
+		return {"enabled": audio_enabled}
+	return {
+		"enabled": true,
+		"driver": AudioManager.get_audio_driver(),
+		"voice_cap": audio.get_voice_cap(),
+		"configure_problems": Array(_audio_problems),
+		"cues_played": _cues_played,
+		"cues_dropped": _cues_dropped,
+		"voices_max": _voices_max,
+		"cues_by_id": _cue_counts.duplicate(),
+		"local_slot": _race.local_slot,
+	}
+
+
+## `--phase02-off` (task 02-phase02-performance-fix1-2; docs/BENCHMARKING.md section 16.14): what
+## the diagnostic asked for and what it did. Only in a result of a run that gave it.
+func phase02_off_record() -> Dictionary:
+	return {
+		"parts": Array(phase02_off),
+		"camera_feedback": _camera_feedback,
+		"nodes_hidden": Array(_phase02_hidden),
+		"note": "the hidden parts are still simulated and their instances still handed over;"
+				+ " only their drawing is off (camera_feedback: follow_states instead of"
+				+ " follow_racers)",
+	}
+
+
+## Hides the parts of Phase 02 that `phase02_off` names (`build` calls it once): the FLOW effect
+## nodes of every racer, and the FLOW panel, the callouts, the boost overlay and the markers of the
+## HUD; `camera_feedback` makes the camera follow without the boost field of view and the shake.
+func apply_phase02_off() -> void:
+	_camera_feedback = not phase02_off.has("camera_feedback")
+	for part: String in PHASE02_EFFECT_PARTS:
+		if not phase02_off.has(part):
+			continue
+		for effects: RacerEffects in flow_effects:
+			for node_name: String in PHASE02_EFFECT_PARTS[part]:
+				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
+				if holder != null:
+					holder.visible = false
+					_phase02_hidden.append("%s/%s" % [effects.name, node_name])
+	if hud == null:
+		return
+	var controls: Dictionary = {
+		"flow_panel": hud.get_flow_panel(), "callouts": hud.get_callouts(),
+		"boost_overlay": hud.get_boost_overlay(), "markers": hud.get_markers(),
+	}
+	for part: String in controls:
+		if phase02_off.has(part):
+			var control: Control = controls[part] as Control
+			control.visible = false
+			_phase02_hidden.append("hud/%s" % control.name)
+
+
+## `--phase02-toggle` (task 02-phase02-performance-fix1-2; section 16.14): the nodes of the named
+## parts, found as `apply_phase02_off` finds them (`build` calls it once, after that).
+func collect_phase02_toggle() -> void:
+	_toggle_3d.clear()
+	_toggle_2d.clear()
+	_toggle_names.clear()
+	for part: String in PHASE02_EFFECT_PARTS:
+		if not phase02_toggle.has(part):
+			continue
+		for effects: RacerEffects in flow_effects:
+			for node_name: String in PHASE02_EFFECT_PARTS[part]:
+				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
+				if holder != null:
+					_toggle_3d.append(holder)
+					_toggle_names.append("%s/%s" % [effects.name, node_name])
+	if hud == null:
+		return
+	var controls: Dictionary = {
+		"flow_panel": hud.get_flow_panel(), "callouts": hud.get_callouts(),
+		"boost_overlay": hud.get_boost_overlay(), "markers": hud.get_markers(),
+	}
+	for part: String in controls:
+		if phase02_toggle.has(part):
+			var control: Control = controls[part] as Control
+			_toggle_2d.append(control)
+			_toggle_names.append("hud/%s" % control.name)
+
+
+## The toggled parts in measured frame `frame` (from 0): drawn in the even blocks of
+## `TOGGLE_BLOCK_FRAMES` frames, hidden in the odd ones (`advance_to` calls it in each measured
+## frame).
+func toggle_at(frame: int) -> void:
+	@warning_ignore("integer_division")
+	var hidden: bool = (frame / TOGGLE_BLOCK_FRAMES) % 2 == 1
+	if hidden != _toggle_hidden:
+		_set_toggled_hidden(hidden)
+
+
+func _set_toggled_hidden(hidden: bool) -> void:
+	_toggle_hidden = hidden
+	_toggle_switches += 1
+	for node: Node3D in _toggle_3d:
+		node.visible = not hidden
+	for item: CanvasItem in _toggle_2d:
+		item.visible = not hidden
+
+
+## Whether the toggled parts are hidden now.
+func is_toggled_hidden() -> bool:
+	return _toggle_hidden
+
+
+func phase02_toggle_record() -> Dictionary:
+	return {
+		"parts": Array(phase02_toggle),
+		"block_frames": TOGGLE_BLOCK_FRAMES,
+		"nodes": Array(_toggle_names),
+		"switches": _toggle_switches,
+		"rule": ("measured frame k (from 0; the sample k of raw_samples is taken at its start) is"
+				+ " drawn with the parts hidden when floor(k / block_frames) is odd; they are drawn"
+				+ " again after the measured interval"),
+	}
+
+
+## `--part-costs`: makes the storage for a measured interval of `duration_seconds` (the corridor
+## calls it from `set_interval`, before the first frame).
+func reserve_part_costs(duration_seconds: float) -> void:
+	_part_reserved_frames = (ceili(maxf(duration_seconds, 0.0) * float(PART_FRAME_RATE_BOUND))
+			+ PART_RESERVE_SLACK_FRAMES)
+	_part_usec.resize(_part_reserved_frames * PART_NAMES.size())
+	_part_usec.fill(0)
+	_part_interval_usec.resize(_part_reserved_frames)
+	_part_interval_usec.fill(-1)
+
+
+## The start of a timed frame: the frame before it ends here.
+func _part_start(now_usec: int) -> void:
+	if _part_last_row >= 0:
+		_part_interval_usec[_part_last_row] = now_usec - _part_last_start_usec
+	if _part_frames >= _part_interval_usec.size():
+		_part_frames_beyond += 1
+		_part_interval_usec.append(-1)
+		_part_usec.resize(_part_usec.size() + PART_NAMES.size())
+	_part_row = _part_frames
+	_part_frames += 1
+	_part_last_row = _part_row
+	_part_last_start_usec = now_usec
+	_part_mark_usec = now_usec
+
+
+## The time since the last mark belongs to part `part` of the frame being timed.
+func _part_mark(part: int) -> void:
+	if _part_row < 0:
+		return
+	var now_usec: int = Time.get_ticks_usec()
+	_part_usec[_part_row * PART_NAMES.size() + part] += now_usec - _part_mark_usec
+	_part_mark_usec = now_usec
+
+
+## The part costs of the measured interval (microseconds per frame): for each part, for the sum of
+## the parts, for the whole frame (from the start of one `advance_to` to the start of the next) and
+## for the rest of the frame (the whole minus the parts: the engine, the rendering and the wait for
+## the GPU, the physics, the other nodes), the mean, nearest-rank p50 and p99, the maximum and the
+## mean over the slowest frames.
+func part_costs_record() -> Dictionary:
+	var count: int = PART_NAMES.size()
+	var known: PackedInt32Array = PackedInt32Array()
+	for row: int in _part_frames:
+		if _part_interval_usec[row] >= 0:
+			known.append(row)
+	var order: Array = Array(known)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return _part_interval_usec[a] > _part_interval_usec[b])
+	var slowest: PackedInt32Array = PackedInt32Array(order.slice(0,
+			ceili(PART_SLOWEST_SHARE * float(known.size()))))
+	var parts: Dictionary = {}
+	var sums: PackedInt32Array = PackedInt32Array()
+	sums.resize(_part_frames)
+	for part: int in count:
+		var values: PackedInt32Array = PackedInt32Array()
+		values.resize(_part_frames)
+		for row: int in _part_frames:
+			values[row] = _part_usec[row * count + part]
+			sums[row] += values[row]
+		parts[PART_NAMES[part]] = _cost_summary(values, slowest)
+	var intervals: PackedInt32Array = PackedInt32Array()
+	var rest: PackedInt32Array = PackedInt32Array()
+	for row: int in known:
+		intervals.append(_part_interval_usec[row])
+		rest.append(_part_interval_usec[row] - sums[row])
+	return {
+		"frames": _part_frames,
+		"frames_with_interval": known.size(),
+		"reserved_frames": _part_reserved_frames,
+		"frames_beyond_reserve": _part_frames_beyond,
+		"slowest_share": PART_SLOWEST_SHARE,
+		"slowest_frames": slowest.size(),
+		"parts": parts,
+		"sum_of_parts": _cost_summary(sums, slowest),
+		"frame": _summary_of_known(intervals, known, slowest),
+		"rest_of_frame": _summary_of_known(rest, known, slowest),
+		"method": ("Time.get_ticks_usec() at the start of advance_to and after each part"
+				+ " (BenchStressActors.PART_NAMES; `simulation` holds the ticks stepped and"
+				+ " their events); the slowest frames are the slowest share of the frames by the"
+				+ " time from the start of one advance_to to the start of the next"),
+	}
+
+
+## Mean, nearest-rank p50 and p99, maximum and the mean over the rows `slowest`.
+static func _cost_summary(values: PackedInt32Array, slowest: PackedInt32Array) -> Dictionary:
+	var sorted: PackedInt32Array = values.duplicate()
+	sorted.sort()
+	var total: int = 0
+	for value: int in values:
+		total += value
+	var slow_total: int = 0
+	for row: int in slowest:
+		slow_total += values[row]
+	var slow_mean: float = float(slow_total) / float(maxi(slowest.size(), 1))
+	return {
+		"mean_usec": snappedf(float(total) / float(maxi(values.size(), 1)), 0.001),
+		"p50_usec": _rank(sorted, 0.50),
+		"p99_usec": _rank(sorted, 0.99),
+		"max_usec": sorted[sorted.size() - 1] if not sorted.is_empty() else -1,
+		"mean_in_slowest_usec": snappedf(slow_mean, 0.001),
+	}
+
+
+## `_cost_summary` of values that exist for the rows `rows` only (`values[i]` belongs to `rows[i]`).
+static func _summary_of_known(values: PackedInt32Array, rows: PackedInt32Array,
+		slowest: PackedInt32Array) -> Dictionary:
+	var position: Dictionary = {}
+	for index: int in rows.size():
+		position[rows[index]] = index
+	var slow_positions: PackedInt32Array = PackedInt32Array()
+	for row: int in slowest:
+		slow_positions.append(int(position[row]))
+	return _cost_summary(values, slow_positions)
+
+
+static func _rank(sorted: PackedInt32Array, share: float) -> int:
+	if sorted.is_empty():
+		return -1
+	return sorted[clampi(ceili(share * float(sorted.size())) - 1, 0, sorted.size() - 1)]
+
+
+## The step times of the measured interval: per tick (microseconds, nearest-rank percentiles of the
+## bins of 1 microsecond) and per drawn frame.
+func step_record() -> Dictionary:
+	var record: Dictionary = {
+		"ticks": _step_count, "frames": _measured_frames, "sum_usec": _step_sum_usec,
+		"max_usec": _step_max_usec, "bin_usec": 1, "bins": STEP_BINS,
+		"over_last_bin": _step_bins[STEP_BINS - 1],
+		"method": "from the end of the inputs of a tick to its first confirmed event, or to its"
+				+ " end without one (BenchStressActors)",
+	}
+	record["mean_usec"] = snappedf(float(_step_sum_usec) / float(maxi(_step_count, 1)), 0.001)
+	record["mean_per_frame_usec"] = snappedf(float(_step_sum_usec)
+			/ float(maxi(_measured_frames, 1)), 0.001)
+	for percent: int in [50, 95, 99]:
+		record["p%d_usec" % percent] = _step_percentile(float(percent) / 100.0)
+	return record
+
+
+func _step_percentile(share: float) -> int:
+	if _step_count <= 0:
+		return -1
+	var rank: int = maxi(ceili(share * float(_step_count)), 1)
+	var seen: int = 0
+	for bin: int in STEP_BINS:
+		seen += _step_bins[bin]
+		if seen >= rank:
+			return bin
+	return STEP_BINS - 1
+
+
+func _zero_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for key: String in FLOW_EVENTS:
+		counts[key] = 0
+	return counts
+
+
+func _count_flow_event(event: RaceEvent) -> void:
+	for key: String in FLOW_EVENTS:
+		if event.type != FLOW_EVENTS[key]:
+			continue
+		var counts: Dictionary = _flow_counts.get(event.actor_slot, {})
+		if counts.is_empty():
+			return
+		counts[key] = int(counts[key]) + 1
+		if _races == 1:
+			var first: Dictionary = _flow_counts_race_1[event.actor_slot]
+			first[key] = int(first[key]) + 1
+		if key == "flow_grants":
+			var racer: RacerState = driver.get_current_state().racer_of_slot(event.actor_slot)
+			if racer != null:
+				_flow_meter_max[event.actor_slot] = maxi(int(_flow_meter_max[event.actor_slot]),
+						int(racer.flow.meter))
+		return
+
+
+func _on_cue_played(cue_id: StringName, tier: int, _voice: int) -> void:
+	_cues_played += 1
+	var key: String = "%s/%d" % [cue_id, tier]
+	_cue_counts[key] = int(_cue_counts.get(key, 0)) + 1
+
+
+func _on_cue_dropped(_cue_id: StringName, _tier: int) -> void:
+	_cues_dropped += 1
+
+
+## One `RacerEffects` per racer slot, made once (its multimeshes hold the caps of its effects).
+func _build_flow_effects() -> void:
+	for slot: int in _slots:
+		var effects: RacerEffects = RacerEffects.new()
+		effects.name = "flow_fx_%d" % slot
+		add_child(effects)
+		effects.configure(_race.effects_config(), _race.race_seed + slot,
+				RacerVisual.variant_color(slot))
+		flow_effects.append(effects)
+		var meshes: Array = []
+		for node_name: String in FLOW_EFFECT_NODES:
+			var holder: MultiMeshInstance3D = effects.get_node(node_name) as MultiMeshInstance3D
+			meshes.append(holder.multimesh)
+		_effect_meshes.append(meshes)
+	_effect_caps_at_build = _effect_totals()
+	_effect_drawn_max.resize(FLOW_EFFECT_NODES.size())
+	_effect_drawn_max_racer.resize(FLOW_EFFECT_NODES.size())
+	_effect_drawable_total.resize(FLOW_EFFECT_NODES.size())
+	_effect_frames_at_cap.resize(FLOW_EFFECT_NODES.size())
+	for index: int in FLOW_EFFECT_NODES.size():
+		var name_of: String = FLOW_EFFECT_NODES[index]
+		for effects: RacerEffects in flow_effects:
+			_effect_drawable_total[index] += drawable_per_racer(name_of,
+					effects.get_instance_cap(name_of))
+
+
+## The most instances of an effect (by node name) that one racer can show at once, of `cap` made:
+## all of them, except for the lit pips of tier N, of which a charge of N shows N
+## (`RacerEffects._draw_pips`).
+static func drawable_per_racer(node_name: String, cap: int) -> int:
+	var tier: int = RacerEffects.PIP_NAMES.find(node_name)
+	return mini(cap, tier + 1) if tier >= 0 else cap
+
+
+## The instances made per effect, summed over the racers.
+func _effect_totals() -> PackedInt32Array:
+	var totals: PackedInt32Array = PackedInt32Array()
+	totals.resize(FLOW_EFFECT_NODES.size())
+	for meshes: Array in _effect_meshes:
+		for index: int in meshes.size():
+			totals[index] += (meshes[index] as MultiMesh).instance_count
+	return totals
+
+
+## The FLOW effects of every racer at the drawn moment (as `RaceScreen.refresh_view`), then the
+## most instances drawn per effect.
+func _show_flow_effects(previous: RaceState, current: RaceState, fraction: float) -> void:
+	var drawn_seconds: float = ((float(previous.tick - previous.start_tick) + fraction)
+			* _config.tick_seconds())
+	var sums: PackedInt32Array = PackedInt32Array()
+	sums.resize(FLOW_EFFECT_NODES.size())
+	for index: int in flow_effects.size():
+		var before: RacerState = previous.racer_of_slot(_slots[index])
+		var now: RacerState = current.racer_of_slot(_slots[index])
+		if before == null or now == null:
+			continue
+		flow_effects[index].show_frame(drawn_seconds, _racer_place(before.motion, now.motion,
+				fraction), now.motion, now.flow)
+		var meshes: Array = _effect_meshes[index]
+		for effect: int in meshes.size():
+			var count: int = (meshes[effect] as MultiMesh).visible_instance_count
+			sums[effect] += count
+			if count > _effect_drawn_max_racer[effect]:
+				_effect_drawn_max_racer[effect] = count
+	for effect: int in sums.size():
+		if sums[effect] > _effect_drawn_max[effect]:
+			_effect_drawn_max[effect] = sums[effect]
+		if _measuring and sums[effect] >= _effect_drawable_total[effect]:
+			_effect_frames_at_cap[effect] += 1
+	_effect_frames += 1
+
+
+## Where a racer is drawn between two motions (as `_place_anchor`): the frame of the centre line
+## at the place of the racer.
+func _racer_place(previous: MotionState, current: MotionState, fraction: float) -> Transform3D:
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	if current.route_id != previous.route_id or current.s < previous.s:
+		weight = 1.0
+	var s: float = lerpf(previous.s, current.s, weight)
+	var frame: Transform3D = _course.centerline_transform(current.route_id, s)
+	return Transform3D(frame.basis, _course.to_world(current.route_id, s,
+			lerpf(previous.lateral, current.lateral, weight),
+			lerpf(previous.height, current.height, weight)))
+
+
+## The offscreen indicators of the three rivals of the local racer (as `RaceScreen._show_markers`).
+func _show_markers(previous: RaceState, current: RaceState, fraction: float) -> void:
+	_marker_slots.clear()
+	_marker_places.clear()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	if view.y <= 0.0:
+		return
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	for racer: RacerState in current.racers:
+		if racer.slot == _race.local_slot:
+			continue
+		var before: RacerState = previous.racer_of_slot(racer.slot)
+		var motion: MotionState = racer.motion
+		var place: Vector3 = _course.to_world(motion.route_id, motion.s, motion.lateral,
+				maxf(motion.height, 0.0) + MARKER_HEIGHT_M)
+		if before != null and before.motion.route_id == motion.route_id:
+			place = place.lerp(_course.to_world(motion.route_id, before.motion.s,
+					before.motion.lateral, maxf(before.motion.height, 0.0) + MARKER_HEIGHT_M),
+					1.0 - weight)
+		_marker_slots.append(racer.slot)
+		_marker_places.append(OffscreenIndicators.locate(camera.global_transform, camera.fov,
+				view.x / view.y, place, MARKER_INSET))
+	hud.show_markers(_marker_slots, _marker_places)

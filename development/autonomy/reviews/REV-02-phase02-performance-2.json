@@ -1,0 +1,212 @@
+{
+  "recorded_at": "2026-12-26T20:51:28Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-phase02-performance",
+    "reviewed_task_id": "02-phase02-performance",
+    "reviewed_sha": "ebbf65c945ea261926bb84b869d82241feec85af",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "docs/PERFORMANCE_REPORT.md has an entry 3 with the sections of entry 2; every number is traceable to an indexed result file of an exported release build (the build type is recorded in each result); editor numbers, if any, stand in separate labelled tables, and cold runs stand apart from warm runs.",
+        "status": "PASS",
+        "evidence": [
+          "docs/PERFORMANCE_REPORT.md: entry 3 (line 1478, second repair campaign, with a dated note at lines 1480-1483 saying the addendum replaces it) and the 'Entry 3 addendum' (line 2861, third repair campaign). Both carry sections 1-15 of entry 2; the addendum adds 5.5.",
+          "bench3/density_4_scale1_warm3.json line 897: engine_build_type release; line 899: is_editor_build false. Regeneration: RUN_INTEGRITY files=144 problems=0 same_machine_record=144/144",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/INDEX.md and bench3_debug/INDEX.md exist",
+          "Addendum 5.4 is a separate table labelled 'headless editor binary'. 5.5 holds the diagnostics as lists marked 'not gate numbers'. Cold runs have their own tables (section 9, 11.2, 11.4)."
+        ],
+        "notes": "The entry 3 body (campaign 2) and the addendum (campaign 3) are both traceable to indexed release-build files. Which of the two is in force is stated plainly."
+      },
+      {
+        "id": "AC2",
+        "requirement": "tables.md is generated from the result files by a logged script, and a check shows that each table row of entry 3 equals its row there.",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-phase02-performance/regen_tables3.gd -> exit 0, CHECK_RUNS_OK, DOCUMENT_CHECK tables_rows=571 found_in_entry_3=571 document_rows=642 budgets_section_lines=236 rows_not_in_tables=0",
+          "cmp fix1-2/tables3.md REV/tables3_regen.md -> identical",
+          "regen_tables2.gd plus 'diff fix1-1/tables2.md REV/tables2_regen.md' -> only lines 427-431 differ",
+          "fix1-2 COMMANDS.md sections 9.4 and 9.7 log the builder's runs"
+        ],
+        "notes": "The addendum and budgets section 9 reproduce byte-identical. The entry 3 body's tables2 reproduces except five Phase 02 budget-file rows. Those differ because the file's distinct_materials limit fell from 36 to 24 after campaign 2, a change documented in COMMANDS 9.3 and budgets 9.4."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The corridor runs with the FLOW simulation and effects: each result records FLOW grants, boosts, Overdrives and mini-turbos per racer, the particle total per effect (constant at its cap), the audio voices, the hits (0) and the end hash, which is equal in two runs with the same seed.",
+        "status": "PASS",
+        "evidence": [
+          "bench3/baseline_warm1.json lines 355-365: flow tunables and per_racer events. Lines 454-558: all 9 effects at_cap true, drawn_max_all_racers == drawable_all_racers, measured_frames_at_cap_all_racers 133 to 3693 of 10295 frames. Line 296: hits 0. Line 299: state_hash 6269d44a609a07bb.",
+          "Addendum 4.2: one end hash per configuration in all runs. Addendum 4.3: R17 holds in all 96 FLOW-effects runs, instances constant at cap (496). Addendum 4.4: voices 4 in 20 s runs, 5 in race runs.",
+          "Phase 01 effects: particles_min_over_run = particles_max_over_run = 376, constant true"
+        ],
+        "notes": "The session-1 finding REV-02-PERF-3 is resolved: tier-2/3 sparks and pips are now drawn at their caps, using benchmark tunables under resources/benchmark/ (disclosed in addendum 14 item 5)."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Layer runs with and without the FLOW effects and with and without audio give their measured cost; the step and replay costs with FLOW at both rates are recorded beside the Phase 01 numbers and labelled as headless editor-binary numbers.",
+        "status": "PASS",
+        "evidence": [
+          "Addendum 5.1-5.3: layers_9_fx (effects and audio off), layers_10_flow_fx (effects on, audio off), baseline (both on). FLOW effects +0.414 ms p99; cues -0.056 ms.",
+          "Addendum 5.4: STEP_COST and REPLAY_COST for solo_flow and four_flow at 60 and 120 ticks/s beside the 01-race-simulation numbers, labelled headless editor binary. Source: fix1-2/step_cost3.log."
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC5",
+        "requirement": "A full race and at least five consecutive races are measured: hitches over 33 and over 50 ms, the longest frame at each start and restart, and memory per race with the growth from the first race to the last.",
+        "status": "PASS",
+        "evidence": [
+          "Addendum 11.1-11.5 (PERFORMANCE_REPORT.md lines 3721-3849). Per race and per run: hitches over 33 and 50 ms, longest frame in the first 1.0 s of races 1-6, and video memory, nodes and objects per race on the release build. Static memory per race on the debug build. Growth from race 1 to race 5: 16,920 bytes (debug), 0 nodes.",
+          "Addendum 11.5: every frame over 33 ms falls in the first second of race 1 (78.406 ms cold; 55.143 and 65.325 ms in races_d4 warm runs)."
+        ],
+        "notes": "Start frames over 50 ms are reported and tied to KI-043. No hitch budget exists to judge them against."
+      },
+      {
+        "id": "AC6",
+        "requirement": "The comparison tool is run against entry 2 and against resources/benchmark/budget_phase01_stress_corridor.json, with output and exit code recorded; no budget and no target of docs/PERFORMANCE_BUDGETS.md is edited (git diff shows a dated section and additions only); if a breach remains, the gate is recorded as blocked and the task does not report complete.",
+        "status": "PASS",
+        "evidence": [
+          "fix1-2 COMMANDS.md 9.5 (47 runs, compare_results3.log) and 9.6 (3 direct runs) record output and exit codes",
+          "Reproduced: entry 2 baseline_warm2 vs bench3 baseline_warm2 -> BENCH_COMPARE_OK, exit 0. bench3/density_4_scale1_warm3 vs Phase 01 file -> 10 breaches including draw_calls.max 285 vs 311, exit 1. bench3/races_d4_warm1 vs Phase 02 file -> BENCH_BUDGET_OK 23/0, exit 0.",
+          "git diff HEAD --numstat: PERFORMANCE_BUDGETS.md 236/0, a single hunk @@ -425,0 +426,236 @@ (dated section 9 appended); the Phase 01 budget file is not in the diff",
+          "The gate is recorded as not passed in addendum 4.6/14/15, budgets 9.6 and KI-071 (OPEN, deferred). tasks.json last_result of 02-phase02-performance-fix1-1 and -fix1-2 is 'blocked'."
+        ],
+        "notes": "The remaining breach is the deferred D-030 item; see G6-gate. Session-1 findings REV-02-PERF-1 and -2 are resolved. The voices limit is 5, derived by R18 (written before its runs) including races_d4. R19 was written before the fix1-1 runs, and R22 before the campaign-3 export. The campaign-3 block-1 medians alone already keep every point at density 4 or below inside, so R22 did not decide any verdict."
+      },
+      {
+        "id": "AC7",
+        "requirement": "KI-061, KI-062 and KI-063 are resolved with evidence or updated with the reason; entry 2 changes only by dated notes; the existing presets keep their meaning and the default Phase 00 greybox composition hash still starts with d95c160cd165.",
+        "status": "PASS",
+        "evidence": [
+          "docs/KNOWN_ISSUES.md lines 352-354: KI-061, KI-062 and KI-063 resolved in section E with evidence. Addendum 4.6 and 11.3 report KI-061 growth of 16,920 bytes; addendum 12 covers KI-062.",
+          "report_and_budgets_diff.txt: PERFORMANCE_REPORT.md hunks are only @@ -9 +9,2 @@ (preamble sentence) and @@ -1458,0 +1460,2539 @@ (appended dated note, entry 3, addendum). The entry 2 body is unchanged.",
+          "Reproduced: tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_rev2 --out=res://development/autonomy/evidence/REV-02-phase02-performance/probe/probe_rev2.json -> hash=d95c160cd165 (json line 326), simulation/hud/flow_fx/audio not_built",
+          "Compare output: entry 2 and bench3 baseline share composition hash 9ce9234277b4"
+        ],
+        "notes": "The KI-061/062 rows do not yet quote the campaign-3 numbers; these are in the addendum. See minor issue REV-02-PERF-6."
+      },
+      {
+        "id": "AC8",
+        "requirement": "git diff HEAD -- project.godot export_presets.cfg is empty; the lower-spec and midrange targets are reported as unverified; no changed document says that the game meets a target.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --numstat -- ... project.godot export_presets.cfg: neither file listed",
+          "Addendum section 15 (lines 3962-3998): lower-spec 'unverified, external, BLOCKED' (KI-003), midrange 'unverified, BLOCKED' (KI-004), 120 FPS target 'not claimed'",
+          "Budgets 9.7 and addendum 1 limit their statements to the prototype corridor, reference PC and build"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC9",
+        "requirement": "docs/BENCHMARKING.md, docs/KNOWN_ISSUES.md and the task log row are updated; run_msec before and after is recorded and the default run stays under 60 s; tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line, with both outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "git diff HEAD --numstat: BENCHMARKING.md 134/0 (sections 16.13 and 16.14), KNOWN_ISSUES.md 72/12, DEVELOPMENT_STATUS.md 4/0 (task-log rows), TESTING_GUIDE.md 47/0",
+          "fix1-2 COMMANDS.md 5.4 (before 59508, then 59943), 9.8 (59945) and 9.9 (59653): import and run_tests outputs recorded",
+          "Reproduced: tools/dev/import exit 0 with no error line. tools/dev/run_tests exit 0, suites=118 tests=868 failed=0, run_msec=59767; only the 3 deliberate probe ERROR blocks."
+        ],
+        "notes": "The margin under 60 s is thin (233 ms in my run). One session-5 run on the frozen tree read 60059; the builder logged it in KI-066."
+      },
+      {
+        "id": "G6-gate",
+        "requirement": "Plan gate G6 (docs/plans/PHASE_02.md): performance measured on an exported release build against the budgets, with no unresolved regression and no relaxed budget.",
+        "status": "DEFERRED",
+        "evidence": [
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md, table 'R19 item 3'; regen output DECISION R19 density_4_scale1_breaches=30 not_accounted_for=1 outcome=breach_stands; DECISION R20 gate=blocked",
+          "Reproduced: compare_results.gd on bench3/density_4_scale1_warm3.json vs budget_phase01_stress_corridor.json -> render_counts.draw_calls.max limit 285, value 311",
+          "docs/PERFORMANCE_REPORT.md addendum 4.6 and 14 item 1; docs/PERFORMANCE_BUDGETS.md 9.6; docs/KNOWN_ISSUES.md KI-071 (OPEN, deferred by D-030); development/autonomy/DEFERRED.md"
+        ],
+        "notes": "Measured gap: draw_calls.max 311 minus the Phase 02 additions measured at density 4 (+24) = 287, against the Phase 01 limit 285. The other two warm runs read 307 (283). The gap is recorded as OPEN, not as met, and neither the limit nor any rule changed. R9 items 1-4, R17 and the Phase 02 file hold. The D-029 proxy breach is not seen in campaign 3 (d1s2 3.955 ms against 4.165 ms)."
+      }
+    ],
+    "issues": [
+      {
+        "id": "REV-02-PERF-6",
+        "severity": "minor",
+        "fingerprint": "known-issues-rows-stale-after-campaign-3",
+        "requirement": "Registers in changed documents stay accurate (AC7/AC9 consistency; CLAUDE.md evidence rules)",
+        "actual_evidence": "docs/KNOWN_ISSUES.md line 355 (KI-070, section E) ends its second-campaign sentence with 'entry 3 and section 9 now hold these runs'. Section 9 of PERFORMANCE_BUDGETS.md now holds the third campaign (budget density 4, races_d4). Line 306 (KI-069), impact column, still says 'the gate review judges the \"no breach\" of entry 3, which rests on R15'; R15 has been superseded since fix1-1. The KI-061/062 rows do not quote the campaign-3 numbers (16,920 bytes; addendum 4.6, 11.3, 12).",
+        "expected": "Each register row names the campaign and document that now hold its evidence, or says that it is superseded by the entry 3 addendum.",
+        "fix_hypothesis": "Add one dated sentence each to KI-070, KI-069 (impact column), KI-061 and KI-062 pointing to the third campaign: voices 5 by R18 from races_d4, 21/21 runs inside the Phase 02 file; the R19 item 3 outcome (see KI-071); 16,920 bytes; hazard check within 0.001 m. Documents only, no rerun.",
+        "files": [
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "docs/PERFORMANCE_BUDGETS.md section 9.4 and 9.8; docs/PERFORMANCE_REPORT.md entry 3 addendum sections 4.6, 11.3 and 12"
+      }
+    ],
+    "images_inspected": [
+      "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_before/frame_2350.png",
+      "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after3/frame_2350.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "03bc28aa10e0f529f6db56ccdad520eb70d3f15f"
+      },
+      {
+        "command": "git cat-file -t ebbf65c945ea261926bb84b869d82241feec85af; git log -1 <snapshot>",
+        "outcome": "commit 'chore(wip): checkpoint mission snapshot for REV-02-phase02-performance', parent 488fb87f"
+      },
+      {
+        "command": "git diff ebbf65c945ea... --stat -- docs scripts tests resources assets project.godot export_presets.cfg",
+        "outcome": "Only untracked files listed (as deletions, because they are not in the index); tracked files equal the snapshot"
+      },
+      {
+        "command": "git hash-object <files>",
+        "outcome": "DENIED (approval required); not retried"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0, no SCRIPT ERROR or Parse Error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=118 tests=868 failed=0; run_msec=59767; only deliberate probe ERRORs"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-phase02-performance/regen_tables3.gd",
+        "outcome": "Exit 0; CHECK_RUNS_OK; DOCUMENT_CHECK 571/571 rows_not_in_tables=0; RUN_INTEGRITY files=144 problems=0; R7 budget_density=4; R19 30/1 breach_stands; R20 gate=blocked; PHASE02_FILE_CHECK 23/23"
+      },
+      {
+        "command": "cmp fix1-2/tables3.md REV/tables3_regen.md",
+        "outcome": "Identical"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-02-phase02-performance/regen_tables2.gd; diff fix1-1/tables2.md REV/tables2_regen.md",
+        "outcome": "Exit 1 as expected: the superseded campaign-2 checker sees the addendum and the changed Phase 02 file. Only lines 427-431 differ (36 vs 24 materials)."
+      },
+      {
+        "command": "compare_results.gd --a=EV2 baseline_warm2 --b=bench3 baseline_warm2",
+        "outcome": "BENCH_COMPARE_OK, exit 0"
+      },
+      {
+        "command": "compare_results.gd --result=bench3/density_4_scale1_warm3 --budget=budget_phase01_stress_corridor.json",
+        "outcome": "BENCH_BUDGET_BREACH breaches=10 (draw_calls.max 285 vs 311), exit 1"
+      },
+      {
+        "command": "compare_results.gd --result=bench3/races_d4_warm1 --budget=budget_phase02_flow_additions.json",
+        "outcome": "BENCH_BUDGET_OK limits=23 breaches=0, exit 0"
+      },
+      {
+        "command": "git diff HEAD --numstat -- docs/... project.godot export_presets.cfg",
+        "outcome": "BUDGETS 236/0, REPORT 2541/1, BENCHMARKING 134/0, TESTING_GUIDE 47/0, STATUS 4/0, KNOWN_ISSUES 72/12; project files not listed"
+      },
+      {
+        "command": "git diff HEAD -U0 --output=development/autonomy/evidence/REV-02-phase02-performance/report_and_budgets_diff.txt -- REPORT BUDGETS KNOWN_ISSUES STATUS",
+        "outcome": "REPORT hunks are only the preamble line 9 and an append after line 1458; BUDGETS has a single append hunk"
+      },
+      {
+        "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_rev2 --out=res://development/autonomy/evidence/REV-02-phase02-performance/probe/probe_rev2.json",
+        "outcome": "hash=d95c160cd165 (full d95c160cd165c54f...), simulation/hud/flow_fx/audio not_built (valid=false is expected headless)"
+      }
+    ],
+    "reason": "Returned as status partial at the supervisor's 75 % instruction, but every planned check is done and the verdict rests on complete, current evidence.\n\nWhat I reproduced:\n- Import passes, and the default test run passes (868 tests, run_msec 59767).\n- The third-campaign tables regenerate byte-identical from the 144 result files, and every table row of the addendum and of budgets section 9 is found in them.\n- Three comparison-tool runs give the recorded verdicts and exit codes.\n- The Phase 00 composition hash is still d95c160cd165.\n- The budgets diff is additions only, entry 2 changes only by a dated note, and the project files are unchanged.\n\nThe five session-1 findings are resolved:\n- The voices limit is 5, derived including race runs by a rule written before the runs.\n- R19 and R22 were written before their campaigns. R22 decided nothing, because the block-1 medians alone already pass.\n- Every FLOW effect reaches its cap (R17).\n- The wording about effect tiers is corrected.\n- KNOWN_ISSUES section G is labelled as a snapshot.\n\nAC1-AC9 pass. Gate G6 is still not passed because of the deferred D-030 item (R19 item 3: 287 against 285 draw calls). That gap is measured and recorded as OPEN in KI-071, the addendum and budgets section 9, with no limit changed, so it is marked DEFERRED. One minor register staleness (REV-02-PERF-6) is filed; it does not fail any criterion.",
+    "next_action": "Supervisor: the review is complete; it was returned as partial only because of your context instruction. A fresh session has nothing left to run (handover: development/autonomy/handovers/REV-02-phase02-performance.md; evidence: development/autonomy/evidence/REV-02-phase02-performance/session2_notes.md). Accept with KI-071 open and deferred under D-030. Optionally schedule a small documents-only edit for REV-02-PERF-6 (KNOWN_ISSUES rows KI-061, KI-062, KI-069 and KI-070). The Phase 02 gate review decides on G6."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/obstacles/full_blocker.tres" id="6_blocker"]
 [ext_resource type="Resource" path="res://resources/obstacles/gap.tres" id="7_gap"]
 [ext_resource type="Script" path="res://scripts/movement/proxy_schedule.gd" id="8_schedule"]
+[ext_resource type="Resource" path="res://resources/maps/stress_corridor_opportunities.tres" id="9_opportunities"]
 
 [sub_resource type="Resource" id="Resource_train_schedule"]
 script = ExtResource("8_schedule")
@@ -53,3 +54,4 @@ shapes = Array[ExtResource("2_proxy")]([ExtResource("4_low"), ExtResource("5_ove
 row_s = PackedFloat64Array(40, 70, 109, 128, 147, 180, 220, 260, 300, 340, 400, 440, 480, 520, 560, 600, 640, 680, 740, 780, 800, 880, 920, 960, 1000, 1040)
 row_cells = PackedStringArray("..L..", ".O.O.", "B...T", "....T", "..O.T", ".L.L.", "B..B.", "..B..", "LL.L.", ".O.O.", "..L..", "B.B..", "...O.", "L.L..", ".B.B.", "O..O.", "..B..", "LL.L.", ".O.O.", "B..B.", "..L..", "..G..", ".B.B.", "O.L.O", "..B..", "L...L")
 anchors = Array[ExtResource("3_anchor")]([SubResource("Resource_anchor_1")])
+opportunity_set = ExtResource("9_opportunities")

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BenchPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+preset_name = "stress_flow"
+description = "The stress corridor of Phase 02 (task 02-phase02-performance; docs/BENCHMARKING.md section 16.13): every count of stress_representative, and its four racers run the FLOW race resources/benchmark/stress_flow_race.tres (the skilled scripts stress_flow_0 to stress_flow_3 on the skill opportunities of the course, the shipped FLOW tunables) with the FLOW effects of task 02-flow-hud-feedback on all four racers (sparks, pips, trails, the Overdrive accent, the boost field of view and shake of the camera, the callouts, speed lines and flash and the offscreen markers of the HUD) and the feedback cues of task 02-flow-audio-cues. A performance prototype with temporary assets, not production art."
+corridor = "stress"
+view_length_m = 160.0
+loop_blocks = 7
+facade_fronts_per_side = 8
+overhead_structures = 2
+banner_surfaces = 6
+tree_crowns = 10
+crowd_spectators = 25
+skyline_towers = 12
+crowd_groups = 2
+skyline_depth_layers = 2
+track_barriers = 1
+track_ramps = 1
+track_tokens = 1
+train_cars = 3
+fx_trail_particles = 48
+fx_spark_particles = 24
+fx_streak_particles = 64
+fx_particle_cap = 512
+fx_token_glow_particles = 24
+race_path = "res://resources/benchmark/stress_flow_race.tres"
+flow_effects = true
+audio_cues = true

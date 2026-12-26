@@ -24,10 +24,16 @@ var _slots: PackedInt32Array = PackedInt32Array()
 var _roster: HudRoster = null
 var _log: HudAssignmentLog = HudAssignmentLog.new()
 var _keep_out: Array[Rect2] = []
+## Measures of the theme, read once (KI-071: `keep_clear` runs twice per shown marker and frame):
+## half the side of a marker, and the small space of the theme.
+var _half_side: float = 0.0
+var _space: float = 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_half_side = 0.5 * float(UiTheme.measure(&"marker_size"))
+	_space = float(UiTheme.measure(&"space_s"))
 	for index: int in MARKER_COUNT:
 		var marker: HudOffscreenMarker = HudOffscreenMarker.new()
 		marker.name = "Marker%d" % index
@@ -103,8 +109,7 @@ func get_shown_markers() -> Array[HudOffscreenMarker]:
 ## across, along the side edges up or down, to the side of the rect that faces the middle.
 func keep_clear(center: Vector2) -> Vector2:
 	var placed: Vector2 = center
-	var half: float = 0.5 * float(UiTheme.measure(&"marker_size"))
-	var gap: float = half + float(UiTheme.measure(&"space_s"))
+	var gap: float = _half_side + _space
 	var middle: Vector2 = 0.5 * size
 	var on_side: bool = (absf(placed.x - middle.x) * size.y
 			> absf(placed.y - middle.y) * size.x)
@@ -136,7 +141,7 @@ func edge_of(center: Vector2) -> Edge:
 ## or markers already apart, keep their places.
 func spread(indices: Array[int], centres: Array[Vector2]) -> Array[Vector2]:
 	var placed: Array[Vector2] = centres.duplicate()
-	var gap: float = float(UiTheme.measure(&"space_s"))
+	var gap: float = _space
 	for edge: int in Edge.values():
 		var members: Array[int] = []
 		for at: int in placed.size():

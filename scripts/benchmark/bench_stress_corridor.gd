@@ -33,6 +33,14 @@ const STRESS_TIERS: Dictionary = {
 
 var simulation_enabled: bool = true
 var hud_enabled: bool = true
+## The FLOW effects and the feedback cues (task 02-phase02-performance; `--flow-fx`, `--audio`).
+var flow_effects_enabled: bool = false
+var audio_enabled: bool = false
+## The parts of Phase 02 that are not drawn (`--phase02-off`, task 02-phase02-performance-fix1-2).
+var phase02_off: PackedStringArray = PackedStringArray()
+## The two other diagnostics of that task (`--part-costs`, `--phase02-toggle`; section 16.14).
+var part_costs: bool = false
+var phase02_toggle: PackedStringArray = PackedStringArray()
 var race: BenchStressRace = null
 var scenery: SceneryKit = null
 var track_visuals: CourseVisuals = null
@@ -63,7 +71,7 @@ func build(
 	_layers = layers
 	_density = density
 	_seed = composition_seed
-	race = BenchStressRace.load_default()
+	race = BenchStressRace.load_from(preset.race_path)
 	var course: RaceCourse = race.course
 	scenery = SceneryKit.new(course)
 	block_length = preset.view_length_m
@@ -114,6 +122,11 @@ func build(
 	var tokens: CorridorTrack = track_kit
 	if tokens == null and layers.has("fx"):
 		tokens = _planned_tokens()
+	stress_actors.flow_effects_enabled = flow_effects_enabled
+	stress_actors.audio_enabled = audio_enabled
+	stress_actors.phase02_off = phase02_off
+	stress_actors.part_costs = part_costs
+	stress_actors.phase02_toggle = phase02_toggle
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
 			tokens, CAMERA_FAR_M)
 	_note_actors()
@@ -154,6 +167,8 @@ func scenario_name() -> String:
 func set_interval(warmup_seconds: float, duration_seconds: float) -> void:
 	stress_actors.set_hash_target(roundi((warmup_seconds + duration_seconds)
 			* float(race.simulation.ticks_per_second)))
+	if part_costs:
+		stress_actors.reserve_part_costs(duration_seconds)
 
 
 ## The races begun since the build: the race of the build is the first (task
@@ -162,12 +177,21 @@ func races_begun() -> int:
 	return stress_actors.races_begun()
 
 
+## The beginning of the measured interval: the step times of the race are counted from here.
+func on_measure_begin(_seconds: float) -> void:
+	stress_actors.begin_measure()
+
+
+## The end of the measured interval. The moving hazard is checked first, at the drawn moment of
+## the last measured frame: `finish_interval` may step a tick more, after which the race state is
+## one tick ahead of the drawing (KI-062, fixed by task 02-phase02-performance).
 func on_measure_end(_seconds: float) -> void:
+	_hazard_error_at_end = stress_actors.hazard_error_m()
+	stress_actors.end_measure()
 	stress_actors.finish_interval()
 	_particles_at_end = stress_actors.particle_total()
 	_sample_particles()
 	_sampling_particles = false
-	_hazard_error_at_end = stress_actors.hazard_error_m()
 
 
 func freeze_at(seconds: float) -> void:
@@ -194,9 +218,11 @@ func freeze_at(seconds: float) -> void:
 ## The four lines of the capture label: the temporary-asset note, what was built, the moment,
 ## seed and size of the picture, and the configuration that drew it.
 func capture_label_text(seconds: float, view: Vector2i) -> String:
-	return "%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s\n%s\n%s" % [
+	return ("%s\n01-stress-corridor | preset %s | layers %s | simulation %s | HUD %s"
+			+ " | FLOW fx %s | audio %s\n%s\n%s") % [
 			LABEL_TEXT, _preset.preset_name, ",".join(_layers),
 			"on" if simulation_enabled else "off", "on" if hud_enabled else "off",
+			"on" if flow_effects_enabled else "off", "on" if audio_enabled else "off",
 			"seed %d | race seed %d | scenario %.1f s = tick %d | %dx%d" % [_seed,
 			race.race_seed, seconds, roundi(seconds * float(race.simulation.ticks_per_second)),
 			view.x, view.y], configuration_label()]
@@ -227,7 +253,21 @@ func extra_record() -> Dictionary:
 	var simulation: Dictionary = stress_actors.simulation_record()
 	simulation["hazard_visual_error_m"] = snappedf(_hazard_error_at_end, 0.000001)
 	simulation["hazard_tolerance_m"] = BenchStressActors.HAZARD_TOLERANCE_M
-	return {"simulation": simulation, "effects": effects}
+	# Added by task 02-phase02-performance (docs/BENCHMARKING.md section 16.13).
+	simulation["hazard_checked"] = "before the ticks stepped after the measured interval"
+	var record: Dictionary = {
+		"simulation": simulation, "effects": effects, "flow": stress_actors.flow_record(),
+		"flow_effects": stress_actors.flow_effects_record(), "audio": stress_actors.audio_record(),
+		"phase02_additions": stress_actors.phase02_additions_record(),
+	}
+	# Added by task 02-phase02-performance-fix1-2, only for a run of the diagnostic (section 16.14).
+	if not phase02_off.is_empty():
+		record["phase02_off"] = stress_actors.phase02_off_record()
+	if part_costs:
+		record["part_costs"] = stress_actors.part_costs_record()
+	if not phase02_toggle.is_empty():
+		record["phase02_toggle"] = stress_actors.phase02_toggle_record()
+	return record
 
 
 func composition_record() -> Dictionary:
@@ -264,6 +304,9 @@ func composition_record() -> Dictionary:
 			"speed_m_per_s": race.movement.base_speed_mps,
 			"simulation": simulation_enabled,
 			"hud": hud_enabled,
+			"flow_effects": flow_effects_enabled,
+			"audio": audio_enabled,
+			"race_path": race.resource_path,
 		},
 		"per_view": per_view(),
 		"generated_textures": Array(scenery.textures.generated_names()),

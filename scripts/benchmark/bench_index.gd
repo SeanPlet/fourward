@@ -64,6 +64,9 @@ const CONFIGURATION: Dictionary = {
 const SWITCHES: Dictionary = {
 	"simulation": "context.simulation",
 	"HUD": "context.hud",
+	# Added by task 02-phase02-performance (section 16.13): results without them are unchanged.
+	"FLOW effects": "context.flow_fx",
+	"audio": "context.audio",
 }
 const SWITCH_OFF: String = "off"
 
@@ -282,8 +285,9 @@ static func build_markdown(folder: String, entries: Array[Dictionary]) -> String
 			+ " (`sorted[ceil(0.5 * N) - 1]`), separately for each column, so it is always a"
 			+ " measured value. A configuration is one machine and engine build, renderer and"
 			+ " driver, viewport size, preset, layers, density, quality profile, render scale,"
-			+ " seed, composition hash, warm-up and measured seconds, and the simulation and"
-			+ " HUD switches of the stress corridor (named in the layers cell when off). A"
+			+ " seed, composition hash, warm-up and measured seconds, and the simulation, HUD,"
+			+ " FLOW-effects and audio switches of the stress corridor (named in the layers cell"
+			+ " when off). A"
 			+ " reported configuration needs at least %d warm runs." % MIN_WARM_RUNS)
 	lines.append("")
 	var records: Array[Dictionary] = aggregate(entries)

@@ -1,0 +1,955 @@
+{
+	"schema": "fourward.benchmark.result/1",
+	"valid_render_measurement": true,
+	"invalid_reasons": [],
+	"run": {
+		"started_utc": "2026-12-26T05:48:00",
+		"scenario": "stress_corridor",
+		"scene": "res://scenes/benchmark/benchmark.tscn",
+		"warmup_seconds": 5.0,
+		"duration_seconds": 20.0,
+		"out": "<outside-res>/density_0p5_scale1_warm3.json",
+		"capture": {
+			"requested": false
+		}
+	},
+	"measured": {
+		"seconds": 20.000427,
+		"frames": 10487,
+		"frames_drawn": 10487,
+		"frames_without_draw": 0,
+		"snapshots": 81,
+		"snapshot_interval_seconds": 0.25
+	},
+	"frame_time_ms": {
+		"samples": 10487,
+		"mean": 1.9072,
+		"median": 1.816,
+		"p95": 2.62,
+		"p99": 3.062,
+		"max": 5.065,
+		"min": 1.39,
+		"mean_fps": 524.34,
+		"one_percent_low_fps": 293.49,
+		"one_percent_low_samples": 105,
+		"hitches_over_33_ms": 0,
+		"hitches_over_50_ms": 0
+	},
+	"frame_time_histogram": {
+		"upper_bounds_ms": [
+			0.5,
+			1.0,
+			2.0,
+			4.0,
+			6.0,
+			8.333,
+			11.111,
+			16.667,
+			25.0,
+			33.0,
+			50.0,
+			100.0
+		],
+		"counts": [
+			0,
+			0,
+			7442,
+			3033,
+			12,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		]
+	},
+	"render_cpu_ms": {
+		"samples": 10487,
+		"mean": 0.4944,
+		"median": 0.488,
+		"p95": 0.667,
+		"max": 1.105,
+		"min": 0.361,
+		"definition": "viewport_get_measured_render_time_cpu + get_frame_setup_time_cpu, per frame"
+	},
+	"render_gpu_ms": {
+		"samples": 10487,
+		"mean": 0.8757,
+		"median": 0.875,
+		"p95": 0.892,
+		"max": 1.117,
+		"min": 0.85,
+		"definition": "viewport_get_measured_render_time_gpu, per frame"
+	},
+	"physics": {
+		"time_ms": {
+			"samples": 81,
+			"mean": 0.0348,
+			"median": 0.031,
+			"p95": 0.059,
+			"max": 0.063,
+			"min": 0.024
+		},
+		"time_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
+		"ticks": 1200,
+		"ticks_per_second": 60,
+		"active_objects": {
+			"samples": 81,
+			"mean": 0.0,
+			"median": 0.0,
+			"p95": 0.0,
+			"max": 0.0,
+			"min": 0.0
+		},
+		"collision_pairs": {
+			"samples": 81,
+			"mean": 0.0,
+			"median": 0.0,
+			"p95": 0.0,
+			"max": 0.0,
+			"min": 0.0
+		},
+		"islands": {
+			"samples": 81,
+			"mean": 0.0,
+			"median": 0.0,
+			"p95": 0.0,
+			"max": 0.0,
+			"min": 0.0
+		}
+	},
+	"process_time_monitor_ms": {
+		"samples": 81,
+		"mean": 3.7907,
+		"median": 3.741,
+		"p95": 4.626,
+		"max": 4.998,
+		"min": 2.876
+	},
+	"process_time_monitor_note": "Performance monitor: the maximum over the last second, sampled every 0.25 s. It is not a per-frame time.",
+	"render_counts": {
+		"draw_calls": {
+			"samples": 81,
+			"mean": 271.0,
+			"median": 268.0,
+			"p95": 287.0,
+			"max": 295.0,
+			"min": 247.0
+		},
+		"primitives": {
+			"samples": 81,
+			"mean": 51579.0,
+			"median": 50110.0,
+			"p95": 56320.0,
+			"max": 57538.0,
+			"min": 44664.0
+		},
+		"objects": {
+			"samples": 81,
+			"mean": 396.0,
+			"median": 372.0,
+			"p95": 671.0,
+			"max": 710.0,
+			"min": 321.0
+		}
+	},
+	"nodes": {
+		"count": {
+			"samples": 81,
+			"mean": 566.0,
+			"median": 566.0,
+			"p95": 566.0,
+			"max": 566.0,
+			"min": 566.0
+		},
+		"objects": {
+			"samples": 81,
+			"mean": 3149.0,
+			"median": 3134.0,
+			"p95": 3223.0,
+			"max": 3225.0,
+			"min": 3054.0
+		}
+	},
+	"memory": {
+		"static_bytes": {
+			"samples": 81,
+			"mean": 0.0,
+			"median": 0.0,
+			"p95": 0.0,
+			"max": 0.0,
+			"min": 0.0
+		},
+		"static_peak_bytes": 0,
+		"video_bytes": {
+			"samples": 81,
+			"mean": 403177877.0,
+			"median": 403079168.0,
+			"p95": 403603456.0,
+			"max": 403603456.0,
+			"min": 402423808.0
+		},
+		"texture_bytes": {
+			"samples": 81,
+			"mean": 310975197.0,
+			"median": 311001088.0,
+			"p95": 311001088.0,
+			"max": 311001088.0,
+			"min": 310738944.0
+		},
+		"buffer_bytes": {
+			"samples": 81,
+			"mean": 30477772.0,
+			"median": 30475020.0,
+			"p95": 30483900.0,
+			"max": 30483900.0,
+			"min": 30470140.0
+		},
+		"process_probe": {
+			"figures": {
+				"os_static_memory_usage": 0,
+				"os_static_memory_peak_usage": 0,
+				"performance_memory_static": 0,
+				"performance_memory_static_max": 0,
+				"performance_message_buffer_max": 12288,
+				"os_memory_info": {
+					"physical": 34289475584,
+					"free": 9377120256,
+					"available": 46100635648,
+					"stack": 8388608
+				},
+				"rendering_video_mem_used": 403079168,
+				"rendering_device_memory_total": 403079168
+			},
+			"meaning": {
+				"os_static_memory_usage": "engine allocator of this process (0 in a release build)",
+				"os_static_memory_peak_usage": "peak of the engine allocator (0 in a release build)",
+				"performance_memory_static": "monitor of the engine allocator (0 in a release build)",
+				"performance_memory_static_max": "peak monitor of the engine allocator",
+				"performance_message_buffer_max": "largest message queue buffer, not a total",
+				"os_memory_info": "the whole system (physical, free, available) and the stack size of the thread; not the memory of this process",
+				"rendering_video_mem_used": "video memory that the renderer counts; not RAM",
+				"rendering_device_memory_total": "memory that the rendering device allocated (GPU memory on this driver); not RAM"
+			},
+			"process_memory_source": null,
+			"is_debug_build": false
+		}
+	},
+	"pipeline_compilations": {
+		"during_warmup": {
+			"canvas": 4,
+			"mesh": 0,
+			"surface": 29,
+			"draw": 18,
+			"specialization": 24,
+			"total": 75
+		},
+		"during_measurement": {
+			"canvas": 0,
+			"mesh": 0,
+			"surface": 0,
+			"draw": 1,
+			"specialization": 1,
+			"total": 2
+		},
+		"total_at_end": {
+			"canvas": 4,
+			"mesh": 3,
+			"surface": 29,
+			"draw": 19,
+			"specialization": 25,
+			"total": 80
+		}
+	},
+	"growth": {
+		"window_seconds": 10.0,
+		"snapshots": 81,
+		"windows_overlap": false,
+		"tolerance": {
+			"nodes": 10,
+			"static_bytes": 4194304
+		},
+		"node_count": {
+			"first_window_max": 566,
+			"last_window_max": 566,
+			"growth": 0
+		},
+		"static_memory_bytes": {
+			"first_window_max": 0,
+			"last_window_max": 0,
+			"growth": 0
+		},
+		"nodes_within_tolerance": true,
+		"static_within_tolerance": true
+	},
+	"simulation": {
+		"enabled": true,
+		"ticks_per_second": 60,
+		"ticks_stepped": 1500,
+		"ticks_after_interval": 0,
+		"dropped_ticks_last_race": 0,
+		"races": 1,
+		"restarts": 0,
+		"hits": 0,
+		"falls": 0,
+		"hash_tick": 1500,
+		"state_hash": "028697a037b13db5",
+		"state_hash_race_tick": 1500,
+		"race_seed": 20261225,
+		"course_id": "stress_corridor_01",
+		"speed_mps": 18.0,
+		"local_slot": 3,
+		"scripts": [
+			"stress_flow_0",
+			"stress_flow_1",
+			"stress_flow_2",
+			"stress_flow_3"
+		],
+		"step_usec": {
+			"ticks": 1200,
+			"frames": 10487,
+			"sum_usec": 242750,
+			"max_usec": 921,
+			"bin_usec": 1,
+			"bins": 8192,
+			"over_last_bin": 0,
+			"method": "from the end of the inputs of a tick to its first confirmed event, or to its end without one (BenchStressActors)",
+			"mean_usec": 202.292,
+			"mean_per_frame_usec": 23.148,
+			"p50_usec": 195,
+			"p95_usec": 283,
+			"p99_usec": 392
+		},
+		"hazard_visual_error_m": 0.000007,
+		"hazard_tolerance_m": 0.001,
+		"hazard_checked": "before the ticks stepped after the measured interval"
+	},
+	"effects": {
+		"cap": 512,
+		"wanted": 376,
+		"cap_factor": 1.0,
+		"per_emitter": {
+			"trail": 48,
+			"sparks": 24,
+			"streaks": 64,
+			"token_glow": 24
+		},
+		"emitters_configured": 10,
+		"particles_configured": 376,
+		"boot_trails": 4,
+		"spark_emitters": 4,
+		"ground_streaks": 1,
+		"token_glows": 1,
+		"emitters_built": 10,
+		"particles_built": 376,
+		"particles_at_build": 376,
+		"particles_at_measure_end": 376,
+		"particles_min_over_run": 376,
+		"particles_max_over_run": 376,
+		"particle_samples": 13303,
+		"constant": true
+	},
+	"flow": {
+		"tunables": "res://resources/flow/flow_config.tres",
+		"events": {
+			"flow_grants": "flow_granted",
+			"perfect_actions": "perfect_action",
+			"powerstep_qualified": "powerstep_qualified",
+			"mini_turbos": "powerstep_cashout",
+			"boosts": "boost_started",
+			"overdrives": "overdrive_started"
+		},
+		"per_racer": {
+			"0": {
+				"run": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 3,
+					"overdrives": 0
+				},
+				"race_1": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 3,
+					"overdrives": 0
+				},
+				"meter_max_after_grant": 65
+			},
+			"1": {
+				"run": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 0,
+					"overdrives": 1
+				},
+				"race_1": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 0,
+					"overdrives": 1
+				},
+				"meter_max_after_grant": 100
+			},
+			"2": {
+				"run": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 3,
+					"overdrives": 0
+				},
+				"race_1": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 3,
+					"overdrives": 0
+				},
+				"meter_max_after_grant": 65
+			},
+			"3": {
+				"run": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 0,
+					"overdrives": 1
+				},
+				"race_1": {
+					"flow_grants": 9,
+					"perfect_actions": 6,
+					"powerstep_qualified": 3,
+					"mini_turbos": 2,
+					"boosts": 0,
+					"overdrives": 1
+				},
+				"meter_max_after_grant": 100
+			}
+		},
+		"run_totals": {
+			"flow_grants": 36,
+			"perfect_actions": 24,
+			"powerstep_qualified": 12,
+			"mini_turbos": 8,
+			"boosts": 6,
+			"overdrives": 2
+		}
+	},
+	"flow_effects": {
+		"enabled": true,
+		"racers": 4,
+		"nodes": 40,
+		"instances": 496,
+		"constant": true,
+		"frames_sampled": 13302,
+		"effects": {
+			"SparksTier1": {
+				"cap_per_racer": 24,
+				"instances_at_build": 96,
+				"instances_at_end": 96,
+				"drawn_max_all_racers": 72,
+				"drawn_max_one_racer": 18
+			},
+			"SparksTier2": {
+				"cap_per_racer": 24,
+				"instances_at_build": 96,
+				"instances_at_end": 96,
+				"drawn_max_all_racers": 0,
+				"drawn_max_one_racer": 0
+			},
+			"SparksTier3": {
+				"cap_per_racer": 24,
+				"instances_at_build": 96,
+				"instances_at_end": 96,
+				"drawn_max_all_racers": 0,
+				"drawn_max_one_racer": 0
+			},
+			"PipsTier1": {
+				"cap_per_racer": 3,
+				"instances_at_build": 12,
+				"instances_at_end": 12,
+				"drawn_max_all_racers": 4,
+				"drawn_max_one_racer": 1
+			},
+			"PipsTier2": {
+				"cap_per_racer": 3,
+				"instances_at_build": 12,
+				"instances_at_end": 12,
+				"drawn_max_all_racers": 0,
+				"drawn_max_one_racer": 0
+			},
+			"PipsTier3": {
+				"cap_per_racer": 3,
+				"instances_at_build": 12,
+				"instances_at_end": 12,
+				"drawn_max_all_racers": 0,
+				"drawn_max_one_racer": 0
+			},
+			"PipsUnlit": {
+				"cap_per_racer": 3,
+				"instances_at_build": 12,
+				"instances_at_end": 12,
+				"drawn_max_all_racers": 12,
+				"drawn_max_one_racer": 3
+			},
+			"Trail": {
+				"cap_per_racer": 20,
+				"instances_at_build": 80,
+				"instances_at_end": 80,
+				"drawn_max_all_racers": 80,
+				"drawn_max_one_racer": 20
+			},
+			"Accent": {
+				"cap_per_racer": 20,
+				"instances_at_build": 80,
+				"instances_at_end": 80,
+				"drawn_max_all_racers": 26,
+				"drawn_max_one_racer": 13
+			}
+		},
+		"camera": "follow_racers (boost field of view and shake)",
+		"hud_markers": true
+	},
+	"audio": {
+		"enabled": true,
+		"driver": "WASAPI",
+		"voice_cap": 8,
+		"configure_problems": [],
+		"cues_played": 17,
+		"cues_dropped": 0,
+		"voices_max": 4,
+		"cues_by_id": {
+			"combo_tier/1": 2,
+			"perfect_slide/0": 3,
+			"perfect_dodge/0": 3,
+			"powerstep/0": 3,
+			"cashout/0": 2,
+			"combo_tier/2": 1,
+			"ready/0": 1,
+			"overdrive_ready/0": 1,
+			"overdrive/0": 1
+		},
+		"local_slot": 3
+	},
+	"phase02_additions": {
+		"hud_feedback": {
+			"nodes": 28,
+			"mesh_instances": 0,
+			"multimeshes": 0,
+			"multimesh_instances": 0,
+			"mesh_surfaces": 0,
+			"distinct_meshes": 0,
+			"distinct_materials": 0,
+			"lights": 0,
+			"shadow_casting_lights": 0,
+			"particle_emitters": 0,
+			"particle_count": 0,
+			"collision_shapes": 0,
+			"physics_bodies": 0
+		},
+		"hud_layer": {
+			"nodes": 96,
+			"mesh_instances": 0,
+			"multimeshes": 0,
+			"multimesh_instances": 0,
+			"mesh_surfaces": 0,
+			"distinct_meshes": 0,
+			"distinct_materials": 0,
+			"lights": 0,
+			"shadow_casting_lights": 0,
+			"particle_emitters": 0,
+			"particle_count": 0,
+			"collision_shapes": 0,
+			"physics_bodies": 0
+		},
+		"flow_effects": {
+			"nodes": 40,
+			"mesh_instances": 0,
+			"multimeshes": 36,
+			"multimesh_instances": 496,
+			"mesh_surfaces": 36,
+			"distinct_meshes": 20,
+			"distinct_materials": 36,
+			"lights": 0,
+			"shadow_casting_lights": 0,
+			"particle_emitters": 0,
+			"particle_count": 0,
+			"collision_shapes": 0,
+			"physics_bodies": 0
+		},
+		"audio": {
+			"nodes": 9,
+			"mesh_instances": 0,
+			"multimeshes": 0,
+			"multimesh_instances": 0,
+			"mesh_surfaces": 0,
+			"distinct_meshes": 0,
+			"distinct_materials": 0,
+			"lights": 0,
+			"shadow_casting_lights": 0,
+			"particle_emitters": 0,
+			"particle_count": 0,
+			"collision_shapes": 0,
+			"physics_bodies": 0
+		},
+		"total": {
+			"nodes": 77,
+			"mesh_instances": 0,
+			"multimeshes": 36,
+			"multimesh_instances": 496,
+			"mesh_surfaces": 36,
+			"distinct_meshes": 20,
+			"distinct_materials": 36,
+			"lights": 0,
+			"shadow_casting_lights": 0,
+			"particle_emitters": 0,
+			"particle_count": 0,
+			"collision_shapes": 0,
+			"physics_bodies": 0
+		},
+		"hud_feedback_fed": true,
+		"parts": "hud_feedback: hud/BoostOverlay, hud/Markers, hud/Frame/Callouts; flow_effects: flow_fx_<slot>; audio: the AudioManager and its voices"
+	},
+	"races": {
+		"start_window_seconds": 1.0,
+		"noted": 1,
+		"complete": 0,
+		"first_complete": null,
+		"last_complete": null,
+		"growth_first_to_last_complete": {},
+		"per_race": [
+			{
+				"race": 1,
+				"begun_seconds": 0.0,
+				"from_start": false,
+				"complete": false,
+				"first_sample": 0,
+				"frames": 10487,
+				"seconds": 20.000427,
+				"frame_time_ms": {
+					"samples": 10487,
+					"mean": 1.9072,
+					"median": 1.816,
+					"p95": 2.62,
+					"p99": 3.062,
+					"max": 5.065,
+					"min": 1.39,
+					"mean_fps": 524.34,
+					"one_percent_low_fps": 293.49,
+					"one_percent_low_samples": 105,
+					"hitches_over_33_ms": 0,
+					"hitches_over_50_ms": 0
+				},
+				"first_frame_ms": 2.416,
+				"start_window_seconds": 1.0,
+				"start_window_frames": 525,
+				"start_window_max_ms": 3.183,
+				"snapshots": 81,
+				"static_memory_bytes": {
+					"max": 0,
+					"last": 0
+				},
+				"video_memory_bytes": {
+					"max": 403603456,
+					"last": 403079168
+				},
+				"node_count": {
+					"max": 566,
+					"last": 566
+				},
+				"object_count": {
+					"max": 3225,
+					"last": 3223
+				}
+			}
+		]
+	},
+	"recorder_storage": {
+		"reserved": true,
+		"reserved_for_seconds": 20.0,
+		"frame_rate_bound": 2000,
+		"reserved_frames": 40064,
+		"reserved_snapshots": 88,
+		"frames_used": 10487,
+		"snapshots_used": 81,
+		"frames_beyond_reserve": 0,
+		"snapshots_beyond_reserve": 0,
+		"within_reserve": true,
+		"note": "made before the first frame and trimmed at the end of the measured interval (KI-061); a sample beyond the reserve is appended and counted here"
+	},
+	"colliders": {
+		"collision_shapes": 12,
+		"physics_bodies": 4,
+		"active_objects_max": 0.0,
+		"collision_pairs_max": 0.0
+	},
+	"startup": {
+		"time_to_scene_ready_ms": 1171,
+		"composition_build_ms": 233.83,
+		"first_frame_at_ms": 1417,
+		"first_frame_ms": 54.392,
+		"warmup_frames": 2813,
+		"worst_warmup_frame_ms": 23.343,
+		"pipeline_compilations_during_warmup": {
+			"canvas": 4,
+			"mesh": 0,
+			"surface": 29,
+			"draw": 18,
+			"specialization": 24,
+			"total": 75
+		}
+	},
+	"composition": {
+		"hash": "1d31deb282f393328b6427d46ddee304c7d7d073017a2873b6b9e0afc5f9adde",
+		"seed": 20261222,
+		"density": 0.5,
+		"layers": [
+			"track",
+			"facades",
+			"crowd",
+			"skyline",
+			"train",
+			"racers",
+			"fx"
+		],
+		"preset": {
+			"name": "stress_flow",
+			"view_length_m": 160.0,
+			"loop_blocks": 7,
+			"facade_fronts_per_side": 8,
+			"overhead_structures": 2,
+			"banner_surfaces": 6,
+			"tree_crowns": 10,
+			"crowd_spectators": 25,
+			"skyline_towers": 12,
+			"crowd_groups": 2,
+			"skyline_depth_layers": 2,
+			"track_barriers": 1,
+			"track_ramps": 1,
+			"track_tokens": 1,
+			"train_cars": 3,
+			"fx_trail_particles": 48,
+			"fx_spark_particles": 24,
+			"fx_streak_particles": 64,
+			"fx_particle_cap": 512,
+			"corridor": "stress",
+			"fx_token_glow_particles": 24,
+			"race_path": "res://resources/benchmark/stress_flow_race.tres",
+			"flow_effects": true,
+			"audio_cues": true
+		},
+		"instances_per_layer": {
+			"track": 1788,
+			"facades": 368,
+			"crowd": 168,
+			"skyline": 91,
+			"train": 19,
+			"racers": 4,
+			"fx": 10
+		},
+		"layer_hashes": {
+			"track": "aed086ca0373b17dbc34d51afb6e9f817f2348822cb46d8df4c09799b18f9b0d",
+			"facades": "0627399a2f2cdfca5df23de69a3a75047153422d76f4266b8dc538c0b5ded9d9",
+			"crowd": "0df8578fcd5d3ebeddd78abbb0495e0b22e1e1d1306c7bbd1a2929e625b6b53c",
+			"skyline": "167202bdd03f3771788b5a6cd43a3f7e8ae2c7bf877c1520e88518818284fa6f",
+			"train": "47af0da4b6bdbf15169ad467a41a58579ffcb78628adc1389668ec0323c8d42e",
+			"racers": "a9c329b207ebff3f1c1db361622d0a1e1d2da357545d2747f44535fb8c298563",
+			"fx": "ef0f8a5b7b3860a703970210137546474f7a08eb6f4fed38d924e1cfc10d5c42"
+		},
+		"tiers": {
+			"track": "A",
+			"facades": "B",
+			"crowd": "B (near crowd), C (far crowd cards)",
+			"skyline": "C",
+			"train": "A",
+			"racers": "A",
+			"fx": "A (cosmetic, capped)"
+		},
+		"corridor": {
+			"name": "stress_corridor",
+			"course_id": "stress_corridor_01",
+			"lane_count": 5,
+			"lane_width_m": 2.2,
+			"segment_length_m": 160.0,
+			"first_segment": -1,
+			"last_segment": 6,
+			"last_skyline_segment": 13,
+			"loop_length_m": 1120.0,
+			"route_length_m": 1120.0,
+			"finish_s_m": 1080.0,
+			"camera_far_m": 1000.0,
+			"speed_m_per_s": 18.0,
+			"simulation": true,
+			"hud": true,
+			"flow_effects": true,
+			"audio": true,
+			"race_path": "res://resources/benchmark/stress_flow_race.tres"
+		},
+		"per_view": {
+			"segment": 0,
+			"facade_fronts_left": 4,
+			"facade_fronts_right": 4,
+			"overhead_structures": 1,
+			"banner_surfaces": 3,
+			"tree_crowns": 5,
+			"spectators": 13,
+			"crowd_groups": 2,
+			"far_crowd_cards": 2,
+			"skyline_towers": 6,
+			"skyline_towers_by_layer": {
+				"skyline_tower_0": 3,
+				"skyline_tower_1": 3
+			},
+			"skyline_depth_layers": 2,
+			"uniform": true,
+			"train_cars": 3,
+			"train_count": 1,
+			"racers": 4,
+			"boot_trails": 4,
+			"ground_streaks": 1,
+			"token_glows": 1
+		},
+		"generated_textures": [
+			"banner",
+			"facade_albedo",
+			"facade_emission",
+			"crowd_card"
+		],
+		"generated_texture_bytes": 57344,
+		"nodes": 550,
+		"mesh_instances": 93,
+		"multimeshes": 189,
+		"multimesh_instances": 2867,
+		"mesh_surfaces": 304,
+		"distinct_meshes": 51,
+		"distinct_materials": 91,
+		"lights": 1,
+		"shadow_casting_lights": 1,
+		"particle_emitters": 10,
+		"particle_count": 376,
+		"collision_shapes": 12,
+		"physics_bodies": 4
+	},
+	"context": {
+		"cpu_name": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+		"cpu_logical_cores": 12,
+		"ram_bytes": 34289475584,
+		"os_name": "Windows",
+		"os_version": "10.0.19045",
+		"gpu_name": "NVIDIA GeForce RTX 3080 Ti",
+		"gpu_vendor": "NVIDIA",
+		"gpu_api_version": "12_0",
+		"gpu_driver_name": "NVIDIA",
+		"gpu_driver_version": "32.0.16.2147",
+		"engine_version": "4.8-stable (official)",
+		"engine_build_type": "release",
+		"is_debug_build": false,
+		"is_editor_build": false,
+		"rendering_method": "forward_plus",
+		"rendering_driver": "d3d12",
+		"display_server": "Windows",
+		"window_size": [
+			1920,
+			1080
+		],
+		"window_mode": "windowed",
+		"root_viewport_size": [
+			1920,
+			1080
+		],
+		"screen_size": [
+			2560,
+			1440
+		],
+		"screen_refresh_hz": 165.08,
+		"vsync_mode": "disabled",
+		"max_fps": 0,
+		"physics_ticks_per_second": 60,
+		"render_3d_size": [
+			1920,
+			1080
+		],
+		"window_focus": {
+			"at_measure_start": true,
+			"at_measure_end": true,
+			"unfocused_snapshots": 0
+		},
+		"quality": {
+			"name": "high",
+			"provisional": true,
+			"not_available": [],
+			"viewport": {
+				"msaa_3d": 2,
+				"screen_space_aa": 0,
+				"use_taa": false,
+				"use_debanding": true
+			},
+			"environment": {
+				"ssao_enabled": true,
+				"ssil_enabled": false,
+				"sdfgi_enabled": false,
+				"glow_enabled": true,
+				"volumetric_fog_enabled": false
+			},
+			"directional_shadow": {
+				"shadow_enabled": true,
+				"directional_shadow_mode": 2,
+				"directional_shadow_max_distance": 150.0,
+				"atlas_size": 4096,
+				"soft_shadow_filter_quality": 3
+			}
+		},
+		"render_scale": {
+			"requested": 1.0,
+			"applied": 1.0
+		},
+		"preset": "stress_flow",
+		"layers": [
+			"track",
+			"facades",
+			"crowd",
+			"skyline",
+			"train",
+			"racers",
+			"fx"
+		],
+		"density": 0.5,
+		"seed": 20261222,
+		"run_kind": "warm",
+		"label": "density_0p5_scale1_warm3",
+		"user_args": [
+			"--preset=stress_flow",
+			"--density=0.5",
+			"--quality=high",
+			"--seed=20261222",
+			"--warmup=5",
+			"--duration=20",
+			"--run-kind=warm",
+			"--label=density_0p5_scale1_warm3",
+			"--out=<outside-res>/density_0p5_scale1_warm3.json"
+		],
+		"simulation": "on",
+		"hud": "on",
+		"flow_fx": "on",
+		"audio": "on"
+	},
+	"network": {
+		"status": "not applicable before Phase 05: no networking exists yet",
+		"send_rate_bytes_per_second": null,
+		"receive_rate_bytes_per_second": null
+	}
+}

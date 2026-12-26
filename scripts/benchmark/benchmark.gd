@@ -69,8 +69,17 @@ func _ready() -> void:
 		_finish(1, "BENCH_ERROR the preset or the quality profile is not a valid resource")
 		return
 	if _args.switches_given and not preset.is_stress():
-		_finish(1, "BENCH_ERROR --simulation and --hud apply to a stress preset only, not to"
-				+ " the preset \"%s\" (docs/BENCHMARKING.md section 16.3)" % _args.preset)
+		_finish(1, ("BENCH_ERROR --simulation, --hud, --flow-fx and --audio apply to a stress"
+				+ " preset only, not to the preset \"%s\" (docs/BENCHMARKING.md section 16.3)")
+				% _args.preset)
+		return
+	if _args.phase02_off_given and not preset.is_stress():
+		_finish(1, ("BENCH_ERROR --phase02-off applies to a stress preset only, not to the preset"
+				+ " \"%s\" (docs/BENCHMARKING.md section 16.14)") % _args.preset)
+		return
+	if (_args.part_costs or _args.phase02_toggle_given) and not preset.is_stress():
+		_finish(1, ("BENCH_ERROR --part-costs and --phase02-toggle apply to a stress preset only,"
+				+ " not to the preset \"%s\" (docs/BENCHMARKING.md section 16.14)") % _args.preset)
 		return
 	_started_utc = Time.get_datetime_string_from_system(true)
 	var viewport: Viewport = get_viewport()
@@ -85,6 +94,11 @@ func _ready() -> void:
 		var stress: BenchStressCorridor = BenchStressCorridor.new()
 		stress.simulation_enabled = _args.simulation_on
 		stress.hud_enabled = _args.hud_on
+		stress.flow_effects_enabled = _args.flow_fx_for(preset.flow_effects)
+		stress.audio_enabled = _args.audio_for(preset.audio_cues)
+		stress.phase02_off = _args.phase02_off
+		stress.part_costs = _args.part_costs
+		stress.phase02_toggle = _args.phase02_toggle
 		_corridor = stress
 	else:
 		_corridor = BenchCorridor.new()
@@ -98,6 +112,8 @@ func _ready() -> void:
 	viewport.scaling_3d_scale = _args.render_scale
 	_recorder = BenchRecorder.new()
 	_recorder.start(viewport.get_viewport_rid())
+	# KI-061: the storage of the measured interval is made here, before the first frame.
+	_recorder.reserve(_args.duration_seconds)
 	_phase = Phase.START
 	set_process(true)
 
@@ -173,6 +189,7 @@ func get_corridor() -> BenchCorridor:
 func _begin_measure(now_usec: int) -> void:
 	_measure_start_usec = now_usec
 	_recorder.begin_measure(now_usec)
+	_corridor.on_measure_begin(float(now_usec - _start_usec) / 1000000.0)
 	_phase = Phase.MEASURE
 	if _races_seen > 0:
 		var scenario: float = float(now_usec - _start_usec) / 1000000.0
@@ -271,6 +288,8 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	var races: Dictionary = _recorder.races_record()
 	if not races.is_empty():
 		result["races"] = races
+	# Addition of task 02-phase02-performance (KI-061).
+	result["recorder_storage"] = _recorder.storage_record()
 	result["colliders"] = {
 		"collision_shapes": composition["collision_shapes"],
 		"physics_bodies": composition["physics_bodies"],
@@ -305,9 +324,24 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	var stress: bool = _corridor is BenchStressCorridor
 	context["simulation"] = ("on" if _args.simulation_on else "off") if stress else "not_built"
 	context["hud"] = ("on" if _args.hud_on else "off") if stress else "not_built"
+	# Added by task 02-phase02-performance (docs/BENCHMARKING.md section 16.13).
+	if stress:
+		var stress_corridor: BenchStressCorridor = _corridor as BenchStressCorridor
+		context["flow_fx"] = "on" if stress_corridor.flow_effects_enabled else "off"
+		context["audio"] = "on" if stress_corridor.audio_enabled else "off"
+	else:
+		context["flow_fx"] = "not_built"
+		context["audio"] = "not_built"
+	# Added by task 02-phase02-performance-fix1-2 (section 16.14), only when a diagnostic was given.
+	if _args.phase02_off_given:
+		context["phase02_off"] = Array(_args.phase02_off)
+	if _args.part_costs:
+		context["part_costs"] = true
+	if _args.phase02_toggle_given:
+		context["phase02_toggle"] = Array(_args.phase02_toggle)
 	result["context"] = context
 	result["network"] = {
-		"status": BenchResult.NOT_APPLICABLE,
+		"status": BenchResult.NOT_APPLICABLE_BEFORE_NETWORKING,
 		"send_rate_bytes_per_second": null,
 		"receive_rate_bytes_per_second": null,
 	}

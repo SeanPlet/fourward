@@ -69,8 +69,9 @@ func _ready() -> void:
 		_finish(1, "BENCH_ERROR the preset or the quality profile is not a valid resource")
 		return
 	if _args.switches_given and not preset.is_stress():
-		_finish(1, "BENCH_ERROR --simulation, --hud, --flow-fx and --audio apply to a stress preset"
-				+ " only, not to the preset \"%s\" (docs/BENCHMARKING.md section 16.3)" % _args.preset)
+		_finish(1, ("BENCH_ERROR --simulation, --hud, --flow-fx and --audio apply to a stress"
+				+ " preset only, not to the preset \"%s\" (docs/BENCHMARKING.md section 16.3)")
+				% _args.preset)
 		return
 	_started_utc = Time.get_datetime_string_from_system(true)
 	var viewport: Viewport = get_viewport()

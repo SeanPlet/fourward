@@ -59,8 +59,8 @@ var simulation_on: bool = true
 var hud_on: bool = true
 ## True if `--simulation` or `--hud` was given; a greybox preset refuses both.
 var switches_given: bool = false
-## `--flow-fx=on|off` and `--audio=on|off` (task 02-phase02-performance): whether each was given, and
-## its value; a switch that was not given leaves the choice to the preset.
+## `--flow-fx=on|off` and `--audio=on|off` (task 02-phase02-performance): whether each was given,
+## and its value; a switch that was not given leaves the choice to the preset.
 var flow_fx_given: bool = false
 var flow_fx_on: bool = false
 var audio_given: bool = false

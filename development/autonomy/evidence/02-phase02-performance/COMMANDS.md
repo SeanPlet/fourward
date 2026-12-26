@@ -1897,3 +1897,144 @@ Entry 3 and section 9 of `docs/PERFORMANCE_BUDGETS.md` are composed by `compose_
 prose templates `entry3_template.md` and `budgets9_template.md` and the tables of `tables.md` (every table
 inserted unchanged; the part of each document before the composed heading kept byte for byte and checked by
 SHA-256).
+
+## 17. Session 8 (2026-12-26): the race runs against the Phase 02 file, the documents, the final checks
+
+### 17.1 Finding: every race run reaches 5 voices at once; the limit of the Phase 02 file is 4 (KI-070)
+
+While writing entry 3: the table "The cues" of `tables.md` gives 5 voices at once for `races` and
+`races_debug`, and `budget_phase02_flow_additions.json` limits `audio.voices_max` to 4, the largest value of the
+six warm runs at the budget density by R8 (20 s each). The Grep tool (read only), pattern `"voices_max": ` in
+`*/races*.json` of this folder: all eight race files read `"voices_max": 5` (line 534). R12 (d) did not apply the
+file to the race runs; the tool was run on the three warm release race runs now:
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance/bench/races_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance/bench/races_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=181629 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 4      5        -1  BREACH
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_BREACH limits=23 breaches=1
+```
+
+Exit status 1. `races_warm2.json` (frames=181974) and `races_warm3.json` (frames=181556): the same 23 rows with the
+same values and statuses, `audio.voices_max max 4 5 -1 BREACH`, `BENCH_BUDGET_BREACH limits=23 breaches=1`, exit
+status 1 each.
+
+**Judgement.** The limit stays 4: R8 (written before the runs) takes the largest value of the warm runs at the
+budget density, and no rule is changed after its numbers are seen. It is not a breach of R9 (whose five items
+judge the unreserved share, the 09 numbers, the budget density and the Phase 01 file) and not a regression of a
+budget that was in force during the runs: no budget of voices existed before this task, Phase 01 had no cues,
+the voice cap of the cues is 8 and no cue was dropped (table "The cues"), and the race runs stay inside the
+unreserved share (whole-run p99 2.990 to 3.038 ms). It is a gap of the derivation: the 20 s interval of the
+sweep does not reach the largest overlap of cues of a full race. Recorded as KI-070 (OPEN) in entry 3 and in
+section 9 of `docs/PERFORMANCE_BUDGETS.md`, with this output; whether the gate accepts it is for the gate review.
+
+`check_runs.gd`: the Phase 02 file is also applied to the warm runs of `races` in the table "Runs against the budget
+files" (one line of the loop; the comment names KI-070); it uses `BenchCompare.check_budget`, the check of the
+tool. Then:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[the two HEADLINE_DIAGNOSIS lines as in section 12]
+DECISION R6 cost_ms=1.310 bound_ms=1.471 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+[the 23 BUDGET_V2 lines of section 12, unchanged; audio.voices_max=4]
+DECISION R9_5 tool_breaches=60 not_accounted_for=5
+DECISION R15 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0 outcome=no_phase01_quantity_grew
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK skipped: res://docs/PERFORMANCE_REPORT.md has no heading # Entry 3 yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:116,hitch50:116
+RUN_WINDOW first_scene_ready_utc=2026-12-26T04:59:53 last_scene_ready_utc=2026-12-26T07:06:16
+RUN_INTEGRITY files=116 problems=0 not_counted=0 log_result_lines=116/116 log_commands=116/116 same_machine_record=116/116 min_gap_between_runs_s=3.657
+CHECK_RUNS_OK
+```
+
+Exit status 0. New row of `tables.md`: `` | `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 0 |
+`audio.voices_max` | ``.
+
+### 17.2 The default Phase 00 composition hash (a headless probe, not a measurement)
+
+```
+$ tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_default --out=res://development/autonomy/evidence/02-phase02-performance/probe/probe_default.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=probe_default preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=64x64 frames=145 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=- hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=- hash=d95c160cd165 out=res://development/autonomy/evidence/02-phase02-performance/probe/probe_default.json
+```
+
+Exit status 0. Read from `probe/probe_default.json` (Grep tool): `"hash":
+"d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad"` (line 326), `"preset": "representative"`,
+`"flow_fx": "not_built"`, `"audio": "not_built"` (lines 507 and 508): the default greybox composition keeps its hash,
+and the new layers are not built in it.
+
+### 17.3 Composing the documents
+
+Templates `entry3_template.md` and `budgets9_template.md` written. First run of
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd`: exit
+status 1, `COMPOSE_FAILED` for both documents with `no table "<title>"` for every one of the 40 table lines, and
+`COMPOSE_DOCS jobs=2 failed=2 tables_available=40`; nothing was written (the tool writes only when a document has no
+problem). Cause, a defect of the tool: `_tables` appended each row to a copy of the packed array of its table
+(`(found[title] as PackedStringArray).append(line)`; a packed array is a value), so every table was found by its
+title and was empty. Fix: the rows are appended to the stored array and stored back. Second run (session 8, after
+a supervisor checkpoint):
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPOSED document=res://docs/PERFORMANCE_REPORT.md heading_found_before=false kept_chars=142747 kept_sha256=092a93dfa0e2bd34 kept_equal=true original_ended_with_newline=true composed_lines=1325 tables_inserted=40 readback_equal=true
+COMPOSED document=res://docs/PERFORMANCE_BUDGETS.md heading_found_before=false kept_chars=33308 kept_sha256=861f4f658308d1e5 kept_equal=true original_ended_with_newline=true composed_lines=179 tables_inserted=5 readback_equal=true
+COMPOSE_DOCS jobs=2 failed=0 tables_available=40
+```
+
+Exit status 0: entry 3 appended to `docs/PERFORMANCE_REPORT.md` and section 9 to `docs/PERFORMANCE_BUDGETS.md`, the
+part before each kept byte for byte.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+[every line as in section 17.1, except:]
+DOCUMENT_CHECK tables_rows=559 found_in_entry_3=559 document_rows=623 budgets_section_lines=180 rows_not_in_tables=0
+CHECK_RUNS_OK
+```
+
+Exit status 0: each of the 559 table rows of `tables.md` stands in entry 3 unchanged, and each of the 623 table rows
+of entry 3 and section 9 of the budgets document is a row of `tables.md`.
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+180	0	docs/PERFORMANCE_BUDGETS.md
+1345	1	docs/PERFORMANCE_REPORT.md
+```
+
+Exit status 0. The budgets document has additions only (section 9). The one deleted line of the report is its
+preamble sentence on the sections that `docs/PERFORMANCE_BUDGETS.md` cites (session 7, now three lines); entry 2
+changes only by the dated note after it. `project.godot` and `export_presets.cfg` are not listed: unchanged.

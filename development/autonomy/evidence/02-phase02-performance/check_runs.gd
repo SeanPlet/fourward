@@ -1288,7 +1288,9 @@ func _budget_tables(lines: PackedStringArray) -> void:
 		checks.append(["`%s` warm runs" % id, id, budget, "`budget_phase01_stress_corridor.json`"])
 	checks.append(["`baseline` warm runs", "baseline", targets, "`budget_09_reference_targets.json`"])
 	if not phase02.has("load_error"):
-		for id: String in ["baseline", at_1, at_2]:
+		# Session 8: the race runs too (330 s at density 1; the file was derived from the 20 s runs
+		# at the budget density, R8), so that their verdict stands in the table (KI-070).
+		for id: String in ["baseline", at_1, at_2, "races"]:
 			checks.append(["`%s` warm runs" % id, id, phase02, "`budget_phase02_flow_additions.json`"])
 	_header(lines, "Runs against the budget files (the tool's own verdict), exported release build",
 			PackedStringArray(["Runs", "Budget file", "Runs checked", "Runs inside every limit",

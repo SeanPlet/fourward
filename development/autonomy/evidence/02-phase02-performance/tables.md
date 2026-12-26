@@ -512,6 +512,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `density_4_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `density_4_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 0 | `audio.voices_max` |
 
 ## Race runs, whole run, warm runs, exported release build
 

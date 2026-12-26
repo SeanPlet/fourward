@@ -423,3 +423,183 @@ No breach of section 7 was found, so nothing had to be fixed and the performance
 blocked for a breach. No target of section 1, no value of section 5.2 and no limit of
 `budget_phase00_greybox_scene.json` was edited. These statements are limited to the prototype corridor, the
 reference PC and the exported release build; they do not say that the game meets a target of 09.
+
+## 9. Phase 02 additions of the FLOW corridor (dated 2026-12-26)
+
+_Added by task `02-phase02-performance` on 2026-12-26 at commit `0f4f098661e720d166e7da1e10c9f52aaa86adb9` (the
+working tree also held this task's uncommitted files; `docs/PERFORMANCE_REPORT.md` entry 3 section 1). Sections 1
+to 8 above are unchanged: the targets of section 1, the reserved share of section 4, the Phase 00 values of
+section 5.2, the rules of sections 6 and 7 and the Phase 01 values of section 8 stand as written, and so do
+`budget_phase00_greybox_scene.json`, `budget_phase01_stress_corridor.json` and `budget_09_reference_targets.json`.
+This section budgets only the quantities that Phase 02 adds to the stress corridor (the FLOW effects, the HUD of
+this commit and the cues), by the method of section 6._
+
+Short names in this section: **EV3** is `development/autonomy/evidence/02-phase02-performance`; **entry 3** is
+`docs/PERFORMANCE_REPORT.md` entry 3; **R1** to **R15** are the rules of `EV3/COMMANDS.md` sections 7 and 13 (R15
+written after the outcome of R9 item 5 was known, before its own runs). Every table row below is a row of
+`EV3/tables.md`, which `EV3/check_runs.gd` writes from the result files, and the script checks that.
+
+### 9.1 What was measured, and how
+
+- **Corridor:** the stress corridor with FLOW (`docs/BENCHMARKING.md` section 16.13; preset `stress_flow`): every
+  count of `stress_representative` (section 8.1), with the four racers on the race simulation with FLOW on
+  recorded scripts that use perfect actions, Powerstep, mini-turbos, boosts and Overdrives at 26 opportunities
+  of the course, the FLOW effects at their caps, the FLOW feedback of the HUD and the cues.
+- **Build and conditions:** the exported release build (TD-020) `builds/perf_phase02/perf_phase02.exe`, Forward+
+  on D3D12 (TD-043), 60 ticks per second (TD-041), 1920x1080, VSync off, no frame cap, seed 20261222, 5 s warm-up
+  and 20 s measured, the reference PC of section 2 (the same machine record as in sections 5 and 8).
+- **Method of section 6, as written:** on the recommended profile (`high`, R5), `--density` doubled from 0.5 at
+  render scale 2.0 until the first point that does not stay inside the unreserved share, and at render scale 1.0
+  up to the last density run at render scale 2.0; one cold run and three warm runs per point; each point judged
+  on the median of its warm p99 frame times against the unreserved share in force; the cost of the reserved items
+  measured (R6) before the sweep was judged. 116 runs in all (112 release, 4 debug), every one valid at its first
+  attempt; entry 3 sections 5, 8 and 10.
+
+### 9.2 The reserved share
+
+| Reserved item | Medians compared | p99 ms | Frame mean ms | Render CPU ms | Render GPU ms |
+|---|---|---|---|---|---|
+| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.213 | +0.2254 | +0.0815 | +0.0333 |
+| The simulation with FLOW (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.048 | +0.0127 | +0.0007 | +0.0075 |
+| The HUD of this commit | `layers_8_hud` − `layers_7_simulation` | +0.580 | +0.1643 | +0.0631 | -0.0021 |
+| The capped effects of Phase 01 | `layers_9_fx` − `layers_8_hud` | +0.184 | +0.1148 | +0.0227 | +0.0094 |
+| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | +0.307 | +0.2491 | +0.0264 | -0.0001 |
+| The cues | `baseline` − `layers_10_flow_fx` | -0.022 | -0.0048 | -0.0007 | -0.0105 |
+| **All reserved items (R6)** | `baseline` − `layers_5_train` | +1.310 | +0.7615 | +0.1937 | +0.0375 |
+| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.471 | – | – | – |
+
+The measured cost of the reserved items that exist, with FLOW, is 1.310 ms of p99 (bound 1.471 ms), below the
+4.165 ms of section 4. **The reserved share of A-053 stands: the unreserved share in force stays 4.165 ms.** The
+2.855 ms that the measured items leave stay an unverified planning reserve for card effects, networking and the
+final athletes. The frame-time targets of section 1 are unchanged.
+
+### 9.3 The sweep and the budget density
+
+| Density | p99 ms at render scale 1.0 | p99 ms at render scale 2.0 (GPU-load proxy) | Inside 4.165 ms at both |
+|---|---|---|---|
+| 0.5 | 3.062 (3.053–3.159) | 3.915 (3.910–3.953) | **yes** |
+| 1 | 3.000 (2.977–3.059) | 3.927 (3.906–3.945) | **yes** |
+| 2 | 3.048 (3.025–3.076) | 4.000 (3.999–4.076) | **yes** |
+| 4 | 3.011 (3.003–3.093) | 4.131 (4.111–4.144) | **yes** |
+| 8 | 3.133 (3.118–3.134) | 4.249 (4.212–4.262) | no |
+
+**The budget density of the FLOW corridor is 4**, the same as that of the Phase 01 corridor (section 8.3), by
+the rule of section 5.1. At render scale 2.0 density 4 stays inside by 0.034 ms and density 8 exceeds by 0.084
+ms; at render scale 1.0 every point up to density 8 stays inside. Every point up to density 4 stays inside at
+both render scales, so the items of Phase 02 did not take the scenery budget of Phase 01 (R9 item 3). The margin
+at the budget point is narrower than in section 8.3 (KI-029).
+
+### 9.4 The budgets of the quantities that Phase 02 adds
+
+| Quantity | Path in the result | First measured budget: largest of the warm runs of `density_4_scale1` and `density_4_scale2` | `baseline` (density 1) | The same at every density of the sweep |
+|---|---|---|---|---|
+| FLOW effects: nodes | `flow_effects.nodes` | 40 | 40 | yes |
+| FLOW effects: MultiMesh instances of all effects | `flow_effects.instances` | 496 | 496 | yes |
+| FLOW effect `SparksTier1`: instances at the end of the run | `flow_effects.effects.SparksTier1.instances_at_end` | 96 | 96 | yes |
+| FLOW effect `SparksTier2`: instances at the end of the run | `flow_effects.effects.SparksTier2.instances_at_end` | 96 | 96 | yes |
+| FLOW effect `SparksTier3`: instances at the end of the run | `flow_effects.effects.SparksTier3.instances_at_end` | 96 | 96 | yes |
+| FLOW effect `PipsTier1`: instances at the end of the run | `flow_effects.effects.PipsTier1.instances_at_end` | 12 | 12 | yes |
+| FLOW effect `PipsTier2`: instances at the end of the run | `flow_effects.effects.PipsTier2.instances_at_end` | 12 | 12 | yes |
+| FLOW effect `PipsTier3`: instances at the end of the run | `flow_effects.effects.PipsTier3.instances_at_end` | 12 | 12 | yes |
+| FLOW effect `PipsUnlit`: instances at the end of the run | `flow_effects.effects.PipsUnlit.instances_at_end` | 12 | 12 | yes |
+| FLOW effect `Trail`: instances at the end of the run | `flow_effects.effects.Trail.instances_at_end` | 80 | 80 | yes |
+| FLOW effect `Accent`: instances at the end of the run | `flow_effects.effects.Accent.instances_at_end` | 80 | 80 | yes |
+| FLOW effects: MultiMeshes | `phase02_additions.flow_effects.multimeshes` | 36 | 36 | yes |
+| FLOW effects: mesh surfaces | `phase02_additions.flow_effects.mesh_surfaces` | 36 | 36 | yes |
+| FLOW effects: distinct materials | `phase02_additions.flow_effects.distinct_materials` | 36 | 36 | yes |
+| HUD layer: nodes | `phase02_additions.hud_layer.nodes` | 96 | 96 | yes |
+| HUD feedback (callouts, boost overlay, offscreen markers): nodes | `phase02_additions.hud_feedback.nodes` | 28 | 28 | yes |
+| Cues: nodes (the AudioManager and its voices) | `phase02_additions.audio.nodes` | 9 | 9 | yes |
+| Cues: voice cap | `audio.voice_cap` | 8 | 8 | yes |
+| Cues: voices playing at once, highest | `audio.voices_max` | 4 | 3–4 | yes |
+| All additions: nodes | `phase02_additions.total.nodes` | 77 | 77 | yes |
+| All additions: MultiMesh instances | `phase02_additions.total.multimesh_instances` | 496 | 496 | yes |
+| All additions: mesh surfaces | `phase02_additions.total.mesh_surfaces` | 36 | 36 | yes |
+| All additions: distinct materials | `phase02_additions.total.distinct_materials` | 36 | 36 | yes |
+
+- **The rule (section 6, R8).** The budget of each quantity is the largest value that any warm run at the budget
+  density recorded (the three runs at render scale 1.0 and the three at 2.0); nothing is interpolated or
+  extrapolated. Every value is marked **first measured budget**. None changed with `--density` (last column), so
+  each means "this many were present in every run that stayed inside the share": **no capacity was established
+  for them**. Adding an effect, a node, a material or a voice needs a new measurement by the same method.
+- **The voices at once (KI-070).** The limit of `audio.voices_max` is 4, from the 20 s runs at the budget density.
+  The race runs of entry 3 (330 s at density 1) reach 5 voices of the cap of 8, with no cue dropped, so the tool
+  reports this one limit as breached on each warm race run (section 9.5). The 20 s interval of the sweep does not
+  reach the largest overlap of cues of a full race. **The limit is not raised:** R8 was written before the runs.
+  The next derivation measures a full race at the budget density and confirms or refines it in a new dated
+  section.
+- **Not budgeted here:** the per-frame cost of the additions (draw calls, primitives, objects in a frame, video
+  and texture memory, frame time). It is reported as the layer differences of entry 3 section 5.3 and the
+  additions of its section 10.2, not as a budget (KI-069).
+- **Result files:** `EV3/bench/density_4_scale1_warm1.json` to `_warm3.json` and `density_4_scale2_warm1.json` to
+  `_warm3.json`; the FLOW corridor at density 1: `EV3/bench/baseline_warm1.json` to `_warm3.json`; all in
+  `EV3/bench/INDEX.md`.
+
+### 9.5 Machine-readable budget file
+
+`resources/benchmark/budget_phase02_flow_additions.json` (schema `fourward.benchmark.budget/1`, marked
+provisional) holds the 23 values of section 9.4 and nothing else; the counts of the corridor stay limited by
+`budget_phase01_stress_corridor.json`. `tests/benchmark/test_bench_budget_phase02.gd` checks its form, and
+`check_runs.gd` checks that each limit equals the value of the runs (`PHASE02_FILE_CHECK limits=23
+equal_to_the_runs=23 provisional=true`, `EV3/COMMANDS.md` sections 13.4 and 17). Use:
+
+```
+tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<result.json> --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+```
+
+| Runs | Budget file | Runs checked | Runs inside every limit | Limits breached |
+|---|---|---|---|---|
+| `p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.video_bytes.max`, `nodes.count.max` |
+| `d4_p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.max`, `render_counts.objects.mean`, `memory.video_bytes.max`, `nodes.count.max` |
+| `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
+| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
+| `density_4_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
+| `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
+| `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_4_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_4_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 0 | `audio.voices_max` |
+
+- The file applies to a valid rendering measurement of the FLOW corridor (preset `stress_flow`, FLOW effects and
+  cues on) on the reference PC, on an exported release build, with the `high` profile. A run with `--flow-fx=off`
+  or `--audio=off` holds no FLOW effect or no cue.
+- The Phase 01 file reports breaches on every run that holds an item of Phase 02, because its limits hold no room
+  for them (KI-069). By R9 item 5 and R15 (entry 3 sections 4.6 and 10.2) every one of them is accounted for by
+  the Phase 02 additions of its row, measured at the density of the run: no Phase 01 quantity grew.
+
+### 9.6 What is in force, and what stays provisional
+
+- For the FLOW stress corridor: the unreserved share of 4.165 ms; for the Phase 01 quantities, the Phase 01
+  values of section 8.4 and their file, read with the accounting of R9 item 5 and R15 while the file has no room
+  for the Phase 02 items (KI-069); for the quantities that Phase 02 adds, the values of section 9.4 and the file
+  of section 9.5. The Phase 00 values stay the budgets of the greybox corridor.
+- Every value of this section is **provisional**: placeholder racers on a temporary rig, a HUD without final art,
+  synthesised cues, sparks and pips of tiers 2 and 3 that no run drew, one machine, a reserved share whose larger
+  part (2.855 ms) is still assumed, a sweep that scales scenery instance counts only, a narrow margin at the
+  budget point (KI-029) and voices measured over 20 s (KI-070). A later derivation by the same method (section 6)
+  confirms or refines them, in a new dated section, with these values kept.
+
+### 9.7 No relaxation
+
+| Rule | What it judges | Measured | Outcome |
+|---|---|---|---|
+| R5 | The highest profile whose median warm p99 is at most the unreserved share | `high` 3.000 ms, `medium` 2.796 ms, `low` 2.669 ms | recommended profile `high`; the sweep runs on it |
+| R6 | The cost of the reserved items with FLOW: median warm p99 of `baseline` minus `layers_5_train` | 1.310 ms (bound from the spreads 1.471 ms) | at most 4.165 ms: the reserved share of A-053 stands; the unreserved share in force stays 4.165 ms; 2.855 ms of the share stay an unverified reserve |
+| R7, render scale 1.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 8: 3.133 ms | every point inside, up to density 8, the last density run at render scale 2.0 |
+| R7, render scale 2.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 4: 4.131 ms inside; density 8: 4.249 ms | the sweep at render scale 2.0 ends at density 8, the first point that exceeds |
+| R7, budget density | The highest density at which it and every lower point stay inside at both render scales | render scale 1.0 up to 8, render scale 2.0 up to 4 | **budget density 4** |
+| R9 (1) | `baseline` stays inside the unreserved share | 3.000 ms | inside |
+| R9 (2) | `p01_composition` stays inside the unreserved share | 2.584 ms | inside |
+| R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.131 ms | inside |
+| R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 1.8973 ms, 1 % low 300.75 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
+| R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row | 60 breaches reported by the tool; 5 not accounted for | **breach of a Phase 01 quantity** |
+| R15 (section 13) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 30 breaches, 0 not accounted for | no Phase 01 quantity grew at density 4: the 5 rows of R9 (5) not accounted for are the per-frame cost of the Phase 02 items at density 4, accounted for by the additions measured there |
+| R10, release | Node growth from the first to the last complete race, largest of the four runs | 0 nodes | inside 10 nodes |
+| R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,440 to 15,440 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
+
+No limit of sections 1 to 8, of the Phase 00 and Phase 01 files or of the 09 targets was edited, and no count of
+the corridor was changed; this section is an addition. R9 counts no breach: items 1 to 4 are inside, and item 5
+rests on R15, written after the outcome of item 5 was known and before its runs (entry 3 section 4.6; the gate
+review judges it). The limit of voices at once of section 9.4 is exceeded by the race runs and is not raised
+(KI-070). These statements are limited to the prototype corridor, the reference PC and the exported release
+build; they do not say that the game meets a target of 09.

@@ -39,7 +39,10 @@ static func _tables(text: String) -> Dictionary:
 			title = line.substr(3)
 			found[title] = PackedStringArray()
 		elif title != "" and line.begins_with("|"):
-			(found[title] as PackedStringArray).append(line)
+			# A packed array is a value: append to the stored one and store it back.
+			var rows: PackedStringArray = found[title]
+			rows.append(line)
+			found[title] = rows
 	return found
 
 

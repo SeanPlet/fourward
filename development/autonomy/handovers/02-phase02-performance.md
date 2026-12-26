@@ -23,6 +23,37 @@ EV3 = development/autonomy/evidence/02-phase02-performance; EV2 = .../01-perform
   issue + unverified drawing cost (instances exist at cap). Capture EV3/captures/baseline.png not viewed: do not
   describe its content beyond the label.
 
+## Session 8 (2026-12-26)
+- FINDING KI-070 (new, OPEN): all 8 race files `audio.voices_max` 5; Phase 02 file limit 4 (R8, 20 s runs at d4).
+  Tool on races_warm1..3 vs Phase 02 file: BREACH audio.voices_max 4/5, breaches=1, exit 1 (COMMANDS 17.1).
+  Decision: limit stays 4 (R8 as written); not an R9 breach / not a regression (no voices budget before, cap 8,
+  0 dropped, races p99 inside); disclosed in entry 3 (4.6, 10.3, 14, 15), budgets 9, KNOWN_ISSUES KI-070.
+- check_runs.gd: Phase 02 file also applied to `races` warm runs -> tables.md row "| `races` warm runs |
+  `budget_phase02_flow_additions.json` | 3 | 0 | `audio.voices_max` |"; re-run CHECK_RUNS_OK (COMMANDS 17.1).
+- Probe of the default greybox hash d95c160cd165...: DONE and logged (COMMANDS 17.2).
+- EV3/entry3_template.md and EV3/budgets9_template.md WRITTEN (all tables via {{TABLE}}; KI-070 disclosed;
+  budgets 9.1-9.7). docs/PERFORMANCE_REPORT.md and PERFORMANCE_BUDGETS.md NOT yet changed by compose.
+- compose_docs.gd first run FAILED (every table empty: PackedStringArray copy bug in `_tables`); FIXED (append
+  to stored array, store back); logged COMMANDS 17.3 ("Not yet run again").
+- DONE after checkpoint: compose re-run exit 0 (both COMPOSED, kept_equal/readback_equal true, failed=0);
+  check_runs DOCUMENT_CHECK tables_rows=559 found_in_entry_3=559 document_rows=623 rows_not_in_tables=0,
+  CHECK_RUNS_OK; numstat BUDGETS 180/0, REPORT 1345/1 (preamble), project.godot/export_presets unchanged;
+  all logged in COMMANDS 17.3. Entry 3 and budgets section 9 are now IN the documents.
+- BENCHMARKING.md DONE (header note; rows --flow-fx/--audio in section 2; dated note end of 16.11; new 16.13).
+  NEXT = step (3) KNOWN_ISSUES, then (4), (5) below.
+- (old list) EXACT NEXT ACTION: (1) `tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd`
+  -> expect two COMPOSED lines (kept_equal=true readback_equal=true) and `COMPOSE_DOCS jobs=2 failed=0`;
+  then `tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd`
+  -> expect `DOCUMENT_CHECK ... rows_not_in_tables=0` and CHECK_RUNS_OK; append both outputs to COMMANDS 17.3.
+  Check `git diff HEAD -- docs/PERFORMANCE_BUDGETS.md` shows only added lines (section 9 appended).
+  (2) BENCHMARKING.md (step 4 of the list below). (3) KNOWN_ISSUES: header note + count (68 -> 70 entries:
+  KI-061/062/063 moved to section E resolved with evidence; KI-064 updated (FLOW race takes flow_config.tres;
+  stress_race.tres and latency_cost.gd unchanged, stays OPEN); KI-069 (Phase 01 file no room for Phase 02
+  items) and KI-070 (voices_max 4 vs races 5; COMMANDS 17.1) new in C; section G rows of KI-061..063 status;
+  section H row). (4) DEVELOPMENT_STATUS task log row. (5) final: tools/dev/import; tools/dev/run_tests
+  (run_msec < 60 s; before 59,010); `git diff HEAD -- project.godot export_presets.cfg` empty; log COMMANDS 17.4.
+  Report: KI-070 is a finding not counted as R9 breach (gate review judges); status complete only if all pass.
+
 ## How compose_docs.gd works (run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd)
 Templates EV3/entry3_template.md (first line must begin "# Entry 3") and EV3/budgets9_template.md (first line
 "## 9."); a line `{{TABLE <exact tables.md title without "## ">}}` is replaced by that table verbatim. It keeps

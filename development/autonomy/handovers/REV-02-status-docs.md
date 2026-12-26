@@ -1,31 +1,32 @@
-# Handover REV-02-status-docs (reviewer session 1) - IN PROGRESS, verdict about to be returned
+# Handover REV-02-status-docs (reviewer session 3) - checks DONE, verdict about to be returned
 
-Reviewed task 02-status-docs, reviewed_sha 0746e0f425fbeaa4d8f23976c2461bec80248f0d, HEAD 10729bc1cef6.
-Evidence folder: development/autonomy/evidence/REV-02-status-docs/ (REVIEW_COMMANDS.md rows 1-19, diffs, my
-finish_runs.jsonl, skill_guards.jsonl, skill_comparison.jsonl).
+Reviewed task 02-status-docs after repair 02-status-docs-fix2-1. reviewed_sha 36a8e1acef8dc566a212ef101f0f300ce3753231
+(commit object), HEAD 10729bc1cef6. Evidence: development/autonomy/evidence/REV-02-status-docs/ (REVIEW_SESSION3.md rows
+S3-1..S3-24 = command log of this session; s3_docs_U0.diff, s3_verify.txt, s3_check_minus_row.md, s3_verify_control.txt,
+s3_skill_comparison.jsonl, s3_finish_runs.jsonl). Sessions 1/2: REVIEW_COMMANDS*.md, REVIEW_SESSION2.md.
 
-## Done (all reproduced, all match the builder's evidence)
-- import exit 0; run_tests exit 0, 118 suites / 868 tests / failed 0, run_msec 60337 (over 60 s; KI-066, documented).
-- smoke headless BOOT_OK; desktop smoke BOOT_OK drawn=119 root=1920x1080 (README 8.3 reproduced).
-- finish_runs 10/10 clean, hashes identical to SD2; skill_guards pass 304/0; skill_comparison pass 9.7317/9.7277 %.
-- compare_results on SD2/stress.json -> BREACH 2 of 17; on SD2/stress_flow.json -> BREACH 8 of 17 (as claimed).
-- Ledger, review records, QUALITY_ISSUES 36/36 CLOSED, BLOCKERS 1, DEFERRED 1 OPEN, KI counts 6/9/30+4/23 = 72: correct.
-- Roadmap diff: only state columns/dates/closing sentence. Scope: only the 5 docs + ledger + SD2 + handover.
-- Captures opened (c07 overdrive-active, g06, cmp_c07_page-07): real, labelled temporary.
+## Done this session (all reproduced)
+- Docs = snapshot (git diff --stat 36a8e1ac: no doc difference); FX/docs_diff_u0.txt == my fresh diff (no-index diff empty);
+  evidence blob sizes equal the snapshot (hash-object was denied; sizes compared instead).
+- Doc changes since session 2 = exactly the 3 minor repairs: SD2-2 (STATUS G5 cell names 4 runs), SD2-3 (GAME_DESIGN 15
+  quote verbatim, line 408), SD2-4 (GAME_DESIGN header lists 0,2,3,5,6,7,8,9 and 16).
+- SD2-1: claim_coverage.gd read in full; verify on MY diff: COVERAGE units=431 rows=162 missing=0 ... COVERAGE_OK exit 0;
+  negative control (drop RM:54) exit 1 MISSING RM:54. Row 82/KI-043 now sourced to tables3.md:638-646 (checked).
+- ~60 source pointers checked by hand (tunables, ramp, HUD, camera, audio, e1/e3 balance, tables3, ledger status lines,
+  run_msec lines, decisions, counts of suites/tests): all values correct; 57 pointers exact.
+- tools/dev/import exit 0; tools/dev/run_tests exit 0, 118 suites / 868 tests / failed 0, run_msec=59561, only 3 probe
+  ERRORs; skill_comparison pass 9.731716703021288 / 9.727692075103645; finish_runs 10/10 clean tick 3794, hashes = FX.
+- AC8 grep of s3 diff: only negations. AC7: only 5 docs + supervisor ledgers changed.
 
-## Findings (verdict NEEDS_FIX)
-1. AC3 FAIL: consistency_check.md (53 rows) misses many counts/values/states, e.g. GAME_DESIGN "29 hazards",
-   ramp 642-648 m / lip 0.8 m / 10 m/s / landing 648-672 m, shake 0.06 m 0.35 s 17/23 Hz, flash 0.3 s, ten segments,
-   three callouts at once, sparks 6 reduced, FOV 62, "threshold 80 gives no boost", "grace below 2.5 s", "x4/x5 never
-   change a grant", "rendered race that began no cue"; STATUS "720 m ... five lanes", "five callouts", "14 Phase 01
-   scripts press neither E nor Shift"; README F3/F4/F5. Rows 6 and 36 (60.0/60.059/60.4 s; 15.0 m/s, 0.06 points)
-   rest only on other documents. Same fingerprint as Phase 01 (consistency-check-incomplete-and-indirect).
-2. Docs say "three runs of this task" (README row 52, KI header, KI-066 rows) but the task ran four (59868 in C 12).
-3. KNOWN_ISSUES section C rows of KI-064 and KI-066 keep stale owning phases (Phase 02 tasks now past) while section I
-   says Phase 03; the KI-066 row lacks this task's runs.
-4. GAME_DESIGN section 10 does not cite TD-046 (crash = every hit, boost ends on crash, floor rounding) among the
-   deviations; section 11 puts a paraphrase of 01 in quotation marks ("Timing is evaluated relative to ...").
-5. STATUS says GAME_DESIGN "sections 10 to 16 new" in one row and "10 to 15" in others.
+## Findings -> verdict NEEDS_FIX (AC3 only; both minor)
+1. consistency-row-source-misses-value: row ST:57 cites EV/01-status-docs/COMMANDS.md:1-40 for "12 logical cores, memory,
+   driver, 2560x1440 at 165.08 Hz" (those lines = git state + import output). True sources:
+   EV/01-status-docs/bench/stress_status_smoke.json:549-578 or SD2/stress.json:760/786/789. Rows ST:55 (stress.json:1-30)
+   and ST:57 (:1-60) miss the context record at SD2/stress.json:758-790 (cpu 759, os 763, engine 769, build type 770).
+2. status-g4-quality-issues-count-stale: STATUS line 117 "QUALITY_ISSUES.json holds 36 issues, all ... CLOSED (36 of 36)";
+   the snapshot ledger holds 47 (36 CLOSED + 11 OPEN = this task's REV-02-SD-1..7, SD2-1..4); row ST:117 supports only
+   the 36 CLOSED lines; after a pass the count is 47+, so the gate snapshot would read wrong.
+AC1, AC2, AC4-AC9 PASS.
 
 ## Next action
-Return the structured verdict NEEDS_FIX (AC3 fails; others pass or pass with minor issues as listed).
+Return the structured verdict NEEDS_FIX with the two minor issues above (no further reading needed).

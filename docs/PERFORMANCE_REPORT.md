@@ -1499,8 +1499,8 @@ section 12), with the order of the check fixed (KI-062)._
   `tests/benchmark/record_stress_flow_scripts.gd` and the suite `tests/benchmark/test_bench_flow_corridor.gd`.
   Changed after the last rendered run: the evidence tools of EV, `resources/benchmark/budget_phase02_flow_additions.json`
   with its suite `tests/benchmark/test_bench_budget_phase02.gd`, this entry, section 9 of
-  `docs/PERFORMANCE_BUDGETS.md`, and the updates of `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md` and
-  `docs/DEVELOPMENT_STATUS.md`. The supervisor's own ledger files under `development/autonomy/` were modified as
+  `docs/PERFORMANCE_BUDGETS.md`, and the updates of `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md`,
+  `docs/TESTING_GUIDE.md` and `docs/DEVELOPMENT_STATUS.md`. The supervisor's own ledger files under `development/autonomy/` were modified as
   well. `project.godot` and `export_presets.cfg` did not differ from the commit. Both builds were exported after
   the last change of the harness and before the first measured run of the repair; no script, scene or resource
   that the builds load changed after the export (the log, section 4; rule R16).

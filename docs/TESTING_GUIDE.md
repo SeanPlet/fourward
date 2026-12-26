@@ -251,6 +251,20 @@ and takes `run_msec=59403` and `59573`, 0.60 s and 0.43 s below 60 s (KI-066); t
 `run_msec=105999` (its `COMMANDS.md` sections 17.4 to 17.6). The commands and records of the FLOW corridor are
 `docs/BENCHMARKING.md` section 16.13.
 
+On 2026-12-26 the repair `02-phase02-performance-fix1-1` (review REV-02-phase02-performance) made no default run
+before its first change: its tree before is the final tree of task `02-phase02-performance` above
+(`run_msec=59573`). One run on the way took 59660 and failed a hygiene check (nine lines over 100 columns in files of
+the repair), since fixed (section 2.3 of its `COMMANDS.md`, in
+`development/autonomy/evidence/02-phase02-performance-fix1-1/`). Its one new test,
+`test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks` of
+`tests/benchmark/test_bench_flow_corridor.gd`, takes 3 ms (`test_times_session6.txt` of that folder, written by the
+tool of task `02-test-time-budget`); no saving was made. On its final tree the default run prints
+`TESTS_SUMMARY suites=118 tests=866 failed=0` with `TESTS_LONG held_back=16` and takes `run_msec=59773`, `59846` and
+`59525`, 0.23 s, 0.15 s and 0.48 s below 60 s: the margin is that of the tree before and of the variation between
+runs, not of the repair (KI-066). Because the repair rewrote the four recorded scripts of the FLOW race and added benchmark tunables,
+it ran the long run on its final tree: `TESTS_SUMMARY suites=118 tests=882 failed=0`,
+`TESTS_LONG held_back=0 included=16`, `run_msec=106496` (section 10 of its `COMMANDS.md`).
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`

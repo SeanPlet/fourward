@@ -283,6 +283,47 @@ check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autono
   BENCHMARKING edits, compose/check_runs/import/run_tests/git diff of session 6. (6) Return status partial (gate
   BLOCKED by R9.3 + R19, KI-071) with the follow-up task proposal (lower cost of FLOW fx at caps under the proxy;
   re-export; repeat every run by R16-R20).
+## Session 6 progress (decision kept: gate BLOCKED, report partial + follow-up proposal)
+- `tools/dev/import` exit 0, no error line. `tools/dev/run_tests`: exit 0, suites=118 tests=866 failed=0,
+  held_back=16, run_msec=59846 (0.154 s below 60 s). test_times.gd (02-test-time-budget tool) ->
+  EVF/test_times_session6.txt: run_msec=59708, sum 55016; the repair's new test costs 3 ms (margin = KI-066).
+  `tools/dev/run_tests -- --long`: exit 0, suites=118 tests=882 failed=0, held_back=0 included=16, run_msec=106496.
+  No test reads TESTING_GUIDE/DEVELOPMENT_STATUS/KNOWN_ISSUES/BENCHMARKING/REPORT/BUDGETS (grep: comments only).
+- DONE (session 6): TESTING_GUIDE paragraph (after the 02-phase02-performance one); KI-066 row sentence + section H
+  row (59773 and 59846); DEVELOPMENT_STATUS new row 341 (first-campaign row 340 untouched); compose_docs.gd (exit 0,
+  REPORT kept_chars=142748 kept_equal=true composed_lines=1422; BUDGETS 203 lines) then check_runs.gd (exit 0,
+  CHECK_RUNS_OK, DOCUMENT_CHECK 557/557 rows_not_in_tables=0, R20 gate=blocked); git diff numstat BUDGETS 204 0,
+  REPORT 1442 1, project.godot/export_presets.cfg not listed; `git diff HEAD -U0 -- docs/PERFORMANCE_REPORT.md`
+  output persisted outside the repo (reading it denied): first hunks `@@ -9 +9,2 @@` and `@@ -1458,0 +1460,1440 @@`
+  -> 2+1440 = 1442, so only two hunks; entry 2 body unchanged. Viewed captures/baseline.png (tick 360 frame).
+- DONE (session 6): EVF COMMANDS.md section 10 written (10.1 session 5; 10.2 import, run_tests 59846,
+  test_times 59708, --long 106496; 10.3 docs, compose, check_runs, git diff numstat + -U0 hunks).
+- FINAL CHECK DONE after the last document edit (session 6): `tools/dev/import` exit 0, no error line;
+  `tools/dev/run_tests` exit 0, suites=118 tests=866 failed=0, held_back=16, run_msec=59525
+  (since_engine_start 59715), slowest test_recorded_scripts 5394; only the 3 deliberate probe ERROR blocks.
+- Read-only finding for the follow-up (no file changed): scripts/racers/racer_effects.gd _draw_model (lines
+  120-184) makes 2 RenderingServer calls (set_instance_transform + set_instance_color) and several model getter
+  calls per live particle per racer per frame; materials already unshaded, alpha, cull off; cast_shadow already
+  OFF (line 225). Candidate: one PackedFloat32Array per MultiMesh per frame via `MultiMesh.buffer` (exists in 4.8:
+  .godot/engine_docs/doc/classes/MultiMesh.xml line 87). GPU part under the proxy not separated (KI-006).
+- DONE (session 6, at the 65 % checkpoint): EVF COMMANDS.md 10.4 (final check: import exit 0; run_tests exit 0,
+  866 tests failed=0, run_msec=59525) and 10.5 (read of racer_effects.gd for the KI-071 follow-up; at most 67 live
+  instances per racer of 124 made; ~536 instance calls per frame at the caps; MultiMesh.buffer candidate).
+- DONE: 59525 added to DEVELOPMENT_STATUS row 341, TESTING_GUIDE repair paragraph, KI-066 sentence and the
+  section H row. ALL WORK OF SESSION 6 DONE; only the structured output (status partial) remains.
+- (done) EXACT NEXT ACTION: (1) add 59525 to DEVELOPMENT_STATUS row 341 ("twice" -> "three times on the final tree",
+  "`59773` and `59846`" -> "`59773`, `59846` and `59525`"), to the TESTING_GUIDE repair paragraph and to the
+  KI-066 sentence + section H row of KNOWN_ISSUES (documents only; no suite reads them, no rerun needed);
+  (2) return structured output: status partial, gate BLOCKED (R9 item 3 + R19, KI-071), proposed follow-up task.
+- (superseded) NEXT (remaining, small): log the final check as EVF COMMANDS.md 10.4; add 59525 to DEVELOPMENT_STATUS row 341
+  ("three times on the final tree"), TESTING_GUIDE repair paragraph and KI-066 sentence; then return status
+  partial (gate BLOCKED by R9 item 3 + R19, KI-071) with proposed follow-up task (lower FLOW-effects cost at caps:
+  batched MultiMesh buffers + separate the GPU part; re-export both builds; repeat every run by R16-R20).
+- If the supervisor starts session 7 of THIS task: nothing of the measurement or documents remains; the only way
+  to "complete" is the KI-071 fix inside scope (scripts/racers/racer_effects*.gd, assets/effects/**), keeping
+  every pinned hash and tests/racers/test_racer_effects.gd results, then NEW rules (R21+) written before a NEW
+  export (new build names) and every run of R16-R20 repeated into a new folder section; entry 3 recomposed.
+
 - (old) THEN: BENCHMARKING (section 16.13: benchmark tunables of the FLOW race + R17 record fields drawable_per_racer,
   drawable_all_racers, at_cap, measured_frames_at_cap_all_racers, flow_effects.config); TESTING_GUIDE paragraph
   (repair run times); DEVELOPMENT_STATUS new row `02-phase02-performance-fix1-1` (gate BLOCKED; do not rewrite the

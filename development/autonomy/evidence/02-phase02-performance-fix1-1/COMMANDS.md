@@ -1532,3 +1532,279 @@ Exit status 0. `probe/probe_default.json` line 326: `"hash": "d95c160cd165c54f73
 lines 505 to 508: `"simulation": "not_built"`, `"hud": "not_built"`, `"flow_fx": "not_built"`, `"audio": "not_built"`.
 The default composition (preset `representative`, no argument) keeps the hash that begins `d95c160cd165`, and none
 of the Phase 01 or Phase 02 items is built in it. Headless, so nothing is rendered and nothing is measured.
+
+## 10. Sessions 5 and 6: the registers, the test runs, the last composition and the final check
+
+No measured run, and no file of the harness, the game or their data changed (R16 item 2): only documents, this
+folder and the handover. No suite reads a document that the repair changed: a search of `tests/**/*.gd` for
+`TESTING_GUIDE`, `DEVELOPMENT_STATUS`, `KNOWN_ISSUES`, `BENCHMARKING.md`, `PERFORMANCE_REPORT` and
+`PERFORMANCE_BUDGETS` finds comment lines only.
+
+### 10.1 Session 5
+
+- `docs/KNOWN_ISSUES.md`: the dated header note of the repair (count 6 BLOCKED, 9 UNVERIFIED, 34 OPEN, 22 resolved:
+  71 entries); KI-070 moved from section C to section E as resolved (R18, five voices, the 15 warm runs inside the
+  Phase 02 file; REV-02-PERF-1); KI-071 new in section C (the gate recorded as blocked); one sentence each in
+  KI-022, KI-023, KI-027, KI-029, KI-043, KI-064, KI-066 and KI-069, and the numbers of the repair in the section E
+  rows of KI-061, KI-062 and KI-063; section G gained a note under its heading and the header "Status on
+  2026-12-25", which label it as the dated snapshot of the Phase 01 gate (its rows are not rewritten;
+  REV-02-PERF-5); a row of section H for the repair.
+- `docs/BENCHMARKING.md`: one dated bullet "Repair `02-phase02-performance-fix1-1`" at the end of section 16.13 (the
+  benchmark tunables and the field `effects` of the FLOW race, `CHAIN_THROUGH` and the boost plan of the pilot, a
+  race of 3802 ticks, the R17 keys of the record, five voices).
+- `tools/dev/import`: exit 0, no `SCRIPT ERROR:` or `Parse Error:` line.
+- `tools/dev/run_tests` (after the edits of `docs/KNOWN_ISSUES.md`; the console output of this run was not kept,
+  these lines were noted from it): exit 0, `TESTS_LONG held_back=16 included=0`, `TESTS_DURATION run_msec=59773`,
+  `TESTS_SUMMARY suites=118 tests=866 failed=0`.
+
+### 10.2 Session 6: import, the default run, the times of the tests and the long run
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[  33% ] loading_editor_layout | Reopening scenes...
+[  50% ] loading_editor_layout | Loading central editor layout...
+[  66% ] loading_editor_layout | Loading plugin window layout...
+[  83% ] loading_editor_layout | Editor layout ready.
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0 (the colour codes of the console are left out); no `SCRIPT ERROR:` or `Parse Error:` line.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[118 TEST_SUITE lines, each with failed=0 skipped=0, and their TEST_SUITE_TIME lines]
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=327
+[...]
+TESTS_SLOWEST rank=1 msec=5426 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4976 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3013 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=4 msec=2996 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=5 msec=2917 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2115 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2114 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=1956 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1676 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1479 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59846 since_engine_start_msec=60038
+TESTS_INFO passed=866 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=866 failed=0
+```
+
+Exit status 0, 0.154 s below 60 s. The only `ERROR:` blocks are the three deliberate probes (`probe error of the
+error log test` and `probe error after the log was removed` of `tests/app/test_scripted_race_runs.gd`, and the
+missing model scene of `tests/racers/test_racer_visual.gd`; `docs/TESTING_GUIDE.md` sections 2 and 12.2); no
+`SCRIPT ERROR:` or `Parse Error:` line.
+
+The margin is small, so every test was timed by the tool of task `02-test-time-budget` (read-only for this repair;
+it writes only the file named by `--out`):
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd -- --out=res://development/autonomy/evidence/02-phase02-performance-fix1-1/test_times_session6.txt
+[the same three probe ERROR blocks and info lines as the default run]
+TEST_TIME msec=2519 res://tests/movement/test_no_tunnelling.gd::test_random_cases_hit_exactly_when_the_paths_intersect_at_120_ticks_per_second
+TEST_TIME msec=2518 res://tests/race/test_recorded_scripts.gd::test_the_ten_clean_scripts_are_clean_at_120_ticks_per_second
+TEST_TIME msec=2390 res://tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error
+[...]
+TEST_TIMES tests=866 sum_of_tests_msec=55016 run_msec=59708 TESTS_SUMMARY suites=118 tests=866 failed=0
+```
+
+Exit status 0; every test with its duration is in `test_times_session6.txt`. The one test that the repair added,
+`tests/benchmark/test_bench_flow_corridor.gd::test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks`,
+takes 3 ms (line 414 of the file); the four other tests of that suite take 47, 23, 7 and 0 ms. So the margin is that
+of the tree before the repair (59573, task `02-phase02-performance`) and of the variation between runs, not an
+addition of the repair; no saving was made (KI-066). The slowest tests are the regression anchors of the plan
+(section 3 item 4: the recorded scripts at both rates, the determinism pins) and the movement suites, which stay in
+the default run.
+
+The repair rewrote the four recorded scripts of the FLOW race and added benchmark tunables, so the long run on the
+final tree (`docs/TESTING_GUIDE.md` section 1, the time rule of Phase 02):
+
+```
+$ tools/dev/run_tests -- --long
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[...]
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=720
+[...]
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skilled_vs_safe.gd msec=9909
+[...]
+TESTS_SLOWEST rank=1 msec=20627 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=9909 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=8578 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=4999 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=5 msec=4783 suite=res://tests/capture/test_flow_capture.gd
+TESTS_SLOWEST rank=6 msec=4554 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=4015 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=8 msec=3436 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=9 msec=2993 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=10 msec=2987 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=0 included=16
+TESTS_DURATION run_msec=106496 since_engine_start_msec=106692
+TESTS_INFO passed=882 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=882 failed=0
+```
+
+Exit status 0; every suite `failed=0`; the same three deliberate `ERROR:` blocks, no `SCRIPT ERROR:` or `Parse
+Error:` line. 882 tests: the 881 of the first campaign's long run and the one new test. The long tests that play the
+pilot of `tests/flow/skill_run_pilot.gd` (the G2 scripts of `test_skilled_vs_safe.gd`) and the FLOW race of the
+corridor for 12 s (`test_a_flow_race_feeds_the_effects_the_hud_and_the_cues`) pass with the changes of the repair.
+
+### 10.3 Session 6: the documents, the last composition and the document check
+
+- `docs/TESTING_GUIDE.md`: a paragraph after the one of task `02-phase02-performance` (the run times of the repair).
+- `docs/KNOWN_ISSUES.md`: KI-066 and the section H row of the repair name 59846 and the long run.
+- `docs/DEVELOPMENT_STATUS.md`: a new row `02-phase02-performance-fix1-1` after the row of task
+  `02-phase02-performance`, which is not rewritten.
+- `captures/baseline.png` viewed: the frame at scenario time 6.0 s (tick 360) that entry 3 section 3 describes;
+  it is earlier than charge 1 (tick 561), so it does not show the effects at their caps.
+
+The template of entry 3 changed in session 5 (`docs/TESTING_GUIDE.md` in the list of section 1), so entry 3 was
+composed again and the tables script run after it:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPOSED document=res://docs/PERFORMANCE_REPORT.md heading_found_before=true kept_chars=142748 kept_sha256=faa466dfdad90925 kept_equal=true original_ended_with_newline=true composed_lines=1422 tables_inserted=40 readback_equal=true
+COMPOSED document=res://docs/PERFORMANCE_BUDGETS.md heading_found_before=true kept_chars=33309 kept_sha256=3f88ccb2aff6df5e kept_equal=true original_ended_with_newline=true composed_lines=203 tables_inserted=5 readback_equal=true
+COMPOSE_DOCS jobs=2 failed=0 tables_available=40
+```
+
+Exit status 0. The kept part of each document is one character longer than at the first composition of the first
+campaign (EV3 section 17.3: 142747 and 33308 characters, `heading_found_before=false`): when the heading is not there,
+`compose_docs.gd` keeps the whole text and adds one line break before the composed part; when it is there, it keeps
+the text up to and including that line break.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[the lines of section 9.2, from HEADLINE_DIAGNOSIS to RUN_GAP_SMALLEST, unchanged; among them:]
+DECISION R6 cost_ms=1.783 bound_ms=1.934 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R7 scale1_last_inside=4 scale1_first_exceeding=-1 scale2_last_inside=2 scale2_first_exceeding=4 budget_density=2
+BUDGET_V2 audio.voices_max=5 largest_20s=4 largest_races=5
+DECISION R9_5 tool_breaches=61 not_accounted_for=10
+DECISION R19 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=31 not_accounted_for=1 outcome=breach_stands
+DECISION R20 gate=blocked r9_items_1_to_4_and_r19_breaches=R9.3 density_4_scale2,R19 a Phase 01 quantity grew (R17: see PROBLEM lines; the Phase 02 file: the comparison tool of R18)
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=557 found_in_entry_3=557 document_rows=623 budgets_section_lines=204 rows_not_in_tables=0
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:112,hitch50:112
+RUN_WINDOW first_scene_ready_utc=2026-12-26T08:50:41 last_scene_ready_utc=2026-12-26T10:56:33
+RUN_INTEGRITY files=112 problems=0 not_counted=0 log_result_lines=112/112 log_commands=112/112 same_machine_record=112/112 min_gap_between_runs_s=-0.198
+CHECK_RUNS_OK
+```
+
+Exit status 0, no `PROBLEM` line: every table row of entry 3 and of section 9 of the budgets is a row of
+`tables.md`, and the verdicts are those of section 9.2 (**R20 `gate=blocked`**).
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+204	0	docs/PERFORMANCE_BUDGETS.md
+1442	1	docs/PERFORMANCE_REPORT.md
+```
+
+Exit status 0. The budgets document has additions only (the dated section 9); `project.godot` and
+`export_presets.cfg` are not listed, so they do not differ from the commit.
+
+```
+$ git diff HEAD -U0 -- docs/PERFORMANCE_REPORT.md
+diff --git a/docs/PERFORMANCE_REPORT.md b/docs/PERFORMANCE_REPORT.md
+index 2408bfe..7133c50 100644
+--- a/docs/PERFORMANCE_REPORT.md
++++ b/docs/PERFORMANCE_REPORT.md
+@@ -9 +9,2 @@ Section numbers restart in every entry. `docs/PERFORMANCE_BUDGETS.md` cites the
+-Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2.
++Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2, and its section 9 (the
++quantities that Phase 02 adds, 2026-12-26) cites the sections of entry 3.
+@@ -1458,0 +1460,1440 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
++
++_Note of 2026-12-26, added by task `02-phase02-performance` (KI-063); the entry above is not rewritten and no
+[...]
+```
+
+Exit status 0. The output (137.3 KB) was kept by the tool outside the repository and reading it back was denied, so
+only its first lines are quoted. The two hunks shown account for every changed line that `--numstat` counts (2 + 1440
+= 1442 added, 1 removed), so there is no other hunk: the preamble sentence of line 9 (outside every entry) and the
+lines appended after the last line of entry 2 (the dated note of KI-063 and entry 3). **Entry 2 changes only by the
+dated note.**
+
+### 10.4 The final check, after the last edit of a document (session 6)
+
+The supervisor's two commands, in its order, after every edit of sections 10.1 to 10.3 (the edits that follow this
+section only write its numbers into `docs/DEVELOPMENT_STATUS.md`, `docs/TESTING_GUIDE.md` and `docs/KNOWN_ISSUES.md`,
+which no suite reads):
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[...the same lines as in section 10.2...]
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[118 TEST_SUITE lines, each with failed=0 skipped=0, and their TEST_SUITE_TIME lines]
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=336
+[...]
+TESTS_SLOWEST rank=1 msec=5394 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4915 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2988 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2983 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2874 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2110 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2080 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=8 msec=1938 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1729 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1503 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59525 since_engine_start_msec=59715
+TESTS_INFO passed=866 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=866 failed=0
+```
+
+Exit status 0, 0.475 s below 60 s; the only `ERROR:` blocks are the three deliberate probes of section 10.2; no
+`SCRIPT ERROR:` or `Parse Error:` line. **`run_msec` of the repair:** before 59573 (the final tree of task
+`02-phase02-performance`; the repair made no run before its first change), 59660 on the way (a hygiene failure,
+fixed), on the final tree 59773 (session 5), 59846 and 59525 (session 6); the timed run of section 10.2 59708; the
+long run 106496.
+
+### 10.5 A read of the effects code for the follow-up of KI-071 (no file changed, no run)
+
+`scripts/racers/racer_effects.gd` (read only; outside every change of this repair): `_draw_model` (lines 120 to 184)
+fills each MultiMesh every frame with two calls per live particle (`set_instance_transform` and
+`set_instance_color`) and several calls of the model per particle (`spark_fade`, `spark_tier`, `spark_position`,
+`trail_fade`, `trail_place`, `trail_source`, `accent_fade`, `accent_place`), for each of the four racers; at the caps
+a racer has at most 67 live instances at once (24 sparks over the three tiers, 3 pips, 20 trail, 20 accent) of the
+124 that are made for it, so a frame at the caps makes up to about 536 such instance calls for the four racers. `_add_instances` (lines 209 to 227) gives every effect an unshaded,
+alpha-blended, double-sided material, and `cast_shadow` is already off. A candidate for the CPU part: one
+`PackedFloat32Array` per MultiMesh per frame, handed over once through `MultiMesh.buffer` (a member of the 4.8 API:
+`.godot/engine_docs/doc/classes/MultiMesh.xml` line 87). The GPU part under the proxy (alpha-blended quads, the trail
+of the followed racer near the camera in `captures/baseline.png`) is not separated; no profiler (KI-006). These are
+candidates for the follow-up task, not measurements.

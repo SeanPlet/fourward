@@ -213,6 +213,31 @@ image is used as a texture (rule 5). It draws the placeholder racer of section 2
 | Status | verified: in the tree; compiled in every rendered run of STRESS sections 5 and 6, and drawn in the crowd captures (`CAPTURES.md`, s05) | verified: `composition.generated_textures` and `generated_texture_bytes` in every result file of the task | verified: in the tree; loaded by the suites `tests/benchmark/test_bench_stress_corridor.gd` and `tests/environment/test_corridor_tiers.gd` in every test run | verified: every capture and sheet opened and described by the worker (`CAPTURES.md`); the result files are indexed (`INDEX.md`) |
 | Added | 2026-12-25, task `01-stress-corridor`, the commit of that task | the same | the same | the same |
 
+### 2.8 FLOW effects data and the evidence of the FLOW feedback (task `02-flow-hud-feedback`)
+
+_Added by task `02-flow-hud-feedback` on 2026-12-26 (rules 2, 7 and 8 of section 5). Evidence:
+`development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md` (**FHF**) and `CAPTURES.md`._
+
+The task adds one data file to the game; everything the effects draw is made from numbers in scripts (engine
+primitive meshes: boxes, prisms, spheres, tori and planes, coloured by names of the theme palette). No file,
+texture, preset or library content of the engine, of Blender or of any third party went into it, nothing was
+downloaded, and no pitch page or reference image is used as a texture or as UI art (rule 5). The edits of the
+theme, the text catalogue, the HUD configuration and the camera data are text written for the project (section
+2.4), and the HUD still draws the engine font of section 2.6, whose row stays as it is.
+
+| Field | Effects data | Captures and comparison sheets | Logs, records and tools |
+|---|---|---|---|
+| Path | `assets/effects/racer_effects.tres` (the engine writes no `.import` for it) | `development/autonomy/evidence/02-flow-hud-feedback/captures/` and `.../comparisons/` (the files are listed in `CAPTURES.md`) | In the same folder: `COMMANDS.md`, `CAPTURES.md`, `rendered_finish_runs.jsonl` and the console logs of the capture and rendered runs named in `COMMANDS.md` |
+| What it is | The caps, rates, lifetimes, sizes and palette colour names of the FLOW effects of the shown racer (`RacerEffectsConfig`, TD-053): sparks, pips, trail and accent band | In-engine captures of the FLOW panel, the callouts, the Powerstep, boost and Overdrive effects and the reduced-effects flag (C05, C06, C07 of `docs/VISUAL_REFERENCE_MAP.md` section 3.3), and side-by-side comparison sheets | The record of the runs of the task |
+| Origin | Original work: written by the worker of task `02-flow-hud-feedback` | Written by the capture fixture of the task (`scripts/capture/flow_capture.gd`), run by the worker with the editor binary 4.8.stable through `tools/dev/capture`. Each sheet holds a uniformly scaled copy of `17_live_race.png` or of the live-race picture of `page-02.png`, `page-06.png` or `page-07.png` (section 2.2) | Written by the engine runs of FHF and by the worker |
+| Source files | None | The fixture, the HUD, the effects and the race of the greybox course; for the sheets, the reference images | None |
+| Licence | Project's own work; no licence file exists for the project (section 2.4, KI-021) | Project's own output (as section 2.3). The scaled reference copies keep the status of their originals in section 2.2: evidence, never a game asset (`docs/VISUAL_REFERENCE_MAP.md` section 4.4) | Project's own work |
+| Attribution | None needed | None needed | None needed |
+| Ships | Yes: the race screen loads it in every build | No: evidence under `development/` (`.gdignore`) | No |
+| Placeholder | **Yes, temporary**: the values and shapes of Phase 02; the final effects are Phase 09 | Not an asset; labelled `IN-ENGINE \| TEMPORARY ASSETS` | Not an asset |
+| Status | verified: in the tree; loaded and checked (`problems()`) by `tests/racers/test_racer_effects.gd` in every test run (FHF section 4.3) | verified: every file opened and described by the worker (`CAPTURES.md`) | verified: the files are in the folder |
+| Added | 2026-12-26, task `02-flow-hud-feedback`, the commit of that task | the same | the same |
+
 ## 3. The engine and what it bundles
 
 ### 3.1 Godot Engine

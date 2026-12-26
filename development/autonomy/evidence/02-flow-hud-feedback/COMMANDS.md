@@ -431,3 +431,88 @@ drew the state before its last tick.
 failure, found with `--filter=res://tests/hygiene/` (exit 1): `res://tests/app/test_simulation_driver.gd:367 has
 101 columns (limit 100, a tab counts as 4)`. The message was shortened; `--filter=res://tests/hygiene/` then exit
 0 (7 tests, 3328 ms).
+
+### 6.5 Start of session 6: `tools/dev/import` (exit 0) and `tools/dev/run_tests` (exit 0; excerpt)
+
+The import printed the output of section 1.1 plus an `update_scripts_classes` step without a class name; no
+`SCRIPT ERROR:` and no `Parse Error:` line. The full default run: every `TEST_SUITE` line reads `failed=0
+skipped=0`; the only `ERROR:` lines are the three deliberate probes of section 1.2. Lines of this task's suites:
+
+```
+KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by_sequence={ "60 Hz, 1/60 s": 4, "60 Hz, 1/120 s": 4, "60 Hz, 1/165 s": 0, "60 Hz, irregular": 0, "120 Hz, 1/60 s": 2, "120 Hz, 1/120 s": 4, "120 Hz, 1/165 s": 0, "120 Hz, irregular": 0 }
+TEST_SUITE_TIME res://tests/app/test_simulation_driver.gd msec=540
+TEST_SUITE_TIME res://tests/camera/test_boost_view.gd msec=525
+TEST_SUITE_TIME res://tests/racers/test_racer_effects.gd msec=285
+TEST_SUITE_TIME res://tests/ui/test_flow_hud.gd msec=128
+TEST_SUITE_TIME res://tests/ui/test_flow_view_model.gd msec=40
+TEST_SUITE_TIME res://tests/ui/test_hud_feedback.gd msec=218
+TEST_SUITE_TIME res://tests/debug/test_state_readout.gd msec=160
+TEST_SUITE_TIME res://tests/capture/test_camera_capture.gd msec=1338
+TEST_SUITE_TIME res://tests/capture/test_race_capture.gd msec=1304
+```
+
+The last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=5518 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5016 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3047 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=3044 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2883 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=6 msec=2099 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2074 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=8 msec=1952 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1801 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1542 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=14 included=0
+TESTS_DURATION run_msec=58734 since_engine_start_msec=58932
+TESTS_INFO passed=844 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=113 tests=844 failed=0
+```
+
+`run_msec=58734` (113 suites, 844 tests, 0 failed). The next section is 7.
+
+## 7. Session 6: capture data of the Gold Step, the rendered ten races, the FLOW captures
+
+### 7.1 Why the Gold Step needs its own course
+
+A Gold Step needs three qualified Powerstep transitions, each within the chain gap of 1.8 s of the one before
+(TD-049). The dodge rows of the greybox course (`resources/maps/greybox_opportunities.tres`, action 0) have
+their near faces at about 80, 140, 180, 240, 260, 340, 400 (the scheduled blocker), 460, 520, 560, 620 and 680 m:
+at the speed cap of 18 m/s the gap covers 32.4 m, and no three rows lie that close (the closest pair is 20 m
+apart, and the next row is 80 m on). The skilled run of task `02-skilled-vs-safe` cashes out the tiers
+`[1,1,1,2,1,1,1,1,1,1]` (`EV/02-skilled-vs-safe/skill_comparison.jsonl`, line 3). So the Gold Step is captured
+on the chain course of the Powerstep suites (`tests/flow/powerstep_kit.gd`: four full blockers 16 m apart in
+the lanes 2, 3, 2, 3), saved as data, with a seam `GameManager.course_override` (like
+`simulation_config_override`) through which the capture shell draws and races that course.
+
+### 7.2 `tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd`
+
+- Run 1: exit 1, `CHAIN_CAPTURE_FAILED only 0 qualified transitions in the recording`.
+- Run 2 (the skill log printed): exit 1, `presses []`, two `crash reason=minor` records: in the first racing
+  ticks the racer stands, and `PowerstepKit.lead_of` returns `PASSED` for a racer without speed, so the tool
+  skipped every blocker. Fix: no lead is taken while the speed is 0.
+- Run 3: exit 0 (complete output):
+
+```
+CHAIN_CAPTURE_OK rate=60 start_tick=180 presses=[466, 547, 627, 705] press_seconds=[4.76666666666667, 6.11666666666667, 7.45, 8.75] hold_until=8.6000 ok qualified_ticks=[499, 579, 660] race_ticks=[319, 399, 480] tags=["[&\"powerstep\"]", "[&\"hyperstep\"]", "[&\"gold_step\"]"] cashout_tick=696 cashout=[&"mini_turbo", &"gold_step"] hits=0
+CHAIN_CAPTURE_SAVED course=res://scenes/capture/flow_capture_chain_course.tres script=res://scenes/capture/flow_capture_chain_script.tres
+```
+
+The values are those of the replay through `InputScriptPlayer` in a new race: the charges 1, 2 and 3 with the
+tags `powerstep`, `hyperstep` and `gold_step` at the race ticks 319, 399 and 480, one cashout of the Gold Step
+(`mini_turbo`, `gold_step`) at race tick 516, no hit.
+
+### 7.3 `tools/dev/import` after the seam `GameManager.course_override` and the two data files (exit 0)
+
+The output of section 1.1; no `SCRIPT ERROR:` and no `Parse Error:` line. The test suites were not run after the
+seam in session 6 (it is null everywhere but in the capture fixture that is still to be written).
+
+### 7.4 Rendered ten races, first attempt (session 6; incomplete, not used as evidence)
+
+`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl`
+was started in the background. When session 6 ended its output held three clean races (`clean_01` to
+`clean_03`: `finish_tick 3794`, `finish_fraction 0.537312303970785`, `hashes_equal true`, `engine_errors 0`,
+`dropped_ticks 0`, `nodes_at_start 244`, `nodes_at_end 244`, about 63 s each; final hashes `5bf99f830121033b`,
+`1d14a8b930b40b5e`, `16afa0d14374fc52`). The complete run is made again in a later session (the run truncates its
+file).

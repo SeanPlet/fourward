@@ -47,6 +47,11 @@ var debug_build_check: Callable = Callable(OS, &"is_debug_build")
 ## by the latency instrument (scripts/benchmark/latency_probe.gd), which runs the race at the
 ## tick rate of its argument on a copy and never changes the data file.
 var simulation_config_override: SimulationConfig = null
+## A course to use instead of the data file, or null. Set before the node enters the tree by a
+## capture fixture that shows a state the greybox course cannot reach (the Gold Step of task
+## 02-flow-hud-feedback: no three dodge rows of the greybox course lie within the 1.8 s gap of a
+## Powerstep chain); the race screen draws and races this course.
+var course_override: RaceCourse = null
 
 var _context: AppContext = null
 var _transitions: SceneTransitionManager = null
@@ -143,7 +148,8 @@ func _build_context() -> PackedStringArray:
 	context.simulation_config = (simulation_config_override if simulation_config_override != null
 			else load(SIMULATION_CONFIG_PATH) as SimulationConfig)
 	context.movement_config = load(MOVEMENT_CONFIG_PATH) as MovementConfig
-	context.course = load(COURSE_PATH) as RaceCourse
+	context.course = (course_override if course_override != null
+			else load(COURSE_PATH) as RaceCourse)
 	context.camera_config = load(FollowCamera.CONFIG_PATH) as FollowCameraConfig
 	context.flow_config = load(FLOW_CONFIG_PATH) as FlowConfig
 	context.input_settings = InputSettings.new()

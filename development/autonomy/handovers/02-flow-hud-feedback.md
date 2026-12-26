@@ -296,7 +296,97 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   to TD-055.
 - Full default run NOT repeated since the hygiene fix and the boost-view trim (expected about 58.0 s).
 
-## Exact next action (session 6)
+## Session 6 (2026-12-26) progress
+- Start: `tools/dev/import` exit 0; full `tools/dev/run_tests` exit 0, 113 suites, 844 tests, `run_msec=58734`
+  (COMMANDS.md 6.5 written; next COMMANDS.md section is 7).
+- DONE `docs/KNOWN_ISSUES.md`: KI-056 row moved C -> E (resolved by TD-055); KI-064 dated note (app done, benchmark
+  open); KI-066 "After task 02-flow-hud-feedback" sentence (ends "58734 with the KI-056 test"; **add the final
+  run value at the end of the task**); dated paragraph after the 02-skilled-vs-safe one (count 6/9/35/18 = 68);
+  section H row. If the captures open a new KI, update the count and the H row.
+- DONE `docs/FLOW_SYSTEM.md`: header note, section 13 row, NEW section 19 (19.1-19.8: code table, panel,
+  callouts with shapes, effects, camera, reduced flags, read-out, tests).
+- DONE `docs/ARCHITECTURE.md` section 5: intro (date 2026-12-26, task list, sentence), rows Camera, Interface,
+  Racer visual, Debug tools, FLOW and skills, Application shell. **Still to add: Capture fixtures row** ("Its sixth
+  fixture: task 02-flow-hud-feedback ... scenes/capture/flow_capture.tscn ...") once the fixture exists.
+- DONE (partly) `docs/ASSET_LICENSES.md` NEW section 2.8 (effects data column + captures + logs columns).
+  **Complete after captures:** list file counts; add the chain-course data + script rows if made (below).
+- Not rerun since the doc edits: nothing in code changed this session (docs only).
+
+## Capture facts found in session 6 (do not re-derive)
+- **A Gold Step cannot happen on the greybox course:** dodge rows (near faces about) 80, 140, 180, 240, 260, 340,
+  ~400 (scheduled), 460, 520, 560, 620, 680 m; chain gap 1.8 s = 32.4 m even at the 18 m/s cap; no three in a row
+  are that close (`resources/maps/greybox_opportunities.tres`, action 0 = dodge). The skilled run cashes out tiers
+  [1,1,1,2,1,1,1,1,1,1] and has perfect_dodge 11, perfect_slide 10, trick 1, perfect_landing 1, no Overdrive
+  (`EV/02-skilled-vs-safe/skill_comparison.jsonl` line 3). So on greybox: callouts PERFECT DODGE, PERFECT SLIDE,
+  TRICK, CLEAN LANDING and tiers 1, 2 are real (skilled script `resources/maps/greybox_scripts/skill_skilled.tres`).
+- **Gold Step plan (chosen):** a chain course like `tests/flow/powerstep_kit.gd::chain_course()` (open course =
+  greybox copy via `tests/race/race_kit.gd::load_open_course(PackedFloat64Array([250.0, 400.0]), 600.0)`, rows
+  `[60,76,92,108]`, cells `["..B..","...B.","..B..","...B."]`, blockers CHAIN `[12,23,32,43]`, TARGETS `[3,2,3,2]`,
+  opportunities `PerfectKit.opportunity_set_of(course)` = `tests/flow/opportunity_author.gd` `Author.derive`). Slot 0
+  starts in lane 2 (greybox `start_lanes = (2,1,3,0)`). Generator tool in the evidence folder (run
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd`;
+  precedent `EV/01-hud-shell/compare_finish_logs.gd`): plays a real race from the start (countdown included) with E
+  held, dodge presses where `PowerstepKit.lead_of(proxy, params, s, speed) <= PowerstepKit.granted_lead(...)`
+  (logic of `PowerstepKit.run`, lines 99-162), release E a few ticks after the 3rd `powerstep_qualified`
+  (tag `gold_step`); checks 3 qualified + a tier-3 cashout; saves the course (with its opportunity set) and a
+  `RaceInputScript` (check its fields first) as `.tres` under `scenes/capture/`. Then a seam
+  `GameManager.course_override: RaceCourse = null` (like `simulation_config_override`, line 49; used in
+  `_build_context` line 146) + a short test in `tests/app/test_game_manager.gd`; the fixture builds a second shell
+  for the chain pass. Label: "chain course of the Powerstep tests (the greybox course has no three dodge rows within
+  the 1.8 s chain gap)". ASSET_LICENSES rows for the two data files + the tool.
+- **Overdrive (C07):** no Overdrive in the skilled script: fill through `submit_skill_event` 3 x 40 FLOW
+  (opportunities 9101-9103, as `tests/racers/test_racer_effects.gd` lines 55-61, `FlowKit.hazard(0, id, 40)`; the
+  fixture must build the SkillEvent itself, check `scripts/flow/skill_event.gd`) then BOOST pressed: OVERDRIVE READY
+  before the press, Overdrive active after. Label it "FLOW filled through the test entry point".
+- Fixture to write: `scripts/capture/flow_capture.gd` + `scenes/capture/flow_capture.tscn` (copy structure and
+  helpers of `scripts/capture/hud_capture.gd`: `_build`, `_plan_pass`, `_run`, `_advance_to`, `_grab`, `_keep`,
+  `_save_comparison`, `_fit_panel`, `_make_*`, `_render_layout`, `_add_label`, `_finish`, `_write_log`, `_say`; static
+  `picture_rect` can be called via `preload("res://scripts/capture/hud_capture.gd").picture_rect`). Prefix
+  FLOW_CAPTURE_, TASK_ID 02-flow-hud-feedback, catalogue c05/c06/c07, references 17_live_race.png, page-02.png
+  inside (520,360), page-06.png inside (560,370), page-07.png (find the inside point by opening the page once).
+  Command form: `tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons --commit=ed9cab9-dirty --log=res://development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log`.
+- Rendered ten races: `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl`
+  (about 11 min: run with `run_in_background`); compare with a copy of `EV/01-hud-shell/compare_finish_logs.gd`
+  (headless values: finish_tick 3794, finish_fraction 0.537312303970785 for the scripted runs of 01; check its paths).
+
+## End of session 6 (supervisor wrap-up at 75 %)
+- DONE after the 66 % checkpoint: `GameManager.course_override: RaceCourse = null` (scripts/app/game_manager.gd,
+  used in `_build_context`; inert when null); generator `EV/02-flow-hud-feedback/make_chain_capture.gd` (run 3 exit 0)
+  wrote `scenes/capture/flow_capture_chain_course.tres` (course id `flow_capture_chain`, its opportunity set inside)
+  and `scenes/capture/flow_capture_chain_script.tres` (slot 0, seed 20261226, 4 lane presses at race seconds
+  4.767, 6.117, 7.45, 8.75, E held 0.0 to 8.6 s). Replay: qualified at race ticks 319 (powerstep), 399 (hyperstep),
+  480 (gold_step), cashout `[mini_turbo, gold_step]` at race tick 516, no hit (start tick 180 at 60 Hz).
+  `tools/dev/import` exit 0 after both. COMMANDS.md 7.1-7.4 written (next is 7.5).
+- **Not yet tested:** the seam has no test yet: add one to `tests/app/test_game_manager.gd` (an embedded shell
+  with `course_override` set races and draws that course: `get_context().course == override`, race screen course
+  id `flow_capture_chain`); keep it short (time budget ~1.2 s left).
+- Rendered ten races: started in the background in session 6; 3 clean races were written before the wrap-up (COMMANDS
+  7.4). **Rerun it completely in session 7** (11 min, `run_in_background`), then compare with headless values of the
+  same tree: run the same boot target headless (`tools/dev/godot --headless res://scenes/boot/boot.tscn -- --run=race
+  --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl`; check
+  the wrapper accepts a scene path) and compare `finish_tick`, `finish_fraction`, `final_hash`, `samples_hash` with a
+  copy of `EV/01-hud-shell/compare_finish_logs.gd` (adapt paths). Phase-01 hashes differ (state bytes changed in
+  Phase 02): compare with the headless run of this tree, not with the old logs.
+- RaceScreen API for the fixture: `get_simulation()`, `get_driver()`, `get_hud()`, `get_effects()`, `get_racer_slot()`,
+  `start_race(setup, recording, rivals)`, `refresh_view(frame_seconds)`; reduced flag `context.reduced_effects`
+  (read in `refresh_view`). Fill for C07: `SkillEvent.skill(SkillActionId.create(ScriptedRaceRuns.RACE_ID, slot,
+  opportunity, action).key(), opportunity, RewardGroup.Kind.HAZARD, 40)` x 3 (ids 9101-9103) through
+  `get_simulation().submit_skill_event(slot, event)` before the tick is stepped; check `FlowKit.ACTION` for the
+  action value. BOOST: pick a fill tick >= race tick 1800 where the skilled script has no BOOST press in the next
+  90 ticks (`InputScriptPlayer.pressed_at`), and add one BOOST press 60 ticks after the fill to a duplicate of the
+  script (keep `times_seconds` rising).
+
+## Exact next action (from session 6 at 66 %)
+1. Start the rendered ten-race run in the background now (it needs no new code; command above), then write
+   COMMANDS.md section 7 with its result and the comparison of hashes.
+2. Write the chain generator tool and run it; add `GameManager.course_override` + test; write the FLOW capture
+   fixture (shots: flow-empty, flow-below-40, flow-ready, each callout, powerstep tier 1, tier 2, gold-step,
+   overdrive-ready, overdrive-active, reduced-effects on/off) and capture at 1920x1080 and 1280x720; open each file
+   once and describe it in CAPTURES.md right away (section 4.6 fields; smallest text at 720p).
+3. ARCHITECTURE capture-fixtures row, ASSET_LICENSES 2.8 counts, TESTING_GUIDE, DEVELOPMENT_STATUS + task log row,
+   KI-066 final value; final `tools/dev/import` + `tools/dev/run_tests`; `git diff HEAD -- project.godot` empty.
+
+## Exact next action (session 6, done: items 1-2 below)
 1. `tools/dev/import`, full `tools/dev/run_tests` -> COMMANDS.md 6.5 (expect exit 0, 844 tests, ~58 s).
 2. KNOWN_ISSUES (list above), then docs/FLOW_SYSTEM.md feedback section, docs/ARCHITECTURE.md section 5 rows
    (Interface FLOW panel, Camera; `tests/architecture/test_interface_document.gd` reads that document: run

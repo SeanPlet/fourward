@@ -7,6 +7,19 @@ Overdrive trails, boost FOV + hit shake + offscreen indicators in scripts/camera
 KI-056 decision (TD), captures C05-C07 with comparison sheets, the rendered ten-race run, documents.
 Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, captions, final art, menus.
 
+## CURRENT STATE (session 9, 2026-12-26) - READ THIS FIRST
+- **Task complete; structured output returned with status `complete`.** All work items 1-9 are done and documented.
+- Final checks after the last edit: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, 114 suites, 847 tests,
+  0 failed, `run_msec=58603` (58309 in the run before; 55781 before the task); `tools/dev/run_tests -- --long` exit 0,
+  862 tests, 0 failed; `git diff HEAD --stat -- project.godot` empty. Evidence: COMMANDS.md 10.1-10.5 (the last
+  section is 10.5).
+- Nothing is open inside this task. **Next action:** the independent review of the task, including the visual review
+  of C05-C07 under 13 (the supervisor schedules it). If a review repair task follows, start from CAPTURES.md section 3
+  (differences with owners) and COMMANDS.md section 10; the time budget of the default run is about 1.4 to 1.7 s
+  (KI-066).
+- Do not rerun the rendered ten races or the captures unless code changes: no simulation file changed after the
+  rendered run of session 7, and no HUD or effects file changed after the captures of session 8.
+
 ## State (session 2, 2026-12-26, at the supervisor's periodic checkpoint)
 - Baseline (session 1): `run_msec=55781`, 108 suites, 823 tests (evidence `COMMANDS.md` section 1).
   Budget for new suites is about 4 s under 60 s: keep them short.
@@ -487,7 +500,7 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
 ## SESSION 9 (2026-12-26) - START HERE
 - Start: `tools/dev/import` exit 0; full `tools/dev/run_tests` exit 0: 114 suites, 847 tests, 0 failed,
   **`run_msec=58309`**; `git diff HEAD --stat -- project.godot` empty. Written into COMMANDS.md 9.7 (architecture
-  run of session 8), 10.1-10.3. Next COMMANDS section: 10.4.
+  run of session 8), 10.1-10.3; later 10.4 (long run) and 10.5 (final run). Next COMMANDS section, if any: 10.6.
 - DONE in session 9: `tools/dev/run_tests -- --long` exit 0 (114 suites, 862 tests, included=15, run_msec=104601;
   COMMANDS 10.4); KNOWN_ISSUES KI-066 final value 58309 + H row; CAPTURES.md overdrive-active row explains the
   callout without amount (inferred: dodge confirmed at full meter, `meter_full_combo_only`).

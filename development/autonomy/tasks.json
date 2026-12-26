@@ -19154,7 +19154,7 @@
           "reference": "Acceptance criterion AC3 of 02-status-docs; GATE-02 criterion G4; REVIEW_SESSION3.md rows S3-19 and S3-30"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -19171,6 +19171,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-26T22:57:14Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-02-status-docs",
@@ -19178,9 +19184,104 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-status-docs-fix3-1/COMMANDS.md",
+        "development/autonomy/evidence/02-status-docs-fix3-1/check_minus_row.md",
+        "development/autonomy/evidence/02-status-docs-fix3-1/docs_diff_u0.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/sources_ST117.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/span_check.gd",
+        "development/autonomy/evidence/02-status-docs-fix3-1/span_check_1.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/span_check_2.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/span_check_3.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/span_check_4.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/strip_line1.gd",
+        "development/autonomy/evidence/02-status-docs-fix3-1/strip_line1_log.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/verify_1.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/verify_control.txt",
+        "development/autonomy/evidence/02-status-docs-fix3-1/verify_final.txt",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md",
+        "development/autonomy/handovers/02-status-docs-fix3-1.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
       "id": "02-status-docs-fix3-1",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed both review findings. REV-02-SD3-1: the Source cells of ST:55 and ST:57 in section 11 of consistency_check.md now cite exact lines (SD2/stress.json:758-790 and the Phase 01 stress_status_smoke.json:548-578). I re-checked the other cited line spans with a new triage tool, span_check.gd. It found 11 spans past the end of their file and several that missed their value. Examples are listings.txt:42-50, quote_check.txt:1-40, race_setup.gd:1-80, the ledger and capture spans of listings2.txt, FX COMMANDS.md:26 and :51, e1.jsonl:7, and some unsourced tunables. I corrected all of them, and 44 `path:1` citations became whole-file citations. A last triage run reports bad_spans=0. The tokens it still lists are section or phase numbers, roundings, arithmetic or git output, and I checked those by hand. REV-02-SD3-2: DEVELOPMENT_STATUS.md line 117 now says QUALITY_ISSUES.json held 36 issues at HEAD 10729bc, all CLOSED_BY_PASSING_REVIEW. The 13 REV-02-SD*, SD2* and SD3* issues of this task's reviews were OPEN when I wrote it and stay open until the review passes. Row ST:117 was regenerated with the git grep outputs as its source. COVERAGE_OK (431 units, 162 rows, all gaps 0), and the negative control fails with MISSING RM:54. import and run_tests both exit 0 (118 suites, 868 tests, 0 failed, run_msec=59585). I did not re-run the ten-finish, guard and comparison tools. No code, test, resource or asset file changed, and their outputs for the same tree are in the fix2-1 evidence folder.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; first_scan_filesystem and loading_editor_layout reach DONE; no SCRIPT ERROR or Parse Error line (FX3/COMMANDS.md section 5)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=118 tests=868 failed=0; TESTS_INFO passed=868 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=59585; the 3 ERROR blocks are intended probes"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/02-status-docs-fix3-1/docs_diff_u0.txt --out=res://development/autonomy/evidence/02-status-docs-fix3-1/verify_final.txt",
+            "result": "pass",
+            "evidence": "COVERAGE units=431 rows=162 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 dup=0; COVERAGE_OK; exit 0"
+          },
+          {
+            "command": "same verify with --check=res://development/autonomy/evidence/02-status-docs-fix3-1/check_minus_row.md (negative control)",
+            "result": "pass",
+            "evidence": "exit 1 with MISSING RM:54, as it must (verify_control.txt)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix3-1/span_check.gd -- --out=res://development/autonomy/evidence/02-status-docs-fix3-1/span_check_4.txt",
+            "result": "pass",
+            "evidence": "SPAN_CHECK rows=162 spans=610 bad_spans=0; the first run (span_check_1.txt) had bad_spans=11"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "REV-02-SD3-1: every cited span of a data or evidence file holds its value",
+            "status": "pass",
+            "evidence": "ST:55/57 cite stress.json:758-790 and stress_status_smoke.json:548-578; 11 bad spans and the spans that missed their value were corrected; 44 path:1 citations became whole-file citations; span_check_4.txt has bad_spans=0; the tokens it still lists were hand-checked and are section or phase numbers, roundings, arithmetic or git output (FX3/COMMANDS.md 2.1)"
+          },
+          {
+            "criterion": "REV-02-SD3-2: G4 statement stays true after the review completes",
+            "status": "pass",
+            "evidence": "STATUS line 117 states 36 CLOSED at HEAD 10729bc and the 13 REV-02-SD* entries OPEN when written; row ST:117 cites git grep -c at HEAD (36 and 36), git grep -n for the ids and git diff HEAD --stat (241 insertions only)"
+          },
+          {
+            "criterion": "coverage verify and negative control",
+            "status": "pass",
+            "evidence": "COVERAGE_OK exit 0; control MISSING RM:54 exit 1"
+          },
+          {
+            "criterion": "import and run_tests exit 0 after the last edit",
+            "status": "pass",
+            "evidence": "FX3/COMMANDS.md section 5: 118 suites, 868 tests, failed 0, run_msec=59585"
+          },
+          {
+            "criterion": "scope: only scope files changed; no code, test, decision, tunable, budget or measured value changed",
+            "status": "pass",
+            "evidence": "git status --short and git diff HEAD --stat show only documents and the supervisor's own ledger files; this task edited only STATUS line 117, the consistency check and its own folder"
+          },
+          {
+            "criterion": "ten-finish, guard and comparison tools run again in this task",
+            "status": "unverified",
+            "evidence": "not run: no code or data file changed; outputs of the same tree are in 02-status-docs-fix2-1/"
+          }
+        ],
+        "next_action": "The independent review of 02-status-docs re-reads rows ST:55, ST:57 and ST:117 of section 11 of consistency_check.md and the G4 cell of docs/DEVELOPMENT_STATUS.md. When it passes, the supervisor closes the REV-02-SD* issues.",
+        "commit_message": "docs(status): correct source spans of the Phase 02 consistency check and the G4 issue count\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs-fix3-1/COMMANDS.md",
+          "development/autonomy/evidence/02-status-docs-fix3-1/span_check_1.txt",
+          "development/autonomy/evidence/02-status-docs-fix3-1/span_check_4.txt",
+          "development/autonomy/evidence/02-status-docs-fix3-1/strip_line1_log.txt",
+          "development/autonomy/evidence/02-status-docs-fix3-1/verify_final.txt",
+          "development/autonomy/evidence/02-status-docs-fix3-1/verify_control.txt",
+          "development/autonomy/evidence/02-status-docs/consistency_check.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

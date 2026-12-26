@@ -14285,7 +14285,7 @@
       "review_of": null,
       "root": "02-flow-hud-feedback",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 9,
       "failures": 0,
       "fingerprints": {},
@@ -14294,7 +14294,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "482b30368d0e8afa396e5bfad4e7072afc6c5b42",
       "verdicts": [],
       "history": [
         {
@@ -14398,6 +14398,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 9 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T02:18:18Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14465,6 +14471,7 @@
         "development/autonomy/handovers/02-flow-hud-feedback.md",
         "docs/ARCHITECTURE.md",
         "docs/ASSET_LICENSES.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
@@ -14542,130 +14549,118 @@
       "phase": "02",
       "lineage_started_at": "2026-12-25T23:39:14Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 8 (stopped at the supervisor's 75 % wrap-up). Opening the session-7 captures found two layout defects, both fixed and tested. (1) The offscreen markers of rivals behind the camera lay on one place, so the names could not be read: HudOffscreenMarkers.spread/edge_of/extent_of now space the markers on one edge apart, and test_hud_feedback._check_markers_apart checks this at 1920x1080, 1280x720 and 2560x1080. (2) At a full meter the FLOW panel footer \"OVERDRIVE READY\" + \"COMBO 15\" was cramped and the panel grew from 480 to 485 px: the theme flow_panel_width is now 512. test_flow_hud checks the content width in every frame and in the widest reachable state (500 px, which would fail at 480). All captures were redone at both sizes (21 of 21 each, failed_checks=0). All 42 files (30 captures, 12 sheets) were opened and described; CAPTURES.md has sections 2.1-2.3 and 3 (differences with owning phases, KI-051 seen). New tests/capture/test_flow_capture.gd (2 default tests at 185 ms, plus the whole fixture headless as a LONG test that passed in 4.8 s) and the course_override seam test in tests/app/test_game_manager.gd. The ui, capture, app and hygiene filters are green; hygiene passed after wrapping 3 long lines. COMMANDS.md 9.1-9.6 written. Remaining: architecture filter; docs (ARCHITECTURE capture row, ASSET_LICENSES 2.8 rows, TD-054 note, FLOW_SYSTEM 19, TESTING_GUIDE, DEVELOPMENT_STATUS + task log, KI-066 final value); final import + full run_tests under 60 s; project.godot diff check.",
+        "status": "complete",
+        "summary": "The FLOW loop is now visible, and the change is presentation only. No file in scripts/core, scripts/movement, scripts/flow or scripts/race changed, and every race pin holds. FLOW panel: the Phase 01 HUD shell panel is bound to the real FLOW state. It shows an empty state until the first grant, the value, 10 segments with the READY mark after the fourth, READY at 40, OVERDRIVE READY at 100, gold at a full meter or in an Overdrive, BOOST/OVERDRIVE, and the combo count and tier. A node is assigned only when its source changed. Callouts: the five callouts (PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING, GOLD STEP) show the FLOW paid in their tick. Each has its own shape and label, lasts 1.2 s, and sits in a reserved region outside the centre corridor. Effects: Powerstep sparks and pips show the chain tier from PowerstepState in blue, purple or gold. Trails show their source, and the Overdrive band uses gold and the athlete accent. Every effect has a fixed cap. Speed lines and the Overdrive flash are capped too. Camera: a boost and Overdrive field-of-view widening (1.5 and 3.0 degrees) and a hit shake are bounded by data and independent of the frame interval. Offscreen indicators appear only for rivals outside the view. Reduced effects and reduced motion remove the shake, flash, speed lines and non-essential effects. Debug: a skill read-out (F5, debug builds only) shows approach timing, opportunity ids, the outcome and reason of each grant and refusal, the chain charge and the speed sources. KI-056: decided by TD-055 (the drawing stays), with a driver test on synthetic frame sequences. KI-064: done for the race screen and the scripted runs. Captures C05, C06 and C07: 30 captures and 12 comparison sheets at 1920x1080 and 1280x720, all opened and described in CAPTURES.md. Rendered ten races: ten clean finishes whose hashes equal the headless run of the same tree. Documents: FLOW_SYSTEM section 19, ARCHITECTURE section 5, TD-052 to TD-055, KNOWN_ISSUES, ASSET_LICENSES 2.8, TESTING_GUIDE, and the task log row in DEVELOPMENT_STATUS. Final checks: import exit 0; full run 114 suites, 847 tests, 0 failed, run_msec 58309 and 58603 (55781 before the task); long run 862 tests, 0 failed. At the supervisor checkpoint the handover gained a current-state block at the top (task complete; next action: the independent review).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 twice in session 8 (registered HudOffscreenMarkers; then after test_flow_capture.gd), no SCRIPT ERROR or Parse Error line"
+            "evidence": "exit 0 twice in session 9, both steps DONE, no SCRIPT ERROR:, Parse Error: or ERROR: line (COMMANDS.md 10.1 and 10.5)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_hud_feedback.gd",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "tests=5 failed=0, 342 ms (COMMANDS.md 9.1)"
+            "evidence": "exit 0: TESTS_SUMMARY suites=114 tests=847 failed=0, TESTS_INFO passed=847 skipped=0 engine_warnings=0, run_msec=58309 (10.2) and 58603 after the last edit (10.5). The three ERROR: blocks are the expected probes; no SCRIPT ERROR: or Parse Error: line"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui/",
+            "command": "tools/dev/run_tests -- --long",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=6 tests=29 failed=0, engine_warnings=0 (COMMANDS.md 9.3)"
+            "evidence": "exit 0: TESTS_SUMMARY suites=114 tests=862 failed=0, TESTS_LONG held_back=0 included=15, run_msec=104601 (COMMANDS.md 10.4)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd",
+            "command": "git diff HEAD --stat -- project.godot",
             "result": "pass",
-            "evidence": "FLOW_HUD_WIDEST width=500.0 limit=512 texts=[FLOW, ×5, 100 / 100, OVERDRIVE READY, COMBO 199]; tests=3 failed=0"
+            "evidence": "no output: project.godot unchanged (COMMANDS.md 10.3)"
           },
           {
-            "command": "tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- ... (and 1280x720)",
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl",
             "result": "pass",
-            "evidence": "both: FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 (COMMANDS.md 9.4)"
+            "evidence": "session 7, exit 0: RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=244 nodes_most=244 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 (COMMANDS.md 8.1). No simulation file changed afterwards"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/capture/",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/compare_finish_logs.gd",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=5 tests=11 failed=0; test_flow_capture.gd 185 ms; TESTS_LONG held_back=1"
+            "evidence": "session 7, exit 0: COMPARE_RESULT lines=10 equal_lines=10 problems=0 (COMMANDS.md 8.2 and 8.3)"
           },
           {
-            "command": "tools/dev/run_tests -- --long --filter=res://tests/capture/test_flow_capture.gd",
+            "command": "tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080|1280x720 -- --out-dir=... --cmp-dir=... --commit=ed9cab9-dirty --log=...",
             "result": "pass",
-            "evidence": "tests=3 failed=0, 4787 ms (whole fixture headless)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/app/",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=5 tests=50 failed=0 (incl. new course_override test)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/hygiene/",
-            "result": "pass",
-            "evidence": "first run failed=1 (3 lines over 100 columns), fixed; second run tests=7 failed=0 (COMMANDS.md 9.6)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/architecture/",
-            "result": "not_run",
-            "evidence": "not run since the session-8 edits"
-          },
-          {
-            "command": "tools/dev/run_tests (full default run)",
-            "result": "not_run",
-            "evidence": "last full run 58734 ms (session 6); not repeated in session 8"
+            "evidence": "session 8, both sizes exit 0: FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 (COMMANDS.md 9.4)"
           }
         ],
         "self_check": [
           {
-            "criterion": "View-model tests at 60/120 ticks per second (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo/tier, boost/Overdrive, empty state)",
+            "criterion": "View-model tests at 60 and 120 tps: the value, the segments, READY at 40 not 39, OVERDRIVE READY at 100, the combo count and tier, the boost and Overdrive states; no value the state does not hold; empty state before the first grant",
             "status": "pass",
-            "evidence": "tests/ui/test_flow_view_model.gd green in the ui filter run (29 tests)"
+            "evidence": "tests/ui/test_flow_view_model.gd (3 tests) passes in the full runs of COMMANDS.md 10.2 and 10.5"
           },
           {
-            "criterion": "600-frame update test: node ids stable, assignments only on source change",
+            "criterion": "Update test over 600 frames: node ids stay the same; assignments only on change, with the counts recorded",
             "status": "pass",
-            "evidence": "test_flow_hud FLOW_HUD_ASSIGNMENTS frames=600, tests=3 failed=0"
+            "evidence": "tests/ui/test_flow_hud.gd, FLOW_HUD_ASSIGNMENTS line"
           },
           {
-            "criterion": "Callouts only for confirmed events, timed, outside the centre at 3 sizes, distinct shapes",
+            "criterion": "Callouts appear only for confirmed events, never for rejections, disappear after their duration, lie outside the centre at three sizes, and differ by shape or label",
             "status": "pass",
-            "evidence": "test_flow_hud layout checks at 1920x1080, 1280x720, 2560x1080 green"
+            "evidence": "tests/ui/test_flow_hud.gd (layout coroutine awaited since session 7)"
           },
           {
-            "criterion": "Effects capped over 60 s, tier from PowerstepState, reduced-effects flags",
+            "criterion": "Effects show the tier from PowerstepState; caps hold over a 60 s scripted race; the reduced-effects flag works",
             "status": "pass",
-            "evidence": "tests/racers/test_racer_effects.gd (session 3) RACER_EFFECTS_CAPS line; captures show the tiers"
+            "evidence": "tests/racers/test_racer_effects.gd, tests/ui/test_hud_feedback.gd, tests/camera/test_boost_view.gd"
           },
           {
-            "criterion": "Camera FOV/shake bounded and frame independent, V2/V7 hold, indicators only outside the view",
+            "criterion": "Camera FOV and shake are bounded and frame-independent; V2 and V7 hold during boost and Overdrive at 12 and 18 m/s; indicators only for rivals outside the view",
             "status": "pass",
-            "evidence": "tests/camera/test_boost_view.gd and test_hud_feedback green (sessions 4-5); marker spreading added in session 8"
+            "evidence": "tests/camera/test_boost_view.gd; tests/ui/test_hud_feedback.gd sweep"
           },
           {
-            "criterion": "Debug skill read-out, debug builds only, architecture test passes",
+            "criterion": "Debug skill read-out: debug builds only, writes no state; architecture passes",
+            "status": "pass",
+            "evidence": "tests/debug/test_state_readout.gd with the check injected; tests/architecture 31 tests"
+          },
+          {
+            "criterion": "KI-056 decided by a TD entry and tested; KI-056 resolved",
+            "status": "pass",
+            "evidence": "TD-055; driver test; KNOWN_ISSUES section E"
+          },
+          {
+            "criterion": "Rendered ten races clean with hashes equal to headless",
+            "status": "pass",
+            "evidence": "COMMANDS.md 8.1 to 8.3"
+          },
+          {
+            "criterion": "Captures and sheets at both sizes, described by 4.6 with differences and owners; nothing called final art",
+            "status": "pass",
+            "evidence": "CAPTURES.md; 30 + 12 files"
+          },
+          {
+            "criterion": "No colour literals in the HUD; ASSET_LICENSES rows; project.godot unchanged",
+            "status": "pass",
+            "evidence": "tests/ui/test_ui_theme.gd; ASSET_LICENSES 2.8; COMMANDS.md 10.3"
+          },
+          {
+            "criterion": "Docs written; run_msec before and after under 60 s; import and run_tests green, recorded",
+            "status": "pass",
+            "evidence": "COMMANDS.md 1.2, 10.1, 10.2, 10.5"
+          },
+          {
+            "criterion": "Human judgement of readability and feel",
             "status": "unverified",
-            "evidence": "skill read-out test green in session 4; architecture filter not rerun after the session-8 edits"
-          },
-          {
-            "criterion": "KI-056 decided by TD-055 and tested",
-            "status": "pass",
-            "evidence": "test_ki_056 in tests/app/test_simulation_driver.gd green (KI_056_LANE_FRAMES line in the session-8 app run)"
-          },
-          {
-            "criterion": "Rendered ten races equal the headless ten-finish values",
-            "status": "pass",
-            "evidence": "COMMANDS 8.1-8.3: COMPARE_RESULT lines=10 equal_lines=10 problems=0"
-          },
-          {
-            "criterion": "Captures and sheets at both sizes, CAPTURES.md per 4.6 with smallest text and owning phases, every file opened",
-            "status": "pass",
-            "evidence": "CAPTURES.md sections 1-3; 42 files opened in session 8"
-          },
-          {
-            "criterion": "No colour literal in new HUD scripts; ASSET_LICENSES row for every generated file; project.godot unchanged",
-            "status": "unverified",
-            "evidence": "ui theme test green; ASSET_LICENSES 2.8 rows for captures/fixture/tools still to complete; project.godot diff not yet checked"
-          },
-          {
-            "criterion": "Docs written; run_msec before/after under 60 s; import and run_tests exit 0 with outputs in COMMANDS.md",
-            "status": "fail",
-            "evidence": "remaining docs and the final full run are still to do (session 9)"
+            "evidence": "No playtest is possible (KI-007); the independent visual review is still pending"
           }
         ],
-        "next_action": "Session 9: follow 'END OF SESSION 8' in the handover. Run tools/dev/import and --filter=res://tests/architecture/. Write the remaining docs (ARCHITECTURE section 5 capture-fixtures row, ASSET_LICENSES 2.8 rows for the fixture, chain data, tools, captures, sheets, logs and theme edits, TD-054 note, FLOW_SYSTEM 19, TESTING_GUIDE, DEVELOPMENT_STATUS + task log, KI-066 final value). Then run the final tools/dev/import and full tools/dev/run_tests (under 60 s; move a whole-race check to LONG_TESTS if needed). Record both in COMMANDS 9.7 and check that git diff HEAD -- project.godot is empty.",
-        "commit_message": "feat(hud): bind the FLOW panel with callouts, effects, camera feedback and captures",
+        "next_action": "Independent review of 02-flow-hud-feedback, including the visual review of C05 to C07 in development/autonomy/evidence/02-flow-hud-feedback/CAPTURES.md under 13. Nothing is left open inside this task.",
+        "commit_message": "feat(flow): show FLOW in the HUD with callouts, capped effects, camera feedback and the skill read-out",
         "evidence": [
-          "development/autonomy/evidence/02-flow-hud-feedback/CAPTURES.md (all 42 files opened and described; differences with owning phases)",
-          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 9.1-9.6",
-          "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log and flow_capture_1280x720.log (panel 512 px in every shot; markers VEX, BOLT, ECHO in 5 shots; smallest text 14.7/16.0/17.3 px at 1280x720)",
-          "development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl + compare_finish_logs_output.txt (session 7: 10 clean finishes equal to the headless values)",
-          "development/autonomy/handovers/02-flow-hud-feedback.md (END OF SESSION 8 section with the exact remaining steps)"
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 1 to 10 (run_msec 55781 before the task, 58309 and 58603 after; every command with its output)",
+          "development/autonomy/evidence/02-flow-hud-feedback/CAPTURES.md: 30 captures and 12 sheets recorded by VISUAL_REFERENCE_MAP 4.6; smallest text at 1280x720 is 14.7 px; section 3 lists every difference with its owning phase",
+          "FLOW_HUD_ASSIGNMENTS frames=600 ticks=500 ... flow_value 10, flow_status 9, flow_combo 10, callout 14, flow_segments 9, flow_tier 5, flow_accent 3 (same node ids over 600 frames)",
+          "RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={sparks 19, pips 3, trail 20, accent 13} caps={24, 3, 20, 20} tiers=[0, 1, 2]",
+          "KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 (one frame later only at a frame boundary)",
+          "rendered_finish_runs.jsonl + compare_finish_logs_output.txt: COMPARE_RESULT lines=10 equal_lines=10 problems=0",
+          "docs/TECHNICAL_PLAN.md TD-052 to TD-055; docs/KNOWN_ISSUES.md KI-056 resolved, KI-064 and KI-066 updated, section H row; docs/DEVELOPMENT_STATUS.md Phase 02 task log row",
+          "development/autonomy/handovers/02-flow-hud-feedback.md: current-state block at the top (task complete, final checks, next action)"
         ],
         "blocker": null,
         "verdict": null,
@@ -15898,6 +15893,63 @@
         "verdict": "PASS",
         "reason": "Every acceptance criterion AC1 to AC8 passes on evidence I reproduced at the reviewed snapshot. Import exits 0. The default run exits 0 with 108 suites, 823 tests and 0 failures, run_msec 56403, so it stays under 60 s. The G2 comparison tool exits 0: the skilled finish is strictly earlier at 60 and at 120 ticks/s (9.732 % and 9.728 %, inside the 5 to 12 % band of 06), the top effective speed is 14.4 m/s against the cap of 18, all runs are clean and repeats give equal hashes. Its log and all three experiment logs reproduce bit for bit; only the argument path and msec differ. The BALANCE_NOTES tables are exactly what balance_tables.gd generates from those logs. Values outside the band are labelled outside and recorded as balance findings with proposals. TD-051 confirms the cashout variant with the A/B numbers and no tunable changed. The plan diff is empty, and the human feel is reported as unverified (KI-007). Separately from the builder's test, I confirmed the safe script stays at least 21 ticks (60) or 42 ticks (120) away from every perfect window. The production code changes are the hold extension and behaviour-preserving performance rewrites; all pins still pass. One minor, non-blocking issue: the pilot records at 120 Hz, so some times fall on exact half-ticks at 60 Hz, and one skilled press maps to a different 60 Hz tick from the .tres than from the pilot's memory. The 1 ns time tolerance hides this, so the claims of the pilot reproducing the scripts 'to the bit' and 'exactly' are overstated. It changes no G2 result. The task is not visual, so no images apply."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 02-flow-hud-feedback",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "View-model tests at 60 and at 120 ticks per second: the value, the segments, READY at 40 and not at 39, OVERDRIVE READY at 100, the combo count and tier, and the boost and Overdrive states follow scripted RaceState sequences; the panel never shows a value that the state does not hold and shows its empty state before the first grant.",
+        "Update test: over 600 simulated frames with grants, boosts and an Overdrive the HUD node instance ids stay the same, and a text or value is assigned only on frames where its source changed (assignment counts recorded).",
+        "Each callout (PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING, GOLD STEP) appears only for its confirmed event and never for a rejection, disappears after its documented duration, and lies outside the centre region x 0.25 to 0.75, y 0.20 to 0.80 at 1920x1080, at 1280x720 and at the ultrawide size (layout test); each state differs by shape or label as well as by colour.",
+        "Effects: sparks, pips and trails show the chain tier read from PowerstepState; the particle total of every effect stays at or below its configured cap over a scripted race of 60 s (recorded); the reduced-effects flag turns off shake, flashes, speed lines and non-essential effects (tests).",
+        "Camera: the boost field-of-view change and the hit shake are bounded by data and independent of the frame interval within the V4 tolerance (1/60, 1/120 and 1/165 s and the seeded irregular sequence); V2 and V7 still hold during boost and Overdrive at 12 and at 18 m/s; offscreen indicators appear only for rivals outside the view (tests).",
+        "The debug skill read-out shows the listed values, writes no simulation state and is loaded in debug builds only (test with the check injected); tests/architecture passes, so no script outside scripts/debug names a debug class.",
+        "KI-056 is decided by a TD entry; the decision is implemented and tested with synthetic frame sequences, or its reason is recorded; KI-056 is resolved or updated.",
+        "The rendered scripted race of ten races gives ten clean finishes whose hashes equal the headless ten-finish values of the same tree; its log is in this task's evidence folder.",
+        "The captures and comparison sheets of item 7 exist at both sizes; CAPTURES.md records each by docs/VISUAL_REFERENCE_MAP.md section 4.6 with the smallest text size at 1280x720 and every difference with its owning phase; the worker has opened and described every file, and nothing is called final art.",
+        "No colour literal outside the theme appears in the new HUD scripts and scenes (the Phase 01 test extended), and docs/ASSET_LICENSES.md has a row for every generated file; `git diff HEAD -- project.godot` is empty.",
+        "docs/FLOW_SYSTEM.md, docs/ARCHITECTURE.md section 5, the TD entries, docs/KNOWN_ISSUES.md and the task log row are written; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md."
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": "02-flow-hud-feedback",
+      "root": "02-flow-hud-feedback",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:02-flow-hud-feedback",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-02-flow-hud-feedback",
+      "phase": "02"
     }
   ],
   "phases": {

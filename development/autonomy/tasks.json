@@ -16224,8 +16224,8 @@
       "review_of": "02-flow-audio-cues",
       "root": "02-flow-audio-cues",
       "issues": [],
-      "status": "READY",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 1,
       "fingerprints": {
         "invalid-verdict": 1
@@ -16258,6 +16258,12 @@
           "from": "RUNNING",
           "to": "READY",
           "note": "retry after failure invalid-verdict"
+        },
+        {
+          "at": "2026-12-26T03:34:38Z",
+          "from": "READY",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "supervisor:02-flow-audio-cues",
@@ -16279,7 +16285,7 @@
       ],
       "id": "REV-02-flow-audio-cues",
       "phase": "02",
-      "under_review_sha": "9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae",
+      "under_review_sha": "b16461a6587b794f0c7269ce9b6b82e6f82dead8",
       "under_review_tree": "5dd98e2a606937e61c239248cc22ee6308c87391",
       "last_result": {
         "status": null,

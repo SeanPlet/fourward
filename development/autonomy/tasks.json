@@ -17633,7 +17633,7 @@
           "reference": "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md; BLOCKERS.md 2026-12-26T15:05:23Z"
         }
       ],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -17650,6 +17650,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T15:54:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-phase02-performance-fix1-2.md (State section, EXACT NEXT ACTION). Finish round 3 (panel, cam, none, l9, l10, p01 with label suffix _r3) and log it. Copy the resu"
         }
       ],
       "created_by": "owner-delegate:D-029",
@@ -17657,9 +17663,77 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md",
+        "development/autonomy/handovers/02-phase02-performance-fix1-2.md",
+        "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "scripts/benchmark/benchmark.gd",
+        "tests/benchmark/test_bench_flow_corridor.gd"
+      ],
       "id": "02-phase02-performance-fix1-2",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1, stopped at the owner's request (supervisor stop). I added a diagnostic benchmark argument `--phase02-off=<csv>` (additions only) that stops drawing the chosen Phase 02 parts (sparks, pips, trail, accent, flow_panel, callouts, boost_overlay, markers, camera_feedback) while they are still simulated. Tests for it are in tests/benchmark/test_bench_flow_corridor.gd. I exported a diagnostic release build builds/diag_gpu02 (tools/dev/export was denied, so I used the A-042 engine command) and ran 22 warm runs at density 1, render scale 2.0 with raw samples: a warm-up run, rounds 1 and 2 complete, and 3 runs of round 3. All are logged in EV/COMMANDS.md. Findings: hiding every drawn Phase 02 part does not lower the p99 (4.393 and 4.234) or the render GPU time; only the configurations without the FLOW effects built have a low p99 (l9 4.039 and 3.967; p01 4.015 and 4.015), against 4.14-4.54 for every configuration with them built. The render GPU time drifts upward during a session (2.72 to 2.89 ms), by more than any difference between parts. Working hypothesis: the p99 excess at the proxy comes from CPU work of the FLOW effects and HUD feedback, whose spikes exceed the GPU-bound frame time; the GPU cost of drawing is about zero. Not done yet: round 3 remainder, copy and analysis, the optimisation, the decision rule R22, the campaign-3 export and runs, tables, entry 3 addendum, comparison tool, registers, full test run. G6 stays breached (KI-071).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; update_scripts_classes BenchArgs, BenchStressActors, BenchStressCorridor; no SCRIPT ERROR or Parse Error line"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_flow_corridor",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=1 tests=5 failed=0; suite msec=509"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "not run this session; last full run 59508 ms against the 60 s limit, the changed suite went from 331-443 to 509 ms"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "The render GPU time of each Phase 02 item under the render-scale 2.0 proxy at density 1 is measured and tabulated",
+            "status": "unverified",
+            "evidence": "measured in 22 of 28 planned diagnostic runs; not yet analysed or tabulated"
+          },
+          {
+            "criterion": "Every optimisation keeps caps, counts, the corridor, budgets, targets, earlier rules and gameplay unchanged",
+            "status": "unverified",
+            "evidence": "no optimisation made yet; only a diagnostic harness argument was added (additions only)"
+          },
+          {
+            "criterion": "The decision rule for close points is written in COMMANDS.md before the judged runs",
+            "status": "unverified",
+            "evidence": "not written yet; no judged run made"
+          },
+          {
+            "criterion": "Every judged run is repeated on freshly exported builds and the G6 verdict follows the written rules",
+            "status": "fail",
+            "evidence": "not started; G6 still breached (KI-071)"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
+            "status": "unverified",
+            "evidence": "neither file was edited this session; diff not run"
+          }
+        ],
+        "next_action": "Read development/autonomy/handovers/02-phase02-performance-fix1-2.md (State section, EXACT NEXT ACTION). Finish round 3 (panel, cam, none, l9, l10, p01 with label suffix _r3) and log it. Copy the result files into the evidence folder with a Read/Write script. Write and run analyze_diag.gd (per-config medians, paired differences, whether the slow frames have normal GPU time). Then cut the per-frame CPU cost and its spikes in RacerEffects, the HUD feedback and the markers at the root, keeping caps, counts and hashes unchanged, and check it on a diagnostic build. Write rule R22 before any judged run. Export fresh release and debug builds, repeat every judged run, regenerate the tables and entry 3 (or an addendum), run the comparison tool, and update BENCHMARKING section 16.14, KNOWN_ISSUES and the status row. Finish with import and run_tests (under 60 s).",
+        "commit_message": "feat(benchmark): add --phase02-off diagnostic to isolate Phase 02 costs under the GPU proxy",
+        "evidence": [
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 1-2: code, import, filtered tests, diagnostic export, 22 diagnostic run commands with their printed result lines",
+          "builds/diag_gpu02/results/diag_gpu02/gpu02_*.json (22 result files with raw samples; not yet copied into the evidence folder)",
+          "Round 1 p99: all 4.240, fx 4.197, hudfb 4.279, panel 4.276, cam 4.210, none 4.393, l9 4.039, l10 4.538, p01 4.015",
+          "Round 2 p99: p01 4.015, l10 4.292, l9 3.967, none 4.234, cam 4.454, panel 4.266, hudfb 4.390, fx 4.423, all 4.544",
+          "Round 3 p99: all 4.402, fx 4.157, hudfb 4.141; render GPU 2.83-2.89 ms (rising)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

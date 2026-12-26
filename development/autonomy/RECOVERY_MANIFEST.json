@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "written_at": "2026-12-26T15:05:24Z",
-  "mission_status": "BLOCKED",
+  "written_at": "2026-12-26T15:54:13Z",
+  "mission_status": "STOPPED",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
@@ -91,6 +91,11 @@
       "wait_until": null
     },
     {
+      "id": "02-phase02-performance",
+      "status": "REVIEW",
+      "wait_until": null
+    },
+    {
       "id": "02-status-docs",
       "status": "PENDING",
       "wait_until": null
@@ -99,16 +104,23 @@
       "id": "REV-02-phase02-performance",
       "status": "PENDING",
       "wait_until": null
+    },
+    {
+      "id": "02-phase02-performance-fix1-2",
+      "status": "CHECKPOINTED",
+      "wait_until": null
     }
   ],
-  "next_eligible": [],
+  "next_eligible": [
+    "02-phase02-performance-fix1-2"
+  ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
   "previous_green_commit": "0f4f098661e720d166e7da1e10c9f52aaa86adb9",
   "remote_verified": {
-    "green": "0f4f098661e720d166e7da1e10c9f52aaa86adb9",
-    "wip": "c8a0c01ecb7e40cb8acebd3676d71fd237186ece"
+    "green": "1cc514be36a52481414b86c8b9fb5cc501e529c9",
+    "wip": "1ba5c69d5b73b336d5b16ceb244e84dc6f32e1fd"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

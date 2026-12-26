@@ -1,19 +1,17 @@
-# Final mission report (BLOCKED)
+# Final mission report (STOPPED)
 
-Written: 2026-12-26 17:05:24 SAST
-Reason: no eligible task: remaining work is blocked or depends on blocked work (blocked: 02-phase02-performance, 02-phase02-performance-fix1-1; see BLOCKERS.md)
+Written: 2026-12-26 17:54:13 SAST
+Reason: explicit stop requested
 
 ```
-Fourward supervisor status @ 2026-12-26 17:05:24 SAST
-  mission: RUNNING  (02-phase02-performance-fix1-1 session 10)
-  arm: armed; expiry 2027-01-03 23:59:00 SAST
-  supervisor process: running (pid 23564)
-  tasks: {"PASSED": 68, "PENDING": 19, "BLOCKED": 2}
-  BLOCKED: 02-phase02-performance: lineage blocked via 02-phase02-performance-fix1-1: {"kind": "other", "detail": "Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On th
-  BLOCKED: 02-phase02-performance-fix1-1: {"kind": "other", "detail": "Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On the exported release build perf_phase02_fix2, with ev
+Fourward supervisor status @ 2026-12-26 17:54:13 SAST
+  mission: RUNNING  (02-phase02-performance-fix1-2 session 1)
+  arm: stopped; expiry 2027-01-03 23:59:00 SAST
+  supervisor process: running (pid 14640)
+  tasks: {"PASSED": 69, "PENDING": 19, "REVIEW": 1, "CHECKPOINTED": 1}
   last green commit: 0f4f098661e7 feat(audio): add AudioManager with synthesised feedback cues for skill, combo, boost and Overdrive
-  remote green: 0f4f098661e7 at 2026-12-26 05:56:53 SAST; WIP: c8a0c01ecb7e at 2026-12-26 17:05:20 SAST; backup lag 0.0 min
-  usage (observed 2026-12-26 17:05:17 SAST): five_hour 19.0% (resets 2026-12-26 18:40:00 SAST), seven_day 88.0% (resets 2026-12-30 09:00:00 SAST); overage=rejected using=False
+  remote green: 1cc514be36a5 at 2026-12-26 05:56:53 SAST; WIP: 1ba5c69d5b73 at 2026-12-26 17:54:09 SAST; backup lag 0.0 min
+  usage (observed 2026-12-26 17:54:07 SAST): five_hour 24.0% (resets 2026-12-26 18:40:00 SAST), seven_day 89.0% (resets 2026-12-30 09:00:00 SAST); overage=rejected using=False
   usage waits: {'scope:264d05e766ec': '2026-12-30T07:05:00Z'}
   check godot_import: pass (exit 0, 3.9s) [02-phase02-performance]
   check godot_tests: pass (exit 0, 59.4s) [02-phase02-performance]
@@ -116,7 +114,7 @@ scripts/flow (layer S, rule R12) ho
 - 02-skilled-vs-safe [PASSED] Skilled run beats safe run (G2), 06 experiments 1 to 3 and BALANCE_NOTES.md | commit ed9cab9b0a | G2 holds as plan section 4.2 defines it, and I left section 4.2 untouched (its git diff is empty). The pilot tool tests/flow/record_skill_runs.gd, using tests/flow/skill_run_pilot.gd (every press foll
 - 02-flow-hud-feedback [PASSED] FLOW panel binding, skill callouts, Powerstep and boost effects, camera feedback and debug read-out | commit a23db224b7 | The FLOW loop is now visible, and the change is presentation only. No file in scripts/core, scripts/movement, scripts/flow or scripts/race changed, and every race pin holds. FLOW panel: the Phase 01 H
 - 02-flow-audio-cues [PASSED] AudioManager with original generated feedback cues for skill, combo, boost and Overdrive | commit 0f4f098661 | The task is complete. Session 3 only edited documents: the code, tests, rendered run and CUES.md were finished in session 2. This session added this task's timings to the KI-066 row and the task table
-- 02-phase02-performance [BLOCKED] Phase 02 performance entry on the exported build with FLOW in the stress corridor | commit None | Phase 02 performance entry (gate criterion G6) is finished. Sessions 1-8 built the FLOW stress corridor, ran 116 benchmark runs as separate processes (112 on the exported release build in 28 configura
+- 02-phase02-performance [REVIEW] Phase 02 performance entry on the exported build with FLOW in the stress corridor | commit None | Phase 02 performance entry (gate criterion G6) is finished. Sessions 1-8 built the FLOW stress corridor, ran 116 benchmark runs as separate processes (112 on the exported release build in 28 configura
 - 02-status-docs [PENDING] Gate-ready status, known issues, README, GAME_DESIGN and roadmap for Phase 02 | commit None | 
 - REV-02-test-time-budget [PASSED] Independent review of 02-test-time-budget | commit None | 
 - REV-02-flow-meter-boost [PASSED] Independent review of 02-flow-meter-boost | commit None | 
@@ -129,10 +127,11 @@ scripts/flow (layer S, rule R12) ho
 - REV-02-flow-hud-feedback [PASSED] Independent review of 02-flow-hud-feedback | commit None | 
 - REV-02-flow-audio-cues [PASSED] Independent review of 02-flow-audio-cues | commit None | 
 - REV-02-phase02-performance [PENDING] Independent review of 02-phase02-performance | commit None | 
-- 02-phase02-performance-fix1-1 [BLOCKED] Repair review findings for 02-phase02-performance (cycle 1) | commit None | All five review findings are repaired with fresh evidence. The performance gate G6 is still recorded as BLOCKED (rule R20, KI-071), so the task does not report complete.
+- 02-phase02-performance-fix1-1 [PASSED] Repair review findings for 02-phase02-performance (cycle 1) | commit None | All five review findings are repaired with fresh evidence. The performance gate G6 is still recorded as BLOCKED (rule R20, KI-071), so the task does not report complete.
 
 The repair:
 - **REV-02-PERF-3
+- 02-phase02-performance-fix1-2 [CHECKPOINTED] Repair the remaining G6 GPU-proxy breach of 02-phase02-performance (D-029) | commit None | Session 1, stopped at the owner's request (supervisor stop). I added a diagnostic benchmark argument `--phase02-off=<csv>` (additions only) that stops drawing the chosen Phase 02 parts (sparks, pips, 
 
 ## Restore
 git clone --branch dev/fourward-autonomy https://github.com/SeanPlet/fourward.git

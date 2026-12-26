@@ -1287,3 +1287,57 @@ BENCH_INDEX_OK files=4 valid=4 invalid=0 unreadable=0 warm_configurations=1 out=
 ```
 
 Both exit status 0.
+
+## 12. The tables script (`check_runs.gd` of this folder) and `tables.md`
+
+Session 5: `check_runs.gd` written after the pattern of `EV2/check_runs.gd` (configurations of R4, the FLOW
+record of each run, rules R5 to R11, the accounting of R9 item 5, the R8 values, the step-cost logs, entry 2).
+First run, before entry 3 and before the Phase 02 budget file exist:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=baseline_cold1 [...] hitch33=0 hitch50=0 [...]
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=baseline_cold1 [...] hitch33=0.0 hitch50=0.0 [...]
+DECISION R6 cost_ms=1.310 bound_ms=1.471 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+BUDGET_V2 flow_effects.nodes=40
+BUDGET_V2 flow_effects.instances=496
+BUDGET_V2 flow_effects.effects.SparksTier1.instances_at_end=96
+BUDGET_V2 flow_effects.effects.SparksTier2.instances_at_end=96
+BUDGET_V2 flow_effects.effects.SparksTier3.instances_at_end=96
+BUDGET_V2 flow_effects.effects.PipsTier1.instances_at_end=12
+BUDGET_V2 flow_effects.effects.PipsTier2.instances_at_end=12
+BUDGET_V2 flow_effects.effects.PipsTier3.instances_at_end=12
+BUDGET_V2 flow_effects.effects.PipsUnlit.instances_at_end=12
+BUDGET_V2 flow_effects.effects.Trail.instances_at_end=80
+BUDGET_V2 flow_effects.effects.Accent.instances_at_end=80
+BUDGET_V2 phase02_additions.flow_effects.multimeshes=36
+BUDGET_V2 phase02_additions.flow_effects.mesh_surfaces=36
+BUDGET_V2 phase02_additions.flow_effects.distinct_materials=36
+BUDGET_V2 phase02_additions.hud_layer.nodes=96
+BUDGET_V2 phase02_additions.hud_feedback.nodes=28
+BUDGET_V2 phase02_additions.audio.nodes=9
+BUDGET_V2 audio.voice_cap=8
+BUDGET_V2 audio.voices_max=4
+BUDGET_V2 phase02_additions.total.nodes=77
+BUDGET_V2 phase02_additions.total.multimesh_instances=496
+BUDGET_V2 phase02_additions.total.mesh_surfaces=36
+BUDGET_V2 phase02_additions.total.distinct_materials=36
+DECISION R9_5 tool_breaches=60 not_accounted_for=5
+PHASE02_FILE_CHECK skipped: file not found
+DOCUMENT_CHECK skipped: res://docs/PERFORMANCE_REPORT.md has no heading # Entry 3 yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:104,hitch50:104
+RUN_WINDOW first_scene_ready_utc=2026-12-26T04:59:53 last_scene_ready_utc=2026-12-26T06:35:19
+RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104 same_machine_record=104/104 min_gap_between_runs_s=3.657
+CHECK_RUNS_OK
+```
+
+Exit status 0 (the two `HEADLINE_DIAGNOSIS` lines are quoted shortened here; they differ only in `hitch33`/`hitch50`
+written as `0` and `0.0`, equal as numbers, as the `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY` line counts). `tables.md`
+written. **Open finding:** R9 item 5 counts 60 breaches that the comparison tool reports for the Phase 01 file in
+the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, of which **5 are not accounted for** by the
+Phase 02 additions of their row (the rows marked `**no**` in the table "R9 item 5" of `tables.md`); not yet
+examined (session 5 ended at the context limit).

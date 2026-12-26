@@ -150,7 +150,78 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
   HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
 
-## SESSION 5 END STATE (READ THIS FIRST; supersedes the session-5 progress list below)
+## SESSION 6 END STATE (READ THIS FIRST; status partial at the supervisor's 76 % notice)
+- ALL MEASUREMENTS DONE + LOGGED (COMMANDS.md 7.5-7.8: block 3, verdicts, races_d4, step cost, copy, index).
+- TOOLS + TABLES + PHASE 02 FILE + COMPARISONS DONE + LOGGED (COMMANDS.md 9.1-9.6): make_tools3.gd/tools3_edits.txt ->
+  EV/check_runs.gd, compose_docs.gd, compare_batch.gd; check_runs.gd run 2 = CHECK_RUNS_OK (tables3.md written;
+  DOCUMENT_CHECK skipped: no addendum yet); compare_batch exit 0 (47 runs, compare_results3.log); 3 direct runs.
+- VERDICT (by the written rules; do NOT change): R9 items 1-4 no breach (close points inside by median of nine:
+  d0p5s2 3.920, d1s2 3.955, d2s2 4.015, d4s2 4.091; bd = 4) -> the GPU-proxy breach (D-029, R9.3) is RESOLVED.
+  BUT R19 item 3: density_4_scale1_warm3 render_counts.draw_calls.max 311 vs limit 285, additions +24 (race +2,
+  fx +19, cues 0, HUD +3) -> 287 > 285 NOT accounted -> R20 gate=blocked (R19 only). (Campaign 1 had an R19 breach
+  too: frame_time_ms.p99 of d4s1.) => G6 NOT PASSED; final status = blocked, blocker.kind deferrable (D-030):
+  measured 287 vs 285 (rest after additions), evidence tables3.md "R19 item 3" table + COMMANDS.md 9.4; next fix =
+  lower the draw-call peak of the FLOW items at density 4 (e.g. merge the 9 multimeshes per racer: 3 spark tiers
+  into one multimesh with per-instance colour, 4 pips into one, trail+band into one -> 36 -> 12 draw calls) and
+  measure again by R16-R22; or an owner decision on how R19 judges a max-snapshot row (differences of medians of
+  maxima do not add up for peaks).
+- Phase 02 file re-derived (distinct_materials 36 -> 24 x2, source text campaign 3 / bd 4 / fix3) +
+  tests/benchmark/test_bench_budget_phase02.gd text checks ("budget density 4", "builds/perf_phase02_fix3"):
+  TESTED: `tools/dev/run_tests -- --filter=tests/benchmark/test_bench_budget_phase02` exit 0, tests=2 failed=0
+  (run_msec=6476). Not yet logged in COMMANDS.md (log it in 9.8 with import + full run_tests).
+- REMAINING (session 7), in order:
+  1. EV/budgets9_template3.md (adapt EVF1 budgets9_template2.md, 145 lines, read in session 6: change EV ->
+     fix1-2, tables2 -> tables3, R21 -> R22, build fix3, bd 4 (9.3: d4s2 4.091 inside by median of nine; d8s2
+     4.245 outside), R6 1.432 (bound 1.542; reserve 2.733 = 4.165 - 1.432), 9.4 runs d4s1/d4s2 warm1-3 + races_d4
+     (+ extra warm4-9 beside), distinct materials 24, voices 5 (20 s: 4, races: 5), 9.6/9.7: gate NOT passed by
+     R19 (one row of density_4_scale1_warm3, 2 draw calls), 9.8 add the second repair campaign as superseded (bd
+     0.5, R6 1.579, d1s2 4.221, materials 36). Table titles must equal tables3.md `## ` headings exactly (Grep
+     `^## ` in tables3.md; e.g. R18 title now ends "budget density 4").
+  2. EV/entry3_addendum_template.md: starts `# Entry 3 addendum (2026-12-26): ...`; sections mirror entry 3; every
+     table via `{{TABLE <exact heading>}}`; non-tables3 data (COMMANDS.md 4.6 per-item GPU costs: sparks 0.0112,
+     pips 0.0083, flow_panel 0.0064 ms, others ~0, all eight 0.0226; main thread flow_effects 172.8 us -> probe
+     235.1 -> 90.8 us; captures before/after 0/1/0/4 px) as LISTS only; scope (prototype corridor, reference PC,
+     exported release build; lower-spec/midrange unverified EXT1 KI-003 KI-004; no target claim); G6 not passed.
+  3. `tools/dev/godot --headless -s res://<EV>/compose_docs.gd`; then check_runs.gd again (DOCUMENT_CHECK rows_not_in
+     tables=0, CHECK_RUNS_OK); log COMMANDS.md 9.7.
+  4. docs/KNOWN_ISSUES.md KI-071 (update: R9.3 resolved in campaign 3; R19 draw_calls.max open; OPEN deferred),
+     docs/DEVELOPMENT_STATUS.md (task log row), docs/TESTING_GUIDE.md if it cites numbers, BENCHMARKING (16.14 done).
+  5. `tools/dev/import`; full `tools/dev/run_tests` (run_msec must be < 60000; was 60059 in session 5);
+     `git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot
+     export_presets.cfg`; log 9.8; return blocked/deferrable.
+
+## SESSION 6 STATE (superseded by the END STATE above)
+- BLOCK 3 DONE + LOGGED (COMMANDS.md 7.5.1-7.5.4; 12 runs valid). Verdicts LOGGED (7.5.5): medians of nine
+  d0p5s2 3.920, d1s2 3.955, d2s2 4.015, d4s2 4.091 -> all inside; bd = 4 (d8s2 outside by 3 warm runs).
+- 7.6 races_d4: cold1, warm1, warm2, warm3 ALL DONE + LOGGED (max 35.693 / 55.143 / 31.998 / 65.325; hitch50 0/1/0/1).
+  ALL RENDERED RUNS OF CAMPAIGN 3 DONE.
+- 7.7 step cost DONE + LOGGED (step_cost3.log; four_flow 162.69/154.97 us). 7.8 copy DONE + LOGGED (140 files in
+  bench3: copied 16, unchanged 124) + index bench3 (140 valid, 29 warm cfgs) + bench3_debug (4) DONE + LOGGED.
+- DONE (session 6, NOT yet logged in COMMANDS.md): EV/tools3_edits.txt (edit list) + EV/make_tools3.gd (generator)
+  -> `tools/dev/godot --headless -s res://<EV>/make_tools3.gd` exit 0: TOOLS3_WRITTEN check_runs.gd (1928 lines,
+  sha 48895e4fc260d6df), compose_docs.gd (100, eebff49145d10c61), compare_batch.gd (101, 7f6891b6081f1e81); 48
+  edits ok (first run exit 1: edit 30 found=0 (tab indent), fixed by dropping the leading tabs of its OLD text).
+  New in check_runs.gd: CLOSE_POINTS/EXTRA_KINDS/BLOCK1_WARM, _kinds/_block1/_extra/_check_close_points
+  (DECISION R22 lines), R18 from block-1 runs + _v2_extra column, SWEEP [0.5..8], RACES_BD 4, ACCOUNTED +d4s1,
+  ENTRY2_PAIRS + all sweep pairs, ENTRY_HEADING "# Entry 3 addendum", LOG_SECTION "## 7. ", bench3, tables3.md.
+  compose_docs: JOBS = report "# Entry 3 addendum" <- EV/entry3_addendum_template.md (TO WRITE), budgets "## 9." <-
+  EV/budgets9_template3.md (TO WRITE; adapt EVF1 budgets9_template2.md: bd 4, fix3, R22, superseded campaign 2 =
+  bd 0.5 / d1s2 4.221). compare_batch: R12(b) +density_4_scale1/_scale2 (all warm runs incl. warm4-9), R12(d)
+  baseline, d4s1, d4s2, races, races_d4; log compare_results3.log.
+- DECISION: entry 3 is NOT rewritten; a dated "# Entry 3 addendum (2026-12-26): ..." is appended by compose_docs
+  (allowed by the task). Tables in it = tables of tables3.md only; other data (COMMANDS.md 4.6 per-item GPU
+  costs, probe costs) as LISTS (the document check fails on any `| ` row not in tables3.md).
+- NEXT (exact): (1) `tools/dev/godot --headless --check-only -s res://<EV>/check_runs.gd`; (2) run check_runs.gd
+  (expect exit 1 only from DOCUMENT_CHECK skipped/rows; read DECISION/BUDGET_V2/PHASE02_FILE_CHECK lines; tables3.md
+  written only if no other problem); (3) log COMMANDS.md new `## 9. Session 6: tables, comparisons, documents`
+  (AFTER section 8; section 7 pairing unaffected); (4) Phase 02 file: if PHASE02_FILE_CHECK equal, update only
+  its `source`/`note` text to campaign 3 (bd 4, fix3) + tests/benchmark/test_bench_budget_phase02.gd text checks;
+  (5) compare_batch.gd + 3 direct compare runs (entry 2 baseline_warm2 vs bench3 baseline_warm2; Phase 01 file on
+  bench3/baseline_warm2; Phase 02 file on bench3/races_d4_warm1); (6) templates + compose_docs; (7) check_runs.gd
+  again -> CHECK_RUNS_OK; (8) KNOWN_ISSUES KI-071 (+KI-029), DEVELOPMENT_STATUS, TESTING_GUIDE; import; full
+  run_tests (run_msec was 60059 > 60000: may need a test shortening); git diff checks; verdict R20/R22 item 9.
+
+## SESSION 5 END STATE (supersedes the session-5 progress list below)
 - Session 5 returned status PARTIAL at the supervisor's 65 % notice: block 3 must open a later session (R22 item 6)
   and every remaining step depends on it. Do NOT re-run anything of blocks 1/2/races (R22: no run repeated).
 - TREE FROZEN since the export of perf_phase02_fix3(+_debug) at 19:21 (session 4): no harness/game/data/test change.

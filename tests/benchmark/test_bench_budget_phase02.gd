@@ -27,10 +27,10 @@ func test_the_budget_loads_is_provisional_and_names_its_derivation() -> void:
 		check(str(budget.get(key, "")).length() > 0, "it states its %s" % key)
 	var source: String = str(budget.get("source", ""))
 	check_contains(source, "section 9", "it names its derivation")
-	# The second repair campaign of task 02-phase02-performance-fix1-1 (rules R18 and R21 item 6):
-	# budget density 0.5, from the build of that campaign.
-	check_contains(source, "budget density 0.5", "it names the budget density")
-	check_contains(source, "builds/perf_phase02_fix2", "it names the build")
+	# The third repair campaign of task 02-phase02-performance-fix1-2 (rules R18 and R21 item 6 by
+	# R22): budget density 4, from the build of that campaign.
+	check_contains(source, "budget density 4", "it names the budget density")
+	check_contains(source, "builds/perf_phase02_fix3", "it names the build")
 
 
 func test_it_limits_only_the_phase02_additions_with_whole_upper_limits() -> void:

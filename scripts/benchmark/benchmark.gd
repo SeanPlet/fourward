@@ -101,6 +101,8 @@ func _ready() -> void:
 	viewport.scaling_3d_scale = _args.render_scale
 	_recorder = BenchRecorder.new()
 	_recorder.start(viewport.get_viewport_rid())
+	# KI-061: the storage of the measured interval is made here, before the first frame.
+	_recorder.reserve(_args.duration_seconds)
 	_phase = Phase.START
 	set_process(true)
 
@@ -275,6 +277,8 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	var races: Dictionary = _recorder.races_record()
 	if not races.is_empty():
 		result["races"] = races
+	# Addition of task 02-phase02-performance (KI-061).
+	result["recorder_storage"] = _recorder.storage_record()
 	result["colliders"] = {
 		"collision_shapes": composition["collision_shapes"],
 		"physics_bodies": composition["physics_bodies"],

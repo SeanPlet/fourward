@@ -95,6 +95,10 @@ var powerstep_use: PowerstepUse = PowerstepUse.CHAIN
 ## threshold of the tunables (a normal boost at 40), the Overdrive threshold saves for Overdrive
 ## (06 experiment 3).
 var boost_at_flow: int = 0
+## The lane in which the route starts and to which the safe rules return: `HOME_LANE` unless
+## `_init` is given another (task 02-phase02-performance: the racers of the stress corridor start
+## in lanes 2, 0, 3 and 1; tests/benchmark/record_stress_flow_scripts.gd). The G2 runs keep 2.
+var home_lane: int = HOME_LANE
 
 var _course: RaceCourse = null
 var _params: MovementParams = null
@@ -122,9 +126,10 @@ var _weave_after: int = -1
 
 func _init(pilot_kind: Kind, course: RaceCourse, params: MovementParams,
 		simulation: SimulationConfig, flow: FlowConfig,
-		use: PowerstepUse = PowerstepUse.CHAIN) -> void:
+		use: PowerstepUse = PowerstepUse.CHAIN, home: int = HOME_LANE) -> void:
 	kind = pilot_kind
 	powerstep_use = use
+	home_lane = home
 	_course = course
 	_params = params
 	_config = simulation
@@ -178,7 +183,7 @@ func route() -> Array[Dictionary]:
 	var costs: PackedInt32Array = PackedInt32Array()
 	costs.resize(lanes)
 	costs.fill(SKIP_COST * 100000)
-	costs[HOME_LANE] = 0
+	costs[home_lane] = 0
 	var paths: Array[Array] = []
 	var clears: PackedFloat64Array = PackedFloat64Array()
 	for lane: int in lanes:
@@ -301,8 +306,8 @@ func _decide_safe(race_tick: int, motion: MotionState) -> int:
 	if answer != 0 or motion.is_changing_lane() or motion.mode != MotionState.Mode.GROUNDED:
 		return answer
 	var lane: int = motion.lane_to
-	if lane != HOME_LANE:
-		var toward: int = lane + (1 if HOME_LANE > lane else -1)
+	if lane != home_lane:
+		var toward: int = lane + (1 if home_lane > lane else -1)
 		if _is_free(toward, motion.s, motion.s + speed * ENTER_SECONDS, true):
 			return _lane_bits(lane, toward)
 	elif kind == Kind.SAFE_E:
@@ -315,13 +320,13 @@ func _weave(race_tick: int, motion: MotionState, speed: float) -> int:
 	if race_tick < _weave_after:
 		return 0
 	var until: float = motion.s + speed * WEAVE_FREE_SECONDS
-	if not _is_free(HOME_LANE, motion.s, until, true):
+	if not _is_free(home_lane, motion.s, until, true):
 		return 0
 	for side: int in [-1, 1]:
-		if _is_free(HOME_LANE + side, motion.s, until, true):
+		if _is_free(home_lane + side, motion.s, until, true):
 			_weave_after = race_tick + _config.seconds_to_ticks(WEAVE_FREE_SECONDS
 					+ WEAVE_GAP_SECONDS)
-			return _lane_bits(HOME_LANE, HOME_LANE + side)
+			return _lane_bits(home_lane, home_lane + side)
 	return 0
 
 
@@ -626,7 +631,7 @@ func _is_free(lane: int, s: float, until_s: float, safe: bool,
 ## lower one. -1 if there is none.
 func _nearest_free_lane(lane: int, s: float, speed: float, safe: bool) -> int:
 	var first_side: int = -1
-	if lane < HOME_LANE:
+	if lane < home_lane:
 		first_side = 1
 	for distance: int in range(1, _params.lane_count):
 		for side: int in [first_side, -first_side]:

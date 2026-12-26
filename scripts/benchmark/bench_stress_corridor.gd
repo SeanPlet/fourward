@@ -248,6 +248,7 @@ func extra_record() -> Dictionary:
 	return {
 		"simulation": simulation, "effects": effects, "flow": stress_actors.flow_record(),
 		"flow_effects": stress_actors.flow_effects_record(), "audio": stress_actors.audio_record(),
+		"phase02_additions": stress_actors.phase02_additions_record(),
 	}
 
 

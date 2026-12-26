@@ -382,8 +382,16 @@ func _start_race() -> void:
 
 
 ## The FLOW effects start again for the new race, seeded by the race and the slot as on the race
-## screen, and the cues hear the bus of the race.
+## screen, and the cues hear the bus of the race. With the FLOW effects off, the HUD shows no
+## callout, no speed line and no flash: its callouts and its overlay do not hear the race (the
+## standings and the FLOW panel do), as in a corridor without FLOW.
 func _begin_feedback() -> void:
+	if hud != null and not flow_effects_enabled:
+		for observer: Callable in [hud.get_callout_model().observe_event,
+				hud.get_boost_overlay().observe_event]:
+			if _bus.event_confirmed.is_connected(observer):
+				_bus.event_confirmed.disconnect(observer)
+		hud.set_reduced_effects(true)
 	for index: int in flow_effects.size():
 		flow_effects[index].configure(RacerEffectsConfig.load_default(),
 				_race.race_seed + _slots[index], RacerVisual.variant_color(_slots[index]))
@@ -734,6 +742,36 @@ func flow_effects_record() -> Dictionary:
 		"effects": effects,
 		"camera": "follow_racers (boost field of view and shake)",
 		"hud_markers": hud != null,
+	}
+
+
+## What Phase 02 added to the built tree, counted by `BenchCensus` per part and together: the
+## feedback nodes of the HUD (in every HUD of the race at this commit; fed only with the FLOW
+## effects on), the FLOW effects of the racers and the cue players. They are part of the
+## composition record of the run as well; this record names them so that the part of Phase 01
+## can be told apart (task 02-phase02-performance).
+func phase02_additions_record() -> Dictionary:
+	var feedback: Array[Node] = []
+	if hud != null:
+		feedback = [hud.get_boost_overlay(), hud.get_markers(), hud.get_callouts()]
+	var effects: Array[Node] = []
+	for node: RacerEffects in flow_effects:
+		effects.append(node)
+	var cues: Array[Node] = []
+	if audio != null:
+		cues.append(audio)
+	var all: Array[Node] = []
+	all.append_array(feedback)
+	all.append_array(effects)
+	all.append_array(cues)
+	return {
+		"hud_feedback": BenchCensus.count_all(feedback),
+		"flow_effects": BenchCensus.count_all(effects),
+		"audio": BenchCensus.count_all(cues),
+		"total": BenchCensus.count_all(all),
+		"hud_feedback_fed": hud != null and flow_effects_enabled,
+		"parts": "hud_feedback: hud/BoostOverlay, hud/Markers, hud/Frame/Callouts; flow_effects:"
+				+ " flow_fx_<slot>; audio: the AudioManager and its voices",
 	}
 
 

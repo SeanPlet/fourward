@@ -87,12 +87,72 @@ func test_a_race_that_began_before_the_interval_is_not_complete() -> void:
 			"no growth without two complete races")
 
 
+## KI-061 (task 02-phase02-performance): with the storage reserved before the interval, the
+## samples are written into it, it is cut to them at the end, and the record is the one of a
+## recorder that grew sample by sample; samples beyond the reserve are appended and counted.
+func test_reserved_storage_is_used_trimmed_and_counted() -> void:
+	var grown: BenchRecorder = _started_recorder()
+	var reserved: BenchRecorder = BenchRecorder.new()
+	reserved.start(scene_tree().root.get_viewport_rid())
+	reserved.reserve(0.002)
+	reserved.begin_measure(0)
+	check_eq(reserved.frame_times_usec.size(),
+			ceili(0.002 * float(BenchRecorder.FRAME_RATE_BOUND)) + BenchRecorder.RESERVE_SLACK_FRAMES,
+			"the frame storage is made before the interval")
+	var frames: int = BenchRecorder.RESERVE_SLACK_FRAMES + 7
+	var now: int = 0
+	for recorder: BenchRecorder in [grown, reserved]:
+		recorder.note_race_start(1, 0.0, true)
+	for index: int in frames:
+		now += 100
+		for recorder: BenchRecorder in [grown, reserved]:
+			if index == 3:
+				recorder.note_race_start(2, float(now) / 1000000.0, true)
+			recorder.add_measured_frame(100, now)
+	for recorder: BenchRecorder in [grown, reserved]:
+		recorder.end_measure(now)
+	var storage: Dictionary = reserved.storage_record()
+	check(bool(storage["reserved"]), "the storage was reserved")
+	check_eq(storage["frames_used"], frames, "every frame was written")
+	check_eq(storage["frames_beyond_reserve"], 0, "the reserve held every frame")
+	check_eq(storage["snapshots_beyond_reserve"], 0, "the reserve held every snapshot")
+	check(bool(storage["within_reserve"]), "within the reserve")
+	check_eq(reserved.frame_times_usec.size(), frames, "the storage is cut to the frames")
+	check_eq(reserved.races_record()["per_race"][1]["first_sample"], 3,
+			"race 2 begins with the fourth frame written (three were written before it)")
+	check_eq(_frame_fields(reserved), _frame_fields(grown),
+			"the frames of each race equal those of a recorder without a reserve")
+	check(not bool(grown.storage_record()["reserved"]), "nothing reserved without the call")
+	var small: BenchRecorder = BenchRecorder.new()
+	small.start(scene_tree().root.get_viewport_rid())
+	small.reserve(0.0)
+	small.begin_measure(0)
+	for index: int in BenchRecorder.RESERVE_SLACK_FRAMES + 3:
+		small.add_measured_frame(10, 10 * (index + 1))
+	small.end_measure(10 * (BenchRecorder.RESERVE_SLACK_FRAMES + 3))
+	check_eq(small.storage_record()["frames_beyond_reserve"], 3, "three frames beyond the reserve")
+	check(not bool(small.storage_record()["within_reserve"]), "not within the reserve")
+	for recorder: BenchRecorder in [grown, reserved, small]:
+		recorder.stop()
+
+
 func test_no_race_gives_no_record() -> void:
 	var recorder: BenchRecorder = _started_recorder()
 	recorder.add_measured_frame(10000, 10000)
 	recorder.end_measure(10000)
 	check_eq(recorder.races_record().size(), 0, "the greybox corridor notes no race")
 	recorder.stop()
+
+
+## The frame part of each race of a record, as text (the memory snapshots are read at other
+## moments by two recorders and are left out).
+func _frame_fields(recorder: BenchRecorder) -> String:
+	var parts: Array = []
+	for race: Dictionary in recorder.races_record()["per_race"]:
+		parts.append([race["first_sample"], race["frames"], race["seconds"], race["frame_time_ms"],
+				race["start_window_frames"], race["start_window_max_ms"], race["snapshots"],
+				race["complete"]])
+	return JSON.stringify(parts)
 
 
 func _started_recorder() -> BenchRecorder:

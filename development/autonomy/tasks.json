@@ -14994,7 +14994,7 @@
       "root": "02-phase02-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15022,6 +15022,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T04:20:58Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-phase02-performance.md. Run tools/dev/run_tests first and fix any failure. Then: KI-061 (pre-size the recorder storage in bench_recorder.gd, with a test); tiny t"
+        },
+        {
+          "at": "2026-12-26T04:20:58Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15031,78 +15043,79 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
-        "development/autonomy/handovers/02-phase02-performance.md"
+        "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json",
+        "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
+        "development/autonomy/handovers/02-phase02-performance.md",
+        "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_corridor.gd",
+        "scripts/benchmark/bench_index.gd",
+        "scripts/benchmark/bench_preset.gd",
+        "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "scripts/benchmark/bench_stress_race.gd",
+        "scripts/benchmark/benchmark.gd"
       ],
       "id": "02-phase02-performance",
       "phase": "02",
       "lineage_started_at": "2026-12-26T03:56:58Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 did the reading and planning and was stopped at the supervisor's 76 % context checkpoint before any code or data file was changed. I read the binding documents: PHASE_02 sections 3 and 7, PERFORMANCE_BUDGETS in full, PERFORMANCE_REPORT entries 1 and 2, and BENCHMARKING in full. I also read the benchmark harness code, the FLOW effects (RacerEffects and its model and config), the audio (AudioManager and the voice pool), the race-screen wiring, the stress race bundle, the stress course and the step-cost tool. The decided plan and every fact a fresh session needs are in development/autonomy/handovers/02-phase02-performance.md. These cover file names, function signatures, the KI-062 fix (take the hazard error before finish_interval), the KI-063 wording and how to time the simulation step around the driver's order. In short, the plan is: (1) additive only: a new stress_flow preset and race bundle, and switches --flow-fx and --audio, with the FLOW effects drawn on all four racers; (2) a skill opportunity set on the stress course, and four FLOW scripts recorded with the skilled pilot; (3) new result records (FLOW per racer, effect caps, audio voices, step cost), with the KI-061 and KI-062 fixes; (4) exported release and debug builds and the run matrix; (5) tables.md, the comparison tool runs and the documents. Baseline checks were run and logged in evidence COMMANDS.md section 1. tools/dev/import exited 0. tools/dev/run_tests exited 0 with suites=116 tests=857 failed=0 and run_msec=59010. That leaves only about 1 s of room under the 60 s limit, so new tests that take time must go into LONG_TESTS (the runner's mechanism for the long run).",
+        "summary": "Session 2 of the Phase 02 performance entry. A headless probe of the stress corridor at HEAD found that the Phase 02 HUD feedback adds about 35 nodes to the Phase 01 composition: census 501 now, 466 in entry 2. Those nodes belong to scenes/ui/race_hud.tscn, which is outside my write scope, so the Phase 01 composition cannot leave them out. On the exported build the Phase 01 composition is therefore expected to exceed the Phase 01 node budget of 482, which has no headroom. The handover records the decision this forces: before any measured run, a rule must say how these additions are measured and budgeted in a new dated section of PERFORMANCE_BUDGETS.md (sections 6, 8.4 and 8.7 allow it), with the Phase 01 file left unchanged and the comparison tool's output recorded exactly as printed. I then made the first harness additions in scripts/benchmark, all as additions: new preset fields (race_path, flow_effects, audio_cues), the switches --flow-fx and --audio, FLOW tunables on the stress race, the FLOW effects of the race screen on all four racers, the camera's boost field of view and shake, the HUD's FLOW tunables and offscreen markers, the AudioManager, FLOW event counts per racer, a step-time record with fixed bins, and new flow, flow_effects and audio result records. KI-062 is fixed in code: the moving-hazard check now runs before the extra ticks of finish_interval. Import exits 0. A headless probe with both switches on exits 0: 40 effect nodes, 496 instances that stay constant, an 8-voice audio cap, and composition hash 9ce9234277b4 unchanged. I did not run tools/dev/run_tests after these edits. Not started yet: KI-061, tests for the new code, the stress-course opportunities and FLOW scripts, the exports, every measured run, and the documents.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; no SCRIPT ERROR or Parse Error line (COMMANDS.md 1.1)"
+            "evidence": "Exit 0 after the session 2 edits; update_scripts_classes registered BenchArgs..BenchStressRace; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 3)"
+          },
+          {
+            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --flow-fx=on --audio=on --warmup=0.5 --duration=1 --label=probe_switches --out=res://development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
+            "result": "pass",
+            "evidence": "Exit 0, BENCH_RESULT valid=false (headless, expected) hash=9ce9234277b4; the file holds flow_effects (40 nodes, 496 instances, constant true), audio (Dummy, voice_cap 8), simulation.step_usec (60 ticks, mean 63.617 us)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=116 tests=857 failed=0; TESTS_DURATION run_msec=59010 (COMMANDS.md 1.2); state before any change"
+            "result": "not_run",
+            "evidence": "Not run after the session 2 code edits; the session 1 baseline was suites=116 tests=857 failed=0, run_msec=59010"
           }
         ],
         "self_check": [
           {
-            "criterion": "Entry 3 in docs/PERFORMANCE_REPORT.md traceable to exported release result files",
+            "criterion": "Entry 3 in docs/PERFORMANCE_REPORT.md from indexed exported release results",
             "status": "fail",
-            "evidence": "not started: no runs yet"
+            "evidence": "Not started: no export or measured run yet"
           },
           {
             "criterion": "tables.md generated by a logged script and checked against entry 3",
             "status": "fail",
-            "evidence": "not started"
+            "evidence": "Not started"
           },
           {
-            "criterion": "Corridor runs with FLOW simulation and effects, records per racer, particle totals, audio voices, hits 0, equal end hash",
-            "status": "fail",
-            "evidence": "harness changes not started"
-          },
-          {
-            "criterion": "Layer runs with/without FLOW effects and audio; step and replay costs with FLOW",
-            "status": "fail",
-            "evidence": "not started"
-          },
-          {
-            "criterion": "Full race and five consecutive races measured",
-            "status": "fail",
-            "evidence": "not started"
-          },
-          {
-            "criterion": "Comparison tool vs entry 2 and the Phase 01 budget file; no budget edited",
-            "status": "fail",
-            "evidence": "not started; no budget file or budget document touched"
+            "criterion": "Corridor runs with FLOW simulation and effects; records grants, boosts, Overdrives, mini-turbos, particle totals per effect, voices, hits and end hash",
+            "status": "unverified",
+            "evidence": "Records and switches are implemented and work in a headless probe; the FLOW scripts and opportunities that make the racers earn FLOW do not exist yet"
           },
           {
             "criterion": "KI-061, KI-062, KI-063 resolved or updated",
-            "status": "fail",
-            "evidence": "fixes identified (handover), not implemented"
+            "status": "unverified",
+            "evidence": "KI-062 order fixed in bench_stress_corridor.gd, but there is no test or measured run yet; KI-061 and KI-063 not started"
           },
           {
             "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
             "status": "pass",
-            "evidence": "neither file was touched in this session"
+            "evidence": "Neither file was edited in this session"
           },
           {
-            "criterion": "import and run_tests exit 0, run_msec recorded, default run under 60 s",
-            "status": "pass",
-            "evidence": "before state only: import exit 0; run_tests failed=0, run_msec=59010 (COMMANDS.md section 1)"
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0",
+            "status": "unverified",
+            "evidence": "Import exits 0; run_tests was not run after the edits"
           }
         ],
-        "next_action": "A fresh session reads development/autonomy/handovers/02-phase02-performance.md and starts step 1 of its plan. The edits are additive: bench_preset.gd (new export group with race_path, flow_effects, audio_cues, also added to describe), bench_stress_race.gd (flow field set in make_setup), bench_args.gd (--flow-fx and --audio switches), bench_index.gd (SWITCHES entries), benchmark.gd (pass the flags and record context.flow_fx and context.audio), then bench_stress_corridor.gd and bench_stress_actors.gd (effects on four racers, audio, records, KI-062 order). Run tools/dev/import after each class change, and keep the default test run under 60 s by putting slow new tests in LONG_TESTS.",
-        "commit_message": "docs(perf): start the phase 02 performance task with a baseline test log and a plan",
+        "next_action": "Read development/autonomy/handovers/02-phase02-performance.md. Run tools/dev/run_tests first and fix any failure. Then: KI-061 (pre-size the recorder storage in bench_recorder.gd, with a test); tiny tests for the switches, the new records and the KI-062 order; add home_lane to the skill pilot; author the stress-course opportunities without the scheduled train; record and check the four FLOW scripts; add preset_stress_flow.tres and stress_flow_race.tres. Next, write the rules (including how the Phase 02 additions are judged against the Phase 01 budget file) before exporting and running the measured runs.",
+        "commit_message": "feat(benchmark): add FLOW-effects and audio switches to the stress corridor and fix the KI-062 hazard check order",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md section 1: import exit 0; run_tests before the change: suites=116 tests=857 failed=0, run_msec=59010",
-          "development/autonomy/handovers/02-phase02-performance.md: facts, decided plan and next action"
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 1 to 3",
+          "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json (nodes monitor 507, census 501 at HEAD before any edit)",
+          "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json"
         ],
         "blocker": null,
         "verdict": null,

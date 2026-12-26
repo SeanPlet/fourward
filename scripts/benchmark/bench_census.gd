@@ -6,6 +6,12 @@ extends RefCounted
 
 ## Counts below and including `root`.
 static func count(root: Node) -> Dictionary:
+	return count_all([root])
+
+
+## Counts below and including each of `roots` (task 02-phase02-performance: the parts that Phase
+## 02 adds); a material or mesh shared by two roots is counted once. Null roots are skipped.
+static func count_all(roots: Array[Node]) -> Dictionary:
 	var nodes: int = 0
 	var mesh_instances: int = 0
 	var multimeshes: int = 0
@@ -19,7 +25,10 @@ static func count(root: Node) -> Dictionary:
 	var physics_bodies: int = 0
 	var materials: Dictionary[int, bool] = {}
 	var meshes: Dictionary[int, bool] = {}
-	var pending: Array[Node] = [root]
+	var pending: Array[Node] = []
+	for root: Node in roots:
+		if root != null:
+			pending.append(root)
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
 		pending.append_array(node.get_children())

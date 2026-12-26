@@ -1105,3 +1105,15 @@ at render scale 1.0 stayed inside. The judgement (budget density) is made from t
 script, not from these lines.
 
 ### 9.19 `races` (release; `--warmup=0 --duration=330`)
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=cold --label=races_cold1 --out=results/races_cold1.json
+
+```
+BENCH_RESULT valid=true label=races_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=181881 mean_ms=1.8144 median_ms=1.723 p95_ms=2.54 p99_ms=3.038 max_ms=34.947 low1_fps=289.48 hitch33=1 hitch50=0 cpu_ms=0.4631 gpu_ms=0.8925 draw_calls=248.0 primitives=58150.0 hash=9ce9234277b4 out=<outside-res>/races_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_warm1 --out=results/races_warm1.json
+
+```
+BENCH_RESULT valid=true label=races_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=181629 mean_ms=1.8169 median_ms=1.729 p95_ms=2.524 p99_ms=2.99 max_ms=30.709 low1_fps=296.76 hitch33=0 hitch50=0 cpu_ms=0.4654 gpu_ms=0.8963 draw_calls=248.0 primitives=58147.0 hash=9ce9234277b4 out=<outside-res>/races_warm1.json
+```

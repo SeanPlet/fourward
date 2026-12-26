@@ -154,6 +154,15 @@ TESTS_SUMMARY suites=5 tests=47 failed=0
 The only `ERROR:` lines are the two deliberate probes of `tests/app/test_scripted_race_runs.gd` (`probe error
 of the error log test`, `probe error after the log was removed`), as in section 1.2.
 
+### 3.2 `tools/dev/run_tests -- --filter=res://tests/architecture/` (exit 0; excerpt)
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
+TESTS_SUMMARY suites=3 tests=31 failed=0
+```
+
 ### 3.3 End of session 2: `tools/dev/import` (exit 0) and `tools/dev/run_tests` (exit 0; excerpt)
 
 The import registered `AppContext`, `GameManager`, `RaceScreen`, `ScriptedRaceRuns` and `FlowViewModel`; no
@@ -350,11 +359,75 @@ The skill read-out is checked on the shells of `test_state_readout.gd` (debug-bu
 
 The full default run has not been repeated in session 4; the next section is 6.
 
-### 3.2 `tools/dev/run_tests -- --filter=res://tests/architecture/` (exit 0; excerpt)
+## 6. Session 5 (2026-12-26): the time of the default run and KI-056
+
+### 6.1 `tools/dev/import` (exit 0) and `tools/dev/run_tests` at the start of session 5 (exit 0; excerpt)
+
+The import printed the output of section 1.1 (nothing to register); no `SCRIPT ERROR:` and no `Parse Error:`
+line. The full default run: every `TEST_SUITE` line reads `failed=0 skipped=0`, the only `ERROR:` lines are the
+three deliberate probes of section 1.2, and the last lines were:
 
 ```
-TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
-TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
-TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
-TESTS_SUMMARY suites=3 tests=31 failed=0
+TESTS_SLOWEST rank=10 msec=1644 suite=res://tests/capture/test_camera_capture.gd
+TESTS_LONG held_back=14 included=0
+TESTS_DURATION run_msec=59220 since_engine_start_msec=59415
+TESTS_INFO passed=843 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=113 tests=843 failed=0
 ```
+
+`run_msec=59220` is below 60 s but leaves no margin: against the run of task `02-powerstep-chain-fix1-1`
+(`run_tests_final.log` of its evidence) `test_camera_capture.gd` had grown from 1168 to 1644 ms and
+`test_race_capture.gd` from 1201 to 1509 ms (the effects, the markers and the FLOW panel are updated in every
+frame of their races), and the new suites of this task add about 1.9 s.
+
+### 6.2 Changes that keep what is checked and cost less
+
+- `scripts/racers/racer_effects_model.gd`: the birth of the newest particle of each pool and `has_live(effect)`;
+  the pip places are only computed while the pips are shown. `scripts/racers/racer_effects.gd`: a pool without a
+  live particle is skipped and a visible count is handed to its multimesh only when it changed.
+- `scripts/ui/race_hud.gd` `show_markers`: the keep-out rects are only computed when an indicator is shown.
+- `tests/architecture/architecture_scan.gd`: `split_source` and `identifiers` are pure functions of their text;
+  each text is now split and read once per run (static caches), and the split jumps from mark to mark with a
+  `RegEx` instead of reading every character in GDScript. The fixture tests of `test_architecture_scan.gd` and the
+  findings of `test_layer_rules.gd` are unchanged.
+- `tests/camera/test_boost_view.gd`: V2, V5 and V7 during boost and Overdrive are measured in the frames of 1/60 s
+  and of the irregular sequence at 12 and 18 m/s (the other two sequences give the same path within the V4
+  tolerance, which the V4 test of the suite checks at 1/60, 1/165 and irregular against 1/120 s, and
+  `test_stable_view.gd` measures V2, V5 and V7 in all four sequences without the feedback). No limit changed.
+
+Measured (separate runs): `--filter=res://tests/capture/` exit 0, `test_camera_capture.gd` 1452 ms and
+`test_race_capture.gd` 1340 ms; the full run after the effects and marker changes, exit 0, `run_msec=58976`
+(113 suites, 843 tests); `--filter=res://tests/architecture/` exit 0 twice, `test_layer_rules.gd` 1037 ms after the
+caches and 945 ms after the mark jumps (31 tests, 0 failed); `--filter=res://tests/camera/` exit 0, 5 suites, 34
+tests, `test_boost_view.gd` 538 ms (803 ms in section 5.3).
+
+### 6.3 KI-056: `tools/dev/run_tests -- --filter=res://tests/app/test_simulation_driver.gd`
+
+New test `test_ki_056_a_lane_change_is_drawn_in_the_frame_of_its_first_tick_or_the_next` (TD-055).
+
+- Run 1 (six presses, the lag of 1 expected only at fraction exactly 0): **exit 1**, `60 Hz, 1/165 s: frames
+  from the frame of tick 91 to the first that draws its lane change: expected <0> (int) but got <1> (int)`. The
+  frame of that tick ended a rounding residue past the tick boundary (the sum of frames of 1/165 s meets the tick
+  boundary every eleventh frame), so its first tick moved the drawn racer by less than a micrometre. The rule of
+  the test became: one frame later only at a boundary (fraction below 0.0001 of a tick, and the first tick is the
+  last tick of its frame); at fraction exactly 0 and as the last tick it must be one frame later. Run 2: exit 0,
+  `KI_056_LANE_FRAMES lane_changes=48 seen_at_once=25 one_frame_later=23`, suite 610 ms.
+- Runs 3 and 4 (four presses 0.25 s apart; one open course for all eight runs): exit 0, suite 532 and 547 ms:
+
+```
+KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by_sequence={ "60 Hz, 1/60 s": 4, "60 Hz, 1/120 s": 4, "60 Hz, 1/165 s": 0, "60 Hz, irregular": 0, "120 Hz, 1/60 s": 2, "120 Hz, 1/120 s": 4, "120 Hz, 1/165 s": 0, "120 Hz, irregular": 0 }
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=12 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=12 failed=0
+```
+
+Every lane change was drawn in the frame of its first tick or in the next one; one frame later only where the
+frame time ended on the tick boundary and the first tick was the last tick of the frame (all frames of 1/60 s at
+60 ticks per second and of 1/120 s at both rates, half of the frames of 1/60 s at 120); every frame at fraction 0
+drew the state before its last tick.
+
+### 6.4 Full run with the KI-056 test (exit 1) and the fix
+
+`tools/dev/run_tests`: `TESTS_DURATION run_msec=58310`, `TESTS_SUMMARY suites=113 tests=844 failed=1`. The one
+failure, found with `--filter=res://tests/hygiene/` (exit 1): `res://tests/app/test_simulation_driver.gd:367 has
+101 columns (limit 100, a tab counts as 4)`. The message was shortened; `--filter=res://tests/hygiene/` then exit
+0 (7 tests, 3328 ms).

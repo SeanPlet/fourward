@@ -227,7 +227,95 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   only at 1/60 + irregular, V4 keeps 1/60, 1/165, irregular) or move whole-race parts to LONG_TESTS
   (docs/TESTING_GUIDE.md section 5); never weaken a limit.
 
-## Exact next action (session 5)
+## Session 5 (2026-12-26) progress, at the supervisor's periodic checkpoint
+- Start of session 5: `tools/dev/import` exit 0; full `tools/dev/run_tests` exit 0, 113 suites, 843 tests,
+  **`run_msec=59220`** (too close to 60 s). Not yet written into COMMANDS.md (section 6 is next; copy these).
+- Time savings done (all behaviour-neutral):
+  - `scripts/racers/racer_effects_model.gd`: newest birth per pool (`_spark/_trail/_accent_newest`), `has_live(effect)`;
+    pip places only computed while shown. `scripts/racers/racer_effects.gd`: `_draw_model` skips dead pools,
+    `_show_count` sets `visible_instance_count` only on change, `_draw_pips` early exit.
+  - `scripts/ui/race_hud.gd` `show_markers`: keep-out rects only when a placement is shown.
+  - After these: capture suites camera 1644 -> 1452/1362 ms, race 1509 -> 1340/1296 ms; full run `run_msec=58976`.
+  - `tests/architecture/architecture_scan.gd`: static caches of `split_source` and `identifiers` (pure functions
+    of their text), `_split`/`_string_end` jump between marks with RegEx (`CODE_MARKS_PATTERN`, ...).
+    `test_layer_rules.gd` 1308 -> 945/975 ms; `--filter=res://tests/architecture/` exit 0 (31 tests).
+  - `tests/camera/test_boost_view.gd`: V2/V5/V7 under feedback now in 1/60 s + irregular only (comment says why;
+    V4 still 1/60, 1/165, irregular vs 1/120). NOT yet rerun.
+- KI-056 test DONE: `tests/app/test_simulation_driver.gd::test_ki_056_a_lane_change_is_drawn_in_the_frame_of_its_first_tick_or_the_next`
+  (open course, 4 lane presses, camera kit sequences at 60/120 Hz, drawn by `RacerStandIn.show_motion`; lag 0, or 1
+  only at a boundary frame (fraction < 1e-4 and press = last tick of the frame); fraction exactly 0 + last tick ->
+  lag 1; frames at fraction 0 draw the previous tick). Passes: `KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18
+  one_frame_later=14 by_sequence={60 Hz 1/60: 4, 60 Hz 1/120: 4, 60 Hz 1/165: 0, 60 Hz irregular: 0,
+  120 Hz 1/60: 2, 120 Hz 1/120: 4, 120 Hz 1/165: 0, 120 Hz irregular: 0}` (suite 510 ms in the full run).
+  First version (6 presses) failed once: 60 Hz 1/165 frame at a rounding residue (fraction ~1e-13) drew the lane
+  change < 1 micrometre -> rule now "fraction < ZERO_FRACTION (1e-4)". Record this in COMMANDS.md.
+- Last full run: `run_msec=58310`, 844 tests, **1 failed = hygiene 101 columns** in test_simulation_driver.gd:367
+  (FIXED: message shortened, not yet rerun).
+
+## Session 5 at the 65 % context checkpoint
+- Reruns after the fixes: `--filter=res://tests/camera/` exit 0 (5 suites, 34 tests; test_boost_view 803 -> 538 ms);
+  `--filter=res://tests/hygiene/` exit 0 (7 tests, 3328 ms). Expected full run about 58.0 s (58310 - ~265 ms);
+  the full run has NOT been repeated since the hygiene fix.
+- Captures: NOT started. Facts of `scripts/capture/hud_capture.gd` (read in session 5, lines 1-560): `PASSES`
+  (name, shown script, rivals), `SHOTS` (state, catalogue, pass, rule, offset/after_seconds/middle), rules
+  `shows(planned, state, slot)` found in a first headless pass (`_plan_pass`: RaceSimulation + InputScriptPlayers),
+  `_run` -> `_start_pass` -> `_advance_to(tick)` (driver.advance + refresh_view per tick) -> `_measure` -> `_grab`
+  (SETTLE_FRAMES 2) -> `_keep`; `REFERENCES` = 17_live_race.png (whole), page-02.png inside (520,360), page-06.png
+  inside (560,370) via `picture_rect`; `_save_comparison`, `DIFFERENCES`, consts `TASK_ID`/`LABEL_TEXT` (consts
+  cannot be overridden by a subclass). Plan: a new fixture `scripts/capture/flow_capture.gd` +
+  `scenes/capture/flow_capture.tscn` (copy the needed parts; TASK_ID 02-flow-hud-feedback; prefix FLOW_CAPTURE_),
+  passes with `skill_skilled` (+ 3 clean rivals); rules on the local FlowComponent: flow-empty (before first grant),
+  flow-below-40, flow-ready (>= 40), powerstep tier 1 / tier 2 / gold-step (PowerstepState charge + skid), each
+  callout (first tick its HudCalloutModel shows the kind), overdrive-ready (100) and overdrive-active (if the script
+  never reaches 100 / never presses BOOST: restore a real state with 100 FLOW via the simulation restore entry point,
+  as `tests/app/test_race_screen.gd` does, and press BOOST; say so in the label and CAPTURES.md), reduced effects on
+  and off (AppContext.reduced_effects). References: add page-07.png (find the live-race picture point by opening the
+  page). A headless test in tests/capture only if the time budget allows (~58 s now).
+- Images cost context: open each capture once, describe it in CAPTURES.md right away.
+
+## End of session 5 (supervisor wrap-up at 77 %)
+- DONE after the 65 % checkpoint: `COMMANDS.md` section 6 (6.1 start run 59220; 6.2 savings + measured times; 6.3
+  KI-056 runs incl. the first failure; 6.4 full run 58310 with the hygiene failure and its fix); the stray 3.2
+  block moved after 3.1. **Next COMMANDS.md section: 6.5** (the next full run).
+- DONE `docs/TECHNICAL_PLAN.md`: TD-052 item 4 (offscreen indicators), its alternatives and status updated;
+  TD-053 (effects + speed lines/flash + reduced flags), TD-054 (FLOW panel + callouts), TD-055 (KI-056 kept, test
+  named) appended after TD-052, before "## 3.". No index of TDs exists.
+- NOT DONE `docs/KNOWN_ISSUES.md` (read in session 5; do it first in session 6, no re-reading needed beyond
+  the lines named): (a) move the KI-056 row (section C, line 238; it ends "| OPEN | A decision of the feel work ...
+  | Phase 02 (feel of the movement) |") to section E (table `| ID | Issue | What it was | Outcome and evidence |
+  What remains |`, starts line 273) with outcome "Resolved on 2026-12-26 by TD-055 (kept), test
+  `test_ki_056_...` in tests/app/test_simulation_driver.gd, EV/02-flow-hud-feedback/COMMANDS.md 6.3" and what
+  remains "the feel (KI-007)"; do NOT edit the section G row (line 327, Phase 01 record). (b) KI-064 row (line 245):
+  race screen + scripted runs done by this task (AppContext.flow_config, GameManager.FLOW_CONFIG_PATH,
+  test_the_races_take_the_flow_data_file; COMMANDS.md 3); benchmark scripts remain for `02-phase02-performance`, so
+  status stays OPEN with a dated note. (c) KI-066 row (line 246): append "**After task `02-flow-hud-feedback`
+  (2026-12-26):** 55781 before the task, 59220 at the start of session 5, savings of 6.2, final value ..." before
+  " | A later run of this tree". (d) dated update paragraph near line 118-150 (pattern of the earlier tasks).
+  (e) section H row (table at line 364): `02-flow-hud-feedback` | 2026-12-26 | opened none (or new KI-069+ if
+  any) | closed KI-056 | changed KI-064, KI-066 | `EV/02-flow-hud-feedback/COMMANDS.md`, `CAPTURES.md`; TD-052
+  to TD-055.
+- Full default run NOT repeated since the hygiene fix and the boost-view trim (expected about 58.0 s).
+
+## Exact next action (session 6)
+1. `tools/dev/import`, full `tools/dev/run_tests` -> COMMANDS.md 6.5 (expect exit 0, 844 tests, ~58 s).
+2. KNOWN_ISSUES (list above), then docs/FLOW_SYSTEM.md feedback section, docs/ARCHITECTURE.md section 5 rows
+   (Interface FLOW panel, Camera; `tests/architecture/test_interface_document.gd` reads that document: run
+   `--filter=res://tests/architecture/` after), docs/ASSET_LICENSES.md row for `assets/effects/racer_effects.tres`
+   (+ captures later), docs/TESTING_GUIDE.md (KI-056 test; section 13 FLOW HUD suites; captures of FLOW),
+   docs/DEVELOPMENT_STATUS.md + task log row.
+3. Captures (plan in "Session 5 at the 65 % context checkpoint"), comparison sheets, CAPTURES.md, the rendered
+   ten-race run, final import + run_tests, `git diff HEAD -- project.godot` empty.
+
+## Exact next action (session 5, after the 65 % checkpoint) - superseded
+1. Write COMMANDS.md section 6 (start-of-session run 59220; the optimizations; KI-056 test runs incl. the first
+   failure; hygiene failure + fix; camera rerun) and move the stray section 3.2 block at its end up after 3.1.
+2. Docs: TD-053, TD-054, TD-055, TD-052 item 4 (TECHNICAL_PLAN), FLOW_SYSTEM feedback section, ARCHITECTURE 5 rows,
+   KNOWN_ISSUES (KI-056 resolved/decided, KI-064 resolved; dated paragraph; section H row), ASSET_LICENSES row
+   for assets/effects/racer_effects.tres, TESTING_GUIDE (KI-056 test, LONG_TESTS unchanged), DEVELOPMENT_STATUS.
+3. Full `tools/dev/import` + `tools/dev/run_tests`; then captures (next session if context is short), rendered
+   ten-race run, final runs.
+
+## Exact next action (session 5, superseded by the section above)
 1. `tools/dev/import`, then full `tools/dev/run_tests`; record in COMMANDS.md section 6; act on the budget.
 2. KI-056: add the driver test with synthetic frame sequences (1/60, 1/120, 1/165, irregular) to
    `tests/app/test_simulation_driver.gd` (frame at fraction 0 draws the previous tick; a lane change becomes visible

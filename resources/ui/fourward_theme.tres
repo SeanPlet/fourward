@@ -218,8 +218,8 @@ bg_color = Color(0.06666667, 0.078431375, 0.13725491, 0.86)
 skew = Vector2(0.16, 0)
 border_width_left = 4
 border_color = Color(0.9607843, 0.96862745, 1, 1)
-expand_margin_left = -6.0
-expand_margin_right = -6.0
+expand_margin_left = -8.0
+expand_margin_right = -8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_dodge"]
 bg_color = Color(0.98039216, 0.8, 0.08235294, 1)

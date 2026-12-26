@@ -162,7 +162,7 @@ func test_each_callout_comes_from_its_confirmed_event_and_shows_the_flow_paid() 
 			check_ne(shapes[index], shapes[other], "the shapes of %s and %s differ, not only "
 					% [labels[index], labels[other]] + "their colours")
 	check_eq(stack.get_shown_rows().size(), stack.get_row_count(), "the newest three are shown")
-	_check_layout()
+	await _check_layout()
 	# The callouts disappear after their duration, the newest last.
 	var seconds: float = 0.0
 	while model.get_count() > 0 and seconds < 5.0:

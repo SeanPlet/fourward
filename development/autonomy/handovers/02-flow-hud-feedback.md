@@ -393,7 +393,60 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   overdrive-active); fill = 3 x 40 FLOW (opps 9101-9103) at race second 30. Scene `scenes/capture/flow_capture.tscn`.
 - Not yet: headless dry run of the fixture; tests; captures; CAPTURES.md; docs; final runs.
 
-## Exact next action (session 7 at 65 %)
+## Session 7 after the 65 % checkpoint
+- Headless dry run 1 of the fixture: exit 1 (13 of 15 shots; trick + clean landing never came: the fill's
+  Overdrive at ~32.75 s puts the racer ahead of the script, which then misses the marked launch at ~50 s; callouts
+  "over the flow panel" only because a headless run measured before the containers laid out). Fixes written, NOT
+  rerun: passes now skilled (no fill) / skilled-fill / skilled-fill-reduced / chain / chain-reduced (shot pass
+  indices 0,1,2,3,4); headless `_run` awaits SETTLE_FRAMES then re-measures the layout (so the run is async: a test
+  must await `run_finished`).
+- FOUND + FIXED (not yet rerun): `tests/ui/test_flow_hud.gd:165` called the coroutine `_check_layout()` without
+  `await` (the callout layout checks at 3 sizes likely never ran); now `await _check_layout()`. Rerun
+  `--filter=res://tests/ui/` and record it (COMMANDS 8.4) - if the callouts overlap the FLOW panel, fix
+  `RaceHud._place_callouts`/stack growth (grow_vertical = 0 in race_hud.tscn).
+
+- DONE after that: `test_flow_hud.gd` awaited -> it FAILED (GOLD STEP / CLEAN LANDING rows 0.72 px beyond the
+  32 px margin: slant of style `callout` at 84 px height); fixed `StyleBoxFlat_callout` expand margins -6 -> -8 in
+  `resources/ui/fourward_theme.tres`; `--filter=res://tests/ui/` exit 0 (6 suites, 29 tests). Headless fixture run
+  exit 0 (`flow_capture_headless.log`, shots=15 failed_checks=0). RENDERED captures DONE: 1920x1080 and 1280x720,
+  each `FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0` (logs
+  `flow_capture_1920x1080.log`, `flow_capture_1280x720.log`; 30 captures in `captures/`, 12 sheets in
+  `comparisons/`). Record these in COMMANDS 8.4-8.6.
+- NEXT: open each of the 42 files once and write CAPTURES.md (4.6 fields), then tests (test_flow_capture.gd with
+  LONG_TESTS; seam test), docs, final runs.
+
+## END OF SESSION 7 (supervisor wrap-up at 77 %) - START HERE IN SESSION 8
+- Done in session 7 (evidence COMMANDS.md 8.1-8.6, next section 8.7): rendered ten races + headless twin + compare
+  (all equal); fixture `scripts/capture/flow_capture.gd` + `scenes/capture/flow_capture.tscn` (5 passes, 15 shots,
+  6 sheets); test_flow_hud await bug fixed + callout style margins -8; captures made at both sizes (0 failed checks).
+- Shot facts (from `flow_capture_1280x720.log`; 1920 identical but smallest px): flow-empty t300; callout-perfect-slide
+  t504 (15/100, PERFECT SLIDE +15 FLOW); flow-below-40 t516 (15/100); callout-perfect-dodge t605 (30/100, sparks 19
+  tier 1, trail 20 TIER_1); flow-ready t695 (45/100 READY COMBO 3 x2); boost-active t729 (5/100 BOOST, 16 lines, FOV
+  +1.19, trail BOOST); callout-trick = callout-clean-landing t3178 (same tick: "CLEAN LANDING, TRICK +40 FLOW", BOOST,
+  COMBO 21 x5, markers VEX/BOLT/ECHO); overdrive-ready t2034 (100/100 OVERDRIVE READY gold, COMBO 15 x5);
+  overdrive-active t2176 (OVERDRIVE, accent 12, lines 16, FOV +2.38, callout PERFECT DODGE no amount);
+  overdrive-active-reduced t2176 (trail/accent/lines 0, FOV +2.38 kept); chain: tier-1 t512 (sparks 3 tier 1, pips
+  1/2), tier-2 t592 (sparks 5 tier 2, pips 2/1), gold-step t673 (GOLD STEP +10 FLOW, sparks 4 tier 3, pips 3),
+  gold-step-reduced t673 (trail 0). Smallest text at 720p: 14.7 px (marker names) / 16.0 / 17.3 px.
+- CAPTURES.md started: section 1 (common 4.6 fields) + row 1 (flow-empty 1920) described. NEXT (session 8):
+  1. Open each remaining file ONCE and add a row (14 captures at 1920, 15 at 1280x720, 12 sheets in comparisons/:
+     cmp_c05_17-live-race, cmp_c05_page-02, cmp_c05_page-06, cmp_c06_page-07, cmp_c07_page-07, cmp_c07_page-06 at
+     both sizes); add section 3 "Differences with their owning phase" (the lines of `FlowCapture.differences_of`) and
+     note trick+landing share one tick.
+  2. Tests: NEW `tests/capture/test_flow_capture.gd` (default: FLOW_SHOTS/FLOW_COMPARISONS constants cover the task
+     states + all 5 callout kinds; refused args exit 1 "FLOW_CAPTURE_FAILED unknown shot: x"; LONG_TESTS: embedded
+     headless full run, `await` the `run_finished` signal since headless `_run` now awaits frames, expect shots=15
+     failed_checks=0); seam test in `tests/app/test_game_manager.gd` (embedded shell with `course_override` =
+     load(`scenes/capture/flow_capture_chain_course.tres`): `get_context().course` is it, race screen course id
+     `flow_capture_chain`). Run `--filter=res://tests/capture/`, `--filter=res://tests/app/`, hygiene, architecture.
+  3. Docs: ARCHITECTURE section 5 capture-fixtures row (sixth fixture, flow_capture), ASSET_LICENSES 2.8 (rows for the
+     fixture scene/script, chain .tres x2, make_chain_capture.gd, compare_finish_logs.gd, 30 captures, 12 sheets, logs;
+     theme edit callout margins), TESTING_GUIDE (FLOW capture command + LONG test), DEVELOPMENT_STATUS + task log row,
+     KNOWN_ISSUES KI-066 final run value, TD-054 note: callout style margins -8.
+  4. Final `tools/dev/import`, full `tools/dev/run_tests` (< 60 s; record run_msec in COMMANDS 8.x and KI-066),
+     `git diff HEAD -- project.godot` empty.
+
+## Exact next action (session 7 at 65 %) - superseded by the section above
 1. Headless dry run: `tools/dev/godot --headless res://scenes/capture/flow_capture.tscn -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons`
    (expect `FLOW_CAPTURE_RESULT shots=15 ... failed_checks=0 ... display=headless`); fix failures (risks: GDScript
    `super._measure_layout`, const enum in dict, chain race with rivals, Overdrive after the fill).

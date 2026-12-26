@@ -552,3 +552,38 @@ COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[244] most_ticks_i
 Every one of the 22 keys of each headless line has the same value text in the rendered line: ten clean finishes
 whose `final_hash` and `samples_hash` equal the headless values of the same tree (for example `clean_01`:
 `5bf99f830121033b` and `632435e182139ce6`).
+
+### 8.4 The FLOW capture fixture, headless (session 7)
+
+`tools/dev/import` (exit 0, output of section 1.1, no error line) after `scripts/capture/flow_capture.gd` and
+`scenes/capture/flow_capture.tscn`. Then
+`tools/dev/godot --headless res://scenes/capture/flow_capture.tscn -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons`:
+
+- Run 1: **exit 1**, `FLOW_CAPTURE_RESULT shots=13 ... failed_checks=11`: `callout-trick` and `callout-clean-landing`
+  found no tick (the fill of race second 30 started an Overdrive that put the racer ahead of the presses of its
+  script, which then missed the marked launch near second 50), and every callout shot read "callout ... over the
+  flow panel" (a headless run measured before the containers had laid out the rows). Fixes: the fill got races of
+  its own (`skilled-fill`, `skilled-fill-reduced`); a headless run waits two frames and measures the layout again.
+- Run 2 (with `--log=res://development/autonomy/evidence/02-flow-hud-feedback/flow_capture_headless.log`): exit 0,
+  `FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=0 of=21 failed_checks=0 size=64x64 canvas=1920x1920 ... display=headless`.
+
+### 8.5 The callout layout test really runs (session 7)
+
+`tests/ui/test_flow_hud.gd` called the coroutine `_check_layout()` without `await`, so its checks of the callouts at
+1920x1080, 1280x720 and 2560x1080 never ran. With `await _check_layout()`:
+`tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd` **exit 1**: `GOLD STEP inside the margin, window
+1920x1080, canvas 1920x1080: [P: (31.28, 746.0), S: (401.44, 84.0)]` (and CLEAN LANDING, at all three sizes): the
+slant of the `callout` style reached 0.72 px beyond the 32 px margin on rows 84 px high. Fix: its expand margins
+-6 -> -8 (`resources/ui/fourward_theme.tres`, `StyleBoxFlat_callout`). Then `--filter=res://tests/ui/` exit 0:
+`TESTS_SUMMARY suites=6 tests=29 failed=0` (`test_flow_hud.gd` 284 ms, `engine_warnings=0`).
+
+### 8.6 Rendered captures (session 7; both exit 0)
+
+The two commands of `CAPTURES.md` section 1 (1920x1080 and 1280x720). Their last lines:
+
+```
+FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1920x1080 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus tick_rate=60 commit=ed9cab9-dirty out_dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures cmp_dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons
+FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1280x720 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus tick_rate=60 commit=ed9cab9-dirty out_dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures cmp_dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons
+```
+
+Each shot line is in `flow_capture_1920x1080.log` and `flow_capture_1280x720.log`. The next section is 8.7.

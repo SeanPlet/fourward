@@ -52,10 +52,13 @@ const RULE_OVERDRIVE: StringName = &"overdrive"
 
 ## The races, in this order (see the top of the file). `shown` is a script name of the greybox
 ## scripts or a path; `fill` adds the fill of the meter; `reduced` sets reduced effects.
+## The fill has races of its own: the Overdrive moves the racer ahead of the presses of its script,
+## which then miss the marked launch of the trick and the landing.
 const FLOW_PASSES: Array[Dictionary] = [
-	{"name": "skilled", "shown": "skill_skilled", "rivals": ["clean_05", "clean_07", "clean_09"],
-			"fill": true},
-	{"name": "skilled-reduced", "shown": "skill_skilled",
+	{"name": "skilled", "shown": "skill_skilled", "rivals": ["clean_05", "clean_07", "clean_09"]},
+	{"name": "skilled-fill", "shown": "skill_skilled",
+			"rivals": ["clean_05", "clean_07", "clean_09"], "fill": true},
+	{"name": "skilled-fill-reduced", "shown": "skill_skilled",
 			"rivals": ["clean_05", "clean_07", "clean_09"], "fill": true, "reduced": true},
 	{"name": "chain", "shown": CHAIN_SCRIPT_PATH, "rivals": ["clean_05", "clean_07", "clean_09"],
 			"course": CHAIN},
@@ -81,19 +84,19 @@ const FLOW_SHOTS: Array[Dictionary] = [
 			"kind": HudCalloutModel.Kind.TRICK, "offset": 6},
 	{"state": "callout-clean-landing", "catalogue": "c05", "pass": 0, "rule": RULE_CALLOUT,
 			"kind": HudCalloutModel.Kind.CLEAN_LANDING, "offset": 6},
-	{"state": "overdrive-ready", "catalogue": "c07", "pass": 0, "rule": RULE_OVERDRIVE_READY,
+	{"state": "overdrive-ready", "catalogue": "c07", "pass": 1, "rule": RULE_OVERDRIVE_READY,
 			"offset": 2},
-	{"state": "overdrive-active", "catalogue": "c07", "pass": 0, "rule": RULE_OVERDRIVE,
+	{"state": "overdrive-active", "catalogue": "c07", "pass": 1, "rule": RULE_OVERDRIVE,
 			"after_seconds": 0.5},
-	{"state": "overdrive-active-reduced", "catalogue": "c07", "pass": 1, "rule": RULE_OVERDRIVE,
+	{"state": "overdrive-active-reduced", "catalogue": "c07", "pass": 2, "rule": RULE_OVERDRIVE,
 			"after_seconds": 0.5},
-	{"state": "powerstep-tier-1", "catalogue": "c06", "pass": 2, "rule": RULE_CHARGE, "value": 1,
+	{"state": "powerstep-tier-1", "catalogue": "c06", "pass": 3, "rule": RULE_CHARGE, "value": 1,
 			"after_seconds": 0.2},
-	{"state": "powerstep-tier-2", "catalogue": "c06", "pass": 2, "rule": RULE_CHARGE, "value": 2,
+	{"state": "powerstep-tier-2", "catalogue": "c06", "pass": 3, "rule": RULE_CHARGE, "value": 2,
 			"after_seconds": 0.2},
-	{"state": "gold-step", "catalogue": "c06", "pass": 2, "rule": RULE_CHARGE, "value": 3,
+	{"state": "gold-step", "catalogue": "c06", "pass": 3, "rule": RULE_CHARGE, "value": 3,
 			"after_seconds": 0.2},
-	{"state": "gold-step-reduced", "catalogue": "c06", "pass": 3, "rule": RULE_CHARGE,
+	{"state": "gold-step-reduced", "catalogue": "c06", "pass": 4, "rule": RULE_CHARGE,
 			"value": 3, "after_seconds": 0.2},
 ]
 ## The comparison sheets: the shot of `state` beside a reference. A pitch page of the live race
@@ -402,7 +405,13 @@ func _run() -> void:
 			_advance_to(planned["tick"])
 			var record: Dictionary = _measure(planned, size)
 			var file: String = "skipped-headless"
-			if not headless:
+			if headless:
+				# Containers lay out their children in the frames after a change: the callouts and
+				# the indicators are measured as the next frame would draw them.
+				for frame: int in SETTLE_FRAMES:
+					await get_tree().process_frame
+				_measure_layout(record, size)
+			else:
 				_label.text = _label_text(record, size)
 				var image: Image = await _grab()
 				# Measured again as drawn: containers lay out their children before the picture.

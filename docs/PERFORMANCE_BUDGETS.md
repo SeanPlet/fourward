@@ -439,9 +439,9 @@ the method of section 6._
 Short names in this section: **EV** is `development/autonomy/evidence/02-phase02-performance-fix1-1` (the repair);
 **EV3** is `development/autonomy/evidence/02-phase02-performance` (the first campaign, superseded; section 9.8);
 **entry 3** is `docs/PERFORMANCE_REPORT.md` entry 3; **R1** to **R14** are the rules of `EV3/COMMANDS.md` section
-7 and **R16** to **R20** those of `EV/COMMANDS.md` section 3, all written before the runs they judge. Every table
-row below is a row of `EV/tables.md`, which `EV/check_runs.gd` writes from the result files, and the script checks
-that.
+7, **R16** to **R20** those of `EV/COMMANDS.md` section 3 and **R21** that of its section 12, each written before
+the runs it judges. Every table row below is a row of `EV/tables2.md`, which `EV/check_runs.gd` writes from the
+result files of the second repair campaign, and the script checks that.
 
 ### 9.1 What was measured, and how
 
@@ -451,55 +451,55 @@ that.
   at 26 opportunities of the course, the FLOW effects drawn at their caps in every tier (rule R17; the benchmark
   tunables of `resources/benchmark/stress_flow_race.tres`, entry 3 section 4.3), the FLOW feedback of the HUD and
   the cues.
-- **Build and conditions:** the exported release build (TD-020) `builds/perf_phase02_fix/perf_phase02_fix.exe`,
-  Forward+ on D3D12 (TD-043), 60 ticks per second (TD-041), 1920x1080, VSync off, no frame cap, seed 20261222, 5 s
-  warm-up and 20 s measured (race runs: 0 s and 330 s), the reference PC of section 2 (the same machine record as
-  in sections 5 and 8).
+- **Build and conditions:** the exported release build (TD-020) `builds/perf_phase02_fix2/perf_phase02_fix2.exe`
+  of the second repair campaign (rule R21: exported after the change of KI-071 to the update of the FLOW effects,
+  which changes no cap, count or drawn instance), Forward+ on D3D12 (TD-043), 60 ticks per second (TD-041),
+  1920x1080, VSync off, no frame cap, seed 20261222, 5 s warm-up and 20 s measured (race runs: 0 s and 330 s), the
+  reference PC of section 2 (the same machine record as in sections 5 and 8).
 - **Method of section 6, as written:** on the recommended profile (`high`, R5), `--density` doubled from 0.5 at
   render scale 2.0 until the first point that does not stay inside the unreserved share, and at render scale 1.0
   up to the last density run at render scale 2.0; one cold run and three warm runs per point; each point judged
   on the median of its warm p99 frame times against the unreserved share in force; the cost of the reserved items
-  measured (R6) before the sweep was judged. 112 runs in all (108 release, 4 debug), every one valid at its first
+  measured (R6) before the sweep was judged. 96 runs in all (92 release, 4 debug), every one valid at its first
   attempt; entry 3 sections 5, 8 and 10.
 
 ### 9.2 The reserved share
 
 | Reserved item | Medians compared | p99 ms | Frame mean ms | Render CPU ms | Render GPU ms |
 |---|---|---|---|---|---|
-| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.269 | +0.2428 | +0.0837 | +0.0386 |
-| The simulation with FLOW (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.077 | +0.0120 | -0.0014 | +0.0031 |
-| The HUD of this commit | `layers_8_hud` − `layers_7_simulation` | +0.466 | +0.1458 | +0.0606 | -0.0046 |
-| The capped effects of Phase 01 | `layers_9_fx` − `layers_8_hud` | +0.171 | +0.1242 | +0.0251 | +0.0061 |
-| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | +0.645 | +0.4429 | +0.0455 | -0.0072 |
-| The cues | `baseline` − `layers_10_flow_fx` | +0.155 | +0.0346 | +0.0096 | -0.0073 |
-| **All reserved items (R6)** | `baseline` − `layers_5_train` | +1.783 | +1.0023 | +0.2231 | +0.0287 |
-| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.934 | – | – | – |
+| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.383 | +0.2371 | +0.0836 | +0.0392 |
+| The simulation with FLOW (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.143 | +0.0135 | +0.0005 | +0.0051 |
+| The HUD of this commit | `layers_8_hud` − `layers_7_simulation` | +0.372 | +0.1631 | +0.0639 | -0.0083 |
+| The capped effects of Phase 01 | `layers_9_fx` − `layers_8_hud` | +0.206 | +0.1318 | +0.0254 | +0.0043 |
+| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | +0.381 | +0.3333 | +0.0451 | -0.0023 |
+| The cues | `baseline` − `layers_10_flow_fx` | +0.094 | +0.0162 | +0.0020 | -0.0075 |
+| **All reserved items (R6)** | `baseline` − `layers_5_train` | +1.579 | +0.8950 | +0.2205 | +0.0305 |
+| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.691 | – | – | – |
 
-The measured cost of the reserved items that exist, with FLOW and the FLOW effects at their caps, is 1.783 ms of
-p99 (bound 1.934 ms), below the 4.165 ms of section 4. **The reserved share of A-053 stands: the unreserved share in
-force stays 4.165 ms.** The 2.382 ms that the measured items leave stay an unverified planning reserve for card
+The measured cost of the reserved items that exist, with FLOW and the FLOW effects at their caps, is 1.579 ms of
+p99 (bound 1.691 ms), below the 4.165 ms of section 4. **The reserved share of A-053 stands: the unreserved share in
+force stays 4.165 ms.** The 2.586 ms that the measured items leave stay an unverified planning reserve for card
 effects, networking and the final athletes. The frame-time targets of section 1 are unchanged.
 
 ### 9.3 The sweep and the budget density
 
 | Density | p99 ms at render scale 1.0 | p99 ms at render scale 2.0 (GPU-load proxy) | Inside 4.165 ms at both |
 |---|---|---|---|
-| 0.5 | 3.361 (3.343–3.549) | 3.984 (3.971–3.989) | **yes** |
-| 1 | 3.475 (3.398–3.546) | 4.002 (3.965–4.093) | **yes** |
-| 2 | 3.336 (3.320–3.488) | 4.096 (4.069–4.192) | **yes** |
-| 4 | 4.041 (3.733–4.305) | 4.202 (4.173–4.384) | no |
+| 0.5 | 3.249 (3.239–3.260) | 4.094 (4.073–4.127) | **yes** |
+| 1 | 3.193 (3.100–3.294) | 4.221 (4.184–4.222) | no |
 
-**The budget density of the FLOW corridor is 2**, by the rule of section 5.1: at render scale 2.0 density 2 stays
-inside by 0.069 ms and density 4 exceeds by 0.037 ms; at render scale 1.0 every point up to density 4 stays inside.
-This is below the budget density 4 of the Phase 01 corridor (section 8.3): **under the render-scale 2.0 proxy the
-items of Phase 02, with the FLOW effects at their caps, take part of the scenery budget of Phase 01** (R9 item 3).
-That is a breach, and the performance gate of Phase 02 is recorded as **blocked** (entry 3 section 4.6). The Phase
-01 values of section 8 and their budget density are not changed by it. The margins at the deciding points are
-narrow (KI-029).
+**The budget density of the FLOW corridor is 0.5**, by the rule of section 5.1: at render scale 2.0 density 0.5
+stays inside by 0.071 ms and density 1 exceeds by 0.056 ms; at render scale 1.0 density 0.5 and density 1 stay
+inside. This is below the budget density 4 of the Phase 01 corridor (section 8.3): **under the render-scale 2.0
+proxy the items of Phase 02, with the FLOW effects at their caps, take part of the scenery budget of Phase 01** (R9
+item 3). That is a breach, and the performance gate of Phase 02 is recorded as **blocked** (entry 3 section 4.6;
+KI-071). The Phase 01 values of section 8 and their budget density are not changed by it. The margins at the
+deciding points are narrow, and the proxy points read more render GPU time than in the first repair campaign
+(entry 3 section 8.1; KI-029).
 
 ### 9.4 The budgets of the quantities that Phase 02 adds
 
-| Quantity | Path in the result | First measured budget: largest of the nine warm runs of `density_2_scale1`, `density_2_scale2` and `races_d2` | Largest of the six 20 s runs | Largest of the three race runs (330 s) | `baseline` (density 1) | `races` (density 1) | The same in every warm run of the sweep |
+| Quantity | Path in the result | First measured budget: largest of the nine warm runs of `density_0p5_scale1`, `density_0p5_scale2` and `races_d0p5` | Largest of the six 20 s runs | Largest of the three race runs (330 s) | `baseline` (density 1) | `races` (density 1) | The same in every warm run of the sweep |
 |---|---|---|---|---|---|---|---|
 | FLOW effects: nodes | `flow_effects.nodes` | 40 | 40 | 40 | 40 | 40 | yes |
 | FLOW effects: MultiMesh instances of all effects | `flow_effects.instances` | 496 | 496 | 496 | 496 | 496 | yes |
@@ -525,23 +525,24 @@ narrow (KI-029).
 | All additions: mesh surfaces | `phase02_additions.total.mesh_surfaces` | 36 | 36 | 36 | 36 | 36 | yes |
 | All additions: distinct materials | `phase02_additions.total.distinct_materials` | 36 | 36 | 36 | 36 | 36 | yes |
 
-- **The rule (section 6, R8 as amended by R18 before the runs).** The budget of each quantity is the largest value
-  that any warm run at the budget density recorded: the three runs at render scale 1.0, the three at 2.0 and the
-  three full race runs `races_d2` (330 s, five complete races each); nothing is interpolated or extrapolated. The
-  largest of the six 20 s runs and that of the three race runs stand beside it. Every value is marked **first
-  measured budget**. All but one did not change with `--density` or with the length of the run (last column), so
-  each means "this many were present in every run that stayed inside the share": **no capacity was established
-  for them**. Adding an effect, a node, a material or a voice needs a new measurement by the same method.
-- **The voices at once.** `audio.voices_max` is 4 in every 20 s run and 5 in every race run (at density 1 and 2;
+- **The rule (section 6, R8 as amended by R18 before the runs; R21 item 6).** The budget of each quantity is the
+  largest value that any warm run at the budget density recorded: the three runs at render scale 1.0, the three at
+  2.0 and the three full race runs `races_d0p5` (330 s, five complete races each); nothing is interpolated or
+  extrapolated. The largest of the six 20 s runs and that of the three race runs stand beside it. Every value is
+  marked **first measured budget**. All but one did not change with `--density` or with the length of the run
+  (last column), so each means "this many were present in every run that stayed inside the share": **no capacity
+  was established for them**. Adding an effect, a node, a material or a voice needs a new measurement by the same
+  method.
+- **The voices at once.** `audio.voices_max` is 4 in every 20 s run and 5 in every race run (at density 1 and 0.5;
   no cue dropped, cap 8), so its budget is **5**. The limit of 4 of the first campaign came from 20 s runs only
   and was breached by its own race runs; it is superseded (REV-02-PERF-1; KI-070).
 - **Not budgeted here:** the per-frame cost of the additions (draw calls, primitives, objects in a frame, video
   and texture memory, frame time). It is reported as the layer differences of entry 3 section 5.3 and the
   additions of its section 10.2, not as a budget (KI-069).
-- **Result files:** `EV/bench/density_2_scale1_warm1.json` to `_warm3.json`, `density_2_scale2_warm1.json` to
-  `_warm3.json` and `races_d2_warm1.json` to `_warm3.json`; the FLOW corridor at density 1:
-  `EV/bench/baseline_warm1.json` to `_warm3.json` and `races_warm1.json` to `_warm3.json`; all in
-  `EV/bench/INDEX.md`.
+- **Result files:** `EV/bench2/density_0p5_scale1_warm1.json` to `_warm3.json`, `density_0p5_scale2_warm1.json`
+  to `_warm3.json` and `races_d0p5_warm1.json` to `_warm3.json`; the FLOW corridor at density 1:
+  `EV/bench2/baseline_warm1.json` to `_warm3.json` and `races_warm1.json` to `_warm3.json`; all in
+  `EV/bench2/INDEX.md`.
 
 ### 9.5 Machine-readable budget file
 
@@ -560,24 +561,22 @@ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -
 | `p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.video_bytes.max`, `nodes.count.max` |
 | `d4_p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.max`, `render_counts.objects.mean`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
-| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max`, `frame_time_ms.p99` |
-| `density_4_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `frame_time_ms.p99`, `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
 | `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `density_2_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `density_2_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_0p5_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_0p5_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `races_d2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `races_d0p5` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 
 - The file applies to a valid rendering measurement of the FLOW corridor (preset `stress_flow`, FLOW effects and
   cues on, the benchmark tunables of `stress_flow_race.tres`) on the reference PC, on an exported release build,
   with the `high` profile. A run with `--flow-fx=off` or `--audio=off` holds no FLOW effect or no cue. Every warm
   run of `baseline`, of the budget density and of both race configurations is inside every limit (exit status 0).
 - The Phase 01 file reports breaches on every run that holds an item of Phase 02, because its limits hold no room
-  for them (KI-069). By R19 (entry 3 sections 4.6 and 10.2) every breach of the Phase 01 composition at density 4
-  is accounted for by its census and the growth of the HUD, and every breach of `density_4_scale1` but one is
-  accounted for by the additions measured at density 4; the open one is the p99 of one run (4.305 ms; the median
-  of the three runs is 4.041 ms), for which the method takes no addition.
+  for them (KI-069). By R9 item 5 and R19 (entry 3 sections 4.6 and 10.2) every breach of the warm runs of
+  `p01_composition`, `baseline` and the Phase 01 composition at density 4 is accounted for by the census of the
+  additions and the growth of the HUD; `density_4_scale1` was not run in this campaign (R7 ended the sweeps at
+  density 1).
 
 ### 9.6 What is in force, and what stays provisional
 
@@ -590,7 +589,7 @@ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -
   budget of Phase 01.
 - Every value of this section is **provisional**: placeholder racers on a temporary rig, a HUD without final art,
   synthesised cues, effect clocks of the benchmark that are faster than the shipped ones (so the caps are
-  reached), one machine, a reserved share whose larger part (2.382 ms) is still assumed, a sweep that scales
+  reached), one machine, a reserved share whose larger part (2.586 ms) is still assumed, a sweep that scales
   scenery instance counts only and narrow margins at the deciding points (KI-029). A later derivation by the same
   method (section 6) confirms or refines them, in a new dated section, with these values kept.
 
@@ -598,32 +597,37 @@ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -
 
 | Rule | What it judges | Measured | Outcome |
 |---|---|---|---|
-| R5 | The highest profile whose median warm p99 is at most the unreserved share | `high` 3.475 ms, `medium` 3.143 ms, `low` 2.947 ms | recommended profile `high`; the sweep runs on it |
-| R6 | The cost of the reserved items with FLOW: median warm p99 of `baseline` minus `layers_5_train` | 1.783 ms (bound from the spreads 1.934 ms) | at most 4.165 ms: the reserved share of A-053 stands; the unreserved share in force stays 4.165 ms; 2.382 ms of the share stay an unverified reserve |
-| R7, render scale 1.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 4: 4.041 ms | every point inside, up to density 4, the last density run at render scale 2.0 |
-| R7, render scale 2.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 2: 4.096 ms inside; density 4: 4.202 ms | the sweep at render scale 2.0 ends at density 4, the first point that exceeds |
-| R7, budget density | The highest density at which it and every lower point stay inside at both render scales | render scale 1.0 up to 4, render scale 2.0 up to 2 | **budget density 2** |
-| R9 (1) | `baseline` stays inside the unreserved share | 3.475 ms | inside |
-| R9 (2) | `p01_composition` stays inside the unreserved share | 2.613 ms | inside |
-| R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.202 ms | **breach** |
-| R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 2.1339 ms, 1 % low 247.33 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
-| R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row | 61 breaches reported by the tool; 10 not accounted for | **breach of a Phase 01 quantity** |
-| R19 (section 3; replaces R9 (5)) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 31 breaches, 1 not accounted for | **a breach of a Phase 01 quantity stands** |
+| R5 | The highest profile whose median warm p99 is at most the unreserved share | `high` 3.193 ms, `medium` 2.959 ms, `low` 2.728 ms | recommended profile `high`; the sweep runs on it |
+| R6 | The cost of the reserved items with FLOW: median warm p99 of `baseline` minus `layers_5_train` | 1.579 ms (bound from the spreads 1.691 ms) | at most 4.165 ms: the reserved share of A-053 stands; the unreserved share in force stays 4.165 ms; 2.586 ms of the share stay an unverified reserve |
+| R7, render scale 1.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 1: 3.193 ms | every point inside, up to density 1, the last density run at render scale 2.0 |
+| R7, render scale 2.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 0.5: 4.094 ms inside; density 1: 4.221 ms | the sweep at render scale 2.0 ends at density 1, the first point that exceeds |
+| R7, budget density | The highest density at which it and every lower point stay inside at both render scales | render scale 1.0 up to 1, render scale 2.0 up to 0.5 | **budget density 0.5** |
+| R9 (1) | `baseline` stays inside the unreserved share | 3.193 ms | inside |
+| R9 (2) | `p01_composition` stays inside the unreserved share | 2.686 ms | inside |
+| R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.221 ms | **breach** |
+| R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 2.0217 ms, 1 % low 278.24 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
+| R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition` and `baseline`, less the Phase 02 additions of the same row (`density_4_scale1` was not run: R7 ended the sweeps at density 1) | 30 breaches reported by the tool; 0 not accounted for | every breach accounted for by the additions |
+| R19 (section 3; replaces R9 (5)) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: not run in this campaign (R7 ended the sweeps at density 1), so item 3 has no run to judge | item 2: no Phase 01 quantity of the Phase 01 composition grew at density 4 (every breach accounted for); item 3: no run to judge |
 | R17 | Every FLOW effect drawn at what the four racers can show at once, inside the measured interval, in every run with the FLOW effects on | checked per run (a miss stops the tables) | every effect at its cap in every such run |
-| R20 | The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool) | breaches: R9.3 density_4_scale2, R19 a Phase 01 quantity grew | **blocked** |
+| R20 | The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool) | breaches: R9.3 density_1_scale2 | **blocked** |
 | R10, release | Node growth from the first to the last complete race, largest of the four runs | 0 nodes | inside 10 nodes |
-| R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,776 to 15,776 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
+| R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,608 to 15,776 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
 
 No limit of sections 1 to 8, of the Phase 00 and Phase 01 files or of the 09 targets was edited, and no count of
-the corridor was changed; this section is an addition. R9 item 3 and R19 count a breach each, and the gate is
-recorded as blocked instead of changing any rule or limit after the runs. These statements are limited to the
-prototype corridor, the reference PC and the exported release build; they do not say that the game meets a
-target of 09.
+the corridor was changed; this section is an addition. R9 item 3 counts a breach, and the gate is recorded as
+blocked instead of changing any rule or limit after the runs. These statements are limited to the prototype
+corridor, the reference PC and the exported release build; they do not say that the game meets a target of 09.
 
-### 9.8 The first campaign (superseded)
+### 9.8 The earlier campaigns (superseded)
 
-The first values of this section (task `02-phase02-performance`, `EV3/tables.md`) came from a FLOW race whose
-effects never reached their caps in tiers 2 and 3 (REV-02-PERF-3) and from 20 s runs only: budget density 4
-(density 4 at render scale 2.0 inside by 0.034 ms), a cost of the reserved items of 1.310 ms, and the same 22
-counts as section 9.4 with `audio.voices_max` 4. The repair measured every configuration again with the effects at
-their caps; its values above replace them. The 116 result files of the first campaign stay in EV3 unchanged.
+- **The first campaign** (task `02-phase02-performance`, `EV3/tables.md`) came from a FLOW race whose effects
+  never reached their caps in tiers 2 and 3 (REV-02-PERF-3) and from 20 s runs only: budget density 4 (density 4
+  at render scale 2.0 inside by 0.034 ms), a cost of the reserved items of 1.310 ms, and the same 22 counts as
+  section 9.4 with `audio.voices_max` 4.
+- **The first repair campaign** (`EV/tables.md`, builds `perf_phase02_fix`, before the change of KI-071) measured
+  every configuration with the effects at their caps: budget density 2 (density 4 at render scale 2.0 above the
+  share by 0.037 ms), a cost of the reserved items of 1.783 ms, and the same 23 values as section 9.4; its gate was
+  blocked as well.
+
+The second repair campaign measured every configuration again on new builds; its values above replace them. The
+result files of both earlier campaigns stay unchanged (`EV3/bench/`; `EV/bench/` and `EV/bench_debug/`).

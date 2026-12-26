@@ -388,6 +388,86 @@ Order: baseline, p01_composition, layers_1..10, quality_medium, quality_low, res
 1280x720), density_1_scale2, sweep scale 2 (0.5,2,4,8 ...), sweep scale 1, d4_p01_composition, d4_layers_9_fx,
 d4_layers_10_flow_fx, races, races_d<bd>, races_debug (debug exe), then step_cost (R11 a).
 
+## SESSION 9 END STATE (supervisor 76 %; status partial) - READ FIRST IN SESSION 10 (the last session)
+- DONE + LOGGED (EVF/COMMANDS.md 14.1-14.6): check_runs adapted + run; budget file c2 text; compare_batch (29 runs,
+  compare_results2.log); 3 direct tool runs; probe_default2 (d95c160cd165); entry3_template2.md +
+  budgets9_template2.md; compose x2; final check_runs CHECK_RUNS_OK (DOCUMENT_CHECK rows_not_in_tables=0,
+  RUN_INTEGRITY files=96 problems=0). docs/PERFORMANCE_REPORT.md entry 3 + BUDGETS section 9 are NOW campaign 2.
+- KNOWN_ISSUES DONE (session 9, NOT logged yet): KI-071 description sentence "Second repair campaign ..." + Next
+  step sentence; KI-069 sentence "Second repair campaign ..."; new dated header paragraph after the repair note
+  (count unchanged 71).
+- REMAINING (session 10, in order): (a) KNOWN_ISSUES KI-043 row (line 270): append sentence: c2 races: hitch50
+  races_warm1 55.268 + races_debug_warm3 55.512 (race 1 start); mid-race 46.200 ms races_d0p5_warm2 race 3 (not
+  first second; cause not measured); races_cold1 max 31.389; KI-061 row (E): c2 15,608-15,776 bytes; KI-062 row
+  (E): c2 80 runs within 0.001 m incl. 13 stepping 1-2 ticks; section H: add row for the second campaign.
+  (b) DEVELOPMENT_STATUS row 341 (own row): rewrite to c2 (builds perf_phase02_fix2, 96 runs, gate BLOCKED R9.3
+  d1s2 4.221, budget density 0.5, baseline p99 3.193, R6 1.579, FLOW fx +0.381, Phase 02 file 15/15 OK, probe
+  d95c160cd165, run_msec of final run). (c) BENCHMARKING section 16.13 repair bullet: add c2 sentence (fix2 builds,
+  bench2/, budget density 0.5, compose from tables2.md). (d) TESTING_GUIDE repair paragraph: final run_msec.
+  (e) tools/dev/import; tools/dev/run_tests (<60 s; test_bench_budget_phase02.gd changed: "budget density 0.5" +
+  "builds/perf_phase02_fix2" in source - check it passes); `git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md
+  docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg`. (f) log EVF COMMANDS.md 14.7 (KNOWN_ISSUES and
+  docs edits, import, run_tests, git diff). (g) return status partial: gate BLOCKED (R9.3 density_1_scale2,
+  KI-071); propose follow-up (GPU part of FLOW items under proxy + rule on warm-run count for narrow margins;
+  re-export; repeat runs) or gate review.
+
+## SESSION 9 PROGRESS (read first in session 10)
+- check_runs.gd items (a)(b) DONE (R19 item 3 title "not run", density-4 cells "not run", shown row dropped,
+  ENTRY2_PAIRS + ["d4_p01_composition","density_4_scale1"], document problem text uses TABLES). Parse exit 0.
+- check_runs.gd RUN 1 (campaign 2): exit 1 only by DOCUMENT_CHECK (353 stale rows of entry 3 c1); no other
+  PROBLEM; tables2.md written (473 rows). DECISION R6 cost 1.579 bound 1.691 confirmed; R7 budget_density 0.5
+  (scale2 last inside 0.5, first exceeding 1); BUDGET_V2 same values as c1 (voices_max 5: 20 s 4, races 5;
+  instances 496; nodes 77); R9_5 30/0; R19 d4_p01 18/0, d4s1 0/0 outcome=no_phase01_quantity_grew;
+  R20 gate=blocked (R9.3 density_1_scale2); PHASE02_FILE_CHECK 23/23 provisional=true.
+- Budget file source/notes -> c2 (fix2, density 0.5, bench2 files; limits unchanged); test_bench_budget_phase02.gd
+  checks "budget density 0.5" + "builds/perf_phase02_fix2". compare_batch.gd -> bench2, compare_results2.log:
+  29 runs exit0=20 exit1=9 (Phase 01 file only) exit2=0; Phase 02 file OK 15/15. Direct runs: EV2 vs bench2
+  baseline_warm2 exit 0 (p99 2.562 -> 3.1); baseline_warm2 vs Phase 01 BREACH 8 exit 1; races_d0p5_warm1 vs
+  Phase 02 OK exit 0. ALL LOGGED in EVF/COMMANDS.md section 14 (14.1-14.4).
+- check_runs.gd display fix: R19 outcome text when density_4_scale1 absent ("item 2: no Phase 01 quantity ...;
+  item 3: no run to judge"). compose_docs.gd now reads tables2.md + NEW templates entry3_template2.md and
+  budgets9_template2.md (c1 templates kept). Facts for prose: races_d0p5_warm2 has 2 frames >33 ms: race 1 start
+  43.386 and race 3 MID-RACE 46.2 ms (not in first 1 s) -> KI-043 finding (no hitch budget exists: BUDGETS line
+  85 is a definition only). races_cold1 max 31.389 (no hitch). KI-062 c2 table: debug 1 tick 4 runs, release sim
+  on 1 tick 8 runs, 2 ticks 1 run, all within 0.001 m (80 runs with train). Proxy GPU differs between campaigns
+  (c2 d1s2 GPU 2.8333/p99 4.221 vs c1 2.7763/4.002; diag_ki071 d4s2 4.064) -> machine-state variation, not
+  examined (KI-029). captures2/baseline.png viewed (same scene as c1: Echo 4th, 065 km/h, tick 360).
+- Probe rerun on current tree: `tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5
+  --duration=1 --label=probe_default2 --out=res://<EVF>/probe/probe_default2.json` exit 0, hash=d95c160cd165
+  (json line 326 full d95c160cd165c54f...285ad), simulation/hud/flow_fx/audio not_built (lines 505-508). NOT logged.
+- EVF/entry3_template2.md WRITTEN (full c2 prose, sections 1-15; R19 item 3 table NOT shown (no rows), prose says
+  so). It has 4 inline placeholders to fill from check_runs output after the 1st compose: {{RUN_INTEGRITY}}
+  (section 1 Runs), {{SAME_MACHINE}} (section 2), {{RUN_WINDOW}} (section 3 Order: write "All 96 scenes became
+  ready between ... UTC on 2026-12-26 (`RUN_WINDOW`, the log section 14)."), {{MIN_GAP}} (section 3 checks: the
+  RUN_GAP_SMALLEST pair + value; explain whole-second started_utc if negative). Verified: batch run 1 lines ==
+  direct run (compare_results2.log lines 10-47).
+- DONE (session 9): budgets9_template2.md written; placeholders filled; compose x2 (2nd: REPORT composed_lines=1377
+  kept_equal true, BUDGETS 207 kept_equal true, failed=0); check_runs final: CHECK_RUNS_OK, DOCUMENT_CHECK
+  tables_rows=473 found_in_entry_3=472 document_rows=534 budgets_section_lines=208 rows_not_in_tables=0;
+  RUN_WINDOW 12:27:05..14:20:06 UTC; RUN_GAP_SMALLEST -0.222 (density_0p5_scale2_warm2 -> _warm3); RUN_INTEGRITY
+  files=96 problems=0 not_counted=0 96/96 96/96 same_machine 96/96; R20 blocked (R9.3 density_1_scale2).
+  (1st check_runs after 1st compose: 2 PROBLEM rows = R19 row text changed by the display fix; fixed by recompose.)
+  NOT yet logged: 14.5 (probe_default2, templates, compose x2, check_runs x2). Steps (1)-(3) below DONE.
+- SESSION 9 EXACT NEXT ACTIONS (in order): (1) write EVF/budgets9_template2.md = copy of budgets9_template.md
+  adapted to c2 (fix2 builds, 96 runs (92+4), R21, R6 1.579 bound 1.691 reserve 2.586, budget density 0.5 (d0.5s2
+  inside by 0.071, d1s2 exceeds by 0.056 = R9.3 breach, gate blocked), table title "...budget density 0.5",
+  voices 5 (20 s 4, races 5 at density 1 and 0.5), files EV/bench2 density_0p5_scale1/2 + races_d0p5 warm1..3,
+  R19: d4_p01 all accounted, density_4_scale1 not run; 9.8 first campaign + first repair campaign superseded;
+  first line must start "## 9."; TABLE titles exactly as tables2.md). (2) `tools/dev/godot --headless -s
+  res://<EVF>/compose_docs.gd` (expect COMPOSE_DOCS failed=0). (3) check_runs.gd -> read RUN_INTEGRITY,
+  RUN_WINDOW, RUN_GAP_SMALLEST, same_machine; fill placeholders; compose again; check_runs again (expect
+  CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0, R20 blocked). (4) log EVF/COMMANDS.md 14.5 (template,
+  compose x2, check_runs x2, probe_default2). (5) KNOWN_ISSUES (KI-071 row: c2 outcome, gate still blocked by R9.3
+  at d1s2 4.221; KI-043: hitch50 races_warm1 55.268 + races_debug_warm3 55.512, mid-race 46.2 ms races_d0p5_warm2
+  race 3; KI-061 15,608-15,776; KI-062 80 runs; header note count; section H row), DEVELOPMENT_STATUS row 341
+  (rewrite own row to c2), BENCHMARKING bullet (c2: fix2, bench2, budget density 0.5), TESTING_GUIDE paragraph
+  (final run_msec). (6) `tools/dev/import`, `tools/dev/run_tests` (<60 s), git diff numstat docs. (7) return
+  partial (gate blocked) + follow-up proposal.
+- (old) NEXT: write entry3_template2.md + budgets9_template2.md (placeholders {{RUN_WINDOW}} etc. -> fill after
+  check_runs), compose_docs.gd -> tables2.md,
+  compose, check_runs (DOCUMENT_CHECK 0), KNOWN_ISSUES, DEVELOPMENT_STATUS, BENCHMARKING, TESTING_GUIDE, import,
+  run_tests, log section 14.5+, return partial.
+
 ## SESSION 8 PROGRESS (read this first; then the session 7 end state below)
 - Freeze verified at start (`find ... -newer builds/perf_phase02_fix2/perf_phase02_fix2.pck` no output; logged 13.1.5).
 - Campaign-2 runs DONE + LOGGED: 13.1.5 layers_3_crowd .. 13.1.16 density_1_scale2 (64 runs; layers_9 warm p99

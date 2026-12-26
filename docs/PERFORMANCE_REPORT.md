@@ -1491,26 +1491,33 @@ section 12), with the order of the check fixed (KI-062)._
   `resources/maps/stress_corridor_opportunities.tres`, `resources/maps/stress_scripts/stress_flow_0.tres` to
   `stress_flow_3.tres`, and `resources/maps/stress_corridor_course.tres`, which refers to the opportunities), their
   tools and suites under `tests/benchmark/`, `tests/flow/skill_run_pilot.gd` and the FLOW workloads of
-  `tests/race/step_cost.gd`; and the changes of this repair, made before its export (the log, sections 1 to 3):
-  the benchmark tunables `resources/benchmark/stress_flow_config.tres` and `stress_racer_effects.tres` (new), the
-  FLOW race `stress_flow_race.tres` that names them, the field `effects` of `bench_stress_race.gd`, the record of
-  the effects at their caps in `bench_stress_actors.gd`, the four scripts recorded again, the pilot mode
+  `tests/race/step_cost.gd`; and the changes of this repair, all made before the export of the builds measured
+  here: the benchmark tunables `resources/benchmark/stress_flow_config.tres` and `stress_racer_effects.tres` (new),
+  the FLOW race `stress_flow_race.tres` that names them, the field `effects` of `bench_stress_race.gd`, the record
+  of the effects at their caps in `bench_stress_actors.gd`, the four scripts recorded again, the pilot mode
   `CHAIN_THROUGH` and the boost plan of `tests/flow/skill_run_pilot.gd`, the recorder
-  `tests/benchmark/record_stress_flow_scripts.gd` and the suite `tests/benchmark/test_bench_flow_corridor.gd`.
-  Changed after the last rendered run: the evidence tools of EV, `resources/benchmark/budget_phase02_flow_additions.json`
-  with its suite `tests/benchmark/test_bench_budget_phase02.gd`, this entry, section 9 of
-  `docs/PERFORMANCE_BUDGETS.md`, and the updates of `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md`,
-  `docs/TESTING_GUIDE.md` and `docs/DEVELOPMENT_STATUS.md`. The supervisor's own ledger files under `development/autonomy/` were modified as
-  well. `project.godot` and `export_presets.cfg` did not differ from the commit. Both builds were exported after
-  the last change of the harness and before the first measured run of the repair; no script, scene or resource
-  that the builds load changed after the export (the log, section 4; rule R16).
-- **This entry replaces the entry 3 of the first campaign**, which was never committed. The review found that its
-  FLOW effects never reached their caps (no spark or pip of tier 2 or 3 was drawn; REV-02-PERF-3), that its limit
-  of voices at once came from 20 s runs only and was breached by its own race runs (REV-02-PERF-1), and that its
-  verdict on the Phase 01 file rested on a rule written after the outcome it judged (REV-02-PERF-2). The repair
-  changed the FLOW race of the corridor (section 3), wrote its rules R16 to R20 before its export and its first
-  run, and measured every configuration again on new builds. The 116 result files of the first campaign stay in
-  EV3 unchanged; section 1.1 lists its headline numbers as superseded, and no number of it enters a table here.
+  `tests/benchmark/record_stress_flow_scripts.gd`, the suite `tests/benchmark/test_bench_flow_corridor.gd` (the log,
+  sections 1 and 2), and the change of the FLOW effects of KI-071: `scripts/racers/racer_effects.gd` and
+  `scripts/racers/racer_effects_model.gd`, with the check added to `tests/racers/test_racer_effects.gd` and the
+  probe `tests/racers/probe_effects_cost.gd` (the log, section 11). Changed after the last rendered run: the
+  evidence tools of EV, `resources/benchmark/budget_phase02_flow_additions.json` with its suite
+  `tests/benchmark/test_bench_budget_phase02.gd`, this entry, section 9 of `docs/PERFORMANCE_BUDGETS.md`, and the
+  updates of `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md`, `docs/TESTING_GUIDE.md` and
+  `docs/DEVELOPMENT_STATUS.md`. The supervisor's own ledger files under `development/autonomy/` were modified as
+  well. `project.godot` and `export_presets.cfg` did not differ from the commit. Both builds of this entry were
+  exported after the last change of the harness, the game and their data and before the first measured run of
+  their campaign; no script, scene or resource that the builds load changed after the export (the log, section
+  13.0; rules R16 item 2 and R21 item 2).
+- **This entry replaces two earlier versions of entry 3, neither of them committed.** The review found that the
+  first campaign's FLOW effects never reached their caps (no spark or pip of tier 2 or 3 was drawn;
+  REV-02-PERF-3), that its limit of voices at once came from 20 s runs only and was breached by its own race runs
+  (REV-02-PERF-1), and that its verdict on the Phase 01 file rested on a rule written after the outcome it judged
+  (REV-02-PERF-2). The repair changed the FLOW race of the corridor so that every effect reaches its cap, wrote its
+  rules R16 to R20 before its export and its first run, and measured every configuration (the first repair
+  campaign: gate blocked, KI-071). It then made the update of the FLOW effects cheaper (KI-071; section 3), wrote
+  rule R21 before a new export, and measured every configuration again on new builds (**the second repair
+  campaign**). **Every table and every number of sections 2 to 13 comes from the second repair campaign.** Section
+  1.1 lists the headline numbers of the two earlier campaigns as superseded; their result files stay unchanged.
 - **What was measured.** The stress corridor of the benchmark harness with FLOW (preset `stress_flow`;
   `docs/BENCHMARKING.md` section 16.13): every count of `stress_representative`, the corridor of entry 2 (tier A
   track kit with the moving hazard, tier B facades, overhead structures, banners, trees and the near crowd, tier C
@@ -1532,20 +1539,23 @@ section 12), with the order of the check fixed (KI-062)._
   (KI-027). The editor binary ran the tools and `tests/race/step_cost.gd`, whose numbers stand in one table
   labelled "headless editor binary" (section 5.4).
 - **The outcome: the performance gate of Phase 02 is recorded as blocked** (rule R20; section 4.6). With every
-  FLOW effect at its cap, density 4 at render scale 2.0 does not stay inside the unreserved share (median warm p99
-  4.202 ms against 4.165 ms; R9 item 3), and one breach of the Phase 01 file by a run at density 4 is not
-  accounted for (R19). Nothing was relaxed to pass: no limit, budget, target or count of the corridor changed.
+  FLOW effect at its cap, density 1 at render scale 2.0 (the GPU-load proxy) does not stay inside the unreserved
+  share: median warm p99 4.221 ms against 4.165 ms, all three warm runs above it (R9 item 3). At render scale 1.0
+  every point stays inside, and no Phase 01 quantity grew (R9 item 5, R19). Nothing was relaxed to pass: no limit,
+  budget, target or count of the corridor changed.
 - **What this entry does not say.** It does not say that the game meets a target of 09. Every statement below is
   limited to the prototype corridor, the reference PC and the build type that its table names. The lower-spec
   and midrange targets of 09 are unverified (section 15).
-- **Runs.** 112 measured runs, each a process of its own: 108 on the exported release build (27 configurations,
-  each with one cold run and three warm runs: 23 of rule R4, `races_d2` of rule R18 and the 3 of rule R19) and 4
-  on the exported debug build (`races_debug`: one cold run, three warm runs). Every run ended with exit status 0
-  and `valid=true` at its first attempt. No run failed, none was invalid, none was repeated, none was dropped
-  (`RUN_INTEGRITY files=112 ... not_counted=0 log_result_lines=112/112 log_commands=112/112`, the log section 9). Every result file is kept and indexed: `EV/bench/INDEX.md` (108 files)
-  and `EV/bench_debug/INDEX.md` (4 files). Two preflight runs of 3 s (`EV/preflight/`) checked both builds before
-  the first measured run, and three diagnostic runs (`EV/diag/`, the log section 5.18; section 8.1) looked for the
-  cause of the breach of section 8; they are not measurements of the plan and enter no table.
+- **Runs.** 96 measured runs, each a process of its own: 92 on the exported release build (23 configurations,
+  each with one cold run and three warm runs: the 19 of rule R4 that the sweeps of R7 called for, `races_d0p5` of
+  rule R18 and the 3 of rule R19) and 4 on the exported debug build (`races_debug`: one cold run, three warm
+  runs). Every run ended with exit status 0 and `valid=true` at its first attempt. No run failed, none was invalid,
+  none was repeated, none was dropped (`RUN_INTEGRITY files=96 ... not_counted=0 log_result_lines=96/96
+  log_commands=96/96`, the log section 14). Every result file is kept and indexed:
+  `EV/bench2/INDEX.md` (92 files) and `EV/bench2_debug/INDEX.md` (4 files). Two preflight runs of 3 s
+  (`EV/preflight2/`) checked both builds before the first measured run; six runs of a diagnostic build
+  (`EV/diag_ki071/`, the log section 11.4) tested the change of KI-071 before the campaign. Neither are
+  measurements of the plan, and they enter no table.
 - **How to read a cell.** `median (min–max)` over the warm runs of one configuration; the median is taken by
   nearest rank, so it is always a measured run. Cold runs stand in tables of their own. Release and debug numbers
   stand in tables of their own, except the lists of facts that hold in both builds (the FLOW events, the end
@@ -1559,24 +1569,32 @@ of `development/autonomy/DECISIONS.md`; **KI-nnn** is an entry of `docs/KNOWN_IS
 `development/autonomy/evidence/02-phase02-performance` (the first campaign); **EV2** is
 `development/autonomy/evidence/01-performance-baseline` (entry 2); **the log** is `EV/COMMANDS.md`; **R1** to
 **R14** are the rules of `EV3/COMMANDS.md` section 7, written before the first campaign's export; **R16** to
-**R20** are the rules of the log, section 3, written before this repair's export and before its first measured
-run (R19 replaces R9 item 5 and R15 of the first campaign); **the tables** is `EV/tables.md`, written by
-`EV/check_runs.gd` from the result files. Every table of sections 2 to 13 is copied from it unchanged by
-`EV/compose_docs.gd`, and `check_runs.gd` checks that every table row of this entry and of section 9 of
-`docs/PERFORMANCE_BUDGETS.md` is one of its rows (`DOCUMENT_CHECK`, the log section 9). The **unreserved share**
-is 4.165 ms: one half of the 8.33 ms frame of 09 (A-041, confirmed by the measured cost of the reserved items in
-A-053 and again in section 5.3).
+**R20** are the rules of the log, section 3, written before the first repair campaign's export (R19 replaces R9
+item 5 and R15 of the first campaign); **R21** is the rule of the log, section 12, written before this campaign's
+export and its first measured run; **the tables** is `EV/tables2.md`, written by `EV/check_runs.gd` from the result
+files. Every table of sections 2 to 13 is copied from it unchanged by `EV/compose_docs.gd`, and `check_runs.gd`
+checks that every table row of this entry and of section 9 of `docs/PERFORMANCE_BUDGETS.md` is one of its rows
+(`DOCUMENT_CHECK`, the log section 14). The **unreserved share** is 4.165 ms: one half of the 8.33 ms frame of 09
+(A-041, confirmed by the measured cost of the reserved items in A-053 and again in section 5.3).
 
-### 1.1 The first campaign (superseded)
+### 1.1 The earlier campaigns (superseded)
 
-Read from `EV3/tables.md` (116 runs on `builds/perf_phase02/perf_phase02.exe`, 2026-12-26); kept for the record
-only. Its FLOW race chained no Powerstep beyond charge 1 and ran the shipped effect clocks, so its FLOW effects
-drew at most 72 of the 96 sparks of tier 1, no spark or pip of tier 2 or 3 and 26 of the 80 accents. With that
-lighter stress it measured a `baseline` p99 of 3.000 ms, a cost of the FLOW effects of +0.307 ms of p99, a cost of
-the reserved items of 1.310 ms, density 4 at render scale 2.0 inside by 0.034 ms (4.131 ms) and so a budget
-density of 4, a limit of 4 voices at once that its own race runs exceeded (5), and five breaches of the Phase 01
-file at density 4 that its rule R9 item 5 did not account for and that R15, written after that count, did. Every
-one of these numbers is superseded by this entry.
+Kept for the record only; no number of them enters a table of this entry.
+
+- **The first campaign** (`EV3/tables.md`; 116 runs on `builds/perf_phase02/perf_phase02.exe`): its FLOW race
+  chained no Powerstep beyond charge 1 and ran the shipped effect clocks, so its FLOW effects drew at most 72 of
+  the 96 sparks of tier 1, no spark or pip of tier 2 or 3 and 26 of the 80 accents. With that lighter stress it
+  measured a `baseline` p99 of 3.000 ms, a cost of the FLOW effects of +0.307 ms of p99, a cost of the reserved
+  items of 1.310 ms, a budget density of 4 (density 4 at render scale 2.0 inside by 0.034 ms), a limit of 4 voices
+  at once that its own race runs exceeded (5), and five breaches of the Phase 01 file at density 4 that its rule R9
+  item 5 did not account for and that R15, written after that count, did.
+- **The first repair campaign** (`EV/tables.md`; 108 runs on `builds/perf_phase02_fix/perf_phase02_fix.exe` and 4
+  on its debug build, the log sections 3 to 10; the code before the change of KI-071): every effect at its cap (R17), a `baseline` p99 of
+  3.475 ms, a cost of the FLOW effects of +0.645 ms of p99 (+0.4429 ms of mean frame time), a cost of the reserved
+  items of 1.783 ms, a budget density of 2 (density 2 at render scale 2.0 inside by 0.069 ms, density 4 above by
+  0.037 ms: a breach of R9 item 3), and one breach of the Phase 01 file by a run at density 4 that R19 did not
+  account for (the p99 of `density_4_scale1_warm2`, 4.305 ms). Its gate was recorded as blocked (KI-071). Its
+  result files stay in `EV/bench/` and `EV/bench_debug/`.
 
 ## 2. Hardware and configuration
 
@@ -1588,7 +1606,7 @@ one of these numbers is superseded by this entry.
 | GPU | NVIDIA GeForce RTX 3080 Ti | `context.gpu_name` |
 | GPU driver | NVIDIA 32.0.16.2147 | `context.gpu_driver_name`, `context.gpu_driver_version` |
 | Display | 2560x1440 at 165.08 Hz | `context.screen_size`, `context.screen_refresh_hz` |
-| Godot version and build type, exported release build (108 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
+| Godot version and build type, exported release build (92 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
 | Godot version and build type, exported debug build (4 files) | 4.8-stable (official); build type `debug`; `OS.is_debug_build()` true; editor build false | the same four paths |
 | Renderer and driver | forward_plus on d3d12, API 12_0 | `context.rendering_method`, `context.rendering_driver`, `context.gpu_api_version` |
 | Audio driver of the cues | WASAPI | `audio.driver` |
@@ -1597,7 +1615,7 @@ one of these numbers is superseded by this entry.
 | Ticks per second | 60: engine physics and the race simulation (TD-041) | `context.physics_ticks_per_second`, `simulation.ticks_per_second` |
 | Seed, warm-up, measured interval | 20261222; 5 s and 20 s; 0 s and 330 s in the 8 race runs | `context.seed`, `run.warmup_seconds`, `run.duration_seconds` |
 
-- The record is the same in all 112 result files (`check_runs.gd` compares them: `same_machine_record=112/112`).
+- The record is the same in all 96 result files (`check_runs.gd` compares them: `same_machine_record=96/96`).
 - **Renderer:** Forward+ on D3D12, the project configuration (TD-043). **Tick rate:** 60 ticks per second
   (TD-041).
 - **The GPU is far above midrange** (TD-015); a frame time measured here says little about typical hardware.
@@ -1607,14 +1625,14 @@ one of these numbers is superseded by this entry.
   6.1); each result records its settings under `context.quality`.
 - **The cues** play through WASAPI, the audio driver of the desktop, in every run with the cues on
   (`audio.driver`). What a person hears is not judged by this entry (KI-007).
-- **The builds.** `builds/perf_phase02_fix/perf_phase02_fix.exe` (release) and
-  `builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe` (debug) were exported from the `Windows Desktop`
+- **The builds.** `builds/perf_phase02_fix2/perf_phase02_fix2.exe` (release) and
+  `builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe` (debug) were exported from the `Windows Desktop`
   preset with the official 4.8.stable templates by the engine command of A-042 (`tools/dev/godot --headless
-  --export-release "Windows Desktop" builds/perf_phase02_fix/perf_phase02_fix.exe`, and `--export-debug` for the
-  debug build; the log section 4). The wrapper `tools/dev/export` was denied by the permission rules of the
+  --export-release "Windows Desktop" builds/perf_phase02_fix2/perf_phase02_fix2.exe`, and `--export-debug` for the
+  debug build; the log section 13.0). The wrapper `tools/dev/export` was denied by the permission rules of the
   session (KI-030). Both builds are started with `tools/dev/run_build` through the boot hand-over (`--
   --run=benchmark`, TD-042), without an `override.cfg`. The folder `builds/` is not committed; every result file
-  was copied into EV and compared with its source by SHA-256 (the log section 7).
+  was copied into EV and compared with its source by SHA-256 (the log section 13.3).
 
 ## 3. Method
 
@@ -1623,9 +1641,9 @@ in section 5.5, the tools in section 9, exported builds in section 12, the stres
 FLOW layers in section 16.13. In short:
 
 - **One process per run**, started one after the other, never two at a time:
-  `tools/dev/run_build builds/perf_phase02_fix/perf_phase02_fix.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --run=benchmark --preset=stress_flow [<arguments of the configuration>] --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=<cold or warm> --label=<name> --out=results/<name>.json`.
+  `tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe --resolution 1920x1080 --disable-vsync [--clear-shader-cache] -- --run=benchmark --preset=stress_flow [<arguments of the configuration>] --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=<cold or warm> --label=<name> --out=results/<name>.json`.
   The cold run of a configuration adds `--clear-shader-cache` and comes before its three warm runs. The log quotes
-  each of the 112 commands with its `BENCH_RESULT` line (section 5).
+  each of the 96 commands with its `BENCH_RESULT` line (section 13.1).
 - **A 5 s warm-up outside every statistic, then 20 s measured**; the race runs measure 330 s from scenario time
   0 (section 11). Frame time is the difference of `Time.get_ticks_usec()` between consecutive process frames;
   percentiles by nearest rank; 1 % low FPS is 1000 / (mean of the slowest 1 % of the frame times in ms); hitches
@@ -1637,12 +1655,17 @@ FLOW layers in section 16.13. In short:
   recommended profile (R5), the reserved items (R6), the density sweep (R7), the quantities that Phase 02 adds
   (R8), regression and breach (R9), the races and KI-061 (R10), the simulation cost (R11), the comparisons (R12),
   the hardware statement (R13) and the moving-hazard check (R14). The repair's rules (the log, section 3), written
-  before its export and its first measured run: **R16** the campaign (new builds, every configuration measured
-  again, files and order); **R17** every FLOW effect at its cap in every run with the effects on, or the campaign
-  is repeated; **R18** the budgets of the quantities that Phase 02 adds from the warm runs at the budget density
-  *including* full races at it (`races_d<bd>`); **R19** the Phase 01 quantities judged at density 4 with the
-  additions measured at density 4 (replacing R9 item 5 and R15; the table of R9 item 5 is generated beside it
-  unchanged); **R20** the gate. No rule was written or changed after a number that it judges was seen.
+  before its first export and its first measured run: **R16** the campaign (new builds, every configuration
+  measured again, files and order); **R17** every FLOW effect at its cap in every run with the effects on, or the
+  campaign is repeated; **R18** the budgets of the quantities that Phase 02 adds from the warm runs at the budget
+  density *including* full races at it (`races_d<bd>`); **R19** the Phase 01 quantities judged at density 4 with
+  the additions measured at density 4 (replacing R9 item 5 and R15; the table of R9 item 5 is generated beside it
+  unchanged); **R20** the gate. **R21** (the log, section 12), written after the change of KI-071 and before this
+  campaign's export: because code of the game changed after the first repair campaign's export, both builds are
+  exported again and every run is repeated (R16 item 2), into new folders (`bench2/`, `bench2_debug/`,
+  `preflight2/`, `captures2/`), each run logged once in section 13 of the log; R1 to R20 apply unchanged; the
+  Phase 02 budget file is derived again by R18 from this campaign; the verdict of R20 rests on this campaign alone.
+  No rule was written or changed after a number that it judges was seen.
 - **The FLOW race of the repair** (the log, sections 1 and 2). The pilot that recorded the scripts
   (`tests/flow/skill_run_pilot.gd`) gained the mode `CHAIN_THROUGH` (a dodge chains into the next planned dodge
   within the chain gap; the slides planned between them are run inside the chain) and a boost plan (`[100, 0]`:
@@ -1652,32 +1675,43 @@ FLOW layers in section 16.13. In short:
   the FLOW effects of the race of four as the benchmark does (8 frames per tick): all nine effects reach what the
   four racers can show at once inside the measured interval (`EFFECTS_CHECK_SUMMARY ... effects=9 at_cap=9`; a
   headless model check, not a measurement; the log section 2.2).
+- **The change of KI-071** (the log, section 11). The update of the FLOW effects hands each MultiMesh of sparks,
+  streaks and bands one instance buffer per frame (`MultiMesh.buffer`) instead of two calls of the rendering
+  server per instance; emission, clocks, pools, caps and every value of the effects are unchanged. What is drawn is
+  unchanged: a rendered probe on the editor binary (`tests/racers/probe_effects_cost.gd`, not a suite) hashed the
+  drawn counts, the instance data and the bounds of every multimesh at four frames, equal before and after the
+  change, and `tests/racers/test_racer_effects.gd` checks the written data float for float against the values that
+  were drawn before. The probe read the update of the four racers at 244.0 µs per frame on the mean instead of
+  569.1 µs (editor binary; a probe, not a number of a table). A diagnostic build of the change (`EV/diag_ki071/`,
+  in no table) read density 4 at 4.064 ms under the proxy and at 3.247 ms at render scale 1.0; on that evidence R21
+  was written and this campaign run.
 - **The new layers.** `--flow-fx` builds and feeds the FLOW effects of the four racers and the FLOW feedback of
   the HUD; `--audio` builds the cues. Both are on in the preset `stress_flow` and off in every other preset, so
   every existing preset, argument and metric keeps its meaning (`docs/BENCHMARKING.md` section 16.13). The
-  default Phase 00 composition keeps its hash: a headless probe of the default preset reads
-  `d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad`, with the simulation, the HUD, the FLOW
-  effects and the cues `not_built` (`EV/probe/probe_default.json`, the log section 9; a probe, not a measurement).
-- **Order** (R16): `baseline`, `p01_composition`, the ten layer configurations, `quality_medium`, `quality_low`,
-  `res_720p`, `density_1_scale2`, the sweep at render scale 2.0, the sweep at render scale 1.0, the three
-  configurations of R19 (`d4_p01_composition`, `d4_layers_9_fx`, `d4_layers_10_flow_fx`), `races`, `races_d2`,
-  `races_debug`, then the step cost of R11 (a). All 112 scenes became ready between 08:50:41 and 10:56:33 UTC on
-  2026-12-26 (`RUN_WINDOW`, the log section 9).
+  default Phase 00 composition keeps its hash: a headless probe of the default preset on the tree of this entry
+  reads `d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad`, with the simulation, the HUD, the FLOW
+  effects and the cues `not_built` (`EV/probe/probe_default2.json`, the log section 14; a probe, not a
+  measurement).
+- **Order** (R16 item 5, R21 item 5): `baseline`, `p01_composition`, the ten layer configurations,
+  `quality_medium`, `quality_low`, `res_720p`, `density_1_scale2`, the sweep at render scale 2.0, the sweep at
+  render scale 1.0, the three configurations of R19 (`d4_p01_composition`, `d4_layers_9_fx`,
+  `d4_layers_10_flow_fx`), `races`, `races_d0p5`, `races_debug`, then the step cost of R11 (a). All 96 scenes
+  became ready between 12:27:05 and 14:20:06 UTC on 2026-12-26 (`RUN_WINDOW`, the log section 14).
 - **Checks on every result file** (`check_runs.gd`): rendering method and driver, VSync, frame cap, ticks per
   second, profile, preset, layers, the switches `--simulation`, `--hud`, `--flow-fx` and `--audio`, density,
   applied render scale, viewport and window size, seed, warm-up, duration, label, run kind and build type as the
   configuration says; `valid_render_measurement` true; the window had the focus at the start and at the end of
   the measured interval and in every snapshot; the same machine record in all files; no two runs overlapped in
   time beyond the 1 s tolerance of the check (the smallest gap between the computed end of one run and the
-  computed start of the next is -0.198 s, from `d4_p01_composition_cold1` to `_warm1`, whose scene-ready times
-  `run.started_utc` are recorded to the whole second, 09:48:04 and 09:48:30: each computed time can lie up to 1 s
-  before the true one, which is why the check tolerates 1 s; `RUN_GAP_SMALLEST`, the log section 9); each command
-  and each `BENCH_RESULT` line stands exactly once in the log; and, where the items
-  run, the FLOW record (no hit, no fall, one end hash per configuration, the benchmark tunables and effects), the
-  effects constant at their caps and drawn at what the racers can show (R17), the driver of the cues and the
-  recorder inside its reserve (KI-061). No run outside the race runs had a frame above 33 ms in its measured
-  interval (section 11.5).
-- **Capture:** `EV/captures/baseline.png`, taken by `baseline_warm3` after its measured interval (`--capture`;
+  computed start of the next is -0.222 s, from `density_0p5_scale2_warm2` to `_warm3`, whose scene-ready times
+  `run.started_utc` are recorded to the whole second, 13:07:37 and 13:08:03: each computed time can lie up to 1 s
+  before the true one, which is why the check tolerates 1 s; `RUN_GAP_SMALLEST`, the log section 14); each
+  command and each `BENCH_RESULT` line stands
+  exactly once in section 13 of the log; and, where the items run, the FLOW record (no hit, no fall, one end hash
+  per configuration, the benchmark tunables and effects), the effects constant at their caps and drawn at what the
+  racers can show (R17), the driver of the cues and the recorder inside its reserve (KI-061). No 20 s run had a
+  frame above 33 ms in its measured interval (section 11.5).
+- **Capture:** `EV/captures2/baseline.png`, taken by `baseline_warm3` after its measured interval (`--capture`;
   it changes no number). It shows the corridor at scenario time 6.0 s (tick 360; race clock 00:03.000) at
   1920x1080: the followed racer, Echo, in fourth place with its trail and sparks drawn behind it, the standings,
   the empty FLOW panel, the speed (065 km/h), the race progress and the label "PROTOTYPE | TEMPORARY ASSETS:
@@ -1696,26 +1730,26 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 
 | Metric | Path in the result | Median (min–max) of 3 warm runs |
 |---|---|---|
-| Frame time: mean, ms | `frame_time_ms.mean` | 2.1339 (2.1220–2.1587) |
-| Frame time: median, ms | `frame_time_ms.median` | 2.059 (2.056–2.098) |
-| Frame time: 95th percentile, ms | `frame_time_ms.p95` | 2.958 (2.924–2.980) |
-| Frame time: 99th percentile, ms | `frame_time_ms.p99` | 3.475 (3.398–3.546) |
-| Frame time: maximum, ms | `frame_time_ms.max` | 5.911 (5.396–6.809) |
-| Mean FPS | `frame_time_ms.mean_fps` | 468.63 (463.25–471.25) |
-| 1 % low FPS: 1000 / mean of the slowest 1 % of the frame times | `frame_time_ms.one_percent_low_fps` | 247.33 (242.62–263.51) |
-| Frames in the slowest 1 % | `frame_time_ms.one_percent_low_samples` | 94 (93–95) |
+| Frame time: mean, ms | `frame_time_ms.mean` | 2.0217 (2.0196–2.0465) |
+| Frame time: median, ms | `frame_time_ms.median` | 1.961 (1.953–1.969) |
+| Frame time: 95th percentile, ms | `frame_time_ms.p95` | 2.763 (2.741–2.824) |
+| Frame time: 99th percentile, ms | `frame_time_ms.p99` | 3.193 (3.100–3.294) |
+| Frame time: maximum, ms | `frame_time_ms.max` | 5.224 (5.067–8.307) |
+| Mean FPS | `frame_time_ms.mean_fps` | 494.64 (488.65–495.16) |
+| 1 % low FPS: 1000 / mean of the slowest 1 % of the frame times | `frame_time_ms.one_percent_low_fps` | 278.24 (259.96–285.00) |
+| Frames in the slowest 1 % | `frame_time_ms.one_percent_low_samples` | 99 (98–100) |
 | Hitches over 33 ms, frames | `frame_time_ms.hitches_over_33_ms` | 0 (0–0) |
 | Hitches over 50 ms, frames | `frame_time_ms.hitches_over_50_ms` | 0 (0–0) |
-| CPU, main thread: process time monitor, highest snapshot, ms | `process_time_monitor_ms.max` | 5.815 (5.281–6.727) |
-| CPU, rendering: render CPU time of the root viewport, mean of a run, ms | `render_cpu_ms.mean` | 0.5228 (0.5219–0.5311) |
-| CPU, rendering: 95th percentile of a run, ms | `render_cpu_ms.p95` | 0.686 (0.686–0.688) |
-| GPU: render GPU time of the root viewport, mean of a run, ms | `render_gpu_ms.mean` | 0.8864 (0.8831–0.8878) |
-| GPU: 95th percentile of a run, ms | `render_gpu_ms.p95` | 0.901 (0.898–0.902) |
-| Physics time monitor: highest snapshot, ms | `physics.time_ms.max` | 0.067 (0.065–0.081) |
+| CPU, main thread: process time monitor, highest snapshot, ms | `process_time_monitor_ms.max` | 5.104 (4.786–8.250) |
+| CPU, rendering: render CPU time of the root viewport, mean of a run, ms | `render_cpu_ms.mean` | 0.5164 (0.5141–0.5277) |
+| CPU, rendering: 95th percentile of a run, ms | `render_cpu_ms.p95` | 0.682 (0.675–0.695) |
+| GPU: render GPU time of the root viewport, mean of a run, ms | `render_gpu_ms.mean` | 0.8911 (0.8873–0.8930) |
+| GPU: 95th percentile of a run, ms | `render_gpu_ms.p95` | 0.907 (0.903–0.908) |
+| Physics time monitor: highest snapshot, ms | `physics.time_ms.max` | 0.083 (0.065–0.156) |
 | Simulation ticks per second | `simulation.ticks_per_second` | 60 (60–60) |
-| Simulation step inside a rendered frame: mean per tick, us | `simulation.step_usec.mean_usec` | 202.34 (200.79–202.84) |
-| Simulation step: 99th percentile per tick, us | `simulation.step_usec.p99_usec` | 402 (388–427) |
-| Simulation step: mean per drawn frame, us | `simulation.step_usec.mean_per_frame_usec` | 25.969 (25.563–26.204) |
+| Simulation step inside a rendered frame: mean per tick, us | `simulation.step_usec.mean_usec` | 204.06 (202.17–204.11) |
+| Simulation step: 99th percentile per tick, us | `simulation.step_usec.p99_usec` | 408 (391–466) |
+| Simulation step: mean per drawn frame, us | `simulation.step_usec.mean_per_frame_usec` | 24.758 (24.496–25.056) |
 | Draw calls in a frame: mean of a run | `render_counts.draw_calls.mean` | 278 (278–278) |
 | Draw calls in a frame: highest snapshot | `render_counts.draw_calls.max` | 304 (304–304) |
 | Visible primitives (engine monitor): mean of a run | `render_counts.primitives.mean` | 62590 (62590–62590) |
@@ -1733,7 +1767,7 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 | Buffer memory, MiB | `memory.buffer_bytes.max` | 29.1 (29.1–29.1) |
 | Audio voices playing at once: highest | `audio.voices_max` | 4 (4–4) |
 | Pipeline compilations inside the measured interval | `pipeline_compilations.during_measurement.total` | 2 (2–2) |
-| Frames measured | `frame_time_ms.samples` | 9373 (9266–9426) |
+| Frames measured | `frame_time_ms.samples` | 9893 (9773–9904) |
 | Network rates | `network.status` | recorded as "not applicable before Phase 05: no networking exists yet" |
 
 - **CPU and GPU time.** The process time monitor is a per-second maximum of the engine monitor; the render CPU
@@ -1748,7 +1782,7 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 - **Pipeline compilations inside the measured interval: 2 in each warm `baseline` run.** In the cold runs (section
   9) every configuration with the FLOW effects compiled 2 pipelines inside its measured interval (`quality_low`:
   1) and every configuration without them 0; entry 2 had none in its `baseline` runs. No frame of these runs
-  reached 33 ms (the longest frame of the warm `baseline` runs is 5.396 to 6.809 ms). Which draw compiles them
+  reached 33 ms (the longest frame of the warm `baseline` runs is 5.067 to 8.307 ms). Which draw compiles them
   after the 5 s warm-up was not examined (section 14).
 - **Network rates** are not applicable before Phase 05; the result files say so in those words.
 
@@ -1756,18 +1790,18 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 
 | Run | Build | Measured s | FLOW grants (racers 0 / 1 / 2 / 3) | Perfect actions | Powerstep qualified | Mini-turbos | Boosts | Overdrives | Hits | Falls | Hash tick | End state hash |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `baseline_cold1` | release | 20.003 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
+| `baseline_cold1` | release | 20.001 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
 | `baseline_warm1` | release | 20.002 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
 | `baseline_warm2` | release | 20.001 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
-| `baseline_warm3` | release | 20.002 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
+| `baseline_warm3` | release | 20.000 | 9 / 9 / 9 / 9 | 6 / 6 / 6 / 6 | 3 / 3 / 3 / 3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 1 / 1 / 1 | 0 | 0 | 1500 | `6269d44a609a07bb` |
 | `races_cold1` | release | 330.000 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
-| `races_warm1` | release | 330.001 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
-| `races_warm2` | release | 330.000 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
+| `races_warm1` | release | 330.002 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
+| `races_warm2` | release | 330.001 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
 | `races_warm3` | release | 330.000 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
 | `races_debug_cold1` | debug | 330.001 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
 | `races_debug_warm1` | debug | 330.000 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
 | `races_debug_warm2` | debug | 330.001 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
-| `races_debug_warm3` | debug | 330.001 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
+| `races_debug_warm3` | debug | 330.002 | 129 / 129 / 129 / 129 | 83 / 83 / 83 / 83 | 46 / 46 / 46 / 46 | 5 / 5 / 5 / 5 | 20 / 20 / 20 / 20 | 5 / 5 / 5 / 5 | 0 | 0 | 19800 | `1a1bcb1655b9c436` |
 
 | Configuration | Preset | Runs | Hash tick | Distinct end hashes | End state hash |
 |---|---|---|---|---|---|
@@ -1782,14 +1816,10 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 | `res_720p` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
 | `density_0p5_scale2` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
 | `density_1_scale2` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
-| `density_2_scale2` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
-| `density_4_scale2` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
 | `density_0p5_scale1` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
-| `density_2_scale1` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
-| `density_4_scale1` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
 | `races` | `stress_flow` | 4 | 19800 | 1 | `1a1bcb1655b9c436` |
 | `races_debug` | `stress_flow` | 4 | 19800 | 1 | `1a1bcb1655b9c436` |
-| `races_d2` | `stress_flow` | 4 | 19800 | 1 | `1a1bcb1655b9c436` |
+| `races_d0p5` | `stress_flow` | 4 | 19800 | 1 | `1a1bcb1655b9c436` |
 | `d4_p01_composition` | `stress_representative` | 4 | 1500 | 1 | `0df40f960ff48989` |
 | `d4_layers_9_fx` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
 | `d4_layers_10_flow_fx` | `stress_flow` | 4 | 1500 | 1 | `6269d44a609a07bb` |
@@ -1805,8 +1835,9 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
   distinct hash per configuration. Every 20 s configuration of `stress_flow` with the simulation ends at tick
   1500 with `6269d44a609a07bb`, whatever its density, profile, viewport, render scale, HUD, FLOW effects or cues:
   the simulation reads none of them. The race runs end at tick 19800 with `1a1bcb1655b9c436` in the release and
-  the debug build and at density 1 and 2. A race of four with FLOW lasts 3802 ticks (63.37 s) at 60 ticks per
-  second (`TOGETHER 60/s ... ticks=3802`, the log section 2.2).
+  the debug build and at density 1 and 0.5. A race of four with FLOW lasts 3802 ticks (63.37 s) at 60 ticks per
+  second (`TOGETHER 60/s ... ticks=3802`, the log section 2.2). These are the hashes of the first repair campaign:
+  the change of KI-071 changed no state of the simulation.
 - **The Phase 01 race** (`p01_composition`, `d4_p01_composition`) ends with `0df40f960ff48989`, as in the first
   campaign: the repair did not change it.
 - The composition hash of `stress_flow` is that of `stress_representative` (`9ce9234277b4...` at density 1): the
@@ -1827,12 +1858,12 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 | `Accent` | 20 | 80 | 80 | 80 | yes |
 | All effects (`flow_effects.instances`, nodes `flow_effects.nodes`) | – | 496 | 496 | nodes 40 | yes |
 
-- The 64 runs are the four runs of each of the 16 configurations with the FLOW effects on (60 release runs and the
+- The 48 runs are the four runs of each of the 12 configurations with the FLOW effects on (44 release runs and the
   4 debug runs). Each effect is a set of MultiMesh instances built at its cap for every racer when the corridor
   is built; the instance count at the build equals the count at the end of every run (`flow_effects.constant`
-  true in all 64): **the particle total of each effect is constant at its cap**, 496 instances on 40 nodes for
+  true in all 48): **the particle total of each effect is constant at its cap**, 496 instances on 40 nodes for
   the four racers.
-- **Every effect is drawn at what the four racers can show at once, in every one of the 64 runs (R17).** What they
+- **Every effect is drawn at what the four racers can show at once, in every one of the 48 runs (R17).** What they
   can show is every instance of an effect (24 sparks per tier, 20 trail and 20 accent instances, 3 unlit pips per
   racer), except the lit pips: a Powerstep charge of N lights N pips, in the MultiMesh of tier N
   (`RacerEffects._draw_pips`), so the four racers can show 4 pips of tier 1, 8 of tier 2 and 12 of tier 3. Each
@@ -1841,9 +1872,9 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
   sum); `check_runs.gd` requires the two first to be equal and the third above 0 in every run with the effects
   on, and writes no table otherwise. "Drawn at once" in the table above is the largest of these sums.
 - **What sets the tier** (a correction of the first campaign's entry, REV-02-PERF-4): the tier of the sparks and
-  of the lit pips is the Powerstep charge of the racer (`scripts/racers/racer_effects_model.gd` lines 136 to 142;
-  at least 1 in a skid), which counts the qualified transitions of a chain, at most 3. The combo tier plays no
-  part in it.
+  of the lit pips is the Powerstep charge of the racer (`scripts/racers/racer_effects_model.gd`, the function that
+  returns the spark tier; at least 1 in a skid), which counts the qualified transitions of a chain, at most 3. The
+  combo tier plays no part in it.
 - **How the repair reaches the caps** (the log, sections 1 and 2). The dodges of the course lie 40 m or more apart,
   further than the shipped chain gap of 1.8 s carries, so the benchmark tunables
   `resources/benchmark/stress_flow_config.tres` differ from `resources/flow/flow_config.tres` only by
@@ -1867,22 +1898,18 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 | `res_720p` | 4 | WASAPI | 8 | 4 | 15 | 0 |
 | `density_0p5_scale2` | 4 | WASAPI | 8 | 4 | 15 | 0 |
 | `density_1_scale2` | 4 | WASAPI | 8 | 4 | 15 | 0 |
-| `density_2_scale2` | 4 | WASAPI | 8 | 4 | 15 | 0 |
-| `density_4_scale2` | 4 | WASAPI | 8 | 4 | 15 | 0 |
 | `density_0p5_scale1` | 4 | WASAPI | 8 | 4 | 15 | 0 |
-| `density_2_scale1` | 4 | WASAPI | 8 | 4 | 15 | 0 |
-| `density_4_scale1` | 4 | WASAPI | 8 | 4 | 15 | 0 |
 | `races` | 4 | WASAPI | 8 | 5 | 232 | 0 |
 | `races_debug` | 4 | WASAPI | 8 | 5 | 232 | 0 |
-| `races_d2` | 4 | WASAPI | 8 | 5 | 232 | 0 |
+| `races_d0p5` | 4 | WASAPI | 8 | 5 | 232 | 0 |
 
-- The 14 configurations with the cues on play the same cues in every run, because the FLOW events that trigger
+- The 10 configurations with the cues on play the same cues in every run, because the FLOW events that trigger
   them come from the simulation: 15 cues in a 20 s run with at most 4 voices at once, 232 cues in a race run of
-  330 s (at density 1 and 2, in both builds) with at most 5 voices at once, of the cap of 8. No cue was dropped in
-  any run.
+  330 s (at density 1 and 0.5, in both builds) with at most 5 voices at once, of the cap of 8. No cue was dropped
+  in any run.
 - **The budget of voices at once is 5** (rule R18: the largest value of the warm runs at the budget density,
-  which include the race runs `races_d2`; section 10.3). The limit of 4 of the first campaign came from 20 s runs
-  only and is superseded (REV-02-PERF-1; KI-070).
+  which include the race runs `races_d0p5`; section 10.3). The limit of 4 of the first campaign came from 20 s
+  runs only and is superseded (REV-02-PERF-1; KI-070).
 
 ### 4.5 The census of the Phase 02 additions
 
@@ -1926,53 +1953,51 @@ Preset `stress_flow`, all seven layers, simulation, HUD, FLOW effects and cues o
 
 | Rule | What it judges | Measured | Outcome |
 |---|---|---|---|
-| R5 | The highest profile whose median warm p99 is at most the unreserved share | `high` 3.475 ms, `medium` 3.143 ms, `low` 2.947 ms | recommended profile `high`; the sweep runs on it |
-| R6 | The cost of the reserved items with FLOW: median warm p99 of `baseline` minus `layers_5_train` | 1.783 ms (bound from the spreads 1.934 ms) | at most 4.165 ms: the reserved share of A-053 stands; the unreserved share in force stays 4.165 ms; 2.382 ms of the share stay an unverified reserve |
-| R7, render scale 1.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 4: 4.041 ms | every point inside, up to density 4, the last density run at render scale 2.0 |
-| R7, render scale 2.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 2: 4.096 ms inside; density 4: 4.202 ms | the sweep at render scale 2.0 ends at density 4, the first point that exceeds |
-| R7, budget density | The highest density at which it and every lower point stay inside at both render scales | render scale 1.0 up to 4, render scale 2.0 up to 2 | **budget density 2** |
-| R9 (1) | `baseline` stays inside the unreserved share | 3.475 ms | inside |
-| R9 (2) | `p01_composition` stays inside the unreserved share | 2.613 ms | inside |
-| R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.202 ms | **breach** |
-| R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 2.1339 ms, 1 % low 247.33 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
-| R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row | 61 breaches reported by the tool; 10 not accounted for | **breach of a Phase 01 quantity** |
-| R19 (section 3; replaces R9 (5)) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 31 breaches, 1 not accounted for | **a breach of a Phase 01 quantity stands** |
+| R5 | The highest profile whose median warm p99 is at most the unreserved share | `high` 3.193 ms, `medium` 2.959 ms, `low` 2.728 ms | recommended profile `high`; the sweep runs on it |
+| R6 | The cost of the reserved items with FLOW: median warm p99 of `baseline` minus `layers_5_train` | 1.579 ms (bound from the spreads 1.691 ms) | at most 4.165 ms: the reserved share of A-053 stands; the unreserved share in force stays 4.165 ms; 2.586 ms of the share stay an unverified reserve |
+| R7, render scale 1.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 1: 3.193 ms | every point inside, up to density 1, the last density run at render scale 2.0 |
+| R7, render scale 2.0 | Density doubled from 0.5 until the first point whose median warm p99 exceeds the unreserved share | density 0.5: 4.094 ms inside; density 1: 4.221 ms | the sweep at render scale 2.0 ends at density 1, the first point that exceeds |
+| R7, budget density | The highest density at which it and every lower point stay inside at both render scales | render scale 1.0 up to 1, render scale 2.0 up to 0.5 | **budget density 0.5** |
+| R9 (1) | `baseline` stays inside the unreserved share | 3.193 ms | inside |
+| R9 (2) | `p01_composition` stays inside the unreserved share | 2.686 ms | inside |
+| R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.221 ms | **breach** |
+| R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 2.0217 ms, 1 % low 278.24 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
+| R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition` and `baseline`, less the Phase 02 additions of the same row (`density_4_scale1` was not run: R7 ended the sweeps at density 1) | 30 breaches reported by the tool; 0 not accounted for | every breach accounted for by the additions |
+| R19 (section 3; replaces R9 (5)) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: not run in this campaign (R7 ended the sweeps at density 1), so item 3 has no run to judge | item 2: no Phase 01 quantity of the Phase 01 composition grew at density 4 (every breach accounted for); item 3: no run to judge |
 | R17 | Every FLOW effect drawn at what the four racers can show at once, inside the measured interval, in every run with the FLOW effects on | checked per run (a miss stops the tables) | every effect at its cap in every such run |
-| R20 | The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool) | breaches: R9.3 density_4_scale2, R19 a Phase 01 quantity grew | **blocked** |
+| R20 | The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool) | breaches: R9.3 density_1_scale2 | **blocked** |
 | R10, release | Node growth from the first to the last complete race, largest of the four runs | 0 nodes | inside 10 nodes |
-| R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,776 to 15,776 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
+| R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,608 to 15,776 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
 
 **The performance regression gate of Phase 02 (G6) is recorded as blocked** (R20), for the prototype corridor on
-the reference PC and the exported release build. Two rules written before the runs give a breach:
+the reference PC and the exported release build. One rule written before the runs gives a breach:
 
-1. **R9 item 3.** Density 4 at render scale 2.0 (the GPU-load proxy) does not stay inside the unreserved share:
-   median warm p99 4.202 ms (4.173 to 4.384 ms) against 4.165 ms, by 0.037 ms (section 8). With every FLOW effect
-   at its cap the budget density of the FLOW corridor falls to 2, below the 4 of the Phase 01 corridor: under the
-   proxy the items of Phase 02 take part of the scenery budget of Phase 01. A diagnostic of three runs at that
-   point without the FLOW effects (the log section 5.18; not a configuration of the plan, in no table) reads
-   4.019 ms: the excess is the cost of the FLOW effects at their caps there (about 0.18 ms of p99, of which about
-   0.11 ms of render GPU time), on a corridor that keeps 0.146 ms of margin without them.
-2. **R19.** All 18 breaches of the Phase 01 file by the Phase 01 composition at density 4 (`d4_p01_composition`)
-   are accounted for by its own census and the growth of the HUD: no Phase 01 quantity of the Phase 01
-   composition grew. Of the 31 breaches by the warm runs of `density_4_scale1`, 30 are accounted for by the
-   additions measured at density 4. The one open row is the p99 of `density_4_scale1_warm2`, 4.305 ms against the
-   limit 4.165 ms of the file: the tables script takes no addition for a frame-time row (p99 is not additive;
-   `_additions` and `_r15_parts`, the method of the first campaign's script, unchanged). The median of the three
-   runs (4.041 ms) stays inside (R3). Read with the differences of the medians of p99 at density 4 (+0.101,
-   +0.612 and +0.708 ms, section 10.2) the row would be accounted for; R9 item 3 blocks the gate either way.
+1. **R9 item 3.** Density 1 at render scale 2.0 (the GPU-load proxy, `density_1_scale2`) does not stay inside the
+   unreserved share: median warm p99 4.221 ms (4.184 to 4.222 ms) against 4.165 ms, by 0.056 ms (section 8). With
+   every FLOW effect at its cap the budget density of the FLOW corridor falls to 0.5, below the 4 of the Phase 01
+   corridor: under the proxy the items of Phase 02 take part of the scenery budget of Phase 01. Under the proxy the
+   frame waits for the GPU (render GPU time 2.8333 ms of a mean frame of 3.3403 ms). The change of KI-071 made the
+   FLOW effects cheaper on the CPU side (at render scale 1.0 they cost +0.381 ms of p99 instead of +0.645 ms, and
+   `baseline` reads 3.193 instead of 3.475 ms); that does not reach the proxy, and the proxy points of this
+   campaign read more render GPU time than those of the first repair campaign at the same densities (section 8.1).
+2. **R19 gives no breach.** All 18 breaches of the Phase 01 file by the Phase 01 composition at density 4
+   (`d4_p01_composition`, item 2) are accounted for by its own census and the growth of the HUD: no Phase 01
+   quantity of the Phase 01 composition grew. Item 3 has no run to judge: `density_4_scale1` was not run in this
+   campaign, because R7 ended the sweeps at density 1 (R21 item 5). The FLOW configurations at density 4 that R19
+   names (`d4_layers_9_fx`, `d4_layers_10_flow_fx`) were run and stand in section 10.2.
 
-Items 1, 2 and 4 of R9 are inside: `baseline` (3.475 ms) and the Phase 01 composition at this commit (2.613 ms)
+Items 1, 2 and 4 of R9 are inside: `baseline` (3.193 ms) and the Phase 01 composition at this commit (2.686 ms)
 stay inside the unreserved share, and the medians of `baseline` are inside both reference-PC numbers of 09 (for
 this corridor, on this PC and build; not a statement that the game meets a target). R17 holds in every run with
 the FLOW effects on, and no warm run of R18 breaches the Phase 02 file (section 10.1). By R9 and R20 a breach is
-fixed inside the scope and measured again, or the gate is recorded as blocked; this repair records it as
-blocked: a fix changes the FLOW effects of the game, after which both builds are exported again and every run is
-repeated (R16 item 2). Section 14 item 1 names the follow-up. **No limit, budget, target or count of the corridor
-was changed.**
+fixed inside the scope and measured again, or the gate is recorded as blocked. This repair did the first once (the
+change of KI-071, measured again by this campaign): the breach of R9 item 3 moved from density 4 to density 1
+under the proxy, and the breach of R19 did not recur. The gate is recorded as blocked; section 14 item 1 names the
+follow-up. **No limit, budget, target or count of the corridor was changed.**
 
 Two findings of the first campaign stand resolved beside the rules: **KI-061** (last row: the recorder's storage
-is made before the first frame, and the static memory of the debug build grows by 15,776 bytes from race 1 to
-race 5, read directly; section 11.3) and **KI-062** (section 12).
+is made before the first frame, and the static memory of the debug build grows by 15,608 to 15,776 bytes from
+race 1 to race 5, read directly; section 11.3) and **KI-062** (section 12).
 
 ## 5. Layer by layer, and the cost of the reserved items
 
@@ -1988,65 +2013,67 @@ whenever the simulation and the HUD run); with `--audio=off` no cue is built (`d
 
 | Configuration | Layers | Simulation | HUD | FLOW effects | Cues | Nodes built | Warm runs | Frame mean ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms | Draw calls | Primitives | Objects in frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `layers_1_track` | `track` | off | off | off | off | 134 | 3 | 0.8525 (0.8490–0.8535) | 1.277 (1.263–1.289) | 699.28 (691.89–716.66) | 0.1986 (0.1972–0.2042) | 0.6161 (0.6087–0.6204) | 62 (62–62) | 28567 (28567–28567) | 94 (94–94) |
-| `layers_2_facades` | `track,facades` | off | off | off | off | 207 | 3 | 1.0332 (1.0294–1.0412) | 1.534 (1.509–1.540) | 594.36 (593.90–623.79) | 0.2430 (0.2405–0.2467) | 0.8112 (0.8055–0.8143) | 103 (103–103) | 44079 (44079–44079) | 135 (135–135) |
-| `layers_3_crowd` | `track,facades,crowd` | off | off | off | off | 272 | 3 | 1.0485 (1.0435–1.0498) | 1.562 (1.545–1.579) | 564.41 (551.38–599.52) | 0.2582 (0.2577–0.2600) | 0.8198 (0.8142–0.8245) | 116 (116–116) | 45700 (45700–45700) | 148 (148–148) |
-| `layers_4_skyline` | `track,facades,crowd,skyline` | off | off | off | off | 335 | 3 | 1.0905 (1.0844–1.0946) | 1.598 (1.579–1.616) | 568.28 (539.90–587.34) | 0.2761 (0.2755–0.2831) | 0.8540 (0.8483–0.8570) | 131 (131–131) | 46760 (46760–46765) | 164 (164–164) |
-| `layers_5_train` | `track,facades,crowd,skyline,train` | off | off | off | off | 355 | 3 | 1.1316 (1.1222–1.1335) | 1.692 (1.612–1.754) | 508.19 (494.25–543.00) | 0.2997 (0.2969–0.3005) | 0.8577 (0.8479–0.8594) | 147 (147–147) | 47024 (47024–47024) | 186 (186–186) |
-| `layers_6_racers` | `track,facades,crowd,skyline,train,racers` | off | off | off | off | 391 | 3 | 1.3744 (1.3406–1.3775) | 1.961 (1.833–1.963) | 435.65 (431.33–485.98) | 0.3834 (0.3749–0.3843) | 0.8963 (0.8921–0.8981) | 211 (211–211) | 58288 (58288–58294) | 250 (250–250) |
-| `layers_7_simulation` | `track,facades,crowd,skyline,train,racers` | on | off | off | off | 391 | 3 | 1.3864 (1.3743–1.4185) | 2.038 (2.019–2.045) | 413.89 (412.81–425.20) | 0.3820 (0.3819–0.3849) | 0.8994 (0.8900–0.9019) | 211 (211–211) | 58253 (58253–58253) | 250 (250–250) |
-| `layers_8_hud` | `track,facades,crowd,skyline,train,racers` | on | on | off | off | 487 | 3 | 1.5322 (1.5246–1.5408) | 2.504 (2.432–2.563) | 359.41 (340.13–372.66) | 0.4426 (0.4415–0.4457) | 0.8948 (0.8900–0.8981) | 257 (257–257) | 59835 (59835–59835) | 347 (347–347) |
-| `layers_9_fx` | `all` | on | on | off | off | 501 | 3 | 1.6564 (1.6558–1.6624) | 2.675 (2.639–2.741) | 329.26 (313.88–343.69) | 0.4677 (0.4668–0.4710) | 0.9009 (0.8979–0.9025) | 267 (267–267) | 60587 (60587–60587) | 357 (357–357) |
-| `layers_10_flow_fx` | `all` | on | on | on | off | 541 | 3 | 2.0993 (2.0906–2.1059) | 3.320 (3.299–3.365) | 272.22 (271.37–273.90) | 0.5132 (0.5129–0.5173) | 0.8937 (0.8879–0.8939) | 278 (278–279) | 62590 (62590–62592) | 404 (404–404) |
-| `baseline` | `all` | on | on | on | on | 550 | 3 | 2.1339 (2.1220–2.1587) | 3.475 (3.398–3.546) | 247.33 (242.62–263.51) | 0.5228 (0.5219–0.5311) | 0.8864 (0.8831–0.8878) | 278 (278–278) | 62590 (62590–62590) | 404 (404–404) |
+| `layers_1_track` | `track` | off | off | off | off | 134 | 3 | 0.8473 (0.8463–0.8549) | 1.264 (1.254–1.275) | 714.41 (704.27–733.55) | 0.1964 (0.1948–0.1995) | 0.6230 (0.6147–0.6253) | 62 (62–62) | 28567 (28567–28567) | 94 (94–94) |
+| `layers_2_facades` | `track,facades` | off | off | off | off | 207 | 3 | 1.0450 (1.0428–1.0524) | 1.579 (1.546–1.685) | 565.52 (538.94–581.66) | 0.2445 (0.2411–0.2482) | 0.8144 (0.8060–0.8203) | 103 (103–103) | 44079 (44079–44079) | 135 (135–135) |
+| `layers_3_crowd` | `track,facades,crowd` | off | off | off | off | 272 | 3 | 1.0368 (1.0313–1.0420) | 1.532 (1.486–1.566) | 586.52 (547.58–630.83) | 0.2579 (0.2560–0.2581) | 0.8098 (0.8050–0.8182) | 116 (116–116) | 45700 (45700–45700) | 148 (148–148) |
+| `layers_4_skyline` | `track,facades,crowd,skyline` | off | off | off | off | 335 | 3 | 1.0908 (1.0796–1.0919) | 1.576 (1.573–1.603) | 575.89 (558.00–591.79) | 0.2749 (0.2741–0.2771) | 0.8546 (0.8479–0.8583) | 131 (131–131) | 46760 (46760–46760) | 164 (164–164) |
+| `layers_5_train` | `track,facades,crowd,skyline,train` | off | off | off | off | 355 | 3 | 1.1267 (1.1245–1.1268) | 1.614 (1.603–1.631) | 544.13 (536.31–549.38) | 0.2959 (0.2947–0.2985) | 0.8606 (0.8546–0.8649) | 147 (147–147) | 47024 (47024–47024) | 186 (186–186) |
+| `layers_6_racers` | `track,facades,crowd,skyline,train,racers` | off | off | off | off | 391 | 3 | 1.3638 (1.3598–1.3679) | 1.997 (1.977–2.000) | 419.98 (416.03–422.71) | 0.3795 (0.3789–0.3802) | 0.8998 (0.8938–0.9038) | 211 (211–211) | 58288 (58287–58288) | 250 (250–250) |
+| `layers_7_simulation` | `track,facades,crowd,skyline,train,racers` | on | off | off | off | 391 | 3 | 1.3773 (1.3734–1.3779) | 2.140 (2.085–2.150) | 393.11 (392.81–396.57) | 0.3800 (0.3799–0.3852) | 0.9049 (0.8966–0.9057) | 211 (211–211) | 58253 (58253–58253) | 250 (250–250) |
+| `layers_8_hud` | `track,facades,crowd,skyline,train,racers` | on | on | off | off | 487 | 3 | 1.5404 (1.5219–1.5453) | 2.512 (2.432–2.598) | 347.43 (339.17–375.82) | 0.4439 (0.4388–0.4445) | 0.8966 (0.8931–0.8995) | 257 (257–257) | 59835 (59835–59835) | 347 (347–347) |
+| `layers_9_fx` | `all` | on | on | off | off | 501 | 3 | 1.6722 (1.6546–1.6781) | 2.718 (2.653–2.772) | 332.61 (322.59–336.56) | 0.4693 (0.4682–0.4740) | 0.9009 (0.8967–0.9036) | 267 (267–267) | 60587 (60587–60587) | 357 (357–357) |
+| `layers_10_flow_fx` | `all` | on | on | on | off | 541 | 3 | 2.0055 (1.9945–2.0205) | 3.099 (3.076–3.369) | 282.12 (251.11–292.26) | 0.5144 (0.5093–0.5200) | 0.8986 (0.8942–0.8998) | 278 (278–278) | 62590 (62590–62590) | 404 (404–404) |
+| `baseline` | `all` | on | on | on | on | 550 | 3 | 2.0217 (2.0196–2.0465) | 3.193 (3.100–3.294) | 278.24 (259.96–285.00) | 0.5164 (0.5141–0.5277) | 0.8911 (0.8873–0.8930) | 278 (278–278) | 62590 (62590–62590) | 404 (404–404) |
 
 ### 5.2 What each step adds
 
 | Step | Frame mean ms | p99 ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Objects in frame | Nodes | Video memory bytes |
 |---|---|---|---|---|---|---|---|---|---|
-| + `facades` | +0.1807 | +0.257 | +0.0444 | +0.1951 | +41 | +15512 | +41 | +73 | +4571136 |
-| + `crowd` | +0.0153 | +0.028 | +0.0152 | +0.0086 | +13 | +1621 | +13 | +65 | +2842624 |
-| + `skyline` | +0.0420 | +0.036 | +0.0179 | +0.0342 | +15 | +1060 | +16 | +63 | +2097152 |
-| + `train` | +0.0411 | +0.094 | +0.0236 | +0.0037 | +16 | +264 | +22 | +20 | +983040 |
-| + `racers` (on the kinematic stand-in) | +0.2428 | +0.269 | +0.0837 | +0.0386 | +64 | +11264 | +64 | +40 | +4718592 |
-| + the simulation (the FLOW race of four) | +0.0120 | +0.077 | -0.0014 | +0.0031 | +0 | -35 | +0 | +0 | +0 |
-| + the HUD (its FLOW panel fed) | +0.1458 | +0.466 | +0.0606 | -0.0046 | +46 | +1582 | +97 | +96 | +30543872 |
-| + `fx` (the capped effects of Phase 01) | +0.1242 | +0.171 | +0.0251 | +0.0061 | +10 | +752 | +10 | +14 | +4390912 |
-| + the FLOW effects | +0.4429 | +0.645 | +0.0455 | -0.0072 | +11 | +2003 | +47 | +40 | +9568256 |
-| + the cues (= `baseline`) | +0.0346 | +0.155 | +0.0096 | -0.0073 | +0 | +0 | +0 | +9 | +0 |
+| + `facades` | +0.1977 | +0.315 | +0.0481 | +0.1914 | +41 | +15512 | +41 | +73 | +4571136 |
+| + `crowd` | -0.0082 | -0.047 | +0.0134 | -0.0046 | +13 | +1621 | +13 | +65 | +2842624 |
+| + `skyline` | +0.0540 | +0.044 | +0.0170 | +0.0448 | +15 | +1060 | +16 | +63 | +2097152 |
+| + `train` | +0.0359 | +0.038 | +0.0210 | +0.0060 | +16 | +264 | +22 | +20 | +983040 |
+| + `racers` (on the kinematic stand-in) | +0.2371 | +0.383 | +0.0836 | +0.0392 | +64 | +11264 | +64 | +40 | +4718592 |
+| + the simulation (the FLOW race of four) | +0.0135 | +0.143 | +0.0005 | +0.0051 | +0 | -35 | +0 | +0 | +0 |
+| + the HUD (its FLOW panel fed) | +0.1631 | +0.372 | +0.0639 | -0.0083 | +46 | +1582 | +97 | +96 | +30543872 |
+| + `fx` (the capped effects of Phase 01) | +0.1318 | +0.206 | +0.0254 | +0.0043 | +10 | +752 | +10 | +14 | +4390912 |
+| + the FLOW effects | +0.3333 | +0.381 | +0.0451 | -0.0023 | +11 | +2003 | +47 | +40 | +9568256 |
+| + the cues (= `baseline`) | +0.0162 | +0.094 | +0.0020 | -0.0075 | +0 | +0 | +0 | +9 | +0 |
 
 ### 5.3 The cost of the reserved items (R6)
 
 | Reserved item | Medians compared | p99 ms | Frame mean ms | Render CPU ms | Render GPU ms |
 |---|---|---|---|---|---|
-| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.269 | +0.2428 | +0.0837 | +0.0386 |
-| The simulation with FLOW (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.077 | +0.0120 | -0.0014 | +0.0031 |
-| The HUD of this commit | `layers_8_hud` − `layers_7_simulation` | +0.466 | +0.1458 | +0.0606 | -0.0046 |
-| The capped effects of Phase 01 | `layers_9_fx` − `layers_8_hud` | +0.171 | +0.1242 | +0.0251 | +0.0061 |
-| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | +0.645 | +0.4429 | +0.0455 | -0.0072 |
-| The cues | `baseline` − `layers_10_flow_fx` | +0.155 | +0.0346 | +0.0096 | -0.0073 |
-| **All reserved items (R6)** | `baseline` − `layers_5_train` | +1.783 | +1.0023 | +0.2231 | +0.0287 |
-| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.934 | – | – | – |
+| The four placeholder racers (on the kinematic stand-in) | `layers_6_racers` − `layers_5_train` | +0.383 | +0.2371 | +0.0836 | +0.0392 |
+| The simulation with FLOW (the race of four, stepped) | `layers_7_simulation` − `layers_6_racers` | +0.143 | +0.0135 | +0.0005 | +0.0051 |
+| The HUD of this commit | `layers_8_hud` − `layers_7_simulation` | +0.372 | +0.1631 | +0.0639 | -0.0083 |
+| The capped effects of Phase 01 | `layers_9_fx` − `layers_8_hud` | +0.206 | +0.1318 | +0.0254 | +0.0043 |
+| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | +0.381 | +0.3333 | +0.0451 | -0.0023 |
+| The cues | `baseline` − `layers_10_flow_fx` | +0.094 | +0.0162 | +0.0020 | -0.0075 |
+| **All reserved items (R6)** | `baseline` − `layers_5_train` | +1.579 | +0.8950 | +0.2205 | +0.0305 |
+| Bound from the spreads (R6) | largest `baseline` p99 − smallest `layers_5_train` p99 | +1.691 | – | – | – |
 
 How to read it:
 
-- **The reserved items with FLOW cost 1.783 ms of p99** (1.0023 ms of mean frame time); the bound from the spreads
-  is 1.934 ms. Both are below the 4.165 ms that A-041 reserves, so by R6 **the reserved share of A-053 stands**:
-  4.165 ms reserved, 4.165 ms unreserved. The 2.382 ms of the share that the measured items leave stay an
+- **The reserved items with FLOW cost 1.579 ms of p99** (0.8950 ms of mean frame time); the bound from the spreads
+  is 1.691 ms. Both are below the 4.165 ms that A-041 reserves, so by R6 **the reserved share of A-053 stands**:
+  4.165 ms reserved, 4.165 ms unreserved. The 2.586 ms of the share that the measured items leave stay an
   unverified planning reserve for card effects, networking and the final athletes. The frame-time targets of 09
   are unchanged.
-- **The FLOW effects at their caps are the largest item** (+0.645 ms of p99, +0.4429 ms of mean frame time; the
-  first campaign measured +0.307 ms below the caps). They add 11 draw calls, 47 objects in a frame, 40 nodes and
-  9,568,256 bytes of video memory, +0.0455 ms of render CPU time and no render GPU time at render scale 1.0: most
-  of their cost lies outside the measured render times of the viewport, on the main thread; where exactly was not
-  profiled (KI-006). Under the proxy at density 4 they cost GPU time as well (section 4.6 item 1).
-- **The HUD of this commit is the second** (+0.466 ms of p99, +0.1458 ms of mean frame time; entry 2: +0.431 and
-  +0.1447 ms), with its FLOW panel fed: +0.0606 ms of render CPU time, no render GPU time, 46 draw calls, 97
-  objects in a frame, 96 nodes and 30,543,872 bytes of video memory.
-- **The simulation with FLOW adds +0.077 ms of p99 and +0.0120 ms of mean frame time**, near the spread of one
-  configuration (section 5.4 has its cost per tick).
-- **The cues add +0.155 ms of p99 and +0.0346 ms of mean frame time**, 9 nodes, no draw call and no video memory.
-- The differences are differences of medians of three runs. Steps below about 0.05 ms of p99 are not resolved by
+- **The FLOW effects at their caps** add +0.381 ms of p99 and +0.3333 ms of mean frame time, the largest mean of
+  any item (the first repair campaign, before the change of KI-071: +0.645 and +0.4429 ms). They add 11 draw calls,
+  47 objects in a frame, 40 nodes and 9,568,256 bytes of video memory, +0.0451 ms of render CPU time and no render
+  GPU time at render scale 1.0: most of their cost lies outside the measured render times of the viewport, on the
+  main thread; where exactly was not profiled (KI-006).
+- **The four racers** add +0.383 ms of p99 and +0.2371 ms of mean frame time (entry 2: +0.398 and +0.2346 ms).
+- **The HUD of this commit** adds +0.372 ms of p99 and +0.1631 ms of mean frame time (entry 2: +0.431 and +0.1447
+  ms), with its FLOW panel fed: +0.0639 ms of render CPU time, no render GPU time, 46 draw calls, 97 objects in a
+  frame, 96 nodes and 30,543,872 bytes of video memory.
+- **The simulation with FLOW adds +0.143 ms of p99 and +0.0135 ms of mean frame time** (section 5.4 has its cost
+  per tick).
+- **The cues add +0.094 ms of p99 and +0.0162 ms of mean frame time**, 9 nodes, no draw call and no video memory.
+- The differences are differences of medians of three runs; the spread of each configuration stands in section
+  5.1 (`layers_10_flow_fx`: 3.076 to 3.369 ms). Steps of a few hundredths of a millisecond are not resolved by
   three runs.
 
 ### 5.4 The simulation inside rendered frames, and its step and replay cost
@@ -2056,51 +2083,51 @@ driver steps inside a drawn frame:
 
 | Run | Ticks timed | Frames | Mean per tick, us | 99th percentile per tick, us | Longest tick, us | Mean per drawn frame, us |
 |---|---|---|---|---|---|---|
-| `layers_7_simulation_warm1` | 1200 | 14100 | 200.75 | 393 | 921 | 17.085 |
-| `layers_7_simulation_warm2` | 1200 | 14555 | 204.16 | 421 | 921 | 16.832 |
-| `layers_7_simulation_warm3` | 1200 | 14426 | 202.81 | 410 | 644 | 16.870 |
-| `baseline_warm1` | 1200 | 9266 | 202.34 | 402 | 919 | 26.204 |
-| `baseline_warm2` | 1200 | 9373 | 202.84 | 388 | 869 | 25.969 |
-| `baseline_warm3` | 1200 | 9426 | 200.79 | 427 | 1091 | 25.563 |
-| p99 frame time: `layers_7_simulation` − `layers_6_racers` (medians) | – | – | – | +0.077 ms | – | – |
+| `layers_7_simulation_warm1` | 1200 | 14522 | 205.44 | 434 | 902 | 16.976 |
+| `layers_7_simulation_warm2` | 1200 | 14563 | 202.13 | 385 | 632 | 16.656 |
+| `layers_7_simulation_warm3` | 1200 | 14515 | 203.32 | 388 | 950 | 16.809 |
+| `baseline_warm1` | 1200 | 9904 | 202.17 | 408 | 926 | 24.496 |
+| `baseline_warm2` | 1200 | 9893 | 204.11 | 391 | 926 | 24.758 |
+| `baseline_warm3` | 1200 | 9773 | 204.06 | 466 | 922 | 25.056 |
+| p99 frame time: `layers_7_simulation` − `layers_6_racers` (medians) | – | – | – | +0.143 ms | – | – |
 
-- One tick of the four racers with FLOW took 200.75 to 204.16 µs on average (1.2 % of the 16.67 ms tick), with a
-  99th percentile of 388 to 427 µs and a longest tick of 644 to 1091 µs. Spread over the drawn frames that is
-  16.832 to 26.204 µs per frame; `baseline` has more per frame because it draws fewer frames per second.
+- One tick of the four racers with FLOW took 202.13 to 205.44 µs on average (1.2 % of the 16.67 ms tick), with a
+  99th percentile of 385 to 466 µs and a longest tick of 632 to 950 µs. Spread over the drawn frames that is
+  16.656 to 25.056 µs per frame; `baseline` has more per frame because it draws fewer frames per second.
 
 **Headless editor binary (R11 a; not frame times, not the exported build).** `tests/race/step_cost.gd`, run once
-after the rendered runs with nothing else running (the log section 6), beside the Phase 01 numbers of
-`development/autonomy/evidence/01-race-simulation/step_cost.log`:
+after the rendered runs with nothing else running (the log section 13.2, `EV/step_cost2.log`), beside the Phase
+01 numbers of `development/autonomy/evidence/01-race-simulation/step_cost.log`:
 
 | Line | Workload | Racers | Rate | Steps per run: Phase 01 / entry 3 | Phase 01 log (`01-race-simulation`): median (min–max) | Entry 3: median (min–max) | Entry 3 median as a share of the tick interval |
 |---|---|---|---|---|---|---|---|
-| `STEP_COST` | `solo_scripted` | 1 | 60 | 3615 / 3615 | 20.97 us (18.44–21.57) | 20.70 us (19.15–21.86) | 0.12 % |
-| `STEP_COST` | `four_scripted` | 4 | 60 | 3615 / 3615 | 71.09 us (67.84–73.24) | 81.18 us (77.56–86.51) | 0.49 % |
-| `STEP_COST` | `four_no_input` | 4 | 60 | 3935 / 3935 | 65.51 us (61.05–73.11) | 69.43 us (68.33–71.68) | 0.42 % |
-| `STEP_COST` | `solo_scripted` | 1 | 120 | 7230 / 7230 | 21.24 us (20.56–21.68) | 20.98 us (19.86–21.26) | 0.25 % |
-| `STEP_COST` | `four_scripted` | 4 | 120 | 7230 / 7230 | 68.54 us (67.31–69.51) | 82.26 us (80.00–83.50) | 0.99 % |
-| `STEP_COST` | `four_no_input` | 4 | 120 | 7867 / 7867 | 69.12 us (67.47–70.60) | 70.11 us (69.24–71.03) | 0.84 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 60 | snapshot bytes 282 / 448 | 698 us (p95 835, max 1039) | 722 us (p95 979, max 1288), wrong replays 0 | 0.14 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 60 | snapshot bytes 969 / 1633 | 2320 us (p95 2845, max 4302) | 2776 us (p95 3835, max 4939), wrong replays 0 | 0.56 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 120 | snapshot bytes 282 / 448 | 700 us (p95 830, max 1073) | 713 us (p95 1103, max 2300), wrong replays 0 | 0.29 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 120 | snapshot bytes 969 / 1633 | 2343 us (p95 2755, max 4291) | 2744 us (p95 4201, max 6751), wrong replays 0 | 1.10 % of one tick per replayed tick |
-| `STEP_COST` | `solo_flow` | 1 | 60 | – / 3622 | – (no such workload in Phase 01) | 39.26 us (37.61–42.24) | 0.24 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 60 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1260 us (p95 2799, max 3251), wrong replays 0 | 0.25 % of one tick per replayed tick |
-| `STEP_COST` | `four_flow` | 4 | 60 | – / 3622 | – (no such workload in Phase 01) | 156.65 us (147.92–161.65) | 0.94 % |
-| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 60 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5305 us (p95 11337, max 12833), wrong replays 0 | 1.06 % of one tick per replayed tick |
-| `STEP_COST` | `solo_flow` | 1 | 120 | – / 7243 | – (no such workload in Phase 01) | 39.24 us (38.12–43.47) | 0.47 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 120 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1155 us (p95 2734, max 3457), wrong replays 0 | 0.46 % of one tick per replayed tick |
-| `STEP_COST` | `four_flow` | 4 | 120 | – / 7243 | – (no such workload in Phase 01) | 161.95 us (157.04–163.55) | 1.94 % |
-| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 120 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5877 us (p95 11720, max 13483), wrong replays 0 | 2.35 % of one tick per replayed tick |
+| `STEP_COST` | `solo_scripted` | 1 | 60 | 3615 / 3615 | 20.97 us (18.44–21.57) | 22.26 us (21.86–24.09) | 0.13 % |
+| `STEP_COST` | `four_scripted` | 4 | 60 | 3615 / 3615 | 71.09 us (67.84–73.24) | 80.43 us (76.72–85.20) | 0.48 % |
+| `STEP_COST` | `four_no_input` | 4 | 60 | 3935 / 3935 | 65.51 us (61.05–73.11) | 69.19 us (67.16–71.56) | 0.42 % |
+| `STEP_COST` | `solo_scripted` | 1 | 120 | 7230 / 7230 | 21.24 us (20.56–21.68) | 21.15 us (20.88–22.40) | 0.25 % |
+| `STEP_COST` | `four_scripted` | 4 | 120 | 7230 / 7230 | 68.54 us (67.31–69.51) | 81.26 us (79.53–82.30) | 0.98 % |
+| `STEP_COST` | `four_no_input` | 4 | 120 | 7867 / 7867 | 69.12 us (67.47–70.60) | 72.72 us (71.97–74.22) | 0.87 % |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 60 | snapshot bytes 282 / 448 | 698 us (p95 835, max 1039) | 753 us (p95 1311, max 1684), wrong replays 0 | 0.15 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 60 | snapshot bytes 969 / 1633 | 2320 us (p95 2845, max 4302) | 2779 us (p95 3814, max 4999), wrong replays 0 | 0.56 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 120 | snapshot bytes 282 / 448 | 700 us (p95 830, max 1073) | 736 us (p95 1131, max 2134), wrong replays 0 | 0.29 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 120 | snapshot bytes 969 / 1633 | 2343 us (p95 2755, max 4291) | 2962 us (p95 5528, max 13084), wrong replays 0 | 1.18 % of one tick per replayed tick |
+| `STEP_COST` | `solo_flow` | 1 | 60 | – / 3622 | – (no such workload in Phase 01) | 43.57 us (39.82–45.89) | 0.26 % |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 60 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1510 us (p95 2904, max 4526), wrong replays 0 | 0.30 % of one tick per replayed tick |
+| `STEP_COST` | `four_flow` | 4 | 60 | – / 3622 | – (no such workload in Phase 01) | 158.47 us (140.83–164.89) | 0.95 % |
+| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 60 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5354 us (p95 11806, max 13048), wrong replays 0 | 1.07 % of one tick per replayed tick |
+| `STEP_COST` | `solo_flow` | 1 | 120 | – / 7243 | – (no such workload in Phase 01) | 37.77 us (37.17–41.22) | 0.45 % |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 120 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1488 us (p95 2769, max 3498), wrong replays 0 | 0.60 % of one tick per replayed tick |
+| `STEP_COST` | `four_flow` | 4 | 120 | – / 7243 | – (no such workload in Phase 01) | 158.35 us (149.95–166.89) | 1.90 % |
+| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 120 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5876 us (p95 11649, max 15243), wrong replays 0 | 2.35 % of one tick per replayed tick |
 
-- **With FLOW, a step of the four racers costs 156.65 µs at 60 ticks per second and 161.95 µs at 120** (0.94 % and
-  1.94 % of the tick interval); one racer 39.26 and 39.24 µs. A restore and replay of 30 ticks of the four racers
-  costs 5305 µs (p95 11337, max 12833) at 60 and 5877 µs (p95 11720, max 13483) at 120 ticks per second; every
+- **With FLOW, a step of the four racers costs 158.47 µs at 60 ticks per second and 158.35 µs at 120** (0.95 % and
+  1.90 % of the tick interval); one racer 43.57 and 37.77 µs. A restore and replay of 30 ticks of the four racers
+  costs 5354 µs (p95 11806, max 13048) at 60 and 5876 µs (p95 11649, max 15243) at 120 ticks per second; every
   replay ends in the state of the first run (`wrong_replays=0`). The snapshot of four racers is 1633 bytes
   (Phase 01: 969). The FLOW workloads run the FLOW race of the repair: per racer 25 grants, 4 boosts, 1 Overdrive
   and 1 mini-turbo, no hit or fall.
-- On the greybox course of Phase 01 (no opportunity) the step of four scripted racers costs 81.18 µs at 60 and
-  82.26 µs at 120 ticks per second, against 71.09 and 68.54 µs in Phase 01: about 10 to 14 µs more per step with
+- On the greybox course of Phase 01 (no opportunity) the step of four scripted racers costs 80.43 µs at 60 and
+  81.26 µs at 120 ticks per second, against 71.09 and 68.54 µs in Phase 01: about 9 to 13 µs more per step with
   the code of Phase 02.
 - These are headless numbers of a debug build of the editor with nothing drawn; they are not compared with the
   cost inside rendered frames above, which is measured differently. No budget of the step cost exists; the cost
@@ -2110,30 +2137,30 @@ after the rendered runs with nothing else running (the log section 6), beside th
 
 | Profile | Configuration | Warm runs | Frame mean ms | Median ms | p95 ms | p99 ms | Against 4.165 ms | Max ms | 1 % low FPS | Hitches over 33 ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high` | `baseline` | 3 | 2.1339 (2.1220–2.1587) | 2.059 (2.056–2.098) | 2.958 (2.924–2.980) | 3.475 (3.398–3.546) | inside (0.690 ms to spare) | 5.911 (5.396–6.809) | 247.33 (242.62–263.51) | 0 (0–0) | 0.5228 (0.5219–0.5311) | 0.8864 (0.8831–0.8878) | 278 (278–278) | 62590 (62590–62590) | 385.2 (385.2–385.2) |
-| `medium` | `quality_medium` | 3 | 1.8981 (1.8738–1.9013) | 1.827 (1.807–1.831) | 2.659 (2.619–2.661) | 3.143 (3.091–3.166) | inside (1.022 ms to spare) | 5.438 (5.073–5.582) | 281.76 (272.96–286.25) | 0 (0–0) | 0.4273 (0.4200–0.4297) | 0.6037 (0.6019–0.6045) | 239 (239–239) | 46722 (46722–46722) | 253.4 (253.4–253.4) |
-| `low` (the labelled proxy for the lower-spec target, on the reference PC) | `quality_low` | 3 | 1.7644 (1.7475–1.8232) | 1.709 (1.688–1.758) | 2.492 (2.463–2.561) | 2.947 (2.891–3.111) | inside (1.218 ms to spare) | 5.287 (5.107–5.698) | 303.01 (274.93–309.75) | 0 (0–0) | 0.3783 (0.3741–0.3801) | 0.4551 (0.4523–0.4699) | 213 (213–213) | 37935 (37935–37937) | 153.3 (153.3–153.3) |
+| `high` | `baseline` | 3 | 2.0217 (2.0196–2.0465) | 1.961 (1.953–1.969) | 2.763 (2.741–2.824) | 3.193 (3.100–3.294) | inside (0.972 ms to spare) | 5.224 (5.067–8.307) | 278.24 (259.96–285.00) | 0 (0–0) | 0.5164 (0.5141–0.5277) | 0.8911 (0.8873–0.8930) | 278 (278–278) | 62590 (62590–62590) | 385.2 (385.2–385.2) |
+| `medium` | `quality_medium` | 3 | 1.8038 (1.7999–1.8044) | 1.734 (1.732–1.741) | 2.496 (2.495–2.528) | 2.959 (2.884–3.002) | inside (1.206 ms to spare) | 5.518 (4.903–5.675) | 295.15 (284.72–304.35) | 0 (0–0) | 0.4276 (0.4242–0.4283) | 0.6050 (0.6022–0.6061) | 239 (239–239) | 46722 (46722–46724) | 253.4 (253.4–253.4) |
+| `low` (the labelled proxy for the lower-spec target, on the reference PC) | `quality_low` | 3 | 1.6691 (1.6646–1.6748) | 1.615 (1.606–1.617) | 2.332 (2.330–2.353) | 2.728 (2.668–2.730) | inside (1.437 ms to spare) | 4.909 (4.698–5.065) | 325.44 (320.94–336.71) | 0 (0–0) | 0.3765 (0.3749–0.3798) | 0.4415 (0.4402–0.4424) | 213 (213–213) | 37935 (37935–37935) | 153.3 (153.3–153.3) |
 
 - All three profiles stay inside the unreserved share; by R5 the recommended profile is `high`, the highest one,
   and the sweep ran on it.
 - **`low` on the reference PC is a labelled proxy, not lower-spec hardware.** The lower-spec target of 09 (16.67
   ms, 1 % low of at least 50 FPS on a documented lower-spec configuration) stays **unverified**: no second machine
   exists (D-025, KI-003).
-- Against entry 2 each profile has 0.795 to 0.913 ms more p99 (section 13): the FLOW items at their caps cost
+- Against entry 2 each profile has 0.576 to 0.636 ms more p99 (section 13): the FLOW items at their caps cost
   about the same in every profile, on the CPU side.
 
 ## 7. 1280x720, 1920x1080 and the render-scale 2.0 proxy
 
 | Root viewport and render scale | 3D pixels | Configuration | Warm runs | Frame mean ms | p99 ms | 1 % low FPS | Render CPU ms | Render GPU ms | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| 1280x720, render scale 1.0 | 1280x720 = 921,600 | `res_720p` | 3 | 2.1179 (2.1138–2.1181) | 3.404 (3.378–3.432) | 256.53 (253.61–265.60) | 0.5157 (0.5142–0.5178) | 0.5963 (0.5959–0.6003) | 246.2 (246.2–246.2) |
-| 1920x1080, render scale 1.0 | 1920x1080 = 2,073,600 | `baseline` | 3 | 2.1339 (2.1220–2.1587) | 3.475 (3.398–3.546) | 247.33 (242.62–263.51) | 0.5228 (0.5219–0.5311) | 0.8864 (0.8831–0.8878) | 385.2 (385.2–385.2) |
-| 1920x1080, render scale 2.0 (GPU-load proxy, not lower-spec hardware) | 3840x2160 = 8,294,400 | `density_1_scale2` | 3 | 3.2298 (3.2029–3.2342) | 4.002 (3.965–4.093) | 234.61 (221.92–240.19) | 0.5155 (0.5150–0.5260) | 2.7763 (2.7605–2.7879) | 1137.1 (1136.7–1137.1) |
+| 1280x720, render scale 1.0 | 1280x720 = 921,600 | `res_720p` | 3 | 2.0068 (1.9736–2.0274) | 3.163 (3.083–3.259) | 285.52 (260.13–290.42) | 0.5084 (0.5009–0.5150) | 0.5732 (0.5728–0.5770) | 246.2 (246.2–246.2) |
+| 1920x1080, render scale 1.0 | 1920x1080 = 2,073,600 | `baseline` | 3 | 2.0217 (2.0196–2.0465) | 3.193 (3.100–3.294) | 278.24 (259.96–285.00) | 0.5164 (0.5141–0.5277) | 0.8911 (0.8873–0.8930) | 385.2 (385.2–385.2) |
+| 1920x1080, render scale 2.0 (GPU-load proxy, not lower-spec hardware) | 3840x2160 = 8,294,400 | `density_1_scale2` | 3 | 3.3403 (3.3391–3.3758) | 4.221 (4.184–4.222) | 224.45 (224.38–230.70) | 0.5329 (0.5295–0.5345) | 2.8333 (2.8290–2.8533) | 1137.1 (1137.1–1137.1) |
 
 - **At render scale 1.0 the pixel count does not set the frame time**, as in entry 2: 1280x720 and 1920x1080 have
-  the same frame mean within 0.016 ms (2.1179 and 2.1339 ms) while the render GPU time falls from 0.8864 to
-  0.5963 ms. At render scale 2.0 (four times the pixels of 1920x1080) the render GPU time is 2.7763 ms and the
-  frame mean 3.2298 ms. Read from the engine's own counters (no profiler, KI-006): at render scale 1.0 the frame
+  the same frame mean within 0.015 ms (2.0068 and 2.0217 ms) while the render GPU time falls from 0.8911 to
+  0.5732 ms. At render scale 2.0 (four times the pixels of 1920x1080) the render GPU time is 2.8333 ms and the
+  frame mean 3.3403 ms. Read from the engine's own counters (no profiler, KI-006): at render scale 1.0 the frame
   is limited on the CPU side, under the proxy by the GPU.
 - Render scale 2.0 is a GPU-load proxy on this machine, not lower-spec hardware (R13).
 
@@ -2150,50 +2177,44 @@ judged on the median of its warm p99 frame times against 4.165 ms. The density-1
 
 | Density | p99 ms at render scale 1.0 | p99 ms at render scale 2.0 (GPU-load proxy) | Inside 4.165 ms at both |
 |---|---|---|---|
-| 0.5 | 3.361 (3.343–3.549) | 3.984 (3.971–3.989) | **yes** |
-| 1 | 3.475 (3.398–3.546) | 4.002 (3.965–4.093) | **yes** |
-| 2 | 3.336 (3.320–3.488) | 4.096 (4.069–4.192) | **yes** |
-| 4 | 4.041 (3.733–4.305) | 4.202 (4.173–4.384) | no |
+| 0.5 | 3.249 (3.239–3.260) | 4.094 (4.073–4.127) | **yes** |
+| 1 | 3.193 (3.100–3.294) | 4.221 (4.184–4.222) | no |
 
-**The budget density of the FLOW corridor is 2**, below the 4 of entry 2, by the rule of R7: the highest density
-at which that point and every lower point stay inside at both render scales. At render scale 2.0 density 2 stays
-inside by 0.069 ms and density 4 exceeds by 0.037 ms (two of its three warm runs above 4.165 ms), which ends the
-sweep at render scale 2.0. At render scale 1.0 every point up to density 4, the last density run at render scale
-2.0, stays inside (3.336 to 4.041 ms; density 4 by 0.124 ms, with warm runs from 3.733 to 4.305 ms). Density 8 was
-run at neither render scale (R7). **Density 4 at render scale 2.0 is a breach of R9 item 3** (section 4.6). The
-rule was applied as written; nothing is interpolated or extrapolated.
+**The budget density of the FLOW corridor is 0.5**, below the 4 of entry 2, by the rule of R7: the highest density
+at which that point and every lower point stay inside at both render scales. At render scale 2.0 density 0.5 stays
+inside by 0.071 ms and density 1 exceeds by 0.056 ms (all three of its warm runs above 4.165 ms), which ends the
+sweep at render scale 2.0. At render scale 1.0 density 0.5 (3.249 ms) and density 1 (3.193 ms) stay inside, and the
+sweep there ends at density 1, the last density run at render scale 2.0; density 2 and above were run at neither
+render scale in this campaign. **Density 1 at render scale 2.0 is a breach of R9 item 3** (section 4.6). The rule
+was applied as written; nothing is interpolated or extrapolated.
 
-**Diagnostic, not a configuration of the plan** (the log section 5.18; three warm runs in `EV/diag/`, in no
-table): the same point with `--flow-fx=off` reads a median warm p99 of 4.019 ms, a mean frame time of 3.2889 ms
-and a render GPU time of 2.8141 ms, against 4.202, 3.3886 and 2.9202 ms with the FLOW effects. At render scale 2.0
-the frame waits for the GPU, so the script work of the effects is hidden there and their GPU cost decides: a
-faster update of the effects on the CPU side alone would not bring this point inside. Which part of the layer the
-GPU time comes from (the wider boost field of view over the dense scenery, the transparent particles at four times
-the pixels, or the overlays) was not separated: unverified.
+**The proxy points read more GPU time than in the first repair campaign** (`EV/tables.md`, superseded; same scene,
+counts, drawn effects and end hashes): at density 0.5 a render GPU time of 2.7747 against 2.7435 ms and a p99 of
+4.094 against 3.984 ms, at density 1 2.8333 against 2.7763 ms and 4.221 against 4.002 ms; the diagnostic build of
+the change, run before this campaign, read 4.064 ms at density 4 there (`EV/diag_ki071/`, in no table). The change
+of KI-071 hands the GPU the same instances (section 3). Why the render GPU time under the proxy differs between the
+sessions by about as much as the margin of the deciding point was not examined (KI-029): this is a reading of the
+engine's counters, not a measured cause, and it changes no verdict.
 
 ### 8.2 Render scale 1.0
 
 | Density | Configuration | p99 ms | Against 4.165 ms | Frame mean ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Objects in frame | Nodes | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.5 | `density_0p5_scale1` | 3.361 (3.343–3.549) | inside (0.804 ms to spare) | 2.1100 (2.1014–2.1265) | 0.5135 (0.5121–0.5248) | 0.8724 (0.8710–0.8760) | 278 (278–278) | 53275 (53275–53277) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
-| 1 | `baseline` | 3.475 (3.398–3.546) | inside (0.690 ms to spare) | 2.1339 (2.1220–2.1587) | 0.5228 (0.5219–0.5311) | 0.8864 (0.8831–0.8878) | 278 (278–278) | 62590 (62590–62590) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
-| 2 | `density_2_scale1` | 3.336 (3.320–3.488) | inside (0.829 ms to spare) | 2.1199 (2.1014–2.1378) | 0.5232 (0.5154–0.5264) | 0.9199 (0.9180–0.9200) | 281 (281–281) | 81373 (81372–81373) | 407 (407–407) | 566 (566–566) | 385.2 (385.2–385.2) |
-| 4 | `density_4_scale1` | 4.041 (3.733–4.305) | inside (0.124 ms to spare) | 2.1968 (2.1700–2.3570) | 0.5371 (0.5347–0.5776) | 0.9584 (0.9583–0.9587) | 282 (282–282) | 118750 (118743–118750) | 407 (407–407) | 566 (566–566) | 385.2 (385.2–385.2) |
+| 0.5 | `density_0p5_scale1` | 3.249 (3.239–3.260) | inside (0.916 ms to spare) | 2.0690 (2.0592–2.0771) | 0.5294 (0.5254–0.5309) | 0.8757 (0.8745–0.8765) | 278 (278–278) | 53277 (53275–53277) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
+| 1 | `baseline` | 3.193 (3.100–3.294) | inside (0.972 ms to spare) | 2.0217 (2.0196–2.0465) | 0.5164 (0.5141–0.5277) | 0.8911 (0.8873–0.8930) | 278 (278–278) | 62590 (62590–62590) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
 
 ### 8.3 Render scale 2.0 (GPU-load proxy)
 
 | Density | Configuration | p99 ms | Against 4.165 ms | Frame mean ms | Render CPU ms | Render GPU ms | Draw calls | Primitives | Objects in frame | Nodes | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.5 | `density_0p5_scale2` | 3.984 (3.971–3.989) | inside (0.181 ms to spare) | 3.1952 (3.1750–3.2014) | 0.5170 (0.5134–0.5220) | 2.7435 (2.7267–2.7561) | 278 (278–278) | 53277 (53274–53278) | 404 (404–404) | 566 (566–566) | 1137.1 (1137.1–1137.1) |
-| 1 | `density_1_scale2` | 4.002 (3.965–4.093) | inside (0.163 ms to spare) | 3.2298 (3.2029–3.2342) | 0.5155 (0.5150–0.5260) | 2.7763 (2.7605–2.7879) | 278 (278–279) | 62590 (62590–62592) | 404 (404–404) | 566 (566–566) | 1137.1 (1136.7–1137.1) |
-| 2 | `density_2_scale2` | 4.096 (4.069–4.192) | inside (0.069 ms to spare) | 3.3202 (3.3085–3.3224) | 0.5221 (0.5194–0.5237) | 2.8560 (2.8477–2.8578) | 281 (281–281) | 81373 (81372–81373) | 407 (407–407) | 566 (566–566) | 1137.1 (1137.1–1137.1) |
-| 4 | `density_4_scale2` | 4.202 (4.173–4.384) | **exceeds by 0.037 ms** | 3.3886 (3.3800–3.3993) | 0.5195 (0.5154–0.5366) | 2.9202 (2.9130–2.9261) | 282 (282–282) | 118750 (118745–118750) | 407 (407–408) | 566 (566–566) | 1137.1 (1137.1–1137.1) |
+| 0.5 | `density_0p5_scale2` | 4.094 (4.073–4.127) | inside (0.071 ms to spare) | 3.2759 (3.2496–3.2836) | 0.5336 (0.5295–0.5358) | 2.7747 (2.7545–2.7853) | 278 (278–278) | 53276 (53275–53277) | 404 (404–404) | 566 (566–566) | 1137.1 (1137.1–1137.1) |
+| 1 | `density_1_scale2` | 4.221 (4.184–4.222) | **exceeds by 0.056 ms** | 3.3403 (3.3391–3.3758) | 0.5329 (0.5295–0.5345) | 2.8333 (2.8290–2.8533) | 278 (278–278) | 62590 (62588–62591) | 404 (404–404) | 566 (566–566) | 1137.1 (1137.1–1137.1) |
 
-- The scenery is instanced: from density 0.5 to 4 the draw calls grow from 278 to 282 and the objects in a frame
-  from 404 to 407, while the primitives grow from about 53,300 to 118,750. Nodes (566) do not change with density.
-- At render scale 1.0 the render GPU time grows from 0.8724 to 0.9584 ms while the p99 stays between 3.336 and
-  3.475 ms up to density 2: the frame is limited on the CPU side there. Under the proxy the render GPU time grows
-  with every doubling (2.7435 to 2.9202 ms), and the p99 with it (3.984 to 4.202 ms).
+- The scenery is instanced: from density 0.5 to 1 the draw calls (278), the objects in a frame (404) and the nodes
+  (566) do not change, while the primitives grow from about 53,280 to 62,590.
+- At render scale 1.0 the render GPU time grows from 0.8757 to 0.8911 ms while the p99 stays at 3.249 and 3.193
+  ms: the frame is limited on the CPU side there. Under the proxy the render GPU time grows from 2.7747 to 2.8333
+  ms and the p99 with it (4.094 to 4.221 ms).
 
 ## 9. Cold runs, separately
 
@@ -2202,42 +2223,39 @@ decision.
 
 | Configuration | Scene ready ms: cold / warm median | First frame ms: cold / warm median | Worst warm-up frame ms: cold / warm median | Pipeline compilations before the measured interval: cold / warm median | Compilations inside the measured interval: cold | Cold frame mean ms | Cold p99 ms | Cold max ms | Cold hitches over 33 ms |
 |---|---|---|---|---|---|---|---|---|---|
-| `baseline` | 1135 / 1152 | 57.2 / 54.3 | 33.4 / 24.4 | 75 / 75 | 2 | 2.1421 | 3.477 | 5.678 | 0 |
-| `p01_composition` | 1158 / 1133 | 50.6 / 52.0 | 26.8 / 31.5 | 74 / 74 | 0 | 1.6545 | 2.621 | 4.195 | 0 |
-| `layers_1_track` | 1151 / 1133 | 36.4 / 35.2 | 23.3 / 36.0 | 25 / 25 | 0 | 0.8500 | 1.267 | 2.357 | 0 |
-| `layers_2_facades` | 1182 / 1134 | 37.8 / 37.6 | 35.1 / 24.9 | 39 / 39 | 0 | 1.0167 | 1.489 | 2.302 | 0 |
-| `layers_3_crowd` | 1190 / 1131 | 43.1 / 40.1 | 29.2 / 42.4 | 55 / 55 | 0 | 1.0319 | 1.515 | 2.269 | 0 |
-| `layers_4_skyline` | 1215 / 1121 | 41.2 / 40.9 | 34.5 / 23.6 | 55 / 55 | 0 | 1.0822 | 1.603 | 2.455 | 0 |
-| `layers_5_train` | 1144 / 1129 | 42.2 / 41.2 | 25.9 / 26.7 | 55 / 55 | 0 | 1.1419 | 1.706 | 2.636 | 0 |
-| `layers_6_racers` | 1199 / 1141 | 42.3 / 44.6 | 33.7 / 28.8 | 64 / 64 | 0 | 1.3517 | 1.850 | 2.949 | 0 |
-| `layers_7_simulation` | 1153 / 1131 | 42.0 / 42.4 | 20.2 / 32.4 | 64 / 64 | 0 | 1.3867 | 2.000 | 3.464 | 0 |
-| `layers_8_hud` | 1147 / 1135 | 50.8 / 49.3 | 31.4 / 25.6 | 68 / 68 | 0 | 1.5359 | 2.483 | 4.438 | 0 |
-| `layers_9_fx` | 1151 / 1129 | 53.4 / 52.4 | 30.3 / 32.5 | 74 / 74 | 0 | 1.6514 | 2.738 | 4.607 | 0 |
-| `layers_10_flow_fx` | 1146 / 1150 | 51.9 / 54.8 | 35.0 / 28.5 | 75 / 75 | 2 | 2.0969 | 3.341 | 5.055 | 0 |
-| `quality_medium` | 1175 / 1146 | 49.1 / 45.7 | 30.7 / 33.4 | 62 / 62 | 2 | 1.8844 | 3.101 | 5.230 | 0 |
-| `quality_low` | 1142 / 1139 | 113.9 / 37.3 | 28.7 / 30.7 | 47 / 47 | 1 | 1.7569 | 2.902 | 5.246 | 0 |
-| `res_720p` | 1144 / 1134 | 48.2 / 47.9 | 23.4 / 28.3 | 75 / 75 | 2 | 2.1293 | 3.435 | 5.963 | 0 |
-| `density_0p5_scale2` | 1140 / 1142 | 83.1 / 85.4 | 31.0 / 40.1 | 75 / 75 | 2 | 3.1491 | 3.960 | 5.347 | 0 |
-| `density_1_scale2` | 1150 / 1134 | 85.5 / 85.2 | 39.7 / 31.8 | 75 / 75 | 2 | 3.2001 | 4.031 | 6.497 | 0 |
-| `density_2_scale2` | 1140 / 1131 | 86.3 / 85.7 | 41.7 / 35.6 | 75 / 75 | 2 | 3.2901 | 4.052 | 5.435 | 0 |
-| `density_4_scale2` | 1159 / 1135 | 87.3 / 85.8 | 31.0 / 36.2 | 75 / 75 | 2 | 3.3716 | 4.143 | 5.501 | 0 |
-| `density_0p5_scale1` | 1197 / 1146 | 53.1 / 53.4 | 32.2 / 35.6 | 75 / 75 | 2 | 2.1137 | 3.356 | 5.584 | 0 |
-| `density_2_scale1` | 1137 / 1126 | 55.5 / 53.4 | 41.0 / 31.0 | 75 / 75 | 2 | 2.1185 | 3.380 | 5.720 | 0 |
-| `density_4_scale1` | 1159 / 1138 | 54.2 / 56.7 | 28.5 / 34.0 | 75 / 75 | 2 | 2.1197 | 3.346 | 5.170 | 0 |
-| `d4_p01_composition` | 1145 / 1141 | 53.5 / 51.7 | 31.5 / 31.9 | 74 / 74 | 0 | 1.6599 | 2.651 | 4.038 | 0 |
-| `d4_layers_9_fx` | 1163 / 1133 | 52.2 / 52.8 | 32.1 / 28.9 | 74 / 74 | 0 | 1.6577 | 2.706 | 4.612 | 0 |
-| `d4_layers_10_flow_fx` | 1144 / 1138 | 54.1 / 53.0 | 30.2 / 39.1 | 75 / 75 | 2 | 2.0875 | 3.440 | 6.513 | 0 |
+| `baseline` | 1136 / 1165 | 53.9 / 54.0 | 31.2 / 37.3 | 75 / 75 | 2 | 2.0077 | 3.152 | 5.725 | 0 |
+| `p01_composition` | 1163 / 1130 | 53.8 / 51.5 | 24.6 / 34.8 | 74 / 74 | 0 | 1.6543 | 2.691 | 5.784 | 0 |
+| `layers_1_track` | 1155 / 1122 | 33.9 / 33.7 | 25.7 / 30.7 | 25 / 25 | 0 | 0.8504 | 1.301 | 2.579 | 0 |
+| `layers_2_facades` | 1164 / 1132 | 39.1 / 38.4 | 23.6 / 26.4 | 39 / 39 | 0 | 1.0238 | 1.572 | 2.243 | 0 |
+| `layers_3_crowd` | 1160 / 1139 | 42.5 / 39.2 | 40.9 / 29.3 | 55 / 55 | 0 | 1.0218 | 1.479 | 2.311 | 0 |
+| `layers_4_skyline` | 1156 / 1134 | 40.8 / 41.4 | 26.6 / 33.8 | 55 / 55 | 0 | 1.0722 | 1.594 | 2.881 | 0 |
+| `layers_5_train` | 1149 / 1133 | 40.5 / 42.1 | 32.3 / 31.9 | 55 / 55 | 0 | 1.1187 | 1.617 | 3.201 | 0 |
+| `layers_6_racers` | 1149 / 1133 | 44.6 / 44.0 | 48.1 / 29.4 | 64 / 64 | 0 | 1.3599 | 1.883 | 2.944 | 0 |
+| `layers_7_simulation` | 1165 / 1143 | 44.8 / 43.4 | 69.0 / 44.0 | 64 / 64 | 0 | 1.4030 | 2.193 | 4.573 | 0 |
+| `layers_8_hud` | 1138 / 1123 | 48.5 / 50.0 | 25.3 / 31.1 | 68 / 68 | 0 | 1.5221 | 2.466 | 3.664 | 0 |
+| `layers_9_fx` | 1155 / 1143 | 51.3 / 51.7 | 44.0 / 36.1 | 74 / 74 | 0 | 1.6700 | 2.711 | 4.957 | 0 |
+| `layers_10_flow_fx` | 1146 / 1139 | 53.8 / 55.4 | 54.5 / 33.5 | 75 / 75 | 2 | 2.0143 | 3.191 | 6.713 | 0 |
+| `quality_medium` | 1144 / 1136 | 46.7 / 44.5 | 31.3 / 24.3 | 62 / 62 | 2 | 1.7939 | 2.918 | 4.930 | 0 |
+| `quality_low` | 1184 / 1143 | 126.1 / 35.5 | 18.9 / 25.2 | 47 / 47 | 1 | 1.6554 | 2.745 | 4.974 | 0 |
+| `res_720p` | 1148 / 1128 | 49.1 / 47.8 | 62.3 / 27.0 | 75 / 75 | 2 | 2.0056 | 3.082 | 5.376 | 0 |
+| `density_0p5_scale2` | 1187 / 1142 | 87.9 / 84.9 | 33.3 / 37.8 | 75 / 75 | 2 | 3.2075 | 4.025 | 6.030 | 0 |
+| `density_1_scale2` | 1151 / 1148 | 84.1 / 86.8 | 37.5 / 37.2 | 75 / 75 | 2 | 3.2988 | 4.097 | 5.799 | 0 |
+| `density_0p5_scale1` | 1296 / 1152 | 53.4 / 53.0 | 26.6 / 27.6 | 75 / 75 | 2 | 2.0522 | 3.232 | 6.150 | 0 |
+| `d4_p01_composition` | 1142 / 1154 | 54.8 / 51.7 | 37.9 / 39.1 | 74 / 74 | 0 | 1.6993 | 2.799 | 4.604 | 0 |
+| `d4_layers_9_fx` | 1158 / 1147 | 55.2 / 52.6 | 42.2 / 29.0 | 74 / 74 | 0 | 1.6977 | 2.744 | 4.625 | 0 |
+| `d4_layers_10_flow_fx` | 1149 / 1134 | 53.0 / 53.3 | 91.5 / 31.2 | 75 / 75 | 2 | 2.0134 | 3.183 | 5.091 | 0 |
 
 - **A cold run compiled as many pipelines before the measured interval as the warm runs** of its configuration.
   `--clear-shader-cache` therefore did not reproduce a first start with an empty driver cache (as in entries 1
   and 2); what a player's first launch costs stays unverified.
 - **With the FLOW effects, 2 pipelines are compiled inside the measured interval** (1 in `quality_low`), in the
-  cold runs and in the warm runs alike (section 4.1); no cold run had a frame above 33 ms.
-- **Every configuration becomes ready later than in entry 2**: warm medians of 1121 to 1152 ms against 957 to 996
-  ms there, also `layers_1_track`, whose scene holds no item of Phase 02 (1133 ms). So the delay does not come from
+  cold runs and in the warm runs alike (section 4.1); no cold run had a frame above 33 ms (in the table above the
+  longest is 6.713 ms, in `layers_10_flow_fx`; the cold race runs stand in section 11).
+- **Every configuration becomes ready later than in entry 2**: warm medians of 1122 to 1165 ms against 957 to 996
+  ms there, also `layers_1_track`, whose scene holds no item of Phase 02 (1122 ms). So the delay does not come from
   the Phase 02 items of the scene; its cause was not examined (section 14).
-- The longest cold start-up values (first frame 113.9 ms of `quality_low`, worst warm-up frame 41.7 ms of
-  `density_2_scale2`) lie before the measured interval.
+- The longest cold start-up values (first frame 126.1 ms of `quality_low`, worst warm-up frame 91.5 ms of
+  `d4_layers_10_flow_fx`) lie before the measured interval.
 
 ## 10. The budgets
 
@@ -2257,41 +2275,37 @@ budgets by R18 (section 10.3; section 9 of `docs/PERFORMANCE_BUDGETS.md`).
 | `p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.video_bytes.max`, `nodes.count.max` |
 | `d4_p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.max`, `render_counts.objects.mean`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
-| `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max`, `frame_time_ms.p99` |
-| `density_4_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `frame_time_ms.p99`, `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
 | `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `density_2_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `density_2_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_0p5_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_0p5_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 | `races` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
-| `races_d2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `races_d0p5` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 
-The comparison tool ran on 35 argument lists (R12 (a) to (d) with R18 and R19 item 2), each output with its exit
-status in `EV/compare_results.log` (written by `EV/compare_batch.gd`, which calls the tool's own function
-`BenchCompare.run`; the log section 9): 20 ended with exit status 0, the 15 runs against the Phase 01 file with
-exit status 1, none with 2. Three of them were run again with `compare_results.gd` itself: run 1 printed the same
-lines, runs 13 and 33 the same verdict, exit status and limits breached.
+The comparison tool ran on 29 argument lists (R12 (a) to (d) with R18 and R19 item 2), each output with its exit
+status in `EV/compare_results2.log` (written by `EV/compare_batch.gd`, which calls the tool's own function
+`BenchCompare.run`; the log section 14.3): 20 ended with exit status 0, the 9 runs against the Phase 01 file with
+exit status 1, none with 2. Three of them were run again with `compare_results.gd` itself (the log section 14.4):
+run 1 printed the same lines, runs 10 and 27 the same verdict, exit status and limits breached.
 
 - **`budget_phase01_stress_corridor.json`**: every warm run of `p01_composition` breaches
   `memory.video_bytes.max` (394,297,344 against 394,166,272 bytes) and `nodes.count.max` (517 against 482), and
   nothing else: the HUD feedback of this commit (section 4.5). Every warm run of `d4_p01_composition` breaches six
-  limits and every warm `baseline` run eight, each with `frame_time_ms.p99` inside; the warm runs of
-  `density_4_scale1` breach ten limits, and `density_4_scale1_warm2` an eleventh, `frame_time_ms.p99` (4.305 ms);
-  every warm run of `density_4_scale2` breaches eleven, `frame_time_ms.p99` among them (4.173 to 4.384 ms per run),
-  and the two memory limits by construction, as in entry 2: the file applies to render scale 1.0. The values are
-  those of the accounting tables of section 10.2.
+  limits and every warm `baseline` run eight, each with `frame_time_ms.p99` inside. The values are those of the
+  accounting tables of section 10.2. (`density_4_scale1` and `density_4_scale2`, which R12 (b) also names, were
+  not run in this campaign: R7.)
 - **`budget_09_reference_targets.json`**: the three warm `baseline` runs give `BENCH_BUDGET_OK limits=2
-  breaches=0` with exit status 0 (mean FPS 463.25 to 471.25 against at least 120; 1 % low 242.62 to 263.51 FPS
+  breaches=0` with exit status 0 (mean FPS 488.65 to 495.16 against at least 120; 1 % low 259.96 to 285.00 FPS
   against at least 90): inside both numbers, for this corridor on this PC and build.
 - **`budget_phase02_flow_additions.json`** (the file of R18, section 10.3): every warm run of `baseline`,
-  `density_2_scale1`, `density_2_scale2`, `races` and `races_d2` gives `BENCH_BUDGET_OK limits=23 breaches=0`
-  with exit status 0. The tool itself on the first warm race run at the budget density:
+  `density_0p5_scale1`, `density_0p5_scale2`, `races` and `races_d0p5` gives `BENCH_BUDGET_OK limits=23
+  breaches=0` with exit status 0. The tool itself on the first warm race run at the budget density:
 
 ```
-$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
-BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/races_d2_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/races_d0p5_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/races_d0p5_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
 budget: Phase 02 FLOW additions of the stress corridor (provisional)
-result: label=races_d2_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=2 quality=high render_scale=1 run_kind=warm frames=160790 hash=bd729efc1507
+result: label=races_d0p5_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=0.5 quality=high render_scale=1 run_kind=warm frames=169809 hash=1d31deb282f3
 metric                                               limit  value  headroom  status
 -------------------------------------------------  -------  -----  --------  ------
 flow_effects.nodes                                  max 40     40         0      ok
@@ -2326,8 +2340,7 @@ R9 item 5 (written before the first campaign) accounts for a breach of the Phase
 additions of the same row: a census row by the census of the additions in the same result (and, for nodes, the
 growth of the HUD layer beyond its 61 nodes of Phase 01), a per-frame or memory row by the layer differences that
 add them, measured at density 1. Accounted for means value − additions ≤ limit. A frame-time row gets no
-addition (p99 is not additive). For this campaign R19 replaces it, and its table stands here unchanged beside
-those of R19:
+addition (p99 is not additive). R19 replaces it, and its table stands here unchanged beside that of R19:
 
 | Run | Limit | Limit value | Value | Phase 02 additions of the row | Value − additions | Accounted for |
 |---|---|---|---|---|---|---|
@@ -2361,41 +2374,11 @@ those of R19:
 | `baseline_warm3` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 262,144 | 310,738,944 | yes |
 | `baseline_warm3` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
 | `baseline_warm3` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
-| `density_4_scale1_warm1` | `render_counts.draw_calls.mean` | 267 | 282 | +14 | 268 | **no** |
-| `density_4_scale1_warm1` | `render_counts.draw_calls.max` | 285 | 307 | +26 | 281 | yes |
-| `density_4_scale1_warm1` | `render_counts.primitives.mean` | 116,552 | 118,743 | +2051 | 116,692 | **no** |
-| `density_4_scale1_warm1` | `render_counts.primitives.max` | 135,392 | 138,022 | +2550 | 135,472 | **no** |
-| `density_4_scale1_warm1` | `render_counts.objects.mean` | 346 | 407 | +61 | 346 | yes |
-| `density_4_scale1_warm1` | `composition.distinct_materials` | 55 | 91 | +36 | 55 | yes |
-| `density_4_scale1_warm1` | `composition.mesh_surfaces` | 268 | 304 | +36 | 268 | yes |
-| `density_4_scale1_warm1` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm1` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm1` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
-| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4.165 | 4.305 | +0.000 | 4.305 | **no** |
-| `density_4_scale1_warm2` | `render_counts.draw_calls.mean` | 267 | 282 | +14 | 268 | **no** |
-| `density_4_scale1_warm2` | `render_counts.draw_calls.max` | 285 | 307 | +26 | 281 | yes |
-| `density_4_scale1_warm2` | `render_counts.primitives.mean` | 116,552 | 118,750 | +2051 | 116,699 | **no** |
-| `density_4_scale1_warm2` | `render_counts.primitives.max` | 135,392 | 138,022 | +2550 | 135,472 | **no** |
-| `density_4_scale1_warm2` | `render_counts.objects.mean` | 346 | 407 | +61 | 346 | yes |
-| `density_4_scale1_warm2` | `composition.distinct_materials` | 55 | 91 | +36 | 55 | yes |
-| `density_4_scale1_warm2` | `composition.mesh_surfaces` | 268 | 304 | +36 | 268 | yes |
-| `density_4_scale1_warm2` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm2` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm2` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
-| `density_4_scale1_warm3` | `render_counts.draw_calls.mean` | 267 | 282 | +14 | 268 | **no** |
-| `density_4_scale1_warm3` | `render_counts.draw_calls.max` | 285 | 307 | +26 | 281 | yes |
-| `density_4_scale1_warm3` | `render_counts.primitives.mean` | 116,552 | 118,750 | +2051 | 116,699 | **no** |
-| `density_4_scale1_warm3` | `render_counts.primitives.max` | 135,392 | 138,022 | +2550 | 135,472 | **no** |
-| `density_4_scale1_warm3` | `render_counts.objects.mean` | 346 | 407 | +61 | 346 | yes |
-| `density_4_scale1_warm3` | `composition.distinct_materials` | 55 | 91 | +36 | 55 | yes |
-| `density_4_scale1_warm3` | `composition.mesh_surfaces` | 268 | 304 | +36 | 268 | yes |
-| `density_4_scale1_warm3` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
 
-R19 (written before this repair's runs; the log section 3) judges the Phase 01 composition at density 4 as R9
-item 5 judges `p01_composition` (item 2), and the breaches of `density_4_scale1` with the additions measured at
-density 4 (item 3):
+R19 (written before the first repair campaign's runs; the log section 3) judges the Phase 01 composition at
+density 4 as R9 item 5 judges `p01_composition` (item 2), and the breaches of `density_4_scale1` with the additions
+measured at density 4 (item 3; this campaign has no such run, so its table in the tables has no row and is not
+shown):
 
 | Run | Limit | Limit value | Value | Phase 02 additions of the row | Value − additions | Accounted for |
 |---|---|---|---|---|---|---|
@@ -2418,82 +2401,47 @@ density 4 (item 3):
 | `d4_p01_composition_warm3` | `memory.video_bytes.max` | 394,166,272 | 394,297,344 | 131,072 | 394,166,272 | yes |
 | `d4_p01_composition_warm3` | `nodes.count.max` | 482 | 517 | +35 | 482 | yes |
 
-| Run | Limit | Limit value | Value | FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`) | FLOW effects (`d4_layers_10_flow_fx` − `d4_layers_9_fx`) | Cues (`density_4_scale1` − `d4_layers_10_flow_fx`) | HUD growth (R9 item 5) | Additions at density 4 | Value − additions | Accounted for |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `density_4_scale1_warm1` | `render_counts.draw_calls.mean` | 267 | 282 | +2 | +12 | +0 | +3 | +17 | 265 | yes |
-| `density_4_scale1_warm1` | `render_counts.draw_calls.max` | 285 | 307 | +2 | +19 | +0 | +3 | +24 | 283 | yes |
-| `density_4_scale1_warm1` | `render_counts.primitives.mean` | 116,552 | 118,743 | +247 | +2011 | +0 | +48 | +2306 | 116,437 | yes |
-| `density_4_scale1_warm1` | `render_counts.primitives.max` | 135,392 | 138,022 | +256 | +2352 | +0 | +60 | +2668 | 135,354 | yes |
-| `density_4_scale1_warm1` | `render_counts.objects.mean` | 346 | 407 | +14 | +46 | +0 | +14 | +74 | 333 | yes |
-| `density_4_scale1_warm1` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
-| `density_4_scale1_warm1` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
-| `density_4_scale1_warm1` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm1` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 0 | 9,568,256 | 0 | 131,072 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm1` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
-| `density_4_scale1_warm2` | `frame_time_ms.p99` | 4.165 | 4.305 | +0.000 | +0.000 | +0.000 | +0.000 | +0.000 | 4.305 | **no** |
-| `density_4_scale1_warm2` | `render_counts.draw_calls.mean` | 267 | 282 | +2 | +12 | +0 | +3 | +17 | 265 | yes |
-| `density_4_scale1_warm2` | `render_counts.draw_calls.max` | 285 | 307 | +2 | +19 | +0 | +3 | +24 | 283 | yes |
-| `density_4_scale1_warm2` | `render_counts.primitives.mean` | 116,552 | 118,750 | +247 | +2011 | +0 | +48 | +2306 | 116,444 | yes |
-| `density_4_scale1_warm2` | `render_counts.primitives.max` | 135,392 | 138,022 | +256 | +2352 | +0 | +60 | +2668 | 135,354 | yes |
-| `density_4_scale1_warm2` | `render_counts.objects.mean` | 346 | 407 | +14 | +46 | +0 | +14 | +74 | 333 | yes |
-| `density_4_scale1_warm2` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
-| `density_4_scale1_warm2` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
-| `density_4_scale1_warm2` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm2` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 0 | 9,568,256 | 0 | 131,072 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm2` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
-| `density_4_scale1_warm3` | `render_counts.draw_calls.mean` | 267 | 282 | +2 | +12 | +0 | +3 | +17 | 265 | yes |
-| `density_4_scale1_warm3` | `render_counts.draw_calls.max` | 285 | 307 | +2 | +19 | +0 | +3 | +24 | 283 | yes |
-| `density_4_scale1_warm3` | `render_counts.primitives.mean` | 116,552 | 118,750 | +247 | +2011 | +0 | +48 | +2306 | 116,444 | yes |
-| `density_4_scale1_warm3` | `render_counts.primitives.max` | 135,392 | 138,022 | +256 | +2352 | +0 | +60 | +2668 | 135,354 | yes |
-| `density_4_scale1_warm3` | `render_counts.objects.mean` | 346 | 407 | +14 | +46 | +0 | +14 | +74 | 333 | yes |
-| `density_4_scale1_warm3` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
-| `density_4_scale1_warm3` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
-| `density_4_scale1_warm3` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
-| `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 403,865,600 | 0 | 9,568,256 | 0 | 131,072 | 9,699,328 | 394,166,272 | yes |
-| `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
-
 | Item | Medians compared at density 1 | Medians compared at density 4 | Primitives: density 1 / density 4 | Objects in frame: density 1 / density 4 | Draw calls: density 1 / density 4 | Highest draw calls: density 1 / density 4 | Highest primitives: density 1 / density 4 | p99 ms: density 1 / density 4 | Frame mean ms: density 1 / density 4 |
 |---|---|---|---|---|---|---|---|---|---|
-| The FLOW race with its FLOW panel fed | `layers_9_fx` − `p01_composition` | `d4_layers_9_fx` − `d4_p01_composition` | -17 / +247 | +13 / +14 | +2 / +2 | +3 / +2 | +38 / +256 | +0.062 / +0.101 | +0.0095 / +0.0069 |
-| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | `d4_layers_10_flow_fx` − `d4_layers_9_fx` | +2003 / +2011 | +47 / +46 | +11 / +12 | +23 / +19 | +2490 / +2352 | +0.645 / +0.612 | +0.4429 / +0.4459 |
-| The cues | `baseline` − `layers_10_flow_fx` | `density_4_scale1` − `d4_layers_10_flow_fx` | +0 / +0 | +0 / +0 | +0 / +0 | +0 / +0 | +0 / +0 | +0.155 / +0.708 | +0.0346 / +0.0832 |
-| All Phase 02 items of the FLOW corridor | `baseline` − `p01_composition` | `density_4_scale1` − `d4_p01_composition` | +1986 / +2258 | +60 / +60 | +13 / +14 | +26 / +21 | +2528 / +2608 | +0.862 / +1.421 | +0.4870 / +0.5360 |
-| The Phase 01 composition from entry 2 to entry 3 | `p01_composition` − entry 2 `baseline` | `d4_p01_composition` − entry 2 `density_4_scale1` | +22 / +22 | +1 / +1 | +1 / +1 | +1 / +1 | +22 / +22 | +0.051 / +0.045 | +0.0169 / +0.0234 |
+| The FLOW race with its FLOW panel fed | `layers_9_fx` − `p01_composition` | `d4_layers_9_fx` − `d4_p01_composition` | -17 / +240 | +13 / +14 | +2 / +2 | +3 / +2 | +38 / +256 | +0.032 / +0.184 | +0.0091 / +0.0174 |
+| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | `d4_layers_10_flow_fx` − `d4_layers_9_fx` | +2003 / +2018 | +47 / +46 | +11 / +12 | +23 / +19 | +2490 / +2352 | +0.381 / +0.266 | +0.3333 / +0.2839 |
+| The cues | `baseline` − `layers_10_flow_fx` | `density_4_scale1` − `d4_layers_10_flow_fx` | +0 / not run | +0 / not run | +0 / not run | +0 / not run | +0 / not run | +0.094 / not run | +0.0162 / not run |
+| All Phase 02 items of the FLOW corridor | `baseline` − `p01_composition` | `density_4_scale1` − `d4_p01_composition` | +1986 / not run | +60 / not run | +13 / not run | +26 / not run | +2528 / not run | +0.507 / not run | +0.3586 / not run |
+| The Phase 01 composition from entry 2 to entry 3 | `p01_composition` − entry 2 `baseline` | `d4_p01_composition` − entry 2 `density_4_scale1` | +22 / +22 | +1 / +1 | +1 / +1 | +1 / +1 | +22 / +22 | +0.124 / +0.085 | +0.0331 / +0.0555 |
 
 | Configuration | Density | Warm runs | Frame mean ms | p99 ms | Render CPU ms | Render GPU ms | Draw calls | Highest draw calls | Primitives | Highest primitives | Objects in frame | Nodes | Video memory MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `p01_composition` | 1 | 3 | 1.6469 (1.6458–1.6671) | 2.613 (2.596–2.626) | 0.4683 (0.4654–0.4725) | 0.8926 (0.8896–0.8939) | 265 (265–265) | 278 (278–278) | 60604 (60604–60604) | 68522 (68522–68522) | 344 (344–344) | 517 (517–517) | 376.0 (376.0–376.0) |
-| `layers_9_fx` | 1 | 3 | 1.6564 (1.6558–1.6624) | 2.675 (2.639–2.741) | 0.4677 (0.4668–0.4710) | 0.9009 (0.8979–0.9025) | 267 (267–267) | 281 (281–281) | 60587 (60587–60587) | 68560 (68560–68560) | 357 (357–357) | 517 (517–517) | 376.0 (376.0–376.0) |
-| `layers_10_flow_fx` | 1 | 3 | 2.0993 (2.0906–2.1059) | 3.320 (3.299–3.365) | 0.5132 (0.5129–0.5173) | 0.8937 (0.8879–0.8939) | 278 (278–279) | 304 (304–304) | 62590 (62590–62592) | 71050 (71050–71050) | 404 (404–404) | 557 (557–557) | 385.2 (385.2–385.2) |
-| `baseline` | 1 | 3 | 2.1339 (2.1220–2.1587) | 3.475 (3.398–3.546) | 0.5228 (0.5219–0.5311) | 0.8864 (0.8831–0.8878) | 278 (278–278) | 304 (304–304) | 62590 (62590–62590) | 71050 (71050–71050) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
+| `p01_composition` | 1 | 3 | 1.6631 (1.6628–1.6737) | 2.686 (2.651–2.752) | 0.4703 (0.4701–0.4706) | 0.8926 (0.8887–0.8939) | 265 (265–265) | 278 (278–278) | 60604 (60604–60604) | 68522 (68522–68522) | 344 (344–344) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `layers_9_fx` | 1 | 3 | 1.6722 (1.6546–1.6781) | 2.718 (2.653–2.772) | 0.4693 (0.4682–0.4740) | 0.9009 (0.8967–0.9036) | 267 (267–267) | 281 (281–281) | 60587 (60587–60587) | 68560 (68560–68560) | 357 (357–357) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `layers_10_flow_fx` | 1 | 3 | 2.0055 (1.9945–2.0205) | 3.099 (3.076–3.369) | 0.5144 (0.5093–0.5200) | 0.8986 (0.8942–0.8998) | 278 (278–278) | 304 (304–304) | 62590 (62590–62590) | 71050 (71050–71050) | 404 (404–404) | 557 (557–557) | 385.2 (385.2–385.2) |
+| `baseline` | 1 | 3 | 2.0217 (2.0196–2.0465) | 3.193 (3.100–3.294) | 0.5164 (0.5141–0.5277) | 0.8911 (0.8873–0.8930) | 278 (278–278) | 304 (304–304) | 62590 (62590–62590) | 71050 (71050–71050) | 404 (404–404) | 566 (566–566) | 385.2 (385.2–385.2) |
 | entry 2 `baseline` | 1 | 3 | 1.6300 (1.6100–1.6350) | 2.562 (2.497–2.599) | 0.4637 (0.4583–0.4667) | 0.8864 (0.8816–0.8898) | 264 (264–264) | 277 (277–277) | 60582 (60582–60582) | 68500 (68500–68500) | 343 (343–343) | 482 (482–482) | 375.9 (375.9–375.9) |
-| `d4_p01_composition` | 4 | 3 | 1.6608 (1.6594–1.6702) | 2.620 (2.615–2.646) | 0.4709 (0.4681–0.4718) | 0.9582 (0.9553–0.9597) | 268 (268–268) | 286 (286–286) | 116492 (116492–116492) | 135414 (135414–135414) | 347 (347–347) | 517 (517–517) | 376.0 (376.0–376.0) |
-| `d4_layers_9_fx` | 4 | 3 | 1.6677 (1.6617–1.6789) | 2.721 (2.656–2.753) | 0.4731 (0.4709–0.4762) | 0.9671 (0.9652–0.9693) | 270 (270–270) | 288 (288–288) | 116739 (116739–116739) | 135670 (135670–135670) | 361 (361–361) | 517 (517–517) | 376.0 (376.0–376.0) |
-| `d4_layers_10_flow_fx` | 4 | 3 | 2.1136 (2.0934–2.1145) | 3.333 (3.302–3.387) | 0.5178 (0.5118–0.5242) | 0.9612 (0.9610–0.9614) | 282 (282–282) | 307 (307–307) | 118750 (118750–118752) | 138022 (138022–138022) | 407 (407–408) | 557 (557–557) | 385.2 (385.2–385.2) |
-| `density_4_scale1` | 4 | 3 | 2.1968 (2.1700–2.3570) | 4.041 (3.733–4.305) | 0.5371 (0.5347–0.5776) | 0.9584 (0.9583–0.9587) | 282 (282–282) | 307 (307–307) | 118750 (118743–118750) | 138022 (138022–138022) | 407 (407–407) | 566 (566–566) | 385.2 (385.2–385.2) |
+| `d4_p01_composition` | 4 | 3 | 1.6929 (1.6891–1.6936) | 2.660 (2.626–2.696) | 0.4766 (0.4747–0.4767) | 0.9594 (0.9573–0.9645) | 268 (268–268) | 286 (286–286) | 116492 (116492–116492) | 135414 (135414–135414) | 347 (347–347) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `d4_layers_9_fx` | 4 | 3 | 1.7103 (1.6962–1.7127) | 2.844 (2.772–2.911) | 0.4805 (0.4757–0.4820) | 0.9637 (0.9611–0.9660) | 270 (270–270) | 288 (288–288) | 116732 (116732–116739) | 135670 (135670–135670) | 361 (361–361) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `d4_layers_10_flow_fx` | 4 | 3 | 1.9942 (1.9852–2.0152) | 3.110 (3.074–3.242) | 0.5113 (0.5047–0.5136) | 0.9602 (0.9577–0.9609) | 282 (282–282) | 307 (307–307) | 118750 (118743–118751) | 138022 (138022–138022) | 407 (407–407) | 557 (557–557) | 385.2 (385.2–385.2) |
 | entry 2 `density_4_scale1` | 4 | 3 | 1.6374 (1.6254–1.7196) | 2.575 (2.561–3.123) | 0.4620 (0.4611–0.4838) | 0.9563 (0.9550–0.9570) | 267 (267–267) | 285 (285–285) | 116470 (116470–116470) | 135392 (135392–135392) | 346 (346–346) | 482 (482–482) | 375.9 (375.9–375.9) |
 
-- **R9 item 5** counts 61 breaches, 10 of them not accounted for, all of `density_4_scale1`: the mean draw calls,
-  the mean primitives and the highest primitives of all three runs, whose additions it measures at density 1, and
-  the p99 of the second run.
+- **R9 item 5** counts 30 breaches, all accounted for: 6 of `p01_composition` (its HUD feedback) and 24 of
+  `baseline` (the Phase 02 additions).
 - **R19 item 2: no Phase 01 quantity of the Phase 01 composition grew at density 4.** It breaches the Phase 01 file
   only by its census additions and the growth of the HUD (value − additions: draw calls 265 and 283 against 267
   and 285, highest primitives 135,354 against 135,392, objects 333 against 346, video memory 394,166,272 against
   394,166,272 bytes, nodes 482 against 482).
-- **R19 item 3:** every per-frame, memory and census row of `density_4_scale1` is accounted for by the additions
-  measured at density 4; the p99 row of its second run is not (section 4.6 item 2). **A Phase 01 quantity grew by
-  R19**, and the gate is blocked by it and by R9 item 3.
+- **R19 item 3** has no run (section 4.6 item 2); the density-4 cells of "The cues" and "All Phase 02 items of the
+  FLOW corridor" read "not run".
 - **What grows with density:** with their caps reached, the FLOW effects add +2003 mean primitives at density 1
-  and +2011 at density 4; the FLOW race with its FLOW panel fed adds -17 and +247: the followed racer moves
+  and +2018 at density 4; the FLOW race with its FLOW panel fed adds -17 and +240: the followed racer moves
   otherwise in the FLOW race than in the Phase 01 race (Powerstep lane changes, boosts, the Overdrive), so the
   follow camera sees the scenery that `--density` scales from other places in the same 20 s. This is read from
-  the medians, not measured frame by frame.
+  the medians, not measured frame by frame. The p99 that the FLOW effects add is +0.381 ms at density 1 and +0.266
+  ms at density 4 at render scale 1.0.
 - The Phase 01 composition changed from entry 2 to entry 3 by +22 primitives, +1 object and +1 draw call at
-  density 1 and at density 4 (the HUD of this commit), inside the HUD growth of R9 item 5.
+  density 1 and at density 4 (the HUD of this commit), inside the HUD growth of R9 item 5; its p99 by +0.124 and
+  +0.085 ms.
 
 ### 10.3 The quantities that Phase 02 adds (R18)
 
-| Quantity | Path in the result | First measured budget: largest of the nine warm runs of `density_2_scale1`, `density_2_scale2` and `races_d2` | Largest of the six 20 s runs | Largest of the three race runs (330 s) | `baseline` (density 1) | `races` (density 1) | The same in every warm run of the sweep |
+| Quantity | Path in the result | First measured budget: largest of the nine warm runs of `density_0p5_scale1`, `density_0p5_scale2` and `races_d0p5` | Largest of the six 20 s runs | Largest of the three race runs (330 s) | `baseline` (density 1) | `races` (density 1) | The same in every warm run of the sweep |
 |---|---|---|---|---|---|---|---|
 | FLOW effects: nodes | `flow_effects.nodes` | 40 | 40 | 40 | 40 | 40 | yes |
 | FLOW effects: MultiMesh instances of all effects | `flow_effects.instances` | 496 | 496 | 496 | 496 | 496 | yes |
@@ -2520,19 +2468,20 @@ density 4 (item 3):
 | All additions: distinct materials | `phase02_additions.total.distinct_materials` | 36 | 36 | 36 | 36 | 36 | yes |
 
 - By R18 (the rule of `docs/PERFORMANCE_BUDGETS.md` section 6, with the race runs at the budget density added
-  before the runs; REV-02-PERF-1), the budget of each quantity is the largest value that a warm run at the budget
-  density 2 recorded (`density_2_scale1`, `density_2_scale2` and `races_d2`, three runs each), marked "first
-  measured budget"; the largest of the six 20 s runs and that of the three race runs stand beside it. Every value
-  but one is the same in every warm run of the sweep and of the race runs, so it means "this many were present in
-  every run that stayed inside the share"; **no capacity was established for them**.
-- **The voices at once:** 4 in every 20 s run and 5 in every race run, at density 1 and 2; the budget is 5. The
+  before the runs; REV-02-PERF-1) and R21 item 6, the budget of each quantity is the largest value that a warm run
+  at the budget density 0.5 of this campaign recorded (`density_0p5_scale1`, `density_0p5_scale2` and
+  `races_d0p5`, three runs each), marked "first measured budget"; the largest of the six 20 s runs and that of
+  the three race runs stand beside it. Every value but one is the same in every warm run of the sweep and of the
+  race runs, so it means "this many were present in every run that stayed inside the share"; **no capacity was
+  established for them**.
+- **The voices at once:** 4 in every 20 s run and 5 in every race run, at density 1 and 0.5; the budget is 5. The
   limit of 4 of the first campaign, from its 20 s runs at density 4, is superseded (KI-070).
 - They are written to `resources/benchmark/budget_phase02_flow_additions.json` (23 limits, provisional; schema
   `fourward.benchmark.budget/1`), with the suite `tests/benchmark/test_bench_budget_phase02.gd`; `check_runs.gd`
   checks that each limit equals the value of the runs (`PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23
-  provisional=true`). Section 9 of
-  `docs/PERFORMANCE_BUDGETS.md` records them; its sections 1 to 8, the Phase 00 and Phase 01 files and the 09
-  targets stay unchanged.
+  provisional=true`). Every value equals that of the first repair campaign at its budget density 2; the file
+  names the runs of this campaign. Section 9 of `docs/PERFORMANCE_BUDGETS.md` records them; its sections 1 to 8,
+  the Phase 00 and Phase 01 files and the 09 targets stay unchanged.
 - The per-frame cost of the additions (draw calls, primitives, objects in a frame, video and texture memory,
   frame time) is reported as the layer differences of section 5 and the additions of section 10.2, not as a
   budget (KI-069).
@@ -2540,12 +2489,12 @@ density 4 (item 3):
 ## 11. A full race and five consecutive races
 
 R10: `races` on the release build (one cold run, three warm runs) and `races_debug` on the debug build (the
-same), each with `--warmup=0 --duration=330`; `races_d2` (R18, density 2, release) serves the budgets of section
-10.3 and enters this section only through the table of section 11.5. The measured interval begins at scenario
-time 0, so race 1 is measured from its countdown. A race of four with FLOW lasts 3802 ticks (63.37 s) and starts
-again in place: races 1 to 5 are complete in every run, and race 6 begins at about 316.84 s and is cut by the end
-of the interval. Per race the recorder keeps its frames, the longest frame that begins inside its first 1.0 s,
-and the largest and the last snapshot of static memory, video memory, nodes and objects
+same), each with `--warmup=0 --duration=330`; `races_d0p5` (R18, density 0.5, release) serves the budgets of
+section 10.3 and enters this section only through the table of section 11.5. The measured interval begins at
+scenario time 0, so race 1 is measured from its countdown. A race of four with FLOW lasts 3802 ticks (63.37 s) and
+starts again in place: races 1 to 5 are complete in every run, and race 6 begins at about 316.84 s and is cut by
+the end of the interval. Per race the recorder keeps its frames, the longest frame that begins inside its first
+1.0 s, and the largest and the last snapshot of static memory, video memory, nodes and objects
 (`docs/BENCHMARKING.md` section 16.11). The recorder's storage for the whole interval is made before the first
 frame and trimmed at its end (KI-061; `recorder_storage` of each result, last column of the growth tables). The
 whole-run statistics include the start-up of the scene and stand in these tables only.
@@ -2554,46 +2503,46 @@ whole-run statistics include the start-up of the scene and stand in these tables
 
 | Run | Frames | Races noted | Complete races | Frame mean ms | p99 ms | Max ms | Hitches over 33 ms | Hitches over 50 ms | Scene ready ms | Start-up first frame ms | Ticks stepped after the interval |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `races_warm1` | 163178 | 6 | 5 | 2.0223 | 3.326 | 39.155 | 1 | 0 | 1124 | 54.182 | 1 |
-| `races_warm2` | 162582 | 6 | 5 | 2.0297 | 3.325 | 25.188 | 0 | 0 | 1169 | 54.571 | 1 |
-| `races_warm3` | 162556 | 6 | 5 | 2.0301 | 3.340 | 45.104 | 1 | 0 | 1142 | 52.716 | 1 |
+| `races_warm1` | 170699 | 6 | 5 | 1.9332 | 3.149 | 55.268 | 1 | 1 | 1133 | 54.508 | 1 |
+| `races_warm2` | 170214 | 6 | 5 | 1.9387 | 3.155 | 24.599 | 0 | 0 | 1153 | 52.784 | 1 |
+| `races_warm3` | 171810 | 6 | 5 | 1.9207 | 3.131 | 43.033 | 1 | 0 | 1151 | 52.109 | 1 |
 
 | Run | Race | Begun at s | Complete | Frames | p99 ms | Max ms | Hitches over 33 ms | Hitches over 50 ms | Longest frame in its first 1.0 s, ms | Video memory: largest snapshot, MiB | Nodes: largest snapshot | Objects: largest snapshot |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `races_warm1` | 1 | 0.000 | yes | 31181 | 3.320 | 39.155 | 1 | 0 | 39.155 | 384.7 | 566 | 3519 |
-| `races_warm1` | 2 | 63.370 | yes | 31229 | 3.342 | 10.312 | 0 | 0 | 10.312 | 384.8 | 566 | 3521 |
-| `races_warm1` | 3 | 126.738 | yes | 31320 | 3.310 | 10.134 | 0 | 0 | 10.134 | 384.8 | 566 | 3519 |
-| `races_warm1` | 4 | 190.105 | yes | 31161 | 3.345 | 9.323 | 0 | 0 | 9.323 | 384.8 | 566 | 3521 |
-| `races_warm1` | 5 | 253.474 | yes | 31335 | 3.323 | 10.803 | 0 | 0 | 10.803 | 384.8 | 566 | 3519 |
-| `races_warm1` | 6 | 316.840 | no | 6952 | 3.134 | 8.329 | 0 | 0 | 8.329 | 384.8 | 566 | 3131 |
-| `races_warm2` | 1 | 0.000 | yes | 30823 | 3.379 | 25.188 | 0 | 0 | 25.188 | 384.7 | 566 | 3519 |
-| `races_warm2` | 2 | 63.371 | yes | 31204 | 3.317 | 10.186 | 0 | 0 | 10.186 | 384.8 | 566 | 3521 |
-| `races_warm2` | 3 | 126.738 | yes | 31313 | 3.281 | 8.220 | 0 | 0 | 8.220 | 384.8 | 566 | 3519 |
-| `races_warm2` | 4 | 190.106 | yes | 31017 | 3.417 | 8.037 | 0 | 0 | 8.037 | 384.8 | 566 | 3521 |
-| `races_warm2` | 5 | 253.473 | yes | 31285 | 3.275 | 9.950 | 0 | 0 | 9.950 | 384.8 | 566 | 3519 |
-| `races_warm2` | 6 | 316.841 | no | 6940 | 3.046 | 8.931 | 0 | 0 | 8.931 | 384.8 | 566 | 3131 |
-| `races_warm3` | 1 | 0.000 | yes | 31112 | 3.359 | 45.104 | 1 | 0 | 45.104 | 384.7 | 566 | 3519 |
-| `races_warm3` | 2 | 63.370 | yes | 31154 | 3.328 | 10.120 | 0 | 0 | 10.120 | 384.8 | 566 | 3521 |
-| `races_warm3` | 3 | 126.737 | yes | 31063 | 3.352 | 9.874 | 0 | 0 | 9.874 | 384.8 | 566 | 3519 |
-| `races_warm3` | 4 | 190.104 | yes | 31222 | 3.319 | 9.623 | 0 | 0 | 9.623 | 384.8 | 566 | 3521 |
-| `races_warm3` | 5 | 253.472 | yes | 31016 | 3.385 | 9.822 | 0 | 0 | 9.822 | 384.8 | 566 | 3519 |
-| `races_warm3` | 6 | 316.839 | no | 6989 | 3.068 | 8.759 | 0 | 0 | 8.759 | 384.8 | 566 | 3131 |
+| `races_warm1` | 1 | 0.000 | yes | 32646 | 3.177 | 55.268 | 1 | 1 | 55.268 | 384.7 | 566 | 3519 |
+| `races_warm1` | 2 | 63.370 | yes | 32784 | 3.112 | 10.322 | 0 | 0 | 10.322 | 384.8 | 566 | 3521 |
+| `races_warm1` | 3 | 126.738 | yes | 32724 | 3.197 | 9.982 | 0 | 0 | 9.982 | 384.8 | 566 | 3519 |
+| `races_warm1` | 4 | 190.106 | yes | 32762 | 3.155 | 10.387 | 0 | 0 | 10.387 | 384.8 | 566 | 3521 |
+| `races_warm1` | 5 | 253.473 | yes | 32809 | 3.129 | 9.450 | 0 | 0 | 9.450 | 384.8 | 566 | 3519 |
+| `races_warm1` | 6 | 316.841 | no | 6974 | 3.165 | 8.317 | 0 | 0 | 8.317 | 384.8 | 566 | 3131 |
+| `races_warm2` | 1 | 0.000 | yes | 32790 | 3.114 | 24.599 | 0 | 0 | 24.599 | 384.7 | 566 | 3520 |
+| `races_warm2` | 2 | 63.370 | yes | 32602 | 3.162 | 9.779 | 0 | 0 | 9.779 | 384.8 | 566 | 3521 |
+| `races_warm2` | 3 | 126.737 | yes | 32826 | 3.140 | 9.747 | 0 | 0 | 9.747 | 384.8 | 566 | 3519 |
+| `races_warm2` | 4 | 190.106 | yes | 32405 | 3.198 | 9.748 | 0 | 0 | 9.748 | 384.8 | 566 | 3521 |
+| `races_warm2` | 5 | 253.473 | yes | 32811 | 3.118 | 8.340 | 0 | 0 | 8.340 | 384.8 | 566 | 3519 |
+| `races_warm2` | 6 | 316.841 | no | 6780 | 3.380 | 9.635 | 0 | 0 | 9.635 | 384.8 | 566 | 3131 |
+| `races_warm3` | 1 | 0.000 | yes | 32772 | 3.133 | 43.033 | 1 | 0 | 43.033 | 384.7 | 566 | 3519 |
+| `races_warm3` | 2 | 63.370 | yes | 32850 | 3.125 | 9.157 | 0 | 0 | 9.157 | 384.8 | 566 | 3521 |
+| `races_warm3` | 3 | 126.737 | yes | 32910 | 3.196 | 9.467 | 0 | 0 | 9.467 | 384.8 | 566 | 3519 |
+| `races_warm3` | 4 | 190.104 | yes | 33096 | 3.105 | 8.706 | 0 | 0 | 8.706 | 384.8 | 566 | 3521 |
+| `races_warm3` | 5 | 253.472 | yes | 33037 | 3.124 | 9.753 | 0 | 0 | 9.753 | 384.8 | 566 | 3519 |
+| `races_warm3` | 6 | 316.840 | no | 7145 | 2.896 | 10.093 | 0 | 0 | 10.093 | 384.8 | 566 | 3131 |
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
 | `races_warm1` | 1 and 5 | 0 / 0 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
-| `races_warm2` | 1 and 5 | 0 / 0 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
+| `races_warm2` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
 | `races_warm3` | 1 and 5 | 0 / 0 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
 
-- **The full race (race 1, from its countdown to the frame before race 2):** p99 3.320 to 3.379 ms in the three
-  warm runs; its longest frame lies in its first second each time (39.155, 25.188 and 45.104 ms).
-- **Hitches:** two frames over 33 ms in the three warm release runs, one each in `races_warm1` (39.155 ms) and
-  `races_warm3` (45.104 ms), both in the first second of race 1; none over 50 ms.
-- **Start stall:** the scene became ready 1124 to 1169 ms after the start of the process, its first frame took
-  52.716 to 54.571 ms (outside the measured interval), and the longest frame of race 1's first second took 25.188
-  to 45.104 ms (KI-043).
-- **Restart stalls:** races 2 to 6 start again in place. The longest frame of their first second took 8.037 to
-  10.803 ms; the longest frame of any of these races was 10.803 ms. No restart is a hitch.
+- **The full race (race 1, from its countdown to the frame before race 2):** p99 3.114 to 3.177 ms in the three
+  warm runs; its longest frame lies in its first second each time (55.268, 24.599 and 43.033 ms).
+- **Hitches:** two frames over 33 ms in the three warm release runs, one each in `races_warm1` (55.268 ms, also
+  over 50 ms) and `races_warm3` (43.033 ms), both in the first second of race 1.
+- **Start stall:** the scene became ready 1133 to 1153 ms after the start of the process, its first frame took
+  52.109 to 54.508 ms (outside the measured interval), and the longest frame of race 1's first second took 24.599
+  to 55.268 ms (KI-043).
+- **Restart stalls:** races 2 to 6 start again in place. The longest frame of their first second took 8.317 to
+  10.387 ms; the longest frame of any of these races was 10.387 ms. No restart is a hitch.
 - **Memory per race (release):** video memory 384.7 MiB in race 1 and 384.8 MiB from race 2 on (+131,072 bytes,
   once, as in entry 2); 566 nodes in every race; 3519 to 3521 objects in every complete race. The cut race 6
   holds at most 3131 objects (cause not examined); from race 1 to race 5 neither nodes nor objects grow. Static
@@ -2603,156 +2552,160 @@ whole-run statistics include the start-up of the scene and stand in these tables
 
 | Run | Frames | Races noted | Complete races | Frame mean ms | p99 ms | Max ms | Hitches over 33 ms | Hitches over 50 ms | Scene ready ms | Start-up first frame ms | Ticks stepped after the interval |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `races_cold1` | 162507 | 6 | 5 | 2.0307 | 3.341 | 33.285 | 1 | 0 | 1146 | 54.112 | 1 |
+| `races_cold1` | 170861 | 6 | 5 | 1.9314 | 3.130 | 31.389 | 0 | 0 | 1150 | 53.455 | 1 |
 
 | Run | Race | Begun at s | Complete | Frames | p99 ms | Max ms | Hitches over 33 ms | Hitches over 50 ms | Longest frame in its first 1.0 s, ms | Video memory: largest snapshot, MiB | Nodes: largest snapshot | Objects: largest snapshot |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `races_cold1` | 1 | 0.000 | yes | 31021 | 3.352 | 33.285 | 1 | 0 | 33.285 | 384.7 | 566 | 3519 |
-| `races_cold1` | 2 | 63.370 | yes | 31075 | 3.329 | 10.149 | 0 | 0 | 10.149 | 384.8 | 566 | 3521 |
-| `races_cold1` | 3 | 126.736 | yes | 31222 | 3.345 | 8.397 | 0 | 0 | 8.397 | 384.8 | 566 | 3519 |
-| `races_cold1` | 4 | 190.104 | yes | 31199 | 3.326 | 8.904 | 0 | 0 | 8.904 | 384.8 | 566 | 3521 |
-| `races_cold1` | 5 | 253.471 | yes | 31055 | 3.374 | 9.845 | 0 | 0 | 9.845 | 384.8 | 566 | 3519 |
-| `races_cold1` | 6 | 316.838 | no | 6935 | 3.158 | 9.718 | 0 | 0 | 9.718 | 384.8 | 566 | 3131 |
+| `races_cold1` | 1 | 0.000 | yes | 32787 | 3.101 | 31.389 | 0 | 0 | 31.389 | 384.7 | 566 | 3519 |
+| `races_cold1` | 2 | 63.370 | yes | 32705 | 3.204 | 10.155 | 0 | 0 | 10.155 | 384.8 | 566 | 3521 |
+| `races_cold1` | 3 | 126.737 | yes | 32813 | 3.121 | 8.776 | 0 | 0 | 8.776 | 384.8 | 566 | 3519 |
+| `races_cold1` | 4 | 190.105 | yes | 32666 | 3.154 | 10.388 | 0 | 0 | 10.388 | 384.8 | 566 | 3521 |
+| `races_cold1` | 5 | 253.472 | yes | 32836 | 3.116 | 10.024 | 0 | 0 | 10.024 | 384.8 | 566 | 3519 |
+| `races_cold1` | 6 | 316.840 | no | 7054 | 2.937 | 10.687 | 0 | 0 | 10.687 | 384.8 | 566 | 3131 |
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
 | `races_cold1` | 1 and 5 | 0 / 0 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
 
-- The cold run has one frame over 33 ms: 33.285 ms, inside the first 1.0 s of race 1; none over 50 ms, none in
-  races 2 to 6.
+- The cold run has no frame over 33 ms; its longest, 31.389 ms, lies in the first 1.0 s of race 1.
 
 ### 11.3 Debug build, warm runs: memory per race (the memory source, KI-027; not a gate number)
 
 | Run | Race | Complete | Frames | Static memory: largest snapshot, bytes | Static memory: last snapshot, bytes | Growth of the last snapshot from race 1, bytes | Longest frame in its first 1.0 s, ms | Nodes: largest snapshot | Objects: largest snapshot |
 |---|---|---|---|---|---|---|---|---|---|
-| `races_debug_warm1` | 1 | yes | 27613 | 172,662,323 | 172,659,879 | 0 | 33.724 | 566 | 3520 |
-| `races_debug_warm1` | 2 | yes | 27772 | 172,677,619 | 172,673,603 | 13,724 | 11.764 | 566 | 3521 |
-| `races_debug_warm1` | 3 | yes | 28035 | 172,677,151 | 172,674,287 | 14,408 | 10.452 | 566 | 3519 |
-| `races_debug_warm1` | 4 | yes | 28074 | 172,679,011 | 172,674,995 | 15,116 | 10.896 | 566 | 3521 |
-| `races_debug_warm1` | 5 | yes | 28151 | 172,678,519 | 172,675,655 | 15,776 | 10.947 | 566 | 3519 |
-| `races_debug_warm1` | 6 | no | 6385 | 172,418,743 | 172,418,567 | -241,312 | 10.892 | 566 | 3131 |
-| `races_debug_warm2` | 1 | yes | 28088 | 172,662,323 | 172,659,879 | 0 | 32.776 | 566 | 3519 |
-| `races_debug_warm2` | 2 | yes | 27988 | 172,677,619 | 172,673,603 | 13,724 | 11.386 | 566 | 3521 |
-| `races_debug_warm2` | 3 | yes | 28003 | 172,677,151 | 172,674,287 | 14,408 | 11.105 | 566 | 3519 |
-| `races_debug_warm2` | 4 | yes | 28078 | 172,679,011 | 172,674,995 | 15,116 | 10.879 | 566 | 3521 |
-| `races_debug_warm2` | 5 | yes | 27937 | 172,678,519 | 172,675,655 | 15,776 | 11.043 | 566 | 3519 |
-| `races_debug_warm2` | 6 | no | 6477 | 172,418,743 | 172,418,567 | -241,312 | 11.874 | 566 | 3131 |
-| `races_debug_warm3` | 1 | yes | 27923 | 172,662,323 | 172,659,879 | 0 | 30.721 | 566 | 3520 |
-| `races_debug_warm3` | 2 | yes | 28067 | 172,677,619 | 172,673,603 | 13,724 | 10.546 | 566 | 3521 |
-| `races_debug_warm3` | 3 | yes | 28006 | 172,677,151 | 172,674,287 | 14,408 | 10.820 | 566 | 3519 |
-| `races_debug_warm3` | 4 | yes | 28071 | 172,679,011 | 172,674,995 | 15,116 | 10.668 | 566 | 3521 |
-| `races_debug_warm3` | 5 | yes | 28093 | 172,678,519 | 172,675,655 | 15,776 | 10.981 | 566 | 3519 |
-| `races_debug_warm3` | 6 | no | 6375 | 172,418,743 | 172,418,567 | -241,312 | 10.082 | 566 | 3131 |
+| `races_debug_warm1` | 1 | yes | 30407 | 172,736,716 | 172,734,272 | 0 | 24.444 | 566 | 3519 |
+| `races_debug_warm1` | 2 | yes | 30237 | 172,752,012 | 172,747,996 | 13,724 | 11.448 | 566 | 3521 |
+| `races_debug_warm1` | 3 | yes | 30438 | 172,751,544 | 172,748,680 | 14,408 | 10.468 | 566 | 3519 |
+| `races_debug_warm1` | 4 | yes | 30415 | 172,753,404 | 172,749,388 | 15,116 | 10.598 | 566 | 3521 |
+| `races_debug_warm1` | 5 | yes | 30414 | 172,752,912 | 172,750,048 | 15,776 | 9.631 | 566 | 3519 |
+| `races_debug_warm1` | 6 | no | 6557 | 172,493,136 | 172,492,960 | -241,312 | 9.038 | 566 | 3131 |
+| `races_debug_warm2` | 1 | yes | 30415 | 172,736,812 | 172,734,368 | 0 | 36.427 | 566 | 3520 |
+| `races_debug_warm2` | 2 | yes | 30253 | 172,751,940 | 172,747,924 | 13,556 | 11.596 | 566 | 3521 |
+| `races_debug_warm2` | 3 | yes | 30387 | 172,751,472 | 172,748,608 | 14,240 | 9.413 | 566 | 3519 |
+| `races_debug_warm2` | 4 | yes | 30149 | 172,753,332 | 172,749,316 | 14,948 | 10.839 | 566 | 3521 |
+| `races_debug_warm2` | 5 | yes | 30280 | 172,752,840 | 172,749,976 | 15,608 | 9.673 | 566 | 3519 |
+| `races_debug_warm2` | 6 | no | 6565 | 172,493,064 | 172,492,888 | -241,480 | 8.971 | 566 | 3131 |
+| `races_debug_warm3` | 1 | yes | 30300 | 172,736,716 | 172,734,272 | 0 | 55.512 | 566 | 3519 |
+| `races_debug_warm3` | 2 | yes | 30260 | 172,752,012 | 172,747,996 | 13,724 | 10.949 | 566 | 3521 |
+| `races_debug_warm3` | 3 | yes | 30502 | 172,751,544 | 172,748,680 | 14,408 | 9.953 | 566 | 3519 |
+| `races_debug_warm3` | 4 | yes | 30356 | 172,753,404 | 172,749,388 | 15,116 | 11.066 | 566 | 3521 |
+| `races_debug_warm3` | 5 | yes | 30477 | 172,752,912 | 172,750,048 | 15,776 | 9.906 | 566 | 3519 |
+| `races_debug_warm3` | 6 | no | 6552 | 172,493,136 | 172,492,960 | -241,312 | 11.127 | 566 | 3131 |
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
-| `races_debug_warm1` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
-| `races_debug_warm2` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
-| `races_debug_warm3` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_warm1` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_warm2` | 1 and 5 | 16,028 / 15,608 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_warm3` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
 
 - **KI-061 stays resolved.** The recorder makes its storage for the whole interval before the first frame and
   trims it at the end, so the memory snapshots of the interval do not hold its growth; every run stayed inside its
   reserve. Read directly, the static memory of the engine allocator grows by **15,776 bytes** from race 1 to race
-  5 (last snapshot; 16,196 bytes for the largest snapshot) in all four runs, in the same steps (13,724 bytes at
-  the first restart, then 684, 708 and 660 bytes per race), **inside the 4 MiB** of `docs/BENCHMARKING.md` section
-  16.5. Entry 2 recorded 4,445,596 bytes with the growing storage of the recorder, and the first campaign 15,440
-  bytes; the corridors of the three campaigns differ, so the numbers belong to three scenes.
-- In the cut race 6 the static memory lies 241,312 bytes below that of race 1 (cause not examined); nodes do not
-  grow, and objects behave as in the release build.
+  5 (last snapshot; 16,196 bytes for the largest snapshot) in three of the four runs and by 15,608 bytes in
+  `races_debug_warm2`, in the same steps (13,724 bytes at the first restart, 13,556 in `races_debug_warm2`, then
+  684, 708 and 660 bytes per race), **inside the 4 MiB** of `docs/BENCHMARKING.md` section 16.5. Entry 2 recorded
+  4,445,596 bytes with the growing storage of the recorder; the corridors of entry 2 and of the repair differ, so
+  the numbers belong to two scenes.
+- In the cut race 6 the static memory lies 241,312 bytes (241,480 in `races_debug_warm2`) below that of race 1
+  (cause not examined); nodes do not grow, and objects behave as in the release build.
 
 ### 11.4 Debug build, cold run: memory per race (the memory source, KI-027; not a gate number)
 
 | Run | Race | Complete | Frames | Static memory: largest snapshot, bytes | Static memory: last snapshot, bytes | Growth of the last snapshot from race 1, bytes | Longest frame in its first 1.0 s, ms | Nodes: largest snapshot | Objects: largest snapshot |
 |---|---|---|---|---|---|---|---|---|---|
-| `races_debug_cold1` | 1 | yes | 27959 | 172,662,323 | 172,659,879 | 0 | 32.098 | 566 | 3520 |
-| `races_debug_cold1` | 2 | yes | 27918 | 172,677,619 | 172,673,603 | 13,724 | 10.048 | 566 | 3521 |
-| `races_debug_cold1` | 3 | yes | 27974 | 172,677,151 | 172,674,287 | 14,408 | 9.342 | 566 | 3519 |
-| `races_debug_cold1` | 4 | yes | 27966 | 172,679,011 | 172,674,995 | 15,116 | 9.949 | 566 | 3521 |
-| `races_debug_cold1` | 5 | yes | 28218 | 172,678,519 | 172,675,655 | 15,776 | 9.981 | 566 | 3519 |
-| `races_debug_cold1` | 6 | no | 6508 | 172,418,743 | 172,418,567 | -241,312 | 9.242 | 566 | 3131 |
+| `races_debug_cold1` | 1 | yes | 30137 | 172,736,716 | 172,734,272 | 0 | 22.582 | 566 | 3519 |
+| `races_debug_cold1` | 2 | yes | 30543 | 172,752,012 | 172,747,996 | 13,724 | 11.205 | 566 | 3521 |
+| `races_debug_cold1` | 3 | yes | 30326 | 172,751,544 | 172,748,680 | 14,408 | 9.298 | 566 | 3519 |
+| `races_debug_cold1` | 4 | yes | 29351 | 172,753,404 | 172,749,388 | 15,116 | 11.036 | 566 | 3521 |
+| `races_debug_cold1` | 5 | yes | 29857 | 172,752,912 | 172,750,048 | 15,776 | 11.031 | 566 | 3519 |
+| `races_debug_cold1` | 6 | no | 6575 | 172,493,136 | 172,492,960 | -241,312 | 11.273 | 566 | 3131 |
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
-| `races_debug_cold1` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_cold1` | 1 and 5 | 16,196 / 15,776 | inside | 0 / 0 | 0 / 0 | 131,072 / 131,072 | yes |
 
 ### 11.5 Every run with a frame over 33 ms
 
 | Run | Build | Frames over 33 ms | Frames over 50 ms | Longest frame ms | Race of the longest frame | Inside the first 1.0 s of that race |
 |---|---|---|---|---|---|---|
-| `races_cold1` | release | 1 | 0 | 33.285 | 1 | yes |
-| `races_warm1` | release | 1 | 0 | 39.155 | 1 | yes |
-| `races_warm3` | release | 1 | 0 | 45.104 | 1 | yes |
-| `races_debug_warm1` | debug | 1 | 0 | 33.724 | 1 | yes |
-| `races_d2_warm3` | release | 1 | 0 | 34.962 | 1 | yes |
+| `races_warm1` | release | 1 | 1 | 55.268 | 1 | yes |
+| `races_warm3` | release | 1 | 0 | 43.033 | 1 | yes |
+| `races_debug_warm2` | debug | 1 | 0 | 36.427 | 1 | yes |
+| `races_debug_warm3` | debug | 1 | 1 | 55.512 | 1 | yes |
+| `races_d0p5_warm1` | release | 1 | 0 | 39.070 | 1 | yes |
+| `races_d0p5_warm2` | release | 2 | 0 | 46.200 | 3 | no |
 
-All five lie in the first second of the first race of a process, where the scene has just been created
-(KI-043), as the two of entry 2 did; their cause was not measured. No restart and no 20 s run has a frame over
-33 ms; no frame of any run is over 50 ms.
+Six runs hold seven frames over 33 ms. Six of them, one per run, lie in the first second of the first race of a
+process, where the scene has just been created (KI-043), as the two of entry 2 did; two of these are over 50 ms
+(`races_warm1` 55.268 ms and `races_debug_warm3` 55.512 ms, one per build; the first repair campaign had none over
+50 ms). **One lies in the middle of a race:** the second frame over 33 ms of `races_d0p5_warm2`, 46.200 ms in race
+3, not in its first second (its first frame over 33 ms, 43.386 ms, opens race 1). Its cause was not measured. No
+restart and no 20 s run has a frame over 33 ms. No budget in force sets a limit on hitches; they are reported as
+findings (KI-043).
 
 ## 12. The moving-hazard check of the instrument
 
 | Build, simulation and ticks stepped after the measured interval | Runs | `simulation.hazard_visual_error_m`: min–max | Within 0.001 m |
 |---|---|---|---|
-| debug build, simulation on, 1 | 4 | 0.000000–0.000006 | yes |
-| release build, simulation off (kinematic stand-in) | 8 | 0.000000–0.000012 | yes |
-| release build, simulation on, 0 | 76 | 0.000000–0.000014 | yes |
-| release build, simulation on, 1 | 8 | 0.000001–0.000007 | yes |
+| debug build, simulation on, 1 | 4 | 0.000002–0.000007 | yes |
+| release build, simulation off (kinematic stand-in) | 8 | 0.000001–0.000015 | yes |
+| release build, simulation on, 0 | 59 | 0.000000–0.000015 | yes |
+| release build, simulation on, 1 | 8 | 0.000002–0.000007 | yes |
+| release build, simulation on, 2 | 1 | 0.000005–0.000005 | yes |
 
 - **KI-062 stays resolved.** `BenchStressCorridor.on_measure_end` reads `hazard_error_m()` before
   `finish_interval()` steps the tick after the interval (`tests/benchmark/test_bench_stress_corridor.gd`,
-  `test_the_hazard_is_checked_before_the_ticks_after_the_interval`). All 96 runs with the train drawn are within
-  0.001 m, also the 12 that step one tick after the interval (8 release, 4 debug: 0.000000 to 0.000007 m), where
-  entry 2 read 0.166661 to 0.166674 m for the like runs.
+  `test_the_hazard_is_checked_before_the_ticks_after_the_interval`). All 80 runs with the train drawn are within
+  0.001 m, also the 13 that step ticks after the interval (8 release runs and 4 debug runs one tick, 1 release run
+  two ticks: 0.000002 to 0.000007 m), where entry 2 read 0.166661 to 0.166674 m for the runs that stepped one tick
+  after.
 - **KI-063 is resolved for entry 3, and corrected for entry 2 by its dated note.** This table names the build of
-  each row. The note after entry 2 gives the split of its 88 files (84 release, 4 debug) and the count of eleven
-  limits with headroom 0; entry 2 itself is not rewritten.
+  each row. The note after entry 2 (2026-12-26) gives the split of its 88 files (84 release, 4 debug) and the count
+  of eleven limits with headroom 0; entry 2 itself is not rewritten.
 
 ## 13. Entry 3 against entry 2
 
 R12 (a): the medians of both entries on the exported release build, generated by `check_runs.gd` from the warm
-result files of `EV2/bench/` and `EV/bench/`.
+result files of `EV2/bench/` and `EV/bench2/`.
 
 | Configuration: entry 3 / entry 2 | p99 ms: entry 2 | p99 ms: entry 3 | Difference | Frame mean ms: entry 2 | Frame mean ms: entry 3 | Difference | Render GPU ms: entry 2 | Render GPU ms: entry 3 | Difference |
 |---|---|---|---|---|---|---|---|---|---|
-| `baseline` / `baseline` | 2.562 | 3.475 | +0.913 | 1.6300 | 2.1339 | +0.5039 | 0.8864 | 0.8864 | +0.0000 |
-| `p01_composition` / `baseline` | 2.562 | 2.613 | +0.051 | 1.6300 | 1.6469 | +0.0169 | 0.8864 | 0.8926 | +0.0062 |
-| `layers_1_track` / `layers_1_track` | 1.281 | 1.277 | -0.004 | 0.8428 | 0.8525 | +0.0097 | 0.6107 | 0.6161 | +0.0054 |
-| `layers_2_facades` / `layers_2_facades` | 1.539 | 1.534 | -0.005 | 1.0291 | 1.0332 | +0.0041 | 0.8049 | 0.8112 | +0.0063 |
-| `layers_3_crowd` / `layers_3_crowd` | 1.555 | 1.562 | +0.007 | 1.0421 | 1.0485 | +0.0064 | 0.8136 | 0.8198 | +0.0062 |
-| `layers_4_skyline` / `layers_4_skyline` | 1.573 | 1.598 | +0.025 | 1.0761 | 1.0905 | +0.0144 | 0.8481 | 0.8540 | +0.0059 |
-| `layers_5_train` / `layers_5_train` | 1.600 | 1.692 | +0.092 | 1.1197 | 1.1316 | +0.0119 | 0.8530 | 0.8577 | +0.0047 |
-| `layers_6_racers` / `layers_6_racers` | 1.998 | 1.961 | -0.037 | 1.3543 | 1.3744 | +0.0201 | 0.8890 | 0.8963 | +0.0073 |
-| `layers_7_simulation` / `layers_7_simulation` | 2.000 | 2.038 | +0.038 | 1.3637 | 1.3864 | +0.0227 | 0.8894 | 0.8994 | +0.0100 |
-| `layers_8_hud` / `layers_8_hud` | 2.431 | 2.504 | +0.073 | 1.5084 | 1.5322 | +0.0238 | 0.8886 | 0.8948 | +0.0062 |
-| `layers_9_fx` / `baseline` | 2.562 | 2.675 | +0.113 | 1.6300 | 1.6564 | +0.0264 | 0.8864 | 0.9009 | +0.0145 |
-| `quality_medium` / `quality_medium` | 2.323 | 3.143 | +0.820 | 1.4232 | 1.8981 | +0.4749 | 0.5977 | 0.6037 | +0.0060 |
-| `quality_low` / `quality_low` | 2.152 | 2.947 | +0.795 | 1.3020 | 1.7644 | +0.4624 | 0.3801 | 0.4551 | +0.0750 |
-| `res_720p` / `res_720p` | 2.546 | 3.404 | +0.858 | 1.6216 | 2.1179 | +0.4963 | 0.5194 | 0.5963 | +0.0769 |
-| `density_0p5_scale1` / `density_0p5_scale1` | 2.545 | 3.361 | +0.816 | 1.6263 | 2.1100 | +0.4837 | 0.8773 | 0.8724 | -0.0049 |
-| `density_2_scale1` / `density_2_scale1` | 2.553 | 3.336 | +0.783 | 1.6276 | 2.1199 | +0.4923 | 0.9187 | 0.9199 | +0.0012 |
-| `density_4_scale1` / `density_4_scale1` | 2.575 | 4.041 | +1.466 | 1.6374 | 2.1968 | +0.5594 | 0.9563 | 0.9584 | +0.0021 |
-| `density_0p5_scale2` / `density_0p5_scale2` | 3.897 | 3.984 | +0.087 | 3.1422 | 3.1952 | +0.0530 | 2.6836 | 2.7435 | +0.0599 |
-| `density_1_scale2` / `density_1_scale2` | 3.942 | 4.002 | +0.060 | 3.1973 | 3.2298 | +0.0325 | 2.7282 | 2.7763 | +0.0481 |
-| `density_2_scale2` / `density_2_scale2` | 3.983 | 4.096 | +0.113 | 3.2554 | 3.3202 | +0.0648 | 2.7824 | 2.8560 | +0.0736 |
-| `density_4_scale2` / `density_4_scale2` | 4.082 | 4.202 | +0.120 | 3.3356 | 3.3886 | +0.0530 | 2.8574 | 2.9202 | +0.0628 |
+| `baseline` / `baseline` | 2.562 | 3.193 | +0.631 | 1.6300 | 2.0217 | +0.3917 | 0.8864 | 0.8911 | +0.0047 |
+| `p01_composition` / `baseline` | 2.562 | 2.686 | +0.124 | 1.6300 | 1.6631 | +0.0331 | 0.8864 | 0.8926 | +0.0062 |
+| `layers_1_track` / `layers_1_track` | 1.281 | 1.264 | -0.017 | 0.8428 | 0.8473 | +0.0045 | 0.6107 | 0.6230 | +0.0123 |
+| `layers_2_facades` / `layers_2_facades` | 1.539 | 1.579 | +0.040 | 1.0291 | 1.0450 | +0.0159 | 0.8049 | 0.8144 | +0.0095 |
+| `layers_3_crowd` / `layers_3_crowd` | 1.555 | 1.532 | -0.023 | 1.0421 | 1.0368 | -0.0053 | 0.8136 | 0.8098 | -0.0038 |
+| `layers_4_skyline` / `layers_4_skyline` | 1.573 | 1.576 | +0.003 | 1.0761 | 1.0908 | +0.0147 | 0.8481 | 0.8546 | +0.0065 |
+| `layers_5_train` / `layers_5_train` | 1.600 | 1.614 | +0.014 | 1.1197 | 1.1267 | +0.0070 | 0.8530 | 0.8606 | +0.0076 |
+| `layers_6_racers` / `layers_6_racers` | 1.998 | 1.997 | -0.001 | 1.3543 | 1.3638 | +0.0095 | 0.8890 | 0.8998 | +0.0108 |
+| `layers_7_simulation` / `layers_7_simulation` | 2.000 | 2.140 | +0.140 | 1.3637 | 1.3773 | +0.0136 | 0.8894 | 0.9049 | +0.0155 |
+| `layers_8_hud` / `layers_8_hud` | 2.431 | 2.512 | +0.081 | 1.5084 | 1.5404 | +0.0320 | 0.8886 | 0.8966 | +0.0080 |
+| `layers_9_fx` / `baseline` | 2.562 | 2.718 | +0.156 | 1.6300 | 1.6722 | +0.0422 | 0.8864 | 0.9009 | +0.0145 |
+| `quality_medium` / `quality_medium` | 2.323 | 2.959 | +0.636 | 1.4232 | 1.8038 | +0.3806 | 0.5977 | 0.6050 | +0.0073 |
+| `quality_low` / `quality_low` | 2.152 | 2.728 | +0.576 | 1.3020 | 1.6691 | +0.3671 | 0.3801 | 0.4415 | +0.0614 |
+| `res_720p` / `res_720p` | 2.546 | 3.163 | +0.617 | 1.6216 | 2.0068 | +0.3852 | 0.5194 | 0.5732 | +0.0538 |
+| `density_0p5_scale1` / `density_0p5_scale1` | 2.545 | 3.249 | +0.704 | 1.6263 | 2.0690 | +0.4427 | 0.8773 | 0.8757 | -0.0016 |
+| `density_0p5_scale2` / `density_0p5_scale2` | 3.897 | 4.094 | +0.197 | 3.1422 | 3.2759 | +0.1337 | 2.6836 | 2.7747 | +0.0911 |
+| `density_1_scale2` / `density_1_scale2` | 3.942 | 4.221 | +0.279 | 3.1973 | 3.3403 | +0.1430 | 2.7282 | 2.8333 | +0.1051 |
+| `d4_p01_composition` / `density_4_scale1` | 2.575 | 2.660 | +0.085 | 1.6374 | 1.6929 | +0.0555 | 0.9563 | 0.9594 | +0.0031 |
 
 | Configuration: entry 3 / entry 2 | Quantity | Entry 2 | Entry 3 | Entry 3 minus entry 2 (medians) |
 |---|---|---|---|---|
-| `baseline` / `baseline` | p99 ms | 2.562 (2.497–2.599) | 3.475 (3.398–3.546) | +0.913 |
-| `baseline` / `baseline` | Frame mean ms | 1.6300 (1.6100–1.6350) | 2.1339 (2.1220–2.1587) | +0.5039 |
-| `baseline` / `baseline` | Render GPU ms | 0.8864 (0.8816–0.8898) | 0.8864 (0.8831–0.8878) | +0.0000 |
-| `baseline` / `baseline` | 1 % low FPS | 346.78 (333.56–365.10) | 247.33 (242.62–263.51) | -99.45 |
-| `baseline` / `baseline` | Render CPU ms | 0.4637 (0.4583–0.4667) | 0.5228 (0.5219–0.5311) | +0.0591 |
+| `baseline` / `baseline` | p99 ms | 2.562 (2.497–2.599) | 3.193 (3.100–3.294) | +0.631 |
+| `baseline` / `baseline` | Frame mean ms | 1.6300 (1.6100–1.6350) | 2.0217 (2.0196–2.0465) | +0.3917 |
+| `baseline` / `baseline` | Render GPU ms | 0.8864 (0.8816–0.8898) | 0.8911 (0.8873–0.8930) | +0.0047 |
+| `baseline` / `baseline` | 1 % low FPS | 346.78 (333.56–365.10) | 278.24 (259.96–285.00) | -68.54 |
+| `baseline` / `baseline` | Render CPU ms | 0.4637 (0.4583–0.4667) | 0.5164 (0.5141–0.5277) | +0.0527 |
 | `baseline` / `baseline` | Draw calls | 264 (264–264) | 278 (278–278) | +14 |
 | `baseline` / `baseline` | Primitives | 60582 (60582–60582) | 62590 (62590–62590) | +2008 |
 | `baseline` / `baseline` | Objects in frame | 343 (343–343) | 404 (404–404) | +61 |
 | `baseline` / `baseline` | Nodes | 482 (482–482) | 566 (566–566) | +84 |
 | `baseline` / `baseline` | Video memory MiB | 375.9 (375.9–375.9) | 385.2 (385.2–385.2) | +9.3 |
-| `p01_composition` / `baseline` | p99 ms | 2.562 (2.497–2.599) | 2.613 (2.596–2.626) | +0.051 |
-| `p01_composition` / `baseline` | Frame mean ms | 1.6300 (1.6100–1.6350) | 1.6469 (1.6458–1.6671) | +0.0169 |
-| `p01_composition` / `baseline` | Render GPU ms | 0.8864 (0.8816–0.8898) | 0.8926 (0.8896–0.8939) | +0.0062 |
-| `p01_composition` / `baseline` | 1 % low FPS | 346.78 (333.56–365.10) | 352.84 (337.95–356.89) | +6.06 |
-| `p01_composition` / `baseline` | Render CPU ms | 0.4637 (0.4583–0.4667) | 0.4683 (0.4654–0.4725) | +0.0046 |
+| `p01_composition` / `baseline` | p99 ms | 2.562 (2.497–2.599) | 2.686 (2.651–2.752) | +0.124 |
+| `p01_composition` / `baseline` | Frame mean ms | 1.6300 (1.6100–1.6350) | 1.6631 (1.6628–1.6737) | +0.0331 |
+| `p01_composition` / `baseline` | Render GPU ms | 0.8864 (0.8816–0.8898) | 0.8926 (0.8887–0.8939) | +0.0062 |
+| `p01_composition` / `baseline` | 1 % low FPS | 346.78 (333.56–365.10) | 329.20 (270.72–338.40) | -17.58 |
+| `p01_composition` / `baseline` | Render CPU ms | 0.4637 (0.4583–0.4667) | 0.4703 (0.4701–0.4706) | +0.0066 |
 | `p01_composition` / `baseline` | Draw calls | 264 (264–264) | 265 (265–265) | +1 |
 | `p01_composition` / `baseline` | Primitives | 60582 (60582–60582) | 60604 (60604–60604) | +22 |
 | `p01_composition` / `baseline` | Objects in frame | 343 (343–343) | 344 (344–344) | +1 |
@@ -2760,29 +2713,29 @@ result files of `EV2/bench/` and `EV/bench/`.
 | `p01_composition` / `baseline` | Video memory MiB | 375.9 (375.9–375.9) | 376.0 (376.0–376.0) | +0.1 |
 
 The comparison tool compared the second warm run of each side, the runs fixed by R12 before the runs (the log
-section 9; both exit status 0):
+section 14.4; exit status 0):
 
 ```
-$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json
-BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json
 a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
-b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9373 hash=9ce9234277b4
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9893 hash=9ce9234277b4
 condition differs: preset: stress_representative -> stress_flow
 metric                                                unit          a          b  delta (b-a)  delta %
 ----------------------------------------------  ----------  ---------  ---------  -----------  -------
-frame_time_ms.mean                                      ms       1.63     2.1339      +0.5039   +30.91
-frame_time_ms.median                                    ms      1.558      2.056       +0.498   +31.96
-frame_time_ms.p95                                       ms      2.217      2.958       +0.741   +33.42
-frame_time_ms.p99                                       ms      2.562      3.546       +0.984   +38.41
-frame_time_ms.max                                       ms      4.547      5.911       +1.364      +30
-frame_time_ms.mean_fps                                 FPS     613.49     468.63      -144.86   -23.61
-frame_time_ms.one_percent_low_fps                      FPS     346.78     242.62      -104.16   -30.04
+frame_time_ms.mean                                      ms       1.63     2.0217      +0.3917   +24.03
+frame_time_ms.median                                    ms      1.558      1.961       +0.403   +25.87
+frame_time_ms.p95                                       ms      2.217      2.741       +0.524   +23.64
+frame_time_ms.p99                                       ms      2.562        3.1       +0.538      +21
+frame_time_ms.max                                       ms      4.547      5.224       +0.677   +14.89
+frame_time_ms.mean_fps                                 FPS     613.49     494.64      -118.85   -19.37
+frame_time_ms.one_percent_low_fps                      FPS     346.78        285       -61.78   -17.82
 frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
 frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
-render_cpu_ms.mean                                      ms     0.4637     0.5228      +0.0591   +12.75
-render_cpu_ms.p95                                       ms      0.576      0.688       +0.112   +19.44
-render_gpu_ms.mean                                      ms     0.8864     0.8864            0        0
-render_gpu_ms.p95                                       ms      0.901      0.901            0        0
+render_cpu_ms.mean                                      ms     0.4637     0.5164      +0.0527   +11.37
+render_cpu_ms.p95                                       ms      0.576      0.675       +0.099   +17.19
+render_gpu_ms.mean                                      ms     0.8864     0.8911      +0.0047    +0.53
+render_gpu_ms.p95                                       ms      0.901      0.907       +0.006    +0.67
 physics.time_ms.max                                     ms      0.048      0.065       +0.017   +35.42
 render_counts.draw_calls.mean                        calls        264        278          +14     +5.3
 render_counts.draw_calls.max                         calls        277        304          +27    +9.75
@@ -2798,66 +2751,67 @@ memory.texture_bytes.max                             bytes  310738944  311001088
 memory.buffer_bytes.max                              bytes   30453828   30524748       +70920    +0.23
 pipeline_compilations.during_warmup.total        pipelines         74         75           +1    +1.35
 pipeline_compilations.during_measurement.total   pipelines          0          2           +2        -
-startup.composition_build_ms                            ms    107.224    199.463      +92.239   +86.02
-startup.first_frame_ms                                  ms     51.497     53.173       +1.676    +3.25
-startup.worst_warmup_frame_ms                           ms      22.94     24.414       +1.474    +6.43
+startup.composition_build_ms                            ms    107.224    231.526     +124.302  +115.93
+startup.first_frame_ms                                  ms     51.497     53.953       +2.456    +4.77
+startup.worst_warmup_frame_ms                           ms      22.94     49.744      +26.804  +116.84
 BENCH_COMPARE_OK metrics=31 condition_differences=1
 ```
 
-- `EV2/bench/baseline_warm2.json` against `EV/bench/p01_composition_warm2.json`: `conditions: the same in both
-  runs`, `BENCH_COMPARE_OK metrics=31 condition_differences=0`; p99 2.562 to 2.613 ms (+0.051), frame mean 1.63
-  to 1.6469 ms, render CPU time 0.4637 to 0.4683 ms, +1 draw call, +22 primitives, +1 object, +35 nodes, +131,072
-  bytes of video memory, composition build 107.224 to 106.538 ms (`EV/compare_results.log`, run 2).
-- **The Phase 01 composition costs at this commit what it cost in entry 2**: +0.051 ms of p99 and +0.0169 ms of
-  mean frame time in the medians; its additions are the HUD feedback (35 nodes, 1 draw call, 1 object). The
-  configurations `layers_1_track` to `layers_7_simulation` are within -0.037 to +0.092 ms of p99 of entry 2: no
-  drift of the scenery between the two campaigns that three runs resolve.
-- **The FLOW corridor with its effects at their caps costs +0.913 ms of p99 and +0.5039 ms of mean frame time**
-  over the `baseline` of entry 2, with the same render GPU time (+0.0000 ms): the cost of the FLOW items, on the
-  CPU side (section 5.3). It has 14 draw calls, 61 objects in a frame, 84 nodes and 9.3 MiB of video memory more,
-  two pipeline compilations inside the measured interval, and a composition that takes about 92 ms longer to
-  build (199.463 against 107.224 ms in the runs compared).
-- At render scale 1.0, where the CPU side limits the frame, every configuration with the FLOW items is 0.783 to
-  1.466 ms of p99 above entry 2 (the largest, `density_4_scale1`, holds the 4.305 ms run); under the proxy, where
-  the GPU limits it, +0.060 to +0.120 ms.
+- `EV2/bench/baseline_warm2.json` against `EV/bench2/p01_composition_warm2.json`: `conditions: the same in both
+  runs`, `BENCH_COMPARE_OK metrics=31 condition_differences=0`; p99 2.562 to 2.651 ms (+0.089), frame mean 1.63
+  to 1.6628 ms, render CPU time 0.4637 to 0.4706 ms, +1 draw call, +22 primitives, +1 object, +35 nodes, +131,072
+  bytes of video memory, composition build 107.224 to 103.333 ms (`EV/compare_results2.log`, run 2).
+- **The Phase 01 composition costs at this commit about what it cost in entry 2**: +0.124 ms of p99 and +0.0331
+  ms of mean frame time in the medians; its additions are the HUD feedback (35 nodes, 1 draw call, 1 object). The
+  configurations `layers_1_track` to `layers_6_racers` are within -0.023 to +0.040 ms of p99 of entry 2: no drift
+  of the scenery between the two campaigns that three runs resolve. `layers_7_simulation` (+0.140 ms) steps the
+  FLOW race instead of the race of Phase 01.
+- **The FLOW corridor with its effects at their caps costs +0.631 ms of p99 and +0.3917 ms of mean frame time**
+  over the `baseline` of entry 2, with nearly the same render GPU time (+0.0047 ms): the cost of the FLOW items,
+  on the CPU side (section 5.3). It has 14 draw calls, 61 objects in a frame, 84 nodes and 9.3 MiB of video memory
+  more, two pipeline compilations inside the measured interval, and a composition that takes about 124 ms longer
+  to build (231.526 against 107.224 ms in the runs compared).
+- At render scale 1.0, where the CPU side limits the frame, every configuration with the FLOW effects and the cues
+  is 0.576 to 0.704 ms of p99 above entry 2; under the proxy, where the GPU limits it, +0.197 ms at density 0.5 and
+  +0.279 ms at density 1.
 
 ## 14. Open issues
 
-Lists, not tables: every table of this entry is a table of `EV/tables.md`.
+Lists, not tables: every table of this entry is a table of `EV/tables2.md`.
 
-1. **The performance gate of Phase 02 is blocked** (section 4.6; R9 item 3 and R19; KI-071). Under the proxy at density 4
-   the FLOW effects at their caps add about 0.18 ms of p99, about 0.11 ms of it render GPU time, where the
-   corridor has 0.146 ms of margin without them. Proposed follow-up: a task that lowers the GPU cost of the FLOW
-   effects at their caps inside the scope of the effects (what they draw at once and how: the transparent
-   particles at four times the pixels, the boost field of view over the dense scenery; to be separated first),
-   keeps every pinned hash, exports both builds again and repeats every run by these rules; or the gate review
+1. **The performance gate of Phase 02 is blocked** (section 4.6; R9 item 3; KI-071). Under the proxy at density 1
+   the FLOW corridor exceeds the unreserved share by 0.056 ms. The change of KI-071 lowered the CPU cost of the
+   FLOW effects; under the proxy the frame waits for the GPU, and its render GPU time differed between the
+   campaigns by about the margin (section 8.1). Proposed follow-up: a task that (a) separates the GPU part of the
+   FLOW items under the proxy (the transparent particles at four times the pixels, the boost field of view over
+   the dense scenery, the overlays) and lowers it inside the scope of the effects, keeping every pinned hash, and
+   (b) fixes, before its runs, how many warm runs decide a point whose margin lies within the spread between
+   sessions (KI-029); then exports both builds again and repeats every run by these rules. Or the gate review
    decides on the evidence. No limit, budget, target or count is changed in either case.
-2. **The FLOW effects at their caps are the largest reserved item** (+0.645 ms of p99 at density 1, section 5.3),
-   on the CPU side outside the measured render times at render scale 1.0; the first campaign measured +0.307 ms
-   below the caps. The cost of each effect is not separated (one switch for all of them; no profiler, KI-006).
+2. **The FLOW effects at their caps** cost +0.381 ms of p99 at density 1 (section 5.3; +0.645 ms before the change
+   of KI-071), on the CPU side outside the measured render times at render scale 1.0. The cost of each effect is
+   not separated (one switch for all of them; no profiler, KI-006).
 3. **The Phase 01 file has no room for the items of Phase 02** (KI-069; section 10). Its per-frame and census
    limits are breached by every run that holds an item of Phase 02, also by the Phase 01 composition of this
    commit (its HUD feedback). Reading those breaches needs the accounting of R9 item 5 and R19. Proposed
    follow-up: the next derivation of the corridor's scene budgets, with the FLOW items running, by the method of
    `docs/PERFORMANCE_BUDGETS.md` section 6.
-4. **A frame-time row in the accounting.** The tables script takes no addition for a p99 row, so the one p99
-   breach of `density_4_scale1` stands by R19 although the median of its three runs stays inside (section 4.6 item
-   2). The gate review judges whether that reading is the right one; the gate stays blocked by R9 item 3 either way.
-5. **The margins at the deciding points are narrow** (KI-029): density 2 under the proxy stays inside by 0.069 ms,
-   density 4 exceeds by 0.037 ms, and the warm runs of `density_4_scale1` spread from 3.733 to 4.305 ms. A repeat
-   could move the budget density. The next derivation uses more warm runs at the deciding points.
-6. **The benchmark effect clocks are faster than the shipped ones** (section 4.3), so the drawn counts of this
+4. **The margins at the deciding points are narrow** (KI-029): under the proxy density 0.5 stays inside by 0.071
+   ms and density 1 exceeds by 0.056 ms, and the same points read 0.110 to 0.219 ms more p99 than in the first
+   repair campaign. A repeat could move the budget density.
+5. **The benchmark effect clocks are faster than the shipped ones** (section 4.3), so the drawn counts of this
    entry are the caps, which the shipped clocks do not reach (18 of 24 sparks and 13 of 20 accents per racer).
    What the shipped effects cost in a race is at most what is measured here; it is not measured separately.
-7. **Two pipeline compilations inside the measured interval** in every run with the FLOW effects (sections 4.1 and
+6. **Two pipeline compilations inside the measured interval** in every run with the FLOW effects (sections 4.1 and
    9). No frame over 33 ms results; which draw compiles them was not examined. The warm-up of the scene change
    (Phase 09) is the designed place to absorb them.
-8. **Every scene becomes ready later than in entry 2** (warm medians 1121 to 1152 ms against 957 to 996 ms;
+7. **Every scene becomes ready later than in entry 2** (warm medians 1122 to 1165 ms against 957 to 996 ms;
    section 9), also the track-only scene; the cause was not examined.
-9. **The first second of the first race of a process holds the longest frames** (25.188 to 45.104 ms in the warm
-   release race runs, five runs over 33 ms in both builds; section 11.5; KI-043), as in entry 2. No restart has a
-   long frame.
-10. **No RAM figure in a release build** (KI-027); the debug build is the labelled memory source.
+8. **The first second of the first race of a process holds the longest frames** (24.599 to 55.268 ms in the warm
+   release race runs; two frames over 50 ms, one per build; section 11.5; KI-043), as in entry 2. **One frame over
+   33 ms lies in the middle of a race** (`races_d0p5_warm2`, race 3, 46.200 ms); its cause was not measured. No
+   restart has a long frame.
+9. **No RAM figure in a release build** (KI-027); the debug build is the labelled memory source.
 
 ## 15. Unverified, blocked, or not applicable yet
 
@@ -2867,13 +2821,16 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
   (section 4.6, R9 item 4); the finished game has athletes, card effects, networking and production art that this
   corridor does not have.
 - **Lower-spec configuration** (stable 60 FPS, 16.67 ms, 1 % low of at least 50 FPS): **unverified, external,
-  BLOCKED** (EXT1; KI-003). The `low` profile on the reference PC (p99 2.947 ms, section 6) and render scale 2.0
+  BLOCKED** (EXT1; KI-003). The `low` profile on the reference PC (p99 2.728 ms, section 6) and render scale 2.0
   (section 7) are labelled proxies, not lower-spec hardware.
 - **Representative midrange PC:** **unverified, BLOCKED** (EXT1; KI-004; D-025 names the hardware classes as an
   assumption, and no such machine exists).
 - **Platform GPU and CPU profilers and the interactive Godot profiler:** **BLOCKED** (KI-006); every value is the
   engine's own monitor or render time.
-- **Which part of the FLOW effects costs the GPU time under the proxy:** **unverified** (section 8.1).
+- **Which part of the FLOW items costs the GPU time under the proxy, and why that time differs between the
+  campaigns:** **unverified** (section 8.1).
+- **The cause of the frame over 33 ms in the middle of race 3 of `races_d0p5_warm2`:** **unverified** (section
+  11.5).
 - **Network rates:** **not applicable yet** (Phase 05). **Championship scenario:** **not applicable yet** (Phase
   06; KI-023).
 - **Load stalls of the application's scene changes:** **not measurable yet**; the start and restart stalls of
@@ -2883,14 +2840,12 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
   8).
 - **What the cues sound like to a person:** **unverified** (KI-007); this entry measures their voices, nodes and
   cost only.
-- **The unmeasured part of the reserved share** (2.382 ms for card effects, networking and the final athletes):
+- **The unmeasured part of the reserved share** (2.586 ms for card effects, networking and the final athletes):
   **unverified assumption** (A-053). Phases 05, 07 and 09 measure those items.
 - **A player's first launch with an empty driver cache:** **unverified** (section 9).
 - **Other load on the machine during the runs:** **unverified.** A worker cannot see other processes; every run had
-  the focus, and no two runs overlapped beyond the 1 s tolerance of the check. The smallest computed gap between
-  two runs (-0.198 s) lies inside the whole-second resolution of the recorded start time (section 3); the runs
-  were started one after the other, and consecutive scene-ready times lie about one run length apart (26 to 27 s
-  for the runs of 20 s; the log sections 5.2 and 9).
+  the focus, and no two runs overlapped beyond the 1 s tolerance of the check (section 3); the runs were started
+  one after the other.
 - **Whether `high` is the "visually faithful recommended preset" of 09:** **unverified** (the visual gates of
   Phase 08).
 - **Export through `tools/dev/export`:** **not run** (denied; KI-030); the engine command of A-042 was used.

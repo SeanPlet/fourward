@@ -2876,3 +2876,317 @@ Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
 
 Exit status 0, no error line. `tools/dev/import`: exit status 0, the banner and the `first_scan_filesystem` and
 `loading_editor_layout` steps `[ DONE ]`, no `SCRIPT ERROR:` or `Parse Error:` line.
+
+## 14. Session 9 (2026-12-26): the tables script, the Phase 02 budget file and the comparisons of the second campaign
+
+### 14.1 The tables script finished and run (R21 item 8)
+
+Edits of `check_runs.gd` before its first run on this campaign (display and bookkeeping only; no rule, limit or
+verdict changed): the R19 item 3 table is titled "not run in this campaign" and has no row (no `density_4_scale1`);
+the density-4 cells of the rows "The cues" and "All Phase 02 items of the FLOW corridor" read "not run"; the row of
+`density_4_scale1` of this campaign is dropped from the R19 configuration table (the row of entry 2 stays); the
+entry-2 pair `d4_p01_composition` / entry 2 `density_4_scale1` is added (the Phase 01 composition at density 4 in both
+entries; it also loads that entry-2 row); a document problem names `tables2.md`.
+
+```
+$ tools/dev/godot --headless --check-only -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+```
+
+Exit 0. The first run on the campaign (lines quoted unchanged; the output was cut by the tool after about 20,000
+characters, in the `PROBLEM` lines of the document check):
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=baseline_cold1 [...] p99_ms=3.152 [...] hitch33=0 hitch50=0 [...]
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=baseline_cold1 [...] p99_ms=3.152 [...] hitch33=0.0 hitch50=0.0 [...]
+DECISION R6 cost_ms=1.579 bound_ms=1.691 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=1 scale1_first_exceeding=-1 scale2_last_inside=0.5 scale2_first_exceeding=1 budget_density=0.5
+BUDGET_V2 flow_effects.nodes=40 largest_20s=40 largest_races=40
+BUDGET_V2 flow_effects.instances=496 largest_20s=496 largest_races=496
+BUDGET_V2 flow_effects.effects.SparksTier1.instances_at_end=96 largest_20s=96 largest_races=96
+BUDGET_V2 flow_effects.effects.SparksTier2.instances_at_end=96 largest_20s=96 largest_races=96
+BUDGET_V2 flow_effects.effects.SparksTier3.instances_at_end=96 largest_20s=96 largest_races=96
+BUDGET_V2 flow_effects.effects.PipsTier1.instances_at_end=12 largest_20s=12 largest_races=12
+BUDGET_V2 flow_effects.effects.PipsTier2.instances_at_end=12 largest_20s=12 largest_races=12
+BUDGET_V2 flow_effects.effects.PipsTier3.instances_at_end=12 largest_20s=12 largest_races=12
+BUDGET_V2 flow_effects.effects.PipsUnlit.instances_at_end=12 largest_20s=12 largest_races=12
+BUDGET_V2 flow_effects.effects.Trail.instances_at_end=80 largest_20s=80 largest_races=80
+BUDGET_V2 flow_effects.effects.Accent.instances_at_end=80 largest_20s=80 largest_races=80
+BUDGET_V2 phase02_additions.flow_effects.multimeshes=36 largest_20s=36 largest_races=36
+BUDGET_V2 phase02_additions.flow_effects.mesh_surfaces=36 largest_20s=36 largest_races=36
+BUDGET_V2 phase02_additions.flow_effects.distinct_materials=36 largest_20s=36 largest_races=36
+BUDGET_V2 phase02_additions.hud_layer.nodes=96 largest_20s=96 largest_races=96
+BUDGET_V2 phase02_additions.hud_feedback.nodes=28 largest_20s=28 largest_races=28
+BUDGET_V2 phase02_additions.audio.nodes=9 largest_20s=9 largest_races=9
+BUDGET_V2 audio.voice_cap=8 largest_20s=8 largest_races=8
+BUDGET_V2 audio.voices_max=5 largest_20s=4 largest_races=5
+BUDGET_V2 phase02_additions.total.nodes=77 largest_20s=77 largest_races=77
+BUDGET_V2 phase02_additions.total.multimesh_instances=496 largest_20s=496 largest_races=496
+BUDGET_V2 phase02_additions.total.mesh_surfaces=36 largest_20s=36 largest_races=36
+BUDGET_V2 phase02_additions.total.distinct_materials=36 largest_20s=36 largest_races=36
+DECISION R9_5 tool_breaches=30 not_accounted_for=0
+DECISION R19 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=0 not_accounted_for=0 outcome=no_phase01_quantity_grew
+DECISION R20 gate=blocked r9_items_1_to_4_and_r19_breaches=R9.3 density_1_scale2 (R17: see PROBLEM lines; the Phase 02 file: the comparison tool of R18)
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=473 found_in_entry_3=235 document_rows=623 budgets_section_lines=204 rows_not_in_tables=353
+PROBLEM table row of a document not in tables2.md: | Godot version and build type, exported release build (108 files) | 4.8-stable (official)
+[... 352 further PROBLEM lines of the same form: the rows of entry 3 and section 9 that still show the first repair campaign ...]
+```
+
+Exit status 1, by the document check alone: `tables2.md` is written only when no other problem was found
+(`_initialize`), so the 96 files of this campaign, their log lines, R17 and the hashes raised none; entry 3 and section
+9 of the budgets document still showed the first repair campaign and are composed again from `tables2.md` below.
+Read from the decisions: R6 confirmed (1.579 ms, bound 1.691 ms); budget density 0.5 (render scale 2.0: density 0.5
+inside, density 1 not; scale 1.0: density 0.5 and 1 inside); every Phase 02 quantity of R18 has the value of the first
+repair campaign (`audio.voices_max` 5: 4 in the six 20 s runs, 5 in the three race runs at density 0.5); R9 item 5
+and R19 item 2 account for every breach of the Phase 01 file; R20: **the gate is blocked** by R9 item 3 at
+`density_1_scale2` (the median of the warm p99, 4.221 ms, above 4.165 ms; section 13.1.16).
+
+### 14.2 The Phase 02 budget file (R18, R21 item 6)
+
+`resources/benchmark/budget_phase02_flow_additions.json`: the 23 limits keep their values (each equal to the
+`BUDGET_V2` value above; `PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23`); its `source` now names the build
+`builds/perf_phase02_fix2`, the budget density 0.5, the nine warm runs `density_0p5_scale1_warm1..3`,
+`density_0p5_scale2_warm1..3` and `races_d0p5_warm1..3` of `bench2/`, the blocked gate (KI-071) and the two files it
+supersedes; the `note` and the note of `audio.voices_max` name density 0.5. `tests/benchmark/test_bench_budget_phase02.gd`
+checks "budget density 0.5" and the build name instead of "density 2" (form only; its values are checked by
+`check_runs.gd`).
+
+### 14.3 The comparison batch (R12 (a) to (d), R18, R19 item 2)
+
+`compare_batch.gd` adapted (R21 item 8): files of `bench2/`, output `compare_results2.log` (the first repair
+campaign's `compare_results.log` stays); R12 (b) on the warm runs of `p01_composition`, `d4_p01_composition` and
+`baseline` (`density_4_scale1` and `density_4_scale2` were not run, R7); R12 (d) and R18 on `baseline`,
+`density_0p5_scale1`, `density_0p5_scale2`, `races` and `races_d0p5`.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compare_batch.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPARE_RUN n=1 rule=R12 (a) entry 2 baseline_warm2 against baseline_warm2 exit=0 verdict=BENCH_COMPARE_OK breached=none
+COMPARE_RUN n=2 rule=R12 (a) entry 2 baseline_warm2 against p01_composition_warm2 exit=0 verdict=BENCH_COMPARE_OK breached=none
+COMPARE_RUN n=3 rule=R12 (b), R19 item 2: Phase 01 file on p01_composition_warm1 exit=1 verdict=BENCH_BUDGET_BREACH breached=memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=4 rule=R12 (b), R19 item 2: Phase 01 file on p01_composition_warm2 exit=1 verdict=BENCH_BUDGET_BREACH breached=memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=5 rule=R12 (b), R19 item 2: Phase 01 file on p01_composition_warm3 exit=1 verdict=BENCH_BUDGET_BREACH breached=memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=6 rule=R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm1 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.primitives.max,render_counts.objects.mean,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=7 rule=R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm2 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.primitives.max,render_counts.objects.mean,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=8 rule=R12 (b), R19 item 2: Phase 01 file on d4_p01_composition_warm3 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.primitives.max,render_counts.objects.mean,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=9 rule=R12 (b), R19 item 2: Phase 01 file on baseline_warm1 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.objects.mean,composition.distinct_materials,composition.mesh_surfaces,memory.texture_bytes.max,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=10 rule=R12 (b), R19 item 2: Phase 01 file on baseline_warm2 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.objects.mean,composition.distinct_materials,composition.mesh_surfaces,memory.texture_bytes.max,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=11 rule=R12 (b), R19 item 2: Phase 01 file on baseline_warm3 exit=1 verdict=BENCH_BUDGET_BREACH breached=render_counts.draw_calls.mean,render_counts.draw_calls.max,render_counts.objects.mean,composition.distinct_materials,composition.mesh_surfaces,memory.texture_bytes.max,memory.video_bytes.max,nodes.count.max
+COMPARE_RUN n=12 rule=R12 (c): 09 targets on baseline_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=13 rule=R12 (c): 09 targets on baseline_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=14 rule=R12 (c): 09 targets on baseline_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=15 rule=R12 (d), R18: Phase 02 file on baseline_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=16 rule=R12 (d), R18: Phase 02 file on baseline_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=17 rule=R12 (d), R18: Phase 02 file on baseline_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=18 rule=R12 (d), R18: Phase 02 file on density_0p5_scale1_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=19 rule=R12 (d), R18: Phase 02 file on density_0p5_scale1_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=20 rule=R12 (d), R18: Phase 02 file on density_0p5_scale1_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=21 rule=R12 (d), R18: Phase 02 file on density_0p5_scale2_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=22 rule=R12 (d), R18: Phase 02 file on density_0p5_scale2_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=23 rule=R12 (d), R18: Phase 02 file on density_0p5_scale2_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=24 rule=R12 (d), R18: Phase 02 file on races_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=25 rule=R12 (d), R18: Phase 02 file on races_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=26 rule=R12 (d), R18: Phase 02 file on races_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=27 rule=R12 (d), R18: Phase 02 file on races_d0p5_warm1 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=28 rule=R12 (d), R18: Phase 02 file on races_d0p5_warm2 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_RUN n=29 rule=R12 (d), R18: Phase 02 file on races_d0p5_warm3 exit=0 verdict=BENCH_BUDGET_OK breached=none
+COMPARE_BATCH runs=29 exit0=20 exit1=9 exit2=0 log=res://development/autonomy/evidence/02-phase02-performance-fix1-1/compare_results2.log
+```
+
+Exit status 0 (no refusal). Every tool breach (all of the Phase 01 file: 30 by `p01_composition` and `baseline`, 18 by
+`d4_p01_composition`) is accounted for by R9 item 5 and R19 item 2 (14.1); the Phase 02 file holds on all 15 runs,
+the three race runs at density 1 included (REV-02-PERF-1).
+
+### 14.4 Three direct runs of the comparison tool
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json
+a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9893 hash=9ce9234277b4
+condition differs: preset: stress_representative -> stress_flow
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms       1.63     2.0217      +0.3917   +24.03
+frame_time_ms.median                                    ms      1.558      1.961       +0.403   +25.87
+frame_time_ms.p95                                       ms      2.217      2.741       +0.524   +23.64
+frame_time_ms.p99                                       ms      2.562        3.1       +0.538      +21
+frame_time_ms.max                                       ms      4.547      5.224       +0.677   +14.89
+frame_time_ms.mean_fps                                 FPS     613.49     494.64      -118.85   -19.37
+frame_time_ms.one_percent_low_fps                      FPS     346.78        285       -61.78   -17.82
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4637     0.5164      +0.0527   +11.37
+render_cpu_ms.p95                                       ms      0.576      0.675       +0.099   +17.19
+render_gpu_ms.mean                                      ms     0.8864     0.8911      +0.0047    +0.53
+render_gpu_ms.p95                                       ms      0.901      0.907       +0.006    +0.67
+physics.time_ms.max                                     ms      0.048      0.065       +0.017   +35.42
+render_counts.draw_calls.mean                        calls        264        278          +14     +5.3
+render_counts.draw_calls.max                         calls        277        304          +27    +9.75
+render_counts.primitives.mean                   primitives      60582      62590        +2008    +3.31
+render_counts.primitives.max                    primitives      68500      71050        +2550    +3.72
+render_counts.objects.mean                         objects        343        404          +61   +17.78
+nodes.count.max                                      nodes        482        566          +84   +17.43
+colliders.collision_shapes                          shapes         12         12            0        0
+colliders.physics_bodies                            bodies          4          4            0        0
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  394166272  403865600     +9699328    +2.46
+memory.texture_bytes.max                             bytes  310738944  311001088      +262144    +0.08
+memory.buffer_bytes.max                              bytes   30453828   30524748       +70920    +0.23
+pipeline_compilations.during_warmup.total        pipelines         74         75           +1    +1.35
+pipeline_compilations.during_measurement.total   pipelines          0          2           +2        -
+startup.composition_build_ms                            ms    107.224    231.526     +124.302  +115.93
+startup.first_frame_ms                                  ms     51.497     53.953       +2.456    +4.77
+startup.worst_warmup_frame_ms                           ms      22.94     49.744      +26.804  +116.84
+BENCH_COMPARE_OK metrics=31 condition_differences=1
+```
+
+Exit status 0.
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/baseline_warm2.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=9893 hash=9ce9234277b4
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165        3.1    +1.065      ok
+render_counts.draw_calls.mean            max 267        278       -11  BREACH
+render_counts.draw_calls.max             max 285        304       -19  BREACH
+render_counts.primitives.mean         max 116552      62590    +53962      ok
+render_counts.primitives.max          max 135392      71050    +64342      ok
+render_counts.objects.mean               max 346        404       -58  BREACH
+composition.distinct_materials            max 55         91       -36  BREACH
+composition.mesh_surfaces                max 268        304       -36  BREACH
+memory.texture_bytes.max           max 310738944  311001088   -262144  BREACH
+memory.video_bytes.max             max 394166272  403865600  -9699328  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        566       -84  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=8
+```
+
+Exit status 1 (the eight breaches are the Phase 02 additions of R9 item 5, accounted for in entry 3 section 10).
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/races_d0p5_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance-fix1-1/bench2/races_d0p5_warm1.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=races_d0p5_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=0.5 quality=high render_scale=1 run_kind=warm frames=169809 hash=1d31deb282f3
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 5      5         0      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+```
+
+Exit status 0.
+
+The lines of run 1 of `compare_results2.log` (lines 10 to 47) are the lines of the first direct run above, one for
+one; runs 10 and 27 of the batch give the verdict, exit status and limits breached of the second and third.
+
+### 14.5 The default Phase 00 composition on this tree (a probe, not a measurement)
+
+The probe of section 9.5 ran before the change of KI-071 (section 11), so it was run again on the tree of the
+builds of this campaign:
+
+```
+$ tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_default2 --out=res://development/autonomy/evidence/02-phase02-performance-fix1-1/probe/probe_default2.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_RESULT valid=false reason="headless display server: nothing is rendered" label=probe_default2 preset=representative layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=unspecified renderer=forward_plus/d3d12 viewport=64x64 frames=145 mean_ms=- median_ms=- p95_ms=- p99_ms=- max_ms=- low1_fps=- hitch33=- hitch50=- cpu_ms=- gpu_ms=- draw_calls=- primitives=- hash=d95c160cd165 out=res://development/autonomy/evidence/02-phase02-performance-fix1-1/probe/probe_default2.json
+```
+
+Exit status 0. `probe/probe_default2.json` line 326: `"hash": "d95c160cd165c54f73864dbda27a6d35a2c5bb39c0f171790f851d2d638285ad"`;
+lines 505 to 508: `"simulation": "not_built"`, `"hud": "not_built"`, `"flow_fx": "not_built"`, `"audio": "not_built"`.
+
+### 14.6 Entry 3 and section 9 composed from the second campaign
+
+`compose_docs.gd` now reads `tables2.md` and two new templates, `entry3_template2.md` (entry 3 rewritten for this
+campaign: its gate, the change of KI-071, the two earlier campaigns as superseded in section 1.1, the sentences
+of REV-02-PERF-4 kept correct: section 4.3 names the Powerstep charge as the tier, and no sentence says that the
+first campaign's effects ran at their caps) and `budgets9_template2.md`; the first repair campaign's templates and
+`tables.md` stay as they were. The table of R19 item 3 has no row in this campaign and is not inserted (section
+10.2 of entry 3 says so). `check_runs.gd`: one more display change (the outcome cell of R19 when
+`density_4_scale1` has no run; the verdict `_r15_outcome` is unchanged).
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPOSED document=res://docs/PERFORMANCE_REPORT.md heading_found_before=true kept_chars=142748 kept_sha256=faa466dfdad90925 kept_equal=true original_ended_with_newline=true composed_lines=1371 tables_inserted=39 readback_equal=true
+COMPOSED document=res://docs/PERFORMANCE_BUDGETS.md heading_found_before=true kept_chars=33309 kept_sha256=3f88ccb2aff6df5e kept_equal=true original_ended_with_newline=true composed_lines=207 tables_inserted=5 readback_equal=true
+COMPOSE_DOCS jobs=2 failed=0 tables_available=40
+```
+
+Then `check_runs.gd` (exit status 1; the lines that differ from section 14.1 are quoted): `DOCUMENT_CHECK
+tables_rows=473 found_in_entry_3=471 document_rows=534 budgets_section_lines=208 rows_not_in_tables=2`, the two
+`PROBLEM` lines being the R19 row of the rules table, whose outcome cell the display change had rewritten after
+the tables were composed; `HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:96,hitch50:96`; `RUN_WINDOW
+first_scene_ready_utc=2026-12-26T12:27:05 last_scene_ready_utc=2026-12-26T14:20:06`; `RUN_GAP_SMALLEST gap_s=-0.222
+earlier=density_0p5_scale2_warm2 earlier_started_utc=2026-12-26T13:07:37 earlier_end_computed=1798290482.086
+later=density_0p5_scale2_warm3 later_started_utc=2026-12-26T13:08:03 later_start_computed=1798290481.864
+started_utc_resolution_s=1`; `RUN_INTEGRITY files=96 problems=2 not_counted=0 log_result_lines=96/96
+log_commands=96/96 same_machine_record=96/96 min_gap_between_runs_s=-0.222`; `CHECK_RUNS_FAILED`. The four
+placeholders of the template (run integrity, machine record, run window, smallest gap) were filled from these
+lines, and both documents composed again:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPOSED document=res://docs/PERFORMANCE_REPORT.md heading_found_before=true kept_chars=142748 kept_sha256=faa466dfdad90925 kept_equal=true original_ended_with_newline=true composed_lines=1377 tables_inserted=39 readback_equal=true
+COMPOSED document=res://docs/PERFORMANCE_BUDGETS.md heading_found_before=true kept_chars=33309 kept_sha256=3f88ccb2aff6df5e kept_equal=true original_ended_with_newline=true composed_lines=207 tables_inserted=5 readback_equal=true
+COMPOSE_DOCS jobs=2 failed=0 tables_available=40
+```
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
+[the HEADLINE_DIAGNOSIS, DECISION and BUDGET_V2 lines of section 14.1, unchanged]
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=473 found_in_entry_3=472 document_rows=534 budgets_section_lines=208 rows_not_in_tables=0
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:96,hitch50:96
+RUN_WINDOW first_scene_ready_utc=2026-12-26T12:27:05 last_scene_ready_utc=2026-12-26T14:20:06
+RUN_GAP_SMALLEST gap_s=-0.222 earlier=density_0p5_scale2_warm2 earlier_started_utc=2026-12-26T13:07:37 earlier_end_computed=1798290482.086 later=density_0p5_scale2_warm3 later_started_utc=2026-12-26T13:08:03 later_start_computed=1798290481.864 started_utc_resolution_s=1
+RUN_INTEGRITY files=96 problems=0 not_counted=0 log_result_lines=96/96 log_commands=96/96 same_machine_record=96/96 min_gap_between_runs_s=-0.222
+CHECK_RUNS_OK
+```
+
+Exit status 0. Every table row of entry 3 and of section 9 is a row of `tables2.md`; the one row of `tables2.md`
+that entry 3 does not show is the header of the empty R19 item 3 table. The verdict of R20 stands: **the gate is
+blocked** (R9 item 3 at `density_1_scale2`).

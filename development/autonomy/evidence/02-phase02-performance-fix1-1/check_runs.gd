@@ -101,6 +101,9 @@ const ENTRY2_PAIRS: Array = [
 	["quality_medium", "quality_medium"], ["quality_low", "quality_low"], ["res_720p", "res_720p"],
 	["density_0p5_scale1", "density_0p5_scale1"],
 	["density_0p5_scale2", "density_0p5_scale2"], ["density_1_scale2", "density_1_scale2"],
+	# The Phase 01 composition at density 4 beside entry 2's density 4 (also the source of the entry-2
+	# row of the R19 tables; `density_4_scale1` itself was not run in this campaign).
+	["d4_p01_composition", "density_4_scale1"],
 ]
 ## [title, path, pattern, factor].
 const COMPARED: Array = [
@@ -1177,7 +1180,11 @@ func _decision_table(lines: PackedStringArray) -> void:
 			"%d breaches reported by the tool; %d not accounted for" % [_accounting.size(), unaccounted],
 			"every breach accounted for by the additions" if unaccounted == 0 else "**breach of a Phase 01 quantity**"])))
 	var r15_outcome: String = "**a breach of a Phase 01 quantity stands**"
-	if _r15_outcome() == "no_phase01_quantity_grew":
+	if _r15_outcome() == "no_phase01_quantity_grew" and not _warm.has("density_4_scale1"):
+		# Session 9 (display only; the verdict is `_r15_outcome`): this campaign has no
+		# `density_4_scale1`, so only item 2 has runs to judge.
+		r15_outcome = "item 2: no Phase 01 quantity of the Phase 01 composition grew at density 4 (every breach accounted for); item 3: no run to judge"
+	elif _r15_outcome() == "no_phase01_quantity_grew":
 		r15_outcome = (
 				"no Phase 01 quantity grew at density 4: the %d rows of R9 (5) not accounted for are the per-frame cost of the Phase 02 items at density 4, accounted for by the additions measured there"
 				% unaccounted)
@@ -1428,7 +1435,7 @@ func _r15_tables(lines: PackedStringArray) -> void:
 				_shown(item["limit"], metric), _shown(item["value"], metric),
 				_added(item["additions"], metric), _shown(item["rest"], metric),
 				"yes" if item["accounted"] else "**no**"])))
-	_header(lines, "R19 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4",
+	_header(lines, "R19 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4 (not run in this campaign: R7 ended the sweeps at density 1, so the table has no row)",
 			PackedStringArray(["Run", "Limit", "Limit value", "Value",
 			"FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`)",
 			"FLOW effects (`d4_layers_10_flow_fx` − `d4_layers_9_fx`)",
@@ -1468,9 +1475,13 @@ func _r15_tables(lines: PackedStringArray) -> void:
 		var cells: PackedStringArray = ["%s" % row[0], "`%s` − `%s`" % [row[1], row[2]],
 				"`%s` − `%s`" % [row[3], row[4]]]
 		for metric: Array in metrics:
+			# A density-4 cell needs both configurations; `density_4_scale1` was not run in this
+			# campaign (R7 ended the sweeps at density 1), so its cells say so.
+			var at_4: String = "not run"
+			if _warm.has(row[3]) and _warm.has(row[4]):
+				at_4 = _signed(_med(row[3], metric[1]) - _med(row[4], metric[1]), metric[2])
 			cells.append("%s / %s" % [
-					_signed(_med(row[1], metric[1]) - _med(row[2], metric[1]), metric[2]),
-					_signed(_med(row[3], metric[1]) - _med(row[4], metric[1]), metric[2])])
+					_signed(_med(row[1], metric[1]) - _med(row[2], metric[1]), metric[2]), at_4])
 		lines.append(_row(cells))
 	var cells_p01: PackedStringArray = ["The Phase 01 composition from entry 2 to entry 3",
 			"`p01_composition` − entry 2 `baseline`", "`d4_p01_composition` − entry 2 `density_4_scale1`"]
@@ -1491,7 +1502,6 @@ func _r15_tables(lines: PackedStringArray) -> void:
 		["`d4_p01_composition`", "d4_p01_composition", 4, false],
 		["`d4_layers_9_fx`", "d4_layers_9_fx", 4, false],
 		["`d4_layers_10_flow_fx`", "d4_layers_10_flow_fx", 4, false],
-		["`density_4_scale1`", "density_4_scale1", 4, false],
 		["entry 2 `density_4_scale1`", "density_4_scale1", 4, true],
 	]
 	for item: Array in shown:
@@ -1830,7 +1840,7 @@ func _check_document(tables: PackedStringArray) -> void:
 		document_rows += 1
 		if not rows.has(line):
 			foreign += 1
-			_problems.append("table row of a document not in tables.md: %s" % line.left(90))
+			_problems.append("table row of a document not in %s: %s" % [TABLES.get_file(), line.left(90)])
 	print("DOCUMENT_CHECK tables_rows=%d found_in_entry_3=%d document_rows=%d" % [rows.size(), found,
 			document_rows] + " budgets_section_lines=%d rows_not_in_tables=%d" % [section.size(),
 			foreign])

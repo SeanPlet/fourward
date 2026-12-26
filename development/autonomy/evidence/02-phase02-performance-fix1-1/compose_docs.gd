@@ -10,19 +10,23 @@ extends SceneTree
 ## to the end of the file, or is appended after one empty line when the heading is not there yet.
 ## It writes nothing but the two documents.
 ## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd
+## Second repair campaign (R21 item 8, session 9): it reads `tables2.md` and the templates
+## `entry3_template2.md` and `budgets9_template2.md`; the first repair campaign's `tables.md`,
+## `entry3_template.md` and `budgets9_template.md` stay as they were composed in its sessions 4 to 6.
 
 const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
+const TABLES: String = EV + "/tables2.md"
 ## [document, heading of the composed part, template].
 const JOBS: Array = [
-	["res://docs/PERFORMANCE_REPORT.md", "# Entry 3", EV + "/entry3_template.md"],
-	["res://docs/PERFORMANCE_BUDGETS.md", "## 9.", EV + "/budgets9_template.md"],
+	["res://docs/PERFORMANCE_REPORT.md", "# Entry 3", EV + "/entry3_template2.md"],
+	["res://docs/PERFORMANCE_BUDGETS.md", "## 9.", EV + "/budgets9_template2.md"],
 ]
 const TABLE_OPEN: String = "{{TABLE "
 const TABLE_CLOSE: String = "}}"
 
 
 func _init() -> void:
-	var tables: Dictionary = _tables(FileAccess.get_file_as_string(EV + "/tables.md"))
+	var tables: Dictionary = _tables(FileAccess.get_file_as_string(TABLES))
 	var failed: int = 0
 	for job: Array in JOBS:
 		failed += _compose(str(job[0]), str(job[1]), str(job[2]), tables)

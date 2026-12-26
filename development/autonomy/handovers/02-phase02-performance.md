@@ -39,9 +39,29 @@ docs (BUDGETS dated section 9 for new quantities only, BENCHMARKING, KNOWN_ISSUE
 - KI-064 (benchmark scripts set no RaceSetup.flow): FLOW race sets flow_config.tres; Phase 01 race keeps null
   (defaults equal the data file) -> update KI-064 with the reason; latency_cost.gd unchanged.
 
+## Done in session 4 after the rules (NOT yet logged in COMMANDS.md -> write section 8 first)
+- `tools/dev/export release "Windows Desktop" perf_phase02` -> DENIED (KI-030 again). Used A-042 engine command:
+  `tools/dev/godot --headless --export-release "Windows Desktop" builds/perf_phase02/perf_phase02.exe` exit 0
+  (87.3 KB output kept outside the repo, read-back denied; first lines: banner, first_scan_filesystem DONE,
+  `savepack | Started Packing (102 steps)`, racer_effects.res, feedback_cues.res, budget files). Same with
+  `--export-debug ... builds/perf_phase02_debug/perf_phase02_debug.exe` exit 0. Files: perf_phase02.exe/.pck,
+  perf_phase02_debug.exe/.console.exe/.pck + README.txt in both. `git diff HEAD --stat -- project.godot
+  export_presets.cfg` -> no output.
+- Preflight (3 s, --warmup=0, stress_flow) release: `BENCH_RESULT valid=true label=preflight_release ...
+  frames=1413 mean_ms=2.1239 p99_ms=6.886 max_ms=31.221 hitch33=0 draw_calls=265.0 primitives=54288.0
+  hash=9ce9234277b4`; debug: `valid=true label=preflight_debug frames=1336 mean_ms=2.246 p99_ms=6.263
+  max_ms=44.927 hitch33=1 draw_calls=265.0`. Banner `Godot Engine v4.8.stable.official.6b1d9928d`, device line
+  `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti`.
+- EV3/copy_exported_results.gd written; `-- --only=preflight` exit 0: both COPIED identical, release/debug,
+  flow_fx=on audio=on audio.driver=WASAPI flow_effects.constant=true hits=0 state_hash=00ccb8d9a693900b (both
+  builds equal), within_reserve=true; hud_layer nodes 96, census nodes 550, reserved_frames 6064,
+  network.status new text. `COPY_EXPORTED_RESULTS files=2 copied=2 unchanged=0 failed=0`.
+
 ## Next action
-1. Log section 8.0 (code above). Export release + debug (wrapper; if denied use `tools/dev/godot --headless
-   --export-release "Windows Desktop" builds/perf_phase02/perf_phase02.exe`), `git diff HEAD -- project.godot
-   export_presets.cfg` empty, preflight 3 s each build, copy script (adapt EV2 copy_exported_results.gd into
-   EV3), then the measured runs in R4 order, logging each command + BENCH_RESULT line in COMMANDS.md section 9.
-2. After runs: index, check_runs.gd (EV3) -> tables.md, compare tool runs, step_cost, docs.
+1. Write COMMANDS.md section 8 (8.0 code: step_cost FLOW workloads + KI-062 network.status; 8.1 export denied +
+   A-042 commands; 8.2 preflight lines; 8.3 copy output) from the facts above.
+2. Measured runs in R4 order (baseline cold1, warm1, warm2, warm3 with --capture=results/baseline.png;
+   p01_composition; layers_1..10; quality_medium/low; res_720p; density_1_scale2; sweep s2 0p5,2,4,8...; sweep
+   s1; races; races_debug), each command + BENCH_RESULT line into COMMANDS.md section 9 (batch the writes).
+3. After runs: copy (`--new`), index (`scripts/benchmark/tools/index_results.gd -- --dir=res://...EV3/bench`,
+   and bench_debug), check_runs.gd (EV3) -> tables.md, compare tool runs (R12), step_cost (R11), docs.

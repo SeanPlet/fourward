@@ -1436,11 +1436,12 @@ func _race_tables(lines: PackedStringArray) -> void:
 						"%.1f" % (BenchResult.number(race, "video_memory_bytes.max") * MIB),
 						"%d" % roundi(BenchResult.number(race, "node_count.max")),
 						"%d" % roundi(BenchResult.number(race, "object_count.max"))])))
-	_growth_table(lines, _race_runs("races"), build)
+		# Session 7: the growth of the cold run stands apart from that of the warm runs.
+		_growth_table(lines, runs, str(part[0]), build)
 
 
-func _growth_table(lines: PackedStringArray, runs: Array, build: String) -> void:
-	_header(lines, "Growth from the first to the last complete race, cold and warm runs, %s" % build,
+func _growth_table(lines: PackedStringArray, runs: Array, kind: String, build: String) -> void:
+	_header(lines, "Growth from the first to the last complete race, %s, %s" % [kind, build],
 			PackedStringArray(["Run", "First and last complete race",
 			"Static memory growth: largest / last snapshot, bytes", "Against 4 MiB (4,194,304 bytes)",
 			"Node growth: largest / last snapshot", "Object growth: largest / last snapshot",
@@ -1463,9 +1464,15 @@ func _growth_table(lines: PackedStringArray, runs: Array, build: String) -> void
 				"yes" if BenchResult.lookup(run, "recorder_storage.within_reserve") == true else "**no**"])))
 
 
+## Session 7: the warm runs and the cold run in tables of their own.
 func _debug_tables(lines: PackedStringArray) -> void:
-	var runs: Array = _race_runs("races_debug")
-	_header(lines, "Memory per race, cold and warm runs, exported debug build (the memory source, KI-027; not a gate number)",
+	for part: Array in [["warm runs", _warm["races_debug"]], ["cold run", [_cold["races_debug"]]]]:
+		_debug_part(lines, part[1], str(part[0]))
+
+
+func _debug_part(lines: PackedStringArray, runs: Array, kind: String) -> void:
+	_header(lines, ("Memory per race, %s, exported debug build (the memory source, KI-027; not a gate"
+			+ " number)") % kind,
 			PackedStringArray(["Run", "Race", "Complete", "Frames", "Static memory: largest snapshot, bytes",
 			"Static memory: last snapshot, bytes", "Growth of the last snapshot from race 1, bytes",
 			"Longest frame in its first 1.0 s, ms", "Nodes: largest snapshot", "Objects: largest snapshot"]))
@@ -1480,7 +1487,7 @@ func _debug_tables(lines: PackedStringArray) -> void:
 					_grouped(last - first_last), "%.3f" % float(race["start_window_max_ms"]),
 					"%d" % roundi(BenchResult.number(race, "node_count.max")),
 					"%d" % roundi(BenchResult.number(race, "object_count.max"))])))
-	_growth_table(lines, runs, "exported debug build")
+	_growth_table(lines, runs, kind, "exported debug build")
 
 
 func _hitch_table(lines: PackedStringArray) -> void:
@@ -1570,16 +1577,20 @@ func _simulation_tables(lines: PackedStringArray) -> void:
 			lines.append(_row(PackedStringArray(["`REPLAY_COST` (restore and %s ticks)" % fields["replay_ticks"],
 					"`%s`" % fields["workload"], fields["racers"], fields["rate"],
 					"snapshot bytes %s / %s" % [old.get("snapshot_bytes", "–"), fields["snapshot_bytes"]],
-					"%s us (p95 %s, max %s)" % [old["restore_and_replay_usec_median"], old["p95"], old["max"]]
+					"%s us (p95 %s, max %s)" % [old["restore_and_replay_usec_median"],
+					old["restore_and_replay_usec_p95"], old["restore_and_replay_usec_max"]]
 					if not old.is_empty() else "– (no such workload in Phase 01)",
 					"%s us (p95 %s, max %s), wrong replays %s" % [fields["restore_and_replay_usec_median"],
-					fields["p95"], fields["max"], fields["wrong_replays"]],
+					fields["restore_and_replay_usec_p95"], fields["restore_and_replay_usec_max"],
+					fields["wrong_replays"]],
 					"%.2f %% of one tick per replayed tick" % (100.0 * float(fields["restore_and_replay_usec_median"])
 					/ float(fields["replay_ticks"]) / interval)])))
 
 
 ## The lines `STEP_COST` and `REPLAY_COST` of a log by workload and rate. A `REPLAY_COST` line
-## without a workload is of the greybox scripts; the first value of a repeated key is kept.
+## without a workload is of the greybox scripts; the first value of a repeated key is kept. A
+## `min`, `p95` or `max` is also kept under the stem of the `<stem>_median` before it (session 7:
+## the `p95` and `max` of `restore_and_replay_usec` follow those of `restore_usec` in a line).
 static func _step_lines(path: String) -> Dictionary:
 	var lines: Dictionary = {}
 	for line: String in FileAccess.get_file_as_string(path).split("\n"):
@@ -1587,10 +1598,18 @@ static func _step_lines(path: String) -> Dictionary:
 		if name != "STEP_COST" and name != "REPLAY_COST":
 			continue
 		var fields: Dictionary = {"line": name}
+		var stem: String = ""
 		for token: String in line.split(" "):
 			var key: String = token.get_slice("=", 0)
-			if token.contains("=") and not fields.has(key):
-				fields[key] = token.trim_prefix(key + "=")
+			if not token.contains("="):
+				continue
+			var value: String = token.trim_prefix(key + "=")
+			if key.ends_with("_median"):
+				stem = key.trim_suffix("_median")
+			elif stem != "" and (key == "min" or key == "p95" or key == "max"):
+				fields["%s_%s" % [stem, key]] = value
+			if not fields.has(key):
+				fields[key] = value
 		if not fields.has("rate") or not fields.has("racers"):
 			continue
 		if not fields.has("workload"):

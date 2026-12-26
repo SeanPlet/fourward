@@ -544,6 +544,14 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `races_warm3` | 5 | 253.207 | yes | 34669 | 3.041 | 7.285 | 0 | 0 | 7.285 | 384.5 | 566 | 3516 |
 | `races_warm3` | 6 | 316.507 | no | 7445 | 2.841 | 7.197 | 0 | 0 | 7.197 | 384.5 | 566 | 3134 |
 
+## Growth from the first to the last complete race, warm runs, exported release build
+
+| Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
+|---|---|---|---|---|---|---|---|
+| `races_warm1` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_warm2` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_warm3` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
+
 ## Race runs, whole run, cold run, exported release build
 
 | Run | Frames | Races noted | Complete races | Frame mean ms | p99 ms | Max ms | Hitches over 33 ms | Hitches over 50 ms | Scene ready ms | Start-up first frame ms | Ticks stepped after the interval |
@@ -561,25 +569,16 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `races_cold1` | 5 | 253.206 | yes | 34765 | 3.108 | 7.125 | 0 | 0 | 7.125 | 384.5 | 566 | 3516 |
 | `races_cold1` | 6 | 316.506 | no | 7352 | 2.851 | 6.217 | 0 | 0 | 6.217 | 384.5 | 566 | 3134 |
 
-## Growth from the first to the last complete race, cold and warm runs, exported release build
+## Growth from the first to the last complete race, cold run, exported release build
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
 | `races_cold1` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
-| `races_warm1` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
-| `races_warm2` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
-| `races_warm3` | 1 and 5 | 0 / 0 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
 
-## Memory per race, cold and warm runs, exported debug build (the memory source, KI-027; not a gate number)
+## Memory per race, warm runs, exported debug build (the memory source, KI-027; not a gate number)
 
 | Run | Race | Complete | Frames | Static memory: largest snapshot, bytes | Static memory: last snapshot, bytes | Growth of the last snapshot from race 1, bytes | Longest frame in its first 1.0 s, ms | Nodes: largest snapshot | Objects: largest snapshot |
 |---|---|---|---|---|---|---|---|---|---|
-| `races_debug_cold1` | 1 | yes | 31997 | 171,614,826 | 171,610,810 | 0 | 24.508 | 566 | 3517 |
-| `races_debug_cold1` | 2 | yes | 31990 | 171,627,594 | 171,624,198 | 13,388 | 8.552 | 566 | 3515 |
-| `races_debug_cold1` | 3 | yes | 32101 | 171,626,978 | 171,624,882 | 14,072 | 9.016 | 566 | 3516 |
-| `races_debug_cold1` | 4 | yes | 32163 | 171,627,686 | 171,625,590 | 14,780 | 8.229 | 566 | 3516 |
-| `races_debug_cold1` | 5 | yes | 32076 | 171,628,346 | 171,626,250 | 15,440 | 8.463 | 566 | 3516 |
-| `races_debug_cold1` | 6 | no | 6881 | 171,373,502 | 171,368,526 | -242,284 | 7.076 | 566 | 3134 |
 | `races_debug_warm1` | 1 | yes | 31995 | 171,616,682 | 171,610,746 | 0 | 32.200 | 566 | 3518 |
 | `races_debug_warm1` | 2 | yes | 32231 | 171,627,530 | 171,624,134 | 13,388 | 8.909 | 566 | 3515 |
 | `races_debug_warm1` | 3 | yes | 32155 | 171,626,914 | 171,624,818 | 14,072 | 7.198 | 566 | 3516 |
@@ -599,14 +598,30 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `races_debug_warm3` | 5 | yes | 32319 | 171,628,346 | 171,626,250 | 15,440 | 7.711 | 566 | 3516 |
 | `races_debug_warm3` | 6 | no | 6892 | 171,373,502 | 171,368,526 | -242,284 | 8.289 | 566 | 3134 |
 
-## Growth from the first to the last complete race, cold and warm runs, exported debug build
+## Growth from the first to the last complete race, warm runs, exported debug build
+
+| Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
+|---|---|---|---|---|---|---|---|
+| `races_debug_warm1` | 1 and 5 | 11,600 / 15,440 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_warm2` | 1 and 5 | 13,520 / 15,440 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
+| `races_debug_warm3` | 1 and 5 | 11,600 / 15,440 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
+
+## Memory per race, cold run, exported debug build (the memory source, KI-027; not a gate number)
+
+| Run | Race | Complete | Frames | Static memory: largest snapshot, bytes | Static memory: last snapshot, bytes | Growth of the last snapshot from race 1, bytes | Longest frame in its first 1.0 s, ms | Nodes: largest snapshot | Objects: largest snapshot |
+|---|---|---|---|---|---|---|---|---|---|
+| `races_debug_cold1` | 1 | yes | 31997 | 171,614,826 | 171,610,810 | 0 | 24.508 | 566 | 3517 |
+| `races_debug_cold1` | 2 | yes | 31990 | 171,627,594 | 171,624,198 | 13,388 | 8.552 | 566 | 3515 |
+| `races_debug_cold1` | 3 | yes | 32101 | 171,626,978 | 171,624,882 | 14,072 | 9.016 | 566 | 3516 |
+| `races_debug_cold1` | 4 | yes | 32163 | 171,627,686 | 171,625,590 | 14,780 | 8.229 | 566 | 3516 |
+| `races_debug_cold1` | 5 | yes | 32076 | 171,628,346 | 171,626,250 | 15,440 | 8.463 | 566 | 3516 |
+| `races_debug_cold1` | 6 | no | 6881 | 171,373,502 | 171,368,526 | -242,284 | 7.076 | 566 | 3134 |
+
+## Growth from the first to the last complete race, cold run, exported debug build
 
 | Run | First and last complete race | Static memory growth: largest / last snapshot, bytes | Against 4 MiB (4,194,304 bytes) | Node growth: largest / last snapshot | Object growth: largest / last snapshot | Video memory growth: largest / last snapshot, bytes | Recorder inside its reserve |
 |---|---|---|---|---|---|---|---|
 | `races_debug_cold1` | 1 and 5 | 13,520 / 15,440 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
-| `races_debug_warm1` | 1 and 5 | 11,600 / 15,440 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
-| `races_debug_warm2` | 1 and 5 | 13,520 / 15,440 | inside | 0 / 0 | -1 / 0 | 131,072 / 131,072 | yes |
-| `races_debug_warm3` | 1 and 5 | 11,600 / 15,440 | inside | 0 / 0 | -2 / 0 | 131,072 / 131,072 | yes |
 
 ## Every run with a frame over 33 ms (both builds; the preflight runs are not measurements)
 
@@ -647,18 +662,18 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `STEP_COST` | `solo_scripted` | 1 | 120 | 7230 / 7230 | 21.24 us (20.56–21.68) | 20.51 us (19.76–21.61) | 0.25 % |
 | `STEP_COST` | `four_scripted` | 4 | 120 | 7230 / 7230 | 68.54 us (67.31–69.51) | 78.30 us (76.22–82.81) | 0.94 % |
 | `STEP_COST` | `four_no_input` | 4 | 120 | 7867 / 7867 | 69.12 us (67.47–70.60) | 69.75 us (66.52–70.95) | 0.84 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 60 | snapshot bytes 282 / 448 | 698 us (p95 55, max 109) | 713 us (p95 190, max 281), wrong replays 0 | 0.14 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 60 | snapshot bytes 969 / 1633 | 2320 us (p95 177, max 353) | 2815 us (p95 647, max 803), wrong replays 0 | 0.56 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 120 | snapshot bytes 282 / 448 | 700 us (p95 55, max 120) | 724 us (p95 176, max 216), wrong replays 0 | 0.29 % of one tick per replayed tick |
-| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 120 | snapshot bytes 969 / 1633 | 2343 us (p95 178, max 290) | 2727 us (p95 631, max 784), wrong replays 0 | 1.09 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 60 | snapshot bytes 282 / 448 | 698 us (p95 835, max 1039) | 713 us (p95 1175, max 1440), wrong replays 0 | 0.14 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 60 | snapshot bytes 969 / 1633 | 2320 us (p95 2845, max 4302) | 2815 us (p95 3700, max 4828), wrong replays 0 | 0.56 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_scripted` | 1 | 120 | snapshot bytes 282 / 448 | 700 us (p95 830, max 1073) | 724 us (p95 1095, max 2206), wrong replays 0 | 0.29 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_scripted` | 4 | 120 | snapshot bytes 969 / 1633 | 2343 us (p95 2755, max 4291) | 2727 us (p95 3652, max 6763), wrong replays 0 | 1.09 % of one tick per replayed tick |
 | `STEP_COST` | `solo_flow` | 1 | 60 | – / 3618 | – (no such workload in Phase 01) | 42.81 us (38.44–43.47) | 0.26 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 60 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1249 us (p95 489, max 580), wrong replays 0 | 0.25 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 60 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1249 us (p95 2919, max 3309), wrong replays 0 | 0.25 % of one tick per replayed tick |
 | `STEP_COST` | `four_flow` | 4 | 60 | – / 3618 | – (no such workload in Phase 01) | 161.05 us (149.08–164.15) | 0.97 % |
-| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 60 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 4666 us (p95 1774, max 2042), wrong replays 0 | 0.93 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 60 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 4666 us (p95 11214, max 12589), wrong replays 0 | 0.93 % of one tick per replayed tick |
 | `STEP_COST` | `solo_flow` | 1 | 120 | – / 7236 | – (no such workload in Phase 01) | 40.85 us (38.23–42.77) | 0.49 % |
-| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 120 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1392 us (p95 483, max 573), wrong replays 0 | 0.56 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `solo_flow` | 1 | 120 | snapshot bytes – / 448 | – (no such workload in Phase 01) | 1392 us (p95 2750, max 3176), wrong replays 0 | 0.56 % of one tick per replayed tick |
 | `STEP_COST` | `four_flow` | 4 | 120 | – / 7236 | – (no such workload in Phase 01) | 155.32 us (149.88–161.15) | 1.86 % |
-| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 120 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5163 us (p95 1855, max 2067), wrong replays 0 | 2.07 % of one tick per replayed tick |
+| `REPLAY_COST` (restore and 30 ticks) | `four_flow` | 4 | 120 | snapshot bytes – / 1633 | – (no such workload in Phase 01) | 5163 us (p95 11143, max 12867), wrong replays 0 | 2.07 % of one tick per replayed tick |
 
 ## Entry 3 against entry 2, both exported release builds, warm runs (medians)
 

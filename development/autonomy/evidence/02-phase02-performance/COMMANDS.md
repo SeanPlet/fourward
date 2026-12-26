@@ -1814,3 +1814,86 @@ Exit status 0. The other eight runs, each `BENCH_BUDGET_OK limits=23 breaches=0`
 (frames=10575, 4, 0), `density_4_scale1_warm3` (frames=10447, 4, 0), `density_4_scale2_warm1` (frames=5965, 3, +1),
 `density_4_scale2_warm2` (frames=5962, 4, 0), `density_4_scale2_warm3` (frames=5962, 4, 0); their `result:` lines
 name `density=4`, and `render_scale=2` for the scale-2 runs.
+
+## 15. Session 7 (2026-12-26): the suite of the Phase 02 budget file, then the documents
+
+```
+$ tools/dev/run_tests -- --filter=benchmark
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TEST_SUITE res://tests/benchmark/test_bench_args.gd tests=10 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase01.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase02.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=17 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_export.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stats.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_bench_tools.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_args.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_probe.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/benchmark/test_latency_stats.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/boot/test_boot_scene.gd tests=2 failed=0 skipped=0
+[the TEST_SUITE_TIME and TESTS_SLOWEST lines]
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=9049 since_engine_start_msec=9245
+TESTS_INFO passed=116 skipped=0 engine_warnings=0 filter=benchmark
+TESTS_SUMMARY suites=15 tests=116 failed=0
+```
+
+Exit status 0; no `SCRIPT ERROR:` or `Parse Error:` line. The new suite `test_bench_budget_phase02.gd` passes
+(2 tests).
+
+## 16. Session 7: two defects of the tables script, the facts of the entry 2 note, the documents
+
+### 16.1 The tables script: the replay cells, and cold runs apart (no result file changed)
+
+**Defect 1 (found while reading `tables.md` for entry 3).** `_step_lines` kept the first value of a repeated
+key, so the `p95` and `max` of a `REPLAY_COST` cell were those of `restore_usec`, not of
+`restore_and_replay_usec` that the cell names: the cell of `four_scripted` at 60/s read `2815 us (p95 647, max
+803)` where the log (section 10.2) has `restore_and_replay_usec_median=2815 p95=3700 max=4828`, and the Phase 01
+cell `2320 us (p95 177, max 353)` where its log has `p95=2845 max=4302`. Fix: a `min`, `p95` or `max` is also
+kept under the stem of the `<stem>_median` before it, and the replay cells use `restore_and_replay_usec_p95`
+and `_max`. **Defect 2.** Three tables held the cold and the warm runs together (the debug memory per race,
+with its longest frame of the first second, and the two growth tables); each is now written once for the warm
+runs and once for the cold run. Nothing else of the script changed.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+[every line as in section 13.4 (second run), including:]
+DECISION R6 cost_ms=1.310 bound_ms=1.471 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+DECISION R9_5 tool_breaches=60 not_accounted_for=5
+DECISION R15 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0 outcome=no_phase01_quantity_grew
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK skipped: res://docs/PERFORMANCE_REPORT.md has no heading # Entry 3 yet
+RUN_INTEGRITY files=116 problems=0 not_counted=0 log_result_lines=116/116 log_commands=116/116 same_machine_record=116/116 min_gap_between_runs_s=3.657
+CHECK_RUNS_OK
+```
+
+Exit status 0, once after each fix. The replay rows of `tables.md` now read, for example, `2815 us (p95 3700, max
+4828)` and `2320 us (p95 2845, max 4302)`, equal to the two logs.
+
+### 16.2 The facts of the note after entry 2 (KI-063), read from the result files of entry 2
+
+Searches of the Grep tool (read only) in `development/autonomy/evidence/01-performance-baseline`:
+
+- pattern `"ticks_after_interval": \d+` in `bench_debug/*.json`: `races_debug_cold1.json`, `races_debug_warm1.json`,
+  `races_debug_warm2.json`, `races_debug_warm3.json`, each `"ticks_after_interval": 1` (line 292).
+- pattern `"ticks_after_interval": [1-9]` in `bench/*.json`, count: `density_0p5_scale2_cold1.json`, `races_cold1.json`,
+  `races_warm1.json`, `races_warm2.json`, `races_warm3.json`, 1 each, "Found 5 total occurrences across 5 files".
+- pattern `"hazard_visual_error_m": 0\.16` in `bench*/*.json`: the same nine files (line 311 each).
+
+So the nine runs of 0.166661 to 0.166674 m of entry 2 section 12 are 5 release and 4 debug runs; with the 8 runs
+of simulation off and the 71 of simulation on with no extra tick, all release (the debug build ran `races_debug`
+only), the 88 files are 84 release and 4 debug. The count of limits with headroom 0 (eleven, not twelve) is read
+from the tool output quoted in entry 2 section 10.3.
+
+### 16.3 The documents
+
+Entry 3 and section 9 of `docs/PERFORMANCE_BUDGETS.md` are composed by `compose_docs.gd` of this folder from the
+prose templates `entry3_template.md` and `budgets9_template.md` and the tables of `tables.md` (every table
+inserted unchanged; the part of each document before the composed heading kept byte for byte and checked by
+SHA-256).

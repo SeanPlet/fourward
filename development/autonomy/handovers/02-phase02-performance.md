@@ -6,44 +6,95 @@ cues in the stress corridor; compare with entry 2 and budget_phase01_stress_corr
 docs (BUDGETS dated section 9 for new quantities only, BENCHMARKING, KNOWN_ISSUES, DEVELOPMENT_STATUS log row).
 EV3 = development/autonomy/evidence/02-phase02-performance; EV2 = .../01-performance-baseline.
 
-## State (session 6, 2026-12-26), status partial
-- ALL MEASUREMENTS DONE: 100 release runs (EV3/bench, INDEX.md), 4 debug (EV3/bench_debug), 12 R15 runs
-  (EV3/bench_r15, INDEX.md), all valid. COMMANDS.md sections 1-13 hold every command + output.
-- R9 item 5 finding RESOLVED by R15 (COMMANDS.md section 13, rule written BEFORE its 12 runs): DECISION R15
-  d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0
-  outcome=no_phase01_quantity_grew. Cause: the FLOW race camera path (+117 primitives at d4, -9 at d1), not the
-  boost FOV (+292 vs +280). Phase 01 composition e2->e3: +22 prims, +1 object, +1 draw call at d1 and d4.
-  R9 item 5 table stays as generated (5 rows **no**), R15 tables beside it; COMMANDS.md 13.4 has the outcome.
-  => NO BREACH: the gate is NOT blocked (state the reliance on R15 openly in entry 3 for the reviewer).
-- resources/benchmark/budget_phase02_flow_additions.json WRITTEN (23 limits); tests/benchmark/
-  test_bench_budget_phase02.gd WRITTEN (2 tests, NOT yet run). check_runs.gd re-run: PHASE02_FILE_CHECK
-  limits=23 equal_to_the_runs=23, CHECK_RUNS_OK, RUN_INTEGRITY files=116 (logged in 13.4).
-- check_runs.gd edits of session 6: R15_IDS/R15_FOLDER, "r15" config flag, _account_r15, _r15_parts,
-  _accounted_item, _open, _r15_outcome, _r15_tables, R15 row in the rules table, d4_p01 in budget-runs table.
+## State (end of session 7, 2026-12-26), status partial
+- ALL MEASUREMENTS DONE (sessions 4-6): 100 release runs (EV3/bench), 4 debug (EV3/bench_debug), 12 R15 runs
+  (EV3/bench_r15), all valid; R12 compare-tool runs logged (COMMANDS.md 14). NO BREACH (R15 resolves the 5 rows
+  of R9 item 5): gate NOT blocked; say openly in entry 3 that this rests on R15 (written before its runs).
+- Session 7 DONE: (1) `tools/dev/run_tests -- --filter=benchmark` exit 0, 15 suites 116 tests 0 failed (log 15).
+  (2) check_runs.gd fixed twice (log 16.1): REPLAY_COST p95/max now of restore_and_replay (e.g. "2815 us (p95
+  3700, max 4828)"); cold and warm apart in the race growth tables and the debug memory tables; re-run exit 0
+  CHECK_RUNS_OK; tables.md regenerated. (3) EV3/compose_docs.gd WRITTEN (not yet run; templates missing).
+  (4) docs/PERFORMANCE_REPORT.md: preamble sentence added (budgets section 9 cites entry 3); dated KI-063 note
+  added at the end of entry 2, followed by a line "---" (file now ends with "---"). (5) COMMANDS.md 16.1-16.3.
+- Decisions: KI-064 (benchmark part): FLOW race takes flow_config.tres (test_bench_flow_corridor.gd line 69);
+  stress_race.tres and latency_cost.gd NOT changed (build measured; tree must equal build) -> KI-064 updated,
+  stays OPEN for those two. New KI-069: the Phase 01 file's per-frame limits have no room for the Phase 02 items.
+  Tier-2/3 sparks and pips were never drawn (combo stays tier 1; "drawn at once" 0): report as open
+  issue + unverified drawing cost (instances exist at cap). Capture EV3/captures/baseline.png not viewed: do not
+  describe its content beyond the label.
 
-## Key numbers (from tables.md; entry 3 rows must be copied VERBATIM from tables.md)
-baseline warm p99 3.000 (2.977-3.059), mean 1.8973; p01_composition 2.584; R6 cost 1.310 (bound 1.471) <= 4.165
-(A-053 stands); budget density 4 (s2: d4 4.131 inside by 0.034, d8 4.249 exceeds); races hitch33: cold 1
-(34.947 ms, race 1 start), warm 0; hitch50 0; debug static growth race1->5 15,440 bytes (entry 2: 4,445,596;
-KI-061 fixed); hazard check within 0.001 m in all builds (KI-062 table split by build = KI-063).
-Step cost (headless editor binary): four_flow 161.05/155.32 us (60/120), solo_flow 42.81/40.85.
+## How compose_docs.gd works (run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd)
+Templates EV3/entry3_template.md (first line must begin "# Entry 3") and EV3/budgets9_template.md (first line
+"## 9."); a line `{{TABLE <exact tables.md title without "## ">}}` is replaced by that table verbatim. It keeps
+the document before the heading byte for byte (prints kept_equal, readback_equal) and replaces heading..EOF, or
+appends after one empty line. A missing template is skipped. Prints COMPOSE_DOCS jobs=2 failed=N.
+DOCUMENT_CHECK (check_runs.gd) then needs rows_not_in_tables=0: so NO hand-written table rows in either part.
 
-## R12 compare-tool runs: ALL DONE and logged (COMMANDS.md section 14, 14.1-14.4; 26 runs)
-(a) e2 vs e3 baseline_warm2: exit 0 BENCH_COMPARE_OK metrics=31 condition_differences=1 (preset); vs
-p01_composition_warm2: exit 0 condition_differences=0. (b) Phase 01 file: exit 1 on all 12 (p01 2 breaches each,
-baseline 8, density_4_scale1 10, density_4_scale2 10) = the 60 of R9 item 5 (+ scale-2 runs). (c) 09 targets on
-baseline warm1-3: exit 0 BENCH_BUDGET_OK limits=2. (d) Phase 02 file on baseline + d4 s1/s2 warm (9): exit 0
-BENCH_BUDGET_OK limits=23 breaches=0 each.
+## Table titles of tables.md (exact)
+Hardware and configuration (the same record in all 116 result files) | The metric list of 09: `baseline`, warm
+runs, exported release build | FLOW events per racer and the end of the simulation, `baseline` and the race
+runs | End state hash by configuration (every run with the simulation on, cold and warm) | The FLOW effects at
+their caps (all 68 runs with the FLOW effects on, both builds) | The cues (every configuration with the cues on,
+cold and warm runs, both builds) | Census of the Phase 02 additions, warm runs (`phase02_additions`) | The
+rules of the log applied (COMMANDS.md sections 7 and 13), exported release build | Layer by layer, warm runs,
+exported release build | What each step adds (differences of the medians above), exported release build | The
+cost of the reserved items (R6), exported release build | Quality profiles, warm runs, exported release build |
+1280x720, 1920x1080 and the render-scale 2.0 proxy, warm runs, exported release build | Density sweep (R7):
+median warm p99, exported release build | Density sweep at render scale 1.0, warm runs, exported release build |
+Density sweep at render scale 2.0 (GPU-load proxy), warm runs, exported release build | Cold runs, separately,
+exported release build (one per configuration, before its warm runs) | R9 item 5: the tool's breaches of the
+Phase 01 budget file, with the Phase 02 additions of the same row | R15 item 2: the tool's breaches of the Phase
+01 budget file by `d4_p01_composition` (the Phase 01 composition at density 4), with its Phase 02 additions as
+in R9 item 5 | R15 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the
+additions measured at density 4 | What the FLOW items add at density 1 and at density 4 (R15), differences of
+the medians of warm runs, exported release build | The configurations of R15 beside their density-1
+counterparts and entry 2, warm runs, exported release builds | The quantities that Phase 02 adds (R8): largest
+value of the warm runs at the budget density 4 | Runs against the budget files (the tool's own verdict),
+exported release build | Race runs, whole run, warm runs, exported release build | Per race: start, restarts,
+hitches and memory, warm runs, exported release build | Growth from the first to the last complete race, warm
+runs, exported release build | Race runs, whole run, cold run, exported release build | Per race: start,
+restarts, hitches and memory, cold run, exported release build | Growth from the first to the last complete
+race, cold run, exported release build | Memory per race, warm runs, exported debug build (the memory source,
+KI-027; not a gate number) | Growth from the first to the last complete race, warm runs, exported debug build |
+Memory per race, cold run, exported debug build (the memory source, KI-027; not a gate number) | Growth from the
+first to the last complete race, cold run, exported debug build | Every run with a frame over 33 ms (both
+builds; the preflight runs are not measurements) | The moving-hazard check of the instrument (KI-062), split by
+build (KI-063) | The simulation inside rendered frames (R11 b), warm runs, exported release build | Step and
+replay cost, headless editor binary (R11 a; not frame times, not the exported build) | Entry 3 against entry 2,
+both exported release builds, warm runs (medians) | Entry 3 against entry 2, every compared quantity, warm runs,
+exported release builds
 
 ## NEXT ACTION (in this order)
-1. Run `tools/dev/run_tests -- --filter=benchmark` (new suite test_bench_budget_phase02.gd, never run yet).
-2. Docs: entry 3 of PERFORMANCE_REPORT.md (heading must begin "# Entry 3"; sections of entry 2; rows verbatim
-   from tables.md incl. R9 item 5 + R15 tables); dated notes in entry 2 (KI-063: build column; section 14 item 6
-   count); BUDGETS "## 9." dated section (Phase 02 additions only; rows from tables.md R8 table); BENCHMARKING
-   (stress_flow preset, --flow-fx, --audio, R15-style d4 configs, KI-061 reserve, KI-062 order, step_cost FLOW
-   lines); KNOWN_ISSUES (KI-061/062/063 resolved with evidence; new KI for the density-dependent FLOW-race share
-   and the R9 accounting at density 1); DEVELOPMENT_STATUS task-log row.
-3. Re-run check_runs.gd -> DOCUMENT_CHECK rows_not_in_tables=0; log it.
-4. `tools/dev/import`, `tools/dev/run_tests` (run_msec before 59,010; must stay < 60 s), `git diff HEAD --
-   project.godot export_presets.cfg` empty, `git diff HEAD -- docs/PERFORMANCE_BUDGETS.md` additions only;
-   Phase 00 hash d95c160cd165 (tests pin it); log as COMMANDS.md section 15.
+1. Write EV3/entry3_template.md: sections 1-15 with the titles of entry 2 (1 Scope; 2 Hardware; 3 Method; 4
+   Baseline: 4.1 metric list, 4.2 FLOW events + end hash, 4.3 effects at caps, 4.4 cues, 4.5 census, 4.6 rules
+   + "no breach, rests on R15"; 5 Layers: 5.1-5.3 + 5.4 sim cost (rendered table, then the headless
+   editor-binary table, labelled); 6 Quality; 7 Resolutions; 8 Sweep 8.1-8.3; 9 Cold; 10 Budgets: 10.1 runs vs
+   budget files, 10.2 R9(5)+R15 tables, 10.3 R8 + the Phase 02 file; 11 Races 11.1 warm, 11.2 cold, 11.3 debug
+   (KI-061: 15,440 bytes read directly vs entry 2's 4,445,596), 11.4 hitches; 12 hazard check (KI-062 fixed by
+   order; KI-063 split); 13 Entry 3 vs entry 2 (both tables + R12(a) tool output from COMMANDS 14.1 in a code
+   block); 14 Open issues; 15 Unverified (lower-spec/midrange unverified EXT1 KI-003/KI-004; no target claimed)).
+   Facts: HEAD 0f4f098661e720d166e7da1e10c9f52aaa86adb9; RUN_WINDOW 04:59:53-07:06:16 UTC; min gap 3.657 s;
+   116 files = 112 release (28 configs: 25 R4 + 3 R15) + 4 debug; export by A-042 command (export wrapper
+   denied, KI-030); Phase 01 race keeps its movement (log 5) but hash 0df40f960ff48989 (FLOW state fields).
+2. Write EV3/budgets9_template.md ("## 9. Phase 02 additions of the FLOW corridor (dated 2026-12-26)": what
+   was measured; R6 table; sweep summary table; R8 table = the budgets; the file budget_phase02_flow_additions
+   .json (23 limits, provisional, PHASE02_FILE_CHECK) + "Runs against the budget files" table; no relaxation:
+   sections 1-8 unchanged; per-frame cost reported, not budgeted (KI-069)).
+3. Run compose_docs.gd; then check_runs.gd -> DOCUMENT_CHECK ... rows_not_in_tables=0; log both (COMMANDS 16.3).
+4. BENCHMARKING.md: header note; rows `--flow-fx`, `--audio` in the section 2 table; new 16.13 (code cites it):
+   preset stress_flow, stress_flow_race.tres, 26 opportunities, scripts stress_flow_0..3 and their tools, record
+   keys flow/flow_effects/audio/phase02_additions/recorder_storage/simulation.step_usec/hazard_checked,
+   network.status text, KI-061 reserve (FRAME_RATE_BOUND 2000, slack 64 frames/8 snapshots), KI-062 order,
+   step_cost FLOW workloads, budget_phase02_flow_additions.json, tests; dated notes in 16.4 and 16.11.
+5. KNOWN_ISSUES: header note + count (was 68: 6 A, 9 B, 35 OPEN, 18 E) -> KI-061/062/063 resolved (rows in E),
+   KI-064 updated, KI-069 new; section H row. DEVELOPMENT_STATUS: Phase 02 task log row.
+6. Final: tools/dev/import; tools/dev/run_tests (run_msec before 59,010; < 60 s); `git diff HEAD --
+   project.godot export_presets.cfg` empty; `git diff HEAD -- docs/PERFORMANCE_BUDGETS.md` additions only;
+   Phase 00 hash d95c160cd165 pinned by tests; log as COMMANDS.md section 17.
+
+## Key numbers (from tables.md)
+baseline warm p99 3.000 (2.977-3.059), mean 1.8973; p01_composition 2.584; R6 cost 1.310 (bound 1.471) <= 4.165
+(A-053 stands; 2.855 ms unverified reserve); budget density 4 (s2: d4 4.131 inside by 0.034, d8 4.249 exceeds
+by 0.084); races hitch33: cold 1 (34.947 ms, race 1 start), warm 0; hitch50 0; debug static growth race1->5
+15,440 bytes; hazard check within 0.001 m in all builds. Step cost (headless editor binary): four_flow
+161.05/155.32 us (60/120), solo_flow 42.81/40.85.

@@ -6,7 +6,8 @@ campaign adds a new entry and compares with the earlier one. The budgets that th
 are in `docs/PERFORMANCE_BUDGETS.md`; the method is `docs/BENCHMARKING.md`.
 
 Section numbers restart in every entry. `docs/PERFORMANCE_BUDGETS.md` cites the sections of entry 1.
-Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2.
+Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2, and its section 9 (the
+quantities that Phase 02 adds, 2026-12-26) cites the sections of entry 3.
 
 ---
 
@@ -1456,3 +1457,20 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
   issue 12).
 - **Independent review of this entry:** **not done yet**: the review of task `01-performance-baseline` and the
   Phase 01 gate.
+
+_Note of 2026-12-26, added by task `02-phase02-performance` (KI-063); the entry above is not rewritten and no
+number, table or conclusion of it changes. Two of its statements are wrong. (1) Section 1 ("How to read a
+cell") says that the rows of sections 11.5 and 12 name their build; the rows of section 12 do not. Its 88
+result files with the train drawn are 84 of the exported release build and 4 of the exported debug build,
+pooled. By build (read from the result files of `EV/bench/` and `EV/bench_debug/`, the keys
+`simulation.ticks_after_interval` and `simulation.hazard_visual_error_m`;
+`development/autonomy/evidence/02-phase02-performance/COMMANDS.md` section 16): release build, simulation off,
+8 runs; release build, simulation on, 0 ticks after the interval, 71 runs; release build, simulation on, 1 tick,
+5 runs (`density_0p5_scale2_cold1`, `races_cold1`, `races_warm1` to `_warm3`); debug build, simulation on, 1
+tick, 4 runs (`races_debug_cold1`, `races_debug_warm1` to `_warm3`). The nine runs that read 0.166661 to
+0.166674 m are therefore 5 release and 4 debug runs. (2) Section 14 item 6 says that the representative
+composition "has no headroom in twelve of the seventeen limits of the budget file"; the comparison of section
+10.3 shows **eleven** limits with headroom 0 and six above 0. Entry 3 splits the same check by build (its
+section 12), with the order of the check fixed (KI-062)._
+
+---

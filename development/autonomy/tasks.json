@@ -14994,7 +14994,7 @@
       "root": "02-phase02-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15070,6 +15070,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T07:18:16Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-phase02-performance.md first. Then:\n1. Run `tools/dev/run_tests -- --filter=benchmark`; the new suite `test_bench_budget_phase02.gd` has never run.\n2. Write the "
+        },
+        {
+          "at": "2026-12-26T07:18:16Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15185,6 +15197,19 @@
         "development/autonomy/evidence/02-phase02-performance/bench_debug/races_debug_warm1.json",
         "development/autonomy/evidence/02-phase02-performance/bench_debug/races_debug_warm2.json",
         "development/autonomy/evidence/02-phase02-performance/bench_debug/races_debug_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/INDEX.md",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_10_flow_fx_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_10_flow_fx_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_10_flow_fx_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_10_flow_fx_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_9_fx_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_9_fx_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_9_fx_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_layers_9_fx_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm3.json",
         "development/autonomy/evidence/02-phase02-performance/captures/baseline.png",
         "development/autonomy/evidence/02-phase02-performance/check_runs.gd",
         "development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd",
@@ -15196,6 +15221,7 @@
         "development/autonomy/evidence/02-phase02-performance/step_cost.log",
         "development/autonomy/evidence/02-phase02-performance/tables.md",
         "development/autonomy/handovers/02-phase02-performance.md",
+        "resources/benchmark/budget_phase02_flow_additions.json",
         "resources/benchmark/preset_stress_flow.tres",
         "resources/benchmark/stress_flow_race.tres",
         "resources/maps/stress_corridor_course.tres",
@@ -15217,6 +15243,7 @@
         "scripts/benchmark/benchmark.gd",
         "tests/benchmark/record_stress_flow_scripts.gd",
         "tests/benchmark/record_stress_flow_scripts.gd.uid",
+        "tests/benchmark/test_bench_budget_phase02.gd",
         "tests/benchmark/test_bench_flow_corridor.gd",
         "tests/benchmark/test_bench_flow_corridor.gd.uid",
         "tests/benchmark/test_bench_races.gd",
@@ -15232,38 +15259,83 @@
       "lineage_started_at": "2026-12-26T03:56:58Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 is ending at the context limit; more sessions are needed. All measured runs of the plan are done: 100 runs on the exported release build and 4 race runs on the exported debug build, every one `valid=true` with exit 0, each command and result line in COMMANDS.md section 9.\n\n**Results so far (from the tables script):**\n- Rules R5 to R7: profile `high` is recommended; the reserved items with FLOW cost 1.310 ms, at most 4.165 ms, so the reserved share of A-053 stands; the budget density is 4, the same as Phase 01.\n- Medians of warm p99: `baseline` 3.000 ms, `p01_composition` 2.584 ms.\n- The render-scale 2.0 sweep ends at density 8 (4.249 ms); every render-scale 1.0 point up to density 8 stays inside.\n- KI-061 looks fixed: in the debug race runs, static memory grows by 15,440 bytes from race 1 to race 5 (`races_debug_warm1`), against 4,445,596 bytes in entry 2.\n\n**Defect found and fixed:** the first run of `tests/race/step_cost.gd` timed about 2,800 steps after the end of the FLOW race (`steps_per_run` 6600 instead of 3618), because FLOW events come after `RACE_ENDED`. `time_steps` now looks for the end in every event of a tick. The second run is the valid one: four racers with FLOW cost 161.05 µs/step at 60/s and 155.32 µs at 120/s (headless editor binary). Both runs are in COMMANDS.md 10.1 and 10.2.\n\n**Copy, index and tables:** all 107 files were copied byte-identical and indexed. The new tables script `check_runs.gd` ran with exit 0 (`CHECK_RUNS_OK`, 104/104 runs counted, every command and result line matched) and wrote `tables.md`.\n\n**Open finding, not yet examined:** the comparison tool reports 60 breaches of the Phase 01 budget file in the warm runs of `p01_composition`, `baseline` and `density_4_scale1`. 5 of them are not accounted for by the Phase 02 additions of their row. Until these are examined, and either fixed and re-measured or recorded as a blocked gate, the gate cannot be judged.\n\n**Not done:** the Phase 02 budget file, the comparison-tool runs of R12, entry 3 and the other documents, the KI updates, and the final `tools/dev/import` and `tools/dev/run_tests`. The full test suite was not run after the edit to `step_cost.gd`.",
+        "summary": "Session 6 resolved the open R9 item 5 finding and finished every measurement and every comparison-tool run. The documents are not written yet, and import plus the full test run have not been redone since the edits.\n\n1. **R9 item 5.** All five unaccounted rows were in `density_4_scale1`: primitives.mean was 14 to 16 above 116,552, and objects.mean was 1 above 346 in two runs. I wrote rule R15 into COMMANDS.md section 13 before running anything for it. It checks whether a Phase 01 quantity grew, using the Phase 01 composition at density 4 itself.\n2. **R15 runs.** I ran 12 new runs on the unchanged exported release build: `d4_p01_composition`, `d4_layers_9_fx` and `d4_layers_10_flow_fx`, each one cold and three warm. All were valid, copied byte-identical to `bench_r15/` and indexed.\n3. **R15 outcome.** All 18 tool breaches of `d4_p01_composition` are accounted for by the HUD growth and census rules of R9 item 5. All 30 breaches of `density_4_scale1` are accounted for by the additions measured at density 4. So no Phase 01 quantity grew.\n   - The excess comes from the FLOW race: the camera follows Echo on another path through the 4x-dense scenery. It adds +117 primitives at density 4 against −9 at density 1.\n   - The boost field of view is not the cause: +292 at density 4 against +280 at density 1.\n   - The R9 item 5 table stays in `tables.md` exactly as generated, with the R15 tables beside it.\n   - The gate is not blocked by this, but the decision rests on R15, a rule written after the R9 finding. Entry 3 must say so openly for the reviewer.\n4. **Phase 02 budget file.** I wrote `resources/benchmark/budget_phase02_flow_additions.json` with 23 limits. `check_runs.gd` confirms each limit equals the value of the runs. I also added the form suite `tests/benchmark/test_bench_budget_phase02.gd`, which has not been run yet.\n5. **Comparison tool (R12).** All 26 runs are logged in COMMANDS.md section 14 with output and exit status:\n   - Entry 2 against entry 3: exit 0.\n   - The Phase 01 file on 12 warm runs: exit 1 on each; these breaches are the 60 of R9 item 5 plus the six render-scale 2.0 runs.\n   - The 09 reference targets on `baseline`: exit 0.\n   - The Phase 02 file on 9 warm runs: exit 0, no breach.\n\nNo budget, limit, target, corridor count, `project.godot` or `export_presets.cfg` was edited.",
         "tests": [
-          {
-            "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/02-phase02-performance/step_cost.log",
-            "result": "pass",
-            "evidence": "Second run after the fix: exit 0, STEP_COST_SUMMARY wrong_replays=0, four_flow steps_per_run=3618 usec_per_step_median=161.05 (60) and 155.32 (120); COMMANDS.md 10.2"
-          },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd",
             "result": "pass",
-            "evidence": "exit 0, CHECK_RUNS_OK, RUN_INTEGRITY files=104 problems=0 not_counted=0 log_result_lines=104/104 log_commands=104/104; DECISION R9_5 tool_breaches=60 not_accounted_for=5 (open finding); COMMANDS.md section 12"
+            "evidence": "exit 0; DECISION R15 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0 outcome=no_phase01_quantity_grew; PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true; RUN_INTEGRITY files=116 problems=0; CHECK_RUNS_OK (COMMANDS.md 13.4)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- (26 runs of R12 a-d)",
+            "result": "pass",
+            "evidence": "COMMANDS.md section 14: (a) exit 0 x2; (b) Phase 01 file exit 1 x12 (breaches recorded); (c) 09 targets exit 0 x3; (d) Phase 02 file exit 0 x9, breaches=0"
           },
           {
             "command": "tools/dev/import",
             "result": "not_run",
-            "evidence": "Not run in session 5; due at the end of the task"
+            "evidence": "not re-run this session; next session"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run after the step_cost.gd edit in session 5; the last full run (session 4) was exit 0, 117 suites, 863 tests, run_msec=59448"
+            "evidence": "not re-run since the step_cost.gd edit and the new suite test_bench_budget_phase02.gd; run_msec before the task was 59,010"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 6: read the handover first. Grep tables.md for the rows marked **no** in the table \"R9 item 5\" (5 Phase 01 budget breaches that the Phase 02 additions do not account for), check the accounting code (_additions in check_runs.gd), then either fix the cause inside the scope and re-measure the affected configurations by rules R2/R9, or record the performance gate as blocked. Then: write resources/benchmark/budget_phase02_flow_additions.json from the BUDGET_V2 values and re-run check_runs.gd; run the R12 comparison-tool commands (COMMANDS.md section 13); write entry 3, the dated notes in entry 2 (KI-063), PERFORMANCE_BUDGETS section 9, BENCHMARKING, KNOWN_ISSUES (KI-061/062/063/064) and the DEVELOPMENT_STATUS row; finish with tools/dev/import and tools/dev/run_tests (run_msec under 60 s).",
-        "commit_message": "test(benchmark): measure the Phase 02 FLOW corridor on the exported builds and generate the tables",
+        "self_check": [
+          {
+            "criterion": "Every number traceable to an indexed result file of an exported release build; cold apart from warm",
+            "status": "pass",
+            "evidence": "116 release + 4 debug files indexed; check_runs.gd RUN_INTEGRITY files=116 problems=0, cold tables separate"
+          },
+          {
+            "criterion": "tables.md generated by a logged script; each table row of entry 3 equals its row there",
+            "status": "unverified",
+            "evidence": "tables.md generated (COMMANDS.md 13.4); entry 3 not written yet, so DOCUMENT_CHECK is still skipped"
+          },
+          {
+            "criterion": "FLOW grants/boosts/Overdrives/mini-turbos per racer, particle totals at caps, voices, hits 0, equal end hash",
+            "status": "pass",
+            "evidence": "tables.md FLOW tables; one end hash per configuration checked by check_runs.gd"
+          },
+          {
+            "criterion": "Layer costs with and without FLOW effects and audio; step and replay costs with FLOW at both rates labelled as headless editor binary",
+            "status": "pass",
+            "evidence": "tables.md layer, R6 and step-cost tables"
+          },
+          {
+            "criterion": "Full race and five consecutive races: hitches, start stalls, memory growth",
+            "status": "pass",
+            "evidence": "tables.md race tables; races_cold1 has one frame over 33 ms (34.947 ms at the race 1 start), hitch50 is 0 everywhere, debug static growth is 15,440 bytes"
+          },
+          {
+            "criterion": "Comparison tool against entry 2 and the Phase 01 file with output and exit code; no budget edited; gate blocked if a breach remains",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 14; R15 outcome no_phase01_quantity_grew, so no breach remains, a decision that rests on R15 (a rule written after the R9 finding); no budget file or document edited"
+          },
+          {
+            "criterion": "KI-061/062/063 resolved or updated; entry 2 only dated notes; presets keep meaning; Phase 00 hash d95c160cd165",
+            "status": "unverified",
+            "evidence": "measured (KI-061 growth 15,440 bytes; hazard table split by build), but docs/KNOWN_ISSUES.md and entry 2 notes are not written yet; the hash is pinned by tests, which were not re-run"
+          },
+          {
+            "criterion": "git diff of project.godot and export_presets.cfg empty; targets for lower-spec and midrange unverified; no claim that the game meets a target",
+            "status": "unverified",
+            "evidence": "neither file was touched this session; git diff not yet re-run"
+          },
+          {
+            "criterion": "BENCHMARKING, KNOWN_ISSUES and the task log row updated; run_msec recorded; import and run_tests exit 0",
+            "status": "fail",
+            "evidence": "not done yet: next session"
+          }
+        ],
+        "next_action": "Read development/autonomy/handovers/02-phase02-performance.md first. Then:\n1. Run `tools/dev/run_tests -- --filter=benchmark`; the new suite `test_bench_budget_phase02.gd` has never run.\n2. Write the documents:\n   - Entry 3 of `docs/PERFORMANCE_REPORT.md`: the heading must begin \"# Entry 3\", it follows the sections of entry 2, and its table rows are copied verbatim from `tables.md`, including the R9 item 5 and R15 tables, with the reliance on R15 stated.\n   - Dated notes in entry 2 for KI-063.\n   - The dated \"## 9.\" section of `docs/PERFORMANCE_BUDGETS.md`, Phase 02 additions only.\n   - `docs/BENCHMARKING.md`, `docs/KNOWN_ISSUES.md` (KI-061/062/063 and a new KI for the density-dependent FLOW-race share), and the task-log row in `docs/DEVELOPMENT_STATUS.md`.\n3. Re-run `check_runs.gd` and get DOCUMENT_CHECK rows_not_in_tables=0.\n4. Run `tools/dev/import`, then `tools/dev/run_tests` (run_msec must stay under 60 s).\n5. Show that `git diff HEAD -- project.godot export_presets.cfg` is empty and that the diff of `docs/PERFORMANCE_BUDGETS.md` holds additions only.\n6. Log steps 3 to 5 in COMMANDS.md section 15.",
+        "commit_message": "perf(benchmark): resolve the density-4 accounting of entry 3 with rule R15 and add the Phase 02 additions budget",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 9.8-9.20 (all measured runs), 10 (step cost), 11 (copy and index), 12 (tables script)",
-          "development/autonomy/evidence/02-phase02-performance/bench/INDEX.md: BENCH_INDEX_OK files=100 valid=100 warm_configurations=25",
-          "development/autonomy/evidence/02-phase02-performance/bench_debug/INDEX.md: BENCH_INDEX_OK files=4 valid=4",
-          "development/autonomy/evidence/02-phase02-performance/tables.md (generated by check_runs.gd)",
-          "development/autonomy/evidence/02-phase02-performance/step_cost.log (headless editor-binary numbers)"
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 13 (R15 rule written before its runs, 12 runs, copy, index, tool on d4_p01_composition, outcome) and 14 (R12 a-d)",
+          "development/autonomy/evidence/02-phase02-performance/tables.md (tables R15 item 2, R15 item 3, FLOW items at density 1 and 4, R15 configurations; R9 item 5 table unchanged)",
+          "development/autonomy/evidence/02-phase02-performance/bench_r15/INDEX.md (BENCH_INDEX_OK files=12 valid=12)",
+          "development/autonomy/evidence/02-phase02-performance/bench/INDEX.md (100 valid), bench_debug/INDEX.md (4 valid)"
         ],
         "blocker": null,
         "verdict": null,

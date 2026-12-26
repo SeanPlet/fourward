@@ -607,6 +607,112 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-25T23:39:09Z",
       "closed_at": "2026-12-25T23:39:09Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-1",
+      "fingerprint": "phase02-voices-budget-breached-by-race-runs",
+      "severity": "major",
+      "requirement": "AC6: if a breach remains, the gate is recorded as blocked and the task does not report complete; 09 benchmark step 4; PERFORMANCE_BUDGETS.md section 7",
+      "reference": "development/autonomy/evidence/02-phase02-performance/COMMANDS.md section 17.1; docs/PERFORMANCE_BUDGETS.md 9.4-9.7",
+      "actual_evidence": "budget_phase02_flow_additions.json (created by this task, declared in force in PERFORMANCE_BUDGETS.md 9.6) limits audio.voices_max to 4. All 8 race result files read 5, and compare_results.gd on races_warm1..3 prints 'audio.voices_max max 4 5 -1 BREACH', BENCH_BUDGET_BREACH, exit 1 (COMMANDS.md 17.1). The task still reports complete and calls this 'a finding, not a regression' (KI-070).",
+      "expected": "No budget put in force by the task is breached by the task's own representative full-race measurement. Otherwise the performance gate is recorded as blocked and the task does not report complete.",
+      "fix_hypothesis": "Derive the voices limit by the written rule (largest value of any warm run at the budget density, which includes full-race warm runs at density 4). Write the rule before the new runs, run races at --density=4 on the exported release build, and update the Phase 02 file and section 9.4 from those runs, keeping the 20 s values visible. If the limit cannot be derived without a post-hoc change, record the performance gate as blocked and report partial, not complete.",
+      "files": [
+        "resources/benchmark/budget_phase02_flow_additions.json",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/KNOWN_ISSUES.md",
+        "development/autonomy/evidence/02-phase02-performance/check_runs.gd"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T08:18:48Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-2",
+      "fingerprint": "r9-item5-breach-discharged-by-post-hoc-r15",
+      "severity": "major",
+      "requirement": "AC6 and the task's item 4: a breach is fixed and re-measured or the performance gate is recorded as blocked. The task's own R9 (written before the runs) says anything not accounted for is a breach of a Phase 01 quantity.",
+      "reference": "COMMANDS.md sections 7 (R9) and 13 (R15); entry 3 sections 4.6 and 10.2",
+      "actual_evidence": "Regeneration: DECISION R9_5 tool_breaches=60 not_accounted_for=5 (density_4_scale1 primitives.mean in all 3 warm runs, objects.mean in 2). R15 (COMMANDS.md section 13) was written after this outcome. It adds a new kind of addition (the FLOW race's view change, +117 primitives at density 4) and declares 'no breach', and the gate is not recorded as blocked. The builder refused a post-hoc change for KI-070 ('no rule is changed after its numbers are seen') but used one here.",
+      "expected": "The breach verdict rests on rules written before the outcome they judge. Otherwise the gate is recorded as blocked with the evidence and the task does not report complete.",
+      "fix_hypothesis": "Write R15's accounting (additions measured at the judged density, including the FLOW race) as a new rule before a fresh set of runs. Re-run density_4_scale1, d4_p01_composition, d4_layers_9_fx and d4_layers_10_flow_fx on the same exported build (one cold, three warm each) and judge by that rule. Keep R9 item 5's table unchanged beside it. Otherwise record the performance gate as blocked pending the gate review.",
+      "files": [
+        "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
+        "development/autonomy/evidence/02-phase02-performance/check_runs.gd",
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T08:18:48Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-3",
+      "fingerprint": "flow-effects-not-driven-to-caps",
+      "severity": "major",
+      "requirement": "Task build item 1: the corridor's FLOW scripts drive 'sparks, trails, callouts, the boost field of view and the cues ... up to their caps' (benchmark tunables allowed under resources/benchmark/). AC3: particle total per effect at its cap. 09: measure the strongest combined effects and reserve headroom for them.",
+      "reference": "tasks.json 02-phase02-performance description item 1; entry 3 sections 4.3, 14 item 5, 15",
+      "actual_evidence": "Every result file: SparksTier2/3 and PipsTier2/3 drawn_max 0; SparksTier1 at most 72/96 (18/24 per racer); Accent 26/80; PipsTier1 4/12 (bench/baseline_warm1.json lines 460-522; entry 3 section 4.3). Tier is powerstep.charge (scripts/racers/racer_effects_model.gd:136-142). The recorded scripts cash out every chain at charge 1 (9 qualified, 8 mini-turbos per race) with the shipped resources/flow/flow_config.tres. So the FLOW-effects cost (+0.307 ms p99), the budget-density margin under the proxy (0.034 ms at density 4) and the section 9.4 budgets are all measured below the effect caps.",
+      "expected": "In the measured interval every FLOW effect, including tier-2/3 sparks and pips, reaches its cap, and the cost is measured there.",
+      "fix_hypothesis": "Make the stress scripts reach Powerstep charge 2 and 3. Either chain at the closely spaced rows (s=109/128/147 m), or add a benchmark-only FlowConfig under resources/benchmark/ whose chain gap fits the corridor's 40 m row spacing. Then confirm drawn_max equals the cap per effect in the result files and re-measure layers_10_flow_fx, baseline, the density-4 sweep points at both render scales and the race runs.",
+      "files": [
+        "tests/benchmark/record_stress_flow_scripts.gd",
+        "resources/maps/stress_scripts/stress_flow_0.tres",
+        "resources/maps/stress_scripts/stress_flow_1.tres",
+        "resources/maps/stress_scripts/stress_flow_2.tres",
+        "resources/maps/stress_scripts/stress_flow_3.tres",
+        "resources/benchmark/stress_flow_race.tres",
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/PERFORMANCE_BUDGETS.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T08:18:48Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-4",
+      "fingerprint": "entry3-scope-claims-effects-at-caps-and-wrong-tier-source",
+      "severity": "minor",
+      "requirement": "G7 and the task: no unverified or inaccurate claims in changed documents",
+      "reference": "scripts/racers/racer_effects_model.gd:136-142",
+      "actual_evidence": "PERFORMANCE_REPORT.md entry 3 section 1 (around lines 1510-1511) says 'The FLOW effects ... run at their caps (sparks and pips in three tiers, ...)'. Section 4.3 (lines 1794-1796) and section 14 item 5 (line 2752) contradict this, saying no tier-2/3 spark or pip was drawn. Both attribute this to 'the combo ... stays at tier 1', but the tier comes from the Powerstep charge (racer_effects_model.gd:136-142), and combo tier 2 was reached (cue combo_tier/2 played).",
+      "expected": "The scope says what was measured. The cause names the Powerstep charge.",
+      "fix_hypothesis": "Correct the sentences in entry3_template.md and re-compose (compose_docs.gd, then the check_runs.gd DOCUMENT_CHECK), or fix them as part of the repair of issue 3.",
+      "files": [
+        "docs/PERFORMANCE_REPORT.md",
+        "development/autonomy/evidence/02-phase02-performance/entry3_template.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T08:18:48Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-5",
+      "fingerprint": "known-issues-section-g-stale-status",
+      "severity": "minor",
+      "requirement": "AC9 and AC7: KNOWN_ISSUES updated and consistent",
+      "reference": "development/autonomy/handovers/02-phase02-performance.md lines 52 and 61",
+      "actual_evidence": "docs/KNOWN_ISSUES.md lines 362-364 (section G table) still list KI-061, KI-062 and KI-063 as OPEN. The task's header note says they are resolved and stand in section E. The builder's handover lists 'section G rows of KI-061..063 status' as a step, then says 'G not rewritten'.",
+      "expected": "The register shows one status per issue, or the section G table is plainly labelled as a dated snapshot.",
+      "fix_hypothesis": "Update the section G status cells of KI-061..063 (with this task as the reference), or add a dated note that section G is a snapshot.",
+      "files": [
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T08:18:48Z"
     }
   ]
 }

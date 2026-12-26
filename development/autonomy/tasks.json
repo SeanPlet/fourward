@@ -16748,8 +16748,8 @@
       "review_of": "02-phase02-performance",
       "root": "02-phase02-performance",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -16759,7 +16759,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T08:06:43Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "supervisor:02-phase02-performance",
       "priority": 8,
       "repair_cycle": 0,
@@ -16767,7 +16774,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-02-phase02-performance",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "24ce2b50d486d6c3e4768f4ac5c52dc6ca3aa8c3",
+      "under_review_tree": "6e4a3f3b396b4a4bddf496522fa5080e83b2c168"
     }
   ],
   "phases": {

@@ -1386,3 +1386,47 @@ Additions only; every earlier argument, preset, record key and metric keeps its 
   reach charge 3 inside the measured interval, so the sparks and pips of all three tiers are drawn at their caps
   (R17); with the scripts of task `02-phase02-performance` every chain cashed out at charge 1, so no spark or pip of
   tier 2 or 3 was drawn (sentence corrected on 2026-12-26 by the repair, REV-02-PERF-4).
+
+### 16.14 The Phase 02 diagnostics (task `02-phase02-performance-fix1-2`, 2026-12-26)
+
+Three arguments for finding what a Phase 02 item costs in a stress run (KI-071). They are additions: they stand
+outside `BenchArgs.KNOWN` and the switches of section 2, no preset sets them, and without them a run, its record and
+its hash are as before. They apply to a stress preset only; with a greybox preset the run stops with `BENCH_ERROR
+--phase02-off applies to a stress preset only ...` or `BENCH_ERROR --part-costs and --phase02-toggle apply to a stress
+preset only ...` (exit 1). An unknown part name is refused with the list of the parts, and a part named by both
+`--phase02-off` and `--phase02-toggle` is refused. A run with any of them is a diagnostic run: no table of entry 3
+reads one, and the gate does not judge one.
+
+- **`--phase02-off=<csv>`** (`BenchArgs.PHASE02_PARTS`): `sparks`, `pips`, `trail`, `accent`, `flow_panel`,
+  `callouts`, `boost_overlay`, `markers`, `camera_feedback`. The named parts are not drawn and everything else runs as
+  without the argument: the FLOW effects of a hidden part are still simulated and their instances still handed over
+  (`BenchStressActors.PHASE02_EFFECT_PARTS` names the nodes of each racer: `SparksTier1` to `SparksTier3`, `PipsTier1`
+  to `PipsTier3` and `PipsUnlit`, `Trail`, `Accent`); the four HUD parts hide the FLOW panel, the callouts, the boost
+  overlay and the offscreen markers; `camera_feedback` makes the camera follow without the boost field of view and
+  the shake (`follow_states` instead of `follow_racers`). Record key `phase02_off` (only when a part is named): the
+  parts, `camera_feedback`, the hidden nodes and a note.
+- **`--part-costs`** (no value): the stress corridor reads `Time.get_ticks_usec()` at the start of each measured
+  frame's `advance_to` and after each of its parts (`BenchStressActors.PART_NAMES`: `simulation`, `racers`,
+  `anchors`, `camera`, `fx_place`, `flow_effects`, `train`, `hud_state`, `hud_advance`, `markers`, `audio`). The
+  storage is made before the first frame for 2000 frames per second of the measured interval plus 64 (as
+  `BenchRecorder.reserve`; a frame beyond it is appended and counted). Record key `part_costs`: the frames, the
+  reserve, and for each part, for the sum of the parts, for the whole frame (from the start of one `advance_to` to the
+  start of the next) and for the rest of the frame (the whole minus the parts: the engine, the rendering and the wait
+  for the GPU, the physics, the other nodes) the mean, the nearest-rank p50 and p99, the maximum and the mean over the
+  slowest 1 % of the frames (`PART_SLOWEST_SHARE`), in microseconds per frame. Main-thread times only: the GPU time
+  of a part is not in them.
+- **`--phase02-toggle=<csv>`** (`BenchArgs.PHASE02_TOGGLE_PARTS`: the eight drawn parts of `--phase02-off`, without
+  `camera_feedback`): the named parts are drawn in the even blocks of `BenchStressActors.TOGGLE_BLOCK_FRAMES` (64)
+  measured frames and hidden in the odd ones, so that one run holds both states; measured frame k (from 0; sample k
+  of `--raw-samples` is taken at its start) is drawn with the parts hidden when floor(k / 64) is odd, and the parts
+  are drawn again after the measured interval. The render GPU time of the parts is compared between the two kinds of
+  block from the per-frame samples of `--raw-samples`. Record key `phase02_toggle`: the parts, `block_frames`, the
+  nodes, the number of switches and the rule.
+- **Context keys:** `context.phase02_off`, `context.part_costs` and `context.phase02_toggle`, only in a run that gave
+  the argument.
+- **Use in the repair:** the evidence folder `development/autonomy/evidence/02-phase02-performance-fix1-2/` of the
+  task holds the diagnostic builds and runs (`diag_gpu02/`, `diag_gpu02b/`), the analysis script `analyze_diag.gd`
+  (per-frame samples; `--toggle` for the toggle blocks) and the per-item table of its `COMMANDS.md` section 4.6.
+- **Tests:** `tests/benchmark/test_bench_flow_corridor.gd` checks the parsing of the three arguments (the parts, the
+  refusals, the overlap), that `--phase02-off` hides the named nodes of a built FLOW corridor, and `toggle_at` and
+  `part_costs_record` on it.

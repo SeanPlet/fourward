@@ -150,6 +150,103 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
   HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
 
+## SESSION 5 END STATE (READ THIS FIRST; supersedes the session-5 progress list below)
+- Session 5 returned status PARTIAL at the supervisor's 65 % notice: block 3 must open a later session (R22 item 6)
+  and every remaining step depends on it. Do NOT re-run anything of blocks 1/2/races (R22: no run repeated).
+- TREE FROZEN since the export of perf_phase02_fix3(+_debug) at 19:21 (session 4): no harness/game/data/test change.
+  Changed in session 5 (docs/evidence only): EV/COMMANDS.md (7.1.7-7.1.27, 7.2, 7.3, 7.4, 8.1), docs/BENCHMARKING.md
+  section 16.14 (new, additions only), this handover, EV/probe/probe_default3.json, EV/bench3 (124), EV/bench3_debug
+  (4), EV/captures3 (baseline.png).
+- RUNS DONE + LOGGED: block 1 complete (27 configs x cold1+warm1-3), block 2 complete (warm4-6 of the 4 close
+  points), races + races_debug (cold1+warm1-3 each, 330 s). Copies done + verified (COMMANDS.md 7.4).
+- WARM p99 (block 1 | block 2): baseline 3.095 2.974 2.995 (med 2.995); p01_composition 2.586 2.676 2.635;
+  d0p5s2 3.920 3.910 3.996 | 3.941 3.929 3.998; d1s2 3.951 3.970 3.979 | 4.122 4.070 3.955; d2s2 3.996 4.015 4.046
+  | 4.046 3.998 4.054; d4s2 4.091 4.144 4.031 | 4.058 4.092 4.320; d8s2 4.236 4.245 4.267 (OUTSIDE, sweep end);
+  d0p5s1 3.037 3.056 3.120; d2s1 3.054 3.243 3.015; d4s1 3.108 3.067 3.058; d8s1 3.118 3.058 3.007.
+  Close points (R22 item 6): d1s2, d0p5s2, d2s2, d4s2. Each already has >= 5 of 6 values <= 4.165, so the median of
+  nine cannot exceed 4.165 whatever block 3 gives; block 3 is still run (R22: no run dropped). Expected bd = 4.
+- CHECKS (session 5, logged COMMANDS.md 8.2): `tools/dev/import` exit 0 no error line; `tools/dev/run_tests` exit 0,
+  868 tests failed=0, BUT run_msec=60059 (> 60000 by 59 ms; session 4 same tree 59943). OPEN: re-run in session 6
+  after block 3/races_d4; if still >= 60000, shorten the default run WITHOUT weakening a test (in-scope suites:
+  tests/race/test_recorded_scripts.gd 5458 ms, test_race_determinism 2898, test_race_simulation 2087,
+  test_race_progress 2076; tests/benchmark/test_bench_flow_corridor 388). A test change after block 3 does not touch
+  the harness/game/data (freeze of R22 item 2 unaffected), but say so in the log.
+- SESSION 6 EXACT NEXT ACTIONS (in this order):
+  1. COMMANDS.md: insert `### 7.5 Block 3 (R22 item 6), session 6` BEFORE the line `## 8. Checks outside the
+     measured runs` (section 7 must hold every run; section 8 holds no paired line). Run warm7, warm8, warm9 of
+     density_1_scale2, then density_0p5_scale2, density_2_scale2, density_4_scale2 (same order as block 2). Command
+     = `tools/dev/run_build builds/perf_phase02_fix3/perf_phase02_fix3.exe --resolution 1920x1080 --disable-vsync --
+     --run=benchmark --preset=stress_flow [--density=<d>] --render-scale=2.0 --quality=high --seed=20261222
+     --warmup=5 --duration=20 --run-kind=warm --label=<cfg>_warm<N> --out=results/<cfg>_warm<N>.json` (no
+     --density for d1s2; d=0.5/2/4). Log each point as `#### 7.5.<n>` with `$ cmd` + ``` BENCH_RESULT ``` blocks.
+  2. Verdicts (median of 9 each) + bd (R7: highest density with it and all lower points inside at both scales).
+  3. `### 7.6 races_d<bd>`: cold1 (+ --clear-shader-cache) + warm1-3, `--preset=stress_flow --density=<bd>
+     --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=<cold|warm> --label=races_d<bd>_<kind>
+     --out=results/races_d<bd>_<kind>.json` (timeout 600000).
+  4. `### 7.7` step cost: Grep EVF1 COMMANDS.md for `step_cost2.log` to get the exact command; use
+     `--out=<EV>/step_cost3.log`.
+  5. `copy_results.gd -- --only=bench3 --new` (log 7.8).
+  6. Tables: adapt EVF1 check_runs.gd (plan in PREP below), compose_docs.gd, compare_batch.gd into EV; tables3.md;
+     compare tool batch + direct runs vs entry 2 and the Phase 01 file; entry 3 addendum (incl. COMMANDS.md 4.6
+     per-item GPU table, section 5 costs); PERFORMANCE_BUDGETS section 9 per R18; KNOWN_ISSUES KI-071;
+     DEVELOPMENT_STATUS; TESTING_GUIDE; log 8.2 documents; `tools/dev/import`; full `tools/dev/run_tests`
+     (run_msec < 60000; was 59943); verdict by R20 (read R20 in EVF1 COMMANDS.md section 3) + R22 item 9.
+
+## SESSION 5 PROGRESS (superseded by the END STATE above; kept for detail)
+- 7.1.7 layers_5_train .. 7.1.12 layers_10_flow_fx DONE + LOGGED (l10 warm p99 3.051/3.002/3.199).
+- 7.1.13 quality_medium, 7.1.14 quality_low, 7.1.15 res_720p DONE + LOGGED.
+- 7.1.16 density_1_scale2 DONE + LOGGED: warm p99 3.951/3.970/3.979, median 3.970 -> CLOSE (block 2 + block 3).
+  7.1.17 density_0p5_scale2 DONE + LOGGED: 3.920/3.910/3.996 median 3.920 -> CLOSE.
+  7.1.18 density_2_scale2 DONE + LOGGED: 3.996/4.015/4.046 median 4.015 -> CLOSE.
+  CLOSE LIST so far: density_1_scale2, density_0p5_scale2, density_2_scale2. (baseline 2.995, p01 2.635: not close.)
+  7.1.19 density_4_scale2 DONE + LOGGED: 4.091/4.144/4.031 median 4.091 -> CLOSE.
+  CLOSE LIST: density_1_scale2, density_0p5_scale2, density_2_scale2, density_4_scale2.
+  7.1.20 density_8_scale2 DONE + LOGGED: 4.236/4.245/4.267 median 4.245 -> OUTSIDE, not close: scale-2 sweep ENDS.
+  7.1.21 density_0p5_scale1 (3.037/3.056/3.12) + 7.1.22 density_2_scale1 (3.054/3.243/3.015) DONE + LOGGED, not close.
+  7.1.23 density_4_scale1 + 7.1.24 density_8_scale1 DONE + LOGGED (all inside, none close).
+  7.1.25 d4_p01_composition, 7.1.26 d4_layers_9_fx, 7.1.27 d4_layers_10_flow_fx DONE + LOGGED. BLOCK 1 COMPLETE.
+  7.2 BLOCK 2 header + order written (d1s2 warm4-6, d0p5s2 warm4-6, d2s2 warm4-6, d4s2 warm4-6; label
+  <cfg>_warm<N>, out results/<label>.json, same command as the block-1 warm runs). Then races (7.3), races_debug.
+  7.2.1 d1s2 warm4-6 DONE + LOGGED (4.122/4.07/3.955); 7.2.2 d0p5s2 warm4-6 DONE + LOGGED (3.941/3.929/3.998).
+  7.2.3 d2s2 warm4-6 DONE + LOGGED (4.046/3.998/4.054); 7.2.4 d4s2 warm4-6 DONE + LOGGED (4.058/4.092/4.32).
+  BLOCK 2 COMPLETE (session 5). 7.3.1 races_cold1 DONE + LOGGED (max 78.406, hitch50=1: check per-race starts in
+  the file later). races_warm1..3 DONE + LOGGED (7.3.1 complete). 7.3.2 header written. NEXT = races_debug_cold1:
+  `tools/dev/run_build builds/perf_phase02_fix3_debug/perf_phase02_fix3_debug.exe --resolution 1920x1080
+  --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222
+  --warmup=0 --duration=330 --run-kind=cold --label=races_debug_cold1 --out=results/races_debug_cold1.json`
+  (timeout 600000), then races_debug_warm1..3 (no --clear-shader-cache, --run-kind=warm).
+  races_debug_cold1, warm1..3 DONE + LOGGED. ALL SESSION-5 RUNS DONE (block 1, block 2, races, races_debug).
+- COPIES DONE + LOGGED (COMMANDS.md 7.4): bench3 124 files (verified `--new`: unchanged=124), bench3_debug 4,
+  captures3 1. After block 3 + races_d4: `copy_results.gd -- --only=bench3 --new`.
+- DONE + LOGGED (COMMANDS.md new section 8.1 = checks outside the runs): Phase 00 probe_default3 hash d95c160cd165
+  (json line 326), not_built x4. Section 8 comes AFTER section 7: block 3 etc. go into section 7 (insert before
+  "## 8.").
+- DONE (session 5): docs/BENCHMARKING.md section 16.14 written (the three diagnostics; additions only). Not yet
+  logged in COMMANDS.md (log as 8.2 "documents" when the other docs are done).
+- PREP (session 5, after the runs): Phase 00 probe form (EVF1 line 1525): `tools/dev/godot --headless
+  res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_default3
+  --out=res://<EV>/probe/probe_default3.json` -> check `"hash": "d95c160cd165...` (Grep the json) + not_built lines.
+  check_runs.gd adaptation (EVF1 1846 lines; constants lines 20-130): EV, STEP_LOG step_cost3.log, BENCH bench3,
+  BENCH_DEBUG bench3_debug, LOG_SECTION "## 7. ", TABLES tables3.md, RELEASE/DEBUG_BUILD fix3, RACES_BD 4.0, SWEEP
+  [0.5,1,2,4,8], DENSITY_HASHES (+2: bd729efc1507, 4: ac8c13d58936, 8: fcabf82d8622; 0.5: 1d31deb282f3, 1:
+  9ce9234277b4), KINDS + warm4..9 for close points (R22), _decide/_sweep_end (R22 verdict = median of 9),
+  ENTRY/SECTION headings for the addendum. Plan: an EV script that rewrites the EVF1 text by replacements +
+  hand edits of _decide/_sweep_end/_read_run (Read those functions only: lines 375-420, 694-800).
+- SESSION 6 MUST START WITH BLOCK 3 (section 7.5 of COMMANDS.md, header to write): warm7..9 of density_1_scale2,
+  density_0p5_scale2, density_2_scale2, density_4_scale2 (same order as block 2; same commands with labels
+  <cfg>_warm7..9). Note: with 6 runs each, all four already have >= 5 values <= 4.165 (d4s2: 4.031 4.058 4.091
+  4.092 4.144 4.320) so the median of nine cannot exceed 4.165 - but block 3 must still run (R22: no run dropped).
+  Then bd = 4 (scale 2: 0.5-4 inside, 8 outside; scale 1: 0.5-8 inside) -> races_d4 (`--density=4`, label
+  races_d4_cold1/warm1..3, 330 s), then step cost (EVF1 13.2 form, `--out=<EV>/step_cost3.log`). Earlier note: (form EVF1 line 2666:
+  `--preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=cold --label=races_cold1
+  --out=results/races_cold1.json` + --clear-shader-cache), races_warm1..3, then races_debug (debug exe; check the
+  EVF1 form: grep `label=races_debug` in EVF1 COMMANDS.md). Then END SESSION 5 work on runs; block 3 = session 6+.
+  d4_layers_9_fx, d4_layers_10_flow_fx; then BLOCK 2 = warm4-6 of d1s2, d0p5s2, d2s2, d4s2 (+ any close s1 point);
+  then races (330 s, cold1+warm1-3), races_debug; END SESSION (block 3 needs a later session). Each new config: run cold1 + warm1-3, then ONE
+  Edit appending `#### 7.1.<n> \`<cfg>\`` after the previous block's last ``` (anchor: its warm3 `out=...json` line).
+  Next: layers_6_racers (7.1.8), layers_7_simulation, layers_8_hud, layers_9_fx, layers_10_flow_fx, quality_medium,
+  quality_low, res_720p, density_1_scale2, sweeps, R19, block 2, races, races_debug.
+
 ## SESSION 4 CHECKPOINT (65 %) - EXACT STATE, READ FIRST
 - BUILDS EXPORTED (R22 item 2; A-042 engine cmd, `tools/dev/export` DENIED): `tools/dev/godot --headless
   --export-release "Windows Desktop" builds/perf_phase02_fix3/perf_phase02_fix3.exe` and `--export-debug ...

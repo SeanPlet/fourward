@@ -150,6 +150,8 @@ static var _view_facts: Dictionary[String, ViewFacts] = {}
 static var _motion_facts: Dictionary[String, MotionFacts] = {}
 static var _path_facts: Dictionary[String, PathFacts] = {}
 static var _step_facts: Dictionary[String, StepFacts] = {}
+static var _feedback_replays: Dictionary[String, Replay] = {}
+static var _feedback_views: Dictionary[String, ViewFacts] = {}
 
 
 ## The motion states of one race, and where its events are.
@@ -202,6 +204,9 @@ class Replay extends RefCounted:
 	var laterals: PackedFloat64Array = PackedFloat64Array()
 	var lifts: PackedFloat64Array = PackedFloat64Array()
 	var cuts: PackedByteArray = PackedByteArray()
+	## The offset of the hit shake in each frame, across and up in metres (task
+	## 02-flow-hud-feedback; zero in a replay without feedback).
+	var shakes: PackedVector2Array = PackedVector2Array()
 
 	func size() -> int:
 		return times.size()
@@ -290,6 +295,8 @@ class PathFacts extends RefCounted:
 	var frames: int = 0
 	var position_m: float = 0.0
 	var angle_degrees: float = 0.0
+	## The largest difference of the field of view, in degrees.
+	var fov_degrees: float = 0.0
 	## The time of the frame with the largest distance.
 	var worst_seconds: float = -1.0
 
@@ -361,6 +368,39 @@ static func replay(speed: float, window: String, sequence: String,
 	if not _replays.has(key):
 		_replays[key] = _replay(recording_of(speed, window), window, sequence, reduced_motion)
 	return _replays[key]
+
+
+## The replay of one window with the feedback of task 02-flow-hud-feedback (TD-052):
+## `offsets[i]` is the widening of the field of view that the FLOW state of the racer in state
+## `i` asks for (`FollowCameraModel.fov_offset_of`), and `hit_index` the state that first shows a
+## hit, from which the camera shakes (-1: none). `schedule` names the offsets for the cache.
+static func feedback_replay(speed: float, window: String, sequence: String, schedule: String,
+		offsets: PackedFloat64Array, hit_index: int, reduced_motion: bool = false,
+		reduced_effects: bool = false) -> Replay:
+	var key: String = "%s|%s|%s|%s|%d|%s|%s" % [speed, window, sequence, schedule, hit_index,
+			reduced_motion, reduced_effects]
+	if not _feedback_replays.has(key):
+		_feedback_replays[key] = _replay(recording_of(speed, window), window, sequence,
+				reduced_motion, offsets, hit_index, reduced_effects)
+	return _feedback_replays[key]
+
+
+## What a replay with feedback shows of the racer, the surface and the hazards (V2, V5, V7).
+static func feedback_view_facts(speed: float, window: String, sequence: String,
+		schedule: String, offsets: PackedFloat64Array, hit_index: int) -> ViewFacts:
+	var key: String = "%s|%s|%s|%s|%d" % [speed, window, sequence, schedule, hit_index]
+	if not _feedback_views.has(key):
+		_feedback_views[key] = _measure_view(feedback_replay(speed, window, sequence, schedule,
+				offsets, hit_index))
+	return _feedback_views[key]
+
+
+## How far the camera path and the field of view of a replay with feedback lie from those of the
+## same replay at 1/120 s (V4).
+static func feedback_path_facts(speed: float, window: String, sequence: String,
+		schedule: String, offsets: PackedFloat64Array, hit_index: int) -> PathFacts:
+	return _measure_path(feedback_replay(speed, window, sequence, schedule, offsets, hit_index),
+			feedback_replay(speed, window, SEQUENCE_120, schedule, offsets, hit_index))
 
 
 ## True if the step to the state with the given index put the racer into another lane.
@@ -678,6 +718,7 @@ static func _measure_path(frames: Replay, reference: Replay) -> PathFacts:
 		var before: int = clampi(floori(steps + PATH_EPSILON), 0, last)
 		var weight: float = steps - float(before)
 		var wanted: Transform3D = reference.transforms[before]
+		var wanted_fov: float = reference.fovs[before]
 		if weight > PATH_EPSILON:
 			# Between two frames of the reference. Across the frame in which the reference
 			# cut, the path before the cut is continued instead.
@@ -685,8 +726,10 @@ static func _measure_path(frames: Replay, reference: Replay) -> PathFacts:
 					or (reference.cuts[before + 1] == 1 and reference.cuts[before] == 0))
 			if not cut_ahead:
 				wanted = wanted.interpolate_with(reference.transforms[before + 1], weight)
+				wanted_fov = lerpf(wanted_fov, reference.fovs[before + 1], weight)
 			elif before > 0:
 				wanted.origin += (wanted.origin - reference.transforms[before - 1].origin) * weight
+		facts.fov_degrees = maxf(facts.fov_degrees, absf(frames.fovs[index] - wanted_fov))
 		var found: Transform3D = frames.transforms[index]
 		var distance: float = found.origin.distance_to(wanted.origin)
 		var angle: float = rad_to_deg(found.basis.get_rotation_quaternion().angle_to(
@@ -1051,7 +1094,8 @@ static func _has_arrived(motion: MotionState, goal: int) -> bool:
 
 
 static func _replay(source: Recording, window: String, sequence: String,
-		reduced_motion: bool) -> Replay:
+		reduced_motion: bool, offsets: PackedFloat64Array = PackedFloat64Array(),
+		hit_index: int = -1, reduced_effects: bool = false) -> Replay:
 	var frames: Replay = Replay.new()
 	frames.source = source
 	frames.config = load_config()
@@ -1059,6 +1103,9 @@ static func _replay(source: Recording, window: String, sequence: String,
 		return frames
 	var model: FollowCameraModel = FollowCameraModel.new(frames.config, source.course)
 	model.reduced_motion = reduced_motion
+	model.reduced_effects = reduced_effects
+	if hit_index >= 0:
+		model.note_hit(float(hit_index))
 	var bounds: Vector2i = source.windows[window]
 	var tick_seconds: float = source.tick_seconds
 	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1069,7 +1116,7 @@ static func _replay(source: Recording, window: String, sequence: String,
 	var tick: int = bounds.x
 	var time: float = float(tick) * tick_seconds
 	var end_time: float = float(bounds.y) * tick_seconds
-	_take_frame(frames, model, tick, 0.0, time, 0.0)
+	_take_frame(frames, model, tick, 0.0, time, 0.0, offsets)
 	while true:
 		var delta: float = next_interval(sequence, generator)
 		if time + delta > end_time + 0.000000001:
@@ -1080,15 +1127,24 @@ static func _replay(source: Recording, window: String, sequence: String,
 		tick += due
 		time += delta
 		_take_frame(frames, model, tick, clampf(accumulator / tick_seconds, 0.0, 1.0), time,
-				delta)
+				delta, offsets)
 	return frames
 
 
+## One frame of a replay. With `offsets` (one per state) the frame also takes the widening of
+## the field of view of its two states and the drawn moment for the shake, as
+## `FollowCameraModel.follow_racers` hands them over (`previous_tick` + fraction).
 static func _take_frame(frames: Replay, model: FollowCameraModel, tick: int, fraction: float,
-		time: float, delta: float) -> void:
+		time: float, delta: float, offsets: PackedFloat64Array) -> void:
 	var source: Recording = frames.source
-	model.follow_states(source.states[tick - 1], source.states[tick], fraction,
-			source.tick_seconds, delta)
+	if offsets.is_empty():
+		model.follow_states(source.states[tick - 1], source.states[tick], fraction,
+				source.tick_seconds, delta)
+	else:
+		model.follow_states(source.states[tick - 1], source.states[tick], fraction,
+				source.tick_seconds, delta, offsets[tick - 1], offsets[tick],
+				float(tick - 1) + clampf(fraction, 0.0, 1.0))
+	frames.shakes.append(model.get_shake_offset())
 	frames.times.append(time)
 	frames.ticks.append(tick)
 	frames.fractions.append(fraction)

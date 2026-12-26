@@ -24,9 +24,10 @@ var _pips_unlit: MultiMesh = null
 var _trail: MultiMesh = null
 var _accent: MultiMesh = null
 var _tier_colors: Array[Color] = []
-var _boost_color: Color = Color.WHITE
-var _overdrive_color: Color = Color.WHITE
-var _unlit_color: Color = Color.WHITE
+## The colours of the palette of the theme, read in `configure` (no colour is written here).
+var _boost_color: Color
+var _overdrive_color: Color
+var _unlit_color: Color
 var _built: bool = false
 
 
@@ -78,6 +79,10 @@ func get_model() -> RacerEffectsModel:
 
 func set_reduced_effects(reduced: bool) -> void:
 	_model.reduced_effects = reduced
+
+
+func is_reduced_effects() -> bool:
+	return _model.reduced_effects
 
 
 ## A new race: no particle is left from the race before.

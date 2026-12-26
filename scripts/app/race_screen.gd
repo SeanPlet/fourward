@@ -32,6 +32,11 @@ const LOCAL_SLOT: int = 0
 const LOCAL_RACE_SEED: int = 20261224
 ## The driver processes before the screen and its other children.
 const DRIVER_PRIORITY: int = -10
+## The offscreen indicator of a rival points at this height above its feet (about its chest), and
+## stands this share of the width and of the height inside the edges: the margin of the theme
+## (32 px of 1920 and of 1080) plus half an indicator.
+const MARKER_HEIGHT_M: float = 1.0
+const MARKER_INSET: Vector2 = Vector2(0.025, 0.045)
 
 ## The typed context of the shell. Set before the screen enters the tree.
 var context: AppContext = null
@@ -55,6 +60,10 @@ var _slot: int = LOCAL_SLOT
 var _race_number: int = 0
 var _race_over: bool = true
 var _end_pending: bool = false
+## The bus whose confirmed `hit` events of the shown racer shake the camera.
+var _watched_bus: RaceEventBus = null
+var _rival_slots: PackedInt32Array = PackedInt32Array()
+var _placements: Array[OffscreenIndicators.Placement] = []
 
 
 func _ready() -> void:
@@ -154,6 +163,7 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null,
 	_effects.configure(RacerEffectsConfig.load_default(), race_setup.race_seed + _slot,
 			RacerVisual.variant_color(_slot))
 	_camera.reset()
+	_watch_bus(_bus)
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
 	_hud.begin_race(_bus, _slot, race_setup.race_id)
@@ -178,19 +188,25 @@ func refresh_view(frame_seconds: float = 0.0) -> void:
 	var fraction: float = _driver.get_interpolation_fraction()
 	var before: RacerState = previous.racer_of_slot(_slot)
 	var now: RacerState = current.racer_of_slot(_slot)
+	# Reduced motion and reduced effects each take away the shake, the flashes, the speed lines
+	# and the effects that are not needed to read the race (MASTER 14; task 02-flow-hud-feedback).
+	var reduced: bool = context.reduced_effects or context.reduced_motion
 	if before != null and now != null:
 		_racer.show_racer(context.course, before, now, current.tick, fraction)
-		_effects.set_reduced_effects(context.reduced_effects)
+		_effects.set_reduced_effects(reduced)
 		_effects.show_frame((float(previous.tick - previous.start_tick) + fraction)
 				* _setup.config.tick_seconds(), _racer.transform, now.motion, now.flow)
 		_camera.reduced_motion = context.reduced_motion
-		_camera.follow_states(before.motion, now.motion, fraction, _setup.config.tick_seconds(),
+		_camera.reduced_effects = reduced
+		_camera.follow_racers(before, now, previous.tick, fraction, _setup.config.tick_seconds(),
 				frame_seconds)
 	_visuals.set_race_tick(previous.tick - previous.start_tick,
 			current.tick - current.start_tick, fraction)
 	_hud.set_reduced_motion(context.reduced_motion)
+	_hud.set_reduced_effects(context.reduced_effects)
 	_hud.show_state(current)
 	_hud.advance(frame_seconds)
+	_show_markers(previous, current, fraction)
 	if _end_pending:
 		_end_pending = false
 		_finish_race()
@@ -294,6 +310,48 @@ func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
 		_sampler.write_frame(tick, _slot, inputs)
 	for rival: InputScriptPlayer in _rival_players:
 		rival.write_frame(tick, inputs)
+
+
+## The offscreen indicators of the rivals: each rival between the states of the last two ticks
+## like the shown racer, placed in the picture of the camera as it stands in this frame.
+func _show_markers(previous: RaceState, current: RaceState, fraction: float) -> void:
+	_rival_slots.clear()
+	_placements.clear()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	if view.y <= 0.0:
+		return
+	var weight: float = clampf(fraction, 0.0, 1.0)
+	for racer: RacerState in current.racers:
+		if racer.slot == _slot:
+			continue
+		var before: RacerState = previous.racer_of_slot(racer.slot)
+		var motion: MotionState = racer.motion
+		var place: Vector3 = context.course.to_world(motion.route_id, motion.s, motion.lateral,
+				maxf(motion.height, 0.0) + MARKER_HEIGHT_M)
+		if before != null and before.motion.route_id == motion.route_id:
+			place = place.lerp(context.course.to_world(motion.route_id, before.motion.s,
+					before.motion.lateral, maxf(before.motion.height, 0.0) + MARKER_HEIGHT_M),
+					1.0 - weight)
+		_rival_slots.append(racer.slot)
+		_placements.append(OffscreenIndicators.locate(_camera.global_transform, _camera.fov,
+				view.x / view.y, place, MARKER_INSET))
+	_hud.show_markers(_rival_slots, _placements)
+
+
+## Follows the confirmed events of `bus`: a hit of the shown racer shakes the camera.
+func _watch_bus(bus: RaceEventBus) -> void:
+	if _watched_bus == bus:
+		return
+	if _watched_bus != null and _watched_bus.event_confirmed.is_connected(_on_event_confirmed):
+		_watched_bus.event_confirmed.disconnect(_on_event_confirmed)
+	_watched_bus = bus
+	_watched_bus.event_confirmed.connect(_on_event_confirmed)
+
+
+## A hit of the shown racer: the state after its tick is the first that shows it.
+func _on_event_confirmed(event: RaceEvent) -> void:
+	if event.type == RaceEvents.HIT and event.actor_slot == _slot and not _race_over:
+		_camera.note_hit(event.tick + 1)
 
 
 func _on_tick_completed(_tick: int) -> void:

@@ -19,7 +19,7 @@ const MEASURES_08: Dictionary[StringName, int] = {
 const DISPLAY_TYPES: Array[StringName] = [
 	&"HudCountdown", &"HudDisplayXL", &"HudDisplayL", &"HudDisplayM", &"HudDisplayS",
 	&"HudRankOrdinal", &"HudRowName", &"HudRowNameLocal", &"HudFlowReady", &"HudFlowGold",
-	&"HudCallout", &"HudCalloutValue",
+	&"HudCallout", &"HudCalloutValue", &"HudMarker",
 ]
 const PLAIN_TYPES: Array[StringName] = [&"HudPlainM", &"HudPlainS"]
 const PANEL_STYLES: Array[StringName] = [
@@ -30,7 +30,8 @@ const PANEL_STYLES: Array[StringName] = [
 const FLOW_HUD_FILES: PackedStringArray = [
 	"res://scripts/ui/flow_view_model.gd", "res://scripts/ui/hud_flow_panel.gd",
 	"res://scripts/ui/hud_callout_model.gd", "res://scripts/ui/hud_callout_row.gd",
-	"res://scripts/ui/hud_callout_stack.gd",
+	"res://scripts/ui/hud_callout_stack.gd", "res://scripts/ui/hud_boost_overlay.gd",
+	"res://scripts/ui/hud_offscreen_marker.gd", "res://scripts/ui/hud_offscreen_markers.gd",
 ]
 ## The folders of the HUD whose scripts and scenes may hold no colour: the colours are in the
 ## theme (resources/ui), the athlete colours in the roster data (resources/ui).

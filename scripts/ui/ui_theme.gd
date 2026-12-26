@@ -39,10 +39,12 @@ const TYPE_FLOW_READY: StringName = &"HudFlowReady"
 const TYPE_FLOW_GOLD: StringName = &"HudFlowGold"
 const TYPE_CALLOUT: StringName = &"HudCallout"
 const TYPE_CALLOUT_VALUE: StringName = &"HudCalloutValue"
+## The names of the rivals beside their offscreen indicators: small, white with an ink outline.
+const TYPE_MARKER: StringName = &"HudMarker"
 const TYPE_SCALE: Array[StringName] = [
 	TYPE_COUNTDOWN, TYPE_DISPLAY_XL, TYPE_DISPLAY_L, TYPE_DISPLAY_M, TYPE_DISPLAY_S,
 	TYPE_PLAIN_M, TYPE_PLAIN_S, TYPE_RANK_ORDINAL, TYPE_ROW_NAME, TYPE_ROW_NAME_LOCAL,
-	TYPE_FLOW_READY, TYPE_FLOW_GOLD, TYPE_CALLOUT, TYPE_CALLOUT_VALUE,
+	TYPE_FLOW_READY, TYPE_FLOW_GOLD, TYPE_CALLOUT, TYPE_CALLOUT_VALUE, TYPE_MARKER,
 ]
 ## Panel variations of the theme.
 const PANEL: StringName = &"HudPanel"

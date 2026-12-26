@@ -255,6 +255,15 @@ border_color = Color(0.9607843, 0.96862745, 1, 1)
 expand_margin_left = -7.0
 expand_margin_right = -7.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overdrive_flash"]
+draw_center = false
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(0.98039216, 0.8, 0.08235294, 1)
+border_blend = true
+
 [resource]
 default_font = SubResource("FontVariation_plain")
 default_font_size = 24
@@ -290,6 +299,8 @@ FourwardLayout/constants/flow_marker_width = 4
 FourwardLayout/constants/callout_rows = 3
 FourwardLayout/constants/callout_width = 400
 FourwardLayout/constants/callout_icon_size = 26
+FourwardLayout/constants/marker_size = 30
+FourwardLayout/constants/speed_line_width = 4
 FourwardFonts/fonts/display = SubResource("FontVariation_display")
 FourwardFonts/fonts/plain = SubResource("FontVariation_plain")
 FourwardStyles/styles/plate = SubResource("StyleBoxFlat_plate")
@@ -312,6 +323,7 @@ FourwardStyles/styles/callout_slide = SubResource("StyleBoxFlat_callout_slide")
 FourwardStyles/styles/callout_trick = SubResource("StyleBoxFlat_callout_trick")
 FourwardStyles/styles/callout_landing = SubResource("StyleBoxFlat_callout_landing")
 FourwardStyles/styles/callout_gold = SubResource("StyleBoxFlat_callout_gold")
+FourwardStyles/styles/overdrive_flash = SubResource("StyleBoxFlat_overdrive_flash")
 HudCountdown/base_type = &"Label"
 HudCountdown/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
 HudCountdown/colors/font_outline_color = Color(0.06666667, 0.078431375, 0.13725491, 1)
@@ -384,6 +396,12 @@ HudCalloutValue/base_type = &"Label"
 HudCalloutValue/colors/font_color = Color(0.98039216, 0.8, 0.08235294, 1)
 HudCalloutValue/font_sizes/font_size = 24
 HudCalloutValue/fonts/font = SubResource("FontVariation_display")
+HudMarker/base_type = &"Label"
+HudMarker/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
+HudMarker/colors/font_outline_color = Color(0.06666667, 0.078431375, 0.13725491, 1)
+HudMarker/constants/outline_size = 6
+HudMarker/font_sizes/font_size = 22
+HudMarker/fonts/font = SubResource("FontVariation_display")
 Button/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)
 Button/colors/font_focus_color = Color(0.9607843, 0.96862745, 1, 1)
 Button/colors/font_hover_color = Color(0.9607843, 0.96862745, 1, 1)

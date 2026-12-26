@@ -33,6 +33,9 @@ var _local_slot: int = 0
 var _bound: bool = false
 var _reduced_motion: bool = false
 var _reduced_effects: bool = false
+## The panels that the offscreen markers keep out of, and their rects (`show_markers`).
+var _keep_out_panels: Array[Control] = []
+var _keep_out: Array[Rect2] = []
 
 @onready var _overlay: HudBoostOverlay = $BoostOverlay
 @onready var _markers: HudOffscreenMarkers = $Markers
@@ -153,10 +156,16 @@ func show_markers(slots: PackedInt32Array,
 	for placement: OffscreenIndicators.Placement in placements:
 		any_shown = any_shown or (placement != null and placement.shown)
 	if any_shown:
-		var rects: Array[Rect2] = []
-		for panel: Control in [_rank, _race, _flow_panel, _callouts, _speed]:
-			rects.append(Rect2(panel.global_position - _markers.global_position, panel.size))
-		_markers.set_keep_out(rects)
+		# The rects of the corner panels and the callouts, in one array kept from frame to frame
+		# (KI-071: no array is made per frame).
+		var origin: Vector2 = _markers.global_position
+		if _keep_out_panels.is_empty():
+			_keep_out_panels = [_rank, _race, _flow_panel, _callouts, _speed]
+			_keep_out.resize(_keep_out_panels.size())
+		for index: int in _keep_out_panels.size():
+			var panel: Control = _keep_out_panels[index]
+			_keep_out[index] = Rect2(panel.global_position - origin, panel.size)
+		_markers.set_keep_out(_keep_out)
 	_markers.show_placements(slots, placements)
 
 

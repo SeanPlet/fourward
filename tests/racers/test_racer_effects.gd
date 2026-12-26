@@ -344,6 +344,82 @@ func test_the_shaders_get_the_drawn_moment_and_frames_without_births_or_deaths_h
 	effects.free()
 
 
+## KI-071: when a ring was full at its last write, a write after births visits the born particles
+## alone; its instance data is the data of the pass over the whole pool (that of a model that
+## writes once, at the end) and that of each live particle, also while the tiers, the sources and
+## the bands change.
+func test_full_rings_write_the_born_particles_alone_with_the_data_of_the_whole_pass() -> void:
+	# The clocks of the benchmark effects (resources/benchmark/stress_racer_effects.tres): every
+	# ring is full while the Overdrive runs.
+	var config: RacerEffectsConfig = (RacerEffectsConfig.load_default().duplicate()
+			as RacerEffectsConfig)
+	config.spark_rate_hz = 100.0
+	config.spark_idle_rate_hz = 100.0
+	config.trail_interval_seconds = 0.016
+	check_eq(config.problems(), PackedStringArray(), "problems of the effects data")
+	var effects: RacerEffects = RacerEffects.new()
+	scene_tree().root.add_child(effects)
+	effects.configure(config, SEED, ACCENT)
+	var model: RacerEffectsModel = effects.get_model()
+	var whole: RacerEffectsModel = RacerEffectsModel.new()
+	whole.configure(config, SEED, ACCENT)
+	var motion: MotionState = MotionState.new()
+	motion.forward_speed = 18.0
+	var flow: FlowComponent = FlowComponent.new()
+	flow.powerstep.chain_count = 3
+	flow.powerstep.charge = 3
+	flow.powerstep.skid_ticks_left = 10
+	flow.boost.kind = BoostState.Kind.OVERDRIVE
+	var time: float = 0.0
+	var born_writes: int = 0
+	for frame: int in 240:
+		if frame == 160:
+			# The Overdrive ends and the chain falls to tier 2: the sparks of two tiers, the
+			# streaks of two sources, and the bands die.
+			flow.boost.kind = BoostState.Kind.NONE
+			flow.powerstep.charge = 2
+		time += 1.0 / 240.0
+		var place: Transform3D = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * time))
+		effects.show_frame(time, place, motion, flow)
+		whole.advance(time, place, motion, flow)
+		if frame == 159:
+			born_writes = model.get_born_writes()
+			check_eq([effects.get_drawn_count("SparksTier3"), effects.get_drawn_count("Trail"),
+					effects.get_drawn_count("Accent")], [config.spark_cap, config.trail_cap,
+					config.accent_cap], "the rings are full in the Overdrive")
+		if posmod(frame, 16) == 15:
+			check_drawn_data(effects, "frame %d" % frame)
+	check(born_writes > 40, "writes of the born particles alone in the Overdrive: %d"
+			% born_writes)
+	check(model.get_born_writes() > born_writes, "and after the change: %d"
+			% model.get_born_writes())
+	var tier_colors: Array[Color] = []
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		tier_colors.append(effects.tier_color(tier + 1))
+	var source_colors: Array[Color] = []
+	for source: int in RacerEffectsModel.TrailSource.size():
+		source_colors.append(effects.source_color(source as RacerEffectsModel.TrailSource))
+	whole.write_instances(tier_colors, source_colors)
+	check_eq(whole.get_born_writes(), 0, "the model that writes once passes over the pools")
+	var stride: int = RacerEffectsModel.STRIDE
+	for tier: int in range(1, RacerEffectsConfig.TIER_COUNT + 1):
+		check_eq([model.get_sparks_written(tier), model.get_spark_data(tier).slice(0,
+				model.get_sparks_written(tier) * stride)], [whole.get_sparks_written(tier),
+				whole.get_spark_data(tier).slice(0, whole.get_sparks_written(tier) * stride)],
+				"sparks of tier %d as the whole pass" % tier)
+	check_eq([model.get_trail_written(), model.get_trail_data().slice(0,
+			model.get_trail_written() * stride)], [whole.get_trail_written(),
+			whole.get_trail_data().slice(0, whole.get_trail_written() * stride)],
+			"streaks as the whole pass")
+	check_eq([model.get_accent_written(), model.get_accent_data().slice(0,
+			model.get_accent_written() * stride)], [whole.get_accent_written(),
+			whole.get_accent_data().slice(0, whole.get_accent_written() * stride)],
+			"bands as the whole pass")
+	print("RACER_EFFECTS_BORN_WRITES overdrive=%d total=%d" % [born_writes,
+			model.get_born_writes()])
+	effects.free()
+
+
 ## The versions of the instance data: the sparks of the tiers 1 to 3, the streaks, the bands.
 static func _versions(model: RacerEffectsModel) -> Array:
 	return [model.get_spark_version(1), model.get_spark_version(2), model.get_spark_version(3),

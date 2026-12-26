@@ -150,6 +150,100 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
   HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
 
+## SESSION 4 CHECKPOINT (65 %) - EXACT STATE, READ FIRST
+- BUILDS EXPORTED (R22 item 2; A-042 engine cmd, `tools/dev/export` DENIED): `tools/dev/godot --headless
+  --export-release "Windows Desktop" builds/perf_phase02_fix3/perf_phase02_fix3.exe` and `--export-debug ...
+  builds/perf_phase02_fix3_debug/perf_phase02_fix3_debug.exe`, both exit 0 (88.6 KB output persisted outside the
+  repo, not readable; preview: banner steam.6b1d9928d, savepack 102 steps, racer_effect_fade/spark.gdshader packed).
+  ls: perf_phase02_fix3.exe 104,544,768 + .pck 2,527,000 + README.txt 586; debug .exe 98,569,728, .console.exe
+  193,225, .pck 2,527,000, README 384 (all 19:21). `git diff HEAD --stat -- project.godot export_presets.cfg` empty.
+  NOT YET LOGGED in EV/COMMANDS.md: write section 7.0 (READMEs, exports, ls, git diff) - FREEZE from now on: no
+  change to harness/game/data files (else re-export + repeat all).
+- CAMPAIGN 3 PROGRESS (all LOGGED in EV/COMMANDS.md 7.0 / 7.1.x): preflight x2 + copied (preflight3/, hash
+  00ccb8d9a693900b); 7.1.1 baseline cold1 + warm1-3 (warm p99 3.095/2.974/2.995; capture results/baseline.png);
+  7.1.2 p01_composition cold1 + warm1-3 (2.586/2.676/2.635); 7.1.3 layers_1_track (1.288/1.323/1.274).
+  7.1.4 layers_2_facades (1.52/1.556/1.527); 7.1.5 layers_3_crowd (1.556/1.55/1.592); 7.1.6 layers_4_skyline
+  (1.706/1.611/1.644). SESSION 4 ENDED HERE (supervisor 75 %, status partial; note written at the end of 7.1.6).
+  NEXT (session 5, exact): `tools/dev/run_build builds/perf_phase02_fix3/perf_phase02_fix3.exe --resolution
+  1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow
+  --layers=track,facades,crowd,skyline,train --simulation=off --hud=off --flow-fx=off --audio=off --quality=high
+  --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=layers_5_train_cold1
+  --out=results/layers_5_train_cold1.json`, then warm1-3 (no --clear-shader-cache, --run-kind=warm), log as
+  `#### 7.1.7 \`layers_5_train\`` after the session-4 stop note, and continue in the ORDER below. Do NOT change any
+  harness/game/data file (freeze since the export at 19:21). Block 3 (close points) must run in a session later
+  than the one that runs block 2.
+  REMAINING AFTER BLOCK 1/2/3: copy results (copy_results.gd; check its source names for perf_phase02_fix3), adapt
+  EVF1 check_runs.gd/compose_docs.gd/compare_batch.gd into EV (bench3, section 7, close points warm4-9 per R22),
+  tables3.md, compare tool batch + 3 direct runs (entry 2, Phase 01 file), step_cost3.log, entry 3 addendum
+  (incl. COMMANDS.md 4.6 per-item GPU table + section 5 costs), PERFORMANCE_BUDGETS section 9 (R18), BENCHMARKING
+  16.14 (--phase02-off, --part-costs, --phase02-toggle: cited by code, unwritten), KNOWN_ISSUES KI-071,
+  DEVELOPMENT_STATUS, TESTING_GUIDE, Phase 00 composition hash probe (d95c160cd165), import, full run_tests
+  (run_msec was 59943: thin margin), then verdict by R20/R22 (if not passed: blocked, kind deferrable, D-030).
+  Optional diagnostics after all judged runs: --part-costs d1s2 runs on fix3 (labels diag_*, out results/diag/).
+  Earlier diag:
+  on in the ORDER below; log each config as `#### 7.1.<n> \`<cfg>\`` with `$ cmd` + ``` BENCH_RESULT ``` blocks.
+  Files are NOT yet copied to bench3/ (do it at the end: `copy_results.gd -- --only=perf_phase02_fix3` (check the
+  script's source names first: it prepared perf_phase02_fix3(+_debug) -> bench3/bench3_debug/captures3)).
+- RUN FORM: `tools/dev/run_build builds/perf_phase02_fix3/perf_phase02_fix3.exe --resolution 1920x1080
+  --disable-vsync [--clear-shader-cache (cold only)] -- --run=benchmark <ARGS> --quality=high --seed=20261222
+  --warmup=5 --duration=20 --run-kind=<cold|warm> --label=<cfg>_<cold1|warmN> --out=results/<label>.json`
+  (baseline_warm3 adds ` --capture=results/baseline.png`; res_720p engine `--resolution 1280x720`; quality_medium/
+  low replace --quality=high; races*: `--warmup=0 --duration=330`). Preflight: `... -- --run=benchmark
+  --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=3 --run-kind=warm
+  --label=preflight_release --out=results/preflight/preflight_release.json` (debug exe: preflight_debug). Log
+  preflight lines as `PREFLIGHT_RESULT (printed as BENCH_RESULT)`; copy `copy_results.gd -- --only=preflight3`.
+- <ARGS> per cfg: baseline `--preset=stress_flow`; p01_composition `--preset=stress_representative`; layers_1_track
+  `--preset=stress_flow --layers=track --simulation=off --hud=off --flow-fx=off --audio=off`; layers_2_facades
+  (track,facades), layers_3_crowd (+crowd), layers_4_skyline (+skyline), layers_5_train (+train), layers_6_racers
+  (+racers), all with those four offs; layers_7_simulation `--layers=track,facades,crowd,skyline,train,racers
+  --hud=off --flow-fx=off --audio=off`; layers_8_hud `--layers=<same> --flow-fx=off --audio=off`; layers_9_fx
+  `--preset=stress_flow --flow-fx=off --audio=off`; layers_10_flow_fx `--preset=stress_flow --audio=off`;
+  quality_medium/low `--preset=stress_flow`; res_720p `--preset=stress_flow`; density_1_scale2 `--preset=stress_flow
+  --render-scale=2.0`; density_<d>_scale2 `--preset=stress_flow --density=<d> --render-scale=2.0` (label 0p5 for 0.5);
+  density_<d>_scale1 `--preset=stress_flow --density=<d>`; d4_p01_composition `--preset=stress_representative
+  --density=4`; d4_layers_9_fx `--preset=stress_flow --density=4 --flow-fx=off --audio=off`; d4_layers_10_flow_fx
+  `--preset=stress_flow --density=4 --audio=off`; races `--preset=stress_flow` (330 s); races_d<bd> `--density=<bd>`;
+  races_debug = races on the debug exe.
+- ORDER (R16 item 5 + R22): preflight x2; baseline, p01_composition, layers_1..10, quality_medium, quality_low,
+  res_720p, density_1_scale2; sweep 2.0: d0.5s2, d2s2, d4s2, (d8s2 ... while inside or close, R22 item 7); sweep
+  1.0: d0.5s1, d2s1, d4s1 (up to last scale-2 density; stop at own first outside); R19: d4_p01_composition,
+  d4_layers_9_fx, d4_layers_10_flow_fx; BLOCK 2 (close points: warm4-6); races, races_debug; END SESSION;
+  later session: BLOCK 3 (warm7-9), decide bd, races_d<bd>, step cost (`--out=<EV>/step_cost3.log`, form EVF1 13.2).
+  Each cfg: cold1 then warm1..3. Close = block-1 median warm p99 in [3.669, 4.661] for baseline, p01_composition,
+  sweep points density <= 4.
+
+## SESSION 4 (read first)
+- `tools/dev/import` exit 0 at start (tree of session 3 parses).
+- FAST PATH DONE (racer_effects_model.gd): _spark_born/_trail_born/_accent_born (append while size < cap),
+  _spark_full_tier/_trail_full/_accent_full (set by the full pass; cleared in _clear_pools and on colour
+  change), _write_born_sparks / _write_born_flat (born slots alone at position = slot; oldest = _spark_next /
+  _trail_next / _accent_next), helpers _put_spark / _put_flat, liveness inlined in the passes, counter
+  get_born_writes(). New test test_full_rings_write_the_born_particles_alone_with_the_data_of_the_whole_pass
+  (tests/racers/test_racer_effects.gd). import exit 0; `run_tests -- --filter=test_racer_effects` exit 0,
+  tests=5 failed=0, 434 ms, RACER_EFFECTS_BORN_WRITES overdrive=94 total=124. NOT yet logged in COMMANDS.md.
+- DONE + LOGGED (COMMANDS.md section 5, all of sessions 3+4): probe after3 full 90.8/79/236/400, write
+  48.9/38/167/340; capture after3 = after2 (0 px), before vs after3 0/1/0/4 px; markers change (scripts/ui/
+  hud_offscreen_markers.gd: _half_side/_space cached in _init; race_hud.gd: kept _keep_out_panels/_keep_out);
+  full run_tests exit 0, 868 tests, run_msec=59943 (before 59508; thin margin -> new test checks every 16th frame).
+- DONE: `_with_alpha` (dead) removed from racer_effects.gd; import exit 0; run_tests --filter=tests/racers exit 0
+  (28 tests). EV/session_spread.gd written + run: S = 0.496 ms (l10, diag_gpu02 s1 4.415 vs s2 3.919).
+- R22 WRITTEN (EV/COMMANDS.md section 6.2) BEFORE any campaign-3 export/run. Summary: builds perf_phase02_fix3 (+
+  _debug), folders bench3/bench3_debug/preflight3/captures3, log = section 7 of EV/COMMANDS.md; close point = a
+  point of R9 items 1-3 (baseline, p01_composition, sweep points density <= 4, both scales) whose block-1 median
+  warm p99 is in [3.669, 4.661]; close -> +3 warm (block 2, right after the R19 configs) +3 warm (block 3, start of
+  a LATER worker session), labels <cfg>_warm4..9, verdict = median of 9 <= 4.165. Block-1 sweep continues past a
+  close point; ends at first point outside & not close (above density 4: R7 as is) or density 64. races and
+  races_debug after block 2; races_d<bd> + step cost (step_cost3.log) after block 3 (later session).
+  The diag_gpu02c feasibility build was DROPPED (not needed; part costs can be run on fix3 after the judged runs as
+  diagnostics, labels diag_*, out results/diag/...).
+- NEXT (exact): write builds/perf_phase02_fix3/README.txt + builds/perf_phase02_fix3_debug/README.txt (form of
+  builds/perf_phase02_fix2/README.txt); try `tools/dev/export release "Windows Desktop" perf_phase02_fix3`; if denied
+  A-042: `tools/dev/godot --headless --export-release "Windows Desktop" builds/perf_phase02_fix3/perf_phase02_fix3.exe`
+  and `--export-debug ... builds/perf_phase02_fix3_debug/perf_phase02_fix3_debug.exe`; `ls -la` both; `git diff HEAD
+  --stat -- project.godot export_presets.cfg`; preflight (EVF1 13.0 form, label preflight_release/_debug,
+  out results/preflight/...), copy `copy_results.gd -- --only=preflight3`; then block 1 in R16 item 5 order: run
+  form = EVF1 section 13.1 (read EVF1 COMMANDS.md ~line 2078-2200 for the exact commands per config).
+
 ## SESSION 3 END STATE (supervisor 75 %; status partial) - READ THIS FIRST IN SESSION 4
 - TREE STATE: GPU-animated FLOW effects DONE + TESTED (code below, "65 % checkpoint" list, plus the reference-
   age fix): `tools/dev/import` exit 0 no error line (before the reference-age edit; re-run first thing);

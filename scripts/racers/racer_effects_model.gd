@@ -133,6 +133,19 @@ var _accent_version: int = 0
 ## Outputs of `_write_flat`: whether an instance changed, and the next change of the pool.
 var _flat_changed: bool = false
 var _flat_next_change: float = INF
+## The slots of each pool born since its last write (at most its cap), and whether that write
+## found the ring full: every slot of the ring alive (the sparks all of one tier, 0 to 2, in
+## `_spark_full_tier`; -1: not full), so that each instance held the particle of its own slot. A
+## write after births then writes the born slots alone (`_write_born_sparks`, `_write_born_flat`;
+## KI-071: the passes over the whole pools of four racers fell into the same frames).
+var _spark_born: PackedInt32Array = PackedInt32Array()
+var _trail_born: PackedInt32Array = PackedInt32Array()
+var _accent_born: PackedInt32Array = PackedInt32Array()
+var _spark_full_tier: int = -1
+var _trail_full: bool = false
+var _accent_full: bool = false
+## How many writes of a pool wrote its born particles alone (`get_born_writes`).
+var _born_writes: int = 0
 
 
 ## Takes the tunables, the seed of the racer and the colour of its athlete (the accent of an
@@ -400,6 +413,8 @@ func _emit_sparks(place: Transform3D, motion: MotionState, skidding: bool) -> vo
 		_spark_origin[slot] = place * Vector3(shoe, _config.shoe_height_m, 0.0)
 		_spark_velocity[slot] = place.basis * (direction * speed)
 		_spark_tier[slot] = _spark_tier_now
+		if _spark_born.size() < cap:
+			_spark_born.append(slot)
 
 
 func _emit_trail(place: Transform3D, forward_speed: float) -> void:
@@ -426,6 +441,8 @@ func _emit_trail(place: Transform3D, forward_speed: float) -> void:
 			_trail_place[slot] = Transform3D(streak, place * Vector3(offset,
 					_config.trail_height_m, 0.0))
 			_trail_source[slot] = _trail_now
+			if _trail_born.size() < _config.trail_cap:
+				_trail_born.append(slot)
 		if _trail_now == TrailSource.OVERDRIVE:
 			var slot: int = _accent_next
 			_accent_next = (slot + 1) % _config.accent_cap
@@ -434,6 +451,8 @@ func _emit_trail(place: Transform3D, forward_speed: float) -> void:
 			_accent_place[slot] = Transform3D(place.basis * Basis.from_scale(Vector3(
 					_config.accent_width_m, 1.0, length)), place * Vector3(0.0,
 					_config.accent_height_m, 0.0))
+			if _accent_born.size() < _config.accent_cap:
+				_accent_born.append(slot)
 
 
 func _clear_pools() -> void:
@@ -446,6 +465,12 @@ func _clear_pools() -> void:
 	_spark_newest = NO_TIME
 	_trail_newest = NO_TIME
 	_accent_newest = NO_TIME
+	_spark_born.clear()
+	_trail_born.clear()
+	_accent_born.clear()
+	_spark_full_tier = -1
+	_trail_full = false
+	_accent_full = false
 	for held_index: PackedInt32Array in _spark_held_index:
 		held_index.fill(-1)
 	_trail_held_index.fill(-1)
@@ -468,30 +493,50 @@ func _clear_pools() -> void:
 ## - a band: `accent_place`, the athlete colour with alpha 0.8, the custom data
 ##   (0, 0, 0, `accent_birth`).
 ## So a pool is written only when a particle of it was born or died since its last write (or the
-## colours changed), and then only the instances that hold another particle than before; the
-## version of a buffer (`get_spark_version`, ...) moves whenever its data or its count changed.
+## colours changed), and then only the instances that hold another particle than before; when its
+## ring was full at its last write and is still, only the born particles are visited (the same
+## data as the pass over the pool). The version of a buffer (`get_spark_version`, ...) moves
+## whenever its data or its count changed.
 func write_instances(tier_colors: Array[Color], source_colors: Array[Color]) -> void:
 	_write_sparks(tier_colors)
 	if source_colors != _written_source_colors:
 		_written_source_colors = source_colors.duplicate()
 		_trail_held_index.fill(-1)
+		_trail_full = false
 		_trail_dirty = true
 	if _trail_dirty or _now >= _trail_next_change:
 		_trail_dirty = false
-		var streaks: int = _write_flat(_trail_birth, _trail_place, _trail_source, source_colors,
-				1.0, _trail_data, _trail_held_index, _trail_held_birth)
+		var streaks: int = _trail_written
+		if not (_trail_full and _write_born_flat(_trail_birth, _trail_place, _trail_source,
+				source_colors, 1.0, _trail_data, _trail_held_index, _trail_held_birth,
+				_trail_born, _trail_next)):
+			streaks = _write_flat(_trail_birth, _trail_place, _trail_source, source_colors,
+					1.0, _trail_data, _trail_held_index, _trail_held_birth)
+			_trail_full = streaks > 0 and streaks == _trail_birth.size()
+		_trail_born.clear()
 		_trail_next_change = _flat_next_change
 		if _flat_changed or streaks != _trail_written:
 			_trail_version += 1
 		_trail_written = streaks
 	if _accent_dirty or _now >= _accent_next_change:
 		_accent_dirty = false
-		var bands: int = _write_flat(_accent_birth, _accent_place, _accent_source, _accent_colors,
-				0.8, _accent_data, _accent_held_index, _accent_held_birth)
+		var bands: int = _accent_written
+		if not (_accent_full and _write_born_flat(_accent_birth, _accent_place, _accent_source,
+				_accent_colors, 0.8, _accent_data, _accent_held_index, _accent_held_birth,
+				_accent_born, _accent_next)):
+			bands = _write_flat(_accent_birth, _accent_place, _accent_source, _accent_colors,
+					0.8, _accent_data, _accent_held_index, _accent_held_birth)
+			_accent_full = bands > 0 and bands == _accent_birth.size()
+		_accent_born.clear()
 		_accent_next_change = _flat_next_change
 		if _flat_changed or bands != _accent_written:
 			_accent_version += 1
 		_accent_written = bands
+
+
+## How many writes of a pool, since the model was made, visited its born particles alone.
+func get_born_writes() -> int:
+	return _born_writes
 
 
 ## The instance data of the sparks of a tier (1 to 3), and how many `write_instances` wrote.
@@ -576,18 +621,21 @@ func _write_sparks(tier_colors: Array[Color]) -> void:
 		_written_tier_colors = tier_colors.duplicate()
 		for held_index: PackedInt32Array in _spark_held_index:
 			held_index.fill(-1)
+		_spark_full_tier = -1
 		_spark_dirty = true
 	if not _spark_dirty and _now < _spark_next_change:
 		return
 	_spark_dirty = false
-	var size: float = _config.spark_size_m
+	if _write_born_sparks(tier_colors):
+		return
 	var life: float = _config.spark_seconds
 	var next_change: float = INF
 	var written: PackedInt32Array = PackedInt32Array([0, 0, 0])
 	var changed: PackedInt32Array = PackedInt32Array([0, 0, 0])
 	for index: int in _spark_birth.size():
 		var birth: float = _spark_birth[index]
-		if _fade(birth, life) <= 0.0:
+		# Dead or not yet born: the predicate of `_fade(birth, life) <= 0`.
+		if birth == NO_TIME or birth > _now or 1.0 - (_now - birth) / life <= 0.0:
 			if birth != NO_TIME and birth > _now:
 				next_change = minf(next_change, birth)
 			continue
@@ -602,31 +650,75 @@ func _write_sparks(tier_colors: Array[Color]) -> void:
 		held_index[at] = index
 		held_birth[at] = birth
 		changed[tier] = 1
-		var origin: Vector3 = spark_reference(index)
-		var velocity: Vector3 = _spark_velocity[index]
-		var color: Color = tier_colors[tier]
-		var data: PackedFloat32Array = _spark_data[tier]
-		var base: int = at * STRIDE
-		# The basis is the scale alone: the other six floats stay 0 from `configure`.
-		data[base] = size
-		data[base + 3] = origin.x
-		data[base + 5] = size
-		data[base + 7] = origin.y
-		data[base + 10] = size
-		data[base + 11] = origin.z
-		data[base + 12] = color.r
-		data[base + 13] = color.g
-		data[base + 14] = color.b
-		data[base + 15] = 1.0
-		data[base + 16] = velocity.x
-		data[base + 17] = velocity.y
-		data[base + 18] = velocity.z
-		data[base + 19] = birth
+		_put_spark(_spark_data[tier], at, index, tier_colors[tier])
 	_spark_next_change = next_change
+	var cap: int = _config.spark_cap_for(reduced_effects)
+	_spark_full_tier = -1
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
 		if changed[tier] != 0 or written[tier] != _spark_written[tier]:
 			_spark_version[tier] += 1
+		if cap > 0 and written[tier] == cap:
+			_spark_full_tier = tier
 	_spark_written = written
+	_spark_born.clear()
+
+
+## The write of the born sparks alone (KI-071), when the last write found the ring full of sparks
+## of one tier (`_spark_full_tier`): each instance then holds the spark of its own slot, and when
+## every spark born since is alive and of that tier, as is the oldest one (the next slot to be
+## replaced, `_spark_next`; the births of a ring follow its slots), the pass over the pool would
+## rewrite the born slots alone and find its next change at the death of that oldest spark.
+## Returns false, having written nothing, when that does not hold.
+func _write_born_sparks(tier_colors: Array[Color]) -> bool:
+	var tier: int = _spark_full_tier
+	var born: int = _spark_born.size()
+	if tier < 0 or born == 0 or born >= _config.spark_cap_for(reduced_effects):
+		return false
+	var life: float = _config.spark_seconds
+	var oldest: float = _spark_birth[_spark_next]
+	if oldest == NO_TIME or oldest > _now or 1.0 - (_now - oldest) / life <= 0.0:
+		return false
+	for slot: int in _spark_born:
+		var birth: float = _spark_birth[slot]
+		if (birth == NO_TIME or birth > _now or 1.0 - (_now - birth) / life <= 0.0
+				or clampi(_spark_tier[slot], 1, RacerEffectsConfig.TIER_COUNT) - 1 != tier):
+			return false
+	var held_index: PackedInt32Array = _spark_held_index[tier]
+	var held_birth: PackedFloat64Array = _spark_held_birth[tier]
+	var data: PackedFloat32Array = _spark_data[tier]
+	var color: Color = tier_colors[tier]
+	for slot: int in _spark_born:
+		held_index[slot] = slot
+		held_birth[slot] = _spark_birth[slot]
+		_put_spark(data, slot, slot, color)
+	_spark_born.clear()
+	_spark_next_change = oldest + life - DEATH_EARLY_SECONDS
+	_spark_version[tier] += 1
+	_born_writes += 1
+	return true
+
+
+## The instance `at` of a buffer of sparks, from the spark of the pool index `index`.
+func _put_spark(data: PackedFloat32Array, at: int, index: int, color: Color) -> void:
+	var size: float = _config.spark_size_m
+	var origin: Vector3 = spark_reference(index)
+	var velocity: Vector3 = _spark_velocity[index]
+	var base: int = at * STRIDE
+	# The basis is the scale alone: the other six floats stay 0 from `configure`.
+	data[base] = size
+	data[base + 3] = origin.x
+	data[base + 5] = size
+	data[base + 7] = origin.y
+	data[base + 10] = size
+	data[base + 11] = origin.z
+	data[base + 12] = color.r
+	data[base + 13] = color.g
+	data[base + 14] = color.b
+	data[base + 15] = 1.0
+	data[base + 16] = velocity.x
+	data[base + 17] = velocity.y
+	data[base + 18] = velocity.z
+	data[base + 19] = _spark_birth[index]
 
 
 ## Writes the live particles of a pool of flat streaks or bands into `data` in the order of the
@@ -642,7 +734,8 @@ func _write_flat(births: PackedFloat64Array, places: Array[Transform3D],
 	_flat_next_change = INF
 	for index: int in births.size():
 		var birth: float = births[index]
-		if _fade(birth, life) <= 0.0:
+		# Dead or not yet born: the predicate of `_fade(birth, life) <= 0`.
+		if birth == NO_TIME or birth > _now or 1.0 - (_now - birth) / life <= 0.0:
 			if birth != NO_TIME and birth > _now:
 				_flat_next_change = minf(_flat_next_change, birth)
 			continue
@@ -654,30 +747,63 @@ func _write_flat(births: PackedFloat64Array, places: Array[Transform3D],
 		held_index[at] = index
 		held_birth[at] = birth
 		_flat_changed = true
-		var base: int = at * STRIDE
-		var place: Transform3D = places[index]
-		var column_x: Vector3 = place.basis.x
-		var column_y: Vector3 = place.basis.y
-		var column_z: Vector3 = place.basis.z
-		data[base] = column_x.x
-		data[base + 1] = column_y.x
-		data[base + 2] = column_z.x
-		data[base + 3] = place.origin.x
-		data[base + 4] = column_x.y
-		data[base + 5] = column_y.y
-		data[base + 6] = column_z.y
-		data[base + 7] = place.origin.y
-		data[base + 8] = column_x.z
-		data[base + 9] = column_y.z
-		data[base + 10] = column_z.z
-		data[base + 11] = place.origin.z
-		var color: Color = colors[sources[index]]
-		data[base + 12] = color.r
-		data[base + 13] = color.g
-		data[base + 14] = color.b
-		data[base + 15] = alpha
-		data[base + 19] = birth
+		_put_flat(data, at, places[index], colors[sources[index]], alpha, birth)
 	return written
+
+
+## The write of the born streaks or bands alone (KI-071), when the last write found the ring full:
+## the flat counterpart of `_write_born_sparks` (`oldest_slot`: the next slot to be replaced).
+## Sets `_flat_changed` and `_flat_next_change` as `_write_flat` would; returns false, having
+## written nothing, when the born particles, or the oldest one, are not all alive.
+func _write_born_flat(births: PackedFloat64Array, places: Array[Transform3D],
+		sources: PackedInt32Array, colors: Array[Color], alpha: float,
+		data: PackedFloat32Array, held_index: PackedInt32Array,
+		held_birth: PackedFloat64Array, born: PackedInt32Array, oldest_slot: int) -> bool:
+	if born.is_empty() or born.size() >= births.size():
+		return false
+	var life: float = _config.trail_seconds
+	var oldest: float = births[oldest_slot]
+	if oldest == NO_TIME or oldest > _now or 1.0 - (_now - oldest) / life <= 0.0:
+		return false
+	for slot: int in born:
+		var birth: float = births[slot]
+		if birth == NO_TIME or birth > _now or 1.0 - (_now - birth) / life <= 0.0:
+			return false
+	for slot: int in born:
+		held_index[slot] = slot
+		held_birth[slot] = births[slot]
+		_put_flat(data, slot, places[slot], colors[sources[slot]], alpha, births[slot])
+	_flat_changed = true
+	_flat_next_change = oldest + life - DEATH_EARLY_SECONDS
+	_born_writes += 1
+	return true
+
+
+## The instance `at` of a buffer of streaks or bands: `place`, the colour with `alpha`, and the
+## custom data (0, 0, 0, `birth`).
+static func _put_flat(data: PackedFloat32Array, at: int, place: Transform3D, color: Color,
+		alpha: float, birth: float) -> void:
+	var base: int = at * STRIDE
+	var column_x: Vector3 = place.basis.x
+	var column_y: Vector3 = place.basis.y
+	var column_z: Vector3 = place.basis.z
+	data[base] = column_x.x
+	data[base + 1] = column_y.x
+	data[base + 2] = column_z.x
+	data[base + 3] = place.origin.x
+	data[base + 4] = column_x.y
+	data[base + 5] = column_y.y
+	data[base + 6] = column_z.y
+	data[base + 7] = place.origin.y
+	data[base + 8] = column_x.z
+	data[base + 9] = column_y.z
+	data[base + 10] = column_z.z
+	data[base + 11] = place.origin.z
+	data[base + 12] = color.r
+	data[base + 13] = color.g
+	data[base + 14] = color.b
+	data[base + 15] = alpha
+	data[base + 19] = birth
 
 
 func _fade(birth: float, life: float) -> float:

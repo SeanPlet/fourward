@@ -17634,7 +17634,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17674,6 +17674,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T17:05:51Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: read the handover section 'SESSION 3 END STATE'.\n1. Re-run `tools/dev/run_tests -- --filter=tests/benchmark/test_bench_flow_corridor`, then the full `tools/dev/run_tests` (must stay under 6"
+        },
+        {
+          "at": "2026-12-26T17:05:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "owner-delegate:D-029",
@@ -17682,8 +17694,30 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "assets/effects/racer_effect_fade.gdshader",
+        "assets/effects/racer_effect_fade.gdshader.uid",
+        "assets/effects/racer_effect_spark.gdshader",
+        "assets/effects/racer_effect_spark.gdshader.uid",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/analyze_diag.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/capture_effects.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after/frame_1250.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after/frame_2350.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after/frame_3290.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after/frame_400.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after2/frame_1250.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after2/frame_2350.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after2/frame_3290.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after2/frame_400.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_before/frame_1250.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_before/frame_2350.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_before/frame_3290.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_before/frame_400.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_1250.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_2350.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_3290.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_400.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_images.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/copy_results.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02/gpu02_all_r1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02/gpu02_all_r2.json",
@@ -17716,83 +17750,70 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_all_pc.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_l9_pc.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_p01_pc.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_accent.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_all.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_boost_overlay.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_callouts.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_flow_panel.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_fx.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_hud.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_markers.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_pips.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_sparks.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_trail.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/probe_parts.gd",
         "development/autonomy/handovers/02-phase02-performance-fix1-2.md",
         "scripts/benchmark/bench_args.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_corridor.gd",
         "scripts/benchmark/benchmark.gd",
-        "tests/benchmark/test_bench_flow_corridor.gd"
+        "scripts/racers/racer_effects.gd",
+        "scripts/racers/racer_effects_model.gd",
+        "tests/benchmark/test_bench_flow_corridor.gd",
+        "tests/racers/probe_effects_cost.gd",
+        "tests/racers/test_racer_effects.gd"
       ],
       "id": "02-phase02-performance-fix1-2",
       "phase": "02",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 (diagnosis; no judged run yet). Finished round 3 of the diagnostic proxy runs (density 1, render scale 2.0, build diag_gpu02) and analysed the per-frame samples of all 28 files with EV/analyze_diag.gd. Findings: (1) the p99 tail at the proxy is made of main-thread spikes. Frames above 4.165 ms are 1.0-1.5 ms over the run mean while their render GPU time stays within about 0.06 ms of normal in session 1. Monitor snapshots are not the cause. (2) Machine state between sessions dominates: in session 1 the FLOW configurations read p99 4.0-4.5 ms; today every configuration reads 3.86-3.92 ms. Added two diagnostic harness switches (additions only): --part-costs (per-part main-thread timing) and --phase02-toggle=<parts> (hides drawn parts in alternate 64-frame blocks inside one run). On a second diagnostic build (diag_gpu02b, exported with the A-042 engine command): the Phase 02 main-thread cost is about 232 us per frame (FLOW effects 172.8 us mean / 341 us in the slowest 1 %, markers 47.4 us, audio +7, camera +4.7, HUD feedback about 0). The render GPU cost of drawing all eight Phase 02 parts is 0.0226 +- 0.0045 ms (FLOW effect meshes 0.0183 +- 0.0043, HUD parts 0.0042 +- 0.0042). The root cause of the G6 breach is therefore the main-thread cost of the FLOW effects (and markers), not their GPU fill rate. Not yet done: 5 single-part toggle runs, the optimisation (GPU-side fade/motion for the effects, pips by buffer, cached marker keep-out rects), the feasibility diagnostic, rule R22, campaign 3 (re-export, every judged run), tables, entry 3 addendum, comparison tool, documents (BENCHMARKING 16.14 not yet written), and the full run_tests. One Bash grep on docs/TECHNICAL_PLAN.md was denied by permissions; the line was read with the Read tool instead.",
+        "summary": "Session 3 of the D-029 follow-up repair (G6 GPU-proxy breach, KI-071).\n\nThe isolated cost of each Phase 02 item at the proxy (density 1, render scale 2.0, exported diagnostic build) is now complete and tabulated in COMMANDS.md 4.6. I ran the five remaining single-part toggle runs (accent, flow panel, callouts, boost overlay, markers), copied and analysed them.\n\n- **GPU cost of drawing each item:** sparks 0.0112 ± 0.0045 ms, pips 0.0083, FLOW panel 0.0064, the others about 0 (trail, accent, callouts, boost overlay, markers). All eight drawn items together cost 0.0226 ms of a 2.7-2.85 ms frame.\n- **Camera feedback:** within the drift between rounds (r1 +0.033, r2 -0.028).\n- **Main thread:** the items cost about 232 µs per frame: FLOW effects 172.8 µs, markers 47.4 µs.\n- **Root cause:** the proxy tail comes from main-thread spikes, not GPU work, so the repair lowers the main-thread cost.\n\nI also split the FLOW effects' per-frame work with a rendered probe (editor binary, four racers): emission 32.5 µs, writing the instance data about 149 µs (dominant), hand-over and pips 53.5 µs, total 235.1 µs.\n\nChange made (tested):\n- New shaders `assets/effects/racer_effect_spark.gdshader` and `racer_effect_fade.gdshader` now move and fade each particle from instance data fixed at its birth (custom data holds velocity and birth) and a `now` uniform set once per frame.\n- `RacerEffectsModel.write_instances` now runs only when a particle is born or dies, rewrites only the instances that changed, and keeps version counters. `RacerEffects` hands a buffer over only when its version moves.\n- Pip colours are set once; spark holders get a cull margin for their flight range.\n- Caps, counts, live-count semantics (the R17 record) and gameplay are unchanged.\n- Each spark instance is placed at its mid-life position. This keeps the transparent sort order: the first version drew one racer's sparks under its accent band (about 1,500 px).\n\nResults of the change:\n- **Captures of the same frames, before vs after:** 0, 1, 0 and 4 differing pixels at frames 400, 1250, 2350 and 3290 (of 921,600 each), so no visible change.\n- **Probe after (editor binary):** full 115.9 µs mean, down from 235.1. The p99 frame only fell from 392 to 335 µs: all racers' write passes still land in the same birth frames.\n- **Next code step** (planned in the handover; a half-done attempt was reverted, tree clean): a fast path that writes only the born slots when a pool is full.\n\nNot done yet:\n- Session 3 work after COMMANDS.md 4.6 is not yet logged there.\n- The full `tools/dev/run_tests` has not been run since session 2's harness change.\n- Still open: BENCHMARKING 16.14, rule R22, the campaign-3 export and every judged run, entry 3 addendum, KNOWN_ISSUES/DEVELOPMENT_STATUS/TESTING_GUIDE.\n\nG6 is not claimed passed.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line after the harness additions (COMMANDS.md 4.2)"
+            "evidence": "exit 0 on the final tree of session 3; no SCRIPT ERROR or Parse Error line (update_scripts_classes RacerEffects, RacerEffectsModel)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_racer_effects",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=1 tests=4 failed=0, suite msec=381, engine_warnings=0 (final tree, after reverting the half-done fast path)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_flow_corridor",
             "result": "pass",
-            "evidence": "TEST_SUITE tests=5 failed=0, suite msec=513, run_msec=6613 (COMMANDS.md 4.2); line wraps of three check_eq calls were made after this run and are covered only by the hygiene rerun"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
-            "result": "pass",
-            "evidence": "first run exit 1 (7 lines over 100 columns, 5 from session 1), wrapped, rerun exit 0 tests=7 failed=0 (COMMANDS.md 4.2)"
+            "evidence": "TESTS_SUMMARY suites=1 tests=5 failed=0, suite msec=471 (run before the reference-age edit; re-run planned)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "full default run not yet done after the harness change; default run was ~59.5 s of the 60 s limit in earlier sessions"
+            "evidence": "full default run not run in session 3 (supervisor stop at 75 %); next session runs it first (60 s limit)"
+          },
+          {
+            "command": "tools/dev/capture res://development/autonomy/evidence/02-phase02-performance-fix1-2/capture_effects.gd --resolution 1280x720 -- --label=before|after|after2 ; tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compare_images.gd -- --before=before --after=after2",
+            "result": "pass",
+            "evidence": "IMAGE_DIFF frame=400 differing=0; 1250 differing=1; 2350 differing=0; 3290 differing=4 (of 921600 px each); drawn counts identical in all captures"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "The render GPU time of each Phase 02 item under the render-scale 2.0 proxy at density 1 is measured and tabulated",
-            "status": "unverified",
-            "evidence": "Group-level toggle costs measured (all parts 0.0226 ms, FLOW meshes 0.0183 ms, HUD parts 0.0042 ms); single-part runs 3 of 8 done but not analysed; camera feedback only from interleaved rounds (within drift)"
-          },
-          {
-            "criterion": "Every optimisation keeps caps, counts, the corridor, budgets, targets, earlier rules and gameplay unchanged; a visible change to the temporary effects is shown before/after",
-            "status": "unverified",
-            "evidence": "No optimisation made yet; only diagnostic harness additions"
-          },
-          {
-            "criterion": "The decision rule for close points is written in COMMANDS.md before the judged runs and changes no limit, statistic or earlier rule",
-            "status": "unverified",
-            "evidence": "R22 not written yet; no judged run made"
-          },
-          {
-            "criterion": "Every judged run is repeated on freshly exported builds and the G6 verdict follows the written rules",
-            "status": "fail",
-            "evidence": "Campaign 3 not started"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR / Parse Error",
-            "status": "unverified",
-            "evidence": "import exit 0; only filtered test runs passed; full run_tests not run"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
-            "status": "unverified",
-            "evidence": "Neither file was edited in this session; not checked with git diff"
-          }
-        ],
-        "next_action": "Session 3: read the handover section 'SESSION 2 END STATE'. Run the full tools/dev/run_tests first (60 s limit). Run the 5 remaining single-part toggle runs (accent, flow_panel, callouts, boost_overlay, markers) on builds/diag_gpu02b and append them to COMMANDS.md 4.5. Copy them with copy_results.gd -- --only=diag_gpu02b --new and analyse with analyze_diag.gd -- --folder=diag_gpu02b --prefix=gpu02b_ --toggle to get the per-item GPU table. Then implement the root-cause fix of the FLOW effects' main-thread cost: shader-computed fade and motion from per-instance birth data plus one 'now' uniform per frame, pips by buffer, and cached marker keep-out rects. Keep caps, counts, gameplay, hashes and visible_instance_count semantics; adapt tests/racers/test_racer_effects.gd. Check feasibility on a diagnostic build, write R22 in COMMANDS.md before exporting campaign 3, then repeat every judged run.",
-        "commit_message": "perf(benchmark): add part-cost and in-run toggle diagnostics for the KI-071 proxy breach",
+        "self_check": null,
+        "next_action": "Session 4: read the handover section 'SESSION 3 END STATE'.\n1. Re-run `tools/dev/run_tests -- --filter=tests/benchmark/test_bench_flow_corridor`, then the full `tools/dev/run_tests` (must stay under 60 s).\n2. Log session 3 in COMMANDS.md section 5: probe_parts before/after, the three captures, compare_images, code, tests.\n3. Implement the full-ring fast path in racer_effects_model.gd so that a birth frame writes only the born slots, and inline the liveness check. Add a test, run probe_parts and a capture compare again.\n4. Optionally lower the markers' cost (keep-out rects rebuilt every frame).\n5. Feasibility diagnostic build and d1s2 runs.\n6. Write R22 in COMMANDS.md before the campaign-3 export.\n7. Run campaign 3 and update the documents.",
+        "commit_message": "perf(effects): animate FLOW particles on the GPU and isolate Phase 02 item costs at the proxy",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 3 (round 3 remainder), 4.1 (copy + tail/snapshot analysis), 4.2 (diagnostic switches, import, tests), 4.3 (diag_gpu02b export + part-cost runs and table), 4.4 (in-run toggle GPU costs), 4.5 (single-part toggle runs sparks/pips/trail)",
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02/ (28 result files, byte-identical copies)",
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/ (6 result files: 3 part-cost runs, 3 toggle runs)",
-          "Part costs (gpu02b_all_pc vs gpu02b_l9_pc): sum of parts 479.381 vs 246.952 us/frame; flow_effects 172.786 us (341.046 in slowest 1 %); markers 47.412 us",
-          "Toggle GPU cost at d1s2: all eight drawn parts 0.0226 +- 0.0045 ms; FLOW effect meshes 0.0183 +- 0.0043 ms; HUD parts 0.0042 +- 0.0042 ms"
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 4.5 (five toggle runs, copy, analysis) and 4.6 (table of the isolated GPU and main-thread cost of each Phase 02 item at the proxy)",
+          "TOGGLE results: sparks 0.0112 ms, pips 0.0083, flow_panel 0.0064, trail -0.0002, accent -0.0020, callouts -0.0007, boost_overlay -0.0049, markers -0.0038, all eight -0.0226 hidden-minus-shown GPU (diag_gpu02b, exported release diagnostic build)",
+          "probe_parts before: full 235.1 us mean (median 203, p99 392), write 181.6, advance 32.5; after: full 115.9 (79, 335), write 71.4, advance 32.8 (editor binary, 4 racers; not yet in COMMANDS.md)",
+          "captures_before/ vs captures_after2/ (same frames): 0/1/0/4 differing pixels; captures_after/ shows the sort-order change of the first version (1477/1549 px) fixed by the mid-life reference place",
+          "development/autonomy/handovers/02-phase02-performance-fix1-2.md 'SESSION 3 END STATE' with the exact next actions"
         ],
         "blocker": null,
         "verdict": null,

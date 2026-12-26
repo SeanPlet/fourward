@@ -282,7 +282,3 @@ func _add_instances(node_name: String, mesh: Mesh, count: int,
 	holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(holder)
 	return multimesh
-
-
-static func _with_alpha(color: Color, alpha: float) -> Color:
-	return Color(color.r, color.g, color.b, clampf(alpha, 0.0, 1.0))

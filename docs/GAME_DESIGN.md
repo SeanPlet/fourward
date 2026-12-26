@@ -2,7 +2,8 @@
 
 _First version, written by task `01-status-docs` on 2026-12-25 at repository HEAD `71e8c7abd177` for the Phase 01
 gate. **Extended by task `02-status-docs` on 2026-12-26 at repository HEAD `10729bc1cef6` with the systems of Phase 02
-(sections 10 to 15), and sections 0, 2, 3, 5, 6, 8 and 9 brought up to date.** It describes **only what exists after
+(sections 10 to 15), the paragraph on tests of defaults before section 0 and sections 0, 2, 3, 5, 6, 7, 8 and 9
+brought up to date; section 16 is the former closing section 10, renumbered and updated.** It describes **only what exists after
 Phase 02**, as built, and each system names its tests or evidence. Nothing of Phases 03 to 10 is described as built:
 rails, slipstream, tokens on the course, cards, AI, athletes, networking, menus, music, voices and Metro Madness do not
 exist. Later phases add their systems here, each with the clauses it implements and its deliberate deviations
@@ -404,7 +405,7 @@ not a statement about players: whether the skill loop feels good is unverified (
 
 | | |
 |---|---|
-| Pack clauses | 01 "HUD and audiovisual feedback" (the FLOW meter shows value, ready state, Overdrive state and combo tier; PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING and GOLD STEP text; "Brief feedback, no giant notifications over hazards"; Powerstep sparks and a small three-pip feedback; "tier colour plus shape/label communicates state"; reduced flashes, effects, speed lines and camera shake), 01 "Developer HUD", 08 section 5 (FLOW bottom left) and section 7 ("real rank/speed/FLOW binding"), MASTER 6 (the "slight boost FOV" and the "unobtrusive offscreen indicators"; the camera shake and its reduction are the item "reduced flashes, effects, speed lines and camera shake" of 01 "HUD and audiovisual feedback" above), MASTER 10 and 13 (original audio) |
+| Pack clauses | 01 "HUD and audiovisual feedback" (the FLOW meter shows value, ready state, Overdrive state and combo tier; PERFECT DODGE, PERFECT SLIDE, TRICK, CLEAN LANDING and GOLD STEP text; "Brief feedback, no giant notifications over hazards"; Powerstep sparks and a small three-pip feedback; "tier colour plus shape/label communicates state"; reduced flashes, effects, speed lines and camera shake), 01 "Developer HUD", 08 section 5 (FLOW bottom left) and section 7 ("real rank/speed/FLOW binding"), MASTER 6 (the "slight boost FOV" and the "unobtrusive offscreen indicators"; the camera shake and its reduction are the item "Reduced flashes, effects, speed lines, camera shake" of 01 "HUD and audiovisual feedback" above), MASTER 10 and 13 (original audio) |
 | Built | `FlowViewModel` and `HudFlowPanel`; `HudCalloutModel` with its stack and rows; `HudBoostOverlay`; `RacerEffectsModel` and `RacerEffects` (sparks, pips, trails, accent band); the field-of-view spring and the shake of `FollowCameraModel`; `OffscreenIndicators` and the HUD markers; `SkillReadout` (F5, debug builds); `AudioManager` with `AudioCueSynth`, a capped voice pool and 18 synthesised cues. All of it reads copies of the race state and confirmed events and writes no simulation state |
 | Tests and evidence | `tests/ui/test_flow_view_model.gd`, `test_flow_hud.gd`, `test_hud_feedback.gd`; `tests/racers/test_racer_effects.gd`; `tests/camera/test_boost_view.gd`; `tests/audio/test_audio_cues.gd`; `tests/data/test_audio_cue_defaults.gd`; `tests/app/test_simulation_driver.gd` (KI-056); `development/autonomy/evidence/02-flow-hud-feedback/` (`CAPTURES.md`, captures) and `02-flow-audio-cues/CUES.md`; `docs/FLOW_SYSTEM.md` section 19 |
 

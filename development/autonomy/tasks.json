@@ -15930,8 +15930,8 @@
       "review_of": "02-flow-hud-feedback",
       "root": "02-flow-hud-feedback",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15941,7 +15941,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T02:19:26Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "supervisor:02-flow-hud-feedback",
       "priority": 8,
       "repair_cycle": 0,
@@ -15949,7 +15956,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-02-flow-hud-feedback",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "3a5acd2f2987dd8a52fbf24c12e474293bac9d11",
+      "under_review_tree": "862ba72ed305d580affdda3a3b37958e0ebed498"
     }
   ],
   "phases": {

@@ -18714,7 +18714,7 @@
           "reference": "Acceptance criteria AC1 and AC9"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -18731,6 +18731,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-26T21:55:52Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-02-status-docs",
@@ -18738,9 +18744,73 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-status-docs-fix1-2/finish_runs.jsonl",
+        "development/autonomy/evidence/02-status-docs-fix1-2/skill_comparison.jsonl",
+        "development/autonomy/evidence/02-status-docs/COMMANDS.md",
+        "development/autonomy/handovers/02-status-docs-fix1-2.md"
+      ],
       "id": "02-status-docs-fix1-2",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "complete",
+        "summary": "Fixed both findings. SD-6 needed no edit: the three mentions of the GAME_DESIGN section range in docs/DEVELOPMENT_STATUS.md (lines 26, 48 and 514) already read \"sections 10 to 15 new\", because fix1-1 aligned them. SD-7: sections 5, 7 and 12 of the 02-status-docs COMMANDS.md now print the ten FINISH_RUN lines, the full SKILL_COMPARISON line and the full import output as printed. A new section 14 records this task's reruns. Import and tests exit 0, with no SCRIPT ERROR or Parse Error.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; first_scan_filesystem and loading_editor_layout DONE; printed in COMMANDS.md section 12"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; suites=118 tests=868 failed=0; run_msec=59910; Grep for 'SCRIPT ERROR:|Parse Error:' in the output found 0 matches"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs-fix1-2/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0; the ten lines match the lines of 02-status-docs/finish_runs.jsonl"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-status-docs-fix1-2/skill_comparison.jsonl",
+            "result": "pass",
+            "evidence": "SKILL_COMPARISON_SUMMARY verdict pass, g2_pass true, same_as_committed true, msec 1957"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "SD-6: one consistent GAME_DESIGN section range in STATUS",
+            "status": "pass",
+            "evidence": "Grep of docs/DEVELOPMENT_STATUS.md lines 26, 48 and 514 shows 'sections 10 to 15' on all three; the earlier text '10 to 16' is gone."
+          },
+          {
+            "criterion": "SD-7: full outputs in COMMANDS.md sections 5, 7, 12",
+            "status": "pass",
+            "evidence": "The ten FINISH_RUN lines, the SKILL_COMPARISON line and the import output are printed. The comparison line is the fix1-2 run's output. It was checked against the SD2 jsonl only on the skilled-run hash_digest values and the decisive fields, not byte for byte; section 7 says so."
+          },
+          {
+            "criterion": "import and tests exit 0 without SCRIPT ERROR or Parse Error",
+            "status": "pass",
+            "evidence": "Both exit 0; Grep of the test output found 0 matches for 'SCRIPT ERROR:|Parse Error:'. The import output shows none."
+          },
+          {
+            "criterion": "scope: no change outside permitted files",
+            "status": "pass",
+            "evidence": "Edited only COMMANDS.md of 02-status-docs and this task's handover and evidence folder."
+          }
+        ],
+        "next_action": "Supervisor runs the checks, commits, and sends 02-status-docs to re-review.",
+        "commit_message": "docs(status): print full command outputs in the Phase 02 COMMANDS record\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs/COMMANDS.md sections 5, 7, 12, 14",
+          "development/autonomy/evidence/02-status-docs-fix1-2/finish_runs.jsonl",
+          "development/autonomy/evidence/02-status-docs-fix1-2/skill_comparison.jsonl",
+          "development/autonomy/handovers/02-status-docs-fix1-2.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

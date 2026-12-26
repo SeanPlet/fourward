@@ -1,0 +1,125 @@
+{
+	"schema": "fourward.benchmark.budget/1",
+	"name": "Phase 02 FLOW additions of the stress corridor",
+	"provisional": true,
+	"source": "docs/PERFORMANCE_BUDGETS.md section 9. Each limit is the largest value that any warm run of the FLOW stress corridor (preset stress_flow: the counts of stress_representative with the FLOW race, the FLOW effects and the cues; the high profile; the exported release build) at the budget density 4 recorded (development/autonomy/evidence/02-phase02-performance/bench/density_4_scale1_warm1.json to _warm3.json and density_4_scale2_warm1.json to _warm3.json). Density 4 is the highest density of the sweep at which the median warm p99 frame time of that point and of every lower point stayed inside the unreserved share at 1920x1080 and at render scale 2.0; density 8 at render scale 2.0 did not. Nothing is extrapolated.",
+	"applies_to": "A valid rendering measurement of the FLOW stress corridor (preset stress_flow, FLOW effects and cues on) on the reference PC, on an exported release build, with the high profile. These limits hold only the quantities that Phase 02 adds; the counts of the corridor stay limited by budget_phase01_stress_corridor.json, whose limits this file does not change. A run with --flow-fx=off or --audio=off holds no FLOW effect or no cue and reports those rows as missing. The tool does not check these conditions; it prints them.",
+	"note": "Provisional and first measured budgets: none of these counts changed with --density in the sweep, so each value means that this many were present in every run that stayed inside the share; no capacity was established for them. The per-frame cost of the additions (draw calls, primitives, objects in a frame, memory, frame time) is reported as layer differences in docs/PERFORMANCE_REPORT.md entry 3, not as a budget. Placeholder racers, HUD art that is not final, synthesised cues, one machine. A prototype corridor that passes says nothing about the finished game. No limit is relaxed to pass a gate.",
+	"limits": [
+		{
+			"metric": "flow_effects.nodes",
+			"max": 40,
+			"note": "Nodes of the FLOW effects of the four racers (RacerEffects). First measured budget"
+		},
+		{
+			"metric": "flow_effects.instances",
+			"max": 496,
+			"note": "MultiMesh instances of all FLOW effects of the four racers, built at their caps. First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.SparksTier1.instances_at_end",
+			"max": 96,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.SparksTier2.instances_at_end",
+			"max": 96,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.SparksTier3.instances_at_end",
+			"max": 96,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.PipsTier1.instances_at_end",
+			"max": 12,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.PipsTier2.instances_at_end",
+			"max": 12,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.PipsTier3.instances_at_end",
+			"max": 12,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.PipsUnlit.instances_at_end",
+			"max": 12,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.Trail.instances_at_end",
+			"max": 80,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "flow_effects.effects.Accent.instances_at_end",
+			"max": 80,
+			"note": "Instances of the effect at the end of the run (its cap per racer times four; constant). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.flow_effects.multimeshes",
+			"max": 36,
+			"note": "MultiMeshes of the FLOW effects (census of the additions). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.flow_effects.mesh_surfaces",
+			"max": 36,
+			"note": "Mesh surfaces of the FLOW effects (census of the additions). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.flow_effects.distinct_materials",
+			"max": 36,
+			"note": "Distinct materials of the FLOW effects (census of the additions). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.hud_layer.nodes",
+			"max": 96,
+			"note": "Nodes of the whole HUD layer of this commit (the HUD shell of Phase 01 had 61). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.hud_feedback.nodes",
+			"max": 28,
+			"note": "Nodes of the HUD feedback of task 02-flow-hud-feedback: callouts, boost overlay, offscreen markers. First measured budget"
+		},
+		{
+			"metric": "phase02_additions.audio.nodes",
+			"max": 9,
+			"note": "Nodes of the cues: the AudioManager and its voices. First measured budget"
+		},
+		{
+			"metric": "audio.voice_cap",
+			"max": 8,
+			"note": "Voice cap of the AudioManager (task 02-flow-audio-cues). First measured budget"
+		},
+		{
+			"metric": "audio.voices_max",
+			"max": 4,
+			"note": "Voices playing at once, highest of a run. The highest of the six warm runs at density 4, and the highest of the warm runs at every point of the sweep (the warm runs of baseline: 3 to 4). First measured budget"
+		},
+		{
+			"metric": "phase02_additions.total.nodes",
+			"max": 77,
+			"note": "Nodes of all additions: HUD feedback 28, FLOW effects 40, cues 9. First measured budget"
+		},
+		{
+			"metric": "phase02_additions.total.multimesh_instances",
+			"max": 496,
+			"note": "MultiMesh instances of all additions. First measured budget"
+		},
+		{
+			"metric": "phase02_additions.total.mesh_surfaces",
+			"max": 36,
+			"note": "Mesh surfaces of all additions. First measured budget"
+		},
+		{
+			"metric": "phase02_additions.total.distinct_materials",
+			"max": 36,
+			"note": "Distinct materials of all additions. First measured budget"
+		}
+	]
+}

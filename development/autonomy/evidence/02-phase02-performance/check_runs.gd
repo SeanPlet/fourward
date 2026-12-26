@@ -9,7 +9,9 @@ extends SceneTree
 ## per configuration); applies the rules R5 to R11; and writes the tables of entry 3 of
 ## docs/PERFORMANCE_REPORT.md and of section 9 of docs/PERFORMANCE_BUDGETS.md into `tables.md`. Once
 ## entry 3 exists, every table row of it and of that section must be a row of `tables.md`. It reads files
-## of this repository only and writes nothing but `tables.md`.
+## of this repository only and writes nothing but `tables.md`. Session 6 added the 12 runs of rule R15
+## (COMMANDS.md section 13) in `bench_r15/`, the same release build: checked as every other run, and
+## judged by R15 beside the accounting of R9 item 5, whose code is unchanged.
 ## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
 
 const EV: String = "res://development/autonomy/evidence/02-phase02-performance"
@@ -101,6 +103,10 @@ const COMPARED: Array = [
 ]
 ## Configurations judged against the Phase 01 budget file (R9 item 5), [id, carries the FLOW items].
 const ACCOUNTED: Array = [["p01_composition", false], ["baseline", true], ["density_4_scale1", true]]
+## The configurations of rule R15 (COMMANDS.md section 13), whose files are in `bench_r15/` and whose
+## commands write `results/r15/<name>.json`.
+const R15_IDS: PackedStringArray = ["d4_p01_composition", "d4_layers_9_fx", "d4_layers_10_flow_fx"]
+const R15_FOLDER: String = "bench_r15"
 ## [title, path, pattern, factor] of the metric list of 09 for `baseline`.
 const BASELINE_METRICS: Array = [
 	["Frame time: mean, ms", "frame_time_ms.mean", "%.4f", 1.0],
@@ -181,6 +187,9 @@ var _end_2: Dictionary = {}
 var _budget_density: float = -1.0
 var _v2: Dictionary = {}
 var _accounting: Array[Dictionary] = []
+## R15 item 2 (the breaches of `d4_p01_composition`) and item 3 (those of `density_4_scale1`).
+var _r15_p01: Array[Dictionary] = []
+var _r15_d4: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -262,6 +271,13 @@ func _build_configs() -> void:
 			DENSITY_HASHES["1"], 0.0, 330.0)
 	_add_config("races_debug", FLOW_PRESET, "", ALL_LAYERS, on, "high", "1920x1080", 1.0, 1.0,
 			DENSITY_HASHES["1"], 0.0, 330.0, true)
+	# Rule R15 (COMMANDS.md section 13), in this order.
+	_add_config("d4_p01_composition", P01_PRESET, "--density=4", ALL_LAYERS,
+			[true, true, false, false], "high", "1920x1080", 4.0, 1.0, DENSITY_HASHES["4"])
+	_add_config("d4_layers_9_fx", FLOW_PRESET, "--density=4 --flow-fx=off --audio=off", ALL_LAYERS,
+			[true, true, false, false], "high", "1920x1080", 4.0, 1.0, DENSITY_HASHES["4"])
+	_add_config("d4_layers_10_flow_fx", FLOW_PRESET, "--density=4 --audio=off", ALL_LAYERS,
+			[true, true, true, false], "high", "1920x1080", 4.0, 1.0, DENSITY_HASHES["4"])
 
 
 func _add_config(id: String, preset: String, extra: String, layers: String, switches: Array,
@@ -271,7 +287,7 @@ func _add_config(id: String, preset: String, extra: String, layers: String, swit
 		"id": id, "preset": preset, "extra": extra, "layers": layers, "sim": switches[0],
 		"hud": switches[1], "flow_fx": switches[2], "audio": switches[3], "quality": quality,
 		"res": res, "density": density, "scale": scale, "hash": hash_prefix, "warmup": warmup,
-		"duration": duration, "debug": debug,
+		"duration": duration, "debug": debug, "r15": R15_IDS.has(id),
 	})
 
 
@@ -308,8 +324,8 @@ func _command(config: Dictionary, kind: String, name: String) -> String:
 			DEBUG_BUILD if config["debug"] else RELEASE_BUILD, config["res"]]
 	if kind == "cold1":
 		engine += " --clear-shader-cache"
-	return "$ %s -- --run=benchmark %s --out=results/%s.json%s" % [engine, _args(config, kind, name),
-			name, _capture(config, kind)]
+	return "$ %s -- --run=benchmark %s --out=results/%s%s.json%s" % [engine, _args(config, kind, name),
+			"r15/" if config["r15"] else "", name, _capture(config, kind)]
 
 
 static func _size_text(value: Variant) -> String:
@@ -324,7 +340,7 @@ static func _on(flag: bool) -> String:
 
 func _read_run(config: Dictionary, kind: String) -> void:
 	var name: String = "%s_%s" % [config["id"], kind]
-	var folder: String = "bench_debug" if config["debug"] else "bench"
+	var folder: String = "bench_debug" if config["debug"] else (R15_FOLDER if config["r15"] else "bench")
 	var result: Dictionary = BenchResult.load_file("%s/%s/%s.json" % [EV, folder, name])
 	if result.has("load_error"):
 		_problems.append("%s: %s" % [name, result["load_error"]])
@@ -660,6 +676,12 @@ func _decide() -> void:
 		if not item["accounted"]:
 			unaccounted += 1
 	print("DECISION R9_5 tool_breaches=%d not_accounted_for=%d" % [_accounting.size(), unaccounted])
+	_account_r15()
+	var open_p01: int = _open(_r15_p01)
+	var open_d4: int = _open(_r15_d4)
+	print("DECISION R15 d4_p01_composition_breaches=%d not_accounted_for=%d" % [_r15_p01.size(),
+			open_p01] + " density_4_scale1_breaches=%d not_accounted_for=%d outcome=%s" % [
+			_r15_d4.size(), open_d4, _r15_outcome()])
 
 
 ## R7 at one render scale: the points must stop at the first one that exceeds, or at `last`.
@@ -751,12 +773,75 @@ func _hud_growth(metric: String) -> float:
 			_med2("layers_8_hud", metric) - _med2("layers_7_simulation", metric))
 
 
+## R15 (COMMANDS.md section 13). Item 2: each tool breach of the Phase 01 file by a warm run of
+## `d4_p01_composition`, accounted for exactly as a run of `p01_composition` in R9 item 5. Item 3: each
+## tool breach by a warm run of `density_4_scale1`, less the additions measured at density 4 (the FLOW
+## race, the FLOW effects and the cues as differences of the medians, and the HUD growth of R9 item 5).
+func _account_r15() -> void:
+	var budget: Dictionary = BenchCompare.load_budget(BUDGET_FILE)
+	if budget.has("load_error"):
+		return
+	for run: Dictionary in _warm["d4_p01_composition"]:
+		for bound: Dictionary in BenchCompare.check_budget(run, budget)["rows"]:
+			if str(bound["status"]) != "ok":
+				_r15_p01.append(_accounted_item("d4_p01_composition", run, bound,
+						_additions("d4_p01_composition", false, run, str(bound["metric"]))))
+	for run: Dictionary in _warm["density_4_scale1"]:
+		for bound: Dictionary in BenchCompare.check_budget(run, budget)["rows"]:
+			if str(bound["status"]) == "ok":
+				continue
+			var metric: String = bound["metric"]
+			var parts: Dictionary = _r15_parts(metric)
+			var item: Dictionary = _accounted_item("density_4_scale1", run, bound,
+					float(parts["race"]) + float(parts["flow_fx"]) + float(parts["cues"])
+					+ float(parts["hud"]))
+			item.merge(parts)
+			_r15_d4.append(item)
+
+
+## The additions of R15 item 3 for one metric, by item.
+func _r15_parts(metric: String) -> Dictionary:
+	if metric == "frame_time_ms.p99":
+		return {"race": 0.0, "flow_fx": 0.0, "cues": 0.0, "hud": 0.0}
+	return {
+		"race": _med("d4_layers_9_fx", metric) - _med("d4_p01_composition", metric),
+		"flow_fx": _med("d4_layers_10_flow_fx", metric) - _med("d4_layers_9_fx", metric),
+		"cues": _med("density_4_scale1", metric) - _med("d4_layers_10_flow_fx", metric),
+		"hud": _hud_growth(metric),
+	}
+
+
+func _accounted_item(id: String, run: Dictionary, bound: Dictionary, additions: float) -> Dictionary:
+	var rest: float = float(bound["value"]) - additions
+	return {
+		"id": id, "run": _names[run], "metric": str(bound["metric"]), "limit": float(bound["limit"]),
+		"value": float(bound["value"]), "additions": additions, "rest": rest,
+		"accounted": is_finite(rest) and rest <= float(bound["limit"]) + 0.0000001,
+	}
+
+
+static func _open(items: Array[Dictionary]) -> int:
+	var count: int = 0
+	for item: Dictionary in items:
+		if not item["accounted"]:
+			count += 1
+	return count
+
+
+## R15 item 4: the five rows count as accounted for only if no breach of item 2 or item 3 is open.
+func _r15_outcome() -> String:
+	if _open(_r15_p01) == 0 and _open(_r15_d4) == 0:
+		return "no_phase01_quantity_grew"
+	return "breach_stands"
+
+
 func _tables() -> PackedStringArray:
 	var lines: PackedStringArray = [
 		"# Tables of task 02-phase02-performance",
 		"",
 		"Written by `check_runs.gd` from the 100 result files of `bench/` (exported release build",
-		"`builds/perf_phase02/perf_phase02.exe`) and the 4 of `bench_debug/` (exported debug build",
+		"`builds/perf_phase02/perf_phase02.exe`), the 12 of `bench_r15/` (the runs of rule R15 on the same",
+		"build) and the 4 of `bench_debug/` (exported debug build",
 		"`builds/perf_phase02_debug/perf_phase02_debug.exe`, the labelled memory source), the warm result",
 		"files of entry 2 in `../01-performance-baseline/bench/` and the two `step_cost.log` files. Do not",
 		"edit by hand. Each warm cell is `median (min–max)` of the warm runs of one configuration (nearest",
@@ -935,7 +1020,7 @@ func _flow_tables(lines: PackedStringArray) -> void:
 
 
 func _decision_table(lines: PackedStringArray) -> void:
-	_header(lines, "The rules of the log applied (COMMANDS.md section 7), exported release build",
+	_header(lines, "The rules of the log applied (COMMANDS.md sections 7 and 13), exported release build",
 			PackedStringArray(["Rule", "What it judges", "Measured", "Outcome"]))
 	var profiles: String = "`high` %.3f ms, `medium` %.3f ms, `low` %.3f ms" % [
 			_med("baseline", "frame_time_ms.p99"), _med("quality_medium", "frame_time_ms.p99"),
@@ -995,6 +1080,14 @@ func _decision_table(lines: PackedStringArray) -> void:
 	lines.append(_row(PackedStringArray(["R9 (5)", "Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row",
 			"%d breaches reported by the tool; %d not accounted for" % [_accounting.size(), unaccounted],
 			"every breach accounted for by the additions" if unaccounted == 0 else "**breach of a Phase 01 quantity**"])))
+	var r15_outcome: String = "**a breach of a Phase 01 quantity stands**"
+	if _r15_outcome() == "no_phase01_quantity_grew":
+		r15_outcome = (
+				"no Phase 01 quantity grew at density 4: the %d rows of R9 (5) not accounted for are the per-frame cost of the Phase 02 items at density 4, accounted for by the additions measured there"
+				% unaccounted)
+	lines.append(_row(PackedStringArray(["R15 (section 13)", "The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3)",
+			"`d4_p01_composition`: %d breaches reported by the tool, %d not accounted for; `density_4_scale1`: %d breaches, %d not accounted for"
+			% [_r15_p01.size(), _open(_r15_p01), _r15_d4.size(), _open(_r15_d4)], r15_outcome])))
 	var nodes: float = 0.0
 	for run: Dictionary in _race_runs("races"):
 		for key: String in ["node_count_max", "node_count_last"]:
@@ -1171,6 +1264,7 @@ func _budget_tables(lines: PackedStringArray) -> void:
 				_grouped(item["value"]), _signed(item["additions"], "%.0f") if not memory
 				else _grouped(item["additions"]), _grouped(item["rest"]),
 				"yes" if item["accounted"] else "**no**"])))
+	_r15_tables(lines)
 	var at_1: String = _sweep_id(_budget_density, 1.0)
 	var at_2: String = _sweep_id(_budget_density, 2.0)
 	_header(lines, "The quantities that Phase 02 adds (R8): largest value of the warm runs at the budget density %s"
@@ -1190,7 +1284,7 @@ func _budget_tables(lines: PackedStringArray) -> void:
 	var budget: Dictionary = BenchCompare.load_budget(BUDGET_FILE)
 	var targets: Dictionary = BenchCompare.load_budget(TARGETS_09)
 	var phase02: Dictionary = BenchCompare.load_budget(PHASE02_BUDGET)
-	for id: String in ["p01_composition", "baseline", at_1, at_2]:
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline", at_1, at_2]:
 		checks.append(["`%s` warm runs" % id, id, budget, "`budget_phase01_stress_corridor.json`"])
 	checks.append(["`baseline` warm runs", "baseline", targets, "`budget_09_reference_targets.json`"])
 	if not phase02.has("load_error"):
@@ -1211,6 +1305,98 @@ func _budget_tables(lines: PackedStringArray) -> void:
 					breached.append("`%s`" % bound["metric"])
 		lines.append(_row(PackedStringArray([check[0], check[3], str((_warm[check[1]] as Array).size()),
 				str(inside), "none" if breached.is_empty() else ", ".join(breached)])))
+
+
+## The tables of R15 (COMMANDS.md section 13), beside the table of R9 item 5.
+func _r15_tables(lines: PackedStringArray) -> void:
+	_header(lines, "R15 item 2: the tool's breaches of the Phase 01 budget file by `d4_p01_composition` (the Phase 01 composition at density 4), with its Phase 02 additions as in R9 item 5",
+			PackedStringArray(["Run", "Limit", "Limit value", "Value", "Phase 02 additions of the row",
+			"Value − additions", "Accounted for"]))
+	for item: Dictionary in _r15_p01:
+		var memory: bool = str(item["metric"]).begins_with("memory.")
+		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % item["metric"],
+				_grouped(item["limit"]), _grouped(item["value"]), _amount(item["additions"], memory),
+				_grouped(item["rest"]), "yes" if item["accounted"] else "**no**"])))
+	_header(lines, "R15 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4",
+			PackedStringArray(["Run", "Limit", "Limit value", "Value",
+			"FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`)",
+			"FLOW effects (`d4_layers_10_flow_fx` − `d4_layers_9_fx`)",
+			"Cues (`density_4_scale1` − `d4_layers_10_flow_fx`)", "HUD growth (R9 item 5)",
+			"Additions at density 4", "Value − additions", "Accounted for"]))
+	for item: Dictionary in _r15_d4:
+		var memory: bool = str(item["metric"]).begins_with("memory.")
+		lines.append(_row(PackedStringArray(["`%s`" % item["run"], "`%s`" % item["metric"],
+				_grouped(item["limit"]), _grouped(item["value"]), _amount(item["race"], memory),
+				_amount(item["flow_fx"], memory), _amount(item["cues"], memory),
+				_amount(item["hud"], memory), _amount(item["additions"], memory), _grouped(item["rest"]),
+				"yes" if item["accounted"] else "**no**"])))
+	var rows: Array = [
+		["The FLOW race with its FLOW panel fed", "layers_9_fx", "p01_composition", "d4_layers_9_fx",
+			"d4_p01_composition"],
+		["The FLOW effects", "layers_10_flow_fx", "layers_9_fx", "d4_layers_10_flow_fx", "d4_layers_9_fx"],
+		["The cues", "baseline", "layers_10_flow_fx", "density_4_scale1", "d4_layers_10_flow_fx"],
+		["All Phase 02 items of the FLOW corridor", "baseline", "p01_composition", "density_4_scale1",
+			"d4_p01_composition"],
+	]
+	var metrics: Array = [
+		["Primitives", "render_counts.primitives.mean", "%.0f"],
+		["Objects in frame", "render_counts.objects.mean", "%.0f"],
+		["Draw calls", "render_counts.draw_calls.mean", "%.0f"],
+		["Highest draw calls", "render_counts.draw_calls.max", "%.0f"],
+		["Highest primitives", "render_counts.primitives.max", "%.0f"],
+		["p99 ms", "frame_time_ms.p99", "%.3f"],
+		["Frame mean ms", "frame_time_ms.mean", "%.4f"],
+	]
+	var titles: PackedStringArray = ["Item", "Medians compared at density 1", "Medians compared at density 4"]
+	for metric: Array in metrics:
+		titles.append("%s: density 1 / density 4" % metric[0])
+	_header(lines, "What the FLOW items add at density 1 and at density 4 (R15), differences of the medians of warm runs, exported release build",
+			titles)
+	for row: Array in rows:
+		var cells: PackedStringArray = ["%s" % row[0], "`%s` − `%s`" % [row[1], row[2]],
+				"`%s` − `%s`" % [row[3], row[4]]]
+		for metric: Array in metrics:
+			cells.append("%s / %s" % [
+					_signed(_med(row[1], metric[1]) - _med(row[2], metric[1]), metric[2]),
+					_signed(_med(row[3], metric[1]) - _med(row[4], metric[1]), metric[2])])
+		lines.append(_row(cells))
+	var cells_p01: PackedStringArray = ["The Phase 01 composition from entry 2 to entry 3",
+			"`p01_composition` − entry 2 `baseline`", "`d4_p01_composition` − entry 2 `density_4_scale1`"]
+	for metric: Array in metrics:
+		cells_p01.append("%s / %s" % [
+				_signed(_med("p01_composition", metric[1]) - _med2("baseline", metric[1]), metric[2]),
+				_signed(_med("d4_p01_composition", metric[1]) - _med2("density_4_scale1", metric[1]),
+				metric[2])])
+	lines.append(_row(cells_p01))
+	_header(lines, "The configurations of R15 beside their density-1 counterparts and entry 2, warm runs, exported release builds",
+			PackedStringArray(["Configuration", "Density", "Warm runs", "Frame mean ms", "p99 ms",
+			"Render CPU ms", "Render GPU ms", "Draw calls", "Highest draw calls", "Primitives",
+			"Highest primitives", "Objects in frame", "Nodes", "Video memory MiB"]))
+	var shown: Array = [
+		["`p01_composition`", "p01_composition", 1, false], ["`layers_9_fx`", "layers_9_fx", 1, false],
+		["`layers_10_flow_fx`", "layers_10_flow_fx", 1, false], ["`baseline`", "baseline", 1, false],
+		["entry 2 `baseline`", "baseline", 1, true],
+		["`d4_p01_composition`", "d4_p01_composition", 4, false],
+		["`d4_layers_9_fx`", "d4_layers_9_fx", 4, false],
+		["`d4_layers_10_flow_fx`", "d4_layers_10_flow_fx", 4, false],
+		["`density_4_scale1`", "density_4_scale1", 4, false],
+		["entry 2 `density_4_scale1`", "density_4_scale1", 4, true],
+	]
+	for item: Array in shown:
+		var runs: Array = _entry2[item[1]] if item[3] else _warm[item[1]]
+		var cells: PackedStringArray = [item[0], str(item[2]), str(runs.size())]
+		for column: Array in [["frame_time_ms.mean", "%.4f", 1.0], ["frame_time_ms.p99", "%.3f", 1.0],
+				["render_cpu_ms.mean", "%.4f", 1.0], ["render_gpu_ms.mean", "%.4f", 1.0],
+				["render_counts.draw_calls.mean", "%.0f", 1.0], ["render_counts.draw_calls.max", "%.0f", 1.0],
+				["render_counts.primitives.mean", "%.0f", 1.0], ["render_counts.primitives.max", "%.0f", 1.0],
+				["render_counts.objects.mean", "%.0f", 1.0], ["nodes.count.max", "%.0f", 1.0],
+				["memory.video_bytes.max", "%.1f", MIB]]:
+			cells.append(_spread(_values(runs, column[0], column[2]), column[1]))
+		lines.append(_row(cells))
+
+
+static func _amount(value: float, memory: bool) -> String:
+	return _grouped(value) if memory else _signed(value, "%.0f")
 
 
 func _race_tables(lines: PackedStringArray) -> void:

@@ -1528,3 +1528,289 @@ status 1 each, `BENCH_BUDGET_BREACH limits=17 breaches=6` each, and every line e
 `result: label=d4_p01_composition_warm2 ... frames=12100` with `frame_time_ms.p99 max 4.165 2.674 +1.491 ok`, and
 `result: label=d4_p01_composition_warm3 ... frames=12081` with `frame_time_ms.p99 max 4.165 2.597 +1.568 ok` (the same
 six breaches with the same values and headroom in all three runs).
+
+### 13.4 The tables script with R15, and the outcome
+
+`check_runs.gd` gained (session 6): the three R15 configurations (files in `bench_r15/`, commands with
+`--out=results/r15/<name>.json`), checked by the same conditions, record checks and log checks as every other run;
+`_account_r15()` (item 2 with the accounting function of R9 item 5, `_additions`, unchanged; item 3 with the
+additions at density 4 split by item); the tables "R15 item 2", "R15 item 3", "What the FLOW items add at density 1
+and at density 4" and "The configurations of R15 beside their density-1 counterparts and entry 2", a row R15 in the
+table of the rules, `d4_p01_composition` in the table of the runs against the budget files. The code of R9 item 5
+(`_account`, `_additions`, `_hud_growth`) is unchanged, so its table is generated exactly as before.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=baseline_cold1 [...] hitch33=0 hitch50=0 [...]
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=baseline_cold1 [...] hitch33=0.0 hitch50=0.0 [...]
+DECISION R6 cost_ms=1.310 bound_ms=1.471 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+[the 23 BUDGET_V2 lines of section 12, unchanged]
+DECISION R9_5 tool_breaches=60 not_accounted_for=5
+DECISION R15 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0 outcome=no_phase01_quantity_grew
+PHASE02_FILE_CHECK skipped: file not found
+DOCUMENT_CHECK skipped: res://docs/PERFORMANCE_REPORT.md has no heading # Entry 3 yet
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:116,hitch50:116
+RUN_WINDOW first_scene_ready_utc=2026-12-26T04:59:53 last_scene_ready_utc=2026-12-26T07:06:16
+RUN_INTEGRITY files=116 problems=0 not_counted=0 log_result_lines=116/116 log_commands=116/116 same_machine_record=116/116 min_gap_between_runs_s=3.657
+CHECK_RUNS_OK
+```
+
+Exit status 0. Then `resources/benchmark/budget_phase02_flow_additions.json` was written by hand from the 23
+`BUDGET_V2` values (schema `fourward.benchmark.budget/1`, `provisional` true; R8), with the form suite
+`tests/benchmark/test_bench_budget_phase02.gd`, and the script was run again:
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+[every line as in the run above, except:]
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+CHECK_RUNS_OK
+```
+
+Exit status 0.
+
+**Outcome of R15 (item 4).** Item 2: the 18 tool breaches of the three warm runs of `d4_p01_composition` (six
+each) are all accounted for by its Phase 02 additions as in R9 item 5 (value − additions: draw calls 265 and 283
+against 267 and 285, highest primitives 135,354 against 135,392, objects 333 against 346, video memory 392,724,480
+against 394,166,272, nodes 482 against 482). Item 3: the 30 tool breaches of the warm runs of `density_4_scale1`,
+among them the five rows of R9 item 5, are all accounted for by the additions measured at density 4 (primitives
+116,442 to 116,444 against 116,552; objects 332 to 333 against 346). **No Phase 01 quantity grew at density 4; the
+five rows are the per-frame cost of the Phase 02 items at density 4, and R9 counts no breach.** The table "R9 item
+5" stays in `tables.md` as generated (5 rows `**no**`), with the R15 tables beside it.
+
+What the R15 runs show (table "What the FLOW items add at density 1 and at density 4"): the density-dependent
+share is the **FLOW race** (with its FLOW panel fed), +117 primitives at density 4 against −9 at density 1, not the
+boost field of view: the FLOW effects add +292 at density 4 against +280 at density 1. The followed racer, Echo,
+moves otherwise in the FLOW race than in the Phase 01 race (the lane changes of Powerstep and the perfect actions,
+boosts and mini-turbos; the FLOW race ends at tick 3797, the Phase 01 race at 3794, section 5), so the follow camera
+sees the scenery that `--density` scales from other places in the same 20 s (inferred from the medians, not
+measured frame by frame). The Phase 01 composition changed from entry 2 to entry 3 by +22 primitives, +1 object and
++1 draw call at density 1 **and** at density 4 (the HUD of this commit), inside the HUD growth of R9 item 5 (+49,
++14, +3).
+
+## 14. Session 6: the comparison tool (R12), output and exit status of every run
+
+Every command is `tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- <arguments>`;
+EV2 and EV3 stand for `res://development/autonomy/evidence/01-performance-baseline` and
+`res://development/autonomy/evidence/02-phase02-performance`, written out in full in the commands that ran. Each
+run printed the banner `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org` first.
+
+### 14.1 R12 (a): entry 3 against entry 2 (the second warm run of each)
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm2.json
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm2.json
+a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+b: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=10499 hash=9ce9234277b4
+condition differs: preset: stress_representative -> stress_flow
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms       1.63      1.905       +0.275   +16.87
+frame_time_ms.median                                    ms      1.558      1.803       +0.245   +15.73
+frame_time_ms.p95                                       ms      2.217      2.628       +0.411   +18.54
+frame_time_ms.p99                                       ms      2.562      3.059       +0.497    +19.4
+frame_time_ms.max                                       ms      4.547      5.017        +0.47   +10.34
+frame_time_ms.mean_fps                                 FPS     613.49     524.93       -88.56   -14.44
+frame_time_ms.one_percent_low_fps                      FPS     346.78     296.74       -50.04   -14.43
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4637     0.4942      +0.0305    +6.58
+render_cpu_ms.p95                                       ms      0.576      0.654       +0.078   +13.54
+render_gpu_ms.mean                                      ms     0.8864     0.8873      +0.0009     +0.1
+render_gpu_ms.p95                                       ms      0.901      0.902       +0.001    +0.11
+physics.time_ms.max                                     ms      0.048       0.08       +0.032   +66.67
+render_counts.draw_calls.mean                        calls        264        271           +7    +2.65
+render_counts.draw_calls.max                         calls        277        296          +19    +6.86
+render_counts.primitives.mean                   primitives      60582      60873         +291    +0.48
+render_counts.primitives.max                    primitives      68500      68754         +254    +0.37
+render_counts.objects.mean                         objects        343        396          +53   +15.45
+nodes.count.max                                      nodes        482        566          +84   +17.43
+colliders.collision_shapes                          shapes         12         12            0        0
+colliders.physics_bodies                            bodies          4          4            0        0
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  394166272  405176320    +11010048    +2.79
+memory.texture_bytes.max                             bytes  310738944  311001088      +262144    +0.08
+memory.buffer_bytes.max                              bytes   30453828   30557548      +103720    +0.34
+pipeline_compilations.during_warmup.total        pipelines         74         75           +1    +1.35
+pipeline_compilations.during_measurement.total   pipelines          0          2           +2        -
+startup.composition_build_ms                            ms    107.224     203.63      +96.406   +89.91
+startup.first_frame_ms                                  ms     51.497     52.462       +0.965    +1.87
+startup.worst_warmup_frame_ms                           ms      22.94     37.105      +14.165   +61.75
+BENCH_COMPARE_OK metrics=31 condition_differences=1
+```
+
+Exit status 0.
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json --b=res://development/autonomy/evidence/02-phase02-performance/bench/p01_composition_warm2.json
+BENCH_COMPARE a=res://development/autonomy/evidence/01-performance-baseline/bench/baseline_warm2.json b=res://development/autonomy/evidence/02-phase02-performance/bench/p01_composition_warm2.json
+a: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12270 hash=9ce9234277b4
+b: label=p01_composition_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12122 hash=9ce9234277b4
+conditions: the same in both runs
+metric                                                unit          a          b  delta (b-a)  delta %
+----------------------------------------------  ----------  ---------  ---------  -----------  -------
+frame_time_ms.mean                                      ms       1.63       1.65        +0.02    +1.23
+frame_time_ms.median                                    ms      1.558      1.576       +0.018    +1.16
+frame_time_ms.p95                                       ms      2.217      2.255       +0.038    +1.71
+frame_time_ms.p99                                       ms      2.562      2.578       +0.016    +0.62
+frame_time_ms.max                                       ms      4.547      4.907        +0.36    +7.92
+frame_time_ms.mean_fps                                 FPS     613.49     606.04        -7.45    -1.21
+frame_time_ms.one_percent_low_fps                      FPS     346.78     360.99       +14.21     +4.1
+frame_time_ms.hitches_over_33_ms                    frames          0          0            0        -
+frame_time_ms.hitches_over_50_ms                    frames          0          0            0        -
+render_cpu_ms.mean                                      ms     0.4637     0.4637            0        0
+render_cpu_ms.p95                                       ms      0.576      0.576            0        0
+render_gpu_ms.mean                                      ms     0.8864      0.892      +0.0056    +0.63
+render_gpu_ms.p95                                       ms      0.901      0.906       +0.005    +0.55
+physics.time_ms.max                                     ms      0.048      0.149       +0.101  +210.42
+render_counts.draw_calls.mean                        calls        264        265           +1    +0.38
+render_counts.draw_calls.max                         calls        277        278           +1    +0.36
+render_counts.primitives.mean                   primitives      60582      60604          +22    +0.04
+render_counts.primitives.max                    primitives      68500      68522          +22    +0.03
+render_counts.objects.mean                         objects        343        344           +1    +0.29
+nodes.count.max                                      nodes        482        517          +35    +7.26
+colliders.collision_shapes                          shapes         12         12            0        0
+colliders.physics_bodies                            bodies          4          4            0        0
+memory.static_bytes.max                              bytes          0          0            0        -
+memory.video_bytes.max                               bytes  394166272  394297344      +131072    +0.03
+memory.texture_bytes.max                             bytes  310738944  310738944            0        0
+memory.buffer_bytes.max                              bytes   30453828   30454860        +1032        0
+pipeline_compilations.during_warmup.total        pipelines         74         74            0        0
+pipeline_compilations.during_measurement.total   pipelines          0          0            0        -
+startup.composition_build_ms                            ms    107.224    105.551       -1.673    -1.56
+startup.first_frame_ms                                  ms     51.497     53.942       +2.445    +4.75
+startup.worst_warmup_frame_ms                           ms      22.94      29.55        +6.61   +28.81
+BENCH_COMPARE_OK metrics=31 condition_differences=0
+```
+
+Exit status 0.
+
+### 14.2 R12 (b): the Phase 01 budget file on the warm runs (R9 item 5; R15)
+
+Arguments `--result=res://development/autonomy/evidence/02-phase02-performance/bench/<run>.json
+--budget=res://resources/benchmark/budget_phase01_stress_corridor.json`. The tool prints a row for each of the 17
+limits; quoted here are its `result:` line, every `BREACH` row (metric, limit, value, headroom) and its last line;
+every row not quoted has the status `ok`.
+
+`p01_composition_warm1`: `result: label=p01_composition_warm1 [...] preset=stress_representative layers=all density=1 quality=high render_scale=1 run_kind=warm frames=12235 hash=9ce9234277b4`; `frame_time_ms.p99 max 4.165 2.584 +1.581 ok`;
+BREACH rows `memory.video_bytes.max max 394166272 394297344 -131072`, `nodes.count.max max 482 517 -35`;
+`BENCH_BUDGET_BREACH limits=17 breaches=2`; exit status 1.
+
+`p01_composition_warm2` (frames=12122, p99 2.578 +1.587 ok) and `p01_composition_warm3` (frames=12085, p99 2.611
++1.554 ok): the same two BREACH rows with the same values; `BENCH_BUDGET_BREACH limits=17 breaches=2`; exit
+status 1 each.
+
+`baseline_warm1`: `result: label=baseline_warm1 [...] preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=10543 hash=9ce9234277b4`; `frame_time_ms.p99 max 4.165 3 +1.165 ok`; BREACH rows
+`render_counts.draw_calls.mean max 267 271 -4`, `render_counts.draw_calls.max max 285 298 -13`,
+`render_counts.objects.mean max 346 396 -50`, `composition.distinct_materials max 55 91 -36`,
+`composition.mesh_surfaces max 268 304 -36`, `memory.texture_bytes.max max 310738944 311001088 -262144`,
+`memory.video_bytes.max max 394166272 405176320 -11010048`, `nodes.count.max max 482 566 -84`;
+`BENCH_BUDGET_BREACH limits=17 breaches=8`; exit status 1.
+
+`baseline_warm2` (frames=10499, p99 3.059 +1.106 ok): the same eight BREACH rows except
+`render_counts.draw_calls.max max 285 296 -11`; `BENCH_BUDGET_BREACH limits=17 breaches=8`; exit status 1.
+`baseline_warm3` (frames=10596, p99 2.977 +1.188 ok): the same eight except `render_counts.draw_calls.max max 285 296
+-11` and `memory.video_bytes.max max 394166272 403603456 -9437184`; `BENCH_BUDGET_BREACH limits=17 breaches=8`; exit
+status 1.
+
+`density_4_scale1_warm1`: `result: label=density_4_scale1_warm1 [...] preset=stress_flow layers=all density=4 quality=high render_scale=1 run_kind=warm frames=10539 hash=ac8c13d58936`; `frame_time_ms.p99 max 4.165 3.011 +1.154 ok`;
+BREACH rows `render_counts.draw_calls.mean max 267 274 -7`, `render_counts.draw_calls.max max 285 301 -16`,
+`render_counts.primitives.mean max 116552 116898 -346`, `render_counts.primitives.max max 135392 135646 -254`,
+`render_counts.objects.mean max 346 400 -54`, `composition.distinct_materials max 55 91 -36`,
+`composition.mesh_surfaces max 268 304 -36`, `memory.texture_bytes.max max 310738944 311001088 -262144`,
+`memory.video_bytes.max max 394166272 405176320 -11010048`, `nodes.count.max max 482 566 -84`;
+`BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1.
+
+`density_4_scale1_warm2` (frames=10575, p99 3.003 +1.162 ok): the same ten BREACH rows except
+`render_counts.draw_calls.max max 285 299 -14`, `render_counts.primitives.mean max 116552 116896 -344`,
+`render_counts.objects.mean max 346 399 -53`; `BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1.
+`density_4_scale1_warm3` (frames=10447, p99 3.093 +1.072 ok): the same ten as warm1 except
+`render_counts.primitives.mean max 116552 116897 -345`; `BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1.
+
+`density_4_scale2_warm1`: `result: label=density_4_scale2_warm1 [...] preset=stress_flow layers=all density=4 quality=high render_scale=2 run_kind=warm frames=5965 hash=ac8c13d58936`; `frame_time_ms.p99 max 4.165 4.131 +0.034 ok`;
+BREACH rows `render_counts.draw_calls.mean max 267 274 -7`, `render_counts.draw_calls.max max 285 301 -16`,
+`render_counts.primitives.mean max 116552 116896 -344`, `render_counts.primitives.max max 135392 135646 -254`,
+`render_counts.objects.mean max 346 400 -54`, `composition.distinct_materials max 55 91 -36`,
+`composition.mesh_surfaces max 268 304 -36`, `memory.texture_bytes.max max 310738944 1028931584 -718192640`,
+`memory.video_bytes.max max 394166272 1193623552 -799457280`, `nodes.count.max max 482 566 -84`;
+`BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1.
+
+`density_4_scale2_warm2` (frames=5962, p99 4.111 +0.054 ok): the same ten except `render_counts.draw_calls.max max
+285 299 -14`, `render_counts.primitives.mean max 116552 116941 -389`, `render_counts.primitives.max max 135392 135670
+-278`, `render_counts.objects.mean max 346 399 -53`, `memory.video_bytes.max max 394166272 1192050688 -797884416`;
+`BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1. `density_4_scale2_warm3` (frames=5962, p99 4.144 +0.021
+ok): the same ten as warm1 except `render_counts.draw_calls.max max 285 299 -14`, `render_counts.objects.mean max 346
+399 -53`; `BENCH_BUDGET_BREACH limits=17 breaches=10`; exit status 1. (At render scale 2.0 the two memory rows breach
+by construction, as in entry 2; the file applies to render scale 1.0.)
+
+The 60 breaches of the warm runs of `p01_composition` (6), `baseline` (24) and `density_4_scale1` (30) are the
+60 of R9 item 5 (`DECISION R9_5 tool_breaches=60`), and the tool reports the same values as the accounting tables
+of `tables.md`; their accounting is R9 item 5 and R15 (section 13.4).
+
+### 14.3 R12 (c): the 09 reference targets on the warm `baseline` runs
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm1.json --budget=res://resources/benchmark/budget_09_reference_targets.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm1.json budget=res://resources/benchmark/budget_09_reference_targets.json
+budget: 09 reference-PC frame-time targets (provisional)
+result: label=baseline_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=10543 hash=9ce9234277b4
+metric                               limit   value  headroom  status
+---------------------------------  -------  ------  --------  ------
+frame_time_ms.mean_fps             min 120  527.07   +407.07      ok
+frame_time_ms.one_percent_low_fps   min 90  300.75   +210.75      ok
+BENCH_BUDGET_OK limits=2 breaches=0
+```
+
+Exit status 0. `baseline_warm2`: `frames=10499`, `mean_fps min 120 524.93 +404.93 ok`, `one_percent_low_fps min 90
+296.74 +206.74 ok`, `BENCH_BUDGET_OK limits=2 breaches=0`, exit status 0. `baseline_warm3`: `frames=10596`, `mean_fps
+min 120 529.77 +409.77 ok`, `one_percent_low_fps min 90 306.27 +216.27 ok`, `BENCH_BUDGET_OK limits=2 breaches=0`, exit
+status 0. (Inside both numbers for this corridor, on this PC and build; not a statement that the game meets a
+target.)
+
+### 14.4 R12 (d): the new Phase 02 file on the warm runs of `baseline` and of the budget density
+
+Arguments `--result=res://development/autonomy/evidence/02-phase02-performance/bench/<run>.json
+--budget=res://resources/benchmark/budget_phase02_flow_additions.json`. Full output of the first run:
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm2.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance/bench/baseline_warm2.json budget=res://resources/benchmark/budget_phase02_flow_additions.json
+budget: Phase 02 FLOW additions of the stress corridor (provisional)
+result: label=baseline_warm2 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_flow layers=all density=1 quality=high render_scale=1 run_kind=warm frames=10499 hash=9ce9234277b4
+metric                                               limit  value  headroom  status
+-------------------------------------------------  -------  -----  --------  ------
+flow_effects.nodes                                  max 40     40         0      ok
+flow_effects.instances                             max 496    496         0      ok
+flow_effects.effects.SparksTier1.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier2.instances_at_end   max 96     96         0      ok
+flow_effects.effects.SparksTier3.instances_at_end   max 96     96         0      ok
+flow_effects.effects.PipsTier1.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier2.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsTier3.instances_at_end     max 12     12         0      ok
+flow_effects.effects.PipsUnlit.instances_at_end     max 12     12         0      ok
+flow_effects.effects.Trail.instances_at_end         max 80     80         0      ok
+flow_effects.effects.Accent.instances_at_end        max 80     80         0      ok
+phase02_additions.flow_effects.multimeshes          max 36     36         0      ok
+phase02_additions.flow_effects.mesh_surfaces        max 36     36         0      ok
+phase02_additions.flow_effects.distinct_materials   max 36     36         0      ok
+phase02_additions.hud_layer.nodes                   max 96     96         0      ok
+phase02_additions.hud_feedback.nodes                max 28     28         0      ok
+phase02_additions.audio.nodes                        max 9      9         0      ok
+audio.voice_cap                                      max 8      8         0      ok
+audio.voices_max                                     max 4      3        +1      ok
+phase02_additions.total.nodes                       max 77     77         0      ok
+phase02_additions.total.multimesh_instances        max 496    496         0      ok
+phase02_additions.total.mesh_surfaces               max 36     36         0      ok
+phase02_additions.total.distinct_materials          max 36     36         0      ok
+BENCH_BUDGET_OK limits=23 breaches=0
+```
+
+Exit status 0. The other eight runs, each `BENCH_BUDGET_OK limits=23 breaches=0` with exit status 0 and every row
+`ok` with the same values as above except `audio.voices_max`: `baseline_warm1` (frames=10543, voices_max 4, headroom
+0), `baseline_warm3` (frames=10596, 4, 0), `density_4_scale1_warm1` (frames=10539, 4, 0), `density_4_scale1_warm2`
+(frames=10575, 4, 0), `density_4_scale1_warm3` (frames=10447, 4, 0), `density_4_scale2_warm1` (frames=5965, 3, +1),
+`density_4_scale2_warm2` (frames=5962, 4, 0), `density_4_scale2_warm3` (frames=5962, 4, 0); their `result:` lines
+name `density=4`, and `render_scale=2` for the scale-2 runs.

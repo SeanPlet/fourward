@@ -1,7 +1,8 @@
 # Tables of task 02-phase02-performance
 
 Written by `check_runs.gd` from the 100 result files of `bench/` (exported release build
-`builds/perf_phase02/perf_phase02.exe`) and the 4 of `bench_debug/` (exported debug build
+`builds/perf_phase02/perf_phase02.exe`), the 12 of `bench_r15/` (the runs of rule R15 on the same
+build) and the 4 of `bench_debug/` (exported debug build
 `builds/perf_phase02_debug/perf_phase02_debug.exe`, the labelled memory source), the warm result
 files of entry 2 in `../01-performance-baseline/bench/` and the two `step_cost.log` files. Do not
 edit by hand. Each warm cell is `median (min–max)` of the warm runs of one configuration (nearest
@@ -9,7 +10,7 @@ rank, so a measured value); cold runs stand in tables of their own; the only num
 binary are those of the table labelled "headless editor binary". MiB = bytes / 1048576. The
 unreserved share in force is 4.165 ms (rules R3 and R6).
 
-## Hardware and configuration (the same record in all 104 result files)
+## Hardware and configuration (the same record in all 116 result files)
 
 | Item | Recorded value | Path in the result file |
 |---|---|---|
@@ -19,7 +20,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | GPU | NVIDIA GeForce RTX 3080 Ti | `context.gpu_name` |
 | GPU driver | NVIDIA 32.0.16.2147 | `context.gpu_driver_name`, `context.gpu_driver_version` |
 | Display | 2560x1440 at 165.08 Hz | `context.screen_size`, `context.screen_refresh_hz` |
-| Godot version and build type, exported release build (100 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
+| Godot version and build type, exported release build (112 files) | 4.8-stable (official); build type `release`; `OS.is_debug_build()` false; editor build false | `context.engine_version`, `context.engine_build_type`, `context.is_debug_build`, `context.is_editor_build` |
 | Godot version and build type, exported debug build (4 files) | 4.8-stable (official); build type `debug`; `OS.is_debug_build()` true; editor build false | the same four paths |
 | Renderer and driver | forward_plus on d3d12, API 12_0 | `context.rendering_method`, `context.rendering_driver`, `context.gpu_api_version` |
 | Audio driver of the cues | WASAPI | `audio.driver` |
@@ -113,8 +114,11 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_8_scale1` | `stress_flow` | 4 | 1500 | 1 | `028697a037b13db5` |
 | `races` | `stress_flow` | 4 | 19800 | 1 | `0062ac2eb9f01257` |
 | `races_debug` | `stress_flow` | 4 | 19800 | 1 | `0062ac2eb9f01257` |
+| `d4_p01_composition` | `stress_representative` | 4 | 1500 | 1 | `0df40f960ff48989` |
+| `d4_layers_9_fx` | `stress_flow` | 4 | 1500 | 1 | `028697a037b13db5` |
+| `d4_layers_10_flow_fx` | `stress_flow` | 4 | 1500 | 1 | `028697a037b13db5` |
 
-## The FLOW effects at their caps (all 64 runs with the FLOW effects on, both builds)
+## The FLOW effects at their caps (all 68 runs with the FLOW effects on, both builds)
 
 | Effect | Cap per racer | Instances at build | Instances at the end of the run | Drawn at once, all racers: highest of any run | Constant in every run |
 |---|---|---|---|---|---|
@@ -179,7 +183,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `baseline` | `audio` | 9 | 0 | 0 | 0 | 0 |
 | `baseline` | `total` | 77 | 36 | 496 | 36 | 36 |
 
-## The rules of the log applied (COMMANDS.md section 7), exported release build
+## The rules of the log applied (COMMANDS.md sections 7 and 13), exported release build
 
 | Rule | What it judges | Measured | Outcome |
 |---|---|---|---|
@@ -193,6 +197,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | R9 (3) | Every sweep point at density 4 or below stays inside at both render scales | highest median 4.131 ms | inside |
 | R9 (4) | `baseline` against the reference-PC numbers of 09 (mean frame time at most 8.33 ms, 1 % low at least 90 FPS), medians | mean 1.8973 ms, 1 % low 300.75 FPS | inside both numbers, for this corridor on this PC and build; not a statement that the game meets a target |
 | R9 (5) | Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row | 60 breaches reported by the tool; 5 not accounted for | **breach of a Phase 01 quantity** |
+| R15 (section 13) | The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3) | `d4_p01_composition`: 18 breaches reported by the tool, 0 not accounted for; `density_4_scale1`: 30 breaches, 0 not accounted for | no Phase 01 quantity grew at density 4: the 5 rows of R9 (5) not accounted for are the per-frame cost of the Phase 02 items at density 4, accounted for by the additions measured there |
 | R10, release | Node growth from the first to the last complete race, largest of the four runs | 0 nodes | inside 10 nodes |
 | R10, debug build (KI-061) | Static memory growth from the first to the last complete race (last snapshot), read directly, against 4 MiB | 15,440 to 15,440 bytes in the four runs (entry 2: 4,445,596 bytes) | inside 4 MiB |
 
@@ -314,6 +319,9 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_2_scale1` | 1167 / 1146 | 53.9 / 53.1 | 33.4 / 32.5 | 75 / 75 | 2 | 1.8990 | 3.018 | 4.911 | 0 |
 | `density_4_scale1` | 1120 / 1125 | 53.0 / 53.2 | 26.9 / 26.6 | 75 / 75 | 2 | 1.9086 | 3.053 | 5.102 | 0 |
 | `density_8_scale1` | 1136 / 1129 | 54.7 / 56.3 | 40.3 / 28.9 | 75 / 75 | 2 | 1.9135 | 2.973 | 4.993 | 0 |
+| `d4_p01_composition` | 1147 / 1130 | 52.2 / 51.3 | 34.2 / 34.4 | 74 / 74 | 0 | 1.6665 | 2.727 | 4.484 | 0 |
+| `d4_layers_9_fx` | 1127 / 1144 | 52.9 / 51.1 | 30.5 / 24.7 | 74 / 74 | 0 | 1.6410 | 2.578 | 3.530 | 0 |
+| `d4_layers_10_flow_fx` | 1166 / 1144 | 55.8 / 52.9 | 39.0 / 29.4 | 75 / 75 | 2 | 1.9108 | 3.172 | 5.319 | 0 |
 
 ## R9 item 5: the tool's breaches of the Phase 01 budget file, with the Phase 02 additions of the same row
 
@@ -380,6 +388,89 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 405,176,320 | 12,451,840 | 392,724,480 | yes |
 | `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +84 | 482 | yes |
 
+## R15 item 2: the tool's breaches of the Phase 01 budget file by `d4_p01_composition` (the Phase 01 composition at density 4), with its Phase 02 additions as in R9 item 5
+
+| Run | Limit | Limit value | Value | Phase 02 additions of the row | Value − additions | Accounted for |
+|---|---|---|---|---|---|---|
+| `d4_p01_composition_warm1` | `render_counts.draw_calls.mean` | 267 | 268 | +3 | 265 | yes |
+| `d4_p01_composition_warm1` | `render_counts.draw_calls.max` | 285 | 286 | +3 | 283 | yes |
+| `d4_p01_composition_warm1` | `render_counts.primitives.max` | 135,392 | 135,414 | +60 | 135,354 | yes |
+| `d4_p01_composition_warm1` | `render_counts.objects.mean` | 346 | 347 | +14 | 333 | yes |
+| `d4_p01_composition_warm1` | `memory.video_bytes.max` | 394,166,272 | 394,297,344 | 1,572,864 | 392,724,480 | yes |
+| `d4_p01_composition_warm1` | `nodes.count.max` | 482 | 517 | +35 | 482 | yes |
+| `d4_p01_composition_warm2` | `render_counts.draw_calls.mean` | 267 | 268 | +3 | 265 | yes |
+| `d4_p01_composition_warm2` | `render_counts.draw_calls.max` | 285 | 286 | +3 | 283 | yes |
+| `d4_p01_composition_warm2` | `render_counts.primitives.max` | 135,392 | 135,414 | +60 | 135,354 | yes |
+| `d4_p01_composition_warm2` | `render_counts.objects.mean` | 346 | 347 | +14 | 333 | yes |
+| `d4_p01_composition_warm2` | `memory.video_bytes.max` | 394,166,272 | 394,297,344 | 1,572,864 | 392,724,480 | yes |
+| `d4_p01_composition_warm2` | `nodes.count.max` | 482 | 517 | +35 | 482 | yes |
+| `d4_p01_composition_warm3` | `render_counts.draw_calls.mean` | 267 | 268 | +3 | 265 | yes |
+| `d4_p01_composition_warm3` | `render_counts.draw_calls.max` | 285 | 286 | +3 | 283 | yes |
+| `d4_p01_composition_warm3` | `render_counts.primitives.max` | 135,392 | 135,414 | +60 | 135,354 | yes |
+| `d4_p01_composition_warm3` | `render_counts.objects.mean` | 346 | 347 | +14 | 333 | yes |
+| `d4_p01_composition_warm3` | `memory.video_bytes.max` | 394,166,272 | 394,297,344 | 1,572,864 | 392,724,480 | yes |
+| `d4_p01_composition_warm3` | `nodes.count.max` | 482 | 517 | +35 | 482 | yes |
+
+## R15 item 3: the tool's breaches of the Phase 01 budget file by `density_4_scale1`, with the additions measured at density 4
+
+| Run | Limit | Limit value | Value | FLOW race with its FLOW panel fed (`d4_layers_9_fx` − `d4_p01_composition`) | FLOW effects (`d4_layers_10_flow_fx` − `d4_layers_9_fx`) | Cues (`density_4_scale1` − `d4_layers_10_flow_fx`) | HUD growth (R9 item 5) | Additions at density 4 | Value − additions | Accounted for |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `density_4_scale1_warm1` | `render_counts.draw_calls.mean` | 267 | 274 | +2 | +4 | +0 | +3 | +9 | 265 | yes |
+| `density_4_scale1_warm1` | `render_counts.draw_calls.max` | 285 | 301 | +1 | +12 | +2 | +3 | +18 | 283 | yes |
+| `density_4_scale1_warm1` | `render_counts.primitives.mean` | 116,552 | 116,898 | +117 | +292 | -4 | +49 | +454 | 116,444 | yes |
+| `density_4_scale1_warm1` | `render_counts.primitives.max` | 135,392 | 135,646 | +38 | +194 | +0 | +60 | +292 | 135,354 | yes |
+| `density_4_scale1_warm1` | `render_counts.objects.mean` | 346 | 400 | +13 | +39 | +1 | +14 | +67 | 333 | yes |
+| `density_4_scale1_warm1` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
+| `density_4_scale1_warm1` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
+| `density_4_scale1_warm1` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
+| `density_4_scale1_warm1` | `memory.video_bytes.max` | 394,166,272 | 405,176,320 | 0 | 9,306,112 | 1,572,864 | 1,572,864 | 12,451,840 | 392,724,480 | yes |
+| `density_4_scale1_warm1` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
+| `density_4_scale1_warm2` | `render_counts.draw_calls.mean` | 267 | 274 | +2 | +4 | +0 | +3 | +9 | 265 | yes |
+| `density_4_scale1_warm2` | `render_counts.draw_calls.max` | 285 | 299 | +1 | +12 | +2 | +3 | +18 | 281 | yes |
+| `density_4_scale1_warm2` | `render_counts.primitives.mean` | 116,552 | 116,896 | +117 | +292 | -4 | +49 | +454 | 116,442 | yes |
+| `density_4_scale1_warm2` | `render_counts.primitives.max` | 135,392 | 135,646 | +38 | +194 | +0 | +60 | +292 | 135,354 | yes |
+| `density_4_scale1_warm2` | `render_counts.objects.mean` | 346 | 399 | +13 | +39 | +1 | +14 | +67 | 332 | yes |
+| `density_4_scale1_warm2` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
+| `density_4_scale1_warm2` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
+| `density_4_scale1_warm2` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
+| `density_4_scale1_warm2` | `memory.video_bytes.max` | 394,166,272 | 405,176,320 | 0 | 9,306,112 | 1,572,864 | 1,572,864 | 12,451,840 | 392,724,480 | yes |
+| `density_4_scale1_warm2` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
+| `density_4_scale1_warm3` | `render_counts.draw_calls.mean` | 267 | 274 | +2 | +4 | +0 | +3 | +9 | 265 | yes |
+| `density_4_scale1_warm3` | `render_counts.draw_calls.max` | 285 | 301 | +1 | +12 | +2 | +3 | +18 | 283 | yes |
+| `density_4_scale1_warm3` | `render_counts.primitives.mean` | 116,552 | 116,897 | +117 | +292 | -4 | +49 | +454 | 116,443 | yes |
+| `density_4_scale1_warm3` | `render_counts.primitives.max` | 135,392 | 135,646 | +38 | +194 | +0 | +60 | +292 | 135,354 | yes |
+| `density_4_scale1_warm3` | `render_counts.objects.mean` | 346 | 400 | +13 | +39 | +1 | +14 | +67 | 333 | yes |
+| `density_4_scale1_warm3` | `composition.distinct_materials` | 55 | 91 | +0 | +36 | +0 | +0 | +36 | 55 | yes |
+| `density_4_scale1_warm3` | `composition.mesh_surfaces` | 268 | 304 | +0 | +36 | +0 | +0 | +36 | 268 | yes |
+| `density_4_scale1_warm3` | `memory.texture_bytes.max` | 310,738,944 | 311,001,088 | 0 | 262,144 | 0 | 0 | 262,144 | 310,738,944 | yes |
+| `density_4_scale1_warm3` | `memory.video_bytes.max` | 394,166,272 | 405,176,320 | 0 | 9,306,112 | 1,572,864 | 1,572,864 | 12,451,840 | 392,724,480 | yes |
+| `density_4_scale1_warm3` | `nodes.count.max` | 482 | 566 | +0 | +40 | +9 | +35 | +84 | 482 | yes |
+
+## What the FLOW items add at density 1 and at density 4 (R15), differences of the medians of warm runs, exported release build
+
+| Item | Medians compared at density 1 | Medians compared at density 4 | Primitives: density 1 / density 4 | Objects in frame: density 1 / density 4 | Draw calls: density 1 / density 4 | Highest draw calls: density 1 / density 4 | Highest primitives: density 1 / density 4 | p99 ms: density 1 / density 4 | Frame mean ms: density 1 / density 4 |
+|---|---|---|---|---|---|---|---|---|---|
+| The FLOW race with its FLOW panel fed | `layers_9_fx` − `p01_composition` | `d4_layers_9_fx` − `d4_p01_composition` | -9 / +117 | +13 / +13 | +2 / +2 | +2 / +1 | +38 / +38 | +0.131 / -0.045 | +0.0030 / +0.0003 |
+| The FLOW effects | `layers_10_flow_fx` − `layers_9_fx` | `d4_layers_10_flow_fx` − `d4_layers_9_fx` | +280 / +292 | +39 / +39 | +4 / +4 | +16 / +12 | +194 / +194 | +0.307 / +0.459 | +0.2491 / +0.2534 |
+| The cues | `baseline` − `layers_10_flow_fx` | `density_4_scale1` − `d4_layers_10_flow_fx` | +1 / -4 | +0 / +1 | +0 / +0 | +0 / +2 | +0 / +0 | -0.022 / -0.077 | -0.0048 / -0.0087 |
+| All Phase 02 items of the FLOW corridor | `baseline` − `p01_composition` | `density_4_scale1` − `d4_p01_composition` | +272 / +405 | +52 / +53 | +6 / +6 | +18 / +15 | +232 / +232 | +0.416 / +0.337 | +0.2473 / +0.2450 |
+| The Phase 01 composition from entry 2 to entry 3 | `p01_composition` − entry 2 `baseline` | `d4_p01_composition` − entry 2 `density_4_scale1` | +22 / +22 | +1 / +1 | +1 / +1 | +1 / +1 | +22 / +22 | +0.022 / +0.099 | +0.0200 / +0.0156 |
+
+## The configurations of R15 beside their density-1 counterparts and entry 2, warm runs, exported release builds
+
+| Configuration | Density | Warm runs | Frame mean ms | p99 ms | Render CPU ms | Render GPU ms | Draw calls | Highest draw calls | Primitives | Highest primitives | Objects in frame | Nodes | Video memory MiB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `p01_composition` | 1 | 3 | 1.6500 (1.6347–1.6550) | 2.584 (2.578–2.611) | 0.4637 (0.4626–0.4694) | 0.8907 (0.8902–0.8920) | 265 (265–265) | 278 (278–278) | 60604 (60604–60604) | 68522 (68522–68522) | 344 (344–344) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `layers_9_fx` | 1 | 3 | 1.6530 (1.6507–1.6725) | 2.715 (2.651–2.761) | 0.4672 (0.4647–0.4736) | 0.8979 (0.8976–0.8981) | 267 (267–267) | 280 (280–280) | 60595 (60594–60595) | 68560 (68560–68560) | 357 (357–357) | 517 (517–517) | 376.0 (376.0–377.4) |
+| `layers_10_flow_fx` | 1 | 3 | 1.9021 (1.8847–1.9033) | 3.022 (3.013–3.089) | 0.4936 (0.4892–0.4941) | 0.8978 (0.8972–0.8985) | 271 (271–271) | 296 (296–298) | 60875 (60875–60880) | 68754 (68754–68754) | 396 (396–396) | 557 (557–557) | 386.4 (384.9–386.4) |
+| `baseline` | 1 | 3 | 1.8973 (1.8876–1.9050) | 3.000 (2.977–3.059) | 0.4929 (0.4899–0.4942) | 0.8873 (0.8836–0.8893) | 271 (271–271) | 296 (296–298) | 60876 (60873–60877) | 68754 (68754–68754) | 396 (396–396) | 566 (566–566) | 386.4 (384.9–386.4) |
+| entry 2 `baseline` | 1 | 3 | 1.6300 (1.6100–1.6350) | 2.562 (2.497–2.599) | 0.4637 (0.4583–0.4667) | 0.8864 (0.8816–0.8898) | 264 (264–264) | 277 (277–277) | 60582 (60582–60582) | 68500 (68500–68500) | 343 (343–343) | 482 (482–482) | 375.9 (375.9–375.9) |
+| `d4_p01_composition` | 4 | 3 | 1.6530 (1.6448–1.6556) | 2.674 (2.597–2.679) | 0.4664 (0.4664–0.4665) | 0.9491 (0.9432–0.9521) | 268 (268–268) | 286 (286–286) | 116492 (116492–116492) | 135414 (135414–135414) | 347 (347–347) | 517 (517–517) | 376.0 (376.0–376.0) |
+| `d4_layers_9_fx` | 4 | 3 | 1.6533 (1.6457–1.6617) | 2.629 (2.603–2.652) | 0.4681 (0.4640–0.4694) | 0.9574 (0.9554–0.9585) | 270 (270–270) | 287 (287–287) | 116609 (116608–116609) | 135452 (135452–135452) | 360 (360–361) | 517 (517–517) | 376.0 (376.0–377.4) |
+| `d4_layers_10_flow_fx` | 4 | 3 | 1.9067 (1.8908–1.9160) | 3.088 (3.039–3.139) | 0.4941 (0.4907–0.4972) | 0.9552 (0.9548–0.9578) | 274 (274–274) | 299 (299–299) | 116901 (116900–116941) | 135646 (135646–135670) | 399 (399–399) | 557 (557–557) | 384.9 (384.8–384.9) |
+| `density_4_scale1` | 4 | 3 | 1.8980 (1.8915–1.9147) | 3.011 (3.003–3.093) | 0.4904 (0.4881–0.4982) | 0.9573 (0.9571–0.9586) | 274 (274–274) | 301 (299–301) | 116897 (116896–116898) | 135646 (135646–135646) | 400 (399–400) | 566 (566–566) | 386.4 (386.4–386.4) |
+| entry 2 `density_4_scale1` | 4 | 3 | 1.6374 (1.6254–1.7196) | 2.575 (2.561–3.123) | 0.4620 (0.4611–0.4838) | 0.9563 (0.9550–0.9570) | 267 (267–267) | 285 (285–285) | 116470 (116470–116470) | 135392 (135392–135392) | 346 (346–346) | 482 (482–482) | 375.9 (375.9–375.9) |
+
 ## The quantities that Phase 02 adds (R8): largest value of the warm runs at the budget density 4
 
 | Quantity | Path in the result | First measured budget: largest of the warm runs of `density_4_scale1` and `density_4_scale2` | `baseline` (density 1) | The same at every density of the sweep |
@@ -413,10 +504,14 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 | Runs | Budget file | Runs checked | Runs inside every limit | Limits breached |
 |---|---|---|---|---|
 | `p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `memory.video_bytes.max`, `nodes.count.max` |
+| `d4_p01_composition` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.max`, `render_counts.objects.mean`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `density_4_scale1` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `density_4_scale2` warm runs | `budget_phase01_stress_corridor.json` | 3 | 0 | `render_counts.draw_calls.mean`, `render_counts.draw_calls.max`, `render_counts.primitives.mean`, `render_counts.primitives.max`, `render_counts.objects.mean`, `composition.distinct_materials`, `composition.mesh_surfaces`, `memory.texture_bytes.max`, `memory.video_bytes.max`, `nodes.count.max` |
 | `baseline` warm runs | `budget_09_reference_targets.json` | 3 | 3 | none |
+| `baseline` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_4_scale1` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
+| `density_4_scale2` warm runs | `budget_phase02_flow_additions.json` | 3 | 3 | none |
 
 ## Race runs, whole run, warm runs, exported release build
 
@@ -527,7 +622,7 @@ unreserved share in force is 4.165 ms (rules R3 and R6).
 |---|---|---|---|
 | debug build, simulation on, 1 | 4 | 0.000002–0.000007 | yes |
 | release build, simulation off (kinematic stand-in) | 8 | 0.000002–0.000015 | yes |
-| release build, simulation on, 0 | 71 | 0.000001–0.000015 | yes |
+| release build, simulation on, 0 | 83 | 0.000001–0.000015 | yes |
 | release build, simulation on, 1 | 5 | 0.000002–0.000005 | yes |
 
 ## The simulation inside rendered frames (R11 b), warm runs, exported release build

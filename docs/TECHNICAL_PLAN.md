@@ -3168,6 +3168,15 @@ project file._
   assignments only on a change; callouts only for confirmed events, their duration, the layout at three sizes,
   shapes and labels), `tests/ui/test_ui_theme.gd` (no colour literal in the new HUD files). Final HUD art: Phase 09;
   licensed type: KI-008.
+- **Changes found by the captures (2026-12-26).** (a) The callout rows of 84 px reached 0.72 px beyond the margin
+  through the slant of their style: its expand margins -6 -> -8. (b) At a full meter the footer `OVERDRIVE READY`
+  and a combo of two digits widened the panel from 480 to 485 px: the theme measure `flow_panel_width` is 512, the
+  width that the widest reachable state needs (500 px with a combo of three digits) with room to spare; the
+  600-frame test checks the content width in every frame and in that state. (c) The indicators of rivals behind
+  the camera (TD-052 item 4) all point to nearly one place of the bottom edge: `HudOffscreenMarkers.spread` puts the
+  markers of one edge in order along it and pushes them apart by the extent of arrow and name, keeping the middle
+  of the group (`tests/ui/test_hud_feedback.gd`). Evidence: `development/autonomy/evidence/02-flow-hud-feedback/
+  COMMANDS.md` 8.5, 9.1 and 9.3; `CAPTURES.md`.
 - **Links.** 08 sections 3, 5 and 7; MASTER 10; 01 "HUD and audiovisual feedback"; TD-040; TD-053;
   `docs/FLOW_SYSTEM.md` section on feedback.
 

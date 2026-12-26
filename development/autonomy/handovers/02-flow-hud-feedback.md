@@ -493,9 +493,13 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   test), `scripts/capture/flow_capture.gd` (2 lines wrapped only; same strings).
 - Evidence complete: CAPTURES.md (all 42 files described), COMMANDS.md up to 9.6 (next 9.7).
 - REMAINING (in order):
-  1. `tools/dev/import`; `tools/dev/run_tests -- --filter=res://tests/architecture/` (test_interface_document reads
-     ARCHITECTURE.md; run again after the doc edits).
-  2. Docs: ARCHITECTURE section 5 capture-fixtures row ("sixth fixture: task 02-flow-hud-feedback,
+  1. DONE (session 8, after the wrap-up the supervisor said continue): `--filter=res://tests/architecture/` exit 0,
+     `TESTS_SUMMARY suites=3 tests=31 failed=0` (not yet in COMMANDS.md; run again after the ARCHITECTURE edit).
+  2. DONE: ARCHITECTURE section 5 capture row (sixth fixture), ASSET_LICENSES 2.8 (paths/counts/logs/tools column +
+     paragraph for fixture, chain data and theme edits), TD-054 "Changes found by the captures", FLOW_SYSTEM 19.5
+     (markers spread, panel 512), TESTING_GUIDE 13.3 paragraph "Captures of the FLOW feedback". STILL TO DO:
+     DEVELOPMENT_STATUS + task log row, KI-066 final value (after the final run). Original list:
+     Docs: ARCHITECTURE section 5 capture-fixtures row ("sixth fixture: task 02-flow-hud-feedback,
      scenes/capture/flow_capture.tscn + scripts/capture/flow_capture.gd extends hud_capture.gd; chain course via
      GameManager.course_override"); ASSET_LICENSES 2.8 rows (fixture scene/script, flow_capture_chain_course.tres,
      flow_capture_chain_script.tres, make_chain_capture.gd, compare_finish_logs.gd, 30 captures, 12 sheets, logs

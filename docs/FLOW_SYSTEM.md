@@ -1339,7 +1339,10 @@ The field of view widens by `boost_fov_degrees` (1.5) in a boost and `overdrive_
 through a critically damped spring advanced in the two parts of a frame (V4: independent of the frame interval). A
 confirmed `hit` of the shown racer starts a shake of `shake_amplitude_m` (0.06 m) over `shake_seconds` (0.35 s), a
 function of drawn time alone. Offscreen indicators (an arrow in the athlete colour with the athlete name) stand on
-the edge of the picture for rivals outside the view only.
+the edge of the picture for rivals outside the view only. Indicators on the same edge are spread along it so that
+no two arrows and names lie on each other (rivals behind the camera all point to nearly one place of the bottom
+edge; found in the captures of the task, TD-054 changes). The FLOW panel is 512 px wide on the canvas of 1080, the
+width its widest state needs (`OVERDRIVE READY` with a combo of three digits).
 
 ### 19.6 Reduced motion and reduced effects (MASTER 14; TD-053 item 5)
 

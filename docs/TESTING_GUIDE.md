@@ -1467,6 +1467,19 @@ racers with a major recovery of the local racer.
   `development/autonomy/evidence/01-hud-shell/CAPTURES.md`.
 - The rendered command needs an unlocked desktop (section 10.2 rule 3).
 
+**Captures of the FLOW feedback (task `02-flow-hud-feedback`).** The fixture `scenes/capture/flow_capture.tscn`
+(`scripts/capture/flow_capture.gd`, which extends the HUD fixture and takes the same arguments) plays five races
+(`FLOW_PASSES`: the skilled script on the greybox course; the same twice with 3 x 40 FLOW handed to the economy at
+race second 30, with reduced effects off and on; the chain course of the Powerstep tests through
+`GameManager.course_override`, with reduced effects off and on) and saves the 15 shots of `FLOW_SHOTS` (C05, C06,
+C07: the FLOW panel empty, below 40, READY, a running boost, each callout, the tiers 1 and 2, the Gold Step,
+OVERDRIVE READY, a running Overdrive, reduced effects on and off) and the six sheets of `FLOW_COMPARISONS`; its lines
+start with `FLOW_CAPTURE_SHOT`, `FLOW_CAPTURE_COMPARISON`, `FLOW_CAPTURE_RESULT` and `FLOW_CAPTURE_FAILED`. Rendered:
+`tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://<folder>
+--cmp-dir=res://<folder> --commit=<text> --log=res://<file>` (and `1280x720`). `tests/capture/test_flow_capture.gd`
+checks the shots and the arguments in the default run; its whole headless run of the fixture (about 5 s) is a test
+of the long run (`tools/dev/run_tests -- --long`, section 5).
+
 ### 13.4 What these suites and commands do not show
 
 - Whether the HUD reads well to a person at speed, and its final look: the captures are judged by a

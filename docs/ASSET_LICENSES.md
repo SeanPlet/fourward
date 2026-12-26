@@ -227,7 +227,7 @@ theme, the text catalogue, the HUD configuration and the camera data are text wr
 
 | Field | Effects data | Captures and comparison sheets | Logs, records and tools |
 |---|---|---|---|
-| Path | `assets/effects/racer_effects.tres` (the engine writes no `.import` for it) | `development/autonomy/evidence/02-flow-hud-feedback/captures/` and `.../comparisons/` (the files are listed in `CAPTURES.md`) | In the same folder: `COMMANDS.md`, `CAPTURES.md`, `rendered_finish_runs.jsonl` and the console logs of the capture and rendered runs named in `COMMANDS.md` |
+| Path | `assets/effects/racer_effects.tres` (the engine writes no `.import` for it) | `development/autonomy/evidence/02-flow-hud-feedback/captures/` (30 PNG files: 15 states at 1920x1080 and at 1280x720) and `.../comparisons/` (12 PNG sheets: 6 at each size); the files are listed in `CAPTURES.md` | In the same folder: `COMMANDS.md`, `CAPTURES.md`, `rendered_finish_runs.jsonl`, `rendered_finish_runs_console.log`, `headless_finish_runs.jsonl`, `compare_finish_logs_output.txt`, `flow_capture_1920x1080.log`, `flow_capture_1280x720.log`, `flow_capture_markers_1920x1080.log`, `flow_capture_markers_1280x720.log` (the superseded run of FHF 9.2), `flow_capture_headless.log`, and the two tools `make_chain_capture.gd` (writes the chain capture data) and `compare_finish_logs.gd` (compares the rendered and headless finish logs) |
 | What it is | The caps, rates, lifetimes, sizes and palette colour names of the FLOW effects of the shown racer (`RacerEffectsConfig`, TD-053): sparks, pips, trail and accent band | In-engine captures of the FLOW panel, the callouts, the Powerstep, boost and Overdrive effects and the reduced-effects flag (C05, C06, C07 of `docs/VISUAL_REFERENCE_MAP.md` section 3.3), and side-by-side comparison sheets | The record of the runs of the task |
 | Origin | Original work: written by the worker of task `02-flow-hud-feedback` | Written by the capture fixture of the task (`scripts/capture/flow_capture.gd`), run by the worker with the editor binary 4.8.stable through `tools/dev/capture`. Each sheet holds a uniformly scaled copy of `17_live_race.png` or of the live-race picture of `page-02.png`, `page-06.png` or `page-07.png` (section 2.2) | Written by the engine runs of FHF and by the worker |
 | Source files | None | The fixture, the HUD, the effects and the race of the greybox course; for the sheets, the reference images | None |
@@ -237,6 +237,20 @@ theme, the text catalogue, the HUD configuration and the camera data are text wr
 | Placeholder | **Yes, temporary**: the values and shapes of Phase 02; the final effects are Phase 09 | Not an asset; labelled `IN-ENGINE \| TEMPORARY ASSETS` | Not an asset |
 | Status | verified: in the tree; loaded and checked (`problems()`) by `tests/racers/test_racer_effects.gd` in every test run (FHF section 4.3) | verified: every file opened and described by the worker (`CAPTURES.md`) | verified: the files are in the folder |
 | Added | 2026-12-26, task `02-flow-hud-feedback`, the commit of that task | the same | the same |
+
+The capture fixture of the task and its data are text written for the project (section 2.4): the fixture
+`scenes/capture/flow_capture.tscn` with `scripts/capture/flow_capture.gd`, and the chain capture data
+`scenes/capture/flow_capture_chain_course.tres` (a copy of the greybox course with the four dodge rows of the
+chain course of `tests/flow/powerstep_kit.gd` and its derived opportunity set) and
+`scenes/capture/flow_capture_chain_script.tres` (the recorded input of slot 0, seed 20261226), both written by the
+worker's tool `development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd` (FHF 7.2). Origin: original
+work of the worker of the task; no source files; licence: the project's own work (KI-021); attribution: none
+needed; the game never loads them (only the fixture does); placeholder: capture data, not an asset; status:
+verified, loaded by the fixture in the runs of FHF 9.4 and by `tests/app/test_game_manager.gd` and
+`tests/capture/test_flow_capture.gd`; added 2026-12-26 by task `02-flow-hud-feedback`. The theme edits of the task
+(the styles, measures and types of the FLOW panel, the callouts, the indicators and the flash, among them the
+expand margins -8 of the `callout` style and the measure `flow_panel_width` 512 of session 8) are text of the
+project as well.
 
 ## 3. The engine and what it bundles
 

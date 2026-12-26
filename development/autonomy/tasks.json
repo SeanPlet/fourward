@@ -15930,7 +15930,7 @@
       "review_of": "02-flow-hud-feedback",
       "root": "02-flow-hud-feedback",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -15947,6 +15947,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T02:26:50Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: A fresh reviewer session continues REV-02-flow-hud-feedback from development/autonomy/handovers/REV-02-flow-hud-feedback.md, section NEXT ACTION. Open the remaining captures and sheets (c06 tiers and "
         }
       ],
       "created_by": "supervisor:02-flow-hud-feedback",
@@ -15954,11 +15960,26 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-flow-hud-feedback/headless_finish_runs.jsonl",
+        "development/autonomy/handovers/REV-02-flow-hud-feedback.md"
+      ],
       "id": "REV-02-flow-hud-feedback",
       "phase": "02",
       "under_review_sha": "3a5acd2f2987dd8a52fbf24c12e474293bac9d11",
-      "under_review_tree": "862ba72ed305d580affdda3a3b37958e0ebed498"
+      "under_review_tree": "862ba72ed305d580affdda3a3b37958e0ebed498",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "A fresh reviewer session continues REV-02-flow-hud-feedback from development/autonomy/handovers/REV-02-flow-hud-feedback.md, section NEXT ACTION. Open the remaining captures and sheets (c06 tiers and gold step at full size, the c05 states, c07 Overdrive ready, active and reduced, and the smallest text at 1280x720). Judge them against 08 sections 5 and 6 and 13 section 3. Write REVIEW.md in the REV evidence folder and return the final verdict for SHA 3a5acd2f2987dd8a52fbf24c12e474293bac9d11.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "BLOCKED",
+        "reason": "Partial review returned at the supervisor's 75% context checkpoint. AC1-AC8, AC10 and AC11 are verified with current evidence and pass, including my own test run (847 tests, 0 failed, 58.6 s) and a reproduction of the ten race hashes. The visual review (AC9 and the 13 section 3 matrix) is not finished: 2 of 42 files opened, nothing failing so far. No acceptance or rejection is given."
+      }
     }
   ],
   "phases": {

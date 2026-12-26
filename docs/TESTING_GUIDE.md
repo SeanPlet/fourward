@@ -237,6 +237,20 @@ failed a hygiene check, since fixed (**FAC** sections 3.8 and 3.9). On its final
 (**FAC** sections 5.2 and 5.3). The long run was not run: the task changes no simulation code, tunable, course or
 recorded script.
 
+On 2026-12-26 task `02-phase02-performance` found the default run at `run_msec=59010` (116 suites, 857 tests; its
+`COMMANDS.md` section 1.2, in `development/autonomy/evidence/02-phase02-performance/`). Its suites
+`tests/benchmark/test_bench_flow_corridor.gd` (4 tests in the default run, about 0.31 s, and one long test: the
+skill opportunities of the stress course, the preset `stress_flow` and its FLOW race beside `stress_representative`,
+the switches `--flow-fx` and `--audio`, and what a FLOW corridor and a FLOW race record) and
+`tests/benchmark/test_bench_budget_phase02.gd` (2 tests, 15 ms: the form of
+`resources/benchmark/budget_phase02_flow_additions.json`), one more test each in `test_bench_races.gd` (the reserved
+storage of the recorder, KI-061) and `test_bench_stress_corridor.gd` (the hazard checked before the tick after the
+interval, KI-062), and the new `network.status` in `test_bench_result.gd` added about 0.4 s; no saving was made. On
+its final tree the default run prints `TESTS_SUMMARY suites=118 tests=865 failed=0` with `TESTS_LONG held_back=16`
+and takes `run_msec=59403` and `59573`, 0.60 s and 0.43 s below 60 s (KI-066); the long run has 881 tests and took
+`run_msec=105999` (its `COMMANDS.md` sections 17.4 to 17.6). The commands and records of the FLOW corridor are
+`docs/BENCHMARKING.md` section 16.13.
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`

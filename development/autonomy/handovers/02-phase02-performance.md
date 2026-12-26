@@ -54,6 +54,31 @@ EV3 = development/autonomy/evidence/02-phase02-performance; EV2 = .../01-perform
   (run_msec < 60 s; before 59,010); `git diff HEAD -- project.godot export_presets.cfg` empty; log COMMANDS 17.4.
   Report: KI-070 is a finding not counted as R9 breach (gate review judges); status complete only if all pass.
 
+## Session 9 (2026-12-26)
+- import exit 0; run_tests exit 0 suites=118 tests=865 failed=0 run_msec=59403 (0.60 s below 60 s): logged
+  COMMANDS 17.4 (before the KNOWN_ISSUES/DEVELOPMENT_STATUS edits; no suite reads either document).
+- KNOWN_ISSUES DONE (header note, count 70 verified by grep: A 6, B 9, C 30 + D 4 = 34 OPEN, E 21; KI-061/062/063
+  rows C -> E; KI-064 update + owner; KI-069 + KI-070 new in C; one sentence each KI-022/023/027/029/030/043/066
+  (KI-066 refers to COMMANDS 17.5 for the run after the last doc edit); H row; G not rewritten).
+- DEVELOPMENT_STATUS Phase 02 task log row DONE (line 340; facts checked against COMMANDS 9.1, 10.2, 14.2, 14.4).
+- FINAL CHECKS DONE and logged in COMMANDS 17.5: import exit 0 (no SCRIPT ERROR/Parse Error); run_tests exit 0
+  suites=118 tests=865 failed=0 run_msec=59573 (0.43 s below 60 s; KI-066 stays OPEN); check_runs.gd exit 0
+  DOCUMENT_CHECK rows_not_in_tables=0, RUN_INTEGRITY files=116 problems=0, CHECK_RUNS_OK; `git diff HEAD --
+  project.godot export_presets.cfg` empty; numstat BENCHMARKING 66/0, DEVELOPMENT_STATUS 1/0, KNOWN_ISSUES 27/11,
+  BUDGETS 180/0, REPORT 1345/1 (hunks: preamble line 9 + additions after entry 2).
+- ALL ACCEPTANCE CRITERIA MET (as far as tools allow). Optional, not required: a paragraph in
+  docs/TESTING_GUIDE.md after line 238 (the run_msec record of this task, like `02-flow-audio-cues` at lines
+  230-238); if done, grep tests for "TESTING_GUIDE" first, add TESTING_GUIDE to the DEVELOPMENT_STATUS row's
+  "Documents:" list and to COMMANDS 17.5, and re-run run_tests.
+- No test reads the changed docs (tests open only ARCHITECTURE, TECHNICAL_PLAN, FLOW_SYSTEM by res:// path).
+- LONG RUN DONE (COMMANDS 17.6): exit 0, suites=118 tests=881 failed=0, TESTS_LONG held_back=0 included=16,
+  run_msec=105999. TESTING_GUIDE paragraph DONE (after line 238; numstat 14/0); DEVELOPMENT_STATUS row and
+  KI-066/H row carry 59573 and the long run; COMMANDS 17.7 logs the last doc edits + final numstat.
+- TASK COMPLETE. EXACT NEXT ACTION: return the structured output, status complete; commit message
+  "perf(benchmark): measure Phase 02 with FLOW on the exported release build (entry 3)"; flag for the gate
+  review: "no breach" rests on R15 (KI-069), KI-070 (voices_max 4 vs 5 in race runs) is a finding, not an R9
+  breach; lower-spec/midrange unverified (KI-003/KI-004).
+
 ## How compose_docs.gd works (run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd)
 Templates EV3/entry3_template.md (first line must begin "# Entry 3") and EV3/budgets9_template.md (first line
 "## 9."); a line `{{TABLE <exact tables.md title without "## ">}}` is replaced by that table verbatim. It keeps

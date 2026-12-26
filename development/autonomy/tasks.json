@@ -14994,7 +14994,7 @@
       "root": "02-phase02-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 8,
+      "sessions": 9,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15094,6 +15094,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 8 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T07:45:57Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow \"EXACT NEXT ACTION\" in development/autonomy/handovers/02-phase02-performance.md:\n1. Re-run compose_docs.gd and expect `COMPOSE_DOCS jobs=2 failed=0` with kept_equal=true and readback_equal=true"
+        },
+        {
+          "at": "2026-12-26T07:45:57Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 9 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15222,18 +15234,23 @@
         "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm1.json",
         "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm2.json",
         "development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance/budgets9_template.md",
         "development/autonomy/evidence/02-phase02-performance/captures/baseline.png",
         "development/autonomy/evidence/02-phase02-performance/check_runs.gd",
         "development/autonomy/evidence/02-phase02-performance/compose_docs.gd",
         "development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd",
+        "development/autonomy/evidence/02-phase02-performance/entry3_template.md",
         "development/autonomy/evidence/02-phase02-performance/preflight/preflight_debug.json",
         "development/autonomy/evidence/02-phase02-performance/preflight/preflight_release.json",
         "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json",
+        "development/autonomy/evidence/02-phase02-performance/probe/probe_default.json",
         "development/autonomy/evidence/02-phase02-performance/probe/probe_stress_flow.json",
         "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
         "development/autonomy/evidence/02-phase02-performance/step_cost.log",
         "development/autonomy/evidence/02-phase02-performance/tables.md",
         "development/autonomy/handovers/02-phase02-performance.md",
+        "docs/BENCHMARKING.md",
+        "docs/PERFORMANCE_BUDGETS.md",
         "docs/PERFORMANCE_REPORT.md",
         "resources/benchmark/budget_phase02_flow_additions.json",
         "resources/benchmark/preset_stress_flow.tres",
@@ -15273,36 +15290,94 @@
       "lineage_started_at": "2026-12-26T03:56:58Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 7 of the task. Every measurement was already done in sessions 4 to 6: 112 runs on the exported release build in 28 configurations, 4 on the exported debug build, all valid. The R15 runs account for the breaches of the Phase 01 budget file, so the performance gate is not blocked. This session did the following:\n(1) Ran the benchmark suites, including the new suite for the Phase 02 budget file: 15 suites, 116 tests, 0 failed.\n(2) Fixed two defects in the evidence tables script `check_runs.gd`. The REPLAY_COST cells showed the p95 and max of the restore time instead of the restore-and-replay time. Three tables mixed cold and warm runs: the debug memory per race and the two growth tables. After both fixes the script was re-run and exited 0 with CHECK_RUNS_OK, and `tables.md` was regenerated.\n(3) Wrote `compose_docs.gd`. It builds entry 3 and section 9 of the budgets document from prose templates plus the tables of `tables.md`, inserted unchanged, so the document check can pass. It has not been run yet because the templates do not exist.\n(4) Added the dated KI-063 note after entry 2 of `docs/PERFORMANCE_REPORT.md`, built from Grep counts of the entry 2 result files and logged in COMMANDS.md 16.2, plus a preamble sentence. The preamble already says section 9 of the budgets document cites entry 3; that becomes true once the next session writes them.\n(5) Logged everything in COMMANDS.md sections 15 and 16.\nStill to do: entry 3, budgets section 9, BENCHMARKING.md, KNOWN_ISSUES (KI-061/062/063 resolved, KI-064 updated, KI-069 new), the DEVELOPMENT_STATUS row, and the final import and full test run.",
+        "summary": "Session 8 stopped at the supervisor's request, with context at 76%. All measurements were already done in earlier sessions: 116 result files (112 release, 4 debug), indexed, none invalid. This session wrote the two prose templates (entry 3 and budgets section 9) and fixed a defect in the tool that composes them into the documents. The two documents themselves have not been composed yet.\n\nNew finding this session, recorded as KI-070 in the drafts (the KNOWN_ISSUES row is not written yet):\n- The Phase 02 budget file limits `audio.voices_max` to 4. Rule R8 sets that limit from the 20 s warm runs at the budget density.\n- All eight race runs (330 s each) reach 5 voices, out of a cap of 8. No cue was dropped.\n- The comparison tool on `races_warm1`, `_warm2` and `_warm3` gives `audio.voices_max max 4 5 -1 BREACH`, `BENCH_BUDGET_BREACH limits=23 breaches=1`, exit 1 each. Full output is in COMMANDS 17.1.\n- The limit stays at 4, because R8 was written before the runs.\n- The drafts say this is not an R9 breach and not a regression: no voices budget existed before, Phase 01 had no audio, and the race runs stay inside the unreserved share. They leave the final judgement to the gate review.\n\nOther work this session:\n- `check_runs.gd` now also applies the Phase 02 file to the warm race runs. That adds a generated row to `tables.md`; the re-run printed CHECK_RUNS_OK and RUN_INTEGRITY files=116 problems=0.\n- A headless probe confirmed the default Phase 00 greybox composition hash is still `d95c160cd165c54f…`, with the FLOW effects and audio not built (COMMANDS 17.2).\n- The entry 3 template covers sections 1–15 and inserts all 40 tables from `tables.md`. The budgets template covers sections 9.1–9.7.\n- The first compose run failed with exit 1 and wrote nothing: every table came out empty because a packed array was appended as a copy. The fix is in but has not been re-run (COMMANDS 17.3).",
         "tests": [
           {
-            "command": "tools/dev/run_tests -- --filter=benchmark",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=15 tests=116 failed=0; TESTS_DURATION run_msec=9049 (COMMANDS.md section 15)"
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance/bench/races_warm1.json --budget=res://resources/benchmark/budget_phase02_flow_additions.json (and races_warm2, races_warm3)",
+            "result": "fail",
+            "evidence": "Exit 1 each: audio.voices_max max 4 5 -1 BREACH; BENCH_BUDGET_BREACH limits=23 breaches=1. Recorded as finding KI-070 (COMMANDS 17.1); the limit was not changed."
           },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd",
             "result": "pass",
-            "evidence": "CHECK_RUNS_OK; RUN_INTEGRITY files=116 problems=0; PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23; DECISION R15 outcome=no_phase01_quantity_grew; DOCUMENT_CHECK skipped (entry 3 not written yet) (COMMANDS.md 16.1)"
+            "evidence": "Exit 0: PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23; RUN_INTEGRITY files=116 problems=0 not_counted=0; CHECK_RUNS_OK. DOCUMENT_CHECK skipped because entry 3 is not composed yet."
+          },
+          {
+            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_default --out=res://development/autonomy/evidence/02-phase02-performance/probe/probe_default.json",
+            "result": "pass",
+            "evidence": "Exit 0; preset=representative hash=d95c160cd165 (full hash d95c160cd165c54f…); flow_fx and audio not_built. Headless probe, not a measurement (COMMANDS 17.2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/compose_docs.gd",
+            "result": "fail",
+            "evidence": "Exit 1: COMPOSE_DOCS jobs=2 failed=2 tables_available=40, with 'no table' for every table (packed-array copy bug). Fixed; not re-run; nothing was written to the documents (COMMANDS 17.3)."
           },
           {
             "command": "tools/dev/import",
             "result": "not_run",
-            "evidence": "Not run in session 7; due in the final step of the next session"
+            "evidence": "Not run in session 8; planned for the final step."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Full default run not run in session 7; run_msec before the task 59,010 (COMMANDS.md 1.2)"
+            "evidence": "Not run in session 8. Last full run, session 4: exit 0, 117 suites, 863 tests, run_msec=59448. The benchmark filter in session 7: exit 0, 15 suites, 116 tests."
           }
         ],
-        "self_check": null,
-        "next_action": "Follow the NEXT ACTION list of development/autonomy/handovers/02-phase02-performance.md: 1. write EV3/entry3_template.md (sections 1-15 of entry 2, tables only through {{TABLE <exact title>}} lines); 2. write EV3/budgets9_template.md; 3. run compose_docs.gd, then check_runs.gd until DOCUMENT_CHECK shows rows_not_in_tables=0; 4. update BENCHMARKING.md (16.13 and the switch rows); 5. update KNOWN_ISSUES (KI-061/062/063 to section E, KI-064 update, new KI-069, section H row) and add the DEVELOPMENT_STATUS row; 6. run tools/dev/import and tools/dev/run_tests, check that the git diff of project.godot and export_presets.cfg is empty and that the budgets diff is additions only, and log all of it in COMMANDS.md section 17.",
-        "commit_message": "docs(performance): fix the step-cost table and add the KI-063 note to entry 2",
+        "self_check": [
+          {
+            "criterion": "Entry 3 in docs/PERFORMANCE_REPORT.md with the sections of entry 2, every number traceable to indexed release result files",
+            "status": "fail",
+            "evidence": "The template is written (sections 1-15, all tables via {{TABLE}}) but not yet composed into the document."
+          },
+          {
+            "criterion": "tables.md generated by a logged script, and a check shows each entry 3 table row equals its tables.md row",
+            "status": "unverified",
+            "evidence": "tables.md regenerated (CHECK_RUNS_OK); DOCUMENT_CHECK waits for the compose."
+          },
+          {
+            "criterion": "Corridor runs record FLOW events per racer, particles constant at cap, audio voices, hits 0, and the same end hash for the same seed",
+            "status": "pass",
+            "evidence": "tables.md: FLOW events table, effects-at-caps table (constant: yes), cues table, end-hash table (1 distinct hash per configuration)."
+          },
+          {
+            "criterion": "Layer costs with and without FLOW effects and audio, and step/replay costs at both rates labelled as headless editor binary",
+            "status": "pass",
+            "evidence": "tables.md: layer tables and R6 table; the 'Step and replay cost, headless editor binary' table."
+          },
+          {
+            "criterion": "Full race and five consecutive races: hitches, start/restart longest frames, memory growth",
+            "status": "pass",
+            "evidence": "tables.md race tables (release warm and cold; debug memory per race; growth 15,440 bytes)."
+          },
+          {
+            "criterion": "Comparison tool run against entry 2 and the Phase 01 file, output and exit codes recorded; no budget edited; gate blocked if a breach remains",
+            "status": "unverified",
+            "evidence": "Tool runs logged (COMMANDS 14, 17.1). R9 counts no breach, resting on R15. KI-070 (races exceed the new voices limit) is disclosed for the gate review to judge. The budgets diff is not checked yet."
+          },
+          {
+            "criterion": "KI-061, KI-062, KI-063 resolved with evidence; entry 2 changed only by dated notes; Phase 00 hash d95c160cd165",
+            "status": "unverified",
+            "evidence": "The fixes are measured (tables.md; probe hash in COMMANDS 17.2) and the dated note is in entry 2. The KNOWN_ISSUES rows are not updated yet."
+          },
+          {
+            "criterion": "git diff of project.godot and export_presets.cfg empty; lower-spec and midrange targets unverified; no target claimed",
+            "status": "unverified",
+            "evidence": "Empty at export time (COMMANDS 8.2); final check pending. The drafts state both targets as unverified."
+          },
+          {
+            "criterion": "BENCHMARKING, KNOWN_ISSUES and task log row updated; run_msec recorded; import and run_tests pass",
+            "status": "fail",
+            "evidence": "Not done yet; next session."
+          }
+        ],
+        "next_action": "Follow \"EXACT NEXT ACTION\" in development/autonomy/handovers/02-phase02-performance.md:\n1. Re-run compose_docs.gd and expect `COMPOSE_DOCS jobs=2 failed=0` with kept_equal=true and readback_equal=true.\n2. Run check_runs.gd and expect `DOCUMENT_CHECK rows_not_in_tables=0`; log both in COMMANDS 17.3.\n3. Confirm `git diff` of docs/PERFORMANCE_BUDGETS.md shows only added lines.\n4. Update docs/BENCHMARKING.md (16.13 and the `--flow-fx`/`--audio` rows).\n5. In KNOWN_ISSUES, move KI-061/062/063 to section E, update KI-064, and add KI-069 and KI-070, with the count note and the section H row.\n6. Add the DEVELOPMENT_STATUS task log row.\n7. Run `tools/dev/import` and `tools/dev/run_tests` (run_msec under 60 s), check that `git diff HEAD -- project.godot export_presets.cfg` is empty, and log as COMMANDS 17.4.",
+        "commit_message": "perf(benchmark): draft Phase 02 entry 3 and record the race voices finding",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 15 and 16",
-          "development/autonomy/evidence/02-phase02-performance/tables.md (regenerated; REPLAY_COST cells now equal the step_cost logs, e.g. 2815 us (p95 3700, max 4828))",
-          "development/autonomy/evidence/02-phase02-performance/bench/INDEX.md, bench_r15/INDEX.md, bench_debug/INDEX.md (from earlier sessions)"
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 17.1-17.3 (session 8)",
+          "development/autonomy/evidence/02-phase02-performance/tables.md (regenerated; new row: races warm runs vs budget_phase02_flow_additions.json 3 checked, 0 inside, audio.voices_max)",
+          "development/autonomy/evidence/02-phase02-performance/bench/INDEX.md, bench_r15/INDEX.md, bench_debug/INDEX.md (116 indexed result files from earlier sessions)",
+          "development/autonomy/evidence/02-phase02-performance/entry3_template.md and budgets9_template.md (drafts to compose)",
+          "development/autonomy/evidence/02-phase02-performance/probe/probe_default.json (Phase 00 hash d95c160cd165…)"
         ],
         "blocker": null,
         "verdict": null,

@@ -2038,3 +2038,205 @@ $ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT
 Exit status 0. The budgets document has additions only (section 9). The one deleted line of the report is its
 preamble sentence on the sections that `docs/PERFORMANCE_BUDGETS.md` cites (session 7, now three lines); entry 2
 changes only by the dated note after it. `project.godot` and `export_presets.cfg` are not listed: unchanged.
+
+### 17.4 Import and the default test run on the final code tree (session 9, before the last document edits)
+
+The code, data and tests of the task are final; `docs/BENCHMARKING.md` was written in session 8;
+`docs/KNOWN_ISSUES.md` and `docs/DEVELOPMENT_STATUS.md` are not yet edited (no suite reads either).
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[...]
+[ DONE ] first_scan_filesystem
+[...]
+[ DONE ] update_scripts_classes
+[...]
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no line with `SCRIPT ERROR:` or `Parse Error:`.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[... 118 TEST_SUITE lines, every one failed=0; the expected probe errors of tests/app/test_scripted_race_runs.gd (two) and tests/racers/test_racer_visual.gd (one) ...]
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase02.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_budget_phase02.gd msec=15
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=314
+TEST_SUITE res://tests/benchmark/test_bench_races.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_races.gd msec=46
+TEST_SUITE res://tests/benchmark/test_bench_result.gd tests=16 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_result.gd msec=614
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1161
+[...]
+TESTS_SLOWEST rank=1 msec=5390 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4920 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2966 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2959 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2904 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2115 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2076 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=1993 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1615 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1505 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59403 since_engine_start_msec=59593
+TESTS_INFO passed=865 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=865 failed=0
+```
+
+Exit status 0; no line with `SCRIPT ERROR:` or `Parse Error:`. **`run_msec` after: 59,403 ms** (59,010 before the
+task, section 1.2; 116 suites and 857 tests then, 118 and 865 now), 0.60 s below 60 s. The task's suites and
+tests: `test_bench_flow_corridor.gd` (4 tests, 314 ms) and `test_bench_budget_phase02.gd` (2 tests, 15 ms) are new;
+`test_bench_races.gd` (KI-061) and `test_bench_stress_corridor.gd` (KI-062) gained one test each (4 + 2 + 1 + 1 = 8,
+857 to 865; `test_bench_stress_corridor.gd` took 1094 ms before the task, section 1.2), and the existing test
+`test_the_network_rates_are_present_as_not_applicable` of `test_bench_result.gd` checks the new `network.status`
+(KI-062). No saving was made.
+
+### 17.5 The final checks, after the last document edits (session 9)
+
+Edited after section 17.4: `docs/KNOWN_ISSUES.md` (a header note with the count; KI-061, KI-062 and KI-063 moved
+from section C to section E; KI-064 updated; KI-069 and KI-070 new at the end of section C; one sentence each in
+KI-022, KI-023, KI-027, KI-029, KI-030, KI-043 and KI-066; the row of the task in section H) and
+`docs/DEVELOPMENT_STATUS.md` (the row of the task in the Phase 02 task log). Facts of the new rows were read
+again before they were written: the Grep tool (read only) counted 112 result files of the exported release build
+(`bench/` 100, `bench_r15/` 12) with `"static_peak_bytes": 0,`, `"os_static_memory_usage": 0,` and
+`"process_memory_source": null` each (KI-027); `scripts/benchmark/bench_recorder.gd` lines 56 to 58 hold
+`FRAME_RATE_BOUND` 2000, `RESERVE_SLACK_FRAMES` 64 and `RESERVE_SLACK_SNAPSHOTS` 8 (KI-061);
+`tests/benchmark/test_bench_flow_corridor.gd` lines 69 and 78 check the shipped tunables of the FLOW race and
+null for the Phase 01 race (KI-064). The count of the register, by a Grep of the rows of each section: A 6, B 9,
+C 30, D 4, E 21, so 34 OPEN and 70 entries.
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[...]
+[ DONE ] first_scan_filesystem
+[...]
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no line with `SCRIPT ERROR:` or `Parse Error:`.
+
+```
+$ tools/dev/run_tests
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[... 118 TEST_SUITE lines, every one failed=0; the expected probe errors of tests/app/test_scripted_race_runs.gd (two) and tests/racers/test_racer_visual.gd (one) ...]
+TESTS_SLOWEST rank=1 msec=5395 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5019 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2966 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2914 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2901 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=6 msec=2090 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2068 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=1965 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1674 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1543 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59573 since_engine_start_msec=59768
+TESTS_INFO passed=865 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=865 failed=0
+```
+
+Exit status 0; no line with `SCRIPT ERROR:` or `Parse Error:`. **`run_msec` 59,573 ms on the final tree**, 0.43 s
+below 60 s (59,403 in section 17.4; 59,010 before the task). The margin is small: KI-066 stays OPEN.
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/check_runs.gd
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+[the two HEADLINE_DIAGNOSIS lines as in section 12]
+DECISION R6 cost_ms=1.310 bound_ms=1.471 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+[the 23 BUDGET_V2 lines, unchanged; audio.voices_max=4]
+DECISION R9_5 tool_breaches=60 not_accounted_for=5
+DECISION R15 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=0 outcome=no_phase01_quantity_grew
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=559 found_in_entry_3=559 document_rows=623 budgets_section_lines=180 rows_not_in_tables=0
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:116,hitch50:116
+RUN_WINDOW first_scene_ready_utc=2026-12-26T04:59:53 last_scene_ready_utc=2026-12-26T07:06:16
+RUN_INTEGRITY files=116 problems=0 not_counted=0 log_result_lines=116/116 log_commands=116/116 same_machine_record=116/116 min_gap_between_runs_s=3.657
+CHECK_RUNS_OK
+```
+
+Exit status 0: on the final tree every table row of entry 3 is a row of `tables.md` and back.
+
+```
+$ git diff HEAD -- project.godot export_presets.cfg
+```
+
+Exit status 0, no output: both files unchanged.
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md docs/BENCHMARKING.md docs/KNOWN_ISSUES.md docs/DEVELOPMENT_STATUS.md project.godot export_presets.cfg
+66	0	docs/BENCHMARKING.md
+1	0	docs/DEVELOPMENT_STATUS.md
+27	11	docs/KNOWN_ISSUES.md
+180	0	docs/PERFORMANCE_BUDGETS.md
+1345	1	docs/PERFORMANCE_REPORT.md
+```
+
+Exit status 0. `docs/PERFORMANCE_BUDGETS.md` and `docs/BENCHMARKING.md`: additions only (budgets: section 9, dated;
+sections 1 to 8, every budget and every target unchanged). `docs/KNOWN_ISSUES.md`: the 11 removed lines are the
+three rows moved to section E and the eight rows that gained a sentence (KI-022, KI-023, KI-027, KI-029, KI-030,
+KI-043, KI-064, KI-066). `git diff HEAD -U0 -- docs/PERFORMANCE_REPORT.md` (output kept by the tool outside the
+repository; its first lines were shown) has two hunks: `@@ -9 +9,2 @@` (the preamble sentence on the sections
+that `docs/PERFORMANCE_BUDGETS.md` cites) and `@@ -1458,0 +1460,1343 @@` (lines added after the last line of entry
+2: the dated note of KI-063 and entry 3). Entry 2 changes only by the dated note.
+
+### 17.6 The long run on the final tree (session 9)
+
+The task changed the stress course (its skill opportunities), added recorded scripts of the benchmark and tools of
+`tests/race` and `tests/flow`, and no earlier session of the task ran the long run. No suite reads a document that
+the task changed: the Grep tool finds `res://docs/` in `tests/` only for `ARCHITECTURE.md`, `TECHNICAL_PLAN.md`
+and `FLOW_SYSTEM.md`.
+
+```
+$ tools/dev/run_tests -- --long
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[... 118 TEST_SUITE lines, every one failed=0; the expected probe errors of tests/app/test_scripted_race_runs.gd (two) and tests/racers/test_racer_visual.gd (one) ...]
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=664
+[...]
+TESTS_SLOWEST rank=1 msec=20571 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=10233 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=8571 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=4892 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=5 msec=4809 suite=res://tests/capture/test_flow_capture.gd
+TESTS_SLOWEST rank=6 msec=4577 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=3976 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=8 msec=3343 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=9 msec=3030 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=10 msec=3003 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=0 included=16
+TESTS_DURATION run_msec=105999 since_engine_start_msec=106190
+TESTS_INFO passed=881 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=881 failed=0
+```
+
+Exit status 0; no line with `SCRIPT ERROR:` or `Parse Error:`. All 16 long tests pass on the final tree (881 tests;
+865 in the default run), among them the long test of `test_bench_flow_corridor.gd` (5 tests here, 4 in the default
+run) and the second runs of the determinism suites.
+
+### 17.7 The document edits after section 17.6 (no code, data or test changed)
+
+`docs/TESTING_GUIDE.md`: one paragraph after the record of task `02-flow-audio-cues` (the run times and suites of
+this task). `docs/DEVELOPMENT_STATUS.md`: the row of the task names that document, the long run and the run of
+section 17.5. `docs/KNOWN_ISSUES.md`: KI-066 and the row of section H carry the numbers of sections 17.5 and 17.6.
+No suite reads any of these documents (section 17.6), so the runs of sections 17.5 and 17.6 hold for this tree.
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md docs/BENCHMARKING.md docs/KNOWN_ISSUES.md docs/DEVELOPMENT_STATUS.md docs/TESTING_GUIDE.md project.godot export_presets.cfg
+66	0	docs/BENCHMARKING.md
+1	0	docs/DEVELOPMENT_STATUS.md
+27	11	docs/KNOWN_ISSUES.md
+180	0	docs/PERFORMANCE_BUDGETS.md
+1345	1	docs/PERFORMANCE_REPORT.md
+14	0	docs/TESTING_GUIDE.md
+```
+
+Exit status 0. `project.godot` and `export_presets.cfg` are not listed: unchanged.

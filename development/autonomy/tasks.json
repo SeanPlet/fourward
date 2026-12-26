@@ -15475,7 +15475,7 @@
       "root": "02-status-docs",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15491,6 +15491,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-sonnet-5-5/high"
+        },
+        {
+          "at": "2026-12-26T21:15:51Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Open development/autonomy/handovers/02-status-docs.md and do its NOT DONE list in order. First refresh \"Where to look\" in docs/DEVELOPMENT_STATUS.md. Then write evidence/02-status-docs/COMMANDS.md and"
+        },
+        {
+          "at": "2026-12-26T21:15:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-sonnet-5-5/high"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15498,10 +15510,130 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/02-status-docs/captures/g01_greybox-race_countdown_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g02_greybox-race_running_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g03_greybox-race_jump_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g04_greybox-race_slide_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g05_greybox-race_lane-change_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g06_greybox-race_hazard-low-barricade_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g07_greybox-race_hazard-overhead-sign_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g08_greybox-race_hazard-full-blocker_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g09_greybox-race_hazard-gap_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g10_greybox-race_hazard-scheduled-blocker_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g11_greybox-race_finish_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/captures/g12_greybox-race_collision-display_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/finish_runs.jsonl",
+        "development/autonomy/evidence/02-status-docs/flow_capture.log",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_boost-active_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_callout-clean-landing_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_callout-perfect-dodge_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_callout-perfect-slide_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_callout-trick_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_flow-below-40_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_flow-empty_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c05_flow-hud_flow-ready_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c06_flow-hud_gold-step-reduced_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c06_flow-hud_gold-step_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c06_flow-hud_powerstep-tier-1_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c06_flow-hud_powerstep-tier-2_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c07_flow-hud_overdrive-active-reduced_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c07_flow-hud_overdrive-active_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_captures/c07_flow-hud_overdrive-ready_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c05_17-live-race_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c05_page-02_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c05_page-06_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c06_page-07_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c07_page-06_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/flow_comparisons/cmp_c07_page-07_1920x1080.png",
+        "development/autonomy/evidence/02-status-docs/race.jsonl",
+        "development/autonomy/evidence/02-status-docs/rendered_finish_runs.jsonl",
+        "development/autonomy/evidence/02-status-docs/skill_comparison.jsonl",
+        "development/autonomy/evidence/02-status-docs/skill_guards.jsonl",
+        "development/autonomy/evidence/02-status-docs/skill_guards_injected.jsonl",
+        "development/autonomy/evidence/02-status-docs/stress.json",
+        "development/autonomy/evidence/02-status-docs/stress_flow.json",
+        "development/autonomy/handovers/02-status-docs.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/GAME_DESIGN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
       "id": "02-status-docs",
       "phase": "02",
-      "lineage_started_at": "2026-12-26T20:51:36Z"
+      "lineage_started_at": "2026-12-26T20:51:36Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Partial. The five documents are written and every README command was run once, but COMMANDS.md and consistency_check.md do not exist yet. I also did not re-run import and tests after the last doc edit.\n\n**Written:**\n- docs/GAME_DESIGN.md: new sections 10 to 15 for the Phase 02 systems, each with pack clauses, tunable values and deviations with their TD entries. The old section 10 is now 16.\n- docs/KNOWN_ISSUES.md: consolidation note, section I (the Phase 02 register), KI-065 moved to resolved, new KI-072.\n- docs/DEVELOPMENT_ROADMAP.md: state columns only.\n- README.md: new keys, new commands, current state and limits.\n- docs/DEVELOPMENT_STATUS.md: new Phase 02 head with the G1 to G7 and EXT1 matrix. The Phase 01 head is kept below it as a dated record.\n\n**Checks run this session on HEAD 10729bc1cef6, before my document edits:**\n- `tools/dev/import` exit 0.\n- `tools/dev/run_tests` passed: 118 suites, 868 tests, 0 failed, run_msec=59754 (0.246 s under the 60 s limit, KI-066).\n- Boot smoke: BOOT_OK.\n- Ten finishes, headless: 10 of 10 clean, all at tick 3794.\n- Ten finishes, rendered: 10 of 10 clean.\n- Guard tool: verdict pass, 304 of 304. A control with an injected paid weave fails as it should.\n- Comparison tool: verdict pass, skilled run 9.73 % faster at both tick rates.\n\n**README commands:** each ran once, exit 0, except the two budget comparisons. Against the Phase 01 budget file the `stress_representative` result breaches 2 of 17 limits and `stress_flow` breaches 8 of 17 (editor-binary smoke runs, KI-069). I recorded this in README, KNOWN_ISSUES and the status matrix.\n\n**G6 is not passed.** The performance gate stays recorded as not passed, KI-071, deferred by D-030. The 287 against 285 draw-call figure is read from the earlier task's evidence, not re-run.\n\n**Unverified or external:** EXT1 (lower-spec hardware) and KI-007 (the feel of the skill loop, windows, feedback and sounds). KI-044 (physical controllers) and KI-008 (licensed fonts) are blocked and untested.\n\n**Left for the next session** (exact steps in the handover):\n1. Add the Phase 02 pointers to DEVELOPMENT_STATUS \"Where to look\".\n2. Write COMMANDS.md with the full outputs.\n3. Write consistency_check.md.\n4. Re-run import and tests after the last edit. If run_msec differs from 59754, update the figure in README, KNOWN_ISSUES and DEVELOPMENT_STATUS.\n5. Check `git diff --stat` for scope.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0, first_scan_filesystem and loading_editor_layout DONE, no SCRIPT ERROR or Parse Error. Run before my document edits; not re-run after the last edit."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=118 tests=868 failed=0; passed=868 skipped=0 engine_warnings=0; run_msec=59754. Run before my document edits; not re-run after the last edit."
+          },
+          {
+            "command": "tools/dev/godot --headless -- --smoke-frames=120",
+            "result": "pass",
+            "evidence": "BOOT_OK frames=120 drawn=0 display=headless driver=d3d12 method=forward_plus"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_guards.jsonl",
+            "result": "pass",
+            "evidence": "SKILL_GUARDS_SUMMARY verdict=pass passed=304 failed=0 lines=304"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_comparison.jsonl",
+            "result": "pass",
+            "evidence": "SKILL_COMPARISON_SUMMARY verdict=pass; improvement 9.7317 % at 60 and 9.7277 % at 120 ticks per second"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-status-docs/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0 display=Windows"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/02-status-docs/skill_guards_injected.jsonl --inject=paid_weave",
+            "result": "pass",
+            "evidence": "Intended control: exit 1 with verdict fail, failed=1 (injected paid empty weave grants 15 FLOW), passed=304"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=<stress.json or stress_flow.json> --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+            "result": "fail",
+            "evidence": "Exit 1: BENCH_BUDGET_BREACH limits=17 breaches=2 for stress_representative and breaches=8 for stress_flow, editor-binary smoke runs (KI-069). Recorded in README, KNOWN_ISSUES and DEVELOPMENT_STATUS; no limit was changed."
+          }
+        ],
+        "self_check": null,
+        "next_action": "Open development/autonomy/handovers/02-status-docs.md and do its NOT DONE list in order. First refresh \"Where to look\" in docs/DEVELOPMENT_STATUS.md. Then write evidence/02-status-docs/COMMANDS.md and consistency_check.md. Then re-run tools/dev/import and tools/dev/run_tests after the last edit and update the 59754 / 59.8 s figures if they changed. Finally check `git diff --stat` for scope and return status complete.",
+        "commit_message": "docs(phase-02): add gate-ready status matrix, Phase 02 design, known issues register and roadmap state",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs/finish_runs.jsonl",
+          "development/autonomy/evidence/02-status-docs/skill_guards.jsonl",
+          "development/autonomy/evidence/02-status-docs/skill_comparison.jsonl",
+          "development/autonomy/evidence/02-status-docs/skill_guards_injected.jsonl",
+          "development/autonomy/evidence/02-status-docs/rendered_finish_runs.jsonl",
+          "development/autonomy/evidence/02-status-docs/race.jsonl",
+          "development/autonomy/evidence/02-status-docs/stress.json",
+          "development/autonomy/evidence/02-status-docs/stress_flow.json",
+          "development/autonomy/evidence/02-status-docs/captures/",
+          "development/autonomy/evidence/02-status-docs/flow_captures/",
+          "development/autonomy/evidence/02-status-docs/flow_comparisons/",
+          "development/autonomy/handovers/02-status-docs.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "review",

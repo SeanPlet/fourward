@@ -3027,6 +3027,48 @@ _Appended by task `02-skilled-vs-safe` on 2026-12-26. It decides what item 1 of 
 - **Links.** TD-045, TD-049 item 1; `docs/plans/PHASE_02.md` sections 4.2 and 5, risk P4; `docs/FLOW_SYSTEM.md`
   sections 15.6 and 18; `docs/BALANCE_NOTES.md`; `tests/flow/skill_comparison.gd`.
 
+### TD-052 Camera feedback of Phase 02: the boost field of view as a third spring and a hit shake of drawn time
+
+_Appended by task `02-flow-hud-feedback` on 2026-12-26. It extends TD-038 (items 7 and 9 named both changes for
+Phase 02) and changes no other entry and no setting of the project file. The offscreen indicators of MASTER 6
+are added to this entry by the same task when they are built._
+
+- **Context.** MASTER 6: "slight boost FOV, collision avoidance and reduced-motion settings". 01 "Boost and
+  Overdrive": Overdrive has "distinctive gold/character-accent FX, audio, FOV change". 01 "HUD and audiovisual
+  feedback" and MASTER 14: "Reduced flashes, effects, speed lines, camera shake". `docs/plans/PHASE_01.md`
+  section 4.3 V4: the camera path must not depend on the frame interval.
+- **Decision.**
+  1. **The field of view widens through a third critically damped spring** of `FollowCameraModel`, beside the
+     lateral and the vertical one: its target is the widening that the FLOW state asks for
+     (`fov_offset_of`: an Overdrive `overdrive_fov_degrees`, a boost `boost_fov_degrees`, else 0), taken
+     between the two drawn states by the interpolation fraction like the racer, and advanced in the same two
+     parts of a frame that crosses a tick boundary; a cut snaps it. So it does not depend on the frame
+     interval (TD-038 item 3). With reduced motion the target is 0.
+  2. **The shake of a hit is a function of drawn race time alone**: `note_hit(state_tick)` takes the tick of
+     the first state that shows the hit (the race screen passes the tick of the confirmed `hit` event plus
+     one), and the offset across and up is `shake_amplitude_m` × (1 − t / `shake_seconds`)² × a sine of
+     `shake_frequency_hz` and of `shake_vertical_frequency_hz` of the drawn time t since then. It starts and
+     ends at zero, never exceeds the amplitude, moves only the transform (not the springs, so the steps of V5
+     are unchanged) and is off with reduced motion or reduced effects.
+  3. **Values** (`FollowCameraConfig`, data file `resources/camera/follow_camera_config.tres`), all plan values:
+
+     | Value | Start | Meaning and reason |
+     |---|---|---|
+     | `boost_fov_degrees` | 1.5 degrees | Widening in a boost: "slight"; 62 becomes 63.5 |
+     | `overdrive_fov_degrees` | 3.0 degrees | Widening in an Overdrive: larger than a boost, and 62 + 3 = 65 stays at the top of the range of MASTER 6 |
+     | `fov_rate` | 6 per second | Natural frequency of the spring: the widening is 98 % reached after about 1 s, inside a boost of 1.5 s |
+     | `shake_amplitude_m` | 0.06 m | Largest offset of a shake, about 0.4 % of the picture width at the distance of the racer |
+     | `shake_seconds` | 0.35 s | Length of a shake: brief, gone well before the recovery of a minor hit ends |
+     | `shake_frequency_hz` | 17 Hz | Frequency across |
+     | `shake_vertical_frequency_hz` | 23 Hz | Frequency up and down, not a multiple of the first |
+- **Alternatives.** A shake from a random stream per frame: rejected, it depends on the frame interval (V4). A
+  field of view that steps at the start of a boost: rejected, a step of the picture. A widening above 65 degrees
+  in an Overdrive: not taken; it would leave the range of MASTER 6 during the most watched moment.
+- **Status.** Decided; being implemented by task `02-flow-hud-feedback` (evidence
+  `development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md`).
+- **Links.** MASTER 6 and 14; 01 "Boost and Overdrive", "HUD and audiovisual feedback"; TD-038;
+  `docs/plans/PHASE_01.md` section 4.3; `tests/data/test_camera_defaults.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

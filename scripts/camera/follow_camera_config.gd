@@ -41,6 +41,22 @@ extends Resource
 ## The physics layers of the tier A colliders that the camera avoids.
 @export_flags_3d_physics var collision_mask: int = 2
 
+@export_group("Feedback of Phase 02: plan values, not pack values")
+## How much the vertical field of view widens while a boost or an Overdrive runs (MASTER 6:
+## "slight boost FOV"; 01: Overdrive "FOV change"). With 62 degrees the Overdrive reaches 65, the
+## top of the range of MASTER 6 (TD-052).
+@export var boost_fov_degrees: float = 1.5
+@export var overdrive_fov_degrees: float = 3.0
+## Rate of the critically damped spring of the field of view, per second.
+@export var fov_rate: float = 6.0
+## The shake of a hit: the largest offset of the camera across and up, how long it lasts, and its
+## two frequencies. A function of the drawn race time since the hit, so it does not depend on the
+## frame interval; it ends at zero, and it starts at zero.
+@export var shake_amplitude_m: float = 0.06
+@export var shake_seconds: float = 0.35
+@export var shake_frequency_hz: float = 17.0
+@export var shake_vertical_frequency_hz: float = 23.0
+
 
 ## Reasons why no camera can run on these values. Empty when one can.
 func problems() -> PackedStringArray:
@@ -59,6 +75,13 @@ func problems() -> PackedStringArray:
 		"focus_height_m": focus_height_m,
 		"avoidance_radius_m": avoidance_radius_m,
 		"avoidance_release_rate": avoidance_release_rate,
+		"boost_fov_degrees": boost_fov_degrees,
+		"overdrive_fov_degrees": overdrive_fov_degrees,
+		"fov_rate": fov_rate,
+		"shake_amplitude_m": shake_amplitude_m,
+		"shake_seconds": shake_seconds,
+		"shake_frequency_hz": shake_frequency_hz,
+		"shake_vertical_frequency_hz": shake_vertical_frequency_hz,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
@@ -81,4 +104,15 @@ func problems() -> PackedStringArray:
 		found.append("slide_drop_m and focus_height_m must not be negative")
 	if collision_mask == 0:
 		found.append("collision_mask must name a physics layer")
+	for value_name: String in ["boost_fov_degrees", "overdrive_fov_degrees", "shake_amplitude_m"]:
+		if numbers[value_name] < 0.0:
+			found.append("%s must not be negative" % value_name)
+	for value_name: String in ["fov_rate", "shake_seconds", "shake_frequency_hz",
+			"shake_vertical_frequency_hz"]:
+		if numbers[value_name] <= 0.0:
+			found.append("%s must be positive" % value_name)
+	if (vertical_fov_degrees <= 179.0
+			and vertical_fov_degrees + maxf(boost_fov_degrees, overdrive_fov_degrees) > 179.0):
+		found.append("boost_fov_degrees and overdrive_fov_degrees must keep the field of view at"
+				+ " most 179 degrees")
 	return found

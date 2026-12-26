@@ -41,6 +41,7 @@ var offer_restart: bool = true
 
 var _visuals: CourseVisuals = null
 var _racer: RacerVisual = null
+var _effects: RacerEffects = null
 var _camera: FollowCamera = null
 var _sampler: RaceInputSampler = null
 var _driver: SimulationDriver = null
@@ -67,6 +68,9 @@ func _ready() -> void:
 	_racer = RacerVisual.new()
 	_racer.name = "Racer"
 	add_child(_racer)
+	_effects = RacerEffects.new()
+	_effects.name = "RacerEffects"
+	add_child(_effects)
 	_camera = FollowCamera.new()
 	_camera.name = "Camera"
 	_camera.configure(context.camera_config, context.course)
@@ -145,6 +149,10 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null,
 	_end_pending = false
 	_racer.configure(simulation.get_params())
 	_racer.set_variant(_slot)
+	# The effects of the shown racer: seeded by the race and the slot, the accent of an Overdrive
+	# in the colour of its athlete (task 02-flow-hud-feedback).
+	_effects.configure(RacerEffectsConfig.load_default(), race_setup.race_seed + _slot,
+			RacerVisual.variant_color(_slot))
 	_camera.reset()
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
@@ -172,6 +180,9 @@ func refresh_view(frame_seconds: float = 0.0) -> void:
 	var now: RacerState = current.racer_of_slot(_slot)
 	if before != null and now != null:
 		_racer.show_racer(context.course, before, now, current.tick, fraction)
+		_effects.set_reduced_effects(context.reduced_effects)
+		_effects.show_frame((float(previous.tick - previous.start_tick) + fraction)
+				* _setup.config.tick_seconds(), _racer.transform, now.motion, now.flow)
 		_camera.reduced_motion = context.reduced_motion
 		_camera.follow_states(before.motion, now.motion, fraction, _setup.config.tick_seconds(),
 				frame_seconds)
@@ -230,6 +241,11 @@ func get_racer_visual() -> RacerVisual:
 
 func get_camera() -> FollowCamera:
 	return _camera
+
+
+## The FLOW effects of the shown racer (sparks, pips, trails).
+func get_effects() -> RacerEffects:
+	return _effects
 
 
 ## The bus on which the events of the race that is shown are published.

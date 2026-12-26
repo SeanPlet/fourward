@@ -57,6 +57,45 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   tick rule, empty state, tier = multiplier of the next qualifying event), ARCHITECTURE section 5 (Interface FLOW
   panel row), KNOWN_ISSUES (KI-064 resolved), TD entries (TD-052 FLOW panel/callout decisions).
 
+## State (session 3, 2026-12-26, at the supervisor's 65 % checkpoint)
+- Session 3 started step 4 (effects). **Written, NOT yet imported or tested:**
+  - `scripts/racers/racer_effects_config.gd` (`RacerEffectsConfig`, Resource: caps spark 24 / reduced 6,
+    trail 20, accent 20, pips 3; rates, lifetimes, sizes; colours as theme palette names; `problems()`).
+  - `assets/effects/racer_effects.tres` (the data; needs an ASSET_LICENSES row, section 2.8 new).
+  - `scripts/racers/racer_effects_model.gd` (`RacerEffectsModel`, pure: ring pools of fixed size per effect,
+    drawn-time clocks, per-emission seeded RNG `_rng.seed = seed*1000003+clock`; `advance(drawn_seconds,
+    place, motion, flow)`; `count_alive(effect)`, `cap_of(effect)`, `trail_source_of(flow)` (priority
+    Overdrive > boost > mini-turbo tier > skid tier), spark tier = charge (>=1 in a skid), pips lit = charge;
+    `reduced_effects` setter clears pools: no trail/accent, sparks capped at reduced cap; pips stay).
+  - `scripts/racers/racer_effects.gd` (`RacerEffects` Node3D: 3 spark MultiMeshes (cube/prism/diamond by
+    tier), 3 lit-pip MultiMeshes, unlit ring pips, trail + accent PlaneMesh streaks; `configure(config,
+    seed, accent)`, `show_frame(...)`, `reset()`, `set_reduced_effects`, `get_drawn_count(node_name)`).
+    **Fix before import:** rename local `scale` (in `_draw_model`) and `basis` (in `_draw_pips`): they shadow
+    Node3D members (warnings). No `.height =` / state-field assignments in scripts/racers (R6 scan of
+    `tests/architecture/test_layer_rules.gd` flags `x.<MotionState/RacerState/RaceState field> =`).
+  - Hygiene rules: tabs, <= 100 columns, snake_case files, typed.
+- Engine docs dumped this session: `.godot/engine_docs/doc/classes/*.xml` (grep them for APIs).
+
+## Decisions taken in session 3 (write into TD entries)
+- KI-056: **keep the current drawing** (TD entry, e.g. TD-055): drawing the first tick of a lane change at
+  fraction 0 needs a step-and-hold of the lateral (uneven start of every lane change; the jump clip does the
+  same but is a pose) or presentation-side prediction of the integrator; lag <= 1 frame, only frames at
+  fraction exactly 0, inside L3 and TD-002. Add a driver test with synthetic frame sequences (1/60, 1/120,
+  1/165, irregular; `tests/app/test_simulation_driver.gd` style) pinning: frame at fraction 0 draws the
+  previous tick; the lane change becomes visible at most one frame after the frame that steps its first tick.
+  KI-056 -> resolved (decided) with feel unverified (KI-007).
+- Camera plan: `FollowCameraConfig` + `boost_fov_degrees` 1.5, `overdrive_fov_degrees` 3.0 (62+3 = 65 keeps
+  MASTER 6 range), `fov_rate` (spring, per s), shake `shake_amplitude_m`, `shake_seconds`, two frequencies;
+  FOV target interpolated between the two states by weight (like lateral) and advanced in the same two parts
+  (frame independent); shake = pure function of drawn time since the hit tick (hit tick found from states
+  or passed in: add optional trailing params `current_tick` and FOV offsets to `follow_states`), position
+  offset only; off under reduced_motion or reduced_effects; FOV change off under reduced_motion.
+  Tests: new recording with a real boost + Overdrive (FlowKit restore FLOW, BOOST press) at 12 and 18 m/s;
+  V4 at 1/60, 1/165, irregular vs 1/120; V2/V7 via camera_kit `_measure_view`.
+- Offscreen indicators: pure `scripts/camera/offscreen_indicators.gd` (ViewProjection; rival world pos from
+  `course.to_world`), HUD Control in scripts/ui draws them (theme styles, athlete colour + label).
+- Speed lines + Overdrive flash: HUD-layer Control in scripts/ui, caps in HudConfig, off with reduced effects.
+
 ## Facts gathered (so later sessions need not re-read)
 - Numbering: last TD is TD-051 (new start TD-052); last KI is KI-068 (new KI-069+). KNOWN_ISSUES: dated update
   paragraph per task at the top, section C rows, section H rows (task, date, opened, closed, changed, evidence).
@@ -104,6 +143,43 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
 6. Debug skill read-out (scripts/debug, debug builds only, test with injected check); KI-056 TD + tests; KI-064.
 7. Captures C05-C07 + comparison sheets + CAPTURES.md; rendered ten-race run; documents; full import + tests.
 
+## Progress after the 65 % checkpoint (session 3)
+- Effects DONE: `tools/dev/import` exit 0 (registered RacerEffects, RacerEffectsConfig, RacerEffectsModel);
+  NEW `tests/racers/test_racer_effects.gd` (3 tests) passes: `tools/dev/run_tests -- --filter=res://tests/racers/`
+  exit 0, 5 suites 26 tests, effects suite 375 ms; output line `RACER_EFFECTS_CAPS seconds=60.00 frames=3600
+  most={sparks 19, pips 3, trail 20, accent 13} caps={24, 3, 20, 20} frames_shown={473, 318, 1500, 47}
+  tiers=[0, 1, 2]` (copy into COMMANDS.md section 4). RaceScreen hooked (`_effects`, `get_effects()`,
+  configure in `start_race`, `show_frame` in `refresh_view` with `context.reduced_effects`).
+- Camera IN PROGRESS (written, not imported/tested): `FollowCameraConfig` + `boost_fov_degrees` 1.5,
+  `overdrive_fov_degrees` 3.0, `fov_rate` 6, `shake_amplitude_m` 0.06, `shake_seconds` 0.35,
+  `shake_frequency_hz` 17, `shake_vertical_frequency_hz` 23 (also in the .tres; extend
+  `tests/data/test_camera_defaults.gd`); `FollowCameraModel`: `reduced_effects`, `_fov` spring (snap on cut,
+  advanced in both parts), `follow_racers(prev, cur, previous_tick, fraction, tick_s, frame_s)`,
+  `fov_offset_of(flow)`, `note_hit(state_tick)` (RaceScreen must pass `event.tick + 1`: the state after the
+  step of tick T has tick T + 1), `follow_states(..., previous_fov=0, current_fov=0, drawn_tick=NAN)`,
+  `get_fov()` = base + spring, `get_fov_offset()`, `get_shake_offset()` (pure of drawn time, added to the
+  transform along the camera x/y axes).
+
+## End of session 3 (supervisor wrap-up at 76 %)
+- Camera model changes now imported and verified harmless: `tools/dev/import` exit 0; `--filter=res://tests/camera/`
+  exit 0 (4 suites, 29 tests; stable view 1052 ms) and `--filter=res://tests/app/` exit 0 (5 suites, 47 tests).
+  Evidence `COMMANDS.md` section 4 (4.1-4.4); the next section is 5. The full default run was NOT repeated in
+  session 3: expect about 56.9 s + 0.38 s (effects suite) before the camera, debug and KI-056 suites.
+- Green at the end of session 3 (each filter run separately, COMMANDS.md 4.3-4.5): racers, camera, app,
+  data, architecture, hygiene. `tests/data/test_camera_defaults.gd` now has 21 rows citing **TD-052**
+  (appended to `docs/TECHNICAL_PLAN.md` after TD-051: camera feedback, the 7 values; its text says the
+  offscreen indicators are added to it later). **TD numbering from now on:** TD-052 camera (written), TD-053
+  effects (cited in racers comments; to write), TD-054 FLOW panel/callouts (to write), TD-055 KI-056 (to
+  write); KI numbering starts KI-069.
+- Not yet done of step 4: HUD speed lines + Overdrive flash (`scripts/ui`, caps in HudConfig, off with
+  reduced effects/motion; `RaceHud.set_reduced_effects`), the ASSET_LICENSES row for
+  `assets/effects/racer_effects.tres` (new section 2.8). (The camera defaults rows are done.)
+
 ## Exact next action
-Start step 4: read `scripts/racers/racer_stand_in.gd` (how the racer is placed: `show_motion`) and
-`assets/effects/` (exists?), then write the effects config/model/node and their suite.
+Update `scripts/camera/follow_camera.gd` (pass-through `follow_racers`, `note_hit`, `reduced_effects`), use
+`follow_racers` in `RaceScreen.refresh_view` + bus handler for `RaceEvents.HIT` of the shown slot
+(`note_hit(event.tick + 1)`), import, run `--filter=res://tests/camera/` (old suites must still pass), then
+extend `tests/camera/camera_kit.gd` replays with a feedback option (FOV schedule from FlowComponent boost kinds
+via `fov_offset_of` + `note_hit(marks[minor])`) and write `tests/camera/test_boost_view.gd` (V4 at 1/60, 1/165,
+irregular vs 1/120 within 0.05 m / 0.5 deg; V2/V7 in boost and Overdrive at 12 and 18 m/s; FOV bounded by
+data; shake bounded by `shake_amplitude_m` and zero with reduced motion / reduced effects).

@@ -49,6 +49,20 @@ const ROWS: Array[Dictionary] = [
 		"fragment": "| `avoidance_release_rate` | 4 per second |", "group": PLAN_GROUP},
 	{"property": "collision_mask", "value": 2, "file": PLAN, "clause": "TD-038",
 		"fragment": "| `collision_mask` | 2 |", "group": PLAN_GROUP},
+	{"property": "boost_fov_degrees", "value": 1.5, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `boost_fov_degrees` | 1.5 degrees |", "group": PLAN_GROUP},
+	{"property": "overdrive_fov_degrees", "value": 3.0, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `overdrive_fov_degrees` | 3.0 degrees |", "group": PLAN_GROUP},
+	{"property": "fov_rate", "value": 6.0, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `fov_rate` | 6 per second |", "group": PLAN_GROUP},
+	{"property": "shake_amplitude_m", "value": 0.06, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `shake_amplitude_m` | 0.06 m |", "group": PLAN_GROUP},
+	{"property": "shake_seconds", "value": 0.35, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `shake_seconds` | 0.35 s |", "group": PLAN_GROUP},
+	{"property": "shake_frequency_hz", "value": 17.0, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `shake_frequency_hz` | 17 Hz |", "group": PLAN_GROUP},
+	{"property": "shake_vertical_frequency_hz", "value": 23.0, "file": PLAN, "clause": "TD-052",
+		"fragment": "| `shake_vertical_frequency_hz` | 23 Hz |", "group": PLAN_GROUP},
 ]
 ## The ranges of MASTER section 6 for the four pack values: (least, most).
 const RANGES: Dictionary[String, Vector2] = {
@@ -71,7 +85,7 @@ const CHOSEN: Array[Dictionary] = [
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 14, "rows")
+	check_eq(ROWS.size(), 21, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -132,7 +146,9 @@ func test_the_values_can_run_a_camera_and_wrong_values_are_named() -> void:
 		"pitch_down_degrees": 90.0, "lateral_follow_share": 1.5, "lateral_rate": 0.0,
 		"jump_follow_share": -0.1, "slide_drop_m": -0.01, "vertical_rate": NAN,
 		"placement_lateral_speed_mps": 0.0, "focus_height_m": -1.0, "avoidance_radius_m": 0.0,
-		"avoidance_release_rate": INF, "collision_mask": 0,
+		"avoidance_release_rate": INF, "collision_mask": 0, "boost_fov_degrees": -1.0,
+		"overdrive_fov_degrees": -1.0, "fov_rate": 0.0, "shake_amplitude_m": -0.1,
+		"shake_seconds": 0.0, "shake_frequency_hz": 0.0, "shake_vertical_frequency_hz": 0.0,
 	}
 	check_eq(wrong.size(), ROWS.size(), "one wrong value per exported value")
 	for property: String in wrong:

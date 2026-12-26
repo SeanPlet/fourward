@@ -14286,7 +14286,7 @@
       "root": "02-flow-hud-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14314,6 +14314,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T00:06:45Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start plan step 4 of the handover. Read scripts/racers/racer_stand_in.gd (show_motion) and check whether assets/effects/ exists. Then write racer_effects_config.gd with its data file in assets/effects"
+        },
+        {
+          "at": "2026-12-26T00:06:46Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14323,83 +14335,146 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md",
-        "development/autonomy/handovers/02-flow-hud-feedback.md"
+        "development/autonomy/handovers/02-flow-hud-feedback.md",
+        "resources/ui/fourward_theme.tres",
+        "resources/ui/hud_config.tres",
+        "resources/ui/ui_text_en.tres",
+        "scenes/ui/race_hud.tscn",
+        "scripts/app/app_context.gd",
+        "scripts/app/game_manager.gd",
+        "scripts/app/race_screen.gd",
+        "scripts/app/scripted_race_runs.gd",
+        "scripts/capture/hud_capture.gd",
+        "scripts/ui/flow_view_model.gd",
+        "scripts/ui/hud_callout_model.gd",
+        "scripts/ui/hud_callout_model.gd.uid",
+        "scripts/ui/hud_callout_row.gd",
+        "scripts/ui/hud_callout_row.gd.uid",
+        "scripts/ui/hud_callout_stack.gd",
+        "scripts/ui/hud_callout_stack.gd.uid",
+        "scripts/ui/hud_config.gd",
+        "scripts/ui/hud_flow_panel.gd",
+        "scripts/ui/race_hud.gd",
+        "scripts/ui/ui_theme.gd",
+        "tests/app/test_race_screen.gd",
+        "tests/ui/test_flow_hud.gd",
+        "tests/ui/test_flow_hud.gd.uid",
+        "tests/ui/test_flow_view_model.gd",
+        "tests/ui/test_flow_view_model.gd.uid",
+        "tests/ui/test_hud_view_model.gd",
+        "tests/ui/test_race_hud.gd",
+        "tests/ui/test_ui_theme.gd"
       ],
       "id": "02-flow-hud-feedback",
       "phase": "02",
       "lineage_started_at": "2026-12-25T23:39:14Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 read all the required material and the existing code for the FLOW HUD task, but nothing of the task is built yet. Read: PHASE_02 plan, FLOW_SYSTEM.md, 01 'HUD and audiovisual feedback', MASTER 6/10/13/14, 08 sections 3/5/6/7, 13 section 3, VISUAL_REFERENCE_MAP, TD-009/010/014/037-040, KI-008/KI-056/KI-064, ARCHITECTURE sections 2-5. Code read: scripts/ui, scripts/app and scripts/camera. The handover holds the facts gathered (class and field names, theme names, event tags, the KI-064 duty, numbering TD-052+ and KI-069+), an ordered plan and the exact next action. I recorded the baseline before any change: tools/dev/import exit 0, tools/dev/run_tests exit 0, run_msec=55781, 108 suites, 823 tests, 0 failed (evidence COMMANDS.md section 1). No game code, test, scene or document was changed. Every acceptance criterion is still open. The session ended at the supervisor's 75% message with no unit left half done.",
+        "summary": "Session 2 finished the HUD part of the task and the KI-064 fix; the full default run passes. Done: (1) A new FlowViewModel reads RaceState copies and confirmed events. It holds the real value, lit segments with both thresholds on segment boundaries (10 segments, READY at 40 and not at 39, OVERDRIVE READY at 100), the combo count and its tier, and a running BOOST or OVERDRIVE. It shows an empty state until the first grant, and each of its three signals fires only on a change. (2) HudFlowPanel is rebuilt to the pitch layout ('FLOW ×N', 'v / 100', cyan-to-purple segments with a marker at the boost threshold, gold segments and a gold panel accent at a full meter or during Overdrive, a readiness line and 'COMBO N'). Every colour comes from the theme. (3) Skill callouts: HudCalloutModel, HudCalloutRow and HudCalloutStack. They are driven only by confirmed perfect_action and gold_step events and show the FLOW paid in that tick. Each kind has its own label and shape. They last 1.2 s (HudConfig.callout_seconds) and sit in a reserved region above the FLOW panel. (4) Theme, text catalogue and HudConfig data were extended. (5) KI-064: AppContext.flow_config is loaded from resources/flow/flow_config.tres by GameManager. The playable race, the scripted runs and the HUD use it. AppContext.reduced_effects was added but nothing reads it yet. (6) Tests: new tests/ui/test_flow_view_model.gd covers real races at 60 and 120 ticks/s. New tests/ui/test_flow_hud.gd has the 600-frame update test with recorded assignment counts, callout layout at 1920x1080, 1280x720 and 2560x1080 with shapes and labels, and a scripted race showing callouts only in ticks of confirmed events and never for a refusal. The UI, theme and app suites were extended. Not done yet: Powerstep, boost and Overdrive effects with caps; speed lines and flash; reduced-effects behaviour; boost FOV, hit shake and offscreen indicators; debug skill read-out; KI-056; captures and comparison sheets; the rendered ten-race run; the documents (FLOW_SYSTEM, ARCHITECTURE, TD, KNOWN_ISSUES, ASSET_LICENSES, task log).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 1.1)"
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line (COMMANDS.md 2.1 and 3.3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/ui/",
+            "result": "pass",
+            "evidence": "5 suites, 24 tests, 0 failed; FLOW_HUD_ASSIGNMENTS line recorded (COMMANDS.md 2.3). Earlier runs failed and were fixed (2.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/hygiene/",
+            "result": "pass",
+            "evidence": "1 suite, 7 tests, 0 failed (COMMANDS.md 2.4)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/capture/",
+            "result": "pass",
+            "evidence": "4 suites, 9 tests, 0 failed (COMMANDS.md 2.4)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/app/",
+            "result": "pass",
+            "evidence": "5 suites, 47 tests, 0 failed, including test_the_races_take_the_flow_data_file (COMMANDS.md 3.1)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/architecture/",
+            "result": "pass",
+            "evidence": "3 suites, 31 tests, 0 failed (COMMANDS.md 3.2)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "TESTS_DURATION run_msec=55781; TESTS_SUMMARY suites=108 tests=823 failed=0; only the three deliberate probe ERROR lines (COMMANDS.md section 1.2)"
+            "evidence": "TESTS_SUMMARY suites=110 tests=829 failed=0; run_msec=56863; only the three deliberate probe ERROR lines (COMMANDS.md 3.3)"
           }
         ],
         "self_check": [
           {
-            "criterion": "View-model tests at 60/120 ticks/s (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo, boost/Overdrive, empty state)",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "View-model tests at 60 and 120 ticks/s (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo count and tier, boost and Overdrive, empty state before the first grant, never a value the state does not hold)",
+            "status": "pass",
+            "evidence": "tests/ui/test_flow_view_model.gd, 3 tests, 0 failed"
           },
           {
-            "criterion": "Update test over 600 frames (instance ids constant, assignments only on change)",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "Update test over 600 frames: instance ids stay the same, assignment only on source change, counts recorded",
+            "status": "pass",
+            "evidence": "tests/ui/test_flow_hud.gd update test; FLOW_HUD_ASSIGNMENTS in COMMANDS.md 2.3"
           },
           {
-            "criterion": "Callouts only for confirmed events, timed, outside the centre region at three sizes; shape or label as well as colour",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "Callouts only for confirmed events and never for a rejection, gone after the documented duration, outside the centre at 3 sizes, shape or label as well as colour",
+            "status": "pass",
+            "evidence": "tests/ui/test_flow_hud.gd (callout test and scripted-race test); duration in HudConfig.callout_seconds, not yet written into FLOW_SYSTEM.md"
           },
           {
-            "criterion": "Effects capped, chain tier from PowerstepState, reduced-effects flag",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "Effects: sparks, pips and trails by tier, caps over a 60 s race, reduced-effects flag",
+            "status": "fail",
+            "evidence": "not built yet (plan step 4)"
           },
           {
-            "criterion": "Camera boost FOV and hit shake bounded and frame-interval independent; V2/V7 during boost; offscreen indicators",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "Camera: boost FOV and hit shake frame-independent within V4, V2/V7 during boost, offscreen indicators",
+            "status": "fail",
+            "evidence": "not built yet (plan step 5)"
           },
           {
-            "criterion": "Debug skill read-out in debug builds only, writes no state; tests/architecture passes",
-            "status": "unverified",
-            "evidence": "not built yet"
+            "criterion": "Debug skill read-out (debug builds only, writes no state)",
+            "status": "fail",
+            "evidence": "not built yet (plan step 6)"
           },
           {
-            "criterion": "KI-056 decided by a TD entry",
-            "status": "unverified",
-            "evidence": "not decided yet"
+            "criterion": "KI-056 decided by a TD entry and tested",
+            "status": "fail",
+            "evidence": "not done yet (plan step 6)"
           },
           {
-            "criterion": "Rendered ten-race run with hashes equal to the headless values",
+            "criterion": "Rendered ten-race run with ten clean finishes matching headless hashes",
             "status": "unverified",
-            "evidence": "not run yet"
+            "evidence": "not run yet (plan step 7)"
           },
           {
-            "criterion": "Captures and comparison sheets at both sizes with CAPTURES.md",
-            "status": "unverified",
-            "evidence": "not made yet"
+            "criterion": "Captures C05-C07 and comparison sheets with CAPTURES.md",
+            "status": "fail",
+            "evidence": "not made yet (plan step 7)"
           },
           {
-            "criterion": "Documents written; run_msec before and after; import and run_tests exit 0",
+            "criterion": "No colour literal in the new HUD scripts and scenes (Phase 01 test extended); ASSET_LICENSES rows; project.godot unchanged",
             "status": "unverified",
-            "evidence": "before recorded (55781); the after run and the documents are open"
+            "evidence": "the colour scan was extended with FLOW_HUD_FILES and passes; ASSET_LICENSES rows are pending (no generated asset yet); project.godot was not edited, but git diff was not run"
+          },
+          {
+            "criterion": "Documents (FLOW_SYSTEM, ARCHITECTURE section 5, TD, KNOWN_ISSUES, task log) and run_msec before/after",
+            "status": "fail",
+            "evidence": "documents pending; run_msec before 55781 and at the end of session 2 56863 recorded"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR or Parse Error",
+            "status": "pass",
+            "evidence": "COMMANDS.md 3.3: 110 suites, 829 tests, 0 failed"
           }
         ],
-        "next_action": "Session 2: read tests/ui/test_hud_view_model.gd, tests/ui/test_race_hud.gd, tests/ui/test_ui_theme.gd, scripts/flow/flow_component.gd, boost_state.gd, powerstep_state.gd and scripts/race/race_events.gd. Then rewrite scripts/ui/flow_view_model.gd so it is fed from RaceState copies and confirmed events, with tests/ui/test_flow_view_model.gd at 60 and 120 ticks/s (handover plan step 2). After that, follow plan steps 3 to 7: panel and callouts, capped effects, camera FOV/shake/indicators, debug read-out, KI-056 and KI-064, captures, the rendered ten-race run, documents, final import and tests.",
-        "commit_message": "chore(hud): record the test baseline and handover of the FLOW HUD task",
+        "next_action": "Start plan step 4 of the handover. Read scripts/racers/racer_stand_in.gd (show_motion) and check whether assets/effects/ exists. Then write racer_effects_config.gd with its data file in assets/effects/, a pure seeded racer_effects_model.gd with pooled particles and fixed caps (spark tier from PowerstepState, three pips, Powerstep/boost/Overdrive trails), the MultiMesh node racer_effects.gd, and HUD speed lines plus an Overdrive flash. Add their tests in tests/racers, keeping the default run under 60 s (about 3.1 s left). Then camera step 5, debug read-out and KI-056 step 6, then captures, the rendered ten-race run and the documents in step 7.",
+        "commit_message": "feat(hud): bind the FLOW panel to real FLOW state and add skill callouts",
         "evidence": [
-          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md section 1: import and test outputs before any change, run_msec=55781",
-          "development/autonomy/handovers/02-flow-hud-feedback.md: facts gathered, plan steps 1-7, exact next action"
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 1-3 (baseline run_msec=55781; session-2 run_msec=56863)",
+          "development/autonomy/handovers/02-flow-hud-feedback.md (state, facts, remaining plan, exact next action)"
         ],
         "blocker": null,
         "verdict": null,

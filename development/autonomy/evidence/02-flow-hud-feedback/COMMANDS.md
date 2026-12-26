@@ -181,6 +181,74 @@ In that run `tests/ui/test_flow_hud.gd` took 129 ms and `tests/ui/test_flow_view
 at the end of session 2: 56863** (110 suites, 829 tests), 1082 ms above the 55781 before the task; this is
 not yet the final "after" value of the task.
 
+## 4. Racer effects and the camera model (session 3, 2026-12-26)
+
+### 4.1 `tools/dev/godot_docs` (exit 0)
+
+Dumped the 4.8 API reference to `.godot/engine_docs/` ("Generating new docs... Deleting docs cache..."); the
+members of `MultiMesh`, `BoxMesh`, `PrismMesh`, `SphereMesh`, `TorusMesh` and `PlaneMesh` used by
+`scripts/racers/racer_effects.gd` were looked up there.
+
+### 4.2 `tools/dev/import` (exit 0, twice)
+
+The first run registered `RacerEffects`, `RacerEffectsConfig` and `RacerEffectsModel`; the second (after the
+camera model changes) `RaceScreen`, `FollowCameraConfig`, `FollowCameraModel` and `RacerEffects`. No
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 4.3 `tools/dev/run_tests -- --filter=res://tests/racers/` (exit 0; excerpt)
+
+```
+RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={ &"sparks": 19, &"pips": 3, &"trail": 20, &"accent": 13 } caps={ &"sparks": 24, &"pips": 3, &"trail": 20, &"accent": 20 } frames_shown={ &"sparks": 473, &"pips": 318, &"trail": 1500, &"accent": 47 } tiers=[0, 1, 2]
+TEST_SUITE res://tests/racers/test_racer_effects.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_effects.gd msec=375
+TESTS_DURATION run_msec=6440 since_engine_start_msec=6644
+TESTS_INFO passed=26 skipped=0 engine_warnings=0 filter=res://tests/racers/
+TESTS_SUMMARY suites=5 tests=26 failed=0
+```
+
+The scripted race of the skilled script (60 s of drawn time from its first tick, 60 ticks per second, one tick
+per frame, an Overdrive added at race tick 1800): the most particles alive at once were 19 sparks of a cap of 24,
+3 pips of 3, 20 trail streaks of 20 and 13 accent bands of 20; no frame went above a cap. The only `ERROR:` line
+is the deliberate probe of `tests/racers/test_racer_visual.gd` (section 1.2).
+
+### 4.4 `tools/dev/run_tests -- --filter=res://tests/camera/` and `--filter=res://tests/app/` (exit 0; excerpt)
+
+After the camera model changes (field of view spring, shake, optional parameters) and the effects in the race
+screen, before any new camera suite:
+
+```
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_launch_view.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TESTS_SUMMARY suites=4 tests=29 failed=0
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TESTS_SUMMARY suites=5 tests=47 failed=0
+```
+
+Both runs printed `engine_warnings=0`; the only `ERROR:` lines are the two deliberate probes of
+`tests/app/test_scripted_race_runs.gd` (section 1.2).
+
+### 4.5 `--filter=res://tests/data/`, `--filter=res://tests/architecture/`, `--filter=res://tests/hygiene/`
+
+- `tests/data/` first run: **exit 1**, two failures of `tests/data/test_camera_defaults.gd`: "the exported
+  property boost_fov_degrees has no row" (and the six other new values), and "vertical_fov_degrees = 180.0 is
+  refused by name: [...vertical_fov_degrees must be 1 to 179, the widened field of view must stay at most 179
+  degrees]". Fixes: TD-052 appended to `docs/TECHNICAL_PLAN.md` with the table of the seven values; seven rows,
+  the count 21 and seven wrong values added to the suite; the export group renamed to "Feedback of Phase 02:
+  plan values, not pack values"; the widened-field check only runs for a valid base. Second run: exit 0,
+  `TESTS_SUMMARY suites=6 tests=49 failed=0`.
+- `tests/architecture/`: exit 0, `TESTS_SUMMARY suites=3 tests=31 failed=0` (R6 scan of `scripts/racers` with
+  the three new scripts).
+- `tests/hygiene/` first run: **exit 1**, `res://scripts/racers/racer_effects_model.gd:3 has 101 columns`;
+  rewrapped; second run: exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+The next section is 5.
+
 ### 3.2 `tools/dev/run_tests -- --filter=res://tests/architecture/` (exit 0; excerpt)
 
 ```

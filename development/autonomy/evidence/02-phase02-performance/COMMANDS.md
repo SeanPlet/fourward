@@ -1341,3 +1341,190 @@ written. **Open finding:** R9 item 5 counts 60 breaches that the comparison tool
 the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, of which **5 are not accounted for** by the
 Phase 02 additions of their row (the rows marked `**no**` in the table "R9 item 5" of `tables.md`); not yet
 examined (session 5 ended at the context limit).
+
+## 13. Session 6 (2026-12-26): the finding of R9 item 5 and rule R15, written before its runs
+
+**The finding (read from `tables.md`, table "R9 item 5").** The five rows are all of `density_4_scale1`:
+`render_counts.primitives.mean` of warm1, warm2, warm3 (value − additions 116,568, 116,566, 116,567 against the
+limit 116,552) and `render_counts.objects.mean` of warm1 and warm3 (347 against 346). The accounting of
+`check_runs.gd` (`_additions`) is the formula of R9 item 5 as written: for a per-frame row with FLOW,
+med(`baseline`) − med(`layers_9_fx`) + the HUD growth, all three measured at density 1 (+330 primitives,
++53 objects). Every row of `p01_composition` and `baseline` (density 1) is accounted for.
+
+**What the tables already show (no new measurement).** From density 1 to density 4 the primitives grow by
+56,021 in entry 3 (60,876 to 116,897) and by 55,888 in entry 2 (60,582 to 116,470), the objects by 4 (396 to
+400) and by 3 (343 to 346): the excess appears with the density. Two Phase 02 items change what the follow
+camera sees of the scenery that `--density` scales: the FLOW race (the path and speed of Echo, the followed
+racer, with boosts and mini-turbos) and the boost field of view of the FLOW effects (`follow_racers`: +1.5
+degrees in a boost, +3.0 in an Overdrive on 62, `scripts/camera/follow_camera_config.gd`). The additions of R9
+item 5 were measured at density 1 only, so they cannot show a share that grows with the density. Not yet
+known: whether a Phase 01 quantity grew at density 4.
+
+**R15 (written now, before any run of this section).** The question is whether a Phase 01 quantity grew at the
+budget density, which the Phase 01 composition at that density answers directly: its only Phase 02 parts are
+the HUD of this commit (the HUD growth of R9 item 5) and its census additions. The presets `stress_flow` and
+`stress_representative` differ only by the FLOW race, the FLOW effects and the cues (R4), so the difference of
+the two compositions at density 4 is, by construction, the per-frame additions of Phase 02 at that density.
+1. Runs, by R1, R2 and R4 on the same build `builds/perf_phase02/perf_phase02.exe` (no file of the harness or
+   the game changed since its export, section 8.2), one cold and three warm each, `--density=4`, render scale
+   1.0, `--out=results/r15/<label>.json` (copied into `bench_r15/` and indexed there; `bench/` stays as it is):
+   `d4_p01_composition` = `--preset=stress_representative --density=4`; `d4_layers_9_fx` =
+   `--preset=stress_flow --density=4 --flow-fx=off --audio=off`; `d4_layers_10_flow_fx` =
+   `--preset=stress_flow --density=4 --audio=off`. Order: these three, in this order.
+2. Judgement of the Phase 01 quantities: the comparison tool against the Phase 01 file on each warm run of
+   `d4_p01_composition`; each breach is accounted for exactly as a run of `p01_composition` in R9 item 5
+   (census rows by its census of the additions, per-frame and memory rows by the HUD growth of R9 item 5).
+3. The additions measured at density 4 (for the five rows, and every other breach of the warm runs of
+   `density_4_scale1`): FLOW race with its FLOW panel fed = med(`d4_layers_9_fx`) − med(`d4_p01_composition`);
+   FLOW effects = med(`d4_layers_10_flow_fx`) − med(`d4_layers_9_fx`); cues = med(`density_4_scale1`) −
+   med(`d4_layers_10_flow_fx`); the HUD growth as in R9 item 5. Accounted for means value − additions ≤ limit.
+4. Outcome. If every breach of item 2 is accounted for, no Phase 01 quantity grew at density 4, and the five
+   rows are recorded as accounted for by the additions measured at density 4 (item 3), with their split by
+   item; the table "R9 item 5" stays in `tables.md` as generated, with the table of R15 beside it, and both are
+   quoted in entry 3. If any breach of item 2 is not accounted for, a Phase 01 quantity grew: the breach of R9
+   stands, and it is fixed inside the scope and measured again, or the performance gate is recorded as
+   blocked and the task does not report complete. No limit, budget, target or count is changed in either case.
+5. A run that is not valid is handled by R2. If a run cannot render (locked desktop, KI-022), nothing is
+   substituted: the task records the hardware blocker.
+
+### 13.1 The runs of R15 (exported release build)
+
+As section 9: each `$` line is the exact command and the block under it the `BENCH_RESULT` line it printed;
+every run exited 0 and printed before it the banner `Godot Engine v4.8.stable.official.6b1d9928d -
+https://godotengine.org` and the device line `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce
+RTX 3080 Ti`, and nothing else.
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=d4_p01_composition_cold1 --out=results/r15/d4_p01_composition_cold1.json
+
+```
+BENCH_RESULT valid=true label=d4_p01_composition_cold1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12003 mean_ms=1.6665 median_ms=1.58 p95_ms=2.306 p99_ms=2.727 max_ms=4.484 low1_fps=324.09 hitch33=0 hitch50=0 cpu_ms=0.4701 gpu_ms=0.9348 draw_calls=268.0 primitives=116492.0 hash=ac8c13d58936 out=<outside-res>/d4_p01_composition_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_p01_composition_warm1 --out=results/r15/d4_p01_composition_warm1.json
+
+```
+BENCH_RESULT valid=true label=d4_p01_composition_warm1 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12161 mean_ms=1.6448 median_ms=1.569 p95_ms=2.295 p99_ms=2.679 max_ms=5.18 low1_fps=327.06 hitch33=0 hitch50=0 cpu_ms=0.4664 gpu_ms=0.9432 draw_calls=268.0 primitives=116492.0 hash=ac8c13d58936 out=<outside-res>/d4_p01_composition_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_p01_composition_warm2 --out=results/r15/d4_p01_composition_warm2.json
+
+```
+BENCH_RESULT valid=true label=d4_p01_composition_warm2 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12100 mean_ms=1.653 median_ms=1.575 p95_ms=2.296 p99_ms=2.674 max_ms=4.536 low1_fps=335.27 hitch33=0 hitch50=0 cpu_ms=0.4664 gpu_ms=0.9491 draw_calls=268.0 primitives=116492.0 hash=ac8c13d58936 out=<outside-res>/d4_p01_composition_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_representative --density=4 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_p01_composition_warm3 --out=results/r15/d4_p01_composition_warm3.json
+
+```
+BENCH_RESULT valid=true label=d4_p01_composition_warm3 preset=stress_representative layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12081 mean_ms=1.6556 median_ms=1.585 p95_ms=2.272 p99_ms=2.597 max_ms=4.48 low1_fps=351.38 hitch33=0 hitch50=0 cpu_ms=0.4665 gpu_ms=0.9521 draw_calls=268.0 primitives=116492.0 hash=ac8c13d58936 out=<outside-res>/d4_p01_composition_warm3.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=4 --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=d4_layers_9_fx_cold1 --out=results/r15/d4_layers_9_fx_cold1.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_9_fx_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=12188 mean_ms=1.641 median_ms=1.569 p95_ms=2.286 p99_ms=2.578 max_ms=3.53 low1_fps=359.54 hitch33=0 hitch50=0 cpu_ms=0.4639 gpu_ms=0.9549 draw_calls=270.0 primitives=116609.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_9_fx_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_9_fx_warm1 --out=results/r15/d4_layers_9_fx_warm1.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_9_fx_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12037 mean_ms=1.6617 median_ms=1.583 p95_ms=2.307 p99_ms=2.652 max_ms=4.391 low1_fps=338.46 hitch33=0 hitch50=0 cpu_ms=0.4694 gpu_ms=0.9554 draw_calls=270.0 primitives=116608.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_9_fx_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_9_fx_warm2 --out=results/r15/d4_layers_9_fx_warm2.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_9_fx_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12098 mean_ms=1.6533 median_ms=1.58 p95_ms=2.284 p99_ms=2.629 max_ms=4.717 low1_fps=350.26 hitch33=0 hitch50=0 cpu_ms=0.4681 gpu_ms=0.9585 draw_calls=270.0 primitives=116609.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_9_fx_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --flow-fx=off --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_9_fx_warm3 --out=results/r15/d4_layers_9_fx_warm3.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_9_fx_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=12153 mean_ms=1.6457 median_ms=1.575 p95_ms=2.274 p99_ms=2.603 max_ms=4.002 low1_fps=344.7 hitch33=0 hitch50=0 cpu_ms=0.464 gpu_ms=0.9574 draw_calls=270.0 primitives=116609.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_9_fx_warm3.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --density=4 --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=cold --label=d4_layers_10_flow_fx_cold1 --out=results/r15/d4_layers_10_flow_fx_cold1.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_10_flow_fx_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=10467 mean_ms=1.9108 median_ms=1.812 p95_ms=2.65 p99_ms=3.172 max_ms=5.319 low1_fps=279.03 hitch33=0 hitch50=0 cpu_ms=0.4943 gpu_ms=0.9531 draw_calls=274.0 primitives=116900.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_10_flow_fx_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_10_flow_fx_warm1 --out=results/r15/d4_layers_10_flow_fx_warm1.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_10_flow_fx_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10579 mean_ms=1.8908 median_ms=1.796 p95_ms=2.596 p99_ms=3.039 max_ms=4.77 low1_fps=297.87 hitch33=0 hitch50=0 cpu_ms=0.4907 gpu_ms=0.9548 draw_calls=274.0 primitives=116900.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_10_flow_fx_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_10_flow_fx_warm2 --out=results/r15/d4_layers_10_flow_fx_warm2.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_10_flow_fx_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10439 mean_ms=1.916 median_ms=1.813 p95_ms=2.657 p99_ms=3.139 max_ms=5.335 low1_fps=281.28 hitch33=0 hitch50=0 cpu_ms=0.4941 gpu_ms=0.9552 draw_calls=274.0 primitives=116941.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_10_flow_fx_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02/perf_phase02.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --density=4 --audio=off --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=d4_layers_10_flow_fx_warm3 --out=results/r15/d4_layers_10_flow_fx_warm3.json
+
+```
+BENCH_RESULT valid=true label=d4_layers_10_flow_fx_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=4.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=10490 mean_ms=1.9067 median_ms=1.807 p95_ms=2.63 p99_ms=3.088 max_ms=5.085 low1_fps=295.61 hitch33=0 hitch50=0 cpu_ms=0.4972 gpu_ms=0.9578 draw_calls=274.0 primitives=116901.0 hash=ac8c13d58936 out=<outside-res>/d4_layers_10_flow_fx_warm3.json
+```
+
+### 13.2 Copy and index of the R15 files
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd -- --only=bench_r15
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/perf_phase02/results/r15 *.json files=12 -> bench_r15
+COPIED d4_layers_10_flow_fx_cold1.json bytes=21030 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=cold flow_fx=on audio=off audio.driver=<missing> flow_effects.constant=true simulation.hits=0.0 simulation.state_hash=028697a037b13db5 recorder_storage.within_reserve=true races.complete=0.0
+[d4_layers_10_flow_fx_warm1 to _warm3: the same facts with run_kind=warm, bytes=21030 each]
+COPIED d4_layers_9_fx_cold1.json bytes=19326 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=cold flow_fx=off audio=off audio.driver=<missing> flow_effects.constant=<missing> simulation.hits=0.0 simulation.state_hash=028697a037b13db5 recorder_storage.within_reserve=true races.complete=0.0
+[d4_layers_9_fx_warm1 to _warm3: the same facts with run_kind=warm, bytes=19329, 19327, 19329]
+COPIED d4_p01_composition_cold1.json bytes=19239 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_representative run_kind=cold flow_fx=off audio=off audio.driver=<missing> flow_effects.constant=<missing> simulation.hits=0.0 simulation.state_hash=0df40f960ff48989 recorder_storage.within_reserve=true races.complete=0.0
+[d4_p01_composition_warm1 to _warm3: the same facts with run_kind=warm, bytes=19237, 19240, 19240]
+COPY_EXPORTED_RESULTS files=12 copied=12 unchanged=0 failed=0
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/02-phase02-performance/bench_r15
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=12 valid=12 invalid=0 unreadable=0 warm_configurations=3 out=res://development/autonomy/evidence/02-phase02-performance/bench_r15/INDEX.md
+```
+
+Both exit status 0 (`copy_exported_results.gd` gained the source line `[RELEASE + "/r15", ".json", "bench_r15"]`
+for this). The end hash of the FLOW corridor at density 4 (`028697a037b13db5`) equals that of `baseline`, and that of
+the Phase 01 composition at density 4 (`0df40f960ff48989`) that of `p01_composition`: `--density` changes the
+scenery, not the race.
+
+### 13.3 R15 item 2: the comparison tool on the warm runs of `d4_p01_composition` (Phase 01 file)
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm1.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_BUDGET result=res://development/autonomy/evidence/02-phase02-performance/bench_r15/d4_p01_composition_warm1.json budget=res://resources/benchmark/budget_phase01_stress_corridor.json
+budget: Phase 01 stress corridor scene budgets (provisional)
+result: label=d4_p01_composition_warm1 renderer=forward_plus/d3d12 build=release viewport=1920x1080 preset=stress_representative layers=all density=4 quality=high render_scale=1 run_kind=warm frames=12161 hash=ac8c13d58936
+metric                                     limit      value  headroom  status
+---------------------------------  -------------  ---------  --------  ------
+frame_time_ms.p99                      max 4.165      2.679    +1.486      ok
+render_counts.draw_calls.mean            max 267        268        -1  BREACH
+render_counts.draw_calls.max             max 285        286        -1  BREACH
+render_counts.primitives.mean         max 116552     116492       +60      ok
+render_counts.primitives.max          max 135392     135414       -22  BREACH
+render_counts.objects.mean               max 346        347        -1  BREACH
+composition.distinct_materials            max 55         55         0      ok
+composition.mesh_surfaces                max 268        268         0      ok
+memory.texture_bytes.max           max 310738944  310738944         0      ok
+memory.video_bytes.max             max 394166272  394297344   -131072  BREACH
+composition.lights                         max 1          1         0      ok
+composition.shadow_casting_lights          max 1          1         0      ok
+composition.particle_emitters             max 10         10         0      ok
+composition.particle_count               max 376        376         0      ok
+nodes.count.max                          max 482        517       -35  BREACH
+colliders.collision_shapes                max 12         12         0      ok
+colliders.physics_bodies                   max 4          4         0      ok
+BENCH_BUDGET_BREACH limits=17 breaches=6
+```
+
+Exit status 1. The same command with `d4_p01_composition_warm2.json` and with `d4_p01_composition_warm3.json`: exit
+status 1 each, `BENCH_BUDGET_BREACH limits=17 breaches=6` each, and every line equal to the one above except
+`result: label=d4_p01_composition_warm2 ... frames=12100` with `frame_time_ms.p99 max 4.165 2.674 +1.491 ok`, and
+`result: label=d4_p01_composition_warm3 ... frames=12081` with `frame_time_ms.p99 max 4.165 2.597 +1.568 ok` (the same
+six breaches with the same values and headroom in all three runs).

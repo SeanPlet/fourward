@@ -7,7 +7,8 @@ extends SceneTree
 ## the `results/` folder of their build, inside the git-ignored `builds/` (TD-020, TD-042 item 3).
 ## This script copies them byte for byte into the evidence folder: the release runs into `bench/`,
 ## its captures into `captures/`, the debug runs into `bench_debug/` and the preflight runs of
-## both into `preflight/` (a source folder that does not exist yet is reported and skipped). For
+## both into `preflight/`, the release runs of rule R15 (`results/r15/`) into `bench_r15/` (a
+## source folder that does not exist yet is reported and skipped). For
 ## each file it prints its size, whether the copy is identical (bytes and SHA-256) and the facts
 ## that say which build and configuration wrote it. It reads and writes inside this repository.
 ## User arguments: `--only=<target folder>` copies one source alone; `--new` copies only the files
@@ -24,6 +25,8 @@ const SOURCES: Array[Array] = [
 	[DEBUG, ".json", "bench_debug"],
 	[RELEASE + "/preflight", ".json", "preflight"],
 	[DEBUG + "/preflight", ".json", "preflight"],
+	# Session 6: the runs of rule R15 (COMMANDS.md section 13), indexed apart from `bench/`.
+	[RELEASE + "/r15", ".json", "bench_r15"],
 ]
 const FACTS: PackedStringArray = [
 	"valid_render_measurement", "context.engine_build_type", "context.is_debug_build",

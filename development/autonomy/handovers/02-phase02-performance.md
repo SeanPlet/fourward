@@ -69,6 +69,15 @@ four_scripted 81.59/78.30 (Phase 01 log: 71.09/68.54). Snapshot bytes 448/1633 (
 - The script's tables are generated; entry 3 rows must be copied verbatim from tables.md (document check:
   every table row of entry 3 / budgets section 9 must be a row of tables.md).
 
+## Session 6 progress (2026-12-26)
+- R9_5 examined: the 5 rows are density_4_scale1 only (primitives.mean x3 +14..16, objects.mean warm1/3 +1);
+  accounting code = R9 item 5 as written (additions measured at density 1). R15 WRITTEN in EV3/COMMANDS.md
+  section 13 BEFORE its runs: 12 runs on the same release build, --density=4, --out=results/r15/<label>.json:
+  d4_p01_composition (--preset=stress_representative), d4_layers_9_fx (--flow-fx=off --audio=off),
+  d4_layers_10_flow_fx (--audio=off); cold1 + warm1..3 each; copy to EV3/bench_r15 (add a SOURCE line to
+  copy_exported_results.gd), index; check_runs.gd: R15 table (item 2: tool on d4_p01 warm runs, accounted as
+  p01_composition; item 3: additions at d4 split FLOW race / FLOW fx / cues). Outcome rule item 4.
+
 ## NEXT ACTION (session 6)
 0. Resolve the R9_5 finding above first (read only the R9 item 5 table of tables.md).
 1. (done) Write EV3/check_runs.gd = copy of EV2/check_runs.gd (development/autonomy/evidence/01-performance-baseline,

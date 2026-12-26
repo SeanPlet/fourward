@@ -14731,7 +14731,7 @@
       "root": "02-flow-audio-cues",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14759,6 +14759,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-26T03:16:50Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/02-flow-audio-cues.md and make its three doc edits: the KI-066 timing append in docs/KNOWN_ISSUES.md, and the time note and the section 10.2 rule-4 s"
+        },
+        {
+          "at": "2026-12-26T03:16:51Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14768,7 +14780,17 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md",
+        "development/autonomy/evidence/02-flow-audio-cues/CUES.md",
+        "development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd",
+        "development/autonomy/evidence/02-flow-audio-cues/finish_runs.jsonl",
+        "development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl",
         "development/autonomy/handovers/02-flow-audio-cues.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "resources/audio/feedback_cues.tres",
         "scripts/app/race_screen.gd",
         "scripts/app/scripted_race_runs.gd",
@@ -14786,84 +14808,111 @@
         "scripts/audio/audio_manager.gd.uid",
         "scripts/audio/audio_voice_pool.gd",
         "scripts/audio/audio_voice_pool.gd.uid",
+        "tests/app/test_race_screen.gd",
         "tests/app/test_scripted_race_runs.gd",
         "tests/architecture/fixtures/r6_state_writes/scripts/audio/plays_cues.gd",
         "tests/architecture/test_architecture_scan.gd",
-        "tests/architecture/test_layer_rules.gd"
+        "tests/architecture/test_layer_rules.gd",
+        "tests/audio/cue_report.gd",
+        "tests/audio/cue_report.gd.uid",
+        "tests/audio/test_audio_cues.gd",
+        "tests/audio/test_audio_cues.gd.uid",
+        "tests/data/test_audio_cue_defaults.gd",
+        "tests/data/test_audio_cue_defaults.gd.uid"
       ],
       "id": "02-flow-audio-cues",
       "phase": "02",
       "lineage_started_at": "2026-12-26T02:39:43Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 stopped at the supervisor's context limit. I recorded the baseline: import exit 0, default run 58.7 s (run_msec=58695), 114 suites, 847 tests, 0 failed. That leaves about 1.3 s of the 60 s limit.\n\nWritten so far:\n- **scripts/audio** (7 typed classes):\n  - AudioCue and AudioCueSet: cue data Resources with problems() checks.\n  - AudioCueSynth: makes the sounds at run time from numbers (harmonics, glide, seeded noise, envelope) as 16-bit samples, peak kept below full scale, SHA-256 of the samples.\n  - AudioCueBank: one stream per cue and one per combo tier, made once per process and shared.\n  - AudioVoicePool: a fixed cap of voices; a cue may only take a voice of equal or lower priority, so a hit always beats skill cues and nothing is ducked.\n  - AudioCueRouter: turns confirmed events of the local racer, and READY / OVERDRIVE READY changes in state copies, into cues. It ignores a repeated event id, and a refused grant has no event to play.\n  - AudioManager: a node with cap players on the default Master bus.\n- **resources/audio/feedback_cues.tres**: 14 cues, 44100 Hz, 8 voices, combo tier pitches rising strictly.\n- **Race screen**: creates the AudioManager and feeds it the event bus, state copies and frame time.\n- **Scripted runs**: each log line gains audio_driver and audio_cues; the scripted-runs test expects both keys.\n- **tests/architecture**: scripts/audio is now in the R6 state-write scan, with a new test and a negative fixture with its expected findings.\n\nChecked: import exit 0 (all 7 new classes registered), and the hygiene suite passes (7 tests, 0 failed) after fixing three lines over 100 columns.\n\nNot yet done or run:\n- The architecture, app and full default test runs after these changes.\n- Whether the data file loads, and how long sound generation takes; it can add test time, which is already close to the limit.\n- tests/audio (event binding, pool, determinism).\n- The CUES.md tool and its two runs.\n- The headless and rendered ten-race runs.\n- All document updates.\n\nproject.godot was not touched. What a person hears stays unverified (KI-007).",
+        "summary": "Built the first audio feedback of the game. In scripts/audio: AudioCue and AudioCueSet (data in resources/audio/feedback_cues.tres: 14 cues, 44100 Hz, voice_cap 8, bus Master, combo ratios 0/2/4/5/7 semitones), AudioCueSynth (original additive synthesis with seeded LCG noise into 16-bit mono AudioStreamWAV data at run time, no file), AudioCueBank (18 streams, built once per process in about 0.11 s), AudioCueRouter (cues only for confirmed events of the local racer, READY and OVERDRIVE READY from state copies, nothing for a refused or repeated grant), AudioVoicePool (fixed cap; priority skill < alert < hazard, so a skill cue never takes a hit's voice; no ducking) and AudioManager. RaceScreen creates the manager and feeds it like the HUD. The scripted mode logs audio_driver and audio_cues. project.godot is unchanged.\n\nTests: tests/audio/test_audio_cues.gd (7 tests: data/synthesis, every event once, refused/repeated grants, combo pitch rising strictly, Powerstep tiers differ, pool cap under 100 events with hit priority, a skilled 60 Hz race with audio equals the pinned hashes), tests/data/test_audio_cue_defaults.gd (2), race-screen audio checks, and the R6 scan of scripts/audio with a negative fixture.\n\nEvidence: COMMANDS.md, CUES.md (two processes, same digest), rendered_finish_runs.jsonl (10/10 clean, WASAPI, equal to headless), finish_runs.jsonl and the compare tool. Final full run: exit 0, 857 tests, failed=0, run_msec=58822 (58695 before).\n\nThe documents are written: ARCHITECTURE, TD-056, ASSET_LICENSES 2.9, TESTING_GUIDE section 16, KNOWN_ISSUES KI-007 and H row, DEVELOPMENT_STATUS row. Three small doc edits are left (the KI-066 timing append, the TESTING_GUIDE time note, the TESTING_GUIDE 10.2 rule-4 sentence). I stopped at the supervisor's 77% context request, so the status is partial.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 before the changes and after them; the new classes were registered; no SCRIPT ERROR or Parse Error line (COMMANDS.md sections 1.1 and 2.1)"
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error (COMMANDS.md 4.5)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Baseline before any change: TESTS_SUMMARY suites=114 tests=847 failed=0, run_msec=58695 (COMMANDS.md section 1.2). Not repeated after the changes."
+            "evidence": "exit 0; TESTS_SUMMARY suites=116 tests=857 failed=0; TESTS_DURATION run_msec=58822 (58695 before the task) (COMMANDS.md 4.7)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "command": "tools/dev/run_tests -- --filter=tests/audio",
             "result": "pass",
-            "evidence": "After the fixes: tests=7 failed=0 (two earlier runs failed on lines over 100 columns, now fixed; COMMANDS.md section 2.2)"
+            "evidence": "suites=1 tests=7 failed=0 (COMMANDS.md 3.6)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data/test_audio_cue_defaults",
+            "result": "pass",
+            "evidence": "tests=2 failed=0 (COMMANDS.md 4.6)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/architecture",
-            "result": "not_run"
+            "result": "pass",
+            "evidence": "suites=3 tests=32 failed=0 (COMMANDS.md 3.2)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/app",
-            "result": "not_run"
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; audio_driver WASAPI in every line (COMMANDS.md 4.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd",
+            "result": "pass",
+            "evidence": "COMPARE_RESULT lines=10 equal_lines=10 problems=0 audio_drivers=[\"WASAPI\"] (COMMANDS.md 4.3)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/audio/cue_report.gd (two processes)",
+            "result": "pass",
+            "evidence": "both: CUE_SET streams=18 digest=f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a, CUE_RESULT problems=0"
           }
         ],
         "self_check": [
           {
-            "criterion": "scripts/audio holds AudioManager and cue definitions as typed code, data under resources/audio/",
+            "criterion": "scripts/audio holds AudioManager and the cue definitions as typed code with data under resources/audio; tests/architecture scans scripts/audio as presentation with a negative fixture and finds no write",
             "status": "pass",
-            "evidence": "7 classes registered by tools/dev/import; resources/audio/feedback_cues.tres written (load not yet tested)"
+            "evidence": "test_layer_rules.gd test_no_script_of_the_audio_writes_simulation_state; the fixture plays_cues.gd gives findings at lines 9 to 12"
           },
           {
-            "criterion": "tests/architecture scans scripts/audio as a presentation folder with a negative fixture",
-            "status": "unverified",
-            "evidence": "Code and fixture written; tests/architecture not yet run"
-          },
-          {
-            "criterion": "Two generations give the same samples; CUES.md with hashes and peaks",
-            "status": "fail",
-            "evidence": "CUES.md not yet produced"
-          },
-          {
-            "criterion": "Event binding, pool and determinism tests",
-            "status": "fail",
-            "evidence": "tests/audio not yet written"
-          },
-          {
-            "criterion": "Rendered scripted race of ten races with the active audio driver in the log",
-            "status": "fail",
-            "evidence": "Not yet run; the log keys audio_driver and audio_cues have been added"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot is empty",
+            "criterion": "Every cue is made by project code; two generations give the same samples; CUES.md lists event, length, rate and a peak below full scale; ASSET_LICENSES says the cues are synthesised at run time",
             "status": "pass",
-            "evidence": "project.godot was not edited (no git command was run)"
+            "evidence": "CUES.md (same digest in two processes, peaks at most 0.70); docs/ASSET_LICENSES.md section 2.9"
           },
           {
-            "criterion": "Docs, TD entry, task log row, run_msec before and after",
+            "criterion": "Event binding tests: each event plays once; a refused or duplicate grant plays nothing; combo pitch rises strictly; Powerstep tiers differ",
+            "status": "pass",
+            "evidence": "tests/audio/test_audio_cues.gd, 7 tests pass"
+          },
+          {
+            "criterion": "Pool test: never above the cap under 100 events in one tick; a hit plays in a full pool",
+            "status": "pass",
+            "evidence": "test_the_pool_holds_its_cap_and_a_hit_plays_when_it_is_full_of_skill_cues"
+          },
+          {
+            "criterion": "A scripted race with audio gives the same hashes; the rendered ten races are clean, equal the headless hashes, and the log with the audio driver is in evidence",
+            "status": "pass",
+            "evidence": "the skilled race test equals PINS; COMPARE_RESULT equal_lines=10; driver WASAPI"
+          },
+          {
+            "criterion": "project.godot diff empty; buses and music recorded as Phase 09/10 work; what a person hears reported as unverified (KI-007)",
+            "status": "pass",
+            "evidence": "git diff HEAD --stat -- project.godot is empty; TD-056 item 4; KI-007 updated"
+          },
+          {
+            "criterion": "Docs, TD entry, TESTING_GUIDE, task log row; run_msec before and after; import and run_tests exit 0 with outputs in COMMANDS.md",
             "status": "fail",
-            "evidence": "Only run_msec before is recorded (58695)"
+            "evidence": "Nearly all done (run_msec 58695 then 58822; COMMANDS.md 1.2 and 4.7). Left: the TESTING_GUIDE time note and rule-4 sentence, and the KI-066 append"
           }
         ],
-        "next_action": "Follow the numbered next actions in the handover file development/autonomy/handovers/02-flow-audio-cues.md:\n1. Run the architecture and app suites, check that feedback_cues.tres loads and measure the sound generation time; lower the sample rate if needed.\n2. Write tests/audio.\n3. Write the CUES.md tool and run it twice.\n4. Run the full test suite and keep it under 60 s.\n5. Run the headless and rendered ten-race runs.\n6. Update the documents.",
-        "commit_message": "feat(audio): add the synthesised feedback cues and the pooled AudioManager of the race screen",
+        "next_action": "Fresh session: read development/autonomy/handovers/02-flow-audio-cues.md and make its three doc edits: the KI-066 timing append in docs/KNOWN_ISSUES.md, and the time note and the section 10.2 rule-4 sentence in docs/TESTING_GUIDE.md. Then run tools/dev/import and tools/dev/run_tests and return complete.",
+        "commit_message": "feat(audio): add the AudioManager with run-time synthesised feedback cues",
         "evidence": [
           "development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md",
-          "development/autonomy/handovers/02-flow-audio-cues.md"
+          "development/autonomy/evidence/02-flow-audio-cues/CUES.md",
+          "development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl",
+          "development/autonomy/evidence/02-flow-audio-cues/finish_runs.jsonl",
+          "development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd"
         ],
         "blocker": null,
         "verdict": null,

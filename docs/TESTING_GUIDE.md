@@ -227,6 +227,16 @@ the counters of the comparison kit kept in locals (**SVS** section 5). On its fi
 `TESTS_SUMMARY suites=108 tests=823 failed=0` with `TESTS_LONG held_back=14` and takes `run_msec=56377`, 3.6 s below
 60 s; the long run has 837 tests and took `run_msec=98160` (**SVS** section 9).
 
+On 2026-12-26 task `02-flow-audio-cues` found the default run at `run_msec=58695` (114 suites, 847 tests; **FAC**
+section 1.2). Its suites `tests/audio/test_audio_cues.gd` (7 tests, about 0.46 s, of which the synthesis of the cue
+bank takes about 0.11 s once per process) and `tests/data/test_audio_cue_defaults.gd` (2 tests, 42 ms) and the audio
+checks of `tests/app/test_race_screen.gd` added about 0.5 s; no saving was made. One run on the way took 58973 and
+failed a hygiene check, since fixed (**FAC** sections 3.8 and 3.9). On its final tree the default run prints
+`TESTS_SUMMARY suites=116 tests=857 failed=0` with `TESTS_LONG held_back=15` and takes `run_msec=58822`, 1.18 s below
+60 s (**FAC** section 4.7), and 59222 and 59064 in two runs after the last document edits, 0.78 s and 0.94 s below 60 s
+(**FAC** sections 5.2 and 5.3). The long run was not run: the task changes no simulation code, tunable, course or
+recorded script.
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`
@@ -1042,7 +1052,9 @@ of section 10.1 is the second half. What it does:
   (frames in which the driver advanced the race), `ticks`, `max_ticks_in_frame`, `max_ticks_frame_end_tick`
   (the ticks stepped when the first frame with that many ticks was over), `dropped_ticks` (whole ticks that
   a long frame did not step, TD-037 item 9), `frames_drawn`, `nodes_at_start`, `nodes_at_end`, `viewport`,
-  `time_scale`, `display`, `driver` and `wall_seconds`.
+  `time_scale`, `display`, `driver` and `wall_seconds`. Since task `02-flow-audio-cues` two more (sixteen):
+  `audio_driver` (the audio driver of the engine, `AudioServer.get_driver_name()`)
+  and `audio_cues` (the feedback cues that the `AudioManager` of the race screen began in the race; TD-056).
 - A race is **not clean** if the checker has a problem, if the engine logged an error during the race (each
   is printed as `RACE_RUNS_ENGINE_ERROR <script>: <text>`), if the time scale is not 1, if a rendered run
   drew no frame (a locked desktop or a minimised window), or if its hashes equal those of an earlier race of
@@ -1078,7 +1090,13 @@ Rules for the run:
    every race (7 more: the nodes of the model), 10427 to 10438 frames per race, at most 2 ticks in one frame
    (in the first race only; that frame ended at tick 2 of its countdown) and no dropped tick (RIG sections
    5.2 and 5.3, with the whole console output). A run that a session does not see to its end is no evidence:
-   the first try of that task was stopped with its session after five races and was run again.
+   the first try of that task was stopped with its session after five races and was run again. The run of
+   task `02-flow-audio-cues` on 2026-12-26, with the `AudioManager` in the race screen: ten clean races with
+   `finish_tick` 3794 and `finish_fraction` 0.537312303970785, every hash pair equal to the headless log of the
+   same tree (`COMPARE_RESULT lines=10 equal_lines=10 problems=0`), 253 nodes at the start and the end of every
+   race, 10428 to 10438 frames per race, at most 3 ticks in one frame (in the first race only; that frame ended
+   at tick 3 of its countdown) and no dropped tick; `audio_driver` `WASAPI` and `audio_cues` 0 in every line (the
+   clean scripts earn no cue) (FAC sections 4.1 to 4.3).
 5. **The log is no frame-time measurement** and no latency measurement: those are the benchmark
    (`docs/BENCHMARKING.md`) and task `01-input-latency-tick-rate`.
 6. After a change of the course, of a tunable, of a rule or of a recorded script the headless command of

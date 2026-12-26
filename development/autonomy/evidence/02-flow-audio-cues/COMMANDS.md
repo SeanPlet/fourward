@@ -305,3 +305,62 @@ script (TESTING_GUIDE section 1).
 ### 4.8 `git diff HEAD --stat -- project.godot`
 
 No output: `project.godot` is unchanged. The cues play on the default bus `Master`; no bus is created.
+
+## 5. Session 3 (2026-12-26): the last document edits and the final checks
+
+Edits of this session, documents only (no script, scene, resource or test changed): the note of this task in the
+KI-066 row of `docs/KNOWN_ISSUES.md` (and its figure in the task table), the time note of this task under the table of
+section 1 of `docs/TESTING_GUIDE.md`, the keys `audio_driver` and `audio_cues` in the key list of its section 10.2 and
+the run of this task in rule 4 of that section, and the second final-tree time in the task-log row of
+`docs/DEVELOPMENT_STATUS.md`.
+
+### 5.1 `tools/dev/import`
+
+Exit code 0. The output, verbatim apart from the colour codes: `Godot Engine v4.8.stable.steam.6b1d9928d`, then
+`first_scan_filesystem` (5 steps) `[ DONE ]` and `loading_editor_layout` (5 steps) `[ DONE ]`. No `SCRIPT ERROR:` and
+no `Parse Error:` line.
+
+### 5.2 `tools/dev/run_tests` (final tree)
+
+Exit code 0. Every suite `failed=0 skipped=0`; the three `ERROR:` blocks are the same deliberate probes as in section
+4.7 (`tests/app/test_scripted_race_runs.gd` lines 201 and 209, `tests/racers/test_racer_visual.gd` line 141). Suites of
+this task: `tests/app/test_game_manager.gd` 1196 ms, `test_race_screen.gd` 923 ms, `test_scripted_race_runs.gd`
+617 ms, `tests/architecture/test_architecture_scan.gd` 197 ms, `test_layer_rules.gd` 1034 ms,
+`tests/audio/test_audio_cues.gd` 473 ms, `tests/data/test_audio_cue_defaults.gd` 40 ms. The last lines, verbatim:
+
+```
+TESTS_SLOWEST rank=1 msec=5447 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5017 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2992 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=4 msec=2954 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=5 msec=2886 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2130 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=2081 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=1943 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1725 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1523 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=15 included=0
+TESTS_DURATION run_msec=59222 since_engine_start_msec=59414
+TESTS_INFO passed=857 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=116 tests=857 failed=0
+```
+
+`run_msec=59222`, 0.78 s below 60 s, on a tree whose code equals that of section 4.7 (58822): the spread of runs of
+one tree (about 2 s, task `02-test-time-budget`; KI-066). No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 5.3 `tools/dev/import`, then `tools/dev/run_tests` (after recording 5.2 in the documents)
+
+The documents were edited once more to record section 5.2 (KI-066, the time note of `docs/TESTING_GUIDE.md`, the
+task-log row); both commands were run again. Import: exit code 0, the same output as section 5.1, no `SCRIPT ERROR:`
+and no `Parse Error:` line. Tests: exit code 0, every suite `failed=0 skipped=0`, the same three probe `ERROR:` blocks;
+`tests/audio/test_audio_cues.gd` 473 ms, `tests/data/test_audio_cue_defaults.gd` 35 ms. The last lines, verbatim:
+
+```
+TESTS_LONG held_back=15 included=0
+TESTS_DURATION run_msec=59064 since_engine_start_msec=59264
+TESTS_INFO passed=857 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=116 tests=857 failed=0
+```
+
+`run_msec=59064`, 0.94 s below 60 s. After this run only this file, the handover and the figure 59064 in the three
+documents were written (Markdown only).

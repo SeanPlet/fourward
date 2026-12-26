@@ -14731,7 +14731,7 @@
       "root": "02-flow-audio-cues",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14747,6 +14747,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-26T02:54:06Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow the numbered next actions in the handover file development/autonomy/handovers/02-flow-audio-cues.md:\n1. Run the architecture and app suites, check that feedback_cues.tres loads and measure the "
+        },
+        {
+          "at": "2026-12-26T02:54:07Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14754,10 +14766,109 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md",
+        "development/autonomy/handovers/02-flow-audio-cues.md",
+        "resources/audio/feedback_cues.tres",
+        "scripts/app/race_screen.gd",
+        "scripts/app/scripted_race_runs.gd",
+        "scripts/audio/audio_cue.gd",
+        "scripts/audio/audio_cue.gd.uid",
+        "scripts/audio/audio_cue_bank.gd",
+        "scripts/audio/audio_cue_bank.gd.uid",
+        "scripts/audio/audio_cue_router.gd",
+        "scripts/audio/audio_cue_router.gd.uid",
+        "scripts/audio/audio_cue_set.gd",
+        "scripts/audio/audio_cue_set.gd.uid",
+        "scripts/audio/audio_cue_synth.gd",
+        "scripts/audio/audio_cue_synth.gd.uid",
+        "scripts/audio/audio_manager.gd",
+        "scripts/audio/audio_manager.gd.uid",
+        "scripts/audio/audio_voice_pool.gd",
+        "scripts/audio/audio_voice_pool.gd.uid",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/architecture/fixtures/r6_state_writes/scripts/audio/plays_cues.gd",
+        "tests/architecture/test_architecture_scan.gd",
+        "tests/architecture/test_layer_rules.gd"
+      ],
       "id": "02-flow-audio-cues",
       "phase": "02",
-      "lineage_started_at": "2026-12-26T02:39:43Z"
+      "lineage_started_at": "2026-12-26T02:39:43Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped at the supervisor's context limit. I recorded the baseline: import exit 0, default run 58.7 s (run_msec=58695), 114 suites, 847 tests, 0 failed. That leaves about 1.3 s of the 60 s limit.\n\nWritten so far:\n- **scripts/audio** (7 typed classes):\n  - AudioCue and AudioCueSet: cue data Resources with problems() checks.\n  - AudioCueSynth: makes the sounds at run time from numbers (harmonics, glide, seeded noise, envelope) as 16-bit samples, peak kept below full scale, SHA-256 of the samples.\n  - AudioCueBank: one stream per cue and one per combo tier, made once per process and shared.\n  - AudioVoicePool: a fixed cap of voices; a cue may only take a voice of equal or lower priority, so a hit always beats skill cues and nothing is ducked.\n  - AudioCueRouter: turns confirmed events of the local racer, and READY / OVERDRIVE READY changes in state copies, into cues. It ignores a repeated event id, and a refused grant has no event to play.\n  - AudioManager: a node with cap players on the default Master bus.\n- **resources/audio/feedback_cues.tres**: 14 cues, 44100 Hz, 8 voices, combo tier pitches rising strictly.\n- **Race screen**: creates the AudioManager and feeds it the event bus, state copies and frame time.\n- **Scripted runs**: each log line gains audio_driver and audio_cues; the scripted-runs test expects both keys.\n- **tests/architecture**: scripts/audio is now in the R6 state-write scan, with a new test and a negative fixture with its expected findings.\n\nChecked: import exit 0 (all 7 new classes registered), and the hygiene suite passes (7 tests, 0 failed) after fixing three lines over 100 columns.\n\nNot yet done or run:\n- The architecture, app and full default test runs after these changes.\n- Whether the data file loads, and how long sound generation takes; it can add test time, which is already close to the limit.\n- tests/audio (event binding, pool, determinism).\n- The CUES.md tool and its two runs.\n- The headless and rendered ten-race runs.\n- All document updates.\n\nproject.godot was not touched. What a person hears stays unverified (KI-007).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 before the changes and after them; the new classes were registered; no SCRIPT ERROR or Parse Error line (COMMANDS.md sections 1.1 and 2.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Baseline before any change: TESTS_SUMMARY suites=114 tests=847 failed=0, run_msec=58695 (COMMANDS.md section 1.2). Not repeated after the changes."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "After the fixes: tests=7 failed=0 (two earlier runs failed on lines over 100 columns, now fixed; COMMANDS.md section 2.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "result": "not_run"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/app",
+            "result": "not_run"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "scripts/audio holds AudioManager and cue definitions as typed code, data under resources/audio/",
+            "status": "pass",
+            "evidence": "7 classes registered by tools/dev/import; resources/audio/feedback_cues.tres written (load not yet tested)"
+          },
+          {
+            "criterion": "tests/architecture scans scripts/audio as a presentation folder with a negative fixture",
+            "status": "unverified",
+            "evidence": "Code and fixture written; tests/architecture not yet run"
+          },
+          {
+            "criterion": "Two generations give the same samples; CUES.md with hashes and peaks",
+            "status": "fail",
+            "evidence": "CUES.md not yet produced"
+          },
+          {
+            "criterion": "Event binding, pool and determinism tests",
+            "status": "fail",
+            "evidence": "tests/audio not yet written"
+          },
+          {
+            "criterion": "Rendered scripted race of ten races with the active audio driver in the log",
+            "status": "fail",
+            "evidence": "Not yet run; the log keys audio_driver and audio_cues have been added"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot is empty",
+            "status": "pass",
+            "evidence": "project.godot was not edited (no git command was run)"
+          },
+          {
+            "criterion": "Docs, TD entry, task log row, run_msec before and after",
+            "status": "fail",
+            "evidence": "Only run_msec before is recorded (58695)"
+          }
+        ],
+        "next_action": "Follow the numbered next actions in the handover file development/autonomy/handovers/02-flow-audio-cues.md:\n1. Run the architecture and app suites, check that feedback_cues.tres loads and measure the sound generation time; lower the sample rate if needed.\n2. Write tests/audio.\n3. Write the CUES.md tool and run it twice.\n4. Run the full test suite and keep it under 60 s.\n5. Run the headless and rendered ten-race runs.\n6. Update the documents.",
+        "commit_message": "feat(audio): add the synthesised feedback cues and the pooled AudioManager of the race screen",
+        "evidence": [
+          "development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md",
+          "development/autonomy/handovers/02-flow-audio-cues.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

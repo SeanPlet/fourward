@@ -16976,7 +16976,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 7,
+      "sessions": 8,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17064,6 +17064,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T12:36:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 8: read the SESSION 7 END STATE block of the handover. Keep the freeze (no edit to scripts/, scenes/, resources/ or assets/). Continue the campaign-2 runs at 13.1.5 layers_3_crowd, in R16 item"
+        },
+        {
+          "at": "2026-12-26T12:36:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 8 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-02-phase02-performance",
@@ -17198,6 +17210,12 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-1/diag/diag_d4s2_no_flow_fx_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/diag/diag_d4s2_no_flow_fx_warm2.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/diag/diag_d4s2_no_flow_fx_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s1_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s1_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s1_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s2_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s2_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/diag_ki071_d4s2_warm3.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/entry3_template.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/README.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_0.tres",
@@ -17206,6 +17224,8 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_3.tres",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight/preflight_debug.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight/preflight_release.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight2/preflight_debug.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight2/preflight_release.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/probe/probe_default.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/record_stress_flow_scripts.log",
         "development/autonomy/evidence/02-phase02-performance-fix1-1/step_cost.log",
@@ -17228,123 +17248,83 @@
         "resources/maps/stress_scripts/stress_flow_3.tres",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_race.gd",
+        "scripts/racers/racer_effects.gd",
+        "scripts/racers/racer_effects_model.gd",
         "tests/benchmark/record_stress_flow_scripts.gd",
         "tests/benchmark/test_bench_budget_phase02.gd",
         "tests/benchmark/test_bench_flow_corridor.gd",
-        "tests/flow/skill_run_pilot.gd"
+        "tests/flow/skill_run_pilot.gd",
+        "tests/racers/probe_effects_cost.gd",
+        "tests/racers/probe_effects_cost.gd.uid",
+        "tests/racers/test_racer_effects.gd"
       ],
       "id": "02-phase02-performance-fix1-1",
       "phase": "02",
       "last_result": {
         "status": "partial",
-        "summary": "All five review findings are fixed, but the Phase 02 performance gate (G6) is recorded as BLOCKED, so the repair reports partial, as rule R20 (written before the export) and the reviewer require. With every FLOW effect drawn at its cap, density 4 under the render-scale 2.0 proxy measures a median warm p99 of 4.202 ms against the 4.165 ms budget (R9 item 3). One Phase 01 breach also stands under R19: density_4_scale1_warm2 has p99 4.305 ms. Nothing was relaxed to pass.\n\nWhat changed:\n- REV-02-PERF-3: the FLOW race now uses benchmark-only tunables kept under resources/benchmark/. stress_flow_config.tres differs from the shipped file only by a chain gap of 11.0 s; stress_racer_effects.tres differs only by faster spark and trail clocks, with the caps unchanged. Both are named through a new `effects` field of BenchStressRace. The four scripts were recorded again with a new CHAIN_THROUGH pilot mode and a boost plan. A new rule, R17, checks that all 9 effects reach their caps; it held in all 64 runs with the effects on.\n- REV-02-PERF-1: the voices budget comes from rule R18, which includes full races at the budget density (races_d2). The budget file now gives density 2 and audio.voices_max 5. All 15 warm runs are inside it.\n- REV-02-PERF-2: rule R19, written before fresh runs, replaces the after-the-fact R15. The R9 item 5 table is generated beside it unchanged.\n- REV-02-PERF-4: entry 3 now says what was measured, and that the Powerstep charge (not the combo) sets the tier.\n- REV-02-PERF-5: section G of KNOWN_ISSUES is labelled as the dated snapshot of the Phase 01 gate.\n\nMeasurements: 112 runs on two new exported builds (108 release in 27 configurations, 4 debug), every file kept and indexed. tables.md is generated by check_runs.gd, and entry 3 and budgets section 9 are built from it by compose_docs.gd.\n\nSession 6 work:\n- TESTING_GUIDE paragraph, DEVELOPMENT_STATUS row and KI-066 numbers.\n- Composed the documents again and re-ran the tables script: CHECK_RUNS_OK, every table row of the documents found in tables.md, R20 gate=blocked.\n- git diff: the budgets file has additions only (204 lines), and the report changes only by the preamble line and appended lines, so entry 2 changes only by its dated note.\n- Full `--long` run (882 tests, 0 failed) and the final import and default test run (866 tests, 0 failed, run_msec=59525).\n- A read of racer_effects.gd for the follow-up; log sections 10.1 to 10.5.\n\nThe release and debug builds are perf_phase02_fix and perf_phase02_fix_debug, exported with the engine command because tools/dev/export was denied (KI-030); builds/ is git-ignored.",
+        "summary": "Session 7 worked on the cause that blocked the performance gate (KI-071). The first repair campaign had recorded the gate as blocked: at density 4 the median warm p99 was 4.202 ms at render scale 2.0 (limit 4.165), and one run at render scale 1.0 reached 4.305 ms.\n\nThe cause was the per-frame drawing of the FLOW effects: two rendering-server calls per instance plus per-particle script calls.\n\nFix (inside scope, scripts/racers):\n- RacerEffectsModel.write_instances writes each effect's instance data into one buffer per multimesh, and RacerEffects hands it over as MultiMesh.buffer.\n- Streaks and bands that keep their instance only get a new alpha.\n- One per-instance write at build keeps the engine's CPU copy, so each multimesh is still bounded by its drawn instances.\n\nChecks:\n- A rendered probe shows the drawn counts, data hash and bounds hash are identical before and after at all four checkpoints. The cost of four racers at their caps fell from 569 to 244 µs mean and from 1049 to 377 µs p99 (editor binary).\n- A new float-for-float test pins the written data to the per-particle getters.\n- The full suite passes: 866 tests, 0 failed, run_msec 59656.\n\nA diagnostic release build (not part of any campaign) brought both breaching points inside:\n- density 4, render scale 2.0: median warm p99 4.064 ms (4.011–4.080).\n- density 4, render scale 1.0: median warm p99 3.247 ms (3.216–3.262).\n\nGPU time with the effects on fell to the level measured with them off (2.812 against 2.814 ms). Draw calls, primitives, effects at their caps (9/9) and the end hash 6269d44a609a07bb are unchanged.\n\nBecause game code changed after the first export, rule R21 (COMMANDS.md section 12) was written before a new export: the second repair campaign repeats every run on new builds, and R1–R20 are otherwise unchanged. Both builds are exported (perf_phase02_fix2, release and debug) and the preflight passed.\n\nCampaign-2 progress: 16 of about 120 measured runs are done, all valid and logged (baseline warm p99 3.193 / 3.100 / 3.294 ms against 3.475 in campaign 1; p01_composition; layers_1_track; layers_2_facades).\n\nNot done yet: the remaining runs, copying, indexing, the tables and comparisons, deriving the Phase 02 budget again, and recomposing entry 3, KNOWN_ISSUES, BENCHMARKING and DEVELOPMENT_STATUS.\n\nUntil campaign 2 is finished, the documents still describe the blocked campaign-1 result while the tree holds the fix. The gate is still recorded as blocked until R20 judges campaign 2.",
         "tests": [
           {
-            "command": "tools/dev/import",
+            "command": "tools/dev/run_tests -- --filter=effects",
             "result": "pass",
-            "evidence": "Final check (session 6, after the last edit of entry 3): exit 0; no SCRIPT ERROR: or Parse Error: line (EVF COMMANDS.md 10.4; also 10.2)"
+            "evidence": "TESTS_SUMMARY suites=4 tests=6 failed=0 (before the new check was added)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_racer_effects",
+            "result": "pass",
+            "evidence": "test_racer_effects.gd tests=3 failed=0 msec=364 (with the new float-for-float instance-data check)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Final check: exit 0, TESTS_SUMMARY suites=118 tests=866 failed=0, TESTS_LONG held_back=16 included=0, TESTS_DURATION run_msec=59525. Earlier on the same final tree: 59773 (session 5) and 59846 (session 6). Only the 3 deliberate probe ERROR blocks appear (EVF COMMANDS.md 10.2, 10.4)"
+            "evidence": "TESTS_SUMMARY suites=118 tests=866 failed=0; TESTS_DURATION run_msec=59656; held_back=16; only the 3 deliberate probe ERROR blocks; no SCRIPT ERROR or Parse Error line (EVF/COMMANDS.md 11.3)"
           },
           {
-            "command": "tools/dev/run_tests -- --long",
+            "command": "tools/dev/capture res://tests/racers/probe_effects_cost.gd --disable-vsync -- --label=before_ki071 / --label=after_ki071",
             "result": "pass",
-            "evidence": "exit 0, TESTS_SUMMARY suites=118 tests=882 failed=0, TESTS_LONG held_back=0 included=16, run_msec=106496 (EVF COMMANDS.md 10.2)"
+            "evidence": "identical drawn counts, data_hash and bounds_hash at frames 400/1250/2350/3290; mean 569.1 -> 244.0 us, p99 1049 -> 377 us (EVF/COMMANDS.md 11.2)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd",
-            "result": "pass",
-            "evidence": "COMPOSE_DOCS jobs=2 failed=0 tables_available=40; REPORT kept_equal=true composed_lines=1422; BUDGETS kept_equal=true composed_lines=203"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd",
-            "result": "pass",
-            "evidence": "exit 0, CHECK_RUNS_OK; RUN_INTEGRITY files=112 problems=0 not_counted=0 log 112/112; DOCUMENT_CHECK tables_rows=557 found_in_entry_3=557 rows_not_in_tables=0; PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23; DECISION R20 gate=blocked"
-          },
-          {
-            "command": "git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg",
-            "result": "pass",
-            "evidence": "PERFORMANCE_BUDGETS.md 204 added, 0 removed; PERFORMANCE_REPORT.md 1442 added, 1 removed; project.godot and export_presets.cfg not listed. The -U0 hunks are @@ -9 +9,2 @@ (the preamble) and @@ -1458,0 +1460,1440 @@ (appended after entry 2); 2 + 1440 = 1442, so there are no other hunks"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd -- --out=res://development/autonomy/evidence/02-phase02-performance-fix1-1/test_times_session6.txt",
-            "result": "pass",
-            "evidence": "TEST_TIMES tests=866 sum_of_tests_msec=55016 run_msec=59708 failed=0; the repair's new test takes 3 ms"
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "not run in session 7; the exports' first_scan_filesystem completed; the supervisor runs it"
           }
         ],
         "self_check": [
           {
-            "criterion": "Entry 3 has the sections of entry 2; every number traces to an indexed result file of an exported release build (build type in each result); editor numbers in separate labelled tables; cold runs apart from warm runs",
-            "status": "pass",
-            "evidence": "RUN_INTEGRITY files=112 problems=0; bench/INDEX.md (108) and bench_debug/INDEX.md (4); step_cost table labelled headless editor binary; cold runs in entry 3 section 9"
+            "criterion": "All listed defects are fixed with fresh evidence",
+            "status": "unverified",
+            "evidence": "REV-02-PERF-1..5 were addressed in sessions 1-6 (campaign 1). Campaign 2 is re-measuring after the KI-071 fix and is not finished (16 of about 120 runs)."
           },
           {
-            "criterion": "tables.md is generated from the result files by a logged script, and a check shows each table row of entry 3 equals its row there",
-            "status": "pass",
-            "evidence": "check_runs.gd: DOCUMENT_CHECK tables_rows=557 found_in_entry_3=557 rows_not_in_tables=0 (EVF COMMANDS.md 10.3)"
-          },
-          {
-            "criterion": "The corridor runs with FLOW simulation and effects; results record per-racer grants, boosts, Overdrives and mini-turbos, particle totals constant at cap, voices, hits 0, and an end hash equal across runs with the same seed",
-            "status": "pass",
-            "evidence": "R17 held in all 64 runs; flow_effects.constant true; voices 4 (20 s runs) and 5 (races); hits 0; 6269d44a609a07bb for every 20 s stress_flow run, 1a1bcb1655b9c436 for the races"
-          },
-          {
-            "criterion": "Layer runs with and without FLOW effects and audio give their cost; step and replay costs with FLOW at both rates are recorded beside Phase 01 and labelled headless editor-binary",
-            "status": "pass",
-            "evidence": "Entry 3 sections 5.2-5.4: FLOW effects +0.645 ms p99, cues +0.155; four_flow 156.65/161.95 us per step, wrong_replays=0"
-          },
-          {
-            "criterion": "A full race and at least five consecutive races: hitches over 33 and 50 ms, longest frame at each start and restart, memory per race with growth from first to last race",
-            "status": "pass",
-            "evidence": "Entry 3 section 11: races, races_d2 and races_debug (each 1 cold + 3 warm, 5 complete races per run); growth tables; 15,776 bytes on the debug build"
-          },
-          {
-            "criterion": "Comparison tool run against entry 2 and the Phase 01 budget file with output and exit code recorded; no budget or target edited; if a breach remains, the gate is recorded blocked and the task does not report complete",
-            "status": "pass",
-            "evidence": "compare_results.log (35 runs) and EVF COMMANDS.md 9.3/9.4; budgets diff is additions only (204/0); gate recorded BLOCKED and status is partial"
-          },
-          {
-            "criterion": "KI-061, KI-062 and KI-063 resolved with evidence; entry 2 changes only by dated notes; presets keep their meaning; the default Phase 00 hash starts d95c160cd165",
-            "status": "pass",
-            "evidence": "KNOWN_ISSUES section E rows; -U0 hunks show only the preamble and appended lines; probe hash d95c160cd165c54f"
-          },
-          {
-            "criterion": "git diff of project.godot and export_presets.cfg is empty; lower-spec and midrange reported unverified; no document claims the game meets a target",
-            "status": "pass",
-            "evidence": "numstat does not list either file; entry 3 sections 1 and 15, DEVELOPMENT_STATUS row and KNOWN_ISSUES header all state unverified, limited to the corridor, the reference PC and the build"
-          },
-          {
-            "criterion": "BENCHMARKING, KNOWN_ISSUES and the task log row updated; run_msec recorded before and after; default run under 60 s; import and run_tests exit 0 without error lines, both outputs in COMMANDS.md",
-            "status": "pass",
-            "evidence": "run_msec 59573 before, 59525 final (also 59773, 59846); EVF COMMANDS.md 10.2 and 10.4. The margin is small (KI-066)"
-          },
-          {
-            "criterion": "All listed defects fixed with fresh evidence (REV-02-PERF-1 to -5)",
-            "status": "pass",
-            "evidence": "PERF-1: voices limit 5 from R18 with races_d2, 15/15 runs OK. PERF-2: R19 written before fresh runs, verdict breach_stands, gate blocked. PERF-3: R17 at caps in 64 runs, everything re-measured. PERF-4: entry 3 sentences corrected. PERF-5: section G labelled as a dated snapshot"
-          },
-          {
-            "criterion": "Phase 02 performance gate passed (needed for status complete)",
+            "criterion": "Comparison tool run; no breach remains, or the gate is recorded as blocked and the task does not report complete",
             "status": "fail",
-            "evidence": "R20 gate=blocked: R9 item 3 (density 4 at scale 2: 4.202 > 4.165 ms) and R19 (one p99 row of density_4_scale1_warm2, 4.305 ms); KI-071"
+            "evidence": "The gate is still recorded as blocked (campaign 1). The diagnostic shows both breaching points inside after the fix, but R20 has not judged campaign 2 yet."
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
+            "status": "pass",
+            "evidence": "git diff HEAD --stat -- project.godot export_presets.cfg: no output (COMMANDS.md 13.0)"
+          },
+          {
+            "criterion": "tools/dev/run_tests exits 0 and the default run stays under 60 s",
+            "status": "pass",
+            "evidence": "866 tests failed=0, run_msec=59656"
+          },
+          {
+            "criterion": "Entry 3 numbers traceable to the builds of the current tree",
+            "status": "fail",
+            "evidence": "Entry 3 still describes repair campaign 1, whose builds predate the KI-071 change; it is recomposed from campaign 2 once those runs are done."
           }
         ],
-        "next_action": "No measurement or document work remains in this repair. The Phase 02 gate is BLOCKED (KI-071). Next is either the proposed follow-up task (lower the cost of the FLOW effects at their caps, export both builds again, repeat every run by R16-R20) or a decision by the Phase 02 gate review on the evidence. If the supervisor starts session 7 of this task instead, the handover describes how to do that fix inside this task's scope.",
-        "commit_message": "fix(benchmark): re-measure Phase 02 with FLOW effects at caps and record gate blocked",
+        "next_action": "Session 8: read the SESSION 7 END STATE block of the handover. Keep the freeze (no edit to scripts/, scenes/, resources/ or assets/). Continue the campaign-2 runs at 13.1.5 layers_3_crowd, in R16 item 5 order, on builds/perf_phase02_fix2/perf_phase02_fix2.exe. Log each run at the end of EVF/COMMANDS.md. Then: the sweeps (R7), the R19 configurations, races, races_d<bd>, races_debug and step_cost2. After the runs: copy to bench2/, index, adapt and run check_runs.gd (section-13-only log), compare_batch, derive the Phase 02 file again by R18, recompose entry 3 and budgets section 9, and update KNOWN_ISSUES (KI-071), BENCHMARKING, DEVELOPMENT_STATUS and TESTING_GUIDE. Finish with tools/dev/import and tools/dev/run_tests.",
+        "commit_message": "perf(flow-fx): batch the FLOW effects multimesh updates and start the second repair campaign",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md sections 1-10: every command with its real output; R16-R20 in section 3, written before the export and the first measured run",
-          "DECISION R20 gate=blocked: R9.3 density_4_scale2 median warm p99 4.202 ms (4.173-4.384) > 4.165 ms; R19 d4_p01_composition 18 breaches/0 not accounted for, density_4_scale1 31/1 (p99 4.305 ms), outcome=breach_stands",
-          "Diagnostic (EVF COMMANDS.md 5.18, in no table): density 4 at scale 2 without the FLOW effects reads 4.019 ms, so the FLOW effects at their caps cost about 0.18 ms of p99 there (about 0.11 ms of it GPU)",
-          "R17: all 9 effects at their caps in all 64 runs with the FLOW effects on (drawn_max_all_racers == drawable_all_racers, frames at cap > 0); 496 instances constant; 0 hits; one end hash per configuration",
-          "BUDGET_V2 audio.voices_max=5 largest_20s=4 largest_races=5; compare_batch: Phase 02 file BENCH_BUDGET_OK limits=23 on all 15 warm runs, races included (REV-02-PERF-1)",
-          "R6 confirmed: the reserved items cost 1.783 ms of p99 (bound 1.934 ms); baseline p99 3.475 ms against 2.562 ms in entry 2 (+0.913); FLOW effects at their caps +0.645 ms p99 at density 1",
-          "Races: no frame over 50 ms; five frames over 33 ms, all in the first second of race 1 (KI-043); debug static memory growth from race 1 to race 5 is 15,776 bytes (KI-061); hazard check within 0.001 m in 96 runs (KI-062)",
-          "Probe of the default Phase 00 composition: hash d95c160cd165c54f... (EVF COMMANDS.md 9.5)",
-          "captures/baseline.png viewed (session 6): the tick-360 frame of the FLOW corridor on the exported release build with its prototype label",
-          "EVF COMMANDS.md 10.5: read of scripts/racers/racer_effects.gd for the follow-up (two RenderingServer calls per live particle per frame; MultiMesh.buffer exists in 4.8)"
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md section 11 (session 7: change, probe before/after, tests, diagnostic export and 6 DIAG_RESULT runs with comparison table)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md section 12 (rule R21 of the second repair campaign, written before its export)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md section 13.0 (campaign-2 export of perf_phase02_fix2 and perf_phase02_fix2_debug, preflight) and 13.1.1-13.1.4 (16 measured runs: baseline, p01_composition, layers_1_track, layers_2_facades)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/diag_ki071/*.json (6 diagnostic results, effects_at_cap 9/9, state_hash 6269d44a609a07bb)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight2/*.json"
         ],
         "blocker": null,
         "verdict": null,

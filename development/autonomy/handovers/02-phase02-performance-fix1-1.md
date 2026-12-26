@@ -4,7 +4,8 @@ EV3 = development/autonomy/evidence/02-phase02-performance (first campaign; keep
 check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autonomy/evidence/02-phase02-performance-fix1-1
 (this repair: new COMMANDS.md, runs, tables, scripts). Review: development/autonomy/reviews/REV-02-phase02-performance-1.json.
 
-**SESSION 7 (2026-12-26) is working on the KI-071 fix: read the section "Session 7" at the END of this file first.**
+**SESSION 9 STARTS AT "## SESSION 8 END STATE" (search for it; it lists the exact remaining edits of check_runs.gd
+and the order of the rest). Campaign 2 is fully measured and logged; only tools, budget file, documents remain.**
 
 ## Root cause (verified by reading code, session 1)
 - Sparks cap 24/racer is unreachable with the shipped assets/effects/racer_effects.tres: spark_rate_hz 60 x
@@ -386,6 +387,101 @@ as `$ <exact cmd>` line + fenced BENCH_RESULT line (check_runs.gd requires each 
 Order: baseline, p01_composition, layers_1..10, quality_medium, quality_low, res_720p (engine --resolution
 1280x720), density_1_scale2, sweep scale 2 (0.5,2,4,8 ...), sweep scale 1, d4_p01_composition, d4_layers_9_fx,
 d4_layers_10_flow_fx, races, races_d<bd>, races_debug (debug exe), then step_cost (R11 a).
+
+## SESSION 8 PROGRESS (read this first; then the session 7 end state below)
+- Freeze verified at start (`find ... -newer builds/perf_phase02_fix2/perf_phase02_fix2.pck` no output; logged 13.1.5).
+- Campaign-2 runs DONE + LOGGED: 13.1.5 layers_3_crowd .. 13.1.16 density_1_scale2 (64 runs; layers_9 warm p99
+  2.653/2.772/2.718; layers_10 3.369/3.099/3.076). Files still only in builds/perf_phase02_fix2/results/.
+- FINDING (13.1.16): density_1_scale2 warm p99 4.221/4.184/4.222 -> median 4.221 > 4.165 = NOT inside (campaign 1
+  4.002); GPU 2.83 vs 2.78 in c1 (scale 1 GPU equal) -> R9 item 3 breach -> campaign-2 gate BLOCKED (R20) whatever
+  the rest. By R7: scale-2 sweep = 0.5 only next (ends at 1; no 2, 4); scale-1 sweep = 0.5 only (1 = baseline);
+  budget density = 0.5 if both 0.5 points stay inside (else none -> races_d<bd> cannot run, R18 not established).
+  Then R19 three configs (density_4_scale1 NOT run in c2 -> R19 item 2/3 for it "not run (R7)"), races,
+  races_d0p5 (`--density=0.5 --warmup=0 --duration=330`), races_debug, step cost -> EVF/step_cost2.log.
+- 13.1.17 density_0p5_scale2 DONE + LOGGED (68 runs): warm p99 4.073/4.127/4.094 -> median 4.094 inside.
+  Scale-2 sweep ENDED (0.5 and 1 run).
+- 13.1.18 density_0p5_scale1 DONE + LOGGED (72 runs): median 3.249 inside. BUDGET DENSITY (R7) = 0.5 -> races_d0p5.
+- 13.1.19 (R19) d4_p01_composition, d4_layers_9_fx, d4_layers_10_flow_fx DONE + LOGGED (84 runs).
+- 13.1.20 races: cold1, warm1..3 DONE + LOGGED (88 runs; warm1 max 55.268 ms = hitch50 1, KI-043 finding;
+  warm3 max 43.033 hitch33 1).
+- 13.1.21 races_d0p5 cold1, warm1..3 DONE + LOGGED (92 runs). 13.1.22 races_debug cold1..warm3 DONE + LOGGED.
+  ALL 96 RENDERED RUNS OF CAMPAIGN 2 DONE (all valid, exit 0). races_debug_warm3 max 55.512 (hitch50 1).
+  FREEZE ENDS NOW (all runs done). Step cost DONE + LOGGED (13.2, EVF/step_cost2.log; four_flow 60/s 158.47 us).
+  13.3 copy (223 unchanged) + index (bench2 92 valid, 23 warm configs; bench2_debug 4) DONE + LOGGED.
+  NEXT: adapt check_runs.gd for campaign 2 (see "Campaign-2 tool plan" below), then
+
+## SESSION 8 END STATE (supervisor 75 %; status partial) - READ FIRST IN SESSION 9
+- ALL campaign-2 measurement DONE + LOGGED (EVF/COMMANDS.md 13.1.1-13.1.22: 96 runs valid; 13.2 step_cost2.log;
+  13.3 copy 223 unchanged + index bench2 92/23 configs, bench2_debug 4; 13.4 partial tool edit + parse check +
+  `tools/dev/import` exit 0 no error line). run_tests NOT run in session 8 (no game/test file changed since
+  session 7's 866/0 failed run).
+- Campaign-2 verdict to expect (R20): gate BLOCKED by R9 item 3 (density_1_scale2 median p99 4.221 > 4.165);
+  budget density 0.5; races_d0p5 ran. Report partial again (gate blocked), propose gate review.
+- check_runs.gd edits DONE (session 8): header; BENCH/BENCH_DEBUG/LOG_SECTION/TABLES consts; STEP_LOG step_cost2;
+  builds fix2; RACES_BD 0.5 + `_races_bd()` helper (static, near _sweep_end) used in _build_configs, _decide (_v2_races,
+  R18 PROBLEM text), _budget_tables title + Phase 02 checks; budget density check now `<= 0.0`; SWEEP [0.5, 1];
+  ENTRY2_PAIRS without d2/d4; ACCOUNTED without density_4_scale1; _account_r15 uses `_warm.get("density_4_scale1",
+  [])`; decision-table R9(5)/R19 row texts; R12(b) checks = p01_composition, d4_p01_composition, baseline;
+  _read_run folders; section-13-only log parse; tables header text. Parse check exit 0.
+- check_runs.gd STILL TO DO before its first run (else runtime errors on missing ids):
+  (a) _r15_tables (~1431-1500): R19 item 3 table title -> add "(not run in this campaign)"; `rows` entries
+  "The cues" and "All Phase 02 items of the FLOW corridor" use density_4_scale1 for the density-4 column -> give
+  them the text "not run" for density 4 (e.g. only compute when `_warm.has(row[3])`, else cell "%s / not run");
+  `shown` list: drop `["`density_4_scale1`", "density_4_scale1", 4, false]`; the entry-2 rows read `_entry2[...]`
+  (filled by _read_entry2 ~573 from ENTRY2_PAIRS) -> ADD the pair ["d4_p01_composition", "density_4_scale1"] to
+  ENTRY2_PAIRS (keeps entry 2 density_4_scale1 loaded for cells_p01 `_med2("density_4_scale1")` and the shown row).
+  (b) grep `_warm\["` and `_med\("` for any other id not in campaign 2 (density_2_*, density_4_*, races_d2); grep
+  "perf_phase02_fix[^2]" and "tables.md" (_check_document problem text -> TABLES).
+  (c) Run `tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd`
+  -> expect PROBLEM for the Phase 02 budget file (still campaign-1 values: density 2, voices 5) and DOCUMENT_CHECK rows
+  (entry 3 still campaign 1) until regenerated; read DECISION lines + BUDGET_V2; log as 13.5.
+- Then (sessions 9-10): compare_batch.gd -> bench2 list (see plan below); Phase 02 budget file by R18/R21.6 from
+  BUDGET_V2 (density 0.5; tests/benchmark/test_bench_budget_phase02.gd pins "density 2" -> update); LEAN rewrite of
+  entry3_template.md (865 lines; campaign 2 main body, campaign 1 + EV3 superseded prose; REV-02-PERF-4 sentences
+  stay correct) + budgets9_template.md; compose_docs.gd -> tables2.md; compose; check_runs DOCUMENT_CHECK;
+  KNOWN_ISSUES (KI-071 outcome: CPU cost lower at scale 1 (baseline p99 3.475 -> 3.193) but gate still blocked by
+  R9.3 at density 1 scale 2, GPU 2.83 vs 2.78 unexplained; KI-043 hitch50 races_warm1 55.268 + races_debug_warm3
+  55.512); DEVELOPMENT_STATUS row; BENCHMARKING; TESTING_GUIDE; import; run_tests; return partial.
+
+## Campaign-2 tool plan (session 8 at 66 %; items 1-8 now DONE, see the end state above)
+Key campaign-2 results (from the logged lines): baseline warm p99 3.193/3.100/3.294 (med 3.193); p01 2.686/2.651/
+2.752; layers_5 1.631/1.614/1.603 (med 1.614); layers_9 2.718 med; layers_10 3.099 med; quality_medium 2.959;
+quality_low 2.728; res_720p 3.163; density_1_scale2 4.221 (NOT inside, R9.3 breach -> gate BLOCKED); d0p5s2 4.094;
+d0p5s1 3.249; budget density 0.5; d4_p01 2.660 med; d4_l9 2.844; d4_l10 3.110; races 3.149/3.155/3.131 (warm1 max
+55.268 = hitch50); races_d0p5 3.21/3.163/3.158; races_debug warm3 max 55.512 (hitch50). State hash 20 s runs
+6269d44a609a07bb; races_debug 1a1bcb1655b9c436.
+Edit check_runs.gd IN PLACE (R21 item 8), output to `tables2.md` (keep `tables.md` = first repair campaign):
+1. Header comment -> campaign 2 (R21: 92 files bench2/ + 4 bench2_debug/, builds perf_phase02_fix2, log section 13).
+2. STEP_LOG -> EV + "/step_cost2.log"; RELEASE_BUILD/DEBUG_BUILD -> builds/perf_phase02_fix2/perf_phase02_fix2.exe,
+   builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe.
+3. RACES_BD = 0.5; line ~292 config "races_d0p5", extra "--density=0.5", hash DENSITY_HASHES["0p5"] (_density_label(0.5)
+   = "0.5" OK). SWEEP = [0.5, 1.0] (loop gives density_0p5_scale2, density_1_scale2, density_0p5_scale1).
+4. ENTRY2_PAIRS: drop density_2_scale1, density_4_scale1, density_2_scale2, density_4_scale2.
+5. ACCOUNTED: drop ["density_4_scale1", true]; guard every use of density_4_scale1 (_account_r15 ~855, _r15_parts
+   ~878, _r15_tables ~1400, _decide/_gate ~680-760: cues = med(density_4_scale1) - med(d4_layers_10)) -> print
+   "not run (R7 ended the sweep at density 1)"; R19 item 2 = p01_composition, baseline, d4_p01_composition only.
+6. _read_run (~361): folders "bench"->"bench2", "bench_debug"->"bench2_debug"; grep "captures" -> captures2.
+7. _initialize (~212): read only COMMANDS.md lines from the heading "## 13. " to the end (labels repeat section 5).
+8. _initialize line 229: EV + "/tables2.md". _decide: PROBLEM text "R18: races_d<bd> ran at 0.5".
+9. grep check_runs.gd for "races_d2", "density_2", "density_4", "2.0)" in table code (~913-1750) and adapt titles.
+Then: compare_batch.gd (80 lines) -> bench2 + c2 run list (R12 a: EV2 baseline_warm2 vs bench2 baseline_warm2 and
+p01_composition_warm2; b/R19.2: Phase 01 file on warm p01_composition, baseline, d4_p01_composition; c: 09 targets on
+warm baseline; d/R18: Phase 02 file on warm baseline, density_0p5_scale1/2, races, races_d0p5); log as 13.4+.
+Then budget file by R18/R21.6 from BUDGET_V2 (density 0.5; keep c1 values visible as superseded in section 9);
+tests/benchmark/test_bench_budget_phase02.gd pins "density 2" -> update. Then templates (entry3_template.md 865
+lines: rewrite LEANER for c2, campaign 1 + EV3 as superseded prose; budgets9_template.md 137), compose_docs.gd ->
+tables2.md, compose, check_runs (DOCUMENT_CHECK), KNOWN_ISSUES (KI-071: change did not unblock; new R9.3 breach at
+density 1 scale 2; KI-043 hitch50 in races_warm1/races_debug_warm3), DEVELOPMENT_STATUS row, BENCHMARKING, TESTING_GUIDE,
+import, run_tests, return partial (gate BLOCKED).
+  (`--density=0.5` after `--preset=stress_flow`), 13.1.22 races_debug (debug exe
+  builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe), then step_cost2, copy, index, tools.
+- (old) NEXT logged subsection: 13.1.19 R19 (d4_p01_composition `--preset=stress_representative --density=4`,
+  d4_layers_9_fx `--preset=stress_flow --density=4 --flow-fx=off --audio=off`, d4_layers_10_flow_fx
+  `--preset=stress_flow --density=4 --audio=off`), then 13.1.20 races, 13.1.21 races_d0p5, 13.1.22 races_debug,
+  then
+  res_720p, density_1_scale2, sweep scale 2, sweep scale 1, R19, races, races_d<bd>, races_debug, step_cost2.
+  Same per-config cycle: 4 Bash runs in one message (cold with --clear-shader-cache, warm1..3), then one Edit
+  appending `#### 13.1.N <config>` at the END of EVF/COMMANDS.md, then a handover line.
 
 ## SESSION 7 END STATE (supervisor 76 %; status partial) - READ FIRST IN SESSION 8
 - KI-071 fix DONE in the tree (racer_effects.gd, racer_effects_model.gd; batched MultiMesh.buffer; output

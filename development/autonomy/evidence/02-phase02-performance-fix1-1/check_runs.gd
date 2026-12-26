@@ -1,18 +1,20 @@
 extends SceneTree
-## Evidence script of task 02-phase02-performance-fix1-1, the repair campaign (a copy of
-## development/autonomy/evidence/02-phase02-performance/check_runs.gd, adapted by the rules R16 to R20
-## of COMMANDS.md section 3 of this folder; rules R1 to R14 of EV3/COMMANDS.md section 7 apply). It
-## reads the 108 result files of `bench/` (exported release build `perf_phase02_fix`) and the 4 of
-## `bench_debug/` (exported debug build), each copied byte for byte from its build folder; checks every
-## run against the conditions of its configuration and against the others (one machine record, no
-## overlap in time); checks that COMMANDS.md quotes each command and each `BENCH_RESULT` line exactly
-## once (the diagnostic runs of `diag/` are quoted as `DIAG_RESULT` lines and enter no table); checks
+## Evidence script of task 02-phase02-performance-fix1-1, the second repair campaign (R21 of
+## COMMANDS.md section 12; adapted by R21 item 8 from the script of the first repair campaign, whose
+## output stays in `tables.md` and in sections 8 to 10 of COMMANDS.md; rules R16 to R20 of section 3 and
+## R1 to R14 of EV3/COMMANDS.md section 7 apply). It reads the 92 result files of `bench2/` (exported
+## release build `perf_phase02_fix2`) and the 4 of `bench2_debug/` (exported debug build), each copied
+## byte for byte from its build folder; checks every run against the conditions of its configuration
+## and against the others (one machine record, no overlap in time); checks that section 13 of
+## COMMANDS.md quotes each command and each `BENCH_RESULT` line exactly once (the labels repeat those of
+## section 5, so only section 13 is read; preflight lines are quoted as `PREFLIGHT_RESULT`); checks
 ## the FLOW record of each run (no hit, effects constant, every FLOW effect at its cap by R17, the
 ## recorder inside its reserve, one end hash per configuration); applies R5 to R11 with R18 and R19;
 ## prints the verdict of R20; and writes the tables of entry 3 of docs/PERFORMANCE_REPORT.md and of
-## section 9 of docs/PERFORMANCE_BUDGETS.md into `tables.md`. Once entry 3 exists, every table row of it
-## and of that section must be a row of `tables.md`. It reads files of this repository only and writes
-## nothing but `tables.md`. The configurations of R19 are in `bench/` like every other run.
+## section 9 of docs/PERFORMANCE_BUDGETS.md into `tables2.md`. Once entry 3 is composed from it, every
+## table row of it and of that section must be a row of `tables2.md`. It reads files of this repository
+## only and writes nothing but `tables2.md`. By R7 this campaign's sweeps ended at density 1 (render
+## scale 2.0 did not stay inside there), so no density above 1 and no `density_4_scale1` exist here.
 ## Run: tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd
 
 const EV: String = "res://development/autonomy/evidence/02-phase02-performance-fix1-1"
@@ -28,15 +30,20 @@ const NEXT_SECTION_HEADING: String = "## 10."
 const BUDGET_FILE: String = "res://resources/benchmark/budget_phase01_stress_corridor.json"
 const PHASE02_BUDGET: String = "res://resources/benchmark/budget_phase02_flow_additions.json"
 const TARGETS_09: String = "res://resources/benchmark/budget_09_reference_targets.json"
-const STEP_LOG: String = EV + "/step_cost.log"
+const STEP_LOG: String = EV + "/step_cost2.log"
 const STEP_LOG_01: String = "res://development/autonomy/evidence/01-race-simulation/step_cost.log"
-const RELEASE_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix/perf_phase02_fix.exe"
-const DEBUG_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe"
+## R21 item 3: the folders of this campaign; item 4: the log section whose lines are paired with them.
+const BENCH: String = "bench2"
+const BENCH_DEBUG: String = "bench2_debug"
+const LOG_SECTION: String = "## 13. "
+const TABLES: String = "tables2.md"
+const RELEASE_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix2/perf_phase02_fix2.exe"
+const DEBUG_BUILD: String = "tools/dev/run_build builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe"
 ## R17: the effects and tunables of the FLOW race of the repair (COMMANDS.md section 2).
 const STRESS_EFFECTS: String = "res://resources/benchmark/stress_racer_effects.tres"
 const STRESS_FLOW: String = "res://resources/benchmark/stress_flow_config.tres"
 ## R18: the density of `races_d<bd>`, which must be the budget density that R7 decides.
-const RACES_BD: float = 2.0
+const RACES_BD: float = 0.5
 const ENGINE: String = "4.8-stable (official)"
 const FRAME_MS: float = 8.33
 const A041_SHARE_MS: float = 4.165
@@ -52,9 +59,9 @@ const ALL_LAYERS: String = "track,facades,crowd,skyline,train,racers,fx"
 const SCENERY: String = "track,facades,crowd,skyline,train"
 const FLOW_PRESET: String = "stress_flow"
 const P01_PRESET: String = "stress_representative"
-## The sweep of the repair: at render scale 2.0 density 4 is the first point that does not stay inside
-## (COMMANDS.md section 5.17), so both sweeps end there (R7).
-const SWEEP: PackedFloat64Array = [0.5, 1.0, 2.0, 4.0]
+## The sweep of the second repair campaign: at render scale 2.0 density 1 is the first point that does
+## not stay inside (COMMANDS.md section 13.1.16), so both sweeps end there (R7).
+const SWEEP: PackedFloat64Array = [0.5, 1.0]
 const DENSITY_HASHES: Dictionary = {
 	"0p5": "1d31deb282f3", "1": "9ce9234277b4", "2": "bd729efc1507", "4": "ac8c13d58936",
 	"8": "fcabf82d8622",
@@ -92,10 +99,8 @@ const ENTRY2_PAIRS: Array = [
 	["layers_6_racers", "layers_6_racers"], ["layers_7_simulation", "layers_7_simulation"],
 	["layers_8_hud", "layers_8_hud"], ["layers_9_fx", "baseline"],
 	["quality_medium", "quality_medium"], ["quality_low", "quality_low"], ["res_720p", "res_720p"],
-	["density_0p5_scale1", "density_0p5_scale1"], ["density_2_scale1", "density_2_scale1"],
-	["density_4_scale1", "density_4_scale1"],
+	["density_0p5_scale1", "density_0p5_scale1"],
 	["density_0p5_scale2", "density_0p5_scale2"], ["density_1_scale2", "density_1_scale2"],
-	["density_2_scale2", "density_2_scale2"], ["density_4_scale2", "density_4_scale2"],
 ]
 ## [title, path, pattern, factor].
 const COMPARED: Array = [
@@ -111,7 +116,8 @@ const COMPARED: Array = [
 	["Video memory MiB", "memory.video_bytes.max", "%.1f", MIB],
 ]
 ## Configurations judged against the Phase 01 budget file (R9 item 5), [id, carries the FLOW items].
-const ACCOUNTED: Array = [["p01_composition", false], ["baseline", true], ["density_4_scale1", true]]
+## (`density_4_scale1` was not run in this campaign: R7 ended the sweep at density 1.)
+const ACCOUNTED: Array = [["p01_composition", false], ["baseline", true]]
 ## The configurations of rule R19 (COMMANDS.md section 3; the method of R15 of the first campaign),
 ## whose files are in `bench/` and whose commands write `results/<name>.json` like every other run.
 const R15_IDS: PackedStringArray = ["d4_p01_composition", "d4_layers_9_fx", "d4_layers_10_flow_fx"]
@@ -209,8 +215,12 @@ var _min_gap_pair: String = ""
 
 
 func _initialize() -> void:
+	var in_section: bool = false
 	for line: String in FileAccess.get_file_as_string(EV + "/COMMANDS.md").split("\n"):
-		_log.append(line.strip_edges(false, true))
+		if line.begins_with("## "):
+			in_section = line.begins_with(LOG_SECTION)
+		if in_section:
+			_log.append(line.strip_edges(false, true))
 	_build_configs()
 	for config: Dictionary in _configs:
 		_warm[config["id"]] = []
@@ -226,7 +236,7 @@ func _initialize() -> void:
 		_decide()
 	var tables: PackedStringArray = _tables() if _problems.is_empty() else PackedStringArray()
 	if not tables.is_empty():
-		var out: FileAccess = FileAccess.open(EV + "/tables.md", FileAccess.WRITE)
+		var out: FileAccess = FileAccess.open(EV.path_join(TABLES), FileAccess.WRITE)
 		out.store_string("\n".join(tables) + "\n")
 		out.close()
 		_check_phase02_file()
@@ -289,8 +299,9 @@ func _build_configs() -> void:
 	_add_config("races_debug", FLOW_PRESET, "", ALL_LAYERS, on, "high", "1920x1080", 1.0, 1.0,
 			DENSITY_HASHES["1"], 0.0, 330.0, true)
 	# R18: the race runs at the budget density (checked against R7 in `_decide`).
-	_add_config("races_d2", FLOW_PRESET, "--density=2", ALL_LAYERS, on, "high", "1920x1080", RACES_BD,
-			1.0, DENSITY_HASHES["2"], 0.0, 330.0)
+	_add_config("races_d%s" % _density_text(RACES_BD), FLOW_PRESET,
+			"--density=%s" % _density_label(RACES_BD), ALL_LAYERS, on, "high", "1920x1080", RACES_BD,
+			1.0, DENSITY_HASHES[_density_text(RACES_BD)], 0.0, 330.0)
 	# Rule R19 (COMMANDS.md section 3), in this order.
 	_add_config("d4_p01_composition", P01_PRESET, "--density=4", ALL_LAYERS,
 			[true, true, false, false], "high", "1920x1080", 4.0, 1.0, DENSITY_HASHES["4"])
@@ -360,7 +371,7 @@ static func _on(flag: bool) -> String:
 
 func _read_run(config: Dictionary, kind: String) -> void:
 	var name: String = "%s_%s" % [config["id"], kind]
-	var folder: String = "bench_debug" if config["debug"] else "bench"
+	var folder: String = BENCH_DEBUG if config["debug"] else BENCH
 	var result: Dictionary = BenchResult.load_file("%s/%s/%s.json" % [EV, folder, name])
 	if result.has("load_error"):
 		_problems.append("%s: %s" % [name, result["load_error"]])
@@ -693,10 +704,12 @@ func _decide() -> void:
 	_end_1 = _sweep_end(1.0, SWEEP, SWEEP[SWEEP.size() - 1])
 	if float(_end_1["last_inside"]) > 0.0 and float(_end_2["last_inside"]) > 0.0:
 		_budget_density = minf(float(_end_1["last_inside"]), float(_end_2["last_inside"]))
-	if _budget_density < 1.0:
-		_problems.append("R7: the budget density is %s, below 1" % _budget_density)
+	# A budget density below 4 is the breach of R9 item 3 (judged in `_gate`), not a fault of the data;
+	# only a sweep without any density inside at both render scales leaves R18 without its runs.
+	if _budget_density <= 0.0:
+		_problems.append("R7: no density stays inside at both render scales")
 	if _budget_density != RACES_BD:
-		_problems.append("R18: races_d2 ran at density %s, the budget density is %s" % [
+		_problems.append("R18: %s ran at density %s, the budget density is %s" % [_races_bd(),
 				_density_label(RACES_BD), _density_label(_budget_density)])
 	# R18: the six 20 s warm runs and the three warm race runs at the budget density; the budget is
 	# the largest value of all nine.
@@ -704,7 +717,7 @@ func _decide() -> void:
 		var runs: Array = (_warm[_sweep_id(_budget_density, 1.0)] as Array).duplicate()
 		runs.append_array(_warm[_sweep_id(_budget_density, 2.0)])
 		_v2_20s[row[1]] = _high(_values(runs, row[1]))
-		_v2_races[row[1]] = _high(_values(_warm["races_d2"], row[1]))
+		_v2_races[row[1]] = _high(_values(_warm[_races_bd()], row[1]))
 		_v2[row[1]] = maxf(float(_v2_20s[row[1]]), float(_v2_races[row[1]]))
 	_account()
 	print("DECISION R6 cost_ms=%.3f bound_ms=%.3f reserved_share_ms=%.3f unreserved_ms=%.3f outcome=%s" % [
@@ -757,6 +770,11 @@ func _gate() -> void:
 			"blocked" if not breaches.is_empty() else "passed_unless_the_phase02_file_breaches",
 			"none" if breaches.is_empty() else ",".join(breaches)]
 			+ " Phase 02 file: the comparison tool of R18)")
+
+
+## R18: the configuration of the race runs at the budget density (`races_d0p5` in this campaign).
+static func _races_bd() -> String:
+	return "races_d%s" % _density_text(RACES_BD)
 
 
 ## R7 at one render scale: the points must stop at the first one that exceeds, or at `last`.
@@ -861,7 +879,9 @@ func _account_r15() -> void:
 			if str(bound["status"]) != "ok":
 				_r15_p01.append(_accounted_item("d4_p01_composition", run, bound,
 						_additions("d4_p01_composition", false, run, str(bound["metric"]))))
-	for run: Dictionary in _warm["density_4_scale1"]:
+	# Item 3 needs `density_4_scale1`, which this campaign did not run (R7 ended its sweeps at density
+	# 1); then no breach of it is listed and the tables say so.
+	for run: Dictionary in _warm.get("density_4_scale1", []):
 		for bound: Dictionary in BenchCompare.check_budget(run, budget)["rows"]:
 			if str(bound["status"]) == "ok":
 				continue
@@ -912,13 +932,14 @@ func _r15_outcome() -> String:
 
 func _tables() -> PackedStringArray:
 	var lines: PackedStringArray = [
-		"# Tables of task 02-phase02-performance-fix1-1 (the repair campaign of entry 3)",
+		"# Tables of task 02-phase02-performance-fix1-1 (the second repair campaign, R21, of entry 3)",
 		"",
-		"Written by `check_runs.gd` from the 108 result files of `bench/` (exported release build",
-		"`builds/perf_phase02_fix/perf_phase02_fix.exe`; the 12 runs of rule R19 among them) and the 4 of",
-		"`bench_debug/` (exported debug build",
-		"`builds/perf_phase02_fix_debug/perf_phase02_fix_debug.exe`, the labelled memory source), the warm result",
-		"files of entry 2 in `../01-performance-baseline/bench/` and the two `step_cost.log` files. Do not",
+		"Written by `check_runs.gd` from the 92 result files of `bench2/` (exported release build",
+		"`builds/perf_phase02_fix2/perf_phase02_fix2.exe`; the 12 runs of rule R19 among them) and the 4 of",
+		"`bench2_debug/` (exported debug build",
+		"`builds/perf_phase02_fix2_debug/perf_phase02_fix2_debug.exe`, the labelled memory source), the warm result",
+		"files of entry 2 in `../01-performance-baseline/bench/`, `step_cost2.log` of this folder and the",
+		"`step_cost.log` of Phase 01. Those of the first repair campaign stay in `tables.md`. Do not",
 		"edit by hand. Each warm cell is `median (min–max)` of the warm runs of one configuration (nearest",
 		"rank, so a measured value); cold runs stand in tables of their own; the only numbers of the editor",
 		"binary are those of the table labelled \"headless editor binary\". MiB = bytes / 1048576. The",
@@ -1152,7 +1173,7 @@ func _decision_table(lines: PackedStringArray) -> void:
 	for item: Dictionary in _accounting:
 		if not item["accounted"]:
 			unaccounted += 1
-	lines.append(_row(PackedStringArray(["R9 (5)", "Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition`, `baseline` and `density_4_scale1`, less the Phase 02 additions of the same row",
+	lines.append(_row(PackedStringArray(["R9 (5)", "Tool breaches of `budget_phase01_stress_corridor.json` by the warm runs of `p01_composition` and `baseline`, less the Phase 02 additions of the same row (`density_4_scale1` was not run: R7 ended the sweeps at density 1)",
 			"%d breaches reported by the tool; %d not accounted for" % [_accounting.size(), unaccounted],
 			"every breach accounted for by the additions" if unaccounted == 0 else "**breach of a Phase 01 quantity**"])))
 	var r15_outcome: String = "**a breach of a Phase 01 quantity stands**"
@@ -1161,8 +1182,8 @@ func _decision_table(lines: PackedStringArray) -> void:
 				"no Phase 01 quantity grew at density 4: the %d rows of R9 (5) not accounted for are the per-frame cost of the Phase 02 items at density 4, accounted for by the additions measured there"
 				% unaccounted)
 	lines.append(_row(PackedStringArray(["R19 (section 3; replaces R9 (5))", "The Phase 01 composition at density 4 against `budget_phase01_stress_corridor.json`, as `p01_composition` in R9 (5) (item 2), and the breaches of `density_4_scale1` less the additions measured at density 4 (item 3)",
-			"`d4_p01_composition`: %d breaches reported by the tool, %d not accounted for; `density_4_scale1`: %d breaches, %d not accounted for"
-			% [_r15_p01.size(), _open(_r15_p01), _r15_d4.size(), _open(_r15_d4)], r15_outcome])))
+			"`d4_p01_composition`: %d breaches reported by the tool, %d not accounted for; `density_4_scale1`: not run in this campaign (R7 ended the sweeps at density 1), so item 3 has no run to judge"
+			% [_r15_p01.size(), _open(_r15_p01)], r15_outcome])))
 	lines.append(_row(PackedStringArray(["R17", "Every FLOW effect drawn at what the four racers can show at once, inside the measured interval, in every run with the FLOW effects on",
 			"checked per run (a miss stops the tables)", "every effect at its cap in every such run"])))
 	lines.append(_row(PackedStringArray(["R20", "The performance regression gate of Phase 02 (G6): R17, R9 (1) to (4), R19 and the Phase 02 file (R18, comparison tool)",
@@ -1349,7 +1370,8 @@ func _budget_tables(lines: PackedStringArray) -> void:
 	var at_2: String = _sweep_id(_budget_density, 2.0)
 	_header(lines, "The quantities that Phase 02 adds (R18): largest value of the warm runs at the budget density %s"
 			% _density_label(_budget_density), PackedStringArray(["Quantity", "Path in the result",
-			"First measured budget: largest of the nine warm runs of `%s`, `%s` and `races_d2`" % [at_1, at_2],
+			"First measured budget: largest of the nine warm runs of `%s`, `%s` and `%s`" % [at_1, at_2,
+			_races_bd()],
 			"Largest of the six 20 s runs", "Largest of the three race runs (330 s)",
 			"`baseline` (density 1)", "`races` (density 1)", "The same in every warm run of the sweep"]))
 	for row: Array in _phase02_rows():
@@ -1368,16 +1390,15 @@ func _budget_tables(lines: PackedStringArray) -> void:
 	var budget: Dictionary = BenchCompare.load_budget(BUDGET_FILE)
 	var targets: Dictionary = BenchCompare.load_budget(TARGETS_09)
 	var phase02: Dictionary = BenchCompare.load_budget(PHASE02_BUDGET)
-	# R12 (b) and R19 item 2: the Phase 01 file on the Phase 01 composition at density 1 and 4, on
-	# `baseline` and on density 4 at both render scales (the density of the Phase 01 file).
-	for id: String in ["p01_composition", "d4_p01_composition", "baseline", "density_4_scale1",
-			"density_4_scale2"]:
+	# R12 (b) and R19 item 2: the Phase 01 file on the Phase 01 composition at density 1 and 4 and on
+	# `baseline` (density 4 of the FLOW corridor was not run in this campaign: R7 ended the sweeps at 1).
+	for id: String in ["p01_composition", "d4_p01_composition", "baseline"]:
 		checks.append(["`%s` warm runs" % id, id, budget, "`budget_phase01_stress_corridor.json`"])
 	checks.append(["`baseline` warm runs", "baseline", targets, "`budget_09_reference_targets.json`"])
 	if not phase02.has("load_error"):
 		# R18 (R12 (d) widened): the file on the warm runs of `baseline`, of the budget density and of
 		# both race configurations.
-		for id: String in ["baseline", at_1, at_2, "races", "races_d2"]:
+		for id: String in ["baseline", at_1, at_2, "races", _races_bd()]:
 			checks.append(["`%s` warm runs" % id, id, phase02, "`budget_phase02_flow_additions.json`"])
 	_header(lines, "Runs against the budget files (the tool's own verdict), exported release build",
 			PackedStringArray(["Runs", "Budget file", "Runs checked", "Runs inside every limit",

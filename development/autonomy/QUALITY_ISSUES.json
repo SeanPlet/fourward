@@ -941,6 +941,43 @@
       ],
       "status": "OPEN",
       "recorded_at": "2026-12-26T22:08:02Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD3-1",
+      "fingerprint": "consistency-row-source-misses-value",
+      "severity": "minor",
+      "requirement": "AC3: every count appears in consistency_check.md with the evidence file that supports it",
+      "reference": "Acceptance criterion AC3 of 02-status-docs; REVIEW_SESSION3.md row S3-22",
+      "actual_evidence": "consistency_check.md section 11, row ST:57 (verified-environment table, DEVELOPMENT_STATUS line 57) attributes 'the other figures' (12 logical cores, memory, driver, 2560x1440 at 165.08 Hz) to `EV/01-status-docs/COMMANDS.md:1-40`. Those lines hold only `git rev-parse HEAD`, `git status --short` and the import output, and none of the values. The values are at development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.json:549 (cpu_logical_cores 12), :550 (ram_bytes), :557 (gpu_driver_version 32.0.16.2147), :575 (2560) and :578 (screen_refresh_hz 165.08). They are also at SD2/stress.json:760, :786 and :789. Row ST:57 also cites the context record as `EV/02-status-docs/stress.json:1-60`, and row ST:55 cites `:1-30` for '4.8-stable (steam)' and build type debug. The context record is at SD2/stress.json:758-790 (cpu_name 759, os_version 763, engine_version 769, engine_build_type 770). The tool's bad_ref check strips line ranges, so it cannot see this.",
+      "expected": "Each value in rows ST:55 and ST:57 points to a file and line span that holds it, for example SD2/stress.json:758-790 and EV/01-status-docs/bench/stress_status_smoke.json:549-578.",
+      "fix_hypothesis": "Edit the Source cells of rows ST:55 and ST:57 in section 11 of development/autonomy/evidence/02-status-docs/consistency_check.md. The document text does not change, so the hashes stay valid. Then re-check by hand every other row whose source cites a line span of a data, JSON or evidence file, starting with spans that begin at line 1. Confirm each value lies inside its cited span, and log the list in the repair's COMMANDS.md. Rerun verify and the negative control.",
+      "files": [
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:46:13Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD3-2",
+      "fingerprint": "status-g4-quality-issues-count-stale",
+      "severity": "minor",
+      "requirement": "AC3 (and G7 accuracy): the G4 issue count is supported by the ledger it names",
+      "reference": "Acceptance criterion AC3 of 02-status-docs; GATE-02 criterion G4; REVIEW_SESSION3.md rows S3-19 and S3-30",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 117 (G4, 'What is on record') says: '`development/autonomy/QUALITY_ISSUES.json` holds 36 issues, all with a `status` that begins `CLOSED` (`CLOSED_BY_PASSING_REVIEW`; counted by Grep: 36 of 36)'. At the snapshot the file holds 47 entries: 36 CLOSED_BY_PASSING_REVIEW at lines 21-737, the same as HEAD, and 11 OPEN at lines 756-942. The OPEN ones are this task's own review issues, REV-02-SD-1 to -7 and REV-02-SD2-1 to -4 (two of them major). Consistency row ST:117 supports only the 36 CLOSED lines. When this task's review passes, the supervisor closes this lineage's issues, so the gate snapshot will hold 47 or more closed issues, not 36. STATUS line 117 is the only place that states the count.",
+      "expected": "A G4 statement that is true at the snapshot and stays true once the review completes. For example: 'At HEAD 10729bc the file held 36 issues, all CLOSED_BY_PASSING_REVIEW; the reviews of this task add its own issues (REV-02-SD-*, REV-02-SD2-*, REV-02-SD3-*), which stay OPEN until this task passes its review.' The consistency row should cite the HEAD count and the added entries.",
+      "fix_hypothesis": "Rewrite only that clause of docs/DEVELOPMENT_STATUS.md line 117. Do not edit the protected QUALITY_ISSUES.json. Source the new row ST:117 with `git diff HEAD --stat -- development/autonomy/QUALITY_ISSUES.json` and with a Grep of `\"id\": \"REV-02-SD` and `\"status\": \"` (with line numbers) in the working file. Regenerate section 11 with claim_coverage.gd --mode=skeleton, then run --mode=verify to COVERAGE_OK and the negative control. Rerun tools/dev/import and tools/dev/run_tests after the last edit and log both.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:46:13Z"
     }
   ]
 }

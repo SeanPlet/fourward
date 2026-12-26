@@ -1,9 +1,9 @@
-# Handover REV-02-status-docs (reviewer session 3) - checks DONE, verdict about to be returned
+# Handover REV-02-status-docs (reviewer session 3) - checks DONE, verdict being returned now
 
 Reviewed task 02-status-docs after repair 02-status-docs-fix2-1. reviewed_sha 36a8e1acef8dc566a212ef101f0f300ce3753231
 (commit object), HEAD 10729bc1cef6. Evidence: development/autonomy/evidence/REV-02-status-docs/ (REVIEW_SESSION3.md rows
-S3-1..S3-24 = command log of this session; s3_docs_U0.diff, s3_verify.txt, s3_check_minus_row.md, s3_verify_control.txt,
-s3_skill_comparison.jsonl, s3_finish_runs.jsonl). Sessions 1/2: REVIEW_COMMANDS*.md, REVIEW_SESSION2.md.
+S3-1..S3-34 = FINAL command log of this session; s3_docs_U0.diff, s3_verify.txt, s3_check_minus_row.md,
+s3_verify_control.txt, s3_skill_comparison.jsonl, s3_finish_runs.jsonl). Sessions 1/2: REVIEW_COMMANDS*.md, REVIEW_SESSION2.md.
 
 ## Done this session (all reproduced)
 - Docs = snapshot (git diff --stat 36a8e1ac: no doc difference); FX/docs_diff_u0.txt == my fresh diff (no-index diff empty);
@@ -12,8 +12,7 @@ s3_skill_comparison.jsonl, s3_finish_runs.jsonl). Sessions 1/2: REVIEW_COMMANDS*
   quote verbatim, line 408), SD2-4 (GAME_DESIGN header lists 0,2,3,5,6,7,8,9 and 16).
 - SD2-1: claim_coverage.gd read in full; verify on MY diff: COVERAGE units=431 rows=162 missing=0 ... COVERAGE_OK exit 0;
   negative control (drop RM:54) exit 1 MISSING RM:54. Row 82/KI-043 now sourced to tables3.md:638-646 (checked).
-- ~60 source pointers checked by hand (tunables, ramp, HUD, camera, audio, e1/e3 balance, tables3, ledger status lines,
-  run_msec lines, decisions, counts of suites/tests): all values correct; 57 pointers exact.
+- ~60 source pointers checked by hand: all values correct; 57 pointers exact.
 - tools/dev/import exit 0; tools/dev/run_tests exit 0, 118 suites / 868 tests / failed 0, run_msec=59561, only 3 probe
   ERRORs; skill_comparison pass 9.731716703021288 / 9.727692075103645; finish_runs 10/10 clean tick 3794, hashes = FX.
 - AC8 grep of s3 diff: only negations. AC7: only 5 docs + supervisor ledgers changed.
@@ -29,4 +28,4 @@ s3_skill_comparison.jsonl, s3_finish_runs.jsonl). Sessions 1/2: REVIEW_COMMANDS*
 AC1, AC2, AC4-AC9 PASS.
 
 ## Next action
-Return the structured verdict NEEDS_FIX with the two minor issues above (no further reading needed).
+Return the structured verdict NEEDS_FIX with the two minor issues above (no further reading or commands needed).

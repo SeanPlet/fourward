@@ -1,0 +1,254 @@
+{
+  "recorded_at": "2026-12-26T22:46:13Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-status-docs",
+    "reviewed_task_id": "02-status-docs",
+    "reviewed_sha": "36a8e1acef8dc566a212ef101f0f300ce3753231",
+    "verdict": "NEEDS_FIX",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "COMMANDS.md holds the full output of import, tests, the boot smoke run, the ten-finish command, the guard tool and the comparison tool on the final tree, with git rev-parse HEAD and git status --short; finish_runs.jsonl shows ten clean finishes, skill_guards.jsonl and skill_comparison.jsonl show passing verdicts, all in this task's evidence folder.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs/COMMANDS.md sections 1-7, 12-14 (full FINISH_RUN, SKILL_GUARDS_SUMMARY, SKILL_COMPARISON and import outputs; verified in session 2, file unchanged in scope since)",
+          "development/autonomy/evidence/02-status-docs-fix2-1/COMMANDS.md sections 1-7, 10-11: ten FINISH_RUN lines plus FINISH_RUNS_SUMMARY races=10 clean=10; SKILL_GUARDS_SUMMARY verdict pass passed=304 failed=0; full SKILL_COMPARISON line; BOOT_OK; import output; run_tests output (elisions marked); git rev-parse HEAD 10729bc1cef6; git status --short",
+          "Reviewer reruns: development/autonomy/evidence/REV-02-status-docs/s3_finish_runs.jsonl (10/10 clean, tick 3794, final hashes identical to FX section 1) and s3_skill_comparison.jsonl (pass, 9.731716703021288 / 9.727692075103645 %, same_as_committed true)",
+          "REVIEW_SESSION3.md rows S3-29, S3-33"
+        ],
+        "notes": "The fix2-1 run_tests copy shortens TEST_SUITE_TIME lines and probe stack traces, and labels the shortening honestly. My own full run of the final tree (S3-28) matches its summary lines."
+      },
+      {
+        "id": "AC2",
+        "requirement": "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G7 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md lines 104-121: eight rows G1..G7 and EXT1, each with evidence paths, repeatable commands and an open/unverified column; 'No row states a verdict'",
+          "Line 118 (G5 open cell) now names all four runs: three under the limit (0.246, 0.234 and, after the last edit, 0.132 s) and one 0.209 s over (REV-02-SD2-2 repaired)",
+          "G6 'Result: not passed' (KI-071, D-030); EXT1 'Not measured. Unverified, external, BLOCKED'",
+          "REVIEW_SESSION3.md row S3-18"
+        ],
+        "notes": "The G4 issue count on line 117 is measured (Grep at HEAD) but stale against the snapshot ledger. It is filed under AC3 as REV-02-SD3-2, because AC2's 'nothing unmeasured is claimed' is not breached."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Every count, result or state in the changed documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "status": "FAIL",
+        "evidence": [
+          "Reviewer verify on a fresh diff: tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff -> COVERAGE units=431 rows=162 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0, COVERAGE_OK (s3_verify.txt)",
+          "Negative control reproduced: --mode=control dropped RM:54; verify against the copy exit 1, MISSING RM:54 (s3_check_minus_row.md, s3_verify_control.txt)",
+          "About 60 cited pointers checked by hand against primary files (REVIEW_SESSION3.md S3-14..S3-26): every value is correct and 57 pointers are exact",
+          "Defect: consistency_check.md row ST:57 cites EV/01-status-docs/COMMANDS.md:1-40 for '12 logical cores, memory, driver, 2560x1440 at 165.08 Hz'; those lines hold only git state and import output. Rows ST:55 (SD2/stress.json:1-30) and ST:57 (:1-60) miss the context record at SD2/stress.json:758-790 (S3-22)",
+          "Defect: docs/DEVELOPMENT_STATUS.md line 117 says 'QUALITY_ISSUES.json holds 36 issues, all ... CLOSED (36 of 36)'. The snapshot ledger holds 47 entries (36 CLOSED at lines 21-737, 11 OPEN at lines 756-942). Row ST:117 supports only the 36 CLOSED lines (S3-19, S3-30)"
+        ],
+        "notes": "The major defect REV-02-SD2-1 is repaired: coverage is complete and checked by a working tool with a negative control, and row 82 is now primary-sourced. Two minor content defects remain, where a count does not appear with evidence that supports it. AC3 requires this of every count, so the criterion is not met. The values themselves are correct."
+      },
+      {
+        "id": "AC4",
+        "requirement": "docs/KNOWN_ISSUES.md lists each issue that Phase 02 opened, changed or closed with status, evidence and owning phase; the state columns of docs/DEVELOPMENT_ROADMAP.md are updated and no deliverable, gate or owning phase is changed.",
+        "status": "PASS",
+        "evidence": [
+          "docs/KNOWN_ISSUES.md section I register lines 474-482 (KI-064..KI-072 with status, section, evidence, owning phase); section C/I owners consistent (session 2, S2-23)",
+          "git diff --no-index s2_docs_U0.diff s3_docs_U0.diff: KNOWN_ISSUES and ROADMAP unchanged since the session-2 review (S3-25); ROADMAP changes only state columns, dates and the closing plan sentence (sessions 1-2)"
+        ],
+        "notes": "Entry counts of 6 BLOCKED, 9 UNVERIFIED, 34 OPEN and 23 resolved (72) were verified in sessions 1-2 and are unchanged since."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs/COMMANDS.md section 8 (8.1-8.10) and sections 2-7, 9",
+          "README.md unchanged since the session-2 review (S3-25); desktop commands marked **desktop**",
+          "Session-1 reviewer reproduced 8.3, 8.7 and 8.8 (REVIEW_COMMANDS_2.md rows 20-22)"
+        ],
+        "notes": "No README change in the fix2-1 repair."
+      },
+      {
+        "id": "AC6",
+        "requirement": "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 03 to 10 as built.",
+        "status": "PASS",
+        "evidence": [
+          "docs/GAME_DESIGN.md line 408: the section 15 quotation now reads 'Reduced flashes, effects, speed lines, camera shake', verbatim from 01 line 80 (REV-02-SD2-3 repaired)",
+          "docs/GAME_DESIGN.md lines 4-6: the header lists sections 0, 2, 3, 5, 6, 7, 8 and 9, and section 16 as the former section 10 (REV-02-SD2-4 repaired)",
+          "Section 15 tunables checked against resources/ui/fourward_theme.tres:291-299, scripts/ui/hud_callout_model.gd:22-24, scripts/racers/racer_effects_config.gd:23-29, resources/ui/hud_config.tres, resources/camera/follow_camera_config.tres:9-27, resources/audio/feedback_cues.tres (14 peaks <= 0.70, 44100, voice_cap 8, Master), scripts/audio/audio_cue.gd:13, audio_cue_synth.gd:10 (S3-16)",
+          "Sections 10-14 tunables against resources/flow/flow_config.tres:7-43 and greybox_opportunities.tres:545-558 (S3-15, S3-26); lines 7-9 state that nothing of Phases 03-10 is built"
+        ],
+        "notes": "Deviation tables with TD entries were verified in sessions 1-2 (TD-046 added in fix1-1)."
+      },
+      {
+        "id": "AC7",
+        "requirement": "git diff --stat shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md and no budget or measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "status": "PASS",
+        "evidence": [
+          "git diff --stat HEAD: README.md, docs/DEVELOPMENT_ROADMAP.md, docs/DEVELOPMENT_STATUS.md, docs/GAME_DESIGN.md, docs/KNOWN_ISSUES.md plus the supervisor ledgers HANDOVER.md, QUALITY_ISSUES.json, RUN_LOG.jsonl and tasks.json (S3-4)",
+          "git status --short: untracked files are only this lineage's evidence folders, handovers, review records and the daily report (S3-1)"
+        ],
+        "notes": "The ledger files are written by the supervisor."
+      },
+      {
+        "id": "AC8",
+        "requirement": "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "status": "PASS",
+        "evidence": [
+          "Grep of 'meets|is met|are final|final art|production art|is done' over s3_docs_U0.diff: only negations ('no number says that the game meets a performance target', 'No statement here says that the game meets', 'no production art', 'not final art') (S3-31)",
+          "G6 'not passed' in README, STATUS, GAME_DESIGN 15, ROADMAP and KI-071; EXT1 labelled BLOCKED"
+        ],
+        "notes": "I opened no image this session. The captures, inspected in sessions 1-2 with the TEMPORARY ASSETS banner, are not changed by the repair."
+      },
+      {
+        "id": "AC9",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 without a SCRIPT ERROR: or Parse Error: line after the last edit (output in COMMANDS.md).",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer on the final tree: tools/dev/import exit 0, both steps DONE, no error line (S3-27)",
+          "Reviewer on the final tree: tools/dev/run_tests exit 0, TESTS_SUMMARY suites=118 tests=868 failed=0, engine_warnings=0, run_msec=59561, only the three probe ERROR blocks (S3-28)",
+          "development/autonomy/evidence/02-status-docs-fix2-1/COMMANDS.md sections 5, 6 and 11 (run_msec 59160 and 59401, exit 0)"
+        ],
+        "notes": "The run time stays just under the 60 s limit (KI-066, OPEN), which the gate review must weigh."
+      },
+      {
+        "id": "PRIOR-SD2-1",
+        "requirement": "Repair of REV-02-SD2-1 (consistency-check-incomplete-and-indirect): line-level coverage index with verify mode and negative control; row 82 primary-sourced",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd (read in full); s3_verify.txt COVERAGE_OK; s3_verify_control.txt exit 1",
+          "consistency_check.md row KI:500 cites EV/02-phase02-performance-fix1-2/tables3.md:638-646 (five runs, one frame over 33 ms each, race 1, first 1.0 s; verified S3-21)"
+        ],
+        "notes": "Repaired as asked. The residual AC3 failures are new content defects, not coverage gaps."
+      },
+      {
+        "id": "PRIOR-SD2-2-3-4",
+        "requirement": "Repair of REV-02-SD2-2 (G5 four runs), SD2-3 (verbatim quote), SD2-4 (GAME_DESIGN header section list)",
+        "status": "PASS",
+        "evidence": [
+          "docs/DEVELOPMENT_STATUS.md line 118",
+          "docs/GAME_DESIGN.md line 408",
+          "docs/GAME_DESIGN.md lines 4-6",
+          "git diff --no-index s2_docs_U0.diff s3_docs_U0.diff: these three edits are the only document changes since session 2"
+        ],
+        "notes": "All three are repaired."
+      }
+    ],
+    "issues": [
+      {
+        "id": "REV-02-SD3-1",
+        "severity": "minor",
+        "fingerprint": "consistency-row-source-misses-value",
+        "requirement": "AC3: every count appears in consistency_check.md with the evidence file that supports it",
+        "actual_evidence": "consistency_check.md section 11, row ST:57 (verified-environment table, DEVELOPMENT_STATUS line 57) attributes 'the other figures' (12 logical cores, memory, driver, 2560x1440 at 165.08 Hz) to `EV/01-status-docs/COMMANDS.md:1-40`. Those lines hold only `git rev-parse HEAD`, `git status --short` and the import output, and none of the values. The values are at development/autonomy/evidence/01-status-docs/bench/stress_status_smoke.json:549 (cpu_logical_cores 12), :550 (ram_bytes), :557 (gpu_driver_version 32.0.16.2147), :575 (2560) and :578 (screen_refresh_hz 165.08). They are also at SD2/stress.json:760, :786 and :789. Row ST:57 also cites the context record as `EV/02-status-docs/stress.json:1-60`, and row ST:55 cites `:1-30` for '4.8-stable (steam)' and build type debug. The context record is at SD2/stress.json:758-790 (cpu_name 759, os_version 763, engine_version 769, engine_build_type 770). The tool's bad_ref check strips line ranges, so it cannot see this.",
+        "expected": "Each value in rows ST:55 and ST:57 points to a file and line span that holds it, for example SD2/stress.json:758-790 and EV/01-status-docs/bench/stress_status_smoke.json:549-578.",
+        "fix_hypothesis": "Edit the Source cells of rows ST:55 and ST:57 in section 11 of development/autonomy/evidence/02-status-docs/consistency_check.md. The document text does not change, so the hashes stay valid. Then re-check by hand every other row whose source cites a line span of a data, JSON or evidence file, starting with spans that begin at line 1. Confirm each value lies inside its cited span, and log the list in the repair's COMMANDS.md. Rerun verify and the negative control.",
+        "files": [
+          "development/autonomy/evidence/02-status-docs/consistency_check.md"
+        ],
+        "reference": "Acceptance criterion AC3 of 02-status-docs; REVIEW_SESSION3.md row S3-22"
+      },
+      {
+        "id": "REV-02-SD3-2",
+        "severity": "minor",
+        "fingerprint": "status-g4-quality-issues-count-stale",
+        "requirement": "AC3 (and G7 accuracy): the G4 issue count is supported by the ledger it names",
+        "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 117 (G4, 'What is on record') says: '`development/autonomy/QUALITY_ISSUES.json` holds 36 issues, all with a `status` that begins `CLOSED` (`CLOSED_BY_PASSING_REVIEW`; counted by Grep: 36 of 36)'. At the snapshot the file holds 47 entries: 36 CLOSED_BY_PASSING_REVIEW at lines 21-737, the same as HEAD, and 11 OPEN at lines 756-942. The OPEN ones are this task's own review issues, REV-02-SD-1 to -7 and REV-02-SD2-1 to -4 (two of them major). Consistency row ST:117 supports only the 36 CLOSED lines. When this task's review passes, the supervisor closes this lineage's issues, so the gate snapshot will hold 47 or more closed issues, not 36. STATUS line 117 is the only place that states the count.",
+        "expected": "A G4 statement that is true at the snapshot and stays true once the review completes. For example: 'At HEAD 10729bc the file held 36 issues, all CLOSED_BY_PASSING_REVIEW; the reviews of this task add its own issues (REV-02-SD-*, REV-02-SD2-*, REV-02-SD3-*), which stay OPEN until this task passes its review.' The consistency row should cite the HEAD count and the added entries.",
+        "fix_hypothesis": "Rewrite only that clause of docs/DEVELOPMENT_STATUS.md line 117. Do not edit the protected QUALITY_ISSUES.json. Source the new row ST:117 with `git diff HEAD --stat -- development/autonomy/QUALITY_ISSUES.json` and with a Grep of `\"id\": \"REV-02-SD` and `\"status\": \"` (with line numbers) in the working file. Regenerate section 11 with claim_coverage.gd --mode=skeleton, then run --mode=verify to COVERAGE_OK and the negative control. Rerun tools/dev/import and tools/dev/run_tests after the last edit and log both.",
+        "files": [
+          "docs/DEVELOPMENT_STATUS.md",
+          "development/autonomy/evidence/02-status-docs/consistency_check.md"
+        ],
+        "reference": "Acceptance criterion AC3 of 02-status-docs; GATE-02 criterion G4; REVIEW_SESSION3.md rows S3-19 and S3-30"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "9 modified: 5 scope docs plus 4 supervisor ledger files. Untracked: this lineage's evidence folders, handovers, review records, daily report"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "10729bc1cef6cdf5a8b37e5b7bc7ca638d8ef3a3"
+      },
+      {
+        "command": "git diff --stat HEAD",
+        "outcome": "README 64, ROADMAP 20, STATUS 204, GAME_DESIGN 268, KNOWN_ISSUES 61, plus ledgers. Nothing under scripts/scenes/resources/tests/assets, no TECHNICAL_PLAN or PERFORMANCE_* files"
+      },
+      {
+        "command": "git cat-file -t 36a8e1acef8dc566a212ef101f0f300ce3753231",
+        "outcome": "commit"
+      },
+      {
+        "command": "git diff --stat 36a8e1acef8dc566a212ef101f0f300ce3753231 -- README.md docs <evidence dirs>",
+        "outcome": "No difference in README.md or docs. The evidence dirs appear only because they are untracked"
+      },
+      {
+        "command": "git diff HEAD -U0 --output=development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff -- <5 docs>",
+        "outcome": "Saved"
+      },
+      {
+        "command": "git diff --no-index --stat development/autonomy/evidence/02-status-docs-fix2-1/docs_diff_u0.txt development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff",
+        "outcome": "No output: identical"
+      },
+      {
+        "command": "git rev-parse 36a8e1ac:<4 evidence paths>; git cat-file -s <blob> x4; wc -c <4 files>",
+        "outcome": "Sizes equal: 100130, 20389, 31616, 134004"
+      },
+      {
+        "command": "git hash-object <files>",
+        "outcome": "Denied (requires approval, no approval surface); replaced by the size comparison"
+      },
+      {
+        "command": "git diff --no-index development/autonomy/evidence/REV-02-status-docs/s2_docs_U0.diff development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff",
+        "outcome": "Only the STATUS G5 cell, the GAME_DESIGN header and the section 15 quote changed since session 2"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff --out=res://development/autonomy/evidence/REV-02-status-docs/s3_verify.txt",
+        "outcome": "Exit 0. COVERAGE units=431 rows=162 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 dup=0, COVERAGE_OK"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=control --check=res://development/autonomy/evidence/02-status-docs/consistency_check.md --out=res://development/autonomy/evidence/REV-02-status-docs/s3_check_minus_row.md",
+        "outcome": "CONTROL_WROTE dropped=RM:54"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/REV-02-status-docs/s3_docs_U0.diff --check=res://development/autonomy/evidence/REV-02-status-docs/s3_check_minus_row.md --out=res://development/autonomy/evidence/REV-02-status-docs/s3_verify_control.txt",
+        "outcome": "Exit 1, MISSING RM:54, missing=1 (control works)"
+      },
+      {
+        "command": "Grep/Read of about 60 cited sources: tasks.json status lines, flow_config.tres, greybox_opportunities.tres, hud_config.tres/.gd, fourward_theme.tres, follow_camera_config.tres, feedback_cues.tres, audio_cue*.gd, e1/e3.jsonl, tables3.md, run_msec lines of 5 COMMANDS files, DECISIONS, DEFERRED, MASTER_PROMPT, code lines",
+        "outcome": "Every value correct. Wrong spans only in rows ST:55 and ST:57 (SD2/stress.json:1-30 / 1-60 vs 758-790; EV/01-status-docs/COMMANDS.md:1-40 holds none of the Phase 01 hardware figures)"
+      },
+      {
+        "command": "Grep '\"status\": \"' and ids in development/autonomy/QUALITY_ISSUES.json",
+        "outcome": "36 CLOSED + 11 OPEN (REV-02-SD-1..7, REV-02-SD2-1..4). STATUS line 117 says 36 issues, all CLOSED"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0, both steps DONE, no SCRIPT ERROR or Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0. suites=118 tests=868 failed=0, engine_warnings=0, run_msec=59561, only the 3 probe ERROR blocks"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/REV-02-status-docs/s3_skill_comparison.jsonl",
+        "outcome": "Exit 0, verdict pass, 9.731716703021288 % at 60 and 9.727692075103645 % at 120"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-status-docs/s3_finish_runs.jsonl",
+        "outcome": "Exit 0. races=10 clean=10, all at tick 3794, hashes identical to the builder's run"
+      },
+      {
+        "command": "Grep 'meets|is met|are final|final art|production art|is done' in s3_docs_U0.diff",
+        "outcome": "Only negations"
+      }
+    ],
+    "reason": "This is the cycle-3 re-review of the Phase 02 status documents, after repair 02-status-docs-fix2-1.\n\n**What passes.** I reproduced the checks on the final tree:\n- `tools/dev/import` exits 0. `tools/dev/run_tests` exits 0: 118 suites, 868 tests, 0 failed, 59.6 s.\n- The ten finishes are all clean at tick 3794, with the builder's hashes.\n- The skilled-vs-safe comparison passes at 9.73 %.\n- Only the five documents and the supervisor's ledgers changed. No document claims a met target, a finished external item or final art.\n\nAll four cycle-2 issues are repaired:\n- **Coverage (the major one):** a line-level coverage tool now covers all 431 changed lines. My own run on a fresh diff reports no gaps, and the negative control fails as it must.\n- **The three minor ones:** the G5 cell names all four test runs, the section 15 quotation is verbatim, and the GAME_DESIGN header lists every changed section.\n\n**What fails: AC3, on two minor points.** The tool proves that every line has a row, but not that the cited source holds the value. I checked about 60 cited sources by hand. Every value is correct, but two statements lack the support their row claims:\n1. **Row ST:57** credits the Phase 01 hardware figures (12 logical cores, 2560x1440 at 165.08 Hz) to `EV/01-status-docs/COMMANDS.md:1-40`, which holds only git state and import output. Rows ST:55 and ST:57 also cite the wrong line range of `stress.json`: the context record is at lines 758-790.\n2. **STATUS line 117 (G4)** says the issue ledger \"holds 36 issues, all CLOSED\". At the snapshot it holds 47: the 36 closed ones plus 11 open issues raised by this task's own reviews. Once this task passes, the gate snapshot will hold 47 or more closed issues, so the count will be wrong.\n\nAC3 requires every count to carry supporting evidence, so it is not met. The repair is small.",
+    "next_action": "Repair 02-status-docs again (cycle 3, small scope).\n1. REV-02-SD3-1: fix the Source cells of consistency_check.md section 11 rows ST:55 and ST:57. The context record is at `SD2/stress.json:758-790`; the Phase 01 figures are at `EV/01-status-docs/bench/stress_status_smoke.json:549-578`. Then check every other row that cites a line span of a data, JSON or evidence file, starting with spans that begin at line 1, and confirm each value lies inside its span. Log the list.\n2. REV-02-SD3-2: rewrite the issue-count clause of `docs/DEVELOPMENT_STATUS.md` line 117 so it stays true through the review. For example: \"36 issues at HEAD 10729bc, all CLOSED; this task's own review issues (REV-02-SD-*, SD2-*, SD3-*) stay OPEN until its review passes.\" Source it with `git diff HEAD --stat` and a Grep of the ledger. Do not edit `QUALITY_ISSUES.json`.\n3. Regenerate section 11 with `claim_coverage.gd --mode=skeleton`, then run `--mode=verify` to COVERAGE_OK and rerun the negative control.\n4. After the last edit, run `tools/dev/import` and `tools/dev/run_tests`, log the full outputs in a new evidence folder, and return the task for independent review."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

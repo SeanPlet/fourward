@@ -753,8 +753,9 @@
       "files": [
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -772,8 +773,9 @@
         "docs/GAME_DESIGN.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -790,8 +792,9 @@
       "files": [
         "docs/GAME_DESIGN.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -810,8 +813,9 @@
         "docs/KNOWN_ISSUES.md",
         "docs/DEVELOPMENT_STATUS.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -828,8 +832,9 @@
       "files": [
         "docs/KNOWN_ISSUES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -846,8 +851,9 @@
       "files": [
         "docs/DEVELOPMENT_STATUS.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -864,8 +870,9 @@
       "files": [
         "development/autonomy/evidence/02-status-docs/COMMANDS.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T21:43:21Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T21:43:21Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -882,8 +889,9 @@
       "files": [
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T22:08:02Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:08:02Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -901,8 +909,9 @@
         "docs/DEVELOPMENT_STATUS.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T22:08:02Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:08:02Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -920,8 +929,9 @@
         "docs/GAME_DESIGN.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T22:08:02Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:08:02Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -939,8 +949,9 @@
         "docs/GAME_DESIGN.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T22:08:02Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:08:02Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -957,8 +968,9 @@
       "files": [
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T22:46:13Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:46:13Z",
+      "closed_at": "2026-12-26T23:08:08Z"
     },
     {
       "review": "REV-02-status-docs",
@@ -976,8 +988,47 @@
         "docs/DEVELOPMENT_STATUS.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T22:46:13Z",
+      "closed_at": "2026-12-26T23:08:08Z"
+    },
+    {
+      "review": "GATE-02",
+      "root": "GATE-02",
+      "phase": "02",
+      "id": "GATE-02-1",
+      "fingerprint": "status-doc-misstates-fix1-2-lineage-review",
+      "severity": "major",
+      "requirement": "AC7 / plan G7: docs/DEVELOPMENT_STATUS.md is accurate, with no unverified claims (also the G4 row of the gate-readiness matrix)",
+      "reference": "development/autonomy/reviews/REV-02-phase02-performance-2.json; development/autonomy/tasks.json (02-phase02-performance-fix1-2 history, REV-02-phase02-performance verdicts); development/autonomy/evidence/GATE-02/FINDINGS.md issue 1",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 25 says '-fix1-2 awaits the lineage re-review'. Line 117 (G4 row) says '-fix1-2 (commit 10729bc) awaits the lineage re-review; no review record after it exists', and its Open cell lists 'the lineage re-review of 02-phase02-performance-fix1-2'. docs/DEVELOPMENT_ROADMAP.md line 42 repeats it. In fact development/autonomy/reviews/REV-02-phase02-performance-2.json is a PASS recorded 2026-12-26T20:51:28Z on reviewed_sha ebbf65c. That snapshot was created at 20:40:43Z and contains the fix1-2 tables3.md, COMMANDS.md and handover (git ls-tree), after fix1-2 passed its checks at 20:39:29Z. The record was already in HEAD 10729bc when the statement was written.",
+      "expected": "Both documents say that the lineage re-review of 02-phase02-performance-fix1-2 is done: REV-02-phase02-performance-2, PASS at ebbf65c, reviewed the fix1-2 state, with G6 marked DEFERRED under D-030. They must not list it as open.",
+      "fix_hypothesis": "Documents-only repair. In DEVELOPMENT_STATUS.md lines 25 and 117 and DEVELOPMENT_ROADMAP.md line 42, replace the 'awaits the lineage re-review / no review record after it exists' wording with the fact and its source (reviews/REV-02-phase02-performance-2.json: reviewed_sha ebbf65c, recorded 20:51:28Z; ebbf65c holds the fix1-2 evidence). Remove the item from the G4 Open cell. Update the consistency_check row ST:117 (and row 46 of its tables) to match. No code, test, budget or measurement changes.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
       "status": "OPEN",
-      "recorded_at": "2026-12-26T22:46:13Z"
+      "recorded_at": "2026-12-26T23:21:23Z"
+    },
+    {
+      "review": "GATE-02",
+      "root": "GATE-02",
+      "phase": "02",
+      "id": "GATE-02-2",
+      "fingerprint": "readme-draw-call-breach-misattributed-to-proxy",
+      "severity": "minor",
+      "requirement": "Documents carry accurate claims (CLAUDE.md evidence rules; same docs repair as AC7)",
+      "reference": "docs/PERFORMANCE_BUDGETS.md section 9.6; docs/KNOWN_ISSUES.md KI-071; development/autonomy/evidence/GATE-02/FINDINGS.md issue 2",
+      "actual_evidence": "README.md lines 33-34 say 'one peak of draw calls of the FLOW effects at density 4 under the render-scale 2.0 proxy: 287 against the Phase 01 limit of 285'. The row is density_4_scale1_warm3 at render scale 1.0: compare_results.gd prints render_scale=1; PERFORMANCE_BUDGETS.md 9.6 says 'density 4 and render scale 1.0'; KI-071 agrees. Under the proxy the corridor stays inside up to density 4.",
+      "expected": "README attributes the 287 vs 285 draw-call peak to the density 4, render scale 1.0 warm run (R19 item 3), as PERFORMANCE_BUDGETS 9.6 and KI-071 do.",
+      "fix_hypothesis": "Change the README clause to 'one peak of draw calls at density 4 and render scale 1.0 (density_4_scale1_warm3): 287 against the Phase 01 limit of 285 after the Phase 02 additions'. Documents only.",
+      "files": [
+        "README.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T23:21:23Z"
     }
   ]
 }

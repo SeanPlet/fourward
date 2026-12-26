@@ -376,6 +376,34 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   90 ticks (`InputScriptPlayer.pressed_at`), and add one BOOST press 60 ticks after the fill to a duplicate of the
   script (keep `times_seconds` rising).
 
+## Session 7 (2026-12-26) at the supervisor's 65 % checkpoint
+- DONE: rendered ten races (exit 0, 10 clean, dropped 0, nodes 244/244) -> `rendered_finish_runs.jsonl` +
+  `rendered_finish_runs_console.log`; headless twin `tests/race/finish_runs.gd` -> `headless_finish_runs.jsonl`;
+  NEW tool `EV/compare_finish_logs.gd` (rendered vs headless of this tree) exit 0, `COMPARE_RESULT lines=10
+  equal_lines=10 problems=0` (`compare_finish_logs_output.txt`). COMMANDS.md section 8 (8.1-8.3) written; next 8.4.
+  (If HUD code changes later, hashes are simulation-only; no rerun needed unless the tree's simulation changes.)
+- WRITTEN, imported (`tools/dev/import` exit 0, no errors), NOT yet run: `scripts/capture/flow_capture.gd`
+  (`extends "res://scripts/capture/hud_capture.gd"`; overrides `_read_arguments`, `_build`, `_plan_shots`, `_plan_pass`
+  (events + fill), `shows`, `_run`, `_start_pass`, `_advance_to` (fill before the step of `_fill_at`), `_measure`,
+  `_measure_feedback`, `_feedback_problems`, `_measure_layout` (super + callouts/markers/speed lines vs centre),
+  `_shot_line`, `_scripts_text`, `_label_text`, `_keep`, `_save_comparison`, `_finish`; static `differences_of`,
+  `get_chain_course()`); passes skilled / skilled-reduced / chain / chain-reduced (rivals clean_05/07/09; chain via
+  `_use_shell(course)` = new shell with `course_override`); 15 shots (FLOW_SHOTS) + 6 comparisons
+  (FLOW_COMPARISONS: c05 x3 flow-ready, c06 page-07 gold-step, c07 page-07 overdrive-ready, c07 page-06
+  overdrive-active); fill = 3 x 40 FLOW (opps 9101-9103) at race second 30. Scene `scenes/capture/flow_capture.tscn`.
+- Not yet: headless dry run of the fixture; tests; captures; CAPTURES.md; docs; final runs.
+
+## Exact next action (session 7 at 65 %)
+1. Headless dry run: `tools/dev/godot --headless res://scenes/capture/flow_capture.tscn -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons`
+   (expect `FLOW_CAPTURE_RESULT shots=15 ... failed_checks=0 ... display=headless`); fix failures (risks: GDScript
+   `super._measure_layout`, const enum in dict, chain race with rivals, Overdrive after the fill).
+2. Rendered: `tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons --commit=ed9cab9-dirty --log=res://development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log`, same with 1280x720.
+   Open each file once, describe it in CAPTURES.md (4.6 fields; smallest text at 720p).
+3. Tests: `tests/capture/test_flow_capture.gd` (cheap default: constants + refused args; full headless run in
+   `LONG_TESTS`); seam test in `tests/app/test_game_manager.gd` (course_override). Then docs (ARCHITECTURE capture
+   row, ASSET_LICENSES 2.8 counts + fixture/tools rows, TESTING_GUIDE, DEVELOPMENT_STATUS + task log, KI-066 final),
+   final `tools/dev/import` + `tools/dev/run_tests` (< 60 s), `git diff HEAD -- project.godot` empty.
+
 ## Exact next action (from session 6 at 66 %)
 1. Start the rendered ten-race run in the background now (it needs no new code; command above), then write
    COMMANDS.md section 7 with its result and the comparison of hashes.

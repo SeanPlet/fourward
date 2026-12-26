@@ -14286,7 +14286,7 @@
       "root": "02-flow-hud-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14362,6 +14362,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T01:25:35Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 7: read the handover sections 'End of session 6' and 'Capture facts found in session 6'. (1) Start the full rendered ten-race run in the background, then make a headless ten-race run of the sa"
+        },
+        {
+          "at": "2026-12-26T01:25:35Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14372,12 +14384,20 @@
       "changed_files": [
         "assets/effects/racer_effects.tres",
         "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md",
+        "development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd",
+        "development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl",
         "development/autonomy/handovers/02-flow-hud-feedback.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "resources/camera/follow_camera_config.tres",
         "resources/ui/fourward_theme.tres",
         "resources/ui/hud_config.tres",
         "resources/ui/ui_text_en.tres",
+        "scenes/capture/flow_capture_chain_course.tres",
+        "scenes/capture/flow_capture_chain_script.tres",
         "scenes/ui/race_hud.tscn",
         "scripts/app/app_context.gd",
         "scripts/app/game_manager.gd",
@@ -14440,123 +14460,36 @@
       "lineage_started_at": "2026-12-25T23:39:14Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 of 02-flow-hud-feedback. At the start the default run was green (113 suites, 843 tests) but took run_msec=59220, almost at the 60 s rule. I made five changes that keep every check and cost less time:\n- Racer effects skip pools that hold no live particle, and only hand a count to a multimesh when it changed.\n- The HUD only computes the keep-out rects of the offscreen markers when a marker is shown.\n- The architecture scan caches its pure split_source and identifiers results and jumps between comment and quote marks with a RegEx (test_layer_rules 1308 -> 945/975 ms).\n- test_boost_view measures V2/V5/V7 under boost and Overdrive at 1/60 s and the irregular sequence only. V4 and both speeds are kept, and test_stable_view still measures all four sequences without feedback (803 -> 538 ms).\n- The capture suites dropped from 1644/1509 to about 1360/1300 ms.\n\nKI-056 is decided and tested: TD-055 keeps the current drawing. The new driver test passes with real driver frames at 1/60, 1/120, 1/165 s and the seeded irregular sequence, at 60 and 120 ticks per second. Of 32 lane changes, 18 were drawn at once and 14 one frame later, each of those at a tick boundary. Its first version failed once (a rounding residue at 1/165 s), and the rule was made precise.\n\nDocs: TD-052 now has item 4 (offscreen indicators), and TD-053 (effects), TD-054 (FLOW panel and callouts) and TD-055 were appended. COMMANDS.md section 6 records every command of this session.\n\nThe last full run (58310 ms) failed one hygiene check, a 101-column line. I fixed it, and the hygiene and camera reruns pass. A full run has not been repeated since; I expect about 58 s.\n\nStill to do:\n- KNOWN_ISSUES updates: move KI-056 to resolved, notes on KI-064 and KI-066, the section H row.\n- FLOW_SYSTEM, ARCHITECTURE section 5, ASSET_LICENSES, TESTING_GUIDE, DEVELOPMENT_STATUS and the task log row.\n- Captures C05-C07 with comparison sheets and CAPTURES.md.\n- The rendered ten-race run, then the final runs.",
+        "summary": "Session 6 of 02-flow-hud-feedback (supervisor wrap-up at 75 %). The code and tests of items 1-6 are done and green from earlier sessions. At the start of this session: tools/dev/import exit 0, full tools/dev/run_tests exit 0 with 113 suites, 844 tests, 0 failed, run_msec=58734 (COMMANDS.md 6.5). Documents written this session: docs/KNOWN_ISSUES.md (KI-056 moved to section E, resolved by the TD-055 decision with its synthetic-frame driver test; KI-064 done for the race screen and the scripted runs, still open for the benchmark scripts; KI-066 times; dated paragraph; Phase 02 register row), docs/FLOW_SYSTEM.md (new section 19: panel, callouts, effects, camera, reduced flags, read-out, tests; section 13 row; header note), docs/ARCHITECTURE.md section 5 (Camera, Interface, Racer visual, Debug tools, FLOW and skills, Application shell rows and the intro), docs/ASSET_LICENSES.md (new section 2.8, capture counts still to fill in). Finding: a Gold Step cannot happen on the greybox course. No three dodge rows lie within the 1.8 s chain gap even at the 18 m/s cap, and the skilled run only reaches tier 2. A generator tool (evidence folder) therefore wrote a chain course and a recorded script to scenes/capture/. Their replay gives charges 1, 2, 3 (powerstep, hyperstep, gold_step at race ticks 319, 399, 480), one Gold Step cashout and no hit. A test seam GameManager.course_override was added; import exit 0 afterwards, but the tests were not rerun after it and it has no test yet. The rendered ten-race run was started in the background: 3 clean races were written before the wrap-up; it is not used as evidence and must be rerun. Not done: the FLOW capture fixture, the captures and comparison sheets, CAPTURES.md, the complete rendered run with the hash comparison, the final docs (capture-fixtures row, ASSET_LICENSES counts, TESTING_GUIDE, DEVELOPMENT_STATUS and the task log row, the final KI-066 value), and the final import and test runs.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 at session start and after the effects edits (registered RacerEffects, RacerEffectsModel, RaceHud); no SCRIPT ERROR / Parse Error"
+            "evidence": "Session 6 start: exit 0, no SCRIPT ERROR or Parse Error (COMMANDS.md 6.5); again after the course_override seam and the data files: exit 0 (COMMANDS.md 7.3)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "session start: TESTS_SUMMARY suites=113 tests=843 failed=0, TESTS_DURATION run_msec=59220"
+            "evidence": "Session 6 start, before the course_override seam: exit 0, TESTS_SUMMARY suites=113 tests=844 failed=0, TESTS_DURATION run_msec=58734, engine_warnings=0 (COMMANDS.md 6.5). Not rerun after the seam."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/capture/",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd",
             "result": "pass",
-            "evidence": "4 suites 9 tests; test_camera_capture 1452 ms, test_race_capture 1340 ms"
+            "evidence": "Run 3: exit 0, CHAIN_CAPTURE_OK ... qualified race_ticks=[319, 399, 480] tags powerstep/hyperstep/gold_step, cashout [mini_turbo, gold_step], hits=0 (runs 1 and 2 failed and were fixed; COMMANDS.md 7.2)"
           },
           {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "after effects/marker savings: suites=113 tests=843 failed=0, run_msec=58976"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/architecture/",
-            "result": "pass",
-            "evidence": "31 tests failed=0; test_layer_rules 1037 ms (caches), then 945 ms (RegEx mark jumps)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/app/test_simulation_driver.gd",
-            "result": "pass",
-            "evidence": "first run exit 1 (60 Hz 1/165 s lag at a rounding-residue boundary), rule fixed; then 3 runs exit 0, 12 tests; KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "run_msec=58310, tests=844 failed=1: hygiene 101 columns at tests/app/test_simulation_driver.gd:367 (fixed afterwards)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/hygiene/",
-            "result": "pass",
-            "evidence": "after the fix: 7 tests failed=0 (3328 ms); the run before the fix failed on the 101-column line"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/camera/",
-            "result": "pass",
-            "evidence": "5 suites 34 tests failed=0; test_boost_view 538 ms"
-          },
-          {
-            "command": "tools/dev/run_tests (full, final tree of session 5)",
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl",
             "result": "not_run",
-            "evidence": "not repeated after the hygiene fix and the boost-view trim; expected about 58 s"
+            "evidence": "Started in the background; 3 of 10 races written (all clean, finish_tick 3794, hashes_equal true) before the wrap-up. Incomplete: to be rerun (COMMANDS.md 7.4)."
           }
         ],
-        "self_check": [
-          {
-            "criterion": "View-model tests at 60 and 120 tps (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo/tier, boost/Overdrive, empty state)",
-            "status": "pass",
-            "evidence": "tests/ui/test_flow_view_model.gd green in every run of session 5"
-          },
-          {
-            "criterion": "600-frame update test: node ids stable, assignments only on source change",
-            "status": "pass",
-            "evidence": "FLOW_HUD_ASSIGNMENTS line in the full runs; tests/ui/test_flow_hud.gd green"
-          },
-          {
-            "criterion": "Callouts only for confirmed events, duration, outside centre at three sizes, shape or label as well as colour",
-            "status": "pass",
-            "evidence": "tests/ui/test_flow_hud.gd green"
-          },
-          {
-            "criterion": "Effects caps over a 60 s scripted race, tier from PowerstepState, reduced flags",
-            "status": "pass",
-            "evidence": "RACER_EFFECTS_CAPS line; tests/racers/test_racer_effects.gd and tests/ui/test_hud_feedback.gd green"
-          },
-          {
-            "criterion": "Camera: FOV widening and shake bounded and frame-interval independent (V4); V2/V7 during boost and Overdrive at 12 and 18 m/s; indicators only for rivals outside the view",
-            "status": "pass",
-            "evidence": "tests/camera/test_boost_view.gd and tests/ui/test_hud_feedback.gd green (camera filter run, session 5)"
-          },
-          {
-            "criterion": "Debug skill read-out, debug builds only, writes no state; R9 holds",
-            "status": "pass",
-            "evidence": "tests/debug/test_state_readout.gd and tests/architecture green in the full runs"
-          },
-          {
-            "criterion": "KI-056 decided by a TD entry and tested with synthetic frame sequences; KI-056 resolved or updated",
-            "status": "fail",
-            "evidence": "TD-055 is written and the test passes, but the KNOWN_ISSUES row is not updated yet (next session)"
-          },
-          {
-            "criterion": "Rendered ten-race run with hashes equal to headless; log in evidence",
-            "status": "unverified",
-            "evidence": "not run yet"
-          },
-          {
-            "criterion": "Captures and comparison sheets at both sizes; CAPTURES.md by VISUAL_REFERENCE_MAP 4.6",
-            "status": "unverified",
-            "evidence": "not made yet"
-          },
-          {
-            "criterion": "No colour literal in the new HUD files; ASSET_LICENSES rows; project.godot unchanged",
-            "status": "unverified",
-            "evidence": "the theme scan test passes; the ASSET_LICENSES row is not written; git diff of project.godot not checked this session"
-          },
-          {
-            "criterion": "Docs (FLOW_SYSTEM, ARCHITECTURE 5, TD entries, KNOWN_ISSUES, task log); run_msec before/after; default run under 60 s; import and run_tests exit 0",
-            "status": "fail",
-            "evidence": "TD entries written; other docs pending; last full run 58310 ms failed one hygiene check that is fixed and rerun green, but the full run has not been repeated"
-          }
-        ],
-        "next_action": "Session 6: run tools/dev/import and a full tools/dev/run_tests and record them as COMMANDS.md 6.5. Then do the KNOWN_ISSUES updates exactly as listed in the handover (\"End of session 5\"). Then write FLOW_SYSTEM, ARCHITECTURE section 5, ASSET_LICENSES, TESTING_GUIDE and DEVELOPMENT_STATUS, and the task log row. Then the captures: a new fixture scripts/capture/flow_capture.gd, planned in the handover, run at 1920x1080 and 1280x720, with comparison sheets beside 17_live_race.png and pages 2, 6 and 7, and CAPTURES.md. Then the rendered ten-race run, and the final import and run_tests.",
-        "commit_message": "feat(hud): bind the FLOW panel, add callouts, FLOW effects and camera feedback",
+        "self_check": null,
+        "next_action": "Session 7: read the handover sections 'End of session 6' and 'Capture facts found in session 6'. (1) Start the full rendered ten-race run in the background, then make a headless ten-race run of the same tree and compare finish ticks, fractions and hashes. (2) Add a short course_override test to tests/app/test_game_manager.gd. (3) Write scripts/capture/flow_capture.gd and scenes/capture/flow_capture.tscn, using hud_capture.gd as the pattern: greybox skilled pass for C05 empty, below 40 and READY, every callout but GOLD STEP, Powerstep tiers 1 and 2, reduced effects on and off; chain-course shell for the Gold Step; Overdrive ready and active after a fill through the test entry point plus a BOOST press. Capture at 1920x1080 and 1280x720 with comparison sheets beside 17_live_race.png and pages 2, 6 and 7, and describe each file in CAPTURES.md. (4) Finish the remaining docs: ARCHITECTURE capture-fixtures row, ASSET_LICENSES rows for the chain data and the capture counts, TESTING_GUIDE, DEVELOPMENT_STATUS and the task log row, the final KI-066 value. (5) Run the final tools/dev/import and tools/dev/run_tests, and check that git diff HEAD -- project.godot is empty.",
+        "commit_message": "docs(flow): record the FLOW feedback and the KI-056 decision and add the Gold Step capture data",
         "evidence": [
-          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md section 6 (6.1-6.4): run_msec 59220 -> 58976 -> 58310, the savings, the KI-056 runs including the first failure, the hygiene failure and its fix",
-          "KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by_sequence={60 Hz 1/60: 4, 60 Hz 1/120: 4, 60 Hz 1/165: 0, 60 Hz irregular: 0, 120 Hz 1/60: 2, 120 Hz 1/120: 4, 120 Hz 1/165: 0, 120 Hz irregular: 0}",
-          "RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={sparks 19, pips 3, trail 20, accent 13} caps={24, 3, 20, 20} (unchanged after the draw optimization)",
-          "docs/TECHNICAL_PLAN.md TD-052 item 4, TD-053, TD-054, TD-055"
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 6.5 and 7.1-7.4",
+          "development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd",
+          "development/autonomy/handovers/02-flow-hud-feedback.md (End of session 6; Capture facts found in session 6; Exact next action)"
         ],
         "blocker": null,
         "verdict": null,

@@ -1,0 +1,20 @@
+Output of (session 7, 2026-12-26): tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/compare_finish_logs.gd
+Exit code 0. Headless log made just before on the same tree with:
+tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl
+(exit 0, last line: FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl)
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COMPARE_LOGS rendered=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl lines=10
+COMPARE_LOGS headless=res://development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl lines=10
+COMPARE_LINE 1 script=clean_01 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=5bf99f830121033b samples_hash=632435e182139ce6 clean=true frames=10426 frames_drawn=10426 max_ticks_in_frame=3 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 2 script=clean_02 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1d14a8b930b40b5e samples_hash=50ee03286a1e098f clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 3 script=clean_03 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=16afa0d14374fc52 samples_hash=78c45a4560767548 clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 4 script=clean_04 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=389a67b085e59260 samples_hash=13b8f8e64b2ecfef clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 5 script=clean_05 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=6ff6a463f83d12d7 samples_hash=31ec18b6cf7f7958 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 6 script=clean_06 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=15c248c7cb67aeca samples_hash=616b60cd029e7cbb clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 7 script=clean_07 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=0c62edef116b2367 samples_hash=69231bb0c3d9790b clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 8 script=clean_08 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=72531e7715607686 samples_hash=7744ecb18d7c6c4b clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 9 script=clean_09 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1dc35ee440c8a2f8 samples_hash=04d3f388de70231a clean=true frames=10438 frames_drawn=10438 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_LINE 10 script=clean_10 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=013ab044684fedc8 samples_hash=5f4913d5c2e7362a clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=244/244 added_problems=0 ok
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[244] most_ticks_in_one_frame=3

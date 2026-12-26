@@ -516,3 +516,39 @@ was started in the background. When session 6 ended its output held three clean 
 `dropped_ticks 0`, `nodes_at_start 244`, `nodes_at_end 244`, about 63 s each; final hashes `5bf99f830121033b`,
 `1d14a8b930b40b5e`, `16afa0d14374fc52`). The complete run is made again in a later session (the run truncates its
 file).
+
+## 8. Session 7 (2026-12-26): the rendered ten races and their headless twins
+
+### 8.1 Rendered ten races (exit 0)
+
+`tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl`
+(started in the background at the start of session 7, about 10.6 minutes). The complete console output is in
+`rendered_finish_runs_console.log`; its last line:
+
+```
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=244 nodes_most=244 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl
+```
+
+The second line of the output names the device: `D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce
+RTX 3080 Ti`. Every race: `finish_tick 3794`, `finish_fraction 0.537312303970785`, `hashes_equal true`,
+`engine_errors 0`, `dropped_ticks 0`, `nodes_at_start 244`, `nodes_at_end 244`, `viewport 1920x1080`.
+
+### 8.2 Headless ten races of the same tree (exit 0)
+
+`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl`
+printed ten `FINISH_RUN` lines and `FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=...`.
+
+### 8.3 Comparison (exit 0)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/compare_finish_logs.gd`
+(a reduced copy of the tool of task 01-hud-shell: the Phase 01 logs hold other hashes, because Phase 02 added FLOW
+to the state bytes, so this tree is compared with its own headless run). Complete output in
+`compare_finish_logs_output.txt`; its last line:
+
+```
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[244] most_ticks_in_one_frame=3
+```
+
+Every one of the 22 keys of each headless line has the same value text in the rendered line: ten clean finishes
+whose `final_hash` and `samples_hash` equal the headless values of the same tree (for example `clean_01`:
+`5bf99f830121033b` and `632435e182139ce6`).

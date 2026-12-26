@@ -16224,26 +16224,75 @@
       "review_of": "02-flow-audio-cues",
       "root": "02-flow-audio-cues",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
-      "failures": 0,
-      "fingerprints": {},
+      "status": "READY",
+      "sessions": 1,
+      "failures": 1,
+      "fingerprints": {
+        "invalid-verdict": 1
+      },
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": false,
+          "at": "2026-12-26T03:34:37Z",
+          "sha": "9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae",
+          "record": "development/autonomy/reviews/REV-02-flow-audio-cues-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T03:23:00Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T03:34:37Z",
+          "from": "RUNNING",
+          "to": "READY",
+          "note": "retry after failure invalid-verdict"
+        }
+      ],
       "created_by": "supervisor:02-flow-audio-cues",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
-      "last_failure": null,
-      "changed_files": [],
+      "last_failure": {
+        "fingerprint": "invalid-verdict",
+        "detail": "criterion AC4 cites missing evidence tests/audio/test_audio_cues.gd::test_the_pool_holds_its_cap_and_a_hit_plays_when_it_is_full_of_skill_cues",
+        "at": "2026-12-26T03:34:37Z"
+      },
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-flow-audio-cues/REVIEW.md",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/cue_report_reviewer_run.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer.jsonl",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe.gd",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe_output.txt",
+        "development/autonomy/handovers/REV-02-flow-audio-cues.md"
+      ],
       "id": "REV-02-flow-audio-cues",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae",
+      "under_review_tree": "5dd98e2a606937e61c239248cc22ee6308c87391",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 02-flow-audio-cues against snapshot 9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae, make the green checkpoint, and schedule the next eligible Phase 02 task (02-phase02-performance once its other prerequisites have passed). That task should measure the audio layer and keep in mind the under-1 s test-time margin (KI-066).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All seven acceptance criteria pass on current evidence, and the key checks were reproduced independently. Import exits 0 and the full default run passes (116 suites, 857 tests, failed=0) at run_msec=59033, under 60 s. A third process gives the same cue digest f979c7d9…2513912a and the same 18 per-stream hashes. My own headless ten-race log matches the builder's rendered log (10/10 hash pairs, WASAPI driver). project.godot is unchanged. The R6 scan of scripts/audio is real and its negative fixture proves it. The tags the router expects match what the simulation emits. A muted probe showed the synthesised cues actually play on the WASAPI driver. Non-blocking observations, recorded in evidence/REV-02-flow-audio-cues/REVIEW.md and not acceptance defects: (1) AudioManager counts and signals a cue as played even when its player is outside the tree; this cannot happen for the race screen's manager. (2) AudioCueBank shares a bank by a sample fingerprint, so a second set with equal samples would reuse the first set's volume and priority; this cannot happen with the single data file. (3) A fall plays no cue; the task lists a hit cue only. (4) The default run sits at about 59 s of 60 s (KI-066 open). (5) No cue has been heard by a person (KI-007, honestly reported)."
+      }
     }
   ],
   "phases": {

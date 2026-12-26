@@ -1,0 +1,31 @@
+Reviewer reproduction (REV-02-flow-audio-cues), 2026-12-26, HEAD a23db22 + working tree of snapshot 9b02e426.
+Command: tools/dev/godot --headless -s res://tests/audio/cue_report.gd   (exit 0)
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+| key | event | priority | seconds | samples | sample rate | peak | peak dBFS | played dBFS | SHA-256 of build 1 | equal to build 2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| perfect_dodge | perfect_action, tag perfect_dodge | SKILL | 0.110 | 4852 | 44100 | 0.5000 | -6.02 | -10.02 | `e1c2c0a790aed03d3a473c5f48c6117d98b6873ba8f538c45563e5fcc57bfe9e` | yes |
+| perfect_slide | perfect_action, tag perfect_slide | SKILL | 0.140 | 6174 | 44100 | 0.5000 | -6.02 | -10.02 | `95a55666c3ce3ac81ab9ee40f44205219beee59e339fde93ed4291267b8f66c6` | yes |
+| trick | perfect_action, tag trick | SKILL | 0.150 | 6615 | 44100 | 0.5000 | -6.02 | -10.02 | `b75f267c3ce8bc7c1b4443c7cd8ad432eca620e0df21615111a4237c6703ffb1` | yes |
+| clean_landing | perfect_action, tag perfect_landing | SKILL | 0.140 | 6174 | 44100 | 0.5500 | -5.19 | -9.19 | `041e9ce5a138fc7f1a5c55fef0e0e01d21a3f8396c7b5ce7732be30e1a4e47de` | yes |
+| powerstep | powerstep_qualified, tag powerstep (tier 1) | SKILL | 0.070 | 3087 | 44100 | 0.4500 | -6.94 | -12.94 | `c3a3f2e871f9d1dad4656e769272d4b300cf36b12311c2c057cece077ca5c356` | yes |
+| hyperstep | powerstep_qualified, tag hyperstep (tier 2) | SKILL | 0.120 | 5292 | 44100 | 0.5000 | -6.02 | -11.02 | `54ff7013771d146dd1a7405beaebc5c8a09a11c1f8809f720a28ee06313c9ca3` | yes |
+| gold_step | powerstep_qualified, tag gold_step (tier 3) | SKILL | 0.240 | 10584 | 44100 | 0.6000 | -4.44 | -7.44 | `8de3fa32292f124696a5dbd63465ff7e61811ae886e085ff4b86bc9767759341` | yes |
+| cashout | powerstep_cashout | SKILL | 0.220 | 9702 | 44100 | 0.5500 | -5.19 | -9.19 | `c0b3256cc9c1571804e53252ad39f52eac00ae0d7b6c6e5078652ffa93ca8988` | yes |
+| combo_tier_1 | combo_changed, tag step, that raises the combo tier | SKILL | 0.100 | 4410 | 44100 | 0.4500 | -6.94 | -12.94 | `c9a72d56172cfa818741767b6a2a199229068910690d4e42ac95ba787ff571a1` | yes |
+| combo_tier_2 | combo_changed, tag step, that raises the combo tier | SKILL | 0.100 | 4410 | 44100 | 0.4500 | -6.94 | -12.94 | `83ee5fdb7f3c3f864fdc9a0452c57600711e6a22e845d8c58af2e0cb905f0511` | yes |
+| combo_tier_3 | combo_changed, tag step, that raises the combo tier | SKILL | 0.100 | 4410 | 44100 | 0.4500 | -6.94 | -12.94 | `8913eda8016dd01f60074e287e8dd3d9f0614e2e6022c05ded0bd891b79a0e2e` | yes |
+| combo_tier_4 | combo_changed, tag step, that raises the combo tier | SKILL | 0.100 | 4410 | 44100 | 0.4500 | -6.94 | -12.94 | `66b48c68e49b3abdeb9d67bad838d33f8630d784a623ac0e045c379ffdfa4cd9` | yes |
+| combo_tier_5 | combo_changed, tag step, that raises the combo tier | SKILL | 0.100 | 4410 | 44100 | 0.4500 | -6.94 | -12.94 | `17aece500ef9f28c06a228b282ec7f6efdc76d3ef26d34ff1fc065d12233ee43` | yes |
+| boost | boost_started | SKILL | 0.350 | 15435 | 44100 | 0.6000 | -4.44 | -7.44 | `9d927c43229ea35813948eac4d2d121581375aac3ba99fd9ade9168fa80bf9e3` | yes |
+| overdrive | overdrive_started | SKILL | 0.360 | 15876 | 44100 | 0.6500 | -3.74 | -5.74 | `3eb90268241f79c06cf160eba34ffc54861cf1650e1bc8c82322bf4b2c9b19b5` | yes |
+| ready | state copy: readiness READY (FLOW from 40) | ALERT | 0.180 | 7938 | 44100 | 0.4500 | -6.94 | -12.94 | `757837b474bd47b465e9d5719493f13fb74b143e225590c3ad6b24295138016d` | yes |
+| overdrive_ready | state copy: readiness OVERDRIVE READY (FLOW 100) | ALERT | 0.270 | 11907 | 44100 | 0.5000 | -6.02 | -11.02 | `9deda6a5a8bf0523718aee56b235a84918b7210fe565f0d7af04acee98b6b00d` | yes |
+| hit | hit (minor or major) | HAZARD | 0.250 | 11025 | 44100 | 0.7000 | -3.10 | -3.10 | `6a095c0cc9057caa583d80a5a06601f24abe9f3dcfea90c822425d3eb337c937` | yes |
+CUE_SET streams=18 digest=f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a build_usec_1=112235 build_usec_2=99405
+CUE_RESULT problems=0
+
+Reviewer comparison: the digest and all 18 per-stream SHA-256 values equal those of
+development/autonomy/evidence/02-flow-audio-cues/CUES.md (builder processes 1 and 2). This is a third
+independent process: generations 5 and 6 give the same samples.

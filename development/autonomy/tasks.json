@@ -16976,7 +16976,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17004,6 +17004,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T09:16:44Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-phase02-performance-fix1-1.md. Without changing any harness, game or data file (the builds are fixed), continue the runs in R16 order from layers_10_flow_fx (`--"
+        },
+        {
+          "at": "2026-12-26T09:16:45Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-02-phase02-performance",
@@ -17013,48 +17025,139 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/p01_composition_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/budgets9_template.md",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/compose_docs.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/copy_exported_results.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/copy_first_campaign_tools.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/entry3_template.md",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/README.md",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_0.tres",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_1.tres",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_2.tres",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/first_campaign_scripts/stress_flow_3.tres",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight/preflight_debug.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight/preflight_release.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-1/record_stress_flow_scripts.log",
         "development/autonomy/handovers/02-phase02-performance-fix1-1.md",
         "resources/benchmark/stress_flow_config.tres",
+        "resources/benchmark/stress_flow_race.tres",
         "resources/benchmark/stress_racer_effects.tres",
+        "resources/maps/stress_scripts/stress_flow_0.tres",
+        "resources/maps/stress_scripts/stress_flow_1.tres",
+        "resources/maps/stress_scripts/stress_flow_2.tres",
+        "resources/maps/stress_scripts/stress_flow_3.tres",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_race.gd",
         "tests/benchmark/record_stress_flow_scripts.gd",
+        "tests/benchmark/test_bench_flow_corridor.gd",
         "tests/flow/skill_run_pilot.gd"
       ],
       "id": "02-phase02-performance-fix1-1",
       "phase": "02",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of the repair. I stopped at the supervisor's 76 % context instruction. I found the root cause of REV-02-PERF-3 by reading the code, and started the fix. No measurement has been made yet.\n\nWhy the effects never reached their caps:\n- **Sparks:** the shipped effects data (assets/effects/racer_effects.tres) emits 60 sparks per second with a 0.3 s life. That allows at most 18 alive, below the cap of 24. This is the 18 of 24 per racer in every result file.\n- **Accent:** a 0.033 s interval with a 0.4 s life gives 13 alive at most, below the cap of 20.\n- **Pips:** by design, a charge of N lights N pips in the multimesh of tier N, so PipsTier1 can show 1 and PipsTier2 can show 2.\n- **Tiers:** the tier comes from the Powerstep charge, not the combo (this corrects the cause stated in REV-02-PERF-4). With the shipped 1.8 s chain gap, none of the dodges on the course (109.5, 220.5, 260.5 m and so on) can chain. The pilot also ends a chain at any slide between two dodges.\n- **Counting:** the drawn count is summed over the four racers in one frame, so a cap is only reached when all four show the effect at once.\n\nWhat I added (all inactive until the FLOW race resource points at it):\n- Two benchmark-only data files: resources/benchmark/stress_flow_config.tres (chain gap 11 s) and resources/benchmark/stress_racer_effects.tres (sparks at 100 per second, trail interval 0.016 s; the caps are unchanged).\n- An `effects` field on BenchStressRace. The stress actors use it, and the result file now records the effects config and, per effect, the drawable cap, `at_cap` and the measured frames at the cap.\n- An appended pilot mode, `PowerstepUse.CHAIN_THROUGH`, and a per-spend `boost_plan`. The defaults are unchanged, so the G2 runs should behave as before; I have not run the G2 suites to confirm this.\n- The recorder now uses these and has a headless check that every effect reaches its cap inside the measured window, failing otherwise.\n\nChecks so far: import exits 0, and a parse check of the recorder and pilot exits 0. Not yet done:\n- run the recorder;\n- point the FLOW race at the new data;\n- write the new pre-registered rules, re-export the builds and re-run the whole campaign;\n- write entry 3 and budgets section 9 again, and update KNOWN_ISSUES (section G, KI-070);\n- run the final import and test checks.",
+        "summary": "Session 2 of the repair, stopped at the supervisor's 75 % context instruction after a safe unit. Done: (1) REV-02-PERF-3 root cause fixed with benchmark-only data. tests/benchmark/record_stress_flow_scripts.gd re-recorded the four FLOW scripts (CHAIN_THROUGH pilot mode, boost plan Overdrive first, resources/benchmark/stress_flow_config.tres chain gap 11 s, resources/benchmark/stress_racer_effects.tres spark and trail clocks; caps unchanged). RECORD_SUMMARY failed=0; all 9 effects at cap in ticks 300..1500 in the headless check; charge 1/2/3 at ticks 561/933/1066 and Overdrive at 1070 for all four racers. resources/benchmark/stress_flow_race.tres now names both files. test_bench_flow_corridor.gd gained a test that the benchmark files differ from the shipped ones only by the chain gap and the effect clocks. The first-campaign scripts are kept in the evidence folder. (2) Rules R16 to R20 written in EVF/COMMANDS.md section 3 before the export and before any measured run (REV-02-PERF-1/-2): R18 adds races at the budget density to the budget derivation and widens R12(d); R19 pre-registers R15's density-4 accounting with the R9 item 5 table generated beside it; R20 records the gate as blocked on any breach. (3) Release and debug builds exported with the A-042 engine command (tools/dev/export was denied); both preflights are valid and carry the benchmark tunables. (4) 44 measured runs on the exported release build, one cold and three warm each, all valid and logged with command and BENCH_RESULT line: baseline, p01_composition, layers_1 to layers_9. baseline_cold1 shows effects_at_cap=9/9 in the measured interval. Baseline warm p99 is about 3.40-3.55 ms (first campaign about 3.0) and mean about 2.14 ms (was 1.90): the effects at cap cost more, and the density-4 render-scale-2 point may breach R9 item 3, which would block the gate under R20. Not done: remaining runs, the tables script adaptation, comparisons, step cost, documents, budget file, KNOWN_ISSUES (REV-02-PERF-5), entry 3 sentence fixes (REV-02-PERF-4). The full default test run was not re-run after the hygiene fix.",
         "tests": [
+          {
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd",
+            "result": "pass",
+            "evidence": "exit 0; RECORD_SUMMARY scripts=4 failed=0; EFFECTS_CHECK_SUMMARY ... effects=9 at_cap=9 (EVF/record_stress_flow_scripts.log)"
+          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 after the BenchStressRace/BenchStressActors edits; update_scripts_classes BenchStressActors, BenchStressRace; no SCRIPT ERROR or Parse Error line (EVF/COMMANDS.md 1.2)"
+            "evidence": "exit 0, update_scripts_classes | BenchStressRace, no SCRIPT ERROR or Parse Error line"
           },
           {
-            "command": "tools/dev/godot --headless --check-only -s res://tests/benchmark/record_stress_flow_scripts.gd",
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_flow_corridor --long",
             "result": "pass",
-            "evidence": "Exit 0, only the engine banner printed (EVF/COMMANDS.md 1.3)"
+            "evidence": "TESTS_SUMMARY suites=1 tests=6 failed=0, run_msec=6961"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Not run this session; the supervisor's configured run is authoritative"
+            "result": "fail",
+            "evidence": "Before the hygiene fix: TESTS_SUMMARY suites=118 tests=866 failed=1 (hygiene: 9 lines over 100 columns written by this repair), run_msec=59660. Lines wrapped afterwards; full default run NOT re-run this session."
           },
           {
-            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd",
-            "result": "not_run",
-            "evidence": "Next session's first action; it rewrites resources/maps/stress_scripts/stress_flow_0..3.tres"
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "After the fix: TESTS_SUMMARY suites=1 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_build builds/perf_phase02_fix/perf_phase02_fix.exe ... (44 measured runs: baseline, p01_composition, layers_1..9)",
+            "result": "pass",
+            "evidence": "All BENCH_RESULT valid=true; logged in EVF/COMMANDS.md 5.1-5.11; baseline_cold1 copy shows effects_at_cap=9/9"
           }
         ],
-        "self_check": null,
-        "next_action": "Fresh session: read development/autonomy/handovers/02-phase02-performance-fix1-1.md. Then run `tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd` and iterate until RECORD_SUMMARY failed=0 and all 9 EFFECTS_CHECK lines say at_cap. Check that the four racers reach each state together. Next, point resources/benchmark/stress_flow_race.tres at stress_flow_config.tres and stress_racer_effects.tres and update tests/benchmark/test_bench_flow_corridor.gd. Write the new pre-registered rules in EVF/COMMANDS.md: R8 budgets including full races at the budget density, Phase 01 breaches accounted at the judged density with the R9 item 5 table kept beside, and the effects-at-cap checks. Then export new release and debug builds and re-run the whole plan, including the d4 configurations and races_d4. Finally rebuild tables, entry 3 and budgets section 9, update KNOWN_ISSUES (section G, KI-070), BENCHMARKING and DEVELOPMENT_STATUS, and run import and run_tests.",
-        "commit_message": "fix(benchmark): add stress tunables and chained FLOW scripts so the effects can reach their caps",
+        "self_check": [
+          {
+            "criterion": "Entry 3 with every number traceable to indexed exported release-build result files",
+            "status": "unverified",
+            "evidence": "Repair campaign in progress (44 of about 140 runs); entry 3 not yet recomposed"
+          },
+          {
+            "criterion": "tables.md generated by a logged script and checked against entry 3",
+            "status": "unverified",
+            "evidence": "EVF/check_runs.gd copied, not yet adapted or run"
+          },
+          {
+            "criterion": "Corridor with FLOW records grants/boosts/Overdrives/mini-turbos, particles per effect at cap, voices, hits 0, repeatable end hash",
+            "status": "unverified",
+            "evidence": "baseline_cold1..warm3: effects_at_cap=9/9, hits 0, same end hash 6269d44a609a07bb; remaining configurations pending"
+          },
+          {
+            "criterion": "Layer runs with and without FLOW effects and audio; step and replay costs labelled as editor-binary",
+            "status": "unverified",
+            "evidence": "layers_1..9 measured; layers_10, step_cost pending"
+          },
+          {
+            "criterion": "Full race and five consecutive races measured",
+            "status": "unverified",
+            "evidence": "Not yet run"
+          },
+          {
+            "criterion": "Comparison tool against entry 2 and the Phase 01 file; gate blocked if a breach remains",
+            "status": "unverified",
+            "evidence": "Pre-registered R19/R20 written; not yet run"
+          },
+          {
+            "criterion": "KI-061/062/063 resolved, entry 2 dated notes only, presets keep meaning, default hash d95c160cd165",
+            "status": "unverified",
+            "evidence": "No change to presets; checks pending"
+          },
+          {
+            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
+            "status": "pass",
+            "evidence": "git diff HEAD --stat -- project.godot export_presets.cfg: no output"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR/Parse Error, run_msec under 60 s",
+            "status": "unverified",
+            "evidence": "import exit 0; full run had 1 hygiene failure (fixed, hygiene suite passes); full run not re-run; last run_msec 59660"
+          },
+          {
+            "criterion": "All listed defects fixed with fresh evidence",
+            "status": "fail",
+            "evidence": "REV-02-PERF-3 root cause fixed and confirmed in exported baseline runs; -1, -2, -4 and -5 still pending"
+          }
+        ],
+        "next_action": "Read development/autonomy/handovers/02-phase02-performance-fix1-1.md. Without changing any harness, game or data file (the builds are fixed), continue the runs in R16 order from layers_10_flow_fx (`--audio=off`), logging each `$ command` line and BENCH_RESULT block in EVF/COMMANDS.md from section 5.12. Then run quality_medium, quality_low, res_720p, density_1_scale2, the sweep at scale 2 then scale 1, d4_p01_composition, d4_layers_9_fx, d4_layers_10_flow_fx, races, races_d<bd> and races_debug. Then copy and index the results; adapt EVF/check_runs.gd (EVF paths, new builds, R17-R19, races_d4); run step_cost, compare_results and compose; update the budget file and section 9, KNOWN_ISSUES (section G cells, KI-070) and BENCHMARKING; finish with import and run_tests.",
+        "commit_message": "test(benchmark): drive the FLOW effects of the stress corridor to their caps and pre-register the repair rules",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md section 1.1: root cause of REV-02-PERF-3 with code references (racer_effects_model.gd _emit_sparks/_count and lines 136-142, racer_effects.gd _draw_pips, skill_run_pilot.gd route, dodge clearances of stress_corridor_opportunities.tres, measured window = ticks 300..1500)",
-          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md sections 1.2-1.3: code changes, import and parse-check outputs",
-          "development/autonomy/handovers/02-phase02-performance-fix1-1.md: full plan, state and exact next action"
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md (sections 1-5: cause, recorder, tests, tool copy, rules R16-R20 before export, export, preflight, 44 runs)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/record_stress_flow_scripts.log",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/preflight/*.json",
+          "development/autonomy/evidence/02-phase02-performance-fix1-1/bench/baseline_*.json and p01_composition_*.json (copied byte for byte, sha256_equal=true)",
+          "Result files of layers_1..9 are in builds/perf_phase02_fix/results/ (not yet copied)"
         ],
         "blocker": null,
         "verdict": null,

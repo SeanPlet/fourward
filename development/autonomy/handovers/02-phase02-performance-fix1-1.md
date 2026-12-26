@@ -119,7 +119,90 @@ check_runs.gd, entry3_template.md of EV3 are writable). EVF = development/autono
   compare_results (R12 a-d, R19 item 2); templates + compose; budget file; KNOWN_ISSUES (KI-070 outcome, section
   G cells KI-061..063, REV-02-PERF-5); BENCHMARKING; DEVELOPMENT_STATUS row; final import + run_tests.
 
+- Session 3: runs measured + LOGGED in EVF/COMMANDS.md 5.12-5.17: layers_10_flow_fx, quality_medium, quality_low,
+  res_720p, density_1_scale2, density_0p5_scale2, density_2_scale2, density_4_scale2 (all valid, exit 0).
+  FINDING: density_4_scale2 warm p99 4.384/4.202/4.173 -> median 4.202 > 4.165 = R9 item 3 BREACH (first
+  campaign 4.131). Scale-2 sweep ends at density 4 (R7); budget density = 2 if scale-1 0.5/2 stay inside.
+  FLOW effects at caps cost (density 1): p99 layers_10 3.32 - layers_9 2.675 = +0.645 ms (first campaign +0.307),
+  mean +0.443 ms while render cpu_ms +0.046 and gpu_ms ~0 -> cost is main-thread script work (effects update).
+  Decision pending: fix inside scope (update rules of scripts/racers/racer_effects*.gd; then re-export + repeat
+  EVERY run, R16 item 2) or record gate blocked. Investigate cost first (read racer_effects.gd).
+
+- DECIDED (session 3): finish the pre-registered campaign unchanged (no harness/game change, no re-export), then
+  record the gate BLOCKED by R9 item 3 (R20) and report partial; propose a follow-up fix task. Reason: diagnostic
+  (EVF/COMMANDS.md 5.18, 3 warm runs d4 scale2 --flow-fx=off, files in EVF/diag/, label diag_*, logged as
+  `DIAG_RESULT (printed as BENCH_RESULT)` so check_runs skips them): p99 4.019 vs 4.202 with FLOW fx, GPU +0.11 ms
+  -> at scale 2 the frame is GPU-bound, a CPU-side effects optimisation would not fix it. copy tool gained source
+  results/diag -> diag/.
+- Scale-1 sweep DONE (5.19): 0.5 (3.361), 2 (3.336), 4 (4.041, noisy warm runs 3.733-4.305) all inside.
+  Budget density = 2 -> R18 races_d2 (`--density=2 --warmup=0 --duration=330`), Phase 02 budgets from
+  density_2_scale1/2 + races_d2 warm runs.
+
+- R19 runs DONE + logged (5.20). races (cold1, warm1..3) DONE + logged (5.21; race = 3802 ticks, noted).
+
+- races_d2 (cold1, warm1..3) DONE + logged (5.22).
+
+- races_debug (cold1, warm1..3) DONE + logged (5.23). ALL rendered runs of the plan DONE (no invalid run).
+
+- step_cost DONE + logged (EVF/COMMANDS.md section 6; EVF/step_cost.log; four_flow 60/s 156.65 us/step).
+
+- Copy (118 files identical) + index (bench 108 valid, 27 warm configs; bench_debug 4) DONE, logged section 7.
+
+## check_runs.gd adaptation plan (read lines 1-838 in session 3; NOTHING edited yet; file = byte copy of EV3's)
+- Header comment: repair campaign (108 bench + 4 bench_debug; R16-R20 of EVF/COMMANDS.md section 3; diag/ ignored).
+- const EV -> "res://development/autonomy/evidence/02-phase02-performance-fix1-1" (STEP_LOG follows EV);
+  RELEASE_BUILD -> "tools/dev/run_build builds/perf_phase02_fix/perf_phase02_fix.exe", DEBUG_BUILD ->
+  ".../perf_phase02_fix_debug/perf_phase02_fix_debug.exe".
+- SWEEP -> [0.5, 1.0, 2.0, 4.0] (scale-2 first exceeding = 4; scale 1 ends at 4); _decide calls
+  `_sweep_end(2.0, SWEEP, 64.0)` (ok: exceeding at last point) and `_sweep_end(1.0, SWEEP, SWEEP[-1])` (ok).
+- ENTRY2_PAIRS: drop the two density_8 pairs (no density 8 in this campaign).
+- R15_IDS/R15_FOLDER: R19 files are in bench/ -> _read_run folder "bench" (drop R15_FOLDER use); _command: drop
+  the `"r15/" if config["r15"]` prefix (R19 commands write results/<name>.json). Rename R15 texts -> R19
+  (DECISION R15 -> DECISION R19, comments, table titles in _r15_tables ~line 1313).
+- _build_configs: add after races: `_add_config("races_d2", FLOW_PRESET, "--density=2", ALL_LAYERS, on, "high",
+  "1920x1080", 2.0, 1.0, DENSITY_HASHES["2"], 0.0, 330.0)`; order irrelevant (timeline sorts). In _decide: PROBLEM if
+  _budget_density != 2.0 ("R18: races_d<bd> ran at 2"). DENSITY_HASHES 8 entry may stay.
+- _decide R18: _v2 = max over warm runs of density_<bd>_scale1 + density_<bd>_scale2 + races_d2 (now only 20 s
+  runs); also keep _v2_20s (6 runs) and _v2_races (3 races_d2 runs) dicts for section 9 columns; print BUDGET_V2.
+- _check_record (line ~451, flow_fx block): add R17: for each EFFECTS name, `drawn_max_all_racers` ==
+  `drawable_all_racers` and `measured_frames_at_cap_all_racers` > 0, else PROBLEM "R17: effect X not at its cap".
+  Also record flow_effects.config == res://resources/benchmark/stress_racer_effects.tres and flow.tunables ==
+  res://resources/benchmark/stress_flow_config.tres for FLOW-preset runs with simulation.
+- Add R20 verdict print: `DECISION R20 gate=<passed|blocked> r17=<ok> r9_items_1_4=<...> r19=<...>`; R9 item 3
+  breach = any sweep point <= 4 at either scale exceeding (density_4_scale2 here) -> gate blocked.
+- _check_logged_headline only counts lines starting "BENCH_RESULT " -> the DIAG lines are skipped (good).
+- Still to read: lines 838-1720 (_tables, _flow_tables, _decision_table, _budget_tables, _r15_tables, race
+  tables, _simulation_tables (STEP_LOG vs STEP_LOG_01 and EV3's step log as "first campaign"?), _entry2_tables,
+  _check_phase02_file, _check_document). Keep edits minimal; tables for entry 3 come from this.
+- Results to expect: p99 medians baseline 3.475, layers_5 1.692, layers_9 2.675, layers_10 3.32, d1s2 4.002,
+  d2s2 4.096, d4s2 4.202 (exceeds), d4s1 4.041; budget density 2.
+
+## Session 3 end state (supervisor 75 %)
+- check_runs.gd ADAPTED (all items of the plan above done; parse check exit 0) and run once (EVF/COMMANDS.md
+  section 8): R6 1.783 confirmed; R7 budget density 2; BUDGET_V2 voices_max 5 (20 s 4, races 5); R9_5 61/10;
+  R19 breach_stands (density_4_scale1_warm2 p99 4.305 > 4.165, p99 not additive); R20 gate=BLOCKED (R9.3
+  density_4_scale2 4.202 + R19). No R17 problem. EVF/tables.md exists (from that run; rerun after the edits).
+- Expected PROBLEMs until regenerated: Phase 02 budget file voices_max 4 (must become 5 by R18) and document rows.
+
 ## Exact next action
+(Session 4) 1. Rerun check_runs.gd (tables.md). 2. Rewrite resources/benchmark/budget_phase02_flow_additions.json
+from the BUDGET_V2 values (R18; voices_max 5; keep its format, look at the file first; tests/benchmark/
+test_bench_budget_phase02.gd may pin values -> update). 3. Comparisons (EV3 COMMANDS.md section 14 forms):
+R12 a (EV2 baseline_warm2 vs bench baseline_warm2 and p01_composition_warm2), b (Phase 01 file on warm runs of
+p01_composition, baseline, density_4_scale1, density_4_scale2, d4_p01_composition), c (09 targets on baseline),
+d (Phase 02 file on baseline, density_2_scale1/2, races, races_d2). 4. EVF templates (entry3_template.md,
+budgets9_template.md) adapted, compose_docs.gd (EV->EVF), compose, DOCUMENT_CHECK. Gate = BLOCKED in entry 3 and
+DEVELOPMENT_STATUS; KNOWN_ISSUES: KI-070 outcome (voices budget 5 from races_d2, REV-02-PERF-1), new KI for the
+blocked gate (FLOW effects at caps: d4s2 4.202; diag 5.18), section G cells KI-061..063 (REV-02-PERF-5);
+REV-02-PERF-4 sentences. 5. tools/dev/import + tools/dev/run_tests (run_msec < 60 s). Report partial/blocked.
+(Old) Edit EVF/check_runs.gd per the plan above, run `tools/dev/godot --headless -s
+res://development/autonomy/evidence/02-phase02-performance-fix1-1/check_runs.gd` -> EVF/tables.md, log as section 8
+of EVF/COMMANDS.md. Then comparisons (R12 a-d + R19 item 2) with scripts/benchmark/tools/compare_results.gd (see EV3
+COMMANDS.md section 14 for the exact command forms), then budget file + templates + compose + docs.
+Earlier: R19 configs (log 5.20): d4_p01_composition `--preset=stress_representative --density=4`,
+d4_layers_9_fx `--preset=stress_flow --density=4 --flow-fx=off --audio=off`, d4_layers_10_flow_fx
+`--preset=stress_flow --density=4 --audio=off`; then races (5.21), races_d2 (5.22), races_debug (5.23, debug exe);
+then step_cost (R11 a); then tools (copy --only=bench --new, index, check_runs adaptation), docs.
 Session 2 ended at the supervisor's 75 % instruction after layers_9_fx (44 runs measured and logged; builds
 unchanged since export; no harness edit since). Remaining configurations and their extras (beside the common
 `--preset=stress_flow ... --quality=high`; NEVER change any harness/game/data file before they are all run):

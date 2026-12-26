@@ -70,6 +70,11 @@ quality_low, res_720p (`--resolution 1280x720`), density_1_scale2 (`--render-sca
 densities), races, races_debug (debug build). Append each command + BENCH_RESULT to section 9 (9.9 onwards),
 remove the "Session 4 ended here" note's claim only by adding a new session-5 line after it.
 
+## Session 5 (2026-12-26)
+- Runs layers_6 warm2/3, layers_7..layers_10 (cold1+warm1-3) done, all valid; logged COMMANDS.md 9.8-9.12.
+  Medians p99: l6 1.903, l7 1.951, l8 2.531, l9 2.715, l10 3.022 (baseline 3.000).
+- NEXT RUN: quality_medium_cold1 (`--quality=medium`), then quality_low, res_720p, density_1_scale2, sweeps.
+
 ## Next action
 1. (done) COMMANDS.md section 8.
 2. Measured runs in R4 order (baseline cold1, warm1, warm2, warm3 with --capture=results/baseline.png;

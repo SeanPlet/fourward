@@ -14994,7 +14994,7 @@
       "root": "02-phase02-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15046,6 +15046,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T05:17:39Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/02-phase02-performance.md. Continue the measured runs on the same builds (builds/perf_phase02/perf_phase02.exe; no harness change before the runs end), starting wit"
+        },
+        {
+          "at": "2026-12-26T05:17:39Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15055,6 +15067,9 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
+        "development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd",
+        "development/autonomy/evidence/02-phase02-performance/preflight/preflight_debug.json",
+        "development/autonomy/evidence/02-phase02-performance/preflight/preflight_release.json",
         "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json",
         "development/autonomy/evidence/02-phase02-performance/probe/probe_stress_flow.json",
         "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
@@ -15073,6 +15088,7 @@
         "scripts/benchmark/bench_index.gd",
         "scripts/benchmark/bench_preset.gd",
         "scripts/benchmark/bench_recorder.gd",
+        "scripts/benchmark/bench_result.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_corridor.gd",
         "scripts/benchmark/bench_stress_race.gd",
@@ -15080,83 +15096,55 @@
         "tests/benchmark/record_stress_flow_scripts.gd",
         "tests/benchmark/record_stress_flow_scripts.gd.uid",
         "tests/benchmark/test_bench_flow_corridor.gd",
+        "tests/benchmark/test_bench_flow_corridor.gd.uid",
         "tests/benchmark/test_bench_races.gd",
+        "tests/benchmark/test_bench_result.gd",
         "tests/benchmark/test_bench_stress_corridor.gd",
         "tests/benchmark/write_stress_opportunities.gd",
         "tests/benchmark/write_stress_opportunities.gd.uid",
-        "tests/flow/skill_run_pilot.gd"
+        "tests/flow/skill_run_pilot.gd",
+        "tests/race/step_cost.gd"
       ],
       "id": "02-phase02-performance",
       "phase": "02",
       "lineage_started_at": "2026-12-26T03:56:58Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 (supervisor asked to stop at 75 % context). Harness and data for the Phase 02 corridor are built; no measured run, no export yet. KI-061: BenchRecorder reserves its frame and snapshot storage before the first frame (benchmark.gd), writes by index, trims it at the end of the interval and records `recorder_storage`; test added. KI-062: a test of a run that steps a tick after the interval and still reads the hazard error within 0.001 m. Census of the Phase 02 additions per result (`phase02_additions`: hud_feedback, hud_layer, flow_effects, audio, total; BenchCensus.count_all). With --flow-fx=off the HUD callouts and boost overlay are not fed, so the switch covers every FLOW effect. Skill opportunities of the stress course written by tests/benchmark/write_stress_opportunities.gd (26; the moving train cars excluded) and attached to resources/maps/stress_corridor_course.tres. Phase 01 check: the four Phase 01 scripts have the same movement in every tick, 0 FLOW events, 0 hits and the same finish ticks with the opportunities; the state hash differs from tick 409 (to be reported). Four FLOW scripts recorded by tests/benchmark/record_stress_flow_scripts.gd (G2 skilled pilot with a new home_lane, default 2 unchanged): per racer 25 grants, 16 perfect actions, 9 Powersteps, 8 mini-turbos; two racers 7 boosts each, two racers 2 Overdrives each; clean alone and together at 60/120 with deterministic end hashes. New preset_stress_flow.tres and stress_flow_race.tres; a headless probe exits 0. New suite tests/benchmark/test_bench_flow_corridor.gd. Last full test run: exit 1 with 3 failures; 2 fixed since (in my tests), the third lies in a suite outside tests/benchmark and is not identified yet; run_msec 59359 is close to the 60 s limit.",
+        "summary": "Session 4 of the Phase 02 performance entry. Fixed the third test failure from session 3: three new test lines broke the 100-column hygiene rule. The full default run then passed (117 suites, 863 tests, 0 failed, run_msec 59448, under 60 s). Wrote rules R1-R14 for entry 3 into COMMANDS.md section 7 before any export or measured run. They cover the configurations, the sweep, budgets for the quantities Phase 02 adds, the breach and accounting rule (R9) and the races. Two harness changes came after that full run: (a) tests/race/step_cost.gd gained FLOW workloads solo_flow and four_flow, with step and replay costs at 60 and 120 ticks per second on the FLOW race; the greybox lines keep their form. (b) The second KI-062 finding: network.status now reads 'not applicable before Phase 05: no networking exists yet', and older result files stay valid. tools/dev/export was denied again (KI-030), so I exported the release and debug builds with the A-042 engine command, as entries 1 and 2 did. git diff of project.godot and export_presets.cfg is empty. Preflight on both builds was valid: same end hash 00ccb8d9a693900b, audio driver WASAPI, FLOW effects constant, recorder storage within reserve. Then 26 of about 104 measured runs on the release build, all valid with exit 0, each command and its BENCH_RESULT line logged in COMMANDS.md section 9: baseline (4), p01_composition (4), layers_1 to layers_5 (4 each), layers_6_racers (cold1, warm1). First medians: baseline p99 3.000 ms (2.977-3.059), inside 4.165; p01_composition p99 2.584 ms; layers_5_train p99 1.690 ms. The baseline numbers are not yet compared with entry 2 or the budget file. No documents are written yet: entry 3, the budgets section, tables.md and the indexes are still to do.",
         "tests": [
-          {
-            "command": "tools/dev/run_tests (session start, session-2 code)",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=116 tests=857 failed=0, run_msec=59193"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
+            "evidence": "exit 0 twice in session 4 (the second after the KI-062 and step_cost edits); no SCRIPT ERROR or Parse Error line; COMMANDS.md sections 6 and 8.1"
           },
           {
-            "command": "tools/dev/godot --headless -s res://tests/benchmark/write_stress_opportunities.gd",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "OPPORTUNITIES_SUMMARY opportunities=26 not_opportunities=20 proxies=46, exit 0"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd",
-            "result": "pass",
-            "evidence": "second run RECORD_SUMMARY scripts=4 failed=0, exit 0 (first run exit 1 from too-strict checks of the tool, corrected)"
-          },
-          {
-            "command": "tools/dev/run_tests (after the session-3 edits)",
-            "result": "fail",
-            "evidence": "TESTS_SUMMARY suites=117 tests=863 failed=3, run_msec=59359; two failures fixed since, the third is not identified (output cut off)"
+            "evidence": "exit 0, TESTS_SUMMARY suites=117 tests=863 failed=0, run_msec=59448 (COMMANDS.md section 6). This full run came before the last two code edits (step_cost FLOW workloads; network.status). A full run after them was not done in this session"
           },
           {
             "command": "tools/dev/run_tests -- --filter=benchmark",
-            "result": "fail",
-            "evidence": "suites=14 tests=114 failed=1 (describe() key list of the new test; fixed since, not re-run)"
+            "result": "pass",
+            "evidence": "after the last code edits: exit 0, suites=14 tests=114 failed=0, run_msec=9119 (COMMANDS.md section 8.1)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "after the last code edits: exit 0, suites=1 tests=7 failed=0 (COMMANDS.md section 8.1)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=...",
+            "result": "not_run",
+            "evidence": "rule R11: run after the rendered runs"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "Entry 3 of docs/PERFORMANCE_REPORT.md from indexed exported-release result files",
-            "status": "fail",
-            "evidence": "no export and no measured run yet"
-          },
-          {
-            "criterion": "The corridor runs with the FLOW simulation and effects and records grants, boosts, Overdrives, mini-turbos, particles, voices, hits and end hash",
-            "status": "unverified",
-            "evidence": "the records exist and a headless probe and the recorder tool work; no rendered run yet"
-          },
-          {
-            "criterion": "KI-061, KI-062 fixed with evidence",
-            "status": "unverified",
-            "evidence": "code and tests written; debug-build races not run yet"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0",
-            "status": "fail",
-            "evidence": "import exit 0; last full run_tests exit 1 with failed=3 (two fixed since, one unknown)"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
-            "status": "pass",
-            "evidence": "neither file was edited this session"
-          }
-        ],
-        "next_action": "Find the third test failure with filtered runs (tools/dev/run_tests -- --filter=hygiene, then data, flow, race), fix it, re-run --filter=benchmark, then run the full suite: it must exit 0 with run_msec under 60000 (move heavy new tests into LONG_TESTS if needed). Then write rules R1.. in COMMANDS.md section 6 before any measured run, export the release and debug builds, run a preflight and the measured runs listed in the handover.",
-        "commit_message": "feat(benchmark): add the FLOW stress corridor, pre-sized recorder storage and the Phase 02 additions census",
+        "self_check": null,
+        "next_action": "Read development/autonomy/handovers/02-phase02-performance.md. Continue the measured runs on the same builds (builds/perf_phase02/perf_phase02.exe; no harness change before the runs end), starting with layers_6_racers_warm2. Then follow the R4 order to the end: layers_7 to layers_10, quality_medium and quality_low, res_720p, density_1_scale2, the sweep at render scale 2.0 then 1.0, races, and races_debug on the debug build. Append each command and its BENCH_RESULT line to COMMANDS.md section 9. After that: copy the results with copy_exported_results.gd --new, index bench/ and bench_debug/, write check_runs.gd into the evidence folder to generate tables.md and check the report rows, run the comparison tool (R12) and step_cost.gd (R11), then the full run_tests. Finally write the documents: entry 3, budgets section 9 and budget_phase02_flow_additions.json, BENCHMARKING, KNOWN_ISSUES (KI-061 to KI-064), the DEVELOPMENT_STATUS row, and dated notes to entry 2 for KI-063.",
+        "commit_message": "perf(benchmark): start the Phase 02 performance runs of the FLOW stress corridor",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 1-5",
-          "development/autonomy/evidence/02-phase02-performance/probe/probe_stress_flow.json (headless probe, not a measurement)",
-          "development/autonomy/handovers/02-phase02-performance.md"
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 6 (tests), 7 (rules R1-R14, written before any export or measured run), 8 (code, the denied wrapper and the A-042 export commands, preflight, copy), 9 (26 measured runs with their exact commands and BENCH_RESULT lines)",
+          "development/autonomy/evidence/02-phase02-performance/preflight/preflight_release.json and preflight_debug.json (copied byte for byte, SHA-256 equal)",
+          "builds/perf_phase02/results/*.json: 26 result files of measured runs (git-ignored; still to be copied into EV/bench with copy_exported_results.gd --new)"
         ],
         "blocker": null,
         "verdict": null,

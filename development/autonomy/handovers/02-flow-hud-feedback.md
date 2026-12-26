@@ -175,11 +175,83 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   reduced effects/motion; `RaceHud.set_reduced_effects`), the ASSET_LICENSES row for
   `assets/effects/racer_effects.tres` (new section 2.8). (The camera defaults rows are done.)
 
-## Exact next action
-Update `scripts/camera/follow_camera.gd` (pass-through `follow_racers`, `note_hit`, `reduced_effects`), use
-`follow_racers` in `RaceScreen.refresh_view` + bus handler for `RaceEvents.HIT` of the shown slot
-(`note_hit(event.tick + 1)`), import, run `--filter=res://tests/camera/` (old suites must still pass), then
-extend `tests/camera/camera_kit.gd` replays with a feedback option (FOV schedule from FlowComponent boost kinds
-via `fov_offset_of` + `note_hit(marks[minor])`) and write `tests/camera/test_boost_view.gd` (V4 at 1/60, 1/165,
-irregular vs 1/120 within 0.05 m / 0.5 deg; V2/V7 in boost and Overdrive at 12 and 18 m/s; FOV bounded by
-data; shake bounded by `shake_amplitude_m` and zero with reduced motion / reduced effects).
+## Session 4 (2026-12-26) progress, at the supervisor's periodic checkpoint
+- Written and imported (`tools/dev/import` exit 0, registered OffscreenIndicators, HudBoostOverlay,
+  HudOffscreenMarker(s), HudConfig, RaceHud, UiTheme, RaceScreen, FollowCamera):
+  - `scripts/camera/follow_camera.gd`: `reduced_effects`, `follow_racers(...)`, `note_hit(state_tick)`.
+  - NEW `scripts/camera/offscreen_indicators.gd` (`OffscreenIndicators.locate(cam, fov, aspect, point, inset)`
+    -> `Placement{shown, position (shares), direction, behind}`; inside view -> not shown; behind -> bottom edge).
+  - NEW `scripts/ui/hud_offscreen_marker.gd` (arrow in athlete colour + name, `_draw`), NEW
+    `scripts/ui/hud_offscreen_markers.gd` (3 fixed markers, keep-out of corner panels, log keys
+    `marker_place/marker_visible/marker_athlete`), NEW `scripts/ui/hud_boost_overlay.gd` (speed lines capped by
+    `HudConfig.speed_line_count` 16 (max 32), ellipse shares 0.85-1.45 (>=0.8 keeps out of centre), Overdrive
+    flash Panel style `overdrive_flash`, `set_reduced`, `line_segments()`, `get_drawn_line_count()`).
+  - `HudConfig` + `resources/ui/hud_config.tres`: speed_line_* , boost/overdrive_line_alpha, flash_seconds 0.3,
+    flash_alpha 0.55 (+ problems()). Theme: measures `marker_size` 30, `speed_line_width` 4; style
+    `overdrive_flash`; type `HudMarker` (22 px; `UiTheme.TYPE_MARKER`; test_ui_theme DISPLAY_TYPES + FLOW_HUD_FILES
+    updated). Scene `race_hud.tscn`: nodes `BoostOverlay`, `Markers` before `Frame`.
+  - `RaceHud`: `set_reduced_effects`, `show_markers(slots, placements)`, `get_boost_overlay()`, `get_markers()`.
+  - `RaceScreen`: `follow_racers`, `_watch_bus` + `_on_event_confirmed` (HIT of shown slot -> `note_hit(tick+1)`),
+    reduced = reduced_effects or reduced_motion for effects/camera shake/HUD overlay, `_show_markers` per frame.
+  - `RacerEffects`: removed `Color.WHITE` literals, added `is_reduced_effects()`.
+  - Tests: `tests/camera/camera_kit.gd` (+ `feedback_replay`, `feedback_view_facts`, `feedback_path_facts`,
+    `Replay.shakes`, `PathFacts.fov_degrees`), NEW `tests/camera/test_boost_view.gd` (5 tests),
+    `tests/app/test_race_screen.gd` NEW test `test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud`
+    (not yet run).
+- First run `--filter=res://tests/camera/`: exit 1, 2 failures in test_boost_view only (boost run is n-1 states:
+  the state after the last boost tick shows NONE; the minor window (1.5 s) has no Overdrive -> expect only the
+  boost widening there). V4, V2/V5/V7 with feedback PASS; old camera suites pass. Suite time 782 ms (recordings).
+- Still to do: fix those 2 checks; run tests/app + tests/ui; HUD feedback suite (`tests/ui/test_hud_feedback.gd`:
+  markers only for placements shown, keep-out, speed-line cap, lines outside centre, reduced flags, flash only for
+  the local Overdrive start); `tests/camera/test_offscreen_indicators.gd` (sweep: shown iff outside view);
+  debug skill read-out (`scripts/debug/skill_readout.gd`, F5, in DebugTools; test in tests/debug via `call`);
+  KI-056 driver test + TD-055; captures + comparison sheets + CAPTURES.md; rendered ten-race run; docs (TD-053
+  effects + overlay, TD-054 FLOW panel/callouts, TD-055 KI-056, TD-052 item 4 offscreen indicators; FLOW_SYSTEM
+  feedback section; ARCHITECTURE 5 rows; KNOWN_ISSUES KI-056/KI-064; ASSET_LICENSES rows; status/test guide).
+
+## End of session 4 (supervisor wrap-up at 75 %)
+- GREEN (each filter run separately, evidence COMMANDS.md 5.1-5.7; next section 6): camera (5 suites, 34 tests;
+  test_boost_view 803 ms), app (48 tests; race screen 924 ms incl. NEW feedback test), ui (6 suites, 29 tests;
+  NEW `tests/ui/test_hud_feedback.gd` 275 ms: indicator sweep shown iff outside view, markers in athlete colour +
+  name, inside margin, clear of panels, no re-assignment; speed lines = cap, outside centre at 3 sizes; flash
+  brief, local only; reduced flags; HudConfig problems), debug (6 tests), architecture (31), hygiene (7).
+- DONE in session 4 beyond the list above: debug skill read-out `scripts/debug/skill_readout.gd` (`SkillReadout`,
+  F5, `DebugTools.get_skill_readout/set_skill_readout_visible/is_skill_readout_visible`; statics `flow_line`,
+  `chain_line`, `source_line`, `attempt_lines`, `log_lines`, `record_line`), checked in
+  `tests/debug/test_state_readout.gd::_check_skill_readout` (skilled script to the first grant, duplicate grant
+  refused, hash unchanged, text lists records/attempts/charge/sources; plain shell has no module).
+- **TOP RISK: test-time budget.** Session 2 full run was 56863 ms; since then about +0.38 s (effects), +0.6 s
+  (camera boost view), +0.25 s (race screen), +0.28 s (HUD feedback), +0.09 s (debug), hygiene 2.7 -> 3.3 s, plus
+  effects/markers in every race screen. The full run may now be near or above 60 s: FIRST run the full
+  `tools/dev/run_tests` and read `run_msec`. If above ~59 s: trim `tests/camera/test_boost_view.gd` (e.g. V2/V5/V7
+  only at 1/60 + irregular, V4 keeps 1/60, 1/165, irregular) or move whole-race parts to LONG_TESTS
+  (docs/TESTING_GUIDE.md section 5); never weaken a limit.
+
+## Exact next action (session 5)
+1. `tools/dev/import`, then full `tools/dev/run_tests`; record in COMMANDS.md section 6; act on the budget.
+2. KI-056: add the driver test with synthetic frame sequences (1/60, 1/120, 1/165, irregular) to
+   `tests/app/test_simulation_driver.gd` (frame at fraction 0 draws the previous tick; a lane change becomes visible
+   at most one frame after the frame that steps its first tick); write TD-055 (keep the current drawing; reason in
+   "Decisions taken in session 3" above), KNOWN_ISSUES KI-056 resolved (feel unverified, KI-007), KI-064 resolved.
+3. Docs: TD-052 item 4 (offscreen indicators: `OffscreenIndicators`, inset, behind -> bottom edge, keep-out),
+   TD-053 (racer effects + HUD speed lines/flash, caps, reduced flags = reduced_effects OR reduced_motion), TD-054
+   (FLOW panel/callouts: empty state, READY at 40, OVERDRIVE READY at 100, segments 10 with marker after 4, FLOW
+   paid per tick rule, callout 1.2 s, reserved region); docs/FLOW_SYSTEM.md feedback section; ARCHITECTURE section
+   5 rows (Interface FLOW panel, Camera); ASSET_LICENSES rows (assets/effects/racer_effects.tres, theme/config
+   edits if listed, captures); DEVELOPMENT_STATUS; TESTING_GUIDE if needed; task log row.
+4. Captures C05-C07 + each callout + reduced effects on/off at 1920x1080 and 1280x720 via a capture fixture
+   (copy `scripts/capture/hud_capture.gd` / `scenes/capture/hud_capture.tscn`; form in
+   development/autonomy/evidence/01-hud-shell/CAPTURES.md), comparison sheets (ffmpeg wrapper) beside
+   17_live_race.png and pages 2, 6, 7; CAPTURES.md by VISUAL_REFERENCE_MAP 4.6 (smallest text at 720p: HudMarker
+   22 px -> 14.7 px, HudPlainS 22 px); open and describe every file. Needs an unlocked desktop (else blocker).
+5. Rendered ten-race run (TESTING_GUIDE 10.1 via tools/dev/capture) -> `rendered_finish_runs.jsonl` + log in the
+   evidence folder; hashes must equal the headless ten-finish values.
+6. Final full import + run_tests with `run_msec` after; `git diff HEAD -- project.godot` empty.
+
+## Exact next action (66 % checkpoint, session 4) - superseded by the section above
+The two checks of `tests/camera/test_boost_view.gd` are FIXED in the file (run = `seconds_to_ticks - 1`; widening
+reaches overdrive in `moves`, boost in `minor`) but NOT yet rerun. Next: run `tools/dev/run_tests --
+--filter=res://tests/camera/`, then `--filter=res://tests/app/` (new race-screen feedback test, first run) and
+`--filter=res://tests/ui/` + `--filter=res://tests/hygiene/`; record outputs in COMMANDS.md section 5 (first
+camera run: exit 1 with the 2 failures above, suite 782 ms). Then the remaining list of "Still to do" above, in
+order: HUD feedback suite, offscreen sweep test, debug skill read-out, KI-056, docs, captures, rendered run.

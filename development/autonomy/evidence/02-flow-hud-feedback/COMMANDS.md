@@ -249,6 +249,107 @@ Both runs printed `engine_warnings=0`; the only `ERROR:` lines are the two delib
 
 The next section is 5.
 
+## 5. Camera feedback, offscreen indicators, speed lines and flash (session 4, 2026-12-26)
+
+### 5.1 `tools/dev/import` (exit 0)
+
+Registered `RaceScreen`, `FollowCamera`, `FollowCameraConfig`, `OffscreenIndicators`, `RacerEffects`,
+`RacerEffectsModel`, `HudBoostOverlay`, `HudConfig`, `HudOffscreenMarker`, `HudOffscreenMarkers`, `RaceHud` and
+`UiTheme`; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 5.2 `tools/dev/run_tests -- --filter=res://tests/camera/` (first run: exit 1)
+
+Two failures, both in the new `tests/camera/test_boost_view.gd`: "the first run is a boost: expected <(1, 90)>
+but got <(1, 89)>" (and 108/107 for the Overdrive: a boost of n ticks drives n ticks, the state after its last
+tick already shows it ended, so n - 1 states show it; `tests/flow/test_flow_boost.gd` pins the n ticks), and
+"12.0 m/s, window minor, 1/60 s: the Overdrive widens the view by 1.4751 degrees" (the window `minor` lasts 1.5 s
+and ends before the Overdrive of the schedule; only the boost widening can be reached there). Both checks were
+corrected to these readings; no limit was changed. V4, V2, V5 and V7 with the feedback passed in this run.
+
+### 5.3 `tools/dev/run_tests -- --filter=res://tests/camera/` (second run: exit 0, complete output)
+
+```
+TEST_SUITE res://tests/camera/test_boost_view.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_boost_view.gd msec=803
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_camera_avoidance.gd msec=378
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_follow_camera_model.gd msec=97
+TEST_SUITE res://tests/camera/test_launch_view.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_launch_view.gd msec=143
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_stable_view.gd msec=888
+TESTS_SLOWEST rank=1 msec=888 suite=res://tests/camera/test_stable_view.gd
+TESTS_SLOWEST rank=2 msec=803 suite=res://tests/camera/test_boost_view.gd
+TESTS_SLOWEST rank=3 msec=378 suite=res://tests/camera/test_camera_avoidance.gd
+TESTS_SLOWEST rank=4 msec=143 suite=res://tests/camera/test_launch_view.gd
+TESTS_SLOWEST rank=5 msec=97 suite=res://tests/camera/test_follow_camera_model.gd
+TESTS_DURATION run_msec=7740 since_engine_start_msec=7933
+TESTS_INFO passed=34 skipped=0 engine_warnings=0 filter=res://tests/camera/
+TESTS_SUMMARY suites=5 tests=34 failed=0
+```
+
+(The first line of the output, the engine banner, is left out.) `test_boost_view.gd` makes the recordings that
+`test_stable_view.gd` used to make first, so part of its 803 ms moved from that suite.
+
+### 5.4 `tools/dev/run_tests -- --filter=res://tests/app/` (exit 0; excerpt)
+
+```
+TEST_SUITE res://tests/app/test_game_manager.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_race_screen.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_race_screen.gd msec=924
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=11 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_user_args.gd tests=14 failed=0 skipped=0
+TESTS_DURATION run_msec=7847 since_engine_start_msec=8040
+TESTS_INFO passed=48 skipped=0 engine_warnings=0 filter=res://tests/app/
+TESTS_SUMMARY suites=5 tests=48 failed=0
+```
+
+The new test `test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud` passed on its first run;
+the only `ERROR:` lines are the two deliberate probes of `tests/app/test_scripted_race_runs.gd` (section 1.2).
+
+### 5.5 `tools/dev/run_tests -- --filter=res://tests/ui/` (exit 0; excerpt)
+
+```
+TEST_SUITE res://tests/ui/test_flow_hud.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_flow_view_model.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_hud_feedback.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_hud_feedback.gd msec=275
+TEST_SUITE res://tests/ui/test_hud_view_model.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_race_hud.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_ui_theme.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=6546 since_engine_start_msec=6739
+TESTS_INFO passed=29 skipped=0 engine_warnings=0 filter=res://tests/ui/
+TESTS_SUMMARY suites=6 tests=29 failed=0
+```
+
+The `FLOW_HUD_ASSIGNMENTS` line of this run equals the one of section 2.3. The new suite `test_hud_feedback.gd`
+passed on its first run.
+
+### 5.6 Debug skill read-out: `tools/dev/import` (exit 0) and `--filter=res://tests/debug/` (exit 0; excerpt)
+
+The import registered `DebugTools` and `SkillReadout`; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_state_readout.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/debug/test_state_readout.gd msec=179
+TESTS_INFO passed=6 skipped=0 engine_warnings=0 filter=res://tests/debug/
+TESTS_SUMMARY suites=2 tests=6 failed=0
+```
+
+The skill read-out is checked on the shells of `test_state_readout.gd` (debug-build check injected true and false).
+
+### 5.7 `--filter=res://tests/architecture/` (exit 0) and `--filter=res://tests/hygiene/` (first run exit 1)
+
+- Architecture: `TESTS_SUMMARY suites=3 tests=31 failed=0` (R9: no script outside scripts/debug names
+  `SkillReadout`).
+- Hygiene, first run: **exit 1**, `res://tests/debug/test_state_readout.gd:79 has 101 columns`; the message was
+  shortened. Second run: exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0` (suite 3309 ms).
+
+The full default run has not been repeated in session 4; the next section is 6.
+
 ### 3.2 `tools/dev/run_tests -- --filter=res://tests/architecture/` (exit 0; excerpt)
 
 ```

@@ -52,10 +52,13 @@ func test_the_schedule_is_a_real_boost_then_an_overdrive_of_the_data_length() ->
 	check(runs.size() >= 2, "boost runs of the schedule: %s" % str(runs))
 	if runs.size() < 2:
 		return
+	# A boost of n ticks drives the movement in the tick of its press and in the n - 1 after it
+	# (tests/flow/test_flow_boost.gd); the state after its last tick shows it ended, so n - 1
+	# states show it running.
 	check_eq(runs[0], Vector2i(BoostState.Kind.BOOST,
-			simulation.seconds_to_ticks(flow_config.boost_seconds)), "the first run is a boost")
+			simulation.seconds_to_ticks(flow_config.boost_seconds) - 1), "the first run is a boost")
 	check_eq(runs[1], Vector2i(BoostState.Kind.OVERDRIVE,
-			simulation.seconds_to_ticks(flow_config.overdrive_seconds)),
+			simulation.seconds_to_ticks(flow_config.overdrive_seconds) - 1),
 			"the second run is an Overdrive")
 	var model: FollowCameraModel = FollowCameraModel.new(Kit.load_config(), RaceKit.load_course())
 	var wanted: Dictionary[int, float] = {
@@ -121,8 +124,11 @@ func test_the_widening_and_the_shake_are_bounded_by_the_data() -> void:
 						and config.vertical_fov_degrees + widest <= FOV_MOST_DEGREES + TOLERANCE,
 						"%s: the widening runs from %.4f to %.4f degrees"
 						% [note, narrowest, widest])
-				check(widest >= 0.9 * config.overdrive_fov_degrees,
-						"%s: the Overdrive widens the view by %.4f degrees" % [note, widest])
+				# The window `minor` (1.5 s) ends before the Overdrive of the schedule begins.
+				var reached: float = (config.overdrive_fov_degrees if window == Kit.WINDOW_MOVES
+						else config.boost_fov_degrees)
+				check(widest >= 0.9 * reached, "%s: the widening reaches %.4f of %.4f degrees"
+						% [note, widest, reached])
 				check(strongest <= config.shake_amplitude_m + TOLERANCE,
 						"%s: the shake reaches %.4f m of %.4f m" % [note, strongest,
 						config.shake_amplitude_m])

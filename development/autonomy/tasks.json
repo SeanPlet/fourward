@@ -19516,7 +19516,7 @@
           "reference": "docs/PERFORMANCE_BUDGETS.md section 9.6; docs/KNOWN_ISSUES.md KI-071; development/autonomy/evidence/GATE-02/FINDINGS.md issue 2"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -19533,6 +19533,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T23:34:49Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:GATE-02",
@@ -19540,9 +19546,93 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md",
+        "development/autonomy/evidence/GATE-02-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/GATE-02-fix1-1/docs_diff_u0.txt",
+        "development/autonomy/evidence/GATE-02-fix1-1/docs_diff_u0_before.txt",
+        "development/autonomy/evidence/GATE-02-fix1-1/sources.txt",
+        "development/autonomy/evidence/GATE-02-fix1-1/verify_after_edit.txt",
+        "development/autonomy/evidence/GATE-02-fix1-1/verify_before.txt",
+        "development/autonomy/evidence/GATE-02-fix1-1/verify_final.txt",
+        "development/autonomy/handovers/GATE-02-fix1-1.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
       "id": "GATE-02-fix1-1",
-      "phase": "02"
+      "phase": "02",
+      "last_result": {
+        "status": "complete",
+        "summary": "I fixed both GATE-02 review findings by editing documents only. No code, test, tunable, budget, limit or measured value changed.\n\nGATE-02-1 (major): three places said that the lineage re-review of 02-phase02-performance-fix1-2 was still awaited:\n- docs/DEVELOPMENT_STATUS.md line 25 (summary)\n- line 117 (the G4 record and its Open cell)\n- docs/DEVELOPMENT_ROADMAP.md line 42\n\nThe same false clause was also in line 514 of the STATUS file, the task-log row of 02-status-docs. All four now say that REV-02-phase02-performance-2 is that re-review. It passed at 2026-12-26T20:51:28Z on snapshot ebbf65c (20:40:43Z), which holds the fix1-2 work, and it marks G6 DEFERRED under D-030. I checked this myself:\n- git log, git ls-tree and git diff --stat show ebbf65c holds the fix1-2 files, and only ledgers and review files changed from it to 10729bc.\n- The ledger shows fix1-2's checks passed at 20:39:29Z, before the review.\n\nThe G4 Open cell now lists only G6 (KI-071, deferred by D-030). It also notes that the review of 02-status-docs has passed since the line was written (REV-02-status-docs-4, PASS at 908f8ae).\n\nGATE-02-2 (minor): README lines 33-34 now place the draw-call peak at density 4 and render scale 1.0, in run density_4_scale1_warm3: 311, less the 24 of the Phase 02 additions, is 287 against the Phase 01 limit of 285. A fresh compare_results run printed render_scale=1 and draw_calls.max 311.\n\nThe consistency check of 02-status-docs is updated:\n- Rows 45 and 46 are corrected in place.\n- The five coverage-index rows whose text changed were regenerated with claim_coverage.gd.\n- A new section 13 records the repair.\n\nCoverage tool results:\n- Before the edits: COVERAGE_OK (431 units, 162 rows).\n- After the edits: exit 1, with exactly the five changed rows stale, as expected.\n- After regeneration: COVERAGE_OK again.\n\nImport and the full test run pass. KI-071 and KI-066 stay OPEN as before.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0. first_scan_filesystem and loading_editor_layout reached DONE. No ERROR:, SCRIPT ERROR: or Parse Error: line (EVR/COMMANDS.md 5.1)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Exit 0. TESTS_SUMMARY suites=118 tests=868 failed=0; TESTS_INFO passed=868 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=59710; TESTS_LONG held_back=16 included=0. The only ERROR blocks are the three deliberate probes (EVR/COMMANDS.md 5.2)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-status-docs-fix2-1/claim_coverage.gd -- --mode=verify --diff=res://development/autonomy/evidence/GATE-02-fix1-1/docs_diff_u0.txt --out=res://development/autonomy/evidence/GATE-02-fix1-1/verify_final.txt",
+            "result": "pass",
+            "evidence": "COVERAGE units=431 rows=162 diff_stale=0 missing=0 stale=0 token_gaps=0 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0, then COVERAGE_OK. Before regeneration the same verify exited 1 with STALE and TOKEN_GAP on exactly RM:30-38, ST:25, ST:117, ST:514 and RD:41-42 (verify_after_edit.txt)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+            "result": "pass",
+            "evidence": "Fact check for GATE-02-2. Exit 1 is expected here: the Phase 01 budget file has no room for the Phase 02 items (KI-069). The output reads build=release density=4 render_scale=1, and render_counts.draw_calls.max limit 285 value 311 BREACH (EVR/COMMANDS.md 2.1)."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "All listed defects are fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "GATE-02-1: STATUS 25/117 (record and Open cell)/514 and ROADMAP 42 now state that REV-02-phase02-performance-2 (PASS at ebbf65c) is the lineage re-review, backed by fresh git and ledger reads (EVR/COMMANDS.md section 1). GATE-02-2: README 33-34 now give render scale 1.0 for density_4_scale1_warm3, backed by a fresh compare_results run (section 2). Grep for 'awaits the lineage' or 'no review record after' in README and docs finds nothing."
+          },
+          {
+            "criterion": "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+            "status": "pass",
+            "evidence": "Each corrected clause cites the review record, the git commands or the ledger lines. 'GATE-02 is PENDING' was checked against the ledger (line 748). The coverage index verifies COVERAGE_OK with 0 indirect sources and 0 bad references. No scope was added."
+          },
+          {
+            "criterion": "Godot import and automated tests pass (exact commands and output recorded)",
+            "status": "pass",
+            "evidence": "tools/dev/import exit 0; tools/dev/run_tests exit 0, 118 suites, 868 tests, 0 failed, run_msec=59710 (EVR/COMMANDS.md section 5)"
+          },
+          {
+            "criterion": "Empty weaving and repeated action spam award zero Flow; skilled run beats safe run; collision recovery works (automated)",
+            "status": "pass",
+            "evidence": "No code or test changed. The guard suites (weave, spam, repeat, fuzz, boost), test_skilled_vs_safe and the recovery suites all pass in this run with failed=0."
+          },
+          {
+            "criterion": "Performance recorded against budgets; no unresolved regression and no relaxed budget",
+            "status": "pass",
+            "evidence": "No budget, limit or measured value changed (git diff --stat lists only documents). The one gap, R19 item 3 (287 against 285), stays recorded as OPEN and deferred by D-030 (KI-071). It is a deferral, not a claim that the target is met."
+          },
+          {
+            "criterion": "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+            "status": "unverified",
+            "evidence": "This depends on the supervisor accepting this repair and on the fresh GATE-02 review. The documents now state the review lineage correctly."
+          }
+        ],
+        "next_action": "Supervisor: run the configured checks (godot_import, godot_tests), then a fresh GATE-02 review. That review only needs to re-read docs/DEVELOPMENT_STATUS.md lines 25, 117 and 514, docs/DEVELOPMENT_ROADMAP.md line 42 and README.md lines 33-34, and confirm that import and tests still pass. AC6/G6 stays DEFERRED under D-030 (KI-071). KI-066 (test run 59.7 s against the 60 s rule) stays OPEN as an observation.",
+        "commit_message": "docs(phase-02): correct fix1-2 lineage review status and README draw-call attribution",
+        "evidence": [
+          "development/autonomy/evidence/GATE-02-fix1-1/COMMANDS.md sections 1.1-1.4: git log -1 of ebbf65c (2026-12-26 22:40:43 +0200, the checkpoint snapshot for REV-02-phase02-performance); git ls-tree showing the snapshot holds fix1-2 tables3.md, COMMANDS.md and its handover; git diff --stat ebbf65c 10729bc showing only ledgers and review files changed; tasks.json lines 18012-18015 (fix1-2 'checks passed' at 20:39:29Z) and 17041-17069 (review PASS at 20:51:28Z, sha ebbf65c)",
+          "development/autonomy/reviews/REV-02-phase02-performance-2.json lines 2, 8, 9 and 113-115: recorded_at 2026-12-26T20:51:28Z, reviewed_sha ebbf65c, verdict PASS, G6-gate DEFERRED",
+          "development/autonomy/evidence/GATE-02-fix1-1/COMMANDS.md sections 2.1-2.2: fresh compare_results output (render_scale=1, draw_calls.max 311 against 285); the result file at lines 954-956 has render_scale requested and applied 1.0; tables3.md line 449: 311 - 24 = 287, 'no'",
+          "development/autonomy/evidence/GATE-02-fix1-1/verify_before.txt (COVERAGE_OK), verify_after_edit.txt (the 5 stale rows), verify_final.txt (COVERAGE_OK)",
+          "development/autonomy/evidence/02-status-docs/consistency_check.md section 13 and rows 45-46 (corrections recorded)",
+          "git status --short: the only files changed by this task are README.md, docs/DEVELOPMENT_STATUS.md, docs/DEVELOPMENT_ROADMAP.md, the SD2 consistency_check.md, this task's evidence folder and its handover; the ledger files were already modified by the supervisor"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

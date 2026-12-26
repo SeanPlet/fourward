@@ -41,6 +41,22 @@ const PHASE02_EFFECT_PARTS: Dictionary = {
 	"trail": ["Trail"],
 	"accent": ["Accent"],
 }
+## `--part-costs` (the same task; section 16.14): the parts of `advance_to` that are timed on the
+## main thread in each measured frame, in the order in which they run.
+const PART_NAMES: PackedStringArray = [
+	"simulation", "racers", "anchors", "camera", "fx_place", "flow_effects", "train",
+	"hud_state", "hud_advance", "markers", "audio",
+]
+## The storage of the part costs is made for this many frames per second of the measured
+## interval, plus the slack (as `BenchRecorder.reserve`); a frame beyond it is appended and counted.
+const PART_FRAME_RATE_BOUND: int = 2000
+const PART_RESERVE_SLACK_FRAMES: int = 64
+## The share of the frames that the record calls the slowest (by the time from the start of one
+## `advance_to` to the start of the next).
+const PART_SLOWEST_SHARE: float = 0.01
+## `--phase02-toggle`: the toggled parts are drawn in the even blocks of this many measured frames
+## and hidden in the odd ones.
+const TOGGLE_BLOCK_FRAMES: int = 64
 
 var camera: FollowCamera = null
 var racers: Array[RacerVisual] = []
@@ -56,6 +72,9 @@ var audio: AudioManager = null
 ## Task 02-phase02-performance-fix1-2: the parts of Phase 02 that are not drawn (`--phase02-off`).
 ## Set before `build`.
 var phase02_off: PackedStringArray = PackedStringArray()
+## `--part-costs` and `--phase02-toggle` (the same task). Set before `build`.
+var part_costs: bool = false
+var phase02_toggle: PackedStringArray = PackedStringArray()
 
 var _race: BenchStressRace = null
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -127,6 +146,26 @@ var _marker_places: Array[OffscreenIndicators.Placement] = []
 ## `--phase02-off`: whether the camera shows the feedback of Phase 02, and the nodes hidden.
 var _camera_feedback: bool = true
 var _phase02_hidden: PackedStringArray = PackedStringArray()
+## `--part-costs`: the microseconds of each part per measured frame (row = frame, column = part of
+## `PART_NAMES`), the time from the start of a frame's `advance_to` to the start of the next (-1
+## while unknown), the rows used and appended beyond the reserve, and the frame being timed (-1
+## when none is).
+var _part_usec: PackedInt32Array = PackedInt32Array()
+var _part_interval_usec: PackedInt32Array = PackedInt32Array()
+var _part_frames: int = 0
+var _part_frames_beyond: int = 0
+var _part_reserved_frames: int = 0
+var _part_row: int = -1
+var _part_mark_usec: int = 0
+var _part_last_row: int = -1
+var _part_last_start_usec: int = 0
+## `--phase02-toggle`: the toggled nodes, their names, whether they are hidden now, and how often
+## they were switched.
+var _toggle_3d: Array[Node3D] = []
+var _toggle_2d: Array[CanvasItem] = []
+var _toggle_names: PackedStringArray = PackedStringArray()
+var _toggle_hidden: bool = false
+var _toggle_switches: int = 0
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
@@ -190,6 +229,7 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 		audio.cue_played.connect(_on_cue_played)
 		audio.cue_dropped.connect(_on_cue_dropped)
 	apply_phase02_off()
+	collect_phase02_toggle()
 	for slot: int in _slots:
 		_flow_counts[slot] = _zero_counts()
 		_flow_counts_race_1[slot] = _zero_counts()
@@ -206,17 +246,25 @@ func set_hash_target(ticks: int) -> void:
 ## Moves everything to this scenario time: the driver steps the ticks that are due (or the
 ## stand-in follows the tick clock), then racers, camera, train, effects and HUD are drawn.
 func advance_to(seconds: float) -> void:
+	if _measuring:
+		if part_costs:
+			_part_start(Time.get_ticks_usec())
+		if not (_toggle_3d.is_empty() and _toggle_2d.is_empty()):
+			toggle_at(_measured_frames)
 	var frame_seconds: float = maxf(seconds - _seconds, 0.0)
 	_seconds = seconds
 	if _simulation_on:
 		if not driver.is_running():
 			_start_race()
 		driver.advance(frame_seconds)
+		_part_mark(0)
 		_show(driver.get_previous_state(), driver.get_current_state(),
 				driver.get_interpolation_fraction(), frame_seconds)
 	else:
 		var fraction: float = _stand_in_at(seconds)
+		_part_mark(0)
 		_show(_stand_in_previous, _stand_in_current, fraction, frame_seconds)
+	_part_row = -1
 
 
 ## After the measured interval: steps on, tick by tick, until the hash target is reached when
@@ -507,11 +555,13 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 		var now: RacerState = current.racer_of_slot(slot)
 		if before != null and now != null:
 			visual.show_racer(_course, before, now, current.tick, fraction)
+	_part_mark(1)
 	for index: int in _fx_anchors.size():
 		var before_fx: RacerState = previous.racer_of_slot(_slots[index])
 		var now_fx: RacerState = current.racer_of_slot(_slots[index])
 		if before_fx != null and now_fx != null:
 			_place_anchor(_fx_anchors[index], before_fx.motion, now_fx.motion, fraction)
+	_part_mark(2)
 	var local_before: RacerState = previous.racer_of_slot(_race.local_slot)
 	var local_now: RacerState = current.racer_of_slot(_race.local_slot)
 	if local_before != null and local_now != null:
@@ -522,21 +572,31 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 		else:
 			camera.follow_states(local_before.motion, local_now.motion, fraction,
 					_config.tick_seconds(), frame_seconds)
+		_part_mark(3)
 		_place_fx(local_now)
+	else:
+		_part_mark(3)
+	_part_mark(4)
 	if not flow_effects.is_empty():
 		_show_flow_effects(previous, current, fraction)
+	_part_mark(5)
 	if _train != null:
 		_train.set_race_tick(previous.tick - previous.start_tick,
 				current.tick - current.start_tick, fraction)
+	_part_mark(6)
 	if hud != null:
 		hud.show_state(current)
+		_part_mark(7)
 		hud.advance(frame_seconds)
+		_part_mark(8)
 		if flow_effects_enabled:
 			_show_markers(previous, current, fraction)
+	_part_mark(9)
 	if audio != null:
 		audio.show_state(current)
 		audio.advance(frame_seconds)
 		_voices_max = maxi(_voices_max, audio.get_active_voices())
+	_part_mark(10)
 	if _measuring:
 		_measured_frames += 1
 
@@ -702,11 +762,19 @@ func begin_measure() -> void:
 	_step_max_usec = 0
 	_measured_frames = 0
 	_measuring = true
+	_part_frames = 0
+	_part_frames_beyond = 0
+	_part_last_row = -1
+	_part_usec.fill(0)
+	_part_interval_usec.fill(-1)
 
 
 func end_measure() -> void:
 	_measuring = false
 	_step_started_usec = -1
+	_part_row = -1
+	if _toggle_hidden:
+		_set_toggled_hidden(false)
 
 
 ## The FLOW part of a result (task 02-phase02-performance): per racer slot, the events of the FLOW
@@ -825,8 +893,8 @@ func audio_record() -> Dictionary:
 	}
 
 
-## `--phase02-off` (task 02-phase02-performance-fix1-2; docs/BENCHMARKING.md section 16.14): what the
-## diagnostic asked for and what it did. Only in a result of a run that gave it.
+## `--phase02-off` (task 02-phase02-performance-fix1-2; docs/BENCHMARKING.md section 16.14): what
+## the diagnostic asked for and what it did. Only in a result of a run that gave it.
 func phase02_off_record() -> Dictionary:
 	return {
 		"parts": Array(phase02_off),
@@ -863,6 +931,192 @@ func apply_phase02_off() -> void:
 			var control: Control = controls[part] as Control
 			control.visible = false
 			_phase02_hidden.append("hud/%s" % control.name)
+
+
+## `--phase02-toggle` (task 02-phase02-performance-fix1-2; section 16.14): the nodes of the named
+## parts, found as `apply_phase02_off` finds them (`build` calls it once, after that).
+func collect_phase02_toggle() -> void:
+	_toggle_3d.clear()
+	_toggle_2d.clear()
+	_toggle_names.clear()
+	for part: String in PHASE02_EFFECT_PARTS:
+		if not phase02_toggle.has(part):
+			continue
+		for effects: RacerEffects in flow_effects:
+			for node_name: String in PHASE02_EFFECT_PARTS[part]:
+				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
+				if holder != null:
+					_toggle_3d.append(holder)
+					_toggle_names.append("%s/%s" % [effects.name, node_name])
+	if hud == null:
+		return
+	var controls: Dictionary = {
+		"flow_panel": hud.get_flow_panel(), "callouts": hud.get_callouts(),
+		"boost_overlay": hud.get_boost_overlay(), "markers": hud.get_markers(),
+	}
+	for part: String in controls:
+		if phase02_toggle.has(part):
+			var control: Control = controls[part] as Control
+			_toggle_2d.append(control)
+			_toggle_names.append("hud/%s" % control.name)
+
+
+## The toggled parts in measured frame `frame` (from 0): drawn in the even blocks of
+## `TOGGLE_BLOCK_FRAMES` frames, hidden in the odd ones (`advance_to` calls it in each measured
+## frame).
+func toggle_at(frame: int) -> void:
+	@warning_ignore("integer_division")
+	var hidden: bool = (frame / TOGGLE_BLOCK_FRAMES) % 2 == 1
+	if hidden != _toggle_hidden:
+		_set_toggled_hidden(hidden)
+
+
+func _set_toggled_hidden(hidden: bool) -> void:
+	_toggle_hidden = hidden
+	_toggle_switches += 1
+	for node: Node3D in _toggle_3d:
+		node.visible = not hidden
+	for item: CanvasItem in _toggle_2d:
+		item.visible = not hidden
+
+
+## Whether the toggled parts are hidden now.
+func is_toggled_hidden() -> bool:
+	return _toggle_hidden
+
+
+func phase02_toggle_record() -> Dictionary:
+	return {
+		"parts": Array(phase02_toggle),
+		"block_frames": TOGGLE_BLOCK_FRAMES,
+		"nodes": Array(_toggle_names),
+		"switches": _toggle_switches,
+		"rule": ("measured frame k (from 0; the sample k of raw_samples is taken at its start) is"
+				+ " drawn with the parts hidden when floor(k / block_frames) is odd; they are drawn"
+				+ " again after the measured interval"),
+	}
+
+
+## `--part-costs`: makes the storage for a measured interval of `duration_seconds` (the corridor
+## calls it from `set_interval`, before the first frame).
+func reserve_part_costs(duration_seconds: float) -> void:
+	_part_reserved_frames = (ceili(maxf(duration_seconds, 0.0) * float(PART_FRAME_RATE_BOUND))
+			+ PART_RESERVE_SLACK_FRAMES)
+	_part_usec.resize(_part_reserved_frames * PART_NAMES.size())
+	_part_usec.fill(0)
+	_part_interval_usec.resize(_part_reserved_frames)
+	_part_interval_usec.fill(-1)
+
+
+## The start of a timed frame: the frame before it ends here.
+func _part_start(now_usec: int) -> void:
+	if _part_last_row >= 0:
+		_part_interval_usec[_part_last_row] = now_usec - _part_last_start_usec
+	if _part_frames >= _part_interval_usec.size():
+		_part_frames_beyond += 1
+		_part_interval_usec.append(-1)
+		_part_usec.resize(_part_usec.size() + PART_NAMES.size())
+	_part_row = _part_frames
+	_part_frames += 1
+	_part_last_row = _part_row
+	_part_last_start_usec = now_usec
+	_part_mark_usec = now_usec
+
+
+## The time since the last mark belongs to part `part` of the frame being timed.
+func _part_mark(part: int) -> void:
+	if _part_row < 0:
+		return
+	var now_usec: int = Time.get_ticks_usec()
+	_part_usec[_part_row * PART_NAMES.size() + part] += now_usec - _part_mark_usec
+	_part_mark_usec = now_usec
+
+
+## The part costs of the measured interval (microseconds per frame): for each part, for the sum of
+## the parts, for the whole frame (from the start of one `advance_to` to the start of the next) and
+## for the rest of the frame (the whole minus the parts: the engine, the rendering and the wait for
+## the GPU, the physics, the other nodes), the mean, nearest-rank p50 and p99, the maximum and the
+## mean over the slowest frames.
+func part_costs_record() -> Dictionary:
+	var count: int = PART_NAMES.size()
+	var known: PackedInt32Array = PackedInt32Array()
+	for row: int in _part_frames:
+		if _part_interval_usec[row] >= 0:
+			known.append(row)
+	var order: Array = Array(known)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return _part_interval_usec[a] > _part_interval_usec[b])
+	var slowest: PackedInt32Array = PackedInt32Array(order.slice(0,
+			ceili(PART_SLOWEST_SHARE * float(known.size()))))
+	var parts: Dictionary = {}
+	var sums: PackedInt32Array = PackedInt32Array()
+	sums.resize(_part_frames)
+	for part: int in count:
+		var values: PackedInt32Array = PackedInt32Array()
+		values.resize(_part_frames)
+		for row: int in _part_frames:
+			values[row] = _part_usec[row * count + part]
+			sums[row] += values[row]
+		parts[PART_NAMES[part]] = _cost_summary(values, slowest)
+	var intervals: PackedInt32Array = PackedInt32Array()
+	var rest: PackedInt32Array = PackedInt32Array()
+	for row: int in known:
+		intervals.append(_part_interval_usec[row])
+		rest.append(_part_interval_usec[row] - sums[row])
+	return {
+		"frames": _part_frames,
+		"frames_with_interval": known.size(),
+		"reserved_frames": _part_reserved_frames,
+		"frames_beyond_reserve": _part_frames_beyond,
+		"slowest_share": PART_SLOWEST_SHARE,
+		"slowest_frames": slowest.size(),
+		"parts": parts,
+		"sum_of_parts": _cost_summary(sums, slowest),
+		"frame": _summary_of_known(intervals, known, slowest),
+		"rest_of_frame": _summary_of_known(rest, known, slowest),
+		"method": ("Time.get_ticks_usec() at the start of advance_to and after each part"
+				+ " (BenchStressActors.PART_NAMES; `simulation` holds the ticks stepped and"
+				+ " their events); the slowest frames are the slowest share of the frames by the"
+				+ " time from the start of one advance_to to the start of the next"),
+	}
+
+
+## Mean, nearest-rank p50 and p99, maximum and the mean over the rows `slowest`.
+static func _cost_summary(values: PackedInt32Array, slowest: PackedInt32Array) -> Dictionary:
+	var sorted: PackedInt32Array = values.duplicate()
+	sorted.sort()
+	var total: int = 0
+	for value: int in values:
+		total += value
+	var slow_total: int = 0
+	for row: int in slowest:
+		slow_total += values[row]
+	var slow_mean: float = float(slow_total) / float(maxi(slowest.size(), 1))
+	return {
+		"mean_usec": snappedf(float(total) / float(maxi(values.size(), 1)), 0.001),
+		"p50_usec": _rank(sorted, 0.50),
+		"p99_usec": _rank(sorted, 0.99),
+		"max_usec": sorted[sorted.size() - 1] if not sorted.is_empty() else -1,
+		"mean_in_slowest_usec": snappedf(slow_mean, 0.001),
+	}
+
+
+## `_cost_summary` of values that exist for the rows `rows` only (`values[i]` belongs to `rows[i]`).
+static func _summary_of_known(values: PackedInt32Array, rows: PackedInt32Array,
+		slowest: PackedInt32Array) -> Dictionary:
+	var position: Dictionary = {}
+	for index: int in rows.size():
+		position[rows[index]] = index
+	var slow_positions: PackedInt32Array = PackedInt32Array()
+	for row: int in slowest:
+		slow_positions.append(int(position[row]))
+	return _cost_summary(values, slow_positions)
+
+
+static func _rank(sorted: PackedInt32Array, share: float) -> int:
+	if sorted.is_empty():
+		return -1
+	return sorted[clampi(ceili(share * float(sorted.size())) - 1, 0, sorted.size() - 1)]
 
 
 ## The step times of the measured interval: per tick (microseconds, nearest-rank percentiles of the

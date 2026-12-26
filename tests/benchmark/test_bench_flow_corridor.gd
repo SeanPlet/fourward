@@ -128,13 +128,29 @@ func test_the_flow_and_audio_switches_decide_over_the_preset() -> void:
 			"--phase02-off=markers,sparks"])))
 	check(parts.is_valid(), "known parts: %s" % str(parts.problems))
 	check(parts.phase02_off_given and not parts.switches_given, "given, and no switch")
-	check_eq(parts.phase02_off, PackedStringArray(["sparks", "markers"]), "in the order of the parts")
+	check_eq(parts.phase02_off, PackedStringArray(["sparks", "markers"]),
+			"in the order of the parts")
 	check(not plain.phase02_off_given and plain.phase02_off.is_empty(), "nothing hidden by default")
 	var unknown: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray([
 			"--phase02-off=sparks,smoke,sparks"])))
 	check_eq(unknown.problems, PackedStringArray(["--phase02-off: sparks twice",
-			"--phase02-off: unknown part \"smoke\" (known: %s)" % ",".join(BenchArgs.PHASE02_PARTS)]),
+			"--phase02-off: unknown part \"smoke\" (known: %s)"
+			% ",".join(BenchArgs.PHASE02_PARTS)]),
 			"a part twice and an unknown part are refused")
+	# The same task: `--part-costs` and `--phase02-toggle`, outside the switches as well.
+	var timed: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray([
+			"--part-costs", "--phase02-toggle=markers,trail"])))
+	check(timed.is_valid() and timed.part_costs and not timed.switches_given,
+			"both diagnostics known: %s" % str(timed.problems))
+	check_eq(timed.phase02_toggle, PackedStringArray(["trail", "markers"]), "toggled, in order")
+	check(not plain.part_costs and not plain.phase02_toggle_given, "neither by default")
+	var bad: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray(["--part-costs=yes",
+			"--phase02-off=trail", "--phase02-toggle=trail,camera_feedback"])))
+	check_eq(bad.problems, PackedStringArray(["--part-costs takes no value",
+			"--phase02-toggle: trail is hidden by --phase02-off",
+			"--phase02-toggle: unknown part \"camera_feedback\" (known: %s)"
+			% ",".join(BenchArgs.PHASE02_TOGGLE_PARTS)]),
+			"a value, a hidden part and the camera are refused")
 
 
 func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
@@ -171,13 +187,37 @@ func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
 	actors.phase02_off = PackedStringArray(["sparks", "trail", "camera_feedback"])
 	actors.apply_phase02_off()
 	var hidden: Dictionary = actors.phase02_off_record()
-	check_eq((hidden["nodes_hidden"] as Array).size(), 16, "three spark nodes and a trail, 4 racers")
+	check_eq((hidden["nodes_hidden"] as Array).size(), 16,
+			"three spark nodes and a trail, 4 racers")
 	check(not bool(hidden["camera_feedback"]), "the camera follows without the feedback")
 	var first: RacerEffects = actors.flow_effects[0]
 	check(not (first.get_node("Trail") as Node3D).visible, "the trail is not drawn")
 	check((first.get_node("Accent") as Node3D).visible, "a part not named stays drawn")
 	_advance(corridor, 0.1, 0.2)
 	check(bool(corridor.extra_record()["flow_effects"]["constant"]), "still made at their caps")
+	# `--phase02-toggle` hides the named parts in every second block of measured frames.
+	actors.phase02_toggle = PackedStringArray(["accent"])
+	actors.collect_phase02_toggle()
+	check_eq(actors.phase02_toggle_record()["nodes"].size(), 4, "the accent of four racers")
+	actors.toggle_at(BenchStressActors.TOGGLE_BLOCK_FRAMES)
+	check(actors.is_toggled_hidden() and not (first.get_node("Accent") as Node3D).visible,
+			"hidden in an odd block")
+	actors.toggle_at(2 * BenchStressActors.TOGGLE_BLOCK_FRAMES)
+	check((first.get_node("Accent") as Node3D).visible, "drawn again in an even block")
+	# `--part-costs` times the parts of each measured frame.
+	actors.part_costs = true
+	actors.reserve_part_costs(0.05)
+	actors.begin_measure()
+	_advance(corridor, 0.2, 0.25)
+	actors.end_measure()
+	var costs: Dictionary = actors.part_costs_record()
+	check_eq(costs["frames"], 3, "three measured frames")
+	check_eq(costs["frames_with_interval"], 2, "the last frame has no next start")
+	check_eq((costs["parts"] as Dictionary).keys(), Array(BenchStressActors.PART_NAMES),
+			"every part, in order")
+	check(float(costs["parts"]["flow_effects"]["mean_usec"]) > 0.0, "the effects took time")
+	check(float(costs["rest_of_frame"]["mean_usec"]) >= 0.0, "the parts fit in their frames")
+	check(not corridor.extra_record().has("part_costs"), "no such record unless asked for")
 	var off: BenchStressCorridor = _make(false, false, false)
 	check_eq(off.extra_record()["flow_effects"]["racers"], 0, "--flow-fx=off builds no effect")
 	check(not bool(off.extra_record()["audio"]["enabled"]), "--audio=off builds no cue")

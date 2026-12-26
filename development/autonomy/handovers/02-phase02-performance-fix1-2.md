@@ -95,3 +95,77 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   differences per round vs `all`; from raw samples: frame-time vs gpu-time correlation at lags 0..3, share of
   frames > 4.165 ms with high GPU time), log everything in EV/COMMANDS.md, then decide the optimisation.
 - Drift idea for the rule R22 (write BEFORE judged runs): interleave/alternate, more warm runs for close points.
+
+## Session 2
+- Round 3 remainder DONE + LOGGED (EV/COMMANDS.md section 3): panel 3.856 (gpu 2.6839 cpu 0.5002), cam 3.874,
+  none 3.891, l9 3.902, l10 3.919, p01 3.909 (cpu 0.47-0.51). SESSION EFFECT: today every config ~3.86-3.92 p99,
+  session 1 0.59-0.65 cpu and 4.0-4.5 p99. Machine state > item differences. 31 diag files now.
+- (28 files, not 31: warmup + 27.) EV/copy_results.gd written + run (`-- --only=diag_gpu02`): 28 copied identical
+  (sources also prepared: diag_gpu02b, perf_phase02_fix3(+_debug) -> bench3/captures3/bench3_debug/preflight3).
+- EV/analyze_diag.gd written + run (full + `-- --snapshots-only`). FINDINGS (NOT yet logged in COMMANDS.md):
+  tail frames (>4.165) have frame excess ~+1.4 ms but GPU excess ~0 at every lag -3..3, render-CPU excess +0.3 at
+  lag +1 -> tail = main-thread spikes, NOT GPU. Share >4.165: session 1 FLOW configs 1.1-2.2 %, l9/p01 0.5-0.7 %;
+  session 2 all 0.08-0.21 %. Monitor snapshots (every 0.25 s) are NOT the cause (0-5 of ~63 slowest frames).
+  Per-config GPU differences vs `all` in same round: +-0.03..0.06 ms noise (drift) -> GPU cost of items ~0.
+- IN PROGRESS (code, harness additions, NOT yet parsed/tested): `--part-costs` (BenchArgs.PART_COSTS, part_costs)
+  and `--phase02-toggle=<csv>` (PHASE02_TOGGLE_PARTS = 8 drawn parts, no camera; overlap with --phase02-off
+  refused) in bench_args.gd (_read_part_diagnostics), benchmark.gd (refusal msg for greybox, pass to stress,
+  context part_costs / phase02_toggle), bench_stress_corridor.gd (vars, pass, set_interval -> reserve_part_costs,
+  extra_record part_costs / phase02_toggle), bench_stress_actors.gd (PART_NAMES 11, TOGGLE_BLOCK_FRAMES 64,
+  _part_start/_part_mark in advance_to/_show, part_costs_record, collect_phase02_toggle, _toggle_at,
+  phase02_toggle_record, end_measure restores). Remove unused `by_known` in part_costs_record.
+- DONE (session 2, at the 66 % checkpoint): code above parses (`tools/dev/import` exit 0, no error line); tests
+  added in tests/benchmark/test_bench_flow_corridor.gd (args checks for --part-costs/--phase02-toggle; toggle_at
+  (public) + part_costs_record on the built corridor); `run_tests -- --filter=tests/benchmark/test_bench_flow_corridor`
+  exit 0 5 tests failed=0 suite 513 ms; `run_tests -- --filter=tests/hygiene` first exit 1 (7 lines >100 cols, 5 of
+  them from session 1), fixed, rerun exit 0. builds/diag_gpu02b/README.txt + export (A-042 engine cmd
+  `tools/dev/godot --headless --export-release "Windows Desktop" builds/diag_gpu02b/diag_gpu02b.exe`, 88.8 KB output
+  persisted outside repo). Runs DONE (not logged): gpu02b_all_pc (p99 3.891 gpu 2.6763 cpu 0.5172), gpu02b_l9_pc
+  (`--flow-fx=off --audio=off`; 3.869, 2.6832, 0.4731), gpu02b_p01_pc (stress_representative; 3.897, 2.7027, 0.4812);
+  form = session-1 diag form with exe builds/diag_gpu02b/diag_gpu02b.exe, label gpu02b_<cfg>_pc,
+  `--out=results/diag_gpu02b/gpu02b_<cfg>_pc.json --raw-samples --part-costs`. part_costs record at json line
+  19921 (all), 19614 (l9), 19488 (p01) of builds/diag_gpu02b/results/diag_gpu02b/.
+## SESSION 2 END STATE (supervisor 66 %+; READ FIRST IN SESSION 3)
+- LOGGED in EV/COMMANDS.md sections 3 (round 3 rest) and 4 (4.1 copy + analysis, 4.2 the two diagnostics + import
+  + tests + hygiene, 4.3 diag_gpu02b export + 3 part-cost runs + part-cost table). Diag_gpu02b files NOT yet copied
+  to EV (run `copy_results.gd -- --only=diag_gpu02b`).
+- ROOT CAUSE (measured): proxy p99 tail = main-thread spikes (GPU excess ~0 in tail frames); Phase 02 main-thread
+  cost at d1s2 = +232 us/frame (sum of parts 479 vs 247 without FLOW): flow_effects 172.8 us (341 in slowest 1 %),
+  markers 47.4 us, audio +7, camera +4.7, HUD feedback ~0. GPU drawing of the items ~0 (round noise +-0.05).
+  Machine state: session-1 p99 4.2-4.5 (FLOW) vs today 3.86-3.92 (all configs) -> R22 must handle session spread.
+- DONE + LOGGED (COMMANDS.md 4.4): diag_gpu02b copied (6 files, EV/diag_gpu02b/); analyze_diag.gd `--toggle` mode
+  written (exit-code fix after the logged run); toggle runs gpu02b_tog_all (GPU cost 0.0226 +- 0.0045 ms, render
+  CPU 0.0305), gpu02b_tog_fx (sparks,pips,trail,accent: GPU 0.0183 +- 0.0043), gpu02b_tog_hud (flow_panel,callouts,
+  boost_overlay,markers: GPU 0.0042 +- 0.0042). => GPU drawing of all Phase 02 items ~0.023 ms vs 0.23 ms main thread.
+- SESSION 2 STOPPED (supervisor 76 %). Single-part toggle runs DONE + LOGGED (COMMANDS.md 4.5): sparks (p99 3.873),
+  pips (3.925), trail (3.983); NOT copied/analysed. REMAINING single parts: accent, flow_panel, callouts,
+  boost_overlay, markers (5 runs; append to 4.5). Full `tools/dev/run_tests` NOT run since the harness change
+  (only the flow-corridor + hygiene filters) -> run it early in session 3 (60 s limit!). BENCHMARKING 16.14 unwritten.
+- PLAN (session 3+): (1) single-part toggle runs (8: gpu02b_tog_<part> for sparks, pips, trail, accent,
+  flow_panel, callouts, boost_overlay, markers; same form as 4.4), copy `--only=diag_gpu02b --new`, analyse
+  `-- --folder=diag_gpu02b --prefix=gpu02b_ --toggle`, log COMMANDS.md 4.5 -> per-item GPU table (criterion; camera
+  feedback only from the rounds: GPU vs all r1 +0.0328, r2 -0.0276 = within drift).
+  (2) Optimise at the root (scope scripts/racers, scripts/ui, assets/effects): RacerEffects -> shared
+  ShaderMaterials (unshaded, cull_disabled, blend_mix, same look) computing fade/motion on the GPU from per-instance
+  birth data (INSTANCE_CUSTOM) + a `now` uniform set once per frame, so the CPU writes instances only at births/
+  deaths; pips by buffer (no per-instance RS calls). Markers: cache the keep-out rects in RaceHud.show_markers (5
+  panels' rects rebuilt every frame) and check HudOffscreenMarkers.show_placements. Keep caps, counts, gameplay,
+  hashes, visible_instance_count semantics (R17 record), tests (tests/racers/test_racer_effects.gd checks instance
+  data float-for-float: adapt to the new format); before/after captures of the same frame if anything looks
+  different. (3) Feasibility diag build + part costs + d1s2 runs. (4) Write R22 in EV/COMMANDS.md BEFORE the export
+  of campaign 3 (warm runs per judged point; close-point rule with extra sessions; statistic = median of warm p99,
+  limit 4.165 unchanged). (5) Campaign 3: perf_phase02_fix3(+_debug), repeat every run of R16-R21 (+R22), copy
+  EVF1 check_runs.gd/compose_docs.gd/compare_batch.gd into EV and adapt, tables3.md, entry 3 addendum, compare tool,
+  docs (BENCHMARKING 16.14 for --phase02-off/--part-costs/--phase02-toggle: NOT yet written, code cites it),
+  KNOWN_ISSUES KI-071, DEVELOPMENT_STATUS, TESTING_GUIDE; import; run_tests (<60 s; full run not yet done in
+  session 2).
+- (superseded) NEXT (exact): read part_costs of the 3 files (Read ~110 lines at those offsets); toggle runs at d1s2 (label
+  gpu02b_tog_<part>, `--phase02-toggle=<part> --raw-samples`, parts sparks,pips,trail,accent,flow_panel,callouts,
+  boost_overlay,markers + one with all eight); extend analyze_diag.gd (toggle: per block, skip first 8 samples,
+  GPU mean hidden - shown, +-SE); copy (`copy_results.gd -- --only=diag_gpu02b`); log all in COMMANDS.md section 4;
+  BENCHMARKING section 16.14; decide optimisation from the part costs. Older plan text below:
+- (old) NEXT: tools/dev/import (parse), tests in tests/benchmark/test_bench_flow_corridor.gd (parse checks + toggle/part
+  costs on the built corridor), run_tests filter; BENCHMARKING section 16.14 (phase02-off + these two); log
+  COMMANDS.md section 4 (copy, analysis, code); diag build diag_gpu02b (A-042 cmd), runs: part-costs at d1s2 for
+  all/l9 + toggle runs per part (--raw-samples), analyse (extend analyze_diag.gd: toggle blocks skip 8 samples);
+  then optimise the dominant CPU item(s) (likely flow_effects / hud feedback), feasibility diag, R22, campaign 3.

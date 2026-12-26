@@ -42,6 +42,17 @@ const PHASE02_PARTS: PackedStringArray = [
 	"sparks", "pips", "trail", "accent", "flow_panel", "callouts", "boost_overlay", "markers",
 	"camera_feedback",
 ]
+## Two more diagnostics of the same task (section 16.14), outside `KNOWN` and the switches.
+## `--part-costs` (no value): the stress corridor times the parts of each measured frame on the
+## main thread and records them (`part_costs`). `--phase02-toggle=<csv>` names drawn parts of Phase
+## 02 that are hidden in every second block of `BenchStressActors.TOGGLE_BLOCK_FRAMES` measured
+## frames, so that one run holds both states (their render times are compared from
+## `--raw-samples`). A part cannot be named by both `--phase02-off` and `--phase02-toggle`.
+const PART_COSTS: String = "part-costs"
+const PHASE02_TOGGLE: String = "phase02-toggle"
+const PHASE02_TOGGLE_PARTS: PackedStringArray = [
+	"sparks", "pips", "trail", "accent", "flow_panel", "callouts", "boost_overlay", "markers",
+]
 const PRESET_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const LABEL_CHARACTERS: String = (
 		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
@@ -75,10 +86,15 @@ var flow_fx_given: bool = false
 var flow_fx_on: bool = false
 var audio_given: bool = false
 var audio_on: bool = false
-## `--phase02-off=<csv>` (task 02-phase02-performance-fix1-2): whether it was given, and its parts in
-## the order of `PHASE02_PARTS`.
+## `--phase02-off=<csv>` (task 02-phase02-performance-fix1-2): whether it was given, and its parts
+## in the order of `PHASE02_PARTS`.
 var phase02_off_given: bool = false
 var phase02_off: PackedStringArray = PackedStringArray()
+## `--part-costs` and `--phase02-toggle=<csv>` (the same task): the toggled parts in the order of
+## `PHASE02_TOGGLE_PARTS`.
+var part_costs: bool = false
+var phase02_toggle_given: bool = false
+var phase02_toggle: PackedStringArray = PackedStringArray()
 ## Everything that is wrong with the arguments. A run starts only if this is empty.
 var problems: PackedStringArray = PackedStringArray()
 ## The arguments as a result file stores them: a path outside `res://` keeps its file name only.
@@ -87,7 +103,7 @@ var recorded: PackedStringArray = PackedStringArray()
 
 func _init(user_args: UserArgs) -> void:
 	for unknown: String in user_args.unknown_names(KNOWN + SWITCH_NAMES
-			+ PackedStringArray([PHASE02_OFF])):
+			+ PackedStringArray([PHASE02_OFF, PART_COSTS, PHASE02_TOGGLE])):
 		problems.append("unknown argument: --%s" % unknown)
 	for stray: String in user_args.positional():
 		problems.append("unexpected argument: %s" % stray)
@@ -124,6 +140,7 @@ func _init(user_args: UserArgs) -> void:
 		if user_args.has(switch_name):
 			switches_given = true
 	_read_phase02_off(user_args)
+	_read_part_diagnostics(user_args)
 	# Last: the typed readers above add their problems to the parser.
 	for problem: String in user_args.problems():
 		if not problems.has(problem):
@@ -216,6 +233,31 @@ func _read_phase02_off(user_args: UserArgs) -> void:
 	for part: String in PHASE02_PARTS:
 		if requested.has(part):
 			phase02_off.append(part)
+
+
+## `--part-costs` takes no value; `--phase02-toggle` is checked as `--phase02-off` is, and a part
+## may not be both hidden and toggled.
+func _read_part_diagnostics(user_args: UserArgs) -> void:
+	if user_args.has(PART_COSTS):
+		part_costs = true
+		if user_args.get_text(PART_COSTS) != "":
+			problems.append("--%s takes no value" % PART_COSTS)
+	if not user_args.has(PHASE02_TOGGLE):
+		return
+	phase02_toggle_given = true
+	var requested: PackedStringArray = user_args.get_text(PHASE02_TOGGLE).split(",")
+	for part: String in requested:
+		if not PHASE02_TOGGLE_PARTS.has(part):
+			problems.append("--%s: unknown part \"%s\" (known: %s)"
+					% [PHASE02_TOGGLE, part, ",".join(PHASE02_TOGGLE_PARTS)])
+		elif requested.count(part) > 1 and not problems.has(
+				"--%s: %s twice" % [PHASE02_TOGGLE, part]):
+			problems.append("--%s: %s twice" % [PHASE02_TOGGLE, part])
+		elif phase02_off.has(part):
+			problems.append("--%s: %s is hidden by --%s" % [PHASE02_TOGGLE, part, PHASE02_OFF])
+	for part: String in PHASE02_TOGGLE_PARTS:
+		if requested.has(part):
+			phase02_toggle.append(part)
 
 
 func _read_number(

@@ -38,6 +38,9 @@ var flow_effects_enabled: bool = false
 var audio_enabled: bool = false
 ## The parts of Phase 02 that are not drawn (`--phase02-off`, task 02-phase02-performance-fix1-2).
 var phase02_off: PackedStringArray = PackedStringArray()
+## The two other diagnostics of that task (`--part-costs`, `--phase02-toggle`; section 16.14).
+var part_costs: bool = false
+var phase02_toggle: PackedStringArray = PackedStringArray()
 var race: BenchStressRace = null
 var scenery: SceneryKit = null
 var track_visuals: CourseVisuals = null
@@ -122,6 +125,8 @@ func build(
 	stress_actors.flow_effects_enabled = flow_effects_enabled
 	stress_actors.audio_enabled = audio_enabled
 	stress_actors.phase02_off = phase02_off
+	stress_actors.part_costs = part_costs
+	stress_actors.phase02_toggle = phase02_toggle
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
 			tokens, CAMERA_FAR_M)
 	_note_actors()
@@ -162,6 +167,8 @@ func scenario_name() -> String:
 func set_interval(warmup_seconds: float, duration_seconds: float) -> void:
 	stress_actors.set_hash_target(roundi((warmup_seconds + duration_seconds)
 			* float(race.simulation.ticks_per_second)))
+	if part_costs:
+		stress_actors.reserve_part_costs(duration_seconds)
 
 
 ## The races begun since the build: the race of the build is the first (task
@@ -256,6 +263,10 @@ func extra_record() -> Dictionary:
 	# Added by task 02-phase02-performance-fix1-2, only for a run of the diagnostic (section 16.14).
 	if not phase02_off.is_empty():
 		record["phase02_off"] = stress_actors.phase02_off_record()
+	if part_costs:
+		record["part_costs"] = stress_actors.part_costs_record()
+	if not phase02_toggle.is_empty():
+		record["phase02_toggle"] = stress_actors.phase02_toggle_record()
 	return record
 
 

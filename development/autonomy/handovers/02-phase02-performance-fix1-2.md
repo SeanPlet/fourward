@@ -150,7 +150,21 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
   HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
 
-## SESSION 7 END STATE (READ FIRST; returned status partial at the supervisor's 75 % notice)
+## SESSION 8 END STATE (READ FIRST; returned status BLOCKED, blocker.kind "deferrable", D-030)
+- No game/harness/data/test/document file changed in session 8; only EV/COMMANDS.md section 9.9 (new) and this file.
+- Checks on the final tree, LOGGED in COMMANDS.md 9.9: `git status --short` (same files as session 7); `tools/dev/import`
+  exit 0 (no SCRIPT ERROR/Parse Error); `tools/dev/run_tests` exit 0, suites=118 tests=868 failed=0, run_msec=59653
+  (< 60000); check_runs.gd exit 0 CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0, R20 gate=blocked (R19 only;
+  tables3.md rewritten at 20:35:52 UTC from the same 144 files); numstat BUDGETS 236/0, REPORT 2541/1, project files
+  not listed.
+- Verdict unchanged: D-029 proxy breach resolved (d1s2 median of nine 3.955 <= 4.165; bd 4); R19 item 3 breach stands
+  (density_4_scale1_warm3 draw_calls.max 311 - additions 24 = 287 > 285; other warm runs 307 -> 283) -> G6 NOT PASSED,
+  KI-071 OPEN deferred. Reading of tables3.md (9.9): 311 = d4_layers_9_fx 288 + FLOW-effects peak +23 (density-1
+  peak; density-4 difference of medians +19) -> next fix = fewer, steadier FLOW draw calls (9 multimeshes per racer as
+  3, 36 -> 12), new builds, every judged run again by R16-R22 (needs >= 3 more sessions; not within max 10).
+- If a later task picks this up: start from KI-071 next-step column and COMMANDS.md 9.9; do not edit campaign-3 evidence.
+
+## SESSION 7 END STATE (superseded by SESSION 8; returned status partial at the supervisor's 75 % notice)
 - ALL DELIVERABLES WRITTEN AND LOGGED. Done in session 7: EV/budgets9_template3.md, EV/entry3_addendum_template.md,
   compose_docs.gd (addendum appended to docs/PERFORMANCE_REPORT.md, budgets section 9 replaced), check_runs.gd run 3
   CHECK_RUNS_OK + DOCUMENT_CHECK 571/571 rows_not_in_tables=0, dated 4-line note under the entry 3 heading,

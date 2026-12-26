@@ -2296,3 +2296,90 @@ $ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT
 Exit 0 (after the dated note of entry 3; before the edits of the registers, which touch neither file): the budgets
 gain section 9 only; the report gains the addendum, the dated note and the earlier lines, and loses only the preamble
 sentence of line 9; `project.godot` and `export_presets.cfg` are not listed.
+
+### 9.9 Session 8 (2026-12-26): the checks again on the final tree (no file of the game, harness, data or tests changed)
+
+Nothing was edited in session 8 before these checks; the only edits of the session are this section and the handover.
+
+```
+$ git status --short
+```
+
+Exit 0. The same modified and untracked files as at the end of session 7 (the harness, game, data, test, document and
+evidence files of this lineage; nothing new).
+
+$ tools/dev/import
+
+Exit 0. Printed: the banner `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`, the steps of
+`first_scan_filesystem` and `loading_editor_layout` to `[ DONE ]`; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+$ tools/dev/run_tests
+
+Exit 0. Every one of the 118 suites printed `failed=0 skipped=0`. The lines at the end, as printed:
+
+```
+TESTS_SLOWEST rank=1 msec=5465 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4930 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3042 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=3040 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2874 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2115 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2080 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=8 msec=1971 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1624 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1560 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59653 since_engine_start_msec=59847
+TESTS_INFO passed=868 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=868 failed=0
+```
+
+The three `ERROR:` lines of the run are those of 9.8 (two probe errors of `tests/app/test_scripted_race_runs.gd`, the
+missing model scene of `tests/racers/test_racer_visual.gd`), provoked on purpose; no `SCRIPT ERROR:` or `Parse Error:`
+line. `run_msec` 59653 is below 60000 (session 7: 59945).
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd
+
+Exit 0, no `PROBLEM` line; every line as in 9.7 (the 23 `BUDGET_V2` lines with the values of section 9.4), among them:
+
+```
+DECISION R22 point=density_1_scale2 block1_median_ms=3.970 close=true warm_runs=9 median_of_all_ms=3.955 verdict=inside
+DECISION R22 point=density_4_scale2 block1_median_ms=4.091 close=true warm_runs=9 median_of_all_ms=4.091 verdict=inside
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+DECISION R19 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=1 outcome=breach_stands
+DECISION R20 gate=blocked r9_items_1_to_4_and_r19_breaches=R19 a Phase 01 quantity grew (R17: see PROBLEM lines; the Phase 02 file: the comparison tool of R18)
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=571 found_in_entry_3=571 document_rows=642 budgets_section_lines=236 rows_not_in_tables=0
+RUN_INTEGRITY files=144 problems=0 not_counted=0 log_result_lines=144/144 log_commands=144/144 same_machine_record=144/144 min_gap_between_runs_s=-0.208
+CHECK_RUNS_OK
+```
+
+The script rewrote `tables3.md` from the same 144 result files; the document check finds every table row of the
+addendum and of section 9 of the budgets in it, as in 9.7.
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+236	0	docs/PERFORMANCE_BUDGETS.md
+2541	1	docs/PERFORMANCE_REPORT.md
+```
+
+Exit 0; as in 9.8: `project.godot` and `export_presets.cfg` are not listed.
+
+**Verdict (unchanged; by the rules written before the runs).** R9 items 1 to 4 give no breach: the breach of D-029
+(R9 item 3, `density_1_scale2`) is resolved in campaign 3 (median of nine warm p99 3.955 ms against 4.165 ms), and
+the budget density is 4. R19 item 3 gives one breach that the additions do not account for: the highest draw calls of
+`density_4_scale1_warm3`, 311 against the Phase 01 limit 285, less the additions measured at density 4 (+24), is 287
+(the two other warm runs read 307, so 283). By R20 the gate is blocked: **G6 is not passed** (KI-071 OPEN, deferred
+by D-030).
+
+A reading of the tables, not a new measurement (`tables3.md`, the R19 tables): the highest draw calls of the
+configurations of R19 are 286 (`d4_p01_composition`), 288 (`d4_layers_9_fx`), 307 in each warm run of
+`d4_layers_10_flow_fx`, and 307, 307 and 311 in the warm runs of `density_4_scale1`. The FLOW effects add +23 highest
+draw calls at density 1 and +19 at density 4 (differences of the medians). The run at 311 equals 288 + 23: it is
+consistent with one snapshot that caught the most FLOW multimeshes drawn at once (up to 36, 9 per racer) together
+with the highest draw calls of the rest of the corridor, which a difference of medians of maxima (+19) does not
+capture. This is why the next fix named in KI-071 aims at a smaller and steadier draw-call count of the FLOW effects
+(a racer's nine multimeshes drawn as three, 36 to 12), followed by new builds and every judged run again by R16 to
+R22. A further campaign does not fit this task: by R22 item 6, block 3 of a campaign opens a later worker session than
+block 2, and campaign 3 took four sessions (4 to 7) from its export to its documents, while this is session 8 of at
+most 10.

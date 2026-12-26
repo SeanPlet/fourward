@@ -17634,7 +17634,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 7,
+      "sessions": 8,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17722,6 +17722,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T20:33:41Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 8: read the 'SESSION 7 END STATE' of the handover. Then:\n1. Run `git status --short`.\n2. Run `tools/dev/import`, then `tools/dev/run_tests`, each as its own call. Log the outputs in COMMANDS.m"
+        },
+        {
+          "at": "2026-12-26T20:33:43Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 8 claude-opus-5-5/max"
         }
       ],
       "created_by": "owner-delegate:D-029",
@@ -17882,6 +17894,7 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_warm2.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/budgets9_template3.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/capture_effects.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/captures3/baseline.png",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after/frame_1250.png",
@@ -17952,17 +17965,24 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_pips.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_sparks.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_trail.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/entry3_addendum_template.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/make_tools3.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/preflight3/preflight_debug.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/preflight3/preflight_release.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/probe/probe_default3.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/probe_parts.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/run_tests_session7.log",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/session_spread.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/step_cost3.log",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/tools3_edits.txt",
         "development/autonomy/handovers/02-phase02-performance-fix1-2.md",
         "docs/BENCHMARKING.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/TESTING_GUIDE.md",
         "resources/benchmark/budget_phase02_flow_additions.json",
         "scripts/benchmark/bench_args.gd",
         "scripts/benchmark/bench_stress_actors.gd",
@@ -17981,42 +18001,84 @@
       "phase": "02",
       "last_result": {
         "status": "partial",
-        "summary": "Session 6 stopped at the supervisor's 76 % notice. Every run of the third repair campaign (rule R22) is now done and logged. Block 3 ran first in this session, as R22 requires: warm runs 7 to 9 of each of the four close points. Medians of nine: density_0p5_scale2 3.920 ms, density_1_scale2 3.955 ms, density_2_scale2 4.015 ms, density_4_scale2 4.091 ms, all at or under 4.165 ms. So the GPU-proxy breach this repair was scheduled for (R9 item 3, KI-071) does not occur in this campaign, and the budget density is 4 (density 8 at render scale 2.0 exceeds). Also done: races_d4 (one cold and three warm runs of 330 s), the headless step cost (step_cost3.log), the copy and index of the files (140 release, 4 debug), and the campaign-3 tools generated from the second campaign's tools by a logged generator with 48 checked edits. check_runs.gd gives CHECK_RUNS_OK: 144 files, every command and BENCH_RESULT line logged once, R6 confirmed (1.432 ms), R5 high. The Phase 02 budget file was derived again by R18: distinct materials 36 -> 24 after the material change of section 5, the other 21 limits unchanged, PHASE02_FILE_CHECK 23/23; its test was updated and passes. The comparison batch (47 runs, exit 0, compare_results3.log) and three direct tool runs are logged. Verdict by the written rules: R19 item 3 leaves one row not accounted for. density_4_scale1_warm3 render_counts.draw_calls.max reads 311 against the 285 limit; the additions measured at density 4 are +24, which leaves 287. So R20 records the gate as blocked by R19 alone, and G6 is not passed. Still to do: the section 9 template of the budgets document, the entry 3 addendum template, compose_docs plus the document check, KNOWN_ISSUES KI-071, DEVELOPMENT_STATUS and TESTING_GUIDE, import, the full run_tests (run_msec was 60059 in session 5, just over the 60 s limit), the git diff checks, and then the final blocked/deferrable return.",
+        "summary": "Session 7 (stopped at the supervisor's 75 % notice). Every deliverable is written and logged; the next session only re-runs the checks and returns.\n\nDone this session:\n- Wrote two templates: EV/budgets9_template3.md and EV/entry3_addendum_template.md. The addendum mirrors sections 1 to 15 of entry 3, adds a section 5.5 with the isolated cost of each Phase 02 item, and carries every table through {{TABLE}}.\n- Ran compose_docs.gd (exit 0). It appended a dated 'Entry 3 addendum' to docs/PERFORMANCE_REPORT.md and replaced section 9 of docs/PERFORMANCE_BUDGETS.md.\n- Ran check_runs.gd again: exit 0, CHECK_RUNS_OK. DOCUMENT_CHECK found all 571 rows of tables3.md in the addendum, and rows_not_in_tables=0.\n- Added a dated note under the entry 3 heading.\n- Updated the registers: KNOWN_ISSUES (KI-071 in all three columns, plus KI-029, KI-043, KI-066, an update note and a section H row), the DEVELOPMENT_STATUS task-log row and a TESTING_GUIDE paragraph.\n- Logged everything in COMMANDS.md sections 9.7 and 9.8.\n\nVerdict by the rules written before the runs (G6 NOT PASSED):\n- R9 items 1 to 4 have no breach, so the proxy breach that D-029 scheduled this repair for is resolved. density_1_scale2 reads 3.955 ms (median of nine warm runs) against the earlier 4.221 ms, and the budget density is 4.\n- R19 item 3 has one breach: density_4_scale1_warm3 draw_calls.max is 311 against the limit 285. The additions measured at density 4 account for 24, which leaves 287.\n- So R20 records the gate as blocked.\n\nThe next session returns status blocked with blocker kind deferrable (D-030).",
         "tests": [
           {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_budget_phase02",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=2 failed=0, run_msec=6476 (after the Phase 02 file and its test text were updated)"
+            "evidence": "exit 0, no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 9.8)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0, TESTS_SUMMARY suites=118 tests=868 failed=0, TESTS_DURATION run_msec=59945 (EV/run_tests_session7.log; COMMANDS.md 9.8). Same tree in session 5 read 60059 (KI-066)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compose_docs.gd",
+            "result": "pass",
+            "evidence": "COMPOSE_DOCS jobs=2 failed=0; kept_equal=true readback_equal=true for both documents (COMMANDS.md 9.7)"
           },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd",
             "result": "pass",
-            "evidence": "CHECK_RUNS_OK, RUN_INTEGRITY files=144 problems=0 log_result_lines=144/144 log_commands=144/144; DECISION R20 gate=blocked (R19); COMMANDS.md 9.4"
+            "evidence": "CHECK_RUNS_OK; DOCUMENT_CHECK tables_rows=571 found_in_entry_3=571 rows_not_in_tables=0; RUN_INTEGRITY files=144 problems=0; DECISION R20 gate=blocked (COMMANDS.md 9.7)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compare_batch.gd",
+            "command": "git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg",
             "result": "pass",
-            "evidence": "COMPARE_BATCH runs=47 exit0=26 exit1=21 exit2=0 (exit 1 = Phase 01 file breaches judged by R9 item 5/R19); COMMANDS.md 9.5"
-          },
-          {
-            "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "not run in session 6 (last: session 5, exit 0); next session"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "full run not done in session 6; session 5 gave exit 0, 868 tests failed=0 but run_msec=60059 (> 60000)"
+            "evidence": "236/0 BUDGETS (dated section 9 only), 2541/1 REPORT (the 1 = preamble line 9, as before), project files not listed"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 7: follow 'SESSION 6 END STATE' in development/autonomy/handovers/02-phase02-performance-fix1-2.md. (1) Write EV/budgets9_template3.md, adapted from EVF1 budgets9_template2.md, and EV/entry3_addendum_template.md; table titles must equal the '## ' headings of tables3.md exactly. (2) Run compose_docs.gd, then check_runs.gd again until the DOCUMENT_CHECK shows rows_not_in_tables=0. (3) Update KNOWN_ISSUES KI-071 (R9.3 resolved; R19 draw_calls.max open), DEVELOPMENT_STATUS and TESTING_GUIDE. (4) Run tools/dev/import, the full tools/dev/run_tests (keep run_msec under 60000) and the git diff checks, and log them in COMMANDS.md 9.7/9.8. (5) Return blocked with blocker.kind deferrable: G6 not passed by R19 (287 vs 285 draw calls).",
-        "commit_message": "perf(phase-02): run the third repair campaign and derive its tables and Phase 02 budget file",
+        "self_check": [
+          {
+            "criterion": "The render GPU time of each Phase 02 item under the render-scale 2.0 proxy at density 1 is measured and tabulated",
+            "status": "pass",
+            "evidence": "COMMANDS.md 4.6; addendum section 5.5 (all eight drawn items 0.0226 ms)"
+          },
+          {
+            "criterion": "Every optimisation keeps caps, counts, the corridor, budgets, targets, earlier rules and gameplay unchanged; a visible change is shown before/after",
+            "status": "pass",
+            "evidence": "COMMANDS.md 5.1-5.3: same drawn counts and hashes, 0/1/0/4 of 921600 pixels differ (captures_before vs captures_after3)"
+          },
+          {
+            "criterion": "The decision rule for close points is written in COMMANDS.md before the judged runs and changes no limit, statistic or earlier rule",
+            "status": "pass",
+            "evidence": "COMMANDS.md 6.2 R22, written in session 4 before the export of perf_phase02_fix3"
+          },
+          {
+            "criterion": "Every judged run repeated on freshly exported builds; the G6 verdict follows the written rules; if a breach remains the task reports blocked/deferrable",
+            "status": "pass",
+            "evidence": "144 runs on perf_phase02_fix3(+_debug); R20 gate=blocked by R19 item 3. The final blocked/deferrable return is left for session 8 (this return is partial on the supervisor's instruction)"
+          },
+          {
+            "criterion": "tables generated by a logged script; each table row of the addendum equals its row there",
+            "status": "pass",
+            "evidence": "DOCUMENT_CHECK found_in_entry_3=571/571 rows_not_in_tables=0 (COMMANDS.md 9.7)"
+          },
+          {
+            "criterion": "No budget or target edited; git diff shows a dated section and additions only; project.godot and export_presets.cfg unchanged",
+            "status": "pass",
+            "evidence": "numstat 236/0 BUDGETS; project files not listed (COMMANDS.md 9.8)"
+          },
+          {
+            "criterion": "import and run_tests exit 0 without SCRIPT ERROR/Parse Error; run_msec under 60 s",
+            "status": "pass",
+            "evidence": "run_msec=59945 on the final tree; one earlier run on the same tree read 60059 (recorded in KI-066)"
+          },
+          {
+            "criterion": "Lower-spec and midrange targets reported unverified; no document claims a target is met",
+            "status": "pass",
+            "evidence": "addendum sections 1 and 15; budgets 9.7; KNOWN_ISSUES note"
+          }
+        ],
+        "next_action": "Session 8: read the 'SESSION 7 END STATE' of the handover. Then:\n1. Run `git status --short`.\n2. Run `tools/dev/import`, then `tools/dev/run_tests`, each as its own call. Log the outputs in COMMANDS.md 9.9. If run_msec is 60000 or more, record it there and in KI-066 without weakening any test.\n3. Optionally run check_runs.gd again and expect CHECK_RUNS_OK.\n4. Return status blocked with blocker.kind \"deferrable\" (D-030).\n   - Measured: 287 after the additions, against the Phase 01 limit 285 (R19 item 3; density_4_scale1_warm3 draw_calls.max 311, additions +24).\n   - Evidence: EV/tables3.md table 'R19 item 3', COMMANDS.md 9.4/9.7, KI-071.\n   - Next fix: draw a racer's 9 FLOW multimeshes as 3 (36 to 12), re-export and repeat every run by R16 to R22. Or the gate review decides how R19 item 3 reads a peak-snapshot row.",
+        "commit_message": "fix(perf): animate FLOW effects on the GPU and repeat the Phase 02 gate campaign under R22",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 7.5 (block 3, 12 valid runs), 7.5.5 (medians of nine, budget density 4), 7.6 (races_d4), 7.7 (step cost), 7.8 (copy 140 files + index), 9.1-9.6 (tools, tables, Phase 02 file, comparisons)",
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md (generated by check_runs.gd; R19 item 3 table shows density_4_scale1_warm3 draw_calls.max 311, additions +24, rest 287 > 285)",
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_results3.log",
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/INDEX.md (140 valid, 29 warm configurations)"
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 4.6 (per-item GPU costs), 5 (optimisation, before/after captures), 6.2 (R22 written before the runs), 7 (all 144 runs), 9.4-9.8 (tables, verdicts, comparisons, documents, checks)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md (table 'R19 item 3' holds the breach row)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_results3.log (COMPARE_BATCH runs=47 exit0=26 exit1=21 exit2=0)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/run_tests_session7.log",
+          "docs/PERFORMANCE_REPORT.md '# Entry 3 addendum (2026-12-26)' sections 4.6, 5.5, 10.2, 14, 15"
         ],
         "blocker": null,
         "verdict": null,

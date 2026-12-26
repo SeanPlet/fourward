@@ -57,9 +57,21 @@ docs (BUDGETS dated section 9 for new quantities only, BENCHMARKING, KNOWN_ISSUE
   builds equal), within_reserve=true; hud_layer nodes 96, census nodes 550, reserved_frames 6064,
   network.status new text. `COPY_EXPORTED_RESULTS files=2 copied=2 unchanged=0 failed=0`.
 
+## Measured runs (session 4 ended at the context limit): COMMANDS.md section 8 written (code, exports, preflight,
+copy); section 9 holds EVERY run done so far, 9.1 baseline ... 9.8 layers_6_racers (cold1, warm1), 26 runs, all
+valid, all exit 0. Files are still only in builds/perf_phase02/results/ (copy later with `--new`).
+baseline p99 median 3.000 (2.977-3.059), mean 1.8973, draw calls 271; p01_composition p99 2.584 (2.578-2.611),
+draw calls 265; layers_5_train p99 1.690 (1.588-1.707). **NEXT RUN: `layers_6_racers_warm2`** (same command as
+warm1 with label/out `layers_6_racers_warm2`), then warm3, then layers_7_simulation (`--layers=track,facades,
+crowd,skyline,train,racers --hud=off --flow-fx=off --audio=off`), layers_8_hud (`--layers=...,racers --flow-fx=off
+--audio=off`), layers_9_fx (`--flow-fx=off --audio=off`), layers_10_flow_fx (`--audio=off`), quality_medium,
+quality_low, res_720p (`--resolution 1280x720`), density_1_scale2 (`--render-scale=2.0`), sweep s2
+(density_0p5_scale2, density_2_scale2, density_4_scale2, density_8_scale2 ... to first exceed), sweep s1 (same
+densities), races, races_debug (debug build). Append each command + BENCH_RESULT to section 9 (9.9 onwards),
+remove the "Session 4 ended here" note's claim only by adding a new session-5 line after it.
+
 ## Next action
-1. Write COMMANDS.md section 8 (8.0 code: step_cost FLOW workloads + KI-062 network.status; 8.1 export denied +
-   A-042 commands; 8.2 preflight lines; 8.3 copy output) from the facts above.
+1. (done) COMMANDS.md section 8.
 2. Measured runs in R4 order (baseline cold1, warm1, warm2, warm3 with --capture=results/baseline.png;
    p01_composition; layers_1..10; quality_medium/low; res_720p; density_1_scale2; sweep s2 0p5,2,4,8...; sweep
    s1; races; races_debug), each command + BENCH_RESULT line into COMMANDS.md section 9 (batch the writes).

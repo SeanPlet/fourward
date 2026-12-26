@@ -14993,7 +14993,7 @@
       "review_of": null,
       "root": "02-phase02-performance",
       "issues": [],
-      "status": "BLOCKED",
+      "status": "REVIEW",
       "sessions": 9,
       "failures": 0,
       "fingerprints": {
@@ -15006,10 +15006,7 @@
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
-      "blocker": {
-        "detail": "lineage blocked via 02-phase02-performance-fix1-1: {\"kind\": \"other\", \"detail\": \"Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On the exported release build perf_phase02_fix2, with every FLOW effect at its cap (R17), density_1_scale2 (the render-scale 2.0 GPU-load proxy) reads a median warm p99 of 4.221 ms (4.184-4.222) against the 4.165 ms unreserved share (R9 item 3). Density 0.5 reads 4.094 ms, so the budget density is 0.5. The acceptance criteria forbid relaxing a budget or changing corridor counts, and the task may not report complete while a breach remains. The in-scope fix (KI-071: batched MultiMesh buffers, ",
-        "at": "2026-12-26T15:05:23Z"
-      },
+      "blocker": null,
       "commit": null,
       "snapshot": "bb347f70006e0eb0baf6ce63c87e7295a9ee0eda",
       "verdicts": [],
@@ -15127,6 +15124,12 @@
           "from": "REVIEW",
           "to": "BLOCKED",
           "note": "blocked via 02-phase02-performance-fix1-1"
+        },
+        {
+          "at": "2026-12-26T15:27:29Z",
+          "from": "BLOCKED",
+          "to": "REVIEW",
+          "note": "D-029: lineage reopened; follow-up repair 02-phase02-performance-fix1-2 scheduled"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -16736,7 +16739,8 @@
       "description": "",
       "class": "F2",
       "prereqs": [
-        "02-phase02-performance-fix1-1"
+        "02-phase02-performance-fix1-1",
+        "02-phase02-performance-fix1-2"
       ],
       "scope": [],
       "spec_refs": [
@@ -16984,17 +16988,14 @@
           "reference": "development/autonomy/handovers/02-phase02-performance.md lines 52 and 61"
         }
       ],
-      "status": "BLOCKED",
+      "status": "PASSED",
       "sessions": 10,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
-      "blocker": {
-        "detail": "{\"kind\": \"other\", \"detail\": \"Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On the exported release build perf_phase02_fix2, with every FLOW effect at its cap (R17), density_1_scale2 (the render-scale 2.0 GPU-load proxy) reads a median warm p99 of 4.221 ms (4.184-4.222) against the 4.165 ms unreserved share (R9 item 3). Density 0.5 reads 4.094 ms, so the budget density is 0.5. The acceptance criteria forbid relaxing a budget or changing corridor counts, and the task may not report complete while a breach remains. The in-scope fix (KI-071: batched MultiMesh buffers, drawn output bit-identical) cut the CPU cost: FLOW effects +0.645 -> +0.381 ms of p99 at scale 1, baseline 3.475 -> 3.193 ms. The proxy is GPU-bound, and its render GPU time differed from the first repair campaign by 0.03-0.06 ms, about the deciding margin, cause not examined (KI-029). This was session 10 of 10. Unblocking needs either the Phase 02 gate review (owner) or a new task that first isolates the GPU part of the FLOW items under the proxy, fixes before its runs how many warm runs decide a point whose margin is within the spread between sessions, then re-exports both builds and repeats every run.\"}",
-        "at": "2026-12-26T15:05:23Z"
-      },
+      "blocker": null,
       "commit": null,
       "snapshot": null,
       "verdicts": [],
@@ -17118,6 +17119,12 @@
           "from": "RUNNING",
           "to": "BLOCKED",
           "note": "{\"kind\": \"other\", \"detail\": \"Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On the exported release build perf_phase02_fix2, with every FLOW effect at its cap (R17), densit"
+        },
+        {
+          "at": "2026-12-26T15:27:29Z",
+          "from": "BLOCKED",
+          "to": "PASSED",
+          "note": "D-029 (owner delegate): all five findings repaired per its report; the remaining G6 breach (KI-071) moves to 02-phase02-performance-fix1-2; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-02-phase02-performance",
@@ -17522,6 +17529,130 @@
         "verdict": null,
         "reason": null
       }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair the remaining G6 GPU-proxy breach of 02-phase02-performance (D-029)",
+      "description": "Follow-up repair of the Phase 02 performance lineage, scheduled by decision D-029 (owner delegate, 2026-12-26) after 02-phase02-performance-fix1-1 repaired all five findings of review REV-02-phase02-performance and stopped BLOCKED on one remaining breach of gate G6 (KI-071). Start by reading development/autonomy/handovers/02-phase02-performance-fix1-1.md, its evidence folder development/autonomy/evidence/02-phase02-performance-fix1-1/ (COMMANDS.md rules R16 to R21, tables, scripts) and docs/PERFORMANCE_REPORT.md entry 3 (section 4.6 and section 14 item 1). Copy any script you need into your own evidence folder; do not rewrite the earlier evidence folders.\n\nThe breach: on the exported release build perf_phase02_fix2, with every FLOW effect at its cap (R17), density_1_scale2 (the render-scale 2.0 GPU-load proxy) reads a median warm p99 of 4.221 ms (4.184-4.222) against the 4.165 ms unreserved share (R9 item 3), so the budget density fell to 0.5. The proxy is GPU-bound. Its render GPU time differed from the first repair campaign by 0.03-0.06 ms, about the deciding margin (KI-029).\n\nObjective: make gate G6 pass under the unchanged limits by lowering the real GPU cost of the Phase 02 items, or record it as blocked with the isolated costs.\n1. Isolate the GPU cost of each Phase 02 item under the proxy at density 1 (each FLOW effect at its cap, the trails, the FLOW HUD panel and callouts, the camera feedback), for example with layer on/off runs and the render GPU time of each, on an exported release build.\n2. Lower the GPU cost of the dominant items at the root: for example the overdraw and fill rate of transparent particles and trails, material and shader cost, sorting, shadows cast by effects, the size of screen-space effects. Caps, counts, the corridor, budgets, targets, rules R1-R21 and gameplay stay unchanged. The FLOW effects are temporary art (the final effects are Phase 09 work): a visible change to them is allowed only if it keeps the FLOW feedback readable and is shown with before/after captures of the same frame in your evidence folder.\n3. Before any judged run, write the decision rule in your COMMANDS.md: how many warm runs each judged point gets, and how a point whose margin lies within the measured spread between sessions is decided. The rule may add warm runs or sessions; it may not change the limit (4.165 ms), the statistic (median of the warm p99) or any earlier rule, and it is never written or changed after its outcome is seen.\n4. Re-export the release and debug builds, repeat every judged run of the campaign by the written rules, regenerate the tables and entry 3 (or a dated entry 3 addendum), and run the comparison tool against entry 2 and the budget files with its output and exit code recorded.\n5. If a breach remains after the optimisation, record G6 as blocked with the isolated per-item GPU costs and the next concrete fix, and report blocked, not complete. Never relax a budget, a target or a count.\n\nOriginal objective of the lineage: Measure Phase 02 for the performance regression gate that 05 asks of every phase (gate criterion G6 of docs/plans/PHASE_02.md): entry 3 of docs/PERFORMANCE_REPORT.md on an exported release build, with the FLOW simulation and the FLOW effects and cues of tasks 02-flow-hud-feedback and 02-flow-audio-cues running in the stress corridor, compared with entry 2 and with resources/benchmark/budget_phase01_stress_corridor.json. Close the harness follow-ups of the Phase 01 gate: KI-061, KI-062 and KI-063.\n\nRead first: docs/plans/PHASE_02.md (sections 3 and 7); 09 'Frame-time goals and performance budgets' and 'Benchmark and gate process'; docs/PERFORMANCE_BUDGETS.md in full (section 6: how a budget is derived; section 7: no relaxed budget); docs/PERFORMANCE_REPORT.md entries 1 and 2 (entry 2 is the model of entry 3); docs/BENCHMARKING.md in full; docs/TECHNICAL_PLAN.md TD-011, TD-014 item 4, TD-020, TD-025, TD-027, TD-041 to TD-043 and the assumption row that superseded A-041; docs/KNOWN_ISSUES.md KI-003, KI-004, KI-006, KI-022, KI-023, KI-027, KI-061, KI-062, KI-063; development/autonomy/DECISIONS.md D-025 (hardware targets); the code of scripts/benchmark.\n\nBuild and measure:\n1. Corridor with FLOW: the four racers of the stress corridor run the real FLOW simulation with recorded scripts that use Powerstep, boost and Overdrive where the corridor course allows (opportunities authored on resources/maps/stress_corridor_course.tres; benchmark tunables only under resources/benchmark/, never the baseline data), so that sparks, trails, callouts, the boost field of view and the cues run up to their caps. One layer switch for the FLOW effects and one for audio are added; existing arguments, presets and metric definitions and the Phase 00 and Phase 01 compositions keep their meaning (additions only).\n2. Runs on an exported release build (TD-020; tools/dev/export and tools/dev/run_build), each a process of its own, one cold and at least three warm runs per configuration, every result file kept and indexed: the baseline configuration of entry 2 with every statistic of 09; layer by layer including the new FLOW-effects and audio layers; 1280x720; the render-scale 2.0 proxy; a full race and at least five consecutive races (hitches, start stalls, memory growth).\n3. Simulation cost: the step and replay costs of tests/race/step_cost.gd with FLOW for one and four racers at both rates beside the Phase 01 numbers, labelled as headless editor-binary numbers; the cost of the four racers' simulation inside rendered frames on the exported build.\n4. The comparison tool against entry 2 and against the Phase 01 budget file. A regression is a breach of a budget or a target in force: it is fixed inside this task's scope (effect caps, update rules, simulation cost; a change of a simulation folder keeps every pinned hash) and measured again, or the performance gate is recorded as blocked with the evidence. No budget is relaxed and no count of the corridor is changed to pass (docs/PERFORMANCE_BUDGETS.md section 7).\n5. KI-061 (the per-race memory record holds the recorder's own storage), KI-062 (the moving-hazard check measures one tick ahead in some runs) and KI-063 (the table of entry 2 section 12 has no build column; the count in section 14 item 6): fixed with evidence or updated with the reason; entry 2 is corrected only by dated notes.\n6. Documents: entry 3 of docs/PERFORMANCE_REPORT.md tied to its commit (scope, hardware, configuration, method, tables generated from the result files by a logged script, comparison with entry 2, open issues, unverified items); a new dated section of docs/PERFORMANCE_BUDGETS.md only for quantities that Phase 02 adds (effects, audio voices), measured by the method of its section 6; docs/BENCHMARKING.md (the new layers and presets); KNOWN_ISSUES; the task log row.\n\nNothing in the changed documents says that the game meets a target of 09: every statement is limited to the prototype corridor, the reference PC and the build type. The lower-spec and midrange targets stay unverified (EXT1; KI-003, KI-004).\n\nConventions of docs/plans/PHASE_02.md section 3 apply: registers are appended; import before tests; benchmarks follow docs/BENCHMARKING.md; rendered runs need an unlocked desktop (a locked desktop is a hardware blocker, never a headless substitute); `run_msec` recorded before and after and the default run under 60 s; every command with its real output in COMMANDS.md of the evidence folder.",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/BENCHMARKING.md",
+        "scripts/benchmark/**",
+        "scenes/benchmark/**",
+        "resources/benchmark/**",
+        "resources/maps/**",
+        "scripts/environment/**",
+        "scripts/flow/**",
+        "scripts/racers/**",
+        "scripts/ui/**",
+        "scripts/audio/**",
+        "scripts/camera/**",
+        "assets/effects/**",
+        "tests/benchmark/**",
+        "tests/race/**",
+        "tests/flow/**",
+        "tests/environment/**",
+        "tests/racers/**",
+        "tests/ui/**",
+        "tests/audio/**",
+        "tests/camera/**",
+        "builds/**",
+        "export_presets.cfg",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
+        "development/autonomy/evidence/02-phase02-performance/check_runs.gd",
+        "development/autonomy/evidence/02-phase02-performance/entry3_template.md",
+        "resources/benchmark/budget_phase02_flow_additions.json",
+        "resources/benchmark/stress_flow_race.tres",
+        "resources/maps/stress_scripts/stress_flow_0.tres",
+        "resources/maps/stress_scripts/stress_flow_1.tres",
+        "resources/maps/stress_scripts/stress_flow_2.tres",
+        "resources/maps/stress_scripts/stress_flow_3.tres",
+        "tests/benchmark/record_stress_flow_scripts.gd",
+        "assets/effects/racer_effects.tres",
+        "scripts/racers/racer_effects.gd",
+        "scripts/racers/racer_effects_model.gd"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/BENCHMARKING.md"
+      ],
+      "acceptance": [
+        "docs/PERFORMANCE_REPORT.md has an entry 3 with the sections of entry 2; every number is traceable to an indexed result file of an exported release build (the build type is recorded in each result); editor numbers, if any, stand in separate labelled tables, and cold runs stand apart from warm runs.",
+        "tables.md is generated from the result files by a logged script, and a check shows that each table row of entry 3 equals its row there.",
+        "The corridor runs with the FLOW simulation and effects: each result records FLOW grants, boosts, Overdrives and mini-turbos per racer, the particle total per effect (constant at its cap), the audio voices, the hits (0) and the end hash, which is equal in two runs with the same seed.",
+        "Layer runs with and without the FLOW effects and with and without audio give their measured cost; the step and replay costs with FLOW at both rates are recorded beside the Phase 01 numbers and labelled as headless editor-binary numbers.",
+        "A full race and at least five consecutive races are measured: hitches over 33 and over 50 ms, the longest frame at each start and restart, and memory per race with the growth from the first race to the last.",
+        "The comparison tool is run against entry 2 and against resources/benchmark/budget_phase01_stress_corridor.json, with output and exit code recorded; no budget and no target of docs/PERFORMANCE_BUDGETS.md is edited (`git diff` shows a dated section and additions only); if a breach remains, the gate is recorded as blocked and the task does not report complete.",
+        "KI-061, KI-062 and KI-063 are resolved with evidence or updated with the reason; entry 2 changes only by dated notes; the existing presets keep their meaning and the default Phase 00 greybox composition hash still starts with d95c160cd165.",
+        "`git diff HEAD -- project.godot export_presets.cfg` is empty; the lower-spec and midrange targets are reported as unverified; no changed document says that the game meets a target.",
+        "docs/BENCHMARKING.md, docs/KNOWN_ISSUES.md and the task log row are updated; `run_msec` before and after is recorded and the default run stays under 60 s; `tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line, with both outputs in COMMANDS.md.",
+        "The render GPU time of each Phase 02 item under the render-scale 2.0 proxy at density 1 is measured and tabulated",
+        "Every optimisation keeps caps, counts, the corridor, budgets, targets, earlier rules and gameplay unchanged; a visible change to the temporary effects is shown before/after",
+        "The decision rule for close points is written in COMMANDS.md before the judged runs and changes no limit, statistic or earlier rule",
+        "Every judged run is repeated on freshly exported builds and the G6 verdict follows the written rules; if a breach remains the task reports blocked, not complete"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md"
+      ],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "02-phase02-performance",
+      "issues": [
+        {
+          "id": "D-029-G6",
+          "severity": "major",
+          "fingerprint": "phase02-g6-gpu-proxy-breach-density-1",
+          "requirement": "G6 of docs/plans/PHASE_02.md: no unresolved regression and no relaxed budget; R9 item 3",
+          "actual_evidence": "density_1_scale2 median warm p99 4.221 ms (4.184-4.222) against the 4.165 ms unreserved share on perf_phase02_fix2 with all FLOW effects at their caps (fix1-1 COMMANDS.md, KI-071)",
+          "expected": "The proxy point stays inside the unreserved share at the budget density, judged by rules written before the runs, with no budget, target or count changed",
+          "fix_hypothesis": "Measure the GPU cost per Phase 02 item under the proxy, cut the dominant fill-rate/overdraw or material cost of the effects at the root, then re-export and repeat every judged run",
+          "files": [
+            "assets/effects/racer_effects.tres",
+            "scripts/racers/racer_effects.gd",
+            "scripts/racers/racer_effects_model.gd",
+            "docs/PERFORMANCE_REPORT.md",
+            "docs/PERFORMANCE_BUDGETS.md",
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md; BLOCKERS.md 2026-12-26T15:05:23Z"
+        }
+      ],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "owner-delegate:D-029",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "02-phase02-performance-fix1-2",
+      "phase": "02"
     }
   ],
   "phases": {

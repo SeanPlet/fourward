@@ -77,8 +77,10 @@ remove the "Session 4 ended here" note's claim only by adding a new session-5 li
   Recommended profile (R5) = high (baseline 3.000 <= 4.165): sweeps run on high.
 - res_720p (p99 med 3.097), density_1_scale2 (3.927), sweep s2: 0p5 3.915, 2 4.000, 4 4.131 (inside),
   8 4.249 (first exceed -> s2 ends; last s2 density 8). Logged 9.15-9.17; 9.18 heading written (s1 sweep).
-- NEXT RUN: density_0p5_scale1_cold1 (`--density=0.5`, render scale 1.0), then 2, 4, 8 (stop at first
-  exceed), then races (release, `--warmup=0 --duration=330`, timeout 600000), races_debug (debug build).
+- s1 sweep done (0p5 3.062, 2 3.048, 4 3.011, 8 3.133; all inside), logged 9.18. Budget density = 4 (as P01).
+- NEXT RUN: races_cold1 (release, `--clear-shader-cache`, `--warmup=0 --duration=330 --run-kind=cold
+  --label=races_cold1 --out=results/races_cold1.json`, timeout 600000), races_warm1-3, then races_debug on
+  builds/perf_phase02_debug/perf_phase02_debug.exe (same args, labels races_debug_*). Heading 9.19 written.
 
 ## Next action
 1. (done) COMMANDS.md section 8.

@@ -2,9 +2,12 @@ class_name RacerEffects
 extends Node3D
 ## Draws the FLOW effects of one racer (`RacerEffectsModel`; task 02-flow-hud-feedback; TD-053):
 ## one `MultiMeshInstance3D` per shape, each with as many instances as the cap of its effect, made
-## once in `configure` and only filled per frame: the sparks, streaks and bands by one buffer per
-## multimesh from the instance data of the model (`RacerEffectsModel.write_instances`; KI-071),
-## the pips instance by instance. The sparks of the three tiers have three shapes
+## once in `configure`. The sparks, streaks and bands hold each particle as it was born, from the
+## instance data of the model (`RacerEffectsModel.write_instances`), and their shaders move and
+## fade it by the race time of the drawn moment, which is handed to them once per frame (`now`;
+## assets/effects/racer_effect_spark.gdshader, racer_effect_fade.gdshader): a buffer is handed
+## over only in a frame in which a particle of it was born or died (KI-071). The pips are placed
+## instance by instance. The sparks of the three tiers have three shapes
 ## (a square, a triangle, a diamond), the lit pips the shape of their tier and the unlit pips a
 ## ring, so a tier differs by shape as well as by colour (01: "tier colour plus shape/label
 ## communicates state"). The streaks of a trail and the accent band of an Overdrive lie flat
@@ -17,6 +20,8 @@ extends Node3D
 
 const SPARK_NAMES: PackedStringArray = ["SparksTier1", "SparksTier2", "SparksTier3"]
 const PIP_NAMES: PackedStringArray = ["PipsTier1", "PipsTier2", "PipsTier3"]
+const SPARK_SHADER: Shader = preload("res://assets/effects/racer_effect_spark.gdshader")
+const FADE_SHADER: Shader = preload("res://assets/effects/racer_effect_fade.gdshader")
 
 var _model: RacerEffectsModel = RacerEffectsModel.new()
 var _config: RacerEffectsConfig = null
@@ -33,6 +38,17 @@ var _boost_color: Color
 var _overdrive_color: Color
 var _unlit_color: Color
 var _built: bool = false
+## One material for the sparks of the three tiers, one for the streaks and the bands.
+var _spark_material: ShaderMaterial = null
+var _fade_material: ShaderMaterial = null
+## The race time handed to the materials last, and the versions of the instance data handed over
+## last (-1: none yet).
+var _drawn_now: float = RacerEffectsModel.NO_TIME
+var _spark_versions: PackedInt32Array = PackedInt32Array([-1, -1, -1])
+var _trail_version: int = -1
+var _accent_version: int = -1
+## The counts of drawn pips handed to the multimeshes (lit pips by tier, then the unlit ones).
+var _pip_counts: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
 
 
 ## Builds the instances once and takes the seed and the athlete colour of the racer; a later call
@@ -49,24 +65,47 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	_source_colors.clear()
 	for source: int in RacerEffectsModel.TrailSource.size():
 		_source_colors.append(source_color(source as RacerEffectsModel.TrailSource))
-	if _built:
-		return
+	if not _built:
+		_build(config)
+	_spark_material.set_shader_parameter(&"life", config.spark_seconds)
+	_spark_material.set_shader_parameter(&"gravity", config.spark_gravity_mps2)
+	_spark_material.set_shader_parameter(&"reference_age", _model.get_spark_reference_age())
+	_fade_material.set_shader_parameter(&"life", config.trail_seconds)
+	# The shader moves a spark from where it was born: the bounds of the multimesh, made from the
+	# places of birth, grow by the farthest it can fly in its life.
+	var reach: float = (config.spark_speed_mps * config.spark_seconds
+			+ 0.5 * config.spark_gravity_mps2 * config.spark_seconds * config.spark_seconds)
+	for tier: int in RacerEffectsConfig.TIER_COUNT:
+		(get_node(SPARK_NAMES[tier]) as GeometryInstance3D).extra_cull_margin = reach
+		# The colour of the lit pips of a tier is the colour of that tier.
+		for index: int in RacerEffectsConfig.PIP_COUNT:
+			_pips_lit[tier].set_instance_color(index, _tier_colors[tier])
+	for index: int in RacerEffectsConfig.PIP_COUNT:
+		_pips_unlit.set_instance_color(index, _unlit_color)
+
+
+func _build(config: RacerEffectsConfig) -> void:
 	_built = true
+	_spark_material = ShaderMaterial.new()
+	_spark_material.shader = SPARK_SHADER
+	_fade_material = ShaderMaterial.new()
+	_fade_material.shader = FADE_SHADER
 	var shapes: Array[Mesh] = tier_meshes()
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
-		_sparks.append(_add_instances(SPARK_NAMES[tier], shapes[tier], config.spark_cap))
+		_sparks.append(_add_instances(SPARK_NAMES[tier], shapes[tier], config.spark_cap,
+				_spark_material))
 		_pips_lit.append(_add_instances(PIP_NAMES[tier], shapes[tier],
-				RacerEffectsConfig.PIP_COUNT))
+				RacerEffectsConfig.PIP_COUNT, null))
 	var ring: TorusMesh = TorusMesh.new()
 	ring.inner_radius = 0.3
 	ring.outer_radius = 0.5
 	ring.rings = 12
 	ring.ring_segments = 6
-	_pips_unlit = _add_instances("PipsUnlit", ring, RacerEffectsConfig.PIP_COUNT)
+	_pips_unlit = _add_instances("PipsUnlit", ring, RacerEffectsConfig.PIP_COUNT, null)
 	var streak: PlaneMesh = PlaneMesh.new()
 	streak.size = Vector2.ONE
-	_trail = _add_instances("Trail", streak, config.trail_cap)
-	_accent = _add_instances("Accent", streak, config.accent_cap)
+	_trail = _add_instances("Trail", streak, config.trail_cap, _fade_material)
+	_accent = _add_instances("Accent", streak, config.accent_cap, _fade_material)
 
 
 ## The meshes of the tiers 1 to 3 at unit size: a cube, a triangular prism, a diamond.
@@ -122,57 +161,73 @@ func get_instance_cap(node_name: String) -> int:
 	return holder.multimesh.instance_count
 
 
-## Fills the instances from the model. A pool without a live particle is skipped, and a count is
-## handed to the multimesh only when it changed: a frame without effects costs next to nothing.
-## The sparks, streaks and bands are written by the model (`RacerEffectsModel.write_instances`)
-## and handed over as one buffer per multimesh that draws any (KI-071: two calls of the rendering
-## server per instance and frame cost about 0.4 ms of each frame with four racers at their caps).
+## Draws the model at the moment drawn last: the race time goes to the two materials, and the
+## instance data of the sparks, streaks and bands (`RacerEffectsModel.write_instances`) are handed
+## over, with their counts, only when their version moved since the frame before: in a frame in
+## which no particle was born or died, the multimeshes keep what they hold (KI-071: the instance
+## data written in every frame cost about 0.15 ms of each frame with four racers at their caps,
+## and before them two calls of the rendering server per instance about 0.4 ms).
 func _draw_model() -> void:
 	if not _built:
 		return
 	_model.write_instances(_tier_colors, _source_colors)
+	var now: float = _model.get_now()
+	if is_finite(now) and now != _drawn_now:
+		_drawn_now = now
+		_spark_material.set_shader_parameter(&"now", now)
+		_fade_material.set_shader_parameter(&"now", now)
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
-		var drawn: int = _model.get_sparks_written(tier + 1)
-		if drawn > 0:
-			_sparks[tier].buffer = _model.get_spark_data(tier + 1)
-		_show_count(_sparks[tier], drawn)
+		var version: int = _model.get_spark_version(tier + 1)
+		if version != _spark_versions[tier]:
+			_spark_versions[tier] = version
+			_hand_over(_sparks[tier], _model.get_spark_data(tier + 1),
+					_model.get_sparks_written(tier + 1))
 	_draw_pips()
-	var streaks: int = _model.get_trail_written()
-	if streaks > 0:
-		_trail.buffer = _model.get_trail_data()
-	_show_count(_trail, streaks)
-	var bands: int = _model.get_accent_written()
-	if bands > 0:
-		_accent.buffer = _model.get_accent_data()
-	_show_count(_accent, bands)
+	if _model.get_trail_version() != _trail_version:
+		_trail_version = _model.get_trail_version()
+		_hand_over(_trail, _model.get_trail_data(), _model.get_trail_written())
+	if _model.get_accent_version() != _accent_version:
+		_accent_version = _model.get_accent_version()
+		_hand_over(_accent, _model.get_accent_data(), _model.get_accent_written())
 
 
+## The pips follow the racer: their places are handed over in every frame that shows them; the
+## colours of their instances are set in `configure` (lit: the colour of the tier of the
+## multimesh; unlit: the unlit colour).
 func _draw_pips() -> void:
 	if not _model.are_pips_shown():
 		for shape: int in RacerEffectsConfig.TIER_COUNT:
-			_show_count(_pips_lit[shape], 0)
-		_show_count(_pips_unlit, 0)
+			_show_pips(shape, _pips_lit[shape], 0)
+		_show_pips(RacerEffectsConfig.TIER_COUNT, _pips_unlit, 0)
 		return
 	var lit: int = _model.get_lit_pips()
 	var tier: int = clampi(lit, 1, RacerEffectsConfig.TIER_COUNT) - 1
 	var pip_basis: Basis = Basis.from_scale(Vector3.ONE * _config.pip_size_m)
 	var unlit: int = 0
 	for shape: int in RacerEffectsConfig.TIER_COUNT:
-		_show_count(_pips_lit[shape], lit if shape == tier else 0)
+		_show_pips(shape, _pips_lit[shape], lit if shape == tier else 0)
 	for index: int in RacerEffectsConfig.PIP_COUNT:
 		var place: Transform3D = _model.get_pip_place(index)
 		var transform_of: Transform3D = Transform3D(place.basis * pip_basis, place.origin)
 		if index < lit:
 			_pips_lit[tier].set_instance_transform(index, transform_of)
-			_pips_lit[tier].set_instance_color(index, _tier_colors[tier])
 		else:
 			_pips_unlit.set_instance_transform(unlit, transform_of)
-			_pips_unlit.set_instance_color(unlit, _unlit_color)
 			unlit += 1
-	_show_count(_pips_unlit, unlit)
+	_show_pips(RacerEffectsConfig.TIER_COUNT, _pips_unlit, unlit)
 
 
-static func _show_count(multimesh: MultiMesh, count: int) -> void:
+## Hands a count of drawn pips to the multimesh `index` (0 to 2: lit, by tier; 3: unlit) when it
+## changed.
+func _show_pips(index: int, multimesh: MultiMesh, count: int) -> void:
+	if _pip_counts[index] != count:
+		_pip_counts[index] = count
+		multimesh.visible_instance_count = count
+
+
+static func _hand_over(multimesh: MultiMesh, data: PackedFloat32Array, count: int) -> void:
+	if count > 0:
+		multimesh.buffer = data
 	if multimesh.visible_instance_count != count:
 		multimesh.visible_instance_count = count
 
@@ -194,10 +249,16 @@ func source_color(source: RacerEffectsModel.TrailSource) -> Color:
 	return _unlit_color
 
 
-func _add_instances(node_name: String, mesh: Mesh, count: int) -> MultiMesh:
+## One multimesh of `count` instances under a node of its own. `shader_material` null: the pips,
+## drawn by a StandardMaterial3D (unshaded, vertex colour as albedo, alpha, both faces) from their
+## transform and colour; otherwise the instances also hold custom data (`RacerEffectsModel.STRIDE`)
+## and that material moves and fades them (the same unshaded drawing).
+func _add_instances(node_name: String, mesh: Mesh, count: int,
+		shader_material: ShaderMaterial) -> MultiMesh:
 	var multimesh: MultiMesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
+	multimesh.use_custom_data = shader_material != null
 	multimesh.mesh = mesh
 	multimesh.instance_count = count
 	multimesh.visible_instance_count = 0
@@ -206,11 +267,14 @@ func _add_instances(node_name: String, mesh: Mesh, count: int) -> MultiMesh:
 	# over, as after the calls per instance (without it, by all its instances).
 	if count > 0:
 		multimesh.set_instance_color(0, Color(0.0, 0.0, 0.0, 0.0))
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var material: Material = shader_material
+	if shader_material == null:
+		var standard: StandardMaterial3D = StandardMaterial3D.new()
+		standard.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		standard.vertex_color_use_as_albedo = true
+		standard.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		standard.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material = standard
 	var holder: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	holder.name = node_name
 	holder.multimesh = multimesh

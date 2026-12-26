@@ -125,6 +125,101 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   form = session-1 diag form with exe builds/diag_gpu02b/diag_gpu02b.exe, label gpu02b_<cfg>_pc,
   `--out=results/diag_gpu02b/gpu02b_<cfg>_pc.json --raw-samples --part-costs`. part_costs record at json line
   19921 (all), 19614 (l9), 19488 (p01) of builds/diag_gpu02b/results/diag_gpu02b/.
+## SESSION 3 PROGRESS (read first)
+- DONE + LOGGED (COMMANDS.md 4.5 rest + 4.6 per-item table): toggle runs accent, flow_panel, callouts,
+  boost_overlay, markers; copy (`--only=diag_gpu02b --new`: 8 copied); analysis `--toggle`. GPU cost drawn:
+  sparks 0.0112, pips 0.0083, flow_panel 0.0064, others ~0 (trail, accent, callouts, boost_overlay, markers),
+  all eight 0.0226. Criterion "GPU time per item tabulated" = COMMANDS.md 4.6 (also goes into entry 3 addendum).
+- NEXT: optimise main-thread cost (flow_effects 172.8 us, markers 47.4 us): see plan (2) below.
+- DONE (not yet logged in COMMANDS.md): EV/probe_parts.gd (rendered, editor binary; `tools/dev/capture
+  res://<EV>/probe_parts.gd --disable-vsync -- --mode=<advance|write|full> --label=before_<mode>`): BEFORE the change
+  full 235.1 us mean (median 203, p99 392, max 698), write 181.6 (169/282/534), advance 32.5 (32/53/194) for 4
+  racers -> write_instances ~149 us = dominant, hand-over+pips ~53.5. EV/capture_effects.gd written + run BEFORE
+  the change: `tools/dev/capture res://<EV>/capture_effects.gd --resolution 1280x720 -- --label=before` -> 4 PNGs
+  EV/captures_before/frame_{400,1250,2350,3290}.png (drawn per racer [24,0,0,1,0,0,2,20,0] / [0,24,0,0,2,0,1,20,0]
+  / [0,0,24,0,0,3,0,20,20] x2; EFFECTS_CAPTURE_DONE saved=4).
+- DESIGN DECIDED (implementing now): instance data time-invariant (STRIDE 20 = transform 12 + colour 4 + custom 4;
+  custom = (velocity, birth) for sparks, (0,0,0,birth) for streaks/bands; spark basis = scale(size) at origin;
+  colour alpha 1.0 (bands 0.8)); assets/effects/racer_effect_spark.gdshader (world_vertex_coords; age/fade/
+  scale/ballistic from uniform now, life, gravity) + racer_effect_fade.gdshader (alpha x fade; life); one
+  ShaderMaterial of each per RacerEffects; `now` set once per frame; write pass only on birth/death/colour change
+  (dirty flag + next_death), held index/birth per written position, version counters -> buffer hand-over only on
+  change; pips keep StandardMaterial3D, skip unchanged colour calls; cached shown counts; spark holders
+  extra_cull_margin = speed*life + 0.5*g*life^2. Then: tests (test_racer_effects.gd new contract STRIDE 20),
+  probe_effects_cost.gd STRIDE -> RacerEffectsModel.STRIDE, capture `--label=after` + EV/compare_images.gd,
+  probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
+  HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
+
+## SESSION 3 END STATE (supervisor 75 %; status partial) - READ THIS FIRST IN SESSION 4
+- TREE STATE: GPU-animated FLOW effects DONE + TESTED (code below, "65 % checkpoint" list, plus the reference-
+  age fix): `tools/dev/import` exit 0 no error line (before the reference-age edit; re-run first thing);
+  `run_tests -- --filter=test_racer_effects` exit 0 4 tests failed=0 (381 ms, last run on the final tree);
+  `run_tests -- --filter=tests/benchmark/test_bench_flow_corridor` exit 0 5 tests failed=0 (471 ms; before the
+  reference-age edit -> re-run). FULL `tools/dev/run_tests` NOT run since session 2's harness change (60 s limit!).
+- Captures: before vs after2 = 0/1/0/4 differing pixels at frames 400/1250/2350/3290 (EV/captures_before,
+  captures_after (first version, 1477/1549 px = spark sort order), captures_after2, captures_diff = before vs
+  after2). probe_parts after (editor binary, 4 racers): full 115.9 us mean (median 79, p99 335, max 533),
+  write 71.4 (37/282/484), advance 32.8 (31/62/126). BEFORE: 235.1 (203/392/698), 181.6, 32.5.
+  NOTHING of session 3 after COMMANDS.md 4.6 is logged yet: log as COMMANDS.md section 5 (probe_parts before/
+  after with the 6 commands + PARTS_COST lines, capture before/after/after2 + EFFECTS_CAPTURE_DONE, compare_images
+  x2 outputs (IMAGE_DIFF lines above), code change list, test runs).
+- FINDING driving the next step: p99 barely fell (392 -> 335): the four racers' clocks run on the same race time,
+  so their write passes (O(cap) loop each) coincide in birth frames (~1 in 4.5 frames for sparks at 100 Hz).
+  NEXT CODE STEP = fast path, O(births) at full rings (reverted half-done attempt, tree clean): per pool track
+  born slots since the last write (_spark_born/_trail_born/_accent_born, appended in _emit_sparks/_emit_trail,
+  cleared in every write and in _clear_pools; overflow > cap -> full pass) and `full` (written total == ring cap
+  at the last full pass; sparks also `_spark_single_tier`, -1 if mixed). Fast path when full (and single tier
+  for sparks), now < next_change, every born slot alive and (sparks) of that tier: write each born slot at
+  position = slot (held_index already = slot; set held_birth), bump the version, next_change = birth[_next] +
+  life - DEATH_EARLY_SECONDS (oldest = slot `_next`). Else the full pass (which sets full / single tier).
+  Also inline the liveness predicate instead of `_fade()` calls in the passes (identical predicate:
+  birth != NO_TIME and birth <= now and 1 - (now - birth)/life > 0). Then: tests (add one: at full rings a
+  birth frame rewrites only the born instances = held data elsewhere unchanged), probe_parts after3, capture
+  after3 + compare (expect identical to after2), then markers (RaceHud.show_markers rebuilds 5 keep-out rects
+  per frame; HudOffscreenMarkers.keep_clear calls UiTheme.measure twice per call) - measure, optimise if cheap.
+- THEN: feasibility diag build (A-042 engine cmd, builds/diag_gpu02c) + d1s2 part-cost run + 3 warm d1s2 runs;
+  R22 in COMMANDS.md BEFORE the campaign-3 export (3 warm runs per judged point as R4; a point whose median warm
+  p99 lies within S of 4.165 ms gets 6 more warm runs in two later blocks (one after all other runs, one in a
+  later worker session), verdict = median of all its warm p99; S = largest between-session difference of the
+  median warm p99 of one config on one build measured before the rule (diag_gpu02 s1 vs s2, e.g. l10 ~0.5 ms):
+  compute S with a logged script first); campaign 3 (perf_phase02_fix3 + _debug; every run of R16-R21; copy
+  EVF1 check_runs/compose_docs/compare_batch into EV and adapt); BENCHMARKING 16.14 (--phase02-off,
+  --part-costs, --phase02-toggle: code cites it, still unwritten); entry 3 addendum; KNOWN_ISSUES KI-071;
+  DEVELOPMENT_STATUS; TESTING_GUIDE; import; full run_tests (<60 s).
+
+## SESSION 3 STATE AT THE 65 % CHECKPOINT
+- CODE WRITTEN, NOT YET PARSED/RUN (verify with `tools/dev/import` first):
+  assets/effects/racer_effect_spark.gdshader + racer_effect_fade.gdshader (new; uniforms now/life/gravity);
+  scripts/racers/racer_effects_model.gd: STRIDE 20, DEATH_EARLY_SECONDS, spark held per tier, dirty flags,
+  next_change, versions (get_spark_version/get_trail_version/get_accent_version), getters spark_origin/
+  spark_velocity/spark_birth/trail_birth/accent_birth, incremental _write_sparks/_write_flat (custom w = birth,
+  spark colour alpha 1, band alpha 0.8, spark basis = size), _emit_trail early return when first > target;
+  scripts/racers/racer_effects.gd: SPARK_SHADER/FADE_SHADER preload, _spark_material/_fade_material,
+  _build(), configure sets life/gravity uniforms, spark holders extra_cull_margin, pip colours set once;
+  _draw_model sets `now` once + hands over only on version change (_hand_over); _draw_pips without colour calls,
+  _show_pips with _pip_counts cache; _add_instances(name, mesh, count, shader_material|null) -> use_custom_data.
+  CHECK in _add_instances: the rest of the function must use `material` (holder.material_override = material).
+- DONE after the checkpoint: import exit 0 (no error line). Capture `--label=after` (first version) + EV/
+  compare_images.gd (`tools/dev/godot --headless -s res://<EV>/compare_images.gd [-- --before=before
+  --after=after2]`): frames 400 0 px, 1250 1 px, 2350 1477 px, 3290 1549 px differ = sparks of racer 3 sorted
+  UNDER its accent band (AABB centre from birth places). FIX: instance origin = `spark_reference(index)` (place at
+  age SPARK_REFERENCE_SHARE 0.5 x life), shader uniform `reference_age` (set in configure from
+  model.get_spark_reference_age()). Capture `--label=after2` + compare before vs after2: 0 / 1 / 0 / 4 pixels
+  differ (max level 214/233 = single edge pixels) -> no visible change. NOT yet logged in COMMANDS.md.
+  captures_diff/diff_*.png now = before vs after2. Drawn counts identical in all captures.
+- NEXT (exact order): (1) done.
+  (2) tests/racers/test_racer_effects.gd: check_instance_data -> new contract (row = transform 12 + colour rgb +
+  alpha 1/0.8 + custom (velocity, birth) or (0,0,0,birth)); add test: materials' uniforms (now == model.get_now(),
+  life, gravity), use_custom_data, extra_cull_margin >= speed*life+0.5*g*life^2, versions unchanged in a frame
+  without birth/death. tests/racers/probe_effects_cost.gd STRIDE -> RacerEffectsModel.STRIDE.
+  `tools/dev/run_tests -- --filter=test_racer_effects`, then `--filter=tests/benchmark/test_bench_flow_corridor`.
+  (3) `tools/dev/capture res://<EV>/capture_effects.gd --resolution 1280x720 -- --label=after`; write
+  EV/compare_images.gd (headless: per frame differing pixels + max channel diff before vs after); view images.
+  (4) probe_parts after (full/write/advance). (5) markers optimisation (RaceHud.show_markers keep-out rects cache;
+  HudOffscreenMarkers UiTheme.measure caching) - optional, measure first. (6) log COMMANDS.md section 5 (probe
+  parts before/after, captures, code, tests). (7) feasibility diag build diag_gpu02c + part costs + d1s2 runs.
+  (8) R22 in COMMANDS.md BEFORE campaign-3 export. (9) campaign 3.
+
 ## SESSION 2 END STATE (supervisor 66 %+; READ FIRST IN SESSION 3)
 - LOGGED in EV/COMMANDS.md sections 3 (round 3 rest) and 4 (4.1 copy + analysis, 4.2 the two diagnostics + import
   + tests + hygiene, 4.3 diag_gpu02b export + 3 part-cost runs + part-cost table). Diag_gpu02b files NOT yet copied

@@ -368,3 +368,87 @@ DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_trail preset=s
 ```
 
 Session 2 ends here (supervisor). Not yet done: the full `tools/dev/run_tests` and BENCHMARKING section 16.14.
+
+Session 3 (2026-12-26), same build, same form; started 16:43:44 to 16:45:37 UTC (`run.started_utc`):
+
+$ tools/dev/run_build builds/diag_gpu02b/diag_gpu02b.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --phase02-toggle=accent --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=gpu02b_tog_accent --out=results/diag_gpu02b/gpu02b_tog_accent.json --raw-samples
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_accent preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6385 mean_ms=3.1327 median_ms=3.058 p95_ms=3.608 p99_ms=3.877 max_ms=5.658 low1_fps=243.55 hitch33=0 hitch50=0 cpu_ms=0.512 gpu_ms=2.6888 draw_calls=278.0 primitives=62582.0 hash=9ce9234277b4 out=<outside-res>/gpu02b_tog_accent.json
+```
+
+$ tools/dev/run_build builds/diag_gpu02b/diag_gpu02b.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --phase02-toggle=flow_panel --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=gpu02b_tog_flow_panel --out=results/diag_gpu02b/gpu02b_tog_flow_panel.json --raw-samples
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_flow_panel preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6328 mean_ms=3.161 median_ms=3.088 p95_ms=3.633 p99_ms=3.892 max_ms=6.05 low1_fps=243.16 hitch33=0 hitch50=0 cpu_ms=0.5098 gpu_ms=2.7193 draw_calls=271.0 primitives=62161.0 hash=9ce9234277b4 out=<outside-res>/gpu02b_tog_flow_panel.json
+```
+
+$ tools/dev/run_build builds/diag_gpu02b/diag_gpu02b.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --phase02-toggle=callouts --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=gpu02b_tog_callouts --out=results/diag_gpu02b/gpu02b_tog_callouts.json --raw-samples
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_callouts preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6273 mean_ms=3.1887 median_ms=3.11 p95_ms=3.68 p99_ms=3.975 max_ms=5.403 low1_fps=236.0 hitch33=0 hitch50=0 cpu_ms=0.5127 gpu_ms=2.7391 draw_calls=277.0 primitives=62557.0 hash=9ce9234277b4 out=<outside-res>/gpu02b_tog_callouts.json
+```
+
+$ tools/dev/run_build builds/diag_gpu02b/diag_gpu02b.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --phase02-toggle=boost_overlay --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=gpu02b_tog_boost_overlay --out=results/diag_gpu02b/gpu02b_tog_boost_overlay.json --raw-samples
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_boost_overlay preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6259 mean_ms=3.1956 median_ms=3.114 p95_ms=3.684 p99_ms=3.972 max_ms=5.656 low1_fps=230.95 hitch33=0 hitch50=0 cpu_ms=0.5174 gpu_ms=2.7413 draw_calls=278.0 primitives=62579.0 hash=9ce9234277b4 out=<outside-res>/gpu02b_tog_boost_overlay.json
+```
+
+$ tools/dev/run_build builds/diag_gpu02b/diag_gpu02b.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --phase02-toggle=markers --render-scale=2.0 --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=gpu02b_tog_markers --out=results/diag_gpu02b/gpu02b_tog_markers.json --raw-samples
+
+```
+DIAG_RESULT (printed as BENCH_RESULT) valid=true label=gpu02b_tog_markers preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=2.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=6207 mean_ms=3.2224 median_ms=3.134 p95_ms=3.735 p99_ms=4.103 max_ms=8.336 low1_fps=217.57 hitch33=0 hitch50=0 cpu_ms=0.5375 gpu_ms=2.7717 draw_calls=278.0 primitives=62590.0 hash=9ce9234277b4 out=<outside-res>/gpu02b_tog_markers.json
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/copy_results.gd --
+--only=diag_gpu02b --new` — exit 0; `COPY_RESULTS files=14 copied=8 unchanged=6 failed=0` (the three single-part runs
+of session 2 and these five; each `identical=true sha256_equal=true`, `engine_build_type=release`,
+`is_editor_build=false`, `simulation.hits=0.0`, `simulation.state_hash=6269d44a609a07bb`, `effects_at_cap=9/9`).
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/analyze_diag.gd --
+--folder=diag_gpu02b --prefix=gpu02b_ --toggle` — exit 0:
+
+```
+TOGGLE gpu02b_tog_accent parts=accent pairs=49 gpu_hidden_minus_shown=+0.0020(se 0.0043) cpu_hidden_minus_shown=+0.0014(se 0.0050) frame_hidden_minus_shown=+0.0015(se 0.0075) gpu_shown=2.6872 gpu_hidden=2.6892
+TOGGLE gpu02b_tog_all parts=sparks,pips,trail,accent,flow_panel,callouts,boost_overlay,markers pairs=49 gpu_hidden_minus_shown=-0.0226(se 0.0045) cpu_hidden_minus_shown=-0.0305(se 0.0030) frame_hidden_minus_shown=-0.0191(se 0.0063) gpu_shown=2.6918 gpu_hidden=2.6692
+TOGGLE gpu02b_tog_boost_overlay parts=boost_overlay pairs=48 gpu_hidden_minus_shown=+0.0049(se 0.0037) cpu_hidden_minus_shown=-0.0095(se 0.0041) frame_hidden_minus_shown=-0.0046(se 0.0065) gpu_shown=2.7371 gpu_hidden=2.7420
+TOGGLE gpu02b_tog_callouts parts=callouts pairs=48 gpu_hidden_minus_shown=+0.0007(se 0.0039) cpu_hidden_minus_shown=-0.0065(se 0.0051) frame_hidden_minus_shown=-0.0076(se 0.0076) gpu_shown=2.7398 gpu_hidden=2.7406
+TOGGLE gpu02b_tog_flow_panel parts=flow_panel pairs=48 gpu_hidden_minus_shown=-0.0064(se 0.0041) cpu_hidden_minus_shown=-0.0169(se 0.0035) frame_hidden_minus_shown=-0.0129(se 0.0062) gpu_shown=2.7202 gpu_hidden=2.7137
+TOGGLE gpu02b_tog_fx parts=sparks,pips,trail,accent pairs=48 gpu_hidden_minus_shown=-0.0183(se 0.0043) cpu_hidden_minus_shown=-0.0178(se 0.0058) frame_hidden_minus_shown=-0.0204(se 0.0077) gpu_shown=2.7204 gpu_hidden=2.7021
+TOGGLE gpu02b_tog_hud parts=flow_panel,callouts,boost_overlay,markers pairs=48 gpu_hidden_minus_shown=-0.0042(se 0.0042) cpu_hidden_minus_shown=-0.0155(se 0.0039) frame_hidden_minus_shown=-0.0030(se 0.0063) gpu_shown=2.7413 gpu_hidden=2.7372
+TOGGLE gpu02b_tog_markers parts=markers pairs=47 gpu_hidden_minus_shown=+0.0038(se 0.0032) cpu_hidden_minus_shown=-0.0078(se 0.0046) frame_hidden_minus_shown=-0.0024(se 0.0079) gpu_shown=2.7693 gpu_hidden=2.7731
+TOGGLE gpu02b_tog_pips parts=pips pairs=48 gpu_hidden_minus_shown=-0.0083(se 0.0042) cpu_hidden_minus_shown=-0.0098(se 0.0035) frame_hidden_minus_shown=-0.0129(se 0.0057) gpu_shown=2.7382 gpu_hidden=2.7300
+TOGGLE gpu02b_tog_sparks parts=sparks pairs=49 gpu_hidden_minus_shown=-0.0112(se 0.0045) cpu_hidden_minus_shown=-0.0113(se 0.0034) frame_hidden_minus_shown=-0.0144(se 0.0064) gpu_shown=2.7127 gpu_hidden=2.7014
+TOGGLE gpu02b_tog_trail parts=trail pairs=48 gpu_hidden_minus_shown=+0.0002(se 0.0038) cpu_hidden_minus_shown=-0.0074(se 0.0046) frame_hidden_minus_shown=+0.0044(se 0.0077) gpu_shown=2.7528 gpu_hidden=2.7530
+ANALYZE folder=diag_gpu02b runs=11 limit_ms=4.165
+```
+
+### 4.6 The isolated cost of each Phase 02 item at the proxy (density 1, render scale 2.0, diagnostic builds)
+
+Render GPU time of drawing an item = minus `gpu_hidden_minus_shown` of its toggle run (4.4, 4.5; ± one standard
+error); main-thread time = the `part_costs` record of `gpu02b_all_pc` against `gpu02b_l9_pc` (4.3). The camera
+feedback is not a drawn node (it is the field of view of the boosts), so it has no toggle run: its render GPU time
+comes from the rounds of section 2 (`cam` against `all` of the same round).
+
+| Item | Render GPU time drawn (ms) | Main thread (µs per frame, mean) |
+|---|---|---|
+| Sparks (three tiers) | 0.0112 ± 0.0045 | in `flow_effects` 172.8 for the four FLOW effects together (341 in the slowest 1 %) |
+| Pips (lit and unlit) | 0.0083 ± 0.0042 | (in `flow_effects`) |
+| Trail | -0.0002 ± 0.0038 | (in `flow_effects`) |
+| Accent band | -0.0020 ± 0.0043 | (in `flow_effects`) |
+| The four FLOW effects together | 0.0183 ± 0.0043 | 172.8 |
+| FLOW panel | 0.0064 ± 0.0041 | inside `hud_state` / `hud_advance`: no difference to `l9` (18.9 / 4.1 against 19.5 / 3.4) |
+| Callouts | -0.0007 ± 0.0039 | (inside `hud_state` / `hud_advance`) |
+| Boost overlay (speed lines, Overdrive flash) | -0.0049 ± 0.0037 | (inside `hud_state` / `hud_advance`) |
+| Offscreen markers | -0.0038 ± 0.0032 | 47.4 (`markers`) |
+| The four HUD parts together | 0.0042 ± 0.0042 | 47.4 + about 0 |
+| Camera feedback (boost field of view) | r1 +0.0328, r2 -0.0277 (cam off minus all on; r3 ran in two sessions) | 4.7 (`camera` 38.4 against 33.7) |
+| Cues (audio) | not drawn | 6.9 (`audio` 7.5 against 0.6) |
+| All eight drawn items together | 0.0226 ± 0.0045 | 232.4 (sum of the parts 479.4 against 247.0) |
+
+Read (not a judgement): the drawing of the Phase 02 items costs 0.023 ms of render GPU time at the proxy (about
+0.8 % of its 2.7 to 2.85 ms), less than the drift of the render GPU time between runs of one session (2.69 to 2.77
+ms over the eleven toggle runs, 16:35 to 16:46 UTC). The main thread spends 0.23 ms of each frame on them, mostly the
+FLOW effects (0.17 ms) and the offscreen markers (0.05 ms), and the tail of the proxy is made of frames that the
+main thread made long (4.1). The repair therefore lowers the main-thread cost of the FLOW effects and the markers.

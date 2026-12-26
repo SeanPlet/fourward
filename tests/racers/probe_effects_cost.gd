@@ -12,8 +12,10 @@ const EFFECTS_PATH: String = "res://resources/benchmark/stress_racer_effects.tre
 const NODES: PackedStringArray = ["SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1",
 		"PipsTier2", "PipsTier3", "PipsUnlit", "Trail", "Accent"]
 const RACERS: int = 4
-## Floats of one instance in the buffer of a multimesh: a transform (12) and a colour (4).
+## Floats of one instance in the buffer of a multimesh: a transform (12) and a colour (4), and since
+## repair 02-phase02-performance-fix1-2 the custom data (4) of the sparks, streaks and bands.
 const STRIDE: int = 16
+const CUSTOM_FLOATS: int = 4
 const STEP_SECONDS: float = 1.0 / 450.0
 const WARMUP_FRAMES: int = 300
 const TIMED_FRAMES: int = 3000
@@ -104,7 +106,8 @@ func _start_checkpoint() -> void:
 					).multimesh
 			var drawn: int = multimesh.visible_instance_count
 			counts[index] += drawn
-			parts.append([drawn, multimesh.buffer.slice(0, drawn * STRIDE)])
+			var stride: int = STRIDE + (CUSTOM_FLOATS if multimesh.use_custom_data else 0)
+			parts.append([drawn, multimesh.buffer.slice(0, drawn * stride)])
 	_pending = {"frame": _frame, "counts": counts, "data": hash(parts)}
 
 

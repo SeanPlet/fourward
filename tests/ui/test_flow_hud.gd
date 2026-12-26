@@ -89,12 +89,20 @@ func test_over_600_frames_no_node_is_rebuilt_and_flow_values_are_set_only_on_cha
 	var mismatches: PackedStringArray = PackedStringArray()
 	var changes: Dictionary[String, int] = {}
 	var kinds_seen: Dictionary[int, bool] = {}
+	# The panel keeps the width of the theme in every state (the captures of this task showed
+	# OVERDRIVE READY and a two-digit combo widening it).
+	var widest: float = 0.0
+	var widest_texts: PackedStringArray = PackedStringArray()
 	for frame: int in FRAMES:
 		for index: int in TICK_PATTERN[frame % TICK_PATTERN.size()]:
 			_step_script(simulation, bus, state.tick - first_tick)
 			simulation.copy_state_to(state)
 		_hud.show_state(state)
 		_hud.advance(FRAME_SECONDS)
+		var width: float = _hud.get_flow_panel().get_minimum_size().x
+		if width > widest:
+			widest = width
+			widest_texts = _hud.get_flow_panel().get_texts()
 		for row: HudCalloutRow in _hud.get_callouts().get_shown_rows():
 			kinds_seen[row.get_kind()] = true
 		var sources: Dictionary = _sources(state, granted[0])
@@ -122,8 +130,25 @@ func test_over_600_frames_no_node_is_rebuilt_and_flow_values_are_set_only_on_cha
 	check_eq(kinds_seen.size(), HudCalloutModel.KIND_COUNT, "every kind was shown: %s"
 			% str(kinds_seen.keys()))
 	check_eq(_hud.get_assignments().get(&"callout", 0) > 0, true, "callouts were assigned")
+	# The widest state that a race can reach: a full meter (OVERDRIVE READY) with a combo of three
+	# digits, drawn from a copy of the state.
+	var full: RaceState = RaceState.new()
+	simulation.copy_state_to(full)
+	full.racers[0].flow.meter = 100
+	full.racers[0].flow.combo_count = 199
+	_hud.show_state(full)
+	var texts: PackedStringArray = _hud.get_flow_panel().get_texts()
+	check(texts.has(UiText.text(&"HUD_FLOW_OVERDRIVE_READY")) and str(texts).contains("199"),
+			"the widest state is drawn: %s" % str(texts))
+	if _hud.get_flow_panel().get_minimum_size().x > widest:
+		widest = _hud.get_flow_panel().get_minimum_size().x
+		widest_texts = texts
+	check(widest <= float(UiTheme.measure(&"flow_panel_width")), "the FLOW panel needs %.1f px"
+			% widest + " for %s" % str(widest_texts))
 	print("FLOW_HUD_ASSIGNMENTS frames=%d ticks=%d %s" % [FRAMES, state.tick - first_tick,
 			str(_hud.get_assignments())])
+	print("FLOW_HUD_WIDEST width=%.1f limit=%d texts=%s" % [widest,
+			UiTheme.measure(&"flow_panel_width"), str(widest_texts)])
 
 
 func test_each_callout_comes_from_its_confirmed_event_and_shows_the_flow_paid() -> void:

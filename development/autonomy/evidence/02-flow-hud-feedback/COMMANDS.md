@@ -586,4 +586,109 @@ FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1
 FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1280x720 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus tick_rate=60 commit=ed9cab9-dirty out_dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures cmp_dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons
 ```
 
-Each shot line is in `flow_capture_1920x1080.log` and `flow_capture_1280x720.log`. The next section is 8.7.
+Each shot line is in `flow_capture_1920x1080.log` and `flow_capture_1280x720.log`. These two runs are superseded by
+section 9.4 (the same commands after two fixes found by opening the pictures).
+
+## 9. Session 8 (2026-12-26): two layout fixes found in the captures, and the captures again
+
+### 9.1 Offscreen indicators on each other
+
+Opening `c05_flow-hud_callout-trick_1920x1080.png` and `c05_flow-hud_callout-clean-landing_1920x1080.png` of
+section 8.6 showed the three indicators of the rivals behind the camera (VEX, BOLT, ECHO) drawn on one place of the
+bottom edge, their names on each other (only "ECHO" readable). Fix: `HudOffscreenMarkers.spread` (markers on one
+edge are put in order along it and pushed apart by the extent of arrow and name plus `space_s`; the group keeps its
+middle and stays in the layer; `keep_clear` after). New check `_check_markers_apart` in
+`tests/ui/test_hud_feedback.gd` (three rivals behind at shares 0.495, 0.5 and 0.505 of the bottom edge: the boxes of
+arrow and name do not intersect, lie inside the margin, outside the centre and clear of the panels, at 1920x1080,
+1280x720 and 2560x1080). `tools/dev/import` exit 0 (registered `HudOffscreenMarkers`); then
+`tools/dev/run_tests -- --filter=res://tests/ui/test_hud_feedback.gd` exit 0:
+
+```
+TEST_SUITE res://tests/ui/test_hud_feedback.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_hud_feedback.gd msec=342
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+### 9.2 The five shots with indicators again (superseded by 9.4)
+
+`tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=... --cmp-dir=...
+--commit=ed9cab9-dirty --shots=callout-trick,callout-clean-landing,overdrive-ready,overdrive-active,overdrive-active-reduced
+--log=res://development/autonomy/evidence/02-flow-hud-feedback/flow_capture_markers_1920x1080.log` and the same at
+1280x720 (`flow_capture_markers_1280x720.log`): both exit 0, `FLOW_CAPTURE_RESULT shots=5 comparisons=2 saved=7 of=7
+failed_checks=0`. The new trick picture shows BOLT, VEX and ECHO apart. Its overdrive-ready picture showed the second
+defect (9.3).
+
+### 9.3 The FLOW panel widened by its footer
+
+At a full meter the footer "OVERDRIVE READY" and "COMBO 15" stood about 8 px apart and the panel grew from 480 to
+485 px (log `rects=...flow:32,904,485,144`). Fix: theme measure `flow_panel_width` 480 -> 512
+(`resources/ui/fourward_theme.tres`). New check in the 600-frame test of `tests/ui/test_flow_hud.gd`: the content
+width of the panel (`get_minimum_size`) stays within the measure in every frame and in the widest state a race can
+reach (a full meter with a combo of three digits). A first version measured `get_combined_minimum_size` and so only
+saw the measure itself (`FLOW_HUD_WIDEST width=512.0 ... texts=["FLOW"]`); the frames alone reach "COMBO 6" (471 px).
+Final: `tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd` exit 0:
+
+```
+FLOW_HUD_WIDEST width=500.0 limit=512 texts=["FLOW", "×5", "100 / 100", "OVERDRIVE READY", "COMBO 199"]
+TEST_SUITE res://tests/ui/test_flow_hud.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_flow_hud.gd msec=306
+```
+
+(500 px would fail the old measure of 480.) `tools/dev/run_tests -- --filter=res://tests/ui/` exit 0 before the
+widest-state check: `TESTS_SUMMARY suites=6 tests=29 failed=0`, `engine_warnings=0`.
+
+### 9.4 All captures again (both exit 0)
+
+The two commands of `CAPTURES.md` section 1, unchanged (they overwrite `flow_capture_1920x1080.log`,
+`flow_capture_1280x720.log`, the 30 captures and the 12 sheets):
+
+```
+FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1920x1080 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus tick_rate=60 commit=ed9cab9-dirty out_dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures cmp_dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons
+FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 size=1280x720 canvas=1920x1080 ultrawide=false display=Windows driver=d3d12 method=forward_plus tick_rate=60 commit=ed9cab9-dirty out_dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures cmp_dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons
+```
+
+### 9.5 The tests of the fixture and of the course seam
+
+New `tests/capture/test_flow_capture.gd` (default run: the shots cover the states of the task and each callout, every
+sheet compares a shot with 17_live_race.png or pitch page 2, 6 or 7, each catalogue id has its differences, wrong
+arguments end the fixture with exit 1; long run: the whole fixture headless) and new
+`test_a_course_override_is_the_course_of_the_context_and_of_the_race` in `tests/app/test_game_manager.gd`.
+`tools/dev/import` exit 0, then:
+
+`tools/dev/run_tests -- --filter=res://tests/capture/` exit 0:
+
+```
+TEST_SUITE res://tests/capture/test_flow_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_flow_capture.gd msec=185
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=5 tests=11 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=res://tests/capture/test_flow_capture.gd` exit 0 (the whole fixture, five races,
+15 shots, headless):
+
+```
+TEST_SUITE res://tests/capture/test_flow_capture.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_flow_capture.gd msec=4787
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=3 failed=0
+```
+
+`tools/dev/run_tests -- --filter=res://tests/app/` exit 0 (the two `ERROR: probe error ...` lines are the probes of
+`test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal`, as in every run):
+
+```
+TEST_SUITE res://tests/app/test_game_manager.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_game_manager.gd msec=1028
+TESTS_INFO passed=50 skipped=0 engine_warnings=0 filter=res://tests/app/
+TESTS_SUMMARY suites=5 tests=50 failed=0
+```
+
+### 9.6 `tools/dev/run_tests -- --filter=res://tests/hygiene/` (first run exit 1, second exit 0)
+
+First run: `TESTS_SUMMARY suites=1 tests=7 failed=1`: `scripts/capture/flow_capture.gd:115 has 102 columns`,
+`flow_capture.gd:609 has 101 columns` (both from session 7) and `tests/capture/test_flow_capture.gd:72 has 102
+columns`. The three lines were wrapped (the text of the sheet part is the same string, joined with `+`). Second run:
+`TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0`, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+The next section is 9.7 (the final import and full default run have not been made in session 8).

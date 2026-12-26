@@ -11,9 +11,13 @@ extends Control
 ## the `i`-th rival of the list that the race screen hands over. A marker is moved only when its
 ## place changed by a pixel or more, and its colour and name are set only when its rival changed.
 ## A marker keeps out of the corner panels (`set_keep_out`): it is moved along its edge until it
-## stands beside them, towards the middle of that edge.
+## stands beside them, towards the middle of that edge. Markers on the same edge are spread along
+## it (`spread`) so that no two arrows and names lie on each other: rivals behind the camera all
+## point down to nearly the same place of the bottom edge.
 
 const MARKER_COUNT: int = 3
+## The edges of the picture, as `edge_of` names them.
+enum Edge { LEFT, RIGHT, TOP, BOTTOM }
 
 var _markers: Array[HudOffscreenMarker] = []
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -52,6 +56,8 @@ func set_keep_out(rects: Array[Rect2]) -> void:
 ## `MARKER_COUNT` rivals; a placement that is not shown, and every marker beyond the list, hides.
 func show_placements(slots: PackedInt32Array,
 		placements: Array[OffscreenIndicators.Placement]) -> void:
+	var shown: Array[int] = []
+	var centres: Array[Vector2] = []
 	for index: int in MARKER_COUNT:
 		var marker: HudOffscreenMarker = _markers[index]
 		var placement: OffscreenIndicators.Placement = (placements[index]
@@ -64,7 +70,12 @@ func show_placements(slots: PackedInt32Array,
 			_slots[index] = slots[index]
 			marker.set_athlete(_roster.color_of(slots[index]), _roster.name_of(slots[index]))
 			_log.count(&"marker_athlete")
-		if marker.show_at(keep_clear(placement.position * size), placement.direction):
+		shown.append(index)
+		centres.append(keep_clear(placement.position * size))
+	var spread_centres: Array[Vector2] = spread(shown, centres)
+	for at: int in shown.size():
+		var index: int = shown[at]
+		if _markers[index].show_at(keep_clear(spread_centres[at]), placements[index].direction):
 			_log.count(&"marker_place")
 
 
@@ -106,3 +117,70 @@ func keep_clear(center: Vector2) -> Vector2:
 		else:
 			placed.x = grown.end.x if rect.get_center().x < middle.x else grown.position.x
 	return placed
+
+
+## The edge of the picture that a place (pixels) stands on: the side edges where the place lies
+## further across than up or down, in shares of the size (the test of `keep_clear`).
+func edge_of(center: Vector2) -> Edge:
+	var middle: Vector2 = 0.5 * size
+	if absf(center.x - middle.x) * size.y > absf(center.y - middle.y) * size.x:
+		return Edge.LEFT if center.x < middle.x else Edge.RIGHT
+	return Edge.TOP if center.y < middle.y else Edge.BOTTOM
+
+
+## The places `centres` (pixels) of the markers `indices` moved apart along their edges: markers
+## on the same edge are put in order along it and pushed apart until the pictures of two
+## neighbours (arrow and name: their width along the top and the bottom edge, their height along
+## the side edges) keep the small space of the theme between them; then each group moves back as
+## a whole so that its middle stays where it was, and inside the layer. One marker on an edge,
+## or markers already apart, keep their places.
+func spread(indices: Array[int], centres: Array[Vector2]) -> Array[Vector2]:
+	var placed: Array[Vector2] = centres.duplicate()
+	var gap: float = float(UiTheme.measure(&"space_s"))
+	for edge: int in Edge.values():
+		var members: Array[int] = []
+		for at: int in placed.size():
+			if edge_of(placed[at]) == edge:
+				members.append(at)
+		if members.size() < 2:
+			continue
+		var across: bool = edge == Edge.TOP or edge == Edge.BOTTOM
+		var axis: int = Vector2.AXIS_X if across else Vector2.AXIS_Y
+		members.sort_custom(func(first: int, second: int) -> bool:
+			return (placed[first][axis] < placed[second][axis]
+					or (placed[first][axis] == placed[second][axis] and first < second)))
+		var before: float = 0.0
+		for at: int in members:
+			before += placed[at][axis]
+		var after: float = placed[members[0]][axis]
+		for order: int in range(1, members.size()):
+			var previous: int = members[order - 1]
+			var current: int = members[order]
+			var least: float = (placed[previous][axis] + gap + 0.5
+					* (extent_of(indices[previous], axis) + extent_of(indices[current], axis)))
+			if placed[current][axis] < least:
+				var moved: Vector2 = placed[current]
+				moved[axis] = least
+				placed[current] = moved
+			after += placed[current][axis]
+		var shift: float = (before - after) / float(members.size())
+		var low: float = (placed[members[0]][axis] + shift
+				- 0.5 * extent_of(indices[members[0]], axis))
+		var high: float = (placed[members[-1]][axis] + shift
+				+ 0.5 * extent_of(indices[members[-1]], axis))
+		if low < 0.0:
+			shift -= low
+		elif high > size[axis]:
+			shift -= high - size[axis]
+		for at: int in members:
+			var shifted: Vector2 = placed[at]
+			shifted[axis] += shift
+			placed[at] = shifted
+	return placed
+
+
+## The extent of marker `index` along `axis` (pixels): its arrow, or its name where that is wider
+## (along x) or taller (along y).
+func extent_of(index: int, axis: int) -> float:
+	var marker: HudOffscreenMarker = _markers[index]
+	return maxf(marker.size[axis], marker.get_name_label().size[axis])

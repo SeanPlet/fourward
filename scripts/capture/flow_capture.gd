@@ -112,7 +112,8 @@ const FLOW_COMPARISONS: Array[Dictionary] = [
 	{"state": "gold-step", "file": "page-07.png", "slug": "page-07",
 			"part": "the whole page; compared: the POWERSTEP panel and the reward callouts"},
 	{"state": "overdrive-ready", "file": "page-07.png", "slug": "page-07",
-			"part": "the whole page; compared: the FLOW panel (FLOW x3, 100 / 100, OVERDRIVE READY)"},
+			"part": ("the whole page; compared: the FLOW panel"
+					+ " (FLOW x3, 100 / 100, OVERDRIVE READY)")},
 	{"state": "overdrive-active", "file": "page-06.png", "slug": "page-06",
 			"part": "the live-race picture with its HUD", "inside": Vector2i(560, 370)},
 ]
@@ -606,7 +607,8 @@ func _feedback_problems(planned: Dictionary, record: Dictionary,
 			var charge: int = int(planned["value"])
 			_expect(found, "spark tier", record["spark_tier"], charge)
 			_expect(found, "lit pips", record["pips_lit"], charge)
-			_expect(found, "unlit pips", record["pips_unlit"], RacerEffectsConfig.PIP_COUNT - charge)
+			_expect(found, "unlit pips", record["pips_unlit"],
+					RacerEffectsConfig.PIP_COUNT - charge)
 			if charge == RacerEffectsConfig.TIER_COUNT:
 				_expect(found, "GOLD STEP callout", record["callouts"].has(
 						HudCalloutModel.text_of(HudCalloutModel.Kind.GOLD_STEP) + " "

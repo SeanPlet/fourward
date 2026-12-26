@@ -446,6 +446,86 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
   4. Final `tools/dev/import`, full `tools/dev/run_tests` (< 60 s; record run_msec in COMMANDS 8.x and KI-066),
      `git diff HEAD -- project.godot` empty.
 
+## Session 8 (2026-12-26) progress
+- Opening the captures found 2 layout defects, both FIXED + tested:
+  1. Offscreen markers of rivals behind the camera lay on each other (names unreadable, tick 3178 shots):
+     `HudOffscreenMarkers.spread/edge_of/extent_of` (markers on one edge pushed apart by arrow/name extent +
+     space_s, group re-centred, kept in the layer; keep_clear applied after). Test
+     `tests/ui/test_hud_feedback.gd::_check_markers_apart` (3 rivals behind at 0.495/0.5/0.505: boxes apart,
+     inside margin, outside centre, clear of panels; at 3 window sizes). Suite 342 ms.
+  2. FLOW panel footer "OVERDRIVE READY" + "COMBO 15" cramped, panel grew 480 -> 485 px: theme
+     `flow_panel_width` 480 -> 512. Test in `tests/ui/test_flow_hud.gd` 600-frame test: content min width
+     (`get_minimum_size`) <= measure over all frames + the widest state (meter 100, combo 199 = 500 px;
+     would fail at 480). `FLOW_HUD_WIDEST width=500.0 limit=512`. `--filter=res://tests/ui/` exit 0 (29 tests).
+- Intermediate marker-only recapture (`--shots=...` 5 shots, logs `flow_capture_markers_*.log`) is SUPERSEDED by
+  the FULL recapture after fix 2: both sizes exit 0, `shots=15 comparisons=6 saved=21 of=21 failed_checks=0`
+  (logs `flow_capture_1920x1080.log`, `flow_capture_1280x720.log` overwritten with the new run).
+- CAPTURES.md section 2.1 (15 rows at 1920x1080) and 2.2 (15 rows at 1280x720 + smallest text) WRITTEN from the NEW
+  files. Sheets OPENED (not yet written into CAPTURES.md): all 6 at 1920x1080 and 4 at 1280x720 (c05 x3, c06).
+  NOT yet opened: `comparisons/cmp_c07_page-07_1280x720.png`, `comparisons/cmp_c07_page-06_1280x720.png`.
+  Sheet facts (for section 2.3): 1920-wide sheets; yellow header "FLOW HUD COMPARISON (C0x, task ...): binding,
+  states, layout, hierarchy, readability, the clear centre and the effect caps." + "The in-engine panel shows
+  IN-ENGINE | TEMPORARY ASSETS ... not final art."; left pane "REFERENCE (concept art, not in-engine): <file>" +
+  part (17_live_race whole 835x470; page-02 x40-758 y155-558; page-06 x40-817 y152-590; page-07 whole page
+  1200x675 with "compared: the POWERSTEP panel and the reward callouts" (c06) / "the FLOW panel (FLOW x3, 100 /
+  100, OVERDRIVE READY)" (c07)); right pane "IN-ENGINE: 02-flow-hud-feedback c0x ed9cab9-dirty <size> seed <seed>"
+  + "<state> at tick N: FLOW v / 100 STATUS, rank, time, km/h" (c06 subtitle has a stray " , " where the status is
+  empty); both panes 960x540 (16:9); bottom "Known differences, each with the phase that owns it:" = the lines of
+  `FlowCapture.differences_of` (5 lines c05, 6 lines c06/c07; c06/c07 sheets 912 px tall). 1280x720 sheets: the
+  same layout with the 720 capture scaled into the pane (slightly softer). Reference art: 17_live_race/page-02/
+  page-06 = the same live-race picture (3RD/4, BLAZE VEX ECHO BOLT with portraits, LAP 1/3, 00:24.317, minimap,
+  lightning module icon left, FLOW ×2 slanted 7 segments cyan->purple, 087 KM/H); page-07 = "The runner's
+  equivalent of drifting." with POWERSTEP / PERFECT DODGE / AERIAL TRICKS / RAIL GRIND cards and the bottom panel
+  "FLOW ×3 100 / 100" 12 segments (8 cyan, 4 gold) + "OVERDRIVE READY".
+- Section 3 of CAPTURES.md (differences with owning phase) still to write: the 4 common lines + c05/c06/c07 lines
+  of `differences_of`, plus: KI-051 (sign hides the racer in a slide: perfect-slide, flow-ready shots; Phase 04/08);
+  trick + clean landing share tick 3178 (one picture for both); LAP 1/3 + minimap vs RACE n + progress bar (Phase
+  01 decision, not this task); pips/sparks small at 720p (Phase 09 final effects); marker names 14.7 px at 720p.
+- COMMANDS.md: session 8 = new section 9 (not yet written): 9.1 marker fix + test run, 9.2 marker-only
+  recapture (superseded), 9.3 panel width fix + test runs, 9.4 full recapture both sizes.
+
+## END OF SESSION 8 (supervisor wrap-up at 75 %) - START HERE IN SESSION 9
+- Green in session 8 (each filter separately): ui (29 tests), capture (11 + long 3), app (50), hygiene (7, after
+  wrapping 3 long lines; COMMANDS 9.6). NOT run since the session-8 edits: architecture filter, full default run.
+- Session-8 code edits: `scripts/ui/hud_offscreen_markers.gd` (spread/edge_of/extent_of), theme
+  `flow_panel_width` 512, `tests/ui/test_hud_feedback.gd` (_check_markers_apart), `tests/ui/test_flow_hud.gd`
+  (panel width checks), NEW `tests/capture/test_flow_capture.gd`, `tests/app/test_game_manager.gd` (course seam
+  test), `scripts/capture/flow_capture.gd` (2 lines wrapped only; same strings).
+- Evidence complete: CAPTURES.md (all 42 files described), COMMANDS.md up to 9.6 (next 9.7).
+- REMAINING (in order):
+  1. `tools/dev/import`; `tools/dev/run_tests -- --filter=res://tests/architecture/` (test_interface_document reads
+     ARCHITECTURE.md; run again after the doc edits).
+  2. Docs: ARCHITECTURE section 5 capture-fixtures row ("sixth fixture: task 02-flow-hud-feedback,
+     scenes/capture/flow_capture.tscn + scripts/capture/flow_capture.gd extends hud_capture.gd; chain course via
+     GameManager.course_override"); ASSET_LICENSES 2.8 rows (fixture scene/script, flow_capture_chain_course.tres,
+     flow_capture_chain_script.tres, make_chain_capture.gd, compare_finish_logs.gd, 30 captures, 12 sheets, logs
+     incl. flow_capture_markers_*.log, theme edits: callout margins -8 and flow_panel_width 512); TD-054 note
+     (panel width 512; markers spread along an edge; KI-051 seen in captures); FLOW_SYSTEM section 19 (markers
+     spread; panel width); TESTING_GUIDE (FLOW capture command, test_flow_capture LONG test, `--long`);
+     DEVELOPMENT_STATUS + task log row; KNOWN_ISSUES KI-066 final run value (+ H row evidence CAPTURES.md).
+  3. Final `tools/dev/import` + full `tools/dev/run_tests` (must be < 60 s: last full 58734 ms; session 8 added
+     about +0.4 s: test_flow_capture 185 ms, game manager seam ~150 ms, hud_feedback +~60 ms). If >= 59.5 s, move
+     `test_a_course_override_is_the_course_of_the_context_and_of_the_race` or another whole-race check to
+     LONG_TESTS (never weaken a limit). Record run_msec in COMMANDS 9.7 and KI-066; `git diff HEAD -- project.godot`
+     must be empty (check with `git diff HEAD -- project.godot`).
+
+## EXACT NEXT ACTION (session 8 at the 65 % checkpoint) - superseded by the section above
+1. DONE: all 42 files opened; CAPTURES.md complete (2.1, 2.2, 2.3 sheets, 3 differences). COMMANDS.md 9.1-9.4
+   written; next is 9.5.
+2. DONE (COMMANDS 9.5, all exit 0): `tests/capture/test_flow_capture.gd` (2 default 185 ms + 1 LONG 4.8 s) and the
+   course seam test in `tests/app/test_game_manager.gd`. Next COMMANDS section 9.6. Original plan was:
+   Tests: NEW `tests/capture/test_flow_capture.gd` (cheap default: FLOW_SHOTS cover flow-empty/below-40/ready/boost/
+   each of the 5 callout kinds/tiers 1-3/overdrive-ready/active + reduced; `differences_of` names an owner phase;
+   long full headless run only in LONG_TESTS (TESTING_GUIDE 5) awaiting `run_finished`); seam test in
+   `tests/app/test_game_manager.gd` (`course_override` = load(`scenes/capture/flow_capture_chain_course.tres`)).
+3. Docs: ARCHITECTURE section 5 capture-fixtures row (sixth fixture flow_capture); ASSET_LICENSES 2.8 (fixture
+   scene/script, chain .tres x2, make_chain_capture.gd, compare_finish_logs.gd, 30 captures, 12 sheets, logs incl.
+   `flow_capture_markers_*.log`; theme edits: callout margins -8, flow_panel_width 512); TD-054 note (panel width
+   512, markers spread); FLOW_SYSTEM 19 (markers spread, panel width); TESTING_GUIDE; DEVELOPMENT_STATUS + task log;
+   KNOWN_ISSUES KI-066 final run value.
+4. Final `tools/dev/import`, full `tools/dev/run_tests` (< 60 s; last full 58734 ms + ~0.1 s new checks), record
+   in COMMANDS 9.x and KI-066; `git diff HEAD -- project.godot` empty.
+
 ## Exact next action (session 7 at 65 %) - superseded by the section above
 1. Headless dry run: `tools/dev/godot --headless res://scenes/capture/flow_capture.tscn -- --out-dir=res://development/autonomy/evidence/02-flow-hud-feedback/captures --cmp-dir=res://development/autonomy/evidence/02-flow-hud-feedback/comparisons`
    (expect `FLOW_CAPTURE_RESULT shots=15 ... failed_checks=0 ... display=headless`); fix failures (risks: GDScript

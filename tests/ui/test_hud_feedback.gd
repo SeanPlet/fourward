@@ -132,9 +132,42 @@ func test_the_markers_show_the_rivals_outside_in_their_colours_clear_of_the_pane
 		# The same places again: nothing is assigned.
 		_hud.show_markers(slots, placements)
 		check_eq(_hud.get_assignments(), counts, "%s: the same places assign nothing" % note)
+		_check_markers_apart(note, canvas, panels)
 		var none: Array[OffscreenIndicators.Placement] = []
 		_hud.show_markers(PackedInt32Array(), none)
 		check_eq(markers.get_shown_markers().size(), 0, "%s: no rival, no marker" % note)
+
+
+## Three rivals behind the camera point to nearly one place of the bottom edge (the captures of
+## task 02-flow-hud-feedback showed their names on each other): the markers, arrow and name,
+## stand apart, inside the margin, outside the centre and clear of the panels.
+func _check_markers_apart(note: String, canvas: Vector2, panels: Array[Control]) -> void:
+	var bottom: float = 1.0 - INSET.y
+	var behind: Array[OffscreenIndicators.Placement] = [
+		_placement(Vector2(0.5, bottom), Vector2(0.0, 1.0)),
+		_placement(Vector2(0.505, bottom), Vector2(0.02, 1.0)),
+		_placement(Vector2(0.495, bottom), Vector2(-0.02, 1.0)),
+	]
+	_hud.show_markers(PackedInt32Array([1, 2, 3]), behind)
+	var markers: HudOffscreenMarkers = _hud.get_markers()
+	var margin: Vector2 = Vector2.ONE * float(UiTheme.measure(&"margin"))
+	var boxes: Array[Rect2] = []
+	for index: int in HudOffscreenMarkers.MARKER_COUNT:
+		var marker: HudOffscreenMarker = markers.get_marker(index)
+		var label: Label = marker.get_name_label()
+		var arrow: Rect2 = Rect2(marker.global_position - _holder.global_position, marker.size)
+		var box: Rect2 = arrow.merge(Rect2(label.global_position - _holder.global_position,
+				label.size))
+		check(marker.visible and Rect2(margin, canvas - 2.0 * margin).encloses(box)
+				and not CENTRE.has_point(arrow.get_center() / canvas),
+				"%s: marker %d of a rival behind at %s" % [note, index, box])
+		for panel: Control in panels:
+			check(not Rect2(panel.global_position - _holder.global_position, panel.size).intersects(
+					box), "%s: marker %d of a rival behind clear of %s" % [note, index, panel.name])
+		for other: Rect2 in boxes:
+			check(not other.intersects(box), "%s: marker %d at %s lies on another at %s"
+					% [note, index, box, other])
+		boxes.append(box)
 
 
 func test_the_speed_lines_follow_the_boost_stay_capped_and_outside_the_centre() -> void:

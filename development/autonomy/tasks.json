@@ -15477,7 +15477,15 @@
       "status": "REVIEW",
       "sessions": 2,
       "failures": 0,
-      "fingerprints": {},
+      "fingerprints": {
+        "review:consistency-check-incomplete-and-indirect": 1,
+        "review:game-design-crash-rule-td046-deviation-missing": 1,
+        "review:game-design-pack-quote-not-verbatim": 1,
+        "review:docs-default-run-count-three-not-four": 1,
+        "review:known-issues-section-c-owners-stale": 1,
+        "review:status-game-design-section-range-inconsistent": 1,
+        "review:commands-md-outputs-by-reference": 1
+      },
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
@@ -18320,7 +18328,10 @@
       "title": "Independent review of 02-status-docs",
       "description": "",
       "class": "F2",
-      "prereqs": [],
+      "prereqs": [
+        "02-status-docs-fix1-1",
+        "02-status-docs-fix1-2"
+      ],
       "scope": [],
       "spec_refs": [
         "docs/plans/PHASE_02.md",
@@ -18346,6 +18357,184 @@
       "review_of": "02-status-docs",
       "root": "02-status-docs",
       "issues": [],
+      "status": "PENDING",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-26T21:43:21Z",
+          "sha": "0746e0f425fbeaa4d8f23976c2461bec80248f0d",
+          "record": "development/autonomy/reviews/REV-02-status-docs-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-26T21:32:29Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T21:43:21Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['02-status-docs-fix1-1', '02-status-docs-fix1-2']"
+        }
+      ],
+      "created_by": "supervisor:02-status-docs",
+      "priority": 8,
+      "repair_cycle": 1,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-02-status-docs/REVIEW_COMMANDS.md",
+        "development/autonomy/evidence/REV-02-status-docs/REVIEW_COMMANDS_2.md",
+        "development/autonomy/evidence/REV-02-status-docs/finish_runs.jsonl",
+        "development/autonomy/evidence/REV-02-status-docs/game_design.diff",
+        "development/autonomy/evidence/REV-02-status-docs/other_docs.diff",
+        "development/autonomy/evidence/REV-02-status-docs/skill_comparison.jsonl",
+        "development/autonomy/evidence/REV-02-status-docs/skill_guards.jsonl",
+        "development/autonomy/evidence/REV-02-status-docs/status_U0.diff",
+        "development/autonomy/handovers/REV-02-status-docs.md"
+      ],
+      "id": "REV-02-status-docs",
+      "phase": "02",
+      "under_review_sha": "0746e0f425fbeaa4d8f23976c2461bec80248f0d",
+      "under_review_tree": "43b81138fadf6b1d3f62ed88931e3b12e20077c3",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Repair 02-status-docs. Do a systematic claim-coverage pass of consistency_check.md over `git diff -U0` of the five documents, with primary sources and no document-only support (REV-02-SD-1). Add the TD-046 deviation row and fix the paraphrased quote and the shake citation in GAME_DESIGN (SD-2, SD-3). List all four test runs (SD-4). Update the section C owner cells of KI-064 and KI-066 (SD-5). Align the GAME_DESIGN section range in STATUS (SD-6). Print the full outputs in COMMANDS.md (SD-7). Then rerun tools/dev/import and tools/dev/run_tests, log them, and send the task back for independent review.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "NEEDS_FIX",
+        "reason": "I reproduced every command result the documents rely on, and they match the builder's evidence exactly:\n- import exits 0 and run_tests exits 0 (868 tests, 0 failed).\n- The boot smoke runs pass headless and in a window.\n- The ten finishes are clean, with identical hashes.\n- The guard tool passes 304 of 304, and the comparison passes at 9.73 % at both tick rates.\n- The two budget comparisons show 2 and 8 breaches, as claimed.\n\nThe ledger, review records, issue counts and commit references are correct. The roadmap changed only its state columns, scope is respected, and no document claims a met performance target, a finished external item or final assets.\n\nThe verdict is NEEDS_FIX for two reasons:\n- **AC3 fails.** consistency_check.md has 53 rows and leaves many counts, values and states of the changed documents without a source row. Examples are the 29 hazards, the ramp positions, the shake, flash, segment and field-of-view values, three balance findings, the 720 m course in five lanes, the five callouts and the F3/F4/F5 keys. A few rows rest only on other documents. This is the same coverage gap that took Phase 01 three review cycles to close.\n- **AC6 fails.** GAME_DESIGN describes the TD-046 crash rule but does not list it as a deviation with its entry, and one pack quote is a paraphrase.\n\nMinor accuracy and consolidation issues:\n- The documents say \"three runs\" of the test suite, but the task ran four.\n- Two KNOWN_ISSUES section C rows keep stale owning phases.\n- STATUS gives the new GAME_DESIGN sections as 10 to 16 in one place and 10 to 15 in others.\n- Some command outputs in COMMANDS.md are given by reference instead of printed.\n\nMy own run of the default tests took 60337 ms. That supports KI-066 and is for the gate review to weigh under G5."
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 02-status-docs (cycle 1)",
+      "description": "Fix the defects found by independent review REV-02-status-docs of 02-status-docs. Original objective: Close Phase 02 in the documents after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix for G1 to G7 and EXT1 of docs/plans/PHASE_02.md section 1, consolidated known issues, README.md, the Phase 02 systems in docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, tunable, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md').\n\nRead first: docs/plans/PHASE_02.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head and the matrix of Phase 01 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/GAME_DESIGN.md; docs/FLOW_SYSTEM.md; docs/BALANCE_NOTES.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 02 task (development/autonomy/evidence/02-*/ and development/autonomy/reviews/); 05 (row 02 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the ten-finish command with its output in this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl`); the guard tool of task 02-skill-gate-suites and the comparison tool of task 02-skilled-vs-safe with their outputs in this folder (skill_guards.jsonl, skill_comparison.jsonl). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 02 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row per criterion G1 to G7 and EXT1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows written by the build tasks are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate; every issue that Phase 02 opened, changed or closed has its status, evidence and owning phase; nothing is closed without evidence. Update the state columns of docs/DEVELOPMENT_ROADMAP.md by the rule of its section 6.\n4. README.md: how to play the race with FLOW (the keys of 01 as built), how to run the tests, the ten-finish, guard and comparison commands, a capture and a benchmark, as they work now; the state of the project with its limits.\n5. docs/GAME_DESIGN.md: add the systems of Phase 02 as built (FLOW meter and combo, perfect dodge and slide, Powerstep, trick and landing, boost and Overdrive, feedback and cues), each with the pack clause it implements, its tunables with their values and every deliberate deviation from the pack with its TD entry; nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the changed documents that names a count, a result or a state, with the command output or evidence file that supports it. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1; KI-003, KI-004), the human feel of Powerstep, timing windows and feedback (KI-007), physical controllers (KI-044), licensed fonts (KI-008).",
+      "class": "S",
+      "prereqs": [],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run, the ten-finish command, the guard tool and the comparison tool on the final tree, with `git rev-parse HEAD` and `git status --short`; finish_runs.jsonl shows ten clean finishes, skill_guards.jsonl and skill_comparison.jsonl show passing verdicts, all in this task's evidence folder.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G7 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the changed documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 02 opened, changed or closed with status, evidence and owning phase; the state columns of docs/DEVELOPMENT_ROADMAP.md are updated and no deliverable, gate or owning phase is changed.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 03 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md and no budget or measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "02-status-docs",
+      "issues": [
+        {
+          "id": "REV-02-SD-1",
+          "severity": "major",
+          "fingerprint": "consistency-check-incomplete-and-indirect",
+          "requirement": "AC3: every count, result or state of the changed documents appears in consistency_check.md with a command output or evidence file; none supported only by another document",
+          "actual_evidence": "consistency_check.md has 53 rows. It has no row for GAME_DESIGN '29 hazards', the ramp '642 to 648 m', 'lip 0.8 m', 'take-off 10 m/s' and 'landing 648 to 672 m', the shake '0.06 m for 0.35 s at 17 and 23 Hz', the 'edge flash of 0.3 s', 'ten segments, a marker after the fourth', 'at most three at once', 'sparks ... 6 with reduced effects', 'base field of view 62 degrees', 'a boost threshold of 80 gives no boost', 'a grace below 2.5 s leaves the band', 'x4 and x5 never change a grant' or 'a rendered race that began no cue'. It also has no row for STATUS '720 m ... five lanes', 'five callouts' and 'the 14 Phase 01 scripts press neither E nor Shift', or for the README F3/F4/F5 read-outs. Rows 6 and 36 support '60.0, 60.059 and 60.4 s', '15.0 m/s (Overdrive)' and '0.06 points' only by docs/TESTING_GUIDE.md, KNOWN_ISSUES section H and docs/BALANCE_NOTES.md. The values the reviewer checked are correct.",
+          "expected": "A row with a primary source (a command output, a data file line, or an evidence file of the recording task) for every number and state in the text this task wrote: the STATUS head and task-log row, README, GAME_DESIGN sections 0-16 changes, the KNOWN_ISSUES header, section I and new rows, and the ROADMAP state cells.",
+          "fix_hypothesis": "Do a systematic sentence-by-sentence coverage pass over `git diff -U0` of the five documents, as Phase 01 did with claim_coverage.gd (REV-01-status-docs-4: COVERAGE missing=0). Add the missing rows with file and line sources, for example follow_camera_config.tres lines 9 and 24-27, hud_config.tres line 18, fourward_theme.tres line 292 and greybox_opportunities.tres lines 546-557. Replace the document-only sources with the evidence files of the recording tasks: EV/02-skill-gate-suites/COMMANDS.md, EV/02-skilled-vs-safe/COMMANDS.md and experiments/, and EV/02-phase02-performance-fix1-2/run_tests_session7.log.",
+          "files": [
+            "development/autonomy/evidence/02-status-docs/consistency_check.md"
+          ],
+          "reference": "Acceptance criterion AC3 of 02-status-docs; REV-01-status-docs-3 S3-I6"
+        },
+        {
+          "id": "REV-02-SD-2",
+          "severity": "minor",
+          "fingerprint": "game-design-crash-rule-td046-deviation-missing",
+          "requirement": "AC6: GAME_DESIGN lists every deviation from the pack with its TD entry",
+          "actual_evidence": "docs/GAME_DESIGN.md section 10 'Rules as built' describes the plan rule of PHASE_02 4.3 / TD-046. Every hit, minor ones included, counts as a crash. A crash ends a running boost or mini-turbo and starts the cooldown, and half of the meter is rounded down. None of this is in the deviation table, and TD-046 is cited nowhere in the file (Grep: 0 matches). The comparable plan rule 'A press in a recovery is refused' is listed in section 12 with TD-045 item 5.",
+          "expected": "A deviation row in section 10, for example 'Every hit and fall is a crash; a crash also ends a running boost or mini-turbo (cooldown starts); the meter keeps the floor of half', with why ('plan rule of PHASE_02 4.3; the pack names a crash without these details') and the entry TD-046.",
+          "fix_hypothesis": "Add the row to the deviation table of section 10 and cite TD-046 there. Add the matching consistency_check row.",
+          "files": [
+            "docs/GAME_DESIGN.md",
+            "development/autonomy/evidence/02-status-docs/consistency_check.md"
+          ],
+          "reference": "docs/TECHNICAL_PLAN.md TD-046 (line 2542); docs/plans/PHASE_02.md section 4.3"
+        },
+        {
+          "id": "REV-02-SD-3",
+          "severity": "minor",
+          "fingerprint": "game-design-pack-quote-not-verbatim",
+          "requirement": "AC6: cite the pack clause of each system",
+          "actual_evidence": "GAME_DESIGN section 11 Pack clauses has the quoted text \"Timing is evaluated relative to the last safe initiation based on current speed, lane transition duration, jump/slide envelope and obstacle motion\". 01_FLOW_AND_MOVEMENT.md line 49 reads 'Calculate timing relative to the last safe initiation based on current speed, ...'. Section 15 also cites 'MASTER 6 (boost field of view, shake, offscreen indicators)', but MASTER_PROMPT section 6 (line 105) names no shake; the camera shake is in 01 'HUD and audiovisual feedback'.",
+          "expected": "Quotation marks enclose the pack text verbatim, and each cited clause holds the item attributed to it.",
+          "fix_hypothesis": "Quote 01 verbatim ('Calculate timing relative to ...') or drop the quotation marks. Cite the shake to 01 'HUD and audiovisual feedback' (reduced camera shake) instead of MASTER 6.",
+          "files": [
+            "docs/GAME_DESIGN.md"
+          ],
+          "reference": "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md line 49; MASTER_PROMPT.md line 105"
+        },
+        {
+          "id": "REV-02-SD-4",
+          "severity": "minor",
+          "fingerprint": "docs-default-run-count-three-not-four",
+          "requirement": "AC2/AC3 accuracy: nothing stated that the evidence contradicts",
+          "actual_evidence": "README line 52, the KNOWN_ISSUES header note, the KI-066 row of section I, the section H row of 02-status-docs and the STATUS 'Known issues' paragraph say '59.754 s, 60.209 s and 59.766 s in three runs of this task'. COMMANDS.md sections 12 and 13 record a fourth run, 59868, after the last edit. The handover of 02-status-docs admits the gap.",
+          "expected": "The documents give all runs of the task, including the final one after the last edit (59868), or name them without implying that there were only three.",
+          "fix_hypothesis": "Replace 'in three runs of this task' with the four values (59754, 60209, 59766, 59868), and name the final run as the one after the last edit.",
+          "files": [
+            "README.md",
+            "docs/KNOWN_ISSUES.md",
+            "docs/DEVELOPMENT_STATUS.md"
+          ],
+          "reference": "development/autonomy/evidence/02-status-docs/COMMANDS.md sections 12-13"
+        },
+        {
+          "id": "REV-02-SD-5",
+          "severity": "minor",
+          "fingerprint": "known-issues-section-c-owners-stale",
+          "requirement": "AC4 / task step 3: consolidate KNOWN_ISSUES so that every Phase 02 issue has its present status, evidence and owning phase",
+          "actual_evidence": "The section C row KI-066 (docs/KNOWN_ISSUES.md line 313) still names the owning phase 'Phase 02 (task 02-trick-landing)' and a fix 'in or before ... task 02-trick-landing'. It ends with the runs of 02-phase02-performance-fix1-2 and has none of this task's runs. The row KI-064 (line 312) names 'Phase 02 (task 02-phase02-performance ...)'. Section I gives Phase 03 for both, and says the section C owner 'is past'.",
+          "expected": "The rows of the consolidated register carry the present owning phase and the latest runs, so that section C and section I agree.",
+          "fix_hypothesis": "Update the owning-phase and 'what unblocks it' cells of KI-064 and KI-066 in section C to the present owner (Phase 03, the next task with scripts/benchmark or tests in scope). Append this task's runs to the KI-066 description with a dated note.",
+          "files": [
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "docs/KNOWN_ISSUES.md lines 312-313 and section I"
+        }
+      ],
       "status": "RUNNING",
       "sessions": 1,
       "failures": 0,
@@ -18359,22 +18548,110 @@
       "verdicts": [],
       "history": [
         {
-          "at": "2026-12-26T21:32:29Z",
+          "at": "2026-12-26T21:43:26Z",
           "from": "PENDING",
           "to": "RUNNING",
-          "note": "session 1 claude-opus-5-5/max"
+          "note": "session 1 claude-sonnet-5-5/high"
         }
       ],
-      "created_by": "supervisor:02-status-docs",
-      "priority": 8,
+      "created_by": "review:REV-02-status-docs",
+      "priority": 9,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [],
-      "id": "REV-02-status-docs",
-      "phase": "02",
-      "under_review_sha": "0746e0f425fbeaa4d8f23976c2461bec80248f0d",
-      "under_review_tree": "43b81138fadf6b1d3f62ed88931e3b12e20077c3"
+      "id": "02-status-docs-fix1-1",
+      "phase": "02"
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 02-status-docs (cycle 1)",
+      "description": "Fix the defects found by independent review REV-02-status-docs of 02-status-docs. Original objective: Close Phase 02 in the documents after every build task has passed: an accurate docs/DEVELOPMENT_STATUS.md with a gate-readiness matrix for G1 to G7 and EXT1 of docs/plans/PHASE_02.md section 1, consolidated known issues, README.md, the Phase 02 systems in docs/GAME_DESIGN.md and the state columns of the roadmap. This task writes documents only. It changes no code, test, decision, tunable, budget or measured value, and it runs the checks itself instead of copying earlier claims (05: 'Record actual build/test commands, results, screenshots, blockers and next steps in DEVELOPMENT_STATUS.md').\n\nRead first: docs/plans/PHASE_02.md (sections 1, 3, 4, 7 and 9); docs/DEVELOPMENT_STATUS.md as it stands (the head and the matrix of Phase 01 are the model); docs/KNOWN_ISSUES.md; docs/DEVELOPMENT_ROADMAP.md sections 1 to 3 and 6; README.md; docs/GAME_DESIGN.md; docs/FLOW_SYSTEM.md; docs/BALANCE_NOTES.md; docs/TESTING_GUIDE.md; the COMMANDS.md and the review record of every Phase 02 task (development/autonomy/evidence/02-*/ and development/autonomy/reviews/); 05 (row 02 and the first paragraph); MASTER section 16 (the living documents).\n\nDo:\n1. Run on the final tree and log with the full output: `tools/dev/import`; `tools/dev/run_tests`; the boot smoke run `tools/dev/godot --headless -- --smoke-frames=120`; the ten-finish command with its output in this task's evidence folder (`tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-status-docs/finish_runs.jsonl`); the guard tool of task 02-skill-gate-suites and the comparison tool of task 02-skilled-vs-safe with their outputs in this folder (skill_guards.jsonl, skill_comparison.jsonl). Record `git rev-parse HEAD` and `git status --short`.\n2. docs/DEVELOPMENT_STATUS.md: rewrite the head for Phase 02 (summary, what exists, verified environment, final verification with exact commands and results, captures and linked documents, next steps) and add a gate-readiness matrix with one row per criterion G1 to G7 and EXT1: what is on record, the evidence path, the command that a reviewer can repeat, what is open or unverified. The task log rows written by the build tasks are not rewritten.\n3. docs/KNOWN_ISSUES.md: consolidate; every issue that Phase 02 opened, changed or closed has its status, evidence and owning phase; nothing is closed without evidence. Update the state columns of docs/DEVELOPMENT_ROADMAP.md by the rule of its section 6.\n4. README.md: how to play the race with FLOW (the keys of 01 as built), how to run the tests, the ten-finish, guard and comparison commands, a capture and a benchmark, as they work now; the state of the project with its limits.\n5. docs/GAME_DESIGN.md: add the systems of Phase 02 as built (FLOW meter and combo, perfect dodge and slide, Powerstep, trick and landing, boost and Overdrive, feedback and cues), each with the pack clause it implements, its tunables with their values and every deliberate deviation from the pack with its TD entry; nothing that is not built is described as existing.\n6. consistency_check.md in the evidence folder: every statement of the changed documents that names a count, a result or a state, with the command output or evidence file that supports it. A statement of another document that this task finds wrong is not edited; it is recorded as a known issue.\n\nExternal and unverified items stay labelled as such: lower-spec and midrange hardware (EXT1; KI-003, KI-004), the human feel of Powerstep, timing windows and feedback (KI-007), physical controllers (KI-044), licensed fonts (KI-008).",
+      "class": "S",
+      "prereqs": [],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "README.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "docs/TESTING_GUIDE.md",
+        "development/autonomy/evidence/02-status-docs/COMMANDS.md"
+      ],
+      "spec_refs": [
+        "docs/plans/PHASE_02.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "acceptance": [
+        "COMMANDS.md holds the full output of import, tests, the boot smoke run, the ten-finish command, the guard tool and the comparison tool on the final tree, with `git rev-parse HEAD` and `git status --short`; finish_runs.jsonl shows ten clean finishes, skill_guards.jsonl and skill_comparison.jsonl show passing verdicts, all in this task's evidence folder.",
+        "docs/DEVELOPMENT_STATUS.md has a gate-readiness matrix with one row per criterion G1 to G7 and EXT1; every row names an evidence path that exists and a command that a reviewer can repeat; unverified and external items are labelled, and nothing unmeasured is claimed.",
+        "Every count, result or state in the changed documents appears in consistency_check.md with the command output or the evidence file that supports it; no statement is supported only by the claim of another document.",
+        "docs/KNOWN_ISSUES.md lists each issue that Phase 02 opened, changed or closed with status, evidence and owning phase; the state columns of docs/DEVELOPMENT_ROADMAP.md are updated and no deliverable, gate or owning phase is changed.",
+        "Each command of README.md is run once in this task and its result is recorded; a command that needs an unlocked desktop is marked so.",
+        "docs/GAME_DESIGN.md describes only systems whose tests or evidence exist, cites the pack clause and the tunable values of each, and lists every deviation from the pack with its TD entry; it describes nothing of Phases 03 to 10 as built.",
+        "`git diff --stat` shows changes in the scope files only; no file under scripts/, scenes/, resources/, tests/ or assets/, no entry of docs/TECHNICAL_PLAN.md and no budget or measured value of docs/PERFORMANCE_REPORT.md or docs/PERFORMANCE_BUDGETS.md is changed.",
+        "No document says that the game meets a performance target, that a blocked or external item is done, or that temporary assets are final.",
+        "`tools/dev/import` and `tools/dev/run_tests` exit 0 without a `SCRIPT ERROR:` or `Parse Error:` line after the last edit (output in COMMANDS.md).",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "02-status-docs",
+      "issues": [
+        {
+          "id": "REV-02-SD-6",
+          "severity": "minor",
+          "fingerprint": "status-game-design-section-range-inconsistent",
+          "requirement": "G7/AC2 accuracy of docs/DEVELOPMENT_STATUS.md",
+          "actual_evidence": "The STATUS 'What exists' Documents row (line 48) says 'docs/GAME_DESIGN.md (sections 10 to 16 new)'. The Summary row 'The game' and the task-log row of 02-status-docs say 'sections 10 to 15 (new)'. Section 16 is the former section 10, renumbered and updated.",
+          "expected": "One consistent statement, for example 'sections 10 to 15 new; the former section 10 is now section 16'.",
+          "fix_hypothesis": "Align the three mentions.",
+          "files": [
+            "docs/DEVELOPMENT_STATUS.md"
+          ],
+          "reference": "docs/DEVELOPMENT_STATUS.md lines 26, 48 and the task-log row"
+        },
+        {
+          "id": "REV-02-SD-7",
+          "severity": "minor",
+          "fingerprint": "commands-md-outputs-by-reference",
+          "requirement": "AC1/AC9: COMMANDS.md holds the full output of the named commands",
+          "actual_evidence": "COMMANDS.md section 5 prints only the summary line of the ten-finish command and points to finish_runs.jsonl for the ten FINISH_RUN lines. Section 7 does the same for the SKILL_COMPARISON line. Section 12 describes the final import as 'the same output as section 2' instead of printing it. The reviewer's reruns produced identical text.",
+          "expected": "The full stdout of each named command, as printed, in COMMANDS.md.",
+          "fix_hypothesis": "Paste the ten FINISH_RUN lines, the SKILL_COMPARISON line and the final import output into sections 5, 7 and 12. They are short.",
+          "files": [
+            "development/autonomy/evidence/02-status-docs/COMMANDS.md"
+          ],
+          "reference": "Acceptance criteria AC1 and AC9"
+        }
+      ],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "review:REV-02-status-docs",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "02-status-docs-fix1-2",
+      "phase": "02"
     }
   ],
   "phases": {

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BenchStressRace" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_stress_race.gd" id="1_race"]
+[ext_resource type="Resource" path="res://resources/maps/stress_corridor_course.tres" id="2_course"]
+[ext_resource type="Resource" path="res://resources/benchmark/stress_movement_config.tres" id="3_movement"]
+[ext_resource type="Resource" path="res://resources/movement/simulation_config.tres" id="4_simulation"]
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="5_script"]
+[ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_0.tres" id="6_s0"]
+[ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_1.tres" id="7_s1"]
+[ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_2.tres" id="8_s2"]
+[ext_resource type="Resource" path="res://resources/maps/stress_scripts/stress_flow_3.tres" id="9_s3"]
+[ext_resource type="Resource" path="res://resources/flow/flow_config.tres" id="10_flow"]
+
+[resource]
+script = ExtResource("1_race")
+course = ExtResource("2_course")
+movement = ExtResource("3_movement")
+simulation = ExtResource("4_simulation")
+scripts = Array[ExtResource("5_script")]([ExtResource("6_s0"), ExtResource("7_s1"), ExtResource("8_s2"), ExtResource("9_s3")])
+match_id = 1
+race_id = 1
+race_seed = 20261225
+flow = ExtResource("10_flow")

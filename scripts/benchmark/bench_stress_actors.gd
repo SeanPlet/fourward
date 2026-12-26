@@ -764,8 +764,14 @@ func phase02_additions_record() -> Dictionary:
 	all.append_array(feedback)
 	all.append_array(effects)
 	all.append_array(cues)
+	var hud_layer: Array[Node] = []
+	if hud != null:
+		hud_layer.append(hud.get_parent())
 	return {
 		"hud_feedback": BenchCensus.count_all(feedback),
+		# The whole HUD layer (its canvas layer and the HUD): what it holds beyond the HUD layer
+		# of Phase 01 is what Phase 02 added to the HUD, the feedback and the FLOW panel.
+		"hud_layer": BenchCensus.count_all(hud_layer),
 		"flow_effects": BenchCensus.count_all(effects),
 		"audio": BenchCensus.count_all(cues),
 		"total": BenchCensus.count_all(all),

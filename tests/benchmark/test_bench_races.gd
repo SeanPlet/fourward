@@ -99,7 +99,7 @@ func test_reserved_storage_is_used_trimmed_and_counted() -> void:
 	check_eq(reserved.frame_times_usec.size(),
 			ceili(0.002 * float(BenchRecorder.FRAME_RATE_BOUND)) + BenchRecorder.RESERVE_SLACK_FRAMES,
 			"the frame storage is made before the interval")
-	var frames: int = BenchRecorder.RESERVE_SLACK_FRAMES + 7
+	var frames: int = reserved.frame_times_usec.size()
 	var now: int = 0
 	for recorder: BenchRecorder in [grown, reserved]:
 		recorder.note_race_start(1, 0.0, true)

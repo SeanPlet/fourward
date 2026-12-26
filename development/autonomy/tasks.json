@@ -14730,7 +14730,7 @@
       "review_of": null,
       "root": "02-flow-audio-cues",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -14738,7 +14738,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "0f4f098661e720d166e7da1e10c9f52aaa86adb9",
       "snapshot": "9a32985370dcccffc9f99b44d805dbb333e2c27e",
       "verdicts": [],
       "history": [
@@ -14777,6 +14777,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-26T03:56:53Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14987,8 +14993,8 @@
       "review_of": null,
       "root": "02-phase02-performance",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14998,7 +15004,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T03:56:58Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -15006,7 +15019,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-phase02-performance",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-26T03:56:58Z"
     },
     {
       "kind": "build",
@@ -16224,7 +16238,7 @@
       "review_of": "02-flow-audio-cues",
       "root": "02-flow-audio-cues",
       "issues": [],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 2,
       "failures": 1,
       "fingerprints": {
@@ -16244,6 +16258,14 @@
           "at": "2026-12-26T03:34:37Z",
           "sha": "9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae",
           "record": "development/autonomy/reviews/REV-02-flow-audio-cues-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-26T03:56:53Z",
+          "sha": "b16461a6587b794f0c7269ce9b6b82e6f82dead8",
+          "record": "development/autonomy/reviews/REV-02-flow-audio-cues-2.json"
         }
       ],
       "history": [
@@ -16264,6 +16286,12 @@
           "from": "READY",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T03:56:53Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:02-flow-audio-cues",
@@ -16278,9 +16306,16 @@
       "changed_files": [
         "development/autonomy/evidence/REV-02-flow-audio-cues/REVIEW.md",
         "development/autonomy/evidence/REV-02-flow-audio-cues/cue_report_reviewer_run.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/cue_report_reviewer_run_s2.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/finish_logs_reviewer_s2.txt",
         "development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer.jsonl",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer_s2.jsonl",
         "development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe.gd",
         "development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe_output.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe_output_s2.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/rendered_finish_runs_reviewer.jsonl",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/rendered_run_console_reviewer_s2.txt",
+        "development/autonomy/evidence/REV-02-flow-audio-cues/test_runs_reviewer_s2.txt",
         "development/autonomy/handovers/REV-02-flow-audio-cues.md"
       ],
       "id": "REV-02-flow-audio-cues",
@@ -16292,12 +16327,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Supervisor: accept 02-flow-audio-cues against snapshot 9b02e4263c4f1a6f6f16234d5839e4a1f9b3c1ae, make the green checkpoint, and schedule the next eligible Phase 02 task (02-phase02-performance once its other prerequisites have passed). That task should measure the audio layer and keep in mind the under-1 s test-time margin (KI-066).",
+        "next_action": "Supervisor: accept 02-flow-audio-cues against snapshot b16461a6587b794f0c7269ce9b6b82e6f82dead8, make the green checkpoint, and schedule the next eligible Phase 02 task (02-phase02-performance once its other prerequisites have passed). That task should measure the audio layer, including the 0.11 s synthesis in RaceScreen._ready. The default test run has under 1 s of margin (KI-066), and parallel I/O can push it over 60 s.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "All seven acceptance criteria pass on current evidence, and the key checks were reproduced independently. Import exits 0 and the full default run passes (116 suites, 857 tests, failed=0) at run_msec=59033, under 60 s. A third process gives the same cue digest f979c7d9…2513912a and the same 18 per-stream hashes. My own headless ten-race log matches the builder's rendered log (10/10 hash pairs, WASAPI driver). project.godot is unchanged. The R6 scan of scripts/audio is real and its negative fixture proves it. The tags the router expects match what the simulation emits. A muted probe showed the synthesised cues actually play on the WASAPI driver. Non-blocking observations, recorded in evidence/REV-02-flow-audio-cues/REVIEW.md and not acceptance defects: (1) AudioManager counts and signals a cue as played even when its player is outside the tree; this cannot happen for the race screen's manager. (2) AudioCueBank shares a bank by a sample fingerprint, so a second set with equal samples would reuse the first set's volume and priority; this cannot happen with the single data file. (3) A fall plays no cue; the task lists a hit cue only. (4) The default run sits at about 59 s of 60 s (KI-066 open). (5) No cue has been heard by a person (KI-007, honestly reported)."
+        "reason": "All seven acceptance criteria pass on current evidence for snapshot b16461a6, and I reproduced the key checks independently. Since the first review's snapshot (9b02e426), only reviewer files and ledgers have changed.\\n\\nReproduced checks:\\n- Import exits 0.\\n- The default test run exits 0 with 116 suites, 857 tests and failed=0. Run alone it took 59158 ms, under 60 s. An earlier run took 62736 ms because the reviewer was reading the same files in parallel; the whole excess was in the hygiene suite.\\n- A fourth separate process gives the same cue digest and the same 18 per-stream hashes as CUES.md. Every peak is at most 0.70 of full scale.\\n- The builder's compare tool reports 10 of 10 lines equal. My own headless log and my own rendered ten-race run with the audio manager on the WASAPI driver match every hash pair of the builder's log. The rendered run was 10 of 10 clean, with 253 nodes and no dropped tick.\\n- A muted probe shows the cues really play on WASAPI.\\n- project.godot is unchanged.\\n\\nCode review: the cue routing matches the event tags the simulation emits. The pool has a structural cap and gives hits priority. The scan for simulation-state writes covers scripts/audio and is proven by its negative fixture. The required documents are written.\\n\\nNon-blocking observations, recorded in REVIEW.md:\\n- The played count includes a cue whose player is outside the scene tree.\\n- Cue banks are shared by a sample fingerprint, so a second cue set with equal samples would reuse the first set's volumes.\\n- A fall plays no cue.\\n- One section cross-reference in CUES.md is wrong.\\n- The default test run is about 59.2 s of its 60 s budget (KI-066).\\n- Synthesis takes about 0.11 s once per process.\\n- Nobody has listened to the cues (KI-007)."
       }
     }
   ],

@@ -7,7 +7,7 @@ Read-only review; the reviewer wrote only in this folder and, on SUPERVISOR orde
 Session 1 reviewed snapshot `9b02e426` with the same result. Its verdict was rejected only because one evidence
 string (`tests/audio/test_audio_cues.gd::<test name>`) was read as a missing path. `git diff --stat 9b02e426 b16461a6`
 lists only reviewer files and ledgers, so the builder's work is the same in both snapshots. This session repeated the
-checks on the current tree.
+checks on the current tree, including an independent rendered ten-race run.
 
 **Verdict: PASS.** AC1 to AC7 pass on current evidence, which the reviewer reproduced. The task is not visual
 (`visual: false`), so no capture was judged.
@@ -29,7 +29,7 @@ checks on the current tree.
 | `tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd` | exit 0; `COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[253] most_ticks_in_one_frame=3 audio_drivers=["WASAPI"]` |
 | `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/finish_runs_reviewer_s2.jsonl` | exit 0; 10/10 clean; every `final_hash` / `samples_hash` equal to the builder's rendered log (`finish_logs_reviewer_s2.txt`) |
 | `tools/dev/godot --headless --audio-driver WASAPI -s res://development/autonomy/evidence/REV-02-flow-audio-cues/real_driver_probe.gd` | exit 0; `PROBE_RESULT problems=0 driver=WASAPI`; the cues play on the real driver, with the Master bus muted (`real_driver_probe_output_s2.txt`) |
-| `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/rendered_finish_runs_reviewer.jsonl` | supplementary reproduction; result in section "Rendered reproduction" below |
+| `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-02-flow-audio-cues/rendered_finish_runs_reviewer.jsonl` | exit 0; `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 ... nodes_first=253 nodes_most=253 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0`; every hash pair equal to the builder's logs; WASAPI, `audio_cues` 0 (`rendered_run_console_reviewer_s2.txt`) |
 | `git diff HEAD -- project.godot` | empty |
 
 ## Per criterion
@@ -65,6 +65,7 @@ checks on the current tree.
   - The builder's `rendered_finish_runs.jsonl` holds 10 clean lines with 253 nodes, no dropped tick, `audio_driver`
     WASAPI and `audio_cues` 0. Its hashes are equal to the builder's and the reviewer's headless logs.
   - The game code was final (04:52 SAST) before the rendered run (about 05:02-05:13).
+  - The reviewer's own rendered run reproduces it line for line.
 - **AC6 PASS.** The `project.godot` diff is empty and every voice plays on the Master bus. The buses of MASTER 14,
   ducking and music are recorded as Phase 09/10 work (TD-056 item 4; ARCHITECTURE 2.2 and section 5 "Audio").
   KI-007 says that what a person hears is unverified.
@@ -79,7 +80,15 @@ checks on the current tree.
   244 + 9 = 253 nodes).
 
 ## Rendered reproduction (supplementary)
-Pending at the time of writing; see the handover. The builder's log alone already satisfies AC5.
+`rendered_finish_runs_reviewer.jsonl` and `rendered_run_console_reviewer_s2.txt` show the following:
+- Ten clean races: finish tick 3794 and fraction 0.537312303970785 in every race.
+- Every `final_hash` and `samples_hash` is equal to the builder's rendered log and to both headless logs.
+- 253 nodes at the start and the end of every race, 10427 to 10437 frames, all drawn.
+- At most 3 ticks in one frame (race 1 only, as in the builder's run and in 02-flow-hud-feedback), and no dropped
+  tick.
+- `audio_driver` WASAPI and `audio_cues` 0 in every line.
+
+The run started as a background command and nothing else ran beside it; the reviewer read the whole output.
 
 ## Non-blocking observations (not acceptance defects)
 1. `AudioManager._play` counts a cue and emits `cue_played` even when its player is outside the tree (no `play()`).

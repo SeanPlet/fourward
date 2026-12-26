@@ -691,4 +691,122 @@ First run: `TESTS_SUMMARY suites=1 tests=7 failed=1`: `scripts/capture/flow_capt
 columns`. The three lines were wrapped (the text of the sheet part is the same string, joined with `+`). Second run:
 `TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0`, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
 
-The next section is 9.7 (the final import and full default run have not been made in session 8).
+### 9.7 `tools/dev/run_tests -- --filter=res://tests/architecture/` (exit 0; session 8, after the edit of 9.6)
+
+`TESTS_SUMMARY suites=3 tests=31 failed=0` (the line as noted in the handover of session 8; the complete output was
+not kept). The three suites ran again in the full run of 10.2, after the last edit of `docs/ARCHITECTURE.md`.
+
+## 10. Session 9 (2026-12-26): the full checks of the finished tree
+
+### 10.1 `tools/dev/import` (exit 0)
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+```
+
+(The progress lines of the two steps are left out; no `SCRIPT ERROR:`, `Parse Error:` or `ERROR:` line.)
+
+### 10.2 `tools/dev/run_tests` (exit 0; excerpt)
+
+The full default run. The three `ERROR:` lines of the output are the expected probes of
+`test_the_error_log_collects_an_engine_error_once_and_nothing_after_its_removal` (two) and of
+`test_without_a_model_the_box_is_drawn_and_the_reason_logged` (one), as in every run since Phase 01; there is no
+`SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+TEST_SUITE res://tests/app/test_game_manager.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_game_manager.gd msec=1032
+TEST_SUITE res://tests/app/test_race_screen.gd tests=13 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_race_screen.gd msec=919
+KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by_sequence={ "60 Hz, 1/60 s": 4, "60 Hz, 1/120 s": 4, "60 Hz, 1/165 s": 0, "60 Hz, irregular": 0, "120 Hz, 1/60 s": 2, "120 Hz, 1/120 s": 4, "120 Hz, 1/165 s": 0, "120 Hz, irregular": 0 }
+TEST_SUITE res://tests/app/test_simulation_driver.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_simulation_driver.gd msec=536
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=14 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/architecture/test_layer_rules.gd msec=970
+TEST_SUITE res://tests/camera/test_boost_view.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_boost_view.gd msec=525
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_flow_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_flow_capture.gd msec=184
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_state_readout.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/debug/test_state_readout.gd msec=163
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=2871
+RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={ &"sparks": 19, &"pips": 3, &"trail": 20, &"accent": 13 } caps={ &"sparks": 24, &"pips": 3, &"trail": 20, &"accent": 20 } frames_shown={ &"sparks": 473, &"pips": 318, &"trail": 1500, &"accent": 47 } tiers=[0, 1, 2]
+TEST_SUITE res://tests/racers/test_racer_effects.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_racer_effects.gd msec=280
+FLOW_HUD_ASSIGNMENTS frames=600 ticks=500 { &"row_name": 4, &"row_color": 4, &"row_local": 4, &"rank_ordinal": 1, &"rank_of": 1, &"row_visible": 1, &"row_number": 1, &"row_order": 1, &"race": 1, &"time": 400, &"progress": 400, &"speed": 66, &"countdown": 2, &"end_title": 1, &"end_time": 1, &"flow_value": 10, &"flow_status": 9, &"flow_combo": 10, &"callout": 14, &"flow_segments": 9, &"flow_tier": 5, &"flow_accent": 3 }
+FLOW_HUD_WIDEST width=500.0 limit=512 texts=["FLOW", "×5", "100 / 100", "OVERDRIVE READY", "COMBO 199"]
+TEST_SUITE res://tests/ui/test_flow_hud.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_flow_hud.gd msec=163
+TEST_SUITE res://tests/ui/test_flow_view_model.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_flow_view_model.gd msec=39
+TEST_SUITE res://tests/ui/test_hud_feedback.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_hud_feedback.gd msec=208
+TEST_SUITE res://tests/ui/test_race_hud.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_ui_theme.gd tests=5 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=5461 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4948 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2950 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2891 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2871 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=15 included=0
+TESTS_DURATION run_msec=58309 since_engine_start_msec=58506
+TESTS_INFO passed=847 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=114 tests=847 failed=0
+```
+
+`run_msec`: 55781 before the task (1.2), 59220 at the start of session 5 (6.1), 58734 at the start of session 6 (6.5),
+**58309 now** (under 60 s; 114 suites and 847 tests against 108 and 823 before the task).
+
+### 10.3 `git diff HEAD --stat -- project.godot` (exit 0, no output)
+
+`project.godot` is unchanged against HEAD ed9cab9.
+
+### 10.4 `tools/dev/run_tests -- --long` (exit 0; excerpt)
+
+One unfiltered long run of the final tree, with the 15 long tests (among them the whole FLOW capture fixture,
+headless, in `tests/capture/test_flow_capture.gd`). The task changed no simulation file and no recorded script; the
+run shows that the long tests of every area still pass beside the new HUD, effects, camera and app code. The same three
+expected `ERROR:` probes as in 10.2; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+```
+TEST_SUITE res://tests/capture/test_flow_capture.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_flow_capture.gd msec=4685
+TEST_SUITE res://tests/flow/test_flow_speed.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_flow_speed.gd msec=20866
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skilled_vs_safe.gd msec=10013
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=8565
+TESTS_LONG held_back=0 included=15
+TESTS_DURATION run_msec=104601 since_engine_start_msec=104798
+TESTS_INFO passed=862 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=114 tests=862 failed=0
+```
+
+### 10.5 After the last edit: `tools/dev/import` (exit 0) and `tools/dev/run_tests` (exit 0; excerpt)
+
+After 10.4 only documents changed (`docs/KNOWN_ISSUES.md`, `docs/TESTING_GUIDE.md`, `docs/DEVELOPMENT_STATUS.md`,
+`CAPTURES.md`, this file; no test reads them). The import printed the same two steps as 10.1 with no `SCRIPT ERROR:`,
+`Parse Error:` or `ERROR:` line. The full default run, with the same three expected `ERROR:` probes as 10.2 and no
+`SCRIPT ERROR:` or `Parse Error:` line:
+
+```
+KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by_sequence={ "60 Hz, 1/60 s": 4, "60 Hz, 1/120 s": 4, "60 Hz, 1/165 s": 0, "60 Hz, irregular": 0, "120 Hz, 1/60 s": 2, "120 Hz, 1/120 s": 4, "120 Hz, 1/165 s": 0, "120 Hz, irregular": 0 }
+RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={ &"sparks": 19, &"pips": 3, &"trail": 20, &"accent": 13 } caps={ &"sparks": 24, &"pips": 3, &"trail": 20, &"accent": 20 } frames_shown={ &"sparks": 473, &"pips": 318, &"trail": 1500, &"accent": 47 } tiers=[0, 1, 2]
+FLOW_HUD_ASSIGNMENTS frames=600 ticks=500 { &"row_name": 4, &"row_color": 4, &"row_local": 4, &"rank_ordinal": 1, &"rank_of": 1, &"row_visible": 1, &"row_number": 1, &"row_order": 1, &"race": 1, &"time": 400, &"progress": 400, &"speed": 66, &"countdown": 2, &"end_title": 1, &"end_time": 1, &"flow_value": 10, &"flow_status": 9, &"flow_combo": 10, &"callout": 14, &"flow_segments": 9, &"flow_tier": 5, &"flow_accent": 3 }
+FLOW_HUD_WIDEST width=500.0 limit=512 texts=["FLOW", "×5", "100 / 100", "OVERDRIVE READY", "COMBO 199"]
+TESTS_SLOWEST rank=1 msec=5407 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_LONG held_back=15 included=0
+TESTS_DURATION run_msec=58603 since_engine_start_msec=58799
+TESTS_INFO passed=847 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=114 tests=847 failed=0
+```
+
+**`run_msec` after the task: 58309 (10.2) and 58603 (this run, after the last edit), under 60 s.**

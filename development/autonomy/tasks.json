@@ -14286,7 +14286,7 @@
       "root": "02-flow-hud-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 8,
+      "sessions": 9,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -14386,6 +14386,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 8 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T02:01:34Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 9: follow 'END OF SESSION 8' in the handover. Run tools/dev/import and --filter=res://tests/architecture/. Write the remaining docs (ARCHITECTURE section 5 capture-fixtures row, ASSET_LICENSES"
+        },
+        {
+          "at": "2026-12-26T02:01:35Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 9 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -14444,6 +14456,8 @@
         "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1280x720.log",
         "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log",
         "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_headless.log",
+        "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_markers_1280x720.log",
+        "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_markers_1920x1080.log",
         "development/autonomy/evidence/02-flow-hud-feedback/headless_finish_runs.jsonl",
         "development/autonomy/evidence/02-flow-hud-feedback/make_chain_capture.gd",
         "development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl",
@@ -14454,6 +14468,7 @@
         "docs/FLOW_SYSTEM.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "resources/camera/follow_camera_config.tres",
         "resources/ui/fourward_theme.tres",
         "resources/ui/hud_config.tres",
@@ -14500,12 +14515,15 @@
         "scripts/ui/hud_offscreen_markers.gd.uid",
         "scripts/ui/race_hud.gd",
         "scripts/ui/ui_theme.gd",
+        "tests/app/test_game_manager.gd",
         "tests/app/test_race_screen.gd",
         "tests/app/test_simulation_driver.gd",
         "tests/architecture/architecture_scan.gd",
         "tests/camera/camera_kit.gd",
         "tests/camera/test_boost_view.gd",
         "tests/camera/test_boost_view.gd.uid",
+        "tests/capture/test_flow_capture.gd",
+        "tests/capture/test_flow_capture.gd.uid",
         "tests/data/test_camera_defaults.gd",
         "tests/debug/test_state_readout.gd",
         "tests/racers/test_racer_effects.gd",
@@ -14525,85 +14543,129 @@
       "lineage_started_at": "2026-12-25T23:39:14Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 7 (stopped at the supervisor's 77 % wrap-up). Done: the rendered ten-race run (10 clean, dropped_ticks 0, nodes 244/244) and its headless twin from tests/race/finish_runs.gd on the same tree, compared by a new evidence tool: all 10 lines equal, finish 3794 / 0.537312303970785, hashes equal. Wrote the FLOW capture fixture scripts/capture/flow_capture.gd (extends the HUD fixture) and scenes/capture/flow_capture.tscn. It plays five scripted races (skilled; skilled-fill and skilled-fill-reduced, where 3 x 40 FLOW go through the test entry point at race second 30; chain and chain-reduced on the chain course through GameManager.course_override) and takes 15 shots (C05 empty / below 40 / READY / boost / four callouts, C06 tiers 1, 2 and Gold Step, C07 OVERDRIVE READY / Overdrive, reduced effects on for one C06 and one C07 state) plus 6 comparison sheets. The 1920x1080 and 1280x720 rendered captures both exited 0 with 'saved=21 of=21 failed_checks=0'. Found a test bug: tests/ui/test_flow_hud.gd called the coroutine _check_layout() without await, so the callout layout checks at three window sizes never ran. Fixed with await; the check then failed (callout rows 0.72 px beyond the 32 px margin), fixed by changing the callout style expand margins from -6 to -8 in the theme. The UI suites now pass (29 tests). Remaining: open and describe 41 of the 42 new images in CAPTURES.md (1 done), the fixture test (with a LONG test) and the course_override seam test, the remaining docs (ARCHITECTURE capture row, ASSET_LICENSES 2.8 rows, TESTING_GUIDE, DEVELOPMENT_STATUS and the task log row, KI-066 final run value), and the final import and full test run under 60 s.",
+        "summary": "Session 8 (stopped at the supervisor's 75 % wrap-up). Opening the session-7 captures found two layout defects, both fixed and tested. (1) The offscreen markers of rivals behind the camera lay on one place, so the names could not be read: HudOffscreenMarkers.spread/edge_of/extent_of now space the markers on one edge apart, and test_hud_feedback._check_markers_apart checks this at 1920x1080, 1280x720 and 2560x1080. (2) At a full meter the FLOW panel footer \"OVERDRIVE READY\" + \"COMBO 15\" was cramped and the panel grew from 480 to 485 px: the theme flow_panel_width is now 512. test_flow_hud checks the content width in every frame and in the widest reachable state (500 px, which would fail at 480). All captures were redone at both sizes (21 of 21 each, failed_checks=0). All 42 files (30 captures, 12 sheets) were opened and described; CAPTURES.md has sections 2.1-2.3 and 3 (differences with owning phases, KI-051 seen). New tests/capture/test_flow_capture.gd (2 default tests at 185 ms, plus the whole fixture headless as a LONG test that passed in 4.8 s) and the course_override seam test in tests/app/test_game_manager.gd. The ui, capture, app and hygiene filters are green; hygiene passed after wrapping 3 long lines. COMMANDS.md 9.1-9.6 written. Remaining: architecture filter; docs (ARCHITECTURE capture row, ASSET_LICENSES 2.8 rows, TD-054 note, FLOW_SYSTEM 19, TESTING_GUIDE, DEVELOPMENT_STATUS + task log, KI-066 final value); final import + full run_tests under 60 s; project.godot diff check.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 after the new fixture script and scene; no SCRIPT ERROR or Parse Error line (COMMANDS.md 8.4)"
+            "evidence": "exit 0 twice in session 8 (registered HudOffscreenMarkers; then after test_flow_capture.gd), no SCRIPT ERROR or Parse Error line"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd",
-            "result": "fail",
-            "evidence": "first run after adding the missing await: exit 1, 'GOLD STEP inside the margin ... [P: (31.28, 746.0), S: (401.44, 84.0)]' at three sizes; fixed by the callout style margins -8 (COMMANDS.md 8.5)"
+            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_hud_feedback.gd",
+            "result": "pass",
+            "evidence": "tests=5 failed=0, 342 ms (COMMANDS.md 9.1)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=res://tests/ui/",
             "result": "pass",
-            "evidence": "exit 0, TESTS_SUMMARY suites=6 tests=29 failed=0, engine_warnings=0 (COMMANDS.md 8.5)"
+            "evidence": "TESTS_SUMMARY suites=6 tests=29 failed=0, engine_warnings=0 (COMMANDS.md 9.3)"
           },
           {
-            "command": "tools/dev/godot --headless res://scenes/capture/flow_capture.tscn -- --out-dir=... --cmp-dir=... --log=.../flow_capture_headless.log",
+            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd",
             "result": "pass",
-            "evidence": "run 1 exit 1 (fixed); run 2 exit 0, FLOW_CAPTURE_RESULT shots=15 comparisons=6 failed_checks=0 display=headless"
+            "evidence": "FLOW_HUD_WIDEST width=500.0 limit=512 texts=[FLOW, ×5, 100 / 100, OVERDRIVE READY, COMBO 199]; tests=3 failed=0"
           },
           {
             "command": "tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- ... (and 1280x720)",
             "result": "pass",
-            "evidence": "both exit 0: FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0"
+            "evidence": "both: FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0 (COMMANDS.md 9.4)"
           },
           {
-            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=.../rendered_finish_runs.jsonl",
+            "command": "tools/dev/run_tests -- --filter=res://tests/capture/",
             "result": "pass",
-            "evidence": "RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0"
+            "evidence": "TESTS_SUMMARY suites=5 tests=11 failed=0; test_flow_capture.gd 185 ms; TESTS_LONG held_back=1"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-hud-feedback/compare_finish_logs.gd",
+            "command": "tools/dev/run_tests -- --long --filter=res://tests/capture/test_flow_capture.gd",
             "result": "pass",
-            "evidence": "COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[244]"
+            "evidence": "tests=3 failed=0, 4787 ms (whole fixture headless)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/app/",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=5 tests=50 failed=0 (incl. new course_override test)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/hygiene/",
+            "result": "pass",
+            "evidence": "first run failed=1 (3 lines over 100 columns), fixed; second run tests=7 failed=0 (COMMANDS.md 9.6)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/architecture/",
+            "result": "not_run",
+            "evidence": "not run since the session-8 edits"
           },
           {
             "command": "tools/dev/run_tests (full default run)",
             "result": "not_run",
-            "evidence": "not repeated in session 7; last full run 58734 ms (session 6, before the fixture and the fixes)"
+            "evidence": "last full run 58734 ms (session 6); not repeated in session 8"
           }
         ],
         "self_check": [
           {
-            "criterion": "Rendered ten races give ten clean finishes whose hashes equal the headless values of the same tree; log in the evidence folder",
+            "criterion": "View-model tests at 60/120 ticks per second (value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo/tier, boost/Overdrive, empty state)",
             "status": "pass",
-            "evidence": "COMPARE_RESULT lines=10 equal_lines=10 problems=0; rendered_finish_runs.jsonl"
+            "evidence": "tests/ui/test_flow_view_model.gd green in the ui filter run (29 tests)"
           },
           {
-            "criterion": "Captures and comparison sheets of item 7 exist at both sizes",
+            "criterion": "600-frame update test: node ids stable, assignments only on source change",
             "status": "pass",
-            "evidence": "saved=21 of=21 at 1920x1080 and at 1280x720, failed_checks=0"
+            "evidence": "test_flow_hud FLOW_HUD_ASSIGNMENTS frames=600, tests=3 failed=0"
           },
           {
-            "criterion": "CAPTURES.md records each capture by section 4.6, with every file opened and described",
-            "status": "fail",
-            "evidence": "1 of 42 files described; the rest is for the next session"
-          },
-          {
-            "criterion": "Callouts outside the centre region at 1920x1080, 1280x720 and ultrawide (layout test)",
+            "criterion": "Callouts only for confirmed events, timed, outside the centre at 3 sizes, distinct shapes",
             "status": "pass",
-            "evidence": "the layout check is now actually awaited; --filter=res://tests/ui/ exit 0"
+            "evidence": "test_flow_hud layout checks at 1920x1080, 1280x720, 2560x1080 green"
           },
           {
-            "criterion": "import and run_tests exit 0 with run_msec under 60 s",
+            "criterion": "Effects capped over 60 s, tier from PowerstepState, reduced-effects flags",
+            "status": "pass",
+            "evidence": "tests/racers/test_racer_effects.gd (session 3) RACER_EFFECTS_CAPS line; captures show the tiers"
+          },
+          {
+            "criterion": "Camera FOV/shake bounded and frame independent, V2/V7 hold, indicators only outside the view",
+            "status": "pass",
+            "evidence": "tests/camera/test_boost_view.gd and test_hud_feedback green (sessions 4-5); marker spreading added in session 8"
+          },
+          {
+            "criterion": "Debug skill read-out, debug builds only, architecture test passes",
             "status": "unverified",
-            "evidence": "full run not repeated in session 7"
+            "evidence": "skill read-out test green in session 4; architecture filter not rerun after the session-8 edits"
+          },
+          {
+            "criterion": "KI-056 decided by TD-055 and tested",
+            "status": "pass",
+            "evidence": "test_ki_056 in tests/app/test_simulation_driver.gd green (KI_056_LANE_FRAMES line in the session-8 app run)"
+          },
+          {
+            "criterion": "Rendered ten races equal the headless ten-finish values",
+            "status": "pass",
+            "evidence": "COMMANDS 8.1-8.3: COMPARE_RESULT lines=10 equal_lines=10 problems=0"
+          },
+          {
+            "criterion": "Captures and sheets at both sizes, CAPTURES.md per 4.6 with smallest text and owning phases, every file opened",
+            "status": "pass",
+            "evidence": "CAPTURES.md sections 1-3; 42 files opened in session 8"
+          },
+          {
+            "criterion": "No colour literal in new HUD scripts; ASSET_LICENSES row for every generated file; project.godot unchanged",
+            "status": "unverified",
+            "evidence": "ui theme test green; ASSET_LICENSES 2.8 rows for captures/fixture/tools still to complete; project.godot diff not yet checked"
+          },
+          {
+            "criterion": "Docs written; run_msec before/after under 60 s; import and run_tests exit 0 with outputs in COMMANDS.md",
+            "status": "fail",
+            "evidence": "remaining docs and the final full run are still to do (session 9)"
           }
         ],
-        "next_action": "Session 8: follow 'END OF SESSION 7' in development/autonomy/handovers/02-flow-hud-feedback.md. (1) Open each of the remaining 41 capture and comparison files once and describe it in CAPTURES.md, adding the differences with their owning phases. (2) Add tests/capture/test_flow_capture.gd (cheap default tests, plus the full headless run in LONG_TESTS that awaits run_finished) and the course_override seam test in tests/app/test_game_manager.gd. (3) Update the docs: ARCHITECTURE capture row, ASSET_LICENSES 2.8, TESTING_GUIDE, DEVELOPMENT_STATUS and the task log row, KI-066 final value. (4) Run the final tools/dev/import and tools/dev/run_tests (run_msec under 60 s) and check that git diff HEAD -- project.godot is empty.",
-        "commit_message": "feat(capture): add the FLOW capture fixture and the rendered ten-race evidence",
+        "next_action": "Session 9: follow 'END OF SESSION 8' in the handover. Run tools/dev/import and --filter=res://tests/architecture/. Write the remaining docs (ARCHITECTURE section 5 capture-fixtures row, ASSET_LICENSES 2.8 rows for the fixture, chain data, tools, captures, sheets, logs and theme edits, TD-054 note, FLOW_SYSTEM 19, TESTING_GUIDE, DEVELOPMENT_STATUS + task log, KI-066 final value). Then run the final tools/dev/import and full tools/dev/run_tests (under 60 s; move a whole-race check to LONG_TESTS if needed). Record both in COMMANDS 9.7 and check that git diff HEAD -- project.godot is empty.",
+        "commit_message": "feat(hud): bind the FLOW panel with callouts, effects, camera feedback and captures",
         "evidence": [
-          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 8.1-8.6",
-          "development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl and rendered_finish_runs_console.log",
-          "development/autonomy/evidence/02-flow-hud-feedback/compare_finish_logs_output.txt",
-          "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log and flow_capture_1280x720.log",
-          "development/autonomy/evidence/02-flow-hud-feedback/captures/ (30 PNG files) and comparisons/ (12 PNG files)",
-          "development/autonomy/evidence/02-flow-hud-feedback/CAPTURES.md (section 1 and the first described capture)"
+          "development/autonomy/evidence/02-flow-hud-feedback/CAPTURES.md (all 42 files opened and described; differences with owning phases)",
+          "development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md sections 9.1-9.6",
+          "development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log and flow_capture_1280x720.log (panel 512 px in every shot; markers VEX, BOLT, ECHO in 5 shots; smallest text 14.7/16.0/17.3 px at 1280x720)",
+          "development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl + compare_finish_logs_output.txt (session 7: 10 clean finishes equal to the headless values)",
+          "development/autonomy/handovers/02-flow-hud-feedback.md (END OF SESSION 8 section with the exact remaining steps)"
         ],
         "blocker": null,
         "verdict": null,

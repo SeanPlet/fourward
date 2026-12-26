@@ -484,6 +484,20 @@ Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, capt
 - COMMANDS.md: session 8 = new section 9 (not yet written): 9.1 marker fix + test run, 9.2 marker-only
   recapture (superseded), 9.3 panel width fix + test runs, 9.4 full recapture both sizes.
 
+## SESSION 9 (2026-12-26) - START HERE
+- Start: `tools/dev/import` exit 0; full `tools/dev/run_tests` exit 0: 114 suites, 847 tests, 0 failed,
+  **`run_msec=58309`**; `git diff HEAD --stat -- project.godot` empty. Written into COMMANDS.md 9.7 (architecture
+  run of session 8), 10.1-10.3. Next COMMANDS section: 10.4.
+- DONE in session 9: `tools/dev/run_tests -- --long` exit 0 (114 suites, 862 tests, included=15, run_msec=104601;
+  COMMANDS 10.4); KNOWN_ISSUES KI-066 final value 58309 + H row; CAPTURES.md overdrive-active row explains the
+  callout without amount (inferred: dodge confirmed at full meter, `meter_full_combo_only`).
+- DONE: DEVELOPMENT_STATUS task log row (Phase 02 table, after `02-skilled-vs-safe`); TESTING_GUIDE rows for the
+  new suites (10.4 app sentence, 11.2 test_boost_view, 12.2 test_racer_effects, 13.2 three ui suites + two fixes).
+- DONE: last `tools/dev/import` exit 0 + `tools/dev/run_tests` exit 0 after the doc edits (114 suites, 847 tests,
+  0 failed, `run_msec=58603`) -> COMMANDS 10.5; KI-066, H row and the status row carry 58309 and 58603.
+- TASK COMPLETE (session 9): every acceptance criterion met as far as the tools allow; status returned `complete`.
+  Next action for anyone: the independent review of the task (the supervisor schedules it); nothing open here.
+
 ## END OF SESSION 8 (supervisor wrap-up at 75 %) - START HERE IN SESSION 9
 - Green in session 8 (each filter separately): ui (29 tests), capture (11 + long 3), app (50), hygiene (7, after
   wrapping 3 long lines; COMMANDS 9.6). NOT run since the session-8 edits: architecture filter, full default run.

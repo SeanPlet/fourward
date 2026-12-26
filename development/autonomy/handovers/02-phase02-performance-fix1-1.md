@@ -388,6 +388,37 @@ Order: baseline, p01_composition, layers_1..10, quality_medium, quality_low, res
 1280x720), density_1_scale2, sweep scale 2 (0.5,2,4,8 ...), sweep scale 1, d4_p01_composition, d4_layers_9_fx,
 d4_layers_10_flow_fx, races, races_d<bd>, races_debug (debug exe), then step_cost (R11 a).
 
+## SESSION 10 PROGRESS (last session; final status = blocked: gate BLOCKED by R9.3 d1s2, KI-071)
+- KNOWN_ISSUES c2 sentences DONE: KI-022 (probe 2 + diag 6 + 96 runs 12:27:05-14:20:06 + 2 preflight), KI-023 (races
+  c2), KI-027 (92 bench2 files 0/null), KI-029 (d0.5s2 4.094 inside 0.071; d1s2 4.221 exceeds 0.056; bd 0.5),
+  KI-043 (7 frames >33 in 6 runs; mid-race 46.200 race 3 races_d0p5_warm2; impact sentence), KI-061 (E), KI-062 (E),
+  KI-070 (E, bd 0.5, races_d0p5, 15/15). STILL TO DO: KI-066 sentence (needs final run_msec), header note line ~203
+  (list all changed entries), section H second row, DEVELOPMENT_STATUS row 341, BENCHMARKING bullet, TESTING_GUIDE,
+  import, run_tests, git diff numstat, COMMANDS.md 14.7, structured output (blocked + proposed tasks).
+- import exit 0 (no error line); run_tests #1 exit 1: 866 tests failed=1 run_msec=59835 = hygiene 100 columns
+  tests/benchmark/test_bench_budget_phase02.gd:31 (102 cols, session-9 edit) -> fixed (local `source` var, same
+  checks); `run_tests -- --filter=tests/hygiene` showed it (7 tests failed=1, run_msec=8059). import again exit 0;
+  run_tests #2 exit 0: suites=118 tests=866 failed=0 run_msec=59508 (since_engine_start 59698), held_back=16.
+  NOT yet written to EVF (run_tests_session10.log) nor COMMANDS.md 14.7.
+- DONE after that: EVF/run_tests_session10.log written; KI-066 sentence (59656, 59835 hygiene, 59508); KNOWN_ISSUES
+  header note (c2 list) + section H second row; DEVELOPMENT_STATUS: c1 row 341 labelled (italic note at start of
+  cell 3, not rewritten) + NEW c2 row 342; git diff numstat BUDGETS 208/0, REPORT 1397/1 (hunks @@ -9 +9,2 @@ and
+  @@ -1458,0 +1460,1395 @@), project.godot/export_presets.cfg empty; HEAD 0f4f098. NEXT: BENCHMARKING 16.13 bullet c2
+  sentence, TESTING_GUIDE repair paragraph c2 sentence, COMMANDS.md 14.7, return blocked.
+- SUPERVISOR 65 % checkpoint. DONE since: BENCHMARKING 16.13 repair bullet c2 sentence + "Limits" bullet tier sentence
+  corrected (Powerstep charge, not combo; REV-02-PERF-4; was uncommitted lineage text); DEVELOPMENT_STATUS row 340
+  parenthetical cause corrected the same way (dated); TESTING_GUIDE c2 sentences (59656, 59835 hygiene, 59508, long
+  106566); `tools/dev/run_tests -- --long` exit 0 suites=118 tests=882 failed=0 held_back=0 included=16
+  run_msec=106566 (logged in EVF/run_tests_session10.log; added to KI-066 + DEVELOPMENT_STATUS row 342).
+- SESSION 10 FINAL: EVF/COMMANDS.md 14.7 WRITTEN (registers, import x2, run_tests fail/hygiene/fix/pass 59508, long
+  106566, git diff numstat + hunks, HEAD, outcome). ALL WORK DONE. Returned status=blocked (gate G6 BLOCKED by R9
+  item 3, density_1_scale2 4.221 > 4.165, KI-071) with one proposed follow-up task; nothing left for this task.
+- (done) EXACT NEXT ACTION: (1) append EVF/COMMANDS.md section 14.7 (session 10: KNOWN_ISSUES edits list, BENCHMARKING +
+  DEVELOPMENT_STATUS + TESTING_GUIDE edits, import x2, run_tests 59835 fail -> hygiene filter -> fix -> 59508 pass,
+  long 106566, git diff numstat 208/0 + 1397/1 two hunks, project files empty, HEAD 0f4f098; point to
+  run_tests_session10.log). (2) return structured output status=blocked (kind other: gate G6 BLOCKED by R9.3
+  density_1_scale2 4.221 > 4.165, KI-071; last session), proposed follow-up task + gate review.
+
 ## SESSION 9 END STATE (supervisor 76 %; status partial) - READ FIRST IN SESSION 10 (the last session)
 - DONE + LOGGED (EVF/COMMANDS.md 14.1-14.6): check_runs adapted + run; budget file c2 text; compare_batch (29 runs,
   compare_results2.log); 3 direct tool runs; probe_default2 (d95c160cd165); entry3_template2.md +

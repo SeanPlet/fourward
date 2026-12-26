@@ -3190,3 +3190,138 @@ CHECK_RUNS_OK
 Exit status 0. Every table row of entry 3 and of section 9 is a row of `tables2.md`; the one row of `tables2.md`
 that entry 3 does not show is the header of the empty R19 item 3 table. The verdict of R20 stands: **the gate is
 blocked** (R9 item 3 at `density_1_scale2`).
+
+### 14.7 Session 10 (2026-12-26): the registers, the final import and test runs, the diff of the documents
+
+**Registers and documents (no measured run; every number below is quoted from entry 3 of this campaign, from
+`compare_results2.log` or from the result files of `bench2/`).**
+
+- `docs/KNOWN_ISSUES.md`: one sentence with the second campaign each in KI-022 (two rendered probe runs of the
+  editor binary, six diagnostic runs, 96 measured runs between 12:27:05 and 14:20:06 UTC, two preflight runs),
+  KI-023 (the race runs), KI-027 (a search of `bench2/`: `static_peak_bytes` and `os_static_memory_usage` read 0 in
+  all 92 release files, 184 lines, and `process_memory_source` is null in all 92), KI-029 (the sweep: budget density
+  0.5; the proxy points read more GPU time than in the first repair campaign), KI-043 (seven frames over 33 ms in
+  six of the twelve race runs, one of them, 46.200 ms, in the middle of race 3 of `races_d0p5_warm2`; one sentence
+  added to its impact cell too), KI-066 (the run times below), and in section E KI-061, KI-062 and KI-070; the
+  dated header note of the second campaign names them; section H has a second row of this task. Session 9 had
+  added the sentences of KI-069 and KI-071 and that header note. No entry was added or closed (71 entries).
+- `docs/DEVELOPMENT_STATUS.md`: the row of the first repair campaign (row 341) gains an italic note at the start of
+  its third cell (superseded by the next row; not rewritten); a new row of the second campaign follows it. In the
+  row of task `02-phase02-performance` (row 340, uncommitted text of this lineage) the cause in one parenthesis is
+  corrected: the tier of sparks and lit pips is the Powerstep charge, not the combo (dated; REV-02-PERF-4).
+- `docs/BENCHMARKING.md` section 16.13: the repair bullet gains the second campaign (builds `perf_phase02_fix2`,
+  `bench2/`, budget density 0.5, `races_d0p5`, composed from `tables2.md`), and the "Limits" bullet, uncommitted
+  text of task `02-phase02-performance` that named the combo as the tier, now names the Powerstep charge (dated;
+  REV-02-PERF-4). `git grep -n "pips of tiers 2 and 3 are built and counted" HEAD -- docs/BENCHMARKING.md` printed
+  nothing (no match): the old sentence was never committed.
+- `docs/TESTING_GUIDE.md`: the repair paragraph gains the run times of the second campaign.
+
+**Import and test runs** (the lines that decide are copied into `run_tests_session10.log` of this folder):
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+$ tools/dev/run_tests
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59835 since_engine_start_msec=60024
+TESTS_INFO passed=865 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=866 failed=1
+```
+
+Exit status 1. The failing test lay in the part of the output that the tool result truncated, so the hygiene
+suite was run alone:
+
+```
+$ tools/dev/run_tests -- --filter=tests/hygiene
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/benchmark/test_bench_budget_phase02.gd:31 has 102 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_DURATION run_msec=8059 since_engine_start_msec=8254
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+Exit status 1. Line 31 was written in session 9 (section 14.2). Fix: the test reads the `source` text of the
+budget file once into a local and makes the same three `check_contains` calls on it; no check was removed or
+changed. Then:
+
+```
+$ tools/dev/import
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+[ DONE ] first_scan_filesystem
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no `SCRIPT ERROR:` and no `Parse Error:` line.
+
+```
+$ tools/dev/run_tests
+TEST_SUITE res://tests/benchmark/test_bench_budget_phase02.gd tests=2 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_racer_effects.gd tests=3 failed=0 skipped=0
+TESTS_SLOWEST rank=1 msec=5324 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59508 since_engine_start_msec=59698
+TESTS_INFO passed=866 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=866 failed=0
+```
+
+Exit status 0, 0.49 s below 60 s (KI-066). The only `ERROR:` blocks are the three deliberate probes of
+`tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one).
+
+```
+$ tools/dev/run_tests -- --long
+TESTS_LONG held_back=0 included=16
+TESTS_DURATION run_msec=106566 since_engine_start_msec=106764
+TESTS_INFO passed=882 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=882 failed=0
+```
+
+Exit status 0: the first long run after the change of KI-071 (session 7 ran the default run only). No document
+that this session changed is read by a suite (session 6, section 10.2), so the runs above stand for the final tree.
+
+**The diff of the documents and of the project files:**
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+208	0	docs/PERFORMANCE_BUDGETS.md
+1397	1	docs/PERFORMANCE_REPORT.md
+```
+
+```
+$ git diff HEAD --stat -- project.godot export_presets.cfg
+```
+
+No output: `project.godot` and `export_presets.cfg` equal the commit.
+
+```
+$ git diff HEAD -U0 --no-color -- docs/PERFORMANCE_REPORT.md
+diff --git a/docs/PERFORMANCE_REPORT.md b/docs/PERFORMANCE_REPORT.md
+index 2408bfe..812a342 100644
+--- a/docs/PERFORMANCE_REPORT.md
++++ b/docs/PERFORMANCE_REPORT.md
+@@ -9 +9,2 @@ Section numbers restart in every entry. `docs/PERFORMANCE_BUDGETS.md` cites the
+-Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2.
++Its section 8 (the Phase 01 derivation, 2026-12-25) cites the sections of entry 2, and its section 9 (the
++quantities that Phase 02 adds, 2026-12-26) cites the sections of entry 3.
+@@ -1458,0 +1460,1395 @@ Lists, not tables: every table of this entry is a table of `EV/tables.md`.
+[1395 added lines: the dated note of KI-063 after entry 2, then entry 3; the tool kept the full output of 131 KB
+outside the repository]
+```
+
+Two hunks: the preamble sentence of line 9 and the lines appended after the last line of entry 2 (2 + 1395 = 1397
+added lines, 1 removed), so entry 2 changes only by its dated note. `docs/PERFORMANCE_BUDGETS.md` adds lines only
+(section 9). `git rev-parse HEAD` printed `0f4f098661e720d166e7da1e10c9f52aaa86adb9`, the commit of every run.
+
+**Outcome of the task.** Every finding of the review is repaired with fresh evidence (REV-02-PERF-1: the voices
+limit from full races at the budget density, 15 of 15 warm runs inside the Phase 02 file; REV-02-PERF-2: R19
+written before its runs, R9 item 5 beside it; REV-02-PERF-3: every FLOW effect drawn at its cap in every run with
+the effects on, R17; REV-02-PERF-4: the scope and the tier sentences; REV-02-PERF-5: section G labelled as a dated
+snapshot). **The performance gate of Phase 02 stays recorded as blocked** (R20; KI-071): with every FLOW effect at
+its cap, density 1 under the render-scale 2.0 proxy reads a median warm p99 of 4.221 ms against 4.165 ms (R9 item
+3). The task therefore does not report complete.

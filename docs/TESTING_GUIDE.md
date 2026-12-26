@@ -263,7 +263,15 @@ tool of task `02-test-time-budget`); no saving was made. On its final tree the d
 `59525`, 0.23 s, 0.15 s and 0.48 s below 60 s: the margin is that of the tree before and of the variation between
 runs, not of the repair (KI-066). Because the repair rewrote the four recorded scripts of the FLOW race and added benchmark tunables,
 it ran the long run on its final tree: `TESTS_SUMMARY suites=118 tests=882 failed=0`,
-`TESTS_LONG held_back=0 included=16`, `run_msec=106496` (section 10 of its `COMMANDS.md`).
+`TESTS_LONG held_back=0 included=16`, `run_msec=106496` (section 10 of its `COMMANDS.md`). Its second repair
+campaign changed `scripts/racers/racer_effects.gd` and `scripts/racers/racer_effects_model.gd` (KI-071) and extended
+the checks inside the three tests of `tests/racers/test_racer_effects.gd` (no new test; 275 ms in the final run).
+The default run took `run_msec=59656` on the tree of that change (section 11.3 of its `COMMANDS.md`); on the final
+tree it took 59835 in a run that failed one hygiene check (a line of 102 columns in
+`tests/benchmark/test_bench_budget_phase02.gd`, since fixed with the same checks) and then `run_msec=59508` with
+`TESTS_SUMMARY suites=118 tests=866 failed=0`, 0.49 s below 60 s; the long run took `run_msec=106566` with
+`TESTS_SUMMARY suites=118 tests=882 failed=0` (`run_tests_session10.log` of that folder; section 14.7 of its
+`COMMANDS.md`). No saving was made (KI-066).
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.

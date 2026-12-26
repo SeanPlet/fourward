@@ -1373,7 +1373,16 @@ Additions only; every earlier argument, preset, record key and metric keeps its 
   `at_cap` and `measured_frames_at_cap_all_racers` (a Powerstep charge of N lights N pips of tier N, so the four racers
   can show 4, 8 and 12 lit pips of tiers 1 to 3). The budget file holds `audio.voices_max` 5, from the warm runs at the
   budget density 2 including full races (`races_d2`; KI-070 resolved). New test:
-  `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks`.
+  `test_the_benchmark_tunables_change_only_the_chain_gap_and_the_effect_clocks`. **Its second repair campaign**
+  (rule R21 of its `COMMANDS.md` section 12): after the change of KI-071 (the FLOW effects hand each MultiMesh one
+  instance buffer per frame; what is drawn is unchanged) every run was repeated on the builds `perf_phase02_fix2`
+  and `perf_phase02_fix2_debug`, into `bench2/` and `bench2_debug/` of its evidence folder. The budget density is
+  0.5 there, so the race runs at the budget density are `races_d0p5` (`--density=0.5 --warmup=0 --duration=330`);
+  the budget file keeps its 23 limits (`audio.voices_max` 5), and entry 3 and section 9 of
+  `docs/PERFORMANCE_BUDGETS.md` are composed from its `tables2.md`.
 - **Limits:** the cues play through the desktop's audio driver (WASAPI on the reference PC, `Dummy` in a headless
-  run); what a person hears is not judged. The combo of the recorded scripts stays at tier 1, so the sparks and
-  pips of tiers 2 and 3 are built and counted but never drawn.
+  run); what a person hears is not judged. The tier of the sparks and lit pips is the Powerstep charge of the
+  racer (`scripts/racers/racer_effects_model.gd`), not the combo: with the scripts of the repair the four racers
+  reach charge 3 inside the measured interval, so the sparks and pips of all three tiers are drawn at their caps
+  (R17); with the scripts of task `02-phase02-performance` every chain cashed out at charge 1, so no spark or pip of
+  tier 2 or 3 was drawn (sentence corrected on 2026-12-26 by the repair, REV-02-PERF-4).

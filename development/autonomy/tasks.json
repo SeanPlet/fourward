@@ -18346,8 +18346,8 @@
       "review_of": "02-status-docs",
       "root": "02-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -18357,7 +18357,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T21:32:29Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "supervisor:02-status-docs",
       "priority": 8,
       "repair_cycle": 0,
@@ -18365,7 +18372,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-02-status-docs",
-      "phase": "02"
+      "phase": "02",
+      "under_review_sha": "0746e0f425fbeaa4d8f23976c2461bec80248f0d",
+      "under_review_tree": "43b81138fadf6b1d3f62ed88931e3b12e20077c3"
     }
   ],
   "phases": {

@@ -1,0 +1,241 @@
+{
+  "recorded_at": "2026-12-26T23:49:20Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "GATE-02",
+    "reviewed_task_id": "GATE-02",
+    "reviewed_sha": "3c814e51d20275e9aaed25a4ddea281bd7f0cd68",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Empty weaving and repeated action spam award zero Flow (automated tests)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/GATE-02/s2/skill_guards.jsonl -> exit 0, SKILL_GUARDS_SUMMARY verdict pass, passed 304, failed 0, seed 20261226, 2000 clear sequences per rate (60, 120), 96 course runs, 28 scenarios (SESSION2.md S2-21)",
+          "development/autonomy/evidence/GATE-02/s2/skill_guards.jsonl lines 1-5: e1_weave, 60-64 lane changes, flow_granted 0, grants 0, meter 0, combo 0, charge 0; lines 73 and 77: e2 jump/slide every tick on greybox, 600 presses, flow_granted 0 (S2-22)",
+          "tools/dev/run_tests: test_skill_guard_weave 3, _spam 2, _repeat 1, _fuzz 2, _boost 1, all failed=0 (S2-8)",
+          "tools/dev/run_tests -- --long --filter=tests/flow -> 19 suites, 101 tests, 0 failed (S2-28)"
+        ],
+        "notes": "Reproduced on the gate snapshot. The code is identical to session 1 (git diff HEAD..snapshot shows no change in scripts, scenes, resources or tests). It covers E1-E5 of docs/plans/PHASE_02.md 4.1 on both courses, at 12 and 18 m/s and at both tick rates."
+      },
+      {
+        "id": "AC2",
+        "requirement": "A skilled baseline run beats a safe run (automated comparison)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/GATE-02/s2/skill_comparison.jsonl -> exit 0, verdict pass, g2_pass true, g2_problems [], same_as_committed true (S2-20)",
+          "60 ticks/s: safe tick 3794 (60.242 s, flow_granted 0, skids 0, boosts 0, clean) vs skilled tick 3442 (54.380 s, clean, 0 hits, 0 falls): 9.7317 %; 120 ticks/s: 7589 vs 6885, 9.7277 %",
+          "Skilled effective speed 14.4 m/s (cap 18); perfect_dodge 11, perfect_slide 10, trick 1, perfect_landing 1, 10 cashouts, 19 boosts",
+          "tests/flow/test_skilled_vs_safe.gd 5/5 in the default run, 7/7 in the long run (S2-8, S2-28)"
+        ],
+        "notes": "Inside the 06 band of 5-12 %. How the loop feels to a person stays external (KI-007, EXT1)."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Collision recovery works (automated test)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/run_tests: movement/test_recovery 14, test_lane_change_hits 6, test_sweep_cases 5, test_no_tunnelling 5, flow/test_flow_crash 4, test_recovery_with_flow 3, race/test_recorded_scripts 10, all failed=0 (S2-8)",
+          "tools/dev/run_tests -- --long --filter=tests/flow: test_recovery_with_flow 4/4, which includes the second run of the recovery scripts (S2-28)",
+          "s2/skill_guards.jsonl scenario g3_recovery_script 8 lines, pass (S2-21 by_scenario)"
+        ],
+        "notes": "Matches plan definition 4.3. Session 1 confirmed that the Phase 01 recovery suites are unchanged since a0948a0, and no test file changed after that."
+      },
+      {
+        "id": "AC4",
+        "requirement": "All phase tasks PASSED with independent review; no open critical or major issue for this phase",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/tasks.json: 99 status lines at task level: 79 PASSED, GATE-02 RUNNING (this review), 16 PENDING = PLAN-03..GATE-10; phases 00/01 ACCEPTED, 02 OPEN; GATE-02-fix1-1 complete (S2-25)",
+          "reviews/REV-02-phase02-performance-2.json: PASS at 20:51:28Z on ebbf65c (20:40:43Z), after fix1-2 passed its checks at 20:39:29Z (tasks.json 18018-18021, id 18285); git diff --stat ebbf65c 10729bc shows ledgers and review files only (S2-9, S2-10, S2-12, S2-13)",
+          "reviews/REV-02-status-docs-4.json: PASS at 23:08:07Z on 908f8ae (S2-11)",
+          "development/autonomy/QUALITY_ISSUES.json: 51 status lines; 49 CLOSED_BY_PASSING_REVIEW; GATE-02-1 (major) and GATE-02-2 (minor) OPEN pending this re-review, both fixed in the snapshot (S2-23)"
+        ],
+        "notes": "The only open major issue, GATE-02-1, is this gate's own finding. I verified its fix against the sources (see AC7), so it closes on this passing review. No other critical or major issue is open."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Godot import and automated tests pass on the gate snapshot (exact commands and output recorded)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import -> exit 0; first_scan_filesystem DONE, loading_editor_layout DONE; no SCRIPT ERROR or Parse Error (S2-7)",
+          "tools/dev/run_tests -> exit 0; TESTS_SUMMARY suites=118 tests=868 failed=0; TESTS_INFO passed=868 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=59270; TESTS_LONG held_back=16; only the 3 deliberate probe ERROR blocks (S2-8)",
+          "development/autonomy/evidence/GATE-02/SESSION2.md"
+        ],
+        "notes": "The run took 59.27 s, under the project's internal 60 s rule (TESTING_GUIDE s1, plan G5). The pack sets no such rule. Three runs on this code (59.805, 59.710, 59.270) are under 60 s; one earlier run read 60.209 (KI-066 OPEN). Observation only."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Performance measured for this phase and recorded in docs/PERFORMANCE_REPORT.md against docs/PERFORMANCE_BUDGETS.md; no unresolved regression and no relaxed budget",
+        "status": "DEFERRED",
+        "evidence": [
+          "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json -> build=release render_scale=1 density=4, draw_calls.max limit 285 value 311, p99 3.058 ms vs 4.165 ok (S2-27)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md line 449 (R19 item 3: 311 - 24 = 287, no) and lines 190-213 (R20 blocked only by R19; R9 items 1-4, R17 and R10 inside) (S2-14)",
+          "development/autonomy/DEFERRED.md (item OPEN); reviews/REV-02-phase02-performance-2.json lines 113-115 (G6-gate DEFERRED); docs/PERFORMANCE_REPORT.md entry 3 addendum; docs/KNOWN_ISSUES.md KI-071",
+          "git diff --stat a0948a0 3c814e51 -- resources/benchmark/budget_phase01_stress_corridor.json: unchanged; docs/PERFORMANCE_BUDGETS.md 236 lines added, 0 removed (S2-29, S2-30)"
+        ],
+        "notes": "Measured gap (deferred item 02-phase02-performance-fix1-2): R19 item 3 on the exported release build perf_phase02_fix3. render_counts.draw_calls.max of density_4_scale1_warm3 is 311; minus the Phase 02 additions measured at density 4 (+24) that leaves 287, against the unchanged Phase 01 limit of 285, so 2 draw calls over. The other two warm runs leave 283. Everything else holds: measured on the exported release build with four racers; R9 items 1-4 hold (the render-scale 2.0 proxy reaches 4.091 ms at density 4, against 4.165); R17 and R10 hold; no budget was relaxed. The gap is recorded honestly as OPEN and not passed in DEFERRED.md, KI-071, STATUS G6 and README."
+      },
+      {
+        "id": "AC7",
+        "requirement": "docs/DEVELOPMENT_STATUS.md is accurate; no unverified claims; no future-backlog scope, extra maps or modes",
+        "status": "PASS",
+        "evidence": [
+          "git diff --word-diff HEAD 3c814e51 -- docs/DEVELOPMENT_STATUS.md: lines 25, 117 (G4 record and Open cell) and 514 now say that REV-02-phase02-performance-2 (PASS 20:51:28Z on ebbf65c, 20:40:43Z, which holds the fix1-2 work; fix1-2 checks passed 20:39:29Z) is the lineage re-review, with G6 DEFERRED; the Open cell lists only G6 (S2-6)",
+          "Each of those facts checked against its source: git log ebbf65c, REV-02-phase02-performance-2.json, REV-02-status-docs-4.json, tasks.json history and ids, git diff --stat ebbf65c 10729bc (S2-9..S2-13)",
+          "docs/DEVELOPMENT_ROADMAP.md line 42: the same correction (S2-6); README.md lines 33-34: the peak is now at density 4 and render scale 1.0 (density_4_scale1_warm3), 311 - 24 = 287 vs 285, matching tables3.md:449 and the S2-27 output",
+          "Own reading of STATUS lines 1-164 (summary, what exists, final verification, matrix G1-G7, EXT1, known issues, next steps): 118/868, 16 held back, tests/flow 19 suites and 92 tests, G1-G3 numbers and G6 'not passed' all agree with S2-8, S2-20, S2-21 and S2-27",
+          "git diff --stat HEAD 3c814e51 -- scripts scenes resources tests project.godot addons tools: empty, so no new map, mode or backlog work. Session 1's scope checks (COMMANDS.md #19-20) therefore still hold"
+        ],
+        "notes": "Both session-1 findings are fixed, and the repair changed documents only. The consistency_check rows were regenerated and its coverage tool reads COVERAGE_OK (GATE-02-fix1-1/verify_final.txt). The statement 'GATE-02 is PENDING' describes the time before the gate and is not material."
+      },
+      {
+        "id": "VIS-HUD",
+        "requirement": "13 section 3 UI and HUD (pitch pages 2, 6, 7 and 17_live_race) within the Phase 01-02 scope of 08 section 7: HUD anchors, theme skeleton, real rank/speed/FLOW binding, camera; responsive aspect ratio",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/capture res://scenes/capture/flow_capture.tscn at 1920x1080, 1280x720 and 2560x1080 on snapshot 3c814e51d202: failed_checks=0 at each size (21, 21 and 15 files; D3D12, RTX 3080 Ti) (S2-17..S2-19)",
+          "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_page-06, cmp_c05_17-live-race, cmp_c07_page-07, cmp_c07_page-06, cmp_c06_page-07; s2/flow_comparisons_1280x720/cmp_c07_page-06; s2/flow_captures_1280x720/c05_flow-hud_callout-clean-landing; s2/flow_captures_2560x1080/uw_c07_flow-hud-overdrive-ready",
+          "development/autonomy/evidence/GATE-02/s2/IMAGES.md"
+        ],
+        "notes": "The 08 section 5 corners hold at all three sizes. Top left: rank board with four rows and the local racer highlighted, bound to the real rank (3RD/4 in gold-step). Top right: RACE 1, time and a slim progress bar, with no laps and no minimap. Bottom left: angled dark FLOW panel with xN, the real value, 10 segments, the READY mark, READY/BOOST/OVERDRIVE READY text and gold at full meter; callouts sit near the panel. Bottom right: large italic km/h from real motion (043 at 12 m/s, 052 at 14.4 m/s). The centre is clear, and text is legible at 720p. All assets are temporary and labelled, as 08 s7 allows for Phases 01-02. This is not final visual acceptance (Phases 07-09)."
+      },
+      {
+        "id": "VIS-MOTION",
+        "requirement": "13 section 3 Motion and VFX for the Phase 02 first effects (Powerstep tiers, boost, Overdrive, reduced effects)",
+        "status": "PASS",
+        "evidence": [
+          "s2/flow_captures_1920x1080/c05_flow-hud_boost-active_1920x1080.png (cyan streaks, faint edge speed lines)",
+          "s2/flow_captures_1920x1080/c07_flow-hud_overdrive-active-reduced_1920x1080.png (reduced effects ON: no trail, accent or speed lines)",
+          "s2/flow_comparisons_1920x1080/cmp_c06_page-07 (Gold Step pips and sparks) and cmp_c07_page-06 (Overdrive trail band, gold speed lines)",
+          "tools/dev/run_tests: RACER_EFFECTS_CAPS within caps (sparks 19/24, pips 3/3, trail 20/20, accent 13/20); camera/test_boost_view 5/5 (S2-8)"
+        ],
+        "notes": "First effects for the mechanics gate only. There is no excessive bloom, hazards stay visible, and a reduced-effects variant exists. Final effects belong to Phases 07 and 09."
+      },
+      {
+        "id": "VIS-ATHLETES",
+        "requirement": "13 section 3 Athletes",
+        "status": "N/A",
+        "evidence": [
+          "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md; 08_APPROVED_ART_AND_UI.md section 7 (Phase 07: streetwear lineup)"
+        ],
+        "notes": "Phase 02 deliverables are mechanics, and 08 s7 allows temporary models for Phases 01-02. The placeholder racer is labelled and is not claimed as final art."
+      },
+      {
+        "id": "VIS-METRO",
+        "requirement": "13 section 3 Metro Madness",
+        "status": "N/A",
+        "evidence": [
+          "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md; 08_APPROVED_ART_AND_UI.md section 7 (Phase 08: polished metro)"
+        ],
+        "notes": "Phase 02 runs on the greybox course. Metro Madness production belongs to Phase 08, and no other map exists."
+      },
+      {
+        "id": "VIS-PERF",
+        "requirement": "13 section 3 Performance: exported representative benchmarks, four-racer stress, no weakened budgets",
+        "status": "DEFERRED",
+        "evidence": [
+          "Same as AC6: S2-27 compare_results output, tables3.md:449 and 190-213, DEFERRED.md, S2-29 budget diff"
+        ],
+        "notes": "Measured on the exported release build with four racers. The only gap is deferred item 02-phase02-performance-fix1-2: R19 item 3, 287 against 285 draw calls. No budget is weakened."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-07.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_page-06_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c07_page-07_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c07_page-06_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c06_page-07_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c07_page-06_1280x720.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_callout-clean-landing_1280x720.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c07_flow-hud-overdrive-ready_2560x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_boost-active_1920x1080.png",
+      "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c07_flow-hud_overdrive-active-reduced_1920x1080.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status; git rev-parse HEAD; git cat-file -t 3c814e51d20275e9aaed25a4ddea281bd7f0cd68; git log -3 3c814e51",
+        "outcome": "HEAD 32666ca543ac; the snapshot is commit 3c814e51 (GATE-02 checkpoint, parent: repair GATE-02-fix1-1 complete)"
+      },
+      {
+        "command": "git diff --stat HEAD 3c814e51 -- scripts scenes resources tests project.godot addons tools",
+        "outcome": "empty: no code change since the session-1 snapshot"
+      },
+      {
+        "command": "git diff --stat 3c814e51 (worktree vs snapshot)",
+        "outcome": "only RUN_LOG.jsonl and tasks.json differ among tracked files (supervisor ledgers)"
+      },
+      {
+        "command": "git diff --word-diff=plain --unified=0 HEAD 3c814e51 -- docs/DEVELOPMENT_ROADMAP.md / docs/DEVELOPMENT_STATUS.md / README.md / development/autonomy/evidence/02-status-docs/consistency_check.md",
+        "outcome": "repair edits exactly STATUS 25/117/514, ROADMAP 42, README 33-34 and consistency_check rows 45/46, 5 index rows and section 13"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; no SCRIPT ERROR or Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; suites=118 tests=868 failed=0; engine_warnings=0; run_msec=59270; held_back=16"
+      },
+      {
+        "command": "git log -1 ebbf65c945ea; Grep reviews/REV-02-phase02-performance-2.json, REV-02-status-docs-4.json; Grep/Read tasks.json",
+        "outcome": "ebbf65c at 20:40:43Z; review PASS at 20:51:28Z; fix1-2 checks passed at 20:39:29Z (object id 02-phase02-performance-fix1-2); REV-02-status-docs-4 PASS at 23:08:07Z on 908f8ae"
+      },
+      {
+        "command": "git diff --stat ebbf65c945ea 10729bc1cef6",
+        "outcome": "ledgers and the review's own files only"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080 --cmp-dir=res://development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080 --commit=3c814e51d202 --log=res://development/autonomy/evidence/GATE-02/s2/flow_capture_1920x1080.log",
+        "outcome": "exit 0; shots=15 comparisons=6 saved=21 of=21 failed_checks=0 (D3D12, RTX 3080 Ti)"
+      },
+      {
+        "command": "tools/dev/capture ... --resolution 1280x720 (s2/*_1280x720 paths)",
+        "outcome": "exit 0; shots=15 comparisons=6 saved=21 of=21 failed_checks=0"
+      },
+      {
+        "command": "tools/dev/capture ... --resolution 2560x1080 (s2/*_2560x1080 paths)",
+        "outcome": "exit 0; shots=15 saved=15 of=15 failed_checks=0 ultrawide=true"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=res://development/autonomy/evidence/GATE-02/s2/skill_comparison.jsonl",
+        "outcome": "exit 0; verdict pass; 9.7317 % (60) and 9.7277 % (120); same_as_committed true; max 14.4 m/s"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/flow/skill_guards.gd -- --out=res://development/autonomy/evidence/GATE-02/s2/skill_guards.jsonl",
+        "outcome": "exit 0; verdict pass; 304/304; seed 20261226; 2000 sequences per rate; 96 course runs"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd -- --result=res://development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_warm3.json --budget=res://resources/benchmark/budget_phase01_stress_corridor.json",
+        "outcome": "exit 1 (expected breach exit); build=release render_scale=1 density=4; draw_calls.max 311 vs 285; p99 3.058 ok"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=tests/flow",
+        "outcome": "exit 0; suites=19 tests=101 failed=0; 9 long tests included; run_msec=50714"
+      },
+      {
+        "command": "git diff --stat / --numstat a0948a0bbce4 3c814e51 -- resources/benchmark/budget_phase01_stress_corridor.json docs/PERFORMANCE_BUDGETS.md; git log -1 a0948a0bbce4",
+        "outcome": "budget JSON unchanged since 'accept phase 01 gate'; budgets document 236 added, 0 removed"
+      },
+      {
+        "command": "git diff HEAD 3c814e51 --stat -- BLOCKERS.md DEFERRED.md DECISIONS.md KNOWN_ISSUES.md PERFORMANCE_REPORT.md PERFORMANCE_BUDGETS.md",
+        "outcome": "empty: registers and performance documents unchanged by the repair"
+      },
+      {
+        "command": "Grep QUALITY_ISSUES.json and tasks.json status lines; Read DEFERRED.md",
+        "outcome": "49 issues closed, plus GATE-02-1 and -2 OPEN (fixed); 79 tasks PASSED, GATE-02 RUNNING, 16 PENDING (Phases 03-10); deferred item OPEN"
+      }
+    ],
+    "reason": "Phase 02 passes its gate on snapshot 3c814e51. The repair GATE-02-fix1-1 changed documents only: no script, scene, resource, test or tool differs from the session-1 snapshot. It fixes both session-1 findings. DEVELOPMENT_STATUS lines 25, 117 and 514 and ROADMAP line 42 now say that REV-02-phase02-performance-2 is the lineage re-review of fix1-2. I checked every cited fact against its source: the review passed at 20:51:28Z on ebbf65c, a snapshot taken at 20:40:43Z that holds the fix1-2 work, whose checks had passed at 20:39:29Z. README now places the draw-call peak at density 4 and render scale 1.0. I re-ran the gate evidence on this snapshot. Import exits 0, and 868 tests pass with 0 failures in 59.27 s. The guard tool passes 304 of 304 lines with zero FLOW from weaving and spam. The comparison tool shows the skilled run beating the safe run by 9.73 % at both tick rates. The long FLOW run passes 101 of 101, including the second runs of the recovery scripts. Fresh rendered captures at 1920x1080, 1280x720 and 2560x1080 keep the approved corner layout, bound to real state, as the Phase 01-02 scope of 08 requires. The assets are temporary and labelled. Every phase task has passed independent review, and no critical or major issue is open apart from GATE-02-1, which is verified fixed here. AC6 and VIS-PERF are DEFERRED under D-030. The only unmet item is R19 item 3, 287 against 285 draw calls; I reproduced it from the release-build result file. It is recorded as OPEN, and the budget file has not changed since Phase 01 was accepted.",
+    "next_action": "Accept the Phase 02 gate at 3c814e51 and close GATE-02-1 and GATE-02-2 on this passing review. Keep KI-071 (deferred item 02-phase02-performance-fix1-2: 287 vs 285 draw calls) and KI-066 OPEN. Then schedule PLAN-03."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

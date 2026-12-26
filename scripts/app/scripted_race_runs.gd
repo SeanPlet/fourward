@@ -15,7 +15,9 @@ extends Node
 ## the first frame with that many ticks was over), `dropped_ticks` (whole ticks that a long
 ## frame did not step: the race then runs late, its states do not change), `frames_drawn`,
 ## `nodes_at_start`, `nodes_at_end`, `viewport`, `time_scale`, `display`, `driver` and
-## `wall_seconds`.
+## `wall_seconds`; since task 02-flow-audio-cues also `audio_driver` (the audio driver of the
+## engine, `AudioServer.get_driver_name`) and `audio_cues` (the feedback cues that the
+## `AudioManager` of the screen began in the race).
 ##
 ## The set-up of a race equals the one of the headless runs (match 1, race 1, the seed and the
 ## recorded base speed of the script, its slot alone), so finish tick, fraction and hashes can
@@ -279,6 +281,8 @@ func _judge_race() -> void:
 		"display": display,
 		"driver": RenderingServer.get_current_rendering_driver_name(),
 		"wall_seconds": _wall_seconds,
+		"audio_driver": AudioManager.get_audio_driver(),
+		"audio_cues": _screen.get_audio().get_played_count(),
 	}
 	var text: String = JSON.stringify(line, "", false, true)
 	_file.store_line(text)

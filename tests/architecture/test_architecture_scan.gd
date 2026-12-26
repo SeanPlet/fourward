@@ -206,6 +206,19 @@ func test_a_presentation_script_that_writes_simulation_state_is_found() -> void:
 	# a comment or a string: no finding.
 	check_eq(sorted(Scan.state_write_findings(root, ["racers"], state_scripts)), sorted(expected),
 			"findings")
+	# Task 02-flow-audio-cues: the same scan on an audio folder. Lines 13 to 17 set members of a
+	# player, read state or hold the text in a comment: no finding.
+	var audio_file: String = "scripts/audio/plays_cues.gd"
+	var audio_expected: PackedStringArray = PackedStringArray([
+		"%s:9 R6: assigns to finished, a field of the simulation state" % audio_file,
+		"%s:10 R6: assigns to mode, a field of the simulation state" % audio_file,
+		"%s:11 R6: assigns to s, a field of the simulation state" % audio_file,
+		"%s:12 R6: calls set_deferred, which writes state" % audio_file,
+	])
+	check_eq(sorted(Scan.state_write_findings(root, ["audio"], state_scripts)),
+			sorted(audio_expected), "findings in the audio fixture")
+	check_eq(sorted(Scan.state_write_findings(root, ["racers", "audio"], state_scripts)),
+			sorted(expected + audio_expected), "findings of both folders")
 	check_eq(Scan.state_write_findings(root, ["ui"], state_scripts), PackedStringArray(),
 			"a folder that does not exist is read as empty")
 	check_eq(Scan.state_write_findings(FIXTURES.path_join("clean"), ["ui"],

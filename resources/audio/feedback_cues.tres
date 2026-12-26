@@ -1,0 +1,264 @@
+[gd_resource type="Resource" script_class="AudioCueSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/audio_cue_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/audio/audio_cue.gd" id="2_cue"]
+
+[sub_resource type="Resource" id="Resource_perfect_dodge"]
+script = ExtResource("2_cue")
+cue_id = &"perfect_dodge"
+event_note = "perfect_action, tag perfect_dodge"
+priority = 0
+notes_hz = PackedFloat64Array(987.77, 1479.98)
+sweep_ratio = 1.06
+harmonics = PackedFloat64Array(1.0, 0.35, 0.12)
+pitch_scale = 1.0
+note_seconds = 0.055
+attack_seconds = 0.003
+decay_seconds = 0.05
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.5
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Resource_perfect_slide"]
+script = ExtResource("2_cue")
+cue_id = &"perfect_slide"
+event_note = "perfect_action, tag perfect_slide"
+priority = 0
+notes_hz = PackedFloat64Array(1318.51, 880.0)
+sweep_ratio = 0.9
+harmonics = PackedFloat64Array(1.0, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.07
+attack_seconds = 0.003
+decay_seconds = 0.07
+noise_mix = 0.18
+noise_brightness = 0.35
+noise_seed = 2
+peak = 0.5
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Resource_trick"]
+script = ExtResource("2_cue")
+cue_id = &"trick"
+event_note = "perfect_action, tag trick"
+priority = 0
+notes_hz = PackedFloat64Array(659.25, 830.61, 987.77)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(1.0, 0.5, 0.25)
+pitch_scale = 1.0
+note_seconds = 0.05
+attack_seconds = 0.003
+decay_seconds = 0.05
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.5
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Resource_clean_landing"]
+script = ExtResource("2_cue")
+cue_id = &"clean_landing"
+event_note = "perfect_action, tag perfect_landing"
+priority = 0
+notes_hz = PackedFloat64Array(220.0, 880.0)
+sweep_ratio = 0.85
+harmonics = PackedFloat64Array(1.0, 0.6, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.07
+attack_seconds = 0.002
+decay_seconds = 0.06
+noise_mix = 0.25
+noise_brightness = 0.2
+noise_seed = 3
+peak = 0.55
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Resource_powerstep"]
+script = ExtResource("2_cue")
+cue_id = &"powerstep"
+event_note = "powerstep_qualified, tag powerstep (tier 1)"
+priority = 0
+notes_hz = PackedFloat64Array(523.25)
+sweep_ratio = 1.12
+harmonics = PackedFloat64Array(1.0, 0.0, 0.33, 0.0, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.07
+attack_seconds = 0.003
+decay_seconds = 0.05
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.45
+volume_db = -6.0
+
+[sub_resource type="Resource" id="Resource_hyperstep"]
+script = ExtResource("2_cue")
+cue_id = &"hyperstep"
+event_note = "powerstep_qualified, tag hyperstep (tier 2)"
+priority = 0
+notes_hz = PackedFloat64Array(659.25, 880.0)
+sweep_ratio = 1.12
+harmonics = PackedFloat64Array(1.0, 0.0, 0.33, 0.0, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.06
+attack_seconds = 0.003
+decay_seconds = 0.05
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.5
+volume_db = -5.0
+
+[sub_resource type="Resource" id="Resource_gold_step"]
+script = ExtResource("2_cue")
+cue_id = &"gold_step"
+event_note = "powerstep_qualified, tag gold_step (tier 3)"
+priority = 0
+notes_hz = PackedFloat64Array(783.99, 1046.5, 1318.51, 1567.98)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(1.0, 0.55, 0.3, 0.15)
+pitch_scale = 1.0
+note_seconds = 0.06
+attack_seconds = 0.003
+decay_seconds = 0.09
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.6
+volume_db = -3.0
+
+[sub_resource type="Resource" id="Resource_cashout"]
+script = ExtResource("2_cue")
+cue_id = &"cashout"
+event_note = "powerstep_cashout"
+priority = 0
+notes_hz = PackedFloat64Array(392.0)
+sweep_ratio = 3.0
+harmonics = PackedFloat64Array(1.0, 0.4)
+pitch_scale = 1.0
+note_seconds = 0.22
+attack_seconds = 0.01
+decay_seconds = 0.15
+noise_mix = 0.3
+noise_brightness = 0.5
+noise_seed = 4
+peak = 0.55
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Resource_combo_tier"]
+script = ExtResource("2_cue")
+cue_id = &"combo_tier"
+event_note = "combo_changed, tag step, that raises the combo tier"
+priority = 0
+notes_hz = PackedFloat64Array(587.33, 880.0)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(1.0, 0.3)
+pitch_scale = 1.0
+note_seconds = 0.05
+attack_seconds = 0.003
+decay_seconds = 0.05
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.45
+volume_db = -6.0
+
+[sub_resource type="Resource" id="Resource_boost"]
+script = ExtResource("2_cue")
+cue_id = &"boost"
+event_note = "boost_started"
+priority = 0
+notes_hz = PackedFloat64Array(196.0)
+sweep_ratio = 2.5
+harmonics = PackedFloat64Array(1.0, 0.5, 0.25)
+pitch_scale = 1.0
+note_seconds = 0.35
+attack_seconds = 0.03
+decay_seconds = 0.25
+noise_mix = 0.45
+noise_brightness = 0.3
+noise_seed = 5
+peak = 0.6
+volume_db = -3.0
+
+[sub_resource type="Resource" id="Resource_overdrive"]
+script = ExtResource("2_cue")
+cue_id = &"overdrive"
+event_note = "overdrive_started"
+priority = 0
+notes_hz = PackedFloat64Array(196.0, 293.66, 392.0)
+sweep_ratio = 1.3
+harmonics = PackedFloat64Array(1.0, 0.6, 0.4, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.12
+attack_seconds = 0.01
+decay_seconds = 0.12
+noise_mix = 0.3
+noise_brightness = 0.3
+noise_seed = 6
+peak = 0.65
+volume_db = -2.0
+
+[sub_resource type="Resource" id="Resource_ready"]
+script = ExtResource("2_cue")
+cue_id = &"ready"
+event_note = "state copy: readiness READY (FLOW from 40)"
+priority = 1
+notes_hz = PackedFloat64Array(880.0, 1174.66)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(1.0, 0.25)
+pitch_scale = 1.0
+note_seconds = 0.09
+attack_seconds = 0.004
+decay_seconds = 0.08
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.45
+volume_db = -6.0
+
+[sub_resource type="Resource" id="Resource_overdrive_ready"]
+script = ExtResource("2_cue")
+cue_id = &"overdrive_ready"
+event_note = "state copy: readiness OVERDRIVE READY (FLOW 100)"
+priority = 1
+notes_hz = PackedFloat64Array(880.0, 1108.73, 1318.51)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(1.0, 0.4, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.09
+attack_seconds = 0.004
+decay_seconds = 0.09
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.5
+volume_db = -5.0
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("2_cue")
+cue_id = &"hit"
+event_note = "hit (minor or major)"
+priority = 2
+notes_hz = PackedFloat64Array(110.0)
+sweep_ratio = 0.5
+harmonics = PackedFloat64Array(1.0, 0.5)
+pitch_scale = 1.0
+note_seconds = 0.25
+attack_seconds = 0.002
+decay_seconds = 0.08
+noise_mix = 0.6
+noise_brightness = 0.4
+noise_seed = 7
+peak = 0.7
+volume_db = 0.0
+
+[resource]
+script = ExtResource("1_set")
+sample_rate = 44100
+voice_cap = 8
+bus = &"Master"
+combo_tier_ratios = PackedFloat64Array(1.0, 1.122462048309373, 1.259921049894873, 1.334839854170034, 1.498307076876682)
+cues = Array[ExtResource("2_cue")]([SubResource("Resource_perfect_dodge"), SubResource("Resource_perfect_slide"), SubResource("Resource_trick"), SubResource("Resource_clean_landing"), SubResource("Resource_powerstep"), SubResource("Resource_hyperstep"), SubResource("Resource_gold_step"), SubResource("Resource_cashout"), SubResource("Resource_combo_tier"), SubResource("Resource_boost"), SubResource("Resource_overdrive"), SubResource("Resource_ready"), SubResource("Resource_overdrive_ready"), SubResource("Resource_hit")])

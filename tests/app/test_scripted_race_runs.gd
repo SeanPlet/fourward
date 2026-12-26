@@ -29,7 +29,7 @@ const HEADLESS_FINISH_TICK: Dictionary[int, int] = {60: 3794}
 const RENDERED_KEYS: PackedStringArray = [
 	"race_index", "frames", "ticks", "max_ticks_in_frame", "max_ticks_frame_end_tick",
 	"dropped_ticks", "frames_drawn", "nodes_at_start", "nodes_at_end", "viewport", "time_scale",
-	"display", "driver", "wall_seconds",
+	"display", "driver", "wall_seconds", "audio_driver", "audio_cues",
 ]
 const HEADLESS_KEYS: PackedStringArray = [
 	"script", "course", "seed", "tick_rate", "base_speed_mps", "start_tick", "finish_tick",
@@ -125,6 +125,10 @@ func test_one_scripted_race_is_clean_and_equals_the_headless_run_of_its_script()
 	check_eq(line["nodes_at_end"], line["nodes_at_start"], "nodes at the end of the race")
 	check_eq(line["time_scale"], 1.0, "time scale")
 	check_eq(line["display"], DisplayServer.get_name(), "display server")
+	# Task 02-flow-audio-cues: the race ran with the audio of the screen; the clean scripts press
+	# neither E nor Shift, earn no FLOW and are hit by nothing, so no cue began.
+	check_eq(line["audio_driver"], AudioServer.get_driver_name(), "audio driver")
+	check_eq(line["audio_cues"], 0, "feedback cues of a clean script")
 	# The file holds the same line.
 	var text: String = FileAccess.get_file_as_string(LOG_PATH).strip_edges()
 	check_eq(text.count("\n"), 0, "the log file holds one line")

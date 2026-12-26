@@ -18,6 +18,9 @@ extends Node3D
 ## The HUD of the race (`RaceHud`, scenes/ui/race_hud.tscn; task `01-hud-shell`) lies on the
 ## canvas layer "Overlay". It gets a copy of the state of the last tick and the confirmed events
 ## of the race, and it holds the restart button of the end of the race.
+## The audio of the race (`AudioManager`, task `02-flow-audio-cues`) is a child of the screen: it
+## hears the confirmed events of the bus of each race and gets the state copy and the frame time
+## of each frame from `refresh_view`, like the HUD; it writes no state (R6).
 ## Temporary: the placeholder racer is replaced by the four athletes of Phase 07; rivals are
 ## driven by recorded scripts only (capture fixtures) and are not drawn in the world.
 
@@ -51,6 +54,7 @@ var _camera: FollowCamera = null
 var _sampler: RaceInputSampler = null
 var _driver: SimulationDriver = null
 var _hud: RaceHud = null
+var _audio: AudioManager = null
 var _simulation: RaceSimulation = null
 var _setup: RaceSetup = null
 var _bus: RaceEventBus = RaceEventBus.new()
@@ -97,6 +101,11 @@ func _ready() -> void:
 	add_child(_driver)
 	_driver.tick_completed.connect(_on_tick_completed)
 	_add_overlay()
+	_audio = AudioManager.new()
+	_audio.name = "Audio"
+	add_child(_audio)
+	for problem: String in _audio.configure(AudioCueSet.load_default(), context.flow_config):
+		push_error("RaceScreen: the feedback cues cannot play: %s" % problem)
 
 
 func _process(delta: float) -> void:
@@ -167,6 +176,7 @@ func start_race(race_setup: RaceSetup, recording: RaceInputScript = null,
 	_sampler.release_all()
 	_driver.start(simulation, race_setup.config, _provide_inputs, _bus)
 	_hud.begin_race(_bus, _slot, race_setup.race_id)
+	_audio.begin_race(_bus, _slot, race_setup.race_id)
 	context.input_contexts.set_context(InputContextState.Context.RACE)
 	refresh_view()
 	race_started.emit(_race_number)
@@ -206,6 +216,8 @@ func refresh_view(frame_seconds: float = 0.0) -> void:
 	_hud.set_reduced_effects(context.reduced_effects)
 	_hud.show_state(current)
 	_hud.advance(frame_seconds)
+	_audio.show_state(current)
+	_audio.advance(frame_seconds)
 	_show_markers(previous, current, fraction)
 	if _end_pending:
 		_end_pending = false
@@ -282,6 +294,11 @@ func is_race_over() -> bool:
 ## The HUD of the race.
 func get_hud() -> RaceHud:
 	return _hud
+
+
+## The audio of the race: the feedback cues (task 02-flow-audio-cues).
+func get_audio() -> AudioManager:
+	return _audio
 
 
 ## The centred countdown text of the HUD: 3, 2, 1, GO, or empty.

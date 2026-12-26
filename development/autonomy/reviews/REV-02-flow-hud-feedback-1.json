@@ -1,0 +1,316 @@
+{
+  "recorded_at": "2026-12-26T02:39:32Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-02-flow-hud-feedback",
+    "reviewed_task_id": "02-flow-hud-feedback",
+    "reviewed_sha": "7889c4f2c952b7daed1d11e7ba6541a358b94b78",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "View-model tests at 60 and 120 ticks/s: value, segments, READY at 40 not 39, OVERDRIVE READY at 100, combo count and tier, boost and Overdrive follow scripted RaceState sequences; never shows a value the state does not hold; empty state before the first grant.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_flow_view_model.gd (3 tests) green in reviewer runs: tools/dev/run_tests session 1 (run_msec=58570) and session 2 (TESTS_SUMMARY suites=114 tests=847 failed=0, run_msec=58866)",
+          "Reproduced capture log development/autonomy/evidence/REV-02-flow-hud-feedback/repro/flow_capture_1920x1080.log: flow-empty tick 300 empty=true flow_value=\"\"; flow-below-40 15/100 status=\"\"; flow-ready 45/100 status=READY; overdrive-ready 100/100 OVERDRIVE READY gold=true"
+        ],
+        "notes": "Session 1 read the test: 39 shows no status, 40 READY, 100 OVERDRIVE READY at both tick rates, with a per-tick check that the model shows only the state's value."
+      },
+      {
+        "id": "AC2",
+        "requirement": "600 simulated frames with grants, boosts and an Overdrive: HUD node instance ids stay the same; a text/value is assigned only on frames where its source changed (counts recorded).",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_flow_hud.gd green; FLOW_HUD_ASSIGNMENTS frames=600 ticks=500 {flow_value 10, flow_status 9, flow_combo 10, callout 14, flow_segments 9, flow_tier 5, flow_accent 3} in the session-2 run output, equal to COMMANDS.md 10.2/10.5",
+          "FLOW_HUD_WIDEST width=500.0 limit=512"
+        ],
+        "notes": "Session 1 confirmed the test compares instance ids, including internal children, and node count, and asserts assigned == changed per key per frame."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Each callout appears only for its confirmed event, never for a rejection, disappears after its documented duration, lies outside centre x0.25-0.75/y0.20-0.80 at 1920x1080, 1280x720 and ultrawide (layout test); each state differs by shape or label as well as colour.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_flow_hud.gd (confirmed perfect_action/powerstep_qualified only; duplicate refusal, SKILL_MISSED, other racer give none; 1.2 s; layout at 1920x1080, 1280x720, 2560x1080) green",
+          "Capture logs: callout_rects 32,804,400,84 / 32,746,400,84 / 32,838,400,50 on the 1080 canvas (x max 0.224 < 0.25)",
+          "Opened captures: PERFECT DODGE yellow slash, PERFECT SLIDE magenta flat bar, TRICK cyan disc, CLEAN LANDING pale square, GOLD STEP gold backslash, each with its own label"
+        ],
+        "notes": "Dodge and Gold Step share the yellow fill but differ by shape and label. CLEAN LANDING shows no amount because the shared launch group pays on TRICK (TD-054)."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Sparks, pips and trails show the chain tier from PowerstepState; every effect's particle total stays at or below its cap over a scripted 60 s race (recorded); reduced effects turns off shake, flashes, speed lines and non-essential effects (tests).",
+        "status": "PASS",
+        "evidence": [
+          "RACER_EFFECTS_CAPS seconds=60.00 frames=3600 most={sparks 19, pips 3, trail 20, accent 13} caps={24,3,20,20} tiers=[0,1,2] (session-2 run)",
+          "tests/racers/test_racer_effects.gd, tests/ui/test_hud_feedback.gd, tests/camera/test_boost_view.gd green",
+          "Captures c06 powerstep-tier-1 (cyan squares, 1 lit pip), tier-2 (purple triangles, 2 lit), gold-step (gold hexagons, 3 lit) at 1920x1080; c07 overdrive-active-reduced and c06 gold-step-reduced show no trail, accent band or speed lines"
+        ],
+        "notes": "Effects are small: shapes read at 1080, only colour reads at 720. This is a first-effects stage and Phase 09 owns the final effects; recorded as an observation."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Boost FOV change and hit shake bounded by data and frame-interval independent within V4 tolerance (1/60, 1/120, 1/165, seeded irregular); V2 and V7 hold during boost and Overdrive at 12 and 18 m/s; offscreen indicators only for rivals outside the view.",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/test_boost_view.gd (5 tests) green: V4 sequences, FOV <= +3.0 deg, shake bounded in amplitude and time, V2/V5/V7 at 12 and 18 m/s with boosted ground/air/Overdrive frames",
+          "tests/ui/test_hud_feedback.gd indicator sweep (shown iff outside the view, 16:9 and 64:27) green",
+          "Capture logs: fov_offset 1.190 (boost) and 2.380 (Overdrive); markers only in the shots where rivals are behind"
+        ],
+        "notes": "Indicators sit at the bottom centre below the racer (y > 0.9 of the screen); they cover neither the racer nor approaching hazards in any capture."
+      },
+      {
+        "id": "AC6",
+        "requirement": "Debug skill read-out shows the listed values, writes no simulation state, loaded in debug builds only (check injected); tests/architecture passes, so no script outside scripts/debug names a debug class.",
+        "status": "PASS",
+        "evidence": [
+          "scripts/debug/skill_readout.gd; tests/debug/test_state_readout.gd green (hash and tick count unchanged, debug check injected true/false)",
+          "tests/architecture/* green in the session-2 full run",
+          "Grep \\b(SkillReadout|DebugTools|StateReadout)\\b in *.gd/*.tscn/*.tres: only scripts/debug/*, scenes/debug/debug_tools.tscn, tests/architecture/test_layer_rules.gd"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "AC7",
+        "requirement": "KI-056 decided by a TD entry; implemented and tested with synthetic frame sequences or reason recorded; KI-056 resolved or updated.",
+        "status": "PASS",
+        "evidence": [
+          "TD-055 in docs/TECHNICAL_PLAN.md (the drawing stays, reason recorded)",
+          "KI_056_LANE_FRAMES lane_changes=32 seen_at_once=18 one_frame_later=14 by sequence (60/120 Hz x 1/60, 1/120, 1/165, irregular) in tests/app/test_simulation_driver.gd",
+          "docs/KNOWN_ISSUES.md: KI-056 resolved (section E)"
+        ],
+        "notes": "The feel remains unverified (KI-007), as the task allows."
+      },
+      {
+        "id": "AC8",
+        "requirement": "Rendered scripted race of ten races gives ten clean finishes whose hashes equal the headless ten-finish values of the same tree; log in this task's evidence folder.",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer headless run (session 1): tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-flow-hud-feedback/headless_finish_runs.jsonl, exit 0",
+          "Session 2 read both files: all 10 final_hash/samples_hash pairs equal development/autonomy/evidence/02-flow-hud-feedback/rendered_finish_runs.jsonl (clean_01 5bf99f830121033b/632435e182139ce6 ... clean_10 013ab044684fedc8/5f4913d5c2e7362a)",
+          "Rendered log: 10 clean, viewport 1920x1080, driver d3d12, dropped_ticks=0, nodes 244 at start and end"
+        ],
+        "notes": "git diff HEAD --stat -- scripts/core scripts/movement scripts/flow scripts/race is empty, so the simulation is unchanged."
+      },
+      {
+        "id": "AC9",
+        "requirement": "Captures and comparison sheets of item 7 exist at both sizes; CAPTURES.md records each per VISUAL_REFERENCE_MAP 4.6 with smallest text at 1280x720 and every difference with its owning phase; worker opened and described every file; nothing called final art.",
+        "status": "PASS",
+        "evidence": [
+          "30 captures (15 states x 2 sizes) and 12 sheets present in development/autonomy/evidence/02-flow-hud-feedback/captures and /comparisons",
+          "CAPTURES.md section 1 (4.6 fields: scene, commit ed9cab9-dirty, seeds, settings, camera, game state, commands), 2.1/2.2/2.3 (every file described), 3 (differences with owning phases); smallest text 14.7 px at 1280x720 (log smallest_font=22 on the 1080 canvas, reproduced)",
+          "Reviewer opened 24 builder images plus 2 references and 2 reproduced images (see images_inspected); every picture carries the IN-ENGINE | TEMPORARY ASSETS ... not final art label",
+          "Reviewer reproduction: tools/dev/capture flow_capture.tscn at 1920x1080 gave FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0; all 15 shot state lines equal the builder's log"
+        ],
+        "notes": "The captures are current: after they were made, only line wraps of identical strings in flow_capture.gd and new tests changed (COMMANDS.md 9.5 and 9.6), and the reproduction matches."
+      },
+      {
+        "id": "AC10",
+        "requirement": "No colour literal outside the theme in the new HUD scripts and scenes (Phase 01 test extended); ASSET_LICENSES row for every generated file; git diff HEAD -- project.godot empty.",
+        "status": "PASS",
+        "evidence": [
+          "tests/ui/test_ui_theme.gd (FLOW_HUD_FILES in the colour-literal scan) green",
+          "Reviewer grep: no colour literal in scripts/ui/hud_*.gd, flow_view_model.gd, scenes/ui/race_hud.tscn",
+          "docs/ASSET_LICENSES.md section 2.8 covers assets/effects/racer_effects.tres, 30 captures, 12 sheets, logs, tools and capture data",
+          "git diff HEAD -- project.godot: empty (sessions 1 and 2)"
+        ],
+        "notes": "The effects scripts (outside the HUD) hold only an alpha copy and a pre-configuration default Color.WHITE accent, which the athlete accent replaces."
+      },
+      {
+        "id": "AC11",
+        "requirement": "FLOW_SYSTEM, ARCHITECTURE 5, TD entries, KNOWN_ISSUES and task log row written; run_msec before/after recorded and default run under 60 s; import and run_tests exit 0 without SCRIPT ERROR:/Parse Error:, outputs in COMMANDS.md.",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md section 19, docs/ARCHITECTURE.md section 5 rows, TD-052..TD-055, docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md task log row (session 1)",
+          "run_msec 55781 before; 58309/58603 builder; 58570/58866 reviewer (all < 60000)",
+          "tools/dev/import exit 0 (sessions 1 and 2); tools/dev/run_tests exit 0 (sessions 1 and 2), only the 3 expected probe ERROR lines; COMMANDS.md 10.1-10.5"
+        ],
+        "notes": "Headroom to the 60 s limit is thin (~1.1 s). This is an observation for the next Phase 02 tasks with tests, not a defect of this task."
+      },
+      {
+        "id": "VIS-UI-HUD",
+        "requirement": "13 section 3 UI and HUD row against pitch pages 2, 6, 7 and 17_live_race (08 section 5): hierarchy, angular panels, colours, anchors, legibility, real binding, ready states, aspect ratio, unobscured path, no default widgets or placeholders passed as final.",
+        "status": "PASS",
+        "evidence": [
+          "Captures c05/c06/c07 at both sizes and sheets cmp_c05_17-live-race, cmp_c05_page-02, cmp_c05_page-06, cmp_c06_page-07, cmp_c07_page-07, cmp_c07_page-06: corner layout of 08 section 5, angled dark FLOW panel bottom left with combo tier, value, 10 slanted segments cyan to violet (code lerps theme cyan to purple), READY/BOOST in cyan, OVERDRIVE READY/OVERDRIVE in gold with gold rules, centre corridor clear",
+          "References opened directly: approved_pitch/page-06.png, page-07.png"
+        ],
+        "notes": "Valid for the Phase 02 mechanics gate only. Engine font (KI-008), missing portraits (Phase 07), module slot (Phase 06) and final HUD art (Phase 09) are recorded as differences with owners; nothing is accepted as final art."
+      },
+      {
+        "id": "VIS-MOTION-VFX",
+        "requirement": "13 section 3 Motion and VFX row: boost readability, camera stability, no excessive bloom or obstruction, effects in the approved direction, reduced-effects support.",
+        "status": "PASS",
+        "evidence": [
+          "c05 boost-active (BOOST, cyan streaks, edge speed lines, +1.19 deg FOV), c07 overdrive-active (gold/red accent band, gold edge lines), c07 overdrive-active-reduced and c06 gold-step-reduced (no trail/accent/lines; essential pips kept)",
+          "tests/camera/test_boost_view.gd (frame-interval independence, bounds)"
+        ],
+        "notes": "The capped first effects follow VISUAL_REFERENCE_MAP 5 item 6 (the pitch's streaks are illustrative). Sampled motion sequences V01/V02 are assigned to Phases 07/09 by VISUAL_REFERENCE_MAP 3.3."
+      },
+      {
+        "id": "VIS-ATHLETES",
+        "requirement": "13 section 3 Athletes row.",
+        "status": "N/A",
+        "evidence": [
+          "docs/VISUAL_REFERENCE_MAP.md 3.3: A01-A06 owned by Phase 07"
+        ],
+        "notes": "This task does not build athletes; the placeholder racer is labelled temporary."
+      },
+      {
+        "id": "VIS-METRO",
+        "requirement": "13 section 3 Metro Madness row.",
+        "status": "N/A",
+        "evidence": [
+          "docs/VISUAL_REFERENCE_MAP.md 3.3: E01-E05 owned by Phase 08"
+        ],
+        "notes": "This task uses the greybox course and builds no scenery."
+      },
+      {
+        "id": "VIS-PERF",
+        "requirement": "13 section 3 Performance row.",
+        "status": "N/A",
+        "evidence": [
+          "docs/plans/PHASE_02.md section 5 row 10: 02-phase02-performance measures the FLOW effects on an exported build",
+          "Indicators only: rendered run node_growth=0 (244 nodes), dropped_ticks=0, max_ticks_in_frame 3 in race 1 start-up and 1 in races 2-10 (Phase 01 runs had 2-4)"
+        ],
+        "notes": "Performance measurement is a separate scheduled task; this task makes no performance claim."
+      },
+      {
+        "id": "SNAPSHOT",
+        "requirement": "Review bound to the snapshot under review; session-1 results apply to it.",
+        "status": "PASS",
+        "evidence": [
+          "git diff --stat 3a5acd2f 7889c4f2: only supervisor ledgers and the reviewer's own two files",
+          "git diff --stat 7889c4f2 (tracked): only RUN_LOG.jsonl and tasks.json differ; files newer than the snapshot are supervisor runtime/ledger files only",
+          "After the reviewer runs: git status --short unchanged; git diff --stat 7889c4f2 -- docs resources scenes/ui project.godot scripts/app <modified scripts> empty"
+        ],
+        "notes": ""
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/02-flow-hud-feedback/comparisons/cmp_c05_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/comparisons/cmp_c06_page-07_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_powerstep-tier-1_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_powerstep-tier-2_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_gold-step_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_gold-step-reduced_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_flow-empty_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_callout-perfect-dodge_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_boost-active_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_callout-clean-landing_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c07_flow-hud_overdrive-ready_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c07_flow-hud_overdrive-active_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c07_flow-hud_overdrive-active-reduced_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_callout-clean-landing_1280x720.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_powerstep-tier-2_1280x720.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/comparisons/cmp_c07_page-07_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/comparisons/cmp_c07_page-06_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_callout-perfect-slide_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_flow-below-40_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_flow-ready_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/comparisons/cmp_c05_page-06_1280x720.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c05_flow-hud_callout-trick_1920x1080.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c07_flow-hud_overdrive-active_1280x720.png",
+      "development/autonomy/evidence/02-flow-hud-feedback/captures/c06_flow-hud_gold-step_1280x720.png",
+      "development/autonomy/evidence/REV-02-flow-hud-feedback/repro/captures/c07_flow-hud_overdrive-active_1920x1080.png",
+      "development/autonomy/evidence/REV-02-flow-hud-feedback/repro/comparisons/cmp_c05_page-02_1920x1080.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-06.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-07.png"
+    ],
+    "commands_run": [
+      {
+        "command": "(session 1) tools/dev/import",
+        "outcome": "exit 0, both steps DONE, no SCRIPT ERROR:/Parse Error:/ERROR: line"
+      },
+      {
+        "command": "(session 1) tools/dev/run_tests",
+        "outcome": "exit 0, TESTS_SUMMARY suites=114 tests=847 failed=0, run_msec=58570, engine_warnings=0, 3 expected probe ERROR lines"
+      },
+      {
+        "command": "(session 1) tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/REV-02-flow-hud-feedback/headless_finish_runs.jsonl",
+        "outcome": "exit 0; 10 clean lines whose hashes equal the builder's rendered log"
+      },
+      {
+        "command": "git status",
+        "outcome": "branch dev/fourward-autonomy; modified/untracked set equals the task's changed-file list"
+      },
+      {
+        "command": "git diff --stat 3a5acd2f2987dd8a52fbf24c12e474293bac9d11 7889c4f2c952b7daed1d11e7ba6541a358b94b78",
+        "outcome": "5 files: HANDOVER.md, RUN_LOG.jsonl, tasks.json, REV headless_finish_runs.jsonl, REV handover; no builder file changed"
+      },
+      {
+        "command": "git diff --stat 7889c4f2c952b7daed1d11e7ba6541a358b94b78",
+        "outcome": "tracked differences only in RUN_LOG.jsonl and tasks.json; untracked work shown as deletions"
+      },
+      {
+        "command": "find . -type f -newermt \"2026-12-26 04:26:00\" -not -path \"./.git/*\" -not -path \"./.godot/*\"",
+        "outcome": "only supervisor runtime/ledger files newer than the snapshot"
+      },
+      {
+        "command": "git log --oneline -3 7889c4f2c952b7daed1d11e7ba6541a358b94b78",
+        "outcome": "7889c4f snapshot, 5271158 partial, 3a5acd2 snapshot"
+      },
+      {
+        "command": "tools/dev/run_tests (background)",
+        "outcome": "exit 0: TESTS_SUMMARY suites=114 tests=847 failed=0; TESTS_INFO passed=847 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=58866; TESTS_LONG held_back=15; FLOW_HUD_ASSIGNMENTS/FLOW_HUD_WIDEST/RACER_EFFECTS_CAPS/KI_056_LANE_FRAMES equal COMMANDS.md 10.2/10.5; only the 3 expected probe ERROR lines; no SCRIPT ERROR:/Parse Error:"
+      },
+      {
+        "command": "git diff HEAD -- project.godot",
+        "outcome": "no output (unchanged)"
+      },
+      {
+        "command": "git diff HEAD --stat -- scripts/core scripts/movement scripts/flow scripts/race",
+        "outcome": "no output (no simulation file changed)"
+      },
+      {
+        "command": "ls -la --time-style=full-iso <captures, sheets, capture logs, rendered_finish_runs.jsonl>",
+        "outcome": "captures 2026-12-26 03:50:51-03:51:09 local; rendered runs 03:36:48"
+      },
+      {
+        "command": "find scripts resources scenes assets tests -type f -newer development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1280x720.log",
+        "outcome": "scripts/capture/flow_capture.gd (line wraps, COMMANDS.md 9.6), tests/app/test_game_manager.gd, tests/capture/test_flow_capture.gd(.uid) only"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/capture/flow_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/REV-02-flow-hud-feedback/repro/captures --cmp-dir=res://development/autonomy/evidence/REV-02-flow-hud-feedback/repro/comparisons --commit=7889c4f-review --log=res://development/autonomy/evidence/REV-02-flow-hud-feedback/repro/flow_capture_1920x1080.log",
+        "outcome": "exit 0; D3D12 Forward+ RTX 3080 Ti; FLOW_CAPTURE_RESULT shots=15 comparisons=6 saved=21 of=21 failed_checks=0"
+      },
+      {
+        "command": "diff development/autonomy/evidence/02-flow-hud-feedback/flow_capture_1920x1080.log development/autonomy/evidence/REV-02-flow-hud-feedback/repro/flow_capture_1920x1080.log",
+        "outcome": "exit 1 (paths differ); both files read: all 15 shot state fields equal, only file paths and commit label differ"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, first_scan_filesystem and loading_editor_layout DONE, no error line"
+      },
+      {
+        "command": "Grep \\b(SkillReadout|DebugTools|StateReadout)\\b in *.gd/*.tscn/*.tres",
+        "outcome": "only scripts/debug/*, scenes/debug/debug_tools.tscn, tests/architecture/test_layer_rules.gd"
+      },
+      {
+        "command": "Grep colour literals in the new HUD/effects/indicator files",
+        "outcome": "none in HUD files; effects only an alpha copy and a default Color.WHITE accent replaced by the athlete accent"
+      },
+      {
+        "command": "find . -type f -newermt \"2026-12-26 04:27:00\" ... (exclusions)",
+        "outcome": "DENIED by permission layer; not retried; replaced by git status / git diff checks"
+      },
+      {
+        "command": "git status --short",
+        "outcome": "same file set as at session start"
+      },
+      {
+        "command": "git diff --stat 7889c4f2c952b7daed1d11e7ba6541a358b94b78 -- docs resources scenes/ui project.godot scripts/app <modified camera/capture/debug/ui scripts>",
+        "outcome": "no output: tracked project files identical to the snapshot after the reviewer runs"
+      }
+    ],
+    "reason": "Every mandatory criterion passes on the reviewed snapshot, with current evidence. The builder's files are byte-identical between the session-1 snapshot (3a5acd2f) and 7889c4f2, and the working tree matches 7889c4f2 except for the supervisor ledgers. This session's checks: tools/dev/import exit 0; tools/dev/run_tests exit 0 (114 suites, 847 tests, 0 failed, run_msec 58866 < 60 s, engine_warnings 0, no SCRIPT ERROR or Parse Error). project.godot and all simulation folders are unchanged. All ten rendered finish hashes equal the reviewer's headless run. A rendered capture from the current tree reproduces all 15 shot states exactly (failed_checks=0). Visual review of 26 builder/reproduced images and pitch pages 6 and 7: the 08 section 5 corner layout holds; the angled FLOW panel shows real value, segments, READY / BOOST / OVERDRIVE READY / OVERDRIVE and combo, with gold at full. The callouts are compact, outside the centre corridor, and differ by shape and label. Powerstep tiers read by colour and shape at 1080. The Overdrive gold and athlete-accent treatment is distinct. Reduced effects removes trail, accent and speed lines. Sheets are equal-aspect and correctly labelled, and every temporary element is labelled with its owning phase. This PASS applies to the Phase 02 mechanics gate only. It is not final visual acceptance: placeholder racer, greybox, engine font and first effects remain owned by Phases 07, 08 and 09.",
+    "next_action": "Accept 02-flow-hud-feedback at 7889c4f2 and schedule the next eligible Phase 02 task (02-flow-audio-cues). Non-blocking notes for later tasks, recorded in development/autonomy/evidence/REV-02-flow-hud-feedback/REVIEW.md section 5: (1) the default test run is at 58.3-58.9 s against the 60 s limit, so the next tasks that add suites must budget for it; (2) Phase 09 should make the Powerstep tier more legible at 720p, space the offscreen indicator names, and decide on a brief Overdrive readiness banner (08 section 6); (3) KI-051 hides the sliding racer in the C05 slide shots (Phases 04 and 08)."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

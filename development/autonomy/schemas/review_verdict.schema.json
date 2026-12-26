@@ -8,7 +8,7 @@
     "criteria": {"type": "array", "items": {"type": "object", "properties": {
       "id": {"type": "string"},
       "requirement": {"type": "string"},
-      "status": {"type": "string", "enum": ["PASS", "FAIL", "BLOCKED", "N/A", "EXTERNAL_UNVERIFIED"]},
+      "status": {"type": "string", "enum": ["PASS", "FAIL", "BLOCKED", "N/A", "EXTERNAL_UNVERIFIED", "DEFERRED"]},
       "evidence": {"type": "array", "items": {"type": "string"}},
       "notes": {"type": "string"}}, "required": ["id", "requirement", "status", "evidence", "notes"]}},
     "issues": {"type": "array", "items": {"type": "object", "properties": {

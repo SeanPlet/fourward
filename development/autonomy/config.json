@@ -113,6 +113,7 @@
     "development/autonomy/README.md"
   ],
   "engine_generated_globs": ["**/*.import", "**/*.uid"],
+  "defer_blocker_kinds": ["deferrable"],
   "fable_required_scopes": [
     "project.godot",
     "**/net/**",

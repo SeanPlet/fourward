@@ -18,7 +18,7 @@
     "commit_message": {"type": "string"},
     "next_action": {"type": "string"},
     "blocker": {"type": "object", "properties": {
-      "kind": {"type": "string", "enum": ["permission", "external", "missing_asset", "hardware", "spec_conflict", "scope", "tooling", "other"]},
+      "kind": {"type": "string", "enum": ["permission", "external", "missing_asset", "hardware", "spec_conflict", "scope", "tooling", "deferrable", "other"]},
       "detail": {"type": "string"}}, "required": ["kind", "detail"]},
     "proposed_tasks": {"type": "array", "items": {"type": "object", "properties": {
       "id_suffix": {"type": "string"},

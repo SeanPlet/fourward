@@ -24,7 +24,9 @@ def _looks_like_path(s: str) -> bool:
 
 
 def validate_verdict(v: dict, task: dict, *, expected_sha: str, expected_reviewed_id: str, repo: str,
-                     verdict_schema: dict, fresh_after: dt.datetime | None) -> list[str]:
+                     verdict_schema: dict, fresh_after: dt.datetime | None, deferred_ok: bool = False) -> list[str]:
+    """deferred_ok: the work under review carries deferred items (owner decision D-030), so a criterion that only
+    such an item leaves unmet may be marked DEFERRED instead of failing."""
     errs = jschema.validate(v, verdict_schema)
     if errs:
         return errs
@@ -50,15 +52,20 @@ def validate_verdict(v: dict, task: dict, *, expected_sha: str, expected_reviewe
             errs.append(f"criterion {c['id']} marked EXTERNAL_UNVERIFIED but is not an external criterion")
         if st == "N/A" and len(c["notes"].strip()) < 12:
             errs.append(f"criterion {c['id']} N/A without justification")
-        if st == "PASS":
-            if not c["evidence"]:
+        if st == "DEFERRED":
+            if not deferred_ok:
+                errs.append(f"criterion {c['id']} marked DEFERRED but the work under review has no deferred item")
+            elif len(c["notes"].strip()) < 12 or not c["evidence"]:
+                errs.append(f"criterion {c['id']} DEFERRED without the measured gap in notes and evidence")
+        if st in ("PASS", "DEFERRED"):
+            if st == "PASS" and not c["evidence"]:
                 errs.append(f"criterion {c['id']} PASS without evidence")
             for e in c["evidence"]:
                 if _looks_like_path(e) and not os.path.exists(os.path.join(repo, norm_rel(e))):
                     errs.append(f"criterion {c['id']} cites missing evidence {e}")
     verdict = v["verdict"]
     if verdict == "PASS":
-        bad = [c["id"] for c in crits if c["status"] not in ("PASS", "N/A", "EXTERNAL_UNVERIFIED")]
+        bad = [c["id"] for c in crits if c["status"] not in ("PASS", "N/A", "EXTERNAL_UNVERIFIED", "DEFERRED")]
         if bad:
             errs.append(f"PASS verdict with non-passing criteria {bad}")
         if any(i["severity"] in ("critical", "major") for i in v["issues"]):

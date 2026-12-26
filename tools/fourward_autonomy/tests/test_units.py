@@ -245,6 +245,18 @@ class Verdicts(unittest.TestCase):
         del bad["reason"]
         self.assertTrue(self.check(bad))
 
+    def test_deferred_criterion_needs_a_deferred_item_and_the_gap(self):
+        c = self.v()["criteria"]
+        c[1].update(status="DEFERRED", notes="p99 4.221 ms against 4.165 ms (D-030)")
+        self.assertTrue(any("no deferred item" in e for e in self.check(self.v(criteria=c))))
+        ok = validate_verdict(self.v(criteria=c), self.t, expected_sha="abc", expected_reviewed_id="A", repo=self.repo,
+                              verdict_schema=VERDICT_SCHEMA, fresh_after=None, deferred_ok=True)
+        self.assertEqual(ok, [])
+        c[1].update(notes="later", evidence=[])
+        bad = validate_verdict(self.v(criteria=c), self.t, expected_sha="abc", expected_reviewed_id="A", repo=self.repo,
+                               verdict_schema=VERDICT_SCHEMA, fresh_after=None, deferred_ok=True)
+        self.assertTrue(any("without the measured gap" in e for e in bad))
+
     def test_visual_requires_reference_and_fresh_capture(self):
         vt = dict(self.t, visual=True)
         self.assertTrue(self.check(self.v(), vt))
@@ -402,6 +414,11 @@ class Invocations(unittest.TestCase):
         cfg["models"]["F0"]["fallback"] = {"model": "claude-fable-5-2", "effort": "max"}
         with self.assertRaises(ConfigError):
             validate_config(cfg)
+        for kinds in (["permission"], ["external"], ["deferrable", "scope"], "deferrable"):  # D-030: internal gaps only
+            cfg = load_config(os.path.join(os.path.dirname(SCHEMAS), "config.json"))
+            cfg["defer_blocker_kinds"] = kinds
+            with self.assertRaises(ConfigError):
+                validate_config(cfg)
 
 
 class RestoreBytes(unittest.TestCase):

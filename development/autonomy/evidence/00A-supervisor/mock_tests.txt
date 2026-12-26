@@ -7,7 +7,11 @@ test_hard_context_limit_kills_and_continues (test_supervisor.Context.test_hard_c
 test_missing_context_telemetry_is_harmless (test_supervisor.Context.test_missing_context_telemetry_is_harmless) ... ok
 test_thresholds_inject_messages_and_rotate (test_supervisor.Context.test_thresholds_inject_messages_and_rotate) ... ok
 test_blocked_task_stops_dependents_independent_work_continues (test_supervisor.Failures.test_blocked_task_stops_dependents_independent_work_continues) ... ok
+test_deferrable_claim_with_failing_checks_is_a_failure_not_a_deferral (test_supervisor.Failures.test_deferrable_claim_with_failing_checks_is_a_failure_not_a_deferral) ... ok
+test_deferrable_gap_is_reviewed_recorded_and_the_mission_continues (test_supervisor.Failures.test_deferrable_gap_is_reviewed_recorded_and_the_mission_continues) ... ok
+test_deferred_criterion_without_a_deferred_item_is_rejected (test_supervisor.Failures.test_deferred_criterion_without_a_deferred_item_is_rejected) ... ok
 test_disk_low_blocks (test_supervisor.Failures.test_disk_low_blocks) ... ok
+test_gate_may_mark_a_deferred_criterion_and_records_it (test_supervisor.Failures.test_gate_may_mark_a_deferred_criterion_and_records_it) ... ok
 test_idle_hang_is_killed_and_retried (test_supervisor.Failures.test_idle_hang_is_killed_and_retried) ... ok
 test_large_file_never_committed (test_supervisor.Failures.test_large_file_never_committed) ... ok
 test_malformed_escalates_to_diagnosis_then_blocks (test_supervisor.Failures.test_malformed_escalates_to_diagnosis_then_blocks) ... ok
@@ -87,23 +91,24 @@ test_dependencies_and_order (test_units.TaskGraph.test_dependencies_and_order) .
 test_lineage_reservation (test_units.TaskGraph.test_lineage_reservation) ... ok
 test_waiting (test_units.TaskGraph.test_waiting) ... ok
 test_self_contained_and_appdata_lookup (test_units.TemplatesDir.test_self_contained_and_appdata_lookup) ... ok
+test_deferred_criterion_needs_a_deferred_item_and_the_gap (test_units.Verdicts.test_deferred_criterion_needs_a_deferred_item_and_the_gap) ... ok
 test_rejections (test_units.Verdicts.test_rejections) ... ok
 test_valid_pass (test_units.Verdicts.test_valid_pass) ... ok
 test_visual_requires_reference_and_fresh_capture (test_units.Verdicts.test_visual_requires_reference_and_fresh_capture) ... ok
 
 ----------------------------------------------------------------------
-Ran 89 tests in 799.107s
+Ran 94 tests in 848.606s
 
 OK
 
 {
-  "at": "2026-12-24T16:12:43Z",
-  "code_hash": "5be5ce1e93ef27c86ba403c7c8ce5aa851db265277235a224d91fa122d8077fc",
-  "tests_run": 89,
+  "at": "2026-12-26T16:08:57Z",
+  "code_hash": "07902af26c18e8fb636959ac51506638ebab9142f5eb3be6a1500bb54a6d67f4",
+  "tests_run": 94,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "ok": true,
-  "seconds": 799.1,
+  "seconds": 848.6,
   "pattern": "test_*.py"
 }

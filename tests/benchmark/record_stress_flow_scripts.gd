@@ -8,43 +8,58 @@ extends SceneTree
 ## the same state hash on both, so that the corridor of Phase 01 is the same race as before.
 ## Then each plan of `PLANS` is one race of the skilled pilot of G2 (tests/flow/skill_run_pilot.gd)
 ## on the stress course, alone in its slot, from the start lane of that slot, at `RECORD_RATE`
-## ticks per second, with the benchmark movement (base speed 18 m/s) and the shipped FLOW
-## tunables (resources/flow/flow_config.tres): perfect slides and dodges, E held for a Powerstep on
-## each planned dodge with the chain and its cashout (the mini-turbo), and BOOST at the boost
-## threshold or saved for the Overdrive. Its presses are stored with their race time in seconds
-## in resources/maps/stress_scripts/<id>.tres. Each script then plays alone at 60 and 120 ticks per
+## ticks per second, with the benchmark movement (base speed 18 m/s) and the benchmark FLOW
+## tunables (resources/benchmark/stress_flow_config.tres: the shipped values with a chain gap long
+## enough for the far dodges of this course; task 02-phase02-performance-fix1-1, REV-02-PERF-3):
+## perfect slides and dodges, E held from the first planned dodge through the slides and lane
+## changes up to the last dodge of the chain (`PowerstepUse.CHAIN_THROUGH`, charge 1 to 3) and its
+## cashout (the mini-turbo), and BOOST first at a full meter (the Overdrive) and then at the boost
+## threshold. Its presses are stored with their race time in seconds in
+## resources/maps/stress_scripts/<id>.tres. Each script then plays alone at 60 and 120 ticks per
 ## second, twice, judged by `CleanFinishChecker`; then the four play one race together at both
-## rates, twice. Every line counts the FLOW events by racer. The tool exits non-zero if any finish
-## is not clean, the check of Phase 01 fails, or a racer of the race of four earns no grant, no
-## boost or no mini-turbo. The files are committed; run the tool again only when the course, the
-## tunables or the rules change on purpose.
+## rates, twice. Every line counts the FLOW events by racer. Last, the FLOW effects of the race of
+## four are drawn as the benchmark draws them (`check_effects`, with
+## resources/benchmark/stress_racer_effects.tres) and each must reach what the racers can show at
+## once inside the measured interval of a benchmark run. The tool exits non-zero if any finish is
+## not clean, the check of Phase 01 fails, a racer of the race of four earns no grant, no boost or
+## no mini-turbo, or an effect misses its cap. The files are committed; run the tool again only
+## when the course, the tunables or the rules change on purpose.
 
 const Pilot := preload("res://tests/flow/skill_run_pilot.gd")
 
 const COURSE_PATH: String = "res://resources/maps/stress_corridor_course.tres"
 const MOVEMENT_PATH: String = "res://resources/benchmark/stress_movement_config.tres"
 const SIMULATION_PATH: String = "res://resources/movement/simulation_config.tres"
-const FLOW_PATH: String = "res://resources/flow/flow_config.tres"
+const FLOW_PATH: String = "res://resources/benchmark/stress_flow_config.tres"
+const EFFECTS_PATH: String = "res://resources/benchmark/stress_racer_effects.tres"
+## The check of the effects: frames drawn per tick (480 per second at 60 ticks per second, near the
+## frame rate of the exported build), and the measured interval of a benchmark run (5 s warm-up,
+## 20 s measured) in race ticks at 60 per second.
+const FRAMES_PER_TICK: int = 8
+const WINDOW_TICKS: Vector2i = Vector2i(300, 1500)
 const PHASE01_RACE_PATH: String = "res://resources/benchmark/stress_race.tres"
 const SCRIPT_FOLDER: String = "res://resources/maps/stress_scripts/"
 const RECORD_RATE: int = 120
 const RATES: PackedInt32Array = [60, 120]
 ## The race seed of the benchmark race (resources/benchmark/stress_race.tres).
 const RACE_SEED: int = 20261225
-## `boost_at`: 0 boosts at the boost threshold; 100 saves the meter for the Overdrive.
+## `BOOST_PLAN`: the FLOW at which each spend is pressed (the last one repeats): 100 an Overdrive,
+## 0 a boost at the boost threshold. Every racer plays the same plan, so that the four reach each
+## state of the effects together.
+const BOOST_PLAN: PackedInt32Array = [100, 0]
+const PLAN_TEXT: String = (" Skilled pilot of G2: perfect slides and dodges, Powerstep chained"
+		+ " through the slides to the last dodge within the chain gap and its cashout, BOOST first at"
+		+ " a full meter (Overdrive), then at the boost threshold.")
 const PLANS: Array[Dictionary] = [
-	{"id": "stress_flow_0", "slot": 0, "boost_at": 0,
-		"text": "Slot 0, start in lane 2. Skilled pilot of G2: perfect slides and dodges, Powerstep"
-		+ " with the chain and its cashout, BOOST at the boost threshold."},
-	{"id": "stress_flow_1", "slot": 1, "boost_at": 100,
-		"text": "Slot 1, start in lane 0. Skilled pilot of G2: perfect slides and dodges, Powerstep"
-		+ " with the chain and its cashout, the meter saved for the Overdrive."},
-	{"id": "stress_flow_2", "slot": 2, "boost_at": 0,
-		"text": "Slot 2, start in lane 3. Skilled pilot of G2: perfect slides and dodges, Powerstep"
-		+ " with the chain and its cashout, BOOST at the boost threshold."},
-	{"id": "stress_flow_3", "slot": 3, "boost_at": 100,
-		"text": "Slot 3, start in lane 1. Skilled pilot of G2: perfect slides and dodges, Powerstep"
-		+ " with the chain and its cashout, the meter saved for the Overdrive."},
+	{"id": "stress_flow_0", "slot": 0, "text": "Slot 0, start in lane 2." + PLAN_TEXT},
+	{"id": "stress_flow_1", "slot": 1, "text": "Slot 1, start in lane 0." + PLAN_TEXT},
+	{"id": "stress_flow_2", "slot": 2, "text": "Slot 2, start in lane 3." + PLAN_TEXT},
+	{"id": "stress_flow_3", "slot": 3, "text": "Slot 3, start in lane 1." + PLAN_TEXT},
+]
+## The multimeshes of the FLOW effects of one racer, in the order of the benchmark record.
+const EFFECT_NAMES: PackedStringArray = [
+	"SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1", "PipsTier2", "PipsTier3",
+	"PipsUnlit", "Trail", "Accent",
 ]
 ## The FLOW events counted per racer, by the key of the benchmark record (BenchStressActors).
 const COUNTED: Dictionary = {
@@ -64,9 +79,9 @@ func _initialize() -> void:
 		var path: String = SCRIPT_FOLDER + str(plan["id"]) + ".tres"
 		var saved: Error = ResourceSaver.save(recording, path)
 		var good: bool = saved == OK and recording.problems().is_empty()
-		var line: String = ("RECORDED %s slot=%d home=%d boost_at=%d entries=%d holds=%d"
+		var line: String = ("RECORDED %s slot=%d home=%d boost_plan=%s entries=%d holds=%d"
 				+ " saved=%s") % [plan["id"], recording.slot, start_lane(recording.slot),
-				plan["boost_at"], recording.entry_count(), recording.hold_from_seconds.size(),
+				BOOST_PLAN, recording.entry_count(), recording.hold_from_seconds.size(),
 				error_string(saved)]
 		for rate: int in RATES:
 			var first: Dictionary = play([recording], rate)
@@ -104,8 +119,122 @@ func _initialize() -> void:
 		failed += 0 if same else 1
 		print(line + " end_hash=%s repeat_end_hash=%s ticks=%d" % [first["end_hash"],
 				second["end_hash"], first["ticks"]])
+	failed += check_effects(recordings)
 	print("RECORD_SUMMARY scripts=%d failed=%d" % [PLANS.size(), failed])
 	quit(1 if failed > 0 else 0)
+
+
+## The FLOW effects of the race of four at 60 ticks per second, drawn as the benchmark draws them
+## (`BenchStressActors._show_flow_effects`, `RacerEffects._draw_model`) with `FRAMES_PER_TICK`
+## frames per tick: per multimesh the largest sum over the racers in one frame inside
+## `WINDOW_TICKS` and over the race, against what the racers can show at once
+## (`BenchStressActors.drawable_per_racer`). Prints when each racer first reaches each charge and
+## starts a boost or an Overdrive. Returns the number of effects that miss their cap in the window.
+func check_effects(recordings: Array[RaceInputScript]) -> int:
+	var config: RacerEffectsConfig = load(EFFECTS_PATH) as RacerEffectsConfig
+	var slots: PackedInt32Array = PackedInt32Array()
+	for recording: RaceInputScript in recordings:
+		slots.append(recording.slot)
+	slots.sort()
+	var race_setup: RaceSetup = make_setup(60, slots, load(COURSE_PATH) as RaceCourse,
+			load(FLOW_PATH) as FlowConfig)
+	var simulation: RaceSimulation = RaceSimulation.new()
+	simulation.setup(race_setup)
+	var players: Array[InputScriptPlayer] = []
+	for recording: RaceInputScript in recordings:
+		players.append(InputScriptPlayer.new(recording, race_setup.config,
+				simulation.get_start_tick()))
+	var models: Array[RacerEffectsModel] = []
+	var timeline: Dictionary = {}
+	for slot: int in slots:
+		var model: RacerEffectsModel = RacerEffectsModel.new()
+		model.configure(config, RACE_SEED + slot, Color.WHITE)
+		models.append(model)
+		timeline[slot] = {"charge": [-1, -1, -1], "boost": [], "overdrive": []}
+	var caps: Dictionary = {"Trail": config.trail_cap, "Accent": config.accent_cap}
+	var drawable: PackedInt32Array = PackedInt32Array()
+	for name_of: String in EFFECT_NAMES:
+		var made: int = config.spark_cap if name_of.begins_with("Sparks") else int(caps.get(name_of,
+				RacerEffectsConfig.PIP_COUNT))
+		drawable.append(slots.size() * BenchStressActors.drawable_per_racer(name_of, made))
+	var window_max: PackedInt32Array = PackedInt32Array()
+	var race_max: PackedInt32Array = PackedInt32Array()
+	var at_cap: PackedInt32Array = PackedInt32Array()
+	for array: PackedInt32Array in [window_max, race_max, at_cap]:
+		array.resize(EFFECT_NAMES.size())
+	var previous: RaceState = RaceState.new()
+	var current: RaceState = RaceState.new()
+	simulation.copy_state_to(current)
+	var inputs: Array[InputFrame] = []
+	var tick_seconds: float = race_setup.config.tick_seconds()
+	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+	var ended: bool = false
+	while not ended and simulation.get_tick() < last_tick:
+		for player: InputScriptPlayer in players:
+			player.write_frame(simulation.get_tick(), inputs)
+		previous.copy_from(current)
+		for event: RaceEvent in simulation.step(inputs):
+			ended = ended or event.type == RaceEvents.RACE_ENDED
+			if timeline.has(event.actor_slot) and event.type == RaceEvents.BOOST_STARTED:
+				timeline[event.actor_slot]["boost"].append(simulation.get_tick())
+			if timeline.has(event.actor_slot) and event.type == RaceEvents.OVERDRIVE_STARTED:
+				timeline[event.actor_slot]["overdrive"].append(simulation.get_tick())
+		simulation.copy_state_to(current)
+		var in_window: bool = previous.tick >= WINDOW_TICKS.x and previous.tick < WINDOW_TICKS.y
+		for frame: int in FRAMES_PER_TICK:
+			var fraction: float = float(frame) / float(FRAMES_PER_TICK)
+			var drawn: float = (float(previous.tick - previous.start_tick) + fraction) * tick_seconds
+			var sums: PackedInt32Array = PackedInt32Array()
+			sums.resize(EFFECT_NAMES.size())
+			for index: int in slots.size():
+				var now: RacerState = current.racer_of_slot(slots[index])
+				models[index].advance(drawn, Transform3D.IDENTITY, now.motion, now.flow)
+				add_drawn(models[index], sums)
+			for effect: int in sums.size():
+				race_max[effect] = maxi(race_max[effect], sums[effect])
+				if in_window:
+					window_max[effect] = maxi(window_max[effect], sums[effect])
+					at_cap[effect] += 1 if sums[effect] >= drawable[effect] else 0
+		for slot: int in slots:
+			var charge: int = current.racer_of_slot(slot).flow.powerstep.charge
+			var firsts: Array = timeline[slot]["charge"]
+			if charge >= 1 and int(firsts[charge - 1]) < 0:
+				firsts[charge - 1] = current.tick
+	var missed: int = 0
+	for effect: int in EFFECT_NAMES.size():
+		var good: bool = window_max[effect] >= drawable[effect]
+		missed += 0 if good else 1
+		print(("EFFECTS_CHECK effect=%s drawable_all_racers=%d max_in_window=%d"
+				+ " frames_at_cap_in_window=%d max_in_race=%d verdict=%s") % [EFFECT_NAMES[effect],
+				drawable[effect], window_max[effect], at_cap[effect], race_max[effect],
+				"at_cap" if good else "BELOW_CAP"])
+	for slot: int in slots:
+		print("EFFECTS_TIMELINE slot=%d first_tick_at_charge_1_2_3=%s boost_ticks=%s"
+				% [slot, timeline[slot]["charge"], timeline[slot]["boost"]]
+				+ " overdrive_ticks=%s" % [timeline[slot]["overdrive"]])
+	print(("EFFECTS_CHECK_SUMMARY frames_per_tick=%d window_ticks=%d..%d effects=%d at_cap=%d"
+			+ " config=%s flow=%s") % [FRAMES_PER_TICK, WINDOW_TICKS.x, WINDOW_TICKS.y,
+			EFFECT_NAMES.size(), EFFECT_NAMES.size() - missed, EFFECTS_PATH, FLOW_PATH])
+	return missed
+
+
+## Adds what one racer shows in this frame to `sums` (the order of `EFFECT_NAMES`), counted as
+## `RacerEffects._draw_model` and `_draw_pips` fill the multimeshes.
+static func add_drawn(model: RacerEffectsModel, sums: PackedInt32Array) -> void:
+	if model.has_live(RacerEffectsModel.EFFECT_SPARKS):
+		for index: int in model.get_spark_capacity():
+			if model.spark_fade(index) > 0.0:
+				sums[clampi(model.spark_tier(index), 1, RacerEffectsConfig.TIER_COUNT) - 1] += 1
+	if model.are_pips_shown():
+		var lit: int = model.get_lit_pips()
+		sums[3 + clampi(lit, 1, RacerEffectsConfig.TIER_COUNT) - 1] += lit
+		sums[6] += RacerEffectsConfig.PIP_COUNT - lit
+	if model.has_live(RacerEffectsModel.EFFECT_TRAIL):
+		for index: int in model.get_trail_capacity():
+			sums[7] += 1 if model.trail_fade(index) > 0.0 else 0
+	if model.has_live(RacerEffectsModel.EFFECT_ACCENT):
+		for index: int in model.get_accent_capacity():
+			sums[8] += 1 if model.accent_fade(index) > 0.0 else 0
 
 
 ## The Phase 01 race on the course with and without its opportunities: no FLOW event, the same
@@ -184,8 +313,9 @@ func record(plan: Dictionary) -> RaceInputScript:
 		push_error("the stress course cannot be set up: %s" % [simulation.get_setup_problems()])
 		return RaceInputScript.new()
 	var pilot: Pilot = Pilot.new(Pilot.Kind.SKILLED, race_setup.course, simulation.get_params(),
-			race_setup.config, flow, Pilot.PowerstepUse.CHAIN, race_setup.course.start_lanes[slot])
-	pilot.boost_at_flow = plan["boost_at"]
+			race_setup.config, flow, Pilot.PowerstepUse.CHAIN_THROUGH,
+			race_setup.course.start_lanes[slot])
+	pilot.boost_plan = BOOST_PLAN
 	var recording: RaceInputScript = RaceInputScript.new()
 	recording.script_id = StringName(str(plan["id"]))
 	recording.description = plan["text"]

@@ -22,6 +22,16 @@ const PATH: String = "res://resources/benchmark/stress_race.tres"
 ## The FLOW tunables of the race (task 02-phase02-performance; KI-064): null means the defaults of
 ## `FlowConfig`, as in Phase 01. The FLOW race of the corridor sets resources/flow/flow_config.tres.
 @export var flow: FlowConfig = null
+## The tunables of the FLOW effects of the racers (task 02-phase02-performance-fix1-1, REV-02-PERF-3):
+## null means the shipped ones (assets/effects/racer_effects.tres). The FLOW race of the corridor sets
+## resources/benchmark/stress_racer_effects.tres, whose spark and trail clocks fill every pool to its
+## cap (the caps themselves are the shipped ones).
+@export var effects: RacerEffectsConfig = null
+
+
+## The tunables of the FLOW effects of this race: `effects`, or the shipped ones.
+func effects_config() -> RacerEffectsConfig:
+	return effects if effects != null else RacerEffectsConfig.load_default()
 
 
 ## The shipped race, or null if its file does not exist or is not this class.
@@ -71,6 +81,8 @@ func problems() -> PackedStringArray:
 	found.append_array(course.problems())
 	if flow != null:
 		found.append_array(flow.problems())
+	if effects != null:
+		found.append_array(effects.problems())
 	if scripts.is_empty():
 		found.append("at least one recorded script is needed")
 	var seen: PackedInt32Array = PackedInt32Array()

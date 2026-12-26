@@ -90,6 +90,12 @@ var _effect_caps_at_build: PackedInt32Array = PackedInt32Array()
 var _effect_drawn_max: PackedInt32Array = PackedInt32Array()
 var _effect_drawn_max_racer: PackedInt32Array = PackedInt32Array()
 var _effect_frames: int = 0
+## Task 02-phase02-performance-fix1-1 (REV-02-PERF-3): per effect the most instances that the racers
+## can show at once, summed over the racers (the instances made, except the lit pips of a tier: a
+## charge of N lights N of the three, `RacerEffects._draw_pips`), and the frames of the measured
+## interval in which all racers together showed that many.
+var _effect_drawable_total: PackedInt32Array = PackedInt32Array()
+var _effect_frames_at_cap: PackedInt32Array = PackedInt32Array()
 ## The feedback cues over the run (the manager counts per race only).
 var _audio_problems: PackedStringArray = PackedStringArray()
 var _cues_played: int = 0
@@ -393,7 +399,7 @@ func _begin_feedback() -> void:
 				_bus.event_confirmed.disconnect(observer)
 		hud.set_reduced_effects(true)
 	for index: int in flow_effects.size():
-		flow_effects[index].configure(RacerEffectsConfig.load_default(),
+		flow_effects[index].configure(_race.effects_config(),
 				_race.race_seed + _slots[index], RacerVisual.variant_color(_slots[index]))
 	if audio != null:
 		audio.begin_race(_bus, _race.local_slot, _setup.race_id)
@@ -731,9 +737,15 @@ func flow_effects_record() -> Dictionary:
 			"instances_at_end": at_end[index],
 			"drawn_max_all_racers": _effect_drawn_max[index],
 			"drawn_max_one_racer": _effect_drawn_max_racer[index],
+			"drawable_per_racer": drawable_per_racer(name_of,
+					flow_effects[0].get_instance_cap(name_of)),
+			"drawable_all_racers": _effect_drawable_total[index],
+			"at_cap": _effect_drawn_max[index] >= _effect_drawable_total[index],
+			"measured_frames_at_cap_all_racers": _effect_frames_at_cap[index],
 		}
 	return {
 		"enabled": flow_effects_enabled,
+		"config": _race.effects_config().resource_path,
 		"racers": flow_effects.size(),
 		"nodes": flow_effects.size() * (FLOW_EFFECT_NODES.size() + 1),
 		"instances": instances,
@@ -870,7 +882,7 @@ func _build_flow_effects() -> void:
 		var effects: RacerEffects = RacerEffects.new()
 		effects.name = "flow_fx_%d" % slot
 		add_child(effects)
-		effects.configure(RacerEffectsConfig.load_default(), _race.race_seed + slot,
+		effects.configure(_race.effects_config(), _race.race_seed + slot,
 				RacerVisual.variant_color(slot))
 		flow_effects.append(effects)
 		var meshes: Array = []
@@ -881,6 +893,21 @@ func _build_flow_effects() -> void:
 	_effect_caps_at_build = _effect_totals()
 	_effect_drawn_max.resize(FLOW_EFFECT_NODES.size())
 	_effect_drawn_max_racer.resize(FLOW_EFFECT_NODES.size())
+	_effect_drawable_total.resize(FLOW_EFFECT_NODES.size())
+	_effect_frames_at_cap.resize(FLOW_EFFECT_NODES.size())
+	for index: int in FLOW_EFFECT_NODES.size():
+		var name_of: String = FLOW_EFFECT_NODES[index]
+		for effects: RacerEffects in flow_effects:
+			_effect_drawable_total[index] += drawable_per_racer(name_of,
+					effects.get_instance_cap(name_of))
+
+
+## The most instances of an effect (by node name) that one racer can show at once, of `cap` made:
+## all of them, except for the lit pips of tier N, of which a charge of N shows N
+## (`RacerEffects._draw_pips`).
+static func drawable_per_racer(node_name: String, cap: int) -> int:
+	var tier: int = RacerEffects.PIP_NAMES.find(node_name)
+	return mini(cap, tier + 1) if tier >= 0 else cap
 
 
 ## The instances made per effect, summed over the racers.
@@ -916,6 +943,8 @@ func _show_flow_effects(previous: RaceState, current: RaceState, fraction: float
 	for effect: int in sums.size():
 		if sums[effect] > _effect_drawn_max[effect]:
 			_effect_drawn_max[effect] = sums[effect]
+		if _measuring and sums[effect] >= _effect_drawable_total[effect]:
+			_effect_frames_at_cap[effect] += 1
 	_effect_frames += 1
 
 

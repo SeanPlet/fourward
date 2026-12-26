@@ -32,6 +32,16 @@ const KNOWN: PackedStringArray = [
 ## preset decides (`BenchPreset.flow_effects`, `BenchPreset.audio_cues`).
 const SWITCH_NAMES: PackedStringArray = ["simulation", "hud", "flow-fx", "audio"]
 const SWITCH_VALUES: PackedStringArray = ["on", "off"]
+## A diagnostic added by task 02-phase02-performance-fix1-2 (KI-071; docs/BENCHMARKING.md section
+## 16.14), outside `KNOWN` and the switches: `--phase02-off=<csv>` names parts of Phase 02 that the
+## stress corridor does not draw while everything else runs as without it (the effects of a hidden
+## part are still simulated and handed over; `camera_feedback`: the camera follows without the
+## boost field of view and the shake). Without it nothing changes.
+const PHASE02_OFF: String = "phase02-off"
+const PHASE02_PARTS: PackedStringArray = [
+	"sparks", "pips", "trail", "accent", "flow_panel", "callouts", "boost_overlay", "markers",
+	"camera_feedback",
+]
 const PRESET_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const LABEL_CHARACTERS: String = (
 		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
@@ -65,6 +75,10 @@ var flow_fx_given: bool = false
 var flow_fx_on: bool = false
 var audio_given: bool = false
 var audio_on: bool = false
+## `--phase02-off=<csv>` (task 02-phase02-performance-fix1-2): whether it was given, and its parts in
+## the order of `PHASE02_PARTS`.
+var phase02_off_given: bool = false
+var phase02_off: PackedStringArray = PackedStringArray()
 ## Everything that is wrong with the arguments. A run starts only if this is empty.
 var problems: PackedStringArray = PackedStringArray()
 ## The arguments as a result file stores them: a path outside `res://` keeps its file name only.
@@ -72,7 +86,8 @@ var recorded: PackedStringArray = PackedStringArray()
 
 
 func _init(user_args: UserArgs) -> void:
-	for unknown: String in user_args.unknown_names(KNOWN + SWITCH_NAMES):
+	for unknown: String in user_args.unknown_names(KNOWN + SWITCH_NAMES
+			+ PackedStringArray([PHASE02_OFF])):
 		problems.append("unknown argument: --%s" % unknown)
 	for stray: String in user_args.positional():
 		problems.append("unexpected argument: %s" % stray)
@@ -108,6 +123,7 @@ func _init(user_args: UserArgs) -> void:
 	for switch_name: String in SWITCH_NAMES:
 		if user_args.has(switch_name):
 			switches_given = true
+	_read_phase02_off(user_args)
 	# Last: the typed readers above add their problems to the parser.
 	for problem: String in user_args.problems():
 		if not problems.has(problem):
@@ -184,6 +200,22 @@ func _read_layers(user_args: UserArgs) -> void:
 	for layer: String in LAYERS:
 		if requested.has(layer):
 			layers.append(layer)
+
+
+func _read_phase02_off(user_args: UserArgs) -> void:
+	if not user_args.has(PHASE02_OFF):
+		return
+	phase02_off_given = true
+	var requested: PackedStringArray = user_args.get_text(PHASE02_OFF).split(",")
+	for part: String in requested:
+		if not PHASE02_PARTS.has(part):
+			problems.append("--%s: unknown part \"%s\" (known: %s)"
+					% [PHASE02_OFF, part, ",".join(PHASE02_PARTS)])
+		elif requested.count(part) > 1 and not problems.has("--%s: %s twice" % [PHASE02_OFF, part]):
+			problems.append("--%s: %s twice" % [PHASE02_OFF, part])
+	for part: String in PHASE02_PARTS:
+		if requested.has(part):
+			phase02_off.append(part)
 
 
 func _read_number(

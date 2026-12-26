@@ -123,6 +123,18 @@ func test_the_flow_and_audio_switches_decide_over_the_preset() -> void:
 			"without the switches the preset decides")
 	var wrong: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray(["--audio=loud"])))
 	check(not wrong.is_valid(), "a switch takes on or off only")
+	# Task 02-phase02-performance-fix1-2: the diagnostic `--phase02-off`, outside the switches.
+	var parts: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray([
+			"--phase02-off=markers,sparks"])))
+	check(parts.is_valid(), "known parts: %s" % str(parts.problems))
+	check(parts.phase02_off_given and not parts.switches_given, "given, and no switch")
+	check_eq(parts.phase02_off, PackedStringArray(["sparks", "markers"]), "in the order of the parts")
+	check(not plain.phase02_off_given and plain.phase02_off.is_empty(), "nothing hidden by default")
+	var unknown: BenchArgs = BenchArgs.new(UserArgs.new(PackedStringArray([
+			"--phase02-off=sparks,smoke,sparks"])))
+	check_eq(unknown.problems, PackedStringArray(["--phase02-off: sparks twice",
+			"--phase02-off: unknown part \"smoke\" (known: %s)" % ",".join(BenchArgs.PHASE02_PARTS)]),
+			"a part twice and an unknown part are refused")
 
 
 func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
@@ -153,6 +165,19 @@ func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
 	check_eq(additions["audio"]["nodes"], 1 + int(audio["voice_cap"]), "the manager and its voices")
 	check_eq(additions["hud_feedback"]["nodes"], 0, "no HUD, no feedback nodes")
 	check_eq(additions["total"]["nodes"], 41 + int(audio["voice_cap"]), "the sum")
+	check(not record.has("phase02_off"), "without --phase02-off the record has no such part")
+	# Task 02-phase02-performance-fix1-2: the diagnostic hides drawing only, on the built corridor.
+	var actors: BenchStressActors = corridor.stress_actors
+	actors.phase02_off = PackedStringArray(["sparks", "trail", "camera_feedback"])
+	actors.apply_phase02_off()
+	var hidden: Dictionary = actors.phase02_off_record()
+	check_eq((hidden["nodes_hidden"] as Array).size(), 16, "three spark nodes and a trail, 4 racers")
+	check(not bool(hidden["camera_feedback"]), "the camera follows without the feedback")
+	var first: RacerEffects = actors.flow_effects[0]
+	check(not (first.get_node("Trail") as Node3D).visible, "the trail is not drawn")
+	check((first.get_node("Accent") as Node3D).visible, "a part not named stays drawn")
+	_advance(corridor, 0.1, 0.2)
+	check(bool(corridor.extra_record()["flow_effects"]["constant"]), "still made at their caps")
 	var off: BenchStressCorridor = _make(false, false, false)
 	check_eq(off.extra_record()["flow_effects"]["racers"], 0, "--flow-fx=off builds no effect")
 	check(not bool(off.extra_record()["audio"]["enabled"]), "--audio=off builds no cue")

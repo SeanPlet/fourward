@@ -36,6 +36,8 @@ var hud_enabled: bool = true
 ## The FLOW effects and the feedback cues (task 02-phase02-performance; `--flow-fx`, `--audio`).
 var flow_effects_enabled: bool = false
 var audio_enabled: bool = false
+## The parts of Phase 02 that are not drawn (`--phase02-off`, task 02-phase02-performance-fix1-2).
+var phase02_off: PackedStringArray = PackedStringArray()
 var race: BenchStressRace = null
 var scenery: SceneryKit = null
 var track_visuals: CourseVisuals = null
@@ -119,6 +121,7 @@ func build(
 		tokens = _planned_tokens()
 	stress_actors.flow_effects_enabled = flow_effects_enabled
 	stress_actors.audio_enabled = audio_enabled
+	stress_actors.phase02_off = phase02_off
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
 			tokens, CAMERA_FAR_M)
 	_note_actors()
@@ -245,11 +248,15 @@ func extra_record() -> Dictionary:
 	simulation["hazard_tolerance_m"] = BenchStressActors.HAZARD_TOLERANCE_M
 	# Added by task 02-phase02-performance (docs/BENCHMARKING.md section 16.13).
 	simulation["hazard_checked"] = "before the ticks stepped after the measured interval"
-	return {
+	var record: Dictionary = {
 		"simulation": simulation, "effects": effects, "flow": stress_actors.flow_record(),
 		"flow_effects": stress_actors.flow_effects_record(), "audio": stress_actors.audio_record(),
 		"phase02_additions": stress_actors.phase02_additions_record(),
 	}
+	# Added by task 02-phase02-performance-fix1-2, only for a run of the diagnostic (section 16.14).
+	if not phase02_off.is_empty():
+		record["phase02_off"] = stress_actors.phase02_off_record()
+	return record
 
 
 func composition_record() -> Dictionary:

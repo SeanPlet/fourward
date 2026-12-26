@@ -33,6 +33,14 @@ const STEP_BINS: int = 8192
 ## of the view inside the edges (as `RaceScreen`).
 const MARKER_HEIGHT_M: float = 1.0
 const MARKER_INSET: Vector2 = Vector2(0.025, 0.045)
+## The nodes of each racer's FLOW effects that a part of `--phase02-off` hides (task
+## 02-phase02-performance-fix1-2; `BenchArgs.PHASE02_PARTS`).
+const PHASE02_EFFECT_PARTS: Dictionary = {
+	"sparks": ["SparksTier1", "SparksTier2", "SparksTier3"],
+	"pips": ["PipsTier1", "PipsTier2", "PipsTier3", "PipsUnlit"],
+	"trail": ["Trail"],
+	"accent": ["Accent"],
+}
 
 var camera: FollowCamera = null
 var racers: Array[RacerVisual] = []
@@ -45,6 +53,9 @@ var flow_effects_enabled: bool = false
 var audio_enabled: bool = false
 var flow_effects: Array[RacerEffects] = []
 var audio: AudioManager = null
+## Task 02-phase02-performance-fix1-2: the parts of Phase 02 that are not drawn (`--phase02-off`).
+## Set before `build`.
+var phase02_off: PackedStringArray = PackedStringArray()
 
 var _race: BenchStressRace = null
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -113,6 +124,9 @@ var _step_max_usec: int = 0
 var _measured_frames: int = 0
 var _marker_slots: PackedInt32Array = PackedInt32Array()
 var _marker_places: Array[OffscreenIndicators.Placement] = []
+## `--phase02-off`: whether the camera shows the feedback of Phase 02, and the nodes hidden.
+var _camera_feedback: bool = true
+var _phase02_hidden: PackedStringArray = PackedStringArray()
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
@@ -175,6 +189,7 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 				_race.flow if _race.flow != null else FlowConfig.new())
 		audio.cue_played.connect(_on_cue_played)
 		audio.cue_dropped.connect(_on_cue_dropped)
+	apply_phase02_off()
 	for slot: int in _slots:
 		_flow_counts[slot] = _zero_counts()
 		_flow_counts_race_1[slot] = _zero_counts()
@@ -500,7 +515,7 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 	var local_before: RacerState = previous.racer_of_slot(_race.local_slot)
 	var local_now: RacerState = current.racer_of_slot(_race.local_slot)
 	if local_before != null and local_now != null:
-		if flow_effects_enabled:
+		if flow_effects_enabled and _camera_feedback:
 			# The boost field of view and the shake of task 02-flow-hud-feedback (RaceScreen).
 			camera.follow_racers(local_before, local_now, previous.tick, fraction,
 					_config.tick_seconds(), frame_seconds)
@@ -808,6 +823,46 @@ func audio_record() -> Dictionary:
 		"cues_by_id": _cue_counts.duplicate(),
 		"local_slot": _race.local_slot,
 	}
+
+
+## `--phase02-off` (task 02-phase02-performance-fix1-2; docs/BENCHMARKING.md section 16.14): what the
+## diagnostic asked for and what it did. Only in a result of a run that gave it.
+func phase02_off_record() -> Dictionary:
+	return {
+		"parts": Array(phase02_off),
+		"camera_feedback": _camera_feedback,
+		"nodes_hidden": Array(_phase02_hidden),
+		"note": "the hidden parts are still simulated and their instances still handed over;"
+				+ " only their drawing is off (camera_feedback: follow_states instead of"
+				+ " follow_racers)",
+	}
+
+
+## Hides the parts of Phase 02 that `phase02_off` names (`build` calls it once): the FLOW effect
+## nodes of every racer, and the FLOW panel, the callouts, the boost overlay and the markers of the
+## HUD; `camera_feedback` makes the camera follow without the boost field of view and the shake.
+func apply_phase02_off() -> void:
+	_camera_feedback = not phase02_off.has("camera_feedback")
+	for part: String in PHASE02_EFFECT_PARTS:
+		if not phase02_off.has(part):
+			continue
+		for effects: RacerEffects in flow_effects:
+			for node_name: String in PHASE02_EFFECT_PARTS[part]:
+				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
+				if holder != null:
+					holder.visible = false
+					_phase02_hidden.append("%s/%s" % [effects.name, node_name])
+	if hud == null:
+		return
+	var controls: Dictionary = {
+		"flow_panel": hud.get_flow_panel(), "callouts": hud.get_callouts(),
+		"boost_overlay": hud.get_boost_overlay(), "markers": hud.get_markers(),
+	}
+	for part: String in controls:
+		if phase02_off.has(part):
+			var control: Control = controls[part] as Control
+			control.visible = false
+			_phase02_hidden.append("hud/%s" % control.name)
 
 
 ## The step times of the measured interval: per tick (microseconds, nearest-rank percentiles of the

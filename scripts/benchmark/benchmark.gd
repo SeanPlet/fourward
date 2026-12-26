@@ -73,6 +73,10 @@ func _ready() -> void:
 				+ " preset only, not to the preset \"%s\" (docs/BENCHMARKING.md section 16.3)")
 				% _args.preset)
 		return
+	if _args.phase02_off_given and not preset.is_stress():
+		_finish(1, ("BENCH_ERROR --phase02-off applies to a stress preset only, not to the preset"
+				+ " \"%s\" (docs/BENCHMARKING.md section 16.14)") % _args.preset)
+		return
 	_started_utc = Time.get_datetime_string_from_system(true)
 	var viewport: Viewport = get_viewport()
 	_previous_max_fps = Engine.max_fps
@@ -88,6 +92,7 @@ func _ready() -> void:
 		stress.hud_enabled = _args.hud_on
 		stress.flow_effects_enabled = _args.flow_fx_for(preset.flow_effects)
 		stress.audio_enabled = _args.audio_for(preset.audio_cues)
+		stress.phase02_off = _args.phase02_off
 		_corridor = stress
 	else:
 		_corridor = BenchCorridor.new()
@@ -321,6 +326,9 @@ func _build_result(capture: Dictionary) -> Dictionary:
 	else:
 		context["flow_fx"] = "not_built"
 		context["audio"] = "not_built"
+	# Added by task 02-phase02-performance-fix1-2 (section 16.14), only when the diagnostic was given.
+	if _args.phase02_off_given:
+		context["phase02_off"] = Array(_args.phase02_off)
 	result["context"] = context
 	result["network"] = {
 		"status": BenchResult.NOT_APPLICABLE_BEFORE_NETWORKING,

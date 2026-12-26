@@ -17633,8 +17633,8 @@
           "reference": "development/autonomy/evidence/02-phase02-performance-fix1-1/COMMANDS.md; BLOCKERS.md 2026-12-26T15:05:23Z"
         }
       ],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17644,7 +17644,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T15:28:43Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "owner-delegate:D-029",
       "priority": 9,
       "repair_cycle": 0,

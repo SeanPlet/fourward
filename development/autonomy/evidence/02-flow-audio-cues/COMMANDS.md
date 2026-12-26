@@ -193,3 +193,115 @@ TESTS_SUMMARY suites=1 tests=7 failed=1
 
 After wrapping the five lines: exit code 0, `TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0`,
 `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+## 4. Session 2: the rendered race, the comparison, the second generation and the final tree
+
+### 4.1 `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl`
+
+Started as a background command on an unlocked desktop, with no other engine process beside it (TESTING_GUIDE 10.2
+rule 2); the worker read its whole console output when it ended. Exit code 0. The first lines and the summary,
+verbatim (the ten `RACE_RUN` lines are the lines of `rendered_finish_runs.jsonl` in this folder):
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+
+SHELL_READY screen=race mode=scripted debug_tools=loaded tick_rate=60 course=greybox_01
+RACE_RUN {"script":"clean_01", ... ,"final_hash":"5bf99f830121033b","samples_hash":"632435e182139ce6","hashes_equal":true,"problems":[],"clean":true,"race_index":1,"frames":10428,"ticks":3795,"max_ticks_in_frame":3,"max_ticks_frame_end_tick":3,"dropped_ticks":0,"frames_drawn":10428,"nodes_at_start":253,"nodes_at_end":253,"viewport":"1920x1080","time_scale":1.0,"display":"Windows","driver":"d3d12","wall_seconds":63.231767,"audio_driver":"WASAPI","audio_cues":0}
+...
+RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=253 nodes_most=253 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0 time_scale=1.0 display=Windows out=res://development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl
+```
+
+**The active audio driver was `WASAPI`** in every line (`audio_driver`, `AudioServer.get_driver_name()`), and
+`audio_cues` is 0 in every line: the clean scripts press neither E nor Shift, earn no FLOW and are hit by nothing.
+Every race: finish tick 3794, fraction 0.537312303970785, 10428 to 10438 frames, all drawn, 253 nodes at the start and
+the end, at most 3 ticks in one frame (race 1 only; that frame ended at tick 3 of the countdown), no dropped tick,
+about 63.25 s of wall time.
+
+### 4.2 `tools/dev/godot --headless -s res://tests/race/finish_runs.gd -- --out=res://development/autonomy/evidence/02-flow-audio-cues/finish_runs.jsonl`
+
+Run after the rendered run had ended. Exit code 0; ten `FINISH_RUN` lines (the lines of `finish_runs.jsonl`), then:
+
+```
+FINISH_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 out=res://development/autonomy/evidence/02-flow-audio-cues/finish_runs.jsonl
+```
+
+### 4.3 `tools/dev/godot --headless -s res://development/autonomy/evidence/02-flow-audio-cues/compare_finish_logs.gd`
+
+Exit code 0. Verbatim (paths shortened in the first two lines only):
+
+```
+COMPARE_LOGS rendered=res://development/autonomy/evidence/02-flow-audio-cues/rendered_finish_runs.jsonl lines=10
+COMPARE_LOGS headless=res://development/autonomy/evidence/02-flow-audio-cues/finish_runs.jsonl lines=10
+COMPARE_LINE 1 script=clean_01 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=5bf99f830121033b samples_hash=632435e182139ce6 clean=true frames=10428 frames_drawn=10428 max_ticks_in_frame=3 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 2 script=clean_02 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1d14a8b930b40b5e samples_hash=50ee03286a1e098f clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 3 script=clean_03 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=16afa0d14374fc52 samples_hash=78c45a4560767548 clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 4 script=clean_04 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=389a67b085e59260 samples_hash=13b8f8e64b2ecfef clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 5 script=clean_05 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=6ff6a463f83d12d7 samples_hash=31ec18b6cf7f7958 clean=true frames=10438 frames_drawn=10438 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 6 script=clean_06 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=15c248c7cb67aeca samples_hash=616b60cd029e7cbb clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 7 script=clean_07 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=0c62edef116b2367 samples_hash=69231bb0c3d9790b clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 8 script=clean_08 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=72531e7715607686 samples_hash=7744ecb18d7c6c4b clean=true frames=10436 frames_drawn=10436 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 9 script=clean_09 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=1dc35ee440c8a2f8 samples_hash=04d3f388de70231a clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_LINE 10 script=clean_10 headless_keys=22 unequal_keys=0 text_prefix_equal=true finish_tick=3794 finish_fraction=0.53731230397079 final_hash=013ab044684fedc8 samples_hash=5f4913d5c2e7362a clean=true frames=10435 frames_drawn=10435 max_ticks_in_frame=1 dropped_ticks=0 nodes=253/253 audio_driver=WASAPI audio_cues=0.0 added_problems=0 ok
+COMPARE_RESULT lines=10 equal_lines=10 problems=0 node_counts=[253] most_ticks_in_one_frame=3 audio_drivers=["WASAPI"]
+```
+
+The rendered hashes equal the headless ones in every line.
+
+### 4.4 `tools/dev/godot --headless -s res://tests/audio/cue_report.gd` (second process)
+
+Exit code 0. The table is identical to that of section 3.4 (copied into `CUES.md`); the last two lines, verbatim:
+
+```
+CUE_SET streams=18 digest=f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a build_usec_1=119144 build_usec_2=116263
+CUE_RESULT problems=0
+```
+
+The digest equals the digest of the first process (section 3.4).
+
+### 4.5 `tools/dev/import`
+
+Exit code 0; `update_scripts_classes` ran (three steps). No `SCRIPT ERROR:` and no `Parse Error:` line.
+
+### 4.6 `tools/dev/run_tests -- --filter=tests/data/test_audio_cue_defaults`
+
+Exit code 0:
+
+```
+TEST_SUITE res://tests/data/test_audio_cue_defaults.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_audio_cue_defaults.gd msec=43
+TESTS_SUMMARY suites=1 tests=2 failed=0
+```
+
+### 4.7 `tools/dev/run_tests` (the time rule: `run_msec` after the task, final tree)
+
+Exit code 0. Every suite `failed=0 skipped=0`; the three `ERROR:` blocks are the deliberate probes of
+`tests/app/test_scripted_race_runs.gd` (two) and `tests/racers/test_racer_visual.gd` (one). Suites of this task:
+`tests/app/test_game_manager.gd` 1164 ms, `test_race_screen.gd` 933 ms, `test_scripted_race_runs.gd` 640 ms,
+`tests/architecture/test_architecture_scan.gd` 194 ms, `test_layer_rules.gd` 1009 ms, `tests/audio/test_audio_cues.gd`
+462 ms, `tests/data/test_audio_cue_defaults.gd` 42 ms. The last lines, verbatim:
+
+```
+TESTS_SLOWEST rank=1 msec=5442 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=5009 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2889 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=4 msec=2888 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=5 msec=2886 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=6 msec=2107 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2050 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=8 msec=1926 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1618 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1480 suite=res://tests/race/test_course_safe_options.gd
+TESTS_LONG held_back=15 included=0
+TESTS_DURATION run_msec=58822 since_engine_start_msec=59014
+TESTS_INFO passed=857 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=116 tests=857 failed=0
+```
+
+**`run_msec` 58695 before the task (section 1.2), 58822 after it**: 1.18 s below 60 s. No `SCRIPT ERROR:` and no
+`Parse Error:` line. The long run was not run: the task changes no simulation code, tunable, course or recorded
+script (TESTING_GUIDE section 1).
+
+### 4.8 `git diff HEAD --stat -- project.godot`
+
+No output: `project.godot` is unchanged. The cues play on the default bus `Master`; no bus is created.

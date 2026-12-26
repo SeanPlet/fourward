@@ -1,2 +1,4 @@
 # Blockers (append-only)
 
+- 2026-12-26T15:05:23Z **02-phase02-performance-fix1-1** (repair, phase 02): {"kind": "other", "detail": "Performance gate G6 of Phase 02 is recorded as BLOCKED (rule R20; KI-071). On the exported release build perf_phase02_fix2, with every FLOW effect at its cap (R17), density_1_scale2 (the render-scale 2.0 GPU-load proxy) reads a median warm p99 of 4.221 ms (4.184-4.222) against the 4.165 ms unreserved share (R9 item 3). Density 0.5 reads 4.094 ms, so the budget density is 0.5. The acceptance criteria forbid relaxing a budget or changing corridor counts, and the task may not report complete while a breach remains. The in-scope fix (KI-071: batched MultiMesh buffers, drawn output bit-identical) cut the CPU cost: FLOW effects +0.645 -> +0.381 ms of p99 at scale 1, baseline 3.475 -> 3.193 ms. The proxy is GPU-bound, and its render GPU time differed from the first re
+  - dependent tasks stopped: REV-02-phase02-performance

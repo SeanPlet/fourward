@@ -733,6 +733,10 @@ class Supervisor:
             self.checkpoint_wip(f"partial progress on {task['id']}")
             self.partial(task, so.get("next_action", ""))
             return
+        if k == "blocked" and (so.get("blocker") or {}).get("kind") in (self.cfg.get("defer_blocker_kinds") or []) \
+                and task["kind"] in ("build", "repair"):
+            self.defer(task, so, run_dir)
+            return
         if k == "blocked":
             self.checkpoint_wip(f"blocked state of {task['id']}")
             self.record_blocker(task, json.dumps(so.get("blocker") or {"detail": so.get("summary")}))
@@ -853,6 +857,39 @@ class Supervisor:
             self.record_blocker(task, f"repeated failure {fp} persists after diagnosis: {str(detail)[:400]}")
             return
         self.tasks.set_status(task, "READY", now, f"retry after failure {fp}")
+
+    def defer(self, task: dict, so: dict, run_dir: str) -> None:
+        """Owner decision D-030: an internal measured target the task could not meet in scope does not stop the
+        mission. The finished work goes through the normal checks and independent review; the gap is recorded as an
+        OPEN deferred item (DEFERRED.md, status, handover, later prompts) to come back to later. Never a pass."""
+        detail = str((so.get("blocker") or {}).get("detail") or so.get("summary") or "")[:1500]
+        failures = task["failures"]
+        self.complete_builder(task, so, run_dir)
+        if task["failures"] != failures:
+            return  # checks or content scan failed: an ordinary failure, retried; nothing is deferred
+        now = self.clock.now()
+        task["deferred"] = {"detail": detail, "at": iso(now), "status": "OPEN", "decision": "D-030"}
+        report.append_deferred(self, task, detail)
+        self.event("deferred", task=task["id"], root=task["root"], detail=detail[:400])
+        self.note(f"{task['id']}: target gap deferred (D-030), work continues: {detail[:160]}")
+
+    def review_deferrals(self, task: dict) -> list[dict]:
+        """Open deferred items a review may mark DEFERRED: its lineage's, or for a gate its phase's."""
+        if task["kind"] == "gate":
+            return self.deferred_items(phase=task["phase"])
+        if task["kind"] == "review":
+            return self.deferred_items(root=task["root"])
+        return []
+
+    def deferred_items(self, *, root: str | None = None, phase: str | None = None) -> list[dict]:
+        out = []
+        for t in self.tasks.tasks:
+            d = t.get("deferred")
+            if not d or d.get("status") != "OPEN":
+                continue
+            if (root is None or t["root"] == root) and (phase is None or t["phase"] == phase):
+                out.append({"task": t["id"], "phase": t["phase"], "detail": d.get("detail", ""), "at": d.get("at")})
+        return out
 
     def record_blocker(self, task: dict, detail: str, task_status: str | None = "BLOCKED") -> None:
         now = self.clock.now()
@@ -1046,7 +1083,8 @@ class Supervisor:
         fresh = parse_iso(root.get("lineage_started_at")) if task["kind"] == "review" else \
             parse_iso(self.tasks.phase(task["phase"]).get("started_at"))
         errs = validate_verdict(v, task, expected_sha=task.get("under_review_sha") or "", expected_reviewed_id=reviewed_id,
-                                repo=self.p.repo, verdict_schema=self.verdict_schema, fresh_after=fresh)
+                                repo=self.p.repo, verdict_schema=self.verdict_schema, fresh_after=fresh,
+                                deferred_ok=bool(self.review_deferrals(task)))
         paths = self.review_paths(task)
         if not errs and paths:
             tree_now = self.git.snapshot_tree(paths)
@@ -1072,7 +1110,8 @@ class Supervisor:
                 ph = self.tasks.phase(task["phase"])
                 self.tasks.set_status(task, "PASSED", now, "phase gate PASS")
                 sha = self.accept_lineage(task["id"], f"docs(autonomy): accept phase {task['phase']} gate", task)
-                ph.update({"status": "ACCEPTED", "accepted_at": iso(now), "gate_sha": sha})
+                ph.update({"status": "ACCEPTED", "accepted_at": iso(now), "gate_sha": sha,
+                           "deferred_open": [d["task"] for d in self.deferred_items(phase=task["phase"])]})
                 self.save()
             else:
                 self.tasks.set_status(task, "PASSED", now, "review PASS")
@@ -1486,6 +1525,12 @@ class Supervisor:
                      for t in self.tasks.tasks if t["phase"] == task["phase"] and t["id"] != task["id"]]
             ctx["phase_tasks"] = "\n".join(lines)
             ctx["changed_files"] = sorted(self.lineage_paths(task["id"]))
+        if task["kind"] in ("review", "gate"):
+            ctx["deferred"] = self.review_deferrals(task)
+        elif task["kind"] == "plan":
+            ctx["deferred"] = self.deferred_items()
+        else:
+            ctx["deferred"] = self.deferred_items(root=task["root"])
         return ctx
 
     def _near_limit(self) -> bool:

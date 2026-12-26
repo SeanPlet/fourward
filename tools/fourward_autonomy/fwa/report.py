@@ -37,7 +37,9 @@ def status_dict(paths, cfg, clock_now) -> dict:
              if t.get("status") in ("WAITING_USAGE", "RETRY_WAIT")]
     blocked = [(t["id"], (t.get("blocker") or {}).get("detail", "")[:160]) for t in (tasks or {}).get("tasks", [])
                if t.get("status") == "BLOCKED"]
-    return {"now": iso(clock_now), "mission_status": st.get("mission_status", "DISARMED"),
+    deferred = [(t["id"], (t.get("deferred") or {}).get("detail", "")[:160]) for t in (tasks or {}).get("tasks", [])
+                if (t.get("deferred") or {}).get("status") == "OPEN"]
+    return {"deferred": deferred[:20], "now": iso(clock_now), "mission_status": st.get("mission_status", "DISARMED"),
             "reason": st.get("status_reason"), "arm": {k: arm.get(k) for k in ("status", "armed_at", "expiry", "arm_id")},
             "supervisor_lock": lock, "current_task": st.get("current_task"),
             "worker": {k: w.get(k) for k in ("task", "requested_model", "requested_effort", "session_id", "started_at", "pid")} if w else None,
@@ -77,6 +79,8 @@ def status_text(paths, cfg, clock_now) -> str:
         lines.append(f"  waiting: {tid} until {L(wu)}")
     for tid, why in d["blocked"]:
         lines.append(f"  BLOCKED: {tid}: {why}")
+    for tid, why in d["deferred"]:
+        lines.append(f"  DEFERRED (open, D-030): {tid}: {why}")
     if d["mission_block"]:
         lines.append(f"  MISSION BLOCK: {d['mission_block']}")
     g = d["last_green_commit"] or {}
@@ -93,7 +97,8 @@ def status_text(paths, cfg, clock_now) -> str:
     for c in d["last_checks"] or []:
         lines.append(f"  check {c['id']}: {'pass' if c['passed'] else 'FAIL'} (exit {c['exit']}, {c['seconds']}s) [{c.get('task')}]")
     for ph, info in sorted((d["phases"] or {}).items()):
-        lines.append(f"  phase {ph}: {info.get('status')} accepted {L(info.get('accepted_at'))}")
+        lines.append(f"  phase {ph}: {info.get('status')} accepted {L(info.get('accepted_at'))}"
+                     + (f" with deferred items {info['deferred_open']}" if info.get("deferred_open") else ""))
     return "\n".join(lines)
 
 
@@ -129,6 +134,8 @@ def write_handover(sup) -> None:
             lines.append(f"- BLOCKED {t['id']}: {(t.get('blocker') or {}).get('detail', '')[:300]}")
         elif t.get("last_failure") and t["status"] not in ("PASSED",):
             lines.append(f"- {t['id']} last problem: {json.dumps(t['last_failure'])[:300]}")
+        if (t.get("deferred") or {}).get("status") == "OPEN":
+            lines.append(f"- DEFERRED (open, D-030) {t['id']}: {t['deferred'].get('detail', '')[:300]}")
     if st.get("mission_block"):
         lines.append(f"- MISSION BLOCK: {st['mission_block']}")
     lines.append("")
@@ -169,7 +176,8 @@ def write_final(sup, status: str, reason: str) -> None:
                      f"{str(lr.get('summary') or (t.get('blocker') or {}).get('detail') or '')[:200]}")
     lines += ["", "## Restore", f"git clone --branch {sup.cfg['git']['green_branch']} {sup.cfg['git']['remote_url']}",
               f"WIP (unreviewed) work: branch {sup.cfg['git']['wip_branch']}",
-              "", "Unverified items (Steam, human playtest, unavailable hardware) are listed as BLOCKED/EXTERNAL in reviews/."]
+              "", "Unverified items (Steam, human playtest, unavailable hardware) are listed as BLOCKED/EXTERNAL in reviews/.",
+              "Open deferred targets (owner decision D-030) are listed in DEFERRED.md and are not passed."]
     atomic_write_text(sup.p.a("reports", "FINAL_REPORT.md"), "\n".join(lines) + "\n")
 
 
@@ -179,6 +187,17 @@ def append_blocker(sup, task: dict, detail: str, dependents: list[str]) -> None:
     with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(head + f"- {iso(sup.clock.now())} **{task['id']}** ({task['kind']}, phase {task['phase']}): "
                 f"{detail[:800]}\n  - dependent tasks stopped: {', '.join(dependents[:30]) or 'none'}\n")
+
+
+def append_deferred(sup, task: dict, detail: str) -> None:
+    path = sup.p.a("DEFERRED.md")
+    head = "" if os.path.exists(path) else (
+        "# Deferred items (append-only, owner decision D-030)\n\n"
+        "Internal measured targets a task could not meet within its scope. The work went on through checks and "
+        "independent review; each item stays OPEN until it is fixed and re-measured. None of them counts as passed.\n\n")
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(head + f"- {iso(sup.clock.now())} **{task['id']}** ({task['kind']}, phase {task['phase']}, lineage "
+                f"{task['root']}): OPEN - {detail[:1200]}\n")
 
 
 def append_quality(sup, entries: list[dict], task: dict, verdict: dict) -> None:

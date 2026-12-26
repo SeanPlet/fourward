@@ -12,6 +12,7 @@ from .util import parse_iso, read_json, sha256_file
 MODEL_CLASSES = ("F0", "F1", "F2", "O", "S", "H")
 FABLE_CLASSES = ("F0", "F1", "F2")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
+DEFERRABLE_KINDS = frozenset({"deferrable"})
 
 
 class ConfigError(ValueError):
@@ -168,6 +169,11 @@ def validate_config(cfg: dict[str, Any], check_paths: bool = False) -> None:
         fb = models[cls].get("fallback")
         if fb is not None and fb["effort"] != "max":
             raise ConfigError(f"{cls} fallback must run at max effort")
+    dk = cfg.get("defer_blocker_kinds", [])
+    if not isinstance(dk, list) or any(k not in DEFERRABLE_KINDS for k in dk):
+        # Owner decision D-030: only an internal measured gap may be deferred; permission, external, scope and
+        # spec-conflict blockers always stop the work that depends on them.
+        raise ConfigError(f"defer_blocker_kinds may only list {sorted(DEFERRABLE_KINDS)}")
     c = need(cfg, "context", dict, "")
     if not (0 < c["handover_pct"] < c["rotate_pct"] < c["stop_pct"] < c["kill_pct"] <= 100):
         raise ConfigError("context thresholds must be increasing")

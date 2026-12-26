@@ -508,6 +508,79 @@ class Failures(Base):
         self.assertEqual((t["A"]["status"], t["B"]["status"], t["C"]["status"]), ("BLOCKED", "PENDING", "PASSED"))
         self.assertIn("B", open(e.paths.a("BLOCKERS.md"), encoding="utf-8").read())
 
+    # ---------------------------------------------------------------- deferred targets (owner decision D-030)
+    GAP = "p99 4.221 ms against 4.165 ms on the GPU proxy; tried batching; next: cut effect overdraw"
+
+    def _deferring(self, tid):
+        files = {f"src/{tid.lower()}/main.gd": "extends Node\n", f"{EV}/{tid}/test_log.txt": "tests: 3 passed\n"}
+        return session(tid, writes=files, so=builder_so(tid, "blocked", blocker={"kind": "deferrable", "detail": self.GAP},
+                                                        evidence=[f"{EV}/{tid}/test_log.txt"]))
+
+    def _prompt(self, e, tid):
+        runs = sorted(d for d in os.listdir(e.paths.workers) if d.split("-", 1)[1].startswith(f"{tid}-s"))
+        return open(os.path.join(e.paths.workers, runs[-1], "prompt.md"), encoding="utf-8").read()
+
+    def test_deferrable_gap_is_reviewed_recorded_and_the_mission_continues(self):
+        e = self.env([task("A"), task("B", prereqs=["A"])])
+        e.scripts["A"] = [self._deferring("A")]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+        e.scripts["B"] = [ok_build("B")]
+        e.scripts["REV-B"] = [pass_review(f"{EV}/B/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        t = e.tasks()
+        self.assertEqual((t["A"]["status"], t["B"]["status"]), ("PASSED", "PASSED"))
+        self.assertEqual(t["A"]["deferred"]["status"], "OPEN")
+        self.assertIn(self.GAP, open(e.paths.a("DEFERRED.md"), encoding="utf-8").read())
+        self.assertFalse(os.path.exists(e.paths.a("BLOCKERS.md")))
+        self.assertEqual([x["task"] for x in e.events("deferred")], ["A"])
+        self.assertIn("Open deferred items (owner decision D-030)", self._prompt(e, "REV-A"))
+        self.assertNotIn("Open deferred items", self._prompt(e, "B"))  # another lineage is not told
+        self.assertIn("feat(core): implement the feature", e.log_subjects())
+        self.assert_git_hygiene(e)
+
+    def test_deferrable_claim_with_failing_checks_is_a_failure_not_a_deferral(self):
+        e = self.env([task("A")])
+        e.check_results["IMPORT"] = (1, "SCRIPT ERROR: Parse Error: bad token")
+
+        def fixed(task_, inv):
+            e.check_results["IMPORT"] = (0, "ok")
+            return ok_build("A")
+        e.scripts["A"] = [self._deferring("A"), fixed]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        t = e.tasks()["A"]
+        self.assertIsNone(t.get("deferred"))
+        self.assertFalse(e.events("deferred"))
+        self.assertEqual(t["fingerprints"].get("check:godot_import:script-error-parse-error-bad-token"), 1)
+
+    def test_gate_may_mark_a_deferred_criterion_and_records_it(self):
+        e = self.env([task("A"), gate_task(prereqs=["A"])], phases=("00",))
+        e.scripts["A"] = [self._deferring("A")]
+        e.scripts["REV-A"] = [pass_review(f"{EV}/A/test_log.txt")]
+
+        def gate_v(t):
+            crit = [{"id": "AC1", "requirement": t["acceptance"][0], "status": "DEFERRED",
+                     "evidence": [f"{EV}/A/test_log.txt"], "notes": "p99 4.221 ms against 4.165 ms, deferred (D-030)"}]
+            return verdict(t, "PASS", criteria=crit)
+        e.scripts["GATE-00"] = [review_session(gate_v)]
+        self.assertEqual(e.run(), "COMPLETE")
+        ph = json.load(open(e.paths.tasks))["phases"]["00"]
+        self.assertEqual((ph["status"], ph["deferred_open"]), ("ACCEPTED", ["A"]))
+        self.assertIn("Open deferred items (owner decision D-030)", self._prompt(e, "GATE-00"))
+
+    def test_deferred_criterion_without_a_deferred_item_is_rejected(self):
+        e = self.env([task("A")])
+        e.scripts["A"] = [ok_build("A")]
+
+        def sneaky(t):
+            crit = [{"id": "AC1", "requirement": t["acceptance"][0], "status": "DEFERRED",
+                     "evidence": [f"{EV}/A/test_log.txt"], "notes": "too slow, deferring it myself"}]
+            return verdict(t, "PASS", criteria=crit)
+        e.scripts["REV-A"] = [review_session(sneaky), pass_review(f"{EV}/A/test_log.txt")]
+        self.assertEqual(e.run(), "COMPLETE")
+        rej = e.events("verdict_rejected")
+        self.assertTrue(rej and "no deferred item" in " ".join(rej[0]["errors"]))
+
     def test_idle_hang_is_killed_and_retried(self):
         e = self.env([task("A")])
         e.scripts["A"] = [[{"init": {}}, {"hang": True}], ok_build("A")]

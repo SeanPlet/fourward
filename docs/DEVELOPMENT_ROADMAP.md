@@ -35,11 +35,11 @@ Short names: **MASTER** is `MASTER_PROMPT.md`; 01 to 13 are the other documents 
 the part of the gate that needs something of section 4; it is reported as unverified or blocked and is never
 counted as passed. The technical approach of each phase is in `docs/TECHNICAL_PLAN.md` section 3.
 
-| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-25 |
+| Phase | Deliverable (05) | Acceptance gate (05) | Cannot be verified in the mission | State on 2026-12-26 |
 |---|---|---|---|---|
 | 00 Repository audit | "Inspect installed engine, dependencies, existing work, input map, version control and licensing; create technical plan and docs, select reference hardware/renderer, record baseline and performance budgets." | "Existing project preserved; executable baseline or new clean project; assumptions recorded; repeatable benchmark plan and profiling setup." | The lower-spec measurement (KI-003) | Passed: the gate `GATE-00` was accepted on 2026-12-23 (commit `a731e76`; section 2) |
-| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | In progress: `PLAN-01` and the eleven build tasks 1 to 11 are passed, each major build with an independent review; task 12 (`01-status-docs`) was running on 2026-12-25; `GATE-01` is pending (`docs/DEVELOPMENT_STATUS.md`, row G5) |
-| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Not started |
+| 01 Runner fundamentals | "Greybox, one placeholder racer, lane movement, jump/slide, camera, individual speed, collision and finish. Define tick-based interfaces; establish a lightweight pitch-style HUD shell early; build representative corridor stress scene with fake skyline and crowd tiers." | "10 consecutive clean finishes; responsive input; stable view and recoveries; baseline frame-time and stress-scene report." | How the input feels to a person (KI-007): the delay from input to response is measured instead. The lower-spec measurement (KI-003) | Passed: the gate `GATE-01` was accepted (commit `a0948a0`, "accept phase 01 gate") |
+| 02 Skill and FLOW | "Powerstep, perfect dodge/slide, one trick/landing opportunity, single Flow resource, normal boost/Overdrive, feedback, exploit guards." | "Empty weaving and repeated action spam award zero; skilled baseline run beats safe run; collision recovery works." | Whether the skill loop feels good to a player (KI-007): scripted safe and skilled runs are compared instead | Built, gate pending on 2026-12-26: `PLAN-02` and the build tasks 1 to 9 are passed, each with a PASS review record; task 10 (`02-phase02-performance`) has its reviews `REV-02-phase02-performance-1` (NEEDS_FIX) and `-2` (PASS), and its last repair `02-phase02-performance-fix1-2` passed the checks and awaits the lineage re-review (`development/autonomy/tasks.json`); task 11 (`02-status-docs`) wrote the gate-ready documents; `GATE-02` is pending. **Its performance criterion G6 is not passed** (KI-071, deferred by D-030). See the matrix of `docs/DEVELOPMENT_STATUS.md` |
 | 03 Advanced traversal | "Grinding, transfers, drafting, routes and technical shortcuts; start with 5–8 authored segments." | "Safe baseline and technical route finish; no checkpoint skip or impossible input." | Player judgement of the routes (KI-007) | Not started |
 | 04 Procedural circuit | "Shared seeded manifest, hazard schedule, route stage progress, pickup and recovery rules, validation/fallback." | "Reproduce identical layouts and verify many seeds at base/max speed; failing seeds tracked." | Nothing external | Not started |
 | 05 Multiplayer racing | "Local authoritative host/clients, prediction/reconciliation, roster, start/countdown, race end, disconnections; then Steam adapter." | "2–4 local instances finish same race consistently; network tests; actual Steam verification separate." | The Steam adapter and every real Steam test (KI-005). How several instances are started inside the wrapper rules is still to be planned (KI-024) | Not started |
@@ -107,30 +107,30 @@ MASTER 16 requires 16 living documents and an update of them at each gate. "Owni
 creates the document, or took it over, and is responsible for its first complete version. Every later phase that
 changes the subject updates the document in the same task.
 
-| # | Document | Path | Owning phase | Later updates | State on 2026-12-25 |
+| # | Document | Path | Owning phase | Later updates | State on 2026-12-26 |
 |---:|---|---|---|---|---|
 | 1 | README | `README.md` | 00 (written by the setup session; extended by task `00-status-docs`) | Final pass in 10 | Exists |
-| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built) |
+| 2 | GAME_DESIGN | `docs/GAME_DESIGN.md` | 01 | Every phase adds its systems as built, with deliberate deviations from the pack and their rationale | Exists (first version by task `01-status-docs`: the systems of Phase 01 as built; extended by task `02-status-docs` with the systems of Phase 02) |
 | 3 | ARCHITECTURE | `docs/ARCHITECTURE.md` | 00 (task `00-technical-plan`) | Every task that builds or changes a module | Exists (design; the state column of its section 5 is kept by the tasks that build a module) |
 | 4 | DEVELOPMENT_ROADMAP | `docs/DEVELOPMENT_ROADMAP.md` | 00 (task `00-technical-plan`) | Each gate updates the state columns | Exists |
 | 5 | DEVELOPMENT_STATUS | `docs/DEVELOPMENT_STATUS.md` | 00 (corrected by task `00-repo-audit`; gate-ready by task `00-status-docs`) | Every task adds its row; every gate | Exists |
 | 6 | MULTIPLAYER_SETUP | `docs/MULTIPLAYER_SETUP.md` | 05 | 10 (packaged build; Steam status) | Does not exist |
 | 7 | UPGRADE_CATALOG | `docs/UPGRADE_CATALOG.md` | 06 | 07 (AI draft evaluation), 10 (balance) | Does not exist |
 | 8 | TRACK_SEGMENT_GUIDE | `docs/TRACK_SEGMENT_GUIDE.md` | 03 | 04 (generation and validation), 08 (the final segment set) | Does not exist |
-| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Does not exist |
+| 9 | FLOW_SYSTEM | `docs/FLOW_SYSTEM.md` | 02 | 03 (rails, slipstream), 06 (card modifiers) | Exists (created by task `02-flow-meter-boost`, extended by every task of Phase 02) |
 | 10 | BROADCAST_AND_COMMENTARY | `docs/BROADCAST_AND_COMMENTARY.md` | 09 | 10 | Does not exist |
-| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Does not exist |
+| 11 | BALANCE_NOTES | `docs/BALANCE_NOTES.md` | 02 (the first measured comparison of a safe and a skilled run) | 03, 04, 06, 07, 10 | Exists (created by task `02-skilled-vs-safe`) |
 | 12 | ASSET_LICENSES | `docs/ASSET_LICENSES.md` | 00 (task `00-repo-audit`) | Every task that adds an asset, before first use (TD-019) | Exists |
 | 13 | TESTING_GUIDE | `docs/TESTING_GUIDE.md` | 00 (task `00-executable-baseline`) | Every phase that adds a suite family | Exists |
 | 14 | KNOWN_ISSUES | `docs/KNOWN_ISSUES.md` | 00 (task `00-repo-audit`; consolidated by task `00-status-docs`) | Every task that finds or closes an issue | Exists |
-| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 and 2) |
-| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8) |
+| 15 | PERFORMANCE_REPORT | `docs/PERFORMANCE_REPORT.md` | 00 (task `00-performance-baseline`) | Every phase adds its entry | Exists (entries 1 to 3; entry 3 is the Phase 02 measurement with FLOW, whose gate is not passed, KI-071) |
+| 16 | PERFORMANCE_BUDGETS | `docs/PERFORMANCE_BUDGETS.md` | 00 (task `00-performance-baseline`) | 01 confirms or refines the provisional budgets from new measurements; never relaxed to pass a gate | Exists (Phase 01 values in its section 8; Phase 02 additions in its section 9) |
 
 Further project documents that are not in the list of MASTER 16: `docs/REPOSITORY_AUDIT.md`,
 `docs/VISUAL_REFERENCE_MAP.md`, `docs/ART_ASSET_PLAN.md`, `docs/TECHNICAL_PLAN.md` and `docs/plans/PHASE_00.md`
 (all exist); `docs/BENCHMARKING.md` (task `00-benchmark-harness`) and `docs/RENDERER_DECISION.md` (task
 `00-renderer-selection`), which exist, and one `docs/plans/PHASE_nn.md` for each later phase (`PHASE_01.md` exists
-since 2026-12-23; the others do not exist yet).
+since 2026-12-23 and `PHASE_02.md` since 2026-12-25; the others do not exist yet).
 
 ## 4. External prerequisites and what continues without them
 

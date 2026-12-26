@@ -14993,7 +14993,7 @@
       "review_of": null,
       "root": "02-phase02-performance",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 9,
       "failures": 0,
       "fingerprints": {
@@ -15007,7 +15007,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "10729bc1cef6cdf5a8b37e5b7bc7ca638d8ef3a3",
       "snapshot": "bb347f70006e0eb0baf6ce63c87e7295a9ee0eda",
       "verdicts": [],
       "history": [
@@ -15130,6 +15130,12 @@
           "from": "BLOCKED",
           "to": "REVIEW",
           "note": "D-029: lineage reopened; follow-up repair 02-phase02-performance-fix1-2 scheduled"
+        },
+        {
+          "at": "2026-12-26T20:51:29Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15468,8 +15474,8 @@
       "review_of": null,
       "root": "02-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15479,7 +15485,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T20:51:36Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-sonnet-5-5/high"
+        }
+      ],
       "created_by": "plan:PLAN-02",
       "priority": 0,
       "repair_cycle": 0,
@@ -15487,7 +15500,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "02-status-docs",
-      "phase": "02"
+      "phase": "02",
+      "lineage_started_at": "2026-12-26T20:51:36Z"
     },
     {
       "kind": "review",
@@ -16769,8 +16783,8 @@
       "review_of": "02-phase02-performance",
       "root": "02-phase02-performance",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -16787,6 +16801,14 @@
           "at": "2026-12-26T08:18:48Z",
           "sha": "24ce2b50d486d6c3e4768f4ac5c52dc6ca3aa8c3",
           "record": "development/autonomy/reviews/REV-02-phase02-performance-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-26T20:51:28Z",
+          "sha": "ebbf65c945ea261926bb84b869d82241feec85af",
+          "record": "development/autonomy/reviews/REV-02-phase02-performance-2.json"
         }
       ],
       "history": [
@@ -16801,6 +16823,18 @@
           "from": "RUNNING",
           "to": "PENDING",
           "note": "NEEDS_FIX: repairs ['02-phase02-performance-fix1-1']"
+        },
+        {
+          "at": "2026-12-26T20:40:40Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T20:51:28Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:02-phase02-performance",
@@ -16809,25 +16843,32 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-02-phase02-performance/probe/probe_rev2.json",
         "development/autonomy/evidence/REV-02-phase02-performance/regen_tables.gd",
+        "development/autonomy/evidence/REV-02-phase02-performance/regen_tables2.gd",
+        "development/autonomy/evidence/REV-02-phase02-performance/regen_tables3.gd",
+        "development/autonomy/evidence/REV-02-phase02-performance/report_and_budgets_diff.txt",
+        "development/autonomy/evidence/REV-02-phase02-performance/session2_notes.md",
+        "development/autonomy/evidence/REV-02-phase02-performance/tables2_regen.md",
+        "development/autonomy/evidence/REV-02-phase02-performance/tables3_regen.md",
         "development/autonomy/evidence/REV-02-phase02-performance/tables_regen.md",
         "development/autonomy/handovers/REV-02-phase02-performance.md"
       ],
       "id": "REV-02-phase02-performance",
       "phase": "02",
-      "under_review_sha": "24ce2b50d486d6c3e4768f4ac5c52dc6ca3aa8c3",
-      "under_review_tree": "6e4a3f3b396b4a4bddf496522fa5080e83b2c168",
+      "under_review_sha": "ebbf65c945ea261926bb84b869d82241feec85af",
+      "under_review_tree": "6ef0dbd517c84557deed44e993910e3ad322d33b",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Supervisor: this review is returned as PARTIAL at your context instruction, with verdict NEEDS_FIX on verified evidence (handover: development/autonomy/handovers/REV-02-phase02-performance.md). Schedule a repair of 02-phase02-performance for REV-02-PERF-1 to -5. It must pre-register any new rule before its runs, drive the FLOW effects to their caps, derive the voices limit from warm runs at the budget density including a full race, and re-measure on the exported release build. If those cannot be done without a post-hoc rule, record the Phase 02 performance gate as blocked and report partial. A fresh review session follows the repair.",
+        "next_action": "Supervisor: the review is complete; it was returned as partial only because of your context instruction. A fresh session has nothing left to run (handover: development/autonomy/handovers/REV-02-phase02-performance.md; evidence: development/autonomy/evidence/REV-02-phase02-performance/session2_notes.md). Accept with KI-071 open and deferred under D-030. Optionally schedule a small documents-only edit for REV-02-PERF-6 (KNOWN_ISSUES rows KI-061, KI-062, KI-069 and KI-070). The Phase 02 gate review decides on G6.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "partial (returned at the supervisor's context-limit instruction, session 1); the verdict already rests on verified defects. What I reproduced: import and the default test run pass (865 tests, run_msec 59590), and tables.md regenerates byte-identical from the 116 result files with DOCUMENT_CHECK rows_not_in_tables=0. Entry 3 has the sections of entry 2, separate editor-binary and cold tables, and complete race measurements. The capture matches its description. Three major defects block acceptance. (1) A budget this task puts in force, audio.voices_max=4 in budget_phase02_flow_additions.json, is breached by every full-race run (tool exit 1), yet the task reports complete, contrary to AC6. (2) The \"no breach\" verdict depends on R15, written after the pre-registered R9 item 5 had counted 5 unaccounted Phase 01 breaches, which R9 says must be fixed or block the gate. (3) The stress corridor never drives the FLOW effects to their caps: tier-2/3 sparks and pips are never drawn and tier-1 sparks reach 18 of 24 per racer, so the effect cost and the 0.034 ms budget-density margin are measured below the caps. Two minor accuracy and register issues are also filed."
+        "verdict": "PASS",
+        "reason": "Returned as status partial at the supervisor's 75 % instruction, but every planned check is done and the verdict rests on complete, current evidence.\n\nWhat I reproduced:\n- Import passes, and the default test run passes (868 tests, run_msec 59767).\n- The third-campaign tables regenerate byte-identical from the 144 result files, and every table row of the addendum and of budgets section 9 is found in them.\n- Three comparison-tool runs give the recorded verdicts and exit codes.\n- The Phase 00 composition hash is still d95c160cd165.\n- The budgets diff is additions only, entry 2 changes only by a dated note, and the project files are unchanged.\n\nThe five session-1 findings are resolved:\n- The voices limit is 5, derived including race runs by a rule written before the runs.\n- R19 and R22 were written before their campaigns. R22 decided nothing, because the block-1 medians alone already pass.\n- Every FLOW effect reaches its cap (R17).\n- The wording about effect tiers is corrected.\n- KNOWN_ISSUES section G is labelled as a snapshot.\n\nAC1-AC9 pass. Gate G6 is still not passed because of the deferred D-030 item (R19 item 3: 287 against 285 draw calls). That gap is measured and recorded as OPEN in KI-071, the addendum and budgets section 9, with no limit changed, so it is marked DEFERRED. One minor register staleness (REV-02-PERF-6) is filed; it does not fail any criterion."
       }
     },
     {

@@ -627,8 +627,9 @@
         "docs/KNOWN_ISSUES.md",
         "development/autonomy/evidence/02-phase02-performance/check_runs.gd"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T08:18:48Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T08:18:48Z",
+      "closed_at": "2026-12-26T20:51:29Z"
     },
     {
       "review": "REV-02-phase02-performance",
@@ -649,8 +650,9 @@
         "docs/PERFORMANCE_BUDGETS.md",
         "docs/KNOWN_ISSUES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T08:18:48Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T08:18:48Z",
+      "closed_at": "2026-12-26T20:51:29Z"
     },
     {
       "review": "REV-02-phase02-performance",
@@ -674,8 +676,9 @@
         "docs/PERFORMANCE_REPORT.md",
         "docs/PERFORMANCE_BUDGETS.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T08:18:48Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T08:18:48Z",
+      "closed_at": "2026-12-26T20:51:29Z"
     },
     {
       "review": "REV-02-phase02-performance",
@@ -693,8 +696,9 @@
         "docs/PERFORMANCE_REPORT.md",
         "development/autonomy/evidence/02-phase02-performance/entry3_template.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T08:18:48Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T08:18:48Z",
+      "closed_at": "2026-12-26T20:51:29Z"
     },
     {
       "review": "REV-02-phase02-performance",
@@ -711,8 +715,28 @@
       "files": [
         "docs/KNOWN_ISSUES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T08:18:48Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T08:18:48Z",
+      "closed_at": "2026-12-26T20:51:29Z"
+    },
+    {
+      "review": "REV-02-phase02-performance",
+      "root": "02-phase02-performance",
+      "phase": "02",
+      "id": "REV-02-PERF-6",
+      "fingerprint": "known-issues-rows-stale-after-campaign-3",
+      "severity": "minor",
+      "requirement": "Registers in changed documents stay accurate (AC7/AC9 consistency; CLAUDE.md evidence rules)",
+      "reference": "docs/PERFORMANCE_BUDGETS.md section 9.4 and 9.8; docs/PERFORMANCE_REPORT.md entry 3 addendum sections 4.6, 11.3 and 12",
+      "actual_evidence": "docs/KNOWN_ISSUES.md line 355 (KI-070, section E) ends its second-campaign sentence with 'entry 3 and section 9 now hold these runs'. Section 9 of PERFORMANCE_BUDGETS.md now holds the third campaign (budget density 4, races_d4). Line 306 (KI-069), impact column, still says 'the gate review judges the \"no breach\" of entry 3, which rests on R15'; R15 has been superseded since fix1-1. The KI-061/062 rows do not quote the campaign-3 numbers (16,920 bytes; addendum 4.6, 11.3, 12).",
+      "expected": "Each register row names the campaign and document that now hold its evidence, or says that it is superseded by the entry 3 addendum.",
+      "fix_hypothesis": "Add one dated sentence each to KI-070, KI-069 (impact column), KI-061 and KI-062 pointing to the third campaign: voices 5 by R18 from races_d4, 21/21 runs inside the Phase 02 file; the R19 item 3 outcome (see KI-071); 16,920 bytes; hazard check within 0.001 m. Documents only, no rerun.",
+      "files": [
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T20:51:28Z",
+      "closed_at": "2026-12-26T20:51:29Z"
     }
   ]
 }

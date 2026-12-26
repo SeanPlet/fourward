@@ -866,6 +866,81 @@
       ],
       "status": "OPEN",
       "recorded_at": "2026-12-26T21:43:21Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD2-1",
+      "fingerprint": "consistency-check-incomplete-and-indirect",
+      "severity": "major",
+      "requirement": "AC3: every count, result or state in the changed documents appears in consistency_check.md with the command output or evidence file that supports it; none is supported only by another document",
+      "reference": "Acceptance criterion AC3 of 02-status-docs; REV-02-status-docs-1 issue REV-02-SD-1; REV-01-status-docs-4 (claim_coverage.gd)",
+      "actual_evidence": "consistency_check.md now has 91 rows. Its preamble says the repair pass read only 'the STATUS head (lines 1 to 120), GAME_DESIGN sections 10 to 16, the KNOWN_ISSUES header and section I', but the new STATUS head runs to line 164. The following statements of the changed documents have no row:\n- STATUS: 'REV-02-phase02-performance-2 (PASS, at ebbf65c)' and '(decision D-029)' (Summary row and G4); 'each at tick 3794 as before Phase 02' (Simulation row); 'Phases 03 to 10 ... Their tasks are PENDING in the ledger' and Next steps 'Its plan task is PENDING'; the Verified-environment values (Godot 4.8.stable.steam.6b1d9928d, '4.8-stable (steam)', build type debug, D3D12 12_0, RTX 3080 Ti, i7-8700K @ 3.70GHz, Windows 10.0.19045); 'the cap of 18 m/s' (What exists, G2); G1 'at 12 and 18 m/s ... 5 s sequences'; G3 'g3_recovery_script, 8 lines'; G6 'in three repair campaigns' and 'nine multimeshes per racer as three, 36 to 12 for four racers'; External dependencies 'D-016'.\n- GAME_DESIGN: header 'sections 0, 2, 3, 5, 6, 8 and 9 brought up to date'; section 11 '12 m before the reach of its hazard (APPROACH_M)'; section 12 / section 5 'speed cap 18 m/s'; section 13 'none of the 14 recorded Phase 01 scripts reaches [lane 0]'; section 15 '16-bit mono' and 'priorities SKILL, ALERT and HAZARD'.\n- KNOWN_ISSUES: section I KI-066 '56.4 s on its final tree'; KI-072 'line 1267 on 2026-12-26'; Changed table 'a full race and five races with FLOW were measured (KI-023)' and 'still no RAM figure for a release build (KI-027)'.\n\nRow 82 (line 149) supports KI-043 'five frames over 33 ms, all at the start of race 1' only by other documents ('Not re-found in a primary file'), but the primary source is development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md lines 638-646. The values I sampled are correct (ebbf65c, 8 lines, APPROACH_M 12.0, speed_cap_mps 18.0, stress.json context, run_msec=56377, D-016, D-029).",
+      "expected": "A row with a primary source (a command output, a data or test file with its line, or an evidence file of the recording task) for every count, result and state in the text this lineage wrote. That text is: README; the whole new STATUS head (lines 3-164) and the task-log row; GAME_DESIGN header and sections 0-16 changes; KNOWN_ISSUES header, changed section C/D/E rows, section H row and section I; ROADMAP state cells. No row may rest only on another document.",
+      "fix_hypothesis": "Do not repeat a manual paragraph pass, which has now missed statements twice. Build a line-level coverage index, as Phase 01 did in development/autonomy/evidence/01-status-docs-fix3-2/claim_coverage.gd (REV-01-status-docs-4: COVERAGE missing=0). Put the tool in this task's evidence folder. Its population should be every added line of `git diff HEAD -U0` of the five documents, and each unit should map to a row. Use a verify mode that exits non-zero on a gap, plus a negative control. Add rows for the statements listed here, and source row 82 to tables3.md lines 638-646. Then rerun tools/dev/import and tools/dev/run_tests and log both.",
+      "files": [
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:08:02Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD2-2",
+      "fingerprint": "docs-default-run-count-three-not-four",
+      "severity": "minor",
+      "requirement": "AC2 accuracy: the matrix names all runs of the task, the run after the last edit included",
+      "reference": "REV-02-status-docs-1 issue REV-02-SD-4; development/autonomy/evidence/02-status-docs/COMMANDS.md sections 12-13",
+      "actual_evidence": "docs/DEVELOPMENT_STATUS.md line 118 (G5, 'Open or unverified' cell): 'two runs of this task were 0.246 s and 0.234 s under it, one 0.209 s over it'. The fourth run, 59868 ms (0.132 s under, the run after the last edit; COMMANDS.md sections 12-13), is missing, although the 'What is on record' cell of the same row names all four.",
+      "expected": "The cell names all four runs: three under the limit (0.246 s, 0.234 s, and 0.132 s after the last edit) and one over (0.209 s). Alternatively it gives no count that implies three runs.",
+      "fix_hypothesis": "Rewrite the clause, for example: 'three runs of this task were 0.246 s, 0.234 s and (after the last edit) 0.132 s under it, one 0.209 s over it'. Add the consistency row.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:08:02Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD2-3",
+      "fingerprint": "game-design-pack-quote-not-verbatim",
+      "severity": "minor",
+      "requirement": "AC6: pack clauses are cited accurately; quotation marks enclose the pack text verbatim",
+      "reference": "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md line 80; REV-02-status-docs-1 issue REV-02-SD-3",
+      "actual_evidence": "docs/GAME_DESIGN.md line 407 (section 15, Pack clauses) reads: 'the camera shake and its reduction are the item \"reduced flashes, effects, speed lines and camera shake\" of 01 \"HUD and audiovisual feedback\"'. Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md line 80 reads 'Reduced flashes, effects, speed lines, camera shake.' Consistency row 86 repeats the altered quotation as if it were the 01 text. Row 85 checked the quotes of sections 11-13 only.",
+      "expected": "A verbatim quotation ('Reduced flashes, effects, speed lines, camera shake'), or no quotation marks around a paraphrase.",
+      "fix_hypothesis": "Replace the quoted phrase with the 01 text verbatim, and correct consistency row 86. Grep every quoted fragment of sections 10-15 against the pack, section 15 included.",
+      "files": [
+        "docs/GAME_DESIGN.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:08:02Z"
+    },
+    {
+      "review": "REV-02-status-docs",
+      "root": "02-status-docs",
+      "phase": "02",
+      "id": "REV-02-SD2-4",
+      "fingerprint": "game-design-header-section-list-incomplete",
+      "severity": "minor",
+      "requirement": "AC3/AC6 accuracy of the GAME_DESIGN header statement",
+      "reference": "git diff HEAD -U0 -- docs/GAME_DESIGN.md (hunk @@ -203 +213 @@ and @@ -240,3 +441,5 @@); Grep '^## ' docs/GAME_DESIGN.md",
+      "actual_evidence": "docs/GAME_DESIGN.md header (lines 4-10) says Phase 02 extended it with 'sections 10 to 15, and sections 0, 2, 3, 5, 6, 8 and 9 brought up to date'. The diff also changes section 7 and section 16. Section 7 (line 213) now reads 'tests/racers (5 suites, 28 tests; the fifth, test_racer_effects.gd ...)'. Section 16 is the former section 10, and its lines 441-445 were updated with entry 3 and KI-071. No consistency row supports the list.",
+      "expected": "The header names every section that was changed, for example 'sections 0, 2, 3, 5, 6, 7, 8 and 9 brought up to date; section 16 is the former section 10, renumbered and updated'.",
+      "fix_hypothesis": "Correct the header list and add a consistency row that cites `git diff HEAD -U0 -- docs/GAME_DESIGN.md` hunks.",
+      "files": [
+        "docs/GAME_DESIGN.md",
+        "development/autonomy/evidence/02-status-docs/consistency_check.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-26T22:08:02Z"
     }
   ]
 }

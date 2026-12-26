@@ -18357,8 +18357,8 @@
       "review_of": "02-status-docs",
       "root": "02-status-docs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -18389,6 +18389,12 @@
           "from": "RUNNING",
           "to": "PENDING",
           "note": "NEEDS_FIX: repairs ['02-status-docs-fix1-1', '02-status-docs-fix1-2']"
+        },
+        {
+          "at": "2026-12-26T21:57:01Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "supervisor:02-status-docs",
@@ -18409,8 +18415,8 @@
       ],
       "id": "REV-02-status-docs",
       "phase": "02",
-      "under_review_sha": "0746e0f425fbeaa4d8f23976c2461bec80248f0d",
-      "under_review_tree": "43b81138fadf6b1d3f62ed88931e3b12e20077c3",
+      "under_review_sha": "9462c8df9ba3510c4d50b4f03f6a66fed2a74db3",
+      "under_review_tree": "087214024a047e1a8edef5031ef69444e7331466",
       "last_result": {
         "status": null,
         "summary": null,

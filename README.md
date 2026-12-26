@@ -30,8 +30,8 @@ the FLOW rules are [`docs/FLOW_SYSTEM.md`](docs/FLOW_SYSTEM.md); what is verifie
 The limits are as important. There is no AI, rival (except recorded scripts), network, menu, music, voice, athlete,
 rail, card or Metro Madness; the racer, the course, the corridor, the HUD shapes and the effects are temporary or
 prototype assets, the HUD uses the engine font, and the cues are synthesised by project code. **The performance gate of
-Phase 02 is recorded as not passed** (one peak of draw calls of the FLOW effects at density 4 under the render-scale 2.0
-proxy: 287 against the Phase 01 limit of 285; KI-071, deferred by decision D-030), and no number says that the game
+Phase 02 is recorded as not passed** (one peak of draw calls at density 4 and render scale 1.0, in the warm run `density_4_scale1_warm3`: 311
+less the 24 of the Phase 02 additions is 287, against the Phase 01 limit of 285; KI-071, deferred by decision D-030), and no number says that the game
 meets a performance target of the specification: the numbers are of a prototype corridor on one machine (the reference
 PC). Lower-spec or midrange hardware, device and display latency, **how the skill loop, the Powerstep, the timing
 windows, the feedback and the sounds feel**, physical controllers, Steam and licensed fonts are external, blocked or

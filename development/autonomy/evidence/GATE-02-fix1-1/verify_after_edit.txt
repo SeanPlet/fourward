@@ -1,0 +1,13 @@
+STALE RM:30-38 (hash differs)
+TOKEN_GAP RM:30-38: 1.0; 311; 24
+STALE ST:25 (hash differs)
+TOKEN_GAP ST:25: 2026-12-26; 20; 51; 28; 40; 43; 39; 29
+STALE ST:117 (hash differs)
+TOKEN_GAP ST:117: 908f8ae; 51; 28; 40; 43; 39; 29; 08; 07
+STALE ST:514 (hash differs)
+TOKEN_GAP ST:514: ebbf65c
+STALE RD:41-42 (hash differs)
+TOKEN_GAP RD:41-42: ebbf65c; 20; 39; 29; 51; 28
+UNITS_PER_DOC RM=39 GD=180 ST=157 KI=45 RD=10
+COVERAGE units=431 rows=162 diff_stale=0 missing=0 stale=5 token_gaps=5 todo=0 bad_ref=0 indirect=0 no_claim=1 dup=0
+COVERAGE_FAILED

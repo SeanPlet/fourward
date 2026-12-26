@@ -95,18 +95,22 @@ func update(state: RaceState) -> void:
 	if meter > 0 or combo > 0 or kind != BoostState.Kind.NONE:
 		_granted = true
 	var empty: bool = not _granted
-	if not _meter_known or empty != _empty or meter != _meter:
-		_meter_known = true
-		_empty = empty
-		_meter = meter
-		meter_changed.emit()
 	var status: Status = status_of(meter, kind, _boost_threshold, _overdrive_threshold)
-	if not _status_known or status != _status:
-		_status_known = true
-		_status = status
+	var meter_moved: bool = not _meter_known or empty != _empty or meter != _meter
+	var status_moved: bool = not _status_known or status != _status
+	var combo_moved: bool = combo != _combo
+	# Every value of the state first, then the signals: a listener sees one consistent state.
+	_meter_known = true
+	_empty = empty
+	_meter = meter
+	_status_known = true
+	_status = status
+	_combo = combo
+	if meter_moved:
+		meter_changed.emit()
+	if status_moved:
 		status_changed.emit()
-	if combo != _combo:
-		_combo = combo
+	if combo_moved:
 		combo_changed.emit()
 
 

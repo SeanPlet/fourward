@@ -7,101 +7,103 @@ Overdrive trails, boost FOV + hit shake + offscreen indicators in scripts/camera
 KI-056 decision (TD), captures C05-C07 with comparison sheets, the rendered ten-race run, documents.
 Acceptance criteria: see the task prompt (unchanged). Not in scope: sounds, captions, final art, menus.
 
-## State after session 1 (2026-12-26)
-- **No game code, test or document changed yet.** Session 1 read the spec and code (the supervisor's
-  checkpoint came at 67 % of the context while reading). The tree is HEAD ed9cab9 plus the supervisor's
-  ledger edits.
-- **Baseline recorded:** `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0 before any change:
-  `run_msec=55781`, 108 suites, 823 tests, 0 failed (evidence `COMMANDS.md` section 1). The three `ERROR:`
-  lines of that run are the deliberate probes of `tests/app/test_scripted_race_runs.gd` and
-  `tests/racers/test_racer_visual.gd`. Budget left for new suites: about 4 s under 60 s.
-- Files written: this handover; `development/autonomy/evidence/02-flow-hud-feedback/COMMANDS.md`
-  (section 1). Next sections of COMMANDS.md start at 2.
-- Session 1 ended at the supervisor's 75 % message with status partial; no unit was left half done.
+## State (session 2, 2026-12-26, at the supervisor's periodic checkpoint)
+- Baseline (session 1): `run_msec=55781`, 108 suites, 823 tests (evidence `COMMANDS.md` section 1).
+  Budget for new suites is about 4 s under 60 s: keep them short.
+- **Written in session 2 (HUD part, plan steps 2-3):**
+  - `scripts/ui/flow_view_model.gd` rewritten: `configure(FlowConfig, segments)`, `begin_race(slot, race_id)`,
+    `update(state)`, `observe_event(event)`; signals `meter_changed`, `status_changed`, `combo_changed`;
+    enum `Status {NONE, READY, OVERDRIVE_READY, BOOST, OVERDRIVE}`; statics `status_of`, `tier_of`, `lit_of`;
+    empty state until the first grant (flow_granted of the local racer, or meter/combo/boost in the state).
+  - `scripts/ui/hud_flow_panel.gd` rewritten: header (FLOW, tier "×N", value "64 / 100"), 10 segments
+    (cyan->purple lit styles computed from theme colours; gold at full) + `ThresholdMarker` after segment 4,
+    footer (status label, "COMBO N"); keys `flow_value`, `flow_segments`, `flow_status`, `flow_accent`,
+    `flow_combo`, `flow_tier`; gold panel style `flow_gold` at full meter or running Overdrive.
+  - New `scripts/ui/hud_callout_model.gd` (events only; FLOW paid = sum of flow_granted of that tick, first
+    callout of the tick takes it), `hud_callout_row.gd` (shape Panel + label + amount), `hud_callout_stack.gd`
+    (VBox bottom-left above the FLOW panel, 3 rows, newest at the bottom, key `callout`).
+  - `scripts/ui/race_hud.gd`: `configure(..., flow: FlowConfig = null)`, callouts wired, bus connects
+    `_model/_flow/_callout_model.observe_event`, `advance` runs callouts down, `_place_callouts` on FLOW panel
+    `resized`; `scenes/ui/race_hud.tscn` has node `Frame/Callouts`.
+  - `scripts/ui/hud_config.gd` + `resources/ui/hud_config.tres`: `callout_seconds = 1.2` (max 2.0).
+  - `scripts/ui/ui_theme.gd`: types `HudFlowReady`, `HudFlowGold`, `HudCallout`, `HudCalloutValue`; panel
+    `HudCalloutPanel`. `resources/ui/fourward_theme.tres`: styles segment_lit, segment_gold, flow_marker,
+    flow_gold, callout, callout_dodge/slide/trick/landing/gold; measures flow_marker_width, callout_rows,
+    callout_width, callout_icon_size; the `flow` style expand margins changed -9 -> -13 (taller panel).
+  - `resources/ui/ui_text_en.tres`: keys HUD_FLOW_VALUE/TIER/COMBO/READY/OVERDRIVE_READY/BOOST/OVERDRIVE,
+    HUD_CALLOUT_PERFECT_DODGE/PERFECT_SLIDE/TRICK/CLEAN_LANDING/GOLD_STEP/FLOW.
+  - `scripts/capture/hud_capture.gd`: the "flow empty" expectation became "flow value"/"flow text".
+  - Tests: `tests/ui/test_hud_view_model.gd` (old FLOW test removed), `tests/ui/test_race_hud.gd` (flow checks,
+    theme-style check of Panels, SET_UP_KEYS), `tests/ui/test_ui_theme.gd` (new types/styles, FLOW_HUD_FILES
+    scan), NEW `tests/ui/test_flow_view_model.gd`, NEW `tests/ui/test_flow_hud.gd` (600-frame update test,
+    callouts + layout at 3 sizes + shapes, scripted skill_skilled race 1500 ticks: callouts only in ticks of
+    confirmed events).
+- **HUD part DONE and green:** `tools/dev/run_tests -- --filter=res://tests/ui/` exit 0 (5 suites, 24 tests,
+  new suites 268 + 90 ms); `--filter=res://tests/hygiene/` and `--filter=res://tests/capture/` exit 0.
+  Evidence `COMMANDS.md` section 2 (2.1-2.4) records them; next section is 3. The full default run has NOT
+  been repeated yet (do it at the end; `run_msec` budget ~4 s, the HUD suites used ~0.4 s).
+- Note: skill_skilled/skill_safe produce no `refused` skill-log records in 1500 ticks; test_flow_hud submits a
+  duplicate grant (opportunity 900, tick start+30) to get one.
+- **KI-064 DONE in code (docs not yet):** `AppContext.flow_config` + `AppContext.reduced_effects` (new field,
+  not yet used), `GameManager.FLOW_CONFIG_PATH` loaded + problems checked in `_build_context`,
+  `race_setup.flow = context.flow_config` in `RaceScreen.start_local_race` and `ScriptedRaceRuns.setup_for`,
+  HUD gets it as 5th `configure` arg. Test `test_the_races_take_the_flow_data_file` in
+  `tests/app/test_race_screen.gd`. `--filter=res://tests/app/` (47 tests) and `--filter=res://tests/architecture/`
+  (31 tests) exit 0 (evidence COMMANDS.md section 3; next section is 4).
+- **End of session 2: full `tools/dev/import` exit 0 and `tools/dev/run_tests` exit 0: 110 suites, 829 tests,
+  0 failed, `run_msec=56863`** (COMMANDS.md section 3.3). About 3.1 s left under 60 s for steps 4-6: put
+  whole-race checks in `LONG_TESTS` (TESTING_GUIDE section 5) and keep default-run tests short.
+- Docs still to write for done work: FLOW_SYSTEM.md feedback section (FLOW panel binding, callouts, FLOW paid per
+  tick rule, empty state, tier = multiplier of the next qualifying event), ARCHITECTURE section 5 (Interface FLOW
+  panel row), KNOWN_ISSUES (KI-064 resolved), TD entries (TD-052 FLOW panel/callout decisions).
 
-## Facts gathered (so session 2 need not re-read)
-- **Required reading done:** PHASE_02 plan (sections 3, 8 P8), FLOW_SYSTEM.md (events section 9, log 10,
-  Powerstep 15, launch 16), 01 "HUD and audiovisual feedback", MASTER 6/10/13/14, 08 sections 3/5/6/7, 13
-  section 3, VISUAL_REFERENCE_MAP (sections 2-6), TD-009/010/014/037-040, KI-008, KI-056, KI-064.
-- **Numbering:** last TD is TD-051 (new entries start TD-052); last KI is KI-068 (new ones KI-069+).
-  KNOWN_ISSUES has a dated update paragraph per task at the top, section C table rows, and section H rows
-  (one row per Phase 02 task: task, date, opened, closed, changed, evidence).
-- **KI-064 names this task:** load `resources/flow/flow_config.tres` into `RaceSetup.flow` in
-  `scripts/app/race_screen.gd` (`start_local_race`) and `scripts/app/scripted_race_runs.gd` (~line 159),
-  with a test that the race takes the data file. Defaults equal the file, so hashes do not change.
-- **HUD (task 01-hud-shell):** `RaceHud` (`scripts/ui/race_hud.gd`, scene `scenes/ui/race_hud.tscn`, nodes
-  under `Frame`: RankPanel, RacePanel, FlowPanel (PanelContainer anchored bottom-left), SpeedPanel, EndPanel,
-  Countdown). `configure(course, sim_config, HudConfig, HudRoster)`, `begin_race(bus, local_slot, race_id)`
-  connects `bus.event_confirmed` to `HudViewModel.observe_event`, `show_state(state)` calls
-  `_model.update(state)` and `_flow.update(state, _local_slot)`, `advance(frame_seconds)`,
-  `set_reduced_motion`. `FlowViewModel` today: `set_source(Callable)`, `has_value()`, `get_value()`,
-  `clear()`, `update(state, slot)`, signal `changed` (empty state; to be rewritten).
-  `HudFlowPanel`: title label "FLOW" + `flow_segments` (10) Panels with style `segment_empty`;
-  `bind(model, log)`; `_on_changed` only counts `&"flow"`. `HudAssignmentLog.set_text(label, key, text)` /
-  `count(key)` / `get_counts()`. `HudViewModel` pattern: one signal per group, emitted only on change.
-- **Theme** `resources/ui/fourward_theme.tres`: palette colours (type `FourwardPalette`) ink, panel, white,
-  secondary, pink, cyan, purple, yellow, red; layout constants (`FourwardLayout`) margin 32, space_s/m/l,
-  flow_panel_width 480, flow_segments 10, flow_segment_height 22, name_size_min 18, ...; styles
-  (`FourwardStyles`) plate, rank_plate, row, local_row, flow, segment_empty, speed, end, track, track_fill;
-  label variations HudCountdown, HudDisplayXL/L/M/S, HudPlainM/S, HudRankOrdinal, HudRowName(Local).
-  `UiTheme.color/measure/style/font/font_size/type_font/prepare_label/overhang`. No colour literal in HUD
-  scripts/scenes (test in tests/ui; extend it to every new HUD script and scene).
-- **Texts:** `resources/ui/ui_text_en.tres` (`UiTextCatalog`: keys/texts PackedStringArrays, keys in
-  capitals), read via `UiText.text(key)` / `UiText.format(key, dict)`. Add the callout and readiness keys.
-- **HudConfig** (`scripts/ui/hud_config.gd`, data `resources/ui/hud_config.tres`): go_seconds, swap_seconds,
-  speed_digits, `problems()`. Callout duration etc. can be added here (data + defaults test).
-- **Race screen** `scripts/app/race_screen.gd`: `refresh_view(frame_seconds)` draws
-  `_racer.show_racer(course, before, now, current.tick, fraction)`, then
-  `_camera.follow_states(before.motion, now.motion, fraction, tick_seconds, frame_seconds)`, course visuals,
-  then `_hud.set_reduced_motion`, `_hud.show_state(current)`, `_hud.advance(frame_seconds)`.
-  `_add_overlay()` builds the HUD on CanvasLayer "Overlay". `AppContext` (`scripts/app/app_context.gd`) has
-  `reduced_motion`; add `reduced_effects` there. Rivals are driven by scripts and not drawn in the world.
-- **Camera** (`scripts/camera`): `FollowCameraModel.new(config, course)`, `follow_states(prev, cur, fraction,
-  tick_seconds, frame_seconds)` -> `advance(...)`; `get_fov()` returns `config.vertical_fov_degrees` (boost
-  FOV goes here); `DampedSpring.follow(to, rate, seconds)` is the exact critically damped solution (use it for
-  the FOV so V4 holds); `FollowCamera` (Camera3D) sets `fov = _model.get_fov()` in `_place`.
-  `FollowCameraConfig` (data `resources/camera/follow_camera_config.tres`, `problems()`); its defaults are
-  checked by `tests/data/test_camera_defaults.gd` (extend for new fields). `ViewProjection.place_from(
-  transform, fov, aspect, point)` gives screen shares (use for offscreen indicators). V2/V7/V4 checks live in
-  `tests/camera` (camera_kit.gd, test_stable_view.gd, test_follow_camera_model.gd).
-- **FLOW state/events** (read-only for presentation): `RacerState.flow` = `FlowComponent` (meter, combo_count,
-  grace_ticks_left, boost `BoostState` kind/ticks left/cooldown, powerstep `PowerstepState` chain/charge/
-  mini-turbo tier and ticks/lockout/skid). Events: `perfect_action` (magnitude = opportunity id, tag
-  perfect_dodge / perfect_slide / trick / perfect_landing), `flow_granted` (magnitude = FLOW paid, same tick),
-  `powerstep_qualified` (magnitude = charge, tag powerstep / hyperstep / gold_step), boost_started/ended,
-  overdrive_started/ended, combo_changed, combo_expired, flow_lost, skid_started, powerstep_cashout,
-  chain_expired, mini_turbo_ended, skill_missed, landing_penalty. A rejection publishes no event (skill log
-  only). Skill log: `RaceSimulation.get_skill_log()` copies of `SkillLogEntry` (tick, slot, key, group,
-  outcome, reason, base, multiplier, FLOW change, meter, combo; Powerstep records: opportunity, start tick,
-  last safe initiation, tier). CLEAN LANDING = perfect_action tag perfect_landing; GOLD STEP =
-  powerstep_qualified tag gold_step.
-- **Real-state sources for captures:** `resources/maps/greybox_scripts/skill_skilled.tres` (11 perfect
-  dodges, 10 slides, trick + landing, chains cashed at tier 2, 19 boosts, no Overdrive). Gold Step needs three
-  qualified transitions: the chain course of `tests/flow/powerstep_kit.gd`. Overdrive: play skill_skilled with
-  BOOST presses filtered until the meter is 100 (state from real grants), then press.
-- **Debug module:** `scripts/debug/debug_tools.gd` (+ `state_readout.gd` F4, `collision_display.gd` F3),
-  loaded by `GameManager` by path only in debug builds (`debug_build_check` injectable). Nothing outside
-  scripts/debug names a debug class (tests use `call`/`has_method`).
-- **Existing capture fixture to copy:** `scripts/capture/hud_capture.gd`, `scenes/capture/hud_capture.tscn`
-  (read `development/autonomy/evidence/01-hud-shell/CAPTURES.md` for the exact `tools/dev/capture` form).
+## Facts gathered (so later sessions need not re-read)
+- Numbering: last TD is TD-051 (new start TD-052); last KI is KI-068 (new KI-069+). KNOWN_ISSUES: dated update
+  paragraph per task at the top, section C rows, section H rows (task, date, opened, closed, changed, evidence).
+- KI-064 names this task: load `resources/flow/flow_config.tres` into `RaceSetup.flow` in
+  `scripts/app/race_screen.gd` (`start_local_race`) and `scripts/app/scripted_race_runs.gd` (~line 159), and
+  pass the same FlowConfig to `RaceHud.configure` (5th arg); test that the race takes the data file.
+- Race screen `refresh_view(frame_seconds)`: racer.show_racer, camera.follow_states(prev.motion, now.motion,
+  fraction, tick_seconds, frame_seconds), visuals, hud.set_reduced_motion/show_state/advance. Rivals are not
+  drawn in the world (scripts only). `AppContext.reduced_motion` exists; add `reduced_effects`.
+- Camera: `FollowCameraModel.follow_states` splits a frame at the tick boundary (two `advance` calls) for V4;
+  add the boost FOV as a third DampedSpring advanced in the same two parts (optional trailing params with
+  defaults so tests keep working); `get_fov()` returns base + spring. Shake: pure function of the drawn race
+  time since the hit (from MotionState.recovery/recovery_ticks_left or the confirmed HIT tick) -> frame
+  independent; amplitude/duration/frequencies in FollowCameraConfig (+ tests/data/test_camera_defaults.gd).
+  V2 band x 0.35-0.65, y 0.55-0.85; V7 track 10-80 m ahead inside view; V4 0.05 m / 0.5 deg vs 1/120 path.
+- 01 HUD text: "Powerstep sparks show charge, small optional three-pip feedback ... Local character colour
+  remains identity; tier colour plus shape/label communicates state ... Reduced flashes, effects, speed lines,
+  camera shake. Developer HUD shows approach timing, opportunity IDs, event results, charge, speed sources".
+  Spark tiers: Powerstep blue, Hyperstep purple, Gold Step gold. Overdrive: "distinctive gold/character-accent
+  FX, audio, FOV change".
+- Pitch: page 7 bottom panel "FLOW ×3  100 / 100 [cyan..gold segments] OVERDRIVE READY"; 17_live_race and
+  page 6: "FLOW ×2" bottom-left slanted panel, 7 segments cyan->purple.
+- Effects plan: `scripts/racers/racer_effects_model.gd` (pure, seeded, pooled particles with fixed caps per
+  effect; sparks by charge tier with distinct shapes, 3 pips on the ground behind the athlete, Powerstep/mini-
+  turbo trail, boost trail cyan, Overdrive trail gold + athlete accent), `racer_effects.gd` (MultiMesh render),
+  config Resource in `assets/effects/` (+ ASSET_LICENSES rows). Speed lines + Overdrive flash as a HUD-layer
+  Control (theme colours). Reduced effects: no shake, flashes, speed lines, trails; pips and a few sparks stay.
+- Debug module: `scripts/debug/debug_tools.gd` (+ `state_readout.gd` F4) loaded by path in debug builds only;
+  nothing outside scripts/debug names a debug class (tests use `call`/`has_method`).
+- Capture fixture to copy: `scripts/capture/hud_capture.gd`, `scenes/capture/hud_capture.tscn`
+  (`development/autonomy/evidence/01-hud-shell/CAPTURES.md` has the `tools/dev/capture` form).
+- Bash: one command per call, no pipes/grep (denied); use Grep/Read tools.
 
-## Plan (in order)
-1. `tools/dev/import`, `tools/dev/run_tests` -> record `run_msec` BEFORE in evidence COMMANDS.md.
-2. FlowViewModel from RaceState copies + confirmed events (value, lit segments, READY at 40 not 39,
-   OVERDRIVE READY at 100, combo count + tier, boost/Overdrive running, charge); tests at 60/120 tick/s;
-   update test over 600 frames (instance ids constant, assignment counts only on change).
-3. HudFlowPanel binding (10 segments = 10 FLOW each, threshold marker after segment 4, gold accent at 100),
-   three pips; callout lane in a reserved region next to the FLOW panel (outside x 0.25-0.75, y 0.2-0.8 at
-   1920x1080, 1280x720, 2560x1080), shape + label per state, documented duration.
-4. Effects in scripts/racers with fixed caps (own pooled particles so counts are testable), reduced effects.
-5. Camera boost FOV (DampedSpring) + bounded deterministic hit shake + offscreen indicators; tests.
-6. Debug skill read-out; KI-056 TD entry + implementation/tests; KI-064 data file load.
-7. Captures + comparison sheets + CAPTURES.md; rendered ten-race run; documents; final import + tests.
+## Remaining plan (in order)
+4. Effects (scripts/racers): `racer_effects_config.gd` (Resource; data `assets/effects/racer_effects.tres`),
+   `racer_effects_model.gd` (pure, seeded RNG, pooled particles per effect with fixed caps; reads
+   FlowComponent/PowerstepState copies; `reduced_effects` flag), `racer_effects.gd` (Node3D, MultiMesh per
+   effect, instance count = cap); hook into RaceScreen.refresh_view; HUD speed lines + Overdrive flash
+   (`scripts/ui/hud_speed_lines.gd`, theme colours, cap). Tests in tests/racers (caps over a scripted 60 s race
+   with real FLOW, e.g. skill_skilled 3600 ticks at 60 only if fast, else a 60 s synthetic frame sequence +
+   LONG_TESTS for the full race; tier colour/shape from PowerstepState; reduced flag).
+5. Camera: boost FOV spring + hit shake + offscreen indicators (ViewProjection), `AppContext.reduced_effects`;
+   tests in tests/camera (V4 at 1/60, 1/120, 1/165 + seeded irregular; V2/V7 during boost/Overdrive at 12 and
+   18 m/s; indicators only for rivals outside the view); extend tests/data/test_camera_defaults.gd.
+6. Debug skill read-out (scripts/debug, debug builds only, test with injected check); KI-056 TD + tests; KI-064.
+7. Captures C05-C07 + comparison sheets + CAPTURES.md; rendered ten-race run; documents; full import + tests.
 
 ## Exact next action
-Plan step 1 is done. Start plan step 2: read `tests/ui/test_hud_view_model.gd`, `tests/ui/test_race_hud.gd`
-and `tests/ui/test_ui_theme.gd` (test style, the colour-literal check to extend), `scripts/flow/
-flow_component.gd`, `boost_state.gd`, `powerstep_state.gd` (field names) and `scripts/race/race_events.gd`
-(event constants), then rewrite `scripts/ui/flow_view_model.gd` with its suite
-`tests/ui/test_flow_view_model.gd` (60 and 120 ticks/s, scripted RaceState sequences through a real race or
-restored FLOW states as `tests/flow/flow_kit.gd` does). Keep each new suite short (the run has ~4 s left).
+Start step 4: read `scripts/racers/racer_stand_in.gd` (how the racer is placed: `show_motion`) and
+`assets/effects/` (exists?), then write the effects config/model/node and their suite.

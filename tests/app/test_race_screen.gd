@@ -50,6 +50,21 @@ func tear_down() -> void:
 		_shell = null
 
 
+## KI-064 (task 02-flow-hud-feedback): the shell loads the FLOW data file once, and the playable
+## race and the scripted runs take that copy.
+func test_the_races_take_the_flow_data_file() -> void:
+	var context: AppContext = _shell.get_context()
+	if not check_not_null(context.flow_config, "the shell loads the FLOW tunables"):
+		return
+	check_eq(context.flow_config.resource_path, GameManager.FLOW_CONFIG_PATH, "from the data file")
+	check_eq(_screen.start_local_race(), OK, "the playable race starts")
+	check(_screen.get_setup().flow == context.flow_config, "the playable race takes it")
+	var recording: RaceInputScript = load(
+			"res://resources/maps/greybox_scripts/clean_01.tres") as RaceInputScript
+	check(ScriptedRaceRuns.setup_for(recording, context).flow == context.flow_config,
+			"a scripted run takes it")
+
+
 func test_a_lane_press_is_in_the_frame_of_the_next_tick_and_the_change_starts_in_it() -> void:
 	_run_up()
 	var lane: int = _motion().lane_to

@@ -103,6 +103,7 @@ func start_local_race() -> Error:
 	race_setup.config = context.simulation_config
 	race_setup.movement = context.movement_config
 	race_setup.course = context.course
+	race_setup.flow = context.flow_config
 	race_setup.racer_slots = PackedInt32Array([LOCAL_SLOT])
 	return start_race(race_setup)
 
@@ -324,5 +325,5 @@ func _add_overlay() -> void:
 	_hud.name = "Hud"
 	layer.add_child(_hud)
 	_hud.configure(context.course, context.simulation_config, HudConfig.load_default(),
-			load(HudRoster.PLACEHOLDER_PATH) as HudRoster)
+			load(HudRoster.PLACEHOLDER_PATH) as HudRoster, context.flow_config)
 	_hud.restart_pressed.connect(_on_restart_pressed)

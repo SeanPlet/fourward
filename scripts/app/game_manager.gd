@@ -25,6 +25,8 @@ const RACE_SCREEN_PATH: String = "res://scenes/race/race_screen.tscn"
 const DEBUG_TOOLS_PATH: String = "res://scenes/debug/debug_tools.tscn"
 const SIMULATION_CONFIG_PATH: String = "res://resources/movement/simulation_config.tres"
 const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.tres"
+## The FLOW tunables of every race (KI-064).
+const FLOW_CONFIG_PATH: String = "res://resources/flow/flow_config.tres"
 const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
 const ARG_SCRIPT_RUNS: String = "script-runs"
 const ARG_OUT: String = "out"
@@ -143,6 +145,7 @@ func _build_context() -> PackedStringArray:
 	context.movement_config = load(MOVEMENT_CONFIG_PATH) as MovementConfig
 	context.course = load(COURSE_PATH) as RaceCourse
 	context.camera_config = load(FollowCamera.CONFIG_PATH) as FollowCameraConfig
+	context.flow_config = load(FLOW_CONFIG_PATH) as FlowConfig
 	context.input_settings = InputSettings.new()
 	context.input_contexts = InputContextState.new()
 	if context.simulation_config == null:
@@ -156,6 +159,11 @@ func _build_context() -> PackedStringArray:
 	else:
 		for problem: String in context.camera_config.problems():
 			problems.append("%s: %s" % [FollowCamera.CONFIG_PATH, problem])
+	if context.flow_config == null:
+		problems.append("%s does not load" % FLOW_CONFIG_PATH)
+	else:
+		for problem: String in context.flow_config.problems():
+			problems.append("%s: %s" % [FLOW_CONFIG_PATH, problem])
 	if problems.is_empty():
 		_context = context
 	return problems

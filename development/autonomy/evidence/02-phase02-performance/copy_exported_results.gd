@@ -1,0 +1,111 @@
+extends SceneTree
+## Evidence script of task 02-phase02-performance (the pattern of
+## development/autonomy/evidence/01-performance-baseline/copy_exported_results.gd). The exported
+## builds `builds/perf_phase02/perf_phase02.exe` (release) and
+## `builds/perf_phase02_debug/perf_phase02_debug.exe` (debug, the labelled memory source of KI-027
+## and KI-061) write their result files and captures with a relative `--out` / `--capture` into
+## the `results/` folder of their build, inside the git-ignored `builds/` (TD-020, TD-042 item 3).
+## This script copies them byte for byte into the evidence folder: the release runs into `bench/`,
+## its captures into `captures/`, the debug runs into `bench_debug/` and the preflight runs of
+## both into `preflight/` (a source folder that does not exist yet is reported and skipped). For
+## each file it prints its size, whether the copy is identical (bytes and SHA-256) and the facts
+## that say which build and configuration wrote it. It reads and writes inside this repository.
+## User arguments: `--only=<target folder>` copies one source alone; `--new` copies only the files
+## that are missing in the target or differ from it (the others are counted as `unchanged`).
+##   tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd [-- --only=bench] [--new]
+
+const EV: String = "res://development/autonomy/evidence/02-phase02-performance"
+const RELEASE: String = "res://builds/perf_phase02/results"
+const DEBUG: String = "res://builds/perf_phase02_debug/results"
+## [source folder, file extension, target folder below EV].
+const SOURCES: Array[Array] = [
+	[RELEASE, ".json", "bench"],
+	[RELEASE, ".png", "captures"],
+	[DEBUG, ".json", "bench_debug"],
+	[RELEASE + "/preflight", ".json", "preflight"],
+	[DEBUG + "/preflight", ".json", "preflight"],
+]
+const FACTS: PackedStringArray = [
+	"valid_render_measurement", "context.engine_build_type", "context.is_debug_build",
+	"context.is_editor_build", "context.rendering_method", "context.rendering_driver",
+	"context.preset", "context.run_kind", "context.flow_fx", "context.audio", "audio.driver",
+	"flow_effects.constant", "simulation.hits", "simulation.state_hash",
+	"recorder_storage.within_reserve", "races.complete",
+]
+
+
+func _initialize() -> void:
+	var total: int = 0
+	var failed: int = 0
+	var unchanged: int = 0
+	var only: String = ""
+	var only_new: bool = false
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--only="):
+			only = argument.trim_prefix("--only=")
+		elif argument == "--new":
+			only_new = true
+	for source: Array in SOURCES:
+		if not only.is_empty() and str(source[2]) != only:
+			continue
+		var folder: String = str(source[0])
+		if not DirAccess.dir_exists_absolute(folder):
+			print("SOURCE %s missing (skipped)" % folder)
+			continue
+		var files: PackedStringArray = PackedStringArray()
+		for file: String in DirAccess.get_files_at(folder):
+			if file.ends_with(str(source[1])):
+				files.append(file)
+		files.sort()
+		print("SOURCE %s *%s files=%d -> %s" % [folder, source[1], files.size(), source[2]])
+		var target: String = EV.path_join(str(source[2]))
+		for file: String in files:
+			total += 1
+			if only_new and _same(folder.path_join(file), target.path_join(file)):
+				unchanged += 1
+				continue
+			if not _copy(folder, file, target):
+				failed += 1
+	print("COPY_EXPORTED_RESULTS files=%d copied=%d unchanged=%d failed=%d" % [total,
+			total - unchanged - failed, unchanged, failed])
+	quit(0 if failed == 0 and total > 0 else 1)
+
+
+## True when the target exists and has the SHA-256 of the source.
+static func _same(source_path: String, target_path: String) -> bool:
+	return FileAccess.file_exists(target_path) and (
+			FileAccess.get_sha256(source_path) == FileAccess.get_sha256(target_path))
+
+
+## Copies one file and prints its facts. False if the copy is not byte-identical.
+func _copy(source: String, file: String, target: String) -> bool:
+	var source_path: String = source.path_join(file)
+	var target_path: String = target.path_join(file)
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(source_path)
+	DirAccess.make_dir_recursive_absolute(target)
+	var out: FileAccess = FileAccess.open(target_path, FileAccess.WRITE)
+	if out == null or bytes.is_empty():
+		print("COPY_FAILED %s" % source_path)
+		return false
+	out.store_buffer(bytes)
+	out.close()
+	var copy: PackedByteArray = FileAccess.get_file_as_bytes(target_path)
+	var same_hash: bool = FileAccess.get_sha256(source_path) == FileAccess.get_sha256(target_path)
+	var facts: PackedStringArray = PackedStringArray()
+	if file.ends_with(".json"):
+		var parser: JSON = JSON.new()
+		if parser.parse(copy.get_string_from_utf8()) == OK and parser.data is Dictionary:
+			for path: String in FACTS:
+				facts.append("%s=%s" % [path.trim_prefix("context."), str(_value(parser.data, path))])
+	print("COPIED %s bytes=%d identical=%s sha256_equal=%s %s" % [file, bytes.size(),
+			str(copy == bytes), str(same_hash), " ".join(facts)])
+	return copy == bytes and same_hash
+
+
+static func _value(data: Dictionary, path: String) -> Variant:
+	var node: Variant = data
+	for part: String in path.split("."):
+		if not (node is Dictionary) or not (node as Dictionary).has(part):
+			return "<missing>"
+		node = (node as Dictionary)[part]
+	return node

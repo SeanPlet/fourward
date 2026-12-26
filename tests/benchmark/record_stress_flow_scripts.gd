@@ -64,18 +64,20 @@ func _initialize() -> void:
 		var path: String = SCRIPT_FOLDER + str(plan["id"]) + ".tres"
 		var saved: Error = ResourceSaver.save(recording, path)
 		var good: bool = saved == OK and recording.problems().is_empty()
-		var line: String = "RECORDED %s slot=%d home=%d boost_at=%d entries=%d holds=%d saved=%s" % [
-				plan["id"], recording.slot, start_lane(recording.slot), plan["boost_at"],
-				recording.entry_count(), recording.hold_from_seconds.size(), error_string(saved)]
+		var line: String = ("RECORDED %s slot=%d home=%d boost_at=%d entries=%d holds=%d"
+				+ " saved=%s") % [plan["id"], recording.slot, start_lane(recording.slot),
+				plan["boost_at"], recording.entry_count(), recording.hold_from_seconds.size(),
+				error_string(saved)]
 		for rate: int in RATES:
 			var first: Dictionary = play([recording], rate)
 			var second: Dictionary = play([recording], rate)
 			var checker: CleanFinishChecker = first["checkers"][recording.slot]
 			var verdict: PackedStringArray = checker.verdict(second["checkers"][recording.slot], 0)
 			var summary: Dictionary = checker.summary()
+			var said: String = "clean" if verdict.is_empty() else str(verdict)
 			line += " | %d/s finish_tick=%d hits=%d falls=%d flow=%s verdict=%s" % [rate,
 					summary["finish_tick"], summary["hits"], summary["falls"],
-					first["counts"][recording.slot], "clean" if verdict.is_empty() else str(verdict)]
+					first["counts"][recording.slot], said]
 			good = good and verdict.is_empty()
 		print(line)
 		failed += 0 if good else 1

@@ -323,7 +323,7 @@ func _build_result(capture: Dictionary) -> Dictionary:
 		context["audio"] = "not_built"
 	result["context"] = context
 	result["network"] = {
-		"status": BenchResult.NOT_APPLICABLE,
+		"status": BenchResult.NOT_APPLICABLE_BEFORE_NETWORKING,
 		"send_rate_bytes_per_second": null,
 		"receive_rate_bytes_per_second": null,
 	}

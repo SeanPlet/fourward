@@ -13,6 +13,14 @@ extends SceneTree
 ##
 ## The tool also prints how a race of four without any input ends on the greybox course: the
 ## evidence for what docs/TECHNICAL_PLAN.md TD-033 says about the hard limit.
+##
+## Added by task 02-phase02-performance: the same costs WITH FLOW, on the FLOW race of the stress
+## corridor (resources/benchmark/stress_flow_race.tres: the stress course with its skill
+## opportunities, the shipped FLOW tunables and the four skilled scripts that earn FLOW, boost,
+## Overdrive and mini-turbos; docs/BENCHMARKING.md section 16.13), for one racer (slot 0) and four,
+## at both rates: the lines `STEP_COST workload=solo_flow|four_flow ...` and
+## `REPLAY_COST workload=solo_flow|four_flow ...`, each with the FLOW events of one untimed race.
+## The lines of the greybox course keep their form.
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const UserArgsScript := preload("res://scripts/app/user_args.gd")
@@ -28,6 +36,12 @@ const ALL_SLOTS: PackedInt32Array = [0, 1, 2, 3]
 const SAMPLED_SECONDS: float = 55.0
 const REPLAY_SAMPLES: int = 200
 const MICROSECONDS_PER_SECOND: float = 1000000.0
+## The FLOW race of the stress corridor and the FLOW events counted in its untimed race.
+const FLOW_RACE_PATH: String = "res://resources/benchmark/stress_flow_race.tres"
+const FLOW_COUNTED: Dictionary = {
+	"grants": RaceEvents.FLOW_GRANTED, "boosts": RaceEvents.BOOST_STARTED,
+	"overdrives": RaceEvents.OVERDRIVE_STARTED, "mini_turbos": RaceEvents.POWERSTEP_CASHOUT,
+}
 
 var _lines: PackedStringArray = PackedStringArray()
 
@@ -59,6 +73,17 @@ func _initialize() -> void:
 		wrong += measure_replay(rate, ALL_SLOTS, FOUR_SCRIPTS)
 	for rate: int in Kit.RATES:
 		report_race_without_input(rate)
+	var flow_race: BenchStressRace = BenchStressRace.load_from(FLOW_RACE_PATH)
+	if flow_race == null or not flow_race.problems().is_empty():
+		emit("STEP_COST_ERROR the FLOW race %s cannot run" % FLOW_RACE_PATH)
+		wrong += 1
+	else:
+		for rate: int in Kit.RATES:
+			for slots: PackedInt32Array in [PackedInt32Array([0]), ALL_SLOTS]:
+				var flow_setup: RaceSetup = flow_setup_of(flow_race, rate, slots)
+				var recordings: Array[RaceInputScript] = flow_scripts_of(flow_race, slots)
+				measure_flow_steps(rate, flow_setup, recordings, runs)
+				wrong += measure_flow_replay(rate, flow_setup, recordings)
 	emit("STEP_COST_SUMMARY wrong_replays=%d label=\"%s\"" % [wrong, LABEL])
 	var out_path: String = arguments.get_text(ARG_OUT)
 	if out_path != "":
@@ -83,10 +108,18 @@ func emit(line: String) -> void:
 ## `RaceSimulation.step` takes for the tick `start_tick + i`. Built before anything is timed.
 func build_frames(race_setup: RaceSetup, script_names: PackedStringArray, start_tick: int,
 		limit: int) -> Array[Array]:
-	var players: Array[InputScriptPlayer] = []
+	var recordings: Array[RaceInputScript] = []
 	for script_name: String in script_names:
-		players.append(InputScriptPlayer.new(Kit.load_recording(script_name), race_setup.config,
-				start_tick))
+		recordings.append(Kit.load_recording(script_name))
+	return build_frames_of(race_setup, recordings, start_tick, limit)
+
+
+## `build_frames` for recorded scripts that are already loaded.
+func build_frames_of(race_setup: RaceSetup, recordings: Array[RaceInputScript], start_tick: int,
+		limit: int) -> Array[Array]:
+	var players: Array[InputScriptPlayer] = []
+	for recording: RaceInputScript in recordings:
+		players.append(InputScriptPlayer.new(recording, race_setup.config, start_tick))
 	var frames: Array[Array] = []
 	var no_inputs: Array[InputFrame] = []
 	for index: int in limit:
@@ -108,6 +141,13 @@ func measure_steps(rate: int, workload: String, slots: PackedInt32Array,
 	var probe: RaceSimulation = Kit.make_race(race_setup)
 	var frames: Array[Array] = build_frames(race_setup, script_names, probe.get_start_tick(),
 			probe.get_limit_ticks())
+	emit(time_steps(rate, workload, race_setup, frames, runs))
+
+
+## The timed races of `measure_steps`: the line `STEP_COST ...` of one workload.
+func time_steps(rate: int, workload: String, race_setup: RaceSetup, frames: Array[Array],
+		runs: int) -> String:
+	var slots: PackedInt32Array = race_setup.racer_slots
 	var per_step: PackedFloat64Array = PackedFloat64Array()
 	var steps: int = 0
 	for run: int in runs:
@@ -124,7 +164,7 @@ func measure_steps(rate: int, workload: String, slots: PackedInt32Array,
 		var usec: int = Time.get_ticks_usec() - began
 		per_step.append(float(usec) / float(maxi(1, steps)))
 	per_step.sort()
-	emit(("STEP_COST workload=%s racers=%d rate=%d steps_per_run=%d runs=%d "
+	return (("STEP_COST workload=%s racers=%d rate=%d steps_per_run=%d runs=%d "
 			+ "usec_per_step_median=%.2f min=%.2f max=%.2f tick_interval_usec=%.0f")
 			% [workload, slots.size(), rate, steps, runs, per_step[per_step.size() >> 1],
 			per_step[0], per_step[per_step.size() - 1], MICROSECONDS_PER_SECOND / float(rate)])
@@ -136,9 +176,19 @@ func measure_steps(rate: int, workload: String, slots: PackedInt32Array,
 func measure_replay(rate: int, slots: PackedInt32Array, script_names: PackedStringArray) -> int:
 	var race_setup: RaceSetup = Kit.make_setup(rate, slots)
 	var first: RaceSimulation = Kit.make_race(race_setup)
-	var start_tick: int = first.get_start_tick()
-	var frames: Array[Array] = build_frames(race_setup, script_names, start_tick,
+	var frames: Array[Array] = build_frames(race_setup, script_names, first.get_start_tick(),
 			first.get_limit_ticks())
+	var timed: Dictionary = time_replay(race_setup, frames)
+	emit("REPLAY_COST " + str(timed["line"]))
+	return int(timed["wrong"])
+
+
+## The replays of `measure_replay`: `line` (the fields of the line `REPLAY_COST ...` after its
+## name) and `wrong` (the replays that did not end in the state of the first run).
+func time_replay(race_setup: RaceSetup, frames: Array[Array]) -> Dictionary:
+	var slots: PackedInt32Array = race_setup.racer_slots
+	var rate: int = race_setup.config.ticks_per_second
+	var first: RaceSimulation = Kit.make_race(race_setup)
 	var replay_ticks: int = race_setup.config.max_replay_ticks
 	var span: int = race_setup.config.seconds_to_ticks(SAMPLED_SECONDS)
 	var interval: int = maxi(1, floori(float(span) / float(REPLAY_SAMPLES)))
@@ -187,7 +237,7 @@ func measure_replay(rate: int, slots: PackedInt32Array, script_names: PackedStri
 	total_usec.sort()
 	snapshot_usec.sort()
 	hash_usec.sort()
-	emit(("REPLAY_COST racers=%d rate=%d replay_ticks=%d samples=%d snapshot_bytes=%d "
+	var line: String = (("racers=%d rate=%d replay_ticks=%d samples=%d snapshot_bytes=%d "
 			+ "restore_usec_median=%d p95=%d max=%d "
 			+ "restore_and_replay_usec_median=%d p95=%d max=%d "
 			+ "snapshot_usec_median=%d state_hash_usec_median=%d wrong_replays=%d")
@@ -196,7 +246,75 @@ func measure_replay(rate: int, slots: PackedInt32Array, script_names: PackedStri
 			at_share(restore_usec, 1.0), at_share(total_usec, 0.5),
 			at_share(total_usec, 0.95), at_share(total_usec, 1.0),
 			at_share(snapshot_usec, 0.5), at_share(hash_usec, 0.5), wrong])
-	return wrong
+	return {"line": line, "wrong": wrong}
+
+
+## The set-up of the FLOW race of the stress corridor at one tick rate for the given slots.
+func flow_setup_of(race: BenchStressRace, rate: int, slots: PackedInt32Array) -> RaceSetup:
+	var race_setup: RaceSetup = race.make_setup(0)
+	var simulation: SimulationConfig = race.simulation.duplicate() as SimulationConfig
+	simulation.ticks_per_second = rate
+	race_setup.config = simulation
+	race_setup.racer_slots = slots
+	return race_setup
+
+
+## The recorded scripts of the FLOW race for the given slots, in slot order.
+func flow_scripts_of(race: BenchStressRace, slots: PackedInt32Array) -> Array[RaceInputScript]:
+	var found: Array[RaceInputScript] = []
+	for recording: RaceInputScript in race.scripts:
+		if slots.has(recording.slot):
+			found.append(recording)
+	return found
+
+
+## The workload name of the FLOW race for these slots.
+static func flow_workload(slots: PackedInt32Array) -> String:
+	return "solo_flow" if slots.size() == 1 else "four_flow"
+
+
+## The step cost of the FLOW race, with the FLOW events of one untimed race after it.
+func measure_flow_steps(rate: int, race_setup: RaceSetup, recordings: Array[RaceInputScript],
+		runs: int) -> void:
+	var probe: RaceSimulation = Kit.make_race(race_setup)
+	var frames: Array[Array] = build_frames_of(race_setup, recordings, probe.get_start_tick(),
+			probe.get_limit_ticks())
+	var workload: String = flow_workload(race_setup.racer_slots)
+	var line: String = time_steps(rate, workload, race_setup, frames, runs)
+	emit(line + " " + flow_events_of(race_setup, frames))
+
+
+## The restore and replay cost of the FLOW race. Returns the replays that went wrong.
+func measure_flow_replay(rate: int, race_setup: RaceSetup,
+		recordings: Array[RaceInputScript]) -> int:
+	var probe: RaceSimulation = Kit.make_race(race_setup)
+	var frames: Array[Array] = build_frames_of(race_setup, recordings, probe.get_start_tick(),
+			probe.get_limit_ticks())
+	var timed: Dictionary = time_replay(race_setup, frames)
+	emit("REPLAY_COST workload=%s %s" % [flow_workload(race_setup.racer_slots), timed["line"]])
+	return int(timed["wrong"])
+
+
+## One untimed race of the frames: the FLOW events of all racers, the hits and the end tick.
+func flow_events_of(race_setup: RaceSetup, frames: Array[Array]) -> String:
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	Kit.skip_countdown(simulation)
+	var counts: Dictionary = {}
+	for key: String in FLOW_COUNTED:
+		counts[key] = 0
+	var hits: int = 0
+	var steps: int = 0
+	var ended: bool = false
+	while steps < frames.size() and not ended:
+		for event: RaceEvent in simulation.step(frames[steps]):
+			ended = ended or event.type == RaceEvents.RACE_ENDED
+			hits += 1 if event.type == RaceEvents.HIT or event.type == RaceEvents.FELL else 0
+			for key: String in FLOW_COUNTED:
+				if event.type == FLOW_COUNTED[key]:
+					counts[key] = int(counts[key]) + 1
+		steps += 1
+	return "flow_grants=%d boosts=%d overdrives=%d mini_turbos=%d hits_and_falls=%d" % [
+			counts["grants"], counts["boosts"], counts["overdrives"], counts["mini_turbos"], hits]
 
 
 ## The value at a share of a sorted list: 0.5 is the median, 1.0 the largest.

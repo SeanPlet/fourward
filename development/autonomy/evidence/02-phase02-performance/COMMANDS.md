@@ -168,3 +168,226 @@ Test runs after these edits: `tools/dev/run_tests` exit 1, `TESTS_SUMMARY suites
 `run_msec=59359` (two failures of the new tests, fixed since; the third lies in a suite outside
 tests/benchmark, not yet identified: the output was cut). `tools/dev/run_tests -- --filter=benchmark`: exit 1,
 `suites=14 tests=114 failed=1` (the `describe()` key list of the new test, fixed since; not re-run).
+
+## 6. Session 4 (2026-12-26): the third failure, and the tests on the code of the runs
+
+```
+$ tools/dev/import
+[...]
+[ DONE ] first_scan_filesystem
+[...] update_scripts_classes | BenchStressActors
+[ DONE ] update_scripts_classes
+[...]
+[ DONE ] loading_editor_layout
+```
+
+Exit status 0; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+```
+$ tools/dev/run_tests -- --filter=hygiene
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/benchmark/record_stress_flow_scripts.gd:67 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE [...] -- res://tests/benchmark/record_stress_flow_scripts.gd:78 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE [...] -- res://tests/benchmark/test_bench_races.gd:100 has 102 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE [...] -- findings (the first 30 are listed): expected <0> (int) but got <3> (int)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+Exit status 1: the third failure of section 5 is the column rule. The three lines were broken into shorter
+ones (no change of what they compute). Then:
+
+```
+$ tools/dev/run_tests -- --filter=hygiene
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=7 failed=0
+
+$ tools/dev/run_tests -- --filter=benchmark
+[... 14 TEST_SUITE lines, every one failed=0; test_bench_flow_corridor.gd tests=4, test_bench_races.gd tests=4, test_bench_stress_corridor.gd tests=13 ...]
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=9070 since_engine_start_msec=9258
+TESTS_SUMMARY suites=14 tests=114 failed=0
+```
+
+Both exit status 0.
+
+```
+$ tools/dev/run_tests
+[... 117 TEST_SUITE lines, every one failed=0; the expected probe errors of tests/app/test_scripted_race_runs.gd (two) and tests/racers/test_racer_visual.gd (one) ...]
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59448 since_engine_start_msec=59645
+TESTS_INFO passed=863 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=117 tests=863 failed=0
+```
+
+Exit status 0; no `SCRIPT ERROR:` or `Parse Error:` line. `run_msec` 59,448 (59,010 before the task,
+section 1.2): 0.55 s below 60 s.
+
+## 7. The rules, written before the first measured run
+
+Written on 2026-12-26 in session 4, before any build of this task was exported and before any measured run.
+They apply `docs/PERFORMANCE_BUDGETS.md` sections 3, 5.1, 6, 7 and 8, `docs/BENCHMARKING.md` section 5 and 09
+("Frame-time goals and performance budgets", "Benchmark and gate process") to the stress corridor with FLOW;
+they follow rules R1 to R12 of entry 2 (`EV2/COMMANDS.md` section 2, EV2 =
+`development/autonomy/evidence/01-performance-baseline`) wherever Phase 02 adds nothing. Nothing below changes a
+target, a budget, a limit of a budget file or the method.
+
+**R1 Build and conditions.** Every number of entry 3 outside the tables labelled "headless editor binary" comes
+from `builds/perf_phase02/perf_phase02.exe`, the exported release build of this task (`Windows Desktop` preset,
+official 4.8.stable release template; TD-020), exported after the last harness change and before the first
+measured run, started with `tools/dev/run_build` through the boot hand-over (TD-042): Forward+ on D3D12 (TD-043),
+60 ticks per second (TD-041), root viewport and window 1920x1080 windowed, VSync off, `Engine.max_fps` 0, seed
+20261222, the `high` profile, density 1, render scale 1.0, warm-up 5 s and 20 s measured, unless a configuration
+says otherwise. Each result records its build type (`context.engine_build_type`, `is_debug_build`,
+`is_editor_build`). The exported debug build `builds/perf_phase02_debug/perf_phase02_debug.exe` is used for the
+memory of the process per race only (KI-027, KI-061); its numbers stand in tables of their own, labelled. The
+editor binary runs only the tools (copy, index, tables, comparison) and `tests/race/step_cost.gd` (R11), whose
+numbers stand in a table of their own, labelled "headless editor binary".
+
+**R2 Runs.** As R2 of entry 2: per configuration one cold run first (`--clear-shader-cache` before the `--`,
+`--run-kind=cold`), then three warm runs (`--run-kind=warm`); each run a process of its own, one per tool call,
+never two at a time; file name = label = `<configuration>_<cold1|warm1|warm2|warm3>`; the number of a
+configuration is the nearest-rank median of its valid warm runs with the min–max spread (`docs/BENCHMARKING.md`
+section 5.5); cold runs stand apart. A run that is not valid (`valid=false`, the window lost the focus, another
+condition than intended) keeps its file, is listed as not counted, and the configuration gets one more warm run
+(`_warm4`, ...). Two failed runs at one configuration stop it; it is then reported as not established. The
+preflight runs of 3 s (`results/preflight/`) check the builds only; they enter no table.
+
+**R3 The limit in force.** The unreserved share 4.165 ms (A-041, confirmed by A-053;
+`resources/benchmark/budget_phase01_stress_corridor.json`). A configuration **stays inside** when the median of
+its warm p99 frame times is at most 4.165 ms. The reserved share is not changed by this task unless R6 says so.
+
+**R4 Configurations.** Preset `stress_flow` (the FLOW corridor: every count of `stress_representative`, the FLOW
+race, the FLOW effects and the cues) unless stated; common arguments `--quality=high --seed=20261222 --warmup=5
+--duration=20 --run-kind=<cold|warm> --label=<name> --out=results/<name>.json`, engine flags `--resolution
+1920x1080 --disable-vsync`:
+
+| Configuration | Arguments beside the common ones | What it is |
+|---|---|---|
+| `baseline` | none (all seven layers; `--simulation`, `--hud`, `--flow-fx`, `--audio` on by the preset) | The FLOW corridor: the baseline of entry 3; density 1 of the sweep at render scale 1.0 |
+| `p01_composition` | `--preset=stress_representative` | The Phase 01 composition at this commit (the Phase 01 race, no FLOW effects, no cues, the HUD of this commit); the regression check of the Phase 01 corridor |
+| `layers_1_track` | `--layers=track --simulation=off --hud=off --flow-fx=off --audio=off` | Scenery layer 1 |
+| `layers_2_facades` | `--layers=track,facades --simulation=off --hud=off --flow-fx=off --audio=off` | + facades |
+| `layers_3_crowd` | `--layers=track,facades,crowd --simulation=off --hud=off --flow-fx=off --audio=off` | + crowd |
+| `layers_4_skyline` | `--layers=track,facades,crowd,skyline --simulation=off --hud=off --flow-fx=off --audio=off` | + skyline |
+| `layers_5_train` | `--layers=track,facades,crowd,skyline,train --simulation=off --hud=off --flow-fx=off --audio=off` | + moving hazard: all scenery, no reserved item |
+| `layers_6_racers` | `--layers=track,facades,crowd,skyline,train,racers --simulation=off --hud=off --flow-fx=off --audio=off` | + four placeholder racers (kinematic stand-in) |
+| `layers_7_simulation` | `--layers=track,facades,crowd,skyline,train,racers --hud=off --flow-fx=off --audio=off` | + the simulation: the FLOW race of four, stepped |
+| `layers_8_hud` | `--layers=track,facades,crowd,skyline,train,racers --flow-fx=off --audio=off` | + the HUD of this commit (its FLOW panel fed; its callouts and boost overlay not fed) |
+| `layers_9_fx` | `--flow-fx=off --audio=off` | + the capped effects of Phase 01 (`fx`): all seven layers, no FLOW effect, no cue |
+| `layers_10_flow_fx` | `--audio=off` | + the FLOW effects (sparks, pips, trails, accent, the boost field of view and shake, callouts, speed lines and flash, offscreen markers) |
+| (`baseline`) | | + the cues (audio): the last step |
+| `quality_medium` | `--quality=medium` | Profile `medium` |
+| `quality_low` | `--quality=low` | Profile `low`: the labelled proxy for the lower-spec target on the reference PC, not lower-spec hardware |
+| `res_720p` | engine flag `--resolution 1280x720` instead of 1920x1080 | 1280x720 |
+| `density_1_scale2` | `--render-scale=2.0` | The render-scale 2.0 proxy (four times the pixels; a GPU-load proxy); density 1 of the sweep at render scale 2.0 |
+| `density_<d>_scale1` | `--density=<d>` | Sweep point at render scale 1.0 (`0p5` for 0.5) |
+| `density_<d>_scale2` | `--density=<d> --render-scale=2.0` | Sweep point at render scale 2.0 |
+| `races` | `--warmup=0 --duration=330` | A full race and five consecutive races (release) |
+| `races_debug` | `--warmup=0 --duration=330`, on the debug build | The memory of the process per race (labelled memory source, KI-027; KI-061) |
+
+The third warm run of `baseline` adds `--capture=results/baseline.png` (taken after the measured interval; it
+changes no number). Order: `baseline`, `p01_composition`, the ten layer configurations, `quality_medium`,
+`quality_low`, `res_720p`, `density_1_scale2`, the sweep at render scale 2.0, the sweep at render scale 1.0,
+`races`, `races_debug`.
+
+**R5 Recommended profile.** As R5 of entry 2: the highest of `high`, `medium`, `low` whose configuration
+(`baseline`, `quality_medium`, `quality_low`) stays inside. The sweep runs on it.
+
+**R6 The reserved items.** Their measured cost is the median warm p99 of `baseline` minus that of
+`layers_5_train`, with the same difference of the mean frame time, of the render CPU and GPU times, and the bound
+from the spreads (largest `baseline` p99 minus smallest `layers_5_train` p99). Per item (differences of medians,
+negative values not clamped; p99 is not additive): racers = `layers_6` − `layers_5`, simulation with FLOW =
+`layers_7` − `layers_6`, HUD = `layers_8` − `layers_7`, effects of Phase 01 = `layers_9` − `layers_8`, **FLOW
+effects** = `layers_10` − `layers_9`, **cues** = `baseline` − `layers_10`. If the measured cost is at most 4.165 ms,
+the reserved share of A-053 stands (the rest of it stays an unverified planning reserve for card effects,
+networking and the final athletes); if it is above, a new A entry raises the reserved share to the measured cost
+(rounded up to 0.001 ms) and every judgement below uses the new unreserved share. Decided from the layer runs
+before the sweep is judged.
+
+**R7 The sweep (`docs/PERFORMANCE_BUDGETS.md` sections 5.1 and 6).** On the recommended profile, on the FLOW
+corridor with every reserved item running (all seven layers, simulation, HUD, FLOW effects and cues: the stricter
+reading of entry 2, which judges scenery plus the measured items against the scenery's share), `--density`
+doubled from 0.5 (0.5, 1, 2, 4, 8, 16, 32, 64), one cold and three warm runs per point. At render scale 2.0 the
+sweep ends with the first point that does not stay inside (run in full and reported) or after density 64. At
+render scale 1.0 it runs the same densities up to the last density run at render scale 2.0, and ends earlier at
+its own first point that does not stay inside: a point above the last density of render scale 2.0 cannot change
+the budget density. The density-1 points are `baseline` and `density_1_scale2`. The **budget density** of the FLOW
+corridor is the highest density at which this point and every lower point stay inside at both render scales.
+Safety stops as R7 of entry 2 (two failed runs at a point; a run beyond the 10 min of its tool call; video memory
+above 8 GiB).
+
+**R8 The quantities that Phase 02 adds (the new dated section 9 of `docs/PERFORMANCE_BUDGETS.md`).** Only these get
+a budget in this task; the rows of section 8.4 and the Phase 01 file stay as they are. Each is counted in the
+result file: the FLOW effects (`flow_effects.nodes`, `flow_effects.instances` and per effect
+`flow_effects.effects.<name>.instances_at_end`; `phase02_additions.flow_effects.distinct_materials`,
+`.mesh_surfaces`, `.multimeshes`), the HUD (`phase02_additions.hud_layer.nodes`, `phase02_additions.hud_feedback.nodes`),
+the cues (`phase02_additions.audio.nodes`, `audio.voice_cap`, `audio.voices_max`) and their sum
+(`phase02_additions.total.*`). By the rule of section 6 (and R8 of entry 2), the budget of each is the largest value
+that any warm run at the budget density recorded (three at render scale 1.0 and three at 2.0; nothing interpolated
+or extrapolated), marked "first measured budget"; a value that is the same at every density means "this many were
+present in every run that stayed inside the share", not a capacity. Their per-frame cost (draw calls, primitives,
+objects in a frame, video and texture memory, frame time) is reported as the layer differences of R6, not as a
+budget. They are written to a new budget file `resources/benchmark/budget_phase02_flow_additions.json`; the Phase
+00 and Phase 01 files and every number of sections 1 to 8 of that document stay unchanged.
+
+**R9 Regression and breach (`docs/PERFORMANCE_BUDGETS.md` section 7).** A breach is any one of:
+1. `baseline` does not stay inside the unreserved share in force;
+2. `p01_composition` does not stay inside it;
+3. a sweep point at density 4 or below (the budget density of Phase 01) does not stay inside it at either render
+   scale: the Phase 02 items would have taken the scenery budget of Phase 01 (the budget density of the FLOW
+   corridor below 4);
+4. the median of `baseline` misses a number of 09 for the reference PC (mean frame time at most 8.33 ms, 1 % low
+   at least 90 FPS);
+5. the comparison tool reports a breach of the Phase 01 file for a warm run of `p01_composition`, of `baseline` or
+   of `density_4_scale1`, **unless the excess is accounted for by the Phase 02 additions measured for that row**:
+   for a census row (`composition.*`, `nodes.count.max`) the census of the additions in the same result
+   (`phase02_additions.total.<row>`, and for nodes the growth of the HUD layer beyond its 61 nodes of Phase 01,
+   entry 2 section 5.2: `phase02_additions.hud_layer.nodes` − 61 − `phase02_additions.hud_feedback.nodes`, added to
+   the total); for a per-frame or memory row the medians of the layer that adds them (FLOW effects `layers_10` −
+   `layers_9`, cues `baseline` − `layers_10`, and the growth of the HUD step: `layers_8` − `layers_7` of entry 3
+   minus the same difference of entry 2). Accounted for means value − additions ≤ limit; anything else is a
+   breach of a Phase 01 quantity.
+A breach is fixed inside the task's scope (effect caps, update rules, simulation cost; a change of a simulation
+folder keeps every pinned hash) and the affected configurations are measured again by these rules, or the
+performance gate is recorded as **blocked** with its evidence and the task does not report complete. No limit,
+budget, target or count of the corridor is changed to pass. The tool's own output (BREACH lines and exit status)
+is recorded unchanged in every case; the accounting stands beside it in a generated table.
+
+**R10 Races.** `races` (release) and `races_debug` (debug), each one cold and three warm runs, `--warmup=0
+--duration=330`: the FLOW race of four lasts 3798 ticks (63.30 s at 60 ticks per second; section 5 of this log,
+`TOGETHER 60/s ... ticks=3798`) and starts again in place, so races 1 to 5 are complete and race 6 begins at about
+316.5 s. Definitions as R10 of entry 2: full race = race 1 from its first measured frame to the frame before race
+2; start stall = `startup.time_to_scene_ready_ms`, `startup.first_frame_ms` and the longest frame that begins
+inside the first 1.0 s of race 1; restart stall = the same for races 2 to 6 (`races.per_race[i]`); hitches over
+33 and over 50 ms per race and over the run; memory per race = largest and last snapshot of video memory, nodes
+and objects (release) and of `static_memory_bytes` (debug); growth = last complete race minus first complete
+race, judged against 10 nodes and 4 MiB of static memory (`docs/BENCHMARKING.md` section 16.5). Growth beyond
+them is a defect recorded as a known issue, not excused. **KI-061:** the recorder's storage is reserved before
+the first frame (`recorder_storage`); its check is `recorder_storage.within_reserve` true in every run and the
+static-memory growth of `races_debug` read directly, against 4 MiB and against the 4,445,596 bytes of entry 2.
+
+**R11 Simulation cost.** (a) `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=<EV>/step_cost.log`
+once, after the rendered runs (nothing else running), labelled "headless editor binary": the lines of the
+greybox course as in Phase 01 and the FLOW workloads `solo_flow` and `four_flow` (the FLOW race of the corridor)
+at 60 and 120 ticks per second, beside the Phase 01 numbers of
+`development/autonomy/evidence/01-race-simulation/step_cost.log`. (b) Inside rendered frames on the exported
+build: `simulation.step_usec` of the warm runs of `baseline` and `layers_7_simulation` (per tick and per drawn
+frame), and the p99 difference `layers_7` − `layers_6`.
+
+**R12 Comparisons.** With `scripts/benchmark/tools/compare_results.gd`, output and exit status recorded: (a)
+`--a=EV2/bench/baseline_warm2.json --b=bench/baseline_warm2.json` and `--b=bench/p01_composition_warm2.json`
+(the second warm run of each, fixed here); (b) `--budget=res://resources/benchmark/budget_phase01_stress_corridor.json`
+on every warm run of `p01_composition`, `baseline`, `density_4_scale1` and `density_4_scale2` (R9 item 5; the
+render-scale 2.0 runs breach the two memory limits by construction, as in entry 2); (c)
+`--budget=res://resources/benchmark/budget_09_reference_targets.json` on the warm `baseline` runs; (d) the new
+Phase 02 file on the warm runs of `baseline` and of the budget density. The medians of entry 2 and entry 3 stand in
+a table generated by the tables script.
+
+**R13 Hardware statement.** The reference PC is the only machine (D-025). The lower-spec and midrange targets
+stay unverified (EXT1; KI-003, KI-004); `quality_low` is labelled "proxy on the reference PC". No platform
+profiler is available (KI-006). No statement of entry 3 says that the game meets a target of 09; every statement
+is limited to the prototype corridor, the reference PC and the build type of its table.
+
+**R14 The moving-hazard check (KI-062).** `simulation.hazard_visual_error_m` is read before `finish_interval()`
+steps a tick after the interval; every run with the train drawn must read at most 0.001 m, also those with
+`simulation.ticks_after_interval` above 0; the table splits the runs by build (KI-063).

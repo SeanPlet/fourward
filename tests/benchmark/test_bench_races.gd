@@ -96,8 +96,9 @@ func test_reserved_storage_is_used_trimmed_and_counted() -> void:
 	reserved.start(scene_tree().root.get_viewport_rid())
 	reserved.reserve(0.002)
 	reserved.begin_measure(0)
-	check_eq(reserved.frame_times_usec.size(),
-			ceili(0.002 * float(BenchRecorder.FRAME_RATE_BOUND)) + BenchRecorder.RESERVE_SLACK_FRAMES,
+	var expected_frames: int = (ceili(0.002 * float(BenchRecorder.FRAME_RATE_BOUND))
+			+ BenchRecorder.RESERVE_SLACK_FRAMES)
+	check_eq(reserved.frame_times_usec.size(), expected_frames,
 			"the frame storage is made before the interval")
 	var frames: int = reserved.frame_times_usec.size()
 	var now: int = 0

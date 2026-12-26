@@ -14994,7 +14994,7 @@
       "root": "02-phase02-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -15034,6 +15034,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T04:44:18Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Find the third test failure with filtered runs (tools/dev/run_tests -- --filter=hygiene, then data, flow, race), fix it, re-run --filter=benchmark, then run the full suite: it must exit 0 with run_mse"
+        },
+        {
+          "at": "2026-12-26T04:44:19Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-02",
@@ -15044,78 +15056,107 @@
       "changed_files": [
         "development/autonomy/evidence/02-phase02-performance/COMMANDS.md",
         "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json",
+        "development/autonomy/evidence/02-phase02-performance/probe/probe_stress_flow.json",
         "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
         "development/autonomy/handovers/02-phase02-performance.md",
+        "resources/benchmark/preset_stress_flow.tres",
+        "resources/benchmark/stress_flow_race.tres",
+        "resources/maps/stress_corridor_course.tres",
+        "resources/maps/stress_corridor_opportunities.tres",
+        "resources/maps/stress_scripts/stress_flow_0.tres",
+        "resources/maps/stress_scripts/stress_flow_1.tres",
+        "resources/maps/stress_scripts/stress_flow_2.tres",
+        "resources/maps/stress_scripts/stress_flow_3.tres",
         "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_census.gd",
         "scripts/benchmark/bench_corridor.gd",
         "scripts/benchmark/bench_index.gd",
         "scripts/benchmark/bench_preset.gd",
+        "scripts/benchmark/bench_recorder.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_corridor.gd",
         "scripts/benchmark/bench_stress_race.gd",
-        "scripts/benchmark/benchmark.gd"
+        "scripts/benchmark/benchmark.gd",
+        "tests/benchmark/record_stress_flow_scripts.gd",
+        "tests/benchmark/record_stress_flow_scripts.gd.uid",
+        "tests/benchmark/test_bench_flow_corridor.gd",
+        "tests/benchmark/test_bench_races.gd",
+        "tests/benchmark/test_bench_stress_corridor.gd",
+        "tests/benchmark/write_stress_opportunities.gd",
+        "tests/benchmark/write_stress_opportunities.gd.uid",
+        "tests/flow/skill_run_pilot.gd"
       ],
       "id": "02-phase02-performance",
       "phase": "02",
       "lineage_started_at": "2026-12-26T03:56:58Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 of the Phase 02 performance entry. A headless probe of the stress corridor at HEAD found that the Phase 02 HUD feedback adds about 35 nodes to the Phase 01 composition: census 501 now, 466 in entry 2. Those nodes belong to scenes/ui/race_hud.tscn, which is outside my write scope, so the Phase 01 composition cannot leave them out. On the exported build the Phase 01 composition is therefore expected to exceed the Phase 01 node budget of 482, which has no headroom. The handover records the decision this forces: before any measured run, a rule must say how these additions are measured and budgeted in a new dated section of PERFORMANCE_BUDGETS.md (sections 6, 8.4 and 8.7 allow it), with the Phase 01 file left unchanged and the comparison tool's output recorded exactly as printed. I then made the first harness additions in scripts/benchmark, all as additions: new preset fields (race_path, flow_effects, audio_cues), the switches --flow-fx and --audio, FLOW tunables on the stress race, the FLOW effects of the race screen on all four racers, the camera's boost field of view and shake, the HUD's FLOW tunables and offscreen markers, the AudioManager, FLOW event counts per racer, a step-time record with fixed bins, and new flow, flow_effects and audio result records. KI-062 is fixed in code: the moving-hazard check now runs before the extra ticks of finish_interval. Import exits 0. A headless probe with both switches on exits 0: 40 effect nodes, 496 instances that stay constant, an 8-voice audio cap, and composition hash 9ce9234277b4 unchanged. I did not run tools/dev/run_tests after these edits. Not started yet: KI-061, tests for the new code, the stress-course opportunities and FLOW scripts, the exports, every measured run, and the documents.",
+        "summary": "Session 3 (supervisor asked to stop at 75 % context). Harness and data for the Phase 02 corridor are built; no measured run, no export yet. KI-061: BenchRecorder reserves its frame and snapshot storage before the first frame (benchmark.gd), writes by index, trims it at the end of the interval and records `recorder_storage`; test added. KI-062: a test of a run that steps a tick after the interval and still reads the hazard error within 0.001 m. Census of the Phase 02 additions per result (`phase02_additions`: hud_feedback, hud_layer, flow_effects, audio, total; BenchCensus.count_all). With --flow-fx=off the HUD callouts and boost overlay are not fed, so the switch covers every FLOW effect. Skill opportunities of the stress course written by tests/benchmark/write_stress_opportunities.gd (26; the moving train cars excluded) and attached to resources/maps/stress_corridor_course.tres. Phase 01 check: the four Phase 01 scripts have the same movement in every tick, 0 FLOW events, 0 hits and the same finish ticks with the opportunities; the state hash differs from tick 409 (to be reported). Four FLOW scripts recorded by tests/benchmark/record_stress_flow_scripts.gd (G2 skilled pilot with a new home_lane, default 2 unchanged): per racer 25 grants, 16 perfect actions, 9 Powersteps, 8 mini-turbos; two racers 7 boosts each, two racers 2 Overdrives each; clean alone and together at 60/120 with deterministic end hashes. New preset_stress_flow.tres and stress_flow_race.tres; a headless probe exits 0. New suite tests/benchmark/test_bench_flow_corridor.gd. Last full test run: exit 1 with 3 failures; 2 fixed since (in my tests), the third lies in a suite outside tests/benchmark and is not identified yet; run_msec 59359 is close to the 60 s limit.",
         "tests": [
+          {
+            "command": "tools/dev/run_tests (session start, session-2 code)",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=116 tests=857 failed=0, run_msec=59193"
+          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 after the session 2 edits; update_scripts_classes registered BenchArgs..BenchStressRace; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 3)"
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
           },
           {
-            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --preset=stress_representative --flow-fx=on --audio=on --warmup=0.5 --duration=1 --label=probe_switches --out=res://development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json",
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/write_stress_opportunities.gd",
             "result": "pass",
-            "evidence": "Exit 0, BENCH_RESULT valid=false (headless, expected) hash=9ce9234277b4; the file holds flow_effects (40 nodes, 496 instances, constant true), audio (Dummy, voice_cap 8), simulation.step_usec (60 ticks, mean 63.617 us)"
+            "evidence": "OPPORTUNITIES_SUMMARY opportunities=26 not_opportunities=20 proxies=46, exit 0"
           },
           {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Not run after the session 2 code edits; the session 1 baseline was suites=116 tests=857 failed=0, run_msec=59010"
+            "command": "tools/dev/godot --headless -s res://tests/benchmark/record_stress_flow_scripts.gd",
+            "result": "pass",
+            "evidence": "second run RECORD_SUMMARY scripts=4 failed=0, exit 0 (first run exit 1 from too-strict checks of the tool, corrected)"
+          },
+          {
+            "command": "tools/dev/run_tests (after the session-3 edits)",
+            "result": "fail",
+            "evidence": "TESTS_SUMMARY suites=117 tests=863 failed=3, run_msec=59359; two failures fixed since, the third is not identified (output cut off)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=benchmark",
+            "result": "fail",
+            "evidence": "suites=14 tests=114 failed=1 (describe() key list of the new test; fixed since, not re-run)"
           }
         ],
         "self_check": [
           {
-            "criterion": "Entry 3 in docs/PERFORMANCE_REPORT.md from indexed exported release results",
+            "criterion": "Entry 3 of docs/PERFORMANCE_REPORT.md from indexed exported-release result files",
             "status": "fail",
-            "evidence": "Not started: no export or measured run yet"
+            "evidence": "no export and no measured run yet"
           },
           {
-            "criterion": "tables.md generated by a logged script and checked against entry 3",
+            "criterion": "The corridor runs with the FLOW simulation and effects and records grants, boosts, Overdrives, mini-turbos, particles, voices, hits and end hash",
+            "status": "unverified",
+            "evidence": "the records exist and a headless probe and the recorder tool work; no rendered run yet"
+          },
+          {
+            "criterion": "KI-061, KI-062 fixed with evidence",
+            "status": "unverified",
+            "evidence": "code and tests written; debug-build races not run yet"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0",
             "status": "fail",
-            "evidence": "Not started"
-          },
-          {
-            "criterion": "Corridor runs with FLOW simulation and effects; records grants, boosts, Overdrives, mini-turbos, particle totals per effect, voices, hits and end hash",
-            "status": "unverified",
-            "evidence": "Records and switches are implemented and work in a headless probe; the FLOW scripts and opportunities that make the racers earn FLOW do not exist yet"
-          },
-          {
-            "criterion": "KI-061, KI-062, KI-063 resolved or updated",
-            "status": "unverified",
-            "evidence": "KI-062 order fixed in bench_stress_corridor.gd, but there is no test or measured run yet; KI-061 and KI-063 not started"
+            "evidence": "import exit 0; last full run_tests exit 1 with failed=3 (two fixed since, one unknown)"
           },
           {
             "criterion": "git diff HEAD -- project.godot export_presets.cfg empty",
             "status": "pass",
-            "evidence": "Neither file was edited in this session"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0",
-            "status": "unverified",
-            "evidence": "Import exits 0; run_tests was not run after the edits"
+            "evidence": "neither file was edited this session"
           }
         ],
-        "next_action": "Read development/autonomy/handovers/02-phase02-performance.md. Run tools/dev/run_tests first and fix any failure. Then: KI-061 (pre-size the recorder storage in bench_recorder.gd, with a test); tiny tests for the switches, the new records and the KI-062 order; add home_lane to the skill pilot; author the stress-course opportunities without the scheduled train; record and check the four FLOW scripts; add preset_stress_flow.tres and stress_flow_race.tres. Next, write the rules (including how the Phase 02 additions are judged against the Phase 01 budget file) before exporting and running the measured runs.",
-        "commit_message": "feat(benchmark): add FLOW-effects and audio switches to the stress corridor and fix the KI-062 hazard check order",
+        "next_action": "Find the third test failure with filtered runs (tools/dev/run_tests -- --filter=hygiene, then data, flow, race), fix it, re-run --filter=benchmark, then run the full suite: it must exit 0 with run_msec under 60000 (move heavy new tests into LONG_TESTS if needed). Then write rules R1.. in COMMANDS.md section 6 before any measured run, export the release and debug builds, run a preflight and the measured runs listed in the handover.",
+        "commit_message": "feat(benchmark): add the FLOW stress corridor, pre-sized recorder storage and the Phase 02 additions census",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 1 to 3",
-          "development/autonomy/evidence/02-phase02-performance/probe/head_stress_representative.json (nodes monitor 507, census 501 at HEAD before any edit)",
-          "development/autonomy/evidence/02-phase02-performance/probe/probe_switches_on.json"
+          "development/autonomy/evidence/02-phase02-performance/COMMANDS.md sections 1-5",
+          "development/autonomy/evidence/02-phase02-performance/probe/probe_stress_flow.json (headless probe, not a measurement)",
+          "development/autonomy/handovers/02-phase02-performance.md"
         ],
         "blocker": null,
         "verdict": null,

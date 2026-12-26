@@ -156,10 +156,18 @@ func test_a_headless_run_is_never_a_valid_rendering_measurement() -> void:
 
 func test_the_network_rates_are_present_as_not_applicable() -> void:
 	var result: Dictionary = _run(SHORT_RUN)
-	check_eq(BenchResult.text(result, "network.status"), "not applicable in Phase 00", "status")
+	# KI-062 (task 02-phase02-performance): the status names the phase that adds networking.
+	check_eq(BenchResult.text(result, "network.status"),
+			"not applicable before Phase 05: no networking exists yet", "status")
 	for path: String in BenchResult.NETWORK_RATES:
 		check(BenchResult.has_path(result, path), "%s is present" % path)
 		check_null(BenchResult.lookup(result, path), "%s holds no number" % path)
+	# A file written before the change, with the status of Phase 00, is still complete.
+	var earlier: Dictionary = result.duplicate(true)
+	earlier["network"]["status"] = "not applicable in Phase 00"
+	check_eq(BenchResult.problems_of(earlier).size(), 0, "the earlier status is valid")
+	earlier["network"]["status"] = "measured"
+	check_eq(BenchResult.problems_of(earlier).size(), 1, "another status is a problem")
 
 
 func test_the_arguments_reach_the_result() -> void:

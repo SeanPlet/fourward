@@ -1131,3 +1131,159 @@ BENCH_RESULT valid=true label=races_warm3 preset=stress_flow layers=track,facade
 ```
 
 ### 9.20 `races_debug` (the exported debug build; memory of the process per race, KI-027, KI-061)
+
+$ tools/dev/run_build builds/perf_phase02_debug/perf_phase02_debug.exe --resolution 1920x1080 --disable-vsync --clear-shader-cache -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=cold --label=races_debug_cold1 --out=results/races_debug_cold1.json
+
+```
+BENCH_RESULT valid=true label=races_debug_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=167208 mean_ms=1.9736 median_ms=1.865 p95_ms=2.798 p99_ms=3.356 max_ms=24.508 low1_fps=263.41 hitch33=0 hitch50=0 cpu_ms=0.4836 gpu_ms=0.8914 draw_calls=248.0 primitives=58149.0 hash=9ce9234277b4 out=<outside-res>/races_debug_cold1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_debug/perf_phase02_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm1 --out=results/races_debug_warm1.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=167407 mean_ms=1.9712 median_ms=1.866 p95_ms=2.792 p99_ms=3.345 max_ms=32.2 low1_fps=262.39 hitch33=0 hitch50=0 cpu_ms=0.4873 gpu_ms=0.8916 draw_calls=248.0 primitives=58150.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm1.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_debug/perf_phase02_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm2 --out=results/races_debug_warm2.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm2 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=166819 mean_ms=1.9782 median_ms=1.871 p95_ms=2.807 p99_ms=3.364 max_ms=35.238 low1_fps=262.76 hitch33=1 hitch50=0 cpu_ms=0.4895 gpu_ms=0.8912 draw_calls=248.0 primitives=58149.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm2.json
+```
+
+$ tools/dev/run_build builds/perf_phase02_debug/perf_phase02_debug.exe --resolution 1920x1080 --disable-vsync -- --run=benchmark --preset=stress_flow --quality=high --seed=20261222 --warmup=0 --duration=330 --run-kind=warm --label=races_debug_warm3 --out=results/races_debug_warm3.json
+
+```
+BENCH_RESULT valid=true label=races_debug_warm3 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=167653 mean_ms=1.9684 median_ms=1.862 p95_ms=2.796 p99_ms=3.351 max_ms=36.079 low1_fps=263.74 hitch33=1 hitch50=0 cpu_ms=0.4869 gpu_ms=0.8915 draw_calls=248.0 primitives=58149.0 hash=9ce9234277b4 out=<outside-res>/races_debug_warm3.json
+```
+
+This is the last rendered run of the plan of R4: every run of section 9 printed `valid=true` and exited 0, so no
+run is excluded and no `_warm4` was needed.
+
+## 10. Simulation cost (R11 a; headless editor binary), after the rendered runs
+
+### 10.1 First run: the end of the FLOW race was not found (defect of the tool, fixed in 10.2)
+
+$ tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/02-phase02-performance/step_cost.log
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STEP_COST_LABEL headless editor-binary numbers, not frame times (Godot 4.8-stable (steam), --headless, debug build true, runs per workload 5)
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=20.76 min=19.76 max=21.69 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=80.50 min=76.85 max=92.25 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=5 usec_per_step_median=69.13 min=67.78 max=71.11 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=20.05 min=19.46 max=20.89 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=81.02 min=79.60 max=81.80 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=5 usec_per_step_median=69.50 min=68.29 max=70.44 tick_interval_usec=8333
+REPLAY_COST racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=448 restore_usec_median=113 p95=174 max=215 restore_and_replay_usec_median=719 p95=1117 max=1439 snapshot_usec_median=57 state_hash_usec_median=170 wrong_replays=0
+REPLAY_COST racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=1633 restore_usec_median=370 p95=631 max=756 restore_and_replay_usec_median=2634 p95=3605 max=5277 snapshot_usec_median=118 state_hash_usec_median=298 wrong_replays=0
+REPLAY_COST racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=448 restore_usec_median=108 p95=147 max=283 restore_and_replay_usec_median=697 p95=1018 max=2058 snapshot_usec_median=58 state_hash_usec_median=170 wrong_replays=0
+REPLAY_COST racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=1633 restore_usec_median=373 p95=620 max=681 restore_and_replay_usec_median=2642 p95=3897 max=5558 snapshot_usec_median=208 state_hash_usec_median=612 wrong_replays=0
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 racing_seconds=65.583 end=[&"all_finished"] ranking=[2, 1, 3, 0] | slot=0 finished=true finish_tick=4114 did_not_finish=false s=720.19 hits=13 falls=1 | slot=1 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=2 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=3 finished=true finish_tick=3894 did_not_finish=false s=722.95 hits=14 falls=0
+NO_INPUT_RACE rate=120 limit_ticks=13200 end_tick=8226 racing_seconds=65.558 end=[&"all_finished"] ranking=[1, 2, 3, 0] | slot=0 finished=true finish_tick=8226 did_not_finish=false s=720.05 hits=13 falls=1 | slot=1 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=2 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=3 finished=true finish_tick=7789 did_not_finish=false s=722.95 hits=14 falls=0
+STEP_COST workload=solo_flow racers=1 rate=60 steps_per_run=6600 runs=5 usec_per_step_median=23.83 min=21.08 max=24.82 tick_interval_usec=16667 flow_grants=25 boosts=7 overdrives=0 mini_turbos=8 hits_and_falls=0
+REPLAY_COST workload=solo_flow racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=448 restore_usec_median=232 p95=447 max=532 restore_and_replay_usec_median=1206 p95=2776 max=3261 snapshot_usec_median=69 state_hash_usec_median=181 wrong_replays=0
+STEP_COST workload=four_flow racers=4 rate=60 steps_per_run=6600 runs=5 usec_per_step_median=88.01 min=86.27 max=92.53 tick_interval_usec=16667 flow_grants=100 boosts=14 overdrives=4 mini_turbos=32 hits_and_falls=0
+REPLAY_COST workload=four_flow racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=1633 restore_usec_median=1061 p95=1814 max=2103 restore_and_replay_usec_median=4973 p95=11657 max=12137 snapshot_usec_median=454 state_hash_usec_median=1416 wrong_replays=0
+STEP_COST workload=solo_flow racers=1 rate=120 steps_per_run=13200 runs=5 usec_per_step_median=23.05 min=21.49 max=23.32 tick_interval_usec=8333 flow_grants=25 boosts=7 overdrives=0 mini_turbos=8 hits_and_falls=0
+REPLAY_COST workload=solo_flow racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=448 restore_usec_median=301 p95=492 max=543 restore_and_replay_usec_median=1503 p95=2969 max=3637 snapshot_usec_median=120 state_hash_usec_median=371 wrong_replays=0
+STEP_COST workload=four_flow racers=4 rate=120 steps_per_run=13200 runs=5 usec_per_step_median=85.49 min=82.71 max=89.07 tick_interval_usec=8333 flow_grants=100 boosts=14 overdrives=4 mini_turbos=32 hits_and_falls=0
+REPLAY_COST workload=four_flow racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=1633 restore_usec_median=958 p95=2035 max=3289 restore_and_replay_usec_median=5783 p95=10611 max=19289 snapshot_usec_median=456 state_hash_usec_median=1417 wrong_replays=0
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+Exit status 0. **Defect found in the FLOW lines:** `steps_per_run` is 6600 (60/s) and 13200 (120/s), the hard limit
+of the FLOW race, although that race ends after 3798 ticks at 60/s (section 5, `TOGETHER 60/s ... ticks=3798`).
+`time_steps` took the end of a race from the LAST event of a tick; in the last tick of the FLOW race the FLOW
+events (`RaceEvents.ORDER` puts them after `RACE_ENDED`) come after it, so the end was missed and about 2,800
+(60/s) or 5,600 (120/s) steps after the end, which return at once (`step` of an ended race), were timed with the
+race and lowered the median. The FLOW step costs of this run are therefore wrong and are not used; the greybox
+lines (no FLOW event; their `steps_per_run` 3615/7230/3935/7867 equal those of Phase 01) and the replay lines
+(their ticks are fixed) are not affected. Fix in `tests/race/step_cost.gd` `time_steps`: the end is looked for
+in every event of the tick. The run is repeated (10.2); this second run is a deviation from "once" of R11, made
+because of this defect.
+
+### 10.2 Second run, after the fix (the numbers of entry 3; `step_cost.log` holds this run)
+
+$ tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=res://development/autonomy/evidence/02-phase02-performance/step_cost.log
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STEP_COST_LABEL headless editor-binary numbers, not frame times (Godot 4.8-stable (steam), --headless, debug build true, runs per workload 5)
+STEP_COST workload=solo_scripted racers=1 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=20.80 min=19.72 max=21.16 tick_interval_usec=16667
+STEP_COST workload=four_scripted racers=4 rate=60 steps_per_run=3615 runs=5 usec_per_step_median=81.59 min=79.42 max=82.71 tick_interval_usec=16667
+STEP_COST workload=four_no_input racers=4 rate=60 steps_per_run=3935 runs=5 usec_per_step_median=68.70 min=65.92 max=71.52 tick_interval_usec=16667
+STEP_COST workload=solo_scripted racers=1 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=20.51 min=19.76 max=21.61 tick_interval_usec=8333
+STEP_COST workload=four_scripted racers=4 rate=120 steps_per_run=7230 runs=5 usec_per_step_median=78.30 min=76.22 max=82.81 tick_interval_usec=8333
+STEP_COST workload=four_no_input racers=4 rate=120 steps_per_run=7867 runs=5 usec_per_step_median=69.75 min=66.52 max=70.95 tick_interval_usec=8333
+REPLAY_COST racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=448 restore_usec_median=126 p95=190 max=281 restore_and_replay_usec_median=713 p95=1175 max=1440 snapshot_usec_median=59 state_hash_usec_median=170 wrong_replays=0
+REPLAY_COST racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=1633 restore_usec_median=421 p95=647 max=803 restore_and_replay_usec_median=2815 p95=3700 max=4828 snapshot_usec_median=207 state_hash_usec_median=611 wrong_replays=0
+REPLAY_COST racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=448 restore_usec_median=128 p95=176 max=216 restore_and_replay_usec_median=724 p95=1095 max=2206 snapshot_usec_median=58 state_hash_usec_median=171 wrong_replays=0
+REPLAY_COST racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=1633 restore_usec_median=384 p95=631 max=784 restore_and_replay_usec_median=2727 p95=3652 max=6763 snapshot_usec_median=208 state_hash_usec_median=612 wrong_replays=0
+NO_INPUT_RACE rate=60 limit_ticks=6600 end_tick=4114 racing_seconds=65.583 end=[&"all_finished"] ranking=[2, 1, 3, 0] | slot=0 finished=true finish_tick=4114 did_not_finish=false s=720.19 hits=13 falls=1 | slot=1 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=2 finished=true finish_tick=3893 did_not_finish=false s=723.10 hits=14 falls=0 | slot=3 finished=true finish_tick=3894 did_not_finish=false s=722.95 hits=14 falls=0
+NO_INPUT_RACE rate=120 limit_ticks=13200 end_tick=8226 racing_seconds=65.558 end=[&"all_finished"] ranking=[1, 2, 3, 0] | slot=0 finished=true finish_tick=8226 did_not_finish=false s=720.05 hits=13 falls=1 | slot=1 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=2 finished=true finish_tick=7785 did_not_finish=false s=722.91 hits=14 falls=0 | slot=3 finished=true finish_tick=7789 did_not_finish=false s=722.95 hits=14 falls=0
+STEP_COST workload=solo_flow racers=1 rate=60 steps_per_run=3618 runs=5 usec_per_step_median=42.81 min=38.44 max=43.47 tick_interval_usec=16667 flow_grants=25 boosts=7 overdrives=0 mini_turbos=8 hits_and_falls=0
+REPLAY_COST workload=solo_flow racers=1 rate=60 replay_ticks=30 samples=207 snapshot_bytes=448 restore_usec_median=256 p95=489 max=580 restore_and_replay_usec_median=1249 p95=2919 max=3309 snapshot_usec_median=121 state_hash_usec_median=369 wrong_replays=0
+STEP_COST workload=four_flow racers=4 rate=60 steps_per_run=3618 runs=5 usec_per_step_median=161.05 min=149.08 max=164.15 tick_interval_usec=16667 flow_grants=100 boosts=14 overdrives=4 mini_turbos=32 hits_and_falls=0
+REPLAY_COST workload=four_flow racers=4 rate=60 replay_ticks=30 samples=207 snapshot_bytes=1633 restore_usec_median=998 p95=1774 max=2042 restore_and_replay_usec_median=4666 p95=11214 max=12589 snapshot_usec_median=455 state_hash_usec_median=1415 wrong_replays=0
+STEP_COST workload=solo_flow racers=1 rate=120 steps_per_run=7236 runs=5 usec_per_step_median=40.85 min=38.23 max=42.77 tick_interval_usec=8333 flow_grants=25 boosts=7 overdrives=0 mini_turbos=8 hits_and_falls=0
+REPLAY_COST workload=solo_flow racers=1 rate=120 replay_ticks=30 samples=200 snapshot_bytes=448 restore_usec_median=255 p95=483 max=573 restore_and_replay_usec_median=1392 p95=2750 max=3176 snapshot_usec_median=120 state_hash_usec_median=370 wrong_replays=0
+STEP_COST workload=four_flow racers=4 rate=120 steps_per_run=7236 runs=5 usec_per_step_median=155.32 min=149.88 max=161.15 tick_interval_usec=8333 flow_grants=100 boosts=14 overdrives=4 mini_turbos=32 hits_and_falls=0
+REPLAY_COST workload=four_flow racers=4 rate=120 replay_ticks=30 samples=200 snapshot_bytes=1633 restore_usec_median=973 p95=1855 max=2067 restore_and_replay_usec_median=5163 p95=11143 max=12867 snapshot_usec_median=457 state_hash_usec_median=1419 wrong_replays=0
+STEP_COST_SUMMARY wrong_replays=0 label="headless editor-binary numbers, not frame times"
+```
+
+Exit status 0. The FLOW race now ends where it should: `steps_per_run` 3618 at 60/s (3798 ticks of the race minus
+the 180 of the countdown that `skip_countdown` steps untimed) and 7236 at 120/s; the greybox lines keep their
+`steps_per_run`. Every replay ends in the state of the first run (`wrong_replays=0`). These are headless
+editor-binary numbers (a debug build of the editor, nothing drawn), not frame times; the cost inside rendered
+frames of the exported build is `simulation.step_usec` of the result files (tables script).
+
+## 11. Copy and index of the result files
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd -- --new
+
+Exit status 0. The output (46.3 KB, one `COPIED ... identical=true sha256_equal=true ...` line per file) was kept by
+the tool outside the repository and reading it back was denied, so only its first lines are quoted:
+
+```
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/perf_phase02/results *.json files=100 -> bench
+COPIED baseline_cold1.json bytes=21299 identical=true sha256_equal=true valid_render_measurement=true engine_build_type=release is_debug_build=false is_editor_build=false rendering_method=forward_plus rendering_driver=d3d12 preset=stress_flow run_kind=cold flow_fx=on audio=on audio.driver=WASAPI flow_effects.constant=true simulation.hits=0.0 simulation.state_hash=028697a037b13db5 recorder_storage.within_reserve=true races.complete=0.0
+COPIED baseline_warm1.json bytes=21297 identical=true sha256_equal=true [...] run_kind=warm [...] simulation.state_hash=028697a037b13db5 recorder_storage.within_reserve=true races.complete=0.0
+[...]
+```
+
+The same command again, to show the state of every copy (each file that is already identical is counted as
+`unchanged`):
+
+```
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance/copy_exported_results.gd -- --new
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+SOURCE res://builds/perf_phase02/results *.json files=100 -> bench
+SOURCE res://builds/perf_phase02/results *.png files=1 -> captures
+SOURCE res://builds/perf_phase02_debug/results *.json files=4 -> bench_debug
+SOURCE res://builds/perf_phase02/results/preflight *.json files=1 -> preflight
+SOURCE res://builds/perf_phase02_debug/results/preflight *.json files=1 -> preflight
+COPY_EXPORTED_RESULTS files=107 copied=0 unchanged=107 failed=0
+```
+
+Exit status 0: all 107 files of the builds (100 release runs, 4 debug runs, the capture, 2 preflight runs) are in the
+evidence folder with the SHA-256 of their source.
+
+```
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/02-phase02-performance/bench
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=100 valid=100 invalid=0 unreadable=0 warm_configurations=25 out=res://development/autonomy/evidence/02-phase02-performance/bench/INDEX.md
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/index_results.gd -- --dir=res://development/autonomy/evidence/02-phase02-performance/bench_debug
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+BENCH_INDEX_OK files=4 valid=4 invalid=0 unreadable=0 warm_configurations=1 out=res://development/autonomy/evidence/02-phase02-performance/bench_debug/INDEX.md
+```
+
+Both exit status 0.

@@ -159,8 +159,11 @@ func time_steps(rate: int, workload: String, race_setup: RaceSetup, frames: Arra
 		while steps < frames.size() and not ended:
 			var events: Array[RaceEvent] = simulation.step(frames[steps])
 			steps += 1
-			if not events.is_empty() and events[events.size() - 1].type == RaceEvents.RACE_ENDED:
-				ended = true
+			# The end is looked for in every event of the tick: the FLOW events of the last tick
+			# come after RACE_ENDED in `RaceEvents.ORDER` (a race without FLOW ends with it).
+			for event: RaceEvent in events:
+				if event.type == RaceEvents.RACE_ENDED:
+					ended = true
 		var usec: int = Time.get_ticks_usec() - began
 		per_step.append(float(usec) / float(maxi(1, steps)))
 	per_step.sort()

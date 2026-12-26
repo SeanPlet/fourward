@@ -80,9 +80,13 @@ remove the "Session 4 ended here" note's claim only by adding a new session-5 li
 - s1 sweep done (0p5 3.062, 2 3.048, 4 3.011, 8 3.133; all inside), logged 9.18. Budget density = 4 (as P01).
 - races_cold1 (max 34.947, hitch33=1) and races_warm1 (max 30.709, hitch33=0) done, logged 9.19.
 - races_warm2 (max 31.354), races_warm3 (max 31.77) done, logged 9.19; heading 9.20 written.
-- NEXT RUN: races_debug_cold1 on builds/perf_phase02_debug/perf_phase02_debug.exe (`--clear-shader-cache`,
-  `--warmup=0 --duration=330 --run-kind=cold --label=races_debug_cold1 --out=results/races_debug_cold1.json`,
-  timeout 600000), then races_debug_warm1-3 (files land in builds/perf_phase02_debug/results/).
+- ALL rendered runs done (100 release + 4 debug, all valid), logged 9.1-9.20.
+- step_cost: run 1 had a defect (FLOW race end not found: FLOW events follow RACE_ENDED; steps 6600) -> fixed
+  time_steps in tests/race/step_cost.gd (any event); run 2 OK (four_flow 161.05/155.32 us, solo_flow 42.81/40.85),
+  step_cost.log = run 2. COMMANDS.md 10.1, 10.2. (run_tests not yet re-run after this edit.)
+- Copied (107 identical) and indexed bench (100 valid, 25 warm configs) + bench_debug (4): COMMANDS.md 11.
+- NEXT: write EV3/check_runs.gd (tables script, model EV2/check_runs.gd) -> tables.md; log it as section 12;
+  compare tool runs (R12) section 13; then docs; then import + run_tests (run_msec).
 
 ## Next action
 1. (done) COMMANDS.md section 8.
